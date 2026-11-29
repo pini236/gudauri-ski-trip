@@ -186,10 +186,10 @@ private struct MapContent: View {
             sheet(p)
                 .environment(\.ski, ski)
                 .presentationDetents(p == .run ? [.height(250), .medium, .large] : [.medium, .large], selection: $detent)
-                .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-                .presentationBackground(ski.colors.paper)
-                .presentationDragIndicator(.visible)
-                .presentationCornerRadius(14)
+                .presentationBackgroundInteraction(p == .ask ? .disabled : .enabled(upThrough: .medium))
+                .presentationBackground(p == .ask ? ski.colors.redesignSheet : ski.colors.paper)
+                .presentationDragIndicator(p == .ask ? .hidden : .visible)
+                .presentationCornerRadius(p == .ask ? 28 : 14)
         }
         .onChange(of: model.selected?.key) { _, k in
             detent = k != nil ? .height(250) : .medium
@@ -273,7 +273,7 @@ private struct MapContent: View {
                         if let ll = defaultLL[id] { let x = Geo.x(ll.lon), y = Geo.y(ll.lat); move(true) { $0.k = max($0.k, $0.size.width / 3000); $0.x = x - $0.size.width / $0.k / 2; $0.y = y - $0.size.height / $0.k / 2 } }
                     }
                 case .ask:
-                    AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).padding(.horizontal, -16)
+                    AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).padding(.horizontal, -8)
                 case .status:
                     let month = Calendar(identifier: .gregorian).component(.month, from: Date())
                     StatusBoard(s: app.status, changes: changes, forMe: $forMe, inSeason: LiftStatus.inSeason(month: month))
