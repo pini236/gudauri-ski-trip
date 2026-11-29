@@ -207,7 +207,11 @@ private struct MapContent: View {
         }
         .onChange(of: where_?.asking) { _, on in if on == true { detent = .medium } }
         .onChange(of: model.terrain != nil, initial: true) { _, has in
-            if has, where_ == nil, let t = model.terrain { where_ = WhereAmI(runs: model.runs, terrain: t) }
+            if has, where_ == nil, let t = model.terrain {
+                let location = WhereAmI(runs: model.runs, terrain: t)
+                if UserDefaults.standard.string(forKey: "qa.sheet") == "ask" { location.asking = true }
+                where_ = location
+            }
         }
         // the first reading brings the map to the dot, once each time the button goes on
         .onChange(of: where_?.state) { _, s in

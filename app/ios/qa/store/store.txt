@@ -31,3 +31,4 @@
 09-night-en en night 1 -
 09-night-he he night 1 -
 09-night-ru ru night 1 -
+10-location-ask-he he day 0 map+view=2d+sheet=ask
