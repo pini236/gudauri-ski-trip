@@ -659,7 +659,7 @@ extension LiveStageModel {
         }
         // the village, lit from the blue hour on (the night key's stars 1, the blue key's .25)
         if let st = lightStars, st > 0.05 {
-            let a = min(st / 0.25, 1) * (0.6 + 0.4 * min(st, 1))
+            let a = Double(min(st / 0.25, 1) * (0.6 + 0.4 * min(st, 1)))
             for v in village { if let s = lens.project(Double(v.x), Double(v.y), Double(v.z)) {
                 ctx.fill(Path(ellipseIn: CGRect(x: s.x - 2.2, y: s.y - 2.2, width: 4.4, height: 4.4)), with: .color(Color(.sRGB, red: 1, green: 0.773, blue: 0.431, opacity: a)))
             } }
