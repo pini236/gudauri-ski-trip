@@ -1,0 +1,21 @@
+# Part I5: trip, ski pass, season, weather. The pass and its sheet, the pre-season sheet, the weather icons, the trip pass, the pickers.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+skipass-he-day he day 1 trip:skipass
+skipass-he-night he night 1 trip:skipass
+skipass-en-day en day 0 trip:skipass
+skipass-ru-day ru day 1 trip:skipass:child
+skipass-ka-night ka night 1 trip:skipass:days7
+skipass-he-long he day 0 trip:skipass:long
+skipass-he-ax2 he day 1 trip:skipass+text=ax2
+skipass-he-after he day 1 trip:skipass+now=2027-05-01T10:00
+season-he-day he day 1 trip:season+now=2026-12-01T10:00
+season-en-night en night 0 trip:season+now=2026-12-01T10:00
+weather-he-day he day 0 trip:weather
+weather-en-night en night 0 trip:weather
+card-he-day he day 1 trip:card
+card-he-night he night 1 trip:card
+card-en-day en day 1 trip:card
+card-he-none he day 0 trip:card
+card-he-ax2 he day 1 trip:card+text=ax2
+pickers-he-day he day 1 trip:pickers
+pickers-en-night en night 1 trip:pickers
