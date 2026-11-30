@@ -116,6 +116,8 @@ struct RootView: View {
                     .background(ski.colors.snow)
                 }
             }
+            // the component sheet (DEBUG only; the Release build has no sheet): qaRoute "kit"
+            .overlay { if Self.qaKit { KitSheet().background(ski.colors.snow) } }
             .onChange(of: model.path) { old, new in
                 if new.count > old.count, let r = new.last {
                     if r.isDayRec || r == .skipass { return }
@@ -129,15 +131,22 @@ struct RootView: View {
             .environment(\.ski, ski)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
             .preferredColorScheme(frame.dark ? .dark : .light)
-            // body text follows the phone's text size up to the largest before the accessibility sizes, where the
-            // layouts still hold; the screenshots can pin one (qa flag text=xxxl)
-            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge))
+            // the app follows Dynamic Type up to AX2 (board IP5); the old screens draw their text at fixed sizes and
+            // the new parts scale (GudiText); the screenshots can pin one (qa flag text=xxxl)
+            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .accessibility2))
         }
     }
+
+    #if DEBUG
+    private static let qaKit = (UserDefaults.standard.string(forKey: "qaRoute") ?? "").hasPrefix("kit")
+    #else
+    private static let qaKit = false
+    #endif
 
     private var qaTextSize: DynamicTypeSize? {
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
         case "xxxl": .xxxLarge
+        case "ax2": .accessibility2
         case "ax3": .accessibility3
         // the screenshots run (it has a qaRoute) draws at the default size ("Large") unless a flag says otherwise, so the
         // shots do not depend on the simulator's own text size setting

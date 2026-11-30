@@ -1,0 +1,15 @@
+# Part I1b: the component sheet (route kit) at the default size and at AX2, in four languages, day and night.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+i1b-kit-he-day he day 0 kit
+i1b-kit-he-day-ax2 he day 0 kit+text=ax2
+i1b-kit-en-night en night 0 kit
+i1b-kit-en-night-ax2 en night 0 kit+text=ax2
+i1b-kit-ru-day ru day 0 kit
+i1b-kit-ka-night ka night 0 kit
+# old screens, before/after Dynamic Type work: default size and AX2 (he and en)
+i1b-home-he-ax2 he day 1 -+text=ax2
+i1b-map-en-ax2 en day 0 map+text=ax2
+i1b-group-he-ax2 he day 0 group+text=ax2
+i1b-trip-en-ax2 en day 0 trip+text=ax2
+i1b-group-he he day 0 group
+i1b-trip-en en day 0 trip

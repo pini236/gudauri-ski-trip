@@ -33,6 +33,9 @@ LIGHTS = ['dawn', 'morning', 'noon', 'after', 'sunset', 'blue', 'night']
 CELL, TOL, RADIUS, STEP = 2, 60.0, 24.0, 10
 KOBI_BUDGET = 1100 * 1024      # the Kobi side's set (architect, 27.11.2026: 3 px per point; was 350 KB at 1.5)
 KOBI_EACH = 180 * 1024         # and each picture
+PARTS = ('towers', 'cabins', 'stations')
+CEIL_RAW, CEIL_GZ = 700 * 1024, 180 * 1024   # peak.json with the drawing details (architect, 30.11.2026)
+POC = os.path.join(ROOT, 'app/android/app/src/main/assets/redesign/peak-poc.json')
 
 D = json.load(open(os.path.join(ROOT, 'site/data/runs-and-lifts.json')))
 T = json.load(open(os.path.join(ROOT, 'site/data/terrain.json')))
@@ -155,6 +158,49 @@ def tap(view, x, y):
     return best
 
 
+def drawing(views, poc, kobi_view):
+    """The drawing details (architect option A, 30.11.2026), added AFTER every rev is computed so no rev changes: the
+    colours (`pal`, top level), and per view the lifts' `towers`, `cabins` and `stations` (by lift name), `details`
+    (day and night), `shadows` (the mountains' `shadow` and the buildings' `bshadow` per hour) and `names` (the labels).
+    Values are the designer's (peak-poc.json for the front, peak-kobi.json for Kobi), unchanged. The front also
+    carries the `zoom` view's `details`, `shadows` and lift parts (poc `zoom`), which the app draws when it zooms in."""
+    def lifts_of(src):
+        return {l['name']: {k: l[k] for k in PARTS} for l in src['lifts']}
+    def fill(view, src):
+        by = lifts_of(src)
+        for l in view['lifts']:
+            if l['name'] in by: l.update(by[l['name']])
+        view['details'] = src['details']
+        view['shadows'] = dict(shadow=src['shadow'], bshadow=src['bshadow'])
+        view['names'] = src['labels']
+    for v in views:
+        if v['id'] == 'front':
+            fill(v, poc['views']['hero'])
+            z = poc['views']['zoom']
+            v['zoom'] = dict(W=z['W'], H=z['H'], px=z['px'], from_hero=z['from_hero'], details=z['details'],
+                             shadows=dict(shadow=z['shadow'], bshadow=z['bshadow']),
+                             lifts=lifts_of(z))
+        else:
+            fill(v, kobi_view)
+
+
+def check_shared(doc, poc, kobi_view):
+    """every value both files carry must be equal (the drawing parts are copies of the POC's, not re-derived)"""
+    f = doc['views'][0]; h = poc['views']['hero']
+    for a in ('W', 'H', 'px'): assert f[a] == h[a], a
+    for l in f['images']:
+        o = {x['name']: x for x in poc['lights']}[l['light']]
+        assert (l['alt'], l['az'], l['night']) == (o['alt'], o['az'], o['night']), l['light']
+    assert doc['pal'] == poc['pal']
+    assert f['details'] == h['details'] and f['shadows'] == dict(shadow=h['shadow'], bshadow=h['bshadow']) and f['names'] == h['labels']
+    by = {l['name']: l for l in h['lifts']}
+    for l in f['lifts']:
+        if l['name'] in by: assert all(l[k] == by[l['name']][k] for k in PARTS), l['name']
+    k = doc['views'][1]
+    for a in ('W', 'H', 'px'): assert k[a] == kobi_view[a], a
+    assert k['details'] == kobi_view['details'] and k['names'] == kobi_view['labels']
+
+
 def sha(f): return hashlib.sha256(open(f, 'rb').read()).hexdigest()
 
 
@@ -235,12 +281,19 @@ def main(check=False):
         for x, y in ((195, 20), (20, 830), (380, 400)):
             fix_taps.append(dict(view=vid, x=x, y=y, run=tap(view, x, y)))
 
+    poc = json.load(open(POC))
+    kobi_view = json.load(open(os.path.join(KOBI_SRC, 'peak-kobi.json')))['view']
+    drawing(views, poc, kobi_view)
     doc = dict(schema=1, note=__doc__.strip().split('\n\n')[0], built_from='design/redesign/tools/peak.py (VIEWS), '
-               'site/data/terrain.json, site/data/runs-and-lifts.json', radius=RADIUS, views=views)
+               'site/data/terrain.json, site/data/runs-and-lifts.json', radius=RADIUS, pal=poc['pal'], views=views)
+    check_shared(doc, poc, kobi_view)
     doc_s = json.dumps(doc, separators=(',', ':'))
     fix_s = json.dumps(dict(schema=1, note='made by tools/build-peak.py with site/data/peak.json; tolerance half a point',
                             tol=0.5, points=fix_pts, taps=fix_taps), indent=1)
-    layer_s = json.dumps(dict(view=json.load(open(os.path.join(KOBI_SRC, 'peak-kobi.json')))['view']), separators=(',', ':'))
+    layer_s = json.dumps(dict(view=kobi_view), separators=(',', ':'))
+    size, gz = len(doc_s.encode()), len(__import__('gzip').compress(doc_s.encode(), 9))
+    if size > CEIL_RAW or gz > CEIL_GZ:
+        sys.exit('peak.json: %d KB raw, %d KB gzip, over %d / %d KB' % (size // 1024, gz // 1024, CEIL_RAW // 1024, CEIL_GZ // 1024))
     if check:
         bad = [f for f, want in ((OUT, doc_s), (FIX, fix_s), (KOBI_LAYER, layer_s)) if not os.path.exists(f) or open(f).read() != want]
         bad += [dst for src, dst in copies if not os.path.exists(dst) or sha(dst) != sha(src)]

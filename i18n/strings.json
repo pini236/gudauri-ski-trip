@@ -26901,6 +26901,69 @@
     "ru",
     "ka"
    ]
+  },
+  "app.menu_meet_btn": {
+   "he": "מפגש",
+   "en": "Meetup",
+   "ru": "Встреча",
+   "ka": "შეხვედრა",
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_meet_btn_a11y": {
+   "he": "מפגש חדש",
+   "en": "New meetup",
+   "ru": "Новая встреча",
+   "ka": "ახალი შეხვედრა",
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_grp_no_meet": {
+   "he": {
+    "one": "חבר אחד · אין מפגש קרוב",
+    "two": "שני חברים · אין מפגש קרוב",
+    "other": "{n} חברים · אין מפגש קרוב"
+   },
+   "en": {
+    "one": "1 friend · no meetup yet",
+    "other": "{n} friends · no meetup yet"
+   },
+   "ru": {
+    "one": "{n} друг · встреч пока нет",
+    "few": "{n} друга · встреч пока нет",
+    "many": "{n} друзей · встреч пока нет",
+    "other": "{n} друга · встреч пока нет"
+   },
+   "ka": {
+    "one": "{n} მეგობარი · შეხვედრა არ არის",
+    "other": "{n} მეგობარი · შეხვედრა არ არის"
+   },
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.map_north_a11y": {
+   "he": "צפון למעלה",
+   "en": "North up",
+   "ru": "Север сверху",
+   "ka": "ჩრდილოეთი ზემოთ",
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

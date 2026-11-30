@@ -60,6 +60,7 @@ targets:
           - Fonts/plex_sans.ttf
           - Fonts/oswald.ttf
           - Fonts/noto_sans_georgian.ttf
+          - Fonts/heebo.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp
