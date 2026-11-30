@@ -11,14 +11,17 @@ struct Dock: View {
     let onRecord: () -> Void
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
-    @ScaledMetric(relativeTo: .body) private var tap: CGFloat = 48
+    @ScaledMetric(relativeTo: .body) private var scaledTap: CGFloat = 48
+    /// The touch targets grow with the text but stay a thumb, not a plate (at most 64).
+    private var tap: CGFloat { min(scaledTap, 64) }
 
     var body: some View {
         HStack(spacing: 8) {
             Button(action: onMenu) {
                 HStack(spacing: 8) {
                     Image(systemName: "square.grid.2x2").font(.system(size: 18, weight: .semibold))
-                    GudiText(S.appDockMenu, 16, 700).lineLimit(1).minimumScaleFactor(0.8)
+                    // the big sizes keep the grid icon (the label is the button's name for a screen reader and its long-press name)
+                    if !dts.isAccessibilitySize { GudiText(S.appDockMenu, 16, 700).lineLimit(1).minimumScaleFactor(0.8) }
                 }
                 .foregroundStyle(g.onInk)
                 .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: tap)

@@ -18,6 +18,8 @@ struct ShellView: View {
     @State private var contract: PeakContract?
     @State private var stageReady = false
     @State private var screen: CGSize = .zero
+    /// The dock's height as drawn (it grows with the text): the button column stands above it.
+    @State private var dockHeight: CGFloat = 64
     /// What the poll below reads from the stage (it is not observable: the live model draws on its own).
     @State private var away = false
     @State private var north = 0.0
@@ -99,12 +101,13 @@ struct ShellView: View {
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
                           kobiBack: swapper.kind == .picture && onKobi, onKobiBack: { Fx.shared.tick(0.3); swapper.stage?.backToFront() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(.trailing, 12).padding(.bottom, 84)
+                    .padding(.trailing, 12).padding(.bottom, dockHeight + 12)
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
                 Dock(runsCount: namedRuns, recording: isRecording,
                      onMenu: openMenu, onRuns: { model.go(.map()) }, onRecord: { model.go(.record) })
                     .padding(.horizontal, 12).padding(.bottom, 8)
+                    .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .transition(.opacity)
                     .accessibilitySortPriority(3)
