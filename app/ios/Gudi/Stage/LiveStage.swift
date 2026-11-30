@@ -523,6 +523,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
         let target = Framing.fitArea(line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
         let start = cam, turning = side != .keep
+        let tb = Framing.bounds(target, line, stride: 1, w: size.width, h: size.height, fov: fov)
+        chooseNote = "n \(line.count) size \(Int(size.width))x\(Int(size.height)) fov \(Int(fov)) dist \(Int(target.dist)) pitch \(String(format: "%.2f", target.pitch)) bounds \(tb.map { "\(Int($0.minX)),\(Int($0.minY))-\(Int($0.maxX)),\(Int($0.maxY))" } ?? "nil")"
         let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
         let veil = 1.0
         reveal = 0
