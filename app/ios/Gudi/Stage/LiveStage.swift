@@ -176,10 +176,9 @@ final class LiveStageModel: NSObject, MountainStage {
     var onTapAt: ((CGPoint) -> Void)?
     var onMoment: ((Double, Double, Double) -> Void)?
 
-    init?() {
-        guard let m = LiveMetal() else { return nil }
-        metal = m
-    }
+    private init(metal: LiveMetal) { self.metal = metal; super.init() }
+    /// nil where Metal is not there (the picture is then the only stage, condition 5).
+    static func make() -> LiveStageModel? { LiveMetal().map { LiveStageModel(metal: $0) } }
 
     var samples: Int { metal.samples }
 
@@ -327,7 +326,7 @@ struct LiveQAScreen: View {
             if let m = model { LiveStageView(model: m).ignoresSafeArea() } else { Color(red: 0.62, green: 0.72, blue: 0.85).ignoresSafeArea() }
         }
         .task {
-            guard let m = LiveStageModel() else { return }
+            guard let m = LiveStageModel.make() else { return }
             model = m
             await m.load(terrainURL: app.terrainURL)
             guard let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }),
