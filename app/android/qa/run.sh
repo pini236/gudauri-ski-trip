@@ -1615,7 +1615,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      waitlog "redesign" 15 || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      { for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ] && break; sleep 2; done; [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ]; } || fail "redesign: the reminder did not open the new design (the meetup bar and sheet)"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
@@ -2040,7 +2040,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      waitlog "redesign" 15 || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      { for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ] && break; sleep 2; done; [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ]; } || fail "redesign: the reminder did not open the new design (the meetup bar and sheet)"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
