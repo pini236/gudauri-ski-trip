@@ -54,7 +54,7 @@ struct OfficeButtons: View {
 /// StoreKit's product page for one App Store id, as a sheet. Its load result is ignored (the page shows its own state).
 struct StoreProductSheet: UIViewControllerRepresentable {
     let appID: String
-    let onDone: () -> Void
+    let onDone: @MainActor @Sendable () -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator(onDone: onDone) }
 
@@ -71,11 +71,11 @@ struct StoreProductSheet: UIViewControllerRepresentable {
     nonisolated static func loaded() -> (@Sendable (Bool, Error?) -> Void) { { _, _ in } }
 
     final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
-        let onDone: () -> Void
-        init(onDone: @escaping () -> Void) { self.onDone = onDone }
-        /// UIKit calls its delegate on the main thread; the closure here only flips the sheet's state.
+        let onDone: @MainActor @Sendable () -> Void
+        init(onDone: @escaping @MainActor @Sendable () -> Void) { self.onDone = onDone }
         nonisolated func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
-            MainActor.assumeIsolated { onDone() }
+            let done = onDone
+            Task { @MainActor in done() }
         }
     }
 }
