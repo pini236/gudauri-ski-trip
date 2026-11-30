@@ -25,11 +25,15 @@ final class StagePictures: @unchecked Sendable {
         if let i = peek(file) { return i }
         let img = await Task.detached(priority: .userInitiated) { Self.url(file).flatMap(Self.decode) }.value
         guard let img else { return nil }
+        keep(file, img)
+        return img
+    }
+
+    private func keep(_ file: String, _ img: CGImage) {
         lock.lock(); defer { lock.unlock() }
         kept.removeAll { $0.file == file }
         kept.append((file, img))
         while kept.count > 2 { kept.removeFirst() }
-        return img
     }
 
     func release() { lock.lock(); kept.removeAll(); lock.unlock() }
