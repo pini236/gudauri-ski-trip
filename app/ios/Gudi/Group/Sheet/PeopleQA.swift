@@ -1,4 +1,6 @@
 import SwiftUI
+import GudiData
+import GudiDomain
 
 #if DEBUG
 /// The people part's QA screen (qaRoute `people:<group>:<tab>`, `app/ios/qa/shots/people.txt`): the group sheet over a
@@ -15,6 +17,46 @@ struct PeopleQAScreen: View {
         }
     }
 }
+
+/// The lifts' QA screens (`people-lifts:<fresh|none>`, `people-lift:<fresh|none>`, `people-station`): the real lifts and runs,
+/// a made-up report (the first lifts open, one closed for wind) or none.
+struct PeopleLiftsQAScreen: View {
+    let kind: String
+    let arg: String
+    @Environment(AppModel.self) private var model
+    @Environment(\.ski) private var ski
+    @State private var forMe = false
+
+    var body: some View {
+        let g = GudiColors(night: ski.colors.dark)
+        let lifts = LiftRules.board(model.runs?.lifts ?? [])
+        let status = arg == "fresh" ? Self.report(lifts) : nil
+        ZStack(alignment: .bottom) {
+            ski.colors.snow.ignoresSafeArea()
+            Group {
+                if kind == "lifts" { LiftsSheetView(lifts: lifts, status: status, rise: { Int($0.rise ?? "") }, forMe: $forMe) }
+                else if kind == "lift", let l = lifts.first {
+                    let runs = (model.runs?.pistes ?? []).filter { $0.fromLifts.contains(l.name) }.map { LiftRunItem(key: $0.key, title: $0.name, color: .gray) }
+                    LiftPanelView(l: l, status: status, heights: nil, rise: Int(l.rise ?? ""), runs: runs, onMeet: {})
+                } else if let l = lifts.first {
+                    let rows = (model.runs?.pistes ?? []).filter { $0.fromLifts.contains(l.name) }.prefix(5).map { StationRunRow(key: $0.key, title: $0.name, color: .gray, detail: Fmt.length(Int($0.len))) }
+                    StationSheetView(lift: l.name, height: 2400, runs: Array(rows))
+                }
+            }
+            .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(g.paper).ignoresSafeArea(edges: .bottom))
+            .gudiColors(night: ski.colors.dark)
+        }
+    }
+
+    static func report(_ lifts: [Lift]) -> LiftStatus {
+        var m: [String: Any] = [:]
+        for (i, l) in lifts.enumerated() { m[l.name] = i == 1 ? ["open": false, "reason": "wind"] : ["open": i != 2] }
+        let iso = ISO8601DateFormatter().string(from: Date())
+        let data = (try? JSONSerialization.data(withJSONObject: ["updated": iso, "lifts": m])) ?? Data()
+        return LiftStatus(names: lifts.map(\.name), report: Report.parse(data), now: Int64(Date().timeIntervalSince1970 * 1000))
+    }
+}
 #else
+struct PeopleLiftsQAScreen: View { let kind: String; let arg: String; var body: some View { EmptyView() } }
 struct PeopleQAScreen: View { let arg: String; var body: some View { EmptyView() } }
 #endif

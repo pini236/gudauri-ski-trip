@@ -20,6 +20,9 @@ enum QARoutes {
         case "people-join": Invitation(code: arg)
         case "people-invite": InviteView(groupId: arg)
         case "people-me": MeView()
+        case "people-lifts": PeopleLiftsQAScreen(kind: "lifts", arg: arg)
+        case "people-lift": PeopleLiftsQAScreen(kind: "lift", arg: arg)
+        case "people-station": PeopleLiftsQAScreen(kind: "station", arg: arg)
         case "people-signin": SignInPanel(onDone: {})
         default: EmptyView()
         }

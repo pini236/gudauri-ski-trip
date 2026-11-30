@@ -17,3 +17,8 @@ people-signin-he he day 0 people-signin+group=none
 people-me-account-he he day 0 people-me+group=two
 people-me-account-en-night en night 0 people-me+group=two
 people-me-guest-he he day 0 people-me+group=member
+people-lifts-fresh-he he day 0 people-lifts:fresh
+people-lifts-none-en-night en night 0 people-lifts:none
+people-lift-fresh-he he day 0 people-lift:fresh
+people-lift-none-ru ru day 0 people-lift:none
+people-station-he he day 0 people-station
