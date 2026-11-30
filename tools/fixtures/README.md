@@ -11,3 +11,10 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 |---|---|---|
 | `peak-projection.json` | painted-mountain projection, visibility, pick cases | `PeakContractTest`, `StageTest` (Android); `PeakContractTests` (iOS) |
 | `peak-light.json` | which picture shows, by the sun | `PeakLightTest` (Android); `PeakLightTests` (iOS) |
+| `keep-rules.json` | P.23 keep rule (real descent, fresh day); `min_drop_m` equals `dayrec-params.json` | `KeepRulesTest` (Android); `KeepRulesTests` (iOS) |
+| `day-title.json` | day top-bar title tiers | `DayTitleRulesTest`; `DayTitleRulesTests` |
+| `hint-timing.json` | hint ring follows the clock | `HintTimingTest`; `HintTimingTests` |
+| `my-days.json` | my days: framing, strip, cells, bars, wedge, tag, sums, big-text rows | `MyDaysRulesTest`; `MyDaysRulesTests` |
+| `trip-colours.json` | the trip's colours and which days are the trip | `DayListTest`; `TripColoursTests` |
+| `records.json` | records against yourself matched to saved days | `RecordsTest`; `RecordsTests` |
+| `story-rules.json` | day story player, share buttons, card size | `StoryRulesTest`, `ShareCardSizeTest`; `StoryRulesTests` |
