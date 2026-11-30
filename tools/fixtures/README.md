@@ -26,4 +26,5 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `records.json` | records against yourself matched to saved days | `RecordsTest`; `RecordsTests` |
 | `story-rules.json` | day story player, share buttons, card size | `StoryRulesTest`, `ShareCardSizeTest`; `StoryRulesTests` |
 | `live-rules.json` | live stage: light by sun altitude (seven keys), camera limits, Kobi side sign, side choice, the picture/live swap, texture budget (written by `tools/build-live-fixture.py`) | `LiveRulesFixtureTest` (Android); `LiveRulesTests` (iOS) |
+| `meet-flag.json` | the meeting flag on the mountain (today in Gudauri, an hour after, one per station) | `MeetFlagsTest` (Android); `MeetFlagsTests` (iOS) |
 | `people-rules.json` | people rules: avatar colour index, initial, what me opens, opening tab, places, circles, pasted code | `PeopleRulesFixtureTest` (Android); `PeopleRulesTests` (iOS) |
