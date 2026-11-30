@@ -309,7 +309,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 30.11.2026: **iOS I4 (Sonnet): shelf v2, runs button, run card and from-the-station sheet written in `Gudi/Runs/` on `claude/ios-i4` (not merged; compiled and 15 shots rendered green, run 46526630787).**
+- 30.11.2026: **iOS I4 (Sonnet): shelf v2, runs button, run card and from-the-station sheet written in `Gudi/Runs/` on `claude/ios-i4` (not merged; compiled and green, manual shots=runs run 46534769681 on 615b3da; 1 of 15 shots came out blank (capture flake)).**
   Rules added: `CardNav` (axis lock, neighbour, dots). Open: opening flight animation, conditions block (I5), ride film, packaged thumbs (crop from the hero picture for now).
 - 30.11.2026: **Manager: iPhone I2b merged to `main` (`d71f4862`); stage part I2 is whole; iPhone implementation 7.5 of 19 units = 39%.** Next: the reviewer's batched look at stage, live and shell shots; I3 session 2 wires `StageSwapper`; parts I4, I5, I6, I8 can start in parallel.
 - 30.11.2026: **iOS I2b (Sonnet): live Metal stage (terrain, sky and seven lights, ring with relief, band, front seam and cast shadow, camera and gestures, 1 s turn, selection moment, runs and lifts overlay, names, village dots, `StageSwapper`) merged to `main`.** Gate: manual `shots=live` run 46506683259 (app tests, ten live shots) green on `248706c6` (the last commit is the report only). Differences: runs and lifts are an overlay (ridges do not hide them); the model's shadow band is not ported; 30 fps, the ring shadow on a phone and `takeSnapshot` wiring (the shell does that) are open. Report `docs/handoff/2026-11-30-ios-i2b/REPORT.md`.
