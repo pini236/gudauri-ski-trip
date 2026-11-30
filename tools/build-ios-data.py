@@ -6,6 +6,7 @@ Default out-dir: app/ios/Gudi/Resources/Data (git-ignored, made at build time, l
 The iPhone's own copy of tools/build-app-data.py (docs/ARCHITECTURE.md, review of 21.10.2026: Android's tool stays
 as it is). trip.json (the group's flight and names) is never copied: see docs/USERS.md.
 """
+import hashlib
 import json
 import shutil
 import zlib
@@ -29,6 +30,43 @@ def descent_profiles():
             data, _ = json.JSONDecoder().raw_decode(text[text.index(marker) + len(marker):])
             return [{**{k: p[k] for k in ("key", "color", "len", "top", "bot", "step", "h")}, "lift": p.get("lift", "")} for p in data]
     raise SystemExit("no PROFILES in site/games/descent")
+
+
+# The painted mountain (iPhone redesign, part I1a; architect, docs/ARCHITECTURE.md, Gate 0 (b)): the contract
+# `site/data/peak.json` (schema 1, never peak-poc.json) and the packaged picture set and live textures, the very files
+# Android packs (its assets/redesign, the one copy of the painter's output; the front view's sha256 in peak.json says
+# they are the right ones). WebP is decoded by ImageIO. Sizes are gated so the app does not grow past the architect's number.
+ANDROID_PEAK = ROOT / "app/android/app/src/main/assets/redesign"
+PICTURES_MAX = int(1.2 * 1024 * 1024)   # the seven hero pictures packed
+ADDITION_MAX = 4 * 1024 * 1024          # the whole addition (peak.json, pictures, near set, live textures)
+
+
+def peak_data(out):
+    peak = json.loads((SITE / "data/peak.json").read_text(encoding="utf-8"))
+    if peak.get("schema") != 1:
+        raise SystemExit(f"peak.json: schema {peak.get('schema')}, this build reads 1")
+    shutil.copyfile(SITE / "data/peak.json", out / "peak.json")
+    total = (SITE / "data/peak.json").stat().st_size
+    base = out / "peak"
+    for sub in ("img", "live"):
+        (base / sub).mkdir(parents=True, exist_ok=True)
+        for f in sorted((ANDROID_PEAK / sub).glob("*")):
+            shutil.copyfile(f, base / sub / f.name)
+            total += f.stat().st_size
+    front = next(v for v in peak["views"] if v["id"] == "front")
+    pics = 0
+    for im in front["images"]:
+        f = base / "img" / im["file"]
+        if not f.exists():
+            raise SystemExit(f"peak: {im['file']} is in peak.json but not packaged")
+        if f.stat().st_size != im["bytes"] or hashlib.sha256(f.read_bytes()).hexdigest() != im["sha256"]:
+            raise SystemExit(f"peak: {im['file']} differs from peak.json (bytes or sha256): run tools/build-peak.py")
+        pics += im["bytes"]
+    if pics > PICTURES_MAX:
+        raise SystemExit(f"peak: the pictures are {pics} bytes, over {PICTURES_MAX}")
+    if total > ADDITION_MAX:
+        raise SystemExit(f"peak: the addition is {total} bytes, over {ADDITION_MAX}")
+    print(f"peak: pictures {pics // 1024} KB, addition {total // 1024} KB")
 
 
 def main():
@@ -59,6 +97,7 @@ def main():
     (out / "thumbs").mkdir(exist_ok=True)
     for img in sorted((SITE / "games/thumbs").glob("*.webp")):
         shutil.copyfile(img, out / "thumbs" / img.name)
+    peak_data(out)
     print(f"copied {len(FILES)} files and {len(panos)} views to {out}")
 
 
