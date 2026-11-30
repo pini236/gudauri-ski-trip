@@ -268,7 +268,10 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
 
         // the top: back, "your day", the date and the hours, and "example" for the sample day (board L06)
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(44.dp)
+        // a recording with no descents ends in its own sheet, which draws its own top (the X and the example tag): this bar stays
+        // away there, or the two stack and the tag covers the start of the date (the design reviewer's X7, 30.11.2026)
+        val endSheet = !live && loaded != null && noRuns
+        if (!endSheet) Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(44.dp)
             .shadow(10.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(22.dp))
             .clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

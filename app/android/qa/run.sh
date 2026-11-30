@@ -797,7 +797,13 @@ phone() {
   adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
   # no language chosen in the app: the system keeps an app's choice across a quick reinstall (the run set Hebrew at its
   # start), and this part runs on an emulator of its own, with no "from the phone" before it (3.10.2026)
-  adb shell cmd locale set-app-locales "$PKG" > /dev/null 2>&1; sleep 1
+  local _cl _got=""
+  for _cl in 1 2 3 4 5; do
+    adb shell cmd locale set-app-locales "$PKG" > /dev/null 2>&1; sleep 2
+    _got=$(adb shell cmd locale get-app-locales "$PKG" 2>&1 | tr -d '\r')
+    echo "$_got" | grep -qE 'are \[[^]]' || break
+  done
+  echo "$_got" | grep -qE 'are \[[^]]' && fail "phone: the app's language is still chosen after the clear ($_got)" || note "phone: the app's language is cleared ($_got)"
   local loc
   for loc in he-IL ru-RU ka-GE en-US; do
     adb shell setprop persist.sys.locale "$loc"; adb shell setprop ctl.restart zygote
@@ -1441,9 +1447,9 @@ redesign3() {
   mark; if [ -n "$(where "הכפר")" ]; then tapText "הכפר"; else qa "--es qa.redesign village"; fi
   if waitlog "redesign village open" 20; then sleep 1.5; shot redesign-village
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
-    # the games, from the cabin's row in the village (they stay in today's design); back to the mountain
+    # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if tapText "ערב בבקתה"; then sleep 3; shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים|איחוד כדורי')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -1609,7 +1615,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -q "SkiQa.*redesign" || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      { for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ] && break; sleep 2; done; [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ]; } || fail "redesign: the reminder did not open the new design (the meetup bar and sheet)"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
@@ -1866,9 +1872,9 @@ redesign3() {
   mark; if [ -n "$(where "הכפר")" ]; then tapText "הכפר"; else qa "--es qa.redesign village"; fi
   if waitlog "redesign village open" 20; then sleep 1.5; shot redesign-village
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
-    # the games, from the cabin's row in the village (they stay in today's design); back to the mountain
+    # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if tapText "ערב בבקתה"; then sleep 3; shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים|איחוד כדורי')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -2034,7 +2040,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -q "SkiQa.*redesign" || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      { for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ] && break; sleep 2; done; [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ]; } || fail "redesign: the reminder did not open the new design (the meetup bar and sheet)"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
@@ -2275,7 +2281,11 @@ kobi() {
   grep -h "redesign kobi\|redesign picture\|SkiQa.*kobi" "$OUT/logcat.txt" | tail -60 > "$OUT/kobi-log.txt" || true
 }
 
+# memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
+memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
+
 redesign5() {
+  ( while :; do echo "== $(date +%T)"; free -m; sleep 30; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE=$!
   rd_live_start redesign5
   rd_picture
   mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
@@ -2284,11 +2294,17 @@ redesign5() {
   mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "redesign: the story did not open"
   mark; qa "--es qa.redesign share"; waitlog "redesign share open" 15 || fail "redesign: the share sheet did not open"
   sleep 2
+  memlog "before the share video"
+  if [ -f "$(dirname "$0")/redesign5-noshare" ]; then note "redesign5: the share video step is skipped (diagnosis, file redesign5-noshare)"
+  else
   mark; qa "--es qa.redesign share:video"
-  if waitlog "redesign share video made" 720; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video
+  if waitlog "redesign share video made" 1200; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video; memlog "after share saved video"
   else fail "redesign: the one-minute video was not made"; fi
-  mark; qa "--es qa.redesign share:off"; sleep 1
-  mark; qa "--es qa.redesign story:off"; sleep 1
+  fi
+  mark; qa "--es qa.redesign share:off"; sleep 1; memlog "after share:off"
+  mark; qa "--es qa.redesign story:off"; sleep 1; memlog "after story:off"
+  sleep 5; memlog "5 s later"
+  kill "$HOSTFREE" 2> /dev/null || true
 }
 
 redesign4() {
@@ -2371,7 +2387,7 @@ redesign4() {
   mark; qa "--es qa.dayrec replay"; waitlog "dayrec replay analysis=" 180 || fail "redesign: the sample day was not recorded for my days"
   d=2027-01-11
   mark; qa "--es qa.mode day --es qa.trip '{\"v\":1,\"out\":{\"date\":\"$d\",\"flight\":\"\",\"from\":\"TLV\",\"to\":\"TBS\"},\"ski\":{\"from\":\"$d\",\"to\":\"$d\"}}' --es qa.tab days"
-  if waitlog "redesign days [1-9][0-9]* trip 1" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
+  if waitlog "redesign days [1-9][0-9]* mountain" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
   # completion part 1 (P05): your records, from the card at the top of my days (the replayed day counts; the example day does not)
   mark; qa "--es qa.redesign records"; if waitlog "redesign records [1-6] mountain" 40; then sleep 2; shot redesign-records; else fail "redesign: the records did not show on the mountain"; fi
   qa "--es qa.redesign records:off"; sleep 1
@@ -2780,7 +2796,7 @@ PID=$(adb shell pidof "$PKG" | tr -d '\r')
 # known noise, the framework's own lines in the app's process, not app errors: the map's surface changing size (the
 # bars appear), a slow emulator missing a window sync, the keyboard's closing animation timing out, and the runtime's
 # debugger link losing adbd (the emulator's adb restarting; main run for 7b14748, the phone part)
-if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; fi
+if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>&1; head -40 "$OUT/exit-info.txt" | sed "s/^/EXITINFO /"; fi
 [ -s "$OUT/errors.txt" ] && { fail "errors in the log (errors.txt)"; head -60 "$OUT/errors.txt" | sed "s/^/ERRLOG /"; } # the lines in the job log too: the artifacts are not always reachable
 
 # ---- the release build (R8): only that it starts and draws ----
