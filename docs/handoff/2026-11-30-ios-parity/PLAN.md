@@ -40,6 +40,13 @@ Games are **out** of this plan (decision 91 item 23, after the App Store upload)
 
 G0 first (architect, boards and Pini answers can run in parallel with the docs fix). Then I1, I2 in sequence; I3 after I2; **I4, I5, I6, I8 can run in parallel after I3** (different folders, the manager registers each area in the STATUS table); I7 when Pini approves; I9 after I8; I10 after all screens; I11 last. Design reviewer checks every part (`design/redesign/REVIEW.md`).
 
+## Merge gate for iOS parts (architect, 30.11.2026, Mac pool saturated)
+
+- A branch push or PR runs Linux GudiCore tests plus a compile-only Mac build; the full app tests and screenshots run on `main` and on a manual run: `gh workflow run ios.yml -f shots=<list names> --ref <branch>`.
+- An iOS part merges only after a manual run on its branch head is green with the app tests and that part's shot lists (plus `core`); the run id goes in the merge note.
+- Rules-only parts (R1, R2 pattern) gate on the Linux GudiCore job alone; they never need a Mac run.
+- A red `main` iOS run is fixed before the next iOS merge. The pre-store full run is unchanged.
+
 ## Risks
 
 - Android is not phone-tested either (hints, run card, story, Kobi side P.17b still open): the iPhone targets the designed behaviour, not Android's current quirks. Treat the Metal live port as higher risk than its sizes suggest.
