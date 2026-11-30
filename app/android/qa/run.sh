@@ -2468,7 +2468,9 @@ redesign4() {
 store() {
   mkdir -p "$OUT/store"
   local k=0
-  sshot() { k=$((k + 1)); adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
+  # the sample day and its story are shot first (the app slows down after many scenes), the names keep the list order
+  sshot() { case "$1" in mountain) k=1;; run) k=2;; sunset) k=3;; night) k=4;; morning) k=5;; lifts) k=6;; trip) k=7;; day) k=8;; story) k=9;; *) k=0;; esac
+    adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
   adb shell wm size 1080x1920
   local W=1080 H=1920
   adb shell settings put global sysui_demo_allowed 1
@@ -2483,6 +2485,14 @@ store() {
   adb shell am force-stop "$PKG"; sleep 1
   mark; adb shell "am start -W -n $ACT --es qa.tab home --es qa.mode day --es qa.stats off --es qa.redesign open" > /dev/null
   waitlog "redesign ready" 75 || fail "store: the mountain did not open"
+  mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
+  mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "store: the day on the mountain did not open"
+  waitlog "redesign live day drawn .* day" 90 || fail "store: the day was not drawn on the mountain"
+  sleep 3; sshot day
+  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "store: the story did not open"
+  sleep 2; sshot story
+  mark; qa "--es qa.redesign story:off"; sleep 1
+  mark; qa "--es qa.tab home"; sleep 2
   mark; qa "--es qa.mode day --es qa.redesign live"; waitlog "redesign live open" 15
   waitlog "redesign live drawn" 60 || fail "store: the live model drew nothing"
   mark; qa "--es qa.redesign season:off"; waitlog "redesign season closed" 10
@@ -2498,12 +2508,6 @@ store() {
   mark; qa "--es qa.trip '$TRIP_HE'"; waitlog "trip set" 20
   mark; qa "--es qa.redesign trip"; waitlog "redesign trip open pass" 10 || fail "store: the trip pass did not open"; rd_settled; rd_drawn; sshot trip
   mark; qa "--es qa.redesign trip:off"; sleep 1
-  mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
-  mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "store: the day on the mountain did not open"
-  waitlog "redesign live day drawn .* day" 90 || fail "store: the day was not drawn on the mountain"
-  sleep 3; sshot day
-  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "store: the story did not open"
-  sleep 2; sshot story
   adb shell am broadcast -a com.android.systemui.demo -e command exit > /dev/null
   adb shell wm size reset
 }
