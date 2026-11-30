@@ -169,6 +169,7 @@ internal fun FoodScreen(
     val marks by produceState<VillageMarks?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { VillageMarks.parse(context.assets.open("redesign/village/village.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     }
+    LaunchedEffect(pic) { if (pic != null) io.github.pini236.skiapp.qa.Qa.log("redesign food village drawn") }
     val all = remember(view, places, scene) { foodItems(places, scene, view).orEmpty() }
     val village = all.filter { it.inVillage }
     var tab by remember { mutableStateOf(0) }

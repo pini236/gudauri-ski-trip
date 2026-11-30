@@ -1875,7 +1875,8 @@ redesign3() {
   else fail "redesign: the village did not open"; fi
   # P.27: the food screen with a movable mountain: peek, the mountain tab (live, framed), a pan above the sheet, the sheet to half, a place chosen
   mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"
-  sleep 1.5; shot redesign-food-peek
+  seen "redesign food village drawn" 40 || fail "redesign: the food screen's village picture did not load"
+  sleep 2; shot redesign-food-peek
   mark; tapText "~על ההר"; seen "redesign food framed" 40 || fail "redesign: the mountain tab did not frame its places"
   rd_settled; shot redesign-food-mountain
   mark; drag $((W / 2)) $((H * 3 / 10)) $((W / 4)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-panned
