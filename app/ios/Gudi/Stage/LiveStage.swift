@@ -170,6 +170,8 @@ final class LiveStageModel: NSObject, MountainStage {
     private(set) var drawn = false
     private var epoch: Int64 = Int64(Date().timeIntervalSince1970 * 1000)
     private var loading = false
+    /// Where loading is, for the QA screen (DEBUG): the screenshot then says what stalled.
+    var onNote: ((String) -> Void)?
 
     var onChoose: ((String?) -> Void)?
     var onTap: ((CGPoint) -> Void)?
@@ -186,26 +188,30 @@ final class LiveStageModel: NSObject, MountainStage {
 
     /// Reads the packaged data and builds the model off the main thread; the first light is set by the caller afterwards.
     func load(terrainURL: URL?) async {
-        guard !loading, let terrainURL,
-              let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }),
-              let d = try? LiveData.parse(dj), let ks = try? LiveLight.keys(json: dj) else { return }
+        guard !loading else { return }
+        guard let terrainURL else { onNote?("no terrain url"); return }
+        guard let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }) else { onNote?("no peak-live.json"); return }
+        guard let d = try? LiveData.parse(dj), let ks = try? LiveLight.keys(json: dj) else { onNote?("peak-live.json unreadable"); return }
         loading = true
+        onNote?("keys \(ks.count); terrain...")
         data = d; keys = ks
         let parsed = await Task.detached(priority: .userInitiated) { () -> (Terrain, TerrainMesh)? in
             guard let t = (try? Data(contentsOf: terrainURL)).flatMap({ try? Terrain.parse($0) }) else { return nil }
             return (t, TerrainMesh.build(t))
         }.value
-        guard let (t, mesh) = parsed else { loading = false; return }
+        guard let (t, mesh) = parsed else { loading = false; onNote?("terrain failed"); return }
         terrain = t
+        onNote?("mesh \(mesh.indices.count / 3) tris; textures...")
         metal.upload(mesh: mesh)
         for n in LiveAssets.textures {
             let im = await Task.detached(priority: .userInitiated) { LiveAssets.decode(n) }.value
-            if let im { metal.upload(im) }
+            if let im { metal.upload(im); onNote?("texture \(n) \(im.w)x\(im.h)") } else { onNote?("texture \(n) failed") }
         }
         // the opening view (A-034, the code's values): the camera's target on the ground, closer and steeper than the handoff's
         cam = Orbit(tx: Double(d.camTx), ty: t.elev(Double(d.camTx), Double(d.camTz)), tz: Double(d.camTz),
                     dist: Double(d.camDist * LiveCamera.openDist), yaw: Double(LiveCamera.openYaw), pitch: Double(LiveCamera.openPitchDeg) * .pi / 180)
         loading = false
+        onNote?("loaded")
         redraw()
     }
 
@@ -289,9 +295,10 @@ final class LiveStageModel: NSObject, MountainStage {
 extension LiveStageModel: @preconcurrency MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { redraw() }
     func draw(in view: MTKView) {
-        guard let f = frame(view) else { return }
+        guard let f = frame(view) else { onNote?("no frame yet (light or terrain)"); return }
         metal.draw(view, f)
         drawn = metal.ready
+        onNote?(drawn ? "drawn" : "drawn sky only")
     }
 }
 
@@ -322,13 +329,16 @@ struct LiveQAScreen: View {
     let light: String
     @Environment(AppModel.self) private var app
     @State private var model: LiveStageModel?
+    @State private var note = "start"
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             if let m = model { LiveStageView(model: m).ignoresSafeArea() } else { Color(red: 0.62, green: 0.72, blue: 0.85).ignoresSafeArea() }
+            Text(verbatim: note).font(.system(size: 11, design: .monospaced)).padding(4).background(.white.opacity(0.7)).padding(.bottom, 30)
         }
         .task {
             guard let m = LiveStageModel.make() else { return }
+            m.onNote = { note = $0 }
             model = m
             await m.load(terrainURL: app.terrainURL)
             guard let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }),
