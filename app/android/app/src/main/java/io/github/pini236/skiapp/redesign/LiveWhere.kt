@@ -186,9 +186,11 @@ internal fun KobiCompass(visible: Boolean, night: Boolean, onBack: () -> Unit) {
 
 /** The same compass where a run's sheet hides the column of buttons: at the height the handoff gives (510 of 844), at the screen's end. */
 @Composable
-internal fun BoxScope.KobiCompassFloating(visible: Boolean, night: Boolean, onBack: () -> Unit) {
+internal fun BoxScope.KobiCompassFloating(visible: Boolean, night: Boolean, cardTopDp: Float?, onBack: () -> Unit) {
     val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
-    Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = (h * 510f / 844f).dp)) { KobiCompass(visible, night, onBack) }
+    // a run card is up: the compass sits 12 dp above its top edge and follows its detents; closed: the designed place
+    val top = if (cardTopDp != null && cardTopDp > 0f) (cardTopDp - 12f - 44f).coerceAtLeast(120f) else h * 510f / 844f
+    Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = top.dp)) { KobiCompass(visible, night, onBack) }
 }
 
 /** OP1: the picture above, the live model below, in one glass of 44 wide; a tap on a cell only (no swipe, no gesture). */

@@ -2265,7 +2265,11 @@ kobi() {
   mark; adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1
   seen "redesign picture drawn" 20 || { qa "--es qa.redesign live"; sleep 1; qa "--es qa.redesign show:photo"; waitlog "redesign picture drawn" 40; }
   qa "--es qa.redesign season:off"; sleep 3; shot kobi-front-en
-  tapText "Kobi side" && { waitlog "redesign picture turned kobi" 20; sleep 2; shot kobi-turned-en; }
+  tapText "Kobi side" && { waitlog "redesign picture turned kobi" 20; sleep 2; shot kobi-turned-en
+    qa "--es qa.mode night"; sleep 4; shot kobi-turned-en-night; qa "--es qa.mode day"; sleep 2
+    # the card closed: the compass at the designed place
+    mark; qa "--es qa.redesign unpick"; waitlog "redesign live unpicked" 10; sleep 2; shot kobi-closed-en
+    qa "--es qa.mode night"; sleep 4; shot kobi-closed-en-night; qa "--es qa.mode day"; sleep 2; }
   mark; adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1
   sleep 2
   grep -h "redesign kobi\|redesign picture\|SkiQa.*kobi" "$OUT/logcat.txt" | tail -60 > "$OUT/kobi-log.txt" || true
