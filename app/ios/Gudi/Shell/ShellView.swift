@@ -14,6 +14,8 @@ struct ShellView: View {
     @State private var stage: PictureStageModel?
     @State private var frames: [String: CGRect] = [:]
     @State private var langSheet = false
+    @State private var where_: WhereAmI?
+    @Environment(\.openURL) private var openURL
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
@@ -43,6 +45,10 @@ struct ShellView: View {
                     FarCard(seen: far) { shell.far = nil }
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
+                } else if let w = where_, let words = whereWords(w.state, runs: model.runs ?? emptyRuns) {
+                    WhereBox(words: words) { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } }
+                        .padding(.horizontal, 12).padding(.top, 8)
+                        .transition(.opacity)
                 }
                 Spacer(minLength: 0)
                 if !shell.menuOpen {
@@ -54,6 +60,19 @@ struct ShellView: View {
             }
             .animation(.easeInOut(duration: 0.2), value: shell.far)
             .accessibilityHidden(false)
+
+            // the dot: only inside the model, never a marker stuck to the rim (A-064)
+            if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside, let st = stage, let p = st.toScreen(x: x, y: y, up: 0) {
+                Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
+                    .overlay(Circle().stroke(.white, lineWidth: 3))
+                    .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
+                    .position(p).allowsHitTesting(false).accessibilityHidden(true)
+            }
+            if !shell.menuOpen {
+                MapColumn(locateOn: where_?.on == true) { where_?.toggle(); Fx.shared.tick() }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.trailing, 12).padding(.bottom, 84)
+            }
 
             // first-run hints, once, when the mountain is quiet
             HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: frames,
@@ -74,6 +93,16 @@ struct ShellView: View {
                 .presentationBackground(g.surf)
                 .presentationBackgroundInteraction(.disabled)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+        }
+        .onChange(of: where_?.state) { _, st in
+            // outside the model: no dot, no camera move, only how far and which way (NM1); anything else clears the card
+            if case let .fixed(fix, x, y, _, _, _)? = st, fix == .outside {
+                let p = FarRules.latLon(x: x, y: y)
+                shell.far = ShellState.FarSeen(lat: p.lat, lon: p.lon, at: Date())
+            } else { shell.far = nil }
+        }
+        .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
+            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
         }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
         .task { await load() }
@@ -154,7 +183,13 @@ struct ShellView: View {
 
     // MARK: stage and QA
 
+    private var emptyRuns: RunsAndLifts { model.runs ?? (try! RunsAndLifts.decode(Data("{\"pistes\":[],\"lifts\":[]}".utf8))) }
+
     private func load() async {
+        if where_ == nil, let runs = model.runs, let url = model.terrainURL {
+            let t = await Task.detached { (try? Data(contentsOf: url)).flatMap { try? Terrain.parse($0) } }.value
+            if let t { where_ = WhereAmI(runs: runs, terrain: t) }
+        }
         guard stage == nil, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
               let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })

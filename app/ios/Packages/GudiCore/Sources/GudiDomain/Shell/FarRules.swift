@@ -47,6 +47,12 @@ public enum FarRules {
         return out
     }
 
+    /// The site's projection back to degrees (the inverse of `Geo.x` and `Geo.y`: origin 42.51, 44.495, metres east and south).
+    public static func latLon(x: Double, y: Double) -> (lat: Double, lon: Double) {
+        let lat0 = 42.51, lon0 = 44.495
+        return (lat0 - y / 111_320, lon0 + x / (111_320 * cos(lat0 * .pi / 180)))
+    }
+
     /// The card stays this long (ms) unless a touch closes it sooner.
     public static let cardMs = 6000
 }

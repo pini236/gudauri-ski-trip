@@ -48,4 +48,12 @@ final class ShellRulesTests: XCTestCase {
         XCTAssertFalse(HintRules.ready(drawn: true, quietView: true, sheetOpen: true, recording: false, fromLink: false))
         XCTAssertFalse(HintRules.ready(drawn: true, quietView: true, sheetOpen: false, recording: false, fromLink: true))
     }
+
+    func testProjectionInverse() {
+        let p = FarRules.latLon(x: 0, y: 0)
+        XCTAssertEqual(p.lat, 42.51, accuracy: 1e-9)
+        XCTAssertEqual(p.lon, 44.495, accuracy: 1e-9)
+        // 1,113.2 m south is 0.01 degrees of latitude
+        XCTAssertEqual(FarRules.latLon(x: 0, y: 1113.2).lat, 42.50, accuracy: 1e-6)
+    }
 }
