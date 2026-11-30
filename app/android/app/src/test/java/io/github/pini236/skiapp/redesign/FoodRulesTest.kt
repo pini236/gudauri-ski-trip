@@ -70,6 +70,13 @@ class FoodRulesTest {
         assertTrue(!FoodMap.pinShown(100f, 1150f, 1000f, 150f, 1200f, 40f, 30f))  // cut by the sheet
     }
 
+    @Test fun theMeetPillNeedsAGroupAndAFlow() {
+        assertTrue(FoodMap.meetPillShown(1, true))
+        assertTrue(FoodMap.meetPillShown(3, true))
+        assertTrue(!FoodMap.meetPillShown(0, true))    // a guest, or no group
+        assertTrue(!FoodMap.meetPillShown(2, false))   // no meetup flow to open
+    }
+
     @Test fun byDistanceSortsNearestFirst() {
         val p = Places.parse(json)!!
         val r = FoodRules.items(p, listOf(lift()), { false }, { 0f })

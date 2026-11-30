@@ -86,6 +86,9 @@ internal object FoodMap {
         dx * dx + dy * dy
     }
 
+    /** P.28: the "+ מפגש" pill on the group tile: only with a group of mine (a meetup belongs to a group) and a meetup flow to open. */
+    fun meetPillShown(groups: Int, canMeet: Boolean) = groups > 0 && canMeet
+
     /** The painted village's split (FD): a place is in the village when the picture draws it inside its frame. */
     fun inPicture(view: PeakData.View?, p: Place): Boolean {
         val pr = view?.proj ?: return false

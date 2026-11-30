@@ -172,7 +172,7 @@ internal fun BoxScope.MenuSheet(
         val tiles = buildList<MTile> {
             add(MTile(Icons.map, stringResource(R.string.app_skipass_title), passLine, null, actions.onSkipass))
             add(MTile(Icons.people, stringResource(R.string.app_grp_title), groupLine, "group", { if (g == null && around?.people != null) groupWaiting = true else actions.onGroup(g) }, busy = groupWaiting,
-                end = if (!g.isNullOrEmpty() && actions.onMeet != null) ({ MeetPill(k, haptics, actions.onMeet) }) else null))
+                end = if (FoodMap.meetPillShown(g?.size ?: 0, actions.onMeet != null)) ({ MeetPill(k, haptics, actions.onMeet!!) }) else null))
             if (actions.onFood != null && food > 0) add(MTile(Icons.pin, stringResource(R.string.app_vill_food),
                 pluralStringResource(R.plurals.app_menu_food_n, food, food.toString()), null, actions.onFood))
             actions.onGames?.let { go -> add(MTile(Icons.trophy, stringResource(R.string.app_cabin_title),

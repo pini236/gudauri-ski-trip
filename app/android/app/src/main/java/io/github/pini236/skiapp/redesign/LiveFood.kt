@@ -182,6 +182,10 @@ internal fun FoodScreen(
     val ticketSel = sel == TICKETS
     androidx.activity.compose.BackHandler { if (sel != null) sel = null else onBack() }
     val dens = LocalDensity.current
+    // the village's live layer (roads, buildings, names) over the painted picture, as the village screen draws it
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val unitM = stringResource(R.string.common_unit_m, "\u0000")
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
     val reduced = remember { io.github.pini236.skiapp.ui.Motion.reduced(context) }
     // the sheet: peek or half (the user's), the card height while a place is chosen; dragged by its head
     var base by remember { mutableStateOf(FoodMap.PEEK_DP) }
@@ -237,6 +241,7 @@ internal fun FoodScreen(
             val v = view
             if (v != null) Canvas(Modifier.fillMaxWidth().height(with(dens) { (v.h * kk).toDp() })) {
                 pic?.let { drawImage(it, dstOffset = androidx.compose.ui.unit.IntOffset(xOff.toInt(), 0), dstSize = androidx.compose.ui.unit.IntSize((v.w * kk).toInt(), (v.h * kk).toInt())) }
+                if (data != null && light != null) layer(data, v, Place(kk, xOff, 0f), 1f, light, night, 1f, null, 0f, 0f, 0f, near = true, closeUp = true, measurer, unitM, nf)
             }
             // the ticket office and the parking (village.json, from the buildings) with the places, one spread so none sits on another
             val extra = marks?.pins?.filter { it.kind == "tickets" || it.kind == "parking" }.orEmpty()
