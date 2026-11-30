@@ -1,9 +1,13 @@
-# I2b report (slice 2), branch `claude/ios-i2b`, not merged
+# I2b report, branch `claude/ios-i2b`, not merged
 
-Done (compile green, manual `shots=live` run 46497537102 green on head `cd1105a`, app tests green):
-- Metal terrain, sky, far horizon at seven lights + night (slice 1); pure rules, fixture, Android test-only change.
-- Gestures (pan, pinch, rotate via `Moves`), tap picks the nearest run (28 pt), 1 s turn between sides (+3.5 deg pitch at middle), selection moment (veil .42/.62, light down the run 600 ms, camera 600 ms from 300 ms), side choice by seen share.
-- Runs and lifts drawn as a projected SwiftUI overlay (Scene3D draped lines), not in the shader: they are NOT hidden behind ridges.
-- QA shots `live-run`, `live-run-night` added. The chosen-run shot framing looks too close and the run is not clearly different from the rest: needs a look/fix (Framing box or timing of the shot).
+Built (compile green; the manual gate run is named at the bottom):
+- Metal terrain, sky, far horizon at the seven lights + night; pure rules, fixture, Android test-only change (slice 1).
+- Gestures (pan, pinch, rotate via `Moves`), tap picks the nearest run, 1 s turn between sides (+3.5 deg pitch), selection moment (veil .42/.62, light down the run 600 ms, camera 600 ms from 300 ms), side by seen share.
+- Chosen run stands out: the rest of the lines step back to 45% under the veil.
+- The far ground: `GudiDomain/Stage/LiveRing.swift` (grids, mesh, bend, cast shadow, tests), zlib in the app (`LiveRingFiles`), ring shader, relief map, band texture, front seam in the terrain shader, model mesh bent to the ring.
+- Names: `overlay(labels:)` returns places and ridge visibility (the four peaks and the village); the layers above (I2a-2/I3) draw them. Village lit dots drawn by the overlay.
+- `StageSwapper.swift`: the swap path from `StageSwap.plan` (snapshot, free, build, wait for drawn, fade), for the shell to own.
 
-Not done: ring + seam band (ring.json, ringrelief, ringband), names, village, StageSwap wiring in LiveStage (release() exists), shader drape (occlusion), 30 fps unmeasured, Kobi side shot not re-checked.
+Differences from Android, on purpose: runs and lifts are a projected SwiftUI overlay (not drawn in the shader, so a ridge does not hide a line); opening camera uses the code values 0.82 / 30 deg; no `modelBand` shadow (the model keeps its own shadow near the edge); the band's grey planes are read through ImageIO in device RGB (a grey-gamma shift is possible: check the seam in the shots).
+Unmeasured/unverified: 30 fps on an iPhone 11 class device; the ring shadow's 150 ms budget on a phone; the snapshot of `StageSwapper` (nothing wires `takeSnapshot` yet, that is the shell's).
+Not here: the shell (dock, pill, hints), picture details.
