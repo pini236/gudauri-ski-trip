@@ -12,6 +12,17 @@ final class StringsTests: XCTestCase {
         return s
     }
 
+    /// I2a-2 (content G0.5): the ten `poc.*` texts of the painted mountain are packed for the iPhone, not skipped.
+    func testPocTextsAreNotSkippedByThePacker() throws {
+        let packer = try String(contentsOf: Repo.root.appendingPathComponent("tools/build-ios-strings.py"), encoding: .utf8)
+        let skip = packer.split(separator: "\n").first { $0.hasPrefix("SKIP = ") }.map(String.init) ?? ""
+        XCTAssertFalse(skip.isEmpty)
+        XCTAssertFalse(skip.contains("poc"), "poc.* keys must be packed")
+        let raw = try JSONSerialization.jsonObject(with: Data(contentsOf: Repo.root.appendingPathComponent("i18n/strings.json"))) as! [String: Any]
+        let keys = (raw["strings"] as! [String: Any]).keys.filter { $0.hasPrefix("poc.") }
+        XCTAssertEqual(keys.count, 10)
+    }
+
     func testDecision47() {
         XCTAssertEqual(Lang.auto(["he-IL", "en-US"]), .he)
         XCTAssertEqual(Lang.auto(["iw"]), .he)

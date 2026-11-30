@@ -9,3 +9,14 @@ stage-night he day 0 stage:night
 stage-night-en en night 0 stage:night
 stage-run he day 0 stage:noon+run=Tatra_2
 stage-zoom he day 0 stage:noon+z=2
+# I2a-2: the selection moment (Tatra 2 has a close-up; Kudebi 1 stays in the far view), held at 300, 600 and 2000 ms
+stage-moment-300 he day 0 stage:noon+run=Tatra_2+ms=300
+stage-moment-600 he day 0 stage:noon+run=Tatra_2+ms=600
+stage-run-near-day he day 0 stage:noon+run=Tatra_2+ms=2000
+stage-run-far-day he day 0 stage:noon+run=Kudebi_1+ms=2000
+stage-run-near-night he night 0 stage:night+run=Tatra_2+ms=2000
+stage-run-far-night-en en night 0 stage:night+run=Kudebi_1+ms=2000
+stage-names-en en day 0 stage:morning
+stage-names-ru ru day 0 stage:sunset
+stage-names-ka ka day 0 stage:after
+stage-zoom-names he day 0 stage:noon+z=2

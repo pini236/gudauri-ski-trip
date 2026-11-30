@@ -11,34 +11,47 @@ struct StageRun {
 
 /// What `PictureStage` draws, a value copied out of the model so the canvas follows it.
 struct StageFrame {
-    var runs: [StageRun] = []
-    var lifts: [(wire: Path, ends: [CGPoint])] = []
-    var pictureW = 390.0, pictureH = 844.0
-    var place: PicturePlace
-    var z: Double
-    var night: Bool
-    var pal: StagePalette.Colors
-    var fade: Double
-    var image: CGImage?, previous: CGImage?
-    var chosen: String?
+    var far = StageLayerData(), near: StageLayerData?
+    var pictureW = 390.0, pictureH = 844.0, nearW = 390.0, nearH = 560.0
+    var hero: PicturePlace, zoom: PicturePlace
+    var zoomIn = 0.0
+    var fade = 1.0
+    var image: CGImage?, previous: CGImage?, nearImage: CGImage?
+    var farInput: StageLayerInput, nearInput: StageLayerInput
+    var touch: CGPoint?, ring = 1.0
 }
 
-/// The picture half of the `Stage` (the architect's Gate 0 (a), I2a-1): the hour's picture, then the lifts and the runs,
-/// at the fit of the handoff, with pan and pinch. The names, towers, cabins and the small real things wait for the contract
-/// to carry them (see docs/handoff/2026-11-30-ios-i2a1/REPORT.md). The live model does not exist yet; this one can be freed
-/// in a single call (`release()`).
+/// The text the stage puts over the picture, in screen points: the four names, the kilometre numbers and the sign of the chosen run.
+struct StageTexts {
+    struct Name { let text: String, sub: String?, x: Double, y: Double }
+    struct Km { let text: String, x: Double, y: Double }
+    struct Sign { let text: String, color: String, x: Double, y: Double }
+    var names: [Name] = [], nameAlpha = 1.0
+    var km: [Km] = [], kmAlpha = 0.0
+    var sign: Sign?, signAlpha = 0.0
+    var night = false, fit = 1.0
+}
+
+/// The picture half of the `Stage` (the architect's Gate 0 (a)): the hour's picture, then the small real things, the runs,
+/// the lifts with their towers, cabins and stations, and the four names, with pan and pinch; a chosen run gets the moment of
+/// K09 (the shade, the running light, the close-up) and its marking (K11). The live model does not exist yet (I2b); this one
+/// can be freed in a single call (`release()`).
 @MainActor
 @Observable
 final class PictureStageModel: MountainStage {
     let contract: PeakContract
     let view: PeakContract.View
     let runs: [StageRun]
-    let lifts: [(wire: Path, ends: [CGPoint])]
     let lights: [PeakLight.Light]
+    private let farData: StageLayerData
+    private let nearData: StageLayerData?
+    private let nearKeys: Set<String>
     private let day: StagePalette.Colors
     private let nightPal: StagePalette.Colors
     private let pictures = StagePictures()
     private let pictureW: Double, pictureH: Double
+    private let meta: [String: Piste]
+    private let slope: [StagePalette.RGB]
 
     var size: CGSize = .zero
     var z = 1.0
@@ -47,18 +60,33 @@ final class PictureStageModel: MountainStage {
     var chosen: String?
     var lightName: String
     var night: Bool
+    /// The light the lines and shadows follow: changes in the middle of the pictures' soft change (the designer's 10).
+    private(set) var layerLight: String
     private(set) var image: CGImage?
     private(set) var previous: CGImage?
+    private(set) var nearImage: CGImage?
     private(set) var fade = 1.0
     private(set) var drawn = false
     /// The height model's metres for `toScreen` and `framePoints`; nil until the terrain is parsed (then they say "nowhere").
     var elev: ((Double, Double) -> Double?)?
     var reduceMotion = false
+    /// The run sheet's height in points (Android's 236 until it is measured): the close-up and the lifted mountain stop above it.
+    var sheetHeight = StageMoment.sheetPt
+    private var terrain: Terrain?
     private var epoch: Int64
     private var mode: DayNight.Mode
     private var forced: String?
     private var lastPan = CGSize.zero
     private var lastPinch = 1.0
+    // the selection moment
+    private var marksFar: RunMarks?, marksNear: RunMarks?
+    private var momentMs = 0.0
+    private var again = false, closeHeld = false
+    private var leave = 1.0
+    private var momentTask: Task<Void, Never>?
+    private var ringTask: Task<Void, Never>?
+    private var touch: CGPoint?
+    private var ring = 1.0
 
     var onChoose: ((String?) -> Void)?
     var onTap: ((CGPoint) -> Void)?
@@ -67,34 +95,26 @@ final class PictureStageModel: MountainStage {
     var onTapAt: ((CGPoint) -> Void)?
     var onMoment: ((Double, Double, Double) -> Void)?
 
-    init?(contract: PeakContract, meta: [String: Piste], mode: DayNight.Mode = .auto, forcedLight: String? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
+    init?(contract: PeakContract, meta: [String: Piste], gondolas: Set<String> = [], mode: DayNight.Mode = .auto, forcedLight: String? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
         guard let v = contract.view("front"), let pal = StagePalette.read(contract.pal) else { return nil }
         day = pal.day; nightPal = pal.night
-        self.contract = contract; view = v
+        self.contract = contract; view = v; self.meta = meta
         pictureW = Double(v.width); pictureH = Double(v.height)
         cx = pictureW / 2; cy = pictureH / 2
         lights = PeakLight.lights(v)
         epoch = now; self.mode = mode; forced = forcedLight
         let first = forcedLight.flatMap { n in PeakLight.lights(v).first { $0.name == n } } ?? PeakLight.pick(PeakLight.lights(v), epochMs: now, mode: mode)
-        lightName = first.name; night = first.night
-        func path(_ lines: [[Double]]) -> Path {
-            var p = Path()
-            for l in lines where l.count >= 4 {
-                p.move(to: CGPoint(x: l[0], y: l[1]))
-                var i = 2
-                while i + 1 < l.count { p.addLine(to: CGPoint(x: l[i], y: l[i + 1])); i += 2 }
-            }
-            return p
-        }
+        lightName = first.name; night = first.night; layerLight = first.name
+        slope = SlopeColors.hex.map { StagePalette.RGB(hex: UInt32($0.dropFirst(), radix: 16) ?? 0) }
         // the colour, the kind and the lit lines come from the run's own data (the same keys as peak.json's runs)
-        runs = v.runs.map { r in
+        let built: [StageRun] = v.runs.map { r in
             let m = meta[r.key]
-            return StageRun(key: r.key, color: m?.color ?? "black", named: r.named, dashed: !r.named || m?.kind == "ski-way", lit: !(m?.lit.isEmpty ?? true), path: path(r.lines))
+            return StageRun(key: r.key, color: m?.color ?? "black", named: r.named, dashed: !r.named || m?.kind == "ski-way", lit: !(m?.lit.isEmpty ?? true), path: StageLayerBuild.path(r.lines))
         }
-        lifts = v.lifts.map { l in
-            let ends = l.wire.compactMap { w -> [CGPoint]? in w.count >= 4 ? [CGPoint(x: w[0], y: w[1]), CGPoint(x: w[w.count - 2], y: w[w.count - 1])] : nil }.flatMap { $0 }
-            return (path(l.wire), ends)
-        }
+        runs = built
+        farData = StageLayerBuild.far(v, runs: built, gondolas: gondolas)
+        nearData = StageLayerBuild.near(v, runs: built, gondolas: gondolas)
+        nearKeys = StageMoment.nearKeys(v)
     }
 
     // MARK: the picture
@@ -106,7 +126,7 @@ final class PictureStageModel: MountainStage {
         guard let f = file(light), let next = await pictures.get(f) else { drawn = true; return }
         let n = lights.first { $0.name == light }?.night ?? false
         if image == nil || reduceMotion {
-            image = next; previous = nil; fade = 1; lightName = light; night = n; drawn = true; return
+            image = next; previous = nil; fade = 1; lightName = light; layerLight = light; night = n; drawn = true; return
         }
         previous = image; image = next; fade = 0; lightName = light
         let steps = 20
@@ -114,9 +134,9 @@ final class PictureStageModel: MountainStage {
             try? await Task.sleep(nanoseconds: 30_000_000)
             fade = Double(i) / Double(steps)
             // the lines change their light in the middle of the change
-            if i == steps / 2 { night = n }
+            if i == steps / 2 { night = n; layerLight = light }
         }
-        previous = nil; night = n; drawn = true
+        previous = nil; night = n; layerLight = light; drawn = true
     }
 
     /// The light for now (by the sun, not the clock): changes only the name; `show` does the loading.
@@ -124,21 +144,139 @@ final class PictureStageModel: MountainStage {
         forced ?? PeakLight.pick(lights, epochMs: epoch, mode: mode).name
     }
 
-    func release() { pictures.release(); image = nil; previous = nil; drawn = false }
+    func release() { pictures.release(); image = nil; previous = nil; nearImage = nil; drawn = false }
 
+    /// The height model, for the marks of a chosen run and for `toScreen`.
+    func setTerrain(_ t: Terrain) {
+        terrain = t
+        elev = { x, y in t.elev(x, y) }
+    }
+
+    // MARK: places
+
+    /// The free view: pan and pinch.
     var place: PicturePlace {
         guard size.width > 0, size.height > 0 else { return PicturePlace(k: 1, x: 0, y: 0) }
         return StageGeo.free(w: size.width, h: size.height, pictureW: pictureW, pictureH: pictureH, z: z, cx: cx, cy: cy)
     }
-    var frame: StageFrame {
-        StageFrame(runs: runs, lifts: lifts, pictureW: pictureW, pictureH: pictureH, place: place, z: z, night: night, pal: night ? nightPal : day, fade: fade, image: image, previous: previous, chosen: chosen)
-    }
     private var fit: Double { StageGeo.fit(w: size.width, h: size.height, pictureW: pictureW, pictureH: pictureH) }
+    private var isNear: Bool { chosen.map { nearKeys.contains($0) } == true && marksNear != nil && nearData != nil }
+
+    private struct Geometry {
+        var hero: PicturePlace, zoom: PicturePlace
+        var zoomIn: Double, wf: Double
+        var frame: StageMoment.Frame, close: Double, leave: Double, near: Bool
+    }
+
+    private static func lerp(_ a: PicturePlace, _ b: PicturePlace, _ t: Double) -> PicturePlace {
+        PicturePlace(k: a.k + (b.k - a.k) * t, x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+    }
+
+    private func geometry() -> Geometry {
+        let free = place
+        guard chosen != nil, size.width > 0, let zv = view.zoom else {
+            return Geometry(hero: free, zoom: free, zoomIn: 0, wf: 1, frame: StageMoment.frame(ms: 0), close: 0, leave: 1, near: false)
+        }
+        let W = size.width, H = size.height
+        let fr = StageMoment.frame(ms: momentMs, again: again, reduced: reduceMotion)
+        let close = (closeHeld ? 1 : fr.close) * leave
+        let near = isNear
+        // the close-up: k = max(width / 390, (height - sheet + 12) / 560), at the top, centred on the chosen run's pieces
+        let kz = max(W / Double(zv.width), (H - sheetHeight + 12) / Double(zv.height))
+        let over = Double(zv.width) * kz - W
+        var zoom = PicturePlace(k: kz, x: (W - Double(zv.width) * kz) / 2, y: 0)
+        if over > 0, let m = marksNear {
+            var lo = Double.greatestFiniteMagnitude, hi = -Double.greatestFiniteMagnitude
+            for g in m.segs { for x in g.x { lo = min(lo, x); hi = max(hi, x) } }
+            zoom = PicturePlace(k: kz, x: -min(max((lo + hi) / 2 * kz - W / 2, 0), over), y: 0)
+        }
+        let whole = StageGeo.free(w: W, h: H, pictureW: pictureW, pictureH: pictureH, z: 1, cx: pictureW / 2, cy: pictureH / 2)
+        let target: PicturePlace
+        if near {
+            target = PicturePlace(k: zv.k * kz, x: zv.tx * kz + zoom.x, y: zv.ty * kz + zoom.y)
+        } else {
+            // a run without a close-up: the mountain rises until the run is above the sheet
+            var lift = 0.0
+            if let b = marksFar?.bounds() {
+                lift = min(max(whole.on(0, b.maxY).y - (H - sheetHeight - 12), 0), sheetHeight - 12)
+            }
+            target = PicturePlace(k: whole.k, x: whole.x, y: whole.y - lift)
+        }
+        let hero = Self.lerp(free, target, close)
+        let zoomIn = near ? min(max((close - 0.5) / 0.5, 0), 1) : 0
+        let zp = pow(z, -0.38)
+        let wf = (zp + (1 - zp) * close) * (near ? free.k / hero.k : 1)
+        return Geometry(hero: hero, zoom: zoom, zoomIn: zoomIn, wf: wf, frame: fr, close: close, leave: leave, near: near)
+    }
+
+    var frame: StageFrame {
+        let g = geometry()
+        let pal = night ? nightPal : day
+        let ms = reduceMotion ? StageMoment.momentMs : momentMs
+        var fi = StageLayerInput(pal: pal, slope: slope)
+        fi.a = 1 - g.zoomIn; fi.night = night; fi.light = layerLight; fi.pw = pow(z, -0.38); fi.wf = g.wf
+        fi.dm = chosen == nil ? 0 : g.frame.dim * g.leave; fi.lit = chosen == nil ? 0 : g.leave; fi.ms = ms
+        fi.key = chosen; fi.marks = marksFar; fi.closeUp = g.near
+        var ni = fi
+        ni.a = g.zoomIn; ni.pw = 1; ni.wf = 1; ni.marks = marksNear; ni.closeUp = true
+        return StageFrame(far: farData, near: nearData, pictureW: pictureW, pictureH: pictureH,
+                          nearW: Double(view.zoom?.width ?? 390), nearH: Double(view.zoom?.height ?? 560),
+                          hero: g.hero, zoom: g.zoom, zoomIn: g.zoomIn, fade: fade, image: image, previous: previous,
+                          nearImage: g.zoomIn > 0 ? nearImage : nil, farInput: fi, nearInput: ni, touch: touch, ring: ring)
+    }
+
+    // MARK: names, kilometres and the sign (A-018, A-025, A-028)
+
+    private static let numbers: NumberFormatter = { let f = NumberFormatter(); f.numberStyle = .decimal; return f }()
+
+    func texts() -> StageTexts {
+        var t = StageTexts()
+        guard size.width > 0 else { return t }
+        let g = geometry()
+        t.night = night; t.fit = fit
+        let normal = (1 - g.zoomIn) * (1 - (chosen == nil ? 0 : g.frame.dim * g.leave))
+        t.nameAlpha = normal
+        if normal > 0.01 {
+            let sc = fit
+            let laid = StageNames.layout(view.names, place: g.hero, pad: 2 * sc, measure: { n in
+                let a = StageLabelFont.width(n.t, size: 11.5 * sc, weight: 700)
+                let sub = n.sub.map { StageLabelFont.width(Self.height($0), size: 10.5 * sc, weight: 400) } ?? 0
+                return (max(a, sub), StageLabelFont.line(11.5 * sc) + (n.sub != nil ? StageLabelFont.line(10.5 * sc) : 0))
+            })
+            t.names = laid.map { p in
+                let n = view.names[p.index]
+                return StageTexts.Name(text: n.t, sub: n.sub.map(Self.height), x: p.x, y: p.y)
+            }
+        }
+        guard let k = chosen else { return t }
+        let marks = g.zoomIn > 0.5 ? marksNear : marksFar
+        let pl = g.zoomIn > 0.5 ? g.zoom : g.hero
+        let ms = reduceMotion ? StageMoment.momentMs : momentMs
+        if let m = marks?.mainSeg {
+            if !night && ms >= StageMoment.revealMs {
+                t.kmAlpha = g.frame.dim * g.leave * min(max((ms - StageMoment.revealMs) / StageMoment.settleMs, 0), 1) * (g.zoomIn > 0.5 ? g.zoomIn : 1 - g.zoomIn)
+                t.km = StageBeads.km(m).map { b in
+                    let d = m.dir(b.m)
+                    let p = pl.on(b.x + 13 * d.y, b.y - 13 * d.x + 3.4)
+                    var s = String(format: "%.1f", b.m / 1000)
+                    if s.hasSuffix(".0") { s.removeLast(2) }
+                    return StageTexts.Km(text: s, x: p.x, y: p.y)
+                }
+            }
+            if let piste = meta[k], m.n > 0 {
+                let p = pl.on(m.x[0], m.y[0] - 4)
+                t.sign = StageTexts.Sign(text: StageMoment.signText(ref: piste.refs.first, name: piste.name), color: piste.color, x: p.x, y: p.y)
+                t.signAlpha = g.frame.sign * g.leave
+            }
+        }
+        return t
+    }
+    private static func height(_ m: Int) -> String { S.commonUnitM(n: numbers.string(from: NSNumber(value: m)) ?? String(m)) }
 
     // MARK: gestures (pan and pinch, tap)
 
     func pan(_ t: CGSize) {
-        guard size.width > 0 else { return }
+        guard size.width > 0, chosen == nil else { return }
         let k = place.k
         cx -= Double(t.width - lastPan.width) / k; cy -= Double(t.height - lastPan.height) / k
         lastPan = t
@@ -147,7 +285,7 @@ final class PictureStageModel: MountainStage {
     }
     func endPan() { lastPan = .zero }
     func pinch(_ magnification: Double, at anchor: CGPoint) {
-        guard size.width > 0 else { return }
+        guard size.width > 0, chosen == nil else { return }
         let step = magnification / lastPinch; lastPinch = magnification
         let before = place.back(Double(anchor.x), Double(anchor.y))
         z = min(max(z * step, 1), StageGeo.zoomMax)
@@ -162,27 +300,107 @@ final class PictureStageModel: MountainStage {
     func tap(_ p: CGPoint) {
         if onPreTap?(p) == true { return }
         onTapAt?(p); onTap?(p)
-        let key = StageGeo.pick(view, radius: contract.radius, place: place, sx: Double(p.x), sy: Double(p.y))
-        choose(key)
+        let key = StageGeo.pick(view, radius: contract.radius, place: geometry().hero, sx: Double(p.x), sy: Double(p.y))
+        if let key { if key != chosen { showRing(at: p); choose(key) } } else { choose(nil) }
+    }
+
+    // MARK: the selection moment (A-020 to A-028)
+
+    /// The ring that leaves the finger: 300 ms, widening and fading.
+    private func showRing(at p: CGPoint) {
+        touch = p; ringTask?.cancel()
+        if reduceMotion { ring = 1; return }
+        ring = 0
+        ringTask = Task { [self] in
+            let t0 = Date()
+            while !Task.isCancelled {
+                let r = min(Date().timeIntervalSince(t0) * 1000 / 300, 1)
+                ring = r
+                if r >= 1 { break }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+        }
+    }
+
+    private func marksOf(_ key: String) -> (far: RunMarks?, near: RunMarks?) {
+        guard let t = terrain, let piste = meta[key], let zv = view.zoom else { return (nil, nil) }
+        let lines = piste.lines
+        let far = RunMarks.build(view: view, terrain: t, lines: lines)
+        let near = nearKeys.contains(key) ? RunMarks.build(view: view, terrain: t, lines: lines, place: { ($0 * zv.k + zv.tx, $1 * zv.k + zv.ty) }) : nil
+        return (far, near)
+    }
+
+    /// Chooses a run with its moment; with `hold` the moment stands at that many ms (the QA shots).
+    private func select(_ key: String, hold: Double? = nil) {
+        let nearNow = isNear
+        again = chosen != nil
+        let m = marksOf(key)
+        chosen = key; marksFar = m.far; marksNear = m.near; leave = 1
+        closeHeld = again && nearNow && isNear
+        momentTask?.cancel()
+        if let f = (view.images.first { $0.light == lightName }?.file), isNear {
+            let zf = f.replacingOccurrences(of: "hero-", with: "zoom-")
+            Task { [self] in nearImage = await pictures.get(zf) }
+        } else { nearImage = nil }
+        if let h = hold { momentMs = h; return }
+        Fx.shared.tick(0.5)
+        momentMs = 0
+        let near = isNear
+        let reduced = reduceMotion
+        momentTask = Task { [self] in
+            let t0 = Date()
+            var second = false
+            while !Task.isCancelled {
+                let ms = Date().timeIntervalSince(t0) * 1000
+                momentMs = min(ms, StageMoment.momentMs)
+                if near && !second && ms >= StageMoment.closeDelayMs { second = true; Fx.shared.tick(0.6) }
+                if ms >= (reduced ? StageMoment.reducedMs : StageMoment.sheetDelayMs + 120) { break }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+            if !Task.isCancelled { momentMs = StageMoment.momentMs }
+        }
+    }
+
+    /// Back to the whole mountain in 200 ms (A-024: 200 ms also with reduced motion).
+    private func clearSelection() {
+        guard chosen != nil else { return }
+        momentTask?.cancel()
+        let t0 = Date()
+        momentTask = Task { [self] in
+            while !Task.isCancelled {
+                let t = min(Date().timeIntervalSince(t0) * 1000 / StageMoment.reducedMs, 1)
+                leave = 1 - t
+                if t >= 1 { break }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+            if Task.isCancelled { return }
+            chosen = nil; marksFar = nil; marksNear = nil; nearImage = nil; momentMs = 0; leave = 1; closeHeld = false; again = false
+            z = 1; cx = pictureW / 2; cy = pictureH / 2
+        }
     }
 
     // MARK: MountainStage
 
-    func choose(_ key: String?) { chosen = key; onChoose?(key) }
-    func pickKey(_ key: String) { chosen = key }
+    func choose(_ key: String?) {
+        if let key { select(key) } else { clearSelection() }
+        onChoose?(key)
+    }
+    func pickKey(_ key: String) { select(key, hold: StageMoment.momentMs) }
+    func moment(_ key: String, ms: Double) { select(key, hold: ms) }
 
     func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
         guard size.width > 0, let e = elev?(x, y) else { return nil }
         let s = view.project(x: x, y: y, z: e + up)
         guard s.x >= -pictureW, s.x <= 2 * pictureW, s.y >= -pictureH, s.y <= 2 * pictureH else { return nil }
-        let p = place.on(s.x, s.y)
+        let p = geometry().hero.on(s.x, s.y)
         return CGPoint(x: p.x, y: p.y)
     }
     func spotOf(key: String) -> CGPoint? {
         guard let b = bounds(of: [key]) else { return nil }
-        let p = place.on((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2)
+        let p = geometry().hero.on((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2)
         return CGPoint(x: p.x, y: p.y)
     }
+    func chosenMs() -> Double { momentMs }
     func awayFromHome() -> Bool { z > 1.03 || abs(cx - pictureW / 2) > 4 || abs(cy - pictureH / 2) > 4 }
     func home() { z = 1; cx = pictureW / 2; cy = pictureH / 2 }
     func backToFront() { home() }

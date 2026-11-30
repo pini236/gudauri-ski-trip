@@ -20,10 +20,13 @@ struct StageQAScreen: View {
             guard let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
                   let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { failed = true; return }
             let meta = Dictionary(uniqueKeysWithValues: (app.runs?.pistes ?? []).map { ($0.key, $0) })
+            let gondolas = Set((app.runs?.lifts ?? []).filter { StageMoment.isGondola(kind: $0.kind) }.map(\.name))
             let ud = UserDefaults.standard
-            guard let m = PictureStageModel(contract: c, meta: meta, forcedLight: light) else { failed = true; return }
+            guard let m = PictureStageModel(contract: c, meta: meta, gondolas: gondolas, forcedLight: light) else { failed = true; return }
+            if let t = app.terrainURL.flatMap({ try? Data(contentsOf: $0) }).flatMap({ try? Terrain.parse($0) }) { m.setTerrain(t) }
             if let z = ud.string(forKey: "qa.z").flatMap(Double.init) { m.z = min(max(z, 1), StageGeo.zoomMax) }
-            if let r = ud.string(forKey: "qa.run") { m.pickKey(r.replacingOccurrences(of: "_", with: " ")) }
+            // `+run=<key>` holds the chosen run's moment at `+ms=` (2000 = settled), the same frames Android's qa.redesign "frame" takes
+            if let r = ud.string(forKey: "qa.run") { m.moment(r.replacingOccurrences(of: "_", with: " "), ms: ud.string(forKey: "qa.ms").flatMap(Double.init) ?? StageMoment.momentMs) }
             model = m
         }
     }
