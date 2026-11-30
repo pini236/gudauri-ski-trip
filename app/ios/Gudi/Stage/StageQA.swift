@@ -14,7 +14,7 @@ struct StageQAScreen: View {
     var body: some View {
         ZStack {
             if let m = model { PictureStageView(model: m) } else { Color(red: 0.62, green: 0.71, blue: 0.85).ignoresSafeArea() }
-            if failed { Text(verbatim: "stage: no data").font(StageType.label(size: 17, weight: .medium)) }
+            if failed { GudiText("stage: no data", 17, 500) }
         }
         .task {
             guard let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),

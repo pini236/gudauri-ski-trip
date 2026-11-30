@@ -10,21 +10,31 @@ public enum StagePalette {
     }
     public struct Colors: Sendable {
         public let green: RGB, blue: RGB, red: RGB, black: RGB, casing: RGB, wire: RGB, station: RGB, shadow: RGB
+        public init?(_ p: [String: String]) {
+            func c(_ k: String) -> RGB? { p[k].flatMap { h in h.hasPrefix("#") ? UInt32(h.dropFirst(), radix: 16) : nil }.map(RGB.init(hex:)) }
+            guard let green = c("green"), let blue = c("blue"), let red = c("red"), let black = c("black"), let casing = c("case"),
+                  let wire = c("wire"), let station = c("st") else { return nil }
+            self.green = green; self.blue = blue; self.red = red; self.black = black; self.casing = casing; self.wire = wire; self.station = station
+            self.shadow = c("sh") ?? RGB(hex: 0x1B2E55)
+        }
         public func run(_ color: String) -> RGB {
             switch color { case "green": return green; case "blue": return blue; case "red": return red; default: return black }
         }
     }
-    public static let day = Colors(green: .init(hex: 0x178A4A), blue: .init(hex: 0x1B6FDB), red: .init(hex: 0xD8362C), black: .init(hex: 0x14171B),
-                                casing: .init(hex: 0xFFFFFF), wire: .init(hex: 0x22303F), station: .init(hex: 0xFFFFFF), shadow: .init(hex: 0x1B2E55))
-    public static let night = Colors(green: .init(hex: 0x4FD893), blue: .init(hex: 0x6CB4FF), red: .init(hex: 0xFF776A), black: .init(hex: 0xEEF2F6),
-                                  casing: .init(hex: 0x081020), wire: .init(hex: 0xC9D5E2), station: .init(hex: 0x0A1120), shadow: .init(hex: 0x000510))
-    public static func set(night n: Bool) -> Colors { n ? night : day }
+    /// The two sets from `peak.json` `pal` (the one place the colours live, Android's `peak-poc.json` has the same values);
+    /// nil when the file has none or one is not "#RRGGBB".
+    public static func read(_ pal: [String: [String: String]]) -> (day: Colors, night: Colors)? {
+        guard let d = pal["day"].flatMap(Colors.init(_:)), let n = pal["night"].flatMap(Colors.init(_:)) else { return nil }
+        return (d, n)
+    }
+
     /// The glow of a lit run at night: a wide faint line under a narrower stronger one (widths and opacities in picture points).
     public static let glowWide = (color: RGB(hex: 0xFFD08A), width: 16.0, opacity: 0.2)
     public static let glowNarrow = (color: RGB(hex: 0xFFE2B0), width: 8.0, opacity: 0.3)
     /// The sky's colour while a picture loads or when it does not.
     public static let sky = RGB(hex: 0x9DB6D8)
     /// The chosen run (only highlighted in I2a-1): a white case under a line of its colour, in picture points.
+    public static let chosenCaseColor = RGB(hex: 0xFFFFFF)
     public static let chosenCase = 6.0, chosenLine = 3.6
 
     /// Widths in picture points (A-016): the case of a named run 4.6, its line 2.7; an unnamed run or ski-way 1.5, dotted "1 5".

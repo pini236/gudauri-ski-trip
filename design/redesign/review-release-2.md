@@ -60,3 +60,11 @@ Evidence: run 46403038363 (`17caf550`) parts `redesign4` and `storesmoke`; run 4
 **Not verified:** the story screen (still no shot); ru and ka top pill (`store,lang` not in this evidence); a real phone.
 
 **Verdict for 1110: NO-GO on X6 only.** GO once X6 is fixed and storesmoke 05 is re-shot. If Pini accepts the hidden date for this upload, nothing else blocks.
+
+## X6 re-check, build 0.1.1128 (run 46421573132, `49b64cd1`), 30.11.2026
+
+**Not fixed.** storesmoke 05 still shows "1.2026" under the "יום על ההר · דוגמה" pill. Cause: the pill belongs to `EmptyEnd.kt` (line 112), which draws its own top row (X and the sample pill) over the day screen's top bar; the title rule in `77bb3e66` never sees an overflow. Fix: hide the day screen's bar while the end screen is shown (its row already has the X), or move the pill into that bar. **NO-GO on X6.**
+
+## X7 re-check (run 46427729083, `155e2d19`, includes `173cc77f`), 30.11.2026
+
+**Fixed. GO for X7.** The no-descent end sheet has one top row only: the X circle and the "יום על ההר · דוגמה" tag; no day bar under it and nothing stacked. Seen in storesmoke 05 (store build, night) and redesign4 16 (day) and 17 (night).

@@ -17,6 +17,7 @@ struct StageFrame {
     var place: PicturePlace
     var z: Double
     var night: Bool
+    var pal: StagePalette.Colors
     var fade: Double
     var image: CGImage?, previous: CGImage?
     var chosen: String?
@@ -34,6 +35,8 @@ final class PictureStageModel: MountainStage {
     let runs: [StageRun]
     let lifts: [(wire: Path, ends: [CGPoint])]
     let lights: [PeakLight.Light]
+    private let day: StagePalette.Colors
+    private let nightPal: StagePalette.Colors
     private let pictures = StagePictures()
     private let pictureW: Double, pictureH: Double
 
@@ -65,7 +68,8 @@ final class PictureStageModel: MountainStage {
     var onMoment: ((Double, Double, Double) -> Void)?
 
     init?(contract: PeakContract, meta: [String: Piste], mode: DayNight.Mode = .auto, forcedLight: String? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
-        guard let v = contract.view("front") else { return nil }
+        guard let v = contract.view("front"), let pal = StagePalette.read(contract.pal) else { return nil }
+        day = pal.day; nightPal = pal.night
         self.contract = contract; view = v
         pictureW = Double(v.width); pictureH = Double(v.height)
         cx = pictureW / 2; cy = pictureH / 2
@@ -127,7 +131,7 @@ final class PictureStageModel: MountainStage {
         return StageGeo.free(w: size.width, h: size.height, pictureW: pictureW, pictureH: pictureH, z: z, cx: cx, cy: cy)
     }
     var frame: StageFrame {
-        StageFrame(runs: runs, lifts: lifts, pictureW: pictureW, pictureH: pictureH, place: place, z: z, night: night, fade: fade, image: image, previous: previous, chosen: chosen)
+        StageFrame(runs: runs, lifts: lifts, pictureW: pictureW, pictureH: pictureH, place: place, z: z, night: night, pal: night ? nightPal : day, fade: fade, image: image, previous: previous, chosen: chosen)
     }
     private var fit: Double { StageGeo.fit(w: size.width, h: size.height, pictureW: pictureW, pictureH: pictureH) }
 

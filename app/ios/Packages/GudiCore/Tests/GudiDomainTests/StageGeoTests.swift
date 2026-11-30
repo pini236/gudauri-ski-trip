@@ -38,22 +38,22 @@ final class StageGeoTests: XCTestCase {
         XCTAssertFalse(StageGeo.clashes(.init(l: 10, t: 0, r: 20, b: 10), [a]))
     }
 
-    /// The palette is Android's: `peak-poc.json` "pal" is the one place both platforms' values come from.
-    func testPaletteIsAndroids() throws {
+    #if canImport(Compression)
+    /// The palette is read from `peak.json` `pal`, and equals Android's `peak-poc.json` "pal" (the one source of both).
+    func testPaletteIsReadFromPeakJson() throws {
+        let c = try PeakContract.parse(Self.read("site/data/peak.json"))
         let o = try JSONSerialization.jsonObject(with: Self.read("app/android/app/src/main/assets/redesign/peak-poc.json")) as! [String: Any]
-        let pal = o["pal"] as! [String: [String: String]]
+        XCTAssertEqual(c.pal, o["pal"] as! [String: [String: String]])
+        let (day, night) = try XCTUnwrap(StagePalette.read(c.pal))
         func rgb(_ h: String) -> StagePalette.RGB { StagePalette.RGB(hex: UInt32(h.dropFirst(), radix: 16)!) }
-        for (k, set) in [("day", StagePalette.day), ("night", StagePalette.night)] {
-            let p = pal[k]!
-            XCTAssertEqual(set.green, rgb(p["green"]!)); XCTAssertEqual(set.blue, rgb(p["blue"]!)); XCTAssertEqual(set.red, rgb(p["red"]!))
-            XCTAssertEqual(set.black, rgb(p["black"]!)); XCTAssertEqual(set.casing, rgb(p["case"]!)); XCTAssertEqual(set.wire, rgb(p["wire"]!))
-            XCTAssertEqual(set.shadow, rgb(p["sh"]!)); XCTAssertEqual(set.station, rgb(p["st"]!))
-        }
-        XCTAssertEqual(StagePalette.day.run("black"), StagePalette.day.black); XCTAssertEqual(StagePalette.day.run("nonsense"), StagePalette.day.black)
+        let d = c.pal["day"]!, n = c.pal["night"]!
+        XCTAssertEqual(day.green, rgb(d["green"]!)); XCTAssertEqual(day.casing, rgb(d["case"]!)); XCTAssertEqual(day.station, rgb(d["st"]!))
+        XCTAssertEqual(night.black, rgb(n["black"]!)); XCTAssertEqual(night.casing, rgb(n["case"]!)); XCTAssertEqual(night.shadow, rgb(n["sh"]!))
+        XCTAssertEqual(day.run("black"), day.black); XCTAssertEqual(day.run("nonsense"), day.black)
+        XCTAssertNil(StagePalette.read([:])); XCTAssertNil(StagePalette.Colors(["green": "nothex"]))
         XCTAssertEqual(StagePalette.caseWidth(zr: 1), 4.6, accuracy: 1e-9); XCTAssertEqual(StagePalette.lineWidth(named: false, zr: 2), 3, accuracy: 1e-9)
     }
 
-    #if canImport(Compression)
     func testTheFrontViewHasItsRunsAndLifts() throws {
         let c = try PeakContract.parse(Self.read("site/data/peak.json"))
         XCTAssertEqual(c.view("front")!.runs.count, 33)

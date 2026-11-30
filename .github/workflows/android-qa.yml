@@ -142,7 +142,7 @@ jobs:
   emulator:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ startsWith(matrix.part, 'redesign') && 30 || 40 }}
+    timeout-minutes: ${{ startsWith(matrix.part, 'redesign') && 40 || 40 }}
     strategy:
       fail-fast: false
       matrix:

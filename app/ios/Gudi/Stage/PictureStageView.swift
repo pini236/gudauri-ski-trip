@@ -40,7 +40,7 @@ struct PictureStageView: View {
         }
         // lines grow with a pinch by z^0.62: their multiplier on the picture's points is z^-0.38 (A-019)
         let pw = StageGeo.lineScale(f.z)
-        let pal = StagePalette.set(night: f.night)
+        let pal = f.pal
         func stroke(_ p: Path, _ col: StagePalette.RGB, _ a: Double, _ w: Double, dashed: Bool = false) {
             c.stroke(p, with: .color(color(col, a)), style: StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round, dash: dashed ? [StagePalette.dots.on * pw, StagePalette.dots.off * pw] : []))
         }
@@ -63,7 +63,7 @@ struct PictureStageView: View {
         for r in f.runs { stroke(r.path, pal.run(r.color), 1, StagePalette.lineWidth(named: r.named, zr: pw), dashed: r.dashed) }
         // the chosen run is only highlighted in this part: a thicker white case and line
         if let k = f.chosen, let r = f.runs.first(where: { $0.key == k }) {
-            stroke(r.path, StagePalette.day.casing, 1, StagePalette.chosenCase * pw)
+            stroke(r.path, StagePalette.chosenCaseColor, 1, StagePalette.chosenCase * pw)
             stroke(r.path, pal.run(r.color), 1, StagePalette.chosenLine * pw)
         }
     }

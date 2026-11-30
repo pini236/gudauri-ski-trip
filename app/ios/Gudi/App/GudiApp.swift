@@ -111,17 +111,13 @@ struct RootView: View {
                         case .skipass: SkipassScreen(prices: model.prices, tripDays: model.skiDays, today: model.seasonToday(date))
                         case .record, .days, .day, .daySample, .replay, .replaySample: dayRecScreen(r)
                         case .groups(let g): GroupFlow(route: g)
-                        case .stage(let light):
-                            #if DEBUG
-                            StageQAScreen(light: light)
-                            #else
-                            EmptyView()
-                            #endif
                         }
                     }
                     .background(ski.colors.snow)
                 }
             }
+            // the DEBUG-only QA screens (the kit sheet, the picture stage): App/QARoutes.swift, one line per route
+            .overlay { QARoutes.overlay(snow: ski.colors.snow) }
             .onChange(of: model.path) { old, new in
                 if new.count > old.count, let r = new.last {
                     if r.isDayRec || r == .skipass { return }
@@ -135,15 +131,16 @@ struct RootView: View {
             .environment(\.ski, ski)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
             .preferredColorScheme(frame.dark ? .dark : .light)
-            // body text follows the phone's text size up to the largest before the accessibility sizes, where the
-            // layouts still hold; the screenshots can pin one (qa flag text=xxxl)
-            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge))
+            // the app follows Dynamic Type up to AX2 (board IP5); the old screens draw their text at fixed sizes and
+            // the new parts scale (GudiText); the screenshots can pin one (qa flag text=xxxl)
+            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .accessibility2))
         }
     }
 
     private var qaTextSize: DynamicTypeSize? {
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
         case "xxxl": .xxxLarge
+        case "ax2": .accessibility2
         case "ax3": .accessibility3
         // the screenshots run (it has a qaRoute) draws at the default size ("Large") unless a flag says otherwise, so the
         // shots do not depend on the simulator's own text size setting

@@ -166,8 +166,12 @@ class PeakData(
                     p.getDouble("near"), p.getDouble("y_c"), p.getDouble("zref"), p.getDouble("step"), da(p.getJSONArray("F")), da(p.getJSONArray("C")), geo) })
         }
 
-        /** The village (K17): a painted view with its live layer, in the same form as the mountain's views (no runs to choose). */
-        fun village(json: String): View = view(JSONObject(json).getJSONObject("village"), doubleArrayOf(0.0, 0.0, 1.0, 1.0))
+        /**
+         * The village (K17): a painted view with its live layer, in the same form as the mountain's views (no runs to choose).
+         * [geo] is the mountain's (PeakData.geo): without it `project` reads degrees as metres and no place lands in the picture
+         * (the food screen's "בכפר · 0", 30.11.2026).
+         */
+        fun village(json: String, geo: DoubleArray = doubleArrayOf(0.0, 0.0, 1.0, 1.0)): View = view(JSONObject(json).getJSONObject("village"), geo)
         fun loadVillage(context: Context): View = village(context.assets.open("redesign/village/village.json").bufferedReader().use { it.readText() })
 
         /**
