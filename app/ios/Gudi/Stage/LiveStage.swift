@@ -263,6 +263,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private var keys: [LiveLight.Key] = []
     private var terrain: Terrain?
     private var ring: LiveRing?
+    private var village: [SIMD3<Float>] = []
     private var ringBusy = false
     private var light: LiveLight.Mix?
     private(set) var cam = Orbit.start
@@ -296,6 +297,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         loading = true
         onNote?("keys \(ks.count); terrain...")
         data = d; keys = ks
+        village = ((try? JSONSerialization.jsonObject(with: dj)) as? [String: Any])?["village"].flatMap { $0 as? [[NSNumber]] }?
+            .compactMap { $0.count >= 3 ? SIMD3($0[0].floatValue, $0[1].floatValue, $0[2].floatValue) : nil } ?? []
         let parsed = await Task.detached(priority: .userInitiated) { () -> (Terrain, TerrainMesh, Scene3D?, LiveRing?)? in
             guard let t = (try? Data(contentsOf: terrainURL)).flatMap({ try? Terrain.parse($0) }) else { return nil }
             let r = LiveRingFiles.ring(t)
@@ -530,6 +533,29 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
             } else { self.cam = Orbit.lerp(start, target, self.seg(ms, 300, 600)) }
         }
     }
+    /// The names the layers above draw (A-033 names, the four far peaks and the village), at their places on the screen now; one behind
+    /// a ridge (the mountain more than 8 m above the line from the eye) is not visible.
+    func overlay(labels: [StageLabel]) -> StageOverlay {
+        guard let t = terrain, size.width > 1 else { return StageOverlay() }
+        let lens = Lens(cam, w: size.width, h: size.height)
+        let e = cam.eye(above: { t.elev($0, $1) })
+        var vx = 0.0, vz = 0.0
+        if !village.isEmpty { for v in village { vx += Double(v.x) / Double(village.count); vz += Double(v.z) / Double(village.count) } }
+        func seen(_ x: Double, _ y: Double, _ z: Double) -> Bool {
+            let dx = x - e.x, dy = y - e.y, dz = z - e.z
+            for i in 4..<40 { let f = Double(i) / 40; if t.elev(e.x + dx * f, e.z + dz * f) > e.y + dy * f + 8 { return false } }
+            return true
+        }
+        var out = StageOverlay()
+        for l in labels {
+            let w: SIMD3<Double>
+            if let sub = l.sub { guard let p = t.peaks.first(where: { $0.ele == sub }) else { continue }; w = SIMD3(p.x, t.elev(p.x, p.y) + 30, p.y) }
+            else { guard !village.isEmpty else { continue }; w = SIMD3(vx, t.elev(vx, vz) + 60, vz) }
+            guard let s = lens.project(w.x, w.y, w.z) else { continue }
+            out.labels.append((l, CGPoint(x: s.x, y: s.y))); out.visible.append(seen(w.x, w.y, w.z))
+        }
+        return out
+    }
     func showRun(_ key: String, top: Double, bottom: Double, shift: Double) { choose(key) }
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {}
     func frameLift(ends: [Double], free: Double) {}
@@ -548,6 +574,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     }
     var lightTime: Int64 { epoch }
     func sunUp() -> Bool { (light?.sunUp ?? 0) > 0 }
+    var lightStars: Float? { light?.stars }
 }
 
 extension LiveStageModel: @preconcurrency MTKViewDelegate {
@@ -629,6 +656,13 @@ extension LiveStageModel {
                 if let s = lens.project(q.x, q.y, q.z) { let pt = CGPoint(x: s.x, y: s.y); if pen { out.addLine(to: pt) } else { out.move(to: pt); pen = true } } else { pen = false }
             }
             return out
+        }
+        // the village, lit from the blue hour on (the night key's stars 1, the blue key's .25)
+        if let st = lightStars, st > 0.05 {
+            let a = min(st / 0.25, 1) * (0.6 + 0.4 * min(st, 1))
+            for v in village { if let s = lens.project(Double(v.x), Double(v.y), Double(v.z)) {
+                ctx.fill(Path(ellipseIn: CGRect(x: s.x - 2.2, y: s.y - 2.2, width: 4.4, height: 4.4)), with: .color(Color(.sRGB, red: 1, green: 0.773, blue: 0.431, opacity: a)))
+            } }
         }
         for c in sc.cables {
             ctx.stroke(path(c), with: .color(rgb(p.wire)), lineWidth: 1)
