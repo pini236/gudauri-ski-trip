@@ -302,6 +302,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: Pini agrees with compile-only branch runs and wants designer screenshots batched.** One focused `shots=` run per about three merged UI parts or per stage boundary, not per change; asked the architect whether a UI part still needs its own shots run before merge (`PLAN.md`, merge gate).
 - 30.11.2026: **Manager: iPhone rules R1 (shelf, run card, film, runs crop, top pill, lens, chosen limits) merged to `main`; iPhone implementation 4.25 of 19 units = 22%.** Gate: Linux GudiCore job 142007084843 and `android` run 46463865506 green; no Mac run needed for rules-only parts.
 - 30.11.2026: **Manager: iOS merge gate recorded (architect, `docs/ARCHITECTURE.md` "iOS CI, branch runs compile-only").** A branch push runs Linux GudiCore plus a compile-only Mac build; an iOS part merges only after a manual `shots=<list>` run on its branch head is green (run id in the merge note); a red `main` iOS run is fixed before the next iOS merge. DevOps pushed `claude/ci-ios-speed-2`; rules-only parts (R1) gate on the Linux job alone.
 - 30.11.2026: **Manager: `android` run 46459513252 on `main` (`de7e6920`, manual) green: food map, peak.json drawing details and I1b together; a new preview build is published.** iOS I1b simulator run 46456580470 also green. Linux GudiCore merged by DevOps (`d0c401d7`); the Mac pool is saturated (probe pending).
