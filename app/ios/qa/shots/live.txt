@@ -7,3 +7,5 @@ live-sunset he day 0 live:sunset
 live-blue he night 0 live:blue
 live-night en night 0 live:night
 live-noon-kobi he day 0 live:noon+kobi
+live-run he day 0 live:noon+run=Kudebi_1
+live-run-night he night 0 live:night+run=Kudebi_1

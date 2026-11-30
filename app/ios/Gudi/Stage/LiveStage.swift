@@ -157,7 +157,18 @@ final class LiveMetal {
 
 /// The live stage. Slice 1 answers the questions it can (where things are comes with the runs); the rest is the protocol's default.
 @MainActor
-final class LiveStageModel: NSObject, MountainStage {
+final class LiveStageModel: NSObject, MountainStage, ObservableObject {
+    /// Bumped at every change of what the overlay draws (the camera, the chosen run, the light).
+    @Published private(set) var rev = 0
+    private(set) var scene: Scene3D?
+    private(set) var chosen: String?
+    /// The chosen run's light shown so far along it (0...1) and the veil's strength (0...1).
+    private(set) var reveal = 1.0
+    private var dim = 0.0
+    private var anim: Task<Void, Never>?
+    private var lastDrag: CGPoint?, lastMag = 1.0, lastRot = 0.0
+    var pal: (day: StagePalette.Colors, night: StagePalette.Colors)?
+    var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
     private static let rad = Double.pi / 180
     private let metal: LiveMetal
     private var data: LiveData?
@@ -187,7 +198,7 @@ final class LiveStageModel: NSObject, MountainStage {
     var samples: Int { metal.samples }
 
     /// Reads the packaged data and builds the model off the main thread; the first light is set by the caller afterwards.
-    func load(terrainURL: URL?) async {
+    func load(terrainURL: URL?, runs: RunsAndLifts? = nil) async {
         guard !loading else { return }
         guard let terrainURL else { onNote?("no terrain url"); return }
         guard let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }) else { onNote?("no peak-live.json"); return }
@@ -195,12 +206,12 @@ final class LiveStageModel: NSObject, MountainStage {
         loading = true
         onNote?("keys \(ks.count); terrain...")
         data = d; keys = ks
-        let parsed = await Task.detached(priority: .userInitiated) { () -> (Terrain, TerrainMesh)? in
+        let parsed = await Task.detached(priority: .userInitiated) { () -> (Terrain, TerrainMesh, Scene3D?)? in
             guard let t = (try? Data(contentsOf: terrainURL)).flatMap({ try? Terrain.parse($0) }) else { return nil }
-            return (t, TerrainMesh.build(t))
+            return (t, TerrainMesh.build(t), runs.map { Scene3D(terrain: t, runs: $0) })
         }.value
-        guard let (t, mesh) = parsed else { loading = false; onNote?("terrain failed"); return }
-        terrain = t
+        guard let (t, mesh, sc) = parsed else { loading = false; onNote?("terrain failed"); return }
+        terrain = t; scene = sc
         onNote?("mesh \(mesh.indices.count / 3) tris; textures...")
         metal.upload(mesh: mesh)
         for n in LiveAssets.textures {
@@ -240,7 +251,7 @@ final class LiveStageModel: NSObject, MountainStage {
 
     func release() { metal.free(); view = nil; terrain = nil; light = nil; drawn = false }
 
-    func redraw() { view?.setNeedsDisplay() }
+    func redraw() { view?.setNeedsDisplay(); rev &+= 1 }
 
     // MARK: the frame
 
@@ -262,37 +273,161 @@ final class LiveStageModel: NSObject, MountainStage {
         // the haze moves with the camera: whatever is behind what you look at is always a little in the air
         f.haze = SIMD4(d.haze.x * Float(cam.dist), d.haze.y * Float(cam.dist), d.haze.z, d.valley)
         f.air2 = SIMD4(Float(cam.dist) * 1.5, 25000, 2800, 0.35)
-        f.dim = SIMD4(0, 0, 0, 0)
+        let night = L.sunUp <= 0
+        f.dim = night ? SIMD4(2 / 255, 6 / 255, 18 / 255, 0.62 * Float(dim)) : SIMD4(54 / 255, 78 / 255, 128 / 255, 0.42 * Float(dim))
         f.strip = SIMD4(d.strip.x, d.strip.y, d.strip.z, 0)
         f.far = SIMD4(d.air.x, d.air.y, d.skyTop, d.ripple)
         return f
     }
 
-    // MARK: MountainStage (slice 1: the questions the picture's layers ask get "nothing there" until the runs and the camera moves come)
+    // MARK: MountainStage
 
-    func toScreen(x: Double, y: Double, up: Double) -> CGPoint? { nil }
-    func spotOf(key: String) -> CGPoint? { nil }
-    func awayFromHome() -> Bool { false }
-    func choose(_ key: String?) {}
-    func pickKey(_ key: String) { onChoose?(key) }
-    func home() {}
-    /// The two wide views (A-042), both aimed at the ground. Slice 1 swaps them at once; the 1 s turn through the east comes later.
+    private var ground: (Double, Double) -> Double { let t = terrain; return { t?.elev($0, $1) ?? 0 } }
     private var front = Orbit.start
-    func backToFront() { cam = front; redraw() }
-    func toKobi() {
-        guard let t = terrain else { return }
-        let x = Double(LiveCamera.kobiTx), z = Double(LiveCamera.kobiTz)
-        cam = Orbit(tx: x, ty: t.elev(x, z), tz: z, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad)
-        redraw()
+    private func clampDist() { cam.dist = min(max(cam.dist, Double(LiveCamera.minDist)), Double(LiveCamera.maxDist)) }
+
+    func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
+        guard let t = terrain else { return nil }
+        return Lens(cam, w: size.width, h: size.height).project(x, t.elev(x, y) + up, y).map { CGPoint(x: $0.x, y: $0.y) }
     }
+    func spotOf(key: String) -> CGPoint? {
+        guard let l = scene?.longest(key), let m = l.count > 1 ? l[l.count / 2] : nil else { return nil }
+        return Lens(cam, w: size.width, h: size.height).project(m.x, m.y, m.z).map { CGPoint(x: $0.x, y: $0.y) }
+    }
+    func awayFromHome() -> Bool { chosen != nil || abs(cam.dist - front.dist) > 1 || abs(cam.tx - front.tx) > 1 || abs(cam.tz - front.tz) > 1 }
+    func pickKey(_ key: String) { onChoose?(key) }
+    func home() { chosen = nil; fly(to: front, ms: 600) }
+
+    // gestures: the ground under the fingers stays under them (`Moves`)
+    func drag(to p: CGPoint) {
+        anim?.cancel()
+        defer { lastDrag = p }
+        guard let a = lastDrag, terrain != nil else { return }
+        cam = Moves.pan(cam, w: size.width, h: size.height, from: a.x, a.y, to: p.x, p.y, ground: ground)
+        clampDist(); redraw(); wake?()
+    }
+    func endDrag() { lastDrag = nil }
+    func pinch(_ magnification: Double, at p: CGPoint) {
+        anim?.cancel()
+        let f = magnification / max(lastMag, 0.01); lastMag = magnification
+        guard terrain != nil, f.isFinite, f > 0 else { return }
+        cam = Moves.zoom(cam, w: size.width, h: size.height, at: p.x, p.y, factor: f, ground: ground)
+        clampDist(); redraw(); wake?()
+    }
+    func endPinch() { lastMag = 1 }
+    func rotate(_ radians: Double, at p: CGPoint) {
+        anim?.cancel()
+        let d = radians - lastRot; lastRot = radians
+        guard terrain != nil else { return }
+        cam = Moves.rotate(cam, w: size.width, h: size.height, at: p.x, p.y, angle: d, ground: ground)
+        redraw(); wake?()
+    }
+    func endRotate() { lastRot = 0 }
+
+    /// The run nearest to a tap within 28 points; nothing there clears the choice.
+    func tap(_ p: CGPoint) {
+        if onPreTap?(p) == true { return }
+        let lens = Lens(cam, w: size.width, h: size.height)
+        var best: (key: String, d: Double)?
+        for (key, lines) in scene?.draped ?? [:] {
+            for l in lines { for q in l {
+                guard let sp = lens.project(q.x, q.y, q.z) else { continue }
+                let d = hypot(sp.x - p.x, sp.y - p.y)
+                if d < 28, d < (best?.d ?? .infinity) { best = (key, d) }
+            } }
+        }
+        if let b = best { pickKey(b.key) } else { onTap?(p); onTapAt?(p); if chosen != nil { onChoose?(nil) } }
+    }
+
+    // MARK: moves (all by `play`: one timeline, cancelled by any touch)
+
+    private func play(ms total: Double, _ frame: @escaping (Double) -> Void) {
+        anim?.cancel()
+        if reduceMotion { frame(total); redraw(); return }
+        anim = Task { [weak self] in
+            let t0 = Date()
+            while !Task.isCancelled {
+                guard let self else { return }
+                let ms = min(Date().timeIntervalSince(t0) * 1000, total)
+                frame(ms); self.redraw()
+                if ms >= total { return }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+        }
+    }
+    private func seg(_ ms: Double, _ from: Double, _ dur: Double) -> Double { Orbit.ease(min(max((ms - from) / dur, 0), 1)) }
+
+    private func fly(to end: Orbit, ms: Double, lift: Double = 0) {
+        let start = cam
+        play(ms: ms) { [weak self] t in
+            guard let self else { return }
+            let k = Orbit.ease(t / ms)
+            var o = Orbit.lerp(start, end, k)
+            o.pitch += lift * sin(Double.pi * k)
+            self.cam = o
+        }
+    }
+
+    /// The turn to the other side (A-044): about 1 s through the east, the pitch up by 3.5 degrees at the middle.
+    private func turn(toKobi: Bool) {
+        guard let t = terrain else { return }
+        var end: Orbit
+        if toKobi {
+            let x = Double(LiveCamera.kobiTx), z = Double(LiveCamera.kobiTz)
+            end = Orbit(tx: x, ty: t.elev(x, z), tz: z, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad)
+            end.yaw = Double(LiveCamera.turnEndYaw(toKobi: true, currentYaw: Float(cam.yaw)))
+        } else { end = front }
+        chosen = nil
+        fly(to: end, ms: Double(LiveCamera.turnSeconds) * 1000, lift: Double(LiveCamera.turnPitchLiftDeg) * Self.rad)
+    }
+    func backToFront() { turn(toKobi: false) }
+    func toKobi() { turn(toKobi: true) }
     func onKobiSide() -> Bool { LiveCamera.onKobiSide(yaw: Float(cam.yaw)) }
-    func showRun(_ key: String, top: Double, bottom: Double, shift: Double) {}
+
+    /// A run chosen (A-036, A-043): the veil comes, the run's light runs down it in 600 ms and the camera frames the whole run
+    /// (600 ms from 300 ms), from the side that shows at least half of it; another side first turns (1 s) and then the moment.
+    func choose(_ key: String?) {
+        chosen = key
+        guard let key, let s = scene, let line = s.longest(key), let d = data, terrain != nil else {
+            let from = dim
+            play(ms: 300) { [weak self] ms in self?.dim = from * (1 - Orbit.ease(ms / 300)); self?.reveal = 1 }
+            return
+        }
+        let pts = stride(from: 0, to: line.count, by: max(1, line.count / 40)).map { (x: Float(line[$0].x), z: Float(line[$0].z)) }
+        let box = (x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1)
+        let el: (Float, Float) -> Float = { [g = ground] x, z in Float(g(Double(x), Double(z))) }
+        func share(_ o: Orbit) -> Float { let e = o.eye(above: ground); return LiveCamera.seen(points: pts, eye: (Float(e.x), Float(e.y), Float(e.z)), elev: el, box: box) }
+        var kobi = front
+        if let t = terrain { let x = Double(LiveCamera.kobiTx), z = Double(LiveCamera.kobiTz); kobi = Orbit(tx: x, ty: t.elev(x, z), tz: z, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad) }
+        let side = LiveCamera.chooseSide(seenHere: share(cam), seenFront: share(front), seenKobi: share(kobi))
+        let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
+        let target = Framing.fitArea(line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box())
+        let start = cam, turning = side != .keep
+        let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
+        let veil = 1.0
+        reveal = 0
+        play(ms: lead + 900) { [weak self] ms in
+            guard let self else { return }
+            self.dim = veil * Orbit.ease(min(max((ms - lead) / 300, 0), 1))
+            self.reveal = min(max((ms - lead) / 600, 0), 1)
+            if turning {
+                let k = Orbit.ease(min(ms / lead, 1))
+                var o = Orbit.lerp(start, target, k); o.pitch += Double(LiveCamera.turnPitchLiftDeg) * Self.rad * sin(Double.pi * k)
+                self.cam = o
+            } else { self.cam = Orbit.lerp(start, target, self.seg(ms, 300, 600)) }
+        }
+    }
+    func showRun(_ key: String, top: Double, bottom: Double, shift: Double) { choose(key) }
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {}
     func frameLift(ends: [Double], free: Double) {}
-    func center(x: Double, y: Double, edge: Double) {}
+    func center(x: Double, y: Double, edge: Double) {
+        guard let t = terrain else { return }
+        var o = cam; o.tx = x; o.tz = y; o.ty = t.elev(x, y)
+        fly(to: o, ms: 500)
+    }
     func framePoints(_ points: [CGPoint], top: Double, bottom: Double, zoomFloor: Double) -> Bool { false }
     func viewNow() -> Any { cam }
-    func backTo(_ view: Any) { if let o = view as? Orbit { cam = o; redraw() } }
+    func backTo(_ view: Any) { if let o = view as? Orbit { fly(to: o, ms: 500) } }
     func setTime(_ epochMs: Int64) {
         epoch = epochMs
         let p = Sun.position(epochMs)
@@ -312,8 +447,29 @@ extension LiveStageModel: @preconcurrency MTKViewDelegate {
     }
 }
 
-/// The Metal view in SwiftUI. It draws only when the model asks (no timer).
-struct LiveStageView: UIViewRepresentable {
+/// The Metal view in SwiftUI with the runs and the lifts drawn over it (projected from the model's own camera). It draws only when
+/// the model asks (no timer).
+struct LiveStageView: View {
+    @ObservedObject var model: LiveStageModel
+
+    var body: some View {
+        ZStack {
+            LiveMetalView(model: model)
+            Canvas(opaque: false, rendersAsynchronously: false) { ctx, size in MainActor.assumeIsolated { model.drawOverlay(ctx, size: size) } }
+                .allowsHitTesting(false)
+                .id(model.rev)
+        }
+        .contentShape(Rectangle())
+        .gesture(DragGesture(minimumDistance: 3).onChanged { model.drag(to: $0.location) }.onEnded { _ in model.endDrag() })
+        .simultaneousGesture(MagnifyGesture().onChanged { model.pinch($0.magnification, at: $0.startLocation) }.onEnded { _ in model.endPinch() })
+        .simultaneousGesture(RotateGesture().onChanged { model.rotate($0.rotation.radians, at: $0.startLocation) }.onEnded { _ in model.endRotate() })
+        .onTapGesture(count: 1, coordinateSpace: .local) { model.tap($0) }
+        .accessibilityElement()
+        .accessibilityLabel(Text(verbatim: "mountain"))
+    }
+}
+
+struct LiveMetalView: UIViewRepresentable {
     let model: LiveStageModel
 
     func makeUIView(context: Context) -> MTKView {
@@ -332,6 +488,54 @@ struct LiveStageView: UIViewRepresentable {
     func updateUIView(_ v: MTKView, context: Context) {}
 }
 
+extension LiveStageModel {
+    private func rgb(_ c: StagePalette.RGB, _ a: Double = 1) -> Color { Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: a) }
+
+    /// The lifts' cables with a station at each end, then the runs (a white case under the named ones; dotted when not named),
+    /// and the chosen run in its own colour, thicker, its light running down it by `reveal`. Points behind the camera cut a line.
+    func drawOverlay(_ ctx: GraphicsContext, size: CGSize) {
+        guard let sc = scene, let pal = pal, drawn else { return }
+        let night = !sunUp()
+        let p = night ? pal.night : pal.day
+        let lens = Lens(cam, w: Double(size.width), h: Double(size.height))
+        let k = min(max(pow(6617 / cam.dist, 0.62), 0.6), 2.4)
+        func path(_ l: [P3], upTo f: Double = 1) -> Path {
+            var out = Path(), pen = false
+            let n = max(Int((Double(l.count) * f).rounded(.up)), 0)
+            for q in l.prefix(n) {
+                if let s = lens.project(q.x, q.y, q.z) { let pt = CGPoint(x: s.x, y: s.y); if pen { out.addLine(to: pt) } else { out.move(to: pt); pen = true } } else { pen = false }
+            }
+            return out
+        }
+        for c in sc.cables {
+            ctx.stroke(path(c), with: .color(rgb(p.wire)), lineWidth: 1)
+            for e in [c.first, c.last].compactMap({ $0 }) {
+                guard let s = lens.project(e.x, e.y, e.z) else { continue }
+                let r = CGRect(x: s.x - 3.4 * k, y: s.y - 2.5 * k, width: 6.8 * k, height: 5 * k)
+                ctx.fill(Path(roundedRect: r, cornerRadius: 1.4 * k), with: .color(rgb(p.station)))
+                ctx.stroke(Path(roundedRect: r, cornerRadius: 1.4 * k), with: .color(rgb(p.wire)), lineWidth: 1.2)
+            }
+        }
+        let meta = Dictionary(uniqueKeysWithValues: sc.runs.pistes.map { ($0.key, $0) })
+        for (key, lines) in sc.draped {
+            guard let m = meta[key], key != chosen else { continue }
+            let dashed = !m.named || m.kind == "ski-way"
+            let col = p.run(m.color)
+            for l in lines {
+                let pa = path(l)
+                if m.named && !dashed { ctx.stroke(pa, with: .color(rgb(p.casing, StagePalette.caseOpacity)), style: StrokeStyle(lineWidth: 4.6 * k, lineCap: .round, lineJoin: .round)) }
+                ctx.stroke(pa, with: .color(rgb(col)), style: StrokeStyle(lineWidth: (m.named ? 2.7 : 1.5) * k, lineCap: .round, lineJoin: .round, dash: dashed ? [1 * k, 5 * k] : []))
+            }
+        }
+        if let key = chosen, let m = meta[key], let lines = sc.draped[key] {
+            for l in lines {
+                ctx.stroke(path(l), with: .color(.white), style: StrokeStyle(lineWidth: 6 * k, lineCap: .round, lineJoin: .round))
+                ctx.stroke(path(l, upTo: reveal), with: .color(rgb(p.run(m.color))), style: StrokeStyle(lineWidth: 3.6 * k, lineCap: .round, lineJoin: .round))
+            }
+        }
+    }
+}
+
 #if DEBUG
 /// The live stage behind a QA route (`-qaRoute live:<light>` with a light of the seven, or `noon+kobi`), DEBUG only. The sun is
 /// the key's own altitude and side, the designer's frames, not the clock.
@@ -339,6 +543,7 @@ struct LiveQAScreen: View {
     let light: String
     @Environment(AppModel.self) private var app
     @State private var model: LiveStageModel?
+    @State private var failed = false
     @State private var note = "start"
 
     var body: some View {
@@ -350,12 +555,15 @@ struct LiveQAScreen: View {
             guard let m = LiveStageModel.make() else { return }
             m.onNote = { note = $0 }
             model = m
-            await m.load(terrainURL: app.terrainURL)
+            if let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
+               let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) { m.pal = StagePalette.read(c.pal) }
+            await m.load(terrainURL: app.terrainURL, runs: app.runs)
             guard let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }),
                   let ks = try? LiveLight.keys(json: dj), let k = ks.first(where: { $0.name == light }) ?? ks.first(where: { $0.name == "noon" }) else { return }
             // the night key's own altitude is the moon's (34 degrees): the sun is far under the horizon then
             m.setSun(altDeg: k.name == "night" ? -45 : Double(k.alt), azDeg: Double(k.az))
             if UserDefaults.standard.string(forKey: "qa.kobi") != nil { m.toKobi() }
+            if let r = UserDefaults.standard.string(forKey: "qa.run") { m.choose(r.replacingOccurrences(of: "_", with: " ")) }
         }
         .onDisappear { model?.release() }
     }
