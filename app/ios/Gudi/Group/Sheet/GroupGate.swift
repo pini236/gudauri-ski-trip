@@ -77,11 +77,11 @@ struct GroupGate: View {
 
     private var message: (String, String?)? {
         switch state {
-        case .bad: (S.appGBadCode, S.appGBadCodeSub)
-        case .tooMany: (S.appGTooManyTries, S.appGTooManyTriesSub)
-        case .full: (S.appGFull, nil)
-        case .offline: (S.appErrOffline, nil)
-        default: nil
+        case .bad: return (S.appGBadCode, S.appGBadCodeSub)
+        case .tooMany: return (S.appGTooManyTries, S.appGTooManyTriesSub)
+        case .full: return (S.appGFull, nil as String?)
+        case .offline: return (S.appErrOffline, nil as String?)
+        default: return nil
         }
     }
 

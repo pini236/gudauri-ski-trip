@@ -223,9 +223,8 @@ struct FlightsPane: View {
                     }
                 }
                 if open == key { ForEach(rows.indices, id: \.self) { GudiText(rows[$0].1.name + (rows[$0].1.me ? " " + S.appGMeSuffix : ""), 13.5, 500).foregroundStyle(c.ink) } }
-                if let m = rows.map({ $0.1 }).first(where: { $0.enteredByAdmin != nil }) {
+                if rows.contains(where: { $0.1.enteredByAdmin != nil }) {
                     GudiText(S.groupEnteredByAdmin, 12.5, 400).foregroundStyle(c.ink2)
-                    let _ = m
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 48)
