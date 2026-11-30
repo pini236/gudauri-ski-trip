@@ -127,5 +127,6 @@ struct GudiNumber: View {
 
     var body: some View {
         Text(text).font(Font(GudiFace.uiFont(.heebo, size: GudiFace.scaled(size, dts), weight: weight, tabular: true)))
+            .lineLimit(1).minimumScaleFactor(0.5)
     }
 }
