@@ -157,6 +157,7 @@ final class LiveMetal {
 /// The live stage. Slice 1 answers the questions it can (where things are comes with the runs); the rest is the protocol's default.
 @MainActor
 final class LiveStageModel: NSObject, MountainStage {
+    private static let rad = Double.pi / 180
     private let metal: LiveMetal
     private var data: LiveData?
     private var keys: [LiveLight.Key] = []
@@ -211,9 +212,9 @@ final class LiveStageModel: NSObject, MountainStage {
     func setSun(altDeg: Double, azDeg: Double) {
         guard !keys.isEmpty else { return }
         let am = azDeg < 180
-        let sunDir = Sun.direction(az: azDeg * Sun.r, alt: altDeg * Sun.r)
+        let sunDir = Sun.direction(az: azDeg * Self.rad, alt: altDeg * Self.rad)
         let nk = keys.first { $0.name == "night" }!
-        let moon = Sun.direction(az: Double(nk.az) * Sun.r, alt: Double(nk.alt) * Sun.r)
+        let moon = Sun.direction(az: Double(nk.az) * Self.rad, alt: Double(nk.alt) * Self.rad)
         func v(_ a: SIMD3<Double>) -> SIMD3<Float> { SIMD3(Float(a.x), Float(a.y), Float(a.z)) }
         let l = LiveLight.at(keys, altDeg: Float(altDeg), am: am, sunDir: v(sunDir), nightDir: v(moon), moonUp: true)
         light = l
@@ -222,7 +223,7 @@ final class LiveStageModel: NSObject, MountainStage {
         let dir = SIMD3<Double>(Double(l.dir.x), Double(l.dir.y), Double(l.dir.z))
         let nx = t.nx, ny = t.ny
         Task { [weak self] in
-            let s = await Task.detached(priority: .userInitiated) { LiveLight.soften(Sky.shadows(t, toward: dir), nx: nx, ny: ny) }.value
+            let s = await Task.detached(priority: .userInitiated) { LiveLight.soften(Sun.shadows(t, toward: dir), nx: nx, ny: ny) }.value
             guard let self else { return }
             self.metal.setShadow(s)
             self.redraw()
@@ -278,7 +279,7 @@ final class LiveStageModel: NSObject, MountainStage {
     func setTime(_ epochMs: Int64) {
         epoch = epochMs
         let p = Sun.position(epochMs)
-        setSun(altDeg: p.alt / Sun.r, azDeg: p.az / Sun.r)
+        setSun(altDeg: p.alt / Self.rad, azDeg: p.az / Self.rad)
     }
     var lightTime: Int64 { epoch }
     func sunUp() -> Bool { (light?.sunUp ?? 0) > 0 }
