@@ -11,3 +11,5 @@ Built (compile green; the manual gate run is named at the bottom):
 Differences from Android, on purpose: runs and lifts are a projected SwiftUI overlay (not drawn in the shader, so a ridge does not hide a line); opening camera uses the code values 0.82 / 30 deg; no `modelBand` shadow (the model keeps its own shadow near the edge); the band's grey planes are read through ImageIO in device RGB (a grey-gamma shift is possible: check the seam in the shots).
 Unmeasured/unverified: 30 fps on an iPhone 11 class device; the ring shadow's 150 ms budget on a phone; the snapshot of `StageSwapper` (nothing wires `takeSnapshot` yet, that is the shell's).
 Not here: the shell (dock, pill, hints), picture details.
+
+Gate: manual `shots=live` run 46506683259 green (app tests, ten live shots) on head 248706c (this report line is the only later change). In the Kobi view the overlay lines are visible through ridges (no occlusion), as listed above.
