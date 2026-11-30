@@ -1,0 +1,24 @@
+# The people part (I6): the group sheet's tabs with the pretend server's made-up people
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+people-meetups-he he day 0 people:g1:meetups+group=admin
+people-meetups-en-night en night 0 people:g1:meetups+group=admin
+people-flights-he he day 1 people:g1:flights+group=admin
+people-flights-member-en en night 0 people:g1:flights+group=member
+people-scores-he he day 0 people:g1:scores+group=admin
+people-members-he he day 0 people:g1:members+group=admin
+people-members-ru-night ru night 0 people:g1:members+group=admin
+people-gate-he he day 0 people-gate+group=none
+people-gate-en-night en night 0 people-gate+group=none
+people-join-he he day 0 people-join:KZBQRM+group=invited
+people-join-en-night en night 0 people-join:KZBQRM+group=invited
+people-invite-he he day 0 people-invite:g1+group=admin
+people-invite-en-night en night 0 people-invite:g1+group=admin
+people-signin-he he day 0 people-signin+group=none
+people-me-account-he he day 0 people-me+group=two
+people-me-account-en-night en night 0 people-me+group=two
+people-me-guest-he he day 0 people-me+group=member
+people-lifts-fresh-he he day 0 people-lifts:fresh
+people-lifts-none-en-night en night 0 people-lifts:none
+people-lift-fresh-he he day 0 people-lift:fresh
+people-lift-none-ru ru day 0 people-lift:none
+people-station-he he day 0 people-station
