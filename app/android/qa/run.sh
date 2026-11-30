@@ -2281,7 +2281,11 @@ kobi() {
   grep -h "redesign kobi\|redesign picture\|SkiQa.*kobi" "$OUT/logcat.txt" | tail -60 > "$OUT/kobi-log.txt" || true
 }
 
+# memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
+memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
+
 redesign5() {
+  ( while :; do echo "== $(date +%T)"; free -m; sleep 30; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE=$!
   rd_live_start redesign5
   rd_picture
   mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
@@ -2290,11 +2294,17 @@ redesign5() {
   mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "redesign: the story did not open"
   mark; qa "--es qa.redesign share"; waitlog "redesign share open" 15 || fail "redesign: the share sheet did not open"
   sleep 2
+  memlog "before the share video"
+  if [ -f "$(dirname "$0")/redesign5-noshare" ]; then note "redesign5: the share video step is skipped (diagnosis, file redesign5-noshare)"
+  else
   mark; qa "--es qa.redesign share:video"
-  if waitlog "redesign share video made" 720; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video
+  if waitlog "redesign share video made" 720; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video; memlog "after share saved video"
   else fail "redesign: the one-minute video was not made"; fi
-  mark; qa "--es qa.redesign share:off"; sleep 1
-  mark; qa "--es qa.redesign story:off"; sleep 1
+  fi
+  mark; qa "--es qa.redesign share:off"; sleep 1; memlog "after share:off"
+  mark; qa "--es qa.redesign story:off"; sleep 1; memlog "after story:off"
+  sleep 5; memlog "5 s later"
+  kill "$HOSTFREE" 2> /dev/null || true
 }
 
 redesign4() {
