@@ -306,6 +306,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Architect: faster Android release recommended (Pini decides).** Full run only before store; pre-store = `core` + `storesmoke` + changed-area parts, full for this first new-design release, shared-code changes and weekly; same-code evidence by tree hashes; release from a frozen tested SHA by dispatch, tagged, no merge hold. No code changed.
 - 30.11.2026: **Manager: Pini chose the new design's font (Heebo) for the iPhone too**, after four side-by-side simulator renders. Recorded in decision 91 (addendum 4) and `PLAN.md` G0.3.
   Part I1b (font chain, Dynamic Type, tokens, haptics helper) opened on a branch, brief `docs/handoff/2026-11-30-ios-i1b/BRIEF.md`; Monday not updated yet.
 - 30.11.2026: **Design reviewer: X7 re-check (run 46427729083, `155e2d19`): GO.** The no-descent end sheet shows one top row (X and the sample tag), nothing stacked, in storesmoke 05 (store, night) and redesign4 16/17. No code changed.
