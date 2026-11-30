@@ -1,5 +1,8 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import io.github.pini236.skiapp.trip.PassEditor
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -131,6 +134,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     var nowTab by remember { mutableStateOf(NowTab.LIFTS) }
     // part 4 (S07): the run's sheet at its full height
     var runFull by remember { mutableStateOf(false) }
+    var cardTopPx by remember { mutableFloatStateOf(0f) }
     var riding by remember { mutableStateOf<String?>(null) }
     // part 5 (T10): a place chosen from the list, marked on the mountain in its kind's colour
     var placeMark by remember { mutableStateOf<io.github.pini236.skiapp.places.Place?>(null) }
@@ -753,12 +757,14 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             if (run != null) last = run
             val d0 = pd
             val kk = chosen
+            Box(Modifier.onGloballyPositioned { cardTopPx = it.positionInRoot().y }) {
             last?.let { r -> if (d0 != null && kk != null) RunSheets(kk, r, d0, g, scene, around?.videos.orEmpty(), night, haptics, runFull, onFull = { runFull = it },
                 onPick = { nk -> view.pickKey(nk); Qa.log("redesign run swipe $nk") }, onClose = { runFull = false; chosen = null; view.choose(null) },
                 onRide = {
                     // reduced motion: no flight, the card stays and the run is framed above it (RK6)
                     if (io.github.pini236.skiapp.ui.Motion.reduced(context)) { view.frameRunAbove(kk, .55f); Qa.log("redesign ride reduced $kk") }
                     else { riding = kk; Qa.log("redesign ride $kk") } }) }
+            }
         }
         // K12: the film down the chosen run, in place of its sheet; closing it goes back to the low sheet and the run's frame
         // the film needs the live model: from the picture it comes up for the film, and the picture is back after (Z05)
@@ -1071,7 +1077,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             Text("kobi: " + KobiDiag.line, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, maxLines = 2,
                 modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 112.dp, start = 8.dp, end = 8.dp)
                     .background(androidx.compose.ui.graphics.Color(0xB3000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
-        if (!bare) KobiCompassFloating(shows == StageRules.Shows.PICTURE && picture?.onKobi == true, night) { haptics.tick(.3f); view.backToFront() }
+        if (!bare) KobiCompassFloating(shows == StageRules.Shows.PICTURE && picture?.onKobi == true, night, if (run != null && pd != null) with(androidx.compose.ui.platform.LocalDensity.current) { (cardTopPx / density).toFloat() } else null) { haptics.tick(.3f); view.backToFront() }
         if (kobiWait && shows == StageRules.Shows.PICTURE) KobiWait(night) { kobiWait = false }
         // Z03: a turn tried on the picture, once: the live model does it
         if (rotateHint && shows == StageRules.Shows.PICTURE) StageHint(night, onGo = { rotateHint = false; liveChosen = true; StagePrefs.setLive(context, true); Qa.log("redesign stage hint go") }, onOff = { rotateHint = false })

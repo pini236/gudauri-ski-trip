@@ -22,7 +22,7 @@ else
     part="${part#"${part%%[![:space:]]*}"}"
     part="${part%"${part##*[![:space:]]}"}"
     case "$part" in
-      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
+      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|kobi|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
       *) echo "Unknown or empty QA scenario: '$part'" >&2; exit 2 ;;
     esac
     [[ -z "${selected[$part]+present}" ]] || { echo "Duplicate QA scenario: '$part'" >&2; exit 2; }
@@ -2252,6 +2252,29 @@ rd_picture() { # the opening on the picture (Stage, 25.11.2026): the picture, a 
   [ -n "$pc" ] && [ -n "$ld" ] && [ "$pc" -lt "$ld" ] || fail "redesign: the picture was still held when the live model drew"
   mark; qa "--es qa.redesign season:off"; sleep 2
 }
+# the Kobi side of the picture (30.11.2026, Pini sees no sharp picture on the phone): the picture, wait for the seven
+# side images, tap the tag, shoot the turned face by day, night and in English. By hand only (scenario kobi).
+kobi() {
+  rd_live_start kobi
+  mark; qa "--es qa.redesign show:photo"; waitlog "redesign stage picture" 20 || fail "kobi: the picture did not come in"
+  waitlog "redesign picture drawn" 30 || fail "kobi: the picture was not drawn"; sleep 2; shot kobi-front-day
+  waitlog "redesign kobi set arrived .* 7/7" 120 || fail "kobi: the seven side pictures did not arrive"
+  tapText "צד Kobi"; waitlog "redesign picture turned kobi" 20 || fail "kobi: the picture did not turn"
+  sleep 2; shot kobi-turned-day
+  qa "--es qa.mode night"; sleep 4; shot kobi-turned-night; qa "--es qa.mode day"; sleep 3
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1
+  seen "redesign picture drawn" 20 || { qa "--es qa.redesign live"; sleep 1; qa "--es qa.redesign show:photo"; waitlog "redesign picture drawn" 40; }
+  qa "--es qa.redesign season:off"; sleep 3; shot kobi-front-en
+  tapText "Kobi side" && { waitlog "redesign picture turned kobi" 20; sleep 2; shot kobi-turned-en
+    qa "--es qa.mode night"; sleep 4; shot kobi-turned-en-night; qa "--es qa.mode day"; sleep 2
+    # the card closed: the compass at the designed place
+    mark; qa "--es qa.redesign unpick"; waitlog "redesign live unpicked" 10; sleep 2; shot kobi-closed-en
+    qa "--es qa.mode night"; sleep 4; shot kobi-closed-en-night; qa "--es qa.mode day"; sleep 2; }
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1
+  sleep 2
+  grep -h "redesign kobi\|redesign picture\|SkiQa.*kobi" "$OUT/logcat.txt" | tail -60 > "$OUT/kobi-log.txt" || true
+}
+
 redesign5() {
   rd_live_start redesign5
   rd_picture
