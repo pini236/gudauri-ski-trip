@@ -797,7 +797,13 @@ phone() {
   adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
   # no language chosen in the app: the system keeps an app's choice across a quick reinstall (the run set Hebrew at its
   # start), and this part runs on an emulator of its own, with no "from the phone" before it (3.10.2026)
-  adb shell cmd locale set-app-locales "$PKG" > /dev/null 2>&1; sleep 1
+  local _cl _got=""
+  for _cl in 1 2 3 4 5; do
+    adb shell cmd locale set-app-locales "$PKG" > /dev/null 2>&1; sleep 2
+    _got=$(adb shell cmd locale get-app-locales "$PKG" 2>&1 | tr -d '\r')
+    echo "$_got" | grep -qE 'are \[[^]]' || break
+  done
+  echo "$_got" | grep -qE 'are \[[^]]' && fail "phone: the app's language is still chosen after the clear ($_got)" || note "phone: the app's language is cleared ($_got)"
   local loc
   for loc in he-IL ru-RU ka-GE en-US; do
     adb shell setprop persist.sys.locale "$loc"; adb shell setprop ctl.restart zygote
