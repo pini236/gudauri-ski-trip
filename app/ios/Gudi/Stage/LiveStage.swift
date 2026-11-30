@@ -127,9 +127,10 @@ final class LiveMetal {
     func draw(_ view: MTKView, _ frame: LiveFrameU) {
         guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer() else { return }
         pass.colorAttachments[0].clearColor = MTLClearColorMake(Double(frame.hor.x), Double(frame.hor.y), Double(frame.hor.z), 1)
-        guard ready, let e = cb.makeRenderCommandEncoder(descriptor: pass), let vb, let ib, let sb = shadowB,
-              let relief = tex["relief"], let cover = tex["cover"], let tile = tex["tile"], let horizon = tex["horizon"], let cirrus = tex["cirrus"] else {
-            // until the textures and the light are in, the plain sky colour (a frame or two)
+        // until the textures, the shadows and the light are in, the plain sky colour (a frame or two): one encoder, ended
+        guard ready, let vb, let ib, let sb = shadowB,
+              let relief = tex["relief"], let cover = tex["cover"], let tile = tex["tile"], let horizon = tex["horizon"], let cirrus = tex["cirrus"],
+              let e = cb.makeRenderCommandEncoder(descriptor: pass) else {
             if let e = cb.makeRenderCommandEncoder(descriptor: pass) { e.endEncoding() }
             cb.present(drawable); cb.commit(); return
         }
