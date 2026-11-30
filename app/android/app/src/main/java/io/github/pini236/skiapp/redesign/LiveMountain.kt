@@ -334,6 +334,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "station:off" -> fromSt = null
             c == "lens:off" -> { lens = null }
             c == "village" -> { chosen = null; view.choose(null); villageOpen = true }
+            c == "food" -> { chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; foodOpen = true; Qa.log("redesign food open") }
+            c == "food:off" -> foodOpen = false
             c == "village:off" -> { view.fromVillage(); villageOpen = false; menuOpen = false }
             c.startsWith("lens:") -> LensKind.of(c.removePrefix("lens:"))?.let { lens = it }
             c.startsWith("station:") -> plan?.stations?.firstOrNull { s -> c.removePrefix("station:") in s.topOf }?.let { s -> chosen = null; view.choose(null); fromSt = s; Qa.log("redesign station ${s.id}") }
