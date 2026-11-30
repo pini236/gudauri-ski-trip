@@ -256,7 +256,9 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private var anim: Task<Void, Never>?
     private var lastDrag: CGPoint?, lastMag = 1.0, lastRot = 0.0
     var pal: (day: StagePalette.Colors, night: StagePalette.Colors)?
-    var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
+    /// QA routes settle every move at once, so a shot is the final frame, not one a moment into the move.
+    var settleAtOnce = false
+    var reduceMotion: Bool { settleAtOnce || UIAccessibility.isReduceMotionEnabled }
     private static let rad = Double.pi / 180
     private let metal: LiveMetal
     private var data: LiveData?
@@ -274,7 +276,6 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private var loading = false
     /// Where loading is, for the QA screen (DEBUG): the screenshot then says what stalled.
     var onNote: ((String) -> Void)?
-    private var chooseNote = ""
 
     var onChoose: ((String?) -> Void)?
     var onTap: ((CGPoint) -> Void)?
@@ -509,7 +510,6 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         chosen = key
         guard let key, let s = scene, let line = s.longest(key), let d = data, terrain != nil else {
             let from = dim
-            if let key { chooseNote = ("choose \(key): scene \(scene != nil) line \(scene?.longest(key) != nil) data \(data != nil) terrain \(terrain != nil)") }
             play(ms: 300) { [weak self] ms in self?.dim = from * (1 - Orbit.ease(ms / 300)); self?.reveal = 1 }
             return
         }
@@ -523,8 +523,6 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
         let target = Framing.fitArea(line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
         let start = cam, turning = side != .keep
-        let tb = Framing.bounds(target, line, stride: 1, w: size.width, h: size.height, fov: fov)
-        chooseNote = "n \(line.count) size \(Int(size.width))x\(Int(size.height)) fov \(Int(fov)) dist \(Int(target.dist)) pitch \(String(format: "%.2f", target.pitch)) bounds \(tb.map { "\(Int($0.minX)),\(Int($0.minY))-\(Int($0.maxX)),\(Int($0.maxY))" } ?? "nil")"
         let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
         let veil = 1.0
         reveal = 0
@@ -596,7 +594,7 @@ extension LiveStageModel: @preconcurrency MTKViewDelegate {
         }
         metal.draw(view, f, ring: past)
         drawn = metal.ready
-        onNote?((drawn ? "drawn" : "drawn sky only") + (chooseNote.isEmpty ? "" : " " + chooseNote))
+        onNote?(drawn ? "drawn" : "drawn sky only")
     }
 }
 
@@ -748,6 +746,7 @@ struct LiveQAScreen: View {
             guard let m = LiveStageModel.make() else { return }
             m.onNote = { note = $0 }
             model = m
+            m.settleAtOnce = true
             if let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
                let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) { m.pal = StagePalette.read(c.pal) }
             await m.load(terrainURL: app.terrainURL, runs: app.runs)
