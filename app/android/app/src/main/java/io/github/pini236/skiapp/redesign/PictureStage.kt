@@ -228,7 +228,19 @@ internal class PictureStage(private val context: Context, private val scene: Map
         return if (n == 0) 0f else seen.toFloat() / n
     }
     /** the face that shows more of [key] (the front when equal, and while the lines are not worked out yet) */
-    fun faceFor(key: String): Face = if (kobiC != null && seenIn(picK, key) > seenIn(picF, key)) Face.KOBI else Face.FRONT
+    fun faceFor(key: String): Face {
+        if (kobiC == null) return Face.FRONT
+        val a = seenIn(picK, key); val b = seenIn(picF, key)
+        if (abs(a - b) > .02f) return if (a > b) Face.KOBI else Face.FRONT
+        // both faces see all of it (the Kobi run peeks, foreshortened, at the top of the front picture): the face that draws it longer wins
+        return if (shownLen(picK, key) > shownLen(picF, key) * 1.25f) Face.KOBI else Face.FRONT
+    }
+    /** the drawn length of [key] in the picture's points (seen segments only) */
+    private fun shownLen(lines: List<PicLine>?, key: String): Float {
+        var t = 0f
+        for (l in lines.orEmpty()) if (l.key == key) for (i in 0 until l.xy.size / 2 - 1) if (l.seen[i] && l.seen[i + 1]) t += hypot(l.xy[i * 2 + 2] - l.xy[i * 2], l.xy[i * 2 + 3] - l.xy[i * 2 + 1])
+        return t
+    }
 
     /** whether this stage cannot show [key]: the face it belongs to has no marking for it, no picture yet (the side), or shows less than half of it */
     fun needsLive(key: String): Boolean = whyLive(key).also { if (it != null) KobiDiag.note("live because $it for $key") } != null
@@ -270,7 +282,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
     }
 
     private fun pickKeyNow(key: String) {
-        Qa.log("redesign picture pick $key face=${faceFor(key)} side=$side lines=${picK != null}/${picF != null} seenK=${seenIn(picK, key)} seenF=${seenIn(picF, key)}")
+        Qa.log("redesign picture pick $key face=${faceFor(key)} side=$side lines=${picK != null}/${picF != null} seenK=${seenIn(picK, key)} seenF=${seenIn(picF, key)} lenK=${shownLen(picK, key)} lenF=${shownLen(picF, key)}")
         if (needsLive(key)) { Qa.log("redesign picture live for $key"); onNeedLive?.invoke(key); return }
         val f = faceFor(key)
         if (f != side) { turn(f, key); return }
