@@ -616,6 +616,8 @@
 
 ## 22. העיצוב מחדש: יום הגלישה על ההר (סבב 4, החלטה 84; ממוזג 23.11.2026)
 
+**(30.11.2026, decision 91) The iPhone gap below is no longer intentional.** The iPhone gets the whole redesign. The audit (518 rows) and the build plan (gate 0, parts I1 to I11) are in `docs/handoff/2026-11-30-ios-parity/AUDIT.md` and `PLAN.md`; the cells that say "none, intentional until the new language replaces it" stay as the starting state and are closed part by part.
+
 הכלל: העיצוב מחדש נבנה באנדרואיד בלבד, בגרסת הבדיקה ומאחורי `DAYREC_UI` (החלטה 85); גרסת החנות ושאר הפלטפורמות לא משתנות עד שהשפה החדשה מחליפה אותן. הפער מכוון עד אז.
 
 | יכולת | אתר | אנדרואיד | אייפון | הערה |
@@ -628,11 +630,15 @@
 
 ## 23. העיצוב מחדש: הפתיחה על התמונה, ותמונה או חי (25.11.2026)
 
+**(30.11.2026, decision 91)** The iPhone has no picture stage and no `peak.json` reader today. This is a gap now, owned by part I2 of the iPhone plan (`docs/handoff/2026-11-30-ios-parity/PLAN.md`), after the architect decides the stage architecture.
+
 | יכולת | אתר | אנדרואיד | אייפון | הערה |
 |---|---|---|---|---|
 | ההר נפתח על התמונה של השעה (`hero-*`) עם כל השכבות, ומתג "תמונה / חי" בראש עמודת הכפתורים; הבחירה נשמרת בטלפון | אין (לא הוחלט על האתר) | במיזוג ל-`main` (25.11.2026): הממשק `Stage` (התמונה וההר החי), נגיעה אחת לשניהם מול `tools/fixtures/peak-projection.json`, "לרדת בסרט" ומסלול בצד Kobi עוברים להר החי לרגע (Z05), רמז סיבוב פעם אחת (Z03) | אין עדיין: אחרי תנאי 0 של הארכיטקט, על אותו חוזה (`site/data/peak.json`) | **פער באנדרואיד:** תמונות צד Kobi לא יורדות עדיין מהאתר; בינתיים צד Kobi תמיד בהר החי |
 
 ## 24. Far from the mountain (UX pass part 7, approved 27.11.2026)
+
+**(30.11.2026, decision 91)** The iPhone is part of this rule now: far-from-the-mountain belongs to part I3 (shell) of the iPhone plan.
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
@@ -642,4 +648,4 @@
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
-| Picture mode with a turn to the Kobi side: a "Kobi side" tag on the ridge, a compass that turns back, seven downloaded side pictures (rev-checked, up to 1.1 MB, 180 KB per file) | — | yes (`claude/android-kobi-side`, merged `f5ee429f`) | — | iPhone has no picture mode (no gap). Not phone-tested; no emulator step yet |
+| Picture mode with a turn to the Kobi side: a "Kobi side" tag on the ridge, a compass that turns back, seven downloaded side pictures (rev-checked, up to 1.1 MB, 180 KB per file) | — | yes (`claude/android-kobi-side`, merged `f5ee429f`) | — | iPhone has no picture mode: a gap since decision 91 (30.11.2026); part I2 builds the stage, and the Kobi side waits for the fixed `rev` (P.17b) and Pini's per-file cap. Not phone-tested; no emulator step yet |
