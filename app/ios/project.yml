@@ -18,11 +18,14 @@ targets:
     platform: iOS
     sources:
       - path: Gudi
-        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts]
+        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts, Resources/FontLab]
       - path: Gudi/Resources/Data
         type: folder
         buildPhase: resources
       - path: Gudi/Resources/Fonts
+        type: folder
+        buildPhase: resources
+      - path: Gudi/Resources/FontLab
         type: folder
         buildPhase: resources
     # the capabilities registered on the App ID (docs/APPLE.md, step 5): Sign in with Apple, and links from the site
@@ -60,6 +63,7 @@ targets:
           - Fonts/plex_sans.ttf
           - Fonts/oswald.ttf
           - Fonts/noto_sans_georgian.ttf
+          - Fonts/heebo.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp

@@ -1,0 +1,9 @@
+# throwaway font specimen (branch claude/ios-fontlab only)
+he-day-heebo he day 0 fontlab:heebo
+he-day-system he day 0 fontlab:system
+he-night-heebo he night 0 fontlab:heebo
+he-night-system he night 0 fontlab:system
+en-day-heebo en day 0 fontlab:heebo
+en-day-system en day 0 fontlab:system
+he-large-heebo he day 0 fontlab:heebo+text=xxxl
+he-large-system he day 0 fontlab:system+text=xxxl
