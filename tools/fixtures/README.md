@@ -11,3 +11,10 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 |---|---|---|
 | `peak-projection.json` | painted-mountain projection, visibility, pick cases | `PeakContractTest`, `StageTest` (Android); `PeakContractTests` (iOS) |
 | `peak-light.json` | which picture shows, by the sun | `PeakLightTest` (Android); `PeakLightTests` (iOS) |
+| `lens.json` | lens counts, sun, open, new snow by altitude, one lens at a time | `LensRulesTest` (Android); `LensRulesTests` (iOS) |
+| `chosen-onscreen.json` | limits on what the chosen run draws | `ChosenRulesTest`; `LensRulesTests` |
+| `run-card.json` | slope classes, profile stretches, steepest, ticks, foot row | `RunCardRulesTest`; `RunCardRulesTests` |
+| `runs-crop.json` | the runs button's picture crop and cover | `RunsButtonTest`; `RunCardRulesTests` |
+| `film.json` | the film line, readouts, meetings, ticks, speeds, chain of pieces | `FilmRulesTest`; `RunCardRulesTests` |
+| `shelf.json` | shelf v2: open, snow, lit, ranks, ticks, answers, lengths (the orders by lift, colour, length and sun use `design/handoff/2026-11-24-redesign-village-shelf-lenses/village.json`) | `ShelfV2Test`, `ShelfRulesTest`; `ShelfRulesTests` |
+| `top-pill.json` | every state of the top pill, lifts half and weather half | `TopPillModelTest`; `TopPillTests` |

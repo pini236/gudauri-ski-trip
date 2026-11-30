@@ -1,46 +1,53 @@
 package io.github.pini236.skiapp.redesign
 
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
-/** K08: what each lens counts, and one lens at a time. */
+/**
+ * K08: what each lens counts, and one lens at a time. The shared values are tools/fixtures/lens.json, which the iPhone suite reads too.
+ */
 class LensRulesTest {
+    private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
+    private fun fix(n: String) = JSONObject(File(dir.parentFile.parentFile, "tools/fixtures/$n").readText())
+    private val lens by lazy { fix("lens.json") }
+    private fun JSONArray.objs() = (0 until length()).map { getJSONObject(it) }
+    private fun JSONObject.strOrNull(k: String): String? = if (isNull(k)) null else getString(k)
+
     @Test fun onlyNamedRunsCountNotBeginnerAreasOrSkiWays() {
-        assertTrue(LensRules.counted(true, "run"))
-        assertFalse(LensRules.counted(true, "beginner-area"))
-        assertFalse(LensRules.counted(true, "ski-way"))
-        assertFalse(LensRules.counted(false, "run"))
+        for (c in lens.getJSONArray("counted").objs()) assertEquals("$c", c.getBoolean("expect"), LensRules.counted(c.getBoolean("named"), c.getString("kind")))
     }
 
     @Test fun inTheSunAtLeastHalfTheRestInTheShade() {
-        val shares = mapOf("Tatra 1" to .9f, "Kobi" to .5f, "Pirveli" to .2f)
-        assertEquals(2 to 2, LensRules.sun(shares, listOf("Tatra 1", "Kobi", "Pirveli", "Shino")))
+        val s = lens.getJSONObject("sun")
+        val sh = s.getJSONObject("shares")
+        val shares = sh.keys().asSequence().associateWith { sh.getDouble(it).toFloat() }
+        val counted = s.getJSONArray("counted").let { a -> (0 until a.length()).map { a.getString(it) } }
+        val e = s.getJSONArray("expect")
+        assertEquals(e.getInt(0) to e.getInt(1), LensRules.sun(shares, counted))
     }
 
     @Test fun openCountsOpenAndClosedButNotTheRunsWithNoLift() {
-        val st = mapOf("Tatra 1" to true, "Kudebi 1" to false, "Zuma" to null)
-        assertEquals(1 to 1, LensRules.openCount({ st[it] }, st.keys))
+        val o = lens.getJSONObject("open")
+        val st = o.getJSONObject("states")
+        val e = o.getJSONArray("expect")
+        assertEquals(e.getInt(0) to e.getInt(1), LensRules.openCount({ k -> if (st.isNull(k)) null else st.getBoolean(k) }, st.keys().asSequence().toList()))
         assertEquals(LensRules.Open.UNKNOWN, LensRules.open(null))
     }
 
     @Test fun oneLensAtATime() {
-        assertNull(LensRules.tap(LensKind.SUN, LensKind.SUN))
-        assertEquals(LensKind.OPEN, LensRules.tap(LensKind.SUN, LensKind.OPEN))
-        assertEquals(LensKind.SLOPE, LensRules.tap(null, LensKind.SLOPE))
-        assertEquals(LensKind.SNOW, LensKind.of("snow"))
-        assertNull(LensKind.of("wind"))
+        for (c in lens.getJSONArray("tap").objs())
+            assertEquals("$c", LensKind.of(c.strOrNull("expect")), LensRules.tap(LensKind.of(c.strOrNull("on")), LensKind.of(c.getString("tapped"))!!))
+        for (c in lens.getJSONArray("ids").objs()) assertEquals(LensKind.of(c.strOrNull("expect")), LensKind.of(c.strOrNull("id")))
     }
 
     @Test fun newSnowBetweenThePointsByAltitudeAndItsClasses() {
-        val pts = listOf(2170f to 2.0, 2710f to 8.0, 3240f to 14.0)
-        assertEquals(2.0, LensRules.snowAt(2000f, pts), 1e-9)
-        assertEquals(5.0, LensRules.snowAt(2440f, pts), 1e-9)
-        assertEquals(14.0, LensRules.snowAt(3400f, pts), 1e-9)
-        assertEquals(2, LensRules.snowClass(9.6))
-        assertEquals(1, LensRules.snowClass(0.5))
-        assertEquals(0, LensRules.snowClass(0.4))
+        val pts = lens.getJSONArray("snowPoints").let { a -> (0 until a.length()).map { a.getJSONArray(it).let { p -> p.getDouble(0).toFloat() to p.getDouble(1) } } }
+        for (c in lens.getJSONArray("snowAt").objs()) assertEquals("$c", c.getDouble("expect"), LensRules.snowAt(c.getDouble("alt").toFloat(), pts), 1e-9)
+        for (c in lens.getJSONArray("snowClass").objs()) assertEquals("$c", c.getInt("expect"), LensRules.snowClass(c.getDouble("cm")))
     }
 }
