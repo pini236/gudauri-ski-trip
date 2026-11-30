@@ -320,6 +320,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: iPhone part I2a-1 (the painted mountain, picture stage) opened for a Sonnet builder; content wrote the Google Play "What's new" for 0.1.1128.** I2a-1: `session_017QrNw9BGDazMYddHeRgFue`, branch `claude/ios-i2a1`, brief `docs/handoff/2026-11-30-ios-i2a1/BRIEF.md`; notes (he, en, ru, ka, under 500 characters): `docs/handoff/2026-11-30-play-release-notes/README.md`.
+  Final pre-store QA run 46421573132: 19 parts green, redesign5 red (the one-minute video not made in 720 s, emulator alive), redesign, redesign3 running; DevOps classifies, then the reviewer's X6 look and, if needed, the architect.
 - 30.11.2026: **Content: Google Play "What's new" for build 0.1.1128 drafted in four languages** (`docs/handoff/2026-11-30-play-release-notes/README.md`, under 500 characters each, docs only). Pini pastes it in Play Console.
 - 30.11.2026: **Manager: Pini answered the last three questions: the flight strip needs nothing back (no speed button), the food screen is built as the low draggable sheet, my days and records are good on his phone; he also asked me to stop updating his checklist page.** Recorded in decision 91 (addendum 3). Food builder opened on a branch; the store build 1128 stays untouched until he uploads it.
 - 30.11.2026: **Manager: Pini accepted every recommendation on the iPhone adaptation (IP1, IP4, IP7, IP9), the food screen questions (tab, no switch, "+ meetup") and the Google Play timing; no extra credit.** Recorded in decision 91 (addendum 2) and `PLAN.md` G0.3.
