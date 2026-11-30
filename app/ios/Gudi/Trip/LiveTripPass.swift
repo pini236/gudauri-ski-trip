@@ -154,15 +154,14 @@ struct LiveTripPassView: View {
                 }
                 .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 12)
                 .frame(maxWidth: .infinity)
-                .background(TripCardPaper().fill(g.paper))
+                .background(TripCardPaper().fill(g.paper).shadow(color: shadow, radius: 11, y: 8))
                 HStack(spacing: 14) {
                     GudiText(S.tripWhenFly, 25, 700).foregroundStyle(g.ink)
                     GudiText(S.appTripLocalNote, 12.5, 400).foregroundStyle(g.ink2).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(.horizontal, 20).frame(maxWidth: .infinity).frame(height: 76)
-                .background(TripStubPaper().fill(g.paper))
+                .background(TripStubPaper().fill(g.paper).shadow(color: shadow, radius: 5, y: 4))
             }
-            .shadow(color: shadow, radius: 11, y: 8)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(S.tripWhenFly)
@@ -194,9 +193,7 @@ struct LiveTripPassView: View {
             }
             .padding(.leading, 20).padding(.trailing, 20).padding(.top, 18).padding(.bottom, 14)
             .frame(maxWidth: .infinity)
-            .background(TripCardPaper().fill(g.paper))
-            .compositingGroup()
-            .shadow(color: shadow, radius: 11, y: 8)
+            .background(TripCardPaper().fill(g.paper).shadow(color: shadow, radius: 11, y: 8))
             stub(t, isRet: isRet, front: front)
         }
     }
@@ -301,7 +298,7 @@ struct LiveTripPassView: View {
         let drop: CGFloat = still ? 0 : 3 * tear + 250 * fall * fall + 34 * (1 - rise)
         let alpha = (still ? 1 - fall : 1 - min(max(fall * 1.4 - 0.4, 0), 1)) * rise
         return ZStack(alignment: .top) {
-            TripStubPaper().fill(g.paper)
+            TripStubPaper().fill(g.paper).shadow(color: shadow, radius: 5, y: 4)
             holesLine(sx: sx)
             HStack(spacing: 14) {
                 if let n = w.num { GudiNumber(n, 66, weight: 300).foregroundStyle(g.ink) }
@@ -314,7 +311,6 @@ struct LiveTripPassView: View {
             .padding(.horizontal, 20).frame(maxHeight: .infinity)
         }
         .frame(height: Self.stubHeight)
-        .shadow(color: shadow, radius: 5, y: 4)
         .rotationEffect(.degrees(-Double(sx) * angle), anchor: sx > 0 ? .topTrailing : .topLeading)
         .offset(y: front ? drop : 0)
         .opacity(front ? alpha : 1)
