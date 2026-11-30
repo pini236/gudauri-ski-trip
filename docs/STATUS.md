@@ -269,6 +269,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
   - [ ] 7. **An open invitation shows the members' names** to whoever holds the code, and they are hidden only when admin approval is required (`docs/ARCHITECTURE.md`, T-4). Always hide? (leave: "אני כבר בקבוצה" needs the list, and the risk is low)
   - [ ] 8. **A dedicated support address** instead of `pinisagent@gmail.com`, which appears in the policy, in the stores and on the support page (`docs/ROADMAP.md`). (leave until there is a domain)
   - [ ] 9. **Measuring open time from the field (`first_frame_ms` in `app_open`, without identifying details)** to improve the cold open based on real data and not on the emulator; a change to the measurement contract (`docs/GROWTH.md`), requires your approval and architect review. (recommendation: yes; the idea is in `docs/ROADMAP.md`)
+  - [ ] 10. **A lighter Android test and release process (the architect's five recommendations, 30.11.2026, `docs/ROADMAP.md` small items):** Pini: not clear to him, postpone if not critical. **Postponed (30.11.2026);** the manager brings it back after the first new-design store upload, with an example.
 
 
 **M. Testing and release** (head of quality, `docs/QA.md`):
@@ -306,6 +307,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: Pini asked to ease the QA gate; the architect's five recommendations are recorded and Pini postponed them (not critical).** Candidate `cb719f18` (tree-equal to the tested `155e2d19`) is in `main` and the store file is building; the full pre-store run stays the rule until then.
+  Recorded in `docs/ROADMAP.md` (small items) and STATUS K.10.
 - 30.11.2026: **Architect: faster Android release recommended (Pini decides).** Full run only before store; pre-store = `core` + `storesmoke` + changed-area parts, full for this first new-design release, shared-code changes and weekly; same-code evidence by tree hashes; release from a frozen tested SHA by dispatch, tagged, no merge hold. No code changed.
 - 30.11.2026: **Manager: Pini chose the new design's font (Heebo) for the iPhone too**, after four side-by-side simulator renders. Recorded in decision 91 (addendum 4) and `PLAN.md` G0.3.
   Part I1b (font chain, Dynamic Type, tokens, haptics helper) opened on a branch, brief `docs/handoff/2026-11-30-ios-i1b/BRIEF.md`; Monday not updated yet.
