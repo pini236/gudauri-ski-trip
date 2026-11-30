@@ -29,7 +29,7 @@ struct StageTexts {
     var names: [Name] = [], nameAlpha = 1.0
     var km: [Km] = [], kmAlpha = 0.0
     var sign: Sign?, signAlpha = 0.0
-    var night = false, fit = 1.0
+    var night = false, fit = 1.0, width = 390.0
 }
 
 /// The picture half of the `Stage` (the architect's Gate 0 (a)): the hour's picture, then the small real things, the runs,
@@ -235,7 +235,7 @@ final class PictureStageModel: MountainStage {
         var t = StageTexts()
         guard size.width > 0 else { return t }
         let g = geometry()
-        t.night = night; t.fit = fit
+        t.night = night; t.fit = fit; t.width = size.width
         let normal = (1 - g.zoomIn) * (1 - (chosen == nil ? 0 : g.frame.dim * g.leave))
         t.nameAlpha = normal
         if normal > 0.01 {

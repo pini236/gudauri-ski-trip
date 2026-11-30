@@ -47,8 +47,10 @@ struct StageTextLayer: View {
                     .position(x: k.x, y: k.y)
                     .opacity(t.kmAlpha)
             }
-            if let s = t.sign, t.signAlpha > 0 { StageSign(sign: s).opacity(t.signAlpha) }
+            if let s = t.sign, t.signAlpha > 0 { StageSign(sign: s, width: t.width).opacity(t.signAlpha) }
         }
+        // places are screen points from the left: the layout direction (Hebrew) must not mirror them
+        .environment(\.layoutDirection, .leftToRight)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -58,6 +60,7 @@ struct StageTextLayer: View {
 /// in white 12 bold left to right, its bottom corner at 86 percent of its width on the point, a white stem 2 x 12.
 struct StageSign: View {
     let sign: StageTexts.Sign
+    let width: Double
 
     private var plate: Color {
         switch sign.color {
@@ -69,9 +72,9 @@ struct StageSign: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
+        Group {
             let w = StageLabelFont.width(sign.text, size: 12, weight: 700) + 16, h = 24.0, stem = 12.0, m = 8.0
-            let left = min(max(sign.x - w * 0.86, m), max(m, geo.size.width - m - w)), top = sign.y - stem - h
+            let left = min(max(sign.x - w * 0.86, m), max(m, width - m - w)), top = sign.y - stem - h
             let sx = min(max(sign.x + w * 0.14 - 13, left + 6), left + w - 8)
             ZStack(alignment: .topLeading) {
                 Rectangle().fill(.white).frame(width: 2, height: stem).offset(x: sx, y: sign.y - stem)
