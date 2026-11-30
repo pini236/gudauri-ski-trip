@@ -126,6 +126,8 @@ struct ShellView: View {
                       onAccount: { shell.menuOpen = false; model.go(.groups(.account)) },
                       onSettings: { shell.menuOpen = false; model.go(.about) },
                       onLang: { langSheet = true })
+                // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
+                .environment(\.dynamicTypeSize, dts)
                 .presentationDetents([.fraction(0.68), .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(g.surf)

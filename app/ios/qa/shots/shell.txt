@@ -17,3 +17,4 @@ shell-away-he-day he day 0 shell:away
 shell-live-he-day he day 0 shell:live
 shell-temp-en-day en day 0 shell:temp
 shell-live-he-night he night 0 shell:live
+shell-ax2-he-day he day 1 shell+text=ax2

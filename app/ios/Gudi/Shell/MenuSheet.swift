@@ -27,6 +27,7 @@ struct MenuSheet: View {
 
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
+    @ScaledMetric(relativeTo: .body) private var iconCircle: CGFloat = 36
 
     private var tiles: [(Tile, String, String, String)] {
         var t: [(Tile, String, String, String)] = []
@@ -46,7 +47,9 @@ struct MenuSheet: View {
                 LazyVGrid(columns: cols, spacing: 12) {
                     ForEach(tiles, id: \.0) { t in tile(t.0, t.1, t.2, t.3) }
                 }
-                HStack(spacing: 12) {
+                let footer = dts.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+                footer {
                     foot("person.crop.circle", S.appMenuAccount, onAccount)
                     foot("gearshape", S.aboutSettings, onSettings)
                     foot("globe", info.langName, onLang)
@@ -62,7 +65,7 @@ struct MenuSheet: View {
         Button(action: onTrip) {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
-                    GudiText(info.tripLine ?? S.appMenuTripAdd, 17, 700).foregroundStyle(g.ink).lineLimit(2)
+                    GudiText(info.tripLine ?? S.appMenuTripAdd, 17, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 5 : 2)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -70,7 +73,7 @@ struct MenuSheet: View {
                 Rectangle().stroke(g.line, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).frame(width: 1)
                 Image(systemName: "airplane").font(.system(size: 26)).foregroundStyle(g.acc).frame(width: 112)
             }
-            .frame(minHeight: 112)
+            .frame(minHeight: dts.isAccessibilitySize ? 140 : 112)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
         }
@@ -81,9 +84,9 @@ struct MenuSheet: View {
     private func tile(_ t: Tile, _ icon: String, _ title: String, _ line: String) -> some View {
         Button { onTile(t) } label: {
             VStack(alignment: .leading, spacing: 6) {
-                ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: 36, height: 36)
-                GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(1)
-                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: iconCircle, height: iconCircle)
+                GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 3 : 1)
+                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 6 : 2).fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: dts.isAccessibilitySize ? 124 : 104, alignment: .topLeading)
@@ -100,9 +103,10 @@ struct MenuSheet: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: icon).font(.system(size: 20)).foregroundStyle(g.ink)
-                GudiText(label, 12, 500).foregroundStyle(g.ink2).lineLimit(1)
+                GudiText(label, 12, 500).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 2 : 1).multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity, minHeight: 56)
+            .padding(.vertical, 4)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
