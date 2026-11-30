@@ -318,6 +318,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Content: iPhone parity gate G0.5 done (`726bd87f`).** All 2157 keys complete in he/en/ru/ka; `app.a_delete_more` added, two stale dock keys fixed; iPhone-only wording drafted in `docs/handoff/2026-11-30-ios-parity/content-draft.md`, entered after Pini approves the iPhone boards.
+  Gap for part I2: `tools/build-ios-strings.py` skips the ten `poc.*` keys (peak badge, live, painted, hint); the stage needs them (noted in PLAN).
 - 30.11.2026: **Content: iPhone parity gate G0.5 checked (manager request).** All keys exist in four languages with consistent plural and placeholder sets; added `app.a_delete_more` (app wording), repurposed stale `app.sr_dock_village` ("תפריט.") and `app.sr_dock_find` (runs button); iPhone-only wording drafted in `docs/handoff/2026-11-30-ios-parity/content-draft.md`, not entered. `check.py` green.
 - 30.11.2026: **Manager: Pini answered the three iPhone questions (yes) and checked three Android fixes on his phone.** The iPhone opens on the mountain like Android, the language choice is in "me", version 1.1 is released (decision 91 addendum, PLAN G0.3, Apple row).
   Phone-checked and good: food screen (P.27 bug part), Hebrew run card (P.29), share video (P.26). Six IP00 questions, fonts, upload timing and the pre-season pill are still open for him.
