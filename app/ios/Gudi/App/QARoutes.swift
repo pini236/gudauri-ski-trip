@@ -16,6 +16,7 @@ enum QARoutes {
         case "stage": StageQAScreen(light: arg)
         case "live": LiveQAScreen(light: arg)
         case "people": PeopleQAScreen(arg: arg)
+        case "people-gate": GroupGate().background(snow)
         default: EmptyView()
         }
     }

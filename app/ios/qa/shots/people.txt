@@ -7,3 +7,5 @@ people-flights-member-en en night 0 people:g1:flights+group=member
 people-scores-he he day 0 people:g1:scores+group=admin
 people-members-he he day 0 people:g1:members+group=admin
 people-members-ru-night ru night 0 people:g1:members+group=admin
+people-gate-he he day 0 people-gate+group=none
+people-gate-en-night en night 0 people-gate+group=none
