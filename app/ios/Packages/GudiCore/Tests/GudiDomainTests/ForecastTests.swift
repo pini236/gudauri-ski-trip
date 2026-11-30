@@ -20,13 +20,21 @@ final class ForecastTests: XCTestCase {
     }
 
     func testTheWeatherCodeIsOptionalAndReadPerHour() throws {
-        // the shared answer carries no code: nil, never a guess
-        XCTAssertNil(f.code("village", at: "2027-01-12T11:00"))
+        // the shared answer's own code is read; an hour not in the answer has none
+        XCTAssertNil(f.code("village", at: "2030-01-01T11:00"))
         var answer = fixture["answer"] as! [String: Any]
         var pts = answer["points"] as! [[String: Any]]
         let i = pts.firstIndex { $0["id"] as? String == "village" }!
         var hourly = pts[i]["hourly"] as! [String: Any]
         let n = (hourly["time"] as! [Any]).count
+        hourly["code"] = [Int](repeating: 73, count: n)
+        pts[i]["hourly"] = hourly
+        answer["points"] = pts
+        // an answer without the code (an older one) parses, and has none
+        hourly["code"] = nil
+        pts[i]["hourly"] = hourly
+        var older = answer; older["points"] = pts
+        XCTAssertNil(try XCTUnwrap(Forecast.parse(JSONSerialization.data(withJSONObject: older))).code("village", at: (hourly["time"] as! [String])[0]))
         hourly["code"] = [Int](repeating: 73, count: n)
         pts[i]["hourly"] = hourly
         answer["points"] = pts
