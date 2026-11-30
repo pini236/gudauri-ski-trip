@@ -1074,7 +1074,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         if (bare && picture != null && shows == StageRules.Shows.PICTURE && !picture.onKobi && chosen == null && riding == null && mtnDrawn)
             KobiTag(picture, night) { haptics.tick(.3f); Qa.log("redesign kobi tag"); view.pickKey("Kobi") }
         // tester build only: the last thing the Kobi side did (Pini cannot read the log)
-        if (io.github.pini236.skiapp.BuildConfig.TESTER_EXPORT && picture != null && KobiDiag.line.isNotEmpty())
+        if (io.github.pini236.skiapp.BuildConfig.TESTER_EXPORT && picture != null && !KobiDiag.hidden && KobiDiag.line.isNotEmpty())
             Text("kobi: " + KobiDiag.line, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, maxLines = 2,
                 modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 112.dp, start = 8.dp, end = 8.dp)
                     .background(androidx.compose.ui.graphics.Color(0xB3000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
