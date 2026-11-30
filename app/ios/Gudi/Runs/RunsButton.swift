@@ -79,7 +79,7 @@ struct RunsButton: View {
         if let crop {
             Image(decorative: crop, scale: 1)
                 .resizable().scaledToFill()
-                .brightness(night ? 0.3 : 0)
+                .brightness(night ? 0.2 : 0)
                 .frame(width: width).clipped()
                 .scaleEffect(pressed && !reduceMotion ? 1.1 : 1)
                 .mask(LinearGradient(stops: endOnLeft

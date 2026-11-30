@@ -12,6 +12,13 @@ struct RunsQAScreen: View {
     @State private var full = false
     @State private var key = "Tatra 2"
     @State private var hero: CGImage?
+
+    /// The shelf's chip is saved in `UserDefaults`; a shot sets it before the shelf is built (the default is by lift).
+    init(arg: String) {
+        self.arg = arg
+        let p = arg.split(separator: ":", maxSplits: 1).map(String.init)
+        if p.first == "shelf" { UserDefaults.standard.set(p.count > 1 ? p[1] : "lift", forKey: "shelf_sort") }
+    }
     @Environment(\.ski) private var ski
     private var night: Bool { ski.colors.dark }
 
@@ -36,7 +43,6 @@ struct RunsQAScreen: View {
                     RunShelfView(data: d, sunShares: d.shelfRuns.reduce(into: [:]) { $0[$1.key] = Double(abs($1.key.hashValue % 100)) / 100 },
                                  runOpen: { k in k.hashValue % 5 == 0 ? nil : (k.hashValue % 3 != 0) },
                                  snowCm: { k in Double(abs(k.hashValue % 14)) })
-                        .onAppear { if let s = more { UserDefaults.standard.set(s, forKey: "shelf_sort") } }
                 }
             }
         }
@@ -45,7 +51,7 @@ struct RunsQAScreen: View {
             guard data == nil, let r = model.runs, let url = model.terrainURL else { return }
             let t = await Task.detached { (try? Data(contentsOf: url)).flatMap { try? Terrain.parse($0) } }.value
             if let t { data = RunsData(runs: r, terrain: t) }
-            if what0 == "button", let u = StagePictures.url("hero-noon.webp") { hero = StagePictures.decode(u) }
+            if what0 == "button", let u = StagePictures.url(night ? "hero-night.webp" : "hero-noon.webp") { hero = StagePictures.decode(u) }
         }
     }
     private var what0: String { arg.split(separator: ":").first.map(String.init) ?? "" }
