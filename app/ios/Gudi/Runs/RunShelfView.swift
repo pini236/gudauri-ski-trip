@@ -205,6 +205,7 @@ struct RunShelfView: View {
             }
             .scrollTargetLayout()
         }
+        .frame(height: 200)
         .contentMargins(.horizontal, side, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: $midKey, anchor: .center)

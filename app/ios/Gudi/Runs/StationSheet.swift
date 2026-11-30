@@ -51,7 +51,7 @@ struct StationSheet: View {
                     }
                 }
             }
-            .frame(maxHeight: 46 * 5 + 8)
+            .frame(height: min(CGFloat(runs.count) * 47, 46 * 5 + 8))
         }
         .padding(.init(top: 8, leading: 18, bottom: 14, trailing: 18))
         .background(shape.fill(g.paper))

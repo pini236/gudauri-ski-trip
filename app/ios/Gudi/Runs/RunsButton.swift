@@ -33,9 +33,9 @@ struct RunsButton: View {
                                                          : [.white, Color(red: 0.93, green: 0.96, blue: 0.98)], startPoint: .top, endPoint: .bottom))
                 // the picture sits at the end edge, fading toward the word (it never mirrors)
                 HStack(spacing: 0) {
-                    if !rtl { Spacer(minLength: 0) }
+                    // the row mirrors with the layout direction, so this is always the end edge
+                    Spacer(minLength: 0)
                     window(width: narrow ? 84 : (pressed ? 150 : 132), endOnLeft: rtl)
-                    if rtl { Spacer(minLength: 0) }
                 }
                 HStack(spacing: 7) {
                     GudiText(S.appRunsButton, narrow ? 16 : 17, 700).foregroundStyle(g.ink).lineLimit(1)

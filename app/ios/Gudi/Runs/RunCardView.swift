@@ -202,8 +202,12 @@ struct RunCardView: View {
 
     private func rideButton(_ go: @escaping () -> Void) -> some View {
         Button { Fx.shared.tick(0.3); go() } label: {
-            GudiText("\u{25B6} " + S.appRunRide, 16, 700).foregroundStyle(g.onAcc).frame(maxWidth: .infinity).frame(height: 50)
-                .background(Capsule().fill(g.acc))
+            HStack(spacing: 8) {
+                Image(systemName: "play.fill").font(.system(size: 13, weight: .bold))
+                GudiText(S.appRunRide, 16, 700)
+            }
+            .foregroundStyle(g.onAcc).frame(maxWidth: .infinity).frame(height: 50)
+            .background(Capsule().fill(g.acc))
         }
         .buttonStyle(.plain)
     }
