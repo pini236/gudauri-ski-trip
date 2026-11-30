@@ -66,4 +66,10 @@ class MyDaysRulesTest {
         val s = MyDaysRules.sum(listOf(Triple(10, 3000.0, 20000.0), Triple(5, 1500.0, 10000.0)))
         assertEquals(2, s.days); assertEquals(15, s.descents); assertEquals(4500.0, s.dropM, 1e-6); assertEquals(30.0, s.km, 1e-6)
     }
+
+    @org.junit.Test fun totalsRowsAndShrink() {
+        org.junit.Assert.assertEquals(4, MyDaysRules.statsPerRow(1.0f))
+        org.junit.Assert.assertEquals(2, MyDaysRules.statsPerRow(1.3f))
+        org.junit.Assert.assertEquals(12f, MyDaysRules.shrink(12.5f), 0.001f)
+    }
 }

@@ -193,13 +193,18 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(glass).border(1.dp, k.line, RoundedCornerShape(22.dp)).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Text(stringResource(R.string.app_md_trip_title, month), Modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = k.ink)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val dayLabel = pluralStringResource(R.plurals.app_md_days, sum.days, sum.days)
-                        val runLabel = pluralStringResource(R.plurals.app_md_runs, sum.descents, sum.descents)
-                        Stat(sum.days.toString(), dayLabel.replace(sum.days.toString(), "").trim().ifEmpty { dayLabel }, k, Modifier.weight(1f))
-                        Stat(sum.descents.toString(), runLabel.replace(sum.descents.toString(), "").trim().ifEmpty { runLabel }, k, Modifier.weight(1f))
-                        Stat(metres(sum.dropM), stringResource(R.string.app_rec_m_down), k, Modifier.weight(1f))
-                        Stat("%.0f".format(Locale.ROOT, sum.km), stringResource(R.string.app_md_km), k, Modifier.weight(1f))
+                    val dayLabel = pluralStringResource(R.plurals.app_md_days, sum.days, sum.days)
+                    val runLabel = pluralStringResource(R.plurals.app_md_runs, sum.descents, sum.descents)
+                    val stats = listOf<Pair<String, String>>(
+                        sum.days.toString() to dayLabel.replace(sum.days.toString(), "").trim().ifEmpty { dayLabel },
+                        sum.descents.toString() to runLabel.replace(sum.descents.toString(), "").trim().ifEmpty { runLabel },
+                        metres(sum.dropM) to stringResource(R.string.app_rec_m_down),
+                        "%.0f".format(Locale.ROOT, sum.km) to stringResource(R.string.app_md_km))
+                    // X3: from font scale 1.3 the four totals go in two rows of two (the approved rule)
+                    for (row in stats.chunked(MyDaysRules.statsPerRow(LocalDensity.current.fontScale))) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for ((v, l) in row) Stat(v, l, k, Modifier.weight(1f))
+                        }
                     }
                     // one column per day, oldest first in reading order; the height is the metres down, the newest day bold
                     val chrono = real.reversed()
@@ -287,7 +292,10 @@ private const val ALL = "*"
 @Composable
 private fun Stat(value: String, label: String, k: SheetInk, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(value, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 26.sp, color = k.ink, maxLines = 1)
+        // X3: a number is never cut: it scales down until it fits (the digits are the data)
+        var size by remember(value) { mutableStateOf(26f) }
+        Text(value, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = size.sp, color = k.ink, maxLines = 1, softWrap = false,
+            onTextLayout = { if (it.hasVisualOverflow && size > 12f) size = MyDaysRules.shrink(size) })
         Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 2)
     }
 }
