@@ -307,6 +307,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Architect: waiver for store candidate `cb719f18`: upload may go now, A/B as evidence.** Conditions: `redesign3` green or classified first, 20% staged rollout for 48 h of clean vitals and Sentry, halt if the A/B blames `155e2d19`, memory on the day-drawing step stays an open risk. No code changed.
 - 30.11.2026: **Manager: Pini asked to ease the QA gate; the architect's five recommendations are recorded and Pini postponed them (not critical).** Candidate `cb719f18` (tree-equal to the tested `155e2d19`) is in `main` and the store file is building; the full pre-store run stays the rule until then.
   Recorded in `docs/ROADMAP.md` (small items) and STATUS K.10.
 - 30.11.2026: **Architect: faster Android release recommended (Pini decides).** Full run only before store; pre-store = `core` + `storesmoke` + changed-area parts, full for this first new-design release, shared-code changes and weekly; same-code evidence by tree hashes; release from a frozen tested SHA by dispatch, tagged, no merge hold. No code changed.
