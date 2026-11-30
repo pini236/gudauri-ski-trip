@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +22,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -61,17 +68,20 @@ private val Amber = Color(0xFFF0A020)
 @Composable
 internal fun TopPillContent(lifts: TopPillModel.Lifts, weather: TopPillModel.Weather?, offline: Boolean, k: SheetInk, reduced: Boolean,
                             onLifts: () -> Unit, onWeather: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        LiftsPart(lifts, offline, k, Modifier.weight(1f), onLifts)
+    val big = bigText()
+    // X1/X2: the pill grows with the font (min height from the Pill's box); the weather half drops its word so the lifts half keeps the room
+    val compact = TopPillModel.compactWeather(LocalDensity.current.fontScale, TopPillModel.liftsChars(lifts))
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        LiftsPart(lifts, offline, k, Modifier.weight(1f), big, onLifts)
         if (weather != null) {
             Box(Modifier.padding(vertical = 12.dp).width(1.dp).fillMaxHeight().background(k.line))
-            WeatherPart(weather, k, reduced, onWeather)
+            WeatherPart(weather, k, reduced, compact, onWeather)
         }
     }
 }
 
 @Composable
-private fun LiftsPart(l: TopPillModel.Lifts, offline: Boolean, k: SheetInk, modifier: Modifier, onClick: () -> Unit) {
+private fun LiftsPart(l: TopPillModel.Lifts, offline: Boolean, k: SheetInk, modifier: Modifier, big: Boolean, onClick: () -> Unit) {
     val count = l.kind == TopPillModel.LiftsKind.COUNT
     val date = l.date?.let { shortDate(it) } ?: ""
     val l1: androidx.compose.ui.text.AnnotatedString
@@ -131,9 +141,12 @@ private fun LiftsPart(l: TopPillModel.Lifts, offline: Boolean, k: SheetInk, modi
             if (count) Text(l.days.toString(), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = if (l.days >= 100) 14.sp else 17.sp,
                 color = k.ink, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
         }
-        Column(Modifier.weight(1f, fill = false)) {
-            Text(l1, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(l2, fontFamily = Gudi, fontSize = 12.sp, color = l2Color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // X1: at large text the title may take two lines; the subtitle goes before the title is cut
+        var titleWraps by remember { mutableStateOf(false) }
+        Column(Modifier.weight(1f, fill = false).padding(vertical = if (big) 8.dp else 0.dp)) {
+            Text(l1, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { titleWraps = it.lineCount > 1 })
+            if (!(big && titleWraps)) Text(l2, fontFamily = Gudi, fontSize = 12.sp, color = l2Color, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -153,7 +166,7 @@ private fun openOf(open: Int, total: Int, k: SheetInk): androidx.compose.ui.text
 }
 
 @Composable
-private fun WeatherPart(w: TopPillModel.Weather, k: SheetInk, reduced: Boolean, onClick: () -> Unit) {
+private fun WeatherPart(w: TopPillModel.Weather, k: SheetInk, reduced: Boolean, compact: Boolean, onClick: () -> Unit) {
     val word = when (w.line) {
         TopPillModel.Line.FRESH_SNOW -> stringResource(R.string.app_tp_fresh_snow, w.n.toString())
         TopPillModel.Line.GUSTS -> stringResource(R.string.app_tp_gusts, w.n.toString())
@@ -183,7 +196,7 @@ private fun WeatherPart(w: TopPillModel.Weather, k: SheetInk, reduced: Boolean, 
         }
         Column {
             Text(t, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
-            Text(word, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (!compact) Text(word, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

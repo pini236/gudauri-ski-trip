@@ -496,7 +496,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     val line = if (night) Color(0x33FFFFFF) else Color(0x220E2233)
     val acc = if (night) Color(0xFFFFD873) else Color(0xFF6B4FD8)
     @Composable fun Pill(modifier: Modifier = Modifier, h: Int = 44, content: @Composable () -> Unit) {
-        Box(modifier.height(h.dp).shadow(10.dp, RoundedCornerShape((h / 2).dp), clip = false)
+        // X1: the pill is at least h tall and grows with large text (it used to be fixed and cut the second line)
+        Box(modifier.heightIn(min = h.dp).shadow(10.dp, RoundedCornerShape((h / 2).dp), clip = false)
             .clip(RoundedCornerShape((h / 2).dp)).background(bg).border(1.dp, line, RoundedCornerShape((h / 2).dp)), contentAlignment = Alignment.Center) { content() }
     }
 

@@ -129,8 +129,8 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     var posMs by remember { mutableStateOf(0L) }
     val durMs = StoryVideo.SECONDS * 1000L
     val waiters = remember { mutableListOf<Pair<(File) -> Unit, () -> Unit>>() }
-    LaunchedEffect(scene, film) {
-        if (scene == null || film != StoryRules.Film.PLAYING) return@LaunchedEffect
+    LaunchedEffect(scene, film, started) {
+        if (scene == null || !started || film != StoryRules.Film.PLAYING) return@LaunchedEffect
         var last = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
@@ -166,15 +166,20 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
         if (film == StoryRules.Film.ENDED) posMs = 0L
         film = StoryRules.toggle(film)
     }
+    // X5: the film's own scene is built as soon as the video mode opens, so the card shows it (frozen, settled) before the tap
+    suspend fun buildScene(): StoryVideo.Scene? {
+        val lang = Lang.current(ctx.resources)
+        return withContext(Dispatchers.Default) {
+            runCatching { StoryVideo.scene(paint, DayPaint.film(paint, sm.maxAt), hide, night, shareWords(ctx, story, sm),
+                Lang.typeface(ctx, lang, false), regular(ctx, lang), lang.rtl, mountainOf(ctx, night, elev)) }.getOrNull()
+        }
+    }
+    LaunchedEffect(video) { if (video && scene == null) scene = buildScene() }
     fun startFilm() {
         if (started) return
         started = true; film = StoryRules.Film.PLAYING; posMs = 0L
-        scope.launch {
-            val lang = Lang.current(ctx.resources)
-            scene = withContext(Dispatchers.Default) {
-                runCatching { StoryVideo.scene(paint, DayPaint.film(paint, sm.maxAt), hide, night, shareWords(ctx, story, sm),
-                    Lang.typeface(ctx, lang, false), regular(ctx, lang), lang.rtl, mountainOf(ctx, night, elev)) }.getOrNull()
-            }
+        if (scene == null) scope.launch {
+            scene = buildScene()
             if (scene == null) started = false
         }
         withVideo()  // the encoder runs behind the live card; the buttons queue on it as before
@@ -221,12 +226,15 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                         if (video && !started) startFilm() else if (video) toggleFilm()
                     }, contentAlignment = Alignment.Center) {
                     // the still only before the film starts and in picture mode; never behind or beside the film
-                    if (!(video && started)) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = if (video) ContentScale.Crop else ContentScale.FillWidth)
-                    if (video && started) scene?.let { sc ->
+                    if (!(video && scene != null)) Image(b.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = if (video) ContentScale.Crop else ContentScale.FillWidth)
+                    if (video) scene?.let { sc ->
                         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
-                            val t = posMs // read here so the canvas redraws with the clock
+                            // before the tap: the settled frame (the whole day drawn, words in place), no clock running
+                            val t = if (started) posMs else durMs // read here so the canvas redraws with the clock
                             drawIntoCanvas { c -> sc.draw(c.nativeCanvas, t) }
                         }
+                    }
+                    if (video && started) scene?.let { _ ->
                         val glassDark = Color(0x99080E1C)
                         val pauseLabel = stringResource(if (film == StoryRules.Film.PLAYING) R.string.app_ds_pause else R.string.app_ds_play)
                         if (film != StoryRules.Film.ENDED) Box(Modifier.align(Alignment.TopStart).padding(10.dp).size(44.dp).clip(CircleShape).background(glassDark)
