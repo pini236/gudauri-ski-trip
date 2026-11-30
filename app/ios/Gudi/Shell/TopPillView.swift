@@ -12,6 +12,7 @@ struct TopPillView: View {
     let onLifts: () -> Void
     let onWeather: () -> Void
     @Environment(\.gudi) private var g
+    @Environment(\.dynamicTypeSize) private var dts
 
     var body: some View {
         HStack(spacing: 0) {
@@ -25,8 +26,8 @@ struct TopPillView: View {
                     .accessibilityLabel(S.appTpSrWeather(temp: "\(w.temp)°"))
             }
         }
-        .padding(.horizontal, 10)
-        .frame(height: 52)
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .frame(minHeight: 52)
         .frame(maxWidth: .infinity)
         .glassSurface(radius: 26)
     }
@@ -45,8 +46,8 @@ struct TopPillView: View {
             }
             .frame(width: 38, height: 38)
             VStack(alignment: .leading, spacing: 0) {
-                GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(1)
-                if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(1) }
+                GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 2 : 1)
+                if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 2 : 1) }
             }
         }
         .frame(minHeight: 44)
