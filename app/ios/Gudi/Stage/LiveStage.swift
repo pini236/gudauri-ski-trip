@@ -210,6 +210,7 @@ final class LiveStageModel: NSObject, MountainStage {
         // the opening view (A-034, the code's values): the camera's target on the ground, closer and steeper than the handoff's
         cam = Orbit(tx: Double(d.camTx), ty: t.elev(Double(d.camTx), Double(d.camTz)), tz: Double(d.camTz),
                     dist: Double(d.camDist * LiveCamera.openDist), yaw: Double(LiveCamera.openYaw), pitch: Double(LiveCamera.openPitchDeg) * .pi / 180)
+        front = cam
         loading = false
         onNote?("loaded")
         redraw()
@@ -275,7 +276,16 @@ final class LiveStageModel: NSObject, MountainStage {
     func choose(_ key: String?) {}
     func pickKey(_ key: String) { onChoose?(key) }
     func home() {}
-    func backToFront() {}
+    /// The two wide views (A-042), both aimed at the ground. Slice 1 swaps them at once; the 1 s turn through the east comes later.
+    private var front = Orbit.start
+    func backToFront() { cam = front; redraw() }
+    func toKobi() {
+        guard let t = terrain else { return }
+        let x = Double(LiveCamera.kobiTx), z = Double(LiveCamera.kobiTz)
+        cam = Orbit(tx: x, ty: t.elev(x, z), tz: z, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad)
+        redraw()
+    }
+    func onKobiSide() -> Bool { LiveCamera.onKobiSide(yaw: Float(cam.yaw)) }
     func showRun(_ key: String, top: Double, bottom: Double, shift: Double) {}
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {}
     func frameLift(ends: [Double], free: Double) {}
@@ -343,7 +353,9 @@ struct LiveQAScreen: View {
             await m.load(terrainURL: app.terrainURL)
             guard let dj = LiveAssets.url("peak-live", "json").flatMap({ try? Data(contentsOf: $0) }),
                   let ks = try? LiveLight.keys(json: dj), let k = ks.first(where: { $0.name == light }) ?? ks.first(where: { $0.name == "noon" }) else { return }
-            m.setSun(altDeg: Double(k.alt), azDeg: Double(k.az))
+            // the night key's own altitude is the moon's (34 degrees): the sun is far under the horizon then
+            m.setSun(altDeg: k.name == "night" ? -45 : Double(k.alt), azDeg: Double(k.az))
+            if UserDefaults.standard.string(forKey: "qa.kobi") != nil { m.toKobi() }
         }
         .onDisappear { model?.release() }
     }

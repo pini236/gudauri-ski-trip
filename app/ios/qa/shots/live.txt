@@ -1,3 +1,9 @@
-# the live Metal mountain (I2b; a QA route until the shell exists): first runs keep to two shots while the shaders converge
+# the live Metal mountain (I2b; a QA route until the shell exists): the seven lights and the Kobi side, the designer's frames
+live-dawn he day 0 live:dawn
+live-morning he day 0 live:morning
 live-noon he day 0 live:noon
+live-after he day 0 live:after
+live-sunset he day 0 live:sunset
+live-blue he night 0 live:blue
 live-night en night 0 live:night
+live-noon-kobi he day 0 live:noon+kobi
