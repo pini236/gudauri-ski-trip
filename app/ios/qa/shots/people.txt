@@ -1,0 +1,9 @@
+# The people part (I6): the group sheet's tabs with the pretend server's made-up people
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+people-meetups-he he day 0 people:g1:meetups+group=admin
+people-meetups-en-night en night 0 people:g1:meetups+group=admin
+people-flights-he he day 1 people:g1:flights+group=admin
+people-flights-member-en en night 0 people:g1:flights+group=member
+people-scores-he he day 0 people:g1:scores+group=admin
+people-members-he he day 0 people:g1:members+group=admin
+people-members-ru-night ru night 0 people:g1:members+group=admin

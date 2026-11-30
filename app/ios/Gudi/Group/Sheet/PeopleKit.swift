@@ -1,0 +1,96 @@
+import SwiftUI
+import GudiDomain
+
+/// A person's circle (design/handoff/2026-11-23-redesign-people, section 1): the first letter on one of seven colours,
+/// by the user id, the same person the same colour on every screen. No photos. Hidden from VoiceOver: the name is read
+/// from the row.
+struct PersonCircle: View {
+    let userId: String
+    let name: String
+    var size: CGFloat = 36
+    /// The small circle overlaps its neighbours and has a ring in the surface below it.
+    var ring: Color? = nil
+    var group = false
+
+    var body: some View {
+        let hex = group ? PeopleRules.groupColor : PeopleRules.color(userId)
+        Circle().fill(Color(rgb: hex))
+            .frame(width: size, height: size)
+            .overlay { GudiText(PeopleRules.initial(name), size * 0.42, 700).foregroundStyle(.white) }
+            .overlay { if let ring { Circle().stroke(ring, lineWidth: 2) } }
+            .accessibilityHidden(true)
+    }
+}
+
+/// Up to six small circles, overlapping by 8, and "+N" in a `line` circle for the rest (R02, R04).
+struct PersonStack: View {
+    let people: [(id: String, name: String)]
+    var ring: Color
+    @Environment(\.gudi) private var g
+
+    var body: some View {
+        let (shown, more) = PeopleRules.circles(people.count)
+        HStack(spacing: -8) {
+            ForEach(Array(people.prefix(shown).enumerated()), id: \.offset) { _, p in PersonCircle(userId: p.id, name: p.name, size: 28, ring: ring) }
+            if more > 0 {
+                Circle().fill(g.line).frame(width: 28, height: 28).overlay(Circle().stroke(ring, lineWidth: 2))
+                    .overlay { GudiText("+\(more)", 11, 700).foregroundStyle(g.ink2) }.accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// The role tag (height 20, radius 9, border 1, text 11/700 in `ink2`).
+struct RoleTag: View {
+    let text: String
+    @Environment(\.gudi) private var g
+    var body: some View {
+        GudiText(text, 11, 700).foregroundStyle(g.ink2).padding(.horizontal, 8).frame(minHeight: 20)
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(g.line, lineWidth: 1))
+    }
+}
+
+/// A row (`rl`): at least 54 high, title 15.5/500, a sub line 12.5 in `ink2`, an end view; the whole row is the target.
+struct PeopleRow<Lead: View, End: View>: View {
+    let title: String
+    var sub: String? = nil
+    var danger = false
+    @ViewBuilder var lead: () -> Lead
+    @ViewBuilder var end: () -> End
+    @Environment(\.gudi) private var g
+
+    var body: some View {
+        HStack(spacing: 12) {
+            lead()
+            VStack(alignment: .leading, spacing: 2) {
+                GudiText(title, 15.5, danger ? 700 : 500).foregroundStyle(danger ? g.red : g.ink)
+                if let sub { GudiText(sub, 12.5, 400).foregroundStyle(g.ink2) }
+            }
+            Spacer(minLength: 0)
+            end()
+        }
+        .frame(minHeight: 54)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The hairline between rows.
+struct PeopleDivider: View {
+    @Environment(\.gudi) private var g
+    var body: some View { Rectangle().fill(g.line).frame(height: 1) }
+}
+
+/// A switch-like bell for a meetup's reminder: filled when on, outline when off; the whole 44 x 44 is the target.
+struct BellButton: View {
+    let on: Bool
+    let label: String
+    let action: () -> Void
+    @Environment(\.gudi) private var g
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: on ? "bell.fill" : "bell").font(.system(size: 17)).foregroundStyle(on ? g.acc : g.ink2).frame(width: 44, height: 44)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label).accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
+    }
+}
