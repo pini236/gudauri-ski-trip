@@ -12,7 +12,7 @@ class KeepRulesTest {
         assertEquals(fix.getDouble("min_drop_m"), KeepRules.MIN_DROP_M, 0.0)
         assertEquals(fix.getLong("fresh_ms"), KeepRules.FRESH_MS)
         // one threshold for the analyzer and the keep rule
-        assertEquals(RuleFixture.load("dayrec-params").getDouble("min_descent_drop_m"), KeepRules.MIN_DROP_M, 0.0)
+        assertEquals(RuleFixture.load("dayrec-params").getJSONObject("segments").getDouble("min_descent_drop_m"), KeepRules.MIN_DROP_M, 0.0)
         val box = fix.getJSONArray("box").floats().toFloatArray()
         val t = fix.getJSONArray("t").longs().toLongArray()
         val cases = fix.getJSONArray("cases").objs()

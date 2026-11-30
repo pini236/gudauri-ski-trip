@@ -27,7 +27,7 @@ final class KeepRulesTests: XCTestCase {
         XCTAssertEqual(KeepRules.freshMs, FX.i64(f["fresh_ms"]))
         // the threshold is the analyzer's own (dayrec-params.json), one number for both
         let p = try FX.load("dayrec-params")
-        XCTAssertEqual(KeepRules.minDropM, FX.d(p["min_descent_drop_m"]))
+        XCTAssertEqual(KeepRules.minDropM, FX.d((p["segments"] as! [String: Any])["min_descent_drop_m"]))
         let box = (f["box"] as! [Any]).map { FX.f($0) }
         let t = (f["t"] as! [Any]).map { FX.i64($0) }
         let cases = FX.arr(f["cases"])
