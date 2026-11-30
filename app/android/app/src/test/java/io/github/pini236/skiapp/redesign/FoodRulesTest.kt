@@ -29,4 +29,44 @@ class FoodRulesTest {
         assertEquals("c", r[2].place.id)
         assertTrue(r[3].where is FoodWhere.OnRun)
     }
+
+    // ---- the village split over the real files (30.11.2026: the app said "בכפר · 0": the village view was made with no geo)
+    private val root = generateSequence(java.io.File("").absoluteFile) { it.parentFile }.first { java.io.File(it, "app/android/app/src/main/assets/redesign").isDirectory }
+
+    @Test fun theRealFilesSplitTheVillageAndTheMountain() {
+        val assets = java.io.File(root, "app/android/app/src/main/assets/redesign")
+        val geo = org.json.JSONObject(java.io.File(assets, "peak-poc.json").readText()).getJSONObject("geo")
+            .let { doubleArrayOf(it.getDouble("lat0"), it.getDouble("lon0"), it.getDouble("kx"), it.getDouble("ky")) }
+        val view = PeakData.village(java.io.File(assets, "village/village.json").readText(), geo)
+        val places = Places.parse(java.io.File(root, "site/data/places.json").readText())!!
+        val r = FoodRules.items(places, emptyList(), { FoodMap.inPicture(view, it) }, { 0f })
+        assertEquals(25, r.size)
+        assertEquals(16, r.count { it.inVillage })
+        assertEquals(9, r.count { !it.inVillage })
+        // without the mountain's geo the picture holds nothing (the bug)
+        val blind = PeakData.village(java.io.File(assets, "village/village.json").readText())
+        assertEquals(0, r.count { FoodMap.inPicture(blind, it.place) })
+    }
+
+    @Test fun sheetSettlesOnTheNearestStopAndAFlingJumpsOne() {
+        assertEquals(FoodMap.PEEK_DP, FoodMap.settle(300f, 0f), 0f)
+        assertEquals(FoodMap.HALF_DP, FoodMap.settle(400f, 0f), 0f)
+        assertEquals(FoodMap.HALF_DP, FoodMap.settle(230f, 1500f), 0f)
+        assertEquals(FoodMap.PEEK_DP, FoodMap.settle(440f, -1500f), 0f)
+    }
+
+    @Test fun pinsHideBelowTheSheetAndAboveTheTop() {
+        assertTrue(FoodMap.pinShown(100f, 500f, 1000f, 150f, 1200f, 40f))
+        assertTrue(!FoodMap.pinShown(100f, 1180f, 1000f, 150f, 1200f, 40f))   // within the gap of the sheet's edge
+        assertTrue(!FoodMap.pinShown(100f, 100f, 1000f, 150f, 1200f, 40f))    // under the buttons
+        assertTrue(!FoodMap.pinShown(1100f, 500f, 1000f, 150f, 1200f, 40f))   // off the side
+    }
+
+    @Test fun byDistanceSortsNearestFirst() {
+        val p = Places.parse(json)!!
+        val r = FoodRules.items(p, listOf(lift()), { false }, { 0f })
+        val g = io.github.pini236.skiapp.data.Geo
+        val s = FoodMap.byDistance(r, g.x(44.5), g.y(42.48))
+        assertEquals(s.minByOrNull { (g.x(it.place.lon) - g.x(44.5)).let { d -> d * d } + (g.y(it.place.lat) - g.y(42.48)).let { d -> d * d } }!!.place.id, s[0].place.id)
+    }
 }

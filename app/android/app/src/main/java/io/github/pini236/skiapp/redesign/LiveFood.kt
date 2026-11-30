@@ -113,17 +113,12 @@ private fun TicketHead(k: SheetInk, onClose: () -> Unit) {
 /** The places the screen lists (also the menu tile's count): null when the feature is off. */
 internal fun foodItems(places: io.github.pini236.skiapp.places.Places?, scene: MapScene, view: PeakData.View?): List<FoodItem>? {
     places ?: return null
-    return FoodRules.items(places, scene.runs.lifts, { p -> inPicture(view, p) }, { p -> scene.terrain.elev(Geo.x(p.lon), Geo.y(p.lat)) })
+    return FoodRules.items(places, scene.runs.lifts, { p -> FoodMap.inPicture(view, p) }, { p -> scene.terrain.elev(Geo.x(p.lon), Geo.y(p.lat)) })
 }
 
 private fun picturePoint(view: PeakData.View?, p: Place): Offset? {
     val pr = view?.proj ?: return null
     return pr.project(p.lat, p.lon, pr.zref)
-}
-
-private fun inPicture(view: PeakData.View?, p: Place): Boolean {
-    val o = picturePoint(view, p) ?: return false
-    return view != null && o.x in 0f..view.w && o.y in 0f..view.h
 }
 
 /**

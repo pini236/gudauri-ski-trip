@@ -43,3 +43,53 @@ internal object FoodRules {
         return v.sortedBy { (it.where as? FoodWhere.FromLift)?.metres ?: Int.MAX_VALUE } + r.sortedByDescending { it.height }
     }
 }
+
+/**
+ * The food screen with a movable mountain (P.27, 30.11.2026): the sheet's detents and the pins' rules, pure.
+ * Heights are dp; the mountain above the sheet takes the gestures, the sheet keeps its own.
+ */
+internal object FoodMap {
+    const val PEEK_DP = 214f
+    const val HALF_DP = 452f
+    /** the place card (and the ticket office's): the sheet's height once a place is chosen */
+    const val CARD_DP = 176f
+    /** the free space for the camera starts this far from the screen's top (the back and compass buttons sit above) */
+    const val TOP_DP = 60f
+    /** a pin is hidden when this close to the sheet's top edge or nearer */
+    const val PIN_GAP_DP = 14f
+    /** a place's box on the mountain: the smallest side the camera fits, in metres (one place: slightly zoomed in) */
+    const val ONE_PLACE_M = 300f
+    const val MANY_PLACES_M = 500f
+
+    /** The sheet's height after a drag ended at [h], with [vUp] dp/s upward (negative: down): the nearest stop, a fling jumps one. */
+    fun settle(h: Float, vUp: Float, stops: List<Float> = listOf(PEEK_DP, HALF_DP)): Float {
+        val s = stops.sorted()
+        if (vUp > 900f) return s.firstOrNull { it > h + 1f } ?: s.last()
+        if (vUp < -900f) return s.lastOrNull { it < h - 1f } ?: s.first()
+        return s.minByOrNull { kotlin.math.abs(it - h) } ?: s.first()
+    }
+
+    /** Whether a pin at ([x], [y]) px is drawn: on the screen, below the top limit, above the sheet's top edge, and seen by the stage. */
+    fun pinShown(x: Float, y: Float, widthPx: Float, topLimitPx: Float, sheetTopPx: Float, gapPx: Float): Boolean =
+        !x.isNaN() && !y.isNaN() && x in 0f..widthPx && y >= topLimitPx && y <= sheetTopPx - gapPx
+
+    /** The places' points for [Stage.framePoints]: x, y metres of the site's projection, in [items]' order. */
+    fun points(items: List<FoodItem>): FloatArray {
+        val out = FloatArray(items.size * 2)
+        for ((i, f) in items.withIndex()) { out[i * 2] = io.github.pini236.skiapp.data.Geo.x(f.place.lon); out[i * 2 + 1] = io.github.pini236.skiapp.data.Geo.y(f.place.lat) }
+        return out
+    }
+
+    /** [items] by distance from ([x], [y]) metres, nearest first ("איפה אני" sorts the list). */
+    fun byDistance(items: List<FoodItem>, x: Float, y: Float): List<FoodItem> = items.sortedBy { f ->
+        val dx = io.github.pini236.skiapp.data.Geo.x(f.place.lon) - x; val dy = io.github.pini236.skiapp.data.Geo.y(f.place.lat) - y
+        dx * dx + dy * dy
+    }
+
+    /** The painted village's split (FD): a place is in the village when the picture draws it inside its frame. */
+    fun inPicture(view: PeakData.View?, p: Place): Boolean {
+        val pr = view?.proj ?: return false
+        val o = pr.project(p.lat, p.lon, pr.zref) ?: return false
+        return o.x in 0f..view.w && o.y in 0f..view.h
+    }
+}
