@@ -241,7 +241,7 @@ internal fun FoodScreen(
             val v = view
             if (v != null) Canvas(Modifier.fillMaxWidth().height(with(dens) { (v.h * kk).toDp() })) {
                 pic?.let { drawImage(it, dstOffset = androidx.compose.ui.unit.IntOffset(xOff.toInt(), 0), dstSize = androidx.compose.ui.unit.IntSize((v.w * kk).toInt(), (v.h * kk).toInt())) }
-                if (data != null && light != null) layer(data, v, Place(kk, xOff, 0f), 1f, light, night, 1f, null, 0f, 0f, 0f, near = true, closeUp = true, measurer, unitM, nf)
+                if (data != null && light != null) layer(data, v, io.github.pini236.skiapp.redesign.Place(kk, xOff, 0f), 1f, light, night, 1f, null, 0f, 0f, 0f, near = true, closeUp = true, measurer, unitM, nf)
             }
             // the ticket office and the parking (village.json, from the buildings) with the places, one spread so none sits on another
             val extra = marks?.pins?.filter { it.kind == "tickets" || it.kind == "parking" }.orEmpty()
