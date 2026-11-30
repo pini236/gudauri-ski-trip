@@ -1443,7 +1443,7 @@ redesign3() {
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
     # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if qa "--es qa.tab games"; sleep 3; [ -n "$(where '~משחקים')" ]; then shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~משחקים')" ] && break; sleep 2; done; [ -n "$(where '~משחקים')" ]; then shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -1868,7 +1868,7 @@ redesign3() {
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
     # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if qa "--es qa.tab games"; sleep 3; [ -n "$(where '~משחקים')" ]; then shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~משחקים')" ] && break; sleep 2; done; [ -n "$(where '~משחקים')" ]; then shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
