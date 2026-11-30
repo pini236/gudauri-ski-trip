@@ -307,6 +307,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Content: store listing proposal for the redesign (build 0.1.1141)** in `i18n/store-listing-2.0.md` on branch `claude/store-listing-2.0` (not main; hold until the upload ends): short and full descriptions in four languages with character counts; waits for Pini's approval.
 - 30.11.2026: **Manager: Pini is uploading 0.1.1141 to Google Play at 100% (his choice; the architect's 20% condition not followed, architect told).** Walked him through the upload with links; the store page (new screenshots, texts in four languages) is a second pass: `android-qa` part `store` dispatched on `main` (run 46442673515), content writes `i18n/store-listing-2.0.md`.
   A/B: run 46439013581 (155e2d19) redesign2 failed again with the device vanishing (screenshot FAILs, app not running at the end); the older-code run 46439007785 is still running.
 - 30.11.2026: **Manager: Pini installed the test build 0.1.1141 on his phone, found everything good, and asked to go ahead with the store upload.** Answered yes (the store file is the same code, still published); recommended 20% staged rollout for 48 h as the architect's waiver condition, his choice. A/B runs 46439007785 and 46439013581 still running; merges stay on hold until he confirms the upload.
