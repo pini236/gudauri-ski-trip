@@ -20,6 +20,7 @@
 | שעון פריימים (`CADisplayLink`) | `Games/*` | הראשי (`add(to: .main)`) | תקין: `@objc selector`, לא סגירה |
 | `Task.detached` (חישובים כבדים) | כמה קבצים | מאגר השרשורים | תקין: הסגירה לא מבודדת ולא נוגעת במצב מבודד |
 | `Activity` (Live Activity) | `DayRec/DayLive.swift` | `async`, בתוך `Task` | תקין: אין סגירה שמועברת למערכת |
+| גיליון המוצר של StoreKit (`SKStoreProductViewController`, כפתורי הקופה בכרטיס הסקי) | `Skipass/OfficeButtons.swift`, `Coordinator` ו-`loaded()` | ראשי בפועל, לא מובטח | **נבנה** (I5): `nonisolated`, הסגירה `@MainActor @Sendable` וחוזרת ב-`Task`; סגירת הטעינה ריקה ולא נוגעת במצב |
 | `URLSession.shared.data` / `dataTask` | `Weather`, `StatusSource`, `Telemetry`, `Http` | `async`, או בלי סגירה | תקין |
 
 **בדיקות:** `SystemBoundaryTests` (`Packages/GudiCore/Tests/GudiDomainTests`) מפעילות את `AccelWindow` ואת דפוס ה-`nonisolated static` מתור צדדי. **מה שחסר:** בדיקה שמפעילה את המטפלים שבקוד האפליקציה עצמו (כמו `accelHandler`) דורשת יעד בדיקות של האפליקציה (`project.yml` ו-`ios.yml`, אצל איש ה-DevOps); עד אז הכלל הזה והרשימה הזו הם ההגנה, וכלל אוטומטי (grep) בבנייה מוצע לאיש ה-DevOps.

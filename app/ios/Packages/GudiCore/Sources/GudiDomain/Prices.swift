@@ -39,6 +39,9 @@ public struct Prices: Sendable {
     public let rules: [String]
     public let buyIos: String?
     public let buyAndroid: String?
+    /// "2026/27" and whether the prices include VAT (the redesigned pass prints both).
+    public let season: String
+    public let vat: Bool
 
     /// False from the day after `until`: the screen says there is no information.
     public func valid(_ today: Day) -> Bool { !(until < today) }
@@ -95,6 +98,7 @@ public struct Prices: Sendable {
                       childFrom: kid?.first ?? 6, childTo: (kid?.count ?? 0) > 1 ? kid![1] : 12,
                       freeUnder: pos(o["free_under"]), deposit: pos(o["card_deposit"]),
                       rules: (o["rules"] as? [String]) ?? [],
-                      buyIos: appleLink(buy?["ios"] as? String), buyAndroid: playLink(buy?["android"] as? String))
+                      buyIos: appleLink(buy?["ios"] as? String), buyAndroid: playLink(buy?["android"] as? String),
+                      season: (o["season"] as? String) ?? "", vat: (o["vat"] as? Bool) ?? false)
     }
 }
