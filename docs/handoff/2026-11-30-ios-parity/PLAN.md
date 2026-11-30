@@ -44,8 +44,8 @@ G0 first (architect, boards and Pini answers can run in parallel with the docs f
 
 - A branch push or PR runs Linux GudiCore tests plus a compile-only Mac build; the full app tests and screenshots run on `main` and on a manual run: `gh workflow run ios.yml -f shots=<list names> --ref <branch>`.
 - An iOS part merges only after a manual run on its branch head is green with the app tests and that part's shot lists (plus `core`); the run id goes in the merge note.
-- Rules-only parts (R1, R2 pattern) gate on the Linux GudiCore job alone; they never need a Mac run.
-- **Batched design review (Pini, 30.11.2026):** screenshots for the designer are not run on every change. About once per three merged UI parts, or at each stage boundary (I2, I3, ...), one focused manual run (`shots=` only the lists of the screens changed since the last batch) feeds one design-reviewer look. Whether a UI part still needs its own shots run before merge is with the architect (asked 30.11, answer recorded here).
+- Rules-only parts (R1, R2 pattern) need Linux GudiCore plus the compile-only Mac build (architect, 30.11); no `shots=` run.
+- **Batched design review (Pini, 30.11.2026):** screenshots for the designer are not run on every change. About once per three merged UI parts, or at each stage boundary (I2, I3, ...), one focused manual run (`shots=` only the lists of the screens changed since the last batch) feeds one design-reviewer look. Architect (30.11, `1da902a1`): each UI part still needs its own small `shots=` run (app tests + that part's lists) green on its head before merge, as a crash and layout smoke check, not a design review; the design-reviewer look is batched and always happens before any TestFlight build reaches Pini.
 - A red `main` iOS run is fixed before the next iOS merge. The pre-store full run is unchanged.
 
 ## Risks
