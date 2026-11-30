@@ -75,15 +75,7 @@ struct RootView: View {
             let _ = { Strings.shared.lang = lang }()
             let _ = Telemetry.shared.set(lang: lang.rawValue, langSource: langRaw.isEmpty ? "auto" : "manual", theme: mode.rawValue)
             let ski = Ski(colors: SkiColors(p: frame.dark ? .night : .day), type: SkiType(lang: lang))
-            #if DEBUG
-            if let lab = UserDefaults.standard.string(forKey: "qaRoute")?.split(separator: "+").first, lab.hasPrefix("fontlab:") {
-                FontLabView(heebo: lab == "fontlab:heebo", lang: lang, dark: frame.dark)
-                    .environment(\.ski, ski)
-                    .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
-                    .preferredColorScheme(frame.dark ? .dark : .light)
-                    .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge))
-            } else {
-            #endif
+            if let v = fontLab(lang, frame.dark, ski) { v } else {
             NavigationStack(path: $model.path) {
                 HomeView(recording: model.dayRecorder != nil, frame: frame, mode: mode, trip: model.trip, now: LocalMoment.now(date), status: model.status, weather: model.weather(date),
                          opening: model.opening(date), lateOpen: model.lateOpen(date), skipass: model.skipassEntry(date),
@@ -141,10 +133,21 @@ struct RootView: View {
             // body text follows the phone's text size up to the largest before the accessibility sizes, where the
             // layouts still hold; the screenshots can pin one (qa flag text=xxxl)
             .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge))
-            #if DEBUG
             }
-            #endif
         }
+    }
+
+    private func fontLab(_ lang: Lang, _ dark: Bool, _ ski: Ski) -> AnyView? {
+        #if DEBUG
+        guard let lab = UserDefaults.standard.string(forKey: "qaRoute")?.split(separator: "+").first, lab.hasPrefix("fontlab:") else { return nil }
+        return AnyView(FontLabView(heebo: lab == "fontlab:heebo", lang: lang, dark: dark)
+            .environment(\.ski, ski)
+            .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
+            .preferredColorScheme(dark ? .dark : .light)
+            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge)))
+        #else
+        return nil
+        #endif
     }
 
     private var qaTextSize: DynamicTypeSize? {
