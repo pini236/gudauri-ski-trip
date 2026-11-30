@@ -29,15 +29,22 @@ public enum FarRules {
         return (d + 360).truncatingRemainder(dividingBy: 360)
     }
 
-    /// Under 10 km one decimal ("3.2"), from 10 whole with the language's thousands separator ("1,430").
+    /// Under 10 km one decimal ("3.2"), from 10 whole with the language's thousands separator ("1,430"). Built by hand: the same text on
+    /// every platform (Foundation's formatter differs on Linux).
     public static func formatKm(_ km: Double, locale: Locale) -> String {
-        let f = NumberFormatter()
-        f.locale = locale
-        f.numberStyle = .decimal
-        f.usesGroupingSeparator = true
-        if km < 10 { f.minimumFractionDigits = 1; f.maximumFractionDigits = 1; return f.string(from: NSNumber(value: km)) ?? "" }
-        f.minimumFractionDigits = 0; f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: (km + 0.5).rounded(.down))) ?? ""
+        let dec = locale.decimalSeparator ?? ".", grp = locale.groupingSeparator ?? ","
+        if km < 10 {
+            let tenths = Int((km * 10 + 0.5).rounded(.down))
+            if tenths >= 100 { return "10\(dec)0" }
+            return "\(tenths / 10)\(dec)\(tenths % 10)"
+        }
+        let digits = Array(String(Int((km + 0.5).rounded(.down))))
+        var out = ""
+        for (i, ch) in digits.enumerated() {
+            if i > 0 && (digits.count - i) % 3 == 0 { out += grp }
+            out.append(ch)
+        }
+        return out
     }
 
     /// The card stays this long (ms) unless a touch closes it sooner.

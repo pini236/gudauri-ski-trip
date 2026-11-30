@@ -3,7 +3,7 @@ import GudiDomain
 
 /// Where the controls are on the screen, by the id a hint points at (the controls report themselves, like Android's `hintTarget`).
 struct HintFramesKey: PreferenceKey {
-    static var defaultValue: [String: CGRect] = [:]
+    static let defaultValue: [String: CGRect] = [:]
     static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
 }
 extension View {
