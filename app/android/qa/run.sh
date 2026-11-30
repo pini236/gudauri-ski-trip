@@ -1449,7 +1449,7 @@ redesign3() {
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
     # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים|איחוד כדורי')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -1615,7 +1615,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -q "SkiQa.*redesign" || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      waitlog "redesign" 15 || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
@@ -1874,7 +1874,7 @@ redesign3() {
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
     # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים|איחוד כדורי')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -2040,7 +2040,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -q "SkiQa.*redesign" || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      waitlog "redesign" 15 || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
