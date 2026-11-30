@@ -1,77 +1,88 @@
 package io.github.pini236.skiapp.redesign
 
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
-/** "To go down in a film" (K12): the line, the numbers, the next meeting, the ticks and the speeds. */
+/**
+ * "To go down in a film" (K12): the line, the numbers, the next meeting, the ticks, the speeds and the chain of pieces.
+ * The shared values are tools/fixtures/film.json, which the iPhone suite reads too.
+ */
 class FilmRulesTest {
-    // 1,000 m due south (y grows), losing 300 m of height; then 500 m losing 300 m more (31 degrees)
-    private val line = FilmLine(floatArrayOf(0f, 3000f, 0f, 0f, 2700f, 1000f, 0f, 2400f, 1500f))
+    private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
+    private val f by lazy { JSONObject(File(dir.parentFile.parentFile, "tools/fixtures/film.json").readText()) }
+    private fun JSONArray.objs() = (0 until length()).map { getJSONObject(it) }
+    private fun JSONArray.floats() = FloatArray(length()) { getDouble(it).toFloat() }
+    private fun path(a: JSONArray) = FloatArray(a.length() * 3) { a.getJSONArray(it / 3).getDouble(it % 3).toFloat() }
+    private val line by lazy { FilmLine(path(f.getJSONArray("line"))) }
 
     @Test fun theLineIsMeasuredAlongTheGround() {
-        assertEquals(1500f, line.length, .01f)
-        assertEquals(2850f, line.at(500f)[1], .01f)
-        assertEquals(1250f, line.at(1250f)[2], .01f)
-        // past the ends it stays at the ends
-        assertEquals(0f, line.at(-50f)[2], .01f)
-        assertEquals(1500f, line.at(9999f)[2], .01f)
+        assertEquals(f.getDouble("length").toFloat(), line.length, .01f)
+        for (c in f.getJSONArray("at").objs()) {
+            val got = line.at(c.getDouble("d").toFloat()); val want = c.getJSONArray("expect").floats()
+            for (j in 0..2) assertEquals("$c", want[j], got[j], .01f)
+        }
     }
 
     @Test fun heightAndSlopeAsTheFlightReadsThem() {
-        assertEquals(2846, line.altAt(500f))
-        assertEquals(17, line.slopeAt(500f)) // atan(300 / 1000)
-        assertEquals(31, line.slopeAt(1250f)) // atan(300 / 500)
-        assertTrue(FilmRules.strong(line, 1250f))
-        assertFalse(FilmRules.strong(line, 500f))
+        for (c in f.getJSONArray("altAt").objs()) assertEquals(c.getInt("expect"), line.altAt(c.getDouble("d").toFloat()))
+        for (c in f.getJSONArray("slopeAt").objs()) assertEquals(c.getInt("expect"), line.slopeAt(c.getDouble("d").toFloat()))
+        for (c in f.getJSONArray("strong").objs()) assertEquals(c.getBoolean("expect"), FilmRules.strong(line, c.getDouble("d").toFloat()))
     }
 
     @Test fun aClimbIsNoSlope() {
-        val up = FilmLine(floatArrayOf(0f, 2000f, 0f, 0f, 2100f, 500f))
-        assertEquals(0, up.slopeAt(250f))
+        val up = f.getJSONObject("climb")
+        assertEquals(up.getInt("expect"), FilmLine(path(up.getJSONArray("line"))).slopeAt(up.getDouble("d").toFloat()))
     }
 
     @Test fun theNearestPointOnTheLine() {
-        val (at, off) = line.nearest(40f, 700f)
-        assertEquals(700f, at, .01f)
-        assertEquals(40f, off, .01f)
+        val n = f.getJSONObject("nearest")
+        val (at, off) = line.nearest(n.getDouble("x").toFloat(), n.getDouble("y").toFloat())
+        assertEquals(n.getDouble("expectAt").toFloat(), at, .01f)
+        assertEquals(n.getDouble("expectOff").toFloat(), off, .01f)
     }
 
     @Test fun aRunMeetsTheLineOnlyWithinSixtyMetres() {
-        val ends = listOf(
-            "Tatra 1" to listOf(floatArrayOf(50f, 400f), floatArrayOf(900f, 900f)),
-            "Kudebi" to listOf(floatArrayOf(61f, 1200f)),
-            "Soliko" to listOf(floatArrayOf(-20f, 1100f), floatArrayOf(10f, 300f)),
-            "Self" to listOf(floatArrayOf(0f, 50f)),
-        )
-        val j = FilmRules.joins(line, "Self", ends)
-        assertEquals(listOf(FilmJoin(300f, "Soliko"), FilmJoin(400f, "Tatra 1")), j)
+        val j = f.getJSONObject("joins")
+        val ends = j.getJSONArray("ends").objs().map { o -> o.getString("name") to o.getJSONArray("pts").let { a -> (0 until a.length()).map { a.getJSONArray(it).floats() } } }
+        val want = j.getJSONArray("expect").objs().map { FilmJoin(it.getDouble("at").toFloat(), it.getString("run")) }
+        assertEquals(want, FilmRules.joins(line, j.getString("self"), ends))
     }
 
     @Test fun theNextMeetingIsAheadRoundedToTenMetres() {
-        val j = listOf(FilmJoin(300f, "Soliko"), FilmJoin(400f, "Tatra 1"))
-        assertEquals(240 to "Soliko", FilmRules.next(j, 63f))
-        assertEquals(100 to "Tatra 1", FilmRules.next(j, 298f)) // Soliko is here already
-        assertNull(FilmRules.next(j, 400f))
+        val n = f.getJSONObject("next")
+        val j = n.getJSONArray("joins").objs().map { FilmJoin(it.getDouble("at").toFloat(), it.getString("run")) }
+        for (c in n.getJSONArray("cases").objs()) {
+            val got = FilmRules.next(j, c.getDouble("d").toFloat())
+            if (c.isNull("expect")) assertNull("$c", got)
+            else assertEquals("$c", c.getJSONArray("expect").let { it.getInt(0) to it.getString(1) }, got)
+        }
     }
 
     @Test fun aTickEachHundredMetresDownNotTooFastAtEight() {
-        // 30 m along loses 9 m: still the first band
-        assertEquals(0 to false, FilmRules.tick(line, 30f, 0, 1000, 8))
-        // 340 m along has lost 102 m: a tick
-        assertEquals(1 to true, FilmRules.tick(line, 340f, 0, 1000, 8))
-        // at ×8 within 150 ms of the last: later
-        assertEquals(0 to false, FilmRules.tick(line, 340f, 0, 100, 8))
-        // at ×2 a tick whenever the band changes
-        assertEquals(1 to true, FilmRules.tick(line, 340f, 0, 100, 2))
+        for (c in f.getJSONArray("tick").objs()) {
+            val e = c.getJSONArray("expect")
+            assertEquals("$c", e.getInt(0) to e.getBoolean(1), FilmRules.tick(line, c.getDouble("d").toFloat(), c.getInt("lastBand"), c.getLong("sinceMs"), c.getInt("speed")))
+        }
     }
 
     @Test fun theSpeedGoesEightTwoFourAndRound() {
-        assertEquals(2, FilmRules.nextSpeed(8))
-        assertEquals(4, FilmRules.nextSpeed(2))
-        assertEquals(8, FilmRules.nextSpeed(4))
-        assertEquals(10f, FilmRules.BASE)
+        for (c in f.getJSONArray("speeds").objs()) assertEquals(c.getInt("expect"), FilmRules.nextSpeed(c.getInt("from")))
+        assertEquals(f.getDouble("base").toFloat(), FilmRules.BASE)
+    }
+
+    @Test fun thePiecesOfARunAreChainedIntoOneLine() {
+        for (c in f.getJSONArray("chain").objs()) {
+            val pieces = c.getJSONArray("pieces").let { a -> (0 until a.length()).map { path(a.getJSONArray(it)) } }
+            val chain = FilmRules.chain(pieces)
+            assertNotNull(c.getString("note"), chain)
+            assertEquals(c.getString("note"), c.getDouble("expectLength").toFloat(), FilmLine(chain!!).length, c.getDouble("tol").toFloat())
+            assertEquals(c.getString("note"), c.getDouble("expectLastHeight").toFloat(), chain[chain.size - 2], .01f)
+        }
     }
 }

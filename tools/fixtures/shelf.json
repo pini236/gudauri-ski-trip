@@ -1,0 +1,399 @@
+{
+ "note": "The shelf's second version (ShelfRules.kt / ShelfRules.swift). The first part of the shelf (orders by lift, colour, length, sun) is checked against design/handoff/2026-11-24-redesign-village-shelf-lenses/village.json, which both clients read. Runs here are minimal: title = key, drop 200, top 2500, kind run.",
+ "runs": [
+  {
+   "key": "a",
+   "len": 1000,
+   "steep": 12,
+   "color": "blue",
+   "lift": "A",
+   "back": "B",
+   "backMin": "4"
+  },
+  {
+   "key": "b",
+   "len": 3000,
+   "steep": 30,
+   "color": "red",
+   "lift": "A",
+   "back": "B",
+   "backMin": "4"
+  },
+  {
+   "key": "c",
+   "len": 2000,
+   "steep": 20,
+   "color": "red",
+   "lift": "C",
+   "back": "B",
+   "backMin": "4"
+  }
+ ],
+ "byOpen": {
+  "open": {
+   "a": true,
+   "b": false,
+   "c": null
+  },
+  "expectKeys": [
+   "a",
+   "b",
+   "c"
+  ],
+  "expectOpen": [
+   true,
+   false,
+   null
+  ]
+ },
+ "bySnow": {
+  "cm": {
+   "a": 2.0,
+   "b": 14.0,
+   "c": 0.0
+  },
+  "expect": [
+   "b",
+   "a",
+   "c"
+  ]
+ },
+ "lit": {
+  "longest": {
+   "expectLit": [
+    "b",
+    "c",
+    "a"
+   ],
+   "expectRanks": [
+    "b",
+    "c",
+    "a"
+   ]
+  },
+  "byLift": {
+   "group": [
+    "a",
+    "c"
+   ],
+   "expectLit": [
+    "a",
+    "c"
+   ],
+   "expectRanksEmpty": true,
+   "expectSunLitEmpty": true
+  }
+ },
+ "tickHeight": [
+  {
+   "v": 0,
+   "lo": 0,
+   "hi": 10,
+   "expect": 12
+  },
+  {
+   "v": 10,
+   "lo": 0,
+   "hi": 10,
+   "expect": 30
+  },
+  {
+   "v": 3,
+   "lo": 3,
+   "hi": 3,
+   "expect": 20
+  }
+ ],
+ "tickAt": [
+  {
+   "x": -5,
+   "width": 100,
+   "n": 10,
+   "rtl": false,
+   "expect": 0
+  },
+  {
+   "x": 500,
+   "width": 100,
+   "n": 10,
+   "rtl": false,
+   "expect": 9
+  },
+  {
+   "x": 2,
+   "width": 100,
+   "n": 10,
+   "rtl": true,
+   "expect": 9
+  },
+  {
+   "x": 48,
+   "width": 100,
+   "n": 10,
+   "rtl": false,
+   "expect": 4
+  }
+ ],
+ "answers": [
+  {
+   "sort": "lift",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "expect": {
+    "num": "4",
+    "unit": "min",
+    "cap": "back",
+    "a": "B",
+    "b": ""
+   }
+  },
+  {
+   "sort": "easy",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "expect": {
+    "num": "21",
+    "unit": "deg",
+    "cap": "steep",
+    "a": "",
+    "b": ""
+   }
+  },
+  {
+   "sort": "long",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 7,
+   "n": 28,
+   "expect": {
+    "num": "1.5",
+    "unit": "km",
+    "cap": "rank",
+    "a": "7",
+    "b": "28"
+   }
+  },
+  {
+   "sort": "sun",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "sunShare": 0.42,
+   "expect": {
+    "num": "42",
+    "unit": "pct",
+    "cap": "sun",
+    "a": "",
+    "b": ""
+   }
+  },
+  {
+   "sort": "open",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "open": true,
+   "expect": {
+    "num": "",
+    "unit": "wordOpen",
+    "cap": "open",
+    "a": "A",
+    "b": ""
+   }
+  },
+  {
+   "sort": "open",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "open": false,
+   "expect": {
+    "num": "",
+    "unit": "wordClosed",
+    "cap": "closed",
+    "a": "A",
+    "b": ""
+   }
+  },
+  {
+   "sort": "snow",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "snowCm": 12.4,
+   "expect": {
+    "num": "12",
+    "unit": "cm",
+    "cap": "snow",
+    "a": "",
+    "b": ""
+   }
+  },
+  {
+   "sort": "open",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": "B",
+    "backMin": "4"
+   },
+   "rank": 1,
+   "n": 3,
+   "expect": {
+    "num": "–",
+    "unit": "none",
+    "cap": "none",
+    "a": "",
+    "b": ""
+   }
+  },
+  {
+   "sort": "lift",
+   "run": {
+    "key": "a",
+    "len": 1500,
+    "steep": 21,
+    "color": "blue",
+    "lift": "A",
+    "back": null,
+    "backMin": null
+   },
+   "rank": 1,
+   "n": 3,
+   "expect": {
+    "num": "–",
+    "unit": "none",
+    "cap": "none",
+    "a": "",
+    "b": ""
+   }
+  }
+ ],
+ "ticks": {
+  "lift": {
+   "expectCount": 3,
+   "expectGroupStarts": 1,
+   "expectAllHeight": 20
+  },
+  "open": {
+   "open": {
+    "a": true
+   },
+   "expectTones": {
+    "a": "open",
+    "b": "unknown"
+   }
+  }
+ },
+ "length": [
+  {
+   "m": 2515,
+   "expect": [
+    "2.5",
+    true
+   ]
+  },
+  {
+   "m": 696,
+   "expect": [
+    "700",
+    false
+   ]
+  },
+  {
+   "m": 162,
+   "expect": [
+    "160",
+    false
+   ]
+  },
+  {
+   "m": 1250,
+   "expect": [
+    "1.3",
+    true
+   ]
+  },
+  {
+   "m": 999,
+   "expect": [
+    "1000",
+    false
+   ]
+  }
+ ],
+ "sortOf": [
+  {
+   "id": "nope",
+   "expect": "lift"
+  },
+  {
+   "id": "snow",
+   "expect": "snow"
+  },
+  {
+   "id": null,
+   "expect": "lift"
+  }
+ ]
+}

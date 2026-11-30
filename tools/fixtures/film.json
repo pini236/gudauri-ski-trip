@@ -1,0 +1,354 @@
+{
+ "note": "\"To go down in a film\" (FilmRules.kt / FilmRules.swift): the line (x, height, y in metres), what it reads along it, meetings, ticks, speeds and the chain of pieces.",
+ "line": [
+  [
+   0,
+   3000,
+   0
+  ],
+  [
+   0,
+   2700,
+   1000
+  ],
+  [
+   0,
+   2400,
+   1500
+  ]
+ ],
+ "length": 1500,
+ "at": [
+  {
+   "d": 500,
+   "expect": [
+    0,
+    2850,
+    500
+   ]
+  },
+  {
+   "d": 1250,
+   "expect": [
+    0,
+    2550,
+    1250
+   ]
+  },
+  {
+   "d": -50,
+   "expect": [
+    0,
+    3000,
+    0
+   ]
+  },
+  {
+   "d": 9999,
+   "expect": [
+    0,
+    2400,
+    1500
+   ]
+  }
+ ],
+ "altAt": [
+  {
+   "d": 500,
+   "expect": 2846
+  }
+ ],
+ "slopeAt": [
+  {
+   "d": 500,
+   "expect": 17
+  },
+  {
+   "d": 1250,
+   "expect": 31
+  }
+ ],
+ "strong": [
+  {
+   "d": 1250,
+   "expect": true
+  },
+  {
+   "d": 500,
+   "expect": false
+  }
+ ],
+ "climb": {
+  "line": [
+   [
+    0,
+    2000,
+    0
+   ],
+   [
+    0,
+    2100,
+    500
+   ]
+  ],
+  "d": 250,
+  "expect": 0
+ },
+ "nearest": {
+  "x": 40,
+  "y": 700,
+  "expectAt": 700,
+  "expectOff": 40
+ },
+ "joins": {
+  "self": "Self",
+  "ends": [
+   {
+    "name": "Tatra 1",
+    "pts": [
+     [
+      50,
+      400
+     ],
+     [
+      900,
+      900
+     ]
+    ]
+   },
+   {
+    "name": "Kudebi",
+    "pts": [
+     [
+      61,
+      1200
+     ]
+    ]
+   },
+   {
+    "name": "Soliko",
+    "pts": [
+     [
+      -20,
+      1100
+     ],
+     [
+      10,
+      300
+     ]
+    ]
+   },
+   {
+    "name": "Self",
+    "pts": [
+     [
+      0,
+      50
+     ]
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "at": 300,
+    "run": "Soliko"
+   },
+   {
+    "at": 400,
+    "run": "Tatra 1"
+   }
+  ]
+ },
+ "next": {
+  "joins": [
+   {
+    "at": 300,
+    "run": "Soliko"
+   },
+   {
+    "at": 400,
+    "run": "Tatra 1"
+   }
+  ],
+  "cases": [
+   {
+    "d": 63,
+    "expect": [
+     240,
+     "Soliko"
+    ]
+   },
+   {
+    "d": 298,
+    "expect": [
+     100,
+     "Tatra 1"
+    ]
+   },
+   {
+    "d": 400,
+    "expect": null
+   }
+  ]
+ },
+ "tick": [
+  {
+   "d": 30,
+   "lastBand": 0,
+   "sinceMs": 1000,
+   "speed": 8,
+   "expect": [
+    0,
+    false
+   ]
+  },
+  {
+   "d": 340,
+   "lastBand": 0,
+   "sinceMs": 1000,
+   "speed": 8,
+   "expect": [
+    1,
+    true
+   ]
+  },
+  {
+   "d": 340,
+   "lastBand": 0,
+   "sinceMs": 100,
+   "speed": 8,
+   "expect": [
+    0,
+    false
+   ]
+  },
+  {
+   "d": 340,
+   "lastBand": 0,
+   "sinceMs": 100,
+   "speed": 2,
+   "expect": [
+    1,
+    true
+   ]
+  }
+ ],
+ "speeds": [
+  {
+   "from": 8,
+   "expect": 2
+  },
+  {
+   "from": 2,
+   "expect": 4
+  },
+  {
+   "from": 4,
+   "expect": 8
+  }
+ ],
+ "base": 10,
+ "chain": [
+  {
+   "note": "two pieces end to end, the 14 m gap crossed",
+   "pieces": [
+    [
+     [
+      10,
+      2795,
+      1010
+     ],
+     [
+      10,
+      2600,
+      1600
+     ]
+    ],
+    [
+     [
+      0,
+      3000,
+      0
+     ],
+     [
+      0,
+      2800,
+      1000
+     ]
+    ]
+   ],
+   "expectLength": 1604.14,
+   "tol": 1,
+   "expectLastHeight": 2600
+  },
+  {
+   "note": "a gap over thirty metres is not crossed",
+   "pieces": [
+    [
+     [
+      0,
+      3000,
+      0
+     ],
+     [
+      0,
+      2800,
+      1000
+     ]
+    ],
+    [
+     [
+      0,
+      2700,
+      1100
+     ],
+     [
+      0,
+      2600,
+      1600
+     ]
+    ]
+   ],
+   "expectLength": 1000,
+   "tol": 0.01,
+   "expectLastHeight": 2800
+  },
+  {
+   "note": "a longer branch off the line is taken",
+   "pieces": [
+    [
+     [
+      0,
+      3000,
+      0
+     ],
+     [
+      0,
+      2900,
+      500
+     ],
+     [
+      0,
+      2800,
+      1000
+     ]
+    ],
+    [
+     [
+      5,
+      2900,
+      500
+     ],
+     [
+      905,
+      2600,
+      500
+     ]
+    ]
+   ],
+   "expectLength": 1400,
+   "tol": 6,
+   "expectLastHeight": 2600
+  }
+ ]
+}

@@ -1,20 +1,23 @@
 package io.github.pini236.skiapp.redesign
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Test
+import java.io.File
 
+/** The chosen run's limits. Shared values: tools/fixtures/chosen-onscreen.json (the iPhone suite reads it too). */
 class ChosenRulesTest {
-    @Test fun aPieceOnTheScreenIsDrawn() {
-        assertTrue(ChosenRules.onScreen(10f, 10f, 200f, 300f, 1080f, 2400f, 20f))
-        // crossing the screen with both ends outside
-        assertTrue(ChosenRules.onScreen(-500f, 1000f, 1600f, 1100f, 1080f, 2400f, 20f))
-    }
+    private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
+    private fun fix(n: String) = JSONObject(File(dir.parentFile.parentFile, "tools/fixtures/$n").readText())
+    private fun JSONArray.objs() = (0 until length()).map { getJSONObject(it) }
 
-    @Test fun aPieceOffTheScreenOrBrokenIsNot() {
-        assertFalse(ChosenRules.onScreen(-900f, 10f, -100f, 300f, 1080f, 2400f, 20f))
-        assertFalse(ChosenRules.onScreen(10f, 3000f, 200f, 9e6f, 1080f, 2400f, 20f))
-        assertFalse(ChosenRules.onScreen(Float.NaN, 10f, 200f, 300f, 1080f, 2400f, 20f))
-        assertFalse(ChosenRules.onScreen(10f, 10f, Float.POSITIVE_INFINITY, 300f, 1080f, 2400f, 20f))
+    @Test fun aPieceOnTheScreenIsDrawnOffTheScreenOrBrokenIsNot() {
+        val f = fix("chosen-onscreen.json")
+        fun v(a: Any): Float = when (a) { "nan" -> Float.NaN; "inf" -> Float.POSITIVE_INFINITY; else -> (a as Number).toFloat() }
+        for (c in f.getJSONArray("cases").objs()) {
+            val p = c.getJSONArray("p").let { a -> (0 until 4).map { v(a.get(it)) } }
+            assertEquals("$c", c.getBoolean("expect"), ChosenRules.onScreen(p[0], p[1], p[2], p[3], f.getDouble("w").toFloat(), f.getDouble("h").toFloat(), f.getDouble("pad").toFloat()))
+        }
     }
 }

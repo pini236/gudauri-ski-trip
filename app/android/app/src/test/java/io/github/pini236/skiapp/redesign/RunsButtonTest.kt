@@ -1,35 +1,38 @@
 package io.github.pini236.skiapp.redesign
 
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
-/** The "מסלולים" button's picture geometry (run button v4, A): the crop on the peak, and the window covering it. */
+/** The "מסלולים" button's picture geometry (run button v4, A): the crop on the peak, and the window covering it. Shared values: tools/fixtures/runs-crop.json (the iPhone suite reads it too). */
 class RunsButtonTest {
-    @Test fun cropIsTheWindowAtHalfScaleCentredOnThePeak() {
-        // the hero picture at 3 pixels a point, 390 points wide: 264 by 96 points is 792 by 288 pixels around (128, 172)
-        assertArrayEquals(intArrayOf(0, 372, 792, 288), RunsCrop.rect(1170, 2532, 390f, true))
-        // at the other end: around (262, 176), cut at the picture's edge
-        assertArrayEquals(intArrayOf(378, 384, 792, 288), RunsCrop.rect(1170, 2532, 390f, false))
-    }
+    private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
+    private fun fix(n: String) = JSONObject(File(dir.parentFile.parentFile, "tools/fixtures/$n").readText())
+    private fun JSONArray.objs() = (0 until length()).map { getJSONObject(it) }
+    private fun JSONArray.ints() = (0 until length()).map { getInt(it) }
+    private val crop by lazy { fix("runs-crop.json") }
 
-    @Test fun cropStaysInsideThePicture() {
-        for (end in listOf(true, false)) for (w in listOf(585, 1170, 1560)) {
-            val h = w * 2532 / 1170
-            val r = RunsCrop.rect(w, h, 390f, end)
+    @Test fun cropIsTheWindowAtHalfScaleCentredOnThePeak() {
+        val vw = crop.getDouble("viewW").toFloat()
+        for (c in crop.getJSONArray("rect").objs())
+            assertArrayEquals("$c", c.getJSONArray("expect").ints().toIntArray(), RunsCrop.rect(c.getInt("fullW"), c.getInt("fullH"), vw, c.getBoolean("endOnLeft")))
+        val a = crop.getJSONArray("fullAspect").ints()
+        for (end in listOf(true, false)) for (w in crop.getJSONArray("insideWidths").ints()) {
+            val h = w * a[0] / a[1]
+            val r = RunsCrop.rect(w, h, vw, end)
             assertTrue("crop outside for $w $end", r[0] >= 0 && r[1] >= 0 && r[0] + r[2] <= w && r[1] + r[3] <= h)
         }
     }
 
     @Test fun windowCoversWithoutStretching() {
-        // 132 by 48 (aspect 2.75) over the 2.75 crop: all of it
-        assertArrayEquals(intArrayOf(0, 0, 792, 288), RunsCrop.cover(792, 288, 132f / 48f))
-        // narrow, 84 by 48: the middle of it, full height
-        val n = RunsCrop.cover(792, 288, 84f / 48f)
-        assertEquals(288, n[3]); assertEquals(504, n[2]); assertEquals(144, n[0])
-        // pressed, 150 by 48 (wider than the crop): full width, cut from the top and bottom
-        val w = RunsCrop.cover(792, 288, 150f / 48f)
-        assertEquals(792, w[2]); assertEquals(0, w[0]); assertTrue(w[3] < 288)
+        for (c in crop.getJSONArray("cover").objs()) {
+            val got = RunsCrop.cover(c.getInt("imgW"), c.getInt("imgH"), c.getDouble("aspect").toFloat())
+            if (c.has("expect")) assertArrayEquals("$c", c.getJSONArray("expect").ints().toIntArray(), got)
+            if (c.has("fullWidth")) { assertEquals(c.getInt("imgW"), got[2]); assertEquals(0, got[0]); assertTrue(got[3] < c.getInt("imgH")) }
+        }
     }
 }
