@@ -9,6 +9,7 @@ struct ShellView: View {
     @Bindable var model: AppModel
     let date: Date
     let lang: Lang
+    let mode: DayNight.Mode
     let onLang: (Lang?) -> Void
     @State private var shell = ShellState()
     @State private var stage: PictureStageModel?
@@ -223,7 +224,7 @@ struct ShellView: View {
         guard stage == nil, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
               let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
-        stage = PictureStageModel(contract: c, meta: meta, mode: .auto, forcedLight: UserDefaults.standard.string(forKey: "qa.light"))
+        stage = PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: UserDefaults.standard.string(forKey: "qa.light"))
     }
 
     /// The screenshots' states (DEBUG only): `shell:menu`, `shell:far`, `shell:hint`.

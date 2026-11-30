@@ -79,7 +79,7 @@ struct RootView: View {
                 Group {
                 if ShellFlag.on {
                     // the mountain-first shell (I3), behind its flag until Pini sees it on his iPhone
-                    ShellView(model: model, date: date, lang: lang, onLang: { setLang($0, lang) }).gudiColors(night: frame.dark)
+                    ShellView(model: model, date: date, lang: lang, mode: mode, onLang: { setLang($0, lang) }).gudiColors(night: frame.dark)
                 } else {
                 HomeView(recording: model.dayRecorder != nil, frame: frame, mode: mode, trip: model.trip, now: LocalMoment.now(date), status: model.status, weather: model.weather(date),
                          opening: model.opening(date), lateOpen: model.lateOpen(date), skipass: model.skipassEntry(date),
