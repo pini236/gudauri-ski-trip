@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -272,12 +273,17 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             .clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            val when_ = s?.let { x ->
-                val d = DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone))
+            val dateS = s?.let { x -> DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone)) }
+            val rangeS = s?.let { x ->
                 val hm = DateTimeFormatter.ofPattern("HH:mm")
-                "\u2066$d · ${hm.format(Instant.ofEpochMilli(x.start).atZone(zone))}–${hm.format(Instant.ofEpochMilli(x.end).atZone(zone))}\u2069"
+                "${hm.format(Instant.ofEpochMilli(x.start).atZone(zone))}–${hm.format(Instant.ofEpochMilli(x.end).atZone(zone))}"
             }
-            Text(stringResource(R.string.app_day_title) + (when_?.let { " · $it" } ?: ""), Modifier.weight(1f).padding(start = 44.dp), fontFamily = Gudi, fontSize = 14.sp, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            val dayWord = stringResource(R.string.app_day_title)
+            // one line, the date is never cut: on overflow the time range goes first, then the title word
+            var tier by remember(dateS, rangeS, dayWord) { mutableIntStateOf(0) }
+            Text(DayTitleRules.text(dayWord, dateS, rangeS, tier), Modifier.weight(1f).padding(start = 44.dp), fontFamily = Gudi, fontSize = 14.sp, color = ink,
+                maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { r -> val n = DayTitleRules.next(tier, r.hasVisualOverflow); if (n != tier) tier = n })
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.border(1.dp, rule, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
                 fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = ink)
         }
