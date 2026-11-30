@@ -85,6 +85,8 @@ struct StageSign: View {
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(width: w, height: h).offset(x: left, y: top)
             }
+            // fill the layer: with no names or kilometres (night) the layer is only this sign, and a small box gets centred
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }
