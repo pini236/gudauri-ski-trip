@@ -319,6 +319,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Android (Sonnet): food screen with a movable mountain (P.27) and the "+ meetup" pill (P.28) built on `claude/android-food-map`, not merged, not tested on a phone.** Village count bug fixed (village view had no geo: now 16 village, 9 mountain, tested on the real files); `Stage.framePoints`; emulator step in `redesign3` looked at (peek, mountain tab, place card).
 - 30.11.2026: **Content: four food-map/meetup keys on branch `claude/content-food-map` (not main, so the store build stays).** `app.menu_meet_btn`, `menu_meet_btn_a11y`, `menu_grp_no_meet` (plural {n}), `map_north_a11y`; `check.py` green.
 - 30.11.2026: **Manager: Pini answered the last three questions: the flight strip needs nothing back (no speed button), the food screen is built as the low draggable sheet, my days and records are good on his phone; he also asked me to stop updating his checklist page.** Recorded in decision 91 (addendum 3). Food builder opened on a branch; the store build 1128 stays untouched until he uploads it.
 - 30.11.2026: **Manager: Pini accepted every recommendation on the iPhone adaptation (IP1, IP4, IP7, IP9), the food screen questions (tab, no switch, "+ meetup") and the Google Play timing; no extra credit.** Recorded in decision 91 (addendum 2) and `PLAN.md` G0.3.

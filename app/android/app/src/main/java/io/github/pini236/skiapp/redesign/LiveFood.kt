@@ -227,12 +227,15 @@ internal fun FoodScreen(
             val near = rest.take(3)
             frame(floatArrayOf(y.x, y.y) + FoodMap.points(near), topFrac(), bottomFrac(sheetDp.coerceAtLeast(FoodMap.PEEK_DP)), FoodMap.MANY_PLACES_M)
         }
-        val kk = wPx / (view?.w ?: 390f)
+        // the village picture reaches the peek sheet's top (scaled up and cropped at the sides when the screen is tall), so no gap shows above the low sheet
+        val vw = view?.w ?: 390f; val vh = view?.h ?: 560f
+        val kk = maxOf(wPx / vw, (with(dens) { maxHeight.toPx() } - with(dens) { FoodMap.PEEK_DP.dp.toPx() }) / vh)
+        val xOff = (wPx - vw * kk) / 2f
         if (tab == 0) {
             Box(Modifier.fillMaxSize().background(if (night) Color(0xFF0B1424) else Color(0xFFE9EEF3)).clickable(enabled = sel != null) { sel = null })
             val v = view
             if (v != null) Canvas(Modifier.fillMaxWidth().height(with(dens) { (v.h * kk).toDp() })) {
-                pic?.let { drawImage(it, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), (v.h * kk).toInt())) }
+                pic?.let { drawImage(it, dstOffset = androidx.compose.ui.unit.IntOffset(xOff.toInt(), 0), dstSize = androidx.compose.ui.unit.IntSize((v.w * kk).toInt(), (v.h * kk).toInt())) }
             }
             // the ticket office and the parking (village.json, from the buildings) with the places, one spread so none sits on another
             val extra = marks?.pins?.filter { it.kind == "tickets" || it.kind == "parking" }.orEmpty()
@@ -241,14 +244,14 @@ internal fun FoodScreen(
             for ((i, f) in village.withIndex()) {
                 val on = f.place.id == sel
                 if (at[i].second * kk > sheetTopPx - gapPx && !on) continue
-                PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, Offset(at[i].first * kk, at[i].second * kk)) { sel = f.place.id }
-                if (on) NameTag("⁦${f.place.name}⁩", Offset(at[i].first * kk, at[i].second * kk), k, night)
+                PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, Offset(at[i].first * kk + xOff, at[i].second * kk)) { sel = f.place.id }
+                if (on) NameTag("⁦${f.place.name}⁩", Offset(at[i].first * kk + xOff, at[i].second * kk), k, night)
             }
             for ((j, m) in extra.withIndex()) {
                 val i = village.size + j
                 val tk = m.kind == "tickets"
                 val on = tk && ticketSel
-                val c = Offset(at[i].first * kk, at[i].second * kk)
+                val c = Offset(at[i].first * kk + xOff, at[i].second * kk)
                 if (c.y > sheetTopPx - gapPx && !on) continue
                 PinDot(if (tk) k.ink else Color(0xFF5A6B7D), if (tk) Icons.pin else null, if (tk) null else "P", on, k, haptics, c, if (tk) ({ sel = TICKETS }) else null)
                 if (on) NameTag(stringResource(R.string.app_vill_pin_tickets), c, k, night)
