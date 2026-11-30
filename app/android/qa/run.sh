@@ -2084,6 +2084,8 @@ PY
 # the redesign's second half (parts 4 to 8), its own emulator job: a run of its own from a cold start, as the first half
 redesign2() {
   rd_live_start redesign2
+  ( while :; do echo "== $(date +%T)"; free -m; sleep 20; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE2=$!
+  memlog "redesign2 start"
   # before the season the mountain is asleep under the countdown: a tap in the middle of it closes the card and
   # chooses no run under it (Pini, 25.11.2026: a tap there chose a run he had hardly seen)
   mark; qa "--es qa.redesign season"; waitlog "redesign season shown" 10
@@ -2117,6 +2119,7 @@ redesign2() {
   mark; qa "--es qa.redesign ride:99999"; waitlog "redesign frame done" 30; sleep 1; seen "redesign live drawn" 8; shot redesign-ride-end
   mark; qa "--es qa.mode night"; sleep 2; seen "redesign live drawn" 8; shot redesign-ride-night; qa "--es qa.mode day"; sleep 1
   mark; qa "--es qa.redesign ride:close"; waitlog "redesign ride closed" 10 || fail "redesign: the film did not close"
+  memlog "redesign2 before the three films"
   # the film on two more runs (Pini, 24.11.2026): the dot on the line and the camera on it, playing and stopped half way
   for rk in "Tatra 2" "Kikilo 1" "Kobi"; do
     mark; qa "--es qa.redesign unpick"; sleep .5
@@ -2142,7 +2145,9 @@ redesign2() {
     mark; qa "--es qa.redesign ride:stop"; sleep 1; qa "--es qa.redesign ride:600"; waitlog "redesign ride at 600" 10
     sleep 2; seen "redesign live drawn" 8; shot "redesign-ride-standing-${rk// /-}"
     mark; qa "--es qa.redesign ride:close"; waitlog "redesign ride closed" 10 || fail "redesign: the film on $rk did not close"
+    memlog "redesign2 after the film on $rk"
   done
+  memlog "redesign2 after the three films"
   # the film on every run (Pini, 25.11.2026: on Kikilo 1 it ended half way down the line, the camera in the snow):
   # a quarter, half and three quarters down the camera is over the snow and sees the dot; at the end the dot is on
   # an end of the drawn line (5 m), never half way down it, and the whole run is framed
@@ -2213,6 +2218,7 @@ redesign2() {
   mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
   mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "redesign: the day on the mountain did not open"
   waitlog "redesign live day drawn .* day" 60 || fail "redesign: the day was not drawn on the mountain"
+  memlog "redesign2 after the day was drawn"
   sleep 3; shot redesign-day
   # board L08, the day in a minute: three held moments of the film (its clock in seconds), the light of their hour
   for sec in 8 25 60; do
@@ -2236,7 +2242,9 @@ redesign2() {
   mark; qa "--es qa.redesign share:off"; sleep 1
   mark; qa "--es qa.redesign story:off"; sleep 1
   mark; qa "--es qa.redesign ridge:off"; sleep 2
+  memlog "redesign2 end"; kill "$HOSTFREE2" 2> /dev/null || true
 }
+
 
 # the one-minute video of board L11 (MediaCodec, about 16 MB), in a part of its own: after it, three runs of redesign2
 # lost the emulator, and the part's end checks with it (25.11.2026). The sample day on the mountain, its story, the share
