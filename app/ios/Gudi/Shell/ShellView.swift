@@ -39,7 +39,7 @@ struct ShellView: View {
 
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 8) {
-                    TopPillView(lifts: lifts, weather: weather, compact: compactWeather,
+                    TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
                                 onLifts: { model.statusSheet = true; model.go(.map()) }, onWeather: { model.go(.map()) })
                     MeButton(signedIn: false) { model.go(.about) }.hintTarget("me")
                 }
@@ -91,7 +91,7 @@ struct ShellView: View {
                       onAccount: { shell.menuOpen = false; model.go(.groups(.account)) },
                       onSettings: { shell.menuOpen = false; model.go(.about) },
                       onLang: { langSheet = true })
-                .presentationDetents([.fraction(0.72), .large])
+                .presentationDetents([.fraction(0.68), .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(g.surf)
                 .presentationBackgroundInteraction(.disabled)

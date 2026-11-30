@@ -62,13 +62,13 @@ struct MenuSheet: View {
         Button(action: onTrip) {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Image(systemName: "airplane").font(.system(size: 18)).foregroundStyle(g.acc)
                     GudiText(info.tripLine ?? S.appMenuTripAdd, 17, 700).foregroundStyle(g.ink).lineLimit(2)
                 }
                 .padding(16)
-                Spacer(minLength: 0)
-                // the stub: dashed notch, 112 wide
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // the stub (112 wide) behind a dashed notch
                 Rectangle().stroke(g.line, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).frame(width: 1)
+                Image(systemName: "airplane").font(.system(size: 26)).foregroundStyle(g.acc).frame(width: 112)
             }
             .frame(minHeight: 112)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
@@ -83,7 +83,7 @@ struct MenuSheet: View {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: 36, height: 36)
                 GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(1)
-                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 2 : 1)
+                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             .padding(14)
             .frame(maxWidth: .infinity, minHeight: dts.isAccessibilitySize ? 124 : 104, alignment: .topLeading)

@@ -5,6 +5,8 @@ import GudiDomain
 /// (an icon, the temperature and one line). Reads `TopPill` (the shared rules); nothing is decided here.
 struct TopPillView: View {
     let lifts: TopPill.Lifts
+    /// The opening date, written for the language: the line under the wait ring (TP6).
+    let liftsDate: String?
     let weather: TopPill.Weather?
     let compact: Bool
     let onLifts: () -> Void
@@ -77,6 +79,7 @@ struct TopPillView: View {
         case .live: lifts.windStopped > 0 ? S.appTpWind(count: lifts.windStopped) : S.appTpOpenLabel
         case .allOpen: S.appTpAllOpen
         case .closed: lifts.tomorrowAt.map { S.appTpOpensTomorrow(time: $0) }
+        case .count: liftsDate.map { S.appTpLiftsUpOn(date: $0) }
         default: nil
         }
     }
