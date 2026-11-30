@@ -1,0 +1,36 @@
+name: mac-probe
+# DevOps, 30.11.2026: a throwaway probe of the free standard Mac pools (queue time per runner label, Xcode and simulator
+# versions). No paid (larger) runner is used. Never merged.
+on:
+  push:
+    branches: ['claude/ci-mac-probe']
+permissions:
+  contents: read
+jobs:
+  m26:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - run: |
+          date -u +%T; sw_vers; ls -d /Applications/Xcode*.app | tr '\n' ' '; echo
+          xcodebuild -version || true
+          xcrun simctl list runtimes | head -8 || true
+          sysctl -n hw.ncpu hw.memsize
+  m15:
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - run: |
+          date -u +%T; sw_vers; ls -d /Applications/Xcode*.app | tr '\n' ' '; echo
+          xcodebuild -version || true
+          xcrun simctl list runtimes | head -8 || true
+          sysctl -n hw.ncpu hw.memsize
+  mlatest:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          date -u +%T; sw_vers; ls -d /Applications/Xcode*.app | tr '\n' ' '; echo
+          xcodebuild -version || true
+          xcrun simctl list runtimes | head -8 || true
+          sysctl -n hw.ncpu hw.memsize
