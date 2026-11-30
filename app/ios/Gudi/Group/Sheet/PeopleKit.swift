@@ -45,7 +45,7 @@ struct RoleTag: View {
     let text: String
     @Environment(\.gudi) private var g
     var body: some View {
-        GudiText(text, 11, 700).foregroundStyle(g.ink2).padding(.horizontal, 8).frame(minHeight: 20)
+        GudiText(text, 11, 700).foregroundStyle(g.ink2).lineLimit(1).fixedSize().padding(.horizontal, 8).frame(minHeight: 20)
             .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(g.line, lineWidth: 1))
     }
 }

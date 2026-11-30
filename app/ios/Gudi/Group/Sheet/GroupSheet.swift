@@ -109,7 +109,7 @@ struct GroupSheet: View {
             ForEach(GroupTab.allCases, id: \.self) { t in
                 let on = t == tab
                 Button { pick(t) } label: {
-                    GudiText(names[t]!, 14.5, on ? 700 : 500).lineLimit(1).minimumScaleFactor(0.8)
+                    GudiText(names[t]!, 13.5, on ? 700 : 500).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
                         .foregroundStyle(on ? g.onInk : g.ink).frame(maxWidth: .infinity, minHeight: 44)
                         .background(Capsule().fill(on ? g.ink : Color.clear))
                 }

@@ -89,10 +89,8 @@ struct MeetupsPane: View {
         return HStack(spacing: 0) {
             Button { onOpen(m) } label: {
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 8) {
-                        GudiText("\(when) \u{00B7} \(hhmm(m, cal))", 15.5, 500).foregroundStyle(c.ink).environment(\.layoutDirection, .leftToRight)
-                        GudiText(stationName(m.station), 15.5, 700).foregroundStyle(c.ink).lineLimit(1)
-                    }
+                    GudiText(stationName(m.station), 15.5, 700).foregroundStyle(c.ink).lineLimit(2).multilineTextAlignment(.leading)
+                    GudiText("\(when) \u{00B7} \(hhmm(m, cal))", 13.5, 500).foregroundStyle(c.ink2).environment(\.layoutDirection, .leftToRight)
                     if let by = m.byName { GudiText(S.appGSetBy(name: "\u{2068}\(by)\u{2069}"), 12.5, 400).foregroundStyle(c.ink2) }
                 }
                 .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading).contentShape(Rectangle())
