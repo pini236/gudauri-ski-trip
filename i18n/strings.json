@@ -22109,10 +22109,10 @@
    ]
   },
   "app.sr_dock_village": {
-   "he": "הכפר.",
-   "en": "The village.",
-   "ru": "Деревня.",
-   "ka": "სოფელი.",
+   "he": "תפריט.",
+   "en": "Menu.",
+   "ru": "Меню.",
+   "ka": "მენიუ.",
    "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 8 (סעיף 2 ב-design/handoff/2026-11-23-redesign-everyone): קורא מסך: הסרגל התחתון",
    "check": [
@@ -22121,10 +22121,10 @@
    ]
   },
   "app.sr_dock_find": {
-   "he": "לאן יורדים? מדף המסלולים.",
-   "en": "Where to? The runs shelf.",
-   "ru": "Куда спускаемся? Полка трасс.",
-   "ka": "საით ჩავდივართ? ტრასების თაროზე.",
+   "he": "מסלולים. פתיחת מדף המסלולים.",
+   "en": "Runs. Opens the shelf of runs.",
+   "ru": "Трассы. Открывает список трасс.",
+   "ka": "ტრასები. ტრასების სიის გახსნა.",
    "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 8 (סעיף 2 ב-design/handoff/2026-11-23-redesign-everyone): קורא מסך: הסרגל התחתון",
    "check": [
@@ -26885,6 +26885,18 @@
    "ka": "{run}, {i} {n}-დან",
    "where": "app/android",
    "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.a_delete_more": {
+   "he": "הכל נמחק מיד, בלי תקופת המתנה. מה ששמור בטלפון נשאר, עד שמוחקים את האפליקציה. בקבוצה שיש בה מנהל אחד בלבד, הניהול עובר לחבר אחר.",
+   "en": "Everything is deleted at once, with no waiting period. What is saved on the phone stays until you delete the app. In a group with only one admin, the admin role passes to another member.",
+   "ru": "Всё удаляется сразу, без периода ожидания. То, что сохранено на телефоне, остаётся, пока вы не удалите приложение. Если в группе один админ, права админа переходят другому участнику.",
+   "ka": "ყველაფერი მაშინვე იშლება, ლოდინის გარეშე. ტელეფონში შენახული რჩება, სანამ აპლიკაციას არ წაშლით. თუ ჯგუფში ერთი ადმინია, ადმინის როლი სხვა წევრს გადაეცემა.",
+   "where": "app/android, app/ios",
+   "note": "T07 delete account, app wording (no browser, gender-neutral); acct.delete_more stays for the site",
    "check": [
     "ru",
     "ka"
