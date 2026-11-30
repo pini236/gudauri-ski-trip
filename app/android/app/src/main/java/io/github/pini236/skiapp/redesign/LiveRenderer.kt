@@ -299,8 +299,10 @@ private class Gpu(r: Ribbon) {
     fun free() { glDeleteBuffers(2, bufs, 0); glDeleteVertexArrays(1, vao, 0) }
 }
 
-private fun floats(a: FloatArray): FloatBuffer = ByteBuffer.allocateDirect(a.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer().apply { put(a); position(0) }
-private fun ints(a: IntArray): IntBuffer = ByteBuffer.allocateDirect(a.size * 4).order(ByteOrder.nativeOrder()).asIntBuffer().apply { put(a); position(0) }
+// array-backed on purpose (film memory, 30.11.2026): a direct buffer's native copy lives until a GC that the small Java heap
+// rarely needs, so every model built left tens of MB behind; a wrapped array is Java heap and goes with the next GC
+private fun floats(a: FloatArray): FloatBuffer = FloatBuffer.wrap(a)
+private fun ints(a: IntArray): IntBuffer = IntBuffer.wrap(a)
 private fun attr(loc: Int, size: Int, stride: Int, offset: Int) { glEnableVertexAttribArray(loc); glVertexAttribPointer(loc, size, GL_FLOAT, false, stride, offset) }
 
 private fun program(vs: String, fs: String): Int {
