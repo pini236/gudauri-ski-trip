@@ -2048,6 +2048,9 @@ PY
   mark; qa "--es qa.redesign lifts:off"; sleep 1
   mark; qa "--es qa.group member --es qa.redesign people:me"; waitlog "redesign people me guest" 15 || fail "redesign: me (a guest) did not open"; rd_settled; shot redesign-me-guest
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
+  # the menu as a group member: the group tile with its "+ מפגש" pill (P.28)
+  mark; qa "--es qa.redesign menu"; waitlog "redesign menu open" 15 || fail "redesign: the menu did not open"; sleep 4; shot redesign-menu-member
+  mark; qa "--es qa.redesign menu:off"; sleep 1
   mark; qa "--es qa.group none --es qa.redesign people:me"; waitlog "redesign people me nobody" 15 || fail "redesign: me (nobody) did not open"; rd_settled; shot redesign-me-nobody
   mark; qa "--es qa.redesign people:signin"; waitlog "redesign people signin" 10; rd_settled; shot redesign-signin
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10

@@ -333,6 +333,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "shelf:off" -> shelfOpen = false
             c == "station:off" -> fromSt = null
             c == "lens:off" -> { lens = null }
+            c == "menu" -> { chosen = null; view.choose(null); menuOpen = true }
+            c == "menu:off" -> menuOpen = false
             c == "village" -> { chosen = null; view.choose(null); villageOpen = true }
             c == "food" -> { chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; foodOpen = true; Qa.log("redesign food open") }
             c == "food:off" -> foodOpen = false
