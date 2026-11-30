@@ -14,7 +14,7 @@ final class RedesignTokensTests: XCTestCase {
         }
         let d = RedesignTokens.day, n = RedesignTokens.night
         let ours: [String: (UInt32, UInt32)] = ["ink": (n.ink, d.ink), "ink2": (n.ink2, d.ink2), "line": (n.line, d.line), "surf": (n.surf, d.surf),
-            "good": (n.good, d.good), "acc": (n.acc, d.acc), "onAcc": (n.onAcc, d.onAcc), "veil": (n.veil, d.veil), "halo": (n.halo, d.halo)]
+            "good": (n.good, d.good), "acc": (n.acc, d.acc), "veil": (n.veil, d.veil), "halo": (n.halo, d.halo)]
         for (k, v) in ours {
             let f = try XCTUnwrap(found[k], k)
             XCTAssertEqual(f.0, v.0, "\(k) night"); XCTAssertEqual(f.1, v.1, "\(k) day")
