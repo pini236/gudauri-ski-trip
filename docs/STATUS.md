@@ -341,6 +341,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **iOS parity audit done (read only):** `docs/handoff/2026-11-30-ios-parity/AUDIT.md` (518 rows: 207 missing, 243 old design) and `PLAN.md` (gate 0, then parts I1 to I11). Architect package, iPhone design boards and Pini decisions come first; not tested on a device.
 - 30.11.2026: **Manager: big task 1 started, the iPhone parity audit (decision 91).** Read-only session writes `AUDIT.md` (every Android capability, state, gesture, decision against `app/ios/`) and `PLAN.md` (builder parts, gates); then the architect's iPhone plan, design adaptation boards where the platform differs, builders, and only then the App Store upload (Pini's gates).
 - 30.11.2026: **Manager: run card fix merged to `main` (branch run 1096 green, `8521f260`).** Frames of the foot row use `offset` (stay inside the row in Hebrew); `PullRules.axis` decides one axis per gesture, the run-to-run swipe is read in the first pass and consumes sideways changes. Not tested on a phone; font scale 1.3 and 360 dp not checked.
 - 30.11.2026: **Manager: Pini asked for a store build without internal lines; the store flavor never has them** (`TESTER_EXPORT=false`, `tools/check-android-store.sh` fails the store job otherwise). The `.aab` is at the `android-store` release; the manager tells Pini the version once the bug fixes are merged. Decision 91 records the order of the next big tasks.
