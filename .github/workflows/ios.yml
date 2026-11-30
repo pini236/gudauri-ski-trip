@@ -115,7 +115,8 @@ jobs:
   # `canImport(Darwin)` guards), so they leave the Mac queue (they waited 5 to 10 minutes behind the simulator build for a
   # 2 minute job). The official Swift image, an exact tag. Skipped on Linux (guarded in the test files by `#if canImport(Darwin)`,
   # the Mac job below runs them on main): SystemBoundaryTests.testNonisolatedHandlerRunsOffTheMainQueue (a @MainActor test the
-  # Linux test discovery cannot call), and the DayJournalTests / DayStore Darwin-only parts that were already guarded.
+  # Linux test discovery cannot call), SiteDataStoreTests.testTheDownloadsAreOutOfTheBackup (no backup flag on Linux), and the DayJournalTests / DayStore
+  # Darwin-only parts that were already guarded. 202 tests ran on Linux in the first full run, all green but that one.
   core:
     name: Logic (GudiCore) tests, Linux
     runs-on: ubuntu-24.04
