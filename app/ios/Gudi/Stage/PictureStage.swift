@@ -39,11 +39,13 @@ final class PictureStageModel: MountainStage {
 
     var size: CGSize = .zero
     var z = 1.0
-    var cx: Double, cy: Double
+    var cx: Double
+    var cy: Double
     var chosen: String?
     var lightName: String
     var night: Bool
-    private(set) var image: CGImage?, previous: CGImage?
+    private(set) var image: CGImage?
+    private(set) var previous: CGImage?
     private(set) var fade = 1.0
     private(set) var drawn = false
     /// The height model's metres for `toScreen` and `framePoints`; nil until the terrain is parsed (then they say "nowhere").
@@ -52,7 +54,8 @@ final class PictureStageModel: MountainStage {
     private var epoch: Int64
     private var mode: DayNight.Mode
     private var forced: String?
-    private var lastPan = CGSize.zero, lastPinch = 1.0
+    private var lastPan = CGSize.zero
+    private var lastPinch = 1.0
 
     var onChoose: ((String?) -> Void)?
     var onTap: ((CGPoint) -> Void)?
