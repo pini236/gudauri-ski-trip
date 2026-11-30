@@ -14,6 +14,7 @@ enum QARoutes {
         switch name {
         case "kit": KitSheet().background(snow)
         case "stage": StageQAScreen(light: arg)
+        case "live": LiveQAScreen(light: arg)
         default: EmptyView()
         }
     }
