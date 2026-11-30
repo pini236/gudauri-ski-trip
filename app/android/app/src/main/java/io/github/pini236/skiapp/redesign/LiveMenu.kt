@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -73,6 +74,8 @@ internal class MenuActions(
     val onAccount: (() -> Unit)?,
     val onSettings: (() -> Unit)?,
     val onLanguage: (() -> Unit)?,
+    /** P.28: a new meetup from the group tile; null for a guest or a user with no group's meetups to set */
+    val onMeet: (() -> Unit)? = null,
 )
 
 /**
@@ -155,7 +158,7 @@ internal fun BoxScope.MenuSheet(
             meetNow != null -> stringResource(R.string.app_vill_grp_meet, meetNow.first, meetNow.second)
             g == null && around?.people != null -> null // still loading: a bar, never "none"
             g.isNullOrEmpty() -> if (waiting) stringResource(R.string.join_pending_title) else stringResource(R.string.app_menu_grp_none)
-            g.size == 1 -> if (members.isNotEmpty()) g[0].name + " · " + pluralStringResource(R.plurals.app_g_members, members.size, members.size) else g[0].name
+            g.size == 1 -> if (members.isNotEmpty()) pluralStringResource(R.plurals.app_menu_grp_no_meet, members.size, members.size.toString()) else g[0].name
             else -> pluralStringResource(R.plurals.app_vill_grp_n, g.size, g.size.toString())
         }
         // the lifts tile: a fresh report with the temperature; before the season the opening date and the days left
@@ -169,7 +172,7 @@ internal fun BoxScope.MenuSheet(
         val tiles = buildList<MTile> {
             add(MTile(Icons.map, stringResource(R.string.app_skipass_title), passLine, null, actions.onSkipass))
             add(MTile(Icons.people, stringResource(R.string.app_grp_title), groupLine, "group", { if (g == null && around?.people != null) groupWaiting = true else actions.onGroup(g) }, busy = groupWaiting,
-                end = if (members.isEmpty()) null else ({ MemberCircles(members, k) })))
+                end = if (!g.isNullOrEmpty() && actions.onMeet != null) ({ MeetPill(k, haptics, actions.onMeet) }) else null))
             if (actions.onFood != null && food > 0) add(MTile(Icons.pin, stringResource(R.string.app_vill_food),
                 pluralStringResource(R.plurals.app_menu_food_n, food, food.toString()), null, actions.onFood))
             actions.onGames?.let { go -> add(MTile(Icons.trophy, stringResource(R.string.app_cabin_title),
@@ -217,6 +220,18 @@ private fun Tile(m: MTile, k: SheetInk, bg: Color, tint: Color, haptics: Haptics
                 if (line == null) SkeletonBar(k, 90, 12, Modifier.padding(top = 4.dp))
                 else Text(line, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
             }
+        }
+    }
+}
+
+/** P.28: "+ מפגש", a 36 dp pill at the group tile's top end corner with a 44 dp touch area; opens the existing meetup flow. */
+@Composable
+private fun MeetPill(k: SheetInk, haptics: Haptics, onMeet: () -> Unit) {
+    val a11y = stringResource(R.string.app_menu_meet_btn_a11y)
+    Box(Modifier.heightIn(min = 44.dp).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { haptics.tick(.3f); onMeet() }
+        .semantics { contentDescription = a11y; role = Role.Button }, contentAlignment = Alignment.Center) {
+        Box(Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(k.acc).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+            Text("+ " + stringResource(R.string.app_menu_meet_btn), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc, maxLines = 1)
         }
     }
 }

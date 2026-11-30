@@ -649,3 +649,10 @@
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
 | Picture mode with a turn to the Kobi side: a "Kobi side" tag on the ridge, a compass that turns back, seven downloaded side pictures (rev-checked, up to 1.1 MB, 180 KB per file) | — | yes (`claude/android-kobi-side`, merged `f5ee429f`) | — | iPhone has no picture mode: a gap since decision 91 (30.11.2026); part I2 builds the stage, and the Kobi side waits for the fixed `rev` (P.17b) and Pini's per-file cap. Not phone-tested; no emulator step yet |
+
+## 26. Food screen with a movable mountain, and the meetup button (P.27, P.28, 30.11.2026)
+
+| Capability | Site | Android | iPhone | Note |
+|---|---|---|---|---|
+| Food screen: low draggable sheet (peek 214, half 452, card 176 dp), mountain above it pans, zooms and turns; mountain-tab pins follow the camera and hide under the sheet; a row or a pin frames the place; compass (tap = north up) and "where am I" on the sheet's edge, sorting by distance; village split fixed (16 village, 9 mountain) | — | yes (`claude/android-food-map`, not merged, not phone-tested) | gap | iPhone: the stage's `framePoints` equivalent, pins projected per frame, forced live model on the mountain tab (part I2 and the food screen) |
+| "+ Meetup" pill on the "My group" tile of the menu (opens the existing meetup flow; not shown for a guest or with no group); tile line "{n} friends · no meetup yet" | — | yes (same branch) | gap | iPhone: same pill on its group tile |
