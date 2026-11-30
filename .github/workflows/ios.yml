@@ -144,7 +144,7 @@ jobs:
         run: swift test --package-path app/ios/Packages/GudiCore
 
   app:
-    name: App build and tests (screenshots by hand)
+    name: App build (tests and screenshots on main and by hand)
     needs: plan
     if: needs.plan.outputs.app == 'true'
     runs-on: macos-26
@@ -169,7 +169,11 @@ jobs:
           key: ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/project-dayrec.yml', 'app/ios/**/Package.resolved') }}-${{ github.run_id }}
           restore-keys: |
             ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/project-dayrec.yml', 'app/ios/**/Package.resolved') }}-
+      # Push policy (manager and Pini, 30.11.2026: the Mac queue must not delay development): a branch push or a pull request only
+      # COMPILES the app (build + the gates), with no simulator and no app tests; the simulator, the screenshots and the app
+      # tests run on main and on a manual run (`shots` picks the lists). The logic tests run on Linux in every case.
       - name: Start the simulator now, it boots while the app builds
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "
           import json,sys
@@ -250,6 +254,7 @@ jobs:
             xcrun simctl io "$UDID" screenshot "shots/$name.png" < /dev/null
           done
       - name: App tests, the system-boundary handlers called from a side queue
+        if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         timeout-minutes: 20
         run: |
           # after the screenshot step: this installs a second copy of the app (same id) on the same simulator
