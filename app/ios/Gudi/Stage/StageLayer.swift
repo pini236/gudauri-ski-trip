@@ -113,8 +113,8 @@ struct StageLayerInput {
 
 enum StageLayerDrawer {
     private nonisolated static func color(_ c: StagePalette.RGB, _ a: Double = 1) -> Color { Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: a) }
-    private nonisolated static func st(_ w: Double, dash: [Double] = []) -> StrokeStyle { StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round, dash: dash) }
-    private nonisolated static func dots(_ zf: Double) -> [Double] { [StagePalette.dots.on * zf, StagePalette.dots.off * zf] }
+    private nonisolated static func st(_ w: Double, dash: [CGFloat] = []) -> StrokeStyle { StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round, dash: dash) }
+    private nonisolated static func dots(_ zf: Double) -> [CGFloat] { [CGFloat(StagePalette.dots.on * zf), CGFloat(StagePalette.dots.off * zf)] }
     private nonisolated static func rgbHex(_ h: UInt32) -> StagePalette.RGB { StagePalette.RGB(hex: h) }
 
     /// The layer of one view in its own points: `c` is already moved and scaled to the view's place.
