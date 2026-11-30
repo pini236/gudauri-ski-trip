@@ -1441,9 +1441,9 @@ redesign3() {
   mark; if [ -n "$(where "הכפר")" ]; then tapText "הכפר"; else qa "--es qa.redesign village"; fi
   if waitlog "redesign village open" 20; then sleep 1.5; shot redesign-village
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
-    # the games, from the cabin's row in the village (they stay in today's design); back to the mountain
+    # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if tapText "ערב בבקתה"; then sleep 3; shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; [ -n "$(where '~משחקים')" ]; then shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -1866,9 +1866,9 @@ redesign3() {
   mark; if [ -n "$(where "הכפר")" ]; then tapText "הכפר"; else qa "--es qa.redesign village"; fi
   if waitlog "redesign village open" 20; then sleep 1.5; shot redesign-village
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
-    # the games, from the cabin's row in the village (they stay in today's design); back to the mountain
+    # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if tapText "ערב בבקתה"; then sleep 3; shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; [ -n "$(where '~משחקים')" ]; then shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -2348,7 +2348,7 @@ redesign4() {
   mark; qa "--es qa.dayrec replay"; waitlog "dayrec replay analysis=" 180 || fail "redesign: the sample day was not recorded for my days"
   d=2027-01-11
   mark; qa "--es qa.mode day --es qa.trip '{\"v\":1,\"out\":{\"date\":\"$d\",\"flight\":\"\",\"from\":\"TLV\",\"to\":\"TBS\"},\"ski\":{\"from\":\"$d\",\"to\":\"$d\"}}' --es qa.tab days"
-  if waitlog "redesign days [1-9][0-9]* trip 1" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
+  if waitlog "redesign days [1-9][0-9]* mountain" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
   # completion part 1 (P05): your records, from the card at the top of my days (the replayed day counts; the example day does not)
   mark; qa "--es qa.redesign records"; if waitlog "redesign records [1-6] mountain" 40; then sleep 2; shot redesign-records; else fail "redesign: the records did not show on the mountain"; fi
   qa "--es qa.redesign records:off"; sleep 1
