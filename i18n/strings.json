@@ -22109,10 +22109,10 @@
    ]
   },
   "app.sr_dock_village": {
-   "he": "הכפר.",
-   "en": "The village.",
-   "ru": "Деревня.",
-   "ka": "სოფელი.",
+   "he": "תפריט.",
+   "en": "Menu.",
+   "ru": "Меню.",
+   "ka": "მენიუ.",
    "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 8 (סעיף 2 ב-design/handoff/2026-11-23-redesign-everyone): קורא מסך: הסרגל התחתון",
    "check": [
@@ -22121,10 +22121,10 @@
    ]
   },
   "app.sr_dock_find": {
-   "he": "לאן יורדים? מדף המסלולים.",
-   "en": "Where to? The runs shelf.",
-   "ru": "Куда спускаемся? Полка трасс.",
-   "ka": "საით ჩავდივართ? ტრასების თაროზე.",
+   "he": "מסלולים. פתיחת מדף המסלולים.",
+   "en": "Runs. Opens the shelf of runs.",
+   "ru": "Трассы. Открывает список трасс.",
+   "ka": "ტრასები. ტრასების სიის გახსნა.",
    "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 8 (סעיף 2 ב-design/handoff/2026-11-23-redesign-everyone): קורא מסך: הסרגל התחתון",
    "check": [
@@ -26657,6 +26657,309 @@
    "ka": "კმ/სთ",
    "where": "app/android",
    "note": "my days / records 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.run_profile_a11y": {
+   "he": "פרופיל המסלול: מ-{top} עד {bottom} מטר, הקטע התלול {deg} מעלות",
+   "en": "Run profile: from {top} to {bottom} meters, steepest section {deg} degrees",
+   "ru": "Профиль трассы: от {top} до {bottom} метров, самый крутой участок {deg} градусов",
+   "ka": "ტრასის პროფილი: {top}-დან {bottom} მეტრამდე, ყველაზე ციცაბო მონაკვეთი {deg} გრადუსი",
+   "where": "app/android",
+   "note": "run card / runs button 27.11.2026",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.runs_button": {
+   "he": "מסלולים",
+   "en": "Runs",
+   "ru": "Трассы",
+   "ka": "ტრასები",
+   "where": "app/android",
+   "note": "run card / runs button 27.11.2026",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_by_diff": {
+   "he": "לפי קושי",
+   "en": "By difficulty",
+   "ru": "По сложности",
+   "ka": "სირთულის მიხედვით",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_open": {
+   "he": "פתוחים",
+   "en": "Open",
+   "ru": "Открытые",
+   "ka": "ღია",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_snow_chip": {
+   "he": "שלג חדש",
+   "en": "New snow",
+   "ru": "Новый снег",
+   "ka": "ახალი თოვლი",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_back": {
+   "he": "חזרה ב-{lift}",
+   "en": "Back on {lift}",
+   "ru": "Возврат на {lift}",
+   "ka": "დაბრუნება {lift}-ით",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_steep": {
+   "he": "הקטע התלול",
+   "en": "Steepest section",
+   "ru": "Самый крутой участок",
+   "ka": "ყველაზე ციცაბო მონაკვეთი",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_rank": {
+   "he": "מקום {i} מתוך {n} באורך",
+   "en": "No. {i} of {n} by length",
+   "ru": "№ {i} из {n} по длине",
+   "ka": "{i}-ე {n}-დან სიგრძით",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_sun": {
+   "he": "מהמסלול בשמש עכשיו",
+   "en": "of the run in the sun now",
+   "ru": "трассы сейчас на солнце",
+   "ka": "ტრასა ახლა მზეზეა",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_open": {
+   "he": "{lift} עובד",
+   "en": "{lift} is running",
+   "ru": "{lift} работает",
+   "ka": "{lift} მუშაობს",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_closed": {
+   "he": "{lift} לא עובד",
+   "en": "{lift} is not running",
+   "ru": "{lift} не работает",
+   "ka": "{lift} არ მუშაობს",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_cap_snow": {
+   "he": "שלג חדש, לפי התחזית",
+   "en": "New snow, per the forecast",
+   "ru": "Новый снег, по прогнозу",
+   "ka": "ახალი თოვლი, პროგნოზით",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_foot_steep": {
+   "he": "תלול {deg}°",
+   "en": "Steep {deg}°",
+   "ru": "Уклон {deg}°",
+   "ka": "დახრა {deg}°",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_unit_min": {
+   "he": "דק׳",
+   "en": "min",
+   "ru": "мин",
+   "ka": "წთ",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_unit_cm": {
+   "he": "ס״מ",
+   "en": "cm",
+   "ru": "см",
+   "ka": "სმ",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026: the unit of the snow chip's big number (the unit of app.wx_snow_n alone; added by the builder, content to confirm)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_word_open": {
+   "he": "פתוח",
+   "en": "Open",
+   "ru": "Открыта",
+   "ka": "ღიაა",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_word_closed": {
+   "he": "סגור",
+   "en": "Closed",
+   "ru": "Закрыта",
+   "ka": "დაკეტილია",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_snow_none": {
+   "he": "אין שלג חדש ב-24 השעות האחרונות",
+   "en": "No new snow in the last 24 hours",
+   "ru": "Нового снега за последние 24 часа нет",
+   "ka": "ბოლო 24 საათში ახალი თოვლი არ მოსულა",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.shelf_tick_a11y": {
+   "he": "{run}, {i} מתוך {n}",
+   "en": "{run}, {i} of {n}",
+   "ru": "{run}, {i} из {n}",
+   "ka": "{run}, {i} {n}-დან",
+   "where": "app/android",
+   "note": "shelf v2 27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.a_delete_more": {
+   "he": "הכל נמחק מיד, בלי תקופת המתנה. מה ששמור בטלפון נשאר, עד שמוחקים את האפליקציה. בקבוצה שיש בה מנהל אחד בלבד, הניהול עובר לחבר אחר.",
+   "en": "Everything is deleted at once, with no waiting period. What is saved on the phone stays until you delete the app. In a group with only one admin, the admin role passes to another member.",
+   "ru": "Всё удаляется сразу, без периода ожидания. То, что сохранено на телефоне, остаётся, пока вы не удалите приложение. Если в группе один админ, права админа переходят другому участнику.",
+   "ka": "ყველაფერი მაშინვე იშლება, ლოდინის გარეშე. ტელეფონში შენახული რჩება, სანამ აპლიკაციას არ წაშლით. თუ ჯგუფში ერთი ადმინია, ადმინის როლი სხვა წევრს გადაეცემა.",
+   "where": "app/android, app/ios",
+   "note": "T07 delete account, app wording (no browser, gender-neutral); acct.delete_more stays for the site",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_meet_btn": {
+   "he": "מפגש",
+   "en": "Meetup",
+   "ru": "Встреча",
+   "ka": "შეხვედრა",
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_meet_btn_a11y": {
+   "he": "מפגש חדש",
+   "en": "New meetup",
+   "ru": "Новая встреча",
+   "ka": "ახალი შეხვედრა",
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_grp_no_meet": {
+   "he": {
+    "one": "חבר אחד · אין מפגש קרוב",
+    "two": "שני חברים · אין מפגש קרוב",
+    "other": "{n} חברים · אין מפגש קרוב"
+   },
+   "en": {
+    "one": "1 friend · no meetup yet",
+    "other": "{n} friends · no meetup yet"
+   },
+   "ru": {
+    "one": "{n} друг · встреч пока нет",
+    "few": "{n} друга · встреч пока нет",
+    "many": "{n} друзей · встреч пока нет",
+    "other": "{n} друга · встреч пока нет"
+   },
+   "ka": {
+    "one": "{n} მეგობარი · შეხვედრა არ არის",
+    "other": "{n} მეგობარი · შეხვედრა არ არის"
+   },
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.map_north_a11y": {
+   "he": "צפון למעלה",
+   "en": "North up",
+   "ru": "Север сверху",
+   "ka": "ჩრდილოეთი ზემოთ",
+   "where": "app/android",
+   "note": "food map / meetup entry 30.11.2026, approved",
    "check": [
     "ru",
     "ka"

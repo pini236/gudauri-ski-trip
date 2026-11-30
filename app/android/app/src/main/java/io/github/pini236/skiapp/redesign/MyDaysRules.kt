@@ -71,4 +71,10 @@ internal object MyDaysRules {
 
     /** Equal to the tolerance used for records (the day that set it). */
     fun same(a: Double, b: Double) = abs(a - b) < 0.05 * max(1.0, abs(b) / 1000.0)
+
+    /** X3: the trip's four totals per row: all four, or two rows of two from font scale 1.3 (the approved rule). */
+    fun statsPerRow(fontScale: Float): Int = if (fontScale >= BigText.FROM) 2 else 4
+
+    /** X3: the next smaller size of a number that does not fit (90%, never under 12). */
+    fun shrink(sp: Float): Float = max(12f, sp * .9f)
 }

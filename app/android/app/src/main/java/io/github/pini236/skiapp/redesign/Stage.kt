@@ -34,6 +34,13 @@ internal interface Stage {
     fun showRun(key: String, top: Float, bottom: Float, shift: Float)
     fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String)
     fun center(x: Float, y: Float, edge: Float)
+    /**
+     * The food screen's one call (the architect, 30.11.2026): [points] (x, y metres of the site's projection, pairs) fitted
+     * between [top] and [bottom] of the screen (fractions), the box at least [zoomFloor] metres on a side so one place is
+     * not closed in on without end. One point frames "this place". False when this stage cannot frame them (the picture,
+     * for a place outside it or on its other face): the caller takes the live model for a moment (Z05) and asks again.
+     */
+    fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float): Boolean
     /** the view now, to come back to (opaque: each stage keeps its own kind) */
     fun viewNow(): Any
     fun backTo(s: Any, log: String)
@@ -149,6 +156,7 @@ internal class StageHost : Stage {
     override fun frameLift(ends: FloatArray, free: Float, log: String) { impl?.frameLift(ends, free, log) }
     override fun showRun(key: String, top: Float, bottom: Float, shift: Float) { impl?.showRun(key, top, bottom, shift) }
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) { impl?.showKeys(keys, top, bottom, shift, log) }
+    override fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float) = impl?.framePoints(points, top, bottom, zoomFloor) ?: false
     override fun center(x: Float, y: Float, edge: Float) { impl?.center(x, y, edge) }
     /** the view now, with the stage it belongs to: a view of the other stage is never given back */
     override fun viewNow(): Any = impl.let { s -> Pair(s, s?.viewNow()) }

@@ -26,6 +26,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -51,6 +52,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -266,17 +268,25 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
 
         // the top: back, "your day", the date and the hours, and "example" for the sample day (board L06)
         val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(44.dp)
+        // a recording with no descents ends in its own sheet, which draws its own top (the X and the example tag): this bar stays
+        // away there, or the two stack and the tag covers the start of the date (the design reviewer's X7, 30.11.2026)
+        val endSheet = !live && loaded != null && noRuns
+        if (!endSheet) Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(44.dp)
             .shadow(10.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(22.dp))
             .clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            val when_ = s?.let { x ->
-                val d = DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone))
+            val dateS = s?.let { x -> DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone)) }
+            val rangeS = s?.let { x ->
                 val hm = DateTimeFormatter.ofPattern("HH:mm")
-                "\u2066$d · ${hm.format(Instant.ofEpochMilli(x.start).atZone(zone))}–${hm.format(Instant.ofEpochMilli(x.end).atZone(zone))}\u2069"
+                "${hm.format(Instant.ofEpochMilli(x.start).atZone(zone))}–${hm.format(Instant.ofEpochMilli(x.end).atZone(zone))}"
             }
-            Text(stringResource(R.string.app_day_title) + (when_?.let { " · $it" } ?: ""), Modifier.weight(1f), fontFamily = Gudi, fontSize = 14.sp, color = ink, maxLines = 2)
+            val dayWord = stringResource(R.string.app_day_title)
+            // one line, the date is never cut: on overflow the time range goes first, then the title word
+            var tier by remember(dateS, rangeS, dayWord) { mutableIntStateOf(0) }
+            Text(DayTitleRules.text(dayWord, dateS, rangeS, tier), Modifier.weight(1f).padding(start = 44.dp), fontFamily = Gudi, fontSize = 14.sp, color = ink,
+                maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                onTextLayout = { r -> val n = DayTitleRules.next(tier, r.hasVisualOverflow); if (n != tier) tier = n })
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.border(1.dp, rule, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
                 fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = ink)
         }
@@ -414,7 +424,9 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
         }
         val st = lr?.story
         if (story && lr != null && st != null) DayStory(st, lr.day.summary, lr.paint, offPiste(lr.segs), { runCatching { io.github.pini236.skiapp.dayrec.ui.readTrack(file) }.getOrNull() },
-            scene.runs, night, sample, haptics, shareOnly = shareOnly, elev = scene.terrain::elev, onBack = { story = false; shareOnly = false })
+            scene.runs, night, sample, haptics, shareOnly = shareOnly, elev = scene.terrain::elev, day = lr.day, segs = lr.segs,
+            onSeeMountain = { story = false; shareOnly = false; fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
+            onBack = { story = false; shareOnly = false })
     }
 }
 

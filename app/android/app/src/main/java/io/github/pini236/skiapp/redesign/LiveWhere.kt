@@ -121,7 +121,7 @@ internal fun rememberWhere(scene: MapScene): WhereUi {
 /** The column of the map's buttons (section 1): the compass (only once turned) and "where am I", at the screen's end. */
 @Composable
 internal fun BoxScope.MapColumn(ui: WhereUi, view: Stage, night: Boolean, recording: Boolean, onLocate: () -> Unit, onHome: () -> Unit,
-                                 layersOn: Boolean? = null, onLayers: () -> Unit = {}, bottom: androidx.compose.ui.unit.Dp = 84.dp,
+                                 bottom: androidx.compose.ui.unit.Dp = 84.dp,
                                  photo: Boolean? = null, onPhoto: (Boolean) -> Unit = {},
                                  kobiBack: Boolean = false, onKobiBack: () -> Unit = {}) {
     val k = remember(night) { SheetInk(night) }
@@ -133,16 +133,6 @@ internal fun BoxScope.MapColumn(ui: WhereUi, view: Stage, night: Boolean, record
         KobiCompass(kobiBack, night, onKobiBack)
         // the picture or the live model (the opening's handoff, OP1): at the column's top, two cells of 44, the chosen one full
         if (photo != null) StageSwitch(k, night, photo, onPhoto)
-        // K08: the layers button (the lenses' row); lit while the row is open, the mark in the background's colour
-        if (layersOn != null) {
-            val ld = stringResource(R.string.app_map_layers_a11y)
-            val ls = stringResource(if (layersOn) R.string.app_on else R.string.app_off)
-            val hold = rememberNameHold()
-            Round(k, Modifier.semantics { contentDescription = ld; stateDescription = ls; role = Role.Switch }.nameHold(hold, k, onClick = onLayers), fill = if (layersOn) k.ink else null) {
-                Canvas(Modifier.size(20.dp)) { layers(if (layersOn) (if (night) Color(0xFF0F1828) else Color.White) else k.ink) }
-                NamePill(hold, ld, k)
-            }
-        }
         AnimatedVisibility(away && !kobiBack, enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
             val home = stringResource(R.string.app_map_home_view_a11y)
             val hold = rememberNameHold()
@@ -196,9 +186,11 @@ internal fun KobiCompass(visible: Boolean, night: Boolean, onBack: () -> Unit) {
 
 /** The same compass where a run's sheet hides the column of buttons: at the height the handoff gives (510 of 844), at the screen's end. */
 @Composable
-internal fun BoxScope.KobiCompassFloating(visible: Boolean, night: Boolean, onBack: () -> Unit) {
+internal fun BoxScope.KobiCompassFloating(visible: Boolean, night: Boolean, cardTopDp: Float?, onBack: () -> Unit) {
     val h = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp
-    Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = (h * 510f / 844f).dp)) { KobiCompass(visible, night, onBack) }
+    // a run card is up: the compass sits 12 dp above its top edge and follows its detents; closed: the designed place
+    val top = if (cardTopDp != null && cardTopDp > 0f) (cardTopDp - 12f - 44f).coerceAtLeast(120f) else h * 510f / 844f
+    Box(Modifier.align(Alignment.TopEnd).padding(end = 12.dp, top = top.dp)) { KobiCompass(visible, night, onBack) }
 }
 
 /** OP1: the picture above, the live model below, in one glass of 44 wide; a tap on a cell only (no swipe, no gesture). */
@@ -240,20 +232,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.cubeMark(c: Color) 
 }
 
 @Composable
-private fun Round(k: SheetInk, modifier: Modifier, fill: Color? = null, content: @Composable () -> Unit) {
+internal fun Round(k: SheetInk, modifier: Modifier, fill: Color? = null, content: @Composable () -> Unit) {
     Box(Modifier.size(44.dp).shadow(8.dp, CircleShape, clip = false).clip(CircleShape).background(fill ?: k.surf.copy(alpha = 1f))
         .let { if (fill == null) it.border(1.dp, k.line, CircleShape) else it }.then(modifier), contentAlignment = Alignment.Center) { content() }
 }
 
 /** A compass: a needle, the north half red. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.compass(ink: Color, red: Color) {
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.compass(ink: Color, red: Color) {
     val w = size.width; val h = size.height; val c = Offset(w / 2, h / 2)
     drawPath(Path().apply { moveTo(c.x, 0f); lineTo(c.x + w * .2f, c.y); lineTo(c.x - w * .2f, c.y); close() }, red)
     drawPath(Path().apply { moveTo(c.x, h); lineTo(c.x + w * .2f, c.y); lineTo(c.x - w * .2f, c.y); close() }, ink, style = Stroke(1.6.dp.toPx()))
 }
 
 /** The locator's arrow (filled when on). */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.locator(c: Color, filled: Boolean) {
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.locator(c: Color, filled: Boolean) {
     val w = size.width; val h = size.height
     val p = Path().apply { moveTo(w * .9f, h * .1f); lineTo(w * .1f, h * .45f); lineTo(w * .48f, h * .55f); lineTo(w * .58f, h * .92f); close() }
     if (filled) drawPath(p, c) else drawPath(p, c, style = Stroke(1.8.dp.toPx()))

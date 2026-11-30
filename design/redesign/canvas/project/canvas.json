@@ -3809,6 +3809,230 @@
    "h": 844,
    "title": "ה · הראשי: בתנועה, הכפתור נפתח אל המדף (RN53)",
    "page": "runbtn4"
+  },
+  "FM00-FoodMeet.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1000,
+   "title": "P.27 ו-P.28: מה ולמה (FM00)",
+   "page": "foodmeet"
+  },
+  "FM1.dc.html": {
+   "x": 0,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · א (מומלץ): נפתח על כל המקומות, הגיליון נמוך (FM1)",
+   "page": "foodmeet"
+  },
+  "FM2.dc.html": {
+   "x": 470,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · א: \"איפה אני\", המקומות הקרובים עם שמות (FM2)",
+   "page": "foodmeet"
+  },
+  "FM3.dc.html": {
+   "x": 940,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · א: בחירת מקום, המצלמה ממרכזת אותו (FM3)",
+   "page": "foodmeet"
+  },
+  "FM4.dc.html": {
+   "x": 1410,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · א: גוררים למעלה לרשימה (FM4)",
+   "page": "foodmeet"
+  },
+  "FM5.dc.html": {
+   "x": 1880,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · ב: כרטיסים מעל ההר (FM5)",
+   "page": "foodmeet"
+  },
+  "FM6.dc.html": {
+   "x": 2350,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · ב: בלילה, כרטיס אחר (FM6)",
+   "page": "foodmeet"
+  },
+  "FM7.dc.html": {
+   "x": 2820,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · ג: גיליון קבוע וקטן (FM7)",
+   "page": "foodmeet"
+  },
+  "FM8.dc.html": {
+   "x": 3290,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · ג: בלילה (FM8)",
+   "page": "foodmeet"
+  },
+  "FM9.dc.html": {
+   "x": 3760,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · A in English, opening (FM9)",
+   "page": "foodmeet"
+  },
+  "FM10.dc.html": {
+   "x": 4230,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "P.27 · A in English, a place chosen, night (FM10)",
+   "page": "foodmeet"
+  },
+  "FM11.dc.html": {
+   "x": 0,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · א (מומלץ): \"+ מפגש\" באריח הקבוצה (FM11)",
+   "page": "foodmeet"
+  },
+  "FM12.dc.html": {
+   "x": 470,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · א: אין מפגש קרוב, בלילה (FM12)",
+   "page": "foodmeet"
+  },
+  "FM13.dc.html": {
+   "x": 940,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · א: אורח, בלי קבוצה (FM13)",
+   "page": "foodmeet"
+  },
+  "FM14.dc.html": {
+   "x": 1410,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · ב: פס \"המפגש הבא\" מתחת לטיול (FM14)",
+   "page": "foodmeet"
+  },
+  "FM15.dc.html": {
+   "x": 1880,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · ב: אין מפגש קרוב, בלילה (FM15)",
+   "page": "foodmeet"
+  },
+  "FM16.dc.html": {
+   "x": 2350,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · ג: בלי שינוי, רמז פעם אחת (FM16)",
+   "page": "foodmeet"
+  },
+  "FM17.dc.html": {
+   "x": 2820,
+   "y": 2204,
+   "w": 390,
+   "h": 844,
+   "title": "P.28 · A in English (FM17)",
+   "page": "foodmeet"
+  },
+  "IP00-iPhone.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 900,
+   "title": "iPhone: מה ולמה, ושש שאלות (IP00)",
+   "page": "iphone"
+  },
+  "IP1-Sheets.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1884,
+   "h": 1862,
+   "title": "1 · גיליונות (IP1)",
+   "page": "iphone"
+  },
+  "IP2-Gestures.dc.html": {
+   "x": 0,
+   "y": 3082,
+   "w": 1884,
+   "h": 1862,
+   "title": "2 · חזרה ומחוות (IP2)",
+   "page": "iphone"
+  },
+  "IP3-Haptics.dc.html": {
+   "x": 0,
+   "y": 5104,
+   "w": 1520,
+   "h": 1922,
+   "title": "3 · רטט ושמות (IP3)",
+   "page": "iphone"
+  },
+  "IP4-LiveActivity.dc.html": {
+   "x": 0,
+   "y": 7186,
+   "w": 1884,
+   "h": 2022,
+   "title": "4 · מסך הנעילה ו-Dynamic Island (IP4)",
+   "page": "iphone"
+  },
+  "IP5-DynamicType.dc.html": {
+   "x": 0,
+   "y": 9368,
+   "w": 1884,
+   "h": 1152,
+   "title": "5 · טקסט גדול (IP5)",
+   "page": "iphone"
+  },
+  "IP6-SystemControls.dc.html": {
+   "x": 0,
+   "y": 10680,
+   "w": 3255,
+   "h": 1152,
+   "title": "6 · פקדי המערכת (IP6)",
+   "page": "iphone"
+  },
+  "IP7-Links.dc.html": {
+   "x": 0,
+   "y": 11992,
+   "w": 1884,
+   "h": 1152,
+   "title": "7 · קישורים (IP7)",
+   "page": "iphone"
+  },
+  "IP8-SafeAreas.dc.html": {
+   "x": 0,
+   "y": 13304,
+   "w": 1427,
+   "h": 1152,
+   "title": "8 · אזורים בטוחים (IP8)",
+   "page": "iphone"
+  },
+  "IP9-Profile.dc.html": {
+   "x": 0,
+   "y": 14616,
+   "w": 970,
+   "h": 1152,
+   "title": "9 · פרופיל המסלול בעברית (IP9)",
+   "page": "iphone"
   }
  },
  "createdOnFiles": {
@@ -3818,7 +4042,7 @@
  "designSystems": [],
  "launch": {
   "view": "canvas",
-  "page": "runbtn4"
+  "page": "iphone"
  },
  "notes": {
   "tA": {
@@ -4652,6 +4876,22 @@
    "x": 0,
    "y": -300,
    "text": "כפתור \"מסלולים\", גרסה 4: חמש אפשרויות, יום ולילה"
+  },
+  "tfoodmeet": {
+   "kind": "title1",
+   "maxW": 2800,
+   "page": "foodmeet",
+   "x": 0,
+   "y": -300,
+   "text": "מסך האוכל: להזיז את ההר · ולקבוע מפגש מהתפריט"
+  },
+  "tiphone": {
+   "kind": "title1",
+   "maxW": 2800,
+   "page": "iphone",
+   "x": 0,
+   "y": -300,
+   "text": "iPhone: אותו עיצוב, ורק מה שבאייפון עובד אחרת"
   }
  },
  "order": [
@@ -5130,9 +5370,45 @@
   "RN43.dc.html",
   "RN51.dc.html",
   "RN52.dc.html",
-  "RN53.dc.html"
+  "RN53.dc.html",
+  "FM00-FoodMeet.dc.html",
+  "FM1.dc.html",
+  "FM2.dc.html",
+  "FM3.dc.html",
+  "FM4.dc.html",
+  "FM5.dc.html",
+  "FM6.dc.html",
+  "FM7.dc.html",
+  "FM8.dc.html",
+  "FM9.dc.html",
+  "FM10.dc.html",
+  "FM11.dc.html",
+  "FM12.dc.html",
+  "FM13.dc.html",
+  "FM14.dc.html",
+  "FM15.dc.html",
+  "FM16.dc.html",
+  "FM17.dc.html",
+  "IP00-iPhone.dc.html",
+  "IP1-Sheets.dc.html",
+  "IP2-Gestures.dc.html",
+  "IP3-Haptics.dc.html",
+  "IP4-LiveActivity.dc.html",
+  "IP5-DynamicType.dc.html",
+  "IP6-SystemControls.dc.html",
+  "IP7-Links.dc.html",
+  "IP8-SafeAreas.dc.html",
+  "IP9-Profile.dc.html"
  ],
  "pages": [
+  {
+   "id": "iphone",
+   "name": "iPhone: התאמות (30.11)"
+  },
+  {
+   "id": "foodmeet",
+   "name": "מסך האוכל והמפגש (30.11)"
+  },
   {
    "id": "runbtn4",
    "name": "כפתור המסלולים, גרסה 4 (27.11)"

@@ -79,4 +79,19 @@ internal object TopPillModel {
             else -> Weather(t, c, Line.COND, 0, night)
         }
     }
+
+    /** Longest lifts-part line, in chars from the strings in use is not known here: the caller passes the count (see [liftsChars]). */
+    const val LONG_CAPTION = 16
+
+    /**
+     * X2: the weather half drops its word (icon and temperature only) when the lifts captions are long (English "Lifts start
+     * on 20 Dec") or the font is large, so the title and the date are never lost. Pure, tested.
+     */
+    fun compactWeather(fontScale: Float, liftsChars: Int): Boolean = fontScale >= BigText.FROM || liftsChars > LONG_CAPTION
+
+    /** Characters of the longest caption the lifts half may show; the count states carry the date text, so they are the long ones. */
+    fun liftsChars(l: Lifts): Int = when (l.kind) {
+        LiftsKind.COUNT, LiftsKind.LATE, LiftsKind.TODAY -> 99
+        else -> 0
+    }
 }

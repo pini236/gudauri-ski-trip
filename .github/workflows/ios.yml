@@ -15,11 +15,16 @@ on:
         type: choice
         options: [plain, dayrec]
         default: plain
+      shots:
+        description: "screenshot lists to run, comma separated names of app/ios/qa/shots/<name>.txt (e.g. stage or type,home); all = every list (the default; the pre-store full run stays full). Branch work only"
+        type: string
+        default: all
 
-# a branch's newer push replaces its running build; main never cancels one halfway
+# a branch's newer push replaces its running push build; main never cancels one halfway; a manual run has a group of its own
+# (architect, 30.11.2026): a push never cancels it and it never cancels a push (an overlap may queue, which is fine)
 concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+  group: ios-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || 'auto' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.event_name != 'workflow_dispatch' }}
 
 permissions:
   contents: read
@@ -95,16 +100,40 @@ jobs:
           fi
           echo "app=false" >> "$GITHUB_OUTPUT"; echo "the simulator build is skipped: nothing the app builds from changed (run it by hand with workflow_dispatch)"
 
-  core:
-    name: Logic (GudiCore) tests
-    runs-on: macos-26
-    timeout-minutes: 20
+  gates:
+    name: Gates (isolation, strings)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Gate, no closure literal handed to a background-queue system API from a @MainActor file
         run: sh tools/check-ios-isolation.sh
       - name: Gate, the strings the app is generated from (a new key can break the build too, with a name Swift rejects or two keys with one name)
         run: python3 tools/build-ios-strings.py "$RUNNER_TEMP/ios-strings.json" "$RUNNER_TEMP/ios-strings.swift"
+
+  # The logic tests run on Linux (architect, 30.11.2026): the package is pure Swift (Foundation; `canImport(Compression)` and
+  # `canImport(Darwin)` guards), so they leave the Mac queue (they waited 5 to 10 minutes behind the simulator build for a
+  # 2 minute job). The official Swift image, an exact tag. Skipped on Linux (guarded in the test files by `#if canImport(Darwin)`,
+  # the Mac job below runs them on main): SystemBoundaryTests.testNonisolatedHandlerRunsOffTheMainQueue (a @MainActor test the
+  # Linux test discovery cannot call), SiteDataStoreTests.testTheDownloadsAreOutOfTheBackup (no backup flag on Linux), and the DayJournalTests / DayStore
+  # Darwin-only parts that were already guarded. 202 tests ran on Linux in the first full run, all green but that one.
+  core:
+    name: Logic (GudiCore) tests, Linux
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container: swift:6.0.3
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: swift test
+        run: swift test --package-path app/ios/Packages/GudiCore
+
+  core-mac:
+    name: Logic (GudiCore) tests, Mac (main only)
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Select Xcode
         run: |
           ls -d /Applications/Xcode*.app
@@ -127,6 +156,19 @@ jobs:
           X=$(ls -d /Applications/${XCODE_PREFIX}.app)
           sudo xcode-select -s "$X/Contents/Developer"
           xcodebuild -version
+      - name: Derived data cache key (the Xcode version, so never across versions)
+        id: xc
+        run: echo "v=$(xcodebuild -version | tr '\n ' '--')" >> "$GITHUB_OUTPUT"
+      # a branch saves its own cache and falls back to main's (an Actions branch can read its base branch's caches); not used
+      # by ios-release.yml or any signed build. Keep it only if two runs show the build dropping by 3 minutes or more
+      # (docs/handoff/2026-11-30-ci-ios-speed/PROPOSAL.md); the unsigned simulator build only.
+      - name: Restore derived data
+        uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
+        with:
+          path: ${{ runner.temp }}/dd
+          key: ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/project-dayrec.yml', 'app/ios/**/Package.resolved') }}-${{ github.run_id }}
+          restore-keys: |
+            ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/project-dayrec.yml', 'app/ios/**/Package.resolved') }}-
       - name: Start the simulator now, it boots while the app builds
         run: |
           UDID=$(xcrun simctl list devices available -j | python3 -c "
@@ -180,6 +222,8 @@ jobs:
         # by hand only (workflow_dispatch): Pini, 25.11.2026, test only the app's core activity; a push builds and runs the tests
         if: github.event_name == 'workflow_dispatch'
         timeout-minutes: 30
+        env:
+          SHOTS: ${{ inputs.shots }}
         run: |
           set -x
           UDID=$(cat "$RUNNER_TEMP/udid")
@@ -189,7 +233,17 @@ jobs:
           xcrun simctl install "$UDID" "$APP"
           mkdir -p shots
           # every part's screenshots (app/ios/qa/shots/*.txt): language, day or night, a made-up trip, a screen to open
-          cat app/ios/qa/shots/*.txt | grep -v '^#' | grep -v '^ *$' | while read -r name lang dn trip route; do
+          # SHOTS: all, or the names of the lists to run (a manual run of one part; the default stays every list)
+          FILES=""
+          if [ "$SHOTS" = all ] || [ -z "$SHOTS" ]; then FILES=$(ls app/ios/qa/shots/*.txt)
+          else
+            for n in $(echo "$SHOTS" | tr ',' ' '); do
+              f="app/ios/qa/shots/$n.txt"
+              [ -f "$f" ] || { echo "::error::no screenshot list $f (lists: $(ls app/ios/qa/shots | sed 's/\.txt$//' | tr '\n' ' '))"; exit 1; }
+              FILES="$FILES $f"
+            done
+          fi
+          cat $FILES | grep -v '^#' | grep -v '^ *$' | while read -r name lang dn trip route; do
             xcrun simctl launch --terminate-running-process "$UDID" io.github.pini236.skiapp \
               -lang "$lang" -dayNight "$dn" -qaTrip "$trip" -qaRoute "$route" < /dev/null
             sleep 6

@@ -125,7 +125,9 @@ internal class PictureStage(private val context: Context, private val scene: Map
     private var w = 0f; private var h = 0f
     private var scope: CoroutineScope? = null
     private var cam: Job? = null
-    private fun place(): Place = PeakGeo.free(w, h, hero, z, Offset(cx, cy)).let { Place(it.k, it.x, it.y - raise) }
+    // P.6: the picture fills the screen under every sheet. Raising it by [raise] must never bring its bottom edge up into the
+    // screen, so it scales up about the top centre just enough (about 1.14 for 120 dp) and then rises: the bottom stays at the screen's.
+    private fun place(): Place = PeakGeo.free(w, h, hero, z, Offset(cx, cy)).let { b -> PeakGeo.raised(b, hero.h, w, h, raise) }
 
     // ---- the look
     private var epoch by mutableStateOf(System.currentTimeMillis())
@@ -226,7 +228,19 @@ internal class PictureStage(private val context: Context, private val scene: Map
         return if (n == 0) 0f else seen.toFloat() / n
     }
     /** the face that shows more of [key] (the front when equal, and while the lines are not worked out yet) */
-    fun faceFor(key: String): Face = if (kobiC != null && seenIn(picK, key) > seenIn(picF, key)) Face.KOBI else Face.FRONT
+    fun faceFor(key: String): Face {
+        if (kobiC == null) return Face.FRONT
+        val a = seenIn(picK, key); val b = seenIn(picF, key)
+        if (abs(a - b) > .02f) return if (a > b) Face.KOBI else Face.FRONT
+        // both faces see all of it (the Kobi run peeks, foreshortened, at the top of the front picture): the face that draws it longer wins
+        return if (shownLen(picK, key) > shownLen(picF, key) * 1.25f) Face.KOBI else Face.FRONT
+    }
+    /** the drawn length of [key] in the picture's points (seen segments only) */
+    private fun shownLen(lines: List<PicLine>?, key: String): Float {
+        var t = 0f
+        for (l in lines.orEmpty()) if (l.key == key) for (i in 0 until l.xy.size / 2 - 1) if (l.seen[i] && l.seen[i + 1]) t += hypot(l.xy[i * 2 + 2] - l.xy[i * 2], l.xy[i * 2 + 3] - l.xy[i * 2 + 1])
+        return t
+    }
 
     /** whether this stage cannot show [key]: the face it belongs to has no marking for it, no picture yet (the side), or shows less than half of it */
     fun needsLive(key: String): Boolean = whyLive(key).also { if (it != null) KobiDiag.note("live because $it for $key") } != null
@@ -268,7 +282,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
     }
 
     private fun pickKeyNow(key: String) {
-        Qa.log("redesign picture pick $key face=${faceFor(key)} side=$side lines=${picK != null}/${picF != null}")
+        Qa.log("redesign picture pick $key face=${faceFor(key)} side=$side lines=${picK != null}/${picF != null} seenK=${seenIn(picK, key)} seenF=${seenIn(picF, key)} lenK=${shownLen(picK, key)} lenF=${shownLen(picF, key)}")
         if (needsLive(key)) { Qa.log("redesign picture live for $key"); onNeedLive?.invoke(key); return }
         val f = faceFor(key)
         if (f != side) { turn(f, key); return }
@@ -345,6 +359,20 @@ internal class PictureStage(private val context: Context, private val scene: Map
     }
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) {
         keysBox(keys)?.let { b -> frameBox(b[0], b[1], b[2], b[3], top, bottom, shift, log) }
+    }
+    /** [Stage.framePoints] on the picture: only when the front face holds every point (inside the picture); else false. */
+    override fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float): Boolean {
+        if (points.size < 2 || w == 0f || side != Face.FRONT) return false
+        var x0 = Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+        for (i in 0 until points.size / 2) {
+            val px = points[i * 2]; val py = points[i * 2 + 1]
+            if (!scene.terrain.contains(px, py)) return false
+            val s = v.project(px.toDouble(), py.toDouble(), scene.terrain.elev(px, py).toDouble())
+            if (s.x !in 0f..hero.w || s.y !in 0f..hero.h) return false
+            x0 = min(x0, s.x); x1 = max(x1, s.x); y0 = min(y0, s.y); y1 = max(y1, s.y)
+        }
+        frameBox(x0, y0, x1, y1, top, bottom, 0f, "redesign food framed ${points.size / 2}")
+        return true
     }
     override fun center(x: Float, y: Float, edge: Float) {
         if (!scene.terrain.contains(x, y)) return
@@ -481,6 +509,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
         val name = key.substring(2)
         val bmp = if (key[0] == 'f') context.assets.open("redesign/${d.hero.images.getValue(name)}").use { BitmapFactory.decodeStream(it) }
         else BitmapFactory.decodeFile(kobiSet!!.file(name)!!.path)
+        KobiDiag.noteIf(key[0] == 'k', "kobi decode $key ${bmp?.width}x${bmp?.height}")
         bmp!!.also { it.prepareToDraw() }.asImageBitmap()
     }.onFailure { Redesign.fail("picture $key") }.getOrNull()
 
@@ -500,6 +529,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
         if (out != null) return
         val want = PeakLight.pick(d.lights, epoch, DayNight.Mode.AUTO)
         val key = keyFor(to, want.name)
+        KobiDiag.noteIf(to == Face.KOBI, "kobi turn want=${want.name} key=$key have=${kobiSet?.have()}")
         if (key == null) { if (then != null) onNeedLive?.invoke(then); return }
         // the run that was chosen and does not belong to the face we go to is let go (its sheet closes), unless it is the one asked for
         val was = chosen
@@ -626,7 +656,8 @@ internal class PictureStage(private val context: Context, private val scene: Map
                                     zoom: Float, measurer: androidx.compose.ui.text.TextMeasurer, unitM: String, nf: java.text.NumberFormat) {
         val pl = Place(pl0.k, pl0.x + dx, pl0.y); val hv = heroOf(f)
         fun img(k: String?, al: Float) {
-            val im = k?.let { images[it] } ?: return
+            val im = k?.let { images[it] } ?: run { if (f == Face.KOBI) kobiDrawLog("no image key=$k have=${images.keys}"); return }
+            if (f == Face.KOBI) kobiDrawLog("draw key=$k ${im.width}x${im.height} at=${pl.x},${pl.y} k=${pl.k} dst=${(hv.w * pl.k).toInt()}x${(hv.h * pl.k).toInt()} alpha=${al * a} a=$a dx=$dx")
             drawImage(im, dstOffset = IntOffset(pl.x.toInt(), pl.y.toInt()), dstSize = IntSize((hv.w * pl.k).toInt() + 1, (hv.h * pl.k).toInt() + 1), alpha = al * a, filterQuality = FilterQuality.High)
         }
         if (p0 != null && pk != null && fv < 1f) img(pk, 1f)
@@ -639,6 +670,9 @@ internal class PictureStage(private val context: Context, private val scene: Map
         layer(d, hv, pl, quietA * a, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom)
     }
 
+    private var kobiDrawAt = 0L
+    /** at most twice a second, the Kobi face's drawing (the emulator run reads it) */
+    private fun kobiDrawLog(s: String) { val t = System.currentTimeMillis(); if (t - kobiDrawAt > 500) { kobiDrawAt = t; KobiDiag.note("kobi $s") } }
     private var lastDm = 0f
     private var tools: Triple<androidx.compose.ui.text.TextMeasurer, String, java.text.NumberFormat>? = null
 

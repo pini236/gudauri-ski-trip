@@ -103,4 +103,10 @@ class TopPillModelTest {
         assertEquals(Cond.CLOUD, TopPillModel.cond(3, 10, false))
         assertEquals(Cond.SUN, TopPillModel.cond(null, null, false))
     }
+
+    @Test fun weatherWordDropsForLongCaptionsAndBigText() {
+        assertTrue(TopPillModel.compactWeather(1.3f, 0))
+        assertTrue(TopPillModel.compactWeather(1.0f, TopPillModel.liftsChars(TopPillModel.Lifts(LiftsKind.COUNT))))
+        assertTrue(!TopPillModel.compactWeather(1.0f, TopPillModel.liftsChars(TopPillModel.Lifts(LiftsKind.LIVE))))
+    }
 }

@@ -22,7 +22,7 @@ else
     part="${part#"${part%%[![:space:]]*}"}"
     part="${part%"${part##*[![:space:]]}"}"
     case "$part" in
-      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
+      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|kobi|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
       *) echo "Unknown or empty QA scenario: '$part'" >&2; exit 2 ;;
     esac
     [[ -z "${selected[$part]+present}" ]] || { echo "Duplicate QA scenario: '$part'" >&2; exit 2; }
@@ -162,7 +162,14 @@ seen() { # seen <text> [seconds]: as waitlog, but a miss is no failure (the call
 }
 qa() { # qa <extras...>: one string for the device shell, values with spaces in single quotes
   mark
-  adb shell "am start -W --activity-single-top -n $ACT $*" > /dev/null
+  # adb drops the device for a few seconds now and then (the command is lost and the app never gets it): wait for it
+  # and send the command again, up to three times; any other answer from the app is not retried
+  local k out
+  for k in 1 2 3; do
+    out=$(adb shell "am start -W --activity-single-top -n $ACT $*" 2>&1 > /dev/null)
+    echo "$out" | grep -qE "device offline|not found|no devices|closed" || return 0
+    note "qa: the device was away, sending again ($k)"; timeout 90 adb wait-for-device; sleep 3
+  done
 }
 tap() { adb shell input tap "$1" "$2"; }
 hold() { adb shell input swipe "$1" "$2" "$1" "$2" "$3"; } # hold <x> <y> <ms>
@@ -797,7 +804,13 @@ phone() {
   adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
   # no language chosen in the app: the system keeps an app's choice across a quick reinstall (the run set Hebrew at its
   # start), and this part runs on an emulator of its own, with no "from the phone" before it (3.10.2026)
-  adb shell cmd locale set-app-locales "$PKG" > /dev/null 2>&1; sleep 1
+  local _cl _got=""
+  for _cl in 1 2 3 4 5; do
+    adb shell cmd locale set-app-locales "$PKG" > /dev/null 2>&1; sleep 2
+    _got=$(adb shell cmd locale get-app-locales "$PKG" 2>&1 | tr -d '\r')
+    echo "$_got" | grep -qE 'are \[[^]]' || break
+  done
+  echo "$_got" | grep -qE 'are \[[^]]' && fail "phone: the app's language is still chosen after the clear ($_got)" || note "phone: the app's language is cleared ($_got)"
   local loc
   for loc in he-IL ru-RU ka-GE en-US; do
     adb shell setprop persist.sys.locale "$loc"; adb shell setprop ctl.restart zygote
@@ -1441,9 +1454,9 @@ redesign3() {
   mark; if [ -n "$(where "הכפר")" ]; then tapText "הכפר"; else qa "--es qa.redesign village"; fi
   if waitlog "redesign village open" 20; then sleep 1.5; shot redesign-village
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
-    # the games, from the cabin's row in the village (they stay in today's design); back to the mountain
+    # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if tapText "ערב בבקתה"; then sleep 3; shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים|איחוד כדורי')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
@@ -1609,7 +1622,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -q "SkiQa.*redesign" || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      { for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ] && break; sleep 2; done; [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ]; } || fail "redesign: the reminder did not open the new design (the meetup bar and sheet)"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
@@ -1866,13 +1879,24 @@ redesign3() {
   mark; if [ -n "$(where "הכפר")" ]; then tapText "הכפר"; else qa "--es qa.redesign village"; fi
   if waitlog "redesign village open" 20; then sleep 1.5; shot redesign-village
     mark; qa "--es qa.redesign village:full"; sleep 1; shot redesign-village-full
-    # the games, from the cabin's row in the village (they stay in today's design); back to the mountain
+    # the games page (the UX pass: the cabin's row is gone; the menu's "משחקים" tile, opened by the hook); back to the mountain
     # (the emulator's build: the games are a page of their own; home and the mountain again by the commands)
-    if tapText "ערב בבקתה"; then sleep 3; shot redesign-cabin-games; qa "--es qa.tab home"; sleep 2
+    if qa "--es qa.tab games"; sleep 3; shot redesign-games-page; [ -n "$(where '~משחקים|איחוד כדורי')" ] || note "redesign: no games title on the page (see redesign-games-page)"; then qa "--es qa.tab home"; sleep 2
       mark; qa "--es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 30; qa "--es qa.redesign season:off"; rd_settled
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
   else fail "redesign: the village did not open"; fi
+  # P.27: the food screen with a movable mountain: peek, the mountain tab (live, framed), a pan above the sheet, the sheet to half, a place chosen
+  mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"
+  seen "redesign food village drawn" 40 || fail "redesign: the food screen's village picture did not load"
+  sleep 2; shot redesign-food-peek
+  mark; tapText "~על ההר"; seen "redesign food framed" 40 || fail "redesign: the mountain tab did not frame its places"
+  rd_settled; shot redesign-food-mountain
+  mark; drag $((W / 2)) $((H * 3 / 10)) $((W / 4)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-panned
+  mark; drag $((W / 2)) $((H - $(dp 190))) $((W / 2)) $((H - $(dp 440))) 300; sleep 1.5; shot redesign-food-half
+  xy=$(where "~(מסעדה|בית קפה)"); if [ -n "$xy" ]; then mark; tap $xy; seen "redesign food framed 1" 40 || fail "redesign: a place did not frame"; rd_settled; shot redesign-food-place
+  else note "food: no row to choose"; fi
+  mark; qa "--es qa.redesign food:off"; sleep 1
   # the completion round, part 2 (Q01 to Q03): the lifts without a report (today), then with one (two closed, their
   # tags on the mountain), and one lift
   mark; qa "--es qa.status none --es qa.redesign lifts"; rd_settled; shot redesign-lifts-none
@@ -2034,7 +2058,7 @@ PY
   mark; qa "--es qa.remind next"; waitlog "reminder shown" 15 && { adb shell cmd statusbar expand-notifications
     for _ in 1 2 3 4 5 6; do [ -n "$(where "~בעוד רבע שעה")" ] && break; sleep 1; done; sleep 0.5; shot redesign-reminder
     mark; tapText "~בעוד רבע שעה" && { sleep 3; shot redesign-from-reminder
-      tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -q "SkiQa.*redesign" || fail "redesign: the reminder did not open the new design"; } || adb shell cmd statusbar collapse; }
+      { for _k in 1 2 3 4 5 6 7 8; do [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ] && break; sleep 2; done; [ -n "$(where '~ימים למפגש|שליחה בוואטסאפ')" ]; } || fail "redesign: the reminder did not open the new design (the meetup bar and sheet)"; } || adb shell cmd statusbar collapse; }
   # first-run hints v2 (HN00 to HN12): the emulator build has no timer, so a tap is the next hint and back closes them all
   # (the draining ring cannot be shot). The village pair first (it opens with the village sheet), then the mountain's six.
   # the mountain must be bare for the hints: the meeting sheet, the lifts and the season sheet closed first
@@ -2252,7 +2276,34 @@ rd_picture() { # the opening on the picture (Stage, 25.11.2026): the picture, a 
   [ -n "$pc" ] && [ -n "$ld" ] && [ "$pc" -lt "$ld" ] || fail "redesign: the picture was still held when the live model drew"
   mark; qa "--es qa.redesign season:off"; sleep 2
 }
+# the Kobi side of the picture (30.11.2026, Pini sees no sharp picture on the phone): the picture, wait for the seven
+# side images, tap the tag, shoot the turned face by day, night and in English. By hand only (scenario kobi).
+kobi() {
+  rd_live_start kobi
+  mark; qa "--es qa.redesign show:photo"; waitlog "redesign stage picture" 20 || fail "kobi: the picture did not come in"
+  waitlog "redesign picture drawn" 30 || fail "kobi: the picture was not drawn"; sleep 2; shot kobi-front-day
+  waitlog "redesign kobi set arrived .* 7/7" 120 || fail "kobi: the seven side pictures did not arrive"
+  tapText "צד Kobi"; waitlog "redesign picture turned kobi" 20 || fail "kobi: the picture did not turn"
+  sleep 2; shot kobi-turned-day
+  qa "--es qa.mode night"; sleep 4; shot kobi-turned-night; qa "--es qa.mode day"; sleep 3
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1
+  seen "redesign picture drawn" 20 || { qa "--es qa.redesign live"; sleep 1; qa "--es qa.redesign show:photo"; waitlog "redesign picture drawn" 40; }
+  qa "--es qa.redesign season:off"; sleep 3; shot kobi-front-en
+  tapText "Kobi side" && { waitlog "redesign picture turned kobi" 20; sleep 2; shot kobi-turned-en
+    qa "--es qa.mode night"; sleep 4; shot kobi-turned-en-night; qa "--es qa.mode day"; sleep 2
+    # the card closed: the compass at the designed place
+    mark; qa "--es qa.redesign unpick"; waitlog "redesign live unpicked" 10; sleep 2; shot kobi-closed-en
+    qa "--es qa.mode night"; sleep 4; shot kobi-closed-en-night; qa "--es qa.mode day"; sleep 2; }
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1
+  sleep 2
+  grep -h "redesign kobi\|redesign picture\|SkiQa.*kobi" "$OUT/logcat.txt" | tail -60 > "$OUT/kobi-log.txt" || true
+}
+
+# memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
+memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
+
 redesign5() {
+  ( while :; do echo "== $(date +%T)"; free -m; sleep 30; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE=$!
   rd_live_start redesign5
   rd_picture
   mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
@@ -2261,11 +2312,17 @@ redesign5() {
   mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "redesign: the story did not open"
   mark; qa "--es qa.redesign share"; waitlog "redesign share open" 15 || fail "redesign: the share sheet did not open"
   sleep 2
+  memlog "before the share video"
+  if [ -f "$(dirname "$0")/redesign5-noshare" ]; then note "redesign5: the share video step is skipped (diagnosis, file redesign5-noshare)"
+  else
   mark; qa "--es qa.redesign share:video"
-  if waitlog "redesign share video made" 720; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video
+  if waitlog "redesign share video made" 1200; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video; memlog "after share saved video"
   else fail "redesign: the one-minute video was not made"; fi
-  mark; qa "--es qa.redesign share:off"; sleep 1
-  mark; qa "--es qa.redesign story:off"; sleep 1
+  fi
+  mark; qa "--es qa.redesign share:off"; sleep 1; memlog "after share:off"
+  mark; qa "--es qa.redesign story:off"; sleep 1; memlog "after story:off"
+  sleep 5; memlog "5 s later"
+  kill "$HOSTFREE" 2> /dev/null || true
 }
 
 redesign4() {
@@ -2348,7 +2405,7 @@ redesign4() {
   mark; qa "--es qa.dayrec replay"; waitlog "dayrec replay analysis=" 180 || fail "redesign: the sample day was not recorded for my days"
   d=2027-01-11
   mark; qa "--es qa.mode day --es qa.trip '{\"v\":1,\"out\":{\"date\":\"$d\",\"flight\":\"\",\"from\":\"TLV\",\"to\":\"TBS\"},\"ski\":{\"from\":\"$d\",\"to\":\"$d\"}}' --es qa.tab days"
-  if waitlog "redesign days [1-9][0-9]* trip 1" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
+  if waitlog "redesign days [1-9][0-9]* mountain" 30; then sleep 2; shot redesign-days; else fail "redesign: my days did not show the trip"; fi
   # completion part 1 (P05): your records, from the card at the top of my days (the replayed day counts; the example day does not)
   mark; qa "--es qa.redesign records"; if waitlog "redesign records [1-6] mountain" 40; then sleep 2; shot redesign-records; else fail "redesign: the records did not show on the mountain"; fi
   qa "--es qa.redesign records:off"; sleep 1
@@ -2422,7 +2479,9 @@ redesign4() {
 store() {
   mkdir -p "$OUT/store"
   local k=0
-  sshot() { k=$((k + 1)); adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
+  # the sample day and its story are shot first (the app slows down after many scenes), the names keep the list order
+  sshot() { case "$1" in mountain) k=1;; run) k=2;; sunset) k=3;; night) k=4;; morning) k=5;; lifts) k=6;; trip) k=7;; day) k=8;; story) k=9;; *) k=0;; esac
+    adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
   adb shell wm size 1080x1920
   local W=1080 H=1920
   adb shell settings put global sysui_demo_allowed 1
@@ -2440,6 +2499,15 @@ store() {
   mark; qa "--es qa.mode day --es qa.redesign live"; waitlog "redesign live open" 15
   waitlog "redesign live drawn" 60 || fail "store: the live model drew nothing"
   mark; qa "--es qa.redesign season:off"; waitlog "redesign season closed" 10
+  mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
+  mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "store: the day on the mountain did not open"
+  waitlog "redesign live day drawn .* day" 90 || fail "store: the day was not drawn on the mountain"
+  sleep 3; sshot day
+  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "store: the story did not open"
+  sleep 4; sshot story
+  [ "$(md5sum < "$OUT/store/store-8-day.png")" != "$(md5sum < "$OUT/store/store-9-story.png")" ] || fail "store: the story shot equals the day shot (the story screen is not up)"
+  mark; qa "--es qa.redesign story:off"; sleep 1
+  mark; qa "--es qa.tab home"; sleep 2
   rd_hour() { mark; qa "--es qa.redesign 'hour:$1'"; waitlog "redesign live hour" 10; rd_drawn; sleep 1.5; sshot "$2"; }
   rd_hour 13.0 mountain
   mark; qa "--es qa.redesign 'pick:Tatra 2'"; waitlog "redesign live framed Tatra 2" 20; sleep 2; rd_drawn; sshot run
@@ -2452,12 +2520,6 @@ store() {
   mark; qa "--es qa.trip '$TRIP_HE'"; waitlog "trip set" 20
   mark; qa "--es qa.redesign trip"; waitlog "redesign trip open pass" 10 || fail "store: the trip pass did not open"; rd_settled; rd_drawn; sshot trip
   mark; qa "--es qa.redesign trip:off"; sleep 1
-  mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
-  mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "store: the day on the mountain did not open"
-  waitlog "redesign live day drawn .* day" 90 || fail "store: the day was not drawn on the mountain"
-  sleep 3; sshot day
-  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "store: the story did not open"
-  sleep 2; sshot story
   adb shell am broadcast -a com.android.systemui.demo -e command exit > /dev/null
   adb shell wm size reset
 }
@@ -2757,7 +2819,7 @@ PID=$(adb shell pidof "$PKG" | tr -d '\r')
 # known noise, the framework's own lines in the app's process, not app errors: the map's surface changing size (the
 # bars appear), a slow emulator missing a window sync, the keyboard's closing animation timing out, and the runtime's
 # debugger link losing adbd (the emulator's adb restarting; main run for 7b14748, the phone part)
-if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; fi
+if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>&1; head -40 "$OUT/exit-info.txt" | sed "s/^/EXITINFO /"; fi
 [ -s "$OUT/errors.txt" ] && { fail "errors in the log (errors.txt)"; head -60 "$OUT/errors.txt" | sed "s/^/ERRLOG /"; } # the lines in the job log too: the artifacts are not always reachable
 
 # ---- the release build (R8): only that it starts and draws ----

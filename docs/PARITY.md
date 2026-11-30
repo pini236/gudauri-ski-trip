@@ -477,14 +477,14 @@
 - [x] **I-2 מדידה מכבדת אירופה (מ-5, החלטה 37):** בטלפון עם אזור זמן באירופה PostHog לא יהיה עם מזהה שמור; באייפון אין. **נסגר (31.10.2026):** בטלפון שאזור הזמן שלו באירופה המזהה רק בזיכרון, ונמחק מהטלפון; הכלל ב-`GudiDomain/Telemetry/Measure.swift`, ובדיקה שקוראת את `site/js/telemetry.js`.
 - [x] **I-3 דף הבית:** תווית שלב היום ("שקיעה") ושמות הפסגות על הנוף (הפסגות: אין גם באנדרואיד, דרך הקנבס). **נסגר (31.10.2026, נמצא קיים בבדיקה מחדש):** תווית שלב היום (`PhaseChip` ב-`Home/HomeView.swift`), ובזמן הטיול "יום סקי 2 מתוך 4" בספח (`ticket.stub_ski_day`, `ticket.stub_of`) ובלוח "היום על ההר" (`trip.ski_day_of`), לפי `Trip.stage`. מונה המסלולים ירד בסבב 20 בכל הפלטפורמות; הפסגות דרך הקנבס.
 - [x] **I-4 קבוצה:** "נשמר ב-..." בלי קליטה, ופתיחת כרטיס מפגש מדף הקבוצה (K-3), לפי הבדיקה בקוד: לא נמצאו. **נסגר (31.10.2026):** "נשמר ב-..." כבר היה (`app.g_offline` ב-`Group/GroupPage.swift`); נגיעה במפגש פותחת עכשיו את הכרטיס שלו עם התחנה, היום והשעה בשעון גודאורי (`Meet.card`), כמו באנדרואיד, ולא רק את התחנה.
-- [~] **I-5 יום הגלישה (סעיף 13):** הליבה והמסכים ב-`main`, מאחורי `DAYREC` ובבנייה `variant=dayrec` בלבד (13.11.2026): המקליט, היומן, המנתח (23 מקרים, כולל `drive`), מנוע הרגעים, ומסכי סבב 29: הקלטה, מסך חי, סוף היום והימים שלי (7.11), ואחריהם יום לדוגמה, הסיפור והתובנות מ-`moment.*`, כרטיס לכל ירידה, שיאים אישיים, תמונת השיתוף, צפייה חוזרת בתלת-ממד וכפתור ההקלטה במפה (13.11). **חסרים:** Live Activity (מזהה, פרופיל וסוד שביעי אצל פיני), `dayrec_start` ו-`dayrec_stop` במדידה, וייצוא היומן הגולמי לבודקים (לא נדרש להגשה). הבנייה הרגילה (1.0.x) לא משתנה.
+- [~] **I-5 יום הגלישה (סעיף 13):** הליבה והמסכים ב-`main`, מאחורי `DAYREC` ובבנייה `variant=dayrec` בלבד (13.11.2026): המקליט, היומן, המנתח (23 מקרים, כולל `drive`), מנוע הרגעים, ומסכי סבב 29: הקלטה, מסך חי, סוף היום והימים שלי (7.11), ואחריהם יום לדוגמה, הסיפור והתובנות מ-`moment.*`, כרטיס לכל ירידה, שיאים אישיים, תמונת השיתוף, צפייה חוזרת בתלת-ממד וכפתור ההקלטה במפה (13.11). **חסרים:** Live Activity (מזהה, פרופיל וסוד שביעי אצל פיני), `dayrec_start` ו-`dayrec_stop` במדידה, וייצוא היומן הגולמי לבודקים (לא נדרש להגשה). הבנייה הרגילה (1.0.x) לא משתנה. **(30.11.2026)** לפי פיני גרסה 1.1 שוחררה לציבור (לא נבדק ב-App Store Connect). Live Activity נשאר שער של פיני (`docs/APPLE.md` 5.9: מזהה שני, פרופיל וסוד שביעי; שם הם מופיעים כמשימה פתוחה, לא כבוצעה). החלטה 91: האייפון מקבל את כל העיצוב מחדש, והשורה הזאת נסגרת בחלק I8 של התוכנית.
 - [ ] **I-6 כמה אתרים (סעיף 12):** אין באייפון; `Resorts.swift` רק בענף `claude/ios-dayrec`. סקירת ארכיטקט לפני.
 - [x] **I-8 עדכון נתונים מהאתר בלי גרסה חדשה (סעיף 10, החלטה 25):** **נסגר (1.11.2026, `SiteDataStore`).** מה שהיה: באנדרואיד יש; באייפון הקוד מכיר את כתובת האתר רק לקישורים, ומודל הגובה, המסלולים והתרגומים ארוזים בגרסה. בדיקה בקוד, לא במכשיר. בעלים: סשן האייפון; סקירת ארכיטקט לפני (חוזה הנתונים, מ-3).
 - [~] **I-7 כניסה עם אפל:** **באייפון עובדת** (פיני, 1.11.2026: הכניסה עם אפל באייפון האישי עבדה, ואפל בסופבייס הודלק). **נשאר באתר:** מזהה שירות, מפתח והגדרה בסופבייס (`docs/APPLE.md`, צעד 7), לא דחוף.
-- [~] **I-9 מקומות ליד התחנות (סעיף 15, סבב 31):** נקודות צבעוניות ליד התחנות והמפתח "אוכל" שמגדיל לתגיות (מבט על), "ליד התחנה" למעלה ולמטה בפאנל הרכבל, שורה אחת בכרטיס המפגש, ושני בתי הקפה על המדרון. **נבנה (3.11.2026, ענף `claude/ios-places`)** מהקובץ הרזה `site/data/places.json` (נארז באפליקציה, ורק כשהאתר מפרט את היכולת `places` ב-`resorts.json`), באותו כלל כמו האתר והאנדרואיד (`GudiDomain/Places`, בדיקה על הקובץ האמיתי). **נשאר:** ריצה ירוקה ומיזוג; ייחוס ODbL לנתוני המקומות (אם לא מכוסה בקרדיט המפה הפתוחה באודות); תלת-ממד לא (גם באתר לא).
+- [x] **I-9 מקומות ליד התחנות (סעיף 15, סבב 31):** נקודות צבעוניות ליד התחנות והמפתח "אוכל" שמגדיל לתגיות (מבט על), "ליד התחנה" למעלה ולמטה בפאנל הרכבל, שורה אחת בכרטיס המפגש, ושני בתי הקפה על המדרון. **נבנה (3.11.2026, ענף `claude/ios-places`)** מהקובץ הרזה `site/data/places.json` (נארז באפליקציה, ורק כשהאתר מפרט את היכולת `places` ב-`resorts.json`), באותו כלל כמו האתר והאנדרואיד (`GudiDomain/Places`, בדיקה על הקובץ האמיתי). **נשאר:** ריצה ירוקה ומיזוג; ייחוס ODbL לנתוני המקומות (אם לא מכוסה בקרדיט המפה הפתוחה באודות); תלת-ממד לא (גם באתר לא). **(30.11.2026, נבדק ב-git: ממוזג ל-`main` ב-3.11.2026, `0bd954be`; "נשאר" למעלה כבר נסגר.)**
 - [x] **I-10 שם תצוגה של מסלול (סעיף 17):** `name` ולא `key` בכל מקום שמוצג שם. **נסגר (3.11.2026, ענף `claude/ios-display-name`):** כותרת הפאנל, התגיות, קודם והבא (גם לקורא מסך), השיתוף, חיפוש הסרטונים, "אתה על...", התוויות בתלת-ממד ובמבט על, והמיון לפי `name` (כמו `pname` באתר); המפתח נשאר למזהה, לקישורים ולמדידה.
 - [x] **I-11 שמות המסלולים במפה (סעיף 16, סבב 21; ממוזג ל-`main` 6.11.2026 אחרי ריצה ירוקה 261):** קריאת `label`, `shared` ו-`open` (ציור הדעיכה רק מ-`medium`) וציור שם לצד הקו. אחרי שהאנדרואיד מיישם; לפני הקריאה בדיקת פענוח.
-- [~] **I-12 קרב כדורי שלג, סבב 34 (ד מתוקנת):** הערכים ב-`design/round34/README.md`. **נבנה (3.11.2026, ענף `claude/ios-snowball-r34`)** באותם ערכים כמו האתר והאנדרואיד: עדשה פי 1.4, אופק ב-50 אחוז, יריבים צפופים פי 1.4, הטיית מבט עד 0.75 מ׳ והטבעת כוללת אותה, היריבים מכוונים לראש שלך, וזמני ההצצה של שלבים 3 עד 5; בדיקה ב-`SnowballTests`. **נשאר:** ריצה ירוקה ומיזוג; כיול בטלפון. ענף `claude/ios-snowball-foes` (צילום הבדיקה) לא נדרש עוד.
+- [x] **I-12 קרב כדורי שלג, סבב 34 (ד מתוקנת):** הערכים ב-`design/round34/README.md`. **נבנה (3.11.2026, ענף `claude/ios-snowball-r34`)** באותם ערכים כמו האתר והאנדרואיד: עדשה פי 1.4, אופק ב-50 אחוז, יריבים צפופים פי 1.4, הטיית מבט עד 0.75 מ׳ והטבעת כוללת אותה, היריבים מכוונים לראש שלך, וזמני ההצצה של שלבים 3 עד 5; בדיקה ב-`SnowballTests`. **נשאר:** ריצה ירוקה ומיזוג; כיול בטלפון. ענף `claude/ios-snowball-foes` (צילום הבדיקה) לא נדרש עוד. **(30.11.2026, נבדק ב-git: ממוזג ל-`main` ב-3.11.2026, `8c52ca58`; נשאר רק כיול בטלפון.)**
 
 ### אתר ואנדרואיד יחד
 - [x] **W-1** **נסגר (6.10.2026): השרת נפרס (גרסה 12), והמתג `BuildConfig.WEATHER` ירד (`6e8481b`); אתר ואנדרואיד זהים לערכי הבדיקה, לאירוע ולקרדיט, ופעילים בשתי הגרסאות.** **באתר פעיל (6.10.2026; מציג "אין מידע" עד שהשרת נפרס; נשאר: השרת):** `site/js/weather.js` (הכלל, עובר את כל ערכי הבדיקה ב-`tools/fixtures/weather-m6.json`), כפתור "מזג אוויר" ליד הסינון (כבוי בכל ביקור), שלוש סיכות ורשימה מתחת למפה, "התנאים במסלול" בפאנל, ולוח "היום על ההר" או "התחזית לימי הסקי שלך" בדף הבית, עם סיכון הסגירה מהשרת ודיווח חי שגובר, הקרדיט בכל מקום ובאודות, `weather_view`. התשובה האחרונה נשמרת בדפדפן (`gud-wx-last`). ההפניה של `/api/weather` לפונקציה בסופבייס ב-`site/vercel.json` (פיני אישר, 6.10.2026). **באנדרואיד ב-main (6.10.2026):** `weather/` (הקורא מול החוזה, עם `null` כ"אין נתון", ועובר את `tools/fixtures/weather-m6.json`), הכפתור והרשימה במפה, הנקודות על ההר, "היום על ההר" וימי הסקי לפני הטיול, התנאים בפאנל המסלול והקרדיט; **בשתי הגרסאות מ-6.10.2026** (המתג `BuildConfig.WEATHER` ירד אחרי שהשרת נפרס; הקורא של האפליקציה נבדק על התשובה האמיתית מ-`/api/weather`: שלוש נקודות, 72 שעות, 15 ימים). **נשאר:** הפריסה בשרת, ואז בדיקה בתצוגה מקדימה של `x-vercel-cache: HIT`. (קנבס סבב 19 אושר, החלטה 58; תלוי ב-`/api/weather` מהשרת, בעבודה) (5.10.2026, חובה ב-9) מזג אוויר ורוח לפי גבהים: סקירת הארכיטקט הוגשה (מ-6, ממתינה לפיני); קנבס סבב 19 אצל מעצב המוצר; אחר כך השרת (`/api/weather`) והמימוש באתר ובאנדרואיד יחד, זהים. שורה במדיניות הפרטיות אינה נחוצה (אין נתון אישי), אלא קרדיט Open-Meteo.
@@ -616,6 +616,8 @@
 
 ## 22. העיצוב מחדש: יום הגלישה על ההר (סבב 4, החלטה 84; ממוזג 23.11.2026)
 
+**(30.11.2026, decision 91) The iPhone gap below is no longer intentional.** The iPhone gets the whole redesign. The audit (518 rows) and the build plan (gate 0, parts I1 to I11) are in `docs/handoff/2026-11-30-ios-parity/AUDIT.md` and `PLAN.md`; the cells that say "none, intentional until the new language replaces it" stay as the starting state and are closed part by part.
+
 הכלל: העיצוב מחדש נבנה באנדרואיד בלבד, בגרסת הבדיקה ומאחורי `DAYREC_UI` (החלטה 85); גרסת החנות ושאר הפלטפורמות לא משתנות עד שהשפה החדשה מחליפה אותן. הפער מכוון עד אז.
 
 | יכולת | אתר | אנדרואיד | אייפון | הערה |
@@ -628,11 +630,15 @@
 
 ## 23. העיצוב מחדש: הפתיחה על התמונה, ותמונה או חי (25.11.2026)
 
+**(30.11.2026, decision 91)** The iPhone has no picture stage and no `peak.json` reader today. This is a gap now, owned by part I2 of the iPhone plan (`docs/handoff/2026-11-30-ios-parity/PLAN.md`), after the architect decides the stage architecture.
+
 | יכולת | אתר | אנדרואיד | אייפון | הערה |
 |---|---|---|---|---|
 | ההר נפתח על התמונה של השעה (`hero-*`) עם כל השכבות, ומתג "תמונה / חי" בראש עמודת הכפתורים; הבחירה נשמרת בטלפון | אין (לא הוחלט על האתר) | במיזוג ל-`main` (25.11.2026): הממשק `Stage` (התמונה וההר החי), נגיעה אחת לשניהם מול `tools/fixtures/peak-projection.json`, "לרדת בסרט" ומסלול בצד Kobi עוברים להר החי לרגע (Z05), רמז סיבוב פעם אחת (Z03) | אין עדיין: אחרי תנאי 0 של הארכיטקט, על אותו חוזה (`site/data/peak.json`) | **פער באנדרואיד:** תמונות צד Kobi לא יורדות עדיין מהאתר; בינתיים צד Kobi תמיד בהר החי |
 
 ## 24. Far from the mountain (UX pass part 7, approved 27.11.2026)
+
+**(30.11.2026, decision 91)** The iPhone is part of this rule now: far-from-the-mountain belongs to part I3 (shell) of the iPhone plan.
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
@@ -642,4 +648,11 @@
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
-| Picture mode with a turn to the Kobi side: a "Kobi side" tag on the ridge, a compass that turns back, seven downloaded side pictures (rev-checked, up to 1.1 MB, 180 KB per file) | — | yes (`claude/android-kobi-side`, merged `f5ee429f`) | — | iPhone has no picture mode (no gap). Not phone-tested; no emulator step yet |
+| Picture mode with a turn to the Kobi side: a "Kobi side" tag on the ridge, a compass that turns back, seven downloaded side pictures (rev-checked, up to 1.1 MB, 180 KB per file) | — | yes (`claude/android-kobi-side`, merged `f5ee429f`) | — | iPhone has no picture mode: a gap since decision 91 (30.11.2026); part I2 builds the stage, and the Kobi side waits for the fixed `rev` (P.17b) and Pini's per-file cap. Not phone-tested; no emulator step yet |
+
+## 26. Food screen with a movable mountain, and the meetup button (P.27, P.28, 30.11.2026)
+
+| Capability | Site | Android | iPhone | Note |
+|---|---|---|---|---|
+| Food screen: low draggable sheet (peek 214, half 452, card 176 dp), mountain above it pans, zooms and turns; mountain-tab pins follow the camera and hide under the sheet; a row or a pin frames the place; compass (tap = north up) and "where am I" on the sheet's edge, sorting by distance; village split fixed (16 village, 9 mountain) | — | yes (`claude/android-food-map`, not merged, not phone-tested) | gap | iPhone: the stage's `framePoints` equivalent, pins projected per frame, forced live model on the mountain tab (part I2 and the food screen) |
+| "+ Meetup" pill on the "My group" tile of the menu (opens the existing meetup flow; not shown for a guest or with no group); tile line "{n} friends · no meetup yet" | — | yes (same branch) | gap | iPhone: same pill on its group tile |
