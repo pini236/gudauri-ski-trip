@@ -390,6 +390,13 @@ internal object PullRules {
     }
     /** Whose is a pull of [dy] once past the slop: up when the sheet has an "up", down when it has a "down" and an inner list is at its top. */
     fun takes(dy: Float, canUp: Boolean, canDown: Boolean, atTop: Boolean): Boolean = if (dy < 0f) canUp else canDown && atTop
+    enum class Axis { NONE, VERTICAL, HORIZONTAL }
+    /** One axis per gesture, decided once at the first slop crossing in either axis: the larger movement wins (a tie is sideways). */
+    fun axis(dx: Float, dy: Float, slop: Float): Axis = when {
+        kotlin.math.max(kotlin.math.abs(dx), kotlin.math.abs(dy)) <= slop -> Axis.NONE
+        kotlin.math.abs(dy) > kotlin.math.abs(dx) -> Axis.VERTICAL
+        else -> Axis.HORIZONTAL
+    }
     /** Up has no room to go: it gives a little and stops (a third of the pull, at most 48 dp). */
     fun shown(y: Float, dens: Float, canUp: Boolean): Float = if (y >= 0f) y else if (canUp) maxOf(y / 3f, -48f * dens) else maxOf(y / 6f, -16f * dens)
 }
@@ -446,6 +453,7 @@ internal fun Modifier.pullSheet(onDown: (() -> Unit)?, onUp: (() -> Unit)? = nul
                 val vt = androidx.compose.ui.input.pointer.util.VelocityTracker()
                 vt.addPosition(first.uptimeMillis, Offset(0f, first.position.y))
                 var mine: Boolean? = null; var from = 0f
+                var locked = false
                 while (true) {
                     val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
                     val c = e.changes.firstOrNull { it.id == first.id } ?: break
@@ -453,7 +461,12 @@ internal fun Modifier.pullSheet(onDown: (() -> Unit)?, onUp: (() -> Unit)? = nul
                     for (hp in c.historical) vt.addPosition(hp.uptimeMillis, Offset(0f, hp.position.y))
                     vt.addPosition(c.uptimeMillis, Offset(0f, c.position.y))
                     val dy = c.position.y - first.position.y
-                    if (mine == null && kotlin.math.abs(dy) > slop) {
+                    if (!locked && mine == null) {
+                        val ax = PullRules.axis(c.position.x - first.position.x, dy, slop)
+                        if (ax == PullRules.Axis.HORIZONTAL) { mine = false; locked = true }
+                        else if (ax == PullRules.Axis.VERTICAL) locked = true
+                    }
+                    if (mine == null && locked) {
                         mine = PullRules.takes(dy, up.value != null, down.value != null, inner >= -0.5f)
                         // only the slop is not the sheet's (not all the way the finger went by this event)
                         from = if (dy > 0f) slop else -slop
