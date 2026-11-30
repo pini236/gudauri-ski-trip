@@ -69,9 +69,9 @@ internal object FoodMap {
         return s.minByOrNull { kotlin.math.abs(it - h) } ?: s.first()
     }
 
-    /** Whether a pin at ([x], [y]) px is drawn: on the screen, below the top limit, above the sheet's top edge, and seen by the stage. */
-    fun pinShown(x: Float, y: Float, widthPx: Float, topLimitPx: Float, sheetTopPx: Float, gapPx: Float): Boolean =
-        !x.isNaN() && !y.isNaN() && x in 0f..widthPx && y >= topLimitPx && y <= sheetTopPx - gapPx
+    /** Whether a pin at ([x], [y]) px is drawn: its whole circle ([radiusPx]) on the screen, below the top limit, above the sheet's top edge, and seen by the stage. */
+    fun pinShown(x: Float, y: Float, widthPx: Float, topLimitPx: Float, sheetTopPx: Float, gapPx: Float, radiusPx: Float = 0f): Boolean =
+        !x.isNaN() && !y.isNaN() && x - radiusPx >= 0f && x + radiusPx <= widthPx && y - radiusPx >= topLimitPx && y + radiusPx <= sheetTopPx - gapPx
 
     /** The places' points for [Stage.framePoints]: x, y metres of the site's projection, in [items]' order. */
     fun points(items: List<FoodItem>): FloatArray {

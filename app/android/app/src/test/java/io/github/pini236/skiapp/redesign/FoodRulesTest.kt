@@ -62,6 +62,14 @@ class FoodRulesTest {
         assertTrue(!FoodMap.pinShown(1100f, 500f, 1000f, 150f, 1200f, 40f))   // off the side
     }
 
+    @Test fun aPinIsDrawnOnlyWhenItsWholeCircleIsInside() {
+        assertTrue(FoodMap.pinShown(100f, 500f, 1000f, 150f, 1200f, 40f, 30f))
+        assertTrue(!FoodMap.pinShown(990f, 500f, 1000f, 150f, 1200f, 40f, 30f))   // cut by the right edge
+        assertTrue(!FoodMap.pinShown(10f, 500f, 1000f, 150f, 1200f, 40f, 30f))    // cut by the left edge
+        assertTrue(!FoodMap.pinShown(100f, 170f, 1000f, 150f, 1200f, 40f, 30f))   // cut by the top bar's limit
+        assertTrue(!FoodMap.pinShown(100f, 1150f, 1000f, 150f, 1200f, 40f, 30f))  // cut by the sheet
+    }
+
     @Test fun byDistanceSortsNearestFirst() {
         val p = Places.parse(json)!!
         val r = FoodRules.items(p, listOf(lift()), { false }, { 0f })

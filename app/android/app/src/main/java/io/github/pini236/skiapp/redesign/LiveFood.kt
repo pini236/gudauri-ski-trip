@@ -215,6 +215,7 @@ internal fun FoodScreen(
         val topLimit = with(dens) { FoodMap.TOP_DP.dp.toPx() }
         val sheetTopPx = with(dens) { (maxHeight - sheetDp.dp).toPx() }
         val gapPx = with(dens) { FoodMap.PIN_GAP_DP.dp.toPx() }
+        val pinR = with(dens) { 13.dp.toPx() }
         fun topFrac() = FoodMap.TOP_DP / maxH
         fun bottomFrac(h: Float) = (1f - (h + FoodMap.PIN_GAP_DP + 20f) / maxH).coerceIn(.3f, .95f)
         // the camera: all the tab's places on open, one place when chosen; the sheet's own height is the free space's bottom
@@ -243,7 +244,7 @@ internal fun FoodScreen(
             val at = VillageMarks.spread(pts.map { it.x to it.y })
             for ((i, f) in village.withIndex()) {
                 val on = f.place.id == sel
-                if (at[i].second * kk > sheetTopPx - gapPx && !on) continue
+                if (!on && !FoodMap.pinShown(at[i].first * kk + xOff, at[i].second * kk, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
                 PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, Offset(at[i].first * kk + xOff, at[i].second * kk)) { sel = f.place.id }
                 if (on) NameTag("⁦${f.place.name}⁩", Offset(at[i].first * kk + xOff, at[i].second * kk), k, night)
             }
@@ -252,7 +253,7 @@ internal fun FoodScreen(
                 val tk = m.kind == "tickets"
                 val on = tk && ticketSel
                 val c = Offset(at[i].first * kk + xOff, at[i].second * kk)
-                if (c.y > sheetTopPx - gapPx && !on) continue
+                if (!on && !FoodMap.pinShown(c.x, c.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
                 PinDot(if (tk) k.ink else Color(0xFF5A6B7D), if (tk) Icons.pin else null, if (tk) null else "P", on, k, haptics, c, if (tk) ({ sel = TICKETS }) else null)
                 if (on) NameTag(stringResource(R.string.app_vill_pin_tickets), c, k, night)
             }
@@ -262,7 +263,7 @@ internal fun FoodScreen(
             val near = if (you != null) rest.take(3).map { it.place.id }.toSet() else emptySet()
             for ((i, f) in rest.withIndex()) {
                 val x = pinXY[i * 2]; val y = pinXY[i * 2 + 1]
-                if (!FoodMap.pinShown(x, y, wPx, topLimit, sheetTopPx, gapPx)) continue
+                if (!FoodMap.pinShown(x, y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
                 val on = f.place.id == sel
                 val o = Offset(x, y)
                 PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, o) { sel = f.place.id }
