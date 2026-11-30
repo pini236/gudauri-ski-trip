@@ -53,20 +53,20 @@ struct FontLabView: View {
     var body: some View {
         let c = ski.colors
         let panel = dark ? Color(rgb: 0x16202C).opacity(0.92) : Color.white.opacity(0.94)
-        ZStack(alignment: .top) {
-            if let h = hero {
-                Image(uiImage: h).resizable().scaledToFill().ignoresSafeArea()
-            } else { c.snow.ignoresSafeArea() }
-            VStack(spacing: 10) {
+        VStack(spacing: 10) {
                 pill(c, panel)
                 sample(c, panel)
                 Spacer(minLength: 0)
                 HStack { runsButton(c, panel); Spacer() }
                 runCard(c, panel)
             }
-            .padding(.horizontal, 14)
-            .padding(.top, 6)
-            .padding(.bottom, 10)
+        .padding(.horizontal, 14)
+        .padding(.top, 6)
+        .padding(.bottom, 10)
+        .background(alignment: .center) {
+            Group {
+                if let h = hero { Image(uiImage: h).resizable().scaledToFill() } else { c.snow }
+            }.ignoresSafeArea()
         }
     }
 
