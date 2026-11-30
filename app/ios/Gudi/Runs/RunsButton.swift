@@ -69,8 +69,7 @@ struct RunsButton: View {
         .accessibilityAction { action() }
         .task(id: CropKey(image: image.map { ObjectIdentifier($0) }, rtl: rtl)) {
             guard let image else { crop = nil; return }
-            let r = RunsCrop.rect(fullW: image.width, fullH: image.height, viewW: Float(heroWidth), endOnLeft: rtl)
-            crop = image.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]))
+            crop = RunsThumb.crop(hero: image, heroWidth: heroWidth, endOnLeft: rtl)
         }
     }
 
@@ -103,5 +102,14 @@ struct RunsButton: View {
             p.addLine(to: CGPoint(x: r.width * 0.88, y: r.height * 0.66))
             return p
         }
+    }
+}
+
+/// The one place the button's picture comes from: the window cut out of the packaged hero picture. When the seven packaged
+/// thumbs exist (architect approved, not generated yet), only this function changes.
+enum RunsThumb {
+    static func crop(hero: CGImage, heroWidth: CGFloat, endOnLeft: Bool) -> CGImage? {
+        let r = RunsCrop.rect(fullW: hero.width, fullH: hero.height, viewW: Float(heroWidth), endOnLeft: endOnLeft)
+        return hero.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]))
     }
 }
