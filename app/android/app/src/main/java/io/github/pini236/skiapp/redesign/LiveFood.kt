@@ -337,8 +337,8 @@ private fun kindText(kind: String) = stringResource(if (kind == "cafe") R.string
 @Composable
 private fun whereText(w: FoodWhere): String = when (w) {
     is FoodWhere.FromLift -> stringResource(R.string.app_food_from_lift, w.metres.toString(), w.lift)
-    is FoodWhere.NearTop -> stringResource(R.string.app_food_near_top, w.lift)
-    is FoodWhere.NearBottom -> stringResource(R.string.app_food_near_bottom, w.lift)
+    is FoodWhere.NearTop -> if (w.lift.isBlank()) stringResource(R.string.places_near_top) else stringResource(R.string.app_food_near_top, w.lift)
+    is FoodWhere.NearBottom -> if (w.lift.isBlank()) stringResource(R.string.places_near_bottom) else stringResource(R.string.app_food_near_bottom, w.lift)
     is FoodWhere.OnRun -> stringResource(R.string.app_food_on_run, w.lift)
     FoodWhere.None -> ""
 }

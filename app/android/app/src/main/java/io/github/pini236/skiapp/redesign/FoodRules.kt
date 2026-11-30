@@ -7,6 +7,7 @@ import io.github.pini236.skiapp.places.Places
 /** Where a place is, as the food screen says it (UX pass part 4). */
 internal sealed class FoodWhere {
     class FromLift(val metres: Int, val lift: String) : FoodWhere()
+    /** [lift] is blank when the station's only lifts have no name (the carpets): the screen then says "near the top station" with no name */
     class NearTop(val lift: String) : FoodWhere()
     class NearBottom(val lift: String) : FoodWhere()
     class OnRun(val lift: String) : FoodWhere()
@@ -20,12 +21,14 @@ internal object FoodRules {
     fun items(places: Places, lifts: List<Lift>, inPicture: (Place) -> Boolean, height: (Place) -> Float): List<FoodItem> {
         val seen = HashSet<String>()
         val cand = places.places.filter { it.kind == "food" || it.kind == "cafe" }.filter { !it.name.isNullOrBlank() && seen.add(it.name!!.trim().lowercase()) }
-        fun liftName(id: String) = lifts.firstOrNull { it.id == id }?.name
+        // an unnamed lift (the magic carpets have no name in the data) is no name: the line said "ליד התחנה התחתונה של " with nothing after it
+        fun liftName(id: String) = lifts.firstOrNull { it.id == id }?.name?.takeIf { it.isNotBlank() }
         // the nearest station that lists the place: its distance and the lift at it
         class At(val d: Int, val lift: String, val bottom: Boolean)
         val at = HashMap<String, At>()
         for (s in places.stations) for (n in places.near(s)) {
-            val e = s.ends.firstNotNullOfOrNull { en -> liftName(en.liftId)?.let { it to en.bottom } } ?: continue
+            val e = s.ends.firstNotNullOfOrNull { en -> liftName(en.liftId)?.let { it to en.bottom } }
+                ?: s.ends.firstOrNull()?.let { "" to it.bottom } ?: continue
             if ((at[n.place.id]?.d ?: Int.MAX_VALUE) > n.d) at[n.place.id] = At(n.d, e.first, e.second)
         }
         val out = cand.map { p ->
@@ -33,7 +36,7 @@ internal object FoodRules {
             val w = when {
                 p.slope && liftName(p.liftId) != null -> FoodWhere.OnRun(liftName(p.liftId)!!)
                 a == null -> FoodWhere.None
-                vil -> FoodWhere.FromLift(((a.d + 5) / 10) * 10, a.lift)
+                vil -> if (a.lift.isBlank()) FoodWhere.None else FoodWhere.FromLift(((a.d + 5) / 10) * 10, a.lift)
                 a.bottom -> FoodWhere.NearBottom(a.lift)
                 else -> FoodWhere.NearTop(a.lift)
             }
