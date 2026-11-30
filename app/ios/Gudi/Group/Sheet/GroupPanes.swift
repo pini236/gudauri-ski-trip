@@ -16,6 +16,7 @@ struct MeetupsPane: View {
     @Environment(\.ski) private var ski
     @State private var flips = 0
     @State private var armed: String?
+    @State private var notifOff = false
 
     private static let gudauri = TimeZone(secondsFromGMT: 4 * 3600)!
     private func remindOn(_ id: String) -> Bool { _ = flips; return Reminders.isOn(id) }
@@ -36,6 +37,7 @@ struct MeetupsPane: View {
             GudiText(S.appGMeetupsOffline, 12.5, 400).foregroundStyle(c.ink2)
         }
         .task(id: armed) { if armed != nil { try? await Task.sleep(for: .seconds(4)); armed = nil } }
+        .task { notifOff = await ReminderPermission.isOff() }
     }
 
     private func hhmm(_ m: GroupMeetup, _ cal: Calendar) -> String {
@@ -69,6 +71,7 @@ struct MeetupsPane: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(S.appGRemind).accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
+                if on && notifOff { NotifOffRow() }
             }
         }
         .padding(16)
