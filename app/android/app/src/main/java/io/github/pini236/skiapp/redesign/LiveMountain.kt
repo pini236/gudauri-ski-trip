@@ -189,7 +189,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // ---- the stage under the layers (the opening's handoff, 25.11.2026; the architect's Stage): the picture by default,
     // the live model by the user's choice (kept on the phone) or for a moment that needs it (the film, the Kobi side, Z05).
     // Never both: the one that leaves frees its GPU or its pictures (condition 3).
-    val view = remember { StageHost().also { v -> v.onChoose = { k -> chosen = k; haptics.tick(.5f); Qa.log("redesign live chosen $k") } } }
+    val view = remember { StageHost().also { v -> v.onChoose = { k -> if (!foodOpen) { chosen = k; haptics.tick(.5f); Qa.log("redesign live chosen $k") } } } }
     var liveBroken by remember { mutableStateOf(false) }
     val canLive = gles && !liveBroken
     // the emulator's parts were written for the live model: driven by them, it opens there unless one asks for the picture
@@ -334,6 +334,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "station:off" -> fromSt = null
             c == "lens:off" -> { lens = null }
             c == "village" -> { chosen = null; view.choose(null); villageOpen = true }
+            c == "food" -> { chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; foodOpen = true; Qa.log("redesign food open") }
+            c == "food:off" -> foodOpen = false
             c == "village:off" -> { view.fromVillage(); villageOpen = false; menuOpen = false }
             c.startsWith("lens:") -> LensKind.of(c.removePrefix("lens:"))?.let { lens = it }
             c.startsWith("station:") -> plan?.stations?.firstOrNull { s -> c.removePrefix("station:") in s.topOf }?.let { s -> chosen = null; view.choose(null); fromSt = s; Qa.log("redesign station ${s.id}") }
@@ -892,6 +894,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     onAccount = if (pp != null) ({ menuOpen = false; people.go(PLayer.Me) }) else null,
                     onSettings = if (pp != null) ({ menuOpen = false; people.go(PLayer.Settings) }) else null,
                     onLanguage = if (pp != null) ({ menuOpen = false; people.go(PLayer.Language) }) else null,
+                    onMeet = if (pp != null && plan != null) ({ menuOpen = false; meetOpen(true); meet.sid = null; meet.preset = null; Qa.log("redesign meet from menu") }) else null,
                 ), onClose = { menuOpen = false; Qa.log("redesign menu closed") })
         }
         // K17: the village over the mountain, until "back to the mountain"
@@ -921,8 +924,27 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 meet.fromGroup = true; meet.offlineAt = meets.offlineAt
                 Qa.log("redesign meet from village ${st.id}")
             } })
+        // P.27: the camera call of the food screen. The picture cannot move to the mountain tab's places (some are beyond the ridge): the live
+        // model comes for a moment (Z05), and the call waits for it to be up and drawn. Without GLES 3 the picture tries once.
+        var foodFrame by remember { mutableStateOf<FoodFrameReq?>(null) }
+        LaunchedEffect(foodFrame, shows) {
+            val r = foodFrame ?: return@LaunchedEffect
+            if (shows != StageRules.Shows.LIVE) return@LaunchedEffect
+            var t = 0
+            while ((view.impl !is LiveView || live?.drawn != true) && t < 5000) { delay(50); t += 50 }
+            view.framePoints(r.points, r.top, r.bottom, r.floor); foodFrame = null
+        }
+        LaunchedEffect(foodOpen) { if (!foodOpen) { foodFrame = null; if (temp == "food") temp = null } }
         if (foodOpen) FoodScreen(scene, data, mode, time, night, haptics, focus = foodFocus,
             toScreen = { x, y -> view.toScreen(x, y, 4f)?.let { Offset(it[0], it[1]) } },
+            frame = { p, t, b, f ->
+                if (!canLive) view.framePoints(p, t, b, f)
+                else if (shows == StageRules.Shows.LIVE && view.impl is LiveView && view.framePoints(p, t, b, f)) foodFrame = null
+                else { foodFrame = FoodFrameReq(p, t, b, f); temp = "food" }
+            },
+            needLive = { on -> if (on) { if (canLive) temp = "food" } else if (temp == "food") temp = null },
+            canMove = canLive, where = where, onLocate = { haptics.tick(.3f); locate() },
+            northDeg = { view.northDeg() }, onNorth = { haptics.tick(.3f); view.home() },
             onBack = { foodOpen = false; if (foodFocus != null) { foodFocus = null; skipassOpen = true } else if (foodFromMenu) menuOpen = true else villageOpen = true })
         // the flags of my groups (Q05 on the plain mountain): the same flag with its time; a tap opens it
         if (!meet.open && chosen == null && !liftsOpen && plan != null && flags.isNotEmpty()) {
@@ -1083,7 +1105,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         // Z03: a turn tried on the picture, once: the live model does it
         if (rotateHint && shows == StageRules.Shows.PICTURE) StageHint(night, onGo = { rotateHint = false; liveChosen = true; StagePrefs.setLive(context, true); Qa.log("redesign stage hint go") }, onOff = { rotateHint = false })
         // Z05: the live model for a moment, back to the picture after
-        if (temp != null && shows == StageRules.Shows.LIVE) TempTag(night)
+        if (temp != null && !foodOpen && shows == StageRules.Shows.LIVE) TempTag(night)
         // first-run hints (HN00): one guided sequence, once, when the mountain is quiet
         val hintMids = remember(scene) {
             scene.runs.pistes.filter { it.color == "blue" && it.named }.mapNotNull { p ->
