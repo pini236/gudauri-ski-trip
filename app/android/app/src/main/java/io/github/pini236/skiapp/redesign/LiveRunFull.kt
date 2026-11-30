@@ -19,8 +19,11 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -131,19 +134,36 @@ internal fun RunSheets(key: String, r: PeakData.Run, d: PeakData, g: Glass, scen
             prevA?.let { a -> CustomAccessibilityAction(a) { onPick(prev); true } })
     }) {
         Box(Modifier.padding(horizontal = 18.dp).pointerInput(key, full, next, prev) {
-            detectHorizontalDragGestures(onDragEnd = {
-                val v = dragX.value
-                when {
-                    v * nextSign > limPx && next != null -> settle(next, nextSign)
-                    v * nextSign < -limPx && prev != null -> settle(prev, -nextSign)
-                    else -> settle(null, 0f)
+            // one axis per gesture (decided once by PullRules.axis), read in the first pass so the inner scroll and the sheet's pull never see a sideways swipe
+            awaitEachGesture {
+                val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                var axis = PullRules.Axis.NONE
+                var from = 0f
+                while (true) {
+                    val e = awaitPointerEvent(PointerEventPass.Initial)
+                    val c = e.changes.firstOrNull { it.id == first.id }
+                    if (c == null) { if (axis == PullRules.Axis.HORIZONTAL) settle(null, 0f); break }
+                    val dx = c.position.x - first.position.x
+                    if (axis == PullRules.Axis.NONE) {
+                        axis = PullRules.axis(dx, c.position.y - first.position.y, viewConfiguration.touchSlop)
+                        from = if (dx > 0f) viewConfiguration.touchSlop else -viewConfiguration.touchSlop
+                    }
+                    if (axis == PullRules.Axis.HORIZONTAL) {
+                        c.consume()
+                        var nv = dx - from
+                        if (nv * nextSign > 0f && next == null) nv = 0f
+                        if (nv * nextSign < 0f && prev == null) nv = 0f
+                        if (c.pressed) scope.launch { dragX.snapTo(nv) }
+                        else {
+                            when {
+                                nv * nextSign > limPx && next != null -> settle(next, nextSign)
+                                nv * nextSign < -limPx && prev != null -> settle(prev, -nextSign)
+                                else -> settle(null, 0f)
+                            }
+                            break
+                        }
+                    } else if (!c.pressed) break
                 }
-            }, onDragCancel = { settle(null, 0f) }) { change, a ->
-                change.consume()
-                var nv = dragX.value + a
-                if (nv * nextSign > 0f && next == null) nv = 0f
-                if (nv * nextSign < 0f && prev == null) nv = 0f
-                scope.launch { dragX.snapTo(nv) }
             }
         }.pullSheet(
             // the sheet follows the finger (Pini, 24.11.2026): down from the full one is the low one, down from the low one closes
@@ -327,7 +347,7 @@ private fun FootRow(vids: List<Video>, topTemp: Int?, k: SheetInk, haptics: Hapt
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         val fr = RunCardRules.frames(n)
         if (fr > 0) Box(Modifier.width((52 + (fr - 1) * 30).dp).height(34.dp)) {
-            for (i in 0 until fr) Box(Modifier.absoluteOffset(x = (i * 30).dp).size(52.dp, 34.dp).clip(RoundedCornerShape(8.dp)).border(1.5.dp, k.surf.copy(alpha = 1f), RoundedCornerShape(8.dp))) {
+            for (i in 0 until fr) Box(Modifier.offset(x = (i * 30).dp).size(52.dp, 34.dp).clip(RoundedCornerShape(8.dp)).border(1.5.dp, k.surf.copy(alpha = 1f), RoundedCornerShape(8.dp))) {
                 VideoThumb(vids[i], 52.dp, 34.dp)
             }
         }

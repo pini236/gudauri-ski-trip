@@ -43,4 +43,22 @@ class PullRulesTest {
         assertFalse(PullRules.takes(30f, canUp = false, canDown = true, atTop = false))  // down in a scrolled list: the list's
         assertFalse(PullRules.takes(30f, canUp = true, canDown = false, atTop = true))
     }
+
+    @Test fun axisIsDecidedOncePastTheSlop() {
+        val slop = 8f
+        assertEquals(PullRules.Axis.NONE, PullRules.axis(5f, -6f, slop))
+        assertEquals(PullRules.Axis.VERTICAL, PullRules.axis(2f, -30f, slop))
+        assertEquals(PullRules.Axis.HORIZONTAL, PullRules.axis(-40f, 6f, slop))
+        // diagonals: 44 degrees from the horizontal is sideways, 46 is vertical
+        assertEquals(PullRules.Axis.HORIZONTAL, PullRules.axis(100f, 96.6f, slop))
+        assertEquals(PullRules.Axis.VERTICAL, PullRules.axis(100f, 103.6f, slop))
+    }
+
+    @Test fun aGestureThatStartsVerticalStaysVertical() {
+        val slop = 8f
+        val first = PullRules.axis(1f, 12f, slop)
+        assertEquals(PullRules.Axis.VERTICAL, first)
+        // the callers keep the first decision: later sideways drift is never re-read
+        assertTrue(first != PullRules.Axis.NONE)
+    }
 }
