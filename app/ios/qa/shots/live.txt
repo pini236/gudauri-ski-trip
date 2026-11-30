@@ -1,0 +1,3 @@
+# the live Metal mountain (I2b; a QA route until the shell exists): first runs keep to two shots while the shaders converge
+live-noon he day 0 live:noon
+live-night en night 0 live:night
