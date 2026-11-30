@@ -360,6 +360,20 @@ internal class PictureStage(private val context: Context, private val scene: Map
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) {
         keysBox(keys)?.let { b -> frameBox(b[0], b[1], b[2], b[3], top, bottom, shift, log) }
     }
+    /** [Stage.framePoints] on the picture: only when the front face holds every point (inside the picture); else false. */
+    override fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float): Boolean {
+        if (points.size < 2 || w == 0f || side != Face.FRONT) return false
+        var x0 = Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+        for (i in 0 until points.size / 2) {
+            val px = points[i * 2]; val py = points[i * 2 + 1]
+            if (!scene.terrain.contains(px, py)) return false
+            val s = v.project(px.toDouble(), py.toDouble(), scene.terrain.elev(px, py).toDouble())
+            if (s.x !in 0f..hero.w || s.y !in 0f..hero.h) return false
+            x0 = min(x0, s.x); x1 = max(x1, s.x); y0 = min(y0, s.y); y1 = max(y1, s.y)
+        }
+        frameBox(x0, y0, x1, y1, top, bottom, 0f, "redesign food framed ${points.size / 2}")
+        return true
+    }
     override fun center(x: Float, y: Float, edge: Float) {
         if (!scene.terrain.contains(x, y)) return
         val p = toScreen(x, y)

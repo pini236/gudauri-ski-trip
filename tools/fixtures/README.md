@@ -18,3 +18,10 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `film.json` | the film line, readouts, meetings, ticks, speeds, chain of pieces | `FilmRulesTest`; `RunCardRulesTests` |
 | `shelf.json` | shelf v2: open, snow, lit, ranks, ticks, answers, lengths (the orders by lift, colour, length and sun use `design/handoff/2026-11-24-redesign-village-shelf-lenses/village.json`) | `ShelfV2Test`, `ShelfRulesTest`; `ShelfRulesTests` |
 | `top-pill.json` | every state of the top pill, lifts half and weather half | `TopPillModelTest`; `TopPillTests` |
+| `keep-rules.json` | P.23 keep rule (real descent, fresh day); `min_drop_m` equals `dayrec-params.json` | `KeepRulesTest` (Android); `KeepRulesTests` (iOS) |
+| `day-title.json` | day top-bar title tiers | `DayTitleRulesTest`; `DayTitleRulesTests` |
+| `hint-timing.json` | hint ring follows the clock | `HintTimingTest`; `HintTimingTests` |
+| `my-days.json` | my days: framing, strip, cells, bars, wedge, tag, sums, big-text rows | `MyDaysRulesTest`; `MyDaysRulesTests` |
+| `trip-colours.json` | the trip's colours and which days are the trip | `DayListTest`; `TripColoursTests` |
+| `records.json` | records against yourself matched to saved days | `RecordsTest`; `RecordsTests` |
+| `story-rules.json` | day story player, share buttons, card size | `StoryRulesTest`, `ShareCardSizeTest`; `StoryRulesTests` |

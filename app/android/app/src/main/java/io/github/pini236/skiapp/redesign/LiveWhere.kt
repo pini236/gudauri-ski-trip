@@ -232,20 +232,20 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.cubeMark(c: Color) 
 }
 
 @Composable
-private fun Round(k: SheetInk, modifier: Modifier, fill: Color? = null, content: @Composable () -> Unit) {
+internal fun Round(k: SheetInk, modifier: Modifier, fill: Color? = null, content: @Composable () -> Unit) {
     Box(Modifier.size(44.dp).shadow(8.dp, CircleShape, clip = false).clip(CircleShape).background(fill ?: k.surf.copy(alpha = 1f))
         .let { if (fill == null) it.border(1.dp, k.line, CircleShape) else it }.then(modifier), contentAlignment = Alignment.Center) { content() }
 }
 
 /** A compass: a needle, the north half red. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.compass(ink: Color, red: Color) {
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.compass(ink: Color, red: Color) {
     val w = size.width; val h = size.height; val c = Offset(w / 2, h / 2)
     drawPath(Path().apply { moveTo(c.x, 0f); lineTo(c.x + w * .2f, c.y); lineTo(c.x - w * .2f, c.y); close() }, red)
     drawPath(Path().apply { moveTo(c.x, h); lineTo(c.x + w * .2f, c.y); lineTo(c.x - w * .2f, c.y); close() }, ink, style = Stroke(1.6.dp.toPx()))
 }
 
 /** The locator's arrow (filled when on). */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.locator(c: Color, filled: Boolean) {
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.locator(c: Color, filled: Boolean) {
     val w = size.width; val h = size.height
     val p = Path().apply { moveTo(w * .9f, h * .1f); lineTo(w * .1f, h * .45f); lineTo(w * .48f, h * .55f); lineTo(w * .58f, h * .92f); close() }
     if (filled) drawPath(p, c) else drawPath(p, c, style = Stroke(1.8.dp.toPx()))

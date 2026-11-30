@@ -1,0 +1,474 @@
+{
+ "note": "Records against yourself (P05/P06): history.best matched to the saved days. A day is {id,start,moments,result}. Expected rows list only the rows named; the others must have no value or day unless named. Order is fixed. Read by RecordsTest (Android) and RecordsTests (iOS).",
+ "order": [
+  "max_kmh",
+  "longest_m",
+  "drop_m",
+  "descents",
+  "ski_dist_m",
+  "steep_deg"
+ ],
+ "cases": [
+  {
+   "name": "each record finds its day run and place",
+   "best": {
+    "max_kmh": 68.9,
+    "longest_m": 3100,
+    "drop_m": 5545,
+    "descents": 2,
+    "ski_dist_m": 31300
+   },
+   "days": [
+    {
+     "id": "a",
+     "start": 1000,
+     "moments": null,
+     "result": {
+      "mode": "day",
+      "start": 1000,
+      "stats": {
+       "max_kmh": 61.2,
+       "drop_m": 4000,
+       "ski_dist_m": 20000,
+       "max_at": {
+        "t": 150,
+        "lat": 42.48,
+        "lon": 44.48
+       }
+      },
+      "segments": [
+       {
+        "type": "descent",
+        "t0": 100,
+        "t1": 200,
+        "dist_m": 2400,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "tatra-2"
+          ]
+         }
+        ]
+       },
+       {
+        "type": "descent",
+        "t0": 300,
+        "t1": 400,
+        "dist_m": 3100,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "kudebi",
+           "soliko"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "b",
+     "start": 2000,
+     "moments": {
+      "items": [
+       {
+        "key": "record",
+        "p": {
+         "what": "max_kmh"
+        }
+       }
+      ]
+     },
+     "result": {
+      "mode": "day",
+      "start": 2000,
+      "stats": {
+       "max_kmh": 68.9,
+       "drop_m": 5545,
+       "ski_dist_m": 31300,
+       "max_at": {
+        "t": 2150,
+        "lat": 42.48,
+        "lon": 44.48
+       }
+      },
+      "segments": [
+       {
+        "type": "descent",
+        "t0": 2100,
+        "t1": 2200,
+        "dist_m": 2900,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "sadzele-1"
+          ]
+         }
+        ]
+       },
+       {
+        "type": "descent",
+        "t0": 2300,
+        "t1": 2400,
+        "dist_m": 900,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "baby"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "max_kmh": {
+     "what": "max_kmh",
+     "value": 68.9,
+     "day": "b",
+     "runs": [
+      "sadzele-1"
+     ],
+     "fresh": true,
+     "at": [
+      42.48,
+      44.48
+     ],
+     "at_t": 2150
+    },
+    "longest_m": {
+     "what": "longest_m",
+     "value": 3100,
+     "day": "a",
+     "runs": [
+      "kudebi",
+      "soliko"
+     ],
+     "fresh": false,
+     "at": null,
+     "at_t": 300
+    },
+    "drop_m": {
+     "what": "drop_m",
+     "value": 5545,
+     "day": "b",
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "descents": {
+     "what": "descents",
+     "value": 2,
+     "day": "a",
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "ski_dist_m": {
+     "what": "ski_dist_m",
+     "value": 31300,
+     "day": "b",
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "steep_deg": {
+     "what": "steep_deg",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    }
+   }
+  },
+  {
+   "name": "a deleted day keeps the record without its day",
+   "best": {
+    "max_kmh": 68.9,
+    "drop_m": 5545
+   },
+   "days": [
+    {
+     "id": "b",
+     "start": 2000,
+     "moments": null,
+     "result": {
+      "mode": "day",
+      "start": 2000,
+      "stats": {
+       "max_kmh": 50,
+       "drop_m": 100,
+       "ski_dist_m": 1000,
+       "max_at": {
+        "t": 2150,
+        "lat": 42.48,
+        "lon": 44.48
+       }
+      },
+      "segments": [
+       {
+        "type": "descent",
+        "t0": 2100,
+        "t1": 2200,
+        "dist_m": 900,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "baby"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "max_kmh": {
+     "what": "max_kmh",
+     "value": 68.9,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "drop_m": {
+     "what": "drop_m",
+     "value": 5545,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    }
+   }
+  },
+  {
+   "name": "the only day is new and the steepest has its run",
+   "best": {
+    "max_kmh": 61.2,
+    "steep_deg": 28
+   },
+   "days": [
+    {
+     "id": "a",
+     "start": 1000,
+     "moments": {
+      "items": [
+       {
+        "key": "steepest",
+        "p": {
+         "run": "sadzele-1",
+         "deg": 28,
+         "ever": false
+        }
+       }
+      ]
+     },
+     "result": {
+      "mode": "day",
+      "start": 1000,
+      "stats": {
+       "max_kmh": 61.2,
+       "drop_m": 4000,
+       "ski_dist_m": 20000,
+       "max_at": {
+        "t": 150,
+        "lat": 42.48,
+        "lon": 44.48
+       }
+      },
+      "segments": [
+       {
+        "type": "descent",
+        "t0": 100,
+        "t1": 200,
+        "dist_m": 2400,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "tatra-2"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "max_kmh": {
+     "what": "max_kmh",
+     "value": 61.2,
+     "day": "a",
+     "runs": [
+      "tatra-2"
+     ],
+     "fresh": true,
+     "at": [
+      42.48,
+      44.48
+     ],
+     "at_t": 150
+    },
+    "steep_deg": {
+     "what": "steep_deg",
+     "value": 28,
+     "day": "a",
+     "runs": [
+      "sadzele-1"
+     ],
+     "fresh": true,
+     "at": null,
+     "at_t": null
+    }
+   }
+  },
+  {
+   "name": "nothing yet is six dashes",
+   "best": {},
+   "days": [],
+   "expect": {
+    "max_kmh": {
+     "what": "max_kmh",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "longest_m": {
+     "what": "longest_m",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "drop_m": {
+     "what": "drop_m",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "descents": {
+     "what": "descents",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "ski_dist_m": {
+     "what": "ski_dist_m",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    },
+    "steep_deg": {
+     "what": "steep_deg",
+     "value": null,
+     "day": null,
+     "runs": [],
+     "fresh": false,
+     "at": null,
+     "at_t": null
+    }
+   }
+  },
+  {
+   "name": "a recording without descents is no day",
+   "best": {
+    "max_kmh": 61.2
+   },
+   "days": [
+    {
+     "id": "a",
+     "start": 1000,
+     "moments": null,
+     "result": {
+      "mode": "day",
+      "start": 1000,
+      "stats": {
+       "max_kmh": 61.2,
+       "drop_m": 4000,
+       "ski_dist_m": 20000,
+       "max_at": {
+        "t": 150,
+        "lat": 42.48,
+        "lon": 44.48
+       }
+      },
+      "segments": [
+       {
+        "type": "descent",
+        "t0": 100,
+        "t1": 200,
+        "dist_m": 2400,
+        "legs": [
+         {
+          "kind": "run",
+          "runs": [
+           "tatra-2"
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "id": "z",
+     "start": 9000,
+     "moments": null,
+     "result": {
+      "mode": "day",
+      "start": 9000,
+      "stats": {},
+      "segments": []
+     }
+    }
+   ],
+   "expect": {
+    "max_kmh": {
+     "what": "max_kmh",
+     "value": 61.2,
+     "day": "a",
+     "runs": [
+      "tatra-2"
+     ],
+     "fresh": true,
+     "at": [
+      42.48,
+      44.48
+     ],
+     "at_t": 150
+    }
+   }
+  }
+ ]
+}

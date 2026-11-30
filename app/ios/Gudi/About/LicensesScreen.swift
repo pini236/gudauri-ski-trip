@@ -14,6 +14,7 @@ extension OpenLicense {
     static let ofl = "SIL Open Font License 1.1"
     /// The rows, in the board's order: the fonts.
     static let all: [OpenLicense] = [
+        OpenLicense(id: "heebo", name: "Heebo", license: ofl, file: "OFL-Heebo"),
         OpenLicense(id: "karantina", name: "Karantina", license: ofl, file: "OFL-Karantina"),
         OpenLicense(id: "plex-hebrew", name: "IBM Plex Sans Hebrew", license: ofl, file: "OFL-IBMPlexSansHebrew"),
         OpenLicense(id: "plex", name: "IBM Plex Sans", license: ofl, file: "OFL-IBMPlexSans"),

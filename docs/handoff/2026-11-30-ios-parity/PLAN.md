@@ -45,3 +45,10 @@ G0 first (architect, boards and Pini answers can run in parallel with the docs f
 - Android is not phone-tested either (hints, run card, story, Kobi side P.17b still open): the iPhone targets the designed behaviour, not Android's current quirks. Treat the Metal live port as higher risk than its sizes suggest.
 - Doc/code disagreements to settle with Android before copying: opening camera (handoff pitch 16, code 30), pick radius 22 vs 24 dp, hint time 8/13/9 s (code and Pini: 9 s), food split 0/25 vs 16/9.
 - Two stages on one phone (picture and live) double the memory and texture load.
+
+## Progress percentage (Pini, 30.11.2026: "add the implementation percentage to every iPhone progress update")
+
+Fixed formula so numbers compare between updates: 19 units. Preparation (audit, plan, boards, architect Gate 0, content) = 1. Each of the 11 parts: 2 units if size L, 1 if M (total 18). A merged part counts in full; a part built and green on its branch but not merged counts half; the rules ports R1 and R2 are 0.5 each when merged (taken from the I4 to I9 shares). Percent = credited units / 19.
+30.11.2026 16:00: preparation 1 + I1a merged 0.5 + I1b built 0.75 + I2a-1 built 0.25 = 2.5 units = **13%** (an earlier rough estimate said about 15%). The manager recomputes it at every merge and shows it in the Hebrew update and on the progress page (private artifact, `docs/STATUS.md` log).
+30.11.2026 16:05: I1b merged (I1 complete, 2.0) + preparation 1 + I2a-1 built 0.25 = 3.25 units = **17%**.
+30.11.2026 16:40: R2 merged 0.5 + R1 built 0.25 added: 4.0 units = **21%**.
