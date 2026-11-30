@@ -11,9 +11,9 @@ on:
   workflow_dispatch:
     inputs:
       variant:
-        description: 'plain = 1.0 (default). dayrec = 1.1 with day recording: simulator only, no signing, no upload'
+        description: 'plain = 1.0 (default). dayrec = 1.1 with day recording, release = 1.2+ (I11, after the split is retired): simulator only, no signing, no upload'
         type: choice
-        options: [plain, dayrec]
+        options: [plain, dayrec, release]
         default: plain
 
 # a branch's newer push replaces its running build; main never cancels one halfway
