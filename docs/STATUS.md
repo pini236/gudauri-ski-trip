@@ -305,6 +305,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Design reviewer: X7 re-check (run 46427729083, `155e2d19`): GO.** The no-descent end sheet shows one top row (X and the sample tag), nothing stacked, in storesmoke 05 (store, night) and redesign4 16/17. No code changed.
 - 30.11.2026: **Design reviewer: NO-GO on build 1128 (X6 did not fix it): `EmptyEnd` draws its own top over the day bar, so the sample tag still covers the date (storesmoke 05, redesign4 16/17).** Manager fixed the cause as X7 (`173cc77f`, branch `claude/prestore-x7`); DevOps makes the new final candidate and runs the full QA.
   The file Pini uploads is therefore the next build, not 1128; he was told not to upload anything yet.
 - 30.11.2026: **Design reviewer: X6 re-check on build 0.1.1128 (run 46421573132): NO-GO.** The date is still hidden; the sample pill comes from `EmptyEnd.kt`'s own top row stacked over the day bar, so the title rule of `77bb3e66` cannot see it. Fix sent to the manager. No code changed.
