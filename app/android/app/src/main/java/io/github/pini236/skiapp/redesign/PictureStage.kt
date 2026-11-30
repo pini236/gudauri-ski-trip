@@ -270,7 +270,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
     }
 
     private fun pickKeyNow(key: String) {
-        Qa.log("redesign picture pick $key face=${faceFor(key)} side=$side lines=${picK != null}/${picF != null}")
+        Qa.log("redesign picture pick $key face=${faceFor(key)} side=$side lines=${picK != null}/${picF != null} seenK=${seenIn(picK, key)} seenF=${seenIn(picF, key)}")
         if (needsLive(key)) { Qa.log("redesign picture live for $key"); onNeedLive?.invoke(key); return }
         val f = faceFor(key)
         if (f != side) { turn(f, key); return }
