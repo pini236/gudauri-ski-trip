@@ -8,6 +8,7 @@ import GudiDomain
 struct MenuSheet: View {
     struct Info {
         var tripLine: String?
+        var groupLine: String
         var skipassLine: String?
         var liftsLine: String
         var showSkipass: Bool
@@ -30,7 +31,7 @@ struct MenuSheet: View {
     private var tiles: [(Tile, String, String, String)] {
         var t: [(Tile, String, String, String)] = []
         if info.showSkipass { t.append((.skipass, "ticket", S.appSkipassTitle, info.skipassLine ?? "")) }
-        t.append((.group, "person.2", S.appGrpTitle, S.appMenuGrpNone))
+        t.append((.group, "person.2", S.appGrpTitle, info.groupLine))
         t.append((.games, "gamecontroller", S.appCabinTitle, S.appMenuGamesN(count: 5)))
         if info.showDays { t.append((.days, "chart.line.uptrend.xyaxis", S.appDaysTitle, info.daysLine)) }
         t.append((.lifts, "cablecar", S.appMenuLifts, info.liftsLine))

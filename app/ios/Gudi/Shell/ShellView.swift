@@ -15,6 +15,9 @@ struct ShellView: View {
     @State private var frames: [String: CGRect] = [:]
     @State private var langSheet = false
     @State private var where_: WhereAmI?
+    /// My groups as last read (nil while loading: the tile never says "none" before the answer, A-107).
+    @State private var groups: [GroupSummary]?
+    @State private var runSpot: CGRect?
     @Environment(\.openURL) private var openURL
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
@@ -75,7 +78,7 @@ struct ShellView: View {
             }
 
             // first-run hints, once, when the mountain is quiet
-            HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: frames,
+            HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: runSpot.map { frames.merging(["run": $0]) { $1 } } ?? frames,
                         ready: hintsAllowed && HintRules.ready(drawn: stage?.drawn == true, quietView: stage.map { !$0.awayFromHome() } ?? false,
                                                                sheetOpen: shell.menuOpen || langSheet, recording: isRecording, fromLink: false),
                         again: shell.again)
@@ -105,6 +108,8 @@ struct ShellView: View {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
         }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
+        .onChange(of: shell.menuOpen) { _, open in if open { Task { groups = await GroupService.shared.myGroups().byStart() } } }
+        .onChange(of: stage?.drawn == true) { _, d in if d { runSpot = hintRunSpot() } }
         .task { await load() }
         .task { await qaStart() }
     }
@@ -119,6 +124,17 @@ struct ShellView: View {
         #else
         return true
         #endif
+    }
+
+    /// Hint 1 (A-068): a named blue run near the centre of the screen; none on the screen: the step is skipped.
+    private func hintRunSpot() -> CGRect? {
+        guard let st = stage, st.size.width > 0 else { return nil }
+        let c = CGPoint(x: st.size.width / 2, y: st.size.height / 2)
+        let near = (model.runs?.pistes ?? []).filter { $0.color == "blue" && $0.named }.compactMap { p -> (CGPoint, Double)? in
+            guard let pt = st.spotOf(key: p.key), pt.x > 40, pt.x < st.size.width - 40, pt.y > 140, pt.y < st.size.height - 160 else { return nil }
+            return (pt, hypot(pt.x - c.x, pt.y - c.y))
+        }.min { $0.1 < $1.1 }
+        return near.map { CGRect(x: $0.0.x - 22, y: $0.0.y - 22, width: 44, height: 44) }
     }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
@@ -166,6 +182,22 @@ struct ShellView: View {
 
     private var compactWeather: Bool { TopPill.compactWeather(fontScale: dts.isAccessibilitySize ? 1.4 : 1, liftsChars: TopPill.liftsChars(lifts)) }
 
+    /// The trip tile's line: the flight and the ski days, or nothing (then the tile asks to add the flight).
+    private var tripLine: String? {
+        guard let t = model.trip else { return nil }
+        let dates = shortDateText(t.out.date, lang) + (t.ret.map { " – " + shortDateText($0.date, lang) } ?? "")
+        return model.skiDays.map { S.appVillTripDates(count: $0, dates: dates) } ?? dates
+    }
+
+    private var groupLine: String {
+        guard let g = groups else { return "" }
+        switch g.count {
+        case 0: return S.appMenuGrpNone
+        case 1: return g[0].name
+        default: return S.appVillGrpN(count: g.count)
+        }
+    }
+
     private var menuInfo: MenuSheet.Info {
         let st = model.status
         let temp = weather.map { "\($0.temp)°" } ?? ""
@@ -177,7 +209,7 @@ struct ShellView: View {
         } else { liftsLine = S.statusBarNoRecent }
         let entry = model.skipassEntry(date)
         let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
-        return MenuSheet.Info(tripLine: nil, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
+        return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
                               showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name)
     }
 
