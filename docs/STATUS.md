@@ -308,6 +308,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Android (Sonnet): film memory, first fix on `claude/android-film-memory` (not merged, not built locally, not measured).** `LiveView.release()` now drops callbacks and big per-model arrays, ignores late worker results, and the renderer drops its CPU copies after `free()`; the real cause is not proven (no emulator here), DevOps to run the memory harness.
 - 30.11.2026: **A/B finished: redesign2 failed on both 77bb3e66 and 155e2d19 (runner or emulator instability), so the last fix is not the cause; architect: no halt, and the waiver covers THIS upload only.**
   Before the next store upload: root-cause redesign2 (DevOps memory run on the day-drawn step, branch `claude/prestore-mem2`, plus the "film did not close" step seen on 77bb3e66). Content's store texts proposal is on `claude/store-listing-2.0` (not main).
 - 30.11.2026: **Architect: waiver condition 3 met (A/B: `redesign2` fails on both `49b64cd1` and `155e2d19`, so X7 is not the cause); Pini rolled out at 100%.** `redesign2` is now red on `main` regardless of the fix: a blocker to root-cause (memory on the day-drawn step) before the next store upload, not a standing waiver. No code changed.

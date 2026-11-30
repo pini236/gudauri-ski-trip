@@ -170,7 +170,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
             }
             val bad = d.checks.filter { c -> list.first { it.name == c.tex }.let { t -> !LiveTex.check(t.px, t.w, t.h, c) } }
             Qa.log(if (bad.isEmpty()) "redesign live textures ok" else "redesign live textures bad ${bad.joinToString { it.tex }}")
-            renderer.textures = list; requestRender()
+            if (released) return@Runnable; renderer.textures = list; requestRender()
         }
         worker.execute(decode)
         // a new GL context (the background, or a second surface) asks for them again
@@ -182,7 +182,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
                 val r = io.github.pini236.skiapp.meet.Relief2D.parse(context.assets.open("data/terrain.json").bufferedReader().use { it.readText() })
                 io.github.pini236.skiapp.map.Drape.paint(r, 1024, contours = false)
             }.getOrNull() ?: return@execute
-            renderer.drape = b; requestRender(); Qa.log("redesign live drape ready")
+            if (released) { b.recycle(); return@execute }; renderer.drape = b; requestRender(); Qa.log("redesign live drape ready")
         }
         // the far ground past the model's edge (LiveRing, the architect's option a); without it the model as it was
         worker.execute { loadRing(true) }
@@ -353,6 +353,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
                 r.band = if (!seam) null else runCatching { band() }.onFailure { Qa.log("redesign ring band failed ${it.javaClass.simpleName}") }.getOrNull()
             }
         }.onFailure { Qa.log("redesign ring failed ${it.javaClass.simpleName}") }.getOrNull() ?: return
+        if (released) return
         ring = r
         renderer.ring = r; requestRender(); Qa.log("redesign ring ready ${r.triangles} relief ${r.relief != null} band ${r.band != null}")
         // the model's own shadow again, its last 1,500 m over the ring's ground (it bends to it), then the ring's
@@ -452,7 +453,14 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
         }
     }
     /** Leaving the live model: the GPU's buffers and texture go now, not when the app's context dies. */
-    fun release() { worker.shutdownNow(); queueEvent { renderer.free() } }
+    fun release() {
+        released = true; worker.shutdownNow()
+        // callbacks that point into the screen, and the big per-model arrays, go with the model
+        filmTouch = null; onFail = null; onChoose = null; onTap = null; onPreTap = null; onTapAt = null; onMoment = null; wake = null
+        ring = null; lightDir = null; chosenDown = null
+        queueEvent { renderer.free(); renderer.dropRefs() }
+    }
+    @Volatile private var released = false
 
     // ---- gestures ----
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()

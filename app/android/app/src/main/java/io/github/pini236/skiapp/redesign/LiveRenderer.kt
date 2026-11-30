@@ -465,6 +465,16 @@ class LiveRenderer(
         prog = 0; skyProg = 0; lineProg = 0; dotProg = 0; ringProg = 0
     }
 
+    /**
+     * After [free], on the GL thread: lets go of every CPU-side copy (shadow planes, ring and its maps, decoded
+     * textures, the day, the chosen run's ground and line), so a closed model keeps nothing alive if something still
+     * points at it (film memory, 30.11.2026).
+     */
+    fun dropRefs() {
+        shadow = null; ringShade = null; ring = null; textures = null; day = null; ground = null; chosenLine = null
+        drape = null; needTextures = null; light = null; focus = null; lens = null
+    }
+
     override fun onSurfaceChanged(gl: GL10?, w: Int, h: Int) { width = w; height = h; glViewport(0, 0, w, h) }
 
     private fun upload() {
