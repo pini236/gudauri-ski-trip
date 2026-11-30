@@ -2,6 +2,7 @@ import SwiftUI
 // (compile check on every push: branch runs build the app only when app code changed)
 @preconcurrency import MetalKit
 import ImageIO
+import Compression
 import simd
 import GudiData
 import GudiDomain
@@ -17,6 +18,7 @@ struct LiveFrameU {
     var eye = SIMD4<Float>(), sun = SIMD4<Float>(), lit = SIMD4<Float>(), shade = SIMD4<Float>(), rock = SIMD4<Float>(), rockS = SIMD4<Float>()
     var hor = SIMD4<Float>(), zen = SIMD4<Float>(), band = SIMD4<Float>(), k = SIMD4<Float>(), box = SIMD4<Float>(), haze = SIMD4<Float>()
     var air2 = SIMD4<Float>(), dim = SIMD4<Float>(), strip = SIMD4<Float>(), far = SIMD4<Float>()
+    var seam = SIMD4<Float>(), rbox = SIMD4<Float>(), mbox = SIMD4<Float>(), bbox = SIMD4<Float>(), rtex = SIMD4<Float>()
 }
 
 /// A designer's texture decoded off the main thread: RGBA bytes, row 0 at the top (as the shader reads).
@@ -46,6 +48,54 @@ enum LiveAssets {
     }
 }
 
+
+/// The far ground's files (`ring.json`, `ringband.json`, `ringband.webp`), read off the main thread.
+enum LiveRingFiles {
+    /// The file's zlib (RFC 1950) with its two header bytes dropped: `Compression` reads the raw deflate stream.
+    nonisolated static func inflate(_ b64: String, count: Int) -> [UInt8]? {
+        guard let d = Data(base64Encoded: b64), d.count > 6 else { return nil }
+        var out = [UInt8](repeating: 0, count: count)
+        let n = d.dropFirst(2).withUnsafeBytes { (src: UnsafeRawBufferPointer) -> Int in
+            out.withUnsafeMutableBytes { (dst: UnsafeMutableRawBufferPointer) -> Int in
+                compression_decode_buffer(dst.bindMemory(to: UInt8.self).baseAddress!, count, src.bindMemory(to: UInt8.self).baseAddress!, d.count - 2, nil, COMPRESSION_ZLIB)
+            }
+        }
+        return n == count ? out : nil
+    }
+
+    nonisolated static func grid(_ j: [String: Any]) -> LiveRing.Grid? {
+        func f(_ k: String) -> Float? { (j[k] as? NSNumber)?.floatValue }
+        guard let x0 = f("x0"), let y0 = f("y0"), let cell = f("cell"), let nx = (j["nx"] as? NSNumber)?.intValue, let ny = (j["ny"] as? NSNumber)?.intValue,
+              let b64 = j["h"] as? String, let raw = inflate(b64, count: nx * ny * 2), let h = LiveRing.heights(raw: raw, nx: nx, ny: ny) else { return nil }
+        return LiveRing.Grid(x0: x0, y0: y0, cell: cell, nx: nx, ny: ny, h: h)
+    }
+
+    nonisolated static func ring(_ t: Terrain) -> LiveRing? {
+        guard let data = LiveAssets.url("ring", "json").flatMap({ try? Data(contentsOf: $0) }),
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], (o["schema"] as? NSNumber)?.intValue == 2,
+              let i = o["inner"] as? [String: Any], let u = o["outer"] as? [String: Any], let gi = grid(i), let go = grid(u),
+              let rb = o["relief"] as? [String: Any] else { return nil }
+        func f(_ k: String) -> Float { (rb[k] as? NSNumber)?.floatValue ?? 0 }
+        return LiveRing.build(inner: gi, outer: go, reliefBox: [f("x0"), f("y0"), f("x1"), f("y1")],
+                              model: [Float(t.x0), Float(t.y0), Float(t.x1), Float(t.y1)], elev: { Float(t.elev(Double($0), Double($1))) })
+    }
+
+    struct Band: Sendable { let image: LiveImage; let x0: Float, z0: Float, x1: Float, z1: Float, margin: Float }
+
+    /// The band: four grey planes stacked top to bottom in one picture (slope east, slope south, occlusion, rock potential), the red
+    /// channel read, made one RGBA picture.
+    nonisolated static func band() -> Band? {
+        guard let data = LiveAssets.url("ringband", "json").flatMap({ try? Data(contentsOf: $0) }),
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let g = LiveAssets.decode("ringband") else { return nil }
+        func f(_ k: String) -> Float { (o[k] as? NSNumber)?.floatValue ?? 0 }
+        let w = g.w, h = g.h / 4
+        guard h > 0 else { return nil }
+        var px = [UInt8](repeating: 0, count: w * h * 4)
+        for k in 0..<4 { for i in 0..<(w * h) { px[i * 4 + k] = g.rgba[(k * w * h + i) * 4] } }
+        return Band(image: LiveImage(name: "band", w: w, h: h, rgba: px), x0: f("x0"), z0: f("z0"), x1: f("x1"), z1: f("z1"), margin: f("margin"))
+    }
+}
+
 /// The live mountain's GPU side. Everything it holds is dropped by `free()`.
 @MainActor
 final class LiveMetal {
@@ -53,10 +103,16 @@ final class LiveMetal {
     let queue: MTLCommandQueue
     private let terrainPipe: MTLRenderPipelineState
     private let skyPipe: MTLRenderPipelineState
+    private let ringPipe: MTLRenderPipelineState
     private let depthOn: MTLDepthStencilState
     private let depthOff: MTLDepthStencilState
     private var vb: MTLBuffer?, ib: MTLBuffer?, shadowB: MTLBuffer?
     private var indexCount = 0
+    private var ringVB: MTLBuffer?, ringIB: MTLBuffer?, ringShadowB: MTLBuffer?
+    private var ringCount = 0
+    /// The band's box (x0, z0, 1/w, 1/d) and margin, once its texture is up; the front seam is on then.
+    private(set) var bandBox: SIMD4<Float>?
+    private(set) var bandMargin: Float = 0
     private var tex: [String: MTLTexture] = [:]
     static let sampleCount = 4
 
@@ -77,8 +133,14 @@ final class LiveMetal {
         tv.attributes[0].format = .float3; tv.attributes[0].offset = 0; tv.attributes[0].bufferIndex = 0
         tv.attributes[1].format = .float; tv.attributes[1].offset = 0; tv.attributes[1].bufferIndex = 1
         tv.layouts[0].stride = TerrainMesh.stride * 4; tv.layouts[1].stride = 4
-        guard let t = pipe("live_terrain_vs", "live_terrain_fs", tv), let s = pipe("live_sky_vs", "live_sky_fs", nil) else { return nil }
-        terrainPipe = t; skyPipe = s
+        let rv = MTLVertexDescriptor()
+        rv.attributes[0].format = .float3; rv.attributes[0].offset = 0; rv.attributes[0].bufferIndex = 0
+        rv.attributes[1].format = .float3; rv.attributes[1].offset = 12; rv.attributes[1].bufferIndex = 0
+        rv.attributes[2].format = .float; rv.attributes[2].offset = 0; rv.attributes[2].bufferIndex = 1
+        rv.layouts[0].stride = LiveRing.stride * 4; rv.layouts[1].stride = 4
+        guard let t = pipe("live_terrain_vs", "live_terrain_fs", tv), let s = pipe("live_sky_vs", "live_sky_fs", nil),
+              let r = pipe("live_ring_vs", "live_ring_fs", rv) else { return nil }
+        terrainPipe = t; skyPipe = s; ringPipe = r
         func depth(_ cmp: MTLCompareFunction, write: Bool) -> MTLDepthStencilState? {
             let ds = MTLDepthStencilDescriptor(); ds.depthCompareFunction = cmp; ds.isDepthWriteEnabled = write
             return d.makeDepthStencilState(descriptor: ds)
@@ -88,7 +150,23 @@ final class LiveMetal {
     }
 
     var samples: Int { device.supportsTextureSampleCount(Self.sampleCount) ? Self.sampleCount : 1 }
-    var ready: Bool { vb != nil && tex.count == LiveAssets.textures.count }
+    var ready: Bool { vb != nil && LiveAssets.textures.allSatisfy { tex[$0] != nil } }
+
+    func upload(ring r: LiveRing) {
+        ringVB = device.makeBuffer(bytes: r.vertices, length: r.vertices.count * 4)
+        ringIB = device.makeBuffer(bytes: r.indices, length: r.indices.count * 4)
+        ringShadowB = device.makeBuffer(length: r.points * 4, options: .storageModeShared)
+        ringCount = r.indices.count
+    }
+    func setRingShadow(_ s: [Float]) {
+        guard let b = ringShadowB, b.length == s.count * 4 else { return }
+        b.contents().copyMemory(from: s, byteCount: s.count * 4)
+    }
+    func setBand(_ b: LiveRingFiles.Band) {
+        upload(b.image)
+        bandBox = SIMD4(b.x0, b.z0, 1 / (b.x1 - b.x0), 1 / (b.z1 - b.z0)); bandMargin = b.margin
+    }
+    var hasRelief: Bool { tex["ringrelief"] != nil }
 
     func upload(mesh: TerrainMesh) {
         vb = device.makeBuffer(bytes: mesh.vertices, length: mesh.vertices.count * 4)
@@ -122,9 +200,9 @@ final class LiveMetal {
     }
 
     /// All the GPU memory this model holds, in one call (A-037).
-    func free() { vb = nil; ib = nil; shadowB = nil; tex.removeAll(); indexCount = 0 }
+    func free() { vb = nil; ib = nil; shadowB = nil; ringVB = nil; ringIB = nil; ringShadowB = nil; ringCount = 0; bandBox = nil; tex.removeAll(); indexCount = 0 }
 
-    func draw(_ view: MTKView, _ frame: LiveFrameU) {
+    func draw(_ view: MTKView, _ frame: LiveFrameU, ring showRing: Bool) {
         guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer() else { return }
         pass.colorAttachments[0].clearColor = MTLClearColorMake(Double(frame.hor.x), Double(frame.hor.y), Double(frame.hor.z), 1)
         // until the textures, the shadows and the light are in, the plain sky colour (a frame or two): one encoder, ended
@@ -147,8 +225,18 @@ final class LiveMetal {
         e.setVertexBuffer(sb, offset: 0, index: 1)
         e.setVertexBytes(&f, length: MemoryLayout<LiveFrameU>.stride, index: 2)
         e.setFragmentBytes(&f, length: MemoryLayout<LiveFrameU>.stride, index: 0)
-        e.setFragmentTexture(relief, index: 0); e.setFragmentTexture(cover, index: 1); e.setFragmentTexture(tile, index: 2)
+        let band = tex["band"] ?? cirrus   // without the band the seam is off and this is never read
+        e.setFragmentTexture(relief, index: 0); e.setFragmentTexture(cover, index: 1); e.setFragmentTexture(tile, index: 2); e.setFragmentTexture(band, index: 3)
         e.drawIndexedPrimitives(type: .triangle, indexCount: indexCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
+        // the far ground past the model's edge, after it (its middle lies under the mesh)
+        if showRing, let rvb = ringVB, let rib = ringIB, let rsb = ringShadowB, ringCount > 0 {
+            e.setRenderPipelineState(ringPipe)
+            e.setVertexBuffer(rvb, offset: 0, index: 0); e.setVertexBuffer(rsb, offset: 0, index: 1)
+            e.setVertexBytes(&f, length: MemoryLayout<LiveFrameU>.stride, index: 2)
+            e.setFragmentBytes(&f, length: MemoryLayout<LiveFrameU>.stride, index: 0)
+            e.setFragmentTexture(tile, index: 0); e.setFragmentTexture(tex["ringrelief"] ?? cirrus, index: 1); e.setFragmentTexture(band, index: 2)
+            e.drawIndexedPrimitives(type: .triangle, indexCount: ringCount, indexType: .uint32, indexBuffer: rib, indexBufferOffset: 0)
+        }
         e.endEncoding()
         cb.present(drawable)
         cb.commit()
@@ -164,7 +252,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private(set) var chosen: String?
     /// The chosen run's light shown so far along it (0...1) and the veil's strength (0...1).
     private(set) var reveal = 1.0
-    private var dim = 0.0
+    private(set) var dim = 0.0
     private var anim: Task<Void, Never>?
     private var lastDrag: CGPoint?, lastMag = 1.0, lastRot = 0.0
     var pal: (day: StagePalette.Colors, night: StagePalette.Colors)?
@@ -174,6 +262,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private var data: LiveData?
     private var keys: [LiveLight.Key] = []
     private var terrain: Terrain?
+    private var ring: LiveRing?
+    private var ringBusy = false
     private var light: LiveLight.Mix?
     private(set) var cam = Orbit.start
     private var size = CGSize(width: 390, height: 844)
@@ -206,17 +296,27 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         loading = true
         onNote?("keys \(ks.count); terrain...")
         data = d; keys = ks
-        let parsed = await Task.detached(priority: .userInitiated) { () -> (Terrain, TerrainMesh, Scene3D?)? in
+        let parsed = await Task.detached(priority: .userInitiated) { () -> (Terrain, TerrainMesh, Scene3D?, LiveRing?)? in
             guard let t = (try? Data(contentsOf: terrainURL)).flatMap({ try? Terrain.parse($0) }) else { return nil }
-            return (t, TerrainMesh.build(t), runs.map { Scene3D(terrain: t, runs: $0) })
+            let r = LiveRingFiles.ring(t)
+            var mesh = TerrainMesh.build(t)
+            // the model's last 1,500 m bent to the ring's heights (step 4), before it goes to the GPU
+            if let r { mesh = TerrainMesh(vertices: r.bend(mesh.vertices, stride: TerrainMesh.stride), indices: mesh.indices) }
+            return (t, mesh, runs.map { Scene3D(terrain: t, runs: $0) }, r)
         }.value
-        guard let (t, mesh, sc) = parsed else { loading = false; onNote?("terrain failed"); return }
-        terrain = t; scene = sc
+        guard let (t, mesh, sc, rg) = parsed else { loading = false; onNote?("terrain failed"); return }
+        terrain = t; scene = sc; ring = rg
+        if let rg { metal.upload(ring: rg) }
         onNote?("mesh \(mesh.indices.count / 3) tris; textures...")
         metal.upload(mesh: mesh)
         for n in LiveAssets.textures {
             let im = await Task.detached(priority: .userInitiated) { LiveAssets.decode(n) }.value
             if let im { metal.upload(im); onNote?("texture \(n) \(im.w)x\(im.h)") } else { onNote?("texture \(n) failed") }
+        }
+        if ring != nil {
+            for n in ["ringrelief"] { if let im = await Task.detached(priority: .userInitiated, operation: { LiveAssets.decode(n) }).value { metal.upload(im) } }
+            if let b = await Task.detached(priority: .userInitiated, operation: { LiveRingFiles.band() }).value { metal.setBand(b) }
+            onNote?("ring \(ring?.points ?? 0) points, relief \(metal.hasRelief), seam \(metal.bandBox != nil)")
         }
         // the opening view (A-034, the code's values): the camera's target on the ground, closer and steeper than the handoff's
         cam = Orbit(tx: Double(d.camTx), ty: t.elev(Double(d.camTx), Double(d.camTz)), tz: Double(d.camTz),
@@ -246,10 +346,16 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
             guard let self else { return }
             self.metal.setShadow(s)
             self.redraw()
+            // then the ring's own (the outer one only inside its time budget), the last of the three
+            guard let r = self.ring else { return }
+            let sd = SIMD3<Float>(l.dir.x, l.dir.y, l.dir.z)
+            let rs = await Task.detached(priority: .userInitiated) { r.shadows(dir: sd) }.value
+            self.metal.setRingShadow(rs)
+            self.redraw()
         }
     }
 
-    func release() { metal.free(); view = nil; terrain = nil; light = nil; drawn = false }
+    func release() { anim?.cancel(); metal.free(); view = nil; terrain = nil; ring = nil; scene = nil; light = nil; drawn = false }
 
     func redraw() { view?.setNeedsDisplay(); rev &+= 1 }
 
@@ -277,6 +383,13 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         f.dim = night ? SIMD4(2 / 255, 6 / 255, 18 / 255, 0.62 * Float(dim)) : SIMD4(54 / 255, 78 / 255, 128 / 255, 0.42 * Float(dim))
         f.strip = SIMD4(d.strip.x, d.strip.y, d.strip.z, 0)
         f.far = SIMD4(d.air.x, d.air.y, d.skyTop, d.ripple)
+        f.seam = SIMD4(metal.bandBox != nil ? 1 : 0, LiveRing.seamIn, metal.bandMargin, ring?.half ?? 1e9)
+        if let r = ring {
+            f.rbox = SIMD4(r.reliefBox[0], r.reliefBox[1], 1 / (r.reliefBox[2] - r.reliefBox[0]), 1 / (r.reliefBox[3] - r.reliefBox[1]))
+            f.mbox = SIMD4(r.model[0], r.model[1], r.model[2], r.model[3])
+        }
+        if let b = metal.bandBox { f.bbox = b }
+        f.rtex = SIMD4(metal.hasRelief ? 1 : 0, 0, 0, 0)
         return f
     }
 
@@ -441,7 +554,14 @@ extension LiveStageModel: @preconcurrency MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { redraw() }
     func draw(in view: MTKView) {
         guard let f = frame(view) else { onNote?("no frame yet (light or terrain)"); return }
-        metal.draw(view, f)
+        var past = false
+        if let t = terrain {
+            let e = cam.eye(above: { t.elev($0, $1) })
+            // only when the eye can see past the model (the opening stands south of it), from far, or low near its edge (Android's rule)
+            past = e.x < t.x0 || e.x > t.x1 || e.z < t.y0 || e.z > t.y1 || cam.dist > 7000
+                || (cam.pitch < 1.1 && min(e.x - t.x0, t.x1 - e.x, e.z - t.y0, t.y1 - e.z) < 2500)
+        }
+        metal.draw(view, f, ring: past)
         drawn = metal.ready
         onNote?(drawn ? "drawn" : "drawn sky only")
     }
@@ -493,8 +613,11 @@ extension LiveStageModel {
 
     /// The lifts' cables with a station at each end, then the runs (a white case under the named ones; dotted when not named),
     /// and the chosen run in its own colour, thicker, its light running down it by `reveal`. Points behind the camera cut a line.
-    func drawOverlay(_ ctx: GraphicsContext, size: CGSize) {
+    func drawOverlay(_ canvas: GraphicsContext, size: CGSize) {
         guard let sc = scene, let pal = pal, drawn else { return }
+        // under the veil everything but the chosen run steps back (it was the shader's veil on Android, here the lines are drawn over it)
+        var ctx = canvas
+        ctx.opacity = 1 - 0.55 * dim
         let night = !sunUp()
         let p = night ? pal.night : pal.day
         let lens = Lens(cam, w: Double(size.width), h: Double(size.height))
@@ -528,6 +651,7 @@ extension LiveStageModel {
             }
         }
         if let key = chosen, let m = meta[key], let lines = sc.draped[key] {
+            var ctx = canvas
             for l in lines {
                 ctx.stroke(path(l), with: .color(.white), style: StrokeStyle(lineWidth: 6 * k, lineCap: .round, lineJoin: .round))
                 ctx.stroke(path(l, upTo: reveal), with: .color(rgb(p.run(m.color))), style: StrokeStyle(lineWidth: 3.6 * k, lineCap: .round, lineJoin: .round))

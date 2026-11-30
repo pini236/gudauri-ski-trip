@@ -18,6 +18,11 @@ struct LiveFrame {
     float4 dim;     // rgb, a
     float4 strip;   // x: low deg, y: high deg, z: far metres, w: unused
     float4 far;     // x: far air at 9 km, y: more, z: sky top deg, w: ripple
+    float4 seam;    // x: the front seam on (the band is there), y: metres inside the edge where the model reads the band, z: the band's margin, w: the ring's half side
+    float4 rbox;    // the ring's relief map: x0, z0, 1/width, 1/depth
+    float4 mbox;    // the model's box: x0, z0, x1, z1
+    float4 bbox;    // the band's box: x0, z0, 1/width, 1/depth
+    float4 rtex;    // x: the ring's relief map is there
 };
 
 constexpr sampler liveClamp(filter::linear, mip_filter::linear, address::clamp_to_edge, max_anisotropy(8));
@@ -53,13 +58,17 @@ vertex LiveTerrainOut live_terrain_vs(LiveTerrainIn in [[stage_in]], constant Li
 }
 
 fragment float4 live_terrain_fs(LiveTerrainOut in [[stage_in]], constant LiveFrame &f [[buffer(0)]],
-                                texture2d<float> uRelief [[texture(0)]], texture2d<float> uCover [[texture(1)]], texture2d<float> uTile [[texture(2)]]) {
+                                texture2d<float> uRelief [[texture(0)]], texture2d<float> uCover [[texture(1)]], texture2d<float> uTile [[texture(2)]],
+                                texture2d<float> uBand [[texture(3)]]) {
     float3 vPos = in.pos; float vShadow = in.shadow;
     float2 uv = (vPos.xz - f.box.xy) * f.box.zw;
     float3 rl = uRelief.sample(liveClamp, uv).rgb;
     float3 cv = uCover.sample(liveClamp, uv).rgb;
     float3 tl = uTile.sample(liveRepeat, vPos.xz / 640.0).rgb;
-    float2 s = (rl.rg - 0.5) * 3.2;
+    // the front seam (step 4): over its last metres the model reads the band, the maps the ring reads past the edge
+    float wE = 0.0; float4 rr = uBand.sample(liveClamp, clamp((vPos.xz - f.bbox.xy) * f.bbox.zw, 0.0, 1.0));
+    if (f.seam.x > 0.0) { float2 qd = min(uv, 1.0 - uv) / f.box.zw; float te = 1.0 - clamp(min(qd.x, qd.y) / f.seam.y, 0.0, 1.0); wE = te * te * (3.0 - 2.0 * te); cv.r = mix(cv.r, rr.a, wE); }
+    float2 s = mix((rl.rg - 0.5) * 3.2, (rr.rg - 0.5) * 3.2, wE);
     float deg = liveDeg(atan(length(s)));
     float amp = (1.0 - 0.85 * cv.g) * (1.0 - smoothstep(30.0, 40.0, deg));
     s += (tl.rg - 0.5) * 0.5 * amp * f.far.w;
@@ -77,13 +86,85 @@ fragment float4 live_terrain_fs(LiveTerrainOut in [[stage_in]], constant LiveFra
     float stk = uTile.sample(liveRepeat, vPos.xz / 160.0).b * fall.y + uTile.sample(liveRepeat, vPos.zx / 160.0).b * fall.x;
     float rk = smoothstep(28.5, 38.0, 18.0 + 30.0 * cv.r + (stk - 0.5) * 12.0) * 0.9;
     col = mix(col, mix(f.rockS.xyz, f.rock.xyz, t) * (2.0 * cv.b) * (0.7 + 0.6 * stk), rk);
-    col *= 0.7 + 0.6 * rl.b;
+    col *= 0.7 + 0.6 * mix(rl.b, rr.b, wE);
     // (slice 2: the drape, the seam band) a chosen run's ground layer comes with the selection moment
     col = mix(col, f.dim.rgb, f.dim.a);
     float d = length(vPos - f.eye.xyz);
     float farK = liveAir(f, d, vPos.y);
     float low = smoothstep(2300.0, 1750.0, vPos.y) * f.haze.w;
     col = mix(col, f.hor.xyz, clamp(farK + low * (1.0 - farK), 0.0, 0.97));
+    col = clamp(col, 0.0, 1.0); col = col * col * (3.0 - 2.0 * col) * 0.55 + col * 0.45;
+    return float4(col, 1.0);
+}
+
+// The far ground past the height model (Android's RING_VS / RING_FS, the designer's ring handoff of 25.11.2026): the inner ring
+// shaded by its relief map like the mountain, the model's rock grain read large, the cast shadow, the air of height; one draw.
+struct LiveRingIn { float3 pos [[attribute(0)]]; float3 nor [[attribute(1)]]; float shadow [[attribute(2)]]; };
+struct LiveRingOut { float4 position [[position]]; float3 pos; float3 nor; float shadow; };
+
+vertex LiveRingOut live_ring_vs(LiveRingIn in [[stage_in]], constant LiveFrame &f [[buffer(2)]]) {
+    LiveRingOut o; o.pos = in.pos; o.nor = in.nor; o.shadow = in.shadow;
+    o.position = f.mvp * float4(in.pos, 1.0);
+    return o;
+}
+
+fragment float4 live_ring_fs(LiveRingOut in [[stage_in]], constant LiveFrame &f [[buffer(0)]],
+                             texture2d<float> uTile [[texture(0)]], texture2d<float> uRRel [[texture(1)]], texture2d<float> uBand [[texture(2)]]) {
+    float3 vPos = in.pos; float vShadow = in.shadow;
+    bool seam = f.seam.x > 0.0;
+    float3 n0 = normalize(in.nor); float2 s = -n0.xz / max(n0.y, 0.2); float occ = 1.0;
+    float2 ruv = (vPos.xz - f.rbox.xy) * f.rbox.zw; float3 rr = uRRel.sample(liveClamp, clamp(ruv, 0.0, 1.0)).rgb;
+    float om = max(max(f.mbox.x - vPos.x, vPos.x - f.mbox.z), max(f.mbox.y - vPos.z, vPos.z - f.mbox.w));
+    if (f.rtex.x > 0.0 && ruv.x > 0.0 && ruv.y > 0.0 && ruv.x < 1.0 && ruv.y < 1.0) {
+        float w = smoothstep(0.0, 0.04, min(min(ruv.x, ruv.y), min(1.0 - ruv.x, 1.0 - ruv.y))) * (seam ? 1.0 : smoothstep(0.0, 500.0, om));
+        s = mix(s, (rr.rg - 0.5) * 3.2, w); occ = mix(1.0, 0.7 + 0.6 * rr.b, w);
+    }
+    float wb = 0.0; float2 buv = (vPos.xz - f.bbox.xy) * f.bbox.zw; float4 bb = uBand.sample(liveClamp, clamp(buv, 0.0, 1.0));
+    if (seam) {
+        wb = 1.0 - smoothstep(f.seam.z - 1200.0, f.seam.z - 100.0, om);
+        s = mix(s, (bb.rg - 0.5) * 3.2, wb); occ = mix(occ, 0.7 + 0.6 * bb.b, wb);
+    }
+    float deg = liveDeg(atan(length(s)));
+    s += (uTile.sample(liveRepeat, vPos.xz / 640.0).rg - 0.5) * 0.5 * (seam ? f.far.w : 1.6) * (1.0 - smoothstep(30.0, 40.0, deg));
+    float3 n = normalize(float3(-s.x, 1.0, -s.y));
+    float lam = max(dot(n, f.sun.xyz), 0.0);
+    float direct = lam * (1.0 - 0.94 * vShadow) * f.k.x + (1.0 - f.k.x) * 0.55 * n.y;
+    float t = pow(direct, 0.85);
+    t *= mix(1.0, 0.35 + 0.65 * smoothstep(2350.0, 3000.0, vPos.y), f.k.y);
+    float3 col = f.shade.xyz * (0.86 + 0.14 * n.y) + (f.lit.xyz - f.shade.xyz * 0.86) * t;
+    if (seam) {   // the model's glaze of a low sun, and its height tone
+        float3 v = normalize(f.eye.xyz - vPos); float3 hh = normalize(f.sun.xyz + v);
+        col += pow(max(dot(n, hh), 0.0), 38.0) * (1.0 - vShadow) * f.k.x * 0.20 * f.lit.xyz; col *= 0.94 + 0.06 * smoothstep(2000.0, 3100.0, vPos.y);
+    }
+    float stk = uTile.sample(liveRepeat, vPos.xz / 160.0).b;
+    float rk = smoothstep(27.0, 36.0, deg + (stk - 0.5) * 6.0) * 0.8;
+    float2 fall = s * s / (dot(s, s) + 1e-4);
+    float stk2 = uTile.sample(liveRepeat, vPos.xz / 160.0).b * fall.y + uTile.sample(liveRepeat, vPos.zx / 160.0).b * fall.x;
+    float tone = 0.75 + 0.5 * stk;
+    if (f.rtex.x > 0.0) {
+        float m1 = uTile.sample(liveRepeat, vPos.xz / 2400.0).b, m2 = uTile.sample(liveRepeat, vPos.zx / 900.0).b, m3 = uTile.sample(liveRepeat, vPos.xz / 5200.0 + 0.37).r;
+        float m4 = uTile.sample(liveRepeat, vPos.xz / 420.0 + 0.61).r;
+        stk = mix(m2, stk2, 0.35);
+        float pot = deg + (stk2 - 0.5) * 7.0 + (m2 - 0.5) * 11.0 + (m4 - 0.5) * 7.0 + (m1 - 0.5) * 8.0 + (m3 - 0.5) * 6.0;
+        rk = smoothstep(27.0, 36.0, pot) * 0.92;
+        tone = (0.82 + 0.36 * m1) * (0.7 + 0.6 * stk);
+    }
+    float3 colS = col;
+    col = mix(col, mix(f.rockS.xyz, f.rock.xyz, t) * tone, rk);
+    if (wb > 0.0) {   // the model's rock, from the band's rock potential (the same lines as the model)
+        float stM = uTile.sample(liveRepeat, vPos.xz / 160.0).b * fall.y + uTile.sample(liveRepeat, vPos.zx / 160.0).b * fall.x;
+        float rkM = smoothstep(28.5, 38.0, 18.0 + 30.0 * bb.a + (stM - 0.5) * 12.0) * 0.9;
+        float3 rockM = mix(f.rockS.xyz, f.rock.xyz, t) * (0.82 + 0.36 * uTile.sample(liveRepeat, vPos.xz / 2400.0).b) * (0.7 + 0.6 * stM);
+        col = mix(col, mix(colS, rockM, rkM), wb);
+    }
+    col *= occ;
+    col = mix(col, f.dim.rgb, f.dim.a);
+    float d = length(vPos - f.eye.xyz);
+    float farK = liveAir(f, d, vPos.y);
+    float low = smoothstep(2300.0, 1750.0, vPos.y) * f.haze.w;
+    col = mix(col, f.hor.xyz, clamp(farK + low * (1.0 - farK), 0.0, 0.97));
+    // its last 5 km go into the air, where the far horizon takes over
+    col = mix(col, f.hor.xyz, smoothstep(f.seam.w - 5000.0, f.seam.w - 500.0, max(abs(vPos.x), abs(vPos.z))));
     col = clamp(col, 0.0, 1.0); col = col * col * (3.0 - 2.0 * col) * 0.55 + col * 0.45;
     return float4(col, 1.0);
 }
