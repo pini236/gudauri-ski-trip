@@ -67,3 +67,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 30.11.2026 21:05: I2b merged (1.0; I2 is whole, 2.0 of 2): 7.5 units = **39%**.
 30.11.2026 22:45: I3 session 2 merged (0.5; I3 is whole, 2.0 of 2; the food/days tiles and the Dynamic Island count in I7/I8): 8.0 units = **42%**.
 30.11.2026 23:00: I5 merged (0.75 of 1: the place and flight sheets and the full trip form keep the old look): 8.75 units = **46%**.
+30.11.2026 23:20: I6 merged (1.5 of 2: the meetup flag on the mountain and the meeting-point steps restyle are open): 10.25 units = **54%**.
