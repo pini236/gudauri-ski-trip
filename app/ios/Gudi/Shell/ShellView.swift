@@ -1,0 +1,166 @@
+import SwiftUI
+import GudiData
+import GudiDomain
+
+/// The mountain-first shell (I3, decision 91): the mountain is the screen, and everything else sits on it in glass: the top pill, the
+/// "me" button, the dock with the menu, the menu sheet, the first-run hints and the far-from-the-mountain card. Behind `ShellFlag`
+/// until Pini sees it on his iPhone. The stage is the picture stage (`MountainStage`); the live one (I2b) swaps in when it merges.
+struct ShellView: View {
+    @Bindable var model: AppModel
+    let date: Date
+    let lang: Lang
+    let onLang: (Lang?) -> Void
+    @State private var shell = ShellState()
+    @State private var stage: PictureStageModel?
+    @State private var frames: [String: CGRect] = [:]
+    @State private var langSheet = false
+    @Environment(\.gudi) private var g
+    @Environment(\.dynamicTypeSize) private var dts
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ZStack {
+            // the mountain, always filling the screen under every sheet
+            Group {
+                if let s = stage { PictureStageView(model: s) } else { g.surf.ignoresSafeArea() }
+            }
+            .accessibilityHidden(shell.menuOpen)
+
+            // a veil under the menu sheet (day .22, night .36)
+            if shell.menuOpen {
+                Color.black.opacity(scheme == .dark ? 0.36 : 0.22).ignoresSafeArea().onTapGesture { shell.menuOpen = false }
+                    .transition(.opacity)
+            }
+
+            VStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 8) {
+                    TopPillView(lifts: lifts, weather: weather, compact: compactWeather,
+                                onLifts: { model.statusSheet = true; model.go(.map()) }, onWeather: { model.go(.map()) })
+                    MeButton(signedIn: false) { model.go(.about) }.hintTarget("me")
+                }
+                .padding(.horizontal, 12).padding(.top, 8)
+                if let far = shell.far {
+                    FarCard(seen: far) { shell.far = nil }
+                        .padding(.horizontal, 12).padding(.top, 8)
+                        .transition(.opacity)
+                }
+                Spacer(minLength: 0)
+                if !shell.menuOpen {
+                    Dock(runsCount: namedRuns, recording: model.dayRecorder?.recording == true,
+                         onMenu: openMenu, onRuns: { model.go(.map()) }, onRecord: { model.go(.record) })
+                        .padding(.horizontal, 12).padding(.bottom, 8)
+                        .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: shell.far)
+            .accessibilityHidden(false)
+
+            // first-run hints, once, when the mountain is quiet
+            HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: frames,
+                        ready: hintsAllowed && HintRules.ready(drawn: stage?.drawn == true, quietView: stage.map { !$0.awayFromHome() } ?? false,
+                                                               sheetOpen: shell.menuOpen || langSheet, recording: model.dayRecorder?.recording == true, fromLink: false),
+                        again: shell.again)
+        }
+        .coordinateSpace(name: "shell")
+        .onPreferenceChange(HintFramesKey.self) { frames = $0 }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $shell.menuOpen) {
+            MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; model.go(.trip) }, onTile: tile,
+                      onAccount: { shell.menuOpen = false; model.go(.groups(.account)) },
+                      onSettings: { shell.menuOpen = false; model.go(.about) },
+                      onLang: { langSheet = true })
+                .presentationDetents([.fraction(0.72), .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(g.surf)
+                .presentationBackgroundInteraction(.disabled)
+                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
+        .task { await load() }
+        .task { await qaStart() }
+    }
+
+    // MARK: pieces
+
+    /// The screenshots keep the hints out of every shot but `shell:hint`; a real run always allows them.
+    private var hintsAllowed: Bool {
+        #if DEBUG
+        let q = ShellFlag.qa
+        return q.name != "shell" || q.arg == "hint"
+        #else
+        return true
+        #endif
+    }
+
+    private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
+
+    private func tile(_ t: MenuSheet.Tile) {
+        shell.menuOpen = false
+        switch t {
+        case .skipass: model.go(.skipass)
+        case .group: model.go(.group)
+        case .games: model.go(.games)
+        case .days: model.go(.days)
+        case .lifts: model.statusSheet = true; model.go(.map())
+        }
+    }
+
+    private var namedRuns: Int { model.runs?.pistes.filter { $0.named }.count ?? 0 }
+
+    private var lifts: TopPill.Lifts {
+        let s = model.status
+        let status = s.report != nil && !s.names.isEmpty
+            ? TopPill.Status(fresh: s.fresh, total: s.names.count, open: s.open, wind: s.names.filter { s.reason($0) == "wind" }.count) : nil
+        let o = model.opening(date)
+        let opening = o.map { TopPill.Opening(kind: $0.kind == .openingDay ? .openingDay : .countdown, days: $0.days, progress: Float($0.progress), postponed: $0.postponed) }
+        let hour = Int(Forecast.local(Int64(date.timeIntervalSince1970 * 1000)).time.prefix(2)) ?? 12
+        return TopPill.lifts(status: status, opening: opening, lateOpen: model.lateOpen(date) != nil, localHour: hour)
+    }
+
+    private var weather: TopPill.Weather? {
+        let w = model.weather(date)
+        guard let f = w.usable, let n = f.now("village", at: w.local) else { return nil }
+        let hour = Int(w.local.prefix(2)) ?? 12
+        let pre = lifts.kind == .count || lifts.kind == .late || lifts.kind == .noData && model.season != nil
+        // the forecast carries no weather code yet: a missing code reads as clear by day (TopPill.cond)
+        return TopPill.weather(temp: n.temp, gust: n.gust, snow24: n.snow24, code: nil, hour: hour, preSeason: pre, snowAhead: nil)
+    }
+
+    private var compactWeather: Bool { TopPill.compactWeather(fontScale: dts.isAccessibilitySize ? 1.4 : 1, liftsChars: TopPill.liftsChars(lifts)) }
+
+    private var menuInfo: MenuSheet.Info {
+        let st = model.status
+        let temp = weather.map { "\($0.temp)°" } ?? ""
+        let liftsLine: String
+        if let o = model.opening(date), lifts.kind == .count {
+            liftsLine = S.appMenuLiftsPre(count: o.days, date: shortDateText(o.open, lang))
+        } else if st.fresh, !st.names.isEmpty {
+            liftsLine = S.appMenuLiftsNow(open: "\(st.open)", total: "\(st.names.count)", temp: temp)
+        } else { liftsLine = S.statusBarNoRecent }
+        let entry = model.skipassEntry(date)
+        let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
+        return MenuSheet.Info(tripLine: nil, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
+                              showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name)
+    }
+
+    // MARK: stage and QA
+
+    private func load() async {
+        guard stage == nil, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
+              let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
+        let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
+        stage = PictureStageModel(contract: c, meta: meta, mode: .auto, forcedLight: UserDefaults.standard.string(forKey: "qa.light"))
+    }
+
+    /// The screenshots' states (DEBUG only): `shell:menu`, `shell:far`, `shell:hint`.
+    private func qaStart() async {
+        #if DEBUG
+        try? await Task.sleep(for: .milliseconds(600))
+        switch ShellFlag.qa.arg {
+        case "menu": shell.menuOpen = true
+        case "far": shell.far = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
+        default: break
+        }
+        #endif
+    }
+}

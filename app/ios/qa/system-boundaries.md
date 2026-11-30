@@ -9,6 +9,7 @@
 | מטפל מד התאוצה (`CMMotionManager`) | `DayRec/DayRecorder.swift`, `accelHandler` | `motionQueue` (לא ראשי) | **תוקן** (14.11.2026): `nonisolated static`; `AccelWindow` ב-`GudiDomain`, עם בדיקה מתור צדדי |
 | סיום בקשת דיוק מדויק (`requestTemporaryFullAccuracyAuthorization`) | `DayRec/DayRecorder.swift`, `accuracyDone` | לא מובטח ראשי | **תוקן**: `nonisolated static`, חוזר ל-MainActor ב-`Task` |
 | מנהל המיקום, ה-delegate (`CLLocationManagerDelegate`) | `DayRec/DayRecorder.swift`, `Map/WhereAmI.swift` | התור של היצירה (ראשי), אבל לא מובטח | תקין: השיטות `nonisolated`, ורק ערכים פשוטים עוברים ל-MainActor ב-`Task` |
+| כיוון המצפן בכרטיס הרחוק (`CLLocationManagerDelegate`, `didUpdateHeading`) | `Shell/FarCard.swift`, `HeadingSource` | התור של היצירה (ראשי), אבל לא מובטח | תקין: השיטה `nonisolated`, ורק ערך פשוט עובר ל-MainActor ב-`Task` |
 | כניסה עם אפל (`ASAuthorizationController`) | `Account/SignIn.swift`, `resumer` | ראשי בפועל, לא מובטח | **הוקשח**: `nonisolated static` |
 | כניסה עם גוגל (`ASWebAuthenticationSession`) | `Account/SignIn.swift`, `webDone` | ראשי בפועל, לא מובטח | **הוקשח**: `nonisolated static` |
 | טיימר השליחה של המדידה (`Timer`) | `App/Telemetry.swift`, `tick` | ה-run loop של השרשור שיצר אותו (ראשי) | **הוקשח**: `nonisolated static` |
