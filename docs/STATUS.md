@@ -307,6 +307,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: Pini installed the test build 0.1.1141 on his phone, found everything good, and asked to go ahead with the store upload.** Answered yes (the store file is the same code, still published); recommended 20% staged rollout for 48 h as the architect's waiver condition, his choice. A/B runs 46439007785 and 46439013581 still running; merges stay on hold until he confirms the upload.
 - 30.11.2026: **Design reviewer: food screen and "+ meetup" (`claude/android-food-map` @ `7655da3f`, run 46435111031): NO-GO (`design/redesign/review-food-map.md`).** Blocker: the "בכפר" tab shows the pins on a blurred surface with no village picture (shot 03). The mountain tab, panning, half sheet and place card match the boards. The "+ meetup" pill was not shot (the QA user is a guest). No code changed.
 - 30.11.2026: **Manager: store candidate merged to `main` as `cb719f18` (tree-equal to the tested `155e2d19`); store file 0.1.1141 published at 14:26Z.** Full QA: 20 of 22 parts green, store smoke and store gate green, reviewer GO on X7.
   redesign2 lost the emulator twice at one step (qemu died, no app fault, no tombstone; A/B of `77bb3e66` vs `155e2d19` running); redesign3 is green with the harness retry on the same app code.
