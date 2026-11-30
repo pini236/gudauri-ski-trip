@@ -1873,6 +1873,16 @@ redesign3() {
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
   else fail "redesign: the village did not open"; fi
+  # P.27: the food screen with a movable mountain: peek, the mountain tab (live, framed), a pan above the sheet, the sheet to half, a place chosen
+  mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"
+  sleep 1.5; shot redesign-food-peek
+  mark; tapText "~על ההר"; seen "redesign food framed" 40 || fail "redesign: the mountain tab did not frame its places"
+  rd_settled; shot redesign-food-mountain
+  mark; drag $((W / 2)) $((H * 3 / 10)) $((W / 4)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-panned
+  mark; drag $((W / 2)) $((H - $(dp 190))) $((W / 2)) $((H - $(dp 440))) 300; sleep 1.5; shot redesign-food-half
+  xy=$(where "~(מסעדה|בית קפה)"); if [ -n "$xy" ]; then mark; tap $xy; seen "redesign food framed 1" 40 || fail "redesign: a place did not frame"; rd_settled; shot redesign-food-place
+  else note "food: no row to choose"; fi
+  mark; qa "--es qa.redesign food:off"; sleep 1
   # the completion round, part 2 (Q01 to Q03): the lifts without a report (today), then with one (two closed, their
   # tags on the mountain), and one lift
   mark; qa "--es qa.status none --es qa.redesign lifts"; rd_settled; shot redesign-lifts-none
