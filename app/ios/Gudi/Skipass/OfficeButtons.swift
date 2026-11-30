@@ -70,9 +70,12 @@ struct StoreProductSheet: UIViewControllerRepresentable {
     /// The system calls this on its own queue: built outside the main actor (qa/system-boundaries.md).
     nonisolated static func loaded() -> (@Sendable (Bool, Error?) -> Void) { { _, _ in } }
 
-    @MainActor final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
+    final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
         let onDone: () -> Void
         init(onDone: @escaping () -> Void) { self.onDone = onDone }
-        func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) { onDone() }
+        /// UIKit calls its delegate on the main thread; the closure here only flips the sheet's state.
+        nonisolated func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
+            MainActor.assumeIsolated { onDone() }
+        }
     }
 }
