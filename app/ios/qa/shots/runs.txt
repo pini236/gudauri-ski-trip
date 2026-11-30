@@ -1,0 +1,17 @@
+# Part I4: runs. Shelf v2 (six chips), the runs button, the floating run card (low and full), the from-the-station sheet.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+runs-shelf-lift-he-day he day 0 runs:shelf:lift
+runs-shelf-easy-en-day en day 0 runs:shelf:easy
+runs-shelf-long-ru-day ru day 0 runs:shelf:long
+runs-shelf-sun-he-day he day 0 runs:shelf:sun
+runs-shelf-open-en-night en night 0 runs:shelf:open
+runs-shelf-snow-ka-night ka night 0 runs:shelf:snow
+runs-shelf-lift-he-ax2 he day 0 runs:shelf:lift+text=ax2
+runs-button-he-day he day 0 runs:button
+runs-button-en-night en night 0 runs:button
+runs-card-he-day he day 0 runs:card:Tatra_2
+runs-card-en-night en night 0 runs:card:Tatra_2
+runs-cardfull-he-day he day 0 runs:cardfull:Tatra_2
+runs-cardfull-ru-night ru night 0 runs:cardfull:Tatra_2
+runs-station-he-day he day 0 runs:station
+runs-station-en-day en day 0 runs:station
