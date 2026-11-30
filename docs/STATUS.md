@@ -309,7 +309,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 30.11.2026: **Android QA (Sonnet): store screenshots fix on `claude/android-store-shots`: `qa.stats off` hides the tester `kobi:` line; `store()` shoots the sample day and story first, file names keep the list order.** Not merged; run result follows.
+- 30.11.2026: **Android QA (Sonnet): store screenshots fix on `claude/android-store-shots`: `qa.stats off` hides the tester `kobi:` line; `store()` shoots the sample day and story first, file names keep the list order.** Run 46448355672 (3b74cdf): nine real shots, day and story distinct. Not merged.
 - 30.11.2026: **Manager: Pini sent Android 0.1.1141 (the new design) to Google review at 100% (~15:00Z).** HOLD lifted for QA, infra, docs and iOS; Android app merges wait until it is live and clean for 48 h so a quick fix can ship alone (architect told).
   Store page next: texts proposal (`claude/store-listing-2.0`) shown to Pini in Hebrew; screenshots from `android-qa` store run 46442673515 are not usable yet (test-only `kobi:` line in every shot, day and story shots failed under the memory growth).
 - 30.11.2026: **A/B finished: redesign2 failed on both 77bb3e66 and 155e2d19 (runner or emulator instability), so the last fix is not the cause; architect: no halt, and the waiver covers THIS upload only.**
