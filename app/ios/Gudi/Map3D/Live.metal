@@ -24,6 +24,8 @@ constexpr sampler liveClamp(filter::linear, mip_filter::linear, address::clamp_t
 constexpr sampler liveRepeat(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8));
 constexpr sampler liveWrapS(filter::linear, mip_filter::linear, s_address::repeat, t_address::clamp_to_edge);   // the sky: round the compass, clamped up and down
 
+static float liveDeg(float r) { return r * 57.29577951308232; }   // GLSL degrees(); Metal has none
+
 // the air of height: up to 1.5 times the camera's distance the haze of before, then a slow one (25 km), thinner over 2,800 m
 static float liveAir(constant LiveFrame &f, float d, float y) {
     float3 hz = f.haze.xyz;
@@ -58,7 +60,7 @@ fragment float4 live_terrain_fs(LiveTerrainOut in [[stage_in]], constant LiveFra
     float3 cv = uCover.sample(liveClamp, uv).rgb;
     float3 tl = uTile.sample(liveRepeat, vPos.xz / 640.0).rgb;
     float2 s = (rl.rg - 0.5) * 3.2;
-    float deg = degrees(atan(length(s)));
+    float deg = liveDeg(atan(length(s)));
     float amp = (1.0 - 0.85 * cv.g) * (1.0 - smoothstep(30.0, 40.0, deg));
     s += (tl.rg - 0.5) * 0.5 * amp * f.far.w;
     float3 n = normalize(float3(-s.x, 1.0, -s.y));
@@ -100,7 +102,7 @@ fragment float4 live_sky_fs(LiveSkyOut in [[stage_in]], constant LiveFrame &f [[
                             texture2d<float> uHorizon [[texture(0)]], texture2d<float> uCirrus [[texture(1)]]) {
     float4 w = f.inv * float4(in.ndc, 1.0, 1.0);
     float3 d = normalize(w.xyz / w.w - f.eye.xyz);
-    float el = degrees(asin(clamp(d.y, -1.0, 1.0)));
+    float el = liveDeg(asin(clamp(d.y, -1.0, 1.0)));
     float az = atan2(d.x, -d.z); if (az < 0.0) az += 6.2831853;
     float k = clamp(el / f.far.z, 0.0, 1.0);
     float3 c = mix(f.zen.xyz, f.hor.xyz, pow(1.0 - k, 1.25));
@@ -130,7 +132,7 @@ fragment float4 live_sky_fs(LiveSkyOut in [[stage_in]], constant LiveFrame &f [[
         float t = pow(max(dot(n, f.sun.xyz), 0.0) * f.k.x + (1.0 - f.k.x) * 0.55 * n.y, 0.85);
         t *= mix(1.0, 0.5, f.k.y * (1.0 - smoothstep(0.0, 2.5, el + 3.0)));
         float3 g = f.shade.xyz * (0.86 + 0.14 * n.y) + (f.lit.xyz - f.shade.xyz * 0.86) * t;
-        float dg = degrees(atan(length(s)));
+        float dg = liveDeg(atan(length(s)));
         g = mix(g, mix(f.shade.xyz * 0.55, f.lit.xyz * 0.5, t), smoothstep(24.0, 34.0, dg) * 0.7);
         float air = f.far.x + f.far.y * (1.0 - exp(-max(dist - 9000.0, 0.0) / 26000.0));
         g = mix(g, f.hor.xyz, air);
