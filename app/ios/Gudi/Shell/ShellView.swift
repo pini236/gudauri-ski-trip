@@ -46,7 +46,7 @@ struct ShellView: View {
                 }
                 Spacer(minLength: 0)
                 if !shell.menuOpen {
-                    Dock(runsCount: namedRuns, recording: model.dayRecorder?.recording == true,
+                    Dock(runsCount: namedRuns, recording: isRecording,
                          onMenu: openMenu, onRuns: { model.go(.map()) }, onRecord: { model.go(.record) })
                         .padding(.horizontal, 12).padding(.bottom, 8)
                         .transition(.opacity)
@@ -58,7 +58,7 @@ struct ShellView: View {
             // first-run hints, once, when the mountain is quiet
             HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: frames,
                         ready: hintsAllowed && HintRules.ready(drawn: stage?.drawn == true, quietView: stage.map { !$0.awayFromHome() } ?? false,
-                                                               sheetOpen: shell.menuOpen || langSheet, recording: model.dayRecorder?.recording == true, fromLink: false),
+                                                               sheetOpen: shell.menuOpen || langSheet, recording: isRecording, fromLink: false),
                         again: shell.again)
         }
         .coordinateSpace(name: "shell")
@@ -103,6 +103,15 @@ struct ShellView: View {
         case .days: model.go(.days)
         case .lifts: model.statusSheet = true; model.go(.map())
         }
+    }
+
+    /// The 1.0 build's recorder is an empty stand-in, so the flag exists only with `DAYREC`.
+    private var isRecording: Bool {
+        #if DAYREC
+        model.dayRecorder?.recording == true
+        #else
+        false
+        #endif
     }
 
     private var namedRuns: Int { model.runs?.pistes.filter { $0.named }.count ?? 0 }
