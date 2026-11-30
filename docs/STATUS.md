@@ -318,6 +318,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: Pini approved the iPhone haptics rule (IP3) and asked why the fonts.** Answered: Heebo is alignment with the approved design (cost about 120 KB), the system font is the alternative; his answer unblocks part I1b.
+  He also asked which open questions need the canvas first: the iPhone five (IP1, IP4, IP9 worth viewing) and the four food-screen ones (FM1 to FM4); the rest are general.
 - 30.11.2026: **Content: iPhone parity gate G0.5 done (`726bd87f`).** All 2157 keys complete in he/en/ru/ka; `app.a_delete_more` added, two stale dock keys fixed; iPhone-only wording drafted in `docs/handoff/2026-11-30-ios-parity/content-draft.md`, entered after Pini approves the iPhone boards.
   Gap for part I2: `tools/build-ios-strings.py` skips the ten `poc.*` keys (peak badge, live, painted, hint); the stage needs them (noted in PLAN).
 - 30.11.2026: **Content: iPhone parity gate G0.5 checked (manager request).** All keys exist in four languages with consistent plural and placeholder sets; added `app.a_delete_more` (app wording), repurposed stale `app.sr_dock_village` ("תפריט.") and `app.sr_dock_find` (runs button); iPhone-only wording drafted in `docs/handoff/2026-11-30-ios-parity/content-draft.md`, not entered. `check.py` green.
