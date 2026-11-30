@@ -274,6 +274,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private var loading = false
     /// Where loading is, for the QA screen (DEBUG): the screenshot then says what stalled.
     var onNote: ((String) -> Void)?
+    private var chooseNote = ""
 
     var onChoose: ((String?) -> Void)?
     var onTap: ((CGPoint) -> Void)?
@@ -508,6 +509,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         chosen = key
         guard let key, let s = scene, let line = s.longest(key), let d = data, terrain != nil else {
             let from = dim
+            if let key { chooseNote = ("choose \(key): scene \(scene != nil) line \(scene?.longest(key) != nil) data \(data != nil) terrain \(terrain != nil)") }
             play(ms: 300) { [weak self] ms in self?.dim = from * (1 - Orbit.ease(ms / 300)); self?.reveal = 1 }
             return
         }
@@ -592,7 +594,7 @@ extension LiveStageModel: @preconcurrency MTKViewDelegate {
         }
         metal.draw(view, f, ring: past)
         drawn = metal.ready
-        onNote?(drawn ? "drawn" : "drawn sky only")
+        onNote?((drawn ? "drawn" : "drawn sky only") + (chooseNote.isEmpty ? "" : " " + chooseNote))
     }
 }
 
