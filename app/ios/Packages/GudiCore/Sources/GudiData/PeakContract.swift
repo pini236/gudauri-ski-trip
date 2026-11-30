@@ -10,6 +10,8 @@ import Compression
 /// carries (`radius`, 24), whatever a handoff says.
 public struct PeakContract: Sendable {
     public let radius: Double
+    /// The picture's colours by day and night (`pal`: run colours, case, wire, station, shadow), as "#RRGGBB" strings.
+    public let pal: [String: [String: String]]
     public let views: [View]
 
     public func view(_ id: String) -> View? { views.first { $0.id == id } }
@@ -83,7 +85,7 @@ public struct PeakContract: Sendable {
         let schema = (o["schema"] as? NSNumber)?.intValue ?? 0
         guard schema == 1 else { throw ParseError.schema(schema) }
         guard let radius = (o["radius"] as? NSNumber)?.doubleValue, let vs = o["views"] as? [[String: Any]] else { throw ParseError.unreadable }
-        return PeakContract(radius: radius, views: try vs.map(parseView))
+        return PeakContract(radius: radius, pal: (o["pal"] as? [String: [String: String]]) ?? [:], views: try vs.map(parseView))
     }
 
     private static func num(_ o: [String: Any], _ k: String) throws -> Double {

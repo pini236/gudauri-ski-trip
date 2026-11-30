@@ -1,0 +1,23 @@
+import SwiftUI
+
+/// The screenshots' QA screens that are not part of the app's navigation (DEBUG builds only; Release has none). A part
+/// that needs one adds ONE line to `overlay` below and nothing else in `AppModel` or `GudiApp` (the architect's seam, before
+/// the shell, I3, takes the root). The route is the `-qaRoute` launch argument, `<name>[:<arg>][+flag=value...]`; flags are
+/// read from `UserDefaults` `qa.<flag>` (set by `AppModel`).
+enum QARoutes {
+    #if DEBUG
+    private static var route: String { UserDefaults.standard.string(forKey: "qaRoute") ?? "" }
+    private static var name: String { route.split(separator: "+").first.map(String.init)?.split(separator: ":").first.map(String.init) ?? "" }
+    private static var arg: String { route.split(separator: "+").first.map(String.init)?.split(separator: ":", maxSplits: 1).dropFirst().first.map(String.init) ?? "" }
+
+    @ViewBuilder static func overlay(snow: Color) -> some View {
+        switch name {
+        case "kit": KitSheet().background(snow)
+        case "stage": StageQAScreen(light: arg)
+        default: EmptyView()
+        }
+    }
+    #else
+    @ViewBuilder static func overlay(snow: Color) -> some View { EmptyView() }
+    #endif
+}

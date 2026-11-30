@@ -1,0 +1,11 @@
+# the painted mountain (I2a-1, the picture stage; a QA route only until the shell exists): the seven lights, a chosen run, a zoomed view
+stage-dawn he day 0 stage:dawn
+stage-morning he day 0 stage:morning
+stage-noon he day 0 stage:noon
+stage-after he day 0 stage:after
+stage-sunset he day 0 stage:sunset
+stage-blue he day 0 stage:blue
+stage-night he day 0 stage:night
+stage-night-en en night 0 stage:night
+stage-run he day 0 stage:noon+run=Tatra_2
+stage-zoom he day 0 stage:noon+z=2

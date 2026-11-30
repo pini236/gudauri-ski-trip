@@ -116,8 +116,8 @@ struct RootView: View {
                     .background(ski.colors.snow)
                 }
             }
-            // the component sheet (DEBUG only; the Release build has no sheet): qaRoute "kit"
-            .overlay { if Self.qaKit { KitSheet().background(ski.colors.snow) } }
+            // the DEBUG-only QA screens (the kit sheet, the picture stage): App/QARoutes.swift, one line per route
+            .overlay { QARoutes.overlay(snow: ski.colors.snow) }
             .onChange(of: model.path) { old, new in
                 if new.count > old.count, let r = new.last {
                     if r.isDayRec || r == .skipass { return }
@@ -136,12 +136,6 @@ struct RootView: View {
             .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .accessibility2))
         }
     }
-
-    #if DEBUG
-    private static let qaKit = (UserDefaults.standard.string(forKey: "qaRoute") ?? "").hasPrefix("kit")
-    #else
-    private static let qaKit = false
-    #endif
 
     private var qaTextSize: DynamicTypeSize? {
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
