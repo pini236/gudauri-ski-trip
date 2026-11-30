@@ -483,6 +483,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
         val name = key.substring(2)
         val bmp = if (key[0] == 'f') context.assets.open("redesign/${d.hero.images.getValue(name)}").use { BitmapFactory.decodeStream(it) }
         else BitmapFactory.decodeFile(kobiSet!!.file(name)!!.path)
+        KobiDiag.noteIf(key[0] == 'k', "kobi decode $key ${bmp?.width}x${bmp?.height}")
         bmp!!.also { it.prepareToDraw() }.asImageBitmap()
     }.onFailure { Redesign.fail("picture $key") }.getOrNull()
 
@@ -502,6 +503,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
         if (out != null) return
         val want = PeakLight.pick(d.lights, epoch, DayNight.Mode.AUTO)
         val key = keyFor(to, want.name)
+        KobiDiag.noteIf(to == Face.KOBI, "kobi turn want=${want.name} key=$key have=${kobiSet?.have()}")
         if (key == null) { if (then != null) onNeedLive?.invoke(then); return }
         // the run that was chosen and does not belong to the face we go to is let go (its sheet closes), unless it is the one asked for
         val was = chosen
@@ -628,7 +630,8 @@ internal class PictureStage(private val context: Context, private val scene: Map
                                     zoom: Float, measurer: androidx.compose.ui.text.TextMeasurer, unitM: String, nf: java.text.NumberFormat) {
         val pl = Place(pl0.k, pl0.x + dx, pl0.y); val hv = heroOf(f)
         fun img(k: String?, al: Float) {
-            val im = k?.let { images[it] } ?: return
+            val im = k?.let { images[it] } ?: run { if (f == Face.KOBI) kobiDrawLog("no image key=$k have=${images.keys}"); return }
+            if (f == Face.KOBI) kobiDrawLog("draw key=$k ${im.width}x${im.height} at=${pl.x},${pl.y} k=${pl.k} dst=${(hv.w * pl.k).toInt()}x${(hv.h * pl.k).toInt()} alpha=${al * a} a=$a dx=$dx")
             drawImage(im, dstOffset = IntOffset(pl.x.toInt(), pl.y.toInt()), dstSize = IntSize((hv.w * pl.k).toInt() + 1, (hv.h * pl.k).toInt() + 1), alpha = al * a, filterQuality = FilterQuality.High)
         }
         if (p0 != null && pk != null && fv < 1f) img(pk, 1f)
@@ -641,6 +644,9 @@ internal class PictureStage(private val context: Context, private val scene: Map
         layer(d, hv, pl, quietA * a, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom)
     }
 
+    private var kobiDrawAt = 0L
+    /** at most twice a second, the Kobi face's drawing (the emulator run reads it) */
+    private fun kobiDrawLog(s: String) { val t = System.currentTimeMillis(); if (t - kobiDrawAt > 500) { kobiDrawAt = t; KobiDiag.note("kobi $s") } }
     private var lastDm = 0f
     private var tools: Triple<androidx.compose.ui.text.TextMeasurer, String, java.text.NumberFormat>? = null
 

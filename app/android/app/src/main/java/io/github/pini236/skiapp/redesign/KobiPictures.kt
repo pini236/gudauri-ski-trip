@@ -139,6 +139,7 @@ internal class KobiSet(context: Context, private val v: PeakContract.View) {
 internal object KobiDiag {
     var line by androidx.compose.runtime.mutableStateOf("")
         private set
+    fun noteIf(c: Boolean, s: String) { if (c) note(s) }
     fun note(s: String) {
         Qa.log("redesign $s")
         if (io.github.pini236.skiapp.BuildConfig.TESTER_EXPORT) line = s.take(120)
