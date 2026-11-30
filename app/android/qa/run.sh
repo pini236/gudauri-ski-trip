@@ -162,7 +162,14 @@ seen() { # seen <text> [seconds]: as waitlog, but a miss is no failure (the call
 }
 qa() { # qa <extras...>: one string for the device shell, values with spaces in single quotes
   mark
-  adb shell "am start -W --activity-single-top -n $ACT $*" > /dev/null
+  # adb drops the device for a few seconds now and then (the command is lost and the app never gets it): wait for it
+  # and send the command again, up to three times; any other answer from the app is not retried
+  local k out
+  for k in 1 2 3; do
+    out=$(adb shell "am start -W --activity-single-top -n $ACT $*" 2>&1 > /dev/null)
+    echo "$out" | grep -qE "device offline|not found|no devices|closed" || return 0
+    note "qa: the device was away, sending again ($k)"; timeout 90 adb wait-for-device; sleep 3
+  done
 }
 tap() { adb shell input tap "$1" "$2"; }
 hold() { adb shell input swipe "$1" "$2" "$1" "$2" "$3"; } # hold <x> <y> <ms>
