@@ -111,6 +111,12 @@ struct RootView: View {
                         case .skipass: SkipassScreen(prices: model.prices, tripDays: model.skiDays, today: model.seasonToday(date))
                         case .record, .days, .day, .daySample, .replay, .replaySample: dayRecScreen(r)
                         case .groups(let g): GroupFlow(route: g)
+                        case .stage(let light):
+                            #if DEBUG
+                            StageQAScreen(light: light)
+                            #else
+                            EmptyView()
+                            #endif
                         }
                     }
                     .background(ski.colors.snow)

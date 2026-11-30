@@ -205,6 +205,7 @@ extension Route {
         case .skipass: "home"
         // the ski day's screens are not in the contract's list of screen names: they send no screen_view
         case .record, .days, .day, .daySample, .replay, .replaySample: "home"
+        case .stage: "home"
         }
     }
 

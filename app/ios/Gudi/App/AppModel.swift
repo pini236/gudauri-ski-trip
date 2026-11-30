@@ -23,6 +23,8 @@ enum Route: Hashable {
     case replaySample
     /// The group's own screens: its page, joining, the account (Group/GroupRoute.swift)
     case groups(GroupRoute)
+    /// The painted mountain by itself (I2a-1): reached only by the screenshots' route, DEBUG builds only, until the shell (I3).
+    case stage(String)
 
     /// "map", "map:Tatra 2", "meet", "games", "game:merge", "group", "about", "trip" (the screenshots' launch argument).
     init?(qa: String) {
@@ -42,6 +44,12 @@ enum Route: Hashable {
         case "days": self = .days
         case "daysample": self = .daySample
         case "replaysample": self = .replaySample
+        case "stage":
+            #if DEBUG
+            guard let arg else { return nil }; self = .stage(arg)
+            #else
+            return nil
+            #endif
         case "grp": guard let r = arg.flatMap(GroupRoute.init(qa:)) else { return nil }; self = .groups(r)
         default: return nil
         }

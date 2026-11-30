@@ -1,0 +1,72 @@
+import XCTest
+@testable import GudiData
+@testable import GudiDomain
+
+/// The picture stage's rules against `tools/fixtures/stage-geo.json`, and the painted data's palettes (A-010, A-015, A-019).
+final class StageGeoTests: XCTestCase {
+    static let repo = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+    static func read(_ p: String) throws -> Data { try Data(contentsOf: repo.appendingPathComponent(p)) }
+    func fixture() throws -> [String: Any] { try JSONSerialization.jsonObject(with: Self.read("tools/fixtures/stage-geo.json")) as! [String: Any] }
+
+    func testFit() throws {
+        let f = try fixture(), pic = f["picture"] as! [String: Double]
+        for c in f["fit"] as! [[String: Any]] {
+            let s = c["screen"] as! [Double]
+            XCTAssertEqual(StageGeo.fit(w: s[0], h: s[1], pictureW: pic["w"]!, pictureH: pic["h"]!), c["k"] as! Double, accuracy: 1e-9)
+        }
+    }
+
+    func testFreeViewKeepsThePictureCoveringTheScreen() throws {
+        let f = try fixture(), pic = f["picture"] as! [String: Double]
+        for c in f["free"] as! [[String: Any]] {
+            let s = c["screen"] as! [Double], ce = c["c"] as! [Double], want = c["place"] as! [Double]
+            let p = StageGeo.free(w: s[0], h: s[1], pictureW: pic["w"]!, pictureH: pic["h"]!, z: c["z"] as! Double, cx: ce[0], cy: ce[1])
+            XCTAssertEqual(p.k, want[0], accuracy: 1e-9); XCTAssertEqual(p.x, want[1], accuracy: 1e-9); XCTAssertEqual(p.y, want[2], accuracy: 1e-9)
+        }
+    }
+
+    func testLineScale() throws {
+        for c in try fixture()["line_scale"] as! [[String: Double]] { XCTAssertEqual(StageGeo.lineScale(c["z"]!), c["s"]!, accuracy: 1e-4) }
+        // positions grow with z, widths by z^0.62: width on the screen = z * z^-0.38
+        XCTAssertEqual(2 * StageGeo.lineScale(2), pow(2, 0.62), accuracy: 1e-9)
+    }
+
+    func testNamesNeverOnOneAnother() {
+        let a = StageGeo.Box(l: 0, t: 0, r: 10, b: 10)
+        XCTAssertTrue(StageGeo.clashes(.init(l: 9, t: 9, r: 20, b: 20), [a]))
+        XCTAssertFalse(StageGeo.clashes(.init(l: 10, t: 0, r: 20, b: 10), [a]))
+    }
+
+    /// The palette is Android's: `peak-poc.json` "pal" is the one place both platforms' values come from.
+    func testPaletteIsAndroids() throws {
+        let o = try JSONSerialization.jsonObject(with: Self.read("app/android/app/src/main/assets/redesign/peak-poc.json")) as! [String: Any]
+        let pal = o["pal"] as! [String: [String: String]]
+        func rgb(_ h: String) -> StagePalette.RGB { StagePalette.RGB(hex: UInt32(h.dropFirst(), radix: 16)!) }
+        for (k, set) in [("day", StagePalette.day), ("night", StagePalette.night)] {
+            let p = pal[k]!
+            XCTAssertEqual(set.green, rgb(p["green"]!)); XCTAssertEqual(set.blue, rgb(p["blue"]!)); XCTAssertEqual(set.red, rgb(p["red"]!))
+            XCTAssertEqual(set.black, rgb(p["black"]!)); XCTAssertEqual(set.casing, rgb(p["case"]!)); XCTAssertEqual(set.wire, rgb(p["wire"]!))
+            XCTAssertEqual(set.shadow, rgb(p["sh"]!)); XCTAssertEqual(set.station, rgb(p["st"]!))
+        }
+        XCTAssertEqual(StagePalette.day.run("black"), StagePalette.day.black); XCTAssertEqual(StagePalette.day.run("nonsense"), StagePalette.day.black)
+        XCTAssertEqual(StagePalette.caseWidth(zr: 1), 4.6, accuracy: 1e-9); XCTAssertEqual(StagePalette.lineWidth(named: false, zr: 2), 3, accuracy: 1e-9)
+    }
+
+    #if canImport(Compression)
+    func testTheFrontViewHasItsRunsAndLifts() throws {
+        let c = try PeakContract.parse(Self.read("site/data/peak.json"))
+        XCTAssertEqual(c.view("front")!.runs.count, 33)
+        XCTAssertGreaterThan(c.view("front")!.lifts.count, 5)
+    }
+
+    func testTapUsesTheContractsRadiusInScreenPoints() throws {
+        let c = try PeakContract.parse(Self.read("site/data/peak.json")), v = c.view("front")!
+        let r = v.runs.first { $0.named && $0.lines.first.map { $0.count >= 4 } == true }!, l = r.lines[0]
+        let place = PicturePlace(k: 1.1, x: 0, y: 0)
+        let sx = l[0] * 1.1, sy = l[1] * 1.1
+        XCTAssertNotNil(StageGeo.pick(v, radius: c.radius, place: place, sx: sx, sy: sy))
+        XCTAssertNil(StageGeo.pick(v, radius: c.radius, place: place, sx: -500, sy: -500))
+    }
+    #endif
+}
