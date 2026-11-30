@@ -9,6 +9,7 @@ public struct TerrainMesh: Sendable {
     public static let stride = 10
     public let vertices: [Float]
     public let indices: [UInt32]
+    public init(vertices: [Float], indices: [UInt32]) { self.vertices = vertices; self.indices = indices }
 
     public static func build(_ t: Terrain) -> TerrainMesh {
         let nx = t.nx, ny = t.ny
