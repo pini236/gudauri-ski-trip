@@ -1,0 +1,28 @@
+import SwiftUI
+import GudiDomain
+
+/// What the shell remembers while it is on the screen: the menu, the hints, the far card. The hint progress is kept on the
+/// phone only (`UserDefaults`), nothing is measured (A-102).
+@MainActor
+@Observable
+final class ShellState {
+    var menuOpen = false
+    /// The far card's place while it shows (from "where am I" found outside the model).
+    var far: FarSeen?
+    /// Bumped by Settings' "show the hints again".
+    var again = 0
+
+    struct FarSeen: Equatable { let lat: Double, lon: Double; let at: Date }
+
+    nonisolated static func next(_ key: String) -> Int { UserDefaults.standard.object(forKey: key) as? Int ?? 0 }
+    nonisolated static func setNext(_ key: String, _ n: Int) { UserDefaults.standard.set(n, forKey: key) }
+
+    /// Both sequences forgotten (Settings row, A-077); the shell restarts the mountain's after Settings closes.
+    nonisolated static func clearHints() {
+        UserDefaults.standard.removeObject(forKey: HintRules.mountainKey)
+        UserDefaults.standard.removeObject(forKey: HintRules.menuKey)
+        NotificationCenter.default.post(name: .hintsAgain, object: nil)
+    }
+}
+
+extension Notification.Name { static let hintsAgain = Notification.Name("gudi.hintsAgain") }

@@ -76,6 +76,11 @@ struct RootView: View {
             let _ = Telemetry.shared.set(lang: lang.rawValue, langSource: langRaw.isEmpty ? "auto" : "manual", theme: mode.rawValue)
             let ski = Ski(colors: SkiColors(p: frame.dark ? .night : .day), type: SkiType(lang: lang))
             NavigationStack(path: $model.path) {
+                Group {
+                if ShellFlag.on {
+                    // the mountain-first shell (I3), behind its flag until Pini sees it on his iPhone
+                    ShellView(model: model, date: date, lang: lang, mode: mode, onLang: { setLang($0, lang) }).gudiColors(night: frame.dark)
+                } else {
                 HomeView(recording: model.dayRecorder != nil, frame: frame, mode: mode, trip: model.trip, now: LocalMoment.now(date), status: model.status, weather: model.weather(date),
                          opening: model.opening(date), lateOpen: model.lateOpen(date), skipass: model.skipassEntry(date),
                          onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
@@ -95,6 +100,8 @@ struct RootView: View {
                 }
                 // home is the sky, the boarding pass and the sign post, drawn at fixed sizes
                 .fixedType()
+                }
+                }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { r in
                     Group {
@@ -150,7 +157,8 @@ struct RootView: View {
 
     private func aboutScreen(_ mode: DayNight.Mode, _ lang: Lang) -> some View {
         AboutScreen(mode: mode, onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
-                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() })
+                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() },
+                    onHintsAgain: ShellFlag.on ? { model.path = []; ShellState.clearHints() } : nil)
     }
 
     private func setLang(_ l: Lang?, _ previous: Lang) {
