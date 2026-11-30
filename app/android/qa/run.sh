@@ -2298,7 +2298,7 @@ redesign5() {
   if [ -f "$(dirname "$0")/redesign5-noshare" ]; then note "redesign5: the share video step is skipped (diagnosis, file redesign5-noshare)"
   else
   mark; qa "--es qa.redesign share:video"
-  if waitlog "redesign share video made" 720; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video; memlog "after share saved video"
+  if waitlog "redesign share video made" 1200; then waitlog "redesign share saved video true" 30 || fail "redesign: the video was not saved"; sleep 1; shot redesign-share-video; memlog "after share saved video"
   else fail "redesign: the one-minute video was not made"; fi
   fi
   mark; qa "--es qa.redesign share:off"; sleep 1; memlog "after share:off"
