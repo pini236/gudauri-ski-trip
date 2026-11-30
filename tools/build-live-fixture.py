@@ -54,7 +54,7 @@ out = {
                      {"to": {"dist": 5000}, "dist": 5000, "centre_kept": False},
                      {"to": {"tx": 9600, "dist": 2000, "yaw": 0.4}, "dist": 2000, "centre_kept": True, "yaw": 0.4},
                      {"to": {"tx": 1000, "tz": -800}, "dist": 3000, "centre_kept": False}]},
-  "kobi_side": [{"yaw_deg": d, "on": o} for d, o in [(0, False), (90, False), (119, False), (120, True), (150, True), (180, True), (-180, True), (-121, True), (-119, False), (240, True), (359, False)]],
+  "kobi_side": [{"yaw_deg": d, "on": o} for d, o in [(0, False), (90, False), (119.5, False), (120.5, True), (150, True), (180, True), (-180, True), (-121, True), (-119, False), (240, True), (359, False)]],
   "side": [{"here": 0.5, "front": 0.1, "kobi": 0.9, "side": "keep"}, {"here": 0.49, "front": 0.2, "kobi": 0.7, "side": "kobi"},
            {"here": 0.1, "front": 0.7, "kobi": 0.7, "side": "front"}, {"here": 0.0, "front": 0.3, "kobi": 0.2, "side": "front"}],
   "turn_end_yaw_deg": [{"to_kobi": True, "from_deg": 10, "end": 180}, {"to_kobi": True, "from_deg": -10, "end": -180}, {"to_kobi": False, "from_deg": 170, "end": 0}],
