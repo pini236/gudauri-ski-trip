@@ -40,6 +40,14 @@ Games are **out** of this plan (decision 91 item 23, after the App Store upload)
 
 G0 first (architect, boards and Pini answers can run in parallel with the docs fix). Then I1, I2 in sequence; I3 after I2; **I4, I5, I6, I8 can run in parallel after I3** (different folders, the manager registers each area in the STATUS table); I7 when Pini approves; I9 after I8; I10 after all screens; I11 last. Design reviewer checks every part (`design/redesign/REVIEW.md`).
 
+## Merge gate for iOS parts (architect, 30.11.2026, Mac pool saturated)
+
+- A branch push or PR runs Linux GudiCore tests plus a compile-only Mac build; the full app tests and screenshots run on `main` and on a manual run: `gh workflow run ios.yml -f shots=<list names> --ref <branch>`.
+- An iOS part merges only after a manual run on its branch head is green with the app tests and that part's shot lists (plus `core`); the run id goes in the merge note.
+- Rules-only parts (R1, R2 pattern) need Linux GudiCore plus the compile-only Mac build (architect, 30.11); no `shots=` run.
+- **Batched design review (Pini, 30.11.2026):** screenshots for the designer are not run on every change. About once per three merged UI parts, or at each stage boundary (I2, I3, ...), one focused manual run (`shots=` only the lists of the screens changed since the last batch) feeds one design-reviewer look. Architect (30.11, `1da902a1`): each UI part still needs its own small `shots=` run (app tests + that part's lists) green on its head before merge, as a crash and layout smoke check, not a design review; the design-reviewer look is batched and always happens before any TestFlight build reaches Pini.
+- A red `main` iOS run is fixed before the next iOS merge. The pre-store full run is unchanged.
+
 ## Risks
 
 - Android is not phone-tested either (hints, run card, story, Kobi side P.17b still open): the iPhone targets the designed behaviour, not Android's current quirks. Treat the Metal live port as higher risk than its sizes suggest.
@@ -52,3 +60,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 30.11.2026 16:00: preparation 1 + I1a merged 0.5 + I1b built 0.75 + I2a-1 built 0.25 = 2.5 units = **13%** (an earlier rough estimate said about 15%). The manager recomputes it at every merge and shows it in the Hebrew update and on the progress page (private artifact, `docs/STATUS.md` log).
 30.11.2026 16:05: I1b merged (I1 complete, 2.0) + preparation 1 + I2a-1 built 0.25 = 3.25 units = **17%**.
 30.11.2026 16:40: R2 merged 0.5 + R1 built 0.25 added: 4.0 units = **21%**.
+30.11.2026 16:45: R1 merged (0.5, was 0.25 built): 4.25 units = **22%**.
