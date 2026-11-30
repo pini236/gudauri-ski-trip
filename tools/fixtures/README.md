@@ -25,3 +25,4 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `trip-colours.json` | the trip's colours and which days are the trip | `DayListTest`; `TripColoursTests` |
 | `records.json` | records against yourself matched to saved days | `RecordsTest`; `RecordsTests` |
 | `story-rules.json` | day story player, share buttons, card size | `StoryRulesTest`, `ShareCardSizeTest`; `StoryRulesTests` |
+| `live-rules.json` | live stage: light by sun altitude (seven keys), camera limits, Kobi side sign, side choice, the picture/live swap, texture budget (written by `tools/build-live-fixture.py`) | `LiveRulesFixtureTest` (Android); `LiveRulesTests` (iOS) |
