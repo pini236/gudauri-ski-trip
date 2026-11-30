@@ -324,6 +324,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Architect: iPhone adaptation items approved with conditions (after Pini's yes).** Lock-screen "סיום" via `LiveActivityIntent` on the same stop path; SKIPASS via `SKStoreProductViewController` (no queries scheme); Photos add-only without metadata, label and policy unchanged; sheet camera as the food decision plus background interaction at peek and half. No code changed.
 - 30.11.2026: **Designer (Opus): iPhone adaptation boards in the canvas (v103, page `iphone`, `IP00`-`IP9`), waiting for Pini (six yes/no questions).** Sheets, gestures, haptics, lock screen and island, Dynamic Type, system controls, links, safe areas, run profile; only where iOS differs.
   Handoff `design/handoff/2026-11-30-ios-adaptation/` (nine parts); architect: stop App Intent, StoreKit sheet, Photos add-only; new strings to content. Not checked on an iPhone.
 - 30.11.2026: **Manager: weekly archive (82 KB to 56 KB).** Moved to `docs/STATUS-ARCHIVE.md`: the log lines of 27.11 to 29.11, the P items built on 27.11 (one index line stays), and the headers of closed Open-now groups. Open and partial items are unchanged.
