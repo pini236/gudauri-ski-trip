@@ -21,3 +21,11 @@ Design reviewer, 30.11.2026. Branch `claude/android-food-map` @ `7655da3f`, andr
 ## Verdict
 
 **NO-GO** until F1 is shown fixed (or shown to be timing), and one shot of the "+ מפגש" pill as a group member.
+
+## Re-look, `6b565f5a` (run 46448070275, `redesign3`, shots 03, 06, 07), 30.11.2026
+
+**F1 fixed. GO.** The "בכפר" tab now shows the village picture under the peek sheet: roads, lifts, buildings, the 16 pins on their buildings; no pin cut at either edge or left under the sheet (03). Mountain tab, half sheet and place card unchanged and fine (04, 06, 07).
+
+- **The ~1.5x scale (builder's question):** acceptable as is. The buildings and pins stay sharp enough to read; only the snow below the village is soft, and a band above the sheet would waste the free space the design asked for.
+- **Nit, not new:** the picture's own baked names (Georgian building names, "Gondola Tickets") sit next to the pins without a frame and touch them. They come from the village picture (seen in the 25.11 review), not from this change. For the designer's list.
+- **Not verified:** the "+ מפגש" pill as a group member (unit test only; one shot in the next QA run is enough, not a hold), night, English, large text.
