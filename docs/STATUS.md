@@ -303,6 +303,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: `android` run 46459513252 on `main` (`de7e6920`, manual) green: food map, peak.json drawing details and I1b together; a new preview build is published.** iOS I1b simulator run 46456580470 also green. Linux GudiCore merged by DevOps (`d0c401d7`); the Mac pool is saturated (probe pending).
 - 30.11.2026: **Manager: iPhone rules R2 (keep, day title, hints, my days, records, story) merged to `main`; R1 built, waiting in the Mac queue.** iPhone implementation **21%** (R2 merged 0.5, R1 built 0.25).
 - 30.11.2026: **Manager: Pini decided to delete the old Android design only after Google approves 0.1.1141 (ROADMAP small items).** Store build shows only the redesign; old screens are debug-only fallbacks. iPhone rules R1 built on `claude/ios-rules-r1`, waiting in the Mac queue (18%).
 - 30.11.2026: **Manager: iPhone I1b (fonts, Dynamic Type, tokens, kit, haptics) and the peak.json drawing details merged to `main`; design reviewer GO.** iPhone implementation **17%** (formula in PLAN.md). Next: I2a-1 rebase and merge, R1/R2 rules ports running, I2a-2 after.
