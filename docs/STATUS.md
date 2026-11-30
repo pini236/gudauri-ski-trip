@@ -301,6 +301,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Design reviewer: iPhone I1b foundations (`claude/ios-i1b` @ `87f1b60f`, run 46448859733): GO (`design/redesign/review-ios-i1b.md`).** Fonts render in all four scripts, tokens equal Android (tested), kit fine in day and night; the 120 pt number wrap at AX2 is the known fix. No code changed.
 - 30.11.2026: **Architect: iOS I11 pipeline prep approved (`claude/ci-ios-release-prep`).** Variant `release` (1.2.0+, both location keys, no tester export) fails safe until the split is retired; manual-only until then; App Store actions stay Pini's. No code changed.
 - 30.11.2026: **Architect: iOS CI speed (DevOps) approved with conditions.** GudiCore tests in a pinned `swift:6.0.x` container (Mac core stays on `main`), a `shots` input (default all), push never cancels a manual run, cache keyed on Xcode + `project.yml` + `Package.resolved` with no cache in signed builds; no paid runners. No code changed.
 - 30.11.2026: **Design reviewer: food screen re-look (`6b565f5a`, run 46448070275): GO.** The village tab shows the village picture with the 16 pins, no cut pins; the 1.5x scale is acceptable. Nit for the designer: the picture's baked names touch the pins. "+ meetup" pill still not shot (one shot in the next QA run). No code changed.
