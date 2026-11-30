@@ -79,9 +79,11 @@ final class PictureStageModel: MountainStage {
     private var lastPan = CGSize.zero
     private var lastPinch = 1.0
     // the selection moment
-    private var marksFar: RunMarks?, marksNear: RunMarks?
+    private var marksFar: RunMarks?
+    private var marksNear: RunMarks?
     private var momentMs = 0.0
-    private var again = false, closeHeld = false
+    private var again = false
+    private var closeHeld = false
     private var leave = 1.0
     private var momentTask: Task<Void, Never>?
     private var ringTask: Task<Void, Never>?
