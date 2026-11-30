@@ -62,3 +62,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 30.11.2026 16:40: R2 merged 0.5 + R1 built 0.25 added: 4.0 units = **21%**.
 30.11.2026 16:45: R1 merged (0.5, was 0.25 built): 4.25 units = **22%**.
 30.11.2026 17:35: I2a-1 merged (0.5, was 0.25 built): 4.5 units = **24%**.
+30.11.2026 19:40: I3 shell merged behind the debug flag (credited 1.5 of 2: the compass and mode hint, food and days tiles and the Dynamic Island wait for I2b, I7 and I8): 6.0 units = **32%**.
