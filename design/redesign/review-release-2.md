@@ -41,3 +41,22 @@ Design reviewer, 30.11.2026, at the manager's request (STATUS P.14). Read only, 
 ## Verdict
 
 **NO-GO** for `fbdcc72d` as is, because of X1 to X4. All four are layout fixes with no design decision. **GO** once they are fixed on one commit and re-shot (r4 32/44/45, r3 78, storesmoke 05), with the story screen shot once.
+
+## Re-check on the store candidate, main `2cb16770` (build 1110), 30.11.2026
+
+Evidence: run 46403038363 (`17caf550`) parts `redesign4` and `storesmoke`; run 46414203127 (`6158da30`) parts `redesign3`, `redesign5`, `core`. App code identical to 1110 per the manager.
+
+| # | Result | Shots |
+|---|---|---|
+| X1 top pill, large text | **Fixed.** The pill grows; title, subtitle and date are readable. | r4 33, 41, 45 |
+| X2 top pill, English | **Fixed.** "days to opening · Lifts start on 20 Dec". | r3 79; r5 04; core 06 (release build) |
+| X3 my days, large text | **Fixed.** 11,090 in full; totals in two rows. | r4 46 |
+| X4 X over the day title | **Fixed.** "היום שלי" is whole. | storesmoke 05; r4 16, 17 |
+| X5 share video card | **Fixed.** Title, four numbers and date line inside the card. | r5 06 |
+| **X6 (new)** day top bar | **Blocker.** The fix moved the title, and now the "יום על ההר · דוגמה" tag covers the start of the date: "1.2026" instead of "30.11.2026". In the STORE build after every recording, day and night. | storesmoke 05; r4 16, 17 |
+
+**X6 fix:** let the title end in "…" before the tag (weight on the title, the tag keeps its width), or drop the year from the date. One line; re-shoot storesmoke 05.
+
+**Not verified:** the story screen (still no shot); ru and ka top pill (`store,lang` not in this evidence); a real phone.
+
+**Verdict for 1110: NO-GO on X6 only.** GO once X6 is fixed and storesmoke 05 is re-shot. If Pini accepts the hidden date for this upload, nothing else blocks.

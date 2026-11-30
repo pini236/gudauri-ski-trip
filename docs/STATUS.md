@@ -318,6 +318,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Design reviewer: re-check of build 1110 (main `2cb16770`, `review-release-2.md`).** X1 to X5 fixed (top pill in large text and English, my days 11,090, X over the day title, share card). New blocker X6: in the day top bar the sample-day tag now covers the date ("1.2026"), store build, after every recording. NO-GO on X6 only; story screen and ru/ka pill not verified. No code changed.
 - 30.11.2026: **Manager: Pini asked to see the iPhone font choice before deciding** (new design font vs the iPhone system font, side by side, on a new-design screen). A Sonnet builder renders both in the iOS simulator on a throwaway branch (`claude/ios-fontlab`, never merged); images go to Pini; his answer unblocks I1b.
 - 30.11.2026: **Manager: Pini approved the iPhone haptics rule (IP3) and asked why the fonts.** Answered: Heebo is alignment with the approved design (cost about 120 KB), the system font is the alternative; his answer unblocks part I1b.
   He also asked which open questions need the canvas first: the iPhone five (IP1, IP4, IP9 worth viewing) and the four food-screen ones (FM1 to FM4); the rest are general.
