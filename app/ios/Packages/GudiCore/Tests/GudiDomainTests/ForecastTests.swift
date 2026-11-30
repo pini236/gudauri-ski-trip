@@ -19,6 +19,21 @@ final class ForecastTests: XCTestCase {
         return Forecast.Now(temp: i("temp"), wind: i("wind"), gust: i("gust"), dir: i("dir"), snow24: i("snow24"))
     }
 
+    func testTheWeatherCodeIsOptionalAndReadPerHour() throws {
+        // the shared answer carries no code: nil, never a guess
+        XCTAssertNil(f.code("village", at: "2027-01-12T11:00"))
+        var answer = fixture["answer"] as! [String: Any]
+        var pts = answer["points"] as! [[String: Any]]
+        let i = pts.firstIndex { $0["id"] as? String == "village" }!
+        var hourly = pts[i]["hourly"] as! [String: Any]
+        let n = (hourly["time"] as! [Any]).count
+        hourly["code"] = [Int](repeating: 73, count: n)
+        pts[i]["hourly"] = hourly
+        answer["points"] = pts
+        let g = try XCTUnwrap(Forecast.parse(JSONSerialization.data(withJSONObject: answer)))
+        XCTAssertEqual(g.code("village", at: (hourly["time"] as! [String])[0]), 73)
+    }
+
     func testFreshStaleAndNoneByAge() {
         for c in cases["state"] as! [[String: Any]] {
             let at = Forecast.millis(local: c["now"] as! String)!

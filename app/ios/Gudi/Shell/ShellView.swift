@@ -1,4 +1,5 @@
 import SwiftUI
+import Metal
 import GudiData
 import GudiDomain
 
@@ -12,7 +13,19 @@ struct ShellView: View {
     let mode: DayNight.Mode
     let onLang: (Lang?) -> Void
     @State private var shell = ShellState()
-    @State private var stage: PictureStageModel?
+    /// The one path the picture and the live model swap by (A-037): never both on the GPU.
+    @StateObject private var swapper = StageSwapper()
+    @State private var contract: PeakContract?
+    @State private var stageReady = false
+    @State private var screen: CGSize = .zero
+    /// What the poll below reads from the stage (it is not observable: the live model draws on its own).
+    @State private var away = false
+    @State private var north = 0.0
+    @State private var drawn = false
+    @State private var onKobi = false
+    /// The user's choice (the switch in the button column); a moment of the live model (`shell.temp`) does not change it.
+    @AppStorage("stage.live") private var liveChosen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var frames: [String: CGRect] = [:]
     @State private var langSheet = false
     @State private var where_: WhereAmI?
@@ -27,8 +40,16 @@ struct ShellView: View {
     var body: some View {
         ZStack {
             // the mountain, always filling the screen under every sheet
-            Group {
-                if let s = stage { PictureStageView(model: s) } else { g.surf.ignoresSafeArea() }
+            ZStack {
+                g.surf.ignoresSafeArea()
+                if swapper.kind == .live, let m = swapper.live { LiveStageView(model: m).ignoresSafeArea() }
+                else if swapper.kind == .picture, let p = swapper.picture { PictureStageView(model: p) }
+                // the leaving stage's last frame, over the coming one until it has drawn (StageSwapper)
+                if let snap = swapper.snapshot {
+                    Image(decorative: snap, scale: 1).resizable().scaledToFill()
+                        .frame(width: max(screen.width, 1), height: max(screen.height, 1)).clipped()
+                        .opacity(swapper.snapshotOpacity).ignoresSafeArea().allowsHitTesting(false)
+                }
             }
             .accessibilityHidden(shell.menuOpen)
 
@@ -54,37 +75,50 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
                 }
-                Spacer(minLength: 0)
-                if !shell.menuOpen {
-                    Dock(runsCount: namedRuns, recording: isRecording,
-                         onMenu: openMenu, onRuns: { model.go(.map()) }, onRecord: { model.go(.record) })
-                        .padding(.horizontal, 12).padding(.bottom, 8)
-                        .transition(.opacity)
+                if shell.temp != nil, swapper.kind == .live {
+                    HStack { Spacer(minLength: 0); TempTag() }
+                        .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
             }
+            .frame(maxHeight: .infinity, alignment: .top)
             .animation(.easeInOut(duration: 0.2), value: shell.far)
-            .accessibilityHidden(false)
+            // VoiceOver reads the pill and the cards first, then the buttons, then the dock (the hint, when up, before all)
+            .accessibilityElement(children: .contain)
+            .accessibilitySortPriority(5)
 
             // the dot: only inside the model, never a marker stuck to the rim (A-064)
-            if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside, let st = stage, let p = st.toScreen(x: x, y: y, up: 0) {
+            if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside, let st = swapper.stage, let p = st.toScreen(x: x, y: y, up: 0) {
                 Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
                     .overlay(Circle().stroke(.white, lineWidth: 3))
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
             if !shell.menuOpen {
-                MapColumn(locateOn: where_?.on == true) { where_?.toggle(); Fx.shared.tick() }
+                MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
+                          away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
+                          photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
+                          kobiBack: swapper.kind == .picture && onKobi, onKobiBack: { Fx.shared.tick(0.3); swapper.stage?.backToFront() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(.trailing, 12).padding(.bottom, 84)
+                    .accessibilityElement(children: .contain)
+                    .accessibilitySortPriority(4)
+                Dock(runsCount: namedRuns, recording: isRecording,
+                     onMenu: openMenu, onRuns: { model.go(.map()) }, onRecord: { model.go(.record) })
+                    .padding(.horizontal, 12).padding(.bottom, 8)
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+                    .accessibilitySortPriority(3)
             }
 
             // first-run hints, once, when the mountain is quiet
             HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: runSpot.map { frames.merging(["run": $0]) { $1 } } ?? frames,
-                        ready: hintsAllowed && HintRules.ready(drawn: stage?.drawn == true, quietView: stage.map { !$0.awayFromHome() } ?? false,
+                        ready: hintsAllowed && HintRules.ready(drawn: drawn, quietView: swapper.stage != nil && !away,
                                                                sheetOpen: shell.menuOpen || langSheet, recording: isRecording, fromLink: false),
                         again: shell.again)
+                .accessibilitySortPriority(6)
         }
         .coordinateSpace(name: "shell")
+        .background(GeometryReader { geo in Color.clear.onChange(of: geo.size, initial: true) { _, sz in screen = sz } }.ignoresSafeArea())
         .onPreferenceChange(HintFramesKey.self) { frames = $0 }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $shell.menuOpen) {
@@ -110,7 +144,13 @@ struct ShellView: View {
         }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
         .onChange(of: shell.menuOpen) { _, open in if open { Task { groups = await GroupService.shared.myGroups().byStart() } } }
-        .onChange(of: stage?.drawn == true) { _, d in if d { runSpot = hintRunSpot() } }
+        .onChange(of: drawn) { _, d in if d { runSpot = hintRunSpot() } }
+        .task(id: StageKey(shows: shows, ready: stageReady)) {
+            guard stageReady else { return }
+            await swapper.show(shows, reducedMotion: reduceMotion)
+        }
+        .task(id: stageReady) { if stageReady { await pollStage() } }
+        .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         .task { await load() }
         .task { await qaStart() }
     }
@@ -129,13 +169,50 @@ struct ShellView: View {
 
     /// Hint 1 (A-068): a named blue run near the centre of the screen; none on the screen: the step is skipped.
     private func hintRunSpot() -> CGRect? {
-        guard let st = stage, st.size.width > 0 else { return nil }
-        let c = CGPoint(x: st.size.width / 2, y: st.size.height / 2)
+        guard let st = swapper.stage, screen.width > 0 else { return nil }
+        let c = CGPoint(x: screen.width / 2, y: screen.height / 2)
         let near = (model.runs?.pistes ?? []).filter { $0.color == "blue" && $0.named }.compactMap { p -> (CGPoint, Double)? in
-            guard let pt = st.spotOf(key: p.key), pt.x > 40, pt.x < st.size.width - 40, pt.y > 140, pt.y < st.size.height - 160 else { return nil }
+            guard let pt = st.spotOf(key: p.key), pt.x > 40, pt.x < screen.width - 40, pt.y > 140, pt.y < screen.height - 160 else { return nil }
             return (pt, hypot(pt.x - c.x, pt.y - c.y))
         }.min { $0.1 < $1.1 }
         return near.map { CGRect(x: $0.0.x - 22, y: $0.0.y - 22, width: 44, height: 44) }
+    }
+
+    private struct StageKey: Hashable { let shows: StageSwap.Kind, ready: Bool }
+
+    /// The live model can run here (Metal); without it the picture is the only stage and the switch is not drawn.
+    private var canLive: Bool { MTLCreateSystemDefaultDevice() != nil }
+
+    /// The stage under the layers: the user's choice, or the live model for a moment (the Kobi side).
+    private var shows: StageSwap.Kind { StageSwap.shows(chosenLive: liveChosen, temp: shell.temp != nil, metal: canLive) }
+
+    /// The switch: a cell is the user's choice, kept on the phone; a moment of the live model is over.
+    private func choosePhoto(_ photo: Bool) {
+        Fx.shared.tick(0.3)
+        shell.temp = nil
+        liveChosen = !photo
+    }
+
+    /// What the layers above ask of the stage and the stage cannot say by itself: the compass, the first drawing, the Kobi side. The
+    /// end of a moment of the live model (Android: 400 ms after the Kobi side is left with no run chosen).
+    private func pollStage() async {
+        var leftAt: Date?
+        while !Task.isCancelled {
+            if let st = swapper.stage {
+                let a = st.awayFromHome()
+                if a != away { away = a }
+                if a { let n = st.northDeg(); if abs(n - north) > 0.5 { north = n } }
+                let d = st.drawn
+                if d != drawn { drawn = d }
+                let k = st.onKobiSide()
+                if k != onKobi { onKobi = k }
+                if shell.temp == "kobi", swapper.kind == .live, d, !k, !a {
+                    if leftAt == nil { leftAt = Date() }
+                    if Date().timeIntervalSince(leftAt!) > 0.4 { shell.temp = nil; leftAt = nil }
+                } else { leftAt = nil }
+            } else if drawn { drawn = false }
+            try? await Task.sleep(for: .milliseconds(120))
+        }
     }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
@@ -177,8 +254,8 @@ struct ShellView: View {
         guard let f = w.usable, let n = f.now("village", at: w.local) else { return nil }
         let hour = Int(w.local.prefix(2)) ?? 12
         let pre = lifts.kind == .count || lifts.kind == .late || lifts.kind == .noData && model.season != nil
-        // the forecast carries no weather code yet: a missing code reads as clear by day (TopPill.cond)
-        return TopPill.weather(temp: n.temp, gust: n.gust, snow24: n.snow24, code: nil, hour: hour, preSeason: pre, snowAhead: nil)
+        // an answer without the WMO code reads as clear by day (TopPill.cond)
+        return TopPill.weather(temp: n.temp, gust: n.gust, snow24: n.snow24, code: f.code("village", at: w.local), hour: hour, preSeason: pre, snowAhead: nil)
     }
 
     private var compactWeather: Bool { TopPill.compactWeather(fontScale: dts.isAccessibilitySize ? 1.4 : 1, liftsChars: TopPill.liftsChars(lifts)) }
@@ -221,19 +298,50 @@ struct ShellView: View {
             let t = await Task.detached { (try? Data(contentsOf: url)).flatMap { try? Terrain.parse($0) } }.value
             if let t { where_ = WhereAmI(runs: runs, terrain: t) }
         }
-        guard stage == nil, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
+        guard !stageReady, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
               let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
+        contract = c
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
-        stage = PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: UserDefaults.standard.string(forKey: "qa.light"))
+        let light = UserDefaults.standard.string(forKey: "qa.light")
+        let mode = self.mode
+        swapper.makePicture = { PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light) }
+        let app = model
+        swapper.makeLive = {
+            guard let m = LiveStageModel.make() else { return nil }
+            m.pal = StagePalette.read(c.pal)
+            await m.load(terrainURL: app.terrainURL, runs: app.runs)
+            // the screenshots pin the light (a noon in January); a real run follows the clock
+            m.setTime(Self.qaLive ? 1_799_733_600_000 : Int64(Date().timeIntervalSince1970 * 1000))
+            return m
+        }
+        swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
+        #if DEBUG
+        // the shots start from the picture (a choice kept from an earlier shot must not leak into the next)
+        if ShellFlag.qa.name == "shell" { liveChosen = Self.qaLive }
+        #endif
+        stageReady = true
     }
 
-    /// The screenshots' states (DEBUG only): `shell:menu`, `shell:far`, `shell:hint`.
+    private static var qaLive: Bool {
+        #if DEBUG
+        ShellFlag.qa.arg == "live"
+        #else
+        false
+        #endif
+    }
+
+    /// The screenshots' states (DEBUG only): `shell:menu`, `shell:far`, `shell:hint`, `shell:away` (the view moved: the compass),
+    /// `shell:live` (the live model chosen), `shell:temp` (the live model for a moment, on the Kobi side).
     private func qaStart() async {
         #if DEBUG
         try? await Task.sleep(for: .milliseconds(600))
         switch ShellFlag.qa.arg {
         case "menu": shell.menuOpen = true
         case "far": shell.far = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
+        case "away":
+            for _ in 0..<100 where swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            if let p = swapper.picture { p.pinch(1.6, at: CGPoint(x: screen.width / 2, y: screen.height / 2)); p.endPinch() }
+        case "temp": shell.temp = "kobi"
         default: break
         }
         #endif

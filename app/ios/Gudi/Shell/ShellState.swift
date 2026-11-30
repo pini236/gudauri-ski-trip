@@ -9,6 +9,9 @@ final class ShellState {
     var menuOpen = false
     /// The far card's place while it shows (from "where am I" found outside the model).
     var far: FarSeen?
+    /// A moment of the live model ("live for a moment", Z05): why it is up (`kobi`, `food`, `film`), nil when the user's own choice
+    /// decides. The entry views of later parts (the run card's film, the food map) set it and clear it when the moment ends.
+    var temp: String?
     /// Bumped by Settings' "show the hints again".
     var again = 0
 

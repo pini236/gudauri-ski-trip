@@ -1,14 +1,27 @@
 import SwiftUI
 
-/// A-055: the button column at the end side (right in left-to-right, left in Hebrew), 12 from the edge, 44 round glass, icon 20, gap 8.
-/// Today: where-am-I. The compass (A-054) and the picture/live switch come with the live stage (I2b); they join this column then.
+/// A-054, A-055: the button column at the end side (right in left-to-right, left in Hebrew), 12 from the edge, 44 round glass, icon 20, gap 8.
+/// From the top: the compass of the Kobi side (picture only), the picture/live switch, the compass home (once the view has moved) and
+/// where-am-I. The switch shows the user's choice: in a moment of the live model it does not move.
 struct MapColumn: View {
     let locateOn: Bool
     let onLocate: () -> Void
+    /// The view has moved from the opening one: the compass shows, its needle turned to north.
+    var away = false
+    var north = 0.0
+    var onHome: () -> Void = {}
+    /// nil: the live model cannot run here (no Metal) and there is no switch.
+    var photo: Bool?
+    var onPhoto: (Bool) -> Void = { _ in }
+    var kobiBack = false
+    var onKobiBack: () -> Void = {}
     @Environment(\.gudi) private var g
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .trailing, spacing: 8) {
+            if kobiBack { KobiCompass(action: onKobiBack).transition(.opacity) }
+            if let p = photo { StageSwitch(photo: p, onPhoto: onPhoto) }
+            if away && !kobiBack { HomeCompass(north: north, action: onHome).transition(.opacity) }
             Image(systemName: locateOn ? "location.fill" : "location")
                 .font(.system(size: 20, weight: .semibold))
                 .foregroundStyle(locateOn ? Color.white : g.ink)
@@ -19,6 +32,8 @@ struct MapColumn: View {
                 .accessibilityValue(locateOn ? S.appOn : S.appOff)
                 .hintTarget("where")
         }
+        .animation(.easeInOut(duration: 0.15), value: away)
+        .animation(.easeInOut(duration: 0.15), value: kobiBack)
     }
 }
 
