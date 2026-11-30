@@ -521,7 +521,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         if let t = terrain { let x = Double(LiveCamera.kobiTx), z = Double(LiveCamera.kobiTz); kobi = Orbit(tx: x, ty: t.elev(x, z), tz: z, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad) }
         let side = LiveCamera.chooseSide(seenHere: share(cam), seenFront: share(front), seenKobi: share(kobi))
         let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
-        let target = Framing.fitArea(line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
+        let shown = s.draped[key]?.flatMap { $0 } ?? line
+        let target = Framing.fitArea(shown.count > 1 ? shown : line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
         let start = cam, turning = side != .keep
         let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
         let veil = 1.0
