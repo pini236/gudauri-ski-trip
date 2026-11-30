@@ -3953,6 +3953,86 @@
    "h": 844,
    "title": "P.28 · A in English (FM17)",
    "page": "foodmeet"
+  },
+  "IP00-iPhone.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 900,
+   "title": "iPhone: מה ולמה, ושש שאלות (IP00)",
+   "page": "iphone"
+  },
+  "IP1-Sheets.dc.html": {
+   "x": 0,
+   "y": 1060,
+   "w": 1884,
+   "h": 1862,
+   "title": "1 · גיליונות (IP1)",
+   "page": "iphone"
+  },
+  "IP2-Gestures.dc.html": {
+   "x": 0,
+   "y": 3082,
+   "w": 1884,
+   "h": 1862,
+   "title": "2 · חזרה ומחוות (IP2)",
+   "page": "iphone"
+  },
+  "IP3-Haptics.dc.html": {
+   "x": 0,
+   "y": 5104,
+   "w": 1520,
+   "h": 1922,
+   "title": "3 · רטט ושמות (IP3)",
+   "page": "iphone"
+  },
+  "IP4-LiveActivity.dc.html": {
+   "x": 0,
+   "y": 7186,
+   "w": 1884,
+   "h": 2022,
+   "title": "4 · מסך הנעילה ו-Dynamic Island (IP4)",
+   "page": "iphone"
+  },
+  "IP5-DynamicType.dc.html": {
+   "x": 0,
+   "y": 9368,
+   "w": 1884,
+   "h": 1152,
+   "title": "5 · טקסט גדול (IP5)",
+   "page": "iphone"
+  },
+  "IP6-SystemControls.dc.html": {
+   "x": 0,
+   "y": 10680,
+   "w": 3255,
+   "h": 1152,
+   "title": "6 · פקדי המערכת (IP6)",
+   "page": "iphone"
+  },
+  "IP7-Links.dc.html": {
+   "x": 0,
+   "y": 11992,
+   "w": 1884,
+   "h": 1152,
+   "title": "7 · קישורים (IP7)",
+   "page": "iphone"
+  },
+  "IP8-SafeAreas.dc.html": {
+   "x": 0,
+   "y": 13304,
+   "w": 1427,
+   "h": 1152,
+   "title": "8 · אזורים בטוחים (IP8)",
+   "page": "iphone"
+  },
+  "IP9-Profile.dc.html": {
+   "x": 0,
+   "y": 14616,
+   "w": 970,
+   "h": 1152,
+   "title": "9 · פרופיל המסלול בעברית (IP9)",
+   "page": "iphone"
   }
  },
  "createdOnFiles": {
@@ -3962,7 +4042,7 @@
  "designSystems": [],
  "launch": {
   "view": "canvas",
-  "page": "foodmeet"
+  "page": "iphone"
  },
  "notes": {
   "tA": {
@@ -4804,6 +4884,14 @@
    "x": 0,
    "y": -300,
    "text": "מסך האוכל: להזיז את ההר · ולקבוע מפגש מהתפריט"
+  },
+  "tiphone": {
+   "kind": "title1",
+   "maxW": 2800,
+   "page": "iphone",
+   "x": 0,
+   "y": -300,
+   "text": "iPhone: אותו עיצוב, ורק מה שבאייפון עובד אחרת"
   }
  },
  "order": [
@@ -5300,9 +5388,23 @@
   "FM14.dc.html",
   "FM15.dc.html",
   "FM16.dc.html",
-  "FM17.dc.html"
+  "FM17.dc.html",
+  "IP00-iPhone.dc.html",
+  "IP1-Sheets.dc.html",
+  "IP2-Gestures.dc.html",
+  "IP3-Haptics.dc.html",
+  "IP4-LiveActivity.dc.html",
+  "IP5-DynamicType.dc.html",
+  "IP6-SystemControls.dc.html",
+  "IP7-Links.dc.html",
+  "IP8-SafeAreas.dc.html",
+  "IP9-Profile.dc.html"
  ],
  "pages": [
+  {
+   "id": "iphone",
+   "name": "iPhone: התאמות (30.11)"
+  },
   {
    "id": "foodmeet",
    "name": "מסך האוכל והמפגש (30.11)"

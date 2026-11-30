@@ -564,6 +564,8 @@
 | להעביר מסך שאושר ל-`design/handoff/<תאריך>-<שם>/` | `docs/FEATURES.md`, תהליך עבודה | אחרי אישור |
 | להחזיר צילומי מסך של האתר האמיתי לקנבס אחרי כל מימוש | `docs/FEATURES.md`, תהליך עבודה | "סגירת מעגל" |
 | \* להשוות מסכי עיצוב חדשים לצילומי המסך ב-`design/screenshots/` | `CLAUDE.md` | |
+| The site's run profile in Hebrew: mirror it like Android and the iPhone (top at the start side), if Pini answers yes to IP00 question 6 | `design/handoff/2026-11-30-ios-adaptation/part-9-run-profile.md` | 30.11.2026 |
+| The redesign canvas is near its limit of 512 own files (version 103: about 505): group new boards into one file per topic, or start a second canvas | `design/redesign/README.md` | 30.11.2026 |
 
 ### פרטים קטנים בתוך פיצ'רים
 | פריט | מקור | הערות |
