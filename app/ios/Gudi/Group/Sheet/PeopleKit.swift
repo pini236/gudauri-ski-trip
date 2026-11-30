@@ -94,3 +94,37 @@ struct BellButton: View {
         .accessibilityLabel(label).accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
     }
 }
+
+/// A text field (height 52, radius 16, border 1 in `line`, 2 in `acc` in focus, text 16).
+struct PeopleField: View {
+    let label: String
+    @Binding var text: String
+    var hint = ""
+    var max = 40
+    @FocusState private var focused: Bool
+    @Environment(\.gudi) private var g
+    @Environment(\.ski) private var ski
+
+    var body: some View {
+        TextField("", text: $text, prompt: Text(hint).foregroundStyle(g.ink2.opacity(0.7)))
+            .font(Font(GudiFace.uiFont(.heebo, size: 16, weight: 400)))
+            .foregroundStyle(g.ink).focused($focused)
+            .padding(.horizontal, 16).frame(height: 52)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.surf))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(focused ? g.acc : g.line, lineWidth: focused ? 2 : 1))
+            .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
+            .accessibilityLabel(label)
+            .onChange(of: text) { _, v in if v.count > max { text = String(v.prefix(max)) } }
+    }
+}
+
+/// A text link (14.5 / 700 in `acc`, at least 44 high).
+struct PeopleLink: View {
+    let text: String
+    var danger = false
+    let action: () -> Void
+    @Environment(\.gudi) private var g
+    var body: some View {
+        Button(action: action) { GudiText(text, 14.5, 700).foregroundStyle(danger ? g.red : g.acc).frame(minHeight: 44) }.buttonStyle(.plain)
+    }
+}

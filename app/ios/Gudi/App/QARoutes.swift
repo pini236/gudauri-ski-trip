@@ -17,6 +17,10 @@ enum QARoutes {
         case "live": LiveQAScreen(light: arg)
         case "people": PeopleQAScreen(arg: arg)
         case "people-gate": GroupGate().background(snow)
+        case "people-join": Invitation(code: arg)
+        case "people-invite": InviteView(groupId: arg)
+        case "people-me": MeView()
+        case "people-signin": SignInPanel(onDone: {})
         default: EmptyView()
         }
     }
