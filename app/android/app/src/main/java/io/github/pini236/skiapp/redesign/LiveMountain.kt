@@ -556,7 +556,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         }
         // my dot and its circle (S03), under everything drawn over the mountain
         WhereDot(where, view)
-        if (!meet.open && !tripOpen && !skipassOpen && !people.open) Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!meet.open && !tripOpen && !skipassOpen && !people.open && !foodOpen) Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // the test build's tools (the light's clock, the painting, out to the app) are rows in "me" (the review of
             // 24.11): the top holds the pill and "me" only, as on the board (S01). The light's slider opens here from there.
             AnimatedVisibility(scrubOpen, enter = fadeIn() + slideInVertically { -it / 3 }, exit = fadeOut() + slideOutVertically { -it / 3 }) {
