@@ -303,6 +303,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 30.11.2026: **Manager: Pini decided to delete the old Android design only after Google approves 0.1.1141 (ROADMAP small items).** Store build shows only the redesign; old screens are debug-only fallbacks. iPhone rules R1 built on `claude/ios-rules-r1`, waiting in the Mac queue (18%).
 - 30.11.2026: **Manager: iPhone I1b (fonts, Dynamic Type, tokens, kit, haptics) and the peak.json drawing details merged to `main`; design reviewer GO.** iPhone implementation **17%** (formula in PLAN.md). Next: I2a-1 rebase and merge, R1/R2 rules ports running, I2a-2 after.
 - 30.11.2026: **Manager: Pini asked that every iPhone progress update carries the implementation percentage.** Fixed formula (19 units, merged full, built-green half) in `docs/handoff/2026-11-30-ios-parity/PLAN.md`; 13% at 16:00, shown on the progress page. Recomputed at every merge.
 - 30.11.2026: **Design reviewer: iPhone I1b foundations (`claude/ios-i1b` @ `87f1b60f`, run 46448859733): GO (`design/redesign/review-ios-i1b.md`).** Fonts render in all four scripts, tokens equal Android (tested), kit fine in day and night; the 120 pt number wrap at AX2 is the known fix. No code changed.
