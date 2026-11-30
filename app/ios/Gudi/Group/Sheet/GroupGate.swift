@@ -53,7 +53,7 @@ struct GroupGate: View {
             TextField("", text: $code).focused($focused)
                 .textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable)
                 .foregroundStyle(.clear).tint(.clear)
-                .accessibilityLabel(S.appGCodeAria)
+                .accessibilityLabel(S.appGCodeAria(code: code))
                 .disabled(state == .tooMany)
                 .onChange(of: code) { _, v in
                     if state != .checking && state != .typing { state = .typing }
