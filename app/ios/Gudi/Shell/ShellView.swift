@@ -45,7 +45,7 @@ struct ShellView: View {
                     FarCard(seen: far) { shell.far = nil }
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
-                } else if let w = where_, let words = whereWords(w.state, runs: model.runs ?? emptyRuns) {
+                } else if let w = where_, let runs = model.runs, let words = whereWords(w.state, runs: runs) {
                     WhereBox(words: words) { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } }
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
@@ -182,8 +182,6 @@ struct ShellView: View {
     }
 
     // MARK: stage and QA
-
-    private var emptyRuns: RunsAndLifts { model.runs ?? (try! RunsAndLifts.decode(Data("{\"pistes\":[],\"lifts\":[]}".utf8))) }
 
     private func load() async {
         if where_ == nil, let runs = model.runs, let url = model.terrainURL {
