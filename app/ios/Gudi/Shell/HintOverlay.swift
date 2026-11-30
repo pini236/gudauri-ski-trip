@@ -16,6 +16,21 @@ extension View {
 /// drains over 9 s, and dots. A tap anywhere is the next hint (consumed), the X closes all, the last one ends it. Steps whose target is
 /// not on the screen are skipped. Kept on the phone only; nothing is measured (A-102). Motion: the ring glides between hints
 /// (`HintRules.glideMs`), the bubble fades and slides 6 pt; reduced motion cross-fades in place.
+/// The dim over the screen with a rounded hole; `hole` animates, so the ring glides from one target to the next.
+struct HintDim: Shape {
+    var hole: CGRect
+    var animatableData: CGRect.AnimatableData {
+        get { hole.animatableData }
+        set { hole.animatableData = newValue }
+    }
+    func path(in rect: CGRect) -> Path {
+        var p = Path(rect)
+        let r = min(hole.height, hole.width) / 2
+        p.addRoundedRect(in: hole, cornerSize: CGSize(width: r, height: r))
+        return p
+    }
+}
+
 struct HintOverlay: View {
     let key: String
     let steps: [String]
@@ -25,6 +40,8 @@ struct HintOverlay: View {
     @State private var step = 0
     @State private var on = false
     @State private var started = Date()
+    /// How far the ring travels to the next target (points): the glide takes longer for a longer way.
+    @State private var glide = 200.0
     @Environment(\.gudi) private var g
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var phase
@@ -37,11 +54,9 @@ struct HintOverlay: View {
             if on, step >= 0, step < live.count {
                 let cur = live[step]
                 let r = cur.rect.insetBy(dx: -6, dy: -6)
-                Canvas { ctx, size in
-                    var p = Path(CGRect(origin: .zero, size: size))
-                    p.addRoundedRect(in: r, cornerSize: CGSize(width: min(r.height, r.width) / 2, height: min(r.height, r.width) / 2))
-                    ctx.fill(p, with: .color(.black.opacity(0.55)), style: FillStyle(eoFill: true))
-                }
+                // the hole is a shape whose rectangle animates: the ring glides to the next target (HintRules.glideMs)
+                HintDim(hole: r)
+                    .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { advance() }
@@ -51,7 +66,7 @@ struct HintOverlay: View {
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 6)))
             }
         }
-        .animation(.easeInOut(duration: reduceMotion ? 0.15 : Double(HintRules.glideMs(dist: 200)) / 1000), value: step)
+        .animation(.easeInOut(duration: reduceMotion ? 0.15 : Double(HintRules.glideMs(dist: glide)) / 1000), value: step)
         .animation(.easeInOut(duration: 0.15), value: on)
         .task(id: Trigger(ready: ready, again: again, phase: phase == .active, hasTargets: !live.isEmpty)) {
             on = false
@@ -77,7 +92,9 @@ struct HintOverlay: View {
 
     private func advance() {
         Fx.shared.tick(0.3)
-        if let n = HintRules.after(step, count: live.count) { step = n; started = Date(); ShellState.setNext(key, n) } else { finish() }
+        if let n = HintRules.after(step, count: live.count) {
+            if n < live.count { let a = live[step].rect, b = live[n].rect; glide = hypot(b.midX - a.midX, b.midY - a.midY) }
+            step = n; started = Date(); ShellState.setNext(key, n) } else { finish() }
     }
 
     private func finish() {

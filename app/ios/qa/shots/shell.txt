@@ -12,3 +12,9 @@ shell-hint-he-day he day 1 shell:hint+hint=hold
 shell-top-ru-day ru day 0 shell+weather=sample+status=fresh
 shell-top-ka-night ka night 0 shell+weather=sample+status=fresh
 shell-pre-he-day he day 0 shell+now=2026-12-01T10:00
+# I3 session 2: the compass (view moved), the live model chosen (switch on the cube), the live model for a moment (Kobi side)
+shell-away-he-day he day 0 shell:away
+shell-live-he-day he day 0 shell:live
+shell-temp-en-day en day 0 shell:temp
+shell-live-he-night he night 0 shell:live
+shell-ax2-he-day he day 1 shell+text=ax2

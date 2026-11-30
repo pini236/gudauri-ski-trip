@@ -73,6 +73,12 @@ public struct Forecast: Sendable {
                    dir: p.h["dir"]![i].map { Int($0) }, snow24: Self.r(p.snow24))
     }
 
+    /// The WMO weather code of the hour that has begun (top pill); nil when the answer has none.
+    public func code(_ id: String, at: String) -> Int? {
+        guard let p = point(id), let a = p.h["code"], let i = index(p, at), let v = a[i] else { return nil }
+        return Int(v)
+    }
+
     /// At an altitude (a run's top or bottom): linear between the points above and below, the nearest one outside them.
     public func at(alt: Double, at: String) -> Now? {
         let ps: [(Int, [Double?])] = points.sorted { $0.elevation < $1.elevation }.compactMap { p in
@@ -124,6 +130,8 @@ public struct Forecast: Sendable {
                   let hours = h["time"] as? [String], let days = d["date"] as? [String] else { return nil }
             var hv: [String: [Double?]] = [:], dv: [String: [Double?]] = [:]
             for k in ["temp", "wind", "gust", "dir"] { guard let a = nums(h[k]), a.count == hours.count else { return nil }; hv[k] = a }
+            // the WMO code is optional (an older answer has none)
+            if let a = nums(h["code"]), a.count == hours.count { hv["code"] = a }
             for k in ["tmin", "tmax", "snow", "wind", "gust", "dir"] { guard let a = nums(d[k]), a.count == days.count else { return nil }; dv[k] = a }
             points.append(Point(id: id, elevation: el, lat: (p["lat"] as? NSNumber)?.doubleValue ?? 0, lon: (p["lon"] as? NSNumber)?.doubleValue ?? 0,
                                 snow24: (p["snow24"] as? NSNumber)?.doubleValue, hours: hours, h: hv, days: days, d: dv))
