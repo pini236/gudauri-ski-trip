@@ -1,0 +1,20 @@
+# throwaway probe (never merged): does macos-15 have the Xcode and iOS runtime we pin, and does it start faster than macos-26
+name: mac15-probe
+on:
+  push:
+    branches: [claude/ci-mac15-probe]
+permissions:
+  contents: read
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - run: |
+          sw_vers; echo "--- Xcodes"; ls -d /Applications/Xcode* ; xcodebuild -version
+          echo "--- runtimes"; xcrun simctl list runtimes | grep -i ios
+          echo "--- pinned prefix check"; ls -d /Applications/Xcode_26.6.app 2>&1 | head -1
