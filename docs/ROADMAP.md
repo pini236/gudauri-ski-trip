@@ -404,6 +404,8 @@
 
 ## פריטים קטנים שאסור לפספס
 
+- **(Manager, 1.12.2026, iPhone batch 4) A Russian closed-card shot whose FIRST card is closed is still missing.** (the `runs-shelf-closed-ru-night` shot opens on an open card), so the "Закрыто" badge on one line (batch 2 R4) was never seen; the code is `lineLimit(1)` with `fixedSize`. The open run card at AX2 clips at its bottom edge and scrolls: check in the I10 pass.
+
 - **(30.11.2026) iOS Mac pool: measure one week after policy C (`8132df3c`), then decide on a self-hosted Mac.** If the wait for a Mac stays above 5 min, DevOps proposes a rented Mac mini (about 100-150 USD/month, unverified) as a self-hosted runner for branch compile jobs only. Architect's conditions (`1f0451e1`): push events of this repo's branches only, never fork PRs; ephemeral runner reset after every job; no secrets, no signing, no uploads; isolated network. The cost is Pini's decision; nothing is bought before it.
 
 - **(Pini, 30.11.2026) Delete the old Android design (home, map, group, trip, ski pass, games screens and their fallbacks in `MainActivity.kt`) after Google approves 0.1.1141.** The store build already shows only the redesign (`Redesign.on` is always true); the old code is a fallback for debug builds. One small Sonnet builder, architect conditions from the redesign POC row, `android` unit tests and `android-qa` core green before merge. Not before the approval: it stays as a safety net while the version is in review.
@@ -603,7 +605,6 @@
 | ללמוד את סף הרוח לסגירת Kudebi ו-Sadzele מהשוואה למצב בעונה | `docs/FEATURES.md`, סעיף ג | בינואר |
 | שלג חדש, ראות ורוח בשכבת 700 hPa בשכבת מזג האוויר | `docs/FEATURES.md`, סעיף ג | חלק מהמפרט, לא לשכוח |
 | להמיר את הסרטונים ל"הוסף סרטון" אם יהיה מסד נתונים | שלב 3 המקורי | הוסר בהקטנה |
-- (1.12.2026, iPhone batch 4) A Russian closed-card shot whose FIRST card is closed is still missing (the `runs-shelf-closed-ru-night` shot opens on an open card), so the "Закрыто" badge on one line (batch 2 R4) was never seen; the code is `lineLimit(1)` with `fixedSize`. The open run card at AX2 clips at its bottom edge and scrolls: check in the I10 pass.
 
 ## הוחלט לא לעשות (30.9.2026)
 
