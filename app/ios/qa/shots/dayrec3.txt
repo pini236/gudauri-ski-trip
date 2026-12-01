@@ -1,0 +1,26 @@
+# Part I8c: the day ridge, My days windows, the records page, the stop warning (run with `-f variant=dayrec -f shots=dayrec3`).
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+ridge-he-day he day 0 dayrec3:ridge
+ridge-en-night en night 0 dayrec3:ridge
+ridge-ru-day ru day 0 dayrec3:ridge
+ridge-strip-he-day he day 0 dayrec3:ridge-strip
+ridge-ax2-en-day en day 0 dayrec3:ridge+text=ax2
+mydays-he-day he day 0 dayrec3:mydays
+mydays-en-night en night 0 dayrec3:mydays
+mydays-ru-day ru day 0 dayrec3:mydays
+mydays-ax2-en-day en day 0 dayrec3:mydays+text=ax2
+mydays-empty-he-day he day 0 dayrec3:mydays-empty
+records-he-day he day 0 dayrec3:records
+records-en-night en night 0 dayrec3:records
+records-ru-day ru day 0 dayrec3:records
+records-ax2-en-day en day 0 dayrec3:records+text=ax2
+records-empty-he-day he day 0 dayrec3:records-empty
+warn-he-day he day 0 dayrec3:warn
+warn-en-night en night 0 dayrec3:warn
+warn-ru-day ru day 0 dayrec3:warn-last
+warn-ax2-en-day en day 0 dayrec3:warn+text=ax2
+# the reviewer's batch-3 fixes: D1 and D2 (quiet descent with the run name, the filled hold button), M1 (day map text at AX2), S2 (share sheet at AX2)
+descent-en-day en day 0 dayrec:descent
+descent-he-night he night 0 dayrec:descent
+day-map-ax2-en-day en day 0 daysample+text=ax2
+share-video-ax2-en-day en day 0 story:share-video+text=ax2

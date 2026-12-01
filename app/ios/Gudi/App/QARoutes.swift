@@ -28,6 +28,7 @@ enum QARoutes {
         case "runs": RunsQAScreen(arg: arg)
         case "dayrec": DayRecQAScreen(arg: arg)
         case "story": StoryQAScreen(arg: arg)
+        case "dayrec3": DayRec3QAScreen(arg: arg)
         default: EmptyView()
         }
     }

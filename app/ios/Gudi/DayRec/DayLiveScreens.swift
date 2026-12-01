@@ -263,20 +263,20 @@ struct HoldToFinish: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var body: some View {
         let c = ski.colors
-        ZStack(alignment: .trailing) {
-            RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(c.rule, lineWidth: 1.5)
+        // a filled button: the red fills it from the trailing side while it is held (D2); the fill is a background, so it never sets the size
+        HStack(spacing: 8) {
+            RoundedRectangle(cornerRadius: 2).fill(recordRed).frame(width: 12, height: 12)
+            GudiText(S.appRecHold, 16, 700).foregroundStyle(c.ink).multilineTextAlignment(.center)
+        }
+        .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 52)
+        .background(c.paper.opacity(0.9), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(alignment: .trailing) {
             GeometryReader { g in
-                // fills from the trailing side (right to left in LTR, left to right in Hebrew)
                 recordRed.opacity(0.22).frame(width: g.size.width * fill).frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            HStack(spacing: 8) {
-                RoundedRectangle(cornerRadius: 2).fill(recordRed).frame(width: 12, height: 12)
-                GudiText(S.appRecHold, 16, 700).foregroundStyle(c.ink)
-            }
-            .frame(maxWidth: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
         }
-        .frame(minHeight: 52)
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(recordRed.opacity(0.5), lineWidth: 1.5))
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: 1.0, maximumDistance: 40, perform: {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -291,6 +291,29 @@ struct HoldToFinish: View {
         .accessibilityLabel(S.appRecHold)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { onFinish() }
+    }
+}
+
+/// The quiet descent screen (decision 84): the speed, the run name, and the finish button. The shell draws it while skiing.
+struct DescentQuiet: View {
+    let speed: String
+    /// The run the skier is on; empty off the runs (nothing is invented).
+    let runName: String
+    let onFinish: () -> Void
+    @Environment(\.ski) private var ski
+    var body: some View {
+        let c = ski.colors
+        VStack(spacing: 6) {
+            Spacer()
+            GudiNumber(speed, 120).foregroundStyle(c.ink)
+            GudiText(S.appRecUnit, 16).foregroundStyle(c.muted)
+            if !runName.isEmpty {
+                GudiText(runName, 22, 700).foregroundStyle(c.ink).multilineTextAlignment(.center).padding(.top, 6)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Spacer().frame(height: 24)
+            HoldToFinish(onFinish: onFinish).padding(.horizontal, 24)
+        }
     }
 }
 #endif

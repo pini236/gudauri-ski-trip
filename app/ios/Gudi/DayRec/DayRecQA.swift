@@ -15,7 +15,7 @@ struct DayRecQAScreen: View {
     var body: some View {
         let c = ski.colors
         ZStack(alignment: .bottom) {
-            LinearGradient(colors: [c.snow, c.paper, c.glacier.opacity(0.4)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            LinearGradient(colors: [c.snow, c.paper, c.snow], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             VStack { top; Spacer() }.padding(.top, 8)
             content.padding(.bottom, 12)
         }
@@ -37,7 +37,7 @@ struct DayRecQAScreen: View {
         case "nearlift": NearLiftSheet(liftName: "Tatra 2", standMin: 3, rideMin: 6, riseM: 410, open: true, numbers: nums, onSee: {}, onFinish: {})
         case "nearlift-noreport": NearLiftSheet(liftName: "Sadzele", standMin: 1, rideMin: 9, riseM: 520, open: nil, numbers: nums, onSee: {}, onFinish: {})
         case "break": BreakCard(minutes: 12).frame(maxHeight: .infinity)
-        case "descent": VStack { Spacer(); GudiNumber("67", 120); GudiText(S.appRecUnit, 16); Spacer().frame(height: 24); HoldToFinish(onFinish: {}).padding(.horizontal, 24) }
+        case "descent": DescentQuiet(speed: "67", runName: "Tatra 2", onFinish: {})
         case "rundone": RunDoneCard(runName: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra 2"), onAgain: {}, onFilm: {}, onShare: {})
         case "dock": RecordDockButton(elapsed: nil, action: {})
         case "dock-wait": RecordDockButton(elapsed: "", action: {})

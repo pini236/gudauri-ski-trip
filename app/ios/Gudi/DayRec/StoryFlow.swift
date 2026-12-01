@@ -17,6 +17,7 @@ struct StoryFlow: View {
 
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
+    @Environment(\.dynamicTypeSize) private var dts
     @State private var story: DayRec.Moments?
     @State private var summary: DayRec.DayModel.Summary?
     @State private var paint = DayPaint.Day(lines: [], lifts: [])
@@ -40,6 +41,8 @@ struct StoryFlow: View {
                     .fullScreenCover(isPresented: Binding(get: { sharing != nil }, set: { if !$0 { sharing = nil } })) {
                         ShareSheet(story: story, summary: summary, paint: paint, night: c.dark, mountain: mountain, sample: sample,
                                    startVideo: sharing ?? false, onSeeMountain: onSeeMountain, onBack: { sharing = nil })
+                            // a cover is its own presentation: pass the size on (S2, the AX2 share sheet kept the normal size)
+                            .dynamicTypeSize(dts)
                     }
             } else if failed {
                 VStack { GudiText(S.appDayEmpty, 16).foregroundStyle(c.ink); Button(S.appGBack, action: onBack).padding() }
