@@ -297,7 +297,7 @@ private fun RunFull(key: String, r: PeakData.Run, d: PeakData, scene: MapScene, 
     }
 }
 
-/** One video (section 1): the picture 92 by 52 with its length, the title in up to two lines, the channel. */
+/** One video (section 1): the picture 96 by 54 with its length, the title in up to two lines, the channel. */
 @Composable
 private fun VideoRow(v: Video, k: SheetInk, onClick: () -> Unit) {
     var bmp by remember(v.url) { mutableStateOf<Bitmap?>(THUMBS[v.youtubeId ?: ""]) }
@@ -309,10 +309,10 @@ private fun VideoRow(v: Video, k: SheetInk, onClick: () -> Unit) {
     }
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.size(92.dp, 52.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Color(0xFF2B3440), Color(0xFF55616F)))),
+        Box(Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Color(0xFF2B3440), Color(0xFF55616F)))),
             contentAlignment = Alignment.Center) {
             val b = bmp
-            if (b != null) Image(b.asImageBitmap(), null, Modifier.size(92.dp, 52.dp), contentScale = ContentScale.Crop)
+            if (b != null) Image(b.asImageBitmap(), null, Modifier.size(96.dp, 54.dp), contentScale = ContentScale.Crop)
             else androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
                 drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(size.width * .25f, size.height * .15f); lineTo(size.width * .85f, size.height * .5f); lineTo(size.width * .25f, size.height * .85f); close() }, Color.White)
             }
