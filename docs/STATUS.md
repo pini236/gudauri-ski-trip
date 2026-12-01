@@ -317,6 +317,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **DevOps: film memory diagnostic (manual redesign2 runs on throwaway branches `claude/ci-film-memdiag*`, nothing merged).** Native heap +90 MB per film and the same on the 0.1.1141 commit `cb719f18` and with `swangle_indirect`; leaked native allocations about 24 KB each, Graphics 0; no call sites (heapprofd and malloc-debug gave none).
 - 1.12.2026: **Manager: iPhone I9 merged to `main`; iPhone implementation 15.5 of 19 units = 82%** (I9 credited 1.5 of 2: records page, day map and my-days tiles still to use `MountainWindow`). Left: shell session 4 (building, shots under review), I10, I11, I7, the recorder live activity feed, the I8 leftovers (day map, ridge page), the I3c leftovers.
 - 1.12.2026: **iOS I9 (Sonnet): story and share built on `claude/ios-i9` behind `#if DAYREC`: painted-mountain window, `DayPaint` port, story page and player, share picture and sheet, `AVAssetWriter` video with `Mp4Meta` check, Photos add-only, QA routes `story:*` and 15 shots.**
   Entry view for the shell: `StoryFlow(start:sample:onSeeMountain:onBack:)`; the day map, my-days tiles and records windows can now use `MountainWindow`. Gate: manual run 46568565875 green (after one XcodeGen download flake, re-run); 15 shots seen (he/en/ru/ka, AX2, night). Not done: records page, device and encoder-speed check, ru/ka Info.plist text (English only).
