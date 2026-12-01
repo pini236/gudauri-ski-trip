@@ -21,8 +21,12 @@ struct OfficeButtons: View {
             round(app, phone: true) { Fx.shared.tick(0.3); store = true }
         }
         .sheet(isPresented: $store) {
-            StoreProductSheet(appID: SkipassRules.skipassAppStoreID) { store = false }
-                .ignoresSafeArea()
+            StoreProductSheet(appID: SkipassRules.skipassAppStoreID, onDone: { store = false }, onFail: {
+                // the store page could not load (offline, no store): the same app's web link opens in the system instead
+                store = false
+                if let u = URL(string: SkipassRules.skipassAppStoreURL) { openURL(u) }
+            })
+            .ignoresSafeArea()
         }
     }
 
@@ -55,20 +59,24 @@ struct OfficeButtons: View {
 struct StoreProductSheet: UIViewControllerRepresentable {
     let appID: String
     let onDone: @MainActor @Sendable () -> Void
+    var onFail: @MainActor @Sendable () -> Void = {}
 
     func makeCoordinator() -> Coordinator { Coordinator(onDone: onDone) }
 
     func makeUIViewController(context: Context) -> SKStoreProductViewController {
         let vc = SKStoreProductViewController()
         vc.delegate = context.coordinator
-        vc.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: appID], completionBlock: Self.loaded())
+        vc.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: appID], completionBlock: Self.loaded(onFail: onFail))
         return vc
     }
 
     func updateUIViewController(_ vc: SKStoreProductViewController, context: Context) {}
 
     /// The system calls this on its own queue: built outside the main actor (qa/system-boundaries.md).
-    nonisolated static func loaded() -> (@Sendable (Bool, Error?) -> Void) { { _, _ in } }
+    /// Only the failure is acted on, and nothing about the result is logged or measured.
+    nonisolated static func loaded(onFail: @escaping @MainActor @Sendable () -> Void) -> (@Sendable (Bool, Error?) -> Void) {
+        { ok, _ in if !ok { Task { @MainActor in onFail() } } }
+    }
 
     final class Coordinator: NSObject, SKStoreProductViewControllerDelegate {
         let onDone: @MainActor @Sendable () -> Void

@@ -19,6 +19,8 @@ struct TripFormScreen: View {
     /// Where the trip goes; nil: the user's own (`AppModel.trip`).
     var onSave: ((Trip) -> Void)? = nil
     var onDelete: (() -> Void)? = nil
+    /// The new design's pieces (I5b); false keeps the store build's own.
+    var live = false
 
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
@@ -77,59 +79,59 @@ struct TripFormScreen: View {
                 VStack(alignment: .leading, spacing: 12) {
                     // round 20: no opening line for my own trip; a member's flight an admin fills still says whose
                     if let intro { Text(intro).font(ski.type.text(13.5)).foregroundStyle(c.muted) }
-                    TripSection(title: S.appPassOut, note: S.appTripOutNote)
+                    FormSection(live: live, title: S.appPassOut, note: S.appTripOutNote)
                     pair {
-                        TripPickField(label: S.appTripDate, value: tripDayText(oDate, lang), hint: S.appTripPickDate, icon: "calendar",
+                        FormPick(live: live, label: S.appTripDate, value: tripDayText(oDate, lang), hint: S.appTripPickDate, icon: "calendar",
                                   error: oDate == nil && tried ? S.appTripErrDate : nil) { pick = .oDate }
                     } _: {
-                        TripFlightField(label: S.appTripFlightNo, text: $oFlight)
+                        FormFlight(live: live, label: S.appTripFlightNo, text: $oFlight)
                     }
                     pair {
-                        TripPickField(label: S.ticketFrom, value: oFrom.isEmpty ? nil : oFrom, hint: S.appTripPickPlace, icon: "airplane.departure",
+                        FormPick(live: live, label: S.ticketFrom, value: oFrom.isEmpty ? nil : oFrom, hint: S.appTripPickPlace, icon: "airplane.departure",
                                   error: tried && !fromOk ? S.tripBadCode : nil) { pick = .oFrom }
                     } _: {
-                        TripPickField(label: S.ticketTo, value: oTo.isEmpty ? nil : oTo, hint: S.appTripPickPlace, icon: "airplane.arrival",
+                        FormPick(live: live, label: S.ticketTo, value: oTo.isEmpty ? nil : oTo, hint: S.appTripPickPlace, icon: "airplane.arrival",
                                   error: tried && !toOk ? S.tripBadCode : nil) { pick = .oTo }
                     }
                     pair {
-                        TripPickField(label: S.ticketDeparts, value: oDep?.text, hint: S.appTripPickTime, icon: "clock", onClear: { oDep = nil }) { pick = .oDep }
+                        FormPick(live: live, label: S.ticketDeparts, value: oDep?.text, hint: S.appTripPickTime, icon: "clock", onClear: { oDep = nil }) { pick = .oDep }
                     } _: {
-                        TripPickField(label: S.ticketArrives, value: oArr?.text, hint: S.appTripPickTime, icon: "clock", onClear: { oArr = nil }) { pick = .oArr }
+                        FormPick(live: live, label: S.ticketArrives, value: oArr?.text, hint: S.appTripPickTime, icon: "clock", onClear: { oArr = nil }) { pick = .oArr }
                     }
 
-                    TripSection(title: S.appPassRet, note: S.appTripRetNote)
+                    FormSection(live: live, title: S.appPassRet, note: S.appTripRetNote)
                     let back = [Leg.codeOrPlace(oTo), Leg.codeOrPlace(oFrom)]
                     if back.allSatisfy({ !$0.isEmpty }) {
                         Text(S.appTripRetRoute(from: back[0], to: back[1])).font(ski.type.text(13)).foregroundStyle(c.muted)
                     }
                     pair {
-                        TripPickField(label: S.appTripDate, value: tripDayText(rDate, lang), hint: S.appTripPickDate, icon: "calendar",
+                        FormPick(live: live, label: S.appTripDate, value: tripDayText(rDate, lang), hint: S.appTripPickDate, icon: "calendar",
                                   error: orderBad ? S.appTripErrOrder : nil, onClear: { rDate = nil }) { pick = .rDate }
                     } _: {
-                        TripFlightField(label: S.appTripFlightNo, text: $rFlight)
+                        FormFlight(live: live, label: S.appTripFlightNo, text: $rFlight)
                     }
                     pair {
-                        TripPickField(label: S.ticketDeparts, value: rDep?.text, hint: S.appTripPickTime, icon: "clock", onClear: { rDep = nil }) { pick = .rDep }
+                        FormPick(live: live, label: S.ticketDeparts, value: rDep?.text, hint: S.appTripPickTime, icon: "clock", onClear: { rDep = nil }) { pick = .rDep }
                     } _: {
-                        TripPickField(label: S.ticketArrives, value: rArr?.text, hint: S.appTripPickTime, icon: "clock", onClear: { rArr = nil }) { pick = .rArr }
+                        FormPick(live: live, label: S.ticketArrives, value: rArr?.text, hint: S.appTripPickTime, icon: "clock", onClear: { rArr = nil }) { pick = .rArr }
                     }
 
                     skiDays
                     if manual {
                         pair {
-                            TripPickField(label: S.appTripSkiFirst, value: tripDayText(sFrom, lang), hint: S.appTripPickDate, icon: "calendar",
+                            FormPick(live: live, label: S.appTripSkiFirst, value: tripDayText(sFrom, lang), hint: S.appTripPickDate, icon: "calendar",
                                       error: sFrom == nil && tried ? S.appTripErrDate : nil) { pick = .sFrom }
                         } _: {
-                            TripPickField(label: S.appTripSkiLast, value: tripDayText(sTo, lang), hint: S.appTripPickDate, icon: "calendar",
+                            FormPick(live: live, label: S.appTripSkiLast, value: tripDayText(sTo, lang), hint: S.appTripPickDate, icon: "calendar",
                                       error: sTo == nil && tried ? S.appTripErrDate
                                           : (sFrom != nil && sTo != nil && sTo! < sFrom!) ? S.appTripErrSkiOrder : nil) { pick = .sTo }
                         }
                     }
 
                     VStack(spacing: 6) {
-                        TripButton(title: S.appSave, icon: "checkmark") { save() }
+                        FormButton(live: live, title: S.appSave, icon: "checkmark") { save() }
                         if hadTrip && canDelete {
-                            TripQuietButton(title: armed ? S.tripDeleteConfirm : S.appTripDelete, danger: armed) {
+                            FormQuiet(live: live, title: armed ? S.tripDeleteConfirm : S.appTripDelete, danger: armed) {
                                 if armed { delete() } else { armed = true; Fx.shared.tick(0.5) }
                             }
                         }
@@ -144,7 +146,7 @@ struct TripFormScreen: View {
         }
         .sheet(item: $pick) { p in
             // a sheet is a new window: the app's look and direction go with it
-            sheet(p).environment(\.ski, ski).environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
+            sheet(p).environment(\.ski, ski).gudiColors(night: ski.colors.dark).environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
                 .presentationBackground(c.snow)
         }
         .sheet(isPresented: $calendar, onDismiss: { if saved { dismiss() } }) {
@@ -154,6 +156,7 @@ struct TripFormScreen: View {
                 saved = true
             }
             .environment(\.ski, ski)
+            .gudiColors(night: ski.colors.dark)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
             .presentationDetents([.large])
             .presentationBackground(c.snow)
@@ -214,25 +217,25 @@ struct TripFormScreen: View {
         switch p {
         // the outbound from today on; the return and the ski days within the trip
         case .oDate:
-            TripDateSheet(title: out + " · " + S.appTripDate, initial: oDate, open: today, min: today, max: nil) { d in
+            FormDate(live: live, title: out + " · " + S.appTripDate, initial: oDate, open: today, min: today, max: nil) { d in
                 oDate = d
                 if let r = rDate, r < d { rDate = nil }
             }.presentationDetents([.large])
         case .rDate:
-            TripDateSheet(title: ret + " · " + S.appTripDate, initial: rDate, open: oDate, min: oDate ?? today, max: nil) { rDate = $0 }
+            FormDate(live: live, title: ret + " · " + S.appTripDate, initial: rDate, open: oDate, min: oDate ?? today, max: nil) { rDate = $0 }
                 .presentationDetents([.large])
         case .sFrom:
-            TripDateSheet(title: S.appTripSkiFirst, initial: sFrom, open: oDate, min: oDate, max: rDate) { sFrom = $0 }
+            FormDate(live: live, title: S.appTripSkiFirst, initial: sFrom, open: oDate, min: oDate, max: rDate) { sFrom = $0 }
                 .presentationDetents([.large])
         case .sTo:
-            TripDateSheet(title: S.appTripSkiLast, initial: sTo, open: sFrom ?? oDate, min: sFrom ?? oDate, max: rDate) { sTo = $0 }
+            FormDate(live: live, title: S.appTripSkiLast, initial: sTo, open: sFrom ?? oDate, min: sFrom ?? oDate, max: rDate) { sTo = $0 }
                 .presentationDetents([.large])
-        case .oDep: TripTimeSheet(title: out + " · " + S.ticketDeparts, initial: oDep) { oDep = $0 }.presentationDetents([.height(400)])
-        case .oArr: TripTimeSheet(title: out + " · " + S.ticketArrives, initial: oArr ?? oDep) { oArr = $0 }.presentationDetents([.height(400)])
-        case .rDep: TripTimeSheet(title: ret + " · " + S.ticketDeparts, initial: rDep) { rDep = $0 }.presentationDetents([.height(400)])
-        case .rArr: TripTimeSheet(title: ret + " · " + S.ticketArrives, initial: rArr ?? rDep) { rArr = $0 }.presentationDetents([.height(400)])
-        case .oFrom: TripPlaceSheet(title: S.appTripPlaceFrom, current: oFrom, first: ["TLV"]) { oFrom = $0 }.presentationDetents([.large])
-        case .oTo: TripPlaceSheet(title: S.appTripPlaceTo, current: oTo, first: ["TBS", "KUT", "BUS"]) { oTo = $0 }.presentationDetents([.large])
+        case .oDep: FormTime(live: live, title: out + " · " + S.ticketDeparts, initial: oDep) { oDep = $0 }.presentationDetents([.height(400)])
+        case .oArr: FormTime(live: live, title: out + " · " + S.ticketArrives, initial: oArr ?? oDep) { oArr = $0 }.presentationDetents([.height(400)])
+        case .rDep: FormTime(live: live, title: ret + " · " + S.ticketDeparts, initial: rDep) { rDep = $0 }.presentationDetents([.height(400)])
+        case .rArr: FormTime(live: live, title: ret + " · " + S.ticketArrives, initial: rArr ?? rDep) { rArr = $0 }.presentationDetents([.height(400)])
+        case .oFrom: FormPlace(live: live, title: S.appTripPlaceFrom, current: oFrom, first: ["TLV"]) { oFrom = $0 }.presentationDetents([.large])
+        case .oTo: FormPlace(live: live, title: S.appTripPlaceTo, current: oTo, first: ["TBS", "KUT", "BUS"]) { oTo = $0 }.presentationDetents([.large])
         }
     }
 
@@ -252,7 +255,7 @@ struct TripFormScreen: View {
         rDate = r?.date; rFlight = r?.flight ?? ""; rDep = r?.departs; rArr = r?.arrives
         manual = t?.ski != nil; sFrom = t?.ski?.lowerBound; sTo = t?.ski?.upperBound
         // round 20: "when do you fly?" opens the one calendar (the screenshots of the full form ask for "trip:form")
-        let qa = UserDefaults.standard.string(forKey: "qaRoute")
+        let qa = UserDefaults.standard.string(forKey: "qaRoute")?.split(separator: "+").first.map(String.init)
         if t == nil, onSave == nil, qa != "trip:form" { calendar = true }
         // the screenshots of the calendar over a trip (its two flights in ink, the ski days shaded)
         if qa == "trip:calendar", onSave == nil { calendar = true }
@@ -280,5 +283,76 @@ extension Leg {
     /// "TBS" for "TBS · Tbilisi", or the place as written.
     static func codeOrPlace(_ s: String) -> String {
         Leg(Day(2000, 1, 1)!, from: s).fromCode ?? s.trimmingCharacters(in: .whitespaces)
+    }
+}
+
+// MARK: - old or new look
+
+struct FormPick: View {
+    let live: Bool
+    let label: String; let value: String?; let hint: String; let icon: String
+    var error: String? = nil
+    var onClear: (() -> Void)? = nil
+    let action: () -> Void
+    var body: some View {
+        if live { LivePickField(label: label, value: value, hint: hint, icon: icon, error: error, onClear: onClear, action: action) }
+        else { TripPickField(label: label, value: value, hint: hint, icon: icon, error: error, onClear: onClear, action: action) }
+    }
+}
+struct FormFlight: View {
+    let live: Bool
+    let label: String
+    @Binding var text: String
+    var body: some View {
+        if live { LiveFlightField(label: label, text: $text) } else { TripFlightField(label: label, text: $text) }
+    }
+}
+struct FormSection: View {
+    let live: Bool
+    let title: String; let note: String
+    var body: some View { if live { LiveSection(title: title, note: note) } else { TripSection(title: title, note: note) } }
+}
+struct FormButton: View {
+    let live: Bool
+    let title: String
+    var icon: String? = nil
+    let action: () -> Void
+    var body: some View {
+        if live { LiveButton(title: title, icon: icon, action: action) } else { TripButton(title: title, icon: icon, action: action) }
+    }
+}
+struct FormQuiet: View {
+    let live: Bool
+    let title: String
+    var danger = false
+    let action: () -> Void
+    var body: some View {
+        if live { LiveQuietButton(title: title, danger: danger, action: action) } else { TripQuietButton(title: title, danger: danger, action: action) }
+    }
+}
+struct FormDate: View {
+    let live: Bool
+    let title: String; let initial: Day?; let open: Day?; let min: Day?; let max: Day?
+    let onPick: (Day) -> Void
+    var body: some View {
+        if live { LiveDateSheet(title: title, initial: initial, open: open, min: min, max: max, onPick: onPick) }
+        else { TripDateSheet(title: title, initial: initial, open: open, min: min, max: max, onPick: onPick) }
+    }
+}
+struct FormTime: View {
+    let live: Bool
+    let title: String; let initial: ClockTime?
+    let onPick: (ClockTime) -> Void
+    var body: some View {
+        if live { LiveTimeSheet(title: title, initial: initial, onPick: onPick) } else { TripTimeSheet(title: title, initial: initial, onPick: onPick) }
+    }
+}
+struct FormPlace: View {
+    let live: Bool
+    let title: String; let current: String; let first: [String]
+    let onPick: (String) -> Void
+    var body: some View {
+        if live { LivePlaceSheet(title: title, current: current, first: first, onPick: onPick) }
+        else { TripPlaceSheet(title: title, current: current, first: first, onPick: onPick) }
     }
 }

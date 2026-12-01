@@ -12,6 +12,8 @@ public enum SkipassRules {
     public static let officeNavURL = "https://maps.apple.com/?daddr=\(officeLat),\(officeLon)&dirflg=w"
     /// SKIPASS by Lemondo in the App Store: shown with StoreKit's own sheet ("Open" when installed, "Get" when not).
     public static let skipassAppStoreID = "6698866856"
+    /// What opens when StoreKit's sheet cannot load (offline, no store): the same app's web page, handed to the system.
+    public static let skipassAppStoreURL = "https://apps.apple.com/app/id\(skipassAppStoreID)"
     public static let tripFitFrom = 1
     /// The pass with its lanyard is 452 pt tall; it shrinks, top-anchored, to the room the sheet leaves, never below 45 percent.
     public static let passHeight = 452.0
