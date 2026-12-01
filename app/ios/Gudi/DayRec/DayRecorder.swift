@@ -39,6 +39,13 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
 
     /// The speed for the live screen's big number (display only, in m/s).
     private(set) var liveSpeed: Double?
+    /// What the skier is doing now (standing, walking, on a lift, skiing...), from the live analysis of the last 20
+    /// minutes, worked out at most every 8 seconds. Read-only for the screens; the journal is not touched by it.
+    private(set) var feed = DayRec.Feed.none
+    @ObservationIgnored private var recent: [DayJournal.Point] = []
+    @ObservationIgnored private var feedAt = Date.distantPast
+    @ObservationIgnored private var feedBusy = false
+    @ObservationIgnored private var header: DayJournal.Header?
     @ObservationIgnored private var prevFix: (t: Int64, x: Double, y: Double, hacc: Double?)?
     @ObservationIgnored private let store: DayStore?
     @ObservationIgnored private var writer: DayWriter?
@@ -129,6 +136,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         let now = Date()
         let header = DayJournal.Header(tz: "Asia/Tbilisi", resort: "gudauri", device: Self.model, start: Self.ms(now), mode: runMode)
         guard let w = try? store.begin(header) else { return }
+        self.header = header
         writer = w; points = 0; since = now; idle.reset(); idleWarnMin = nil
         // the measurement: that a day began, nothing else (no position, no speed, no run)
         Telemetry.shared.event("dayrec_start")
@@ -139,7 +147,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     func resume() {
         guard let store, let cut = store.interrupted(), let w = try? store.resume(cut.0, at: Self.ms(Date())) else { return }
         let day = cut.1
-        writer = w; points = day.points.count
+        writer = w; points = day.points.count; header = day.header
         since = Date(timeIntervalSince1970: Double(day.header.start) / 1000)
         switch lm.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways: run()
@@ -178,6 +186,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
             Telemetry.shared.event("dayrec_stop", ["minutes": Int((Date().timeIntervalSince(since) / 60).rounded()), "reason": reason])
         }
         writer = nil; last = nil; liveSpeed = nil; prevFix = nil
+        feed = .none; recent = []; header = nil
         live.end()
         state = .idle
     }
@@ -225,6 +234,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
             prevFix = cur
             last = p
             live.add(p)
+            feedPoint(p)
             // the day that stops on its own (the same rule as Android's IdleWatch)
             switch idle.feed(p.t, Geo.x(p.lon), Geo.y(p.lat)) {
             case .fine: idleWarnMin = nil
@@ -233,6 +243,23 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
             }
         }
         state = .recording(since: since, points: points)
+    }
+
+    /// Keeps the last 20 minutes of readings and refreshes `feed` (the analysis runs off the main actor).
+    private func feedPoint(_ p: DayJournal.Point) {
+        recent.append(p)
+        while let f = recent.first, f.t < p.t - 1_200_000 { recent.removeFirst() }
+        guard !feedBusy, Date().timeIntervalSince(feedAt) >= 8, let h = header else { return }
+        feedBusy = true; feedAt = Date()
+        let pts = recent
+        Task { [weak self] in
+            let l = await DayEngine.shared.live(points: pts, header: h)
+            await MainActor.run {
+                guard let self else { return }
+                self.feedBusy = false
+                if let l { self.feed = DayRec.Feed.from(l) }
+            }
+        }
     }
 
     nonisolated static func ms(_ d: Date) -> Int64 { Int64((d.timeIntervalSince1970 * 1000).rounded()) }

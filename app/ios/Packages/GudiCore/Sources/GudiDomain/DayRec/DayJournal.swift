@@ -102,6 +102,10 @@ public enum DayJournal {
         /// an event nor a point with a position.
         public var dropped = 0
 
+        public init(header: Header, points: [Point], events: [Event], cut: Bool, dropped: Int = 0) {
+            self.header = header; self.points = points; self.events = events; self.cut = cut; self.dropped = dropped
+        }
+
         /// Ended by a stop with nothing after it: otherwise the day was interrupted, and can go on.
         public var closed: Bool {
             guard let last = events.last, last.ev == .stop else { return false }

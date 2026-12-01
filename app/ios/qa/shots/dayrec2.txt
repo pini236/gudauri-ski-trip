@@ -1,0 +1,6 @@
+# Part I8b: the day end, the day map on the painted mountain (run with `-f variant=dayrec -f shots=dayrec2`).
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+day-map-he-day he day 0 daysample
+day-map-en-night en night 0 daysample
+day-map-ru-day ru day 0 daysample
+day-map-ax2-en-day en day 0 daysample+text=ax2
