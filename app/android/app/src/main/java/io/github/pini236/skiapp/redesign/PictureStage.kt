@@ -709,10 +709,11 @@ internal class PictureStage(private val context: Context, private val scene: Map
     private fun DrawScope.drawFocus(f: LiveRenderer.Focus, pl: Place, dark: Boolean) {
         for (r in v.runs) if (r.key in f.lit) {
             val col = scene.runs.pistes.firstOrNull { it.key == r.key }?.let { plate(it.color) } ?: Color.White
-            for (l in r.l) for (i in 0 until l.size / 2 - 1) {
+            // two passes: every case first, then every core, so a later case never cuts an earlier core into beads
+            val caseC = if (dark) Color(0xFF081020) else Color.White
+            for (pass in 0..1) for (l in r.l) for (i in 0 until l.size / 2 - 1) {
                 val a = pl.on(Offset(l[i * 2], l[i * 2 + 1])); val b = pl.on(Offset(l[i * 2 + 2], l[i * 2 + 3]))
-                drawLine(if (dark) Color(0xFF081020) else Color.White, a, b, f.case * density, StrokeCap.Round)
-                drawLine(col, a, b, f.core * density, StrokeCap.Round)
+                if (pass == 0) drawLine(caseC, a, b, f.case * density, StrokeCap.Round) else drawLine(col, a, b, f.core * density, StrokeCap.Round)
             }
         }
     }

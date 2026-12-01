@@ -1078,8 +1078,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 fromSt = s; Qa.log("redesign station auto ${s.id}")
             }
         }
-        LaunchedEffect(bare, plan) {
-            view.onPreTap = if (bare && plan != null) { x, y -> StationTap.at(view, plan, stationRuns, x, y, dens)?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false } else null
+        LaunchedEffect(bare, plan, foodOpen, shelfOpen) {
+            // a modal sheet swallows every tap before the stage picks or frames anything
+            view.onPreTap = if (!MountainPick.allowed(foodOpen, shelfOpen)) { _, _ -> true } else if (bare && plan != null) { x, y -> StationTap.at(view, plan, stationRuns, x, y, dens)?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false } else null
         }
         if (bare) WhereBox(where, night, onRun = { k -> haptics.tick(.3f); view.pickKey(k) }, onAction = whereAction, below = false)
         // UX part 7 (NM1, NM3): far from the mountain, how far and which way, never a dot
