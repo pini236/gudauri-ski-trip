@@ -306,6 +306,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **Manager: Pini: no action on the Apple Mac pool queue ("we are already near the end"). The one-week measurement reminder of 7.12 (policy C) was deleted; nothing else changes. Queue waits stay as they are.**
 - 1.12.2026: **Manager: correction: iPhone I7 (food screen) is NOT waiting for Pini; he accepted the food boards on 30.11.2026 (decision 91 addenda 2 and 3) and the Android version is merged. The PLAN row said otherwise (stale). I7 builder started, brief `docs/handoff/2026-12-01-ios-i7/BRIEF.md`.**
 - 1.12.2026: **Manager: Pini compared the iPhone top pill with Android: the parts are centred with wide margins instead of spanning the pill. Cause: `TopPillView.swift` has natural-width parts inside `maxWidth: .infinity`; Android gives the lifts part `weight(1f)`. Sent to the I3h builder (after RD1), with he and en shots.**
 - 1.12.2026: **Design reviewer: iPhone batch 6 (`design/redesign/review-ios-batch6.md`): F1, S1 and the no-descent end GO (nit: sample row lacks the numbers line); run-done card NO-GO RD1 (the three buttons are bare text; match Android: filled accent "Another descent" with the record dot, outlined Film and Share, 52 pt, wrap at AX2).** RD1 and the nit went to the I3h builder first, with he-day and AX2 shots.
