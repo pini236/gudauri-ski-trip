@@ -18,6 +18,8 @@ struct RunsButton: View {
     /// The night picture is brightened (1.7 on Android).
     var night = false
     var hidden = false
+    /// The window already cut (the shell keeps only the crop, never the whole hero picture): used as is, `image` is then ignored.
+    var cropped: CGImage? = nil
     let action: () -> Void
 
     @Environment(\.gudi) private var g
@@ -70,8 +72,9 @@ struct RunsButton: View {
         .accessibilityHint(S.appSrDockFind)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { action() }
-        .task(id: CropKey(image: image.map { ObjectIdentifier($0) }, light: light, rtl: rtl)) {
+        .task(id: CropKey(image: (cropped ?? image).map { ObjectIdentifier($0) }, light: light, rtl: rtl)) {
             if let light, let t = await RunsThumb.packaged(light: light, endOnLeft: rtl) { withAnimation(.easeInOut(duration: reduceMotion ? 0.01 : 0.6)) { crop = t }; return }
+            if let cropped { crop = cropped; return }
             guard let image else { crop = nil; return }
             crop = RunsThumb.crop(hero: image, heroWidth: heroWidth, endOnLeft: rtl)
         }

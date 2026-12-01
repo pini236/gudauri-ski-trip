@@ -19,6 +19,8 @@ struct PictureStageView: View {
             .onChange(of: geo.size, initial: true) { _, s in model.size = s }
             .gesture(DragGesture(minimumDistance: 3).onChanged { model.pan($0.translation) }.onEnded { _ in model.endPan() })
             .simultaneousGesture(MagnifyGesture().onChanged { model.pinch($0.magnification, at: $0.startLocation) }.onEnded { _ in model.endPinch() })
+            // a turn tried (two fingers turning more than 15 degrees): the picture cannot turn, the shell may offer the live model
+            .simultaneousGesture(RotateGesture().onChanged { if abs($0.rotation.degrees) > 15 { model.onRotateTry?() } })
             .onTapGesture(count: 1, coordinateSpace: .local) { model.tap($0) }
             .accessibilityElement()
             .accessibilityLabel(Text(verbatim: "mountain"))

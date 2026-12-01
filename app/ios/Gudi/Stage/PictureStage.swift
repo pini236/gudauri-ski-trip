@@ -95,6 +95,8 @@ final class PictureStageModel: MountainStage {
     var onPreTap: ((CGPoint) -> Bool)?
     var wake: (() -> Void)?
     var onTapAt: ((CGPoint) -> Void)?
+    /// Two fingers turned more than 15 degrees in one gesture (the picture cannot turn; Android's `onRotateTry`).
+    var onRotateTry: (() -> Void)?
     var onMoment: ((Double, Double, Double) -> Void)?
 
     init?(contract: PeakContract, meta: [String: Piste], gondolas: Set<String> = [], mode: DayNight.Mode = .auto, forcedLight: String? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
@@ -400,6 +402,15 @@ final class PictureStageModel: MountainStage {
     func spotOf(key: String) -> CGPoint? {
         guard let b = bounds(of: [key]) else { return nil }
         let p = geometry().hero.on((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2)
+        return CGPoint(x: p.x, y: p.y)
+    }
+    func kobiTag() -> CGPoint? {
+        guard size.width > 0 else { return nil }
+        var top: (x: Double, y: Double)?
+        for r in view.runs where r.key == "Kobi" { for l in r.lines { var i = 0
+            while i + 1 < l.count { if top == nil || l[i + 1] < top!.y { top = (l[i], l[i + 1]) }; i += 2 } } }
+        guard let t = top else { return nil }
+        let p = geometry().hero.on(t.x, t.y)
         return CGPoint(x: p.x, y: p.y)
     }
     func chosenMs() -> Double { momentMs }

@@ -77,3 +77,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 1.12.2026 04:35: I8b merged (live feed and day map): 16.0 units = **84%**.
 1.12.2026 05:35: I8c merged (I8 whole; records page done for I9): 16.5 units = **87%**.
 1.12.2026 06:20: I4b merged (run card leftovers; opening flight still open): 16.75 units = **88%**.
+1.12.2026 06:50: I3e merged (runs button in the dock, station tap, meetup flags, Kobi tag, rotate hint; the per-activity sheets and the film calls still open): 17.25 units = **91%**.

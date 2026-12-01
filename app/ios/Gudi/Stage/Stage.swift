@@ -24,6 +24,8 @@ protocol MountainStage: AnyObject {
     func northDeg() -> Double
     func awayFromHome() -> Bool
     func onKobiSide() -> Bool
+    /// The screen point just above where the Kobi line peeks at the top of the front picture; nil elsewhere (Android's `kobiTag`).
+    func kobiTag() -> CGPoint?
     // choosing
     func choose(_ key: String?)
     func pickKey(_ key: String)
@@ -66,6 +68,7 @@ extension MountainStage {
     func chosenMs() -> Double { 0 }
     func northDeg() -> Double { 0 }
     func onKobiSide() -> Bool { false }
+    func kobiTag() -> CGPoint? { nil }
     func moment(_ key: String, ms: Double) { choose(key) }
     func frameRunAbove(_ key: String, free: Double?) { showRun(key, top: 0, bottom: 0, shift: 0) }
     func toVillage(pose: [Double]) -> Bool { false }

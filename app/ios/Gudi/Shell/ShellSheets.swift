@@ -72,7 +72,7 @@ struct ShellSheetContent: View {
         case .lift(let name):
             if let l = (model.runs?.lifts ?? []).first(where: { $0.name == name }) {
                 let st = model.status
-                let items = LiftRules.runsFrom(l.name, pistes: model.runs?.pistes ?? []).map { LiftRunItem(key: $0.key, title: $0.name, color: g.ink2) }
+                let items = LiftRules.runsFrom(l.name, pistes: model.runs?.pistes ?? []).map { LiftRunItem(key: $0.key, title: $0.name, color: runPlate($0.color)) }
                 LiftPanelView(l: l, status: st.report != nil ? st : nil, heights: nil, rise: Int(l.rise ?? ""), runs: items,
                               onRun: { key in shell.sheet = nil; shell.run = key }, onMeet: nil, onRuns: { shell.sheet = nil })
             }

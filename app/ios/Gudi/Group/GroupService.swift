@@ -85,9 +85,14 @@ final class GroupService {
         return v
     }()
 
+    /// All my groups' meetups as the mountain's flags take them (the phone's copy only, no new call).
+    private(set) var flagMeetups: [String: [MeetFlags.In]] = [:]
+    var flagInputs: [MeetFlags.In] { flagMeetups.values.flatMap { $0 } }
+
     /// One group's meetups as the reminders take them: the station's name, the group, the time in Gudauri, the card.
     func meetupsSeen(_ group: TripGroup, runs: RunsAndLifts?) {
         guard !fake else { return }
+        flagMeetups[group.id] = group.meetups.map { MeetFlags.In(id: $0.id, group: group.id, station: $0.station, at: $0.at) }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(secondsFromGMT: 4 * 3600)!
         reminderItems[group.id] = group.meetups.compactMap { m in
@@ -101,11 +106,22 @@ final class GroupService {
         armReminders()
     }
 
+    /// The route that opens the meeting-point screen on a meetup (its station, day and time in Gudauri), as the reminders open it.
+    static func meetPath(station: String, at: Date) -> String? {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 4 * 3600)!
+        let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+        guard let y = c.year, let mo = c.month, let d = c.day, let h = c.hour, let mi = c.minute,
+              let day = Day(y, mo, d), let t = ClockTime(h, mi) else { return nil }
+        return Meet.path(station, t, day)
+    }
+
     /// After the list of my groups is known: groups I am no longer in lose their reminders, the others are read again.
     func refreshReminders(_ groups: [GroupSummary], runs: RunsAndLifts?) async {
         guard !fake else { return }
         let ids = Set(groups.map(\.id))
         reminderItems = reminderItems.filter { ids.contains($0.key) }
+        flagMeetups = flagMeetups.filter { ids.contains($0.key) }
         armReminders()
         for g in groups { if let full = try? await api.group(g.id) { meetupsSeen(full, runs: runs) } }
     }
@@ -113,6 +129,7 @@ final class GroupService {
     /// Signed out or the account deleted: no reminders are left.
     func forgetReminders() {
         reminderItems = [:]
+        flagMeetups = [:]
         armReminders()
     }
 

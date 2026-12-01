@@ -39,6 +39,13 @@ struct ShellView: View {
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
     @State private var videos: [Video] = []
+    /// The runs button's window: the crop of the hero picture of the light now (only the crop is kept, never the whole picture).
+    /// The meetup flags shown now (the phone's copy of my groups' meetups, read again every half minute).
+    @State private var rotateHint = false
+    @State private var flagInputs: [MeetFlags.In] = []
+    @State private var heroCrop: CGImage?
+    @State private var heroNight = false
+    private let heroPictures = StagePictures()
     @Environment(\.openURL) private var openURL
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
@@ -88,6 +95,10 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
                 #endif
+                if rotateHint, swapper.kind == .picture, canLive {
+                    StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
+                        .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
+                }
                 if shell.temp != nil, swapper.kind == .live {
                     HStack { Spacer(minLength: 0); TempTag() }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
@@ -111,6 +122,21 @@ struct ShellView: View {
                     .padding(.horizontal, 8).padding(.bottom, 8)
                     .accessibilitySortPriority(3)
             }
+            if let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
+                ShellMeetFlagLayer(data: d, flags: MeetFlags.pick(flagInputs, now: date, known: ShellMeetFlags.known(flagInputs.map(\.station), data: d)),
+                                   stage: swapper.stage) { f in
+                    Fx.shared.tick(0.3)
+                    if let path = GroupService.meetPath(station: f.station, at: f.at) { model.go(.meet(station: path)) }
+                }
+            }
+            if swapper.kind == .picture, shell.temp == nil, runsData == nil || (shell.run == nil && !shell.shelf && shell.station == nil), !shell.menuOpen, !away {
+                ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
+                    .accessibilitySortPriority(2)
+            }
+            #if DAYREC
+            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData) }
+            #endif
+            if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
@@ -123,7 +149,7 @@ struct ShellView: View {
                     .accessibilitySortPriority(4)
                 if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton)
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton, runsView: runsButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -196,6 +222,13 @@ struct ShellView: View {
         .onChange(of: runsData != nil) { _, _ in bindStage() }
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         .task { await load() }
+        .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
+        .task {
+            while !Task.isCancelled {
+                if !GroupService.shared.fake { flagInputs = GroupService.shared.flagInputs + qaFlags }
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
         .task { await qaStart() }
     }
 
@@ -235,6 +268,7 @@ struct ShellView: View {
         Fx.shared.tick(0.3)
         shell.temp = nil
         liveChosen = !photo
+        rotateHint = false
     }
 
     /// What the layers above ask of the stage and the stage cannot say by itself: the compass, the first drawing, the Kobi side. The
@@ -268,6 +302,19 @@ struct ShellView: View {
     /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
     private func bindStage() {
         guard let st = swapper.stage else { return }
+        // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
+        st.onPreTap = { [weak st] p in
+            guard let st, let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
+                  let name = ShellStationTap.at(p, data: d, stage: st) else { return false }
+            Fx.shared.tick(0.4)
+            shell.station = name
+            return true
+        }
+        swapper.picture?.onRotateTry = {
+            guard canLive, !UserDefaults.standard.bool(forKey: "hint.stage_rotate") else { return }
+            UserDefaults.standard.set(true, forKey: "hint.stage_rotate")
+            rotateHint = true
+        }
         st.onChoose = { key in
             Task { @MainActor in
                 guard runsData != nil else { return }
@@ -296,6 +343,29 @@ struct ShellView: View {
         nil
         #endif
     }
+
+    /// The dock's runs button with the hero-picture window (A-118 to A-120).
+    private var runsButton: AnyView {
+        AnyView(RunsButton(count: namedRuns, image: nil, heroWidth: max(screen.width, 1), night: heroNight, hidden: false, cropped: heroCrop, action: openShelf))
+    }
+
+    /// Cuts the window out of the hero picture of the light now, then lets the picture go.
+    private func loadHeroCrop() async {
+        guard let c = contract, let v = c.view("front") else { return }
+        let lights = PeakLight.lights(v)
+        guard !lights.isEmpty else { return }
+        let l = PeakLight.pick(lights, epochMs: Int64(date.timeIntervalSince1970 * 1000), mode: mode)
+        let rtl = UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft
+        heroNight = l.night
+        // the packaged thumb of the light first (20 KB, no hero picture in memory); the cut from the hero picture is the fallback
+        if let t = await RunsThumb.packaged(light: l.name, endOnLeft: rtl) { heroCrop = t; return }
+        guard let f = v.images.first(where: { $0.light == l.name })?.file, let hero = await heroPictures.get(f) else { return }
+        heroCrop = RunsThumb.crop(hero: hero, heroWidth: max(screen.width, 1), endOnLeft: rtl)
+        heroPictures.release()
+    }
+
+    /// The shots' made-up meetup: one flag at the first lift's bottom station, an hour from now (DEBUG only).
+    private var qaFlags: [MeetFlags.In] { shell.flagQA }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
 
@@ -388,7 +458,13 @@ struct ShellView: View {
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
         let light = UserDefaults.standard.string(forKey: "qa.light")
         let mode = self.mode
-        swapper.makePicture = { PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light) }
+        let terrain = runsData?.terrain
+        swapper.makePicture = {
+            let m = PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light)
+            // places on the screen (the dot, the station ring and tap, the flags) need the height model
+            if let terrain { m?.setTerrain(terrain) }
+            return m
+        }
         let app = model
         swapper.makeLive = {
             guard let m = LiveStageModel.make() else { return nil }
@@ -426,6 +502,7 @@ struct ShellView: View {
             for _ in 0..<100 where swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             if let p = swapper.picture { p.pinch(1.6, at: CGPoint(x: screen.width / 2, y: screen.height / 2)); p.endPinch() }
         case "temp": shell.temp = "kobi"
+        case "rotate": rotateHint = true
         case "shelf": for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.shelf = true
         case "run":
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
@@ -439,6 +516,27 @@ struct ShellView: View {
         case "lift":
             for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }
             if let n = LiftRules.board(model.runs?.lifts ?? []).first?.name { shell.sheet = .lift(n) }
+        case "station":
+            for _ in 0..<50 where runsData == nil || swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            if let d = runsData, let st = swapper.stage {
+                // a station with runs whose top is on the screen above the sheet
+                shell.station = d.runs.lifts.first { l in
+                    guard !d.fromStation(topOf: [l.name]).isEmpty, let t = d.top(of: l), let p = st.toScreen(x: Double(t.x), y: Double(t.y), up: 0) else { return false }
+                    return p.x > 40 && p.x < screen.width - 40 && p.y > 160 && p.y < screen.height * 0.55
+                }?.name
+            }
+        case "flag":
+            for _ in 0..<50 where runsData == nil || swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            if let d = runsData, let st = swapper.stage {
+                let lift = d.runs.lifts.first { l in
+                    guard let m = ShellMeetFlags.place(l.id + "b", data: d), let p = st.toScreen(x: Double(m.x), y: Double(m.y), up: 4) else { return false }
+                    return p.x > 60 && p.x < screen.width - 120 && p.y > 220 && p.y < screen.height - 260
+                }
+                if let lift {
+                    shell.flagQA = [MeetFlags.In(id: "qa", group: "qa", station: lift.id + "b", at: date.addingTimeInterval(3600))]
+                    flagInputs = shell.flagQA
+                }
+            }
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true

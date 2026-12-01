@@ -38,3 +38,11 @@ shell-rec-he-day he day 0 shell:rec
 shell-rec-en-night en night 0 shell:rec
 shell-finish-he-day he day 0 shell:finish
 shell-rec-he-ax2 he day 0 shell:rec+text=ax2
+# I3 session 5: the runs button with its window in the dock, a station's sheet and ring, a meetup flag
+shell-dock-he-day he day 0 shell
+shell-dock-en-night en night 0 shell
+shell-station-he-day he day 0 shell:station
+shell-station-ru-night ru night 0 shell:station
+shell-flag-he-day he day 0 shell:flag
+shell-flag-en-night en night 0 shell:flag
+shell-rotate-he-day he day 0 shell:rotate

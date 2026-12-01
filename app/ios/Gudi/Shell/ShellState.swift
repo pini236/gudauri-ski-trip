@@ -23,6 +23,8 @@ final class ShellState {
     var finishSheet = false
     /// QA only: a made-up running day, so the shots show the recording pill without a recorder.
     var recQA: Date?
+    /// QA only: a made-up meetup so the shots show a flag.
+    var flagQA: [MeetFlags.In] = []
     /// Bumped by Settings' "show the hints again".
     var again = 0
 
@@ -35,6 +37,7 @@ final class ShellState {
     nonisolated static func clearHints() {
         UserDefaults.standard.removeObject(forKey: HintRules.mountainKey)
         UserDefaults.standard.removeObject(forKey: HintRules.menuKey)
+        UserDefaults.standard.removeObject(forKey: "hint.stage_rotate")
         NotificationCenter.default.post(name: .hintsAgain, object: nil)
     }
 }
