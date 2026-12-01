@@ -301,6 +301,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **DevOps: `ios.yml` uploads the screenshot artifact even when the App tests step fails or times out (`!cancelled()`); the job still ends red; merged to `main`.**
 - 1.12.2026: **Manager: iPhone I3f merged to `main` (manual runs 46604604423 `shell,stage,live` and 46604608757 `runs,dayrec3` green on `0a48897`, then `shell,stage,live` 46613869419 green on the final code `ded4faa`; the later commits touch only `ShellFilm.swift` and `ShellView.swift`); iPhone implementation 17.75 of 19 units = 93%** (+0.5: entry views, live day numbers, film stage calls built, the film itself unverified). **Known defect: the blue film dot is missing in the `shell-film` QA shot in three runs; fix-forward builder started.** Left: the film dot, run-done card, no-descent end, compass hint, Kobi line tap, meetup entry, I10, I11, I7.
 - 1.12.2026: **iOS I3 session 6 (Sonnet), branch `claude/ios-i3f`: the film over a run (live camera along the line, finger scrub/stop, dot), shelf and station sheets fly back, day entry routes (ridge, story, records), `DayRecorder.numbers` and the live sheets over the mountain.**
   Not done: run-done card, no-descent end, compass hint, Kobi line tap, meetup entry; no device or 30 fps check; QA state for the live sheets.
