@@ -457,6 +457,7 @@ private struct DayScreen: View {
     @State private var story: DayRec.Moments?
     @State private var track: DayTrack?
     @State private var failed = false
+    @State private var mapSource: (journal: URL, segments: [DayRec.Segment])?
 
     /// The name to show for a run key, as the map shows it (PARITY 17).
     private func runTitle(_ key: String) -> String {
@@ -481,6 +482,7 @@ private struct DayScreen: View {
                     }
                     if let day {
                         let s = day.summary
+                        if let m = mapSource { DayMapCard(journal: m.journal, segments: m.segments) }
                         if let story { StoryCard(story: story, summary: s, sample: sample, track: track, name: runTitle) }
                         HStack(spacing: 10) {
                             Num(value: String(s.descents), label: S.appDaySumDescents)
@@ -516,6 +518,7 @@ private struct DayScreen: View {
             let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
             guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
             day = DayRec.DayModel.build(r, zone: tbilisi)
+            mapSource = (entry.url, r.segments)
             let trip = MomentsStore.tripKey(model.trip, start: entry.start, utcOffsetH: 4)
             story = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: trip)
             let url = entry.url
