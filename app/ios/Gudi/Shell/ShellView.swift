@@ -74,12 +74,14 @@ struct ShellView: View {
             }
 
             VStack(spacing: 0) {
+                if !shell.food {
                 HStack(alignment: .top, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
                                 onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { model.go(.map()) })
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
+                }
                 if let far = shell.far {
                     FarCard(seen: far) { shell.far = nil }
                         .padding(.horizontal, 12).padding(.top, 8)
@@ -99,7 +101,7 @@ struct ShellView: View {
                     StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
-                if shell.temp != nil, swapper.kind == .live {
+                if shell.temp != nil, swapper.kind == .live, !shell.food {
                     HStack { Spacer(minLength: 0); TempTag() }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
@@ -131,7 +133,7 @@ struct ShellView: View {
                     if let path = GroupService.meetPath(station: f.station, at: f.at) { model.go(.meet(station: path)) }
                 }
             }
-            if swapper.kind == .picture, shell.temp == nil, runsData == nil || (shell.run == nil && !shell.shelf && shell.station == nil), !shell.menuOpen, !away {
+            if swapper.kind == .picture, shell.temp == nil, !shell.food, runsData == nil || (shell.run == nil && !shell.shelf && shell.station == nil), !shell.menuOpen, !away {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
@@ -155,8 +157,16 @@ struct ShellView: View {
             case nil: EmptyView()
             }
             #endif
+            if shell.food, let d = runsData, let places = model.places {
+                FoodLayer(data: d, places: places, frame: model.villageFrame, stage: swapper.stage,
+                          needLive: { on in if on { if shell.temp == nil { shell.temp = "food" } } else if shell.temp == "food" { shell.temp = nil } },
+                          onBack: { shell.food = false },
+                          locate: { where_?.toggle(); Fx.shared.tick() },
+                          qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places), qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
+                    .accessibilitySortPriority(3)
+            }
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
-            if !shell.menuOpen {
+            if !shell.menuOpen, !shell.food {
                 if !dayEndUp {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
@@ -192,6 +202,8 @@ struct ShellView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $shell.menuOpen) {
             MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
+                      onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
+                      onFood: { shell.menuOpen = false; shell.food = true },
                       onAccount: { shell.menuOpen = false; shell.sheet = .me },
                       onSettings: { shell.menuOpen = false; model.go(.about) },
                       onLang: { langSheet = true })
@@ -483,6 +495,22 @@ struct ShellView: View {
         }
     }
 
+    /// The places the food screen lists (the menu tile's count); nil where the feature is off or the data is not ready.
+    private var foodCount: Int? {
+        guard let d = runsData, let places = model.places else { return nil }
+        return FoodRules.items(places, liftName: { id in d.runs.lifts.first { $0.id == id }?.name },
+                               inVillage: { model.villageFrame?.contains(lat: $0.lat, lon: $0.lon) ?? false }, height: { _ in 0 }).count
+    }
+
+    /// QA: `sel=first` opens the food screen on its first place.
+    private func foodQASel(_ d: RunsData, _ places: Places) -> String? {
+        guard UserDefaults.standard.string(forKey: "qa.sel") == "first" else { return nil }
+        let tab = Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0
+        let all = FoodRules.items(places, liftName: { id in d.runs.lifts.first { $0.id == id }?.name },
+                                  inVillage: { model.villageFrame?.contains(lat: $0.lat, lon: $0.lon) ?? false }, height: { _ in 0 })
+        return all.first { $0.inVillage == (tab == 0) }?.place.id
+    }
+
     private var menuInfo: MenuSheet.Info {
         let st = model.status
         let temp = weather.map { "\($0.temp)°" } ?? ""
@@ -495,7 +523,8 @@ struct ShellView: View {
         let entry = model.skipassEntry(date)
         let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
         return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
-                              showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name)
+                              showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name,
+                              showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup)
     }
 
     // MARK: stage and QA
@@ -536,6 +565,15 @@ struct ShellView: View {
         stageReady = true
     }
 
+    /// QA: `group=1` shows the group tile's pill without a server answer.
+    private static var qaGroup: Bool {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "qa.group") == "1"
+        #else
+        false
+        #endif
+    }
+
     private static var qaLive: Bool {
         #if DEBUG
         ShellFlag.qa.arg == "live"
@@ -551,6 +589,9 @@ struct ShellView: View {
         try? await Task.sleep(for: .milliseconds(600))
         switch ShellFlag.qa.arg {
         case "menu": shell.menuOpen = true
+        case "food":
+            for _ in 0..<80 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.food = true
         case "far": shell.far = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
         case "away":
             for _ in 0..<100 where swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }

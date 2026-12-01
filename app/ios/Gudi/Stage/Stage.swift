@@ -21,6 +21,8 @@ protocol MountainStage: AnyObject {
     func marks() -> StageMarks?
     func chosenMs() -> Double
     var drawn: Bool { get }
+    /// Counts every redraw of the live model (0 on the picture): the food pins project again only when it changes.
+    var rev: Int { get }
     func northDeg() -> Double
     func awayFromHome() -> Bool
     func onKobiSide() -> Bool
@@ -69,6 +71,7 @@ protocol MountainStage: AnyObject {
 
 /// Members only the live model (I2b) or a later part (I2a-2, I3) can fill: empty here, and listed in the report.
 extension MountainStage {
+    var rev: Int { 0 }
     func marks() -> StageMarks? { nil }
     func chosenMs() -> Double { 0 }
     func northDeg() -> Double { 0 }

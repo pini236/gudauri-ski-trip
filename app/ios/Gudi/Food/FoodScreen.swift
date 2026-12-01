@@ -31,6 +31,8 @@ struct FoodLayer: View {
     @State private var base = FoodMap.peak
     @State private var drag: Double?
     @State private var started = false
+    /// bumped when the live model has redrawn since the last look: pins and the compass project again only then
+    @State private var tick = 0
 
     private var items: [FoodItem] {
         let names = Dictionary(data.runs.lifts.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
@@ -53,6 +55,7 @@ struct FoodLayer: View {
             }
             .onAppear { guard !started else { return }; started = true; tab = qaTab; sel = qaSel; if qaHalf { base = FoodMap.half }; needLive(true); reframe(all, geo.size) }
             .onDisappear { needLive(false) }
+            .task { var last = -1; while !Task.isCancelled { let r = stage?.rev ?? 0; if r != last { last = r; tick &+= 1 }; try? await Task.sleep(for: .milliseconds(16)) } }
             .onChange(of: tab) { sel = nil; reframe(all, geo.size) }
             .onChange(of: sel) { reframe(all, geo.size) }
         }
@@ -79,8 +82,8 @@ struct FoodLayer: View {
     // MARK: pins (projected every frame; only the ones whole above the sheet are drawn)
 
     private func pins(_ list: [FoodItem], chosen: FoodItem?, size: CGSize, sheetH: Double) -> some View {
-        TimelineView(.animation) { _ in
-            ZStack {
+        let _ = tick
+        return ZStack {
                 ForEach(list, id: \.place.id) { f in
                     if let p = stage?.toScreen(x: Geo.x(lon: f.place.lon), y: Geo.y(lat: f.place.lat), up: 0) {
                         let on = f.place.id == sel
@@ -92,7 +95,6 @@ struct FoodLayer: View {
                 }
             }
             .frame(width: size.width, height: size.height)
-        }
     }
 
     // MARK: the buttons
@@ -107,7 +109,7 @@ struct FoodLayer: View {
                 .accessibilityLabel(S.appVillBack)
                 Spacer(minLength: 0)
                 Button { Fx.shared.tick(0.3); onNorth() } label: {
-                    TimelineView(.animation) { _ in CompassMark(ink: g.ink).rotationEffect(.degrees(-(stage?.northDeg() ?? 0))) }
+                    CompassMark(ink: g.ink).rotationEffect(.degrees(-(tick >= 0 ? stage?.northDeg() ?? 0 : 0)))
                         .frame(width: 44, height: 44).background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
                 }
                 .accessibilityLabel(S.appMapNorthA11y)

@@ -1,15 +1,9 @@
-# I7 wiring left for the shell owner (ShellView.swift and TopPillView.swift are held by I3h)
+# I7 wiring (done 1.12.2026 after I3h merged)
 
-Built and unit-tested (Linux GudiCore): `FoodRules`, `FoodMap`, `VillageFrame` (`GudiDomain/Food`), fixture `tools/fixtures/food.json`.
-Built, compile-checked on the Mac job only, never seen on a screen: `Gudi/Food/FoodScreen.swift` (`FoodLayer`), `LiveStage.framePoints`,
-`MenuSheet` food tile and the "+ meetup" pill, `AppModel.villageFrame`, `village-frame.json` in `tools/build-ios-data.py`.
+Wired in `ShellView`: menu food tile (`onFood`) and the "+ meetup" pill (`onMeet` -> `.meet(station: nil)`, shown with a group of mine), `shell.food`
+(top pill, switch column, Kobi tag, temp tag and dock hidden), `FoodLayer` with the live model forced through `shell.temp = "food"`, `where-am-I` toggled by the layer's button,
+QA route `shell:food` (+ `tab`, `half`, `sel=first`), `shell:menu+group=1`. Pins and the compass project again only when the live model's `rev` changes.
 
-Wire in `ShellView` (about ten lines):
-1. `MenuSheet.Info`: `showFood = model.places != nil`, `foodLine = S.appMenuFoodN(count: 25)` (count from `FoodRules.items`); `showMeetPill = a group of mine && a meetup flow`,
-   `onMeet:` opens the meetup flow (as the station sheet's `model.go(.meet(station:))`); the group line with no meetup: `S.appMenuGrpNoMeet(count: members)`. `onFood: { shell.food = true }` (new `ShellState` flag), menu closes.
-2. While `shell.food`: overlay `FoodLayer(data:, places: model.places!, frame: model.villageFrame, stage: stageNow(), needLive: { shell.temp = $0 ? "food" : nil }, onBack: { shell.food = false }, onNorth: <turn north up>, locate: <where-am-I>)`;
-   hide the top pill, the picture/live switch, the Kobi tag and the dock for the whole screen.
-3. QA route `shell:food` (+ `half=1`, `sel=first`, `tab=0|1`) sets `shell.food = true` and passes `qaHalf`, `qaSel`, `qaTab`; then uncomment `app/ios/qa/shots/food.txt`.
-
-Not built: the painted village picture (the village tab frames its places on the live model), the "where am I" reading and sort by distance,
-the north-up call, the compass turning, device, 30 fps and VoiceOver checks. Pins redraw with `TimelineView(.animation)` (not only on motion).
+Open: painted village picture (the village tab frames its places on the live model); "where am I" sort by distance and framing of me with the nearest places;
+the north-up call (the stage has none); the group tile line "n friends - no meetup yet" (the group summary has no member count or next meetup);
+device, 30 fps and VoiceOver checks.
