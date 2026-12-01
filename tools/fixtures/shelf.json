@@ -1,5 +1,5 @@
 {
- "note": "The shelf's second version (ShelfRules.kt / ShelfRules.swift). The first part of the shelf (orders by lift, colour, length, sun) is checked against design/handoff/2026-11-24-redesign-village-shelf-lenses/village.json, which both clients read. Runs here are minimal: title = key, drop 200, top 2500, kind run.",
+ "note": "The shelf's second version (ShelfRules.kt / ShelfRules.swift). The first part of the shelf (orders by lift, colour, length, sun) is checked against design/handoff/2026-11-24-redesign-village-shelf-lenses/village.json, which both clients read. Runs here are minimal: title = key, drop 200, top 2500, kind run. (1.12.2026, decision 92: the 'by lift' chip is removed from both apps; `chips` is the chip list in order, `initial` is the first-open choice from a saved id: unknown, missing and the old 'lift' all give 'easy'; the lift grouping rule itself stays.)",
  "runs": [
   {
    "key": "a",
@@ -394,6 +394,35 @@
   {
    "id": null,
    "expect": "lift"
+  }
+ ],
+ "chips": [
+  "easy",
+  "long",
+  "sun",
+  "open",
+  "snow"
+ ],
+ "initial": [
+  {
+   "id": null,
+   "expect": "easy"
+  },
+  {
+   "id": "lift",
+   "expect": "easy"
+  },
+  {
+   "id": "nope",
+   "expect": "easy"
+  },
+  {
+   "id": "easy",
+   "expect": "easy"
+  },
+  {
+   "id": "snow",
+   "expect": "snow"
   }
  ]
 }
