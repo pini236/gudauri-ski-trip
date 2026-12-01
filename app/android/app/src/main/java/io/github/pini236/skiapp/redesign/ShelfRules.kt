@@ -35,6 +35,9 @@ internal data class ShelfGroup(val keys: List<String>, val lift: String? = null,
 
 internal object Shelf {
     val COLORS = listOf("green", "blue", "red", "black")
+
+    /** True when the group's own title already starts with the chip's name ("In the sun now · 15", "Open · 4"): the strip shows the group title alone. */
+    fun groupTitleLeads(g: ShelfGroup?): Boolean = g != null && (g.sun == true || g.open == true)
     private fun colorAt(c: String) = COLORS.indexOf(c).let { if (it < 0) COLORS.size else it }
     private val byColorThenName = compareBy<ShelfRun> { colorAt(it.color) }.then { a, b -> RunFacts.natural(a.title, b.title) }
 
