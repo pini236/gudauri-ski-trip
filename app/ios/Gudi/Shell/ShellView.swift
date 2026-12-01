@@ -157,14 +157,7 @@ struct ShellView: View {
             case nil: EmptyView()
             }
             #endif
-            if shell.food, let d = runsData, let places = model.places {
-                FoodLayer(data: d, places: places, frame: model.villageFrame, stage: swapper.stage,
-                          needLive: { on in if on { if shell.temp == nil { shell.temp = "food" } } else if shell.temp == "food" { shell.temp = nil } },
-                          onBack: { shell.food = false },
-                          locate: { where_?.toggle(); Fx.shared.tick() },
-                          qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places), qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
-                    .accessibilitySortPriority(3)
-            }
+            foodOverlay
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen, !shell.food {
                 if !dayEndUp {
@@ -259,9 +252,8 @@ struct ShellView: View {
             await swapper.show(shows, reducedMotion: reduceMotion)
         }
         .task(id: stageReady) { if stageReady { await pollStage() } }
-        .onChange(of: swapper.kind) { _, _ in bindStage() }
         .onChange(of: runsData != nil) { _, _ in bindStage() }
-        .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
+        .onChange(of: swapper.kind) { _, k in bindStage(); if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         // the shelf and a station's sheet remember the view; closing them with no run picked flies back to it (a pick frames its run instead)
         .onChange(of: shell.shelf || shell.station != nil) { _, on in
             swapper.stage?.setShift(on ? ShellView.raiseUnderSheet : 0)
@@ -493,6 +485,22 @@ struct ShellView: View {
         case 1: return g[0].name
         default: return S.appVillGrpN(count: g.count)
         }
+    }
+
+    /// The food screen (I7) over the mountain; the live model is forced while it is up.
+    @ViewBuilder private var foodOverlay: some View {
+        if shell.food, let d = runsData, let places = model.places {
+            FoodLayer(data: d, places: places, frame: model.villageFrame, stage: swapper.stage,
+                      needLive: foodNeedLive, onBack: { shell.food = false },
+                      locate: { where_?.toggle(); Fx.shared.tick() },
+                      qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places),
+                      qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
+                .accessibilitySortPriority(3)
+        }
+    }
+
+    private func foodNeedLive(_ on: Bool) {
+        if on { if shell.temp == nil { shell.temp = "food" } } else if shell.temp == "food" { shell.temp = nil }
     }
 
     /// The places the food screen lists (the menu tile's count); nil where the feature is off or the data is not ready.
