@@ -73,18 +73,20 @@ struct StageSign: View {
 
     var body: some View {
         Group {
-            let w = StageLabelFont.width(sign.text, size: 12, weight: 700) + 16, h = 24.0, stem = 12.0, m = 8.0
-            let left = min(max(sign.x - w * 0.86, m), max(m, width - m - w)), top = sign.y - stem - h
+            let w = (StageLabelFont.width(sign.text, size: 12, weight: 700) * 1.04).rounded(.up) + 16, h = 24.0, stem = 12.0
+            let left = StageSignRules.left(x: sign.x, w: w, width: width), top = sign.y - stem - h
             let sx = min(max(sign.x + w * 0.14 - 13, left + 6), left + w - 8)
             ZStack(alignment: .topLeading) {
                 Rectangle().fill(.white).frame(width: 2, height: stem).offset(x: sx, y: sign.y - stem)
                 RoundedRectangle(cornerRadius: 6).fill(Color.black.opacity(0.2)).frame(width: w, height: h).offset(x: left, y: top + 2)
                 RoundedRectangle(cornerRadius: 6).fill(plate).frame(width: w, height: h).offset(x: left, y: top)
                 RoundedRectangle(cornerRadius: 6).strokeBorder(.white, lineWidth: 1.5).frame(width: w, height: h).offset(x: left, y: top)
-                StageLabelFont.text(sign.text, size: 12, weight: 700).foregroundStyle(.white).fixedSize()
+                StageLabelFont.text(sign.text, size: 12, weight: 700).foregroundStyle(.white).lineLimit(1).fixedSize()
                     .environment(\.layoutDirection, .leftToRight)
                     .frame(width: w, height: h).offset(x: left, y: top)
             }
+            // fill the layer: with no names or kilometres (night) the layer is only this sign, and a small box gets centred
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
     }
 }
