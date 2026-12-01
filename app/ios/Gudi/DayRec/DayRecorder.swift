@@ -180,8 +180,12 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         live.begin(since: since)
     }
 
+    /// Why the one-descent measurement stopped by itself (`lift`, `station` or `still`); nil for a stop by hand. Read by the run-done card.
+    private(set) var lastAutoReason: String?
+
     /// The stop: user, idle or outside (the measurement contract's reasons).
     func stop(reason: String = "user") {
+        if reason != "auto" { lastAutoReason = nil }
         lm.stopUpdatingLocation()
         lm.allowsBackgroundLocationUpdates = false
         motion.stopAccelerometerUpdates()
@@ -266,7 +270,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
                 if let l {
                     self.feed = DayRec.Feed.from(l)
                     // timing one descent: it stops by itself the moment the analyser says the descent is over (the shell has no Record screen)
-                    if self.runMode == "run", l.autostop != nil, self.recording { self.stop(reason: "auto") }
+                    if self.runMode == "run", let auto = l.autostop, self.recording { self.lastAutoReason = auto.reason; self.stop(reason: "auto") }
                 }
             }
         }

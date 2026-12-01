@@ -181,3 +181,13 @@
 3. עשן `android-store-smoke` ושער החנות כרגיל.
 4. **המלצה (לא תנאי):** ריצה מלאה אחת בשבוע, גם בלי שחרור, כדי לתפוס התדרדרות מוקדם.
 
+
+## iOS Mac runners: measurement of 1.12.2026 (DevOps, written in English per CLAUDE.md)
+
+Zero-cost question (standard macOS runners are free on this public repo; nothing is bought). Read-only measurement of the last 24 h of `ios.yml` (156 runs, 312 `macos-26` jobs). `ios.yml` is unchanged; Pini decides on 2.12.2026 after a night of runs.
+
+- **Queue wait** (job created to started), 133 app jobs that started: median 0.1 min, p75 0.1, p90 5.1, worst 10.1. Queue is not the main cost; 22 app jobs ended "cancelled", 16 of them never started (no steps).
+- **Run time:** push app job (compile only) median 4.0 min (max 20.8); manual run (simulator, shots, tests) median 21.0 min (max 47.2). The manual run length is the cost.
+- **macos-15 probe** (throwaway run 46764129162): started in 3 s while `macos-26` waited 7.5 min in the same minute, but its image has Xcode only up to 26.3 (iOS 26.0 to 26.2 runtimes), not the pinned `Xcode_26.6`. Possible only for a compile-only push check with an older SDK, and only if the architect accepts it.
+- **Duplicates:** 81 SHAs had a started app job; 38 of them had both a push run and a manual run (the push runs on those used 134 of 513 push Mac minutes; manual runs used 1,196 min in total).
+- Proposals: (a) fan-out of the manual run to three jobs, see `docs/handoff/2026-12-02-ios-fanout/PROPOSAL.md` (for the architect, no code on `main`); (b) optional `macos-15` compile-only push check; (c) builders do the manual run only and push UI branches with `[skip ci]`.

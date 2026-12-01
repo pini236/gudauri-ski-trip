@@ -6,6 +6,16 @@ import GudiDomain
 /// (RX3). Pure views of the values they get. The end screen has no delete (nothing was saved) and no top row of its own:
 /// the day bar above it stays (lesson X6/X7 of the Android pre-store fixes).
 struct NoDescentEnd: View {
+    @MainActor private static func sampleNumbers() async -> String? {
+        guard let e = SampleDay.entry(), let a = await DayEngine.shared.final(e, dir: SampleDay.folder) else { return nil }
+        let ds = a.segments.filter { $0.type == "descent" }
+        guard !ds.isEmpty else { return nil }
+        let kmh = Int((ds.compactMap(\.maxKmh).max() ?? 0).rounded())
+        let m = Int((ds.reduce(0.0) { $0 + ($1.dropM ?? 0) } / 10).rounded()) * 10
+        let nf = NumberFormatter(); nf.numberStyle = .decimal
+        return S.appEmptySampleLine(count: ds.count, kmh: String(kmh), m: nf.string(from: NSNumber(value: m)) ?? String(m))
+    }
+
     /// nothing was kept (the P.23 rule): the usual case. False only for an old day stored before the rule.
     var notSaved = true
     let elapsed: String
@@ -16,6 +26,8 @@ struct NoDescentEnd: View {
     let onBack: () -> Void
     let onSample: () -> Void
     @Environment(\.ski) private var ski
+    /// The example's numbers under its title (Android `EmptyRules`: speed to the unit, metres to ten), worked out from the example day.
+    @State private var sampleLine: String?
 
     var body: some View {
         let c = ski.colors
@@ -34,11 +46,13 @@ struct NoDescentEnd: View {
                             Spacer(minLength: 8)
                             GudiText(S.appDaySample, 12, 700).foregroundStyle(c.accent)
                         }
+                        if let sampleLine { GudiText(sampleLine, 13.5).foregroundStyle(c.muted) }
                     }
                     .padding(14).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                     .background(c.paper.opacity(0.7), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
                 .buttonStyle(.plain).accessibilityLabel(S.appEmptySampleA11y)
+                .task { sampleLine = await Self.sampleNumbers() }
                 Button(action: onBack) {
                     GudiText(S.appVillBack, 16, 700).foregroundStyle(c.snow)
                         .frame(maxWidth: .infinity, minHeight: 52)
