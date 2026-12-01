@@ -117,6 +117,9 @@ struct ShellView: View {
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
+            // DBG-FILMDOT
+            Text("act \(shell.film.active ? 1 : 0) st \(shell.film.dbgStarts) sp \(shell.film.dbgStops) lp \(shell.film.dbgLoops) ns \(shell.film.dbgNoStage) fc \(shell.film.dbgCalls) k \(swapper.kind == .live ? "live" : "pic") t \(shell.temp ?? "-")")
+                .font(.system(size: 11, design: .monospaced)).foregroundStyle(.red).background(.white).frame(maxHeight: .infinity, alignment: .top).padding(.top, 120).allowsHitTesting(false)
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
             if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
