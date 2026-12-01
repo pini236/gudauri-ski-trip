@@ -97,7 +97,7 @@ private struct TripCard: View {
         let c = ski.colors
         let cells: [(String, String)] = [
             (String(t.days), S.appDaysTitle), (String(t.descents), S.appRecRuns),
-            (DayRec.LiveNumbers.metres(t.dropM), S.appRecMDown), (DayRec.LiveNumbers.km(t.km), S.appRecKmSki),
+            (DayRec.LiveNumbers.metres(t.dropM), S.appRecMDown), (String(format: "%.1f", t.km), S.appRecKmSki),
         ]
         VStack(alignment: .leading, spacing: 10) {
             GudiText(S.appDaysTripTitle, 18, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)

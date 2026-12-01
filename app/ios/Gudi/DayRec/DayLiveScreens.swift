@@ -210,10 +210,18 @@ struct RunDoneCard: View {
             if let why {
                 GudiText(whyText(why), 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 8) {
-                SheetButton(title: S.appRunAgain, action: onAgain)
-                SheetButton(title: S.appRunFilm, action: onFilm)
-                SheetButton(title: S.appDayShare, action: onShare)
+            // three in a row when they fit on one line each, else one under the other (never a word cut in two)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    SheetButton(title: S.appRunAgain, action: onAgain).lineLimit(1).fixedSize(horizontal: false, vertical: true)
+                    SheetButton(title: S.appRunFilm, action: onFilm).lineLimit(1)
+                    SheetButton(title: S.appDayShare, action: onShare).lineLimit(1)
+                }
+                VStack(spacing: 8) {
+                    SheetButton(title: S.appRunAgain, action: onAgain)
+                    SheetButton(title: S.appRunFilm, action: onFilm)
+                    SheetButton(title: S.appDayShare, action: onShare)
+                }
             }
         }
     }
