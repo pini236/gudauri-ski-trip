@@ -304,6 +304,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **Design reviewer: Android shelf fixes GO (`design/redesign/review-android-shelf-fixes.md`): lit runs solid, a tap with the shelf open selects nothing; double-tap zoom accepted. One small fix to ROADMAP: mountain tags and lines draw over the shelf cards (clip at the shelf top).**
 - 1.12.2026: **Design reviewer: Android shelf fixes (`cfd59539`, run 46711734775): GO (`design/redesign/review-android-shelf-fixes.md`).** Lit runs solid with a case, a tap with the shelf open selects nothing. One small fix: mountain tags and lines draw over the shelf cards. No code changed.
 - 1.12.2026: **Manager: Android shelf fixes merged to `main` (branch run `android` 46710481037 green; `android-qa` `redesign` 46711734775 shelf steps green, the Kobi-sign step is the known load flake); shots 47 and 48 seen: lit runs solid with a case, a swallowed tap leaves the lit group as it was (a double tap still zooms, as a pinch does). The merge builds the next store file; Pini waits for it instead of 0.1.1202. Design reviewer asked to look at the two shots.**
 - 1.12.2026: **Android shelf fixes (Sonnet), branch `claude/android-shelf-fixes`: lit runs drawn in two passes (all cases, then all cores), and a modal sheet now swallows taps in `onPreTap` before the stage picks or frames; QA step uses real `adb input tap` and a `redesign-shelf-long` shot.**
