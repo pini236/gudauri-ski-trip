@@ -252,7 +252,18 @@ jobs:
               -lang "$lang" -dayNight "$dn" -qaTrip "$trip" -qaRoute "$route" < /dev/null
             sleep 6
             xcrun simctl io "$UDID" screenshot "shots/$name.png" < /dev/null
+            # a cold launch sometimes leaves a blank white screen (a different shot each run): a near-uniform image
+            # compresses to under 0.8% of its pixel count in bytes; wait and shoot again, up to twice, then fail
+            blank() { python3 -c 'import os,struct,sys;f=sys.argv[1];d=open(f,"rb").read(32);w,h=struct.unpack(">II",d[16:24]);sys.exit(0 if os.path.getsize(f)<0.008*w*h else 1)' "$1"; }
+            for try in 1 2; do
+              blank "shots/$name.png" || break
+              echo "::warning::$name came out blank, shooting again ($try of 2)"
+              sleep 4
+              xcrun simctl io "$UDID" screenshot "shots/$name.png" < /dev/null
+            done
+            if blank "shots/$name.png"; then echo "::error::$name is still blank after two more tries"; echo "$name" >> "$RUNNER_TEMP/blank-shots"; fi
           done
+          [ ! -s "$RUNNER_TEMP/blank-shots" ] || { echo "Blank shots:"; cat "$RUNNER_TEMP/blank-shots"; exit 1; }
       - name: App tests, the system-boundary handlers called from a side queue
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
         timeout-minutes: 20
