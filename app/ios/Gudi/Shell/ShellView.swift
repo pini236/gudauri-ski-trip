@@ -455,7 +455,13 @@ struct ShellView: View {
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
         let light = UserDefaults.standard.string(forKey: "qa.light")
         let mode = self.mode
-        swapper.makePicture = { PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light) }
+        let terrain = runsData?.terrain
+        swapper.makePicture = {
+            let m = PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light)
+            // places on the screen (the dot, the station ring and tap, the flags) need the height model
+            if let terrain { m?.setTerrain(terrain) }
+            return m
+        }
         let app = model
         swapper.makeLive = {
             guard let m = LiveStageModel.make() else { return nil }
