@@ -19,3 +19,14 @@ card-he-none he day 0 trip:card
 card-he-ax2 he day 1 trip:card+text=ax2
 pickers-he-day he day 1 trip:pickers
 pickers-en-night en night 1 trip:pickers
+# I5b: place and flight sheets, the full form in the new look
+place-he-day he day 1 trip:place
+place-en-night en night 1 trip:place
+place-ru-day ru day 1 trip:place+text=ax2
+flight-he-day he day 1 trip:flight
+flight-ka-night ka night 1 trip:flight
+form-he-day he day 1 trip:form
+form-en-night en night 1 trip:form
+form-ru-day ru day 1 trip:form
+form-he-ax2 he day 1 trip:form+text=ax2
+form-he-empty he day 0 trip:form

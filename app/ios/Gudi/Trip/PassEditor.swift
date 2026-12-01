@@ -40,7 +40,7 @@ struct PassEditor: View {
             case .place(let from):
                 if let trip {
                     let o = trip.out
-                    TripPlaceSheet(title: from ? S.appTripPlaceFrom : S.appTripPlaceTo, current: from ? o.from : o.to,
+                    FormPlace(live: live, title: from ? S.appTripPlaceFrom : S.appTripPlaceTo, current: from ? o.from : o.to,
                                first: from ? ["TLV"] : ["TBS", "KUT", "BUS"]) { p in
                         app.trip = from ? trip.withPlaces(from: p, to: o.to) : trip.withPlaces(from: o.from, to: p)
                     }
@@ -48,7 +48,7 @@ struct PassEditor: View {
                 }
             case .flight(let ret):
                 if let trip {
-                    TripFlightSheet(current: (ret ? trip.ret : trip.out)?.flight ?? "") { f in
+                    FormFlightSheet(live: live, current: (ret ? trip.ret : trip.out)?.flight ?? "") { f in
                         app.trip = trip.withLeg(ret: ret) { $0.flight = f }
                     }
                     .presentationDetents([.height(240)])
@@ -69,6 +69,7 @@ struct PassEditor: View {
             }
         }
         .environment(\.ski, ski)
+        .gudiColors(night: ski.colors.dark)
         // a sheet is a new window: the app's direction goes with it
         .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
         .presentationBackground(ski.colors.snow)
@@ -227,5 +228,15 @@ struct TripCalendarSheet: View {
         f.locale = lang.locale
         f.dateFormat = "EEEE d MMMM"
         return f.string(from: d.date)
+    }
+}
+
+/// The flight number's sheet, in the old or the new look.
+struct FormFlightSheet: View {
+    let live: Bool
+    let current: String
+    let onSave: (String) -> Void
+    var body: some View {
+        if live { LiveFlightSheet(current: current, onSave: onSave) } else { TripFlightSheet(current: current, onSave: onSave) }
     }
 }

@@ -22,6 +22,9 @@ struct TripQAScreen: View {
             case "weather": WeatherIconSheet()
             case "card": LiveTripPassView(trip: app.trip, now: LocalMoment.now(app.clock(Date())), onForm: {})
             case "pickers": TripPickersQA()
+            case "place": LivePlaceSheet(title: S.appTripPlaceFrom, current: "TLV · " + airportCity("TLV"), first: ["TLV"]) { _ in }
+            case "flight": LiveFlightSheet(current: "6H 897") { _ in }
+            case "form": TripFormScreen(live: true)
             default: EmptyView()
             }
         }
