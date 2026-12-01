@@ -74,3 +74,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 1.12.2026 03:20: I5b merged (I5 whole: place and flight sheets, full trip form, StoreKit fallback; the shell wiring and a simulator look at the fallback are open): 14.0 units = **74%**.
 1.12.2026 04:00: I9 merged (story, share and video; records page and day map tiles still to use MountainWindow): 15.5 units = **82%**.
 1.12.2026 04:15: shell session 4 merged (lifts pages and the recording entry reachable): 15.75 units = **83%**.
+1.12.2026 04:35: I8b merged (live feed and day map): 16.0 units = **84%**.
