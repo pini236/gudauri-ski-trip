@@ -4,7 +4,7 @@ import GudiDomain
 
 #if DEBUG
 /// The I4 QA screens (DEBUG only, reached from `QARoutes`): `runs:shelf[:<sort>]`, `runs:card[:<run>]`, `runs:cardfull[:<run>]`,
-/// `runs:button`, `runs:station`. They run on the real packaged data and a fixed fake sun, report and snow, so every chip shows.
+/// `runs:ride[:<run>]` (the flight strip), `runs:button`, `runs:station`. They run on the real packaged data and a fixed fake sun, report and snow, so every chip shows.
 struct RunsQAScreen: View {
     let arg: String
     @Environment(AppModel.self) private var model
@@ -25,6 +25,11 @@ struct RunsQAScreen: View {
               let d = try? Data(contentsOf: url) else { return [] }
         return Video.parse(d)
     }()
+    /// A fixed forecast (the village -4, upper Goodaura -9, Sadzele -13) at a fixed hour, so the conditions block always has numbers.
+    private static let weather: WeatherNow = {
+        let now = Int64(Date().timeIntervalSince1970 * 1000)
+        return WeatherNow(forecast: WeatherSource.sample(now: now), now: now)
+    }()
     @Environment(\.ski) private var ski
     private var night: Bool { ski.colors.dark }
 
@@ -37,10 +42,17 @@ struct RunsQAScreen: View {
                 switch what {
                 case "card", "cardfull":
                     RunCardView(data: d, key: more.map({ $0.replacingOccurrences(of: "_", with: " ") }).flatMap { d.byKey[$0] != nil ? $0 : nil } ?? firstKey(d), order: RunFacts.order(d.runs.pistes),
-                                videos: Self.seedVideos, full: $full, topTemp: -4, onRide: {})
+                                videos: Self.seedVideos, full: $full, weather: Self.weather)
                         .onAppear { full = what == "cardfull" }
+                case "ride":
+                    // the strip over a fake stage: the dot stands 45% of the way down the run's film line
+                    if let line = d.filmLine(more.map({ $0.replacingOccurrences(of: "_", with: " ") }) ?? "") ?? d.filmLine(firstKey(d)) {
+                        let k = more.map({ $0.replacingOccurrences(of: "_", with: " ") }).flatMap { d.byKey[$0] != nil ? $0 : nil } ?? firstKey(d)
+                        RunRideStrip(title: d.byKey[k]?.title ?? k, ref: d.piste(k)?.refs.first, color: d.byKey[k]?.color ?? "blue",
+                                     line: line, d: line.length * 0.45, onScrub: { _ in }, onStop: {}).padding(.bottom, 28)
+                    }
                 case "button":
-                    RunsButton(count: d.shelfRuns.count, image: hero, night: night) {}.padding(.horizontal, 60).padding(.bottom, 80)
+                    RunsButton(count: d.shelfRuns.count, image: hero, light: night ? "night" : "noon", night: night) {}.padding(.horizontal, 60).padding(.bottom, 80)
                 case "station":
                     let lift = d.runs.lifts.first { !d.fromStation(topOf: [$0.name]).isEmpty }
                     StationSheet(liftName: lift?.name ?? "", height: lift.flatMap { d.top(of: $0) }.map { Int(d.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,

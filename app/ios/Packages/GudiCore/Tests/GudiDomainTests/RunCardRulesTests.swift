@@ -137,4 +137,37 @@ final class RunCardRulesTests: XCTestCase {
             XCTAssertEqual(chain[chain.count - 2], X.f(c["expectLastHeight"]), accuracy: 0.01, "\(c["note"]!)")
         }
     }
+
+    func testEveryLightHasBothPackagedThumbs() throws {
+        let dir = Repo.root.appendingPathComponent("tools/assets/runs-thumbs")
+        let have = Set(try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".webp") })
+        var want = Set<String>()
+        for l in RunsThumbs.lights { for e in [true, false] { want.insert(RunsThumbs.file(light: l, endOnLeft: e)!) } }
+        XCTAssertEqual(have, want)
+        XCTAssertNil(RunsThumbs.file(light: "noon-ish", endOnLeft: true))
+        XCTAssertEqual(RunsThumbs.file(light: "after", endOnLeft: false), "runs-after-r.webp")
+    }
+
+    func testTheOpenCardLeavesRoomAtTheTopAndNeverFallsUnder320() {
+        XCTAssertEqual(RunCardRules.openMaxHeight(screen: 844), 650)
+        XCTAssertEqual(RunCardRules.openMaxHeight(screen: 400), 320)
+        let c = RunCardRules.conditionLines(temp: -4, wind: nil)
+        XCTAssertEqual(c.temp, -4)
+        XCTAssertNil(c.wind)
+    }
+
+    func testTheStripClockAndBar() throws {
+        let c = try X.load("film.json")["clock"] as! [String: Any]
+        for a in X.objs(c["advance"]) {
+            let r = FilmClock.advance(d: X.f(a["d"]), length: X.f(a["length"]), speed: X.int(a["speed"]), dt: X.f(a["dt"]))
+            XCTAssertEqual(r.d, X.f(a["expectD"]), accuracy: 0.001, "\(a)")
+            XCTAssertEqual(r.ended, a["expectEnded"] as! Bool, "\(a)")
+        }
+        for a in X.objs(c["atEnd"]) { XCTAssertEqual(FilmClock.atEnd(d: X.f(a["d"]), length: X.f(a["length"])), a["expect"] as! Bool, "\(a)") }
+        for a in X.objs(c["fraction"]) { XCTAssertEqual(FilmClock.fraction(d: X.f(a["d"]), length: X.f(a["length"])), X.f(a["expect"]), accuracy: 0.0001, "\(a)") }
+        for a in X.objs(c["touch"]) { XCTAssertEqual(FilmClock.touch(x: X.f(a["x"]), width: X.f(a["width"]), rtl: a["rtl"] as! Bool), X.f(a["expect"]), accuracy: 0.0001, "\(a)") }
+        XCTAssertEqual(FilmClock.startDelayMs, X.int(c["startDelayMs"]))
+        XCTAssertEqual(FilmClock.closeDelayMs, X.int(c["closeDelayMs"]))
+        XCTAssertEqual(FilmClock.speed, 8)
+    }
 }

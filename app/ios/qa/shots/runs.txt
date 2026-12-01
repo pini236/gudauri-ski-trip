@@ -15,3 +15,12 @@ runs-cardfull-he-day he day 0 runs:cardfull:Tatra_2
 runs-cardfull-ru-night ru night 0 runs:cardfull:Tatra_2
 runs-station-he-day he day 0 runs:station
 runs-station-en-day en day 0 runs:station
+# I4b: the open card with the conditions block and the foot row (he/en day, ru night, large text), the flight strip, the ru closed badge, the button's thumbs
+runs-card-ru-day ru day 0 runs:card:Tatra_2
+runs-cardfull-en-day en day 0 runs:cardfull:Tatra_2
+runs-cardfull-he-ax2 he day 0 runs:cardfull:Tatra_2+text=ax2
+runs-cardfull-ru-ax2 ru night 0 runs:cardfull:Tatra_2+text=ax2
+runs-ride-he-day he day 0 runs:ride:Tatra_2
+runs-ride-en-night en night 0 runs:ride:Tatra_2
+runs-shelf-open-ru-day ru day 0 runs:shelf:open
+runs-button-ru-day ru day 0 runs:button

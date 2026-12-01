@@ -8,8 +8,11 @@ import GudiDomain
 /// itself with `RunsCrop` (the packaged seven thumbs are not in the package yet: an architect question in the I4 report).
 struct RunsButton: View {
     let count: Int
-    /// The hero picture of the mountain's light now, nil while it loads (the surface shows alone).
+    /// The hero picture of the mountain's light now, nil while it loads (the surface shows alone). Only the fallback: when
+    /// `light` names one of the seven packaged thumbs, the thumb is used and this picture is not read.
     let image: CGImage?
+    /// The mountain's light now (`dawn`, `morning`, `noon`, `after`, `sunset`, `blue`, `night`): picks the packaged thumb.
+    var light: String? = nil
     /// The width in points of the view the hero picture was laid out for (the peak's contract), for the crop.
     var heroWidth: CGFloat = 390
     /// The night picture is brightened (1.7 on Android).
@@ -67,13 +70,14 @@ struct RunsButton: View {
         .accessibilityHint(S.appSrDockFind)
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { action() }
-        .task(id: CropKey(image: image.map { ObjectIdentifier($0) }, rtl: rtl)) {
+        .task(id: CropKey(image: image.map { ObjectIdentifier($0) }, light: light, rtl: rtl)) {
+            if let light, let t = await RunsThumb.packaged(light: light, endOnLeft: rtl) { withAnimation(.easeInOut(duration: reduceMotion ? 0.01 : 0.6)) { crop = t }; return }
             guard let image else { crop = nil; return }
             crop = RunsThumb.crop(hero: image, heroWidth: heroWidth, endOnLeft: rtl)
         }
     }
 
-    private struct CropKey: Hashable { let image: ObjectIdentifier?; let rtl: Bool }
+    private struct CropKey: Hashable { let image: ObjectIdentifier?; let light: String?; let rtl: Bool }
 
     @ViewBuilder private func window(width: CGFloat, endOnLeft: Bool) -> some View {
         if let crop {
@@ -105,9 +109,18 @@ struct RunsButton: View {
     }
 }
 
-/// The one place the button's picture comes from: the window cut out of the packaged hero picture. When the seven packaged
-/// thumbs exist (architect approved, not generated yet), only this function changes.
+/// The button's picture: the packaged thumb of the light (`Data/peak/runs/runs-<light>-<l|r>.webp`, cut by
+/// `tools/build-runs-thumbs.py` with the numbers of `RunsCrop`), or, as a fallback, the window cut out of a hero picture.
 enum RunsThumb {
+    /// The packaged thumb of `light`, decoded off the main thread; nil when the light has none or the file is missing.
+    static func packaged(light: String, endOnLeft: Bool) async -> CGImage? {
+        guard let file = RunsThumbs.file(light: light, endOnLeft: endOnLeft) else { return nil }
+        return await Task.detached(priority: .userInitiated) {
+            let name = (file as NSString).deletingPathExtension
+            return Bundle.main.url(forResource: name, withExtension: "webp", subdirectory: "Data/peak/runs").flatMap(StagePictures.decode)
+        }.value
+    }
+
     static func crop(hero: CGImage, heroWidth: CGFloat, endOnLeft: Bool) -> CGImage? {
         let r = RunsCrop.rect(fullW: hero.width, fullH: hero.height, viewW: Float(heroWidth), endOnLeft: endOnLeft)
         return hero.cropping(to: CGRect(x: r[0], y: r[1], width: r[2], height: r[3]))

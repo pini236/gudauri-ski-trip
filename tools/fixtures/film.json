@@ -350,5 +350,86 @@
    "tol": 6,
    "expectLastHeight": 2600
   }
- ]
+ ],
+ "clock": {
+  "note": "The strip's clock (iOS FilmClock): a step of dt seconds at the speed, dt capped at 0.1 s; the end is the length; the bar's fraction from a touch x (the start side is the right in a right-to-left layout).",
+  "advance": [
+   {
+    "d": 0,
+    "length": 1500,
+    "speed": 8,
+    "dt": 0.05,
+    "expectD": 4,
+    "expectEnded": false
+   },
+   {
+    "d": 0,
+    "length": 1500,
+    "speed": 8,
+    "dt": 1,
+    "expectD": 8,
+    "expectEnded": false
+   },
+   {
+    "d": 1496,
+    "length": 1500,
+    "speed": 8,
+    "dt": 0.1,
+    "expectD": 1500,
+    "expectEnded": true
+   }
+  ],
+  "atEnd": [
+   {
+    "d": 1499.6,
+    "length": 1500,
+    "expect": true
+   },
+   {
+    "d": 1499,
+    "length": 1500,
+    "expect": false
+   }
+  ],
+  "fraction": [
+   {
+    "d": 375,
+    "length": 1500,
+    "expect": 0.25
+   },
+   {
+    "d": 10,
+    "length": 0,
+    "expect": 0
+   }
+  ],
+  "touch": [
+   {
+    "x": 100,
+    "width": 400,
+    "rtl": false,
+    "expect": 0.25
+   },
+   {
+    "x": 100,
+    "width": 400,
+    "rtl": true,
+    "expect": 0.75
+   },
+   {
+    "x": -20,
+    "width": 400,
+    "rtl": false,
+    "expect": 0
+   },
+   {
+    "x": 900,
+    "width": 400,
+    "rtl": false,
+    "expect": 1
+   }
+  ],
+  "startDelayMs": 600,
+  "closeDelayMs": 500
+ }
 }

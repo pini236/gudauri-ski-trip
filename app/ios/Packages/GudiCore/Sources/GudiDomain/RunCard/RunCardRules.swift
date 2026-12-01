@@ -52,6 +52,12 @@ public enum RunCardRules {
     /// At most `max` video frames in the foot row.
     public static func frames(videos: Int, max m: Int = 3) -> Int { min(max(videos, 0), m) }
 
+    /// The open card's tallest height: 112 from the top, 44 from the bottom and 38 for the dots under it, never under 320.
+    public static func openMaxHeight(screen: Double) -> Double { max(screen - 112 - 44 - 38, 320) }
+
+    /// What one conditions card says (RK2): the temperature, and the wind when there is one; nil is "no data", never a guess.
+    public static func conditionLines(temp: Int?, wind: Int?) -> (temp: Int?, wind: Int?) { (temp, wind) }
+
     /// The foot row shows when there is a video or a forecast.
     public static func footRow(videos: Int, hasForecast: Bool) -> Bool { videos > 0 || hasForecast }
 }
@@ -80,5 +86,17 @@ public enum RunsCrop {
         var sh = round(Float(sw) / aspect)
         if sh > imgH { sh = imgH; sw = round(Float(sh) * aspect) }
         return [(imgW - sw) / 2, (imgH - sh) / 2, sw, sh]
+    }
+}
+
+/// The packaged thumbs of the runs button (tools/build-runs-thumbs.py): one per light and end, 264 by 96 pixels, cut with the
+/// same numbers as `RunsCrop.rect`. The file is named by the light key and the end the picture sits at.
+public enum RunsThumbs {
+    /// The seven lights, as the hero pictures name them.
+    public static let lights = ["dawn", "morning", "noon", "after", "sunset", "blue", "night"]
+
+    /// `runs-<light>-l.webp` when the picture sits at the left end (Hebrew), `-r` at the right; nil for a light with no thumb.
+    public static func file(light: String, endOnLeft: Bool) -> String? {
+        lights.contains(light) ? "runs-\(light)-\(endOnLeft ? "l" : "r").webp" : nil
     }
 }
