@@ -89,6 +89,14 @@ final class ShelfRulesTests: XCTestCase {
         XCTAssertEqual(g.map(\.open), (o["expectOpen"] as! [Any]).map { X.optBool($0) })
     }
 
+    func testChipsAndTheFirstOpenChoiceWithNoLiftChip() throws {
+        let f = try X.load("shelf.json")
+        XCTAssertEqual(ShelfSort.chips.map(\.rawValue), f["chips"] as! [String])
+        for o in X.objs(f["initial"]) {
+            XCTAssertEqual(ShelfSort.initial(X.optStr(o["id"])).rawValue, o["expect"] as! String, "\(String(describing: o["id"]))")
+        }
+    }
+
     func testSnowMostFirst() throws {
         let f = try X.load("shelf.json")
         let s = f["bySnow"] as! [String: Any]
