@@ -138,6 +138,23 @@ struct ShellView: View {
             #if DAYREC
             if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { shell.finishSheet = true }) }
             #endif
+            #if DAYREC
+            switch shell.dayEnd {
+            case .unsaved(let u)?:
+                NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
+                             onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
+                    .background(.ultraThinMaterial).transition(.opacity)
+            case .runDone(let r)?:
+                VStack { Spacer(minLength: 0)
+                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: nil,
+                                onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
+                                onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
+                                onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
+                        .padding(.horizontal, 8).padding(.bottom, 80)
+                }.transition(.opacity)
+            case nil: EmptyView()
+            }
+            #endif
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
@@ -210,6 +227,13 @@ struct ShellView: View {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
         }
+        #if DAYREC
+        .onChange(of: isRecording) { was, now in
+            // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
+            let one = model.dayRecorder?.runMode == "run"
+            if was && !now && model.path.isEmpty { Task { shell.dayEnd = await ShellDayEnd.settle(oneDescent: one) } }
+        }
+        #endif
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
         .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
@@ -555,6 +579,8 @@ struct ShellView: View {
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
+        case "noride": shell.dayEnd = .unsaved(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
+        case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410))
         default: break
         }
         #endif

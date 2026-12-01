@@ -263,7 +263,11 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
             await MainActor.run {
                 guard let self else { return }
                 self.feedBusy = false
-                if let l { self.feed = DayRec.Feed.from(l) }
+                if let l {
+                    self.feed = DayRec.Feed.from(l)
+                    // timing one descent: it stops by itself the moment the analyser says the descent is over (the shell has no Record screen)
+                    if self.runMode == "run", l.autostop != nil, self.recording { self.stop(reason: "auto") }
+                }
             }
         }
     }
