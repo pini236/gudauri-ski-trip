@@ -1359,6 +1359,10 @@ redesign() {
     mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; rd_settled; shot redesign-shelf-long
     # tags sit on their run (dot on the line) and draw under the cards (2.12.2026): the next card puts a low run under the shelf
     mark; qa "--es qa.redesign shelf:next"; sleep 1; rd_settled; shot redesign-shelf-long-next
+    # Pini's case: Tatra 1 in the middle, the pill on its own line (not a neighbour's), by difficulty and longest, then Tatra 2
+    mark; qa "--es qa.redesign shelf:sort:easy"; sleep 1; mark; qa "--es qa.redesign shelf:to:Tatra_1"; sleep 2; rd_settled; shot redesign-shelf-tatra1-easy
+    mark; qa "--es qa.redesign shelf:to:Tatra_2"; sleep 2; rd_settled; shot redesign-shelf-tatra2-easy
+    mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; mark; qa "--es qa.redesign shelf:to:Tatra_1"; sleep 2; rd_settled; shot redesign-shelf-tatra1-long
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')
@@ -1793,6 +1797,10 @@ redesign() {
     mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; rd_settled; shot redesign-shelf-long
     # tags sit on their run (dot on the line) and draw under the cards (2.12.2026): the next card puts a low run under the shelf
     mark; qa "--es qa.redesign shelf:next"; sleep 1; rd_settled; shot redesign-shelf-long-next
+    # Pini's case: Tatra 1 in the middle, the pill on its own line (not a neighbour's), by difficulty and longest, then Tatra 2
+    mark; qa "--es qa.redesign shelf:sort:easy"; sleep 1; mark; qa "--es qa.redesign shelf:to:Tatra_1"; sleep 2; rd_settled; shot redesign-shelf-tatra1-easy
+    mark; qa "--es qa.redesign shelf:to:Tatra_2"; sleep 2; rd_settled; shot redesign-shelf-tatra2-easy
+    mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; mark; qa "--es qa.redesign shelf:to:Tatra_1"; sleep 2; rd_settled; shot redesign-shelf-tatra1-long
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')

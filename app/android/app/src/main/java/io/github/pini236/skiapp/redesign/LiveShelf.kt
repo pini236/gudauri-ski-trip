@@ -327,6 +327,11 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     LaunchedEffect(RedesignQa.seq) {
         val c = RedesignQa.cmd
         if (c.startsWith("shelf:sort:")) { chosenSort = ShelfSort.of(c.removePrefix("shelf:sort:")); Qa.log("redesign shelf sort ${chosenSort.id}") }
+        if (c.startsWith("shelf:to:")) { // qa: bring the card of the run with this title to the middle
+            val t = c.removePrefix("shelf:to:").replace('_', ' ')
+            val i = flat.indexOfFirst { byKey[it.first]?.title == t }
+            Qa.log("redesign shelf to $t $i"); if (i >= 0) list.animateScrollToItem(i)
+        }
         if (c == "shelf:next") list.animateScrollToItem((mid + 1).coerceAtMost(flat.size - 1))
     }
     val screenW = LocalConfiguration.current.screenWidthDp.dp
