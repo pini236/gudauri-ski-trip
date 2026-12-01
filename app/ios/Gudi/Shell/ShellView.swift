@@ -138,8 +138,26 @@ struct ShellView: View {
             #if DAYREC
             if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { shell.finishSheet = true }) }
             #endif
+            #if DAYREC
+            switch shell.dayEnd {
+            case .unsaved(let u)?:
+                NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
+                             onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
+                    .background(.ultraThinMaterial).transition(.opacity)
+            case .runDone(let r)?:
+                VStack { Spacer(minLength: 0)
+                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: nil,
+                                onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
+                                onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
+                                onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
+                        .padding(.horizontal, 8).padding(.bottom, 80)
+                }.transition(.opacity)
+            case nil: EmptyView()
+            }
+            #endif
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
+                if !dayEndUp {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
@@ -149,6 +167,7 @@ struct ShellView: View {
                     .opacity(runLayerUp ? 0 : 1).allowsHitTesting(!runLayerUp)
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
+                }
                 if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
                      onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton, runsView: runsButton)
@@ -210,6 +229,13 @@ struct ShellView: View {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
         }
+        #if DAYREC
+        .onChange(of: isRecording) { was, now in
+            // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
+            let one = model.dayRecorder?.runMode == "run"
+            if was && !now && model.path.isEmpty { Task { shell.dayEnd = await ShellDayEnd.settle(oneDescent: one) } }
+        }
+        #endif
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
         .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
@@ -311,6 +337,12 @@ struct ShellView: View {
         guard let st = swapper.stage else { return }
         // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
         st.onPreTap = { [weak st] p in
+            // a tap on the Kobi line itself (the band just under its tag) turns to the Kobi side like the tag does (A-047)
+            if let st, swapper.kind == .picture, shell.temp == nil, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
+               let a = st.kobiTag(), p.y >= a.y - 8, p.y <= a.y + 44 {
+                Fx.shared.tick(0.3); shell.temp = "kobi"
+                return true
+            }
             guard let st, let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
                   let name = ShellStationTap.at(p, data: d, stage: st) else { return false }
             Fx.shared.tick(0.4)
@@ -392,6 +424,15 @@ struct ShellView: View {
     private var isRecording: Bool {
         #if DAYREC
         model.dayRecorder?.recording == true
+        #else
+        false
+        #endif
+    }
+
+    /// The end of a day (the no-descent sheet or the run-done card) is up: the mountain's buttons give way to it.
+    private var dayEndUp: Bool {
+        #if DAYREC
+        shell.dayEnd != nil
         #else
         false
         #endif
@@ -518,11 +559,10 @@ struct ShellView: View {
         case "film", "film2":
             // the live camera on a run's line, the dot at 20 percent (`film2`: 70 percent) (the strip itself is the card's; its shots are `runs`)
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
-            guard let d = runsData, let k = d.shelfRuns.first?.key, let f = d.filmLine(k) else { break }
-            shell.run = k; shell.temp = "film"
-            // started at once: the camera loop takes the live stage when it is up, so a shot never catches the wait
-            shell.film.start(line: f, key: k, stageNow: { swapper.stage }, free: 0.8, reduceMotion: false)
-            shell.film.moved(f.length * (ShellFlag.qa.arg == "film2" ? 0.7 : 0.2))
+            guard let d = runsData, let k = d.shelfRuns.first?.key, d.filmLine(k) != nil else { break }
+            // the card opens riding (its strip replaces it, like a real tap on the ride button) and the camera loop follows the dot
+            shell.qaRide = ShellFlag.qa.arg == "film2" ? 0.7 : 0.2
+            shell.run = k
         case "gate": shell.sheet = .gate
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
@@ -555,6 +595,10 @@ struct ShellView: View {
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
+        #if DAYREC
+        case "noride": shell.dayEnd = .unsaved(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
+        case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410))
+        #endif
         default: break
         }
         #endif

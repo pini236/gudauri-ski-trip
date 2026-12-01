@@ -12,6 +12,8 @@ struct StationSheet: View {
     let runs: [ShelfRun]
     var onPick: (String) -> Void = { _ in }
     var onClose: () -> Void = {}
+    /// "Meet here" (Android's station sheet): opens the meeting flow at this station; nil hides the row.
+    var onMeet: (() -> Void)? = nil
     @Environment(\.gudi) private var g
 
     private func lengthShown(_ r: ShelfRun) -> String {
@@ -52,6 +54,10 @@ struct StationSheet: View {
                 }
             }
             .frame(height: min(CGFloat(runs.count) * 47, 46 * 5 + 8))
+            if let onMeet {
+                Button { Fx.shared.tick(0.4); onMeet() } label: { GudiText(S.appLiftMeetHere, 16, 700).frame(maxWidth: .infinity, minHeight: 44) }
+                    .buttonStyle(GudiButtonStyle(kind: .primary))
+            }
         }
         .padding(.init(top: 8, leading: 18, bottom: 14, trailing: 18))
         .background(shape.fill(g.paper))
