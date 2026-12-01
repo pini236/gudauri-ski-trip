@@ -1,0 +1,418 @@
+import SwiftUI
+import GudiData
+import GudiDomain
+
+/// What the mountain shows for the shelf's chip and middle card: the shelf reports it, the stage paints it.
+struct ShelfMode: Equatable {
+    let sort: ShelfSort
+    let lit: Set<String>
+    let lifts: Set<String>
+    let lens: LensKind?
+    let ranks: [String]
+}
+
+/// K07, the shelf v2 (design/handoff/2026-11-27-redesign-shelf-layers): the strip panel, six chips and the cards in one
+/// row, the middle one lit on the mountain. Android's `LiveShelf.kt`, with the rules from `GudiDomain/Shelf`.
+/// Entry view for the shell owner (named in the I4 report).
+struct RunShelfView: View {
+    let data: RunsData
+    var sunShares: [String: Double]? = nil
+    var runOpen: ((String) -> Bool?)? = nil
+    var snowCm: ((String) -> Double?)? = nil
+    var last: String? = nil
+    var hereRun: String? = nil
+    var hereLift: String? = nil
+    var openHint: String = ""
+    var onCenter: (ShelfRun) -> Void = { _ in }
+    var onPick: (String) -> Void = { _ in }
+    var onClose: () -> Void = {}
+    var onMode: (ShelfMode) -> Void = { _ in }
+
+    @Environment(\.gudi) private var g
+    @Environment(\.layoutDirection) private var dir
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var stripScale: CGFloat = 1
+    @State private var chosen = ShelfSort.of(UserDefaults.standard.string(forKey: "shelf_sort"))
+    @State private var midKey: String?
+    @State private var keep: String?
+    @State private var notice: String?
+    @State private var appeared = false
+
+    private var snowAny: Bool {
+        guard let f = snowCm else { return false }
+        return ShelfAnswers.anySnow(data.shelfRuns) { f($0.key) }
+    }
+    /// The sun down: "in the sun now" is off; no lift report: "open" is off; both fall back to by lift.
+    private var sort: ShelfSort {
+        if chosen == .sun && sunShares == nil { return .lift }
+        if chosen == .open && runOpen == nil { return .lift }
+        return chosen
+    }
+    private var groups: [ShelfGroup] {
+        let sun: ((String) -> Float)? = sunShares.map { m in { (k: String) -> Float in Float(m[k] ?? 0) } }
+        let snow: ((String) -> Double)? = snowAny ? { (k: String) -> Double in snowCm?(k) ?? 0 } : nil
+        let open: ((String) -> Bool?)? = runOpen
+        return Shelf.groups(sort, runs: data.shelfRuns, bottom: { data.bottoms[$0] }, sunShare: sun, runOpen: open, snowCm: snow)
+    }
+    private var flat: [ShelfFlat] { Shelf.flat(groups) }
+    private var midIndex: Int { flat.firstIndex { $0.key == midKey } ?? 0 }
+
+    var body: some View {
+        let flat = self.flat
+        let mid = min(midIndex, max(flat.count - 1, 0))
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            strip(flat: flat, mid: mid)
+            Spacer().frame(height: 8)
+            chips
+            Spacer().frame(height: 10)
+            cards(flat: flat)
+            sourceLine
+        }
+        .padding(.bottom, 22)
+        .opacity(appeared ? 1 : 0)
+        .offset(y: appeared || reduceMotion ? 0 : 24)
+        .onAppear {
+            if midKey == nil { midKey = flat.indices.contains(Shelf.start(flat, last: last, hereRun: hereRun, hereLift: hereLift)) ? flat[Shelf.start(flat, last: last, hereRun: hereRun, hereLift: hereLift)].key : nil }
+            withAnimation(.easeOut(duration: reduceMotion ? 0.15 : 0.45)) { appeared = true }
+            report(flat: flat, mid: mid)
+        }
+        .onChange(of: midKey) { _, k in
+            guard let k else { return }
+            keep = k
+            if let r = data.byKey[k] { onCenter(r) }
+            Fx.shared.tick(0.2)
+            report(flat: self.flat, mid: self.midIndex)
+        }
+        .onChange(of: sort) { _, _ in
+            // a new order keeps the middle card the same run (section 2)
+            let f = self.flat
+            if let k = keep { midKey = f.indices.contains(Shelf.keep(f, key: k)) ? f[Shelf.keep(f, key: k)].key : f.first?.key }
+            report(flat: f, mid: self.midIndex)
+        }
+        .task(id: notice) {
+            guard notice != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            notice = nil
+        }
+        .gesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 && abs(v.translation.width) < 60 { onClose() } })
+        .accessibilityElement(children: .contain)
+    }
+
+    private func report(flat: [ShelfFlat], mid: Int) {
+        let group = flat.indices.contains(mid) ? flat[mid].group : nil
+        let lens: LensKind? = sort == .snow ? (snowAny ? .snow : nil) : sort.lens
+        onMode(ShelfMode(sort: sort, lit: Shelf.lit(sort, group: group, flat: flat),
+                         lifts: Set([group?.lift].compactMap { $0 }), lens: lens, ranks: Shelf.ranks(sort, flat: flat)))
+    }
+
+    // MARK: strip panel
+
+    private func groupTitle(_ gp: ShelfGroup?) -> String? {
+        guard let gp else { return nil }
+        let n = gp.keys.count
+        if let l = gp.lift { return S.appShelfGroupLift(count: n, lift: l) }
+        if let c = gp.color { return S.appShelfGroupColor(count: n, color: colourName(c)) }
+        if gp.sun == true { return S.appShelfGroupSun(n: String(n)) }
+        if gp.sun == false { return S.appShelfGroupShade(n: String(n)) }
+        if gp.open == true { return S.statusLiftOpen + " · " + String(n) }
+        if gp.open == false { return S.appLensClosedLeg + " · " + String(n) }
+        if sort == .long || sort == .snow { return nil }
+        return S.appShelfGroupRest(count: n)
+    }
+    private func colourName(_ c: String) -> String {
+        switch c { case "green": return S.appShelfColorsGreen; case "blue": return S.appShelfColorsBlue; case "red": return S.appShelfColorsRed; default: return S.appShelfColorsBlack }
+    }
+    private func sortLabel(_ s: ShelfSort) -> String {
+        switch s {
+        case .lift: return S.appShelfByLift; case .easy: return S.appShelfByDiff; case .long: return S.appShelfLongest
+        case .sun: return S.appShelfSun; case .open: return S.appShelfOpen; case .snow: return S.appShelfSnowChip
+        }
+    }
+
+    private func strip(flat: [ShelfFlat], mid: Int) -> some View {
+        let gp = flat.indices.contains(mid) ? flat[mid].group : nil
+        let noSnow = sort == .snow && !snowAny
+        let head = notice ?? (noSnow ? S.appShelfSnowNone : (Shelf.groupTitleLeads(gp) ? (groupTitle(gp) ?? sortLabel(sort)) : sortLabel(sort) + (groupTitle(gp).map { " · " + $0 } ?? "")))
+        let pos = flat.isEmpty ? "" : S.appShelfPos(i: String(mid + 1), n: String(flat.count))
+        let specs = ShelfAnswers.ticks(sort, flat: flat, by: data.byKey,
+                                       sunShare: { k in sunShares.map { Float($0[k] ?? 0) } },
+                                       open: { runOpen?($0) }, snowCm: { snowCm?($0) })
+        let name = flat.indices.contains(mid) ? (data.byKey[flat[mid].key]?.title ?? "") : ""
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                GudiText(head, 15.5, 700).foregroundStyle(g.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    .animation(.easeInOut(duration: 0.15), value: head)
+                GudiText(pos, 13, 500).foregroundStyle(g.ink2).lineLimit(1)
+            }
+            RunStrip(specs: specs, selected: mid, rtl: dir == .rightToLeft, colour: { data.byKey[$0].map { runPlate($0.color) } ?? .gray },
+                     a11y: S.appShelfTickA11y(run: name, i: String(mid + 1), n: String(flat.count))) { i in
+                guard i != mid, flat.indices.contains(i) else { return }
+                Fx.shared.tick(0.2)
+                withAnimation(.easeOut(duration: 0.2)) { midKey = flat[i].key }
+            }
+        }
+        .padding(.init(top: 11, leading: 14, bottom: 12, trailing: 14))
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+        .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+        .padding(.horizontal, 12)
+    }
+
+    // MARK: chips
+
+    private var chips: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 6) {
+                    ForEach(ShelfSort.allCases, id: \.self) { s in
+                        let enabled: Bool = s == .sun ? sunShares != nil : (s == .open ? runOpen != nil : true)
+                        ShelfChip(text: sortLabel(s), on: sort == s, enabled: enabled, a11y: S.appShelfSortA11y(sort: sortLabel(s))) {
+                            if s == .sun && sunShares == nil { notice = S.appLensNoSun; return }
+                            if s == .open && runOpen == nil { notice = openHint; return }
+                            Fx.shared.tick(0.3)
+                            chosen = s
+                            UserDefaults.standard.set(s.rawValue, forKey: "shelf_sort")
+                        }.id(s)
+                    }
+                }
+                .padding(.horizontal, 12)
+            }
+            .onChange(of: sort) { _, s in withAnimation { proxy.scrollTo(s, anchor: .center) } }
+        }
+    }
+
+    // MARK: cards
+
+    private func cards(flat: [ShelfFlat]) -> some View {
+        let w = UIScreen.main.bounds.width
+        let side = max((w - 232) / 2, 12)
+        let rank = Dictionary(uniqueKeysWithValues: flat.enumerated().map { ($1.key, $0 + 1) })
+        return ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 19) {
+                ForEach(flat, id: \.key) { f in
+                    if let r = data.byKey[f.key] {
+                        let ans = ShelfAnswers.answer(sort, r, rank: rank[f.key] ?? 1, n: flat.count,
+                                                      sunShare: sunShares.map { Float($0[f.key] ?? 0) }, open: runOpen?(f.key), snowCm: snowCm?(f.key))
+                        let isMid = f.key == midKey
+                        ShelfCard(data: data, r: r, closed: runOpen?(f.key) == false, sort: sort, ans: ans) {
+                            if isMid { Fx.shared.tick(0.5); onPick(f.key) }
+                            else { withAnimation(.easeOut(duration: 0.25)) { midKey = f.key } }
+                        }
+                        .opacity(isMid ? 1 : 0.72)
+                        .id(f.key)
+                    }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .frame(height: 28 + 172 * min(stripScale, 1.9))
+        .contentMargins(.horizontal, side, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollPosition(id: $midKey, anchor: .center)
+    }
+
+    @ViewBuilder private var sourceLine: some View {
+        let t: String? = sort == .sun ? S.appLensSunNote : (sort == .snow && snowAny ? S.appLensSnowNote + " Open-Meteo" : nil)
+        if let t {
+            GudiText(t, 11.5, 400).foregroundStyle(g.ink2).shadow(color: g.halo, radius: 4)
+                .padding(.init(top: 8, leading: 16, bottom: 0, trailing: 16)).frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+// MARK: pieces
+
+/// A chip: 36 high (44 to touch), radius 18; on: ink behind, the background's colour in bold.
+struct ShelfChip: View {
+    let text: String
+    let on: Bool
+    var enabled = true
+    var a11y: String? = nil
+    let action: () -> Void
+    @Environment(\.gudi) private var g
+
+    var body: some View {
+        Button(action: action) {
+            GudiText(text, 13, on ? 700 : 500).foregroundStyle(on ? g.onInk : g.ink).lineLimit(1)
+                .padding(.horizontal, 13).frame(height: 36)
+                .background(Capsule().fill(on ? g.ink : g.paper))
+                .overlay(Capsule().stroke(on ? Color.clear : g.line, lineWidth: 1))
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .opacity(enabled ? 1 : 0.4)
+        .accessibilityLabel(a11y ?? text)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// The strip: one tick per run, its height and tone from the rules, the middle one full, a touch or drag picks one.
+struct RunStrip: View {
+    let specs: [TickSpec]
+    let selected: Int
+    let rtl: Bool
+    let colour: (String) -> Color
+    let a11y: String
+    let onPick: (Int) -> Void
+    @Environment(\.gudi) private var g
+
+    private func tone(_ t: Tone, _ key: String) -> Color {
+        switch t {
+        case .run: return colour(key)
+        case .sun: return g.acc
+        case .shade: return g.ink2.opacity(0.45)
+        case .open: return g.good
+        case .closed: return g.red
+        case .unknown: return g.line
+        case .snowHi: return g.acc
+        case .snowLo: return g.acc.opacity(0.5)
+        case .none: return g.line
+        }
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(Array(specs.enumerated()), id: \.offset) { i, t in
+                    Capsule().fill(tone(t.tone, t.key).opacity(i == selected ? 1 : 0.6))
+                        .frame(height: CGFloat(t.h) + (i == selected ? 4 : 0))
+                        .padding(.leading, t.groupStart ? 5 : 0)
+                }
+            }
+            .frame(width: geo.size.width, height: 34, alignment: .bottom)
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { v in
+                onPick(Shelf.tickAt(x: Float(v.location.x), width: Float(geo.size.width), n: specs.count, rtl: rtl))
+            })
+        }
+        .frame(height: 34)
+        .accessibilityElement()
+        .accessibilityLabel(a11y)
+        .accessibilityAdjustableAction { d in
+            switch d {
+            case .increment: onPick(min(selected + 1, specs.count - 1))
+            case .decrement: onPick(max(selected - 1, 0))
+            @unknown default: break
+            }
+        }
+    }
+}
+
+/// One card (version 2): 232 by 172, radius 24; the run's shape in a panel at the start, the sign and the name, the chip's
+/// answer as the big number with its unit and a caption in the accent, and a foot line.
+struct ShelfCard: View {
+    let data: RunsData
+    let r: ShelfRun
+    let closed: Bool
+    let sort: ShelfSort
+    let ans: ShelfAnswer
+    let action: () -> Void
+    @Environment(\.gudi) private var g
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var unit: String {
+        switch ans.unit {
+        case .min: return S.appShelfUnitMin; case .deg: return "°"; case .km: return S.appShelfKmCap; case .m: return S.appShelfMCap
+        case .pct: return "%"; case .cm: return S.appShelfUnitCm; default: return ""
+        }
+    }
+    private var big: String {
+        switch ans.unit { case .wordOpen: return S.appShelfWordOpen; case .wordClosed: return S.appShelfWordClosed; default: return ans.num }
+    }
+    private var caption: String {
+        switch ans.cap {
+        case .back: return S.appShelfCapBack(lift: ans.a); case .steep: return S.appShelfCapSteep
+        case .rank: return S.appShelfCapRank(i: ans.a, n: ans.b); case .sun: return S.appShelfCapSun
+        case .open: return S.appShelfCapOpen(lift: ans.a); case .closed: return S.appShelfCapClosed(lift: ans.a)
+        case .snow: return S.appShelfCapSnow; case .none: return ""
+        }
+    }
+    private var lenShown: String {
+        let (t, km) = Shelf.length(r.len)
+        if km { return t.replacingOccurrences(of: ".", with: Locale.current.decimalSeparator ?? ".") + " " + S.appShelfKmCap }
+        return t + " " + S.appShelfMCap
+    }
+    private var foot: String {
+        let drop = String(r.drop) + " " + S.appShelfDropCap
+        let steep = S.appShelfFootSteep(deg: String(r.steep))
+        let col = RunWords.colour(r.color)
+        return (sort == .long ? [drop, steep, col] : [lenShown, drop, col]).joined(separator: " · ")
+    }
+
+    /// The card follows the text size (R3, as Android X3): 232 by 172 at the standard size, up to 1.9 times taller and 1.3 wider.
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+    private var cardH: CGFloat { 172 * min(scale, 1.9) }
+    private var cardW: CGFloat { 232 * min(scale, 1.3) }
+
+    var body: some View {
+        let col = runPlate(r.color)
+        Button(action: action) {
+            HStack(alignment: .top, spacing: 12) {
+                RunShapePanel(lines: data.shape(r.key, w: 40, h: 110, m: 4), colour: col)
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 3).fill(col).frame(width: 6, height: 20)
+                        GudiText(r.title, 17, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
+                            .environment(\.layoutDirection, .leftToRight).layoutPriority(0)
+                        if closed {
+                            GudiText(S.appLensClosedLeg, 11, 700).foregroundStyle(g.red).lineLimit(1).fixedSize().layoutPriority(1)
+                                .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(g.red.opacity(0.14)))
+                        }
+                    }
+                    Spacer().frame(height: 6)
+                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                        GudiNumber(big, 42, weight: 300).foregroundStyle(g.ink)
+                        if !unit.isEmpty { GudiText(unit, 15, 500).foregroundStyle(g.ink2).lineLimit(1) }
+                    }
+                    .id(big + unit)
+                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
+                    if !caption.isEmpty { GudiText(caption, 12.5, 700).foregroundStyle(g.acc).lineLimit(1) }
+                    Spacer(minLength: 0)
+                    GudiText(foot, 12, 400).foregroundStyle(g.ink2).lineLimit(3)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            .padding(.horizontal, 16).padding(.vertical, 14)
+            .frame(width: cardW, height: cardH)
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(g.paper))
+            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(g.line, lineWidth: 1))
+            .shadow(color: .black.opacity(0.14), radius: 14, y: 4)
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .animation(.easeOut(duration: 0.2), value: big + unit)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appShelfCardA11y(run: r.title, color: RunWords.colour(r.color),
+                                               level: r.kind == "run" ? RunWords.level(r.color) : RunWords.kind(r),
+                                               len: lenShown, drop: String(r.drop), back: RunWords.back(r)))
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The run's shape in a 52 wide panel: the run's colour at 12 per cent behind it, the line 3 wide, a ring at the start.
+struct RunShapePanel: View {
+    let lines: [[CGPoint]]
+    let colour: Color
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colour.opacity(0.12))
+            Canvas { ctx, _ in
+                for l in lines where l.count >= 2 {
+                    var p = Path(); p.move(to: l[0]); for pt in l.dropFirst() { p.addLine(to: pt) }
+                    ctx.stroke(p, with: .color(colour), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                }
+                if let o = lines.first?.first {
+                    let c = Path(ellipseIn: CGRect(x: o.x - 2.6, y: o.y - 2.6, width: 5.2, height: 5.2))
+                    ctx.fill(c, with: .color(.white)); ctx.stroke(c, with: .color(colour), lineWidth: 1.6)
+                }
+            }
+            .frame(width: 40, height: 110)
+        }
+        .frame(width: 52)
+        .frame(maxHeight: .infinity)
+        .accessibilityHidden(true)
+    }
+}

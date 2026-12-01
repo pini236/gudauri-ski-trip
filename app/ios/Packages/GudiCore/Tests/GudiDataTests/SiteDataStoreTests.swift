@@ -86,6 +86,8 @@ final class SiteDataStoreTests: XCTestCase {
         XCTAssertEqual(try RunsAndLifts.decode(data).lifts.count, lifts.count)
     }
 
+    // Apple runtimes only: Linux has no backup exclusion flag (the Mac job runs it on main).
+    #if canImport(Darwin)
     func testTheDownloadsAreOutOfTheBackup() async throws {
         let dir = tmp()
         let s = store(dir, packaged: Data()) { _, _ in .init(code: 404, etag: nil, body: nil) }
@@ -93,6 +95,7 @@ final class SiteDataStoreTests: XCTestCase {
         let v = try dir.resourceValues(forKeys: [.isExcludedFromBackupKey])
         XCTAssertEqual(v.isExcludedFromBackup, true)
     }
+    #endif
 
     final class Box: @unchecked Sendable { var etag: String? }
 }

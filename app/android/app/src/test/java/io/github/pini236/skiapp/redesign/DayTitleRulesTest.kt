@@ -4,24 +4,19 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Cases: tools/fixtures/day-title.json (the iPhone suite reads the same file). */
 class DayTitleRulesTest {
-    private val d = "30.11.2026"; private val r = "09:10–14:20"
+    private val fix = RuleFixture.load("day-title")
 
-    @Test fun fullThenDateThenDateOnly() {
-        assertTrue(DayTitleRules.text("היום שלך", d, r, 0).contains(r))
-        val t1 = DayTitleRules.text("היום שלך", d, r, 1)
-        assertTrue(t1.contains(d) && !t1.contains(r) && t1.startsWith("היום שלך"))
-        assertEquals("⁦$d⁩", DayTitleRules.text("Your day", d, r, 2))
+    @Test fun theSharedCases() {
+        assertEquals(fix.getInt("last_tier"), DayTitleRules.LAST_TIER)
+        for (c in fix.getJSONArray("text").objs())
+            assertEquals("$c", c.getString("expect"), DayTitleRules.text(c.getString("title"), c.str("date"), c.str("range"), c.getInt("tier")))
+        for (c in fix.getJSONArray("next").objs())
+            assertEquals("$c", c.getInt("expect"), DayTitleRules.next(c.getInt("tier"), c.getBoolean("overflow")))
     }
 
     @Test fun dateAlwaysWhole() {
-        for (tier in 0..5) assertTrue(DayTitleRules.text("Your day", d, r, tier).contains(d))
-    }
-
-    @Test fun noDateKeepsTitle() = assertEquals("Your day", DayTitleRules.text("Your day", null, null, 0))
-
-    @Test fun stepsStopAtLast() {
-        assertEquals(1, DayTitleRules.next(0, true)); assertEquals(2, DayTitleRules.next(1, true))
-        assertEquals(2, DayTitleRules.next(2, true)); assertEquals(0, DayTitleRules.next(0, false))
+        for (tier in 0..5) assertTrue(DayTitleRules.text("Your day", "30.11.2026", "09:10–14:20", tier).contains("30.11.2026"))
     }
 }

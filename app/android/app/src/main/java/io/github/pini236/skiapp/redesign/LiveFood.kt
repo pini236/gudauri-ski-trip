@@ -56,6 +56,13 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
 import io.github.pini236.skiapp.data.Geo
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.home.DayNight
@@ -65,6 +72,9 @@ import io.github.pini236.skiapp.places.Place
 import io.github.pini236.skiapp.ui.Icons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/** a camera call waiting for the live model (LiveMountain) */
+internal class FoodFrameReq(val points: FloatArray, val top: Float, val bottom: Float, val floor: Float)
 
 private val FOOD_COL = Color(0xFFC2540A)
 private val CAFE_COL = Color(0xFF7A4A2B)
@@ -113,7 +123,7 @@ private fun TicketHead(k: SheetInk, onClose: () -> Unit) {
 /** The places the screen lists (also the menu tile's count): null when the feature is off. */
 internal fun foodItems(places: io.github.pini236.skiapp.places.Places?, scene: MapScene, view: PeakData.View?): List<FoodItem>? {
     places ?: return null
-    return FoodRules.items(places, scene.runs.lifts, { p -> inPicture(view, p) }, { p -> scene.terrain.elev(Geo.x(p.lon), Geo.y(p.lat)) })
+    return FoodRules.items(places, scene.runs.lifts, { p -> FoodMap.inPicture(view, p) }, { p -> scene.terrain.elev(Geo.x(p.lon), Geo.y(p.lat)) })
 }
 
 private fun picturePoint(view: PeakData.View?, p: Place): Offset? {
@@ -121,14 +131,10 @@ private fun picturePoint(view: PeakData.View?, p: Place): Offset? {
     return pr.project(p.lat, p.lon, pr.zref)
 }
 
-private fun inPicture(view: PeakData.View?, p: Place): Boolean {
-    val o = picturePoint(view, p) ?: return false
-    return view != null && o.x in 0f..view.w && o.y in 0f..view.h
-}
-
 /**
- * UX pass part 4: food and drink. Two tabs (the village by the picture, the rest of the mountain), a list, and one place with
- * "ניווט" and "שיתוף". The village tab sits on the village picture with its pins; the mountain tab keeps the live mountain behind.
+ * UX pass part 4 and P.27 (30.11.2026): food and drink. A low sheet (peek 214 dp, half 452, the place card 176) over the mountain,
+ * which keeps its gestures above the sheet. Two tabs: the village by its painted picture, the rest of the mountain on the
+ * live model with pins that follow the camera. A row or a pin frames the place; X returns to the list at peek.
  */
 @Composable
 internal fun FoodScreen(
@@ -137,13 +143,23 @@ internal fun FoodScreen(
     focus: String? = null,
     /** the live mountain's screen point of a model point (x, y as `Geo`), or null when it is not on the screen; for the mountain tab's pins. */
     toScreen: (Float, Float) -> Offset? = { _, _ -> null },
+    /** [Stage.framePoints] through the caller, which takes the live model for a moment when the picture cannot: points, top, bottom (fractions), zoom floor (m) */
+    frame: (FloatArray, Float, Float, Float) -> Unit = { _, _, _, _ -> },
+    /** the mountain tab needs the live model (the picture cannot move and has no places beyond the ridge) */
+    needLive: (Boolean) -> Unit = {},
+    /** whether the live model can run here; without it the list and the picture's pins stay, with no pan and no compass */
+    canMove: Boolean = false,
+    where: WhereUi? = null, onLocate: () -> Unit = {},
+    northDeg: () -> Float = { 0f }, onNorth: () -> Unit = {},
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val places = LocalPlaces.current
     val k = remember(night) { SheetInk(night) }
-    val view by produceState<PeakData.View?>(null) {
-        value = withContext(Dispatchers.IO) { runCatching { PeakData.village(context.assets.open("redesign/village/village.json").bufferedReader().use { it.readText() }) }.getOrNull() }
+    val geo = data?.geo
+    val view by produceState<PeakData.View?>(null, geo?.toList()) {
+        if (geo == null) return@produceState
+        value = withContext(Dispatchers.IO) { runCatching { PeakData.village(context.assets.open("redesign/village/village.json").bufferedReader().use { it.readText() }, geo) }.getOrNull() }
     }
     val light = data?.let { PeakLight.pick(it.lights, now, mode) }
     val pic by produceState<ImageBitmap?>(null, view, light?.name) {
@@ -153,33 +169,80 @@ internal fun FoodScreen(
     val marks by produceState<VillageMarks?>(null) {
         value = withContext(Dispatchers.IO) { runCatching { VillageMarks.parse(context.assets.open("redesign/village/village.json").bufferedReader().use { it.readText() }) }.getOrNull() }
     }
+    LaunchedEffect(pic) { if (pic != null) io.github.pini236.skiapp.qa.Qa.log("redesign food village drawn") }
     val all = remember(view, places, scene) { foodItems(places, scene, view).orEmpty() }
-    val village = all.filter { it.inVillage }; val rest = all.filter { !it.inVillage }
+    val village = all.filter { it.inVillage }
     var tab by remember { mutableStateOf(0) }
     var sel by remember { mutableStateOf(focus) }
-    androidx.activity.compose.BackHandler { if (sel != null) sel = null else onBack() }
+    // "איפה אני": the reading in metres, once a place is known; the mountain list is then sorted by distance from it
+    val ws = where?.where?.state
+    val you = (ws as? io.github.pini236.skiapp.map.WhereAmI.State.Fixed)?.takeIf { where != null && !where.away(it) }
+    val rest = remember(all, you?.x, you?.y) { all.filter { !it.inVillage }.let { r -> if (you != null) FoodMap.byDistance(r, you.x, you.y) else r } }
     val shown = if (tab == 0) village else rest
     val chosen = all.firstOrNull { it.place.id == sel }
     val ticketSel = sel == TICKETS
-    // the mountain tab's pins follow the live mountain: its screen points, read every frame while the tab is open
-    var mpos by remember { mutableStateOf<List<Offset?>>(emptyList()) }
-    LaunchedEffect(tab, all) {
+    androidx.activity.compose.BackHandler { if (sel != null) sel = null else onBack() }
+    val dens = LocalDensity.current
+    // the village's live layer (roads, buildings, names) over the painted picture, as the village screen draws it
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val unitM = stringResource(R.string.common_unit_m, "\u0000")
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
+    val reduced = remember { io.github.pini236.skiapp.ui.Motion.reduced(context) }
+    // the sheet: peek or half (the user's), the card height while a place is chosen; dragged by its head
+    var base by remember { mutableStateOf(FoodMap.PEEK_DP) }
+    var drag by remember { mutableStateOf<Float?>(null) }
+    val card = chosen != null || ticketSel
+    val target = if (card) FoodMap.CARD_DP else (drag ?: base)
+    val sheetDp by androidx.compose.animation.core.animateFloatAsState(target, if (drag != null || reduced) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(250), label = "foodSheet")
+    // the mountain tab runs on the live model
+    LaunchedEffect(tab) { needLive(tab == 1 && canMove) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { needLive(false) } }
+    // the mountain tab's pins follow the camera: their screen points, read in the frame the mountain moves in, only invalidating on a move
+    val pinXY = remember(rest) { FloatArray(rest.size * 2) { Float.NaN } }
+    var moved by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(tab, rest) {
         if (tab != 1) return@LaunchedEffect
-        val pinned = all.filter { !it.inVillage }
         while (true) {
             withFrameNanos { }
-            val n = pinned.map { toScreen(Geo.x(it.place.lon), Geo.y(it.place.lat)) }
-            if (n != mpos) mpos = n
+            var ch = false
+            for ((i, f) in rest.withIndex()) {
+                val o = toScreen(Geo.x(f.place.lon), Geo.y(f.place.lat))
+                val nx = o?.x ?: Float.NaN; val ny = o?.y ?: Float.NaN
+                if (!(nx == pinXY[i * 2] || (nx.isNaN() && pinXY[i * 2].isNaN())) || !(ny == pinXY[i * 2 + 1] || (ny.isNaN() && pinXY[i * 2 + 1].isNaN()))) { pinXY[i * 2] = nx; pinXY[i * 2 + 1] = ny; ch = true }
+            }
+            if (ch) moved++
         }
     }
+    val compassNorth by produceState(0f, tab) { while (tab == 1) { value = northDeg(); kotlinx.coroutines.delay(120) } }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val dens = LocalDensity.current
-        val kk = with(dens) { maxWidth.toPx() } / (view?.w ?: 390f)
+        val maxH = maxHeight.value
+        val wPx = with(dens) { maxWidth.toPx() }
+        val topLimit = with(dens) { FoodMap.TOP_DP.dp.toPx() }
+        val sheetTopPx = with(dens) { (maxHeight - sheetDp.dp).toPx() }
+        val gapPx = with(dens) { FoodMap.PIN_GAP_DP.dp.toPx() }
+        val pinR = with(dens) { 13.dp.toPx() }
+        fun topFrac() = FoodMap.TOP_DP / maxH
+        fun bottomFrac(h: Float) = (1f - (h + FoodMap.PIN_GAP_DP + 20f) / maxH).coerceIn(.3f, .95f)
+        // the camera: all the tab's places on open, one place when chosen; the sheet's own height is the free space's bottom
+        LaunchedEffect(tab, rest) { if (tab == 1 && rest.isNotEmpty() && sel == null) frame(FoodMap.points(rest), topFrac(), bottomFrac(FoodMap.PEEK_DP), FoodMap.MANY_PLACES_M) }
+        LaunchedEffect(sel) { if (tab == 1) chosen?.let { frame(FoodMap.points(listOf(it)), topFrac(), bottomFrac(FoodMap.CARD_DP), FoodMap.ONE_PLACE_M) } }
+        // "איפה אני" found me: me and the nearest places
+        LaunchedEffect(you != null) {
+            val y = you ?: return@LaunchedEffect
+            if (tab != 1) return@LaunchedEffect
+            val near = rest.take(3)
+            frame(floatArrayOf(y.x, y.y) + FoodMap.points(near), topFrac(), bottomFrac(sheetDp.coerceAtLeast(FoodMap.PEEK_DP)), FoodMap.MANY_PLACES_M)
+        }
+        // the village picture reaches the peek sheet's top (scaled up and cropped at the sides when the screen is tall), so no gap shows above the low sheet
+        val vw = view?.w ?: 390f; val vh = view?.h ?: 560f
+        val kk = maxOf(wPx / vw, (with(dens) { maxHeight.toPx() } - with(dens) { FoodMap.PEEK_DP.dp.toPx() }) / vh)
+        val xOff = (wPx - vw * kk) / 2f
         if (tab == 0) {
             Box(Modifier.fillMaxSize().background(if (night) Color(0xFF0B1424) else Color(0xFFE9EEF3)).clickable(enabled = sel != null) { sel = null })
             val v = view
             if (v != null) Canvas(Modifier.fillMaxWidth().height(with(dens) { (v.h * kk).toDp() })) {
-                pic?.let { drawImage(it, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), (v.h * kk).toInt())) }
+                pic?.let { drawImage(it, dstOffset = androidx.compose.ui.unit.IntOffset(xOff.toInt(), 0), dstSize = androidx.compose.ui.unit.IntSize((v.w * kk).toInt(), (v.h * kk).toInt())) }
+                if (data != null && light != null) layer(data, v, io.github.pini236.skiapp.redesign.Place(kk, xOff, 0f), 1f, light, night, 1f, null, 0f, 0f, 0f, near = true, closeUp = true, measurer, unitM, nf)
             }
             // the ticket office and the parking (village.json, from the buildings) with the places, one spread so none sits on another
             val extra = marks?.pins?.filter { it.kind == "tickets" || it.kind == "parking" }.orEmpty()
@@ -187,53 +250,78 @@ internal fun FoodScreen(
             val at = VillageMarks.spread(pts.map { it.x to it.y })
             for ((i, f) in village.withIndex()) {
                 val on = f.place.id == sel
-                PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, Offset(at[i].first * kk, at[i].second * kk)) { sel = f.place.id }
-                if (on) NameTag("⁦${f.place.name}⁩", Offset(at[i].first * kk, at[i].second * kk), k, night)
+                if (!on && !FoodMap.pinShown(at[i].first * kk + xOff, at[i].second * kk, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
+                PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, Offset(at[i].first * kk + xOff, at[i].second * kk)) { sel = f.place.id }
+                if (on) NameTag("⁦${f.place.name}⁩", Offset(at[i].first * kk + xOff, at[i].second * kk), k, night)
             }
             for ((j, m) in extra.withIndex()) {
                 val i = village.size + j
                 val tk = m.kind == "tickets"
                 val on = tk && ticketSel
-                val c = Offset(at[i].first * kk, at[i].second * kk)
+                val c = Offset(at[i].first * kk + xOff, at[i].second * kk)
+                if (!on && !FoodMap.pinShown(c.x, c.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
                 PinDot(if (tk) k.ink else Color(0xFF5A6B7D), if (tk) Icons.pin else null, if (tk) null else "P", on, k, haptics, c, if (tk) ({ sel = TICKETS }) else null)
                 if (on) NameTag(stringResource(R.string.app_vill_pin_tickets), c, k, night)
             }
         } else {
-            Box(Modifier.fillMaxSize().background(if (night) Color(0x5C020612) else Color(0x24283E6E)).clickable(enabled = sel != null) { sel = null })
-            // the pins sit on the live mountain above the sheet (396), never under it or the back button
-            val limit = with(dens) { (maxHeight - 396.dp - 14.dp).toPx() }
+            // the mountain above the sheet takes its own gestures: no scrim, no cover; the pins sit on it under the camera
+            @Suppress("UNUSED_VARIABLE") val tick = moved
+            val near = if (you != null) rest.take(3).map { it.place.id }.toSet() else emptySet()
             for ((i, f) in rest.withIndex()) {
-                val o = mpos.getOrNull(i) ?: continue
-                if (o.y > limit || o.y < with(dens) { 60.dp.toPx() } || o.x < 0f || o.x > with(dens) { maxWidth.toPx() }) continue
+                val x = pinXY[i * 2]; val y = pinXY[i * 2 + 1]
+                if (!FoodMap.pinShown(x, y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
                 val on = f.place.id == sel
+                val o = Offset(x, y)
                 PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, o) { sel = f.place.id }
-                if (on) NameTag("⁦${f.place.name}⁩", o, k, night)
+                if (on || f.place.id in near) NameTag("⁦${f.place.name}⁩", o, k, night)
             }
         }
-        // back
+        // back, at the top start corner; the compass at the top end corner (a tap turns north up)
         Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 8.dp).size(44.dp).shadow(8.dp, CircleShape, clip = false).clip(CircleShape)
             .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, CircleShape).semantics { role = Role.Button }
             .clickable { haptics.tick(.3f); if (sel != null) sel = null else onBack() }, contentAlignment = Alignment.Center) {
             Icon(Icons.back, stringResource(R.string.app_vill_back), Modifier.size(22.dp), tint = k.ink)
         }
-        val top = sheetShape()
-        Column(Modifier.align(Alignment.BottomCenter).sheetWidth().height(if (ticketSel) 232.dp else if (tab == 0) 452.dp else 396.dp)
-            .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
-            .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 10.dp)) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-            if (ticketSel) TicketHead(k) { sel = null }
-            else if (chosen != null) PlaceHead(chosen, k, context) { sel = null }
-            else {
-                Text(stringResource(R.string.app_vill_food), Modifier.padding(top = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-                Row(Modifier.padding(top = 8.dp, bottom = 4.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(k.line), verticalAlignment = Alignment.CenterVertically) {
-                    Tab(stringResource(R.string.app_food_tab_village, village.size.toString()), tab == 0, k, Modifier.weight(1f)) { tab = 0; sel = null }
-                    Tab(stringResource(R.string.app_food_tab_rest, rest.size.toString()), tab == 1, k, Modifier.weight(1f)) { tab = 1; sel = null }
+        if (tab == 1 && canMove) {
+            val north = stringResource(R.string.app_map_north_a11y)
+            Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp, top = 8.dp)) {
+                Round(k, Modifier.semantics { contentDescription = north; role = Role.Button }.clickable {
+                    haptics.tick(.3f); onNorth()
+                }) { Canvas(Modifier.size(20.dp).rotate(compassNorth)) { compass(k.ink, Color(0xFFE5352B)) } }
+            }
+            // "איפה אני" rides 12 dp above the sheet's top edge, at the end side, and moves with it
+            if (where != null) {
+                val label = stringResource(R.string.loc_button)
+                val lit = where.lit
+                Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = (sheetDp + 12f).dp)) {
+                    Round(k, Modifier.semantics { contentDescription = label; role = Role.Switch }.clickable { onLocate() }, fill = if (lit) YOU_BLUE else null) {
+                        Canvas(Modifier.size(20.dp)) { locator(if (lit) Color.White else k.ink, filled = lit) }
+                    }
                 }
             }
-            if (!ticketSel) Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-                if (chosen != null) Text(stringResource(if (tab == 0) R.string.app_food_more_village else R.string.app_food_more_rest), Modifier.padding(top = 10.dp, bottom = 2.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+        }
+        val top = sheetShape()
+        Column(Modifier.align(Alignment.BottomCenter).sheetWidth().height(sheetDp.dp)
+            .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+            // a touch on the sheet stays on the sheet; a touch above it goes to the mountain
+            .pointerInput(Unit) { detectTapGestures { } }
+            .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 10.dp)) {
+            Column(Modifier.fillMaxWidth().draggable(rememberDraggableState { d -> if (!card) drag = ((drag ?: base) - d / dens.density).coerceIn(FoodMap.PEEK_DP, FoodMap.HALF_DP) },
+                Orientation.Vertical, enabled = !card, onDragStarted = { drag = base }, onDragStopped = { v -> val h = drag ?: base; base = FoodMap.settle(h, -v / dens.density); drag = null })) {
+                Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
+                if (ticketSel) TicketHead(k) { sel = null; base = FoodMap.PEEK_DP }
+                else if (chosen != null) PlaceHead(chosen, k, context) { sel = null; base = FoodMap.PEEK_DP }
+                else {
+                    Text(stringResource(R.string.app_vill_food), Modifier.padding(top = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
+                    Row(Modifier.padding(top = 8.dp, bottom = 4.dp).fillMaxWidth().height(44.dp).clip(RoundedCornerShape(22.dp)).background(k.line), verticalAlignment = Alignment.CenterVertically) {
+                        Tab(stringResource(R.string.app_food_tab_village, village.size.toString()), tab == 0, k, Modifier.weight(1f)) { tab = 0; sel = null }
+                        Tab(stringResource(R.string.app_food_tab_rest, rest.size.toString()), tab == 1, k, Modifier.weight(1f)) { tab = 1; sel = null }
+                    }
+                }
+            }
+            if (!card) Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 if (shown.isEmpty()) Text(stringResource(R.string.places_none), Modifier.padding(vertical = 14.dp), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
-                for (f in shown) if (f.place.id != sel) FoodRow(f, k) { haptics.tick(.3f); sel = f.place.id }
+                for (f in shown) FoodRow(f, k) { haptics.tick(.3f); sel = f.place.id }
                 Text(stringResource(R.string.places_check) + " · " + (places?.attribution?.substringBefore(", http")?.replace("(c)", "©")?.takeIf { it.isNotBlank() } ?: "© OpenStreetMap"), Modifier.padding(top = 10.dp), fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2)
             }
         }
@@ -249,8 +337,8 @@ private fun kindText(kind: String) = stringResource(if (kind == "cafe") R.string
 @Composable
 private fun whereText(w: FoodWhere): String = when (w) {
     is FoodWhere.FromLift -> stringResource(R.string.app_food_from_lift, w.metres.toString(), w.lift)
-    is FoodWhere.NearTop -> stringResource(R.string.app_food_near_top, w.lift)
-    is FoodWhere.NearBottom -> stringResource(R.string.app_food_near_bottom, w.lift)
+    is FoodWhere.NearTop -> if (w.lift.isBlank()) stringResource(R.string.places_near_top) else stringResource(R.string.app_food_near_top, w.lift)
+    is FoodWhere.NearBottom -> if (w.lift.isBlank()) stringResource(R.string.places_near_bottom) else stringResource(R.string.app_food_near_bottom, w.lift)
     is FoodWhere.OnRun -> stringResource(R.string.app_food_on_run, w.lift)
     FoodWhere.None -> ""
 }

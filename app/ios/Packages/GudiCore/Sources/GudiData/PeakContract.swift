@@ -10,6 +10,8 @@ import Compression
 /// carries (`radius`, 24), whatever a handoff says.
 public struct PeakContract: Sendable {
     public let radius: Double
+    /// The picture's colours by day and night (`pal`: run colours, case, wire, station, shadow), as "#RRGGBB" strings.
+    public let pal: [String: [String: String]]
     public let views: [View]
 
     public func view(_ id: String) -> View? { views.first { $0.id == id } }
@@ -30,6 +32,32 @@ public struct PeakContract: Sendable {
     public struct Lift: Sendable {
         public let name: String
         public let wire: [[Double]], ground: [[Double]]
+        /// Towers `[x0, y0, x1, y1]` (foot, top), cabins `[x0, y0, x1, y1]`, stations `[x, y]`, all in picture points.
+        public let towers: [[Double]], cabins: [[Double]], stations: [[Double]]
+    }
+    /// One drawing step of the small real things: `k` "l" (line), "p" (polygon), "c" (circle) or "sh" (building shadow `i`).
+    public struct Op: Sendable {
+        public let k: String
+        public let p: [Double]
+        public let fill: String?, stroke: String?
+        public let w: Double, o: Double
+        public let i: Int
+        public let x: Double, y: Double, r: Double
+    }
+    /// The shadows of a view: the offset of a point 100 m up per light, and the buildings' shadow polygons per light.
+    public struct Shadows: Sendable {
+        public let shadow: [String: [Double]]
+        public let bshadow: [String: [[Double]]]
+    }
+    /// A name on the picture: text, an optional height in metres, and where it sits.
+    public struct Name: Sendable, Equatable { public let t: String; public let sub: Int?; public let x: Double, y: Double }
+    /// The near view (390 x 560): x_near = x_far * k + tx. Its pictures are `zoom-<light>.webp`.
+    public struct Zoom: Sendable {
+        public let width: Int, height: Int
+        public let k: Double, tx: Double, ty: Double
+        public let details: [String: [Op]]
+        public let shadows: Shadows
+        public let lifts: [String: (towers: [[Double]], cabins: [[Double]], stations: [[Double]])]
     }
     /// Where a point is drawn: picture points `x`, `y`, and its distance `d` from the eye (for the depth grid).
     public struct Screen: Sendable, Equatable { public let x: Double, y: Double, d: Double }
@@ -42,6 +70,10 @@ public struct PeakContract: Sendable {
         public let images: [Image]
         public let runs: [Run]
         public let lifts: [Lift]
+        public let details: [String: [Op]]
+        public let shadows: Shadows
+        public let names: [Name]
+        public let zoom: Zoom?
         let s: Double, cx: Double, cn: Double, near: Double, yc: Double, zref: Double, step: Double
         let f: [Double], c: [Double]
         let fe: Double, fn: Double, re: Double, rn: Double
@@ -83,7 +115,7 @@ public struct PeakContract: Sendable {
         let schema = (o["schema"] as? NSNumber)?.intValue ?? 0
         guard schema == 1 else { throw ParseError.schema(schema) }
         guard let radius = (o["radius"] as? NSNumber)?.doubleValue, let vs = o["views"] as? [[String: Any]] else { throw ParseError.unreadable }
-        return PeakContract(radius: radius, views: try vs.map(parseView))
+        return PeakContract(radius: radius, pal: (o["pal"] as? [String: [String: String]]) ?? [:], views: try vs.map(parseView))
     }
 
     private static func num(_ o: [String: Any], _ k: String) throws -> Double {
@@ -97,6 +129,36 @@ public struct PeakContract: Sendable {
     private static func lines(_ a: Any?) throws -> [[Double]] {
         guard let a = a as? [[NSNumber]] else { throw ParseError.unreadable }
         return a.map { $0.map(\.doubleValue) }
+    }
+
+    /// Lines that may be missing: empty then.
+    private static func lines0(_ a: Any?) -> [[Double]] { ((a as? [[NSNumber]]) ?? []).map { $0.map(\.doubleValue) } }
+
+    private static func ops(_ a: Any?) -> [String: [Op]] {
+        guard let o = a as? [String: [[String: Any]]] else { return [:] }
+        return o.mapValues { list in
+            list.compactMap { e in
+                guard let k = e["k"] as? String else { return nil }
+                func d(_ n: String, _ def: Double) -> Double { (e[n] as? NSNumber)?.doubleValue ?? def }
+                return Op(k: k, p: ((e["p"] as? [NSNumber]) ?? []).map(\.doubleValue), fill: e["f"] as? String, stroke: e["s"] as? String,
+                          w: d("w", 0), o: d("o", 1), i: Int(d("i", -1)), x: d("x", 0), y: d("y", 0), r: d("r", 0))
+            }
+        }
+    }
+
+    private static func shadows(_ a: Any?) -> Shadows {
+        let o = a as? [String: Any] ?? [:]
+        let sh = (o["shadow"] as? [String: [NSNumber]])?.mapValues { $0.map(\.doubleValue) } ?? [:]
+        let bs = (o["bshadow"] as? [String: [[NSNumber]]])?.mapValues { $0.map { $0.map(\.doubleValue) } } ?? [:]
+        return Shadows(shadow: sh, bshadow: bs)
+    }
+
+    private static func zoom(_ z: [String: Any]) -> Zoom? {
+        guard let w = (z["W"] as? NSNumber)?.intValue, let h = (z["H"] as? NSNumber)?.intValue,
+              let f = z["from_hero"] as? [String: NSNumber], let k = f["k"]?.doubleValue, let tx = f["tx"]?.doubleValue, let ty = f["ty"]?.doubleValue else { return nil }
+        var lifts: [String: (towers: [[Double]], cabins: [[Double]], stations: [[Double]])] = [:]
+        for (n, v) in (z["lifts"] as? [String: [String: Any]]) ?? [:] { lifts[n] = (lines0(v["towers"]), lines0(v["cabins"]), lines0(v["stations"])) }
+        return Zoom(width: w, height: h, k: k, tx: tx, ty: ty, details: ops(z["details"]), shadows: shadows(z["shadows"]), lifts: lifts)
     }
 
     private static func parseView(_ v: [String: Any]) throws -> View {
@@ -124,8 +186,15 @@ public struct PeakContract: Sendable {
             },
             lifts: try ls.map {
                 guard let name = $0["name"] as? String else { throw ParseError.unreadable }
-                return Lift(name: name, wire: try lines($0["wire"]), ground: try lines($0["ground"]))
+                return Lift(name: name, wire: try lines($0["wire"]), ground: try lines($0["ground"]),
+                            towers: lines0($0["towers"]), cabins: lines0($0["cabins"]), stations: lines0($0["stations"]))
             },
+            details: ops(v["details"]), shadows: shadows(v["shadows"]),
+            names: ((v["names"] as? [[String: Any]]) ?? []).compactMap { n in
+                guard let t = n["t"] as? String, let x = (n["x"] as? NSNumber)?.doubleValue, let y = (n["y"] as? NSNumber)?.doubleValue else { return nil }
+                return Name(t: t, sub: (n["sub"] as? NSNumber)?.intValue, x: x, y: y)
+            },
+            zoom: (v["zoom"] as? [String: Any]).flatMap(zoom),
             s: try num(v, "S"), cx: c[0], cn: c[1], near: try num(v, "near"), yc: try num(v, "y_c"), zref: try num(v, "zref"),
             step: try num(v, "step"), f: try nums(v, "F"), c: try nums(v, "C"),
             fe: sin(az), fn: cos(az), re: cos(az), rn: -sin(az),

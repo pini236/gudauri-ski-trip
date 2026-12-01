@@ -1,45 +1,47 @@
 package io.github.pini236.skiapp.redesign
 
 import io.github.pini236.skiapp.data.RunPoint
+import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
+/**
+ * The run card's profile. The shared values are tools/fixtures/run-card.json, which the iPhone suite reads too.
+ */
 class RunCardRulesTest {
+    private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
+    private fun fix(n: String) = JSONObject(File(dir.parentFile.parentFile, "tools/fixtures/$n").readText())
+    private val card by lazy { fix("run-card.json") }
+    private fun JSONArray.objs() = (0 until length()).map { getJSONObject(it) }
+    private fun JSONArray.ints() = (0 until length()).map { getInt(it) }
     private fun p(d: Float, a: Float) = RunPoint(0f, 0f, d, 2000f - d / 4f, a)
+    private fun points(c: JSONObject) = c.getJSONArray("angles").let { a -> (0 until a.length()).map { p(it * 10f, a.getDouble(it).toFloat()) } }
 
     @Test fun slopeClassesFollowTheThresholds() {
-        assertEquals(0, RunCardRules.slopeClass(15f)); assertEquals(1, RunCardRules.slopeClass(15.1f))
-        assertEquals(1, RunCardRules.slopeClass(25f)); assertEquals(2, RunCardRules.slopeClass(30f)); assertEquals(3, RunCardRules.slopeClass(30.5f))
+        for (c in card.getJSONArray("slopeClass").objs()) assertEquals("$c", c.getInt("expect"), RunCardRules.slopeClass(c.getDouble("deg").toFloat()))
     }
 
     @Test fun segmentsShareEndPointsAndCoverTheRun() {
-        val pts = listOf(p(0f, 5f), p(10f, 8f), p(20f, 20f), p(30f, 21f), p(40f, 35f))
-        val s = RunCardRules.segments(pts)
-        assertEquals(listOf(0, 1, 3), s.map { it.cls })
-        assertEquals(0, s.first().from); assertEquals(4, s.last().to)
-        for (i in 1 until s.size) assertEquals(s[i - 1].to, s[i].from)
-    }
-
-    @Test fun oneClassIsOneSegment() {
-        val s = RunCardRules.segments(listOf(p(0f, 5f), p(10f, 6f), p(20f, 7f)))
-        assertEquals(1, s.size); assertEquals(0, s[0].from); assertEquals(2, s[0].to)
+        for (c in card.getJSONArray("segments").objs()) {
+            val s = RunCardRules.segments(points(c))
+            assertEquals("$c", c.getJSONArray("expect").let { a -> (0 until a.length()).map { a.getJSONArray(it).ints() } }, s.map { listOf(it.from, it.to, it.cls) })
+            for (i in 1 until s.size) assertEquals(s[i - 1].to, s[i].from)
+        }
     }
 
     @Test fun steepestIsTheHighestSlope() {
-        assertEquals(2, RunCardRules.steepestAt(listOf(p(0f, 5f), p(10f, 8f), p(20f, 22f), p(30f, 9f))))
-        assertEquals(-1, RunCardRules.steepestAt(emptyList()))
+        for (c in card.getJSONArray("steepest").objs()) assertEquals("$c", c.getInt("expect"), RunCardRules.steepestAt(points(c)))
     }
 
     @Test fun ticksEvery500mNotAtTheEnds() {
-        assertEquals(listOf(500f, 1000f), RunCardRules.ticks(1500f))
-        assertEquals(listOf(500f, 1000f), RunCardRules.ticks(1200f))
-        assertTrue(RunCardRules.ticks(400f).isEmpty())
+        for (c in card.getJSONArray("ticks").objs())
+            assertEquals("$c", c.getJSONArray("expect").let { a -> (0 until a.length()).map { a.getDouble(it).toFloat() } }, RunCardRules.ticks(c.getDouble("length").toFloat()))
     }
 
     @Test fun footRowAndFrames() {
-        assertEquals(3, RunCardRules.frames(7)); assertEquals(1, RunCardRules.frames(1)); assertEquals(0, RunCardRules.frames(0))
-        assertTrue(RunCardRules.footRow(2, false)); assertTrue(RunCardRules.footRow(0, true)); assertFalse(RunCardRules.footRow(0, false))
+        for (c in card.getJSONArray("frames").objs()) assertEquals("$c", c.getInt("expect"), RunCardRules.frames(c.getInt("videos")))
+        for (c in card.getJSONArray("footRow").objs()) assertEquals("$c", c.getBoolean("expect"), RunCardRules.footRow(c.getInt("videos"), c.getBoolean("forecast")))
     }
 }

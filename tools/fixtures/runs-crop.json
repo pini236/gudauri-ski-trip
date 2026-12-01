@@ -1,0 +1,67 @@
+{
+ "note": "The runs button's picture geometry (RunsCrop): the crop on the peak, and the window covering it. rect = [x, y, w, h]; the hero picture 390 points wide.",
+ "viewW": 390,
+ "rect": [
+  {
+   "fullW": 1170,
+   "fullH": 2532,
+   "endOnLeft": true,
+   "expect": [
+    0,
+    372,
+    792,
+    288
+   ]
+  },
+  {
+   "fullW": 1170,
+   "fullH": 2532,
+   "endOnLeft": false,
+   "expect": [
+    378,
+    384,
+    792,
+    288
+   ]
+  }
+ ],
+ "insideWidths": [
+  585,
+  1170,
+  1560
+ ],
+ "fullAspect": [
+  2532,
+  1170
+ ],
+ "cover": [
+  {
+   "imgW": 792,
+   "imgH": 288,
+   "aspect": 2.75,
+   "expect": [
+    0,
+    0,
+    792,
+    288
+   ]
+  },
+  {
+   "imgW": 792,
+   "imgH": 288,
+   "aspect": 1.75,
+   "expect": [
+    144,
+    0,
+    504,
+    288
+   ]
+  },
+  {
+   "imgW": 792,
+   "imgH": 288,
+   "aspect": 3.125,
+   "fullWidth": true
+  }
+ ]
+}

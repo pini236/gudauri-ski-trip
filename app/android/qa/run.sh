@@ -1886,6 +1886,17 @@ redesign3() {
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
   else fail "redesign: the village did not open"; fi
+  # P.27: the food screen with a movable mountain: peek, the mountain tab (live, framed), a pan above the sheet, the sheet to half, a place chosen
+  mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"
+  seen "redesign food village drawn" 40 || fail "redesign: the food screen's village picture did not load"
+  sleep 2; shot redesign-food-peek
+  mark; tapText "~על ההר"; seen "redesign food framed" 40 || fail "redesign: the mountain tab did not frame its places"
+  rd_settled; shot redesign-food-mountain
+  mark; drag $((W / 2)) $((H * 3 / 10)) $((W / 4)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-panned
+  mark; drag $((W / 2)) $((H - $(dp 190))) $((W / 2)) $((H - $(dp 440))) 300; sleep 1.5; shot redesign-food-half
+  xy=$(where "~(מסעדה|בית קפה)"); if [ -n "$xy" ]; then mark; tap $xy; seen "redesign food framed 1" 40 || fail "redesign: a place did not frame"; rd_settled; shot redesign-food-place
+  else note "food: no row to choose"; fi
+  mark; qa "--es qa.redesign food:off"; sleep 1
   # the completion round, part 2 (Q01 to Q03): the lifts without a report (today), then with one (two closed, their
   # tags on the mountain), and one lift
   mark; qa "--es qa.status none --es qa.redesign lifts"; rd_settled; shot redesign-lifts-none
@@ -2037,6 +2048,9 @@ PY
   mark; qa "--es qa.redesign lifts:off"; sleep 1
   mark; qa "--es qa.group member --es qa.redesign people:me"; waitlog "redesign people me guest" 15 || fail "redesign: me (a guest) did not open"; rd_settled; shot redesign-me-guest
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
+  # the menu as a group member: the group tile with its "+ מפגש" pill (P.28)
+  mark; qa "--es qa.redesign menu"; waitlog "redesign menu open" 15 || fail "redesign: the menu did not open"; sleep 4; shot redesign-menu-member
+  mark; qa "--es qa.redesign menu:off"; sleep 1
   mark; qa "--es qa.group none --es qa.redesign people:me"; waitlog "redesign people me nobody" 15 || fail "redesign: me (nobody) did not open"; rd_settled; shot redesign-me-nobody
   mark; qa "--es qa.redesign people:signin"; waitlog "redesign people signin" 10; rd_settled; shot redesign-signin
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
@@ -2120,6 +2134,14 @@ redesign2() {
   mark; qa "--es qa.mode night"; sleep 2; seen "redesign live drawn" 8; shot redesign-ride-night; qa "--es qa.mode day"; sleep 1
   mark; qa "--es qa.redesign ride:close"; waitlog "redesign ride closed" 10 || fail "redesign: the film did not close"
   memlog "redesign2 before the three films"
+  case "${GITHUB_REF_NAME:-}" in claude/ci-film-memdiag*)
+    adb shell 'cat > /data/local/tmp/hp.cfg' <<CFG
+buffers { size_kb: 65536 }
+data_sources { config { name: "android.heapprofd" heapprofd_config { sampling_interval_bytes: 4096 process_cmdline: "$PKG" shmem_size_bytes: 8388608 all_heaps: true } } }
+duration_ms: 240000
+CFG
+    adb shell "setprop persist.traced.enable 1; perfetto --txt -c /data/local/tmp/hp.cfg -o /data/local/tmp/heap.pftrace > /data/local/tmp/hp.log 2>&1 &" ; sleep 3 ;;
+  esac
   # the film on two more runs (Pini, 24.11.2026): the dot on the line and the camera on it, playing and stopped half way
   for rk in "Tatra 2" "Kikilo 1" "Kobi"; do
     mark; qa "--es qa.redesign unpick"; sleep .5
@@ -2148,6 +2170,11 @@ redesign2() {
     memlog "redesign2 after the film on $rk"
   done
   memlog "redesign2 after the three films"
+  case "${GITHUB_REF_NAME:-}" in claude/ci-film-memdiag*)
+    adb shell 'killall -INT perfetto' 2>/dev/null; sleep 6
+    adb pull /data/local/tmp/heap.pftrace "$OUT/heap.pftrace" >> "$OUT/mem-deep.txt" 2>&1 || true
+    adb shell cat /data/local/tmp/hp.log >> "$OUT/mem-deep.txt" 2>&1 ;;
+  esac
   # the film on every run (Pini, 25.11.2026: on Kikilo 1 it ended half way down the line, the camera in the snow):
   # a quarter, half and three quarters down the camera is over the snow and sees the dot; at the end the dot is on
   # an end of the drawn line (5 m), never half way down it, and the whole run is framed
@@ -2297,7 +2324,16 @@ kobi() {
 }
 
 # memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
-memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
+# deep memory diagnostic (film memory, 1.12.2026): only on the diagnostic branch, never on the normal path
+memdeep() {
+  case "${GITHUB_REF_NAME:-}" in claude/ci-film-memdiag*) ;; *) return 0 ;; esac
+  local pid; pid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r' | awk '{print $1}'); [ -n "$pid" ] || return 0
+  { echo "== DEEP $1 $(date +%T) pid $pid"
+    adb shell dumpsys meminfo "$pid" 2>&1 | grep -E "Native Heap|Dalvik Heap|EGL mtrack|GL mtrack|Gfx dev|Graphics|GL |Unknown|TOTAL|Private Dirty|Native:" | head -30
+    adb shell dumpsys meminfo --unreachable "$pid" 2>&1 | grep -E "bytes in .* unreachable|leaked|^  [0-9]+ bytes" | head -8
+  } >> "$OUT/mem-deep.txt" 2>&1
+}
+memlog() { memdeep "$1"; { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
 
 redesign5() {
   ( while :; do echo "== $(date +%T)"; free -m; sleep 30; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE=$!
@@ -2476,7 +2512,9 @@ redesign4() {
 store() {
   mkdir -p "$OUT/store"
   local k=0
-  sshot() { k=$((k + 1)); adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
+  # the sample day and its story are shot first (the app slows down after many scenes), the names keep the list order
+  sshot() { case "$1" in mountain) k=1;; run) k=2;; sunset) k=3;; night) k=4;; morning) k=5;; lifts) k=6;; trip) k=7;; day) k=8;; story) k=9;; *) k=0;; esac
+    adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
   adb shell wm size 1080x1920
   local W=1080 H=1920
   adb shell settings put global sysui_demo_allowed 1
@@ -2494,6 +2532,15 @@ store() {
   mark; qa "--es qa.mode day --es qa.redesign live"; waitlog "redesign live open" 15
   waitlog "redesign live drawn" 60 || fail "store: the live model drew nothing"
   mark; qa "--es qa.redesign season:off"; waitlog "redesign season closed" 10
+  mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
+  mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "store: the day on the mountain did not open"
+  waitlog "redesign live day drawn .* day" 90 || fail "store: the day was not drawn on the mountain"
+  sleep 3; sshot day
+  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "store: the story did not open"
+  sleep 4; sshot story
+  [ "$(md5sum < "$OUT/store/store-8-day.png")" != "$(md5sum < "$OUT/store/store-9-story.png")" ] || fail "store: the story shot equals the day shot (the story screen is not up)"
+  mark; qa "--es qa.redesign story:off"; sleep 1
+  mark; qa "--es qa.tab home"; sleep 2
   rd_hour() { mark; qa "--es qa.redesign 'hour:$1'"; waitlog "redesign live hour" 10; rd_drawn; sleep 1.5; sshot "$2"; }
   rd_hour 13.0 mountain
   mark; qa "--es qa.redesign 'pick:Tatra 2'"; waitlog "redesign live framed Tatra 2" 20; sleep 2; rd_drawn; sshot run
@@ -2506,12 +2553,6 @@ store() {
   mark; qa "--es qa.trip '$TRIP_HE'"; waitlog "trip set" 20
   mark; qa "--es qa.redesign trip"; waitlog "redesign trip open pass" 10 || fail "store: the trip pass did not open"; rd_settled; rd_drawn; sshot trip
   mark; qa "--es qa.redesign trip:off"; sleep 1
-  mark; qa "--es qa.mode day --es qa.redesign day"; sleep 1
-  mark; qa "--es qa.tab days/sample"; waitlog "redesign day open" 20 || fail "store: the day on the mountain did not open"
-  waitlog "redesign live day drawn .* day" 90 || fail "store: the day was not drawn on the mountain"
-  sleep 3; sshot day
-  mark; qa "--es qa.redesign story"; waitlog "redesign day story" 15 || fail "store: the story did not open"
-  sleep 2; sshot story
   adb shell am broadcast -a com.android.systemui.demo -e command exit > /dev/null
   adb shell wm size reset
 }

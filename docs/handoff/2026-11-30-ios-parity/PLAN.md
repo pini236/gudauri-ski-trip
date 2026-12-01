@@ -28,7 +28,7 @@ Each builder reads: `CLAUDE.md`, `app/ios/CLAUDE.md`, `docs/STATUS.md`, `docs/PA
 | **I4 Runs** | Shelf v2 (six chips, strip, big-number cards, sun/open/snow painting), runs button with the picture thumbs, floating run card (profile, film strip, axis lock, run-to-run swipe), "from the station" sheet. | A-101..A-178 minus food | `2026-11-24-village-shelf-lenses`, `-27-shelf-layers`, `-27-dock-runs`, `-27-run-button-v4`, `-27-run-card` | G0.2 (sheets vs pull sheet), run profile RTL, flight-strip controls | Rule fixtures green; screenshots of every chip and the card in 4 languages | L |
 | **I5 Trip and pass** | Trip form, lanyard ski pass with day tiles, season tile/countdown, weather on the mountain, ticket-office buttons (Maps, SKIPASS app with `LSApplicationQueriesSchemes`). | trip/pass/season/weather rows (A-3xx, A-1xx) | `ux-pass` parts 2 and 3, `-27-small-items` | G0.2 native pickers, day limit, Maps choice; architect for the queries scheme | Pass price rules unchanged (must not lose); screenshots | M |
 | **I6 People** | Group sheet (tabs, skeleton, cache, offline pill), join and admin states, meetups (flag on the mountain, share image, reminders), lifts and station pages. Must not lose: Sign in with Apple, realtime, swipe-to-delete, universal links. | A-301..A-415 people/meet/lifts rows | `-23-redesign-people`, `ux-pass` part 5, `-21-around` | G0.1 (i) | Offline/empty/error/loading states screenshotted; avatar colour index test with fixed ids shared with Android | L |
-| **I7 Food and places** | Food screen, places layer, meetup entry. **Blocked until Pini approves the food-map boards (P.27, P.28)**; the camera with an open sheet goes to the architect first. | food rows (A-156, A-158 pending) | `ux-pass` part 4, `2026-11-30-redesign-food-map` | Pini approval, architect (camera) | As approved on the canvas | M |
+| **I7 Food and places** | Food screen, places layer, meetup entry. **Blocked until Pini approves the food-map boards (P.27, P.28)**; the camera with an open sheet goes to the architect first. **Rule from Pini's phone (30.11): a lift with no name (the two magic carpets, ids 205547600 and 473280434) is never the name in a place line; a station with only unnamed lifts says "near the top/bottom station" alone, and a village place there says nothing (Android `FoodRules`, fixture to share).** | food rows (A-156, A-158 pending) | `ux-pass` part 4, `2026-11-30-redesign-food-map` | Pini approval, architect (camera) | As approved on the canvas | M |
 | **I8 Ski day, screens** | Per-activity live screens (standing, near lift, break, run-done card), record button, end screen without descents (NS) and the no-descent save rule (shared `min_descent_drop_m` fixture), my days v2, records, painted-mountain day map. Behind the existing `#if DAYREC` until I11 retires it. | A-201..A-284 screens | `-24-day-dialogs`, `-21-day-gaps`, `-25-empty-end`, `-25-record-button`, `-27-my-days` | G0.1, G0.3 junk days | Fixtures; screenshots; do not build EM, white runs, the fall card | L (split live screens / my days) |
 | **I9 Story and share** | Story player and cards, share sheet states (saved/failed/progress), picture share; video only after the architect approves the encoder. Live Activity end state ("one descent") after the Apple declarations. | A-2xx story/share | `-27-day-pages`, `-27-my-days` | G0.1 (h), Pini: story tone, Apple declarations | Story from the sample day; share saved to Photos in a simulator | L |
 | **I10 Accessibility and languages pass** | VoiceOver pass on every screen, large text to 200%, reduced motion, RTL and Russian/Georgian layouts, contrast; automated audit equal to Android `a11y.py`. | a11y rows | `-23-redesign-in-words`, `-languages` | none | Audit script green, ax3 screenshots | M |
@@ -40,8 +40,33 @@ Games are **out** of this plan (decision 91 item 23, after the App Store upload)
 
 G0 first (architect, boards and Pini answers can run in parallel with the docs fix). Then I1, I2 in sequence; I3 after I2; **I4, I5, I6, I8 can run in parallel after I3** (different folders, the manager registers each area in the STATUS table); I7 when Pini approves; I9 after I8; I10 after all screens; I11 last. Design reviewer checks every part (`design/redesign/REVIEW.md`).
 
+## Merge gate for iOS parts (architect, 30.11.2026, Mac pool saturated)
+
+- A branch push or PR runs Linux GudiCore tests plus a compile-only Mac build; the full app tests and screenshots run on `main` and on a manual run: `gh workflow run ios.yml -f shots=<list names> --ref <branch>`.
+- An iOS part merges only after a manual run on its branch head is green with the app tests and that part's shot lists (plus `core`); the run id goes in the merge note.
+- Rules-only parts (R1, R2 pattern) need Linux GudiCore plus the compile-only Mac build (architect, 30.11); no `shots=` run.
+- **Batched design review (Pini, 30.11.2026):** screenshots for the designer are not run on every change. About once per three merged UI parts, or at each stage boundary (I2, I3, ...), one focused manual run (`shots=` only the lists of the screens changed since the last batch) feeds one design-reviewer look. Architect (30.11, `1da902a1`): each UI part still needs its own small `shots=` run (app tests + that part's lists) green on its head before merge, as a crash and layout smoke check, not a design review; the design-reviewer look is batched and always happens before any TestFlight build reaches Pini.
+- A red `main` iOS run is fixed before the next iOS merge. The pre-store full run is unchanged.
+
 ## Risks
 
 - Android is not phone-tested either (hints, run card, story, Kobi side P.17b still open): the iPhone targets the designed behaviour, not Android's current quirks. Treat the Metal live port as higher risk than its sizes suggest.
 - Doc/code disagreements to settle with Android before copying: opening camera (handoff pitch 16, code 30), pick radius 22 vs 24 dp, hint time 8/13/9 s (code and Pini: 9 s), food split 0/25 vs 16/9.
 - Two stages on one phone (picture and live) double the memory and texture load.
+
+## Progress percentage (Pini, 30.11.2026: "add the implementation percentage to every iPhone progress update")
+
+Fixed formula so numbers compare between updates: 19 units. Preparation (audit, plan, boards, architect Gate 0, content) = 1. Each of the 11 parts: 2 units if size L, 1 if M (total 18). A merged part counts in full; a part built and green on its branch but not merged counts half; the rules ports R1 and R2 are 0.5 each when merged (taken from the I4 to I9 shares). Percent = credited units / 19.
+30.11.2026 16:00: preparation 1 + I1a merged 0.5 + I1b built 0.75 + I2a-1 built 0.25 = 2.5 units = **13%** (an earlier rough estimate said about 15%). The manager recomputes it at every merge and shows it in the Hebrew update and on the progress page (private artifact, `docs/STATUS.md` log).
+30.11.2026 16:05: I1b merged (I1 complete, 2.0) + preparation 1 + I2a-1 built 0.25 = 3.25 units = **17%**.
+30.11.2026 16:40: R2 merged 0.5 + R1 built 0.25 added: 4.0 units = **21%**.
+30.11.2026 16:45: R1 merged (0.5, was 0.25 built): 4.25 units = **22%**.
+30.11.2026 17:35: I2a-1 merged (0.5, was 0.25 built): 4.5 units = **24%**.
+30.11.2026 19:40: I3 shell merged behind the debug flag (credited 1.5 of 2: the compass and mode hint, food and days tiles and the Dynamic Island wait for I2b, I7 and I8): 6.0 units = **32%**.
+30.11.2026 20:50: I2a-2 merged (0.5; I2a is whole, I2b still to come): 6.5 units = **34%**.
+30.11.2026 21:05: I2b merged (1.0; I2 is whole, 2.0 of 2): 7.5 units = **39%**.
+30.11.2026 22:45: I3 session 2 merged (0.5; I3 is whole, 2.0 of 2; the food/days tiles and the Dynamic Island count in I7/I8): 8.0 units = **42%**.
+30.11.2026 23:00: I5 merged (0.75 of 1: the place and flight sheets and the full trip form keep the old look): 8.75 units = **46%**.
+30.11.2026 23:20: I6 merged (1.5 of 2: the meetup flag on the mountain and the meeting-point steps restyle are open): 10.25 units = **54%**.
+30.11.2026 23:50: I4 merged (1.5 of 2: opening flight animation, conditions block and ride film are open): 11.75 units = **62%**.
+1.12.2026 01:30: I3c merged (the I4, I5, I6 entry views reachable in the shell: +0.25 for I4 and +0.25 for I6; RunsButton in the dock, lifts pages, meetup flag, Kobi tag still open): 12.25 units = **64%**.

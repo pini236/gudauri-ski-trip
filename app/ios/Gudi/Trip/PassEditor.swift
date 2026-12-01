@@ -21,6 +21,8 @@ enum PassEdit: Hashable, Identifiable {
 /// the trip from the app and saves it back. With no trip only the dates make sense (the calendar).
 struct PassEditor: View {
     let edit: PassEdit
+    /// The new design's time sheet (the wheel in five-minute steps); false keeps the store build's own.
+    var live = false
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
 
@@ -53,11 +55,16 @@ struct PassEditor: View {
                 }
             case .time(let ret, let departs):
                 if let trip, let leg = ret ? trip.ret : trip.out {
-                    TripTimeSheet(title: (ret ? S.appPassRet : S.appPassOut) + " · " + (departs ? S.ticketDeparts : S.ticketArrives),
-                              initial: departs ? leg.departs : (leg.arrives ?? leg.departs)) { t in
+                    let title = (ret ? S.appPassRet : S.appPassOut) + " · " + (departs ? S.ticketDeparts : S.ticketArrives)
+                    let initial = departs ? leg.departs : (leg.arrives ?? leg.departs)
+                    let save: (ClockTime) -> Void = { t in
                         app.trip = trip.withLeg(ret: ret) { if departs { $0.departs = t } else { $0.arrives = t } }
                     }
-                    .presentationDetents([.height(400)])
+                    if live {
+                        LiveTimeSheet(title: title, initial: initial, onPick: save).presentationDetents([.height(400)])
+                    } else {
+                        TripTimeSheet(title: title, initial: initial, onPick: save).presentationDetents([.height(400)])
+                    }
                 }
             }
         }

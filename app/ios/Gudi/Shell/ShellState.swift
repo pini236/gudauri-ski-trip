@@ -1,0 +1,59 @@
+import SwiftUI
+import GudiDomain
+
+/// What the shell remembers while it is on the screen: the menu, the hints, the far card. The hint progress is kept on the
+/// phone only (`UserDefaults`), nothing is measured (A-102).
+@MainActor
+@Observable
+final class ShellState {
+    var menuOpen = false
+    /// The far card's place while it shows (from "where am I" found outside the model).
+    var far: FarSeen?
+    /// A moment of the live model ("live for a moment", Z05): why it is up (`kobi`, `food`, `film`), nil when the user's own choice
+    /// decides. The entry views of later parts (the run card's film, the food map) set it and clear it when the moment ends.
+    var temp: String?
+    /// One sheet at a time over the mountain (the menu is `menuOpen`; it closes before any of these opens).
+    var sheet: ShellSheet?
+    /// The floating layers of the runs part (I4): the shelf, a chosen run's card, a station's low sheet. Only one is up.
+    var shelf = false
+    var run: String?
+    var runFull = false
+    var station: String?
+    /// Bumped by Settings' "show the hints again".
+    var again = 0
+
+    struct FarSeen: Equatable { let lat: Double, lon: Double; let at: Date }
+
+    nonisolated static func next(_ key: String) -> Int { UserDefaults.standard.object(forKey: key) as? Int ?? 0 }
+    nonisolated static func setNext(_ key: String, _ n: Int) { UserDefaults.standard.set(n, forKey: key) }
+
+    /// Both sequences forgotten (Settings row, A-077); the shell restarts the mountain's after Settings closes.
+    nonisolated static func clearHints() {
+        UserDefaults.standard.removeObject(forKey: HintRules.mountainKey)
+        UserDefaults.standard.removeObject(forKey: HintRules.menuKey)
+        NotificationCenter.default.post(name: .hintsAgain, object: nil)
+    }
+}
+
+extension Notification.Name { static let hintsAgain = Notification.Name("gudi.hintsAgain") }
+
+/// The sheets the shell opens from its buttons and tiles (I3 session 3): ski pass, the pre-season sheet, the trip pass, "me", the group
+/// (its page, or the gate with no group), an invitation and the invite page.
+enum ShellSheet: Hashable, Identifiable {
+    case skipass, season, trip, me, gate
+    case group(String)
+    case invite(String)
+    case invitation(String)
+    var id: String {
+        switch self {
+        case .skipass: "skipass"
+        case .season: "season"
+        case .trip: "trip"
+        case .me: "me"
+        case .gate: "gate"
+        case .group(let g): "group:" + g
+        case .invite(let g): "invite:" + g
+        case .invitation(let c): "invitation:" + c
+        }
+    }
+}

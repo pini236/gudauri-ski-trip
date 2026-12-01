@@ -76,6 +76,11 @@ struct RootView: View {
             let _ = Telemetry.shared.set(lang: lang.rawValue, langSource: langRaw.isEmpty ? "auto" : "manual", theme: mode.rawValue)
             let ski = Ski(colors: SkiColors(p: frame.dark ? .night : .day), type: SkiType(lang: lang))
             NavigationStack(path: $model.path) {
+                Group {
+                if ShellFlag.on {
+                    // the mountain-first shell (I3), behind its flag until Pini sees it on his iPhone
+                    ShellView(model: model, date: date, lang: lang, mode: mode, onLang: { setLang($0, lang) }).gudiColors(night: frame.dark)
+                } else {
                 HomeView(recording: model.dayRecorder != nil, frame: frame, mode: mode, trip: model.trip, now: LocalMoment.now(date), status: model.status, weather: model.weather(date),
                          opening: model.opening(date), lateOpen: model.lateOpen(date), skipass: model.skipassEntry(date),
                          onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
@@ -95,6 +100,8 @@ struct RootView: View {
                 }
                 // home is the sky, the boarding pass and the sign post, drawn at fixed sizes
                 .fixedType()
+                }
+                }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { r in
                     Group {
@@ -116,6 +123,8 @@ struct RootView: View {
                     .background(ski.colors.snow)
                 }
             }
+            // the DEBUG-only QA screens (the kit sheet, the picture stage): App/QARoutes.swift, one line per route
+            .overlay { QARoutes.overlay(snow: ski.colors.snow) }
             .onChange(of: model.path) { old, new in
                 if new.count > old.count, let r = new.last {
                     if r.isDayRec || r == .skipass { return }
@@ -129,15 +138,16 @@ struct RootView: View {
             .environment(\.ski, ski)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
             .preferredColorScheme(frame.dark ? .dark : .light)
-            // body text follows the phone's text size up to the largest before the accessibility sizes, where the
-            // layouts still hold; the screenshots can pin one (qa flag text=xxxl)
-            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge))
+            // the app follows Dynamic Type up to AX2 (board IP5); the old screens draw their text at fixed sizes and
+            // the new parts scale (GudiText); the screenshots can pin one (qa flag text=xxxl)
+            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .accessibility2))
         }
     }
 
     private var qaTextSize: DynamicTypeSize? {
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
         case "xxxl": .xxxLarge
+        case "ax2": .accessibility2
         case "ax3": .accessibility3
         // the screenshots run (it has a qaRoute) draws at the default size ("Large") unless a flag says otherwise, so the
         // shots do not depend on the simulator's own text size setting
@@ -147,7 +157,8 @@ struct RootView: View {
 
     private func aboutScreen(_ mode: DayNight.Mode, _ lang: Lang) -> some View {
         AboutScreen(mode: mode, onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
-                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() })
+                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() },
+                    onHintsAgain: ShellFlag.on ? { model.path = []; ShellState.clearHints() } : nil)
     }
 
     private func setLang(_ l: Lang?, _ previous: Lang) {

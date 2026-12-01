@@ -9,6 +9,7 @@
 | מטפל מד התאוצה (`CMMotionManager`) | `DayRec/DayRecorder.swift`, `accelHandler` | `motionQueue` (לא ראשי) | **תוקן** (14.11.2026): `nonisolated static`; `AccelWindow` ב-`GudiDomain`, עם בדיקה מתור צדדי |
 | סיום בקשת דיוק מדויק (`requestTemporaryFullAccuracyAuthorization`) | `DayRec/DayRecorder.swift`, `accuracyDone` | לא מובטח ראשי | **תוקן**: `nonisolated static`, חוזר ל-MainActor ב-`Task` |
 | מנהל המיקום, ה-delegate (`CLLocationManagerDelegate`) | `DayRec/DayRecorder.swift`, `Map/WhereAmI.swift` | התור של היצירה (ראשי), אבל לא מובטח | תקין: השיטות `nonisolated`, ורק ערכים פשוטים עוברים ל-MainActor ב-`Task` |
+| כיוון המצפן בכרטיס הרחוק (`CLLocationManagerDelegate`, `didUpdateHeading`) | `Shell/FarCard.swift`, `HeadingSource` | התור של היצירה (ראשי), אבל לא מובטח | תקין: השיטה `nonisolated`, ורק ערך פשוט עובר ל-MainActor ב-`Task` |
 | כניסה עם אפל (`ASAuthorizationController`) | `Account/SignIn.swift`, `resumer` | ראשי בפועל, לא מובטח | **הוקשח**: `nonisolated static` |
 | כניסה עם גוגל (`ASWebAuthenticationSession`) | `Account/SignIn.swift`, `webDone` | ראשי בפועל, לא מובטח | **הוקשח**: `nonisolated static` |
 | טיימר השליחה של המדידה (`Timer`) | `App/Telemetry.swift`, `tick` | ה-run loop של השרשור שיצר אותו (ראשי) | **הוקשח**: `nonisolated static` |
@@ -19,6 +20,7 @@
 | שעון פריימים (`CADisplayLink`) | `Games/*` | הראשי (`add(to: .main)`) | תקין: `@objc selector`, לא סגירה |
 | `Task.detached` (חישובים כבדים) | כמה קבצים | מאגר השרשורים | תקין: הסגירה לא מבודדת ולא נוגעת במצב מבודד |
 | `Activity` (Live Activity) | `DayRec/DayLive.swift` | `async`, בתוך `Task` | תקין: אין סגירה שמועברת למערכת |
+| גיליון המוצר של StoreKit (`SKStoreProductViewController`, כפתורי הקופה בכרטיס הסקי) | `Skipass/OfficeButtons.swift`, `Coordinator` ו-`loaded()` | ראשי בפועל, לא מובטח | **נבנה** (I5): `nonisolated`, הסגירה `@MainActor @Sendable` וחוזרת ב-`Task`; סגירת הטעינה ריקה ולא נוגעת במצב |
 | `URLSession.shared.data` / `dataTask` | `Weather`, `StatusSource`, `Telemetry`, `Http` | `async`, או בלי סגירה | תקין |
 
 **בדיקות:** `SystemBoundaryTests` (`Packages/GudiCore/Tests/GudiDomainTests`) מפעילות את `AccelWindow` ואת דפוס ה-`nonisolated static` מתור צדדי. **מה שחסר:** בדיקה שמפעילה את המטפלים שבקוד האפליקציה עצמו (כמו `accelHandler`) דורשת יעד בדיקות של האפליקציה (`project.yml` ו-`ios.yml`, אצל איש ה-DevOps); עד אז הכלל הזה והרשימה הזו הם ההגנה, וכלל אוטומטי (grep) בבנייה מוצע לאיש ה-DevOps.

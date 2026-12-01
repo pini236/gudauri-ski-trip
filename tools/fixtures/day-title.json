@@ -1,0 +1,77 @@
+{
+ "note": "The day screen top-bar title: the date is never cut; the range goes first, then the title word. Bidi isolates U+2066/U+2069 wrap the date part. Read by DayTitleRulesTest (Android) and DayTitleRulesTests (iOS).",
+ "last_tier": 2,
+ "text": [
+  {
+   "title": "היום שלך",
+   "date": "30.11.2026",
+   "range": "09:10–14:20",
+   "tier": 0,
+   "expect": "היום שלך · ⁦30.11.2026 · 09:10–14:20⁩"
+  },
+  {
+   "title": "היום שלך",
+   "date": "30.11.2026",
+   "range": "09:10–14:20",
+   "tier": 1,
+   "expect": "היום שלך · ⁦30.11.2026⁩"
+  },
+  {
+   "title": "Your day",
+   "date": "30.11.2026",
+   "range": "09:10–14:20",
+   "tier": 2,
+   "expect": "⁦30.11.2026⁩"
+  },
+  {
+   "title": "Your day",
+   "date": "30.11.2026",
+   "range": "09:10–14:20",
+   "tier": 7,
+   "expect": "⁦30.11.2026⁩"
+  },
+  {
+   "title": "Your day",
+   "date": "30.11.2026",
+   "range": "09:10–14:20",
+   "tier": -3,
+   "expect": "Your day · ⁦30.11.2026 · 09:10–14:20⁩"
+  },
+  {
+   "title": "Your day",
+   "date": "30.11.2026",
+   "range": null,
+   "tier": 0,
+   "expect": "Your day · ⁦30.11.2026⁩"
+  },
+  {
+   "title": "Your day",
+   "date": null,
+   "range": null,
+   "tier": 0,
+   "expect": "Your day"
+  }
+ ],
+ "next": [
+  {
+   "tier": 0,
+   "overflow": true,
+   "expect": 1
+  },
+  {
+   "tier": 1,
+   "overflow": true,
+   "expect": 2
+  },
+  {
+   "tier": 2,
+   "overflow": true,
+   "expect": 2
+  },
+  {
+   "tier": 0,
+   "overflow": false,
+   "expect": 0
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+# Part I3: the mountain-first shell (flag on in the QA build). Shell with the dock and the top pill, the menu sheet, the far card, a hint.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+shell-he-day he day 1 shell
+shell-he-night he night 1 shell
+shell-en-day en day 0 shell
+shell-menu-he-day he day 1 shell:menu
+shell-menu-en-night en night 0 shell:menu
+shell-menu-he-ax2 he day 1 shell:menu+text=ax2
+shell-far-he-day he day 0 shell:far
+shell-far-en-night en night 0 shell:far
+shell-hint-he-day he day 1 shell:hint+hint=hold
+shell-top-ru-day ru day 0 shell+weather=sample+status=fresh
+shell-top-ka-night ka night 0 shell+weather=sample+status=fresh
+shell-pre-he-day he day 0 shell+now=2026-12-01T10:00
+# I3 session 2: the compass (view moved), the live model chosen (switch on the cube), the live model for a moment (Kobi side)
+shell-away-he-day he day 0 shell:away
+shell-live-he-day he day 0 shell:live
+shell-temp-en-day en day 0 shell:temp
+shell-live-he-night he night 0 shell:live
+shell-ax2-he-day he day 1 shell+text=ax2
+# I3 session 3: the I4, I5 and I6 entry views placed in the shell
+shell-shelf-he-day he day 0 shell:shelf
+shell-run-he-day he day 0 shell:run
+shell-run-en-night en night 0 shell:run
+shell-me-he-day he day 0 shell:me
+shell-gate-he-day he day 0 shell:gate
+shell-skipass-he-day he day 1 shell:skipass
+shell-season-he-day he day 0 shell:season+now=2026-12-01T10:00
+shell-trip-en-day en day 1 shell:trip

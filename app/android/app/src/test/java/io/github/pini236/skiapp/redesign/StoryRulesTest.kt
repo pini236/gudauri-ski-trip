@@ -1,127 +1,85 @@
 package io.github.pini236.skiapp.redesign
 
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** Cases: tools/fixtures/story-rules.json (the iPhone suite reads the same file). */
 class StoryRulesTest {
-    private val keys = listOf("first_color", "fall", "steepest", "fastest", "longest_descent", "offpiste", "queue")
+    private val fix = RuleFixture.load("story-rules")
+    private val tol = fix.getDouble("tol")
+    private fun JSONObject.f(k: String) = getDouble(k).toFloat()
+    private fun JSONObject.fOrNull(k: String): Float? = if (isNull(k)) null else f(k)
+    private fun cases(k: String) = fix.getJSONArray(k).objs()
 
-    @Test fun nothingDroppedKeepsTheStory() {
-        val (c, m) = StoryRules.fill(keys, listOf(0, 2, 3), { true })
-        assertEquals(listOf(0, 2, 3), c)
-        assertEquals(listOf(4, 6), m)
+    @Test fun constants() {
+        assertEquals(fix.getJSONArray("hidden").strings().toSet(), StoryRules.HIDDEN)
+        assertEquals(fix.getLong("moment_ms"), StoryRules.MOMENT_MS)
+        assertEquals(fix.getInt("glide_ms"), StoryRules.GLIDE_MS)
     }
 
-    @Test fun hiddenKeyIsReplacedByTheNextMoreItem() {
-        val (c, m) = StoryRules.fill(keys, listOf(0, 1, 2), { true })
-        assertEquals(listOf(0, 3, 2), c)   // "fall" gives way to the first non-story item
-        assertEquals(listOf(4, 6), m)
-    }
-
-    @Test fun keyWithoutWordsIsReplaced() {
-        val (c, _) = StoryRules.fill(keys, listOf(0, 2), { it != 2 })
-        assertEquals(listOf(0, 3), c)
-    }
-
-    @Test fun noHolesWhenNothingToBackfill() {
-        val (c, m) = StoryRules.fill(listOf("steepest", "fall"), listOf(0, 1), { true })
-        assertEquals(listOf(0), c)
-        assertTrue(m.isEmpty())
-    }
-
-    @Test fun moreNeverHoldsHiddenOrWordless() {
-        val (_, m) = StoryRules.fill(keys, listOf(0), { it != 6 })
-        assertEquals(listOf(2, 3, 4), m)
+    @Test fun fillHasNoHoles() {
+        val keys = fix.getJSONArray("keys").strings()
+        for (c in cases("fill")) {
+            val wordless = c.getJSONArray("wordless").ints().toSet()
+            val (cards, more) = StoryRules.fill(c.optJSONArray("keys")?.strings() ?: keys, c.getJSONArray("story").ints()) { it !in wordless }
+            assertEquals("$c", c.getJSONArray("cards").ints(), cards); assertEquals("$c", c.getJSONArray("more").ints(), more)
+        }
     }
 
     @Test fun tapHalvesFollowTheLayoutDirection() {
-        assertTrue(StoryRules.tapBack(10f, 100f, rtl = false))
-        assertFalse(StoryRules.tapBack(90f, 100f, rtl = false))
-        assertTrue(StoryRules.tapBack(90f, 100f, rtl = true))
-        assertFalse(StoryRules.tapBack(10f, 100f, rtl = true))
+        for (c in cases("tap_back")) assertEquals("$c", c.getBoolean("expect"), StoryRules.tapBack(c.f("x"), c.f("width"), c.getBoolean("rtl")))
     }
 
     @Test fun nextAndPrev() {
-        assertEquals(1, StoryRules.next(0, 3)); assertNull(StoryRules.next(2, 3))
-        assertEquals(0, StoryRules.prev(0)); assertEquals(1, StoryRules.prev(2))
+        for (c in cases("next")) assertEquals("$c", c.intOrNull("expect"), StoryRules.next(c.getInt("i"), c.getInt("count")))
+        for (c in cases("prev")) assertEquals("$c", c.getInt("expect"), StoryRules.prev(c.getInt("i")))
     }
 
     @Test fun segments() {
-        assertEquals(1f, StoryRules.segmentFill(0, 2, .3f), 0f)
-        assertEquals(.3f, StoryRules.segmentFill(2, 2, .3f), 0f)
-        assertEquals(0f, StoryRules.segmentFill(3, 2, .3f), 0f)
-        assertEquals(1f, StoryRules.segmentFill(2, 2, 7f), 0f)
+        for (c in cases("segment_fill")) assertEquals("$c", c.getDouble("expect"), StoryRules.segmentFill(c.getInt("seg"), c.getInt("cur"), c.f("frac")).toDouble(), tol)
     }
 
     @Test fun buttonStates() {
-        assertEquals(StoryRules.Btn.BUSY, StoryRules.button("save", "save", false, null))
-        assertEquals(StoryRules.Btn.IDLE, StoryRules.button("share", "save", true, null))
-        assertEquals(StoryRules.Btn.SAVED, StoryRules.button("save", null, true, null))
-        assertEquals(StoryRules.Btn.FAILED, StoryRules.button("share", null, false, "share"))
-        assertEquals(StoryRules.Btn.IDLE, StoryRules.button("share", null, false, "save"))
-    }
-
-    @Test fun fillOfABusyButton() {
-        assertEquals(1f, StoryRules.fill(false, null), 0f)
-        assertEquals(0f, StoryRules.fill(true, null), 0f)
-        assertEquals(.64f, StoryRules.fill(true, .64f), 0f)
-    }
-
-    @Test fun pinShowsDegreesOrSpeedOnly() {
-        assertEquals("28°", StoryRules.pin("steepest", 28, null))
-        assertEquals("68", StoryRules.pin("fastest", null, 68))
-        assertNull(StoryRules.pin("queue", 28, 68))
-        assertNull(StoryRules.pin("steepest", null, null))
+        for (c in cases("button")) assertEquals("$c", c.getString("expect"), StoryRules.button(c.getString("kind"), c.str("pressed"), c.getBoolean("saved"), c.str("fail")).name.lowercase())
+        for (c in cases("button_fill")) assertEquals("$c", c.getDouble("expect"), StoryRules.fill(c.getBoolean("video"), c.fOrNull("progress")).toDouble(), tol)
     }
 
     @Test fun easeRunsFromZeroToOneAndNeverBackwards() {
-        assertEquals(0f, StoryRules.ease(0f), 1e-6f)
-        assertEquals(1f, StoryRules.ease(1f), 1e-6f)
-        assertEquals(1f, StoryRules.ease(3f), 1e-6f)
+        for (c in cases("ease")) assertEquals("$c", c.getDouble("expect"), StoryRules.ease(c.f("f")).toDouble(), tol)
         var last = 0f
         for (i in 1..10) { val v = StoryRules.ease(i / 10f); assertTrue(v >= last); last = v }
-        assertTrue(StoryRules.ease(.5f) > .5f)
+        for (c in cases("lerp")) assertEquals("$c", c.getDouble("expect"), StoryRules.lerp(c.f("a"), c.f("b"), c.f("f")).toDouble(), tol)
     }
 
-    @Test fun soloOnlyForOneCard() {
-        assertTrue(StoryRules.solo(1)); assertFalse(StoryRules.solo(0)); assertFalse(StoryRules.solo(3))
+    @Test fun pinShowsDegreesOrSpeedOnly() {
+        for (c in cases("pin")) assertEquals("$c", c.str("expect"), StoryRules.pin(c.getString("key"), c.intOrNull("deg"), c.intOrNull("kmh")))
     }
+
+    @Test fun soloOnlyForOneCard() { for (c in cases("solo")) assertEquals("$c", c.getBoolean("expect"), StoryRules.solo(c.getInt("cards"))) }
 
     @Test fun clockReads() {
-        assertEquals("0:25 / 1:00", StoryRules.clockPair(25_000, 60_000))
-        assertEquals("0:00", StoryRules.clock(-5))
-        assertEquals(.5f, StoryRules.videoFrac(30_000, 60_000), 1e-6f)
-        assertEquals(0f, StoryRules.videoFrac(10, 0), 1e-6f)
+        for (c in cases("clock")) assertEquals("$c", c.getString("expect"), StoryRules.clock(c.getLong("ms")))
+        for (c in cases("clock_pair")) assertEquals("$c", c.getString("expect"), StoryRules.clockPair(c.getLong("pos"), c.getLong("total")))
+        for (c in cases("video_frac")) assertEquals("$c", c.getDouble("expect"), StoryRules.videoFrac(c.getLong("pos"), c.getLong("total")).toDouble(), tol)
     }
 
     @Test fun secondButtonQueuesAfterTheRunningOne() {
-        assertEquals(StoryRules.Press.RUN, StoryRules.press("save", null, null))
-        assertEquals(StoryRules.Press.QUEUE, StoryRules.press("share", "save", null))
-        assertEquals(StoryRules.Press.IGNORE, StoryRules.press("save", "save", null))
-        assertEquals(StoryRules.Press.IGNORE, StoryRules.press("share", "save", "share"))
+        for (c in cases("press")) assertEquals("$c", c.getString("expect"), StoryRules.press(c.getString("kind"), c.str("pressed"), c.str("queued")).name.lowercase())
     }
 
     @Test fun cardToggleAndReplay() {
-        assertEquals(StoryRules.Film.PAUSED, StoryRules.toggle(StoryRules.Film.PLAYING))
-        assertEquals(StoryRules.Film.PLAYING, StoryRules.toggle(StoryRules.Film.PAUSED))
-        assertEquals(StoryRules.Film.PLAYING, StoryRules.toggle(StoryRules.Film.ENDED))
+        for (c in cases("toggle")) assertEquals("$c", c.getString("expect"), StoryRules.toggle(StoryRules.Film.valueOf(c.getString("state").uppercase())).name.lowercase())
     }
 }
 
 class ShareCardSizeTest {
-    @org.junit.Test fun pictureIsFourByFive() {
-        val (w, h) = StoryRules.cardSize(300f, 400f, false)
-        org.junit.Assert.assertEquals(300f, w, .01f); org.junit.Assert.assertEquals(375f, h, .01f)
-    }
-    @org.junit.Test fun filmFillsFreeHeightAtNineBySixteen() {
-        val (w, h) = StoryRules.cardSize(300f, 400f, true)
-        org.junit.Assert.assertEquals(400f, h, .01f); org.junit.Assert.assertEquals(225f, w, .01f)
-    }
-    @org.junit.Test fun filmNeverWiderThanTheSpace() {
-        val (w, h) = StoryRules.cardSize(300f, 900f, true)
-        org.junit.Assert.assertEquals(300f, w, .01f); org.junit.Assert.assertEquals(533.33f, h, .01f)
+    @Test fun sizesFollowTheSharedCases() {
+        for (c in RuleFixture.load("story-rules").getJSONArray("card_size").objs()) {
+            val (w, h) = StoryRules.cardSize(c.getDouble("max_w").toFloat(), c.getDouble("max_h").toFloat(), c.getBoolean("video"))
+            val e = c.getJSONArray("expect")
+            assertEquals("$c", e.getDouble(0), w.toDouble(), .01); assertEquals("$c", e.getDouble(1), h.toDouble(), .01)
+        }
     }
 }

@@ -1,0 +1,401 @@
+import SwiftUI
+import Metal
+import GudiData
+import GudiDomain
+
+/// The mountain-first shell (I3, decision 91): the mountain is the screen, and everything else sits on it in glass: the top pill, the
+/// "me" button, the dock with the menu, the menu sheet, the first-run hints and the far-from-the-mountain card. Behind `ShellFlag`
+/// until Pini sees it on his iPhone. The stage is the picture stage (`MountainStage`); the live one (I2b) swaps in when it merges.
+struct ShellView: View {
+    @Bindable var model: AppModel
+    let date: Date
+    let lang: Lang
+    let mode: DayNight.Mode
+    let onLang: (Lang?) -> Void
+    @State private var shell = ShellState()
+    /// The one path the picture and the live model swap by (A-037): never both on the GPU.
+    @StateObject private var swapper = StageSwapper()
+    @State private var contract: PeakContract?
+    @State private var stageReady = false
+    @State private var screen: CGSize = .zero
+    /// The dock's height as drawn (it grows with the text): the button column stands above it.
+    @State private var dockHeight: CGFloat = 64
+    /// What the poll below reads from the stage (it is not observable: the live model draws on its own).
+    @State private var away = false
+    @State private var north = 0.0
+    @State private var drawn = false
+    @State private var onKobi = false
+    /// The user's choice (the switch in the button column); a moment of the live model (`shell.temp`) does not change it.
+    @AppStorage("stage.live") private var liveChosen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var frames: [String: CGRect] = [:]
+    @State private var langSheet = false
+    @State private var where_: WhereAmI?
+    /// My groups as last read (nil while loading: the tile never says "none" before the answer, A-107).
+    @State private var groups: [GroupSummary]?
+    @State private var runSpot: CGRect?
+    /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
+    @State private var runsData: RunsData?
+    @State private var videos: [Video] = []
+    @Environment(\.openURL) private var openURL
+    @Environment(\.gudi) private var g
+    @Environment(\.dynamicTypeSize) private var dts
+    @Environment(\.colorScheme) private var scheme
+
+    var body: some View {
+        ZStack {
+            // the mountain, always filling the screen under every sheet
+            ZStack {
+                g.surf.ignoresSafeArea()
+                if swapper.kind == .live, let m = swapper.live { LiveStageView(model: m).ignoresSafeArea() }
+                else if swapper.kind == .picture, let p = swapper.picture { PictureStageView(model: p) }
+                // the leaving stage's last frame, over the coming one until it has drawn (StageSwapper)
+                if let snap = swapper.snapshot {
+                    Image(decorative: snap, scale: 1).resizable().scaledToFill()
+                        .frame(width: max(screen.width, 1), height: max(screen.height, 1)).clipped()
+                        .opacity(swapper.snapshotOpacity).ignoresSafeArea().allowsHitTesting(false)
+                }
+            }
+            .accessibilityHidden(shell.menuOpen)
+
+            // a veil under the menu sheet (day .22, night .36)
+            if shell.menuOpen {
+                Color.black.opacity(scheme == .dark ? 0.36 : 0.22).ignoresSafeArea().onTapGesture { shell.menuOpen = false }
+                    .transition(.opacity)
+            }
+
+            VStack(spacing: 0) {
+                HStack(alignment: .top, spacing: 8) {
+                    TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
+                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { model.statusSheet = true; model.go(.map()) } }, onWeather: { model.go(.map()) })
+                    MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
+                }
+                .padding(.horizontal, 12).padding(.top, 8)
+                if let far = shell.far {
+                    FarCard(seen: far) { shell.far = nil }
+                        .padding(.horizontal, 12).padding(.top, 8)
+                        .transition(.opacity)
+                } else if let w = where_, let runs = model.runs, let words = whereWords(w.state, runs: runs) {
+                    WhereBox(words: words) { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } }
+                        .padding(.horizontal, 12).padding(.top, 8)
+                        .transition(.opacity)
+                }
+                if shell.temp != nil, swapper.kind == .live {
+                    HStack { Spacer(minLength: 0); TempTag() }
+                        .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+            .animation(.easeInOut(duration: 0.2), value: shell.far)
+            // VoiceOver reads the pill and the cards first, then the buttons, then the dock (the hint, when up, before all)
+            .accessibilityElement(children: .contain)
+            .accessibilitySortPriority(5)
+
+            // the dot: only inside the model, never a marker stuck to the rim (A-064)
+            if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside, let st = swapper.stage, let p = st.toScreen(x: x, y: y, up: 0) {
+                Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
+                    .overlay(Circle().stroke(.white, lineWidth: 3))
+                    .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
+                    .position(p).allowsHitTesting(false).accessibilityHidden(true)
+            }
+            if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
+                ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage)
+                    .padding(.horizontal, 8).padding(.bottom, 8)
+                    .accessibilitySortPriority(3)
+            }
+            if !shell.menuOpen {
+                MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
+                          away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
+                          photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
+                          kobiBack: swapper.kind == .picture && onKobi, onKobiBack: { Fx.shared.tick(0.3); swapper.stage?.backToFront() })
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.trailing, 12).padding(.bottom, (runLayerUp ? 0 : dockHeight) + 12)
+                    .opacity(runLayerUp ? 0 : 1).allowsHitTesting(!runLayerUp)
+                    .accessibilityElement(children: .contain)
+                    .accessibilitySortPriority(4)
+                if !runLayerUp {
+                Dock(runsCount: namedRuns, recording: isRecording,
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) })
+                    .padding(.horizontal, 12).padding(.bottom, 8)
+                    .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
+                    .frame(maxHeight: .infinity, alignment: .bottom)
+                    .transition(.opacity)
+                    .accessibilitySortPriority(3)
+                }
+            }
+
+            // first-run hints, once, when the mountain is quiet
+            HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: runSpot.map { frames.merging(["run": $0]) { $1 } } ?? frames,
+                        ready: hintsAllowed && HintRules.ready(drawn: drawn, quietView: swapper.stage != nil && !away,
+                                                               sheetOpen: shell.menuOpen || langSheet || shell.sheet != nil || runLayerUp, recording: isRecording, fromLink: false),
+                        again: shell.again)
+                .accessibilitySortPriority(6)
+        }
+        .coordinateSpace(name: "shell")
+        .background(GeometryReader { geo in Color.clear.onChange(of: geo.size, initial: true) { _, sz in screen = sz } }.ignoresSafeArea())
+        .onPreferenceChange(HintFramesKey.self) { frames = $0 }
+        .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $shell.menuOpen) {
+            MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
+                      onAccount: { shell.menuOpen = false; shell.sheet = .me },
+                      onSettings: { shell.menuOpen = false; model.go(.about) },
+                      onLang: { langSheet = true })
+                // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
+                .environment(\.dynamicTypeSize, dts)
+                .presentationDetents([.fraction(0.68), .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(g.surf)
+                .presentationBackgroundInteraction(.disabled)
+                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+        }
+        .sheet(item: $shell.sheet) { sh in
+            ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
+                .environment(\.dynamicTypeSize, dts)
+                .environment(model)
+                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+        }
+        .onChange(of: where_?.state) { _, st in
+            // outside the model: no dot, no camera move, only how far and which way (NM1); anything else clears the card
+            if case let .fixed(fix, x, y, _, _, _)? = st, fix == .outside {
+                let p = FarRules.latLon(x: x, y: y)
+                shell.far = ShellState.FarSeen(lat: p.lat, lon: p.lon, at: Date())
+            } else { shell.far = nil }
+        }
+        .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
+            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
+        .onChange(of: shell.menuOpen) { _, open in if open { Task { groups = await GroupService.shared.myGroups().byStart() } } }
+        .onChange(of: drawn) { _, d in if d { runSpot = hintRunSpot() } }
+        .task(id: StageKey(shows: shows, ready: stageReady)) {
+            guard stageReady else { return }
+            await swapper.show(shows, reducedMotion: reduceMotion)
+        }
+        .task(id: stageReady) { if stageReady { await pollStage() } }
+        .onChange(of: swapper.kind) { _, _ in bindStage() }
+        .onChange(of: runsData != nil) { _, _ in bindStage() }
+        .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
+        .task { await load() }
+        .task { await qaStart() }
+    }
+
+    // MARK: pieces
+
+    /// The screenshots keep the hints out of every shot but `shell:hint`; a real run always allows them.
+    private var hintsAllowed: Bool {
+        #if DEBUG
+        let q = ShellFlag.qa
+        return q.name != "shell" || q.arg == "hint"
+        #else
+        return true
+        #endif
+    }
+
+    /// Hint 1 (A-068): a named blue run near the centre of the screen; none on the screen: the step is skipped.
+    private func hintRunSpot() -> CGRect? {
+        guard let st = swapper.stage, screen.width > 0 else { return nil }
+        let c = CGPoint(x: screen.width / 2, y: screen.height / 2)
+        let near = (model.runs?.pistes ?? []).filter { $0.color == "blue" && $0.named }.compactMap { p -> (CGPoint, Double)? in
+            guard let pt = st.spotOf(key: p.key), pt.x > 40, pt.x < screen.width - 40, pt.y > 140, pt.y < screen.height - 160 else { return nil }
+            return (pt, hypot(pt.x - c.x, pt.y - c.y))
+        }.min { $0.1 < $1.1 }
+        return near.map { CGRect(x: $0.0.x - 22, y: $0.0.y - 22, width: 44, height: 44) }
+    }
+
+    private struct StageKey: Hashable { let shows: StageSwap.Kind, ready: Bool }
+
+    /// The live model can run here (Metal); without it the picture is the only stage and the switch is not drawn.
+    private var canLive: Bool { MTLCreateSystemDefaultDevice() != nil }
+
+    /// The stage under the layers: the user's choice, or the live model for a moment (the Kobi side).
+    private var shows: StageSwap.Kind { StageSwap.shows(chosenLive: liveChosen, temp: shell.temp != nil, metal: canLive) }
+
+    /// The switch: a cell is the user's choice, kept on the phone; a moment of the live model is over.
+    private func choosePhoto(_ photo: Bool) {
+        Fx.shared.tick(0.3)
+        shell.temp = nil
+        liveChosen = !photo
+    }
+
+    /// What the layers above ask of the stage and the stage cannot say by itself: the compass, the first drawing, the Kobi side. The
+    /// end of a moment of the live model (Android: 400 ms after the Kobi side is left with no run chosen).
+    private func pollStage() async {
+        var leftAt: Date?
+        while !Task.isCancelled {
+            if let st = swapper.stage {
+                if st.onChoose == nil { bindStage() }
+                let a = st.awayFromHome()
+                if a != away { away = a }
+                if a { let n = st.northDeg(); if abs(n - north) > 0.5 { north = n } }
+                let d = st.drawn
+                if d != drawn { drawn = d }
+                let k = st.onKobiSide()
+                if k != onKobi { onKobi = k }
+                if shell.temp == "kobi", swapper.kind == .live, d, !k, !a {
+                    if leftAt == nil { leftAt = Date() }
+                    if Date().timeIntervalSince(leftAt!) > 0.4 { shell.temp = nil; leftAt = nil }
+                } else { leftAt = nil }
+            } else if drawn { drawn = false }
+            try? await Task.sleep(for: .milliseconds(120))
+        }
+    }
+
+    /// Something of the runs part is up (the shelf, a run's card, a station): the dock and the button column give way.
+    private var runLayerUp: Bool { runsData != nil && (shell.run != nil || shell.shelf || shell.station != nil) }
+
+    private func openShelf() { Fx.shared.tick(0.3); shell.run = nil; shell.station = nil; shell.shelf = true }
+
+    /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
+    private func bindStage() {
+        guard let st = swapper.stage else { return }
+        st.onChoose = { key in
+            Task { @MainActor in
+                guard runsData != nil else { return }
+                if let key { shell.shelf = false; shell.station = nil; shell.run = key } else if shell.run != nil { shell.run = nil; shell.runFull = false }
+            }
+        }
+    }
+
+    private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
+
+    private func tile(_ t: MenuSheet.Tile) {
+        shell.menuOpen = false
+        switch t {
+        case .skipass: shell.sheet = .skipass
+        case .group:
+            if let first = groups?.first { shell.sheet = .group(first.id) } else { shell.sheet = .gate }
+        case .games: model.go(.games)
+        case .days: model.go(.days)
+        case .lifts: model.statusSheet = true; model.go(.map())
+        }
+    }
+
+    /// The 1.0 build's recorder is an empty stand-in, so the flag exists only with `DAYREC`.
+    private var isRecording: Bool {
+        #if DAYREC
+        model.dayRecorder?.recording == true
+        #else
+        false
+        #endif
+    }
+
+    private var namedRuns: Int { model.runs?.pistes.filter { $0.named }.count ?? 0 }
+
+    private var lifts: TopPill.Lifts {
+        let s = model.status
+        let status = s.report != nil && !s.names.isEmpty
+            ? TopPill.Status(fresh: s.fresh, total: s.names.count, open: s.open, wind: s.names.filter { s.reason($0) == "wind" }.count) : nil
+        let o = model.opening(date)
+        let opening = o.map { TopPill.Opening(kind: $0.kind == .openingDay ? .openingDay : .countdown, days: $0.days, progress: Float($0.progress), postponed: $0.postponed) }
+        let hour = Int(Forecast.local(Int64(date.timeIntervalSince1970 * 1000)).time.prefix(2)) ?? 12
+        return TopPill.lifts(status: status, opening: opening, lateOpen: model.lateOpen(date) != nil, localHour: hour)
+    }
+
+    private var weather: TopPill.Weather? {
+        let w = model.weather(date)
+        guard let f = w.usable, let n = f.now("village", at: w.local) else { return nil }
+        let hour = Int(w.local.prefix(2)) ?? 12
+        let pre = lifts.kind == .count || lifts.kind == .late || lifts.kind == .noData && model.season != nil
+        // an answer without the WMO code reads as clear by day (TopPill.cond)
+        return TopPill.weather(temp: n.temp, gust: n.gust, snow24: n.snow24, code: f.code("village", at: w.local), hour: hour, preSeason: pre, snowAhead: nil)
+    }
+
+    private var compactWeather: Bool { TopPill.compactWeather(fontScale: dts.isAccessibilitySize ? 1.4 : 1, liftsChars: TopPill.liftsChars(lifts)) }
+
+    /// The trip tile's line: the flight and the ski days, or nothing (then the tile asks to add the flight).
+    private var tripLine: String? {
+        guard let t = model.trip else { return nil }
+        let dates = shortDateText(t.out.date, lang) + (t.ret.map { " – " + shortDateText($0.date, lang) } ?? "")
+        return model.skiDays.map { S.appVillTripDates(count: $0, dates: dates) } ?? dates
+    }
+
+    private var groupLine: String {
+        guard let g = groups else { return "" }
+        switch g.count {
+        case 0: return S.appMenuGrpNone
+        case 1: return g[0].name
+        default: return S.appVillGrpN(count: g.count)
+        }
+    }
+
+    private var menuInfo: MenuSheet.Info {
+        let st = model.status
+        let temp = weather.map { "\($0.temp)°" } ?? ""
+        let liftsLine: String
+        if let o = model.opening(date), lifts.kind == .count {
+            liftsLine = S.appMenuLiftsPre(count: o.days, date: shortDateText(o.open, lang))
+        } else if st.fresh, !st.names.isEmpty {
+            liftsLine = S.appMenuLiftsNow(open: "\(st.open)", total: "\(st.names.count)", temp: temp)
+        } else { liftsLine = S.statusBarNoRecent }
+        let entry = model.skipassEntry(date)
+        let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
+        return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
+                              showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name)
+    }
+
+    // MARK: stage and QA
+
+    private func load() async {
+        if where_ == nil, let runs = model.runs, let url = model.terrainURL {
+            let t = await Task.detached { (try? Data(contentsOf: url)).flatMap { try? Terrain.parse($0) } }.value
+            if let t { where_ = WhereAmI(runs: runs, terrain: t); runsData = RunsData(runs: runs, terrain: t) }
+            if let u = Bundle.main.url(forResource: "videos-seed", withExtension: "json", subdirectory: "Data"), let d = try? Data(contentsOf: u) { videos = Video.parse(d) }
+        }
+        guard !stageReady, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
+              let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
+        contract = c
+        let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
+        let light = UserDefaults.standard.string(forKey: "qa.light")
+        let mode = self.mode
+        swapper.makePicture = { PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light) }
+        let app = model
+        swapper.makeLive = {
+            guard let m = LiveStageModel.make() else { return nil }
+            m.pal = StagePalette.read(c.pal)
+            await m.load(terrainURL: app.terrainURL, runs: app.runs)
+            // the screenshots pin the light (a noon in January); a real run follows the clock
+            m.setTime(Self.qaLive ? 1_799_733_600_000 : Int64(Date().timeIntervalSince1970 * 1000))
+            return m
+        }
+        swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
+        #if DEBUG
+        // the shots start from the picture (a choice kept from an earlier shot must not leak into the next)
+        if ShellFlag.qa.name == "shell" { liveChosen = Self.qaLive }
+        #endif
+        stageReady = true
+    }
+
+    private static var qaLive: Bool {
+        #if DEBUG
+        ShellFlag.qa.arg == "live"
+        #else
+        false
+        #endif
+    }
+
+    /// The screenshots' states (DEBUG only): `shell:menu`, `shell:far`, `shell:hint`, `shell:away` (the view moved: the compass),
+    /// `shell:live` (the live model chosen), `shell:temp` (the live model for a moment, on the Kobi side).
+    private func qaStart() async {
+        #if DEBUG
+        try? await Task.sleep(for: .milliseconds(600))
+        switch ShellFlag.qa.arg {
+        case "menu": shell.menuOpen = true
+        case "far": shell.far = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
+        case "away":
+            for _ in 0..<100 where swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            if let p = swapper.picture { p.pinch(1.6, at: CGPoint(x: screen.width / 2, y: screen.height / 2)); p.endPinch() }
+        case "temp": shell.temp = "kobi"
+        case "shelf": for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.shelf = true
+        case "run":
+            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.run = runsData?.shelfRuns.first?.key
+        case "me": shell.sheet = .me
+        case "gate": shell.sheet = .gate
+        case "skipass": shell.sheet = .skipass
+        case "season": shell.sheet = .season
+        case "trip": shell.sheet = .trip
+        default: break
+        }
+        #endif
+    }
+}

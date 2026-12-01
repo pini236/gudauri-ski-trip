@@ -769,6 +769,19 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
         frameIn(box, top, bottom, shift, log)
     }
 
+    /** [Stage.framePoints] on the live model: the points' box grown to [zoomFloor] a side, fitted like a lift (the mountain is always here). */
+    override fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float): Boolean {
+        if (points.size < 2 || width == 0) return false
+        var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+        for (i in 0 until points.size / 2) { x0 = minOf(x0, points[i * 2]); x1 = maxOf(x1, points[i * 2]); y0 = minOf(y0, points[i * 2 + 1]); y1 = maxOf(y1, points[i * 2 + 1]) }
+        val cx = (x0 + x1) / 2; val cy = (y0 + y1) / 2
+        val hx = maxOf((x1 - x0) / 2, zoomFloor / 2); val hy = maxOf((y1 - y0) / 2, zoomFloor / 2)
+        // frameIn pads the box by 260 m a side itself: give it the box less that
+        val ex = (hx - 260f).coerceAtLeast(0f); val ey = (hy - 260f).coerceAtLeast(0f)
+        frameIn(floatArrayOf(cx - ex, cy - ey, cx + ex, cy + ey), top, bottom, 0f, "redesign food framed ${points.size / 2}")
+        return true
+    }
+
     /** The box (x0, z0, x1, z1) of the lines of the runs [keys], or null when none has a line. */
     private fun keysBox(keys: Set<String>): FloatArray? {
         var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var z0 = Float.MAX_VALUE; var z1 = -Float.MAX_VALUE

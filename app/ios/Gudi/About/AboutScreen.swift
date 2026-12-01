@@ -26,6 +26,8 @@ struct AboutScreen: View {
     var account: AboutAccount? = nil
     /// Resets the games' best scores (the games provide it); by default the `best.` keys in UserDefaults.
     var onResetBests: (() -> Void)? = nil
+    /// "Show the hints again" (A-077): only the mountain-first shell passes it; the old home has no hints.
+    var onHintsAgain: (() -> Void)? = nil
 
     @Environment(\.ski) private var ski
     @Environment(AppModel.self) private var app
@@ -58,6 +60,7 @@ struct AboutScreen: View {
                         // the site's switch (round 11, AN1/AN2): off stops usage statistics and crash reports at once
                         AboutToggle(title: S.aboutAnalytics, sub: analytics ? S.aboutAnalyticsOn : S.aboutAnalyticsOff, on: $analytics)
                             .onChange(of: analytics) { _, v in Telemetry.shared.setEnabled(v) }
+                        if let onHintsAgain { AboutRow(title: S.appHintsAgain, sub: nil, value: nil) { onHintsAgain() } }
                         // reset the best scores: twice, as on the site
                         AboutRow(title: S.aboutReset, sub: done ? S.aboutResetDone : armed ? S.aboutResetConfirm : nil, value: nil, danger: armed) { reset() }
                     }

@@ -137,6 +137,8 @@ internal class KobiSet(context: Context, private val v: PeakContract.View) {
 
 /** The last thing the Kobi side did, shown on the screen in the tester build only (Pini cannot read the log); logged in every build. */
 internal object KobiDiag {
+    /** QA only: `qa.stats off` hides the tester line so store shots stay clean */
+    var hidden = false
     var line by androidx.compose.runtime.mutableStateOf("")
         private set
     fun noteIf(c: Boolean, s: String) { if (c) note(s) }

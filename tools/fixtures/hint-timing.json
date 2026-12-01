@@ -1,0 +1,26 @@
+{
+ "note": "The hint ring follows the clock: left = clamp(1 - elapsed/total, 0..1). Read by HintTimingTest (Android) and HintTimingTests (iOS).",
+ "tol": 1e-06,
+ "cases": [
+  {
+   "elapsed_ms": 0,
+   "total_ms": 9000,
+   "expect": 1
+  },
+  {
+   "elapsed_ms": 4500,
+   "total_ms": 9000,
+   "expect": 0.5
+  },
+  {
+   "elapsed_ms": 9000,
+   "total_ms": 9000,
+   "expect": 0
+  },
+  {
+   "elapsed_ms": 20000,
+   "total_ms": 9000,
+   "expect": 0
+  }
+ ]
+}
