@@ -8,7 +8,7 @@ import GudiDomain
 @ViewBuilder func dayRecScreen(_ r: Route) -> some View {
     switch r {
     case .record: RecordScreen()
-    case .days: DaysScreen()
+    case .days: MyDaysScreen()
     case .day(let start): DayScreen(start: start)
     case .daySample: DayScreen(start: 0, sample: true)
     case .replay(let start): ReplayScreen(start: start)
@@ -127,7 +127,7 @@ private struct RecordScreen: View {
             Text(DayRec.LiveNumbers.speedText(rec.liveSpeed)).font(ski.type.display(120)).monospacedDigit()
             Text(S.appRecUnit).font(ski.type.text(14)).foregroundStyle(c.muted)
             Text(whatNow()).font(ski.type.text(16, .bold)).multilineTextAlignment(.center)
-            if weak(rec) { Text(S.appRecGpsWeak).font(ski.type.text(14)).foregroundStyle(c.red) }
+            if weak(rec) { Text(S.appRecWeakTitle).font(ski.type.text(14)).foregroundStyle(c.red) }
             HStack(spacing: 10) {
                 Num(value: DayRec.LiveNumbers.maxKmh(live?.maxKmh ?? sofar?.stats?.maxKmh), label: S.appRecMax)
                 Num(value: String(sofar?.stats?.descents ?? 0), label: S.appRecRuns)
@@ -155,7 +155,7 @@ private struct RecordScreen: View {
             .buttonStyle(.borderedProminent).tint(c.ink)
             Button(S.appRecCutClose) { rec.dismissInterrupted() }
         case .idle, .asking, .full:
-            Text(S.appRecSoon).font(ski.type.text(14)).foregroundStyle(c.muted)
+            Text(S.appRecSignSub).font(ski.type.text(14)).foregroundStyle(c.muted)
             Picker("", selection: $oneDescent) {
                 Text(S.appRecAll).tag(false)
                 Text(S.appRecOne).tag(true)
@@ -328,7 +328,7 @@ extension DayStore {
 
 // MARK: my days
 
-private struct DaysScreen: View {
+struct DaysScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
     @State private var days: [DayStore.Entry] = []

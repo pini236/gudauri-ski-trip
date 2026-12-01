@@ -1,0 +1,101 @@
+{
+ "note": "Live screen by activity (LiveStage.kt / LiveStageRules.swift). Read by the iOS tests; Android LiveStageTest has the same cases inline.",
+ "cases": [
+  {
+   "act": "ski",
+   "since": 1000000,
+   "now": 1005000,
+   "before": "lift",
+   "near": false,
+   "stage": "descent"
+  },
+  {
+   "act": "lift",
+   "since": 1000000,
+   "now": 1005000,
+   "before": "stand",
+   "near": true,
+   "stage": "lift"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 1019999,
+   "before": "ski",
+   "near": true,
+   "stage": "descent"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 1020000,
+   "before": "ski",
+   "near": false,
+   "stage": "standing"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 1020000,
+   "before": "ski",
+   "near": true,
+   "stage": "near_lift"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 1001000,
+   "before": "lift",
+   "near": false,
+   "stage": "standing"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 1299999,
+   "before": "lift",
+   "near": true,
+   "stage": "near_lift"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 1300000,
+   "before": "lift",
+   "near": true,
+   "stage": "break"
+  },
+  {
+   "act": "stand",
+   "since": 1000000,
+   "now": 4600000,
+   "before": "ski",
+   "near": false,
+   "stage": "break"
+  },
+  {
+   "act": "walk",
+   "since": 1000000,
+   "now": 1000000,
+   "before": "stand",
+   "near": true,
+   "stage": "walking"
+  },
+  {
+   "act": "up",
+   "since": 1000000,
+   "now": 1000000,
+   "before": null,
+   "near": false,
+   "stage": "walking"
+  },
+  {
+   "act": null,
+   "since": 1000000,
+   "now": 1000000,
+   "before": null,
+   "near": false,
+   "stage": "standing"
+  }
+ ]
+}
