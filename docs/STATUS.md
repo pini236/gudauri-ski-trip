@@ -317,6 +317,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **iOS I8b (Sonnet), branch `claude/ios-i8b`: live activity feed (`DayRec.Feed`, fixture `live-feed.json`, `DayRecorder.feed`) and the day map on the painted mountain in the day screen (`DayMapCard`), behind `#if DAYREC`.**
+  Not done yet: ridge page and timeline, My days windows, records page; the shell wires `feed` to the per-activity sheets.
 - 1.12.2026: **Manager: iPhone builder I8b started (`session_017QrNw6uxQKQEDVJctQvg4c`, brief `docs/handoff/2026-12-01-ios-i8b/BRIEF.md`): the recorder live activity feed, day end screen and day map, ridge and timeline, My days windows and the records page.** I9 session archived; main iOS run on the I9 merge pending.
 - 1.12.2026: **DevOps: film memory diagnostic (manual redesign2 runs on throwaway branches `claude/ci-film-memdiag*`, nothing merged).** Native heap +90 MB per film and the same on the 0.1.1141 commit `cb719f18` and with `swangle_indirect`; leaked native allocations about 24 KB each, Graphics 0; no call sites (heapprofd and malloc-debug gave none).
 - 1.12.2026: **Manager: iPhone I9 merged to `main`; iPhone implementation 15.5 of 19 units = 82%** (I9 credited 1.5 of 2: records page, day map and my-days tiles still to use `MountainWindow`). Left: shell session 4 (building, shots under review), I10, I11, I7, the recorder live activity feed, the I8 leftovers (day map, ridge page), the I3c leftovers.
