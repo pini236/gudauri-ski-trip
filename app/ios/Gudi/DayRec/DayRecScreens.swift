@@ -127,7 +127,7 @@ private struct RecordScreen: View {
             Text(DayRec.LiveNumbers.speedText(rec.liveSpeed)).font(ski.type.display(120)).monospacedDigit()
             Text(S.appRecUnit).font(ski.type.text(14)).foregroundStyle(c.muted)
             Text(whatNow()).font(ski.type.text(16, .bold)).multilineTextAlignment(.center)
-            if weak(rec) { Text(S.appRecGpsWeak).font(ski.type.text(14)).foregroundStyle(c.red) }
+            if weak(rec) { Text(S.appRecWeakTitle).font(ski.type.text(14)).foregroundStyle(c.red) }
             HStack(spacing: 10) {
                 Num(value: DayRec.LiveNumbers.maxKmh(live?.maxKmh ?? sofar?.stats?.maxKmh), label: S.appRecMax)
                 Num(value: String(sofar?.stats?.descents ?? 0), label: S.appRecRuns)

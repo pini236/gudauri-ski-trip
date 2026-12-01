@@ -30,6 +30,7 @@ struct DayRecQAScreen: View {
     }
 
     @ViewBuilder private var content: some View {
+        let c = ski.colors
         switch arg {
         case "standing": StandingSheet(numbers: nums, onSee: {}, onFinish: {})
         case "walking": StandingSheet(walking: true, numbers: none, onSee: {}, onFinish: {})
