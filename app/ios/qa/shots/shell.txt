@@ -27,3 +27,14 @@ shell-gate-he-day he day 0 shell:gate
 shell-skipass-he-day he day 1 shell:skipass
 shell-season-he-day he day 0 shell:season+now=2026-12-01T10:00
 shell-trip-en-day en day 1 shell:trip
+# I3 session 4: the lifts pages, the reminders question, the recording pill and the finish sheet
+shell-lifts-he-day he day 0 shell:lifts
+shell-lifts-en-night en night 0 shell:lifts
+shell-lift-ru-day ru day 0 shell:lift
+shell-lifts-he-ax2 he day 0 shell:lifts+text=ax2
+shell-ask-he-day he day 0 shell:ask
+shell-ask-en-night en night 0 shell:ask
+shell-rec-he-day he day 0 shell:rec
+shell-rec-en-night en night 0 shell:rec
+shell-finish-he-day he day 0 shell:finish
+shell-rec-he-ax2 he day 0 shell:rec+text=ax2

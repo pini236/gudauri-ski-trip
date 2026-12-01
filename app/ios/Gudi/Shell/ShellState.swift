@@ -19,6 +19,10 @@ final class ShellState {
     var run: String?
     var runFull = false
     var station: String?
+    /// The finish sheet of the ski day (`DAYREC` build only).
+    var finishSheet = false
+    /// QA only: a made-up running day, so the shots show the recording pill without a recorder.
+    var recQA: Date?
     /// Bumped by Settings' "show the hints again".
     var again = 0
 
@@ -40,7 +44,8 @@ extension Notification.Name { static let hintsAgain = Notification.Name("gudi.hi
 /// The sheets the shell opens from its buttons and tiles (I3 session 3): ski pass, the pre-season sheet, the trip pass, "me", the group
 /// (its page, or the gate with no group), an invitation and the invite page.
 enum ShellSheet: Hashable, Identifiable {
-    case skipass, season, trip, me, gate
+    case skipass, season, trip, me, gate, lifts
+    case lift(String)
     case group(String)
     case invite(String)
     case invitation(String)
@@ -51,6 +56,8 @@ enum ShellSheet: Hashable, Identifiable {
         case .trip: "trip"
         case .me: "me"
         case .gate: "gate"
+        case .lifts: "lifts"
+        case .lift(let n): "lift:" + n
         case .group(let g): "group:" + g
         case .invite(let g): "invite:" + g
         case .invitation(let c): "invitation:" + c

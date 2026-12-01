@@ -116,6 +116,9 @@ final class GroupService {
         armReminders()
     }
 
+    /// The meetups that would remind now, for the question before the phone's own (U01).
+    func dueReminderIds() -> [String] { Reminders.dueIds(reminderItems.values.flatMap { $0 }) }
+
     /// A meetup's reminder turned on or off: the scheduled ones follow.
     func remindersChanged() { if !fake { armReminders() } }
 
