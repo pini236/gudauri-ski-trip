@@ -117,7 +117,7 @@ struct ShellView: View {
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
-            if shell.film.active { ShellFilmDot(film: shell.film, stage: swapper.stage) }
+            if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
             if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
                               stageNow: { swapper.stage }, weather: model.weather(date), screenH: screen.height)

@@ -92,10 +92,11 @@ final class ShellFilm {
 /// The dot on the line while the film runs (Android's blue "where am I" dot, 3 m over the snow), at the camera's place.
 struct ShellFilmDot: View {
     let film: ShellFilm
-    let stage: MountainStage?
+    /// The stage as it is each frame (it swaps from the picture to the live model after the film starts).
+    let stageNow: () -> MountainStage?
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
-            if film.active, let line = film.line, let st = stage {
+            if film.active, let line = film.line, let st = stageNow() {
                 let p = line.at(film.d)
                 if let sp = st.toScreen(x: Double(p[0]), y: Double(p[2]), up: 3) {
                     Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
@@ -105,6 +106,7 @@ struct ShellFilmDot: View {
                 }
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
