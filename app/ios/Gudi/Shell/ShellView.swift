@@ -67,7 +67,7 @@ struct ShellView: View {
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
-                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { model.statusSheet = true; model.go(.map()) } }, onWeather: { model.go(.map()) })
+                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { model.go(.map()) })
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
@@ -266,7 +266,7 @@ struct ShellView: View {
             if let first = groups?.first { shell.sheet = .group(first.id) } else { shell.sheet = .gate }
         case .games: model.go(.games)
         case .days: model.go(.days)
-        case .lifts: model.statusSheet = true; model.go(.map())
+        case .lifts: shell.sheet = .lifts
         }
     }
 
@@ -394,6 +394,7 @@ struct ShellView: View {
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
         case "trip": shell.sheet = .trip
+        case "lifts": shell.sheet = .lifts
         default: break
         }
         #endif

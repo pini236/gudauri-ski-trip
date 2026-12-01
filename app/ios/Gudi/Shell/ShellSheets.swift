@@ -12,6 +12,8 @@ struct ShellSheetContent: View {
     let date: Date
     let onLang: () -> Void
     @Environment(\.gudi) private var g
+    @Environment(\.ski) private var ski
+    @State private var forMe = false
 
     var body: some View {
         content
@@ -23,7 +25,8 @@ struct ShellSheetContent: View {
     private var detents: Set<PresentationDetent> {
         switch sheet {
         case .season: [.fraction(0.45)]
-        case .gate: [.medium, .large]
+        case .gate, .lifts: [.medium, .large]
+        case .lift: [.medium]
         default: [.large]
         }
     }
@@ -50,6 +53,26 @@ struct ShellSheetContent: View {
                    onSignedOut: { shell.sheet = nil })
         case .gate:
             GroupGate(onCreate: { shell.sheet = nil; model.go(.groups(.new)) }, onOpen: { shell.sheet = .invitation($0) })
+        case .lifts:
+            let board = LiftRules.board(model.runs?.lifts ?? [])
+            let st = model.status
+            let fresh = st.fresh
+            var opening: (String, String)?
+            if !fresh, let o = model.opening(date), o.kind != .openingDay {
+                opening = (S.appSeasonPlanned(date: shortDateText(o.open, ski.type.lang)), S.appSeasonPill(count: o.days))
+            }
+            LiftsSheetView(lifts: board, status: st.report != nil ? st : nil, rise: { Int($0.rise ?? "") }, forMe: $forMe,
+                           onLift: { shell.sheet = .lift($0.name) },
+                           opening: opening,
+                           onOpening: { shell.sheet = .season })
+                .frame(maxHeight: .infinity, alignment: .top)
+        case .lift(let name):
+            if let l = (model.runs?.lifts ?? []).first(where: { $0.name == name }) {
+                let st = model.status
+                let items = LiftRules.runsFrom(l.name, pistes: model.runs?.pistes ?? []).map { LiftRunItem(key: $0.key, title: $0.name, color: g.ink2) }
+                LiftPanelView(l: l, status: st.report != nil ? st : nil, heights: nil, rise: Int(l.rise ?? ""), runs: items,
+                              onRun: { key in shell.sheet = nil; shell.run = key }, onMeet: nil, onRuns: { shell.sheet = nil })
+            }
         case .group(let id):
             GroupSheet(groupId: id, onInvite: { shell.sheet = .invite(id) }, onClose: { shell.sheet = nil })
         case .invite(let id):
