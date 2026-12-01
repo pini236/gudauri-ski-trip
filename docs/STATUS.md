@@ -304,6 +304,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **iOS shelf (Sonnet), branch `claude/ios-shelf-no-lift`: the "by lift" chip is gone (decision 92): `ShelfSort.chips` and `initial(id)`, the chip row draws `chips`, fallbacks go to by difficulty, one GudiCore test on the shared fixture.** Manual `shots=runs` run pending.
 - 1.12.2026: **Manager: Pini decided to remove the "by lift" shelf chip (decision 92); the sun chip stays for now. Shared fixture got the additive keys `chips` and `initial` (first-open default becomes by difficulty). Android part goes to the release-2 builder, iPhone to a small builder; brief `docs/handoff/2026-12-01-shelf-no-lift/BRIEF.md`.**
 - 1.12.2026: **Manager: Pini says the shelf chips "by lift" (not very informative) and "in the sun now" (not sure) may not be needed; recorded in ROADMAP small items with a recommendation (remove it, default becomes "by difficulty"); waits for Pini's decision (rule 7).**
 - 01.12.2026: **Content: Google Play "What's new" draft for Android release 2** in `docs/handoff/2026-12-01-android-release2/RELEASE-NOTES.md` (four languages, under 500 characters; to confirm against the final build list). Docs only.

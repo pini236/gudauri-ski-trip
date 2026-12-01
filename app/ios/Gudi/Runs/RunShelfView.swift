@@ -32,7 +32,7 @@ struct RunShelfView: View {
     @Environment(\.layoutDirection) private var dir
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var stripScale: CGFloat = 1
-    @State private var chosen = ShelfSort.of(UserDefaults.standard.string(forKey: "shelf_sort"))
+    @State private var chosen = ShelfSort.initial(UserDefaults.standard.string(forKey: "shelf_sort"))
     @State private var midKey: String?
     @State private var keep: String?
     @State private var notice: String?
@@ -42,10 +42,10 @@ struct RunShelfView: View {
         guard let f = snowCm else { return false }
         return ShelfAnswers.anySnow(data.shelfRuns) { f($0.key) }
     }
-    /// The sun down: "in the sun now" is off; no lift report: "open" is off; both fall back to by lift.
+    /// The sun down: "in the sun now" is off; no lift report: "open" is off; both fall back to by difficulty.
     private var sort: ShelfSort {
-        if chosen == .sun && sunShares == nil { return .lift }
-        if chosen == .open && runOpen == nil { return .lift }
+        if chosen == .sun && sunShares == nil { return .easy }
+        if chosen == .open && runOpen == nil { return .easy }
         return chosen
     }
     private var groups: [ShelfGroup] {
@@ -165,7 +165,7 @@ struct RunShelfView: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    ForEach(ShelfSort.allCases, id: \.self) { s in
+                    ForEach(ShelfSort.chips, id: \.self) { s in
                         let enabled: Bool = s == .sun ? sunShares != nil : (s == .open ? runOpen != nil : true)
                         ShelfChip(text: sortLabel(s), on: sort == s, enabled: enabled, a11y: S.appShelfSortA11y(sort: sortLabel(s))) {
                             if s == .sun && sunShares == nil { notice = S.appLensNoSun; return }
