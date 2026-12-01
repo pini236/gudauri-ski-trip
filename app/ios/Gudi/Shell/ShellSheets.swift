@@ -31,6 +31,12 @@ struct ShellSheetContent: View {
         }
     }
 
+    /// Before the season: the planned opening as the first row of the lifts list.
+    private var openingRow: (String, String)? {
+        guard !model.status.fresh, let o = model.opening(date), o.kind != .openingDay else { return nil }
+        return (S.appSeasonPlanned(date: shortDateText(o.open, ski.type.lang)), S.appSeasonPill(count: o.days))
+    }
+
     @ViewBuilder private var content: some View {
         switch sheet {
         case .skipass:
@@ -56,14 +62,9 @@ struct ShellSheetContent: View {
         case .lifts:
             let board = LiftRules.board(model.runs?.lifts ?? [])
             let st = model.status
-            let fresh = st.fresh
-            var opening: (String, String)?
-            if !fresh, let o = model.opening(date), o.kind != .openingDay {
-                opening = (S.appSeasonPlanned(date: shortDateText(o.open, ski.type.lang)), S.appSeasonPill(count: o.days))
-            }
             LiftsSheetView(lifts: board, status: st.report != nil ? st : nil, rise: { Int($0.rise ?? "") }, forMe: $forMe,
                            onLift: { shell.sheet = .lift($0.name) },
-                           opening: opening,
+                           opening: openingRow,
                            onOpening: { shell.sheet = .season })
                 .frame(maxHeight: .infinity, alignment: .top)
         case .lift(let name):
