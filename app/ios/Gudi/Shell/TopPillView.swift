@@ -46,8 +46,9 @@ struct TopPillView: View {
             }
             .frame(width: 38, height: 38)
             VStack(alignment: .leading, spacing: 0) {
-                GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 2 : 1)
-                if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 2 : 1) }
+                // a long line (the Russian "Подъёмники заработают 20 декабря") wraps to a second line and shrinks a little, never "..."
+                GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
             }
         }
         .frame(minHeight: 44)
