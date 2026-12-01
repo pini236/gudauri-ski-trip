@@ -21,6 +21,10 @@ enum Route: Hashable {
     /// The day again on the 3D map (round 29): a dot along your line, with the time and the speed.
     case replay(Int64)
     case replaySample
+    /// The day's story (I9: the page, the player and the share sheet) and the records page (I8c); the shell's entry views.
+    case story(Int64)
+    case storySample
+    case records
     /// The group's own screens: its page, joining, the account (Group/GroupRoute.swift)
     case groups(GroupRoute)
 
@@ -42,6 +46,8 @@ enum Route: Hashable {
         case "days": self = .days
         case "daysample": self = .daySample
         case "replaysample": self = .replaySample
+        case "records": self = .records
+        case "storysample": self = .storySample
         case "grp": guard let r = arg.flatMap(GroupRoute.init(qa:)) else { return nil }; self = .groups(r)
         default: return nil
         }
@@ -196,6 +202,7 @@ final class AppModel {
     }
 
     func go(_ r: Route) { path.append(r) }
+    func back() { if !path.isEmpty { path.removeLast() } }
 
     /// Reads the lift report while the app is open: every five minutes in season, at most once a day out of it (the
     /// site's and Android's rule); the status is also re-dated each minute, so a report goes stale on time.

@@ -28,6 +28,8 @@ struct RunCardView: View {
     var onRideStart: (FilmLine) -> Void = { _ in }
     var onRideMove: (Float) -> Void = { _ in }
     var onRideEnd: (Bool) -> Void = { _ in }
+    /// The shell's film (I3f): a finger on the mountain scrubs the dot (`scrub`) or stops the clock (`stops` counts up).
+    var remote: ShellFilm? = nil
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
@@ -77,6 +79,8 @@ struct RunCardView: View {
         .task(id: key) { ownFilm = film == nil ? data.filmLine(key) : nil; if riding { endRide(completed: false) } }
         .task(id: riding) { await autoPlay() }
         .task(id: playing) { await clock() }
+        .onChange(of: remote?.scrub) { _, v in if riding, let v { scrub(v) } }
+        .onChange(of: remote?.stops) { _, _ in if riding { playing = false } }
     }
 
     // MARK: the flight strip

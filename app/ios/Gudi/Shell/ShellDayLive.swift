@@ -8,7 +8,7 @@ import GudiDomain
 /// drawn today: the standing, walking and near-lift sheets need the day's four numbers (descents, drop, distance, top speed), and
 /// the recorder does not hand them out yet; `sheet` already says which of them the stage calls for.
 enum ShellDayLive {
-    enum Sheet: Equatable { case none, standing, walking, nearLift(String), pause(minutes: Int) }
+    enum Sheet: Equatable { case none, standing, walking, nearLift(String), pause(minutes: Int), descent }
 
     /// The lift whose boarding is within 80 m of the last fix, if any.
     static func nearLift(last: DayJournal.Point?, data: RunsData?) -> String? {
@@ -24,24 +24,57 @@ enum ShellDayLive {
         case .standing: .standing
         case .walking: .walking
         case .nearLift: nearLift.map { .nearLift($0) } ?? .standing
-        case .descent, .lift: .none
+        case .descent: .descent
+        case .lift: .none
         }
     }
 }
 
-/// The break card at the bottom of the mountain while the recording stands still for five minutes.
+/// The live sheets of the ski day over the mountain while a day records (I3 session 6): the standing, walking and near-lift sheets with the
+/// day's four numbers (`DayRecorder.numbers`), the break card (and, near the auto-stop, the notice over it) and the quiet descent screen.
+/// Not here yet: the run-done card and the no-descent end (they need the finished descent / the end of the day).
 struct ShellDayLiveLayer: View {
     let recorder: DayRecorder
     let data: RunsData?
+    /// "See the day": opens the day being recorded (its start, ms).
+    var onSee: (Int64) -> Void = { _ in }
+    var onFinish: () -> Void = {}
+    @State private var kept = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 5)) { t in
+            let now = Int64(t.date.timeIntervalSince1970 * 1000)
             let near = ShellDayLive.nearLift(last: recorder.last, data: data)
-            if case .pause(let m) = ShellDayLive.sheet(feed: recorder.feed, now: Int64(t.date.timeIntervalSince1970 * 1000), nearLift: near) {
-                VStack { Spacer(minLength: 0); BreakCard(minutes: m).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).padding(.horizontal, 8).padding(.bottom, 80) }
-                    .transition(.opacity)
+            let see: () -> Void = { if case .recording(let s, _) = recorder.state { onSee(DayRecorder.ms(s)) } }
+            Group {
+                switch ShellDayLive.sheet(feed: recorder.feed, now: now, nearLift: near) {
+                case .pause(let m):
+                    if let left = recorder.idleWarnMin, !kept {
+                        StopWarningOverBreak(notMovedMin: m, leftMin: left) { kept = true }
+                    } else {
+                        VStack { Spacer(minLength: 0); BreakCard(minutes: m).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).padding(.horizontal, 8).padding(.bottom, 80) }
+                    }
+                case .standing: bottom { StandingSheet(numbers: recorder.numbers, onSee: see, onFinish: onFinish) }
+                case .walking: bottom { StandingSheet(walking: true, numbers: recorder.numbers, onSee: see, onFinish: onFinish) }
+                case .nearLift(let name):
+                    bottom {
+                        NearLiftSheet(liftName: name, standMin: Int(max(0, now - recorder.feed.since) / 60_000), rideMin: nil,
+                                      riseM: data?.runs.lifts.first { $0.name == name }?.rise.flatMap { Int($0) }, open: nil,
+                                      numbers: recorder.numbers, onSee: see, onFinish: onFinish)
+                    }
+                case .descent:
+                    DescentQuiet(speed: DayRec.LiveNumbers.speedText(recorder.liveSpeed), runName: recorder.feed.runs?.first ?? "", onFinish: onFinish)
+                        .background(.ultraThinMaterial)
+                case .none: Color.clear.allowsHitTesting(false)
+                }
             }
+            .transition(.opacity)
+            .onChange(of: recorder.idleWarnMin == nil) { _, none in if none { kept = false } }
         }
+    }
+
+    private func bottom<C: View>(@ViewBuilder _ c: () -> C) -> some View {
+        VStack { Spacer(minLength: 0); c().padding(.horizontal, 8).padding(.bottom, 80) }
     }
 }
 #endif

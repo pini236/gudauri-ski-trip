@@ -117,8 +117,10 @@ struct ShellView: View {
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
+            if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
             if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
-                ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage)
+                ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
+                              stageNow: { swapper.stage }, weather: model.weather(date), screenH: screen.height)
                     .padding(.horizontal, 8).padding(.bottom, 8)
                     .accessibilitySortPriority(3)
             }
@@ -134,7 +136,7 @@ struct ShellView: View {
                     .accessibilitySortPriority(2)
             }
             #if DAYREC
-            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData) }
+            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { shell.finishSheet = true }) }
             #endif
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
@@ -221,6 +223,11 @@ struct ShellView: View {
         .onChange(of: swapper.kind) { _, _ in bindStage() }
         .onChange(of: runsData != nil) { _, _ in bindStage() }
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
+        // the shelf and a station's sheet remember the view; closing them with no run picked flies back to it (a pick frames its run instead)
+        .onChange(of: shell.shelf || shell.station != nil) { _, on in
+            if on { if shell.layerFrom == nil { shell.layerFrom = swapper.stage?.viewNow() } }
+            else { let b = shell.layerFrom; shell.layerFrom = nil; if let b, shell.run == nil { swapper.stage?.backTo(b) } }
+        }
         .task { await load() }
         .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
         .task {
@@ -508,6 +515,14 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             shell.run = runsData?.shelfRuns.first?.key
         case "me": shell.sheet = .me
+        case "film":
+            // the live camera on a run's line, the dot about halfway (the strip itself is the card's; its shots are `runs`)
+            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            guard let d = runsData, let k = d.shelfRuns.first?.key, let f = d.filmLine(k) else { break }
+            shell.run = k; shell.temp = "film"
+            // started at once: the camera loop takes the live stage when it is up, so a shot never catches the wait
+            shell.film.start(line: f, key: k, stageNow: { swapper.stage }, free: 0.8, reduceMotion: false)
+            shell.film.moved(f.length * 0.45)
         case "gate": shell.sheet = .gate
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
