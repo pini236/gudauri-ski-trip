@@ -14,7 +14,7 @@ enum ShellDayEnd {
 
     /// The "why it stopped" line (Android `RunDoneCard`, by hand: no line). The lift is the one the day goes on to ride after the descent, by its
     /// name; with no named lift, the lift and station lines are left out (nothing is guessed). Still needs no name.
-    static func stopReason(_ reason: String?, after d: DayRec.Analysis.Segment, in segs: [DayRec.Analysis.Segment]) -> RunStopReason? {
+    static func stopReason(_ reason: String?, after d: DayRec.Segment, in segs: [DayRec.Segment]) -> RunStopReason? {
         switch reason {
         case "still": return .still
         case "lift", "station":
