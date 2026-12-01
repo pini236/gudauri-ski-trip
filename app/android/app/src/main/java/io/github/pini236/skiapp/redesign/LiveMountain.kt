@@ -846,6 +846,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             val shelfRuns = remember(scene) { ShelfData.runs(scene) }
             val wxShelf = io.github.pini236.skiapp.weather.LocalWeather.current.usable
             val shelfSnow = remember(wxShelf) { wxShelf?.points?.map { it.elevation.toFloat() to it.snow24 } }
+            // drawn BEFORE the shelf so the cards hide them
+            if (veilA > .5f) shelfMode?.ranks?.forEachIndexed { i, key -> RankDisc(view, scene, key, i + 1, night) }
+            if (veilA > .5f) shelfMid?.let { r -> RunTag(view, scene, r.key, r.title, r.color, night, onLine = true) }
             Shelf(scene, view, shelfRuns, night, haptics,
                 open = { flat -> Shelf.start(flat, ShelfMemory.last, null, null) },
                 closed = { key -> scene.runs.pistes.firstOrNull { it.key == key }?.let { status?.runOpen(it) == false } ?: false },
@@ -858,8 +861,6 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 snowCm = shelfSnow?.let { pts -> { r: ShelfRun -> LensRules.snowAt(r.top.toFloat(), pts) } },
                 openHint = stringResource(R.string.status_board_hint, status?.open?.toString() ?: "0", LiveLifts.board(scene.runs).size.toString()),
                 onMode = { shelfMode = it })
-            if (veilA > .5f) shelfMode?.ranks?.forEachIndexed { i, key -> RankDisc(view, scene, key, i + 1, night) }
-            if (veilA > .5f) shelfMid?.let { r -> RunTag(view, scene, r.key, r.title, r.color, night) }
         }
         AnimatedVisibility(chosen == null && lens == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open, Modifier.fillMaxSize(),
             enter = fadeIn(tween(150)),

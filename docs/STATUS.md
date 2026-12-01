@@ -307,6 +307,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Android shelf tags (Sonnet), branch `claude/android-shelf-tags`: the shelf tag's dot sits on the run's middle point (`RunTag onLine`), and tags and rank discs are drawn before the shelf so the cards cover them; new QA shot `redesign-shelf-long-next`.**
+  Awaiting `android` and `android-qa redesign`; not merged.
 - 2.12.2026: **Manager: Pini's phone (00:37): on the shelf every run name tag sits beside its run (`RunTag side = 44`), so "Tatra 1" reads as the next run; plus the reviewer's tags-over-the-cards. One builder for both (`claude/android-shelf-tags`, brief `docs/handoff/2026-12-02-android-shelf-tags/BRIEF.md`); the merge replaces store file 0.1.1206. Pini's wording read as the approval of the tag on its run (rule 7); the reviewer checks the shots.**
 - 1.12.2026: **Manager: Pini: no action on the Apple Mac pool queue ("we are already near the end"). The one-week measurement reminder of 7.12 (policy C) was deleted; nothing else changes. Queue waits stay as they are.**
 - 1.12.2026: **Manager: correction: iPhone I7 (food screen) is NOT waiting for Pini; he accepted the food boards on 30.11.2026 (decision 91 addenda 2 and 3) and the Android version is merged. The PLAN row said otherwise (stale). I7 builder started, brief `docs/handoff/2026-12-01-ios-i7/BRIEF.md`.**

@@ -1357,6 +1357,8 @@ redesign() {
     if tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -E "SkiQa.*(redesign picture (tap|framed)|redesign live (chosen|framed))" > /dev/null; then fail "redesign: a real tap on the mountain while the shelf is open picked or framed a run"; fi
     rd_settled; shot redesign-shelf-tap
     mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; rd_settled; shot redesign-shelf-long
+    # tags sit on their run (dot on the line) and draw under the cards (2.12.2026): the next card puts a low run under the shelf
+    mark; qa "--es qa.redesign shelf:next"; sleep 1; rd_settled; shot redesign-shelf-long-next
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')
@@ -1789,6 +1791,8 @@ redesign() {
     if tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -E "SkiQa.*(redesign picture (tap|framed)|redesign live (chosen|framed))" > /dev/null; then fail "redesign: a real tap on the mountain while the shelf is open picked or framed a run"; fi
     rd_settled; shot redesign-shelf-tap
     mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; rd_settled; shot redesign-shelf-long
+    # tags sit on their run (dot on the line) and draw under the cards (2.12.2026): the next card puts a low run under the shelf
+    mark; qa "--es qa.redesign shelf:next"; sleep 1; rd_settled; shot redesign-shelf-long-next
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')

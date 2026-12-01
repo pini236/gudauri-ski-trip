@@ -508,10 +508,10 @@ private fun ShelfCard(scene: MapScene, r: ShelfRun, k: SheetInk, closed: Boolean
 
 /**
  * The name tag of a lit run on the mountain (section 1, as the POC's): 22 high, radius 11, a dot of the run's colour,
- * 11.5 bold; [side] dp beside the line's middle, on the side with more room.
+ * 11.5 bold; [side] dp beside the line's middle, on the side with more room; with [onLine] the dot is on the middle point itself.
  */
 @Composable
-internal fun RunTag(view: Stage, scene: MapScene, key: String, title: String, color: String, night: Boolean, side: Float = 44f, onTap: (() -> Unit)? = null) {
+internal fun RunTag(view: Stage, scene: MapScene, key: String, title: String, color: String, night: Boolean, side: Float = 44f, onLine: Boolean = false, onTap: (() -> Unit)? = null) {
     val k = remember(night) { SheetInk(night) }
     val mid = remember(key) {
         scene.runs.pistes.firstOrNull { it.key == key }?.lines?.maxByOrNull { it.size }?.let { l -> val n = l.size / 2; if (n == 0) null else floatArrayOf(l[(n / 2) * 2], l[(n / 2) * 2 + 1]) }
@@ -525,14 +525,19 @@ internal fun RunTag(view: Stage, scene: MapScene, key: String, title: String, co
     val dx = with(LocalDensity.current) { side.dp.toPx() }
     // on the side with more room: right of the line's middle when it is in the left half, else left of it (measured width)
     var tagW by remember { mutableStateOf(0) }
-    val left = if (p.x > w / 2f) p.x - dx - tagW else p.x + dx
+    val flip = p.x > w / 2f
+    // [onLine]: the dot (centre 12 dp from the tag's end: 8 padding + 4) sits exactly on the line's middle, the name goes to the side with room
+    val dot = with(LocalDensity.current) { 12.dp.toPx() }
+    val left = if (onLine) (if (flip) p.x - tagW + dot else p.x - dot) else if (flip) p.x - dx - tagW else p.x + dx
     Row(Modifier.atScreen { IntOffset(left.toInt(), (p.y - 11.dp.toPx()).toInt()) }.onSizeChanged { tagW = it.width }
         .height(22.dp).clip(RoundedCornerShape(11.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(11.dp))
         .let { if (onTap != null) it.clickable(onClick = onTap) else it }.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(plate(color)))
+        val dotBox: @Composable () -> Unit = { Box(Modifier.size(8.dp).clip(CircleShape).background(plate(color))) }
+        if (!(onLine && flip)) dotBox()
         Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = k.ink, maxLines = 1,
             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
+        if (onLine && flip) dotBox()
     }
 }
 
