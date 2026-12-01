@@ -119,7 +119,7 @@ struct ShellView: View {
             }
             // DBG-FILMDOT
             TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-                Text("act \(shell.film.active ? 1 : 0) st \(shell.film.dbgStarts) sp \(shell.film.dbgStops) lp \(shell.film.dbgLoops) ns \(shell.film.dbgNoStage) fc \(shell.film.dbgCalls) k \(swapper.kind == .live ? "live" : "pic") t \(shell.temp ?? "-")")
+                Text("act \(shell.film.active ? 1 : 0) st \(shell.film.dbgStarts) sp \(shell.film.dbgStops) lp \(shell.film.dbgLoops) ns \(shell.film.dbgNoStage) fc \(shell.film.dbgCalls) k \(swapper.kind == .live ? "live" : "pic") t \(shell.temp ?? "-") " + dbgDot())
                     .font(.system(size: 11, design: .monospaced)).foregroundStyle(.red).background(.white)
             }
             .frame(maxHeight: .infinity, alignment: .top).padding(.top, 120).allowsHitTesting(false)
@@ -493,6 +493,14 @@ struct ShellView: View {
         if ShellFlag.qa.name == "shell" { liveChosen = Self.qaLive }
         #endif
         stageReady = true
+    }
+
+    // DBG-FILMDOT
+    private func dbgDot() -> String {
+        guard let l = shell.film.line else { return "noline" }
+        let p = l.at(shell.film.d)
+        let sp = swapper.stage?.toScreen(x: Double(p[0]), y: Double(p[2]), up: 3)
+        return "d \(Int(shell.film.d))/\(Int(l.length)) p \(Int(p[0])),\(Int(p[1])),\(Int(p[2])) sp " + (sp.map { "\(Int($0.x)),\(Int($0.y))" } ?? "nil") + " scr \(Int(screen.width))x\(Int(screen.height))"
     }
 
     private static var qaLive: Bool {
