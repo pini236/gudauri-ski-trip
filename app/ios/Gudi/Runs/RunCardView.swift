@@ -388,9 +388,11 @@ struct RunCardView: View {
                     let card = RunCardRules.conditionLines(temp: v?.temp, wind: v?.wind)
                     VStack(alignment: .leading, spacing: 0) {
                         GudiNumber(deg(card.temp), 23, weight: 300).foregroundStyle(card.temp == nil ? g.ink2 : g.ink)
-                        GudiText(title, 13, 700).foregroundStyle(g.ink)
+                        GudiText(title, 13, 700).foregroundStyle(g.ink).fixedSize(horizontal: false, vertical: true)
                         GudiText(card.wind.map { S.appRunCondWind(wind: Fmt.n($0)) } ?? S.weatherNone, 12.5, 400).foregroundStyle(g.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(g.line, lineWidth: 1))

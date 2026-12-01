@@ -105,7 +105,7 @@ struct DayRidgePage: View {
                         whereBar
                         ForEach(entries) { e in entry(e) }
                     }
-                    .padding(.horizontal, 16).padding(.top, 72).padding(.bottom, 40).frame(maxWidth: 560)
+                    .padding(.horizontal, 16).padding(.top, dts.isAccessibilitySize ? 132 : 72).padding(.bottom, 40).frame(maxWidth: 560)
                 }
                 .onAppear { if let q = qaScrollTo { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("r\(max(rows.count * q / 100, 0))", anchor: .top) } } }
                 .overlay(alignment: .top) {
