@@ -603,6 +603,7 @@
 | ללמוד את סף הרוח לסגירת Kudebi ו-Sadzele מהשוואה למצב בעונה | `docs/FEATURES.md`, סעיף ג | בינואר |
 | שלג חדש, ראות ורוח בשכבת 700 hPa בשכבת מזג האוויר | `docs/FEATURES.md`, סעיף ג | חלק מהמפרט, לא לשכוח |
 | להמיר את הסרטונים ל"הוסף סרטון" אם יהיה מסד נתונים | שלב 3 המקורי | הוסר בהקטנה |
+- (1.12.2026, iPhone batch 4) A Russian closed-card shot whose FIRST card is closed is still missing (the `runs-shelf-closed-ru-night` shot opens on an open card), so the "Закрыто" badge on one line (batch 2 R4) was never seen; the code is `lineLimit(1)` with `fixedSize`. The open run card at AX2 clips at its bottom edge and scrolls: check in the I10 pass.
 
 ## הוחלט לא לעשות (30.9.2026)
 
@@ -636,4 +637,3 @@
 ## רעיונות אחרים
 
 (אין עדיין. מוסיפים כאן.)
-- (1.12.2026, iPhone batch 4) A Russian closed-card shot whose FIRST card is closed is still missing (the `runs-shelf-closed-ru-night` shot opens on an open card), so the "Закрыто" badge on one line (batch 2 R4) was never seen; the code is `lineLimit(1)` with `fixedSize`. The open run card at AX2 clips at its bottom edge and scrolls: check in the I10 pass.
