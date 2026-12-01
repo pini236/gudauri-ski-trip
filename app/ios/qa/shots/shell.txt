@@ -45,3 +45,4 @@ shell-station-he-day he day 0 shell:station
 shell-station-ru-night ru night 0 shell:station
 shell-flag-he-day he day 0 shell:flag
 shell-flag-en-night en night 0 shell:flag
+shell-kobi-he-day he day 0 shell

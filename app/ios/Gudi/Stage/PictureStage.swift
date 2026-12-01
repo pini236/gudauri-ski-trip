@@ -402,6 +402,15 @@ final class PictureStageModel: MountainStage {
         let p = geometry().hero.on((b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2)
         return CGPoint(x: p.x, y: p.y)
     }
+    func kobiTag() -> CGPoint? {
+        guard size.width > 0 else { return nil }
+        var top: (x: Double, y: Double)?
+        for r in view.runs where r.key == "Kobi" { for l in r.lines { var i = 0
+            while i + 1 < l.count { if top == nil || l[i + 1] < top!.y { top = (l[i], l[i + 1]) }; i += 2 } } }
+        guard let t = top else { return nil }
+        let p = geometry().hero.on(t.x, t.y)
+        return CGPoint(x: p.x, y: p.y)
+    }
     func chosenMs() -> Double { momentMs }
     func awayFromHome() -> Bool { z > 1.03 || abs(cx - pictureW / 2) > 4 || abs(cy - pictureH / 2) > 4 }
     func home() { z = 1; cx = pictureW / 2; cy = pictureH / 2 }

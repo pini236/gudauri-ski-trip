@@ -124,6 +124,10 @@ struct ShellView: View {
                     if let path = GroupService.meetPath(station: f.station, at: f.at) { model.go(.meet(station: path)) }
                 }
             }
+            if swapper.kind == .picture, shell.temp == nil, runsData == nil || (shell.run == nil && !shell.shelf && shell.station == nil), !shell.menuOpen, !away {
+                ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
+                    .accessibilitySortPriority(2)
+            }
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
