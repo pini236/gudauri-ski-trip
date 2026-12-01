@@ -47,6 +47,12 @@ actor DayEngine {
         return r
     }
 
+    /// The live view of readings kept in memory (the recorder's last 20 minutes).
+    func live(points: [DayJournal.Point], header: DayJournal.Header) -> DayRec.Live? {
+        guard let a = ready(), !points.isEmpty else { return nil }
+        return a.live(DayJournal.Day(header: header, points: points, events: [], cut: false))
+    }
+
     /// What the phone is doing now, from the last 20 minutes of the open journal.
     func live(_ e: DayStore.Entry) -> DayRec.Live? {
         guard let a = ready(), var day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read), let last = day.points.last?.t else { return nil }
