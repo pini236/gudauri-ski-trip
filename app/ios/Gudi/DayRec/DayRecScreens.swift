@@ -298,8 +298,8 @@ private struct Num: View {
     @Environment(\.ski) private var ski
     var body: some View {
         VStack(spacing: 2) {
-            Text(value).font(ski.type.display(size)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
-            Text(label).font(ski.type.text(11)).foregroundStyle(ski.colors.muted).multilineTextAlignment(.center)
+            GudiNumber(value, size, weight: 400).foregroundStyle(ski.colors.ink)
+            GudiText(label, 11).foregroundStyle(ski.colors.muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -475,8 +475,7 @@ private struct DayScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if sample {
-                        Text(S.appDaySampleNote)
-                            .font(ski.type.text(14, .bold)).foregroundStyle(c.glacier)
+                        GudiText(S.appDaySampleNote, 14, 700).foregroundStyle(c.glacier)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12).background(c.paper)
                     }
@@ -489,21 +488,21 @@ private struct DayScreen: View {
                             Num(value: DayRec.LiveNumbers.metres(s.dropM), label: S.appDaySumDrop)
                             Num(value: DayRec.LiveNumbers.maxKmh(s.maxKmh), label: S.appDaySumMax)
                         }
-                        if let at = s.maxAt { Text(S.appDayTopAt(time: clock(at))).font(ski.type.text(14)).foregroundStyle(c.muted) }
+                        if let at = s.maxAt { GudiText(S.appDayTopAt(time: clock(at)), 14).foregroundStyle(c.muted) }
                         if day.chapters.isEmpty { Text(S.appDayEmpty).font(ski.type.text(16)) }
                         ForEach(Array(day.chapters.enumerated()), id: \.offset) { _, ch in
-                            Text(ch.afternoon ? S.appDayAfternoon : S.appDayMorning).font(ski.type.display(28)).padding(.top, 8)
+                            GudiText(ch.afternoon ? S.appDayAfternoon : S.appDayMorning, 28, 700).padding(.top, 8)
                             ForEach(Array(ch.items.enumerated()), id: \.offset) { _, it in row(it) }
                         }
                         if Map3DView.available {
                             Button { model.go(sample ? .replaySample : .replay(start)) } label: {
-                                Text(S.appDayReplay).font(ski.type.text(16, .bold)).foregroundStyle(c.ink)
+                                GudiText(S.appDayReplay, 16, 700).foregroundStyle(c.ink)
                                     .frame(maxWidth: .infinity, minHeight: 48)
                                     .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
                             }
                             .buttonStyle(.plain)
                         }
-                        Text(S.appDayNote).font(ski.type.text(12)).foregroundStyle(c.muted).padding(.top, 8)
+                        GudiText(S.appDayNote, 12).foregroundStyle(c.muted).padding(.top, 8)
                     } else if failed {
                         Text(S.appDayEmpty).font(ski.type.text(16))
                     } else {

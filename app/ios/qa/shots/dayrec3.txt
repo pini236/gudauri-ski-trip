@@ -19,3 +19,8 @@ warn-he-day he day 0 dayrec3:warn
 warn-en-night en night 0 dayrec3:warn
 warn-ru-day ru day 0 dayrec3:warn-last
 warn-ax2-en-day en day 0 dayrec3:warn+text=ax2
+# the reviewer's batch-3 fixes: D1 and D2 (quiet descent with the run name, the filled hold button), M1 (day map text at AX2), S2 (share sheet at AX2)
+descent-en-day en day 0 dayrec:descent
+descent-he-night he night 0 dayrec:descent
+day-map-ax2-en-day en day 0 daysample+text=ax2
+share-video-ax2-en-day en day 0 story:share-video+text=ax2
