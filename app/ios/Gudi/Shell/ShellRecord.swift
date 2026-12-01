@@ -8,7 +8,7 @@ import GudiDomain
 /// start, once a second; nothing is stored here.
 enum ShellRecord {
     /// When the day started, or nil when nothing records.
-    static func since(_ r: DayRecorder?) -> Date? {
+    @MainActor static func since(_ r: DayRecorder?) -> Date? {
         if case .recording(let s, _)? = r?.state { return s }
         return nil
     }
