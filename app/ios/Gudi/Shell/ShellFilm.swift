@@ -16,11 +16,11 @@ final class ShellFilm {
     var scrub: Float?
     var stops = 0
     // DBG-FILMDOT
-    var dbgCalls = 0
-    var dbgLoops = 0
-    var dbgNoStage = 0
-    var dbgStops = 0
-    var dbgStarts = 0
+    @ObservationIgnored var dbgCalls = 0
+    @ObservationIgnored var dbgLoops = 0
+    @ObservationIgnored var dbgNoStage = 0
+    @ObservationIgnored var dbgStops = 0
+    @ObservationIgnored var dbgStarts = 0
     @ObservationIgnored private var key = ""
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var stageNow: () -> MountainStage? = { nil }
