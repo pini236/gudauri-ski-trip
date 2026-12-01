@@ -1351,7 +1351,12 @@ redesign() {
     rd_settled; shot redesign-shelf-easy
     mark; qa "--es qa.redesign shelf:next"; waitlog "redesign shelf center" 10 || fail "redesign: the next card did not come to the middle"; rd_settled; shot redesign-shelf-next
     # a tap on the mountain behind the open shelf picks nothing: no run card under the shelf (1.12.2026)
-    mark; qa "--es qa.redesign 'shelf:tap:Tatra 2'"; waitlog "redesign pick ignored" 10 || fail "redesign: a mountain tap while the shelf is open was not ignored"; rd_settled; shot redesign-shelf-tap
+    # real touches (adb input, through the stage's own tap path, not the onChoose callback): a grid over the mountain, then a double tap
+    mark; for xy in "0.30 0.25" "0.50 0.30" "0.70 0.35" "0.40 0.40" "0.60 0.22"; do set -- $xy; tap "$(awk "BEGIN{print int($W*$1)}")" "$(awk "BEGIN{print int($H*$2)}")"; sleep 0.4; done
+    tap "$(awk "BEGIN{print int($W*0.5)}")" "$(awk "BEGIN{print int($H*0.3)}")"; tap "$(awk "BEGIN{print int($W*0.5)}")" "$(awk "BEGIN{print int($H*0.3)}")"; sleep 1.5
+    if tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -E "SkiQa.*(redesign picture (tap|framed)|redesign live (chosen|framed))" > /dev/null; then fail "redesign: a real tap on the mountain while the shelf is open picked or framed a run"; fi
+    rd_settled; shot redesign-shelf-tap
+    mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; rd_settled; shot redesign-shelf-long
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')
@@ -1778,7 +1783,12 @@ redesign() {
     rd_settled; shot redesign-shelf-easy
     mark; qa "--es qa.redesign shelf:next"; waitlog "redesign shelf center" 10 || fail "redesign: the next card did not come to the middle"; rd_settled; shot redesign-shelf-next
     # a tap on the mountain behind the open shelf picks nothing: no run card under the shelf (1.12.2026)
-    mark; qa "--es qa.redesign 'shelf:tap:Tatra 2'"; waitlog "redesign pick ignored" 10 || fail "redesign: a mountain tap while the shelf is open was not ignored"; rd_settled; shot redesign-shelf-tap
+    # real touches (adb input, through the stage's own tap path, not the onChoose callback): a grid over the mountain, then a double tap
+    mark; for xy in "0.30 0.25" "0.50 0.30" "0.70 0.35" "0.40 0.40" "0.60 0.22"; do set -- $xy; tap "$(awk "BEGIN{print int($W*$1)}")" "$(awk "BEGIN{print int($H*$2)}")"; sleep 0.4; done
+    tap "$(awk "BEGIN{print int($W*0.5)}")" "$(awk "BEGIN{print int($H*0.3)}")"; tap "$(awk "BEGIN{print int($W*0.5)}")" "$(awk "BEGIN{print int($H*0.3)}")"; sleep 1.5
+    if tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -E "SkiQa.*(redesign picture (tap|framed)|redesign live (chosen|framed))" > /dev/null; then fail "redesign: a real tap on the mountain while the shelf is open picked or framed a run"; fi
+    rd_settled; shot redesign-shelf-tap
+    mark; qa "--es qa.redesign shelf:sort:long"; sleep 1; rd_settled; shot redesign-shelf-long
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')
