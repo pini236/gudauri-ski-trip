@@ -595,8 +595,10 @@ struct ShellView: View {
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
+        #if DAYREC
         case "noride": shell.dayEnd = .unsaved(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410))
+        #endif
         default: break
         }
         #endif
