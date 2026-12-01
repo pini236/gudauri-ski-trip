@@ -1,0 +1,288 @@
+import SwiftUI
+import GudiDomain
+
+#if DAYREC
+/// The redesigned live screens of the ski day (I8, day-gaps handoff section 2): standing, walking, near a lift, break,
+/// the run-done card, the recording pill and "hold to finish". Every view here is a pure function of the values it is
+/// given (no recorder, no clock, no position), so the QA routes can draw each state from a made-up value.
+/// The mountain behind them is the shell's stage; here the sheets sit on whatever is behind.
+let recordRed = Color(rgb: 0xE5352B)
+
+/// The day so far, as the four numbers of a quiet screen.
+struct LiveDayNumbers: Equatable {
+    var descents: Int, dropM: Double, distM: Double, topKmh: Double?
+}
+
+/// A glass sheet: the card of every quiet screen (a veil over the mountain in the night).
+private struct GlassSheet<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    @Environment(\.ski) private var ski
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12, content: content)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(ski.colors.paper.opacity(0.78), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .padding(.horizontal, 8)
+    }
+}
+
+/// One number with its caption, wrapping in a 2x2 grid when the text is large.
+private struct LiveNum: View {
+    let value: String, label: String
+    @Environment(\.ski) private var ski
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            GudiNumber(value, 30)
+            GudiText(label, 12).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The four numbers: descents, m down, km skied, top km/h (a dash before the first descent).
+struct LiveFourNumbers: View {
+    let n: LiveDayNumbers
+    @Environment(\.dynamicTypeSize) private var dts
+    var body: some View {
+        let top = n.descents > 0 ? DayRec.LiveNumbers.maxKmh(n.topKmh) : "\u{2014}"
+        let items: [(String, String)] = [
+            (String(n.descents), S.appRecRuns),
+            (DayRec.LiveNumbers.metres(n.dropM), S.appRecMDown),
+            (DayRec.LiveNumbers.km(n.distM), S.appRecKmSki),
+            (top, S.appRecKmhMax),
+        ]
+        if dts.isAccessibilitySize {
+            // 2x2 when the text is large
+            VStack(spacing: 10) {
+                HStack(alignment: .top) { LiveNum(value: items[0].0, label: items[0].1); LiveNum(value: items[1].0, label: items[1].1) }
+                HStack(alignment: .top) { LiveNum(value: items[2].0, label: items[2].1); LiveNum(value: items[3].0, label: items[3].1) }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 8) {
+                ForEach(0..<4, id: \.self) { i in LiveNum(value: items[i].0, label: items[i].1) }
+            }
+        }
+    }
+}
+
+private struct SheetButton: View {
+    let title: String
+    var finish = false
+    let action: () -> Void
+    @Environment(\.ski) private var ski
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if finish { RoundedRectangle(cornerRadius: 2).fill(recordRed).frame(width: 12, height: 12) }
+                GudiText(title, 16, 700).foregroundStyle(ski.colors.ink).multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(ski.colors.rule, lineWidth: 1.5))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// P01: standing (or walking). Title, four numbers, "see the day" and "finish".
+struct StandingSheet: View {
+    var walking = false
+    let numbers: LiveDayNumbers
+    let onSee: () -> Void
+    let onFinish: () -> Void
+    @Environment(\.ski) private var ski
+    var body: some View {
+        GlassSheet {
+            GudiText(walking ? S.appRecWalking : S.appRecStanding, 22, 700).foregroundStyle(ski.colors.ink)
+                .accessibilityAddTraits(.isHeader)
+            LiveFourNumbers(n: numbers)
+            HStack(spacing: 8) {
+                SheetButton(title: S.appRecSeeDay, action: onSee)
+                SheetButton(title: S.appRecStop, finish: true, action: onFinish)
+            }
+        }
+    }
+}
+
+/// P02: near a lift's boarding station. Only known facts: how long you have stood, the lift's kind and ride, and its
+/// status when a report is at most 30 minutes old (`open` nil: "no report", the row is left out).
+struct NearLiftSheet: View {
+    let liftName: String
+    let standMin: Int
+    let rideMin: Int?
+    let riseM: Int?
+    let open: Bool?
+    let numbers: LiveDayNumbers
+    let onSee: () -> Void
+    let onFinish: () -> Void
+    @Environment(\.ski) private var ski
+    var body: some View {
+        let c = ski.colors
+        GlassSheet {
+            GudiText(S.appRecNearLift, 22, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+            GudiText(liftName, 16, 700).foregroundStyle(c.ink)
+            HStack(spacing: 14) {
+                VStack(alignment: .leading, spacing: 2) {
+                    GudiText(S.appRecHereFor, 12).foregroundStyle(c.muted)
+                    GudiText(S.appRecMinutes(min: String(standMin)), 16, 700).foregroundStyle(c.ink)
+                }
+                if let rideMin { GudiText(S.appRecLiftRide(min: String(rideMin)), 14).foregroundStyle(c.muted) }
+                if let riseM { GudiText(S.appRecLiftRise(m: String(riseM)), 14).foregroundStyle(c.muted) }
+            }
+            if let open {
+                HStack(spacing: 6) {
+                    GudiText(S.appRecLiftState, 13).foregroundStyle(c.muted)
+                    GudiText(open ? S.appRecLiftOpen : S.appRecLiftClosed, 13, 700).foregroundStyle(open ? c.green : c.red)
+                }
+            }
+            LiveFourNumbers(n: numbers)
+            HStack(spacing: 8) {
+                SheetButton(title: S.appRecSeeDay, action: onSee)
+                SheetButton(title: S.appRecStop, finish: true, action: onFinish)
+            }
+        }
+    }
+}
+
+/// P03: a break (standing five minutes or more). A veil over the mountain with a cup, the minutes (rounded down), and
+/// one quiet line. The screen's brightness and lock are untouched: the app never sets the idle timer.
+struct BreakCard: View {
+    let minutes: Int
+    @Environment(\.ski) private var ski
+    var body: some View {
+        let c = ski.colors
+        VStack(spacing: 14) {
+            Image(systemName: "cup.and.saucer").font(.system(size: 30, weight: .light)).foregroundStyle(c.ink)
+                .frame(width: 64, height: 64).background(Circle().fill(c.paper.opacity(0.85))).accessibilityHidden(true)
+            GudiText(S.appRecBreak, 22, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+            GudiNumber(S.appRecMinutes(min: String(minutes)), 40).foregroundStyle(c.ink)
+            GudiText(S.appRecBreakNote, 14).foregroundStyle(c.muted).multilineTextAlignment(.center)
+        }
+        .padding(24).frame(maxWidth: .infinity)
+        .background(c.snow.opacity(0.72))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Why a one-descent measurement stopped by itself.
+enum RunStopReason: Equatable {
+    case lift(String), station(String), still
+}
+
+/// P04: the card of a finished one-descent measurement.
+struct RunDoneCard: View {
+    let runName: String
+    let kmh: Int
+    let minutes: Int
+    let km: Double
+    let avgKmh: Int
+    let dropM: Int
+    let why: RunStopReason?
+    let onAgain: () -> Void
+    let onFilm: () -> Void
+    let onShare: () -> Void
+    @Environment(\.ski) private var ski
+    @Environment(\.dynamicTypeSize) private var dts
+    var body: some View {
+        let c = ski.colors
+        GlassSheet {
+            GudiText(S.appRunSaved, 13, 700).foregroundStyle(c.green)
+            GudiText(runName, 24, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                GudiNumber(String(kmh), 56).foregroundStyle(c.ink)
+                GudiText(S.appRecUnit, 14).foregroundStyle(c.muted)
+                GudiText(S.appRunEstimate, 12).foregroundStyle(c.muted)
+            }
+            let cells: [(String, String)] = [
+                (String(minutes), S.appRunMin), (String(format: "%.1f", km), S.appRunKm),
+                (String(avgKmh), S.appRunKmhAvg), (String(dropM), S.appRecMDown),
+            ]
+            if dts.isAccessibilitySize {
+                VStack(spacing: 10) {
+                    HStack(alignment: .top) { LiveNum(value: cells[0].0, label: cells[0].1); LiveNum(value: cells[1].0, label: cells[1].1) }
+                    HStack(alignment: .top) { LiveNum(value: cells[2].0, label: cells[2].1); LiveNum(value: cells[3].0, label: cells[3].1) }
+                }
+            } else {
+                HStack(alignment: .top, spacing: 8) { ForEach(0..<4, id: \.self) { LiveNum(value: cells[$0].0, label: cells[$0].1) } }
+            }
+            if let why {
+                GudiText(whyText(why), 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(spacing: 8) {
+                SheetButton(title: S.appRunAgain, action: onAgain)
+                SheetButton(title: S.appRunFilm, action: onFilm)
+                SheetButton(title: S.appDayShare, action: onShare)
+            }
+        }
+    }
+    private func whyText(_ w: RunStopReason) -> String {
+        switch w {
+        case .lift(let l): return S.appRunStopLift(lift: l)
+        case .station(let l): return S.appRunStopStation(lift: l)
+        case .still: return S.appRunStopStill
+        }
+    }
+}
+
+/// The recording pill at the top: a red dot with its ring and the clock (LTR, tabular); "one descent" in that mode.
+struct RecordingPill: View {
+    let elapsed: String
+    var oneDescent = false
+    @Environment(\.ski) private var ski
+    var body: some View {
+        let c = ski.colors
+        HStack(spacing: 8) {
+            Circle().fill(recordRed).frame(width: 10, height: 10).padding(3).overlay(Circle().stroke(recordRed.opacity(0.5), lineWidth: 1.5))
+            GudiNumber(elapsed, 15, weight: 700).environment(\.layoutDirection, .leftToRight).foregroundStyle(c.ink)
+            GudiText(oneDescent ? S.appRecOne : S.appRecSign, 13).foregroundStyle(c.muted)
+        }
+        .padding(.horizontal, 12).frame(minHeight: 44)
+        .background(.ultraThinMaterial, in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appSrRecLive(time: elapsed))
+    }
+}
+
+/// L03's finish control: a long press of about a second fills the button from the end side with a red veil; letting go
+/// cancels. For VoiceOver the activation action finishes (the screen reader's own double tap is the confirmation).
+struct HoldToFinish: View {
+    let onFinish: () -> Void
+    @State private var fill: CGFloat = 0
+    @State private var holding = false
+    @Environment(\.ski) private var ski
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    var body: some View {
+        let c = ski.colors
+        ZStack(alignment: .trailing) {
+            RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(c.rule, lineWidth: 1.5)
+            GeometryReader { g in
+                // fills from the trailing side (right to left in LTR, left to right in Hebrew)
+                recordRed.opacity(0.22).frame(width: g.size.width * fill).frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            HStack(spacing: 8) {
+                RoundedRectangle(cornerRadius: 2).fill(recordRed).frame(width: 12, height: 12)
+                GudiText(S.appRecHold, 16, 700).foregroundStyle(c.ink)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .frame(minHeight: 52)
+        .contentShape(Rectangle())
+        .onLongPressGesture(minimumDuration: 1.0, maximumDistance: 40, perform: {
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            onFinish()
+            fill = 0
+        }, onPressingChanged: { pressing in
+            holding = pressing
+            if reduceMotion { fill = pressing ? 1 : 0 }
+            else { withAnimation(pressing ? .linear(duration: 1.0) : .easeOut(duration: 0.15)) { fill = pressing ? 1 : 0 } }
+        })
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appRecHold)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onFinish() }
+    }
+}
+#endif

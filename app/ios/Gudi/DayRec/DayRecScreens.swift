@@ -8,7 +8,7 @@ import GudiDomain
 @ViewBuilder func dayRecScreen(_ r: Route) -> some View {
     switch r {
     case .record: RecordScreen()
-    case .days: DaysScreen()
+    case .days: MyDaysScreen()
     case .day(let start): DayScreen(start: start)
     case .daySample: DayScreen(start: 0, sample: true)
     case .replay(let start): ReplayScreen(start: start)
@@ -328,7 +328,7 @@ extension DayStore {
 
 // MARK: my days
 
-private struct DaysScreen: View {
+struct DaysScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
     @State private var days: [DayStore.Entry] = []

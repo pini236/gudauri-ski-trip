@@ -26,6 +26,7 @@ enum QARoutes {
         case "people-station": PeopleLiftsQAScreen(kind: "station", arg: arg)
         case "people-signin": SignInPanel(onDone: {})
         case "runs": RunsQAScreen(arg: arg)
+        case "dayrec": DayRecQAScreen(arg: arg)
         default: EmptyView()
         }
     }
