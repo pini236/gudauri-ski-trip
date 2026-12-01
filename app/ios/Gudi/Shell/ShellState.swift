@@ -18,6 +18,8 @@ final class ShellState {
     var shelf = false
     var run: String?
     var runFull = false
+    /// The film over a run (the live camera follows the dot; the card owns the strip).
+    let film = ShellFilm()
     var station: String?
     /// The finish sheet of the ski day (`DAYREC` build only).
     var finishSheet = false

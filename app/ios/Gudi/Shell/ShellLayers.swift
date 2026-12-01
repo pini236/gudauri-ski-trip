@@ -10,14 +10,22 @@ struct ShellRunLayer: View {
     let videos: [Video]
     let topTemp: Int?
     let stage: MountainStage?
+    /// The stage as it is now (it swaps for the film), the forecast for the card's conditions block, and the screen's height.
+    var stageNow: () -> MountainStage? = { nil }
+    var weather: WeatherNow? = nil
+    var screenH: CGFloat = 844
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.gudi) private var g
 
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             if let key = shell.run {
-                RunCardView(data: data, key: key, order: RunFacts.order(data.runs.pistes), videos: videos, full: $shell.runFull, topTemp: topTemp,
-                            onPick: pick, onClose: closeRun)
+                RunCardView(data: data, key: key, order: RunFacts.order(data.runs.pistes), videos: videos, full: $shell.runFull, topTemp: topTemp, weather: weather,
+                            onPick: pick, onClose: closeRun,
+                            onRideStart: { startFilm($0, key) }, onRideMove: { shell.film.moved($0) }, onRideEnd: { _ in endFilm(key) },
+                            remote: shell.film)
+                    .onDisappear { endFilm(key) }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let st = shell.station, let lift = data.runs.lifts.first(where: { $0.name == st }) {
                 StationSheet(liftName: lift.name, height: data.top(of: lift).map { Int(data.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,
@@ -38,6 +46,21 @@ struct ShellRunLayer: View {
         shell.shelf = false; shell.station = nil
         shell.run = key
         stage?.pickKey(key)
+    }
+
+    /// The film needs the live model: from the picture it comes up for the film and the picture is back after (Z05, Android's `temp = "ride"`).
+    private func startFilm(_ f: FilmLine, _ key: String) {
+        // the sheet below is 104 high with its margins (Android: 144), the rest is the camera's
+        let free = min(max((Double(screenH) - 144) / Double(max(screenH, 1)), 0.3), 0.8)
+        if stage is PictureStageModel, shell.temp == nil { shell.temp = "film" }
+        shell.film.start(line: f, key: key, stageNow: stageNow, free: free, reduceMotion: reduceMotion)
+    }
+
+    private func endFilm(_ key: String) {
+        guard shell.film.active else { return }
+        shell.film.stop()
+        stageNow()?.frameRunAbove(key, free: nil)
+        if shell.temp == "film" { shell.temp = nil }
     }
 
     private func closeRun() {

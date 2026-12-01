@@ -46,3 +46,6 @@ shell-station-ru-night ru night 0 shell:station
 shell-flag-he-day he day 0 shell:flag
 shell-flag-en-night en night 0 shell:flag
 shell-rotate-he-day he day 0 shell:rotate
+# I3 session 6: the film's live camera on a run's line (dot at 45 percent)
+shell-film-he-day he day 0 shell:film
+shell-film-en-night en night 0 shell:film

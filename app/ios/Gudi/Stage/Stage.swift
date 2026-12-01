@@ -42,6 +42,11 @@ protocol MountainStage: AnyObject {
     /// from the top and the bottom edge), at least at `zoomFloor`. The picture returns false when it cannot frame.
     func framePoints(_ points: [CGPoint], top: Double, bottom: Double, zoomFloor: Double) -> Bool
     func viewNow() -> Any
+    /// The film (K12, `LiveRide.kt`): the camera on a point of the run's line, `x`, `h` (height), `y`, facing `yaw`, with the point in the
+    /// middle of the top `free` share of the screen (the card takes the rest). Only the live model draws it.
+    func filmCamera(x: Double, h: Double, y: Double, yaw: Double, free: Double)
+    /// While set, the stage's own gestures are off and a finger goes here: 0 down, 1 move, 2 up, with its place on the screen. nil gives them back.
+    func setFilmTouch(_ f: ((Int, CGPoint) -> Void)?)
     func backTo(_ view: Any)
     func toVillage(pose: [Double]) -> Bool
     func fromVillage()
@@ -79,4 +84,6 @@ extension MountainStage {
     func setQuiet(_ a: Double, runs: Double) {}
     func overlay(labels: [StageLabel]) -> StageOverlay { StageOverlay() }
     func screenTop(key: String) -> CGPoint? { nil }
+    func filmCamera(x: Double, h: Double, y: Double, yaw: Double, free: Double) {}
+    func setFilmTouch(_ f: ((Int, CGPoint) -> Void)?) {}
 }

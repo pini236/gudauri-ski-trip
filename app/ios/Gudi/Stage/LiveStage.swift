@@ -420,6 +420,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
 
     // gestures: the ground under the fingers stays under them (`Moves`)
     func drag(to p: CGPoint) {
+        if filmHandler != nil { return }
         anim?.cancel()
         defer { lastDrag = p }
         guard let a = lastDrag, terrain != nil else { return }
@@ -428,6 +429,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     }
     func endDrag() { lastDrag = nil }
     func pinch(_ magnification: Double, at p: CGPoint) {
+        if filmHandler != nil { return }
         anim?.cancel()
         let f = magnification / max(lastMag, 0.01); lastMag = magnification
         guard terrain != nil, f.isFinite, f > 0 else { return }
@@ -436,6 +438,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     }
     func endPinch() { lastMag = 1 }
     func rotate(_ radians: Double, at p: CGPoint) {
+        if filmHandler != nil { return }
         anim?.cancel()
         let d = radians - lastRot; lastRot = radians
         guard terrain != nil else { return }
@@ -444,8 +447,62 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     }
     func endRotate() { lastRot = 0 }
 
+    // MARK: the film (K12, Android's `LiveView.filmCamera`)
+
+    private var filmPitch = Double.nan
+    private var filmHandler: ((Int, CGPoint) -> Void)?
+    private var filmDown = false
+
+    func setFilmTouch(_ f: ((Int, CGPoint) -> Void)?) { filmHandler = f; filmDown = false; if f == nil { filmPitch = .nan } }
+    /// A finger on the mountain while the film runs (from the view's raw touch gesture).
+    func filmFinger(_ p: CGPoint, ended: Bool) {
+        guard let f = filmHandler else { return }
+        if ended { filmDown = false; f(2, p); return }
+        if !filmDown { filmDown = true; f(0, p) } else { f(1, p) }
+    }
+
+    private func filmState(_ x: Double, _ h: Double, _ y: Double, _ yaw: Double, _ free: Double, _ dist: Double, _ pitch: Double) -> Orbit {
+        let vf = tan(fov * Self.rad / 2)
+        let dy = (1 - free) * dist * vf / cos(pitch)
+        return Orbit(tx: x, ty: h - dy, tz: y, dist: dist, yaw: yaw, pitch: pitch)
+    }
+
+    /// The least tilt, from .72 up, at which the camera stands over the snow and sees the dot: the eye 60 m over the snow and the
+    /// sight down to the dot 15 m over it.
+    private func filmPitchFor(_ x: Double, _ h: Double, _ y: Double, _ yaw: Double, _ free: Double, _ dist: Double) -> Double {
+        guard let t = terrain else { return 0.72 }
+        var pitch = 0.72
+        while pitch < 1.35 {
+            let e = filmState(x, h, y, yaw, free, dist, pitch).eye
+            var clear = e.y >= t.elev(e.x, e.z) + 60
+            var k = 1
+            while clear && k < 10 {
+                let f = Double(k) / 10
+                let px = e.x + (x - e.x) * f, py = e.y + (h - e.y) * f, pz = e.z + (y - e.z) * f
+                if py < t.elev(px, pz) + 15 * (1 - f) + 2 { clear = false }
+                k += 1
+            }
+            if clear { break }
+            pitch += 0.04
+        }
+        return pitch
+    }
+
+    /// On the point `x`, `h`, `y` of the line, 760 away, facing `yaw`, the point in the middle of the screen's top `free` share. Up at once
+    /// when the slope would hide the dot, down slowly (no jump when the slope behind eases).
+    func filmCamera(x: Double, h: Double, y: Double, yaw: Double, free: Double) {
+        guard terrain != nil else { return }
+        let dist = 760.0
+        let need = filmPitchFor(x, h, y, yaw, free, dist)
+        filmPitch = (filmPitch.isNaN || need >= filmPitch) ? need : filmPitch + (need - filmPitch) * 0.06
+        anim?.cancel()
+        cam = filmState(x, h, y, yaw, free, dist, filmPitch)
+        redraw()
+    }
+
     /// The run nearest to a tap within 28 points; nothing there clears the choice.
     func tap(_ p: CGPoint) {
+        if filmHandler != nil { return }
         if onPreTap?(p) == true { return }
         let lens = Lens(cam, w: size.width, h: size.height, fov: fov)
         var best: (key: String, d: Double)?
@@ -625,6 +682,8 @@ struct LiveStageView: View {
         .simultaneousGesture(MagnifyGesture().onChanged { model.pinch($0.magnification, at: $0.startLocation) }.onEnded { _ in model.endPinch() })
         .simultaneousGesture(RotateGesture().onChanged { model.rotate($0.rotation.radians, at: $0.startLocation) }.onEnded { _ in model.endRotate() })
         .onTapGesture(count: 1, coordinateSpace: .local) { model.tap($0) }
+        // the film's finger (raw, from the first touch); only the model's film handler listens
+        .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { model.filmFinger($0.location, ended: false) }.onEnded { model.filmFinger($0.location, ended: true) })
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: "mountain"))
     }
