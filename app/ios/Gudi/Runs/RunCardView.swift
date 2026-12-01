@@ -20,6 +20,14 @@ struct RunCardView: View {
     var onPick: (String) -> Void = { _ in }
     var onClose: () -> Void = {}
     var onRide: (() -> Void)? = nil
+    /// The film's line (`RunsData.filmLine`); nil reads it from `data` when the card shows a run. With none, there is no ride button
+    /// (unless the shell still passes `onRide`, then the button calls it as before).
+    var film: FilmLine? = nil
+    /// The stage's calls for the flight (the camera is the stage owner's): the strip started on this line, the dot moved to `d`
+    /// metres along it (from a clock step or a scrub), the strip ended (`true` when the dot reached the bottom).
+    var onRideStart: (FilmLine) -> Void = { _ in }
+    var onRideMove: (Float) -> Void = { _ in }
+    var onRideEnd: (Bool) -> Void = { _ in }
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
@@ -28,6 +36,15 @@ struct RunCardView: View {
     @State private var dragY: CGFloat = 0
     @State private var axis = CardNav.Axis.none
     @State private var width: CGFloat = 1
+    @State private var ownFilm: FilmLine?
+    @State private var riding = false
+    @State private var playing = false
+    @State private var rideD: Float = 0
+    @State private var band = 0
+    @State private var lastTick = Date.distantPast
+    @State private var rideStart: Date?
+    @State private var scrubbed = false
+    private var activeFilm: FilmLine? { film ?? ownFilm }
 
     private let gap: CGFloat = 8
     private let limit: CGFloat = 60
@@ -46,8 +63,96 @@ struct RunCardView: View {
     }
 
     var body: some View {
+        Group {
+            if riding, let f = activeFilm {
+                RunRideStrip(title: data.byKey[key]?.title ?? key, ref: data.piste(key)?.refs.first, color: data.byKey[key]?.color ?? "blue",
+                             line: f, d: rideD, onScrub: scrub, onStop: { endRide(completed: false) })
+                    .padding(.bottom, 28)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else {
+                cardStack
+            }
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: riding)
+        .task(id: key) { ownFilm = film == nil ? data.filmLine(key) : nil; if riding { endRide(completed: false) } }
+        .task(id: riding) { await autoPlay() }
+        .task(id: playing) { await clock() }
+    }
+
+    // MARK: the flight strip
+
+    private func startRide() {
+        guard let f = activeFilm else { onRide?(); return }
+        Fx.shared.tick(0.3)
+        rideD = 0; band = 0; scrubbed = false; rideStart = nil
+        riding = true
+        onRideStart(f)
+    }
+
+    /// Opens standing and starts by itself after 600 ms, not with reduced motion and not with a screen reader.
+    private func autoPlay() async {
+        guard riding else { return }
+        if reduceMotion || UIAccessibility.isVoiceOverRunning { return }
+        try? await Task.sleep(for: .milliseconds(FilmClock.startDelayMs))
+        if riding && !Task.isCancelled { play() }
+    }
+
+    private func play() {
+        guard let f = activeFilm else { return }
+        if FilmClock.atEnd(d: rideD, length: f.length) { rideD = 0; band = 0 }
+        if rideStart == nil { rideStart = Date(); Telemetry.shared.event("run_fly_start", ["run": key]) }
+        playing = true
+    }
+
+    /// 10 m a second times the speed; the bottom stops it, and the card comes back a moment later.
+    private func clock() async {
+        guard playing, let f = activeFilm else { return }
+        var last = Date()
+        while playing && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(16))
+            let now = Date()
+            let r = FilmClock.advance(d: rideD, length: f.length, speed: FilmClock.speed, dt: Float(now.timeIntervalSince(last)))
+            last = now
+            move(to: r.d)
+            if r.ended {
+                playing = false
+                try? await Task.sleep(for: .milliseconds(FilmClock.closeDelayMs))
+                if riding && !Task.isCancelled { endRide(completed: true) }
+                return
+            }
+        }
+    }
+
+    /// The dot goes to `to` metres; a tick for each 100 m of height lost, a firmer one on a steep stretch.
+    private func move(to: Float) {
+        guard let f = activeFilm else { return }
+        rideD = min(max(to, 0), f.length)
+        let since = Int64(Date().timeIntervalSince(lastTick) * 1000)
+        let t = FilmRules.tick(line: f, d: rideD, lastBand: band, sinceMs: since, speed: FilmClock.speed)
+        band = t.band
+        if t.tick { lastTick = Date(); if FilmRules.strong(line: f, d: rideD) { Fx.shared.click(0.6) } else { Fx.shared.tick(0.4) } }
+        onRideMove(rideD)
+    }
+
+    private func scrub(_ to: Float) {
+        playing = false
+        if !scrubbed { scrubbed = true; Telemetry.shared.event("run_profile_scrub", ["run": key]) }
+        move(to: to)
+    }
+
+    private func endRide(completed: Bool) {
+        guard riding else { return }
+        playing = false; riding = false
+        if let s = rideStart {
+            Telemetry.shared.event("run_fly_end", ["run": key, "completed": completed, "seconds": Int(Date().timeIntervalSince(s).rounded())])
+            rideStart = nil
+        }
+        onRideEnd(completed)
+    }
+
+    private var cardStack: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             ZStack {
                 if next != nil { neighbour(shape).offset(x: nextSign * (width + gap)) }
                 if prev != nil { neighbour(shape).offset(x: -nextSign * (width + gap)) }
@@ -143,7 +248,7 @@ struct RunCardView: View {
                 if let piste, let r { head(piste, r) }
                 if let facts, facts.points.count > 1 { RunProfileView(facts: facts) }
                 if let r { numbers(r) }
-                if let onRide { rideButton(onRide) }
+                if activeFilm != nil || onRide != nil { rideButton(startRide) }
                 if !full {
                     if RunCardRules.footRow(videos: runVideos.count, hasForecast: topNow != nil) { footRow }
                 } else {

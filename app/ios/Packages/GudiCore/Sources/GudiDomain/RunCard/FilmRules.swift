@@ -181,3 +181,31 @@ public enum FilmRules {
     /// Whether the slope here is 25 degrees or more.
     public static func strong(line: FilmLine, d: Float) -> Bool { line.slopeAt(d) >= 25 }
 }
+
+/// The flight strip's clock and bar (RK6; Android's `RideFilm`): the dot goes down the film's line at `FilmRules.base` times the
+/// speed, a step never longer than 0.1 s; the bar's fraction comes from a touch, from the start side (mirrored in a
+/// right-to-left layout). Shared cases: tools/fixtures/film.json, "clock".
+public enum FilmClock {
+    /// Starts by itself after this long (not with reduced motion, nor with a screen reader).
+    public static let startDelayMs = 600
+    /// The card comes back this long after the dot reaches the bottom.
+    public static let closeDelayMs = 500
+    /// The strip has no speed button (Pini, 30.11.2026): it flies at the first speed.
+    public static var speed: Int { FilmRules.speeds[0] }
+
+    public static func advance(d: Float, length: Float, speed: Int, dt: Float) -> (d: Float, ended: Bool) {
+        let nd = min(max(d + FilmRules.base * Float(speed) * min(max(dt, 0), 0.1), 0), length)
+        return (nd, nd >= length)
+    }
+
+    public static func atEnd(d: Float, length: Float) -> Bool { d >= length - 0.5 }
+
+    public static func fraction(d: Float, length: Float) -> Float { length > 0 ? min(max(d / length, 0), 1) : 0 }
+
+    /// How far along the line a touch at `x` of a bar `width` wide is, 0 to 1.
+    public static func touch(x: Float, width: Float, rtl: Bool) -> Float {
+        guard width > 0 else { return 0 }
+        let f = min(max(x / width, 0), 1)
+        return rtl ? 1 - f : f
+    }
+}

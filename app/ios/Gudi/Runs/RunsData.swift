@@ -63,6 +63,16 @@ struct RunsData {
         FromStation.runs(topOf: topOf, all: withLifts.map { (run: $0.run, from: $0.from) })
     }
 
+    /// "To go down in a film": the run's longest way down, top to bottom, in projected metres with the ground's height (x, height, y),
+    /// from the pieces of its lines joined within `FilmRules.chainM` (Android's `filmLine`). nil when there is no such way.
+    func filmLine(_ key: String) -> FilmLine? {
+        guard let p = piste(key) else { return nil }
+        let pieces: [[Float]] = p.lines.map { RunFacts.topDown(terrain, $0) }.filter { $0.count >= 2 }
+            .map { l in l.flatMap { [Float($0.x), Float(terrain.elev($0.x, $0.y)), Float($0.y)] } }
+            .sorted { $0[1] > $1[1] }
+        return FilmRules.chain(pieces).map { FilmLine(path: $0) }
+    }
+
     /// A run's line turned so its start is up and its end down, in a box of `w` by `h` with a margin of `m` (points).
     func shape(_ key: String, w: CGFloat, h: CGFloat, m: CGFloat) -> [[CGPoint]] {
         guard let p = piste(key) else { return [] }

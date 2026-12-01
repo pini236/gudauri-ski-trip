@@ -155,4 +155,19 @@ final class RunCardRulesTests: XCTestCase {
         XCTAssertEqual(c.temp, -4)
         XCTAssertNil(c.wind)
     }
+
+    func testTheStripClockAndBar() throws {
+        let c = try X.load("film.json")["clock"] as! [String: Any]
+        for a in X.objs(c["advance"]) {
+            let r = FilmClock.advance(d: X.f(a["d"]), length: X.f(a["length"]), speed: X.int(a["speed"]), dt: X.f(a["dt"]))
+            XCTAssertEqual(r.d, X.f(a["expectD"]), accuracy: 0.001, "\(a)")
+            XCTAssertEqual(r.ended, a["expectEnded"] as! Bool, "\(a)")
+        }
+        for a in X.objs(c["atEnd"]) { XCTAssertEqual(FilmClock.atEnd(d: X.f(a["d"]), length: X.f(a["length"])), a["expect"] as! Bool, "\(a)") }
+        for a in X.objs(c["fraction"]) { XCTAssertEqual(FilmClock.fraction(d: X.f(a["d"]), length: X.f(a["length"])), X.f(a["expect"]), accuracy: 0.0001, "\(a)") }
+        for a in X.objs(c["touch"]) { XCTAssertEqual(FilmClock.touch(x: X.f(a["x"]), width: X.f(a["width"]), rtl: a["rtl"] as! Bool), X.f(a["expect"]), accuracy: 0.0001, "\(a)") }
+        XCTAssertEqual(FilmClock.startDelayMs, X.int(c["startDelayMs"]))
+        XCTAssertEqual(FilmClock.closeDelayMs, X.int(c["closeDelayMs"]))
+        XCTAssertEqual(FilmClock.speed, 8)
+    }
 }
