@@ -283,7 +283,7 @@ struct MyDaysScreen: View {
         Screen(title: S.appDaysTitle) {
             MyDaysList(windows: windows, trip: trip, days: cards, recordsCount: records.count,
                        onDay: { model.go(.day($0)) }, onSample: { model.go(.daySample) },
-                       onRecords: { showRecords = true }, onRecord: { model.go(.record) })
+                       onRecords: { model.go(.records) }, onRecord: { model.go(.record) })
                 .foregroundStyle(ski.colors.ink)
         }
         .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).environment(\.ski, ski).presentationDetents([.medium, .large]) }

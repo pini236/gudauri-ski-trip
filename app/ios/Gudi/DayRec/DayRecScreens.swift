@@ -9,11 +9,38 @@ import GudiDomain
     switch r {
     case .record: RecordScreen()
     case .days: MyDaysScreen()
-    case .day(let start): DayScreen(start: start)
-    case .daySample: DayScreen(start: 0, sample: true)
+    // I3 session 6: a day opens on the ridge page (I8c), its share on the story flow (I9), the records on their page; the old
+    // `DayScreen` stays in the file for the replay's sake
+    case .day(let start): DayRidgeRoute(start: start, sample: false)
+    case .daySample: DayRidgeRoute(start: 0, sample: true)
+    case .story(let start): StoryRoute(start: start, sample: false)
+    case .storySample: StoryRoute(start: 0, sample: true)
+    case .records: RecordsRoute()
     case .replay(let start): ReplayScreen(start: start)
     case .replaySample: ReplayScreen(start: 0, sample: true)
     default: EmptyView()
+    }
+}
+
+/// The shell's entry routes of the finished day parts (they need the model for the way back).
+private struct DayRidgeRoute: View {
+    let start: Int64, sample: Bool
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) }, onBack: { model.back() })
+    }
+}
+private struct StoryRoute: View {
+    let start: Int64, sample: Bool
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        StoryFlow(start: start, sample: sample, onSeeMountain: { model.go(sample ? .replaySample : .replay(start)) }, onBack: { model.back() })
+    }
+}
+private struct RecordsRoute: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        RecordsLoader(onOpenDay: { if let s = Int64($0) { model.go(.day(s)) } }, onRecord: { model.go(.record) }, onBack: { model.back() })
     }
 }
 
@@ -51,6 +78,12 @@ actor DayEngine {
     func live(points: [DayJournal.Point], header: DayJournal.Header) -> DayRec.Live? {
         guard let a = ready(), !points.isEmpty else { return nil }
         return a.live(DayJournal.Day(header: header, points: points, events: [], cut: false))
+    }
+
+    /// The day's four numbers so far, worked out from the whole open journal (the live sheets, I3 session 6); nothing is saved.
+    func totals(_ e: DayStore.Entry) -> LiveDayNumbers? {
+        guard let a = ready(), let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read), let st = a.final(day).stats else { return nil }
+        return LiveDayNumbers(descents: st.descents, dropM: st.dropM, distM: st.skiDistM, topKmh: st.maxKmh)
     }
 
     /// What the phone is doing now, from the last 20 minutes of the open journal.

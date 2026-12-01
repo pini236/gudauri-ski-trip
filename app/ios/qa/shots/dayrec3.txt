@@ -24,3 +24,7 @@ descent-en-day en day 0 dayrec:descent
 descent-he-night he night 0 dayrec:descent
 day-map-ax2-en-day en day 0 daysample+text=ax2
 share-video-ax2-en-day en day 0 story:share-video+text=ax2
+# I3 session 6: the shell's entry routes (the day opens on the ridge, its share on the story flow, the records page)
+entry-day-he-day he day 0 daysample
+entry-story-en-night en night 0 storysample
+entry-records-he-day he day 0 records

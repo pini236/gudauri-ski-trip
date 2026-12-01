@@ -45,6 +45,10 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     @ObservationIgnored private var recent: [DayJournal.Point] = []
     @ObservationIgnored private var feedAt = Date.distantPast
     @ObservationIgnored private var feedBusy = false
+    /// The day's four numbers so far for the live sheets, worked out from the open journal at most every 30 seconds (off the main actor).
+    private(set) var numbers = LiveDayNumbers(descents: 0, dropM: 0, distM: 0, topKmh: nil)
+    @ObservationIgnored private var numbersAt = Date.distantPast
+    @ObservationIgnored private var numbersBusy = false
     @ObservationIgnored private var header: DayJournal.Header?
     @ObservationIgnored private var prevFix: (t: Int64, x: Double, y: Double, hacc: Double?)?
     @ObservationIgnored private let store: DayStore?
@@ -138,6 +142,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         guard let w = try? store.begin(header) else { return }
         self.header = header
         writer = w; points = 0; since = now; idle.reset(); idleWarnMin = nil
+        numbers = LiveDayNumbers(descents: 0, dropM: 0, distM: 0, topKmh: nil); numbersAt = .distantPast
         // the measurement: that a day began, nothing else (no position, no speed, no run)
         Telemetry.shared.event("dayrec_start")
         run()
@@ -249,6 +254,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     private func feedPoint(_ p: DayJournal.Point) {
         recent.append(p)
         while let f = recent.first, f.t < p.t - 1_200_000 { recent.removeFirst() }
+        refreshNumbers()
         guard !feedBusy, Date().timeIntervalSince(feedAt) >= 8, let h = header else { return }
         feedBusy = true; feedAt = Date()
         let pts = recent
@@ -258,6 +264,19 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
                 guard let self else { return }
                 self.feedBusy = false
                 if let l { self.feed = DayRec.Feed.from(l) }
+            }
+        }
+    }
+
+    private func refreshNumbers() {
+        guard !numbersBusy, Date().timeIntervalSince(numbersAt) >= 30, let h = header, let e = store?.days().first(where: { $0.start == h.start }) else { return }
+        numbersBusy = true; numbersAt = Date()
+        Task { [weak self] in
+            let n = await DayEngine.shared.totals(e)
+            await MainActor.run {
+                guard let self else { return }
+                self.numbersBusy = false
+                if let n { self.numbers = n }
             }
         }
     }

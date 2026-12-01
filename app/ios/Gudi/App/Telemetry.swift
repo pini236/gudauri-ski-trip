@@ -204,12 +204,12 @@ extension Route {
         // the ski-pass screen is not in the contract's list of screen names either
         case .skipass: "home"
         // the ski day's screens are not in the contract's list of screen names: they send no screen_view
-        case .record, .days, .day, .daySample, .replay, .replaySample: "home"
+        case .record, .days, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: "home"
         }
     }
 
     /// The screens of the ski day (no screen_view for them).
     var isDayRec: Bool {
-        switch self { case .record, .days, .day, .daySample, .replay, .replaySample: true; default: false }
+        switch self { case .record, .days, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: true; default: false }
     }
 }
