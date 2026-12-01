@@ -155,7 +155,7 @@ private struct RecordScreen: View {
             .buttonStyle(.borderedProminent).tint(c.ink)
             Button(S.appRecCutClose) { rec.dismissInterrupted() }
         case .idle, .asking, .full:
-            Text(S.appRecSoon).font(ski.type.text(14)).foregroundStyle(c.muted)
+            Text(S.appRecSignSub).font(ski.type.text(14)).foregroundStyle(c.muted)
             Picker("", selection: $oneDescent) {
                 Text(S.appRecAll).tag(false)
                 Text(S.appRecOne).tag(true)
