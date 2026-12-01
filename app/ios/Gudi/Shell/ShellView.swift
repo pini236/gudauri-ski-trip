@@ -40,6 +40,8 @@ struct ShellView: View {
     @State private var runsData: RunsData?
     @State private var videos: [Video] = []
     /// The runs button's window: the crop of the hero picture of the light now (only the crop is kept, never the whole picture).
+    /// The meetup flags shown now (the phone's copy of my groups' meetups, read again every half minute).
+    @State private var flagInputs: [MeetFlags.In] = []
     @State private var heroCrop: CGImage?
     @State private var heroNight = false
     private let heroPictures = StagePictures()
@@ -114,6 +116,13 @@ struct ShellView: View {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage)
                     .padding(.horizontal, 8).padding(.bottom, 8)
                     .accessibilitySortPriority(3)
+            }
+            if let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
+                ShellMeetFlagLayer(data: d, flags: MeetFlags.pick(flagInputs, now: date, known: ShellMeetFlags.known(flagInputs.map(\.station), data: d)),
+                                   stage: swapper.stage) { f in
+                    Fx.shared.tick(0.3)
+                    if let path = GroupService.meetPath(station: f.station, at: f.at) { model.go(.meet(station: path)) }
+                }
             }
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
@@ -202,6 +211,12 @@ struct ShellView: View {
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         .task { await load() }
         .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
+        .task {
+            while !Task.isCancelled {
+                if !GroupService.shared.fake { flagInputs = GroupService.shared.flagInputs + qaFlags }
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
         .task { await qaStart() }
     }
 
@@ -327,6 +342,9 @@ struct ShellView: View {
         heroNight = l.night
         heroPictures.release()
     }
+
+    /// The shots' made-up meetup: one flag at the first lift's bottom station, an hour from now (DEBUG only).
+    private var qaFlags: [MeetFlags.In] { shell.flagQA }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
 
@@ -470,6 +488,15 @@ struct ShellView: View {
         case "lift":
             for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }
             if let n = LiftRules.board(model.runs?.lifts ?? []).first?.name { shell.sheet = .lift(n) }
+        case "station":
+            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            if let d = runsData { shell.station = d.runs.lifts.first { !d.fromStation(topOf: [$0.name]).isEmpty }?.name }
+        case "flag":
+            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            if let l = LiftRules.board(model.runs?.lifts ?? []).first, let lift = model.runs?.lifts.first(where: { $0.name == l.name }) {
+                shell.flagQA = [MeetFlags.In(id: "qa", group: "qa", station: lift.id + "b", at: date.addingTimeInterval(3600))]
+                flagInputs = shell.flagQA
+            }
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
