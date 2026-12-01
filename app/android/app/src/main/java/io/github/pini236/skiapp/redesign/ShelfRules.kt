@@ -12,7 +12,15 @@ internal enum class ShelfSort(val id: String) {
     /** The chips that paint the mountain by a lens (the other three light runs). */
     val lens: LensKind? get() = when (this) { SUN -> LensKind.SUN; OPEN -> LensKind.OPEN; SNOW -> LensKind.SNOW; else -> null }
 
-    companion object { fun of(id: String?): ShelfSort = values().firstOrNull { it.id == id } ?: LIFT }
+    companion object {
+        fun of(id: String?): ShelfSort = values().firstOrNull { it.id == id } ?: LIFT
+
+        /** The chips the shelf shows (decision 92: no "by lift" chip; the lift order stays inside the code as a fallback). */
+        val chips: List<ShelfSort> = listOf(EASY, LONG, SUN, OPEN, SNOW)
+
+        /** The chip the shelf opens on: the saved one if it is a chip, else easy to hard (an old "lift" too). */
+        fun initial(id: String?): ShelfSort = chips.firstOrNull { it.id == id } ?: EASY
+    }
 }
 
 /**

@@ -132,7 +132,7 @@ internal object ShelfMemory { @Volatile var last: String? = null }
 
 internal object ShelfPrefs {
     private fun p(c: android.content.Context) = c.getSharedPreferences("redesign", android.content.Context.MODE_PRIVATE)
-    fun sort(c: android.content.Context) = ShelfSort.of(p(c).getString("shelf_sort", null))
+    fun sort(c: android.content.Context) = ShelfSort.initial(p(c).getString("shelf_sort", null))
     fun setSort(c: android.content.Context, s: ShelfSort) = p(c).edit().putString("shelf_sort", s.id).apply()
 }
 
@@ -281,8 +281,8 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     val snowAny = snowOf != null && snowOf.values.any { (it ?: 0.0) >= 1.0 }
     // the sun down: "in the sun now" is off; no lift report: "open" is off; both fall back to by lift (the empty answers never grey the mountain)
     val sort = when {
-        chosenSort == ShelfSort.SUN && sun == null -> ShelfSort.LIFT
-        chosenSort == ShelfSort.OPEN && runOpen == null -> ShelfSort.LIFT
+        chosenSort == ShelfSort.SUN && sun == null -> ShelfSort.EASY
+        chosenSort == ShelfSort.OPEN && runOpen == null -> ShelfSort.EASY
         else -> chosenSort
     }
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -383,7 +383,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         }
         Row(Modifier.fillMaxWidth().graphicsLayer { val r = rise(140f, 330f); alpha = r; if (!reduced) translationY = (1f - r) * 14.dp.toPx() }
             .horizontalScroll(chipScroll).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (s in ShelfSort.values()) {
+            for (s in ShelfSort.chips) {
                 val label = stringResource(sortLabel(s))
                 val enabled = when (s) { ShelfSort.SUN -> sun != null; ShelfSort.OPEN -> runOpen != null; else -> true }
                 ShelfChip(s, label, sort == s, enabled, k, stringResource(R.string.app_shelf_sort_a11y, label),
