@@ -15,12 +15,6 @@ final class ShellFilm {
     /// The finger's scrub (the card follows it) and a count of stops (the card pauses at each).
     var scrub: Float?
     var stops = 0
-    // DBG-FILMDOT
-    @ObservationIgnored var dbgCalls = 0
-    @ObservationIgnored var dbgLoops = 0
-    @ObservationIgnored var dbgNoStage = 0
-    @ObservationIgnored var dbgStops = 0
-    @ObservationIgnored var dbgStarts = 0
     @ObservationIgnored private var key = ""
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var stageNow: () -> MountainStage? = { nil }
@@ -28,7 +22,7 @@ final class ShellFilm {
 
     /// A film starts on `line`: with reduced motion the whole run is framed above the card and stays; otherwise the camera follows the dot.
     func start(line: FilmLine, key: String, stageNow: @escaping () -> MountainStage?, free: Double, reduceMotion: Bool) {
-        stop(); dbgStarts += 1
+        stop()
         self.line = line; self.key = key; self.stageNow = stageNow
         d = 0; scrub = nil; active = true
         if reduceMotion { stageNow()?.frameRunAbove(key, free: free); return }
@@ -38,8 +32,7 @@ final class ShellFilm {
                 try? await Task.sleep(nanoseconds: 16_000_000)
                 guard let self else { return }
                 let now = Date(); let dt = min(now.timeIntervalSince(last), 0.1); last = now
-                self.dbgLoops += 1
-                guard let line = self.line, let st = self.stageNow() else { self.dbgNoStage += 1; continue }
+                guard let line = self.line, let st = self.stageNow() else { continue }
                 if self.attached != ObjectIdentifier(st) { self.attached = ObjectIdentifier(st); st.setFilmTouch { [weak self] what, p in self?.touch(what, p) } }
                 let target = Double(line.yawAt(self.d))
                 if yaw.isNaN { yaw = target } else {
@@ -55,7 +48,6 @@ final class ShellFilm {
                 }
                 framedEnd = false
                 let p = line.at(self.d)
-                self.dbgCalls += 1
                 st.filmCamera(x: Double(p[0]), h: Double(p[1]), y: Double(p[2]), yaw: yaw, free: free)
             }
         }
@@ -65,7 +57,6 @@ final class ShellFilm {
 
     /// The film is over (the dot reached the bottom, the stop button, the card closed): the camera is let go and the gestures come back.
     func stop() {
-        if active { dbgStops += 1 }
         task?.cancel(); task = nil
         if active { stageNow()?.setFilmTouch(nil) }
         attached = nil; active = false; line = nil; scrub = nil
@@ -116,6 +107,8 @@ struct ShellFilmDot: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // the stage fills the screen under the safe areas, so the screen point it gives is from the screen's top left
+        .ignoresSafeArea()
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

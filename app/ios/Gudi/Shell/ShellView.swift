@@ -117,12 +117,6 @@ struct ShellView: View {
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
-            // DBG-FILMDOT
-            TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-                Text("act \(shell.film.active ? 1 : 0) st \(shell.film.dbgStarts) sp \(shell.film.dbgStops) lp \(shell.film.dbgLoops) ns \(shell.film.dbgNoStage) fc \(shell.film.dbgCalls) k \(swapper.kind == .live ? "live" : "pic") t \(shell.temp ?? "-") " + dbgDot())
-                    .font(.system(size: 11, design: .monospaced)).foregroundStyle(.red).background(.white)
-            }
-            .frame(maxHeight: .infinity, alignment: .top).padding(.top, 120).allowsHitTesting(false)
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
             if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
@@ -495,14 +489,6 @@ struct ShellView: View {
         stageReady = true
     }
 
-    // DBG-FILMDOT
-    private func dbgDot() -> String {
-        guard let l = shell.film.line else { return "noline" }
-        let p = l.at(shell.film.d)
-        let sp = swapper.stage?.toScreen(x: Double(p[0]), y: Double(p[2]), up: 3)
-        return "d \(Int(shell.film.d))/\(Int(l.length)) p \(Int(p[0])),\(Int(p[1])),\(Int(p[2])) sp " + (sp.map { "\(Int($0.x)),\(Int($0.y))" } ?? "nil") + " scr \(Int(screen.width))x\(Int(screen.height))"
-    }
-
     private static var qaLive: Bool {
         #if DEBUG
         ShellFlag.qa.arg == "live"
@@ -529,14 +515,14 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             shell.run = runsData?.shelfRuns.first?.key
         case "me": shell.sheet = .me
-        case "film":
-            // the live camera on a run's line, the dot about halfway (the strip itself is the card's; its shots are `runs`)
+        case "film", "film2":
+            // the live camera on a run's line, the dot at 20 percent (`film2`: 70 percent) (the strip itself is the card's; its shots are `runs`)
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             guard let d = runsData, let k = d.shelfRuns.first?.key, let f = d.filmLine(k) else { break }
             shell.run = k; shell.temp = "film"
             // started at once: the camera loop takes the live stage when it is up, so a shot never catches the wait
             shell.film.start(line: f, key: k, stageNow: { swapper.stage }, free: 0.8, reduceMotion: false)
-            shell.film.moved(f.length * 0.45)
+            shell.film.moved(f.length * (ShellFlag.qa.arg == "film2" ? 0.7 : 0.2))
         case "gate": shell.sheet = .gate
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
