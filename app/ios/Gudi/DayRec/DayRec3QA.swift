@@ -13,6 +13,8 @@ struct DayRec3QAScreen: View {
         case "ridge-strip": DayRidgeLoader(start: 0, sample: true, qaScrollTo: 50, onBack: {})
         case "mydays": SampleDaysList(empty: false)
         case "mydays-empty": SampleDaysList(empty: true)
+        case "records": SampleRecords(empty: false)
+        case "records-empty": SampleRecords(empty: true)
         default: EmptyView()
         }
     }
@@ -48,6 +50,37 @@ private struct SampleDaysList: View {
                 var out = MyDaysWindows(mountain: m, sample: w)
                 for c in cards { out.wins[c.start] = w; out.strips[c.start] = MyDaysRules.strip(day.lines.map { MyDaysRules.Line(band: $0.band, t: $0.t) }) }
                 windows = out
+            }
+    }
+}
+#endif
+
+#if DAYREC
+/// The records page from made-up rows, every tile on the example day's window (the real page reads the days store).
+private struct SampleRecords: View {
+    let empty: Bool
+    @Environment(AppModel.self) private var model
+    @Environment(\.ski) private var ski
+    @State private var data = RecordsData()
+
+    var body: some View {
+        RecordsPage(data: empty ? RecordsData(rows: Records.order.map { Records.Row(what: $0) }) : data, onOpenDay: { _ in }, onRecord: {}, onBack: {})
+            .task {
+                guard !empty, let m = await PaintedMountain.load(night: ski.colors.dark, terrainURL: model.terrainURL),
+                      let se = SampleDay.entry(), let sr = await DayEngine.shared.final(se, dir: SampleDay.folder) else { return }
+                let url = se.url, segs = sr.segments
+                let day = await Task.detached { WinData.paint(journal: url, segments: segs) }.value
+                let win = WinData.make(m, day: day, pin: day.lines.first.map { (x: $0.xy[0], y: $0.xy[1]) })
+                let d = Records.SavedDay(id: "1", start: 1_799_730_000_000)
+                let rows = [
+                    Records.Row(what: "max_kmh", value: 68.9, day: d, runs: ["Tatra 2"], fresh: true), Records.Row(what: "longest_m", value: 2840, day: d, runs: ["Tatra 2", "Sadzele 1"]),
+                    Records.Row(what: "drop_m", value: 3650, day: d), Records.Row(what: "descents", value: 9, day: d), Records.Row(what: "steep_deg", value: 31, day: d, runs: ["Kudebi 1"]),
+                ]
+                var tiles: [String: RecordTileData] = [:]
+                for w in ["max_kmh", "longest_m", "drop_m", "descents", "steep_deg"] { tiles[w] = RecordTileData(win: win) }
+                tiles["descents"]?.bars = [0.6, 0.8, 1, 0.5, 0.7, 0.9, 0.4, 0.75, 0.55]
+                tiles["drop_m"]?.profile = (0..<40).map { 2200 + Float(sin(Double($0) / 4) * 300) + Float($0) * 5 }
+                data = RecordsData(rows: rows, tiles: tiles, mountain: m)
             }
     }
 }
