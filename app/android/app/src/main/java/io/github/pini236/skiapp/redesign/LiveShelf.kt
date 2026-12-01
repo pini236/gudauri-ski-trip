@@ -374,11 +374,12 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         // the chips: the row scrolls and the lit chip is always fully in view
         val chipScroll = rememberScrollState()
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
         val chipBox = remember { mutableMapOf<ShelfSort, Pair<Int, Int>>() }
         LaunchedEffect(sort) {
             chipBox[sort]?.let { (l, w) ->
                 val view0 = with(density) { screenW.roundToPx() }
-                if (l < chipScroll.value) chipScroll.animateScrollTo(l - 12) else if (l + w > chipScroll.value + view0) chipScroll.animateScrollTo(l + w - view0 + 12)
+                ChipScroll.target(chipScroll.value, view0, chipScroll.maxValue + view0, l, w, rtl, 12)?.let { chipScroll.animateScrollTo(it) }
             }
         }
         Row(Modifier.fillMaxWidth().graphicsLayer { val r = rise(140f, 330f); alpha = r; if (!reduced) translationY = (1f - r) * 14.dp.toPx() }
