@@ -223,6 +223,11 @@ struct ShellView: View {
         .onChange(of: swapper.kind) { _, _ in bindStage() }
         .onChange(of: runsData != nil) { _, _ in bindStage() }
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
+        // the shelf and a station's sheet remember the view; closing them with no run picked flies back to it (a pick frames its run instead)
+        .onChange(of: shell.shelf || shell.station != nil) { _, on in
+            if on { if shell.layerFrom == nil { shell.layerFrom = swapper.stage?.viewNow() } }
+            else { let b = shell.layerFrom; shell.layerFrom = nil; if let b, shell.run == nil { swapper.stage?.backTo(b) } }
+        }
         .task { await load() }
         .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
         .task {

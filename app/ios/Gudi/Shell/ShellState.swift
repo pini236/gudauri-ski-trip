@@ -18,6 +18,8 @@ final class ShellState {
     var shelf = false
     var run: String?
     var runFull = false
+    /// The view before the shelf or a station's sheet opened, so closing without a pick flies back to it (Android's `layerFrom`).
+    @ObservationIgnored var layerFrom: Any?
     /// The film over a run (the live camera follows the dot; the card owns the strip).
     let film = ShellFilm()
     var station: String?
