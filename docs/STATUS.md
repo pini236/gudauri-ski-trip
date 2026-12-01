@@ -303,6 +303,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **iOS I3g (Sonnet) done on `claude/ios-i3g` (head `70c8e32`; manual run 46723855421 `shots=shell` green, earlier `shell,runs` 46709257956): F1/S1 fixed, run-done buttons never cut and the map buttons give way to the day end.** Row "iOS: I3g" is free once the manager merges. Not built: compass hint, shelf opening flight, run-done why-line, ru closed-card shot.
 - 1.12.2026: **iOS I3g (Sonnet): review fixes F1 and S1: the shell film shots now open the card riding, so the 76 pt strip replaces the card (the real tap path already did); the shelf chip row scrolls the saved choice into view; shelf shots renamed `diff`.**
 - 1.12.2026: **iOS I3g (Sonnet), branch `claude/ios-i3g`: no-descent end with the P.23 save rule (`ShellDayEnd`, `KeepRules`), run-done card after a one-descent measurement (auto stop now in the recorder), "meet here" on the station sheet, tap on the Kobi line.**
   Not built: compass hint (no Android source or string), shelf opening flight (no spec; no stub), run-done "why stopped" line; no device check.
