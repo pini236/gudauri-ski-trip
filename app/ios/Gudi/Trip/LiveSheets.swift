@@ -162,7 +162,7 @@ struct LivePlaceSheet: View {
     var body: some View {
         let shown = Array(Airports.shown(first: first, query: q, city: airportCity).prefix(8))
         VStack(alignment: .leading, spacing: 10) {
-            sheetBar(title: title, onClose: { dismiss() })
+            LiveSheetBar(title: title, onClose: { dismiss() })
             LiveBox(label: nil) {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(g.ink2).accessibilityHidden(true)
@@ -240,12 +240,7 @@ struct LiveFlightSheet: View {
 }
 
 /// A title and a close button, for a sheet that picks by tapping a row.
-@ViewBuilder
-private func sheetBar(title: String, onClose: @escaping () -> Void) -> some View {
-    LiveSheetBar(title: title, onClose: onClose)
-}
-
-private struct LiveSheetBar: View {
+struct LiveSheetBar: View {
     let title: String
     let onClose: () -> Void
     @Environment(\.gudi) private var g
