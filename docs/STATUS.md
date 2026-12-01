@@ -312,6 +312,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **Manager: the iPhone batch 2 fix builder finished the code (`claude/ios-b2fixes`, waiting for its compile and one manual run).** It found that Android has the same doubled sun-chip header; recorded in ROADMAP small items for the Android leftovers builder.
 - 1.12.2026: **Design reviewer batch 2 (`design/redesign/review-ios-batch2.md`): stage fixes GO; I4 NO-GO (R1 doubled sun header, R2 videos not reaching the card, R3 AX2 shelf card cut, R4 Russian badge wraps); I5 GO with one fix (T1 AX2 trip card cut); I6 NO-GO on one fix (P1 raw map id listed as a run).** A fix builder was started for all of them (brief `docs/handoff/2026-12-01-ios-b2fixes/BRIEF.md`). No code changed by the reviewer.
 - 1.12.2026: **Design reviewer: iPhone batch 2 (`design/redesign/review-ios-batch2.md`).** Stage fixes S1/L1/L2 GO; I4 runs NO-GO (double sun header, card says no videos, shelf card cut at AX2, ru "Закрыто" wraps); I5 GO with one fix (trip card cuts date and flight at AX2); I6 NO-GO on a raw map id "u1259783829" shown as a run name. Two shots were blank. No code changed.
 - 1.12.2026: **Manager: the design reviewer was asked for batched look #2 (`design/redesign/review-ios-batch2.md`): stage fixes re-look, I4, I5, I6 shots from the manual runs above.** Stage fixes merged (`4fc17b8`), percentage unchanged at 62% (fixes add no part). Shell wiring I3c is building.
