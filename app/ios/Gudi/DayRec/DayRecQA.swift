@@ -15,7 +15,7 @@ struct DayRecQAScreen: View {
     var body: some View {
         let c = ski.colors
         ZStack(alignment: .bottom) {
-            LinearGradient(colors: [c.snow, c.paper, c.glacier.opacity(0.4)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            LinearGradient(colors: [c.snow, c.paper, c.snow], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
             VStack { top; Spacer() }.padding(.top, 8)
             content.padding(.bottom, 12)
         }

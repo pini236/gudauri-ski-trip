@@ -13,8 +13,8 @@ struct DayRec3QAScreen: View {
         case "ridge-strip": DayRidgeLoader(start: 0, sample: true, qaScrollTo: 50, onBack: {})
         case "mydays": SampleDaysList(empty: false)
         case "mydays-empty": SampleDaysList(empty: true)
-        case "warn": StopWarningOverBreak(notMovedMin: 55, leftMin: 5, onKeep: {}).background(Color.clear)
-        case "warn-last": StopWarningOverBreak(notMovedMin: 59, leftMin: 1, onKeep: {})
+        case "warn": StopWarningOverBreak(notMovedMin: 55, leftMin: 5, onKeep: {}).background(QABack())
+        case "warn-last": StopWarningOverBreak(notMovedMin: 59, leftMin: 1, onKeep: {}).background(QABack())
         case "records": SampleRecords(empty: false)
         case "records-empty": SampleRecords(empty: true)
         default: EmptyView()
@@ -26,6 +26,12 @@ struct DayRec3QAScreen: View {
 }
 
 #if DAYREC
+/// An opaque page behind a sheet-like QA screen (the shell's mountain would show through).
+private struct QABack: View {
+    @Environment(\.ski) private var ski
+    var body: some View { ski.colors.snow.ignoresSafeArea() }
+}
+
 /// My days from made-up cards, every card on the example day's window (the real list reads the days store, empty in QA).
 private struct SampleDaysList: View {
     let empty: Bool

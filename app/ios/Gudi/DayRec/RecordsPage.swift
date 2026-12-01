@@ -88,6 +88,7 @@ struct RecordsPage: View {
     let onBack: () -> Void
     @Environment(\.ski) private var ski
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var dts
 
     private func shown(_ key: String) -> String {
         "\u{2066}" + (model.runs?.pistes.first { $0.key == key }.map(runName(_:)) ?? key) + "\u{2069}"
@@ -126,13 +127,19 @@ struct RecordsPage: View {
                             .frame(maxWidth: .infinity).padding(.top, 6)
                     }
                     let order = ["longest_m", "drop_m", "descents", "steep_deg"]
+                    let tile = { (what: String) -> RecordTile in
+                        let r = data.rows.first { $0.what == what } ?? Records.Row(what: what)
+                        return RecordTile(r: r, t: data.tiles[what], mountain: data.mountain, ghost: empty || r.value == nil,
+                                          runName: shown, date: dateOf(r)) { if let d = r.day { Fx.shared.tick(0.3); onOpenDay(d.id) } }
+                    }
+                    // large text: one tile per row, so a name and its unit are never cut
                     VStack(spacing: 10) {
-                        ForEach(0..<2, id: \.self) { i in
-                            HStack(alignment: .top, spacing: 10) {
-                                ForEach(order[(i * 2)..<(i * 2 + 2)], id: \.self) { what in
-                                    let r = data.rows.first { $0.what == what } ?? Records.Row(what: what)
-                                    RecordTile(r: r, t: data.tiles[what], mountain: data.mountain, ghost: empty || r.value == nil,
-                                               runName: shown, date: dateOf(r)) { if let d = r.day { Fx.shared.tick(0.3); onOpenDay(d.id) } }
+                        if dts.isAccessibilitySize {
+                            ForEach(order, id: \.self) { tile($0) }
+                        } else {
+                            ForEach(0..<2, id: \.self) { i in
+                                HStack(alignment: .top, spacing: 10) {
+                                    ForEach(order[(i * 2)..<(i * 2 + 2)], id: \.self) { tile($0) }
                                 }
                             }
                         }
@@ -174,7 +181,7 @@ struct RecordsPage: View {
             MountainWindow(mountain: data.mountain, win: empty ? nil : data.tiles["max_kmh"]?.win, night: c.dark, line: 3.6) { p, _ in
                 if let v = value, !empty { FlewPin(label: S.appFilmTopSpeed(kmh: DayRec.LiveNumbers.maxKmh(v))).position(x: p.x, y: p.y - 16) }
             }
-            .frame(maxWidth: .infinity).frame(height: 260)
+            .frame(maxWidth: .infinity).frame(height: dts.isAccessibilitySize ? 380 : 260)
             .overlay(alignment: .bottomLeading) {
                 if let v = value, !empty {
                     VStack(alignment: .leading, spacing: 2) {

@@ -35,6 +35,7 @@ struct DayRidgePage: View {
     let onBack: () -> Void
     @Environment(\.ski) private var ski
     @Environment(\.layoutDirection) private var dir
+    @Environment(\.dynamicTypeSize) private var dts
     @State private var visible: Set<Int64> = []
     @State private var heroGone = false
 
@@ -161,8 +162,13 @@ struct DayRidgePage: View {
     // MARK: the card on top: four numbers, the ridge, its legend
 
     private var hero: some View {
+        let c = ski.colors
         let sm = data.day.summary
         return VStack(alignment: .leading, spacing: 0) {
+            if sample && dts.isAccessibilitySize {
+                GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(Color(rgb: 0xA98BEE).opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.bottom, 8)
+            }
             FourNumbers(descents: sm.descents, distM: sm.distM, dropM: sm.dropM, hours: TL.hours(startMs: sm.start, endMs: sm.end))
             RidgeChart(data: data, ramp: ramp, breaks: breakBands)
             legend
@@ -209,13 +215,17 @@ struct DayRidgePage: View {
                     .frame(width: 48, height: 48).contentShape(Rectangle())
             }
             .buttonStyle(.plain).accessibilityLabel(S.appGBack)
-            GudiText(S.appRidgeTitle + " \u{00B7} " + date, 15, 700).foregroundStyle(c.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            GudiText(S.appRidgeTitle + " \u{00B7} " + date, 15, 700).foregroundStyle(c.ink).lineLimit(dts.isAccessibilitySize ? 4 : 2).frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             Button(action: onShare) {
-                GudiText(S.appDayShare, 14, 700).foregroundStyle(c.ink).padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 44)
+                if dts.isAccessibilitySize {
+                    Image(systemName: "square.and.arrow.up").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink).frame(width: 48, height: 48)
+                } else {
+                    GudiText(S.appDayShare, 14, 700).foregroundStyle(c.ink).padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 44)
+                }
             }
-            .buttonStyle(.plain)
-            if sample {
+            .buttonStyle(.plain).accessibilityLabel(S.appDayShare)
+            if sample && !dts.isAccessibilitySize {
                 GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Color(rgb: 0xA98BEE).opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.trailing, 14)
             }
@@ -300,10 +310,6 @@ struct RidgeChart: View {
             let y = py(Float(g))
             var p = Path(); p.move(to: CGPoint(x: 0, y: y)); p.addLine(to: CGPoint(x: size.width, y: y))
             ctx.stroke(p, with: .color(c.rule), lineWidth: 1)
-            let t = ctx.resolve(label(String(g), c.muted))
-            let m = t.measure(in: CGSize(width: 200, height: 40))
-            ctx.fill(Path(CGRect(x: 0, y: y - m.height - 1, width: m.width + 6, height: m.height)), with: .color(c.snow.opacity(0.8)))
-            ctx.draw(t, at: CGPoint(x: 3, y: y - m.height - 1), anchor: .topLeading)
         }
         // the long breaks as bands with a bench and the minutes on top
         for b in breaks {
@@ -330,6 +336,14 @@ struct RidgeChart: View {
             } else {
                 ctx.stroke(p, with: .color(liftC), style: StrokeStyle(lineWidth: 1.2, dash: [1.5, 3.5]))
             }
+        }
+        // the grid's labels on a little page-coloured plate, over the data
+        for g in TL.gridLines(lo: lo, hi: hi) {
+            let y = py(Float(g))
+            let t = ctx.resolve(label(String(g), c.muted))
+            let m = t.measure(in: CGSize(width: 200, height: 40))
+            ctx.fill(Path(CGRect(x: 0, y: y - m.height - 1, width: m.width + 6, height: m.height)), with: .color(c.snow.opacity(0.85)))
+            ctx.draw(t, at: CGPoint(x: 3, y: y - m.height - 1), anchor: .topLeading)
         }
         // the hours (the resort's clock is a fixed UTC+4)
         let off: Int64 = 4 * 3_600_000, hour: Int64 = 3_600_000

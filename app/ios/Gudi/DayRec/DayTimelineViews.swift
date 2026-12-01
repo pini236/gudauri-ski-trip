@@ -56,6 +56,7 @@ enum TlTone {
 struct FourNumbers: View {
     let descents: Int, distM: Double, dropM: Double, hours: String
     @Environment(\.ski) private var ski
+    @Environment(\.dynamicTypeSize) private var dts
     var body: some View {
         let c = ski.colors
         let items: [(String, String)] = [
@@ -64,13 +65,23 @@ struct FourNumbers: View {
             (DayRec.LiveNumbers.metres(dropM), S.appRecMDown),
             (hours, S.appDtHours),
         ]
-        Flow(spacing: 20) {
-            ForEach(0..<4, id: \.self) { i in
-                VStack(alignment: .leading, spacing: 0) {
-                    GudiNumber(items[i].0, 26).foregroundStyle(c.ink)
-                    GudiText(items[i].1, 12).foregroundStyle(c.muted)
+        let cell = { (i: Int) in
+            VStack(alignment: .leading, spacing: 0) {
+                GudiNumber(items[i].0, 26).foregroundStyle(c.ink)
+                GudiText(items[i].1, 12).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        }
+        // large text: two rows of two, as on Android
+        Group {
+            if dts.isAccessibilitySize {
+                VStack(spacing: 8) {
+                    HStack(alignment: .top, spacing: 20) { cell(0); cell(1) }
+                    HStack(alignment: .top, spacing: 20) { cell(2); cell(3) }
                 }
-                .accessibilityElement(children: .combine)
+            } else {
+                HStack(alignment: .top, spacing: 20) { ForEach(0..<4, id: \.self) { cell($0) } }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
