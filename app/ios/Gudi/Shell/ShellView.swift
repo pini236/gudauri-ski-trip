@@ -39,6 +39,10 @@ struct ShellView: View {
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
     @State private var videos: [Video] = []
+    /// The runs button's window: the crop of the hero picture of the light now (only the crop is kept, never the whole picture).
+    @State private var heroCrop: CGImage?
+    @State private var heroNight = false
+    private let heroPictures = StagePictures()
     @Environment(\.openURL) private var openURL
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
@@ -123,7 +127,7 @@ struct ShellView: View {
                     .accessibilitySortPriority(4)
                 if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton)
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton, runsView: runsButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -196,6 +200,7 @@ struct ShellView: View {
         .onChange(of: runsData != nil) { _, _ in bindStage() }
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         .task { await load() }
+        .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
         .task { await qaStart() }
     }
 
@@ -295,6 +300,23 @@ struct ShellView: View {
         #else
         nil
         #endif
+    }
+
+    /// The dock's runs button with the hero-picture window (A-118 to A-120).
+    private var runsButton: AnyView {
+        AnyView(RunsButton(count: namedRuns, image: nil, heroWidth: max(screen.width, 1), night: heroNight, hidden: false, cropped: heroCrop, action: openShelf))
+    }
+
+    /// Cuts the window out of the hero picture of the light now, then lets the picture go.
+    private func loadHeroCrop() async {
+        guard let c = contract, let v = c.view("front") else { return }
+        let lights = PeakLight.lights(v)
+        guard !lights.isEmpty else { return }
+        let l = PeakLight.pick(lights, epochMs: Int64(date.timeIntervalSince1970 * 1000), mode: mode)
+        guard let f = v.images.first(where: { $0.light == l.name })?.file, let hero = await heroPictures.get(f) else { return }
+        heroCrop = RunsThumb.crop(hero: hero, heroWidth: max(screen.width, 1), endOnLeft: UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft)
+        heroNight = l.night
+        heroPictures.release()
     }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }

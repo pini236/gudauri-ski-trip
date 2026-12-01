@@ -11,6 +11,8 @@ struct Dock: View {
     let onRecord: () -> Void
     /// The ski day's own record button (the `DAYREC` build); nil keeps the plain one.
     var recordView: AnyView? = nil
+    /// The runs button with the hero-picture window (I4's `RunsButton`); nil keeps the plain one.
+    var runsView: AnyView? = nil
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @ScaledMetric(relativeTo: .body) private var scaledTap: CGFloat = 48
@@ -34,6 +36,7 @@ struct Dock: View {
             .hintTarget("menu")
             .accessibilityLabel(S.appSrDockVillage)
 
+            if let runsView { runsView.accessibilityLabel(S.appSrDockFind).hintTarget("find") } else {
             Button(action: onRuns) {
                 HStack(spacing: 8) {
                     Image(systemName: "figure.skiing.downhill").font(.system(size: 18, weight: .semibold))
@@ -47,6 +50,7 @@ struct Dock: View {
             .buttonStyle(.plain)
             .accessibilityLabel(S.appSrDockFind)
             .hintTarget("find")
+            }
 
             if let recordView { recordView.nameHold(S.appRecSign, action: onRecord).hintTarget("rec") } else {
             Button(action: onRecord) {
