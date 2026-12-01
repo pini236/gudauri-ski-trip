@@ -156,7 +156,8 @@ struct ShellView: View {
             }
             #endif
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
-            if !shell.menuOpen, !dayEndUp {
+            if !shell.menuOpen {
+                if !dayEndUp {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
@@ -166,6 +167,7 @@ struct ShellView: View {
                     .opacity(runLayerUp ? 0 : 1).allowsHitTesting(!runLayerUp)
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
+                }
                 if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
                      onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton, runsView: runsButton)
