@@ -308,6 +308,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **Android (Sonnet): film memory, diagnosis on `claude/android-film-memory` (not merged).** In the QA harness the live model is open from the start, so a film creates no new view: my release fixes (runs 46542787721, table unchanged, +93 MB per film) were not the path. Run 46559188393 (temporary `film mem` log lines) shows native heap +75 MB inside each film in steps of 10-20 MB (Java flat) and about +48 MB between films; needs a native heap profile (heapprofd or `am dumpheap -n`) to name the allocation.
 - 30.11.2026: **Android (Sonnet): film memory, first fix on `claude/android-film-memory` (not merged, not built locally, not measured).** `LiveView.release()` now drops callbacks and big per-model arrays, ignores late worker results, and the renderer drops its CPU copies after `free()`; the real cause is not proven (no emulator here), DevOps to run the memory harness.
 - 30.11.2026: **A/B finished: redesign2 failed on both 77bb3e66 and 155e2d19 (runner or emulator instability), so the last fix is not the cause; architect: no halt, and the waiver covers THIS upload only.**
   Before the next store upload: root-cause redesign2 (DevOps memory run on the day-drawn step, branch `claude/prestore-mem2`, plus the "film did not close" step seen on 77bb3e66). Content's store texts proposal is on `claude/store-listing-2.0` (not main).
