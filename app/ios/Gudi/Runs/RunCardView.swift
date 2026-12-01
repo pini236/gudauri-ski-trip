@@ -305,12 +305,13 @@ struct RunCardView: View {
             (km, S.appShelfKmCap + " " + S.commonLengthLabel),
             (String(r.drop), S.appShelfDropCap),
             ("\(r.steep)°", S.runStatSteepLabel)]
-        return HStack(alignment: .top, spacing: 24) {
+        return HStack(alignment: .top, spacing: 16) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, it in
                 VStack(alignment: .leading, spacing: 0) {
                     GudiNumber(it.0, 26, weight: 300).foregroundStyle(g.ink)
-                    GudiText(it.1, 12, 400).foregroundStyle(g.ink2).lineLimit(1)
+                    GudiText(it.1, 12, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             Spacer(minLength: 0)
         }
