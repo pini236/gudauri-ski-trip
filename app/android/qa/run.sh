@@ -2099,7 +2099,10 @@ PY
 redesign2() {
   case "${GITHUB_REF_NAME:-}" in claude/ci-film-memdiag*-bt)
     # malloc debug with backtraces for the app only (film memory diagnosis): frames show in --unreachable
-    adb shell "setprop wrap.$PKG 'LIBC_DEBUG_MALLOC_OPTIONS=backtrace=24 logwrapper'" ;;
+    adb shell setprop libc.debug.malloc.options backtrace=16
+    adb shell 'stop; start'; sleep 5
+    for _ in $(seq 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 2; done
+    adb shell getprop libc.debug.malloc.options >> "$OUT/mem-deep.txt" 2>&1 ;;
   esac
   rd_live_start redesign2
   ( while :; do echo "== $(date +%T)"; free -m; sleep 20; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE2=$!
