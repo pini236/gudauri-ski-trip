@@ -8,7 +8,10 @@ public enum MyDaysRules {
     public static let bigTextFrom: Float = 1.3
 
     /// A window's picture scale and offset.
-    public struct Frame: Equatable, Sendable { public var k: Float, ox: Float, oy: Float }
+    public struct Frame: Equatable, Sendable {
+        public var k: Float, ox: Float, oy: Float
+        public init(k: Float, ox: Float, oy: Float) { self.k = k; self.ox = ox; self.oy = oy }
+    }
 
     /// Frames a window `w` by `h` on the picture (`vw` by `vh` points) around `pts` (lists of x, y pairs, NaN skipped): the
     /// points with a 25% margin on each side, at least the scale that covers the window, never past the picture's edge.
