@@ -19,6 +19,8 @@ final class ShellState {
     var run: String?
     var runFull = false
     var station: String?
+    /// The finish sheet of the ski day (`DAYREC` build only).
+    var finishSheet = false
     /// Bumped by Settings' "show the hints again".
     var again = 0
 

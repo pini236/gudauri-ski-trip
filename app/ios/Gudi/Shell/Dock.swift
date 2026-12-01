@@ -9,6 +9,8 @@ struct Dock: View {
     let onMenu: () -> Void
     let onRuns: () -> Void
     let onRecord: () -> Void
+    /// The ski day's own record button (the `DAYREC` build); nil keeps the plain one.
+    var recordView: AnyView? = nil
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @ScaledMetric(relativeTo: .body) private var scaledTap: CGFloat = 48
@@ -46,6 +48,7 @@ struct Dock: View {
             .accessibilityLabel(S.appSrDockFind)
             .hintTarget("find")
 
+            if let recordView { recordView.nameHold(S.appRecSign, action: onRecord).hintTarget("rec") } else {
             Button(action: onRecord) {
                 ZStack {
                     Circle().fill(recording ? Color.red : g.acc)
@@ -57,6 +60,7 @@ struct Dock: View {
             .nameHold(S.appRecSign, action: onRecord)
             .accessibilityLabel(S.appSrDockRec)
             .hintTarget("rec")
+            }
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 8)

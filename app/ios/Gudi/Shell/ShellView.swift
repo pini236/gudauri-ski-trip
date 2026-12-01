@@ -82,6 +82,12 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
                 }
+                #if DAYREC
+                if let s = ShellRecord.since(model.dayRecorder) {
+                    HStack { ShellRecordPill(since: s) { shell.finishSheet = true }; Spacer(minLength: 0) }
+                        .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
+                }
+                #endif
                 if shell.temp != nil, swapper.kind == .live {
                     HStack { Spacer(minLength: 0); TempTag() }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
@@ -117,7 +123,7 @@ struct ShellView: View {
                     .accessibilitySortPriority(4)
                 if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) })
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -166,6 +172,12 @@ struct ShellView: View {
         .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
         }
+        #if DAYREC
+        .sheet(isPresented: $shell.finishSheet) {
+            ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.height(140)]).presentationBackground(g.surf)
+        }
+        #endif
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
@@ -275,6 +287,14 @@ struct ShellView: View {
         askMeetup = nil
         guard go else { return }
         Task { await ReminderPermission.ask(); GroupService.shared.remindersChanged() }
+    }
+
+    private var recordButton: AnyView? {
+        #if DAYREC
+        AnyView(ShellDockRecord(since: ShellRecord.since(model.dayRecorder)) { model.go(.record) })
+        #else
+        nil
+        #endif
     }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
