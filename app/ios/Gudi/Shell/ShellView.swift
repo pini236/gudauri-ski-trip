@@ -115,6 +115,7 @@ struct ShellView: View {
                     .padding(.horizontal, 8).padding(.bottom, 8)
                     .accessibilitySortPriority(3)
             }
+            if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
@@ -273,6 +274,14 @@ struct ShellView: View {
     /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
     private func bindStage() {
         guard let st = swapper.stage else { return }
+        // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
+        st.onPreTap = { [weak st] p in
+            guard let st, let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
+                  let name = ShellStationTap.at(p, data: d, stage: st) else { return false }
+            Fx.shared.tick(0.4)
+            shell.station = name
+            return true
+        }
         st.onChoose = { key in
             Task { @MainActor in
                 guard runsData != nil else { return }
