@@ -21,7 +21,17 @@ struct TripCardValues: Equatable {
     var days: Int, descents: Int, dropM: Double, km: Double
 }
 
+/// The painted-mountain windows of the list: one picture for all the cards (never two decoded together), a window per day,
+/// the speed strip per day, and the example day's window. Loaded in the background; without it the cards show a plain tint.
+struct MyDaysWindows: @unchecked Sendable {
+    var mountain: PaintedMountain?
+    var wins: [Int64: WinData] = [:]
+    var strips: [Int64: [Int]] = [:]
+    var sample: WinData?
+}
+
 struct MyDaysList: View {
+    var windows = MyDaysWindows()
     let trip: TripCardValues?
     let days: [DayCardValues]
     let recordsCount: Int
@@ -37,7 +47,7 @@ struct MyDaysList: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 if days.isEmpty { emptyState } else {
-                    if let trip { TripCard(t: trip) }
+                    if let trip { TripCard(t: trip, bars: MyDaysRules.bars(days.reversed().map(\.dropM))) }
                     if recordsCount > 0 {
                         Button(action: onRecords) {
                             HStack {
@@ -49,7 +59,7 @@ struct MyDaysList: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    ForEach(days) { d in DayCard(d: d) { onDay(d.start) } }
+                    ForEach(days) { d in DayCard(d: d, windows: windows) { onDay(d.start) } }
                 }
                 sample
             }
@@ -59,6 +69,16 @@ struct MyDaysList: View {
 
     private var emptyState: some View {
         VStack(spacing: 14) {
+            Button(action: onSample) {
+                MountainWindow(mountain: windows.mountain, win: windows.sample, night: ski.colors.dark, line: 3.6)
+                    .frame(maxWidth: .infinity).frame(height: 300)
+                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(alignment: .topLeading) {
+                        GudiText(S.appDaySample, 12, 700).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
+                            .background(Color(rgb: 0x080E1C).opacity(0.62), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).padding(12)
+                    }
+            }
+            .buttonStyle(.plain).accessibilityLabel(S.appEmptySampleA11y)
             GudiText(S.appMdEmpty, 20, 700).foregroundStyle(ski.colors.ink).multilineTextAlignment(.center)
             Button(action: onRecord) {
                 GudiText(S.appMdRecord, 16, 700).foregroundStyle(ski.colors.snow)
@@ -73,15 +93,19 @@ struct MyDaysList: View {
     /// The example day: last, dimmed, and says it is not counted.
     private var sample: some View {
         Button(action: onSample) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack {
-                    GudiText(S.appEmptySampleTitle, 16, 700).foregroundStyle(ski.colors.ink)
-                    Spacer(minLength: 8)
-                    GudiText(S.appDaySample, 12, 700).foregroundStyle(ski.colors.accent)
+            HStack(spacing: 12) {
+                MountainWindow(mountain: windows.mountain, win: windows.sample, night: ski.colors.dark, line: 2.4)
+                    .frame(width: 72, height: 72).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack {
+                        GudiText(S.appEmptySampleTitle, 16, 700).foregroundStyle(ski.colors.ink)
+                        Spacer(minLength: 8)
+                        GudiText(S.appDaySample, 12, 700).foregroundStyle(ski.colors.accent)
+                    }
+                    GudiText(S.appMdSampleNote, 13).foregroundStyle(ski.colors.muted)
                 }
-                GudiText(S.appMdSampleNote, 13).foregroundStyle(ski.colors.muted)
             }
-            .padding(14).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .padding(10).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
             .background(ski.colors.paper.opacity(0.5), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
             .opacity(0.8)
         }
@@ -91,6 +115,8 @@ struct MyDaysList: View {
 
 private struct TripCard: View {
     let t: TripCardValues
+    /// One column per day, oldest first; the newest bold (MY1).
+    var bars: [Float] = []
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
     var body: some View {
@@ -109,6 +135,16 @@ private struct TripCard: View {
             } else {
                 HStack(alignment: .top, spacing: 8) { ForEach(0..<4, id: \.self) { cell(cells[$0]) } }
             }
+            if !bars.isEmpty {
+                HStack(alignment: .bottom, spacing: 4) {
+                    ForEach(0..<bars.count, id: \.self) { i in
+                        UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
+                            .fill(i == bars.count - 1 ? c.accent : c.accent.opacity(0.38))
+                            .frame(maxWidth: .infinity).frame(height: 56 * CGFloat(bars[i]))
+                    }
+                }
+                .frame(height: 56, alignment: .bottom).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
+            }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(c.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -126,30 +162,48 @@ private struct TripCard: View {
 
 private struct DayCard: View {
     let d: DayCardValues
+    let windows: MyDaysWindows
     let action: () -> Void
     @Environment(\.ski) private var ski
+    @Environment(\.dynamicTypeSize) private var dts
     var body: some View {
         let c = ski.colors
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 8) {
+            let win = MountainWindow(mountain: windows.mountain, win: windows.wins[d.start], night: c.dark, line: 2.6)
+            let info = VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
-                    GudiText(d.dateText, 17, 700).foregroundStyle(c.ink)
+                    GudiText(d.dateText, 16, 700).foregroundStyle(c.ink)
                     Spacer(minLength: 8)
                     switch d.tag {
-                    case .record: GudiText(S.appRecordsNew, 12, 700).foregroundStyle(c.accent)
-                    case .cut: GudiText(S.appDaysCut, 12, 700).foregroundStyle(c.red)
+                    case .record: GudiText(S.appMdRtSpeed, 11.5, 700).foregroundStyle(c.accent)
+                    case .cut: GudiText(S.appDaysCut, 11.5, 700).foregroundStyle(c.red)
                     case .none: EmptyView()
                     }
                 }
-                GudiText(d.hoursText, 13).foregroundStyle(c.muted).environment(\.layoutDirection, .leftToRight)
+                GudiText(d.hoursText, 12.5).foregroundStyle(c.muted).environment(\.layoutDirection, .leftToRight)
                 HStack(alignment: .top, spacing: 8) {
                     mini(String(d.descents), S.appRecRuns)
                     mini(DayRec.LiveNumbers.metres(d.dropM), S.appRecMDown)
                     mini(DayRec.LiveNumbers.maxKmh(d.maxKmh), S.appRecKmhMax)
                 }
+                if let st = windows.strips[d.start], !st.isEmpty { SpeedStrip(bands: st, night: c.dark).frame(height: 6) }
             }
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .background(c.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            Group {
+                if dts.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 10) {
+                        win.frame(maxWidth: .infinity).frame(height: 160).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        info
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        win.frame(width: 104, height: 104).clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        info.frame(maxWidth: .infinity, alignment: .leading)
+                        Image(systemName: "chevron.forward").foregroundStyle(c.muted)
+                    }
+                }
+            }
+            .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+            .background(c.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -159,10 +213,28 @@ private struct DayCard: View {
 
     private func mini(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            GudiNumber(v, 22).foregroundStyle(ski.colors.ink)
+            GudiNumber(v, 20).foregroundStyle(ski.colors.ink)
             GudiText(l, 11).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// One strip over a day's descents only (no lifts): each cell in the speed light of its band, left to right.
+struct SpeedStrip: View {
+    let bands: [Int]
+    let night: Bool
+    var body: some View {
+        Canvas { ctx, size in
+            let ramp = night ? DayPaint.night : DayPaint.day
+            let cells = MyDaysRules.cells(bands, 48)
+            guard !cells.isEmpty else { return }
+            let w = size.width / CGFloat(cells.count)
+            for i in cells.indices {
+                ctx.fill(Path(CGRect(x: CGFloat(i) * w, y: 0, width: w + 1, height: size.height)), with: .color(Color(rgb: ramp[min(max(cells[i], 0), ramp.count - 1)])))
+            }
+        }
+        .clipShape(Capsule()).environment(\.layoutDirection, .leftToRight).accessibilityHidden(true)
     }
 }
 
@@ -205,10 +277,11 @@ struct MyDaysScreen: View {
     @State private var trip: TripCardValues?
     @State private var records: [DayRecord] = []
     @State private var showRecords = false
+    @State private var windows = MyDaysWindows()
 
     var body: some View {
         Screen(title: S.appDaysTitle) {
-            MyDaysList(trip: trip, days: cards, recordsCount: records.count,
+            MyDaysList(windows: windows, trip: trip, days: cards, recordsCount: records.count,
                        onDay: { model.go(.day($0)) }, onSample: { model.go(.daySample) },
                        onRecords: { showRecords = true }, onRecord: { model.go(.record) })
                 .foregroundStyle(ski.colors.ink)
@@ -223,17 +296,39 @@ struct MyDaysScreen: View {
         Task {
             var out: [DayCardValues] = []
             var sums: [(descents: Int, dropM: Double, skiM: Double)] = []
+            var jobs: [(start: Int64, url: URL, segs: [DayRec.Segment])] = []
             for e in entries.reversed() {
                 guard let r = await DayEngine.shared.final(e, dir: DayRecorder.folder), let s = r.stats else { continue }
                 guard DayListRules.listed(descents: s.descents, dropM: s.dropM) else { continue }
                 out.append(DayCardValues(start: e.start, dateText: Self.date(e.start), hoursText: Self.hours(e.start, r),
                                          descents: s.descents, dropM: s.dropM, maxKmh: s.maxKmh, tag: .none))
                 sums.append((s.descents, s.dropM, s.skiDistM))
+                jobs.append((e.start, e.url, r.segments))
             }
             cards = out
             let t = MyDaysRules.sum(sums)
             trip = out.isEmpty ? nil : TripCardValues(days: t.days, descents: t.descents, dropM: t.dropM, km: t.km)
+            await loadWindows(jobs)
         }
+    }
+
+    /// One picture for every card, then a window per day; the example day's window too. A day that cannot be read keeps a plain tint.
+    private func loadWindows(_ jobs: [(start: Int64, url: URL, segs: [DayRec.Segment])]) async {
+        let night = ski.colors.dark, terrain = model.terrainURL
+        let m = await PaintedMountain.load(night: night, terrainURL: terrain)
+        var w = MyDaysWindows(mountain: m)
+        for j in jobs {
+            let url = j.url, segs = j.segs
+            let day = await Task.detached { WinData.paint(journal: url, segments: segs) }.value
+            if let m { w.wins[j.start] = WinData.make(m, day: day) }
+            w.strips[j.start] = MyDaysRules.strip(day.lines.map { MyDaysRules.Line(band: $0.band, t: $0.t) })
+        }
+        if let m, let se = SampleDay.entry(), let sr = await DayEngine.shared.final(se, dir: SampleDay.folder) {
+            let url = se.url, segs = sr.segments
+            let day = await Task.detached { WinData.paint(journal: url, segments: segs) }.value
+            w.sample = WinData.make(m, day: day)
+        }
+        windows = w
     }
 
     private static func date(_ ms: Int64) -> String {
