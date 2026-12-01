@@ -1169,6 +1169,24 @@ rd_live_back() { mark; qa "--es qa.redesign unpick"; waitlog "redesign live unpi
 # the redesign's parts (each in a job of its own, about 15 minutes): the frame helpers, and a part's way into the live
 # model as the first part leaves it (the app opened on the painted mountain, the live model drawn, the season off)
 rd_drawn() { seen "redesign live drawn" 25 || true; sleep 4; }
+# release 2 shots for the design reviewer (1.12.2026, test-only): the shelf with the sun chip chosen (at noon, so the sun answers)
+rd_shelf_sun() { # rd_shelf_sun <shot name>
+  mark; qa "--es qa.status fresh --es qa.redesign hour:12"; waitlog "redesign live hour" 10
+  mark; qa "--es qa.redesign shelf"
+  if waitlog "redesign shelf open" 15; then
+    waitlog "redesign shelf center" 10 || true; mark; qa "--es qa.redesign shelf:sort:sun"
+    if waitlog "redesign shelf sort sun" 10; then rd_settled; shot "$1"; else fail "redesign: the sun chip did not answer ($1)"; fi
+    mark; qa "--es qa.redesign shelf:off"; sleep 1
+  else fail "redesign: the shelf did not open for the sun shot ($1)"; fi
+  mark; qa "--es qa.redesign hour:off --es qa.status none"; sleep 1
+}
+rd_cold_open() { # the app from cold on the live mountain
+  adb shell am force-stop "$PKG"; sleep 1; mark
+  adb shell "am start -W -n $ACT --es qa.tab home --es qa.mode day --es qa.redesign open" > /dev/null
+  waitlog "redesign ready" 75 || return 1
+  mark; qa "--es qa.redesign live"; waitlog "redesign live open" 15; waitlog "redesign live drawn" 60; rd_settled
+}
+
 rd_settled() { seen "redesign live drawn" 6 || true; sleep 2; }
 # each area of the redesign once, for the reviewer's pass (large text, night): open, settle, shoot, close; a miss is no failure
 rd_areas() { # rd_areas <prefix>
@@ -1870,6 +1888,18 @@ m=ImageStat.Stat(d).mean; print('mean difference %.2f of 255, %.1f%% of pixels o
   mark; qa "--es qa.redesign lens:slope"; waitlog "redesign lens slope" 20 && { rd_settled; shot redesign-lens-slope; } || fail "redesign: the slope lens did not draw"
   mark; qa "--es qa.redesign lens:snow"; waitlog "redesign lens snow" 20 && { rd_settled; shot redesign-lens-snow; } || fail "redesign: the snow lens did not answer"
   mark; qa "--es qa.redesign lens:off --es qa.status none"; sleep 1
+  # release 2 (1.12.2026): the sun chip chosen, in Hebrew and in English, and the run's full sheet with its video rows
+  rd_shelf_sun redesign-shelf-sun-he
+  adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
+  if rd_cold_open; then rd_shelf_sun redesign-shelf-sun-en; else fail "redesign: the English mountain did not open"; fi
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
+  if rd_cold_open; then
+    mark; qa "--es qa.weather fresh --es qa.redesign 'pick:Tatra 2'"; waitlog "redesign live framed Tatra 2" 20
+    mark; qa "--es qa.redesign run:full"
+    if waitlog "redesign run full Tatra 2" 15; then
+      sleep 2; rd_settled; drag $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 500; sleep 1.5; shot redesign-run-videos
+    else fail "redesign: the run's full sheet did not open for the video rows shot"; fi
+  else fail "redesign: the mountain did not open for the video rows shot"; fi
 }
 
 redesign3() {
@@ -2633,6 +2663,16 @@ bigtext() {
   # joining a group by code
   qa "--es qa.group invited --es qa.tab join"; sleep 2; shot big-group-code
   qa "--es qa.mode night --es qa.tab home"; sleep 2; shot big-home-night
+  # release 2 (1.12.2026): the shelf on a phone in the largest text (Hebrew), by difficulty and with the sun chip chosen
+  if rd_cold_open; then
+    mark; qa "--es qa.redesign shelf"
+    if waitlog "redesign shelf open" 15; then
+      waitlog "redesign shelf center" 10 || true; rd_settled; shot big-shelf-phone
+      mark; qa "--es qa.status fresh --es qa.redesign hour:12"; waitlog "redesign live hour" 10
+      mark; qa "--es qa.redesign shelf:sort:sun"; waitlog "redesign shelf sort sun" 10 && { rd_settled; shot big-shelf-phone-sun; }
+      mark; qa "--es qa.redesign shelf:off"; sleep 1; qa "--es qa.redesign hour:off --es qa.status none"; sleep 1
+    else fail "big text: the shelf did not open"; fi
+  else fail "big text: the mountain did not open"; fi
   adb shell settings put system font_scale 1.0; sleep 2
   # part 8 (W05): a tablet, by the emulator's window (800 dp wide): the mountain, a sheet as the side panel, turned
   # with the sheet open (its state kept), and a phone that turns and stays upright. The architect's condition 5 asks
