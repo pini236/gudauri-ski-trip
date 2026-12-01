@@ -34,6 +34,9 @@ struct ShellView: View {
     /// My groups as last read (nil while loading: the tile never says "none" before the answer, A-107).
     @State private var groups: [GroupSummary]?
     @State private var runSpot: CGRect?
+    /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
+    @State private var runsData: RunsData?
+    @State private var videos: [Video] = []
     @Environment(\.openURL) private var openURL
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
@@ -64,8 +67,8 @@ struct ShellView: View {
             VStack(spacing: 0) {
                 HStack(alignment: .top, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
-                                onLifts: { model.statusSheet = true; model.go(.map()) }, onWeather: { model.go(.map()) })
-                    MeButton(signedIn: false) { model.go(.about) }.hintTarget("me")
+                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { model.statusSheet = true; model.go(.map()) } }, onWeather: { model.go(.map()) })
+                    MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
                 if let far = shell.far {
@@ -95,28 +98,36 @@ struct ShellView: View {
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
+            if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
+                ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage)
+                    .padding(.horizontal, 8).padding(.bottom, 8)
+                    .accessibilitySortPriority(3)
+            }
             if !shell.menuOpen {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
                           kobiBack: swapper.kind == .picture && onKobi, onKobiBack: { Fx.shared.tick(0.3); swapper.stage?.backToFront() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                    .padding(.trailing, 12).padding(.bottom, dockHeight + 12)
+                    .padding(.trailing, 12).padding(.bottom, (runLayerUp ? 0 : dockHeight) + 12)
+                    .opacity(runLayerUp ? 0 : 1).allowsHitTesting(!runLayerUp)
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
+                if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: { model.go(.map()) }, onRecord: { model.go(.record) })
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) })
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
                     .transition(.opacity)
                     .accessibilitySortPriority(3)
+                }
             }
 
             // first-run hints, once, when the mountain is quiet
             HintOverlay(key: HintRules.mountainKey, steps: HintRules.mountain, frames: runSpot.map { frames.merging(["run": $0]) { $1 } } ?? frames,
                         ready: hintsAllowed && HintRules.ready(drawn: drawn, quietView: swapper.stage != nil && !away,
-                                                               sheetOpen: shell.menuOpen || langSheet, recording: isRecording, fromLink: false),
+                                                               sheetOpen: shell.menuOpen || langSheet || shell.sheet != nil || runLayerUp, recording: isRecording, fromLink: false),
                         again: shell.again)
                 .accessibilitySortPriority(6)
         }
@@ -125,8 +136,8 @@ struct ShellView: View {
         .onPreferenceChange(HintFramesKey.self) { frames = $0 }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $shell.menuOpen) {
-            MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; model.go(.trip) }, onTile: tile,
-                      onAccount: { shell.menuOpen = false; model.go(.groups(.account)) },
+            MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
+                      onAccount: { shell.menuOpen = false; shell.sheet = .me },
                       onSettings: { shell.menuOpen = false; model.go(.about) },
                       onLang: { langSheet = true })
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
@@ -135,6 +146,12 @@ struct ShellView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(g.surf)
                 .presentationBackgroundInteraction(.disabled)
+                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+        }
+        .sheet(item: $shell.sheet) { sh in
+            ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
+                .environment(\.dynamicTypeSize, dts)
+                .environment(model)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
         .onChange(of: where_?.state) { _, st in
@@ -155,6 +172,8 @@ struct ShellView: View {
             await swapper.show(shows, reducedMotion: reduceMotion)
         }
         .task(id: stageReady) { if stageReady { await pollStage() } }
+        .onChange(of: swapper.kind) { _, _ in bindStage() }
+        .onChange(of: runsData != nil) { _, _ in bindStage() }
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         .task { await load() }
         .task { await qaStart() }
@@ -204,6 +223,7 @@ struct ShellView: View {
         var leftAt: Date?
         while !Task.isCancelled {
             if let st = swapper.stage {
+                if st.onChoose == nil { bindStage() }
                 let a = st.awayFromHome()
                 if a != away { away = a }
                 if a { let n = st.northDeg(); if abs(n - north) > 0.5 { north = n } }
@@ -220,13 +240,30 @@ struct ShellView: View {
         }
     }
 
+    /// Something of the runs part is up (the shelf, a run's card, a station): the dock and the button column give way.
+    private var runLayerUp: Bool { runsData != nil && (shell.run != nil || shell.shelf || shell.station != nil) }
+
+    private func openShelf() { Fx.shared.tick(0.3); shell.run = nil; shell.station = nil; shell.shelf = true }
+
+    /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
+    private func bindStage() {
+        guard let st = swapper.stage else { return }
+        st.onChoose = { key in
+            Task { @MainActor in
+                guard runsData != nil else { return }
+                if let key { shell.shelf = false; shell.station = nil; shell.run = key } else if shell.run != nil { shell.run = nil; shell.runFull = false }
+            }
+        }
+    }
+
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }
 
     private func tile(_ t: MenuSheet.Tile) {
         shell.menuOpen = false
         switch t {
-        case .skipass: model.go(.skipass)
-        case .group: model.go(.group)
+        case .skipass: shell.sheet = .skipass
+        case .group:
+            if let first = groups?.first { shell.sheet = .group(first.id) } else { shell.sheet = .gate }
         case .games: model.go(.games)
         case .days: model.go(.days)
         case .lifts: model.statusSheet = true; model.go(.map())
@@ -301,7 +338,8 @@ struct ShellView: View {
     private func load() async {
         if where_ == nil, let runs = model.runs, let url = model.terrainURL {
             let t = await Task.detached { (try? Data(contentsOf: url)).flatMap { try? Terrain.parse($0) } }.value
-            if let t { where_ = WhereAmI(runs: runs, terrain: t) }
+            if let t { where_ = WhereAmI(runs: runs, terrain: t); runsData = RunsData(runs: runs, terrain: t) }
+            if let u = Bundle.main.url(forResource: "videos-seed", withExtension: "json", subdirectory: "Data"), let d = try? Data(contentsOf: u) { videos = Video.parse(d) }
         }
         guard !stageReady, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
               let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
@@ -347,6 +385,15 @@ struct ShellView: View {
             for _ in 0..<100 where swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             if let p = swapper.picture { p.pinch(1.6, at: CGPoint(x: screen.width / 2, y: screen.height / 2)); p.endPinch() }
         case "temp": shell.temp = "kobi"
+        case "shelf": for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.shelf = true
+        case "run":
+            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.run = runsData?.shelfRuns.first?.key
+        case "me": shell.sheet = .me
+        case "gate": shell.sheet = .gate
+        case "skipass": shell.sheet = .skipass
+        case "season": shell.sheet = .season
+        case "trip": shell.sheet = .trip
         default: break
         }
         #endif

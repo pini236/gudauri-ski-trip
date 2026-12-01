@@ -12,6 +12,13 @@ final class ShellState {
     /// A moment of the live model ("live for a moment", Z05): why it is up (`kobi`, `food`, `film`), nil when the user's own choice
     /// decides. The entry views of later parts (the run card's film, the food map) set it and clear it when the moment ends.
     var temp: String?
+    /// One sheet at a time over the mountain (the menu is `menuOpen`; it closes before any of these opens).
+    var sheet: ShellSheet?
+    /// The floating layers of the runs part (I4): the shelf, a chosen run's card, a station's low sheet. Only one is up.
+    var shelf = false
+    var run: String?
+    var runFull = false
+    var station: String?
     /// Bumped by Settings' "show the hints again".
     var again = 0
 
@@ -29,3 +36,24 @@ final class ShellState {
 }
 
 extension Notification.Name { static let hintsAgain = Notification.Name("gudi.hintsAgain") }
+
+/// The sheets the shell opens from its buttons and tiles (I3 session 3): ski pass, the pre-season sheet, the trip pass, "me", the group
+/// (its page, or the gate with no group), an invitation and the invite page.
+enum ShellSheet: Hashable, Identifiable {
+    case skipass, season, trip, me, gate
+    case group(String)
+    case invite(String)
+    case invitation(String)
+    var id: String {
+        switch self {
+        case .skipass: "skipass"
+        case .season: "season"
+        case .trip: "trip"
+        case .me: "me"
+        case .gate: "gate"
+        case .group(let g): "group:" + g
+        case .invite(let g): "invite:" + g
+        case .invitation(let c): "invitation:" + c
+        }
+    }
+}

@@ -69,3 +69,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 30.11.2026 23:00: I5 merged (0.75 of 1: the place and flight sheets and the full trip form keep the old look): 8.75 units = **46%**.
 30.11.2026 23:20: I6 merged (1.5 of 2: the meetup flag on the mountain and the meeting-point steps restyle are open): 10.25 units = **54%**.
 30.11.2026 23:50: I4 merged (1.5 of 2: opening flight animation, conditions block and ride film are open): 11.75 units = **62%**.
+1.12.2026 01:30: I3c merged (the I4, I5, I6 entry views reachable in the shell: +0.25 for I4 and +0.25 for I6; RunsButton in the dock, lifts pages, meetup flag, Kobi tag still open): 12.25 units = **64%**.
