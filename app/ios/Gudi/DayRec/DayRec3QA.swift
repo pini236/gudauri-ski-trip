@@ -13,6 +13,8 @@ struct DayRec3QAScreen: View {
         case "ridge-strip": DayRidgeLoader(start: 0, sample: true, qaScrollTo: 50, onBack: {})
         case "mydays": SampleDaysList(empty: false)
         case "mydays-empty": SampleDaysList(empty: true)
+        case "warn": StopWarningOverBreak(notMovedMin: 55, leftMin: 5, onKeep: {}).background(Color.clear)
+        case "warn-last": StopWarningOverBreak(notMovedMin: 59, leftMin: 1, onKeep: {})
         case "records": SampleRecords(empty: false)
         case "records-empty": SampleRecords(empty: true)
         default: EmptyView()
