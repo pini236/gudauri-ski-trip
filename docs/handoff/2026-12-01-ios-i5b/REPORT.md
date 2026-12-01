@@ -1,6 +1,6 @@
 # iPhone I5b report (place and flight sheets, full trip form, StoreKit fallback)
 
-Branch `claude/ios-i5b`. Gate: manual `shots=trip` run FINAL_RUN green (app tests, 29 shots), on FINAL_SHA (the last commit is docs only).
+Branch `claude/ios-i5b`. Gate: manual `shots=trip` run 46563102054 green (app tests, 29 shots), on 611ed72 (the later commits are docs only).
 
 ## Built (DEBUG QA routes `trip:place`, `trip:flight`, `trip:form`; the store build is unchanged)
 - `Trip/LiveSheets.swift`: `LivePlaceSheet` (airport list, search, any three-letter code), `LiveFlightSheet`, and the form's pieces `LivePickField`, `LiveFlightField`, `LiveButton`, `LiveQuietButton`, `LiveSection`. A date reads weekday small over the date, so it never wraps at any text size.
@@ -11,5 +11,5 @@ Branch `claude/ios-i5b`. Gate: manual `shots=trip` run FINAL_RUN green (app test
 `TripFormScreen(live: true)`, `PassEditor(edit:live: true)` (its place and flight sheets are live now).
 
 ## Seen / not seen
-Looked at: place he and ru (large text), flight he, form he, ru and he at AX2. Fixed after the look: the date field wrapped with a stray dot and was cut at AX2.
+Looked at: place he and ru (large text), flight he, form he, ru and he at AX2. Fixed after the look: the date field wrapped with a stray dot and was cut at AX2; seen fixed on the final run.
 Not seen: en/ka night shots in detail, the fallback (the simulator cannot fail a store load), device, VoiceOver, reduce motion. No missing strings.
