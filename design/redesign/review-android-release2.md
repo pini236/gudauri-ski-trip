@@ -17,3 +17,15 @@ Design reviewer, 1.12.2026, read only. Candidate `main` `7554edcb` (store file 0
 - Not usable: bigtext 11 is taken mid-fade (the whole screen is veiled); the phone large-text shelf is the shot to come.
 
 Final verdict after: the sun chip header (he, en), the phone shelf at large text, the run card video rows.
+
+## Final verdict, fixed build (run 46692403049, `main` `2cca4d7f` + test-only shots, store file 0.1.1202): GO
+
+| Item | Result | Shots |
+|---|---|---|
+| A1 selected chip in view | **Fixed:** the row opens at its start with "לפי קושי" selected and visible | redesign 44, 47; bigtext 09 |
+| (b) sun header said once | **Fixed:** "בשמש עכשיו · 28" and "In the sun now · 28", the sun chip last and selected | redesign 68, 69; bigtext 10 |
+| (d) run card video rows | **Fine:** three rows, thumbnails with length, title and channel, under the conditions block | redesign 70 |
+| large-text phone shelf | **Fine:** the header wraps to two lines, chips and card readable; the sun card's caption ends in "…" (nit) | bigtext 09, 10 |
+
+- **Pre-existing, fix next (not a release-2 blocker, the same in 0.1.1141):** at large text the grown top pill overlaps a peak name ("3,174 מ׳" crosses "-8°", bigtext 09), and the lift-status line "רכבל אחד עצר ברוח" wraps past the pill's bottom (bigtext 10). Peak names should hide under the pill; the pill should fit its last line.
+- The "kobi:" line is the debug build only.
