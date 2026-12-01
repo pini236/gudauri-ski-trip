@@ -271,6 +271,12 @@ jobs:
           # after the screenshot step: this installs a second copy of the app (same id) on the same simulator
           UDID=$(cat "$RUNNER_TEMP/udid")
           xcrun simctl bootstatus "$UDID" -b > /dev/null
+          # the last screenshot leaves the app running (a film or an animation keeps the simulator busy); stop it and remove
+          # that copy, so the test host starts on a quiet simulator (three manual runs on claude/ios-filmdot hung here, 1.12.2026)
+          xcrun simctl terminate "$UDID" io.github.pini236.skiapp < /dev/null || true
+          xcrun simctl uninstall "$UDID" io.github.pini236.skiapp < /dev/null || true
+          # a progress line every 5 minutes, so a hang shows where it stands (the log is otherwise only printed at the end)
+          ( while sleep 300; do echo "--- test.log, $(date +%T)"; tail -3 "$RUNNER_TEMP/test.log" 2>/dev/null | cut -c1-200; done ) &
           cd app/ios
           # its own derived data, so the app built above (and checked by the gate) is not touched; no signing
           xcodebuild test -project Gudi.xcodeproj -scheme GudiAppTests -destination "id=$UDID" \

@@ -12,7 +12,15 @@ internal enum class ShelfSort(val id: String) {
     /** The chips that paint the mountain by a lens (the other three light runs). */
     val lens: LensKind? get() = when (this) { SUN -> LensKind.SUN; OPEN -> LensKind.OPEN; SNOW -> LensKind.SNOW; else -> null }
 
-    companion object { fun of(id: String?): ShelfSort = values().firstOrNull { it.id == id } ?: LIFT }
+    companion object {
+        fun of(id: String?): ShelfSort = values().firstOrNull { it.id == id } ?: LIFT
+
+        /** The chips the shelf shows (decision 92: no "by lift" chip; the lift order stays inside the code as a fallback). */
+        val chips: List<ShelfSort> = listOf(EASY, LONG, OPEN, SNOW, SUN)
+
+        /** The chip the shelf opens on: the saved one if it is a chip, else easy to hard (an old "lift" too). */
+        fun initial(id: String?): ShelfSort = chips.firstOrNull { it.id == id } ?: EASY
+    }
 }
 
 /**
@@ -35,6 +43,9 @@ internal data class ShelfGroup(val keys: List<String>, val lift: String? = null,
 
 internal object Shelf {
     val COLORS = listOf("green", "blue", "red", "black")
+
+    /** True when the group's own title already starts with the chip's name ("In the sun now · 15", "Open · 4"): the strip shows the group title alone. */
+    fun groupTitleLeads(g: ShelfGroup?): Boolean = g != null && (g.sun == true || g.open == true)
     private fun colorAt(c: String) = COLORS.indexOf(c).let { if (it < 0) COLORS.size else it }
     private val byColorThenName = compareBy<ShelfRun> { colorAt(it.color) }.then { a, b -> RunFacts.natural(a.title, b.title) }
 

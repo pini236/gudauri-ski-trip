@@ -189,7 +189,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // ---- the stage under the layers (the opening's handoff, 25.11.2026; the architect's Stage): the picture by default,
     // the live model by the user's choice (kept on the phone) or for a moment that needs it (the film, the Kobi side, Z05).
     // Never both: the one that leaves frees its GPU or its pictures (condition 3).
-    val view = remember { StageHost().also { v -> v.onChoose = { k -> if (!foodOpen) { chosen = k; haptics.tick(.5f); Qa.log("redesign live chosen $k") } } } }
+    val view = remember { StageHost().also { v -> v.onChoose = { k -> if (MountainPick.allowed(foodOpen, shelfOpen)) { chosen = k; haptics.tick(.5f); Qa.log("redesign live chosen $k") } else if (k != null) Qa.log("redesign pick ignored $k") } } }
     var liveBroken by remember { mutableStateOf(false) }
     val canLive = gles && !liveBroken
     // the emulator's parts were written for the live model: driven by them, it opens there unless one asks for the picture
@@ -330,6 +330,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "trip:form" -> { tripOpen = true; tripEdit = null; tripForm = true }
             c == "skipass" -> skipassOpen = true
             c == "shelf" -> { chosen = null; view.choose(null); shelfOpen = true }
+            // a mountain tap while the shelf is open, as the touch would send it (qa/run.sh)
+            c.startsWith("shelf:tap:") -> view.onChoose?.invoke(c.removePrefix("shelf:tap:"))
             c == "shelf:off" -> shelfOpen = false
             c == "station:off" -> fromSt = null
             c == "lens:off" -> { lens = null }
@@ -866,7 +868,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             Box(Modifier.fillMaxSize()) {
                 // the button hides only while its travelling copy is drawn (the panel's place known), so there is never a frame with neither
                 val runsHidden = runsFlight.p.value > 0.001f && runsFlight.panel != null
-                Dock(night, haptics, onVillage = { menuOpen = true; Qa.log("redesign dock menu") }, onFind = { shelfOpen = true; Qa.log("redesign dock find") },
+                Dock(night, haptics, onVillage = { menuOpen = true; Qa.log("redesign dock menu") }, onFind = { chosen = null; view.choose(null); shelfOpen = true; Qa.log("redesign dock find") },
                     onRecord = around?.onRecord?.let { r -> { Qa.log("redesign dock record"); r() } }, runs = runsFace, flight = runsFlight, runsHidden = runsHidden)
             }
         }

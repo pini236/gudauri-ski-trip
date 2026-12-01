@@ -107,6 +107,8 @@ struct ShellFilmDot: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // the stage fills the screen under the safe areas, so the screen point it gives is from the screen's top left
+        .ignoresSafeArea()
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

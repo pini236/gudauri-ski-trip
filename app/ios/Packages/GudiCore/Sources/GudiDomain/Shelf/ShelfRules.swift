@@ -19,7 +19,7 @@ public enum ShelfSort: String, Sendable, CaseIterable {
     public static func of(_ id: String?) -> ShelfSort { id.flatMap { ShelfSort(rawValue: $0) } ?? .lift }
 
     /// The visible chips in order (decision 92: no "by lift" chip; the `lift` case stays for the grouping rule).
-    public static let chips: [ShelfSort] = [.easy, .long, .sun, .open, .snow]
+    public static let chips: [ShelfSort] = [.easy, .long, .open, .snow, .sun]
 
     /// The first-open choice from a saved id: it must be a visible chip, else by difficulty.
     public static func initial(_ id: String?) -> ShelfSort {
