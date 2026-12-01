@@ -1350,6 +1350,8 @@ redesign() {
     mark; qa "--es qa.redesign shelf:sort:easy"; waitlog "redesign shelf sort easy" 10 || fail "redesign: the shelf's order did not change"
     rd_settled; shot redesign-shelf-easy
     mark; qa "--es qa.redesign shelf:next"; waitlog "redesign shelf center" 10 || fail "redesign: the next card did not come to the middle"; rd_settled; shot redesign-shelf-next
+    # a tap on the mountain behind the open shelf picks nothing: no run card under the shelf (1.12.2026)
+    mark; qa "--es qa.redesign 'shelf:tap:Tatra 2'"; waitlog "redesign pick ignored" 10 || fail "redesign: a mountain tap while the shelf is open was not ignored"; rd_settled; shot redesign-shelf-tap
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')
@@ -1775,6 +1777,8 @@ redesign() {
     mark; qa "--es qa.redesign shelf:sort:easy"; waitlog "redesign shelf sort easy" 10 || fail "redesign: the shelf's order did not change"
     rd_settled; shot redesign-shelf-easy
     mark; qa "--es qa.redesign shelf:next"; waitlog "redesign shelf center" 10 || fail "redesign: the next card did not come to the middle"; rd_settled; shot redesign-shelf-next
+    # a tap on the mountain behind the open shelf picks nothing: no run card under the shelf (1.12.2026)
+    mark; qa "--es qa.redesign 'shelf:tap:Tatra 2'"; waitlog "redesign pick ignored" 10 || fail "redesign: a mountain tap while the shelf is open was not ignored"; rd_settled; shot redesign-shelf-tap
     mark; qa "--es qa.redesign shelf:sort:lift"; sleep 1
     # back (the system's, as Pini's swipe on 0.1.867) returns to the view before the shelf, the names on their places
     from=$(logline "redesign layer from" | sed 's/.*layer from //')

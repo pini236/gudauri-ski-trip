@@ -43,7 +43,7 @@ internal fun RunProfile(facts: RunFacts, slope: List<Color>, k: SheetInk, paper:
     val ticks = remember(facts) { RunCardRules.ticks(facts.length) }
     val measurer = rememberTextMeasurer()
     val deg = if (pin >= 0) Math.round(pts[pin].a) else 0
-    val desc = "${facts.top} – ${facts.bot}, $deg°"
+    val desc = androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_run_profile_a11y, facts.top.toString(), facts.bot.toString(), deg.toString())
     Column(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = desc }) {
         Canvas(Modifier.fillMaxWidth().height(104.dp)) {
             if (pts.size < 2 || slope.size < 4) return@Canvas

@@ -242,7 +242,7 @@ private fun RunsRim(k: SheetInk, radius: Float) {
 @Composable
 internal fun RunsButton(k: SheetInk, face: RunsFace, hidden: Boolean, flight: RunsFlight, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val word = stringResource(R.string.resort_pass_runs)
+    val word = stringResource(R.string.app_runs_button)
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val press by animateFloatAsState(if (pressed) 1f else 0f, tween(90), label = "runs-press")
