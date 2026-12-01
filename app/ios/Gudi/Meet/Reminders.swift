@@ -23,6 +23,11 @@ enum Reminders {
         UserDefaults.standard.set(Array(o).sorted(), forKey: offKey)
     }
 
+    /// The ids of the meetups that would remind now (on, and still ahead): the shell's question is asked for one of them.
+    static func dueIds(_ items: [MeetReminders.Item], now: Date = Date()) -> [String] {
+        MeetReminders.due(items, off: off, now: Int64(now.timeIntervalSince1970 * 1000)).map(\.id)
+    }
+
     private static var off: Set<String> { Set(UserDefaults.standard.stringArray(forKey: offKey) ?? []) }
 
     /// Schedules the reminders of these meetups (the ones turned on and still ahead), and takes away the ones that are
@@ -47,6 +52,8 @@ enum Reminders {
             center.removePendingNotificationRequests(withIdentifiers: stale)
             guard !made.isEmpty else { return }
             if await center.notificationSettings().authorizationStatus == .notDetermined {
+                // the shell asks with its own sheet first (U01), then the phone's question; nothing is scheduled until it is answered
+                if ShellFlag.on { return }
                 guard !UserDefaults.standard.bool(forKey: askedKey) else { return }
                 UserDefaults.standard.set(true, forKey: askedKey)
                 _ = try? await center.requestAuthorization(options: [.alert, .sound])

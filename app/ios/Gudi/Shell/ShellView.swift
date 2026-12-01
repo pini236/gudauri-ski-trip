@@ -33,6 +33,8 @@ struct ShellView: View {
     @State private var where_: WhereAmI?
     /// My groups as last read (nil while loading: the tile never says "none" before the answer, A-107).
     @State private var groups: [GroupSummary]?
+    /// The meetup the reminders' question is asked for (U01), then the phone's own question.
+    @State private var askMeetup: String?
     @State private var runSpot: CGRect?
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
@@ -164,6 +166,12 @@ struct ShellView: View {
         .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
         }
+        .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
+            NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
+        }
+        .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
+        .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
         .onChange(of: shell.menuOpen) { _, open in if open { Task { groups = await GroupService.shared.myGroups().byStart() } } }
         .onChange(of: drawn) { _, d in if d { runSpot = hintRunSpot() } }
@@ -254,6 +262,19 @@ struct ShellView: View {
                 if let key { shell.shelf = false; shell.station = nil; shell.run = key } else if shell.run != nil { shell.run = nil; shell.runFull = false }
             }
         }
+    }
+
+    /// Back on the mountain with a meetup that would remind and the phone not asked yet: our question comes first.
+    private func checkAsk() async {
+        guard shell.sheet == nil, model.path.isEmpty, askMeetup == nil else { return }
+        askMeetup = await ReminderPermission.next(meetups: GroupService.shared.dueReminderIds())
+    }
+
+    private func answerAsk(go: Bool) {
+        if let id = askMeetup { ReminderPermission.markOffered(id) }
+        askMeetup = nil
+        guard go else { return }
+        Task { await ReminderPermission.ask(); GroupService.shared.remindersChanged() }
     }
 
     private func openMenu() { Fx.shared.tick(0.3); shell.menuOpen = true }

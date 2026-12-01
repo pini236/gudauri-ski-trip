@@ -20,6 +20,8 @@ struct ShellSheetContent: View {
             .presentationDetents(detents)
             .presentationDragIndicator(.visible)
             .presentationBackground(g.surf)
+            // a place pushed on the navigation (a meetup's card, the meeting point) closes the sheet over it
+            .onChange(of: model.path.count) { old, new in if new > old { shell.sheet = nil } }
     }
 
     private var detents: Set<PresentationDetent> {
