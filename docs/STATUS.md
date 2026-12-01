@@ -312,6 +312,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **Manager: batch 2 fixes manual run 46549270463 (`shots=runs,trip,people`, `e44e327`) is green; the builder is reading the shots before the merge.** Android film memory builder waits for run 46549353524 (second mem table).
 - 1.12.2026: **iOS I3 session 3 (Sonnet): the I4, I5 and I6 screens wired into the shell behind the DEBUG `ShellFlag`: the dock runs button opens the shelf, a chosen run opens the run card, ski pass, pre-season pill, trip pass, "me", group sheet or gate (no group), invitation and invite sheets (one at a time), weather icon in the pill; merged to `main`.**
   Gate: manual `shots=shell,runs,trip,people` run 46541997428 green on `e8f6123`, and `shots=shell` run 46549342821 green on `c58b952` (the last shell commit; the report commit is docs only). Not done: `RunsButton` in the dock (hero picture not wired), station tap and the meetup flag need picture-stage calls, Kobi tag, rotate hint, lifts pages, "+ meetup" pill, `ReminderPermission` wiring, ru/ka `...` nit; no device, VoiceOver or 30 fps check. Report `docs/handoff/2026-11-30-ios-i3c/REPORT.md`.
 - 1.12.2026: **Manager: iPhone I3c merged to `main`; iPhone implementation 12.25 of 19 units = 64%** (I4 and I6 credited +0.25 each for being reachable in the shell). Left: batch 2 fixes (building), I5b, I8, I9, I10, I11, I7, and the I3c leftovers.
