@@ -16,7 +16,8 @@ struct TopPillView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Button(action: onLifts) { liftsPart }
+            // the lifts part takes the free width (Android `weight(1f)`): the ring at the start edge, the weather at the end edge
+            Button(action: onLifts) { liftsPart.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()) }
                 .buttonStyle(.plain)
                 .accessibilityLabel(liftsLabel)
             if let w = weather {
@@ -26,7 +27,7 @@ struct TopPillView: View {
                     .accessibilityLabel(S.appTpSrWeather(temp: "\(w.temp)°"))
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 4)
+        .padding(.horizontal, 6).padding(.vertical, 4)
         .frame(minHeight: 52)
         .frame(maxWidth: .infinity)
         .glassSurface(radius: 26)

@@ -17,7 +17,7 @@ struct RunsQAScreen: View {
     init(arg: String) {
         self.arg = arg
         let p = arg.split(separator: ":", maxSplits: 1).map(String.init)
-        if p.first == "shelf" { UserDefaults.standard.set(p.count > 1 ? p[1] : "easy", forKey: "shelf_sort") }
+        if p.first == "shelf" { UserDefaults.standard.set(p.count > 1 ? (p[1] == "closed" ? "open" : p[1]) : "easy", forKey: "shelf_sort") }
     }
     /// The packaged videos file, as the map's model reads it (the card gets the whole list and picks its run's by key).
     private static let seedVideos: [Video] = {
@@ -59,7 +59,7 @@ struct RunsQAScreen: View {
                                  runs: lift.map { d.fromStation(topOf: [$0.name]) } ?? []).padding(.bottom, 40)
                 default:
                     RunShelfView(data: d, sunShares: d.shelfRuns.reduce(into: [:]) { $0[$1.key] = Double(abs($1.key.hashValue % 100)) / 100 },
-                                 runOpen: { k in k.hashValue % 5 == 0 ? nil : (k.hashValue % 3 != 0) },
+                                 runOpen: { k in more == "closed" ? false : (k.hashValue % 5 == 0 ? nil : (k.hashValue % 3 != 0)) },
                                  snowCm: { k in Double(abs(k.hashValue % 14)) })
                 }
             }

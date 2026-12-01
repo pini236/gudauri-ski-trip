@@ -161,8 +161,35 @@ final class PictureStageModel: MountainStage {
     /// The free view: pan and pinch.
     var place: PicturePlace {
         guard size.width > 0, size.height > 0 else { return PicturePlace(k: 1, x: 0, y: 0) }
+        return StageGeo.raised(freePlace, pictureH: pictureH, w: size.width, h: size.height, raise: raise)
+    }
+    /// The view before the raise: what the centre, the pan and the framing are held against.
+    private var freePlace: PicturePlace {
+        guard size.width > 0, size.height > 0 else { return PicturePlace(k: 1, x: 0, y: 0) }
         return StageGeo.free(w: size.width, h: size.height, pictureW: pictureW, pictureH: pictureH, z: z, cx: cx, cy: cy)
     }
+    /// How far a sheet has lifted the mountain (A-176: the shelf and the station raise it 120 points, 300 ms); the picture scales up
+    /// about the top centre just enough to keep its bottom edge, then rises.
+    private(set) var raise = 0.0
+    private var raiseTask: Task<Void, Never>?
+    func setShift(_ px: Double) {
+        let target = max(px, 0)
+        guard target != raiseTo else { return }
+        raiseTo = target
+        raiseTask?.cancel()
+        if reduceMotion || size.width == 0 { raise = target; return }
+        let from = raise
+        raiseTask = Task { @MainActor [weak self] in
+            let steps = 10
+            for i in 1...steps {
+                try? await Task.sleep(nanoseconds: 30_000_000)
+                if Task.isCancelled { return }
+                let t = Double(i) / Double(steps), e = t * t * (3 - 2 * t)
+                self?.raise = from + (target - from) * e
+            }
+        }
+    }
+    private var raiseTo = 0.0
     private var fit: Double { StageGeo.fit(w: size.width, h: size.height, pictureW: pictureW, pictureH: pictureH) }
     private var isNear: Bool { chosen.map { nearKeys.contains($0) } == true && marksNear != nil && nearData != nil }
 
@@ -284,7 +311,7 @@ final class PictureStageModel: MountainStage {
         let k = place.k
         cx -= Double(t.width - lastPan.width) / k; cy -= Double(t.height - lastPan.height) / k
         lastPan = t
-        let c = StageGeo.centre(w: size.width, h: size.height, place); cx = c.x; cy = c.y
+        let c = StageGeo.centre(w: size.width, h: size.height, freePlace); cx = c.x; cy = c.y
         wake?()
     }
     func endPan() { lastPan = .zero }
@@ -294,8 +321,8 @@ final class PictureStageModel: MountainStage {
         let before = place.back(Double(anchor.x), Double(anchor.y))
         z = min(max(z * step, 1), StageGeo.zoomMax)
         let k = fit * z
-        cx = before.x - (Double(anchor.x) - size.width / 2) / k; cy = before.y - (Double(anchor.y) - size.height / 2) / k
-        let c = StageGeo.centre(w: size.width, h: size.height, place); cx = c.x; cy = c.y
+        cx = before.x - (Double(anchor.x) - size.width / 2) / k; cy = before.y - (Double(anchor.y) - size.height / 2 + raise) / k
+        let c = StageGeo.centre(w: size.width, h: size.height, freePlace); cx = c.x; cy = c.y
         wake?()
     }
     func endPinch() { lastPinch = 1 }
@@ -437,7 +464,7 @@ final class PictureStageModel: MountainStage {
         let k = fit * z
         cx = (b.minX + b.maxX) / 2
         cy = (b.minY + b.maxY) / 2 - (top + avail / 2 - size.height / 2 - shift) / k
-        let c = StageGeo.centre(w: size.width, h: size.height, place); cx = c.x; cy = c.y
+        let c = StageGeo.centre(w: size.width, h: size.height, freePlace); cx = c.x; cy = c.y
         return true
     }
     func showRun(_ key: String, top: Double, bottom: Double, shift: Double) { showKeys([key], top: top, bottom: bottom, shift: shift) }
@@ -453,7 +480,7 @@ final class PictureStageModel: MountainStage {
         guard let e = elev?(x, y) else { return }
         if let p = toScreen(x: x, y: y, up: 0), Double(p.x) >= edge, Double(p.x) <= size.width - edge, Double(p.y) >= edge, Double(p.y) <= size.height - edge { return }
         let s = view.project(x: x, y: y, z: e); cx = s.x; cy = s.y
-        let c = StageGeo.centre(w: size.width, h: size.height, place); cx = c.x; cy = c.y
+        let c = StageGeo.centre(w: size.width, h: size.height, freePlace); cx = c.x; cy = c.y
     }
     func framePoints(_ points: [CGPoint], top: Double, bottom: Double, zoomFloor: Double) -> Bool {
         guard !points.isEmpty, elev != nil else { return false }

@@ -24,4 +24,6 @@ runs-ride-he-day he day 0 runs:ride:Tatra_2
 runs-ride-en-night en night 0 runs:ride:Tatra_2
 runs-shelf-open-ru-day ru day 0 runs:shelf:open
 runs-button-ru-day ru day 0 runs:button
-runs-shelf-closed-ru-night ru night 0 runs:shelf:open
+runs-shelf-closed-ru-night ru night 0 runs:shelf:closed
+# I3h: every card closed, so the first card carries the ru closed badge (R4)
+runs-shelf-closed-ru-day ru day 0 runs:shelf:closed

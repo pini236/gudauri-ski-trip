@@ -9,11 +9,24 @@ enum ShellDayEnd {
     struct Unsaved: Equatable { let elapsed: String, endClock: String, located: Bool, inResort: Bool }
 
     /// The finished one-descent measurement (the run-done card): the numbers of its last descent.
-    struct RunDone: Equatable { let start: Int64, name: String, kmh: Int, minutes: Int, km: Double, avgKmh: Int, dropM: Int }
+    struct RunDone: Equatable { let start: Int64, name: String, kmh: Int, minutes: Int, km: Double, avgKmh: Int, dropM: Int, why: RunStopReason? }
     enum End: Equatable { case unsaved(Unsaved), runDone(RunDone) }
 
+    /// The "why it stopped" line (Android `RunDoneCard`, by hand: no line). The lift is the one the day goes on to ride after the descent, by its
+    /// name; with no named lift, the lift and station lines are left out (nothing is guessed). Still needs no name.
+    static func stopReason(_ reason: String?, after d: DayRec.Segment, in segs: [DayRec.Segment]) -> RunStopReason? {
+        switch reason {
+        case "still": return .still
+        case "lift", "station":
+            let name = segs.first(where: { $0.type == "lift" && $0.t0 >= d.t0 && !($0.name ?? "").isEmpty })?.name
+            guard let name else { return nil }
+            return reason == "lift" ? .lift(name) : .station(name)
+        default: return nil
+        }
+    }
+
     /// Judges the newest day after the recorder stopped. nil: kept (or nothing to judge).
-    @MainActor static func settle(oneDescent: Bool = false, now: Date = Date()) async -> End? {
+    @MainActor static func settle(oneDescent: Bool = false, autoReason: String? = nil, now: Date = Date()) async -> End? {
         guard let e = DayStore.latest(), let a = await DayEngine.shared.final(e, dir: DayRecorder.folder),
               let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
         let end = a.end ?? day.points.last?.t ?? e.start
@@ -27,7 +40,8 @@ enum ShellDayEnd {
             let km = (d.distM ?? 0) / 1000
             return .runDone(RunDone(start: e.start, name: d.legs?.first(where: { $0.kind == "run" })?.runs.first ?? "", kmh: Int((d.maxKmh ?? 0).rounded()),
                                     minutes: Int((Double(d.t1 - d.t0) / 60_000).rounded()), km: km,
-                                    avgKmh: Int((d.avgKmh ?? 0).rounded()), dropM: Int((d.dropM ?? 0).rounded())))
+                                    avgKmh: Int((d.avgKmh ?? 0).rounded()), dropM: Int((d.dropM ?? 0).rounded()),
+                                    why: stopReason(autoReason, after: d, in: a.segments)))
         }
         DayStore.deleteDay(e)
         let start = a.start ?? e.start
