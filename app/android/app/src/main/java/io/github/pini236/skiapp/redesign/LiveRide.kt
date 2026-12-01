@@ -65,6 +65,7 @@ import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.map.MapScene
 import io.github.pini236.skiapp.map.SlopeColors
 import io.github.pini236.skiapp.qa.Qa
+import kotlinx.coroutines.delay
 import io.github.pini236.skiapp.telemetry.Telemetry
 import io.github.pini236.skiapp.ui.Motion
 import java.text.NumberFormat
@@ -143,6 +144,14 @@ internal fun BoxScope.RideFilm(key: String, title: String, sign: @Composable () 
 
     BackHandler { close() }
     DisposableEffect(Unit) { onDispose { view.filmTouch = null } }
+    // film memory diagnostic (1.12.2026, temporary): native and Java memory while the film lives, every 2 s
+    LaunchedEffect(Unit) {
+        fun mb() = "native ${android.os.Debug.getNativeHeapAllocatedSize() shr 20} java ${(Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) shr 20}"
+        Qa.log("redesign film mem open ${mb()}")
+        var n = 0
+        try { while (true) { delay(2000); n++; Qa.log("redesign film mem t${n * 2} ${mb()} d ${d.roundToInt()}") } }
+        finally { Qa.log("redesign film mem closing ${mb()}") }
+    }
     // opens standing; starts by itself after 600 ms (not with reduced motion, nor with a screen reader)
     LaunchedEffect(Unit) {
         Qa.log("redesign ride open $key ${line.length.roundToInt()}")

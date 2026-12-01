@@ -240,17 +240,6 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 if (picture != null) view.impl = picture
                 live = null
                 l?.release()
-                if (l != null) {
-                    // film memory diagnostic (30.11.2026): does the closed model's GL thread and native memory go?
-                    val na = android.os.Debug.getNativeHeapAllocatedSize() shr 20
-                    delay(2000)
-                    val n1 = android.os.Debug.getNativeHeapAllocatedSize() shr 20
-                    val gl1 = Thread.getAllStackTraces().keys.count { it.name.startsWith("GLThread") }
-                    System.gc(); System.runFinalization(); delay(500)
-                    val n2 = android.os.Debug.getNativeHeapAllocatedSize() shr 20
-                    val gl2 = Thread.getAllStackTraces().keys.count { it.name.startsWith("GLThread") }
-                    Qa.log("redesign film mem at close $na MB, 2 s $n1 MB glthreads $gl1, after gc $n2 MB glthreads $gl2 attached ${l.isAttachedToWindow}")
-                }
                 if (snap != null) { var t = 0; while (picture?.drawn == false && t < 1500) { delay(50); t += 50 } }
             }
             Qa.log("redesign stage ${shows.name.lowercase()}")
