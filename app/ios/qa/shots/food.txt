@@ -1,0 +1,10 @@
+# Part I7: the food screen over a free live mountain. NOT ACTIVE until the shell opens it (`shell:food...`, see docs/handoff/2026-12-01-ios-i7/WIRING.md);
+# the lines stay commented so a run does not fail on an unknown route.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+# food-peek-he-day he day 1 shell:food
+# food-half-en-night en night 0 shell:food+half=1
+# food-card-he-day he day 1 shell:food+sel=first
+# food-village-he-day he day 1 shell:food+tab=0
+# food-ru-day ru day 0 shell:food
+# food-ax2-he-day he day 1 shell:food+text=ax2
+# food-menu-pill-he-day he day 1 shell:menu+group=1

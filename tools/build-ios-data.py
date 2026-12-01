@@ -41,6 +41,13 @@ PICTURES_MAX = int(1.2 * 1024 * 1024)   # the seven hero pictures packed
 ADDITION_MAX = 4 * 1024 * 1024          # the whole addition (peak.json, pictures, near set, live textures)
 
 
+def village_frame(out):
+    # the painted village's frame (Android's village.json `proj`): which places the food screen calls "in the village"
+    v = json.loads((ANDROID_PEAK / "village/village.json").read_text(encoding="utf-8"))["village"]
+    frame = dict(v["proj"]); frame["W"] = v["W"]; frame["H"] = v["H"]
+    (out / "village-frame.json").write_text(json.dumps(frame, separators=(",", ":")), encoding="utf-8")
+
+
 def peak_data(out):
     peak = json.loads((SITE / "data/peak.json").read_text(encoding="utf-8"))
     if peak.get("schema") != 1:
@@ -103,6 +110,7 @@ def main():
     for img in sorted((SITE / "games/thumbs").glob("*.webp")):
         shutil.copyfile(img, out / "thumbs" / img.name)
     peak_data(out)
+    village_frame(out)
     print(f"copied {len(FILES)} files and {len(panos)} views to {out}")
 
 

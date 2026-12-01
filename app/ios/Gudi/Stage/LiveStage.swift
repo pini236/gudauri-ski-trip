@@ -626,7 +626,26 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         var o = cam; o.tx = x; o.tz = y; o.ty = t.elev(x, y)
         fly(to: o, ms: 500)
     }
-    func framePoints(_ points: [CGPoint], top: Double, bottom: Double, zoomFloor: Double) -> Bool { false }
+    /// The architect's one new call: the places' box (grown to `zoomFloor` metres a side) fitted in the free band between `top` and
+    /// `bottom` screen points, 450 ms ease-out (a cut with reduced motion). Same as Android's `LiveView.framePoints`.
+    func framePoints(_ points: [CGPoint], top: Double, bottom: Double, zoomFloor: Double) -> Bool {
+        guard let t = terrain, !points.isEmpty, size.width > 1, size.height > 1 else { return false }
+        let avail = size.height - top - bottom
+        guard avail > 40 else { return false }
+        var x0 = Double.infinity, x1 = -Double.infinity, z0 = Double.infinity, z1 = -Double.infinity
+        for p in points { x0 = min(x0, Double(p.x)); x1 = max(x1, Double(p.x)); z0 = min(z0, Double(p.y)); z1 = max(z1, Double(p.y)) }
+        let cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
+        let side = max(x1 - x0, z1 - z0, zoomFloor) * 1.25
+        var end = cam
+        end.tx = cx; end.tz = cz; end.ty = t.elev(cx, cz)
+        // the ground metres one screen point covers so the box fills the free band, then the distance that gives it
+        let mpp = max(side / min(size.width, avail / max(sin(end.pitch), 0.3)), 1)
+        end.dist = min(max(mpp * size.height / (2 * tan(fov * Self.rad / 2)), Double(LiveCamera.minDist)), Double(LiveCamera.maxDist))
+        // the target sits at the screen's middle; move it to the band's middle (the ground under the middle goes to the band's)
+        end = Moves.pan(end, w: size.width, h: size.height, from: size.width / 2, size.height / 2, to: size.width / 2, top + avail / 2, ground: ground, fov: fov)
+        fly(to: end, ms: 450)
+        return true
+    }
     func viewNow() -> Any { cam }
     func backTo(_ view: Any) { if let o = view as? Orbit { fly(to: o, ms: 500) } }
     func setTime(_ epochMs: Int64) {

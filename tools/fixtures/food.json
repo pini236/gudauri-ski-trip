@@ -1,0 +1,19 @@
+{
+  "_note": "Shared by the iPhone tests (FoodRulesTests) and any platform that wants the same food-screen rules (P.27, P.28). Heights in dp/pt.",
+  "peak": 214, "half": 452, "card": 176,
+  "settle": [
+    {"h": 300, "vUp": 0, "to": 214}, {"h": 400, "vUp": 0, "to": 452},
+    {"h": 230, "vUp": 1500, "to": 452}, {"h": 440, "vUp": -1500, "to": 214}
+  ],
+  "pinShown": [
+    {"x": 100, "y": 500, "w": 1000, "top": 150, "sheet": 1200, "gap": 40, "r": 0, "shown": true},
+    {"x": 100, "y": 1180, "w": 1000, "top": 150, "sheet": 1200, "gap": 40, "r": 0, "shown": false},
+    {"x": 100, "y": 100, "w": 1000, "top": 150, "sheet": 1200, "gap": 40, "r": 0, "shown": false},
+    {"x": 1100, "y": 500, "w": 1000, "top": 150, "sheet": 1200, "gap": 40, "r": 0, "shown": false},
+    {"x": 990, "y": 500, "w": 1000, "top": 150, "sheet": 1200, "gap": 40, "r": 30, "shown": false}
+  ],
+  "meetPill": [
+    {"groups": 1, "canMeet": true, "shown": true}, {"groups": 0, "canMeet": true, "shown": false}, {"groups": 2, "canMeet": false, "shown": false}
+  ],
+  "village": {"places": 25, "inVillage": 16, "onMountain": 9}
+}

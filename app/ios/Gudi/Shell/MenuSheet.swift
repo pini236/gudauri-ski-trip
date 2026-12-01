@@ -16,6 +16,10 @@ struct MenuSheet: View {
         var daysLine: String
         var signedIn: Bool
         var langName: String
+        /// I7: the food tile (the places list) and the group tile's "+ meetup" pill (a group of mine and a meetup flow to open).
+        var showFood = false
+        var foodLine = ""
+        var showMeetPill = false
     }
     let info: Info
     let onTrip: () -> Void
@@ -23,7 +27,9 @@ struct MenuSheet: View {
     let onAccount: () -> Void
     let onSettings: () -> Void
     let onLang: () -> Void
-    enum Tile: String, CaseIterable { case skipass, group, games, days, lifts }
+    /// The pill on the group tile opens the meetup flow; nil leaves the pill off.
+    var onMeet: (() -> Void)?
+    enum Tile: String, CaseIterable { case skipass, group, games, days, lifts, food }
 
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
@@ -36,6 +42,7 @@ struct MenuSheet: View {
         t.append((.games, "gamecontroller", S.appCabinTitle, S.appMenuGamesN(count: 5)))
         if info.showDays { t.append((.days, "chart.line.uptrend.xyaxis", S.appDaysTitle, info.daysLine)) }
         t.append((.lifts, "cablecar", S.appMenuLifts, info.liftsLine))
+        if info.showFood { t.append((.food, "fork.knife", S.appVillFood, info.foodLine)) }
         return t
     }
     var body: some View {
@@ -97,6 +104,24 @@ struct MenuSheet: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title + ", " + line)
         .accessibilityAddTraits(.isButton)
+        .overlay(alignment: .topTrailing) {
+            if t == .group, info.showMeetPill, let onMeet { meetPill(onMeet) }
+        }
+    }
+
+    /// P.28: a 36 pt accent pill at the tile's top end corner, a 44 pt target; the rest of the tile opens the group.
+    private func meetPill(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                GudiText(S.appMenuMeetBtn, 13, 700)
+            }
+            .foregroundStyle(g.onAcc).padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(g.acc))
+            .frame(minWidth: 44, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4).padding(.trailing, 6)
+        .accessibilityLabel(S.appMenuMeetBtnA11y)
     }
 
     private func foot(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
