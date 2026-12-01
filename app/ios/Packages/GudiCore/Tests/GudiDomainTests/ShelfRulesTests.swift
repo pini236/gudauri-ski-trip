@@ -155,4 +155,13 @@ final class ShelfRulesTests: XCTestCase {
         XCTAssertEqual(s.feed(onLift: nil, toTop: { _ in 60 }), "Kudebi")
         XCTAssertNil(s.feed(onLift: nil, toTop: { _ in 60 }))
     }
+
+    func testStripHeadSaysTheSunNameOnce() {
+        XCTAssertTrue(Shelf.groupTitleLeads(ShelfGroup(keys: ["a"], sun: true)))
+        XCTAssertTrue(Shelf.groupTitleLeads(ShelfGroup(keys: ["a"], open: true)))
+        XCTAssertFalse(Shelf.groupTitleLeads(ShelfGroup(keys: ["a"], sun: false)))
+        XCTAssertFalse(Shelf.groupTitleLeads(ShelfGroup(keys: ["a"], open: false)))
+        XCTAssertFalse(Shelf.groupTitleLeads(ShelfGroup(keys: ["a"], lift: "L")))
+        XCTAssertFalse(Shelf.groupTitleLeads(nil))
+    }
 }

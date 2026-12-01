@@ -166,6 +166,13 @@ public enum Shelf {
         }
     }
 
+    /// True when the group's own title already starts with the chip's name ("In the sun now · 15" under the chip "In the sun
+    /// now", "Open · 4" under "Open"): the strip then shows the group title alone, so the name is not said twice.
+    public static func groupTitleLeads(_ g: ShelfGroup?) -> Bool {
+        guard let g else { return false }
+        return g.sun == true || g.open == true
+    }
+
     /// The cards in order, each with its group.
     public static func flat(_ groups: [ShelfGroup]) -> [ShelfFlat] {
         return groups.enumerated().flatMap { (i, g) in g.keys.map { ShelfFlat(key: $0, group: g, groupIndex: i) } }

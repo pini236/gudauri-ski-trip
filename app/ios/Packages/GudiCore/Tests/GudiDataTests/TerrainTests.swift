@@ -36,4 +36,10 @@ final class VideosTests: XCTestCase {
         XCTAssertEqual(v.youtubeId, "abcdefghijk")
         XCTAssertNil(Video(piste: "x", url: "https://vimeo.com/1", title: "", channel: "", length: "", by: "", at: 0).youtubeId)
     }
+
+    func testTatra2HasItsThreeVideosByRealKey() throws {
+        let all = Video.parse(try Data(contentsOf: Repo.root.appendingPathComponent("site/data/videos-seed.json")))
+        XCTAssertEqual(Video.of(all, key: "Tatra 2").count, 3)
+        XCTAssertTrue(Video.of(all, key: "No such run").isEmpty)
+    }
 }
