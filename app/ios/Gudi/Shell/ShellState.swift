@@ -37,6 +37,7 @@ final class ShellState {
     nonisolated static func clearHints() {
         UserDefaults.standard.removeObject(forKey: HintRules.mountainKey)
         UserDefaults.standard.removeObject(forKey: HintRules.menuKey)
+        UserDefaults.standard.removeObject(forKey: "hint.stage_rotate")
         NotificationCenter.default.post(name: .hintsAgain, object: nil)
     }
 }

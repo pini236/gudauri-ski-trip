@@ -41,6 +41,7 @@ struct ShellView: View {
     @State private var videos: [Video] = []
     /// The runs button's window: the crop of the hero picture of the light now (only the crop is kept, never the whole picture).
     /// The meetup flags shown now (the phone's copy of my groups' meetups, read again every half minute).
+    @State private var rotateHint = false
     @State private var flagInputs: [MeetFlags.In] = []
     @State private var heroCrop: CGImage?
     @State private var heroNight = false
@@ -94,6 +95,10 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
                 #endif
+                if rotateHint, swapper.kind == .picture, canLive {
+                    StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
+                        .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
+                }
                 if shell.temp != nil, swapper.kind == .live {
                     HStack { Spacer(minLength: 0); TempTag() }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
@@ -260,6 +265,7 @@ struct ShellView: View {
         Fx.shared.tick(0.3)
         shell.temp = nil
         liveChosen = !photo
+        rotateHint = false
     }
 
     /// What the layers above ask of the stage and the stage cannot say by itself: the compass, the first drawing, the Kobi side. The
@@ -300,6 +306,11 @@ struct ShellView: View {
             Fx.shared.tick(0.4)
             shell.station = name
             return true
+        }
+        swapper.picture?.onRotateTry = {
+            guard canLive, !UserDefaults.standard.bool(forKey: "hint.stage_rotate") else { return }
+            UserDefaults.standard.set(true, forKey: "hint.stage_rotate")
+            rotateHint = true
         }
         st.onChoose = { key in
             Task { @MainActor in
@@ -479,6 +490,7 @@ struct ShellView: View {
             for _ in 0..<100 where swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             if let p = swapper.picture { p.pinch(1.6, at: CGPoint(x: screen.width / 2, y: screen.height / 2)); p.endPinch() }
         case "temp": shell.temp = "kobi"
+        case "rotate": rotateHint = true
         case "shelf": for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.shelf = true
         case "run":
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }

@@ -158,3 +158,27 @@ struct TempTag: View {
         .accessibilityAddTraits(.updatesFrequently)
     }
 }
+
+/// Z05 / StageHint: a turn was tried on the picture; one line under the pill with a button that brings the live model, gone by itself
+/// after 6 s. Once per phone (the shell keeps the flag).
+struct StageRotateHint: View {
+    let onGo: () -> Void
+    let onOff: () -> Void
+    @Environment(\.gudi) private var g
+
+    var body: some View {
+        HStack(spacing: 10) {
+            CubeMark(color: g.ink, size: 16)
+            GudiText(S.appModeLiveHint, 14, 400).foregroundStyle(g.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            Button(action: onGo) {
+                GudiText(S.appModeLiveGo, 14, 700).foregroundStyle(g.onInk).lineLimit(1)
+                    .padding(.horizontal, 16).frame(minHeight: 44).background(Capsule().fill(g.ink))
+            }.buttonStyle(.plain)
+        }
+        .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
+        .glassSurface(radius: 22)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.updatesFrequently)
+        .task { try? await Task.sleep(for: .seconds(6)); onOff() }
+    }
+}

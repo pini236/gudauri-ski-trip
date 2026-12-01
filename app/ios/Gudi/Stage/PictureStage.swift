@@ -95,6 +95,8 @@ final class PictureStageModel: MountainStage {
     var onPreTap: ((CGPoint) -> Bool)?
     var wake: (() -> Void)?
     var onTapAt: ((CGPoint) -> Void)?
+    /// Two fingers turned more than 15 degrees in one gesture (the picture cannot turn; Android's `onRotateTry`).
+    var onRotateTry: (() -> Void)?
     var onMoment: ((Double, Double, Double) -> Void)?
 
     init?(contract: PeakContract, meta: [String: Piste], gondolas: Set<String> = [], mode: DayNight.Mode = .auto, forcedLight: String? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
