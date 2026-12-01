@@ -302,7 +302,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 1.12.2026: **Manager: Pini says the shelf chip "by lift" is not very informative and may not be needed; recorded in ROADMAP small items with a recommendation (remove it, default becomes "by difficulty"); waits for Pini's decision (rule 7).**
+- 1.12.2026: **Manager: Pini says the shelf chips "by lift" (not very informative) and "in the sun now" (not sure) may not be needed; recorded in ROADMAP small items with a recommendation (remove it, default becomes "by difficulty"); waits for Pini's decision (rule 7).**
 - 01.12.2026: **Content: Google Play "What's new" draft for Android release 2** in `docs/handoff/2026-12-01-android-release2/RELEASE-NOTES.md` (four languages, under 500 characters; to confirm against the final build list). Docs only.
 - 1.12.2026: **Manager: Google released 0.1.1141 to everyone (Pini); Pini wants the next Android version with all the fixes. Main already has the food screen with the movable mountain, the "+ meetup" pill and the unnamed-lift fix (not in 0.1.1141). Builder started for release 2 (`claude/android-release2`, brief `docs/handoff/2026-12-01-android-release2/BRIEF.md`): sun chip header, a11y labels, video rows, download-size items.** Then: DevOps pre-store QA on the candidate sha, design reviewer go/no-go, release notes from content, Pini tests and uploads.
 - 1.12.2026: **DevOps: `ios.yml` uploads the screenshot artifact even when the App tests step fails or times out (`!cancelled()`); the job still ends red; merged to `main`.**
