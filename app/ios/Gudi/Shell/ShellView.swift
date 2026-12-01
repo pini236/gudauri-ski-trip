@@ -51,7 +51,9 @@ struct ShellView: View {
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View {
+    var body: some View { stageEffects(sheetsAndAsks(layers)) }
+
+    private var layers: some View {
         ZStack {
             // the mountain, always filling the screen under every sheet
             ZStack {
@@ -189,6 +191,10 @@ struct ShellView: View {
                         again: shell.again)
                 .accessibilitySortPriority(6)
         }
+    }
+
+    private func sheetsAndAsks(_ v: some View) -> some View {
+        v
         .coordinateSpace(name: "shell")
         .background(GeometryReader { geo in Color.clear.onChange(of: geo.size, initial: true) { _, sz in screen = sz } }.ignoresSafeArea())
         .onPreferenceChange(HintFramesKey.self) { frames = $0 }
@@ -242,6 +248,10 @@ struct ShellView: View {
                 Task { shell.dayEnd = await ShellDayEnd.settle(oneDescent: one, autoReason: auto) } }
         }
         #endif
+    }
+
+    private func stageEffects(_ v: some View) -> some View {
+        v
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
         .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
