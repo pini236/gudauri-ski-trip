@@ -16,7 +16,7 @@ internal enum class ShelfSort(val id: String) {
         fun of(id: String?): ShelfSort = values().firstOrNull { it.id == id } ?: LIFT
 
         /** The chips the shelf shows (decision 92: no "by lift" chip; the lift order stays inside the code as a fallback). */
-        val chips: List<ShelfSort> = listOf(EASY, LONG, SUN, OPEN, SNOW)
+        val chips: List<ShelfSort> = listOf(EASY, LONG, OPEN, SNOW, SUN)
 
         /** The chip the shelf opens on: the saved one if it is a chip, else easy to hard (an old "lift" too). */
         fun initial(id: String?): ShelfSort = chips.firstOrNull { it.id == id } ?: EASY

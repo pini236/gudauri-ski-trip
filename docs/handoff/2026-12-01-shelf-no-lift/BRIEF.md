@@ -1,11 +1,11 @@
 # Remove the "by lift" shelf chip (decision 92, Pini 1.12.2026)
 
-Pini: "להסיר לפי רכבל". Five chips remain, in this order: by difficulty (`easy`), longest (`long`), in the sun now (`sun`), open (`open`), new snow (`snow`).
+Pini: "להסיר לפי רכבל". Five chips remain, in this order (Pini, 1.12.2026: "in the sun now" goes last): by difficulty (`easy`), longest (`long`), open (`open`), new snow (`snow`), in the sun now (`sun`).
 The "in the sun now" chip STAYS (undecided, do not touch it).
 
 ## Shared fixture (already on main, additive, do not edit)
 `tools/fixtures/shelf.json` has two new keys:
-- `chips`: `["easy","long","sun","open","snow"]` = the visible chips in order.
+- `chips`: `["easy","long","open","snow","sun"]` = the visible chips in order.
 - `initial`: `{id, expect}` rows = the first-open choice from a saved id. null, unknown and the old `"lift"` all give `easy`.
 
 ## What to do (UI layer only; the lift grouping rule and the `lift` case STAY in the shared rule)
