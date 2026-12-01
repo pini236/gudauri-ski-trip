@@ -33,13 +33,27 @@ struct LivePickField: View {
     var onClear: (() -> Void)? = nil
     let action: () -> Void
     @Environment(\.gudi) private var g
+
+    /// "Sun · 10.1.2027" is two lines on purpose: the weekday small above the date, so neither wraps or is cut at any text size.
+    @ViewBuilder private var valueText: some View {
+        if let value, let cut = value.range(of: " · ") {
+            VStack(alignment: .leading, spacing: 0) {
+                GudiText(String(value[..<cut.lowerBound]), 12, 500).foregroundStyle(g.ink2)
+                GudiText(String(value[cut.upperBound...]), 16, 500).foregroundStyle(g.ink)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            GudiText(value ?? hint, 16, 500).foregroundStyle(value == nil ? g.ink2.opacity(0.7) : g.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
     var body: some View {
         LiveBox(label: label, error: error) {
             HStack(spacing: 4) {
                 Button(action: action) {
                     HStack(spacing: 8) {
-                        GudiText(value ?? hint, 16, 500).foregroundStyle(value == nil ? g.ink2.opacity(0.7) : g.ink)
-                            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                        valueText
                         Spacer(minLength: 0)
                         if value == nil || onClear == nil {
                             Image(systemName: icon).font(.system(size: 16)).foregroundStyle(g.ink2).accessibilityHidden(true)
