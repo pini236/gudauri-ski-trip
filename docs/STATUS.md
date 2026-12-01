@@ -320,6 +320,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **DevOps: `ios.yml` push and PR path filters now include `tools/assets/**` and `tools/build-runs-thumbs.py` (packaged run thumbs of I4b); merged to `main`.** Filter change only.
 - 1.12.2026: **Manager: iPhone I4b merged to `main` (manual run 46586947539 `shots=runs` green on `90426d3`, 23 shots seen); iPhone implementation 16.75 of 19 units = 88%** (+0.25). Left: I3e (final run pending), the film and opening-flight stage calls after I3e, I10, I11, I7. Accepted: 14 thumbs at 20 KB (under the approved 42 KB); video rows 96x54 per the handoff (Android code draws 92x52, noted in ROADMAP); DevOps to add `tools/assets/**` to the ios.yml path filter.
 - 1.12.2026: **iOS I4b (Sonnet), branch `claude/ios-i4b`: open run card with the conditions block and 96x54 video rows, packaged runs-button thumbs (14 files, 20 KB, `tools/build-runs-thumbs.py`), the ride button from the film line and the 76 pt flight strip with the shared `FilmClock` rules (fixture `film.json`).**
   Stage calls for the manager: `onRideStart(FilmLine)`, `onRideMove(d)`, `onRideEnd(completed)` on `RunCardView`; the shelf's opening flight is not built.
