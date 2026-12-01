@@ -131,7 +131,7 @@ struct RecordsPage: View {
                             HStack(alignment: .top, spacing: 10) {
                                 ForEach(order[(i * 2)..<(i * 2 + 2)], id: \.self) { what in
                                     let r = data.rows.first { $0.what == what } ?? Records.Row(what: what)
-                                    RecordTile(r: r, t: data.tiles[what], mountain: data.mountain, ghost: empty || r.value == null,
+                                    RecordTile(r: r, t: data.tiles[what], mountain: data.mountain, ghost: empty || r.value == nil,
                                                runName: shown, date: dateOf(r)) { if let d = r.day { Fx.shared.tick(0.3); onOpenDay(d.id) } }
                                 }
                             }
