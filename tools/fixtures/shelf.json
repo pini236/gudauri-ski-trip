@@ -395,7 +395,7 @@
    "id": null,
    "expect": "lift"
   }
- ] ],
+  ],
  "titleLeads": [
   {"group": {"sun": true}, "leads": true},
   {"group": {"open": true}, "leads": true},
