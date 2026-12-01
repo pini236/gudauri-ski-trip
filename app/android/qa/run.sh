@@ -2097,6 +2097,10 @@ PY
 }
 # the redesign's second half (parts 4 to 8), its own emulator job: a run of its own from a cold start, as the first half
 redesign2() {
+  case "${GITHUB_REF_NAME:-}" in claude/ci-film-memdiag*-bt)
+    # malloc debug with backtraces for the app only (film memory diagnosis): frames show in --unreachable
+    adb shell "setprop wrap.$PKG 'LIBC_DEBUG_MALLOC_OPTIONS=backtrace=24 logwrapper'" ;;
+  esac
   rd_live_start redesign2
   ( while :; do echo "== $(date +%T)"; free -m; sleep 20; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE2=$!
   memlog "redesign2 start"
@@ -2331,6 +2335,7 @@ memdeep() {
   { echo "== DEEP $1 $(date +%T) pid $pid"
     adb shell dumpsys meminfo "$pid" 2>&1 | grep -E "Native Heap|Dalvik Heap|EGL mtrack|GL mtrack|Gfx dev|Graphics|GL |Unknown|TOTAL|Private Dirty|Native:" | head -30
     adb shell dumpsys meminfo --unreachable "$pid" 2>&1 | grep -E "bytes in .* unreachable|leaked|^  [0-9]+ bytes" | head -8
+    case "${GITHUB_REF_NAME:-}" in *-bt) adb shell dumpsys meminfo --unreachable "$pid" 2>&1 | head -400 > "$OUT/unreach-${1// /_}.txt" ;; esac
   } >> "$OUT/mem-deep.txt" 2>&1
 }
 memlog() { memdeep "$1"; { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
