@@ -26,6 +26,16 @@ public enum StageGeo {
         return PicturePlace(k: k, x: w / 2 - x * k, y: h / 2 - y * k)
     }
 
+    /// `b` raised by `raise` points with the picture still covering the screen's bottom (A-176, Android `PeakGeo.raised`): scaled up
+    /// about the top centre by s = max(1, (h + raise) / bottom), `bottom` being where the picture's bottom edge is in `b`
+    /// (about 1.14 for 120 points), then moved up by `raise`.
+    public static func raised(_ b: PicturePlace, pictureH: Double, w: Double, h: Double, raise: Double) -> PicturePlace {
+        guard raise > 0 else { return b }
+        let bottom = b.y + pictureH * b.k
+        let s = max(1, (h + raise) / max(bottom, 1))
+        return PicturePlace(k: b.k * s, x: b.x * s + w / 2 * (1 - s), y: b.y * s - raise)
+    }
+
     /// The picture's point at the middle of the screen in `p`.
     public static func centre(w: Double, h: Double, _ p: PicturePlace) -> (x: Double, y: Double) { p.back(w / 2, h / 2) }
 

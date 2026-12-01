@@ -69,4 +69,12 @@ final class StageGeoTests: XCTestCase {
         XCTAssertNil(StageGeo.pick(v, radius: c.radius, place: place, sx: -500, sy: -500))
     }
     #endif
+
+    /// A-176: raising the picture never lifts its bottom edge off the screen (the same case as Android's `ShelfV2Test`).
+    func testRaisedKeepsItsBottom() {
+        let b = PicturePlace(k: 2, x: -10, y: 0)
+        let p = StageGeo.raised(b, pictureH: 400, w: 390, h: 800, raise: 120)
+        XCTAssertEqual(p.y + 400 * p.k, 800, accuracy: 0.01)
+        XCTAssertEqual(StageGeo.raised(b, pictureH: 400, w: 390, h: 800, raise: 0), b)
+    }
 }

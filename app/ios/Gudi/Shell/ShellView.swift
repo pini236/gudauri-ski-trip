@@ -251,6 +251,7 @@ struct ShellView: View {
         .onChange(of: swapper.kind) { _, k in if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         // the shelf and a station's sheet remember the view; closing them with no run picked flies back to it (a pick frames its run instead)
         .onChange(of: shell.shelf || shell.station != nil) { _, on in
+            swapper.stage?.setShift(on ? ShellView.raiseUnderSheet : 0)
             if on { if shell.layerFrom == nil { shell.layerFrom = swapper.stage?.viewNow() } }
             else { let b = shell.layerFrom; shell.layerFrom = nil; if let b, shell.run == nil { swapper.stage?.backTo(b) } }
         }
@@ -333,8 +334,12 @@ struct ShellView: View {
     private func openShelf() { Fx.shared.tick(0.3); shell.run = nil; shell.station = nil; shell.shelf = true }
 
     /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
+    /// A-176 (Android `shiftPx120`): the shelf and a station's sheet raise the mountain this many points; the picture scales and rises (300 ms).
+    static let raiseUnderSheet = 120.0
+
     private func bindStage() {
         guard let st = swapper.stage else { return }
+        st.setShift(shell.shelf || shell.station != nil ? ShellView.raiseUnderSheet : 0)
         // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
         st.onPreTap = { [weak st] p in
             // a tap on the Kobi line itself (the band just under its tag) turns to the Kobi side like the tag does (A-047)
