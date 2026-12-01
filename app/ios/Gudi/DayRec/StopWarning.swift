@@ -13,10 +13,14 @@ struct StopWarningOverBreak: View {
     let leftMin: Int
     let onKeep: () -> Void
     @Environment(\.ski) private var ski
+    @Environment(\.dynamicTypeSize) private var dts
 
     var body: some View {
         let c = ski.colors
-        ZStack(alignment: .bottom) {
+        // At the accessibility sizes the sheet is taller than the space under the break line: stack them instead of overlaying.
+        let stacked = dts.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(ZStackLayout(alignment: .bottom))
+        layout {
             BreakCard(minutes: notMovedMin).frame(maxHeight: .infinity)
             VStack(spacing: 12) {
                 GudiText(S.appRecAutoTitle(min: String(notMovedMin)), 17, 700).foregroundStyle(c.ink).multilineTextAlignment(.center)
