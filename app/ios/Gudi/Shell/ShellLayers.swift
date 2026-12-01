@@ -16,6 +16,7 @@ struct ShellRunLayer: View {
     var screenH: CGFloat = 844
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.gudi) private var g
+    @Environment(AppModel.self) private var model
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,7 +30,8 @@ struct ShellRunLayer: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let st = shell.station, let lift = data.runs.lifts.first(where: { $0.name == st }) {
                 StationSheet(liftName: lift.name, height: data.top(of: lift).map { Int(data.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,
-                             runs: data.fromStation(topOf: [lift.name]), onPick: pick, onClose: { shell.station = nil })
+                             runs: data.fromStation(topOf: [lift.name]), onPick: pick, onClose: { shell.station = nil },
+                             onMeet: { shell.station = nil; model.go(.meet(station: lift.id + "t")) })
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if shell.shelf {
                 RunShelfView(data: data, onCenter: { stage?.pickKey($0.key) }, onPick: pick, onClose: { shell.shelf = false })

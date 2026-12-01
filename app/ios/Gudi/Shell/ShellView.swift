@@ -335,6 +335,12 @@ struct ShellView: View {
         guard let st = swapper.stage else { return }
         // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
         st.onPreTap = { [weak st] p in
+            // a tap on the Kobi line itself (the band just under its tag) turns to the Kobi side like the tag does (A-047)
+            if let st, swapper.kind == .picture, shell.temp == nil, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
+               let a = st.kobiTag(), p.y >= a.y - 8, p.y <= a.y + 44 {
+                Fx.shared.tick(0.3); shell.temp = "kobi"
+                return true
+            }
             guard let st, let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
                   let name = ShellStationTap.at(p, data: d, stage: st) else { return false }
             Fx.shared.tick(0.4)
