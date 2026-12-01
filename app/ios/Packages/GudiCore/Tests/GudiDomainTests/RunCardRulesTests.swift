@@ -137,4 +137,22 @@ final class RunCardRulesTests: XCTestCase {
             XCTAssertEqual(chain[chain.count - 2], X.f(c["expectLastHeight"]), accuracy: 0.01, "\(c["note"]!)")
         }
     }
+
+    func testEveryLightHasBothPackagedThumbs() throws {
+        let dir = Repo.root.appendingPathComponent("tools/assets/runs-thumbs")
+        let have = Set(try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".webp") })
+        var want = Set<String>()
+        for l in RunsThumbs.lights { for e in [true, false] { want.insert(RunsThumbs.file(light: l, endOnLeft: e)!) } }
+        XCTAssertEqual(have, want)
+        XCTAssertNil(RunsThumbs.file(light: "noon-ish", endOnLeft: true))
+        XCTAssertEqual(RunsThumbs.file(light: "after", endOnLeft: false), "runs-after-r.webp")
+    }
+
+    func testTheOpenCardLeavesRoomAtTheTopAndNeverFallsUnder320() {
+        XCTAssertEqual(RunCardRules.openMaxHeight(screen: 844), 650)
+        XCTAssertEqual(RunCardRules.openMaxHeight(screen: 400), 320)
+        let c = RunCardRules.conditionLines(temp: -4, wind: nil)
+        XCTAssertEqual(c.temp, -4)
+        XCTAssertNil(c.wind)
+    }
 }

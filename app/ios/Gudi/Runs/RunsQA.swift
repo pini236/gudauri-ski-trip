@@ -40,7 +40,7 @@ struct RunsQAScreen: View {
                                 videos: Self.seedVideos, full: $full, topTemp: -4, onRide: {})
                         .onAppear { full = what == "cardfull" }
                 case "button":
-                    RunsButton(count: d.shelfRuns.count, image: hero, night: night) {}.padding(.horizontal, 60).padding(.bottom, 80)
+                    RunsButton(count: d.shelfRuns.count, image: hero, light: night ? "night" : "noon", night: night) {}.padding(.horizontal, 60).padding(.bottom, 80)
                 case "station":
                     let lift = d.runs.lifts.first { !d.fromStation(topOf: [$0.name]).isEmpty }
                     StationSheet(liftName: lift?.name ?? "", height: lift.flatMap { d.top(of: $0) }.map { Int(d.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,

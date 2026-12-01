@@ -15,6 +15,8 @@ struct RunCardView: View {
     let videos: [Video]
     @Binding var full: Bool
     var topTemp: Int? = nil
+    /// The forecast and the time, for "conditions on the run" in the open card (I5's `WeatherNow`); nil shows the block with no data.
+    var weather: WeatherNow? = nil
     var onPick: (String) -> Void = { _ in }
     var onClose: () -> Void = {}
     var onRide: (() -> Void)? = nil
@@ -36,6 +38,12 @@ struct RunCardView: View {
     /// The next run's card sits at the start side (right in Hebrew, left in English).
     private var nextSign: CGFloat { dir == .rightToLeft ? 1 : -1 }
     private var runVideos: [Video] { Video.of(videos, key: key) }
+    /// The temperature at the run's top: given by the shell, or read from the forecast at the run's top height.
+    private var topNow: Int? {
+        if let topTemp { return topTemp }
+        guard let w = weather, let f = w.usable, let top = data.facts(key)?.top else { return nil }
+        return f.at(alt: Double(top), at: w.local)?.temp
+    }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
@@ -137,16 +145,19 @@ struct RunCardView: View {
                 if let r { numbers(r) }
                 if let onRide { rideButton(onRide) }
                 if !full {
-                    if RunCardRules.footRow(videos: runVideos.count, hasForecast: topTemp != nil) { footRow }
+                    if RunCardRules.footRow(videos: runVideos.count, hasForecast: topNow != nil) { footRow }
                 } else {
+                    if let facts { conditions(facts) }
                     videosList(r?.title ?? "")
                 }
             }
             .padding(.init(top: 8, leading: 16, bottom: 14, trailing: 16))
         }
         .scrollDisabled(!full)
-        .frame(maxHeight: full ? UIScreen.main.bounds.height - 194 : nil)
+        // open: 112 from the top (+44 from the bottom, +38 for the dots), grown in 300 ms; low: the card's own height
+        .frame(maxHeight: full ? CGFloat(RunCardRules.openMaxHeight(screen: Double(UIScreen.main.bounds.height))) : nil)
         .fixedSize(horizontal: false, vertical: !full)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: full)
         .background(shape.fill(g.paper))
         .overlay(shape.stroke(g.line, lineWidth: 1))
         .clipShape(shape)
@@ -231,7 +242,7 @@ struct RunCardView: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     if n > 0 { GudiText(S.appRunVidsN(count: n), 14, 700).foregroundStyle(g.ink) }
-                    if let t = topTemp { GudiText("\(t)° · " + S.appRunCondNow, 12.5, 400).foregroundStyle(g.ink2) }
+                    if let t = topNow { GudiText(deg(t) + " · " + S.appRunCondNow, 12.5, 400).foregroundStyle(g.ink2) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.up").font(.system(size: 13, weight: .bold)).foregroundStyle(g.ink)
@@ -245,6 +256,43 @@ struct RunCardView: View {
 
     @Environment(\.openURL) private var openURL
     @State private var showAll = false
+    @State private var condNote = false
+
+    /// "Conditions on the run" (RK2): the forecast at the run's top and bottom, two cards side by side; a dash where the answer has none.
+    private func conditions(_ facts: RunFacts) -> some View {
+        let w = weather
+        let f = w?.usable
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 6) {
+                GudiText(S.runCondTitle, 16, 700).foregroundStyle(g.ink)
+                Button { condNote.toggle() } label: {
+                    ZStack {
+                        Circle().stroke(g.ink2, lineWidth: 1.5).frame(width: 20, height: 20)
+                        GudiText("i", 12, 700).foregroundStyle(g.ink2)
+                    }
+                    .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(S.runCondTitle)
+            }
+            if condNote, let f, let w { GudiText(S.runCondNote(ago: ago(f.updated, w.now)), 12.5, 400).foregroundStyle(g.ink2) }
+            HStack(alignment: .top, spacing: 8) {
+                ForEach([(S.runCondTop, facts.top), (S.runCondBottom, facts.bot)], id: \.0) { title, alt in
+                    let v = f?.at(alt: Double(alt), at: w?.local ?? "")
+                    let card = RunCardRules.conditionLines(temp: v?.temp, wind: v?.wind)
+                    VStack(alignment: .leading, spacing: 0) {
+                        GudiNumber(deg(card.temp), 23, weight: 300).foregroundStyle(card.temp == nil ? g.ink2 : g.ink)
+                        GudiText(title, 13, 700).foregroundStyle(g.ink)
+                        GudiText(card.wind.map { S.appRunCondWind(wind: Fmt.n($0)) } ?? S.weatherNone, 12.5, 400).foregroundStyle(g.ink2)
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(g.line, lineWidth: 1))
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
 
     private func videosList(_ title: String) -> some View {
         let vids = runVideos
@@ -272,11 +320,11 @@ struct RunCardView: View {
         }
     }
 
-    /// One video: the picture 92 by 52 with its length, the title in up to two lines, the channel.
+    /// One video: the picture 96 by 54 with its length, the title in up to two lines, the channel.
     private func videoRow(_ v: Video) -> some View {
         HStack(spacing: 10) {
             ZStack(alignment: .bottomTrailing) {
-                VideoThumb(video: v).frame(width: 92, height: 52).clipShape(RoundedRectangle(cornerRadius: 10))
+                VideoThumb(video: v).frame(width: 96, height: 54).clipShape(RoundedRectangle(cornerRadius: 10))
                 if !v.length.isEmpty {
                     GudiText(v.length, 10.5, 700).foregroundStyle(.white).padding(.horizontal, 4)
                         .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.55))).padding(4)

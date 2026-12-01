@@ -53,6 +53,11 @@ def peak_data(out):
         for f in sorted((ANDROID_PEAK / sub).glob("*")):
             shutil.copyfile(f, base / sub / f.name)
             total += f.stat().st_size
+    # the runs button's seven thumbs, two ends each (tools/build-runs-thumbs.py; architect approved 27.11.2026, ~20 KB)
+    (base / "runs").mkdir(parents=True, exist_ok=True)
+    for f in sorted((ROOT / "tools/assets/runs-thumbs").glob("*.webp")):
+        shutil.copyfile(f, base / "runs" / f.name)
+        total += f.stat().st_size
     front = next(v for v in peak["views"] if v["id"] == "front")
     pics = 0
     for im in front["images"]:
