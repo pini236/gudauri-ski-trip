@@ -301,6 +301,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **DevOps: `ios.yml` app job `timeout-minutes` 40 to 60 (run 46598591056, five shot files, used the whole 40 min and ended cancelled with every step green); merged to `main`.** No gate changed; the screenshot step keeps its own 30 min cap.
 - 1.12.2026: **Manager: iPhone I3f built (`claude/ios-i3f`, head `0a48897`): film over a run, day entry views, recorder day numbers; the five-file manual run 46598591056 passed every step but hit the 40 min job timeout (shown cancelled), so the builder re-runs it as two runs (`shell,stage,live` and `runs,dayrec3`); DevOps asked to raise the job timeout to 60.** The blue dot is not visible in the film shot: the builder checks it before the merge.
 - 1.12.2026: **Manager: iPhone batch 4 fixes merged to `main` (manual run 46597499688 `variant=dayrec shots=runs,dayrec3` green on `c1a3614`): C1 conditions tiles wrap at AX2, ridge badge and stop-warning at AX2 fixed; iPhone implementation stays 17.25 of 19 units = 91%.** Open: a ru closed-card shot with a closed card first (R4 still not seen), device and VoiceOver.
 - 1.12.2026: **iOS batch 4 fixes (Sonnet), branch `claude/ios-b4fixes`: conditions tiles grow at AX2 (C1), ru closed-badge shot added, ridge page pushed below the two-line pill and the stop warning stacked under the break line at AX2.** Awaiting the manual run `shots=runs,dayrec3`.
