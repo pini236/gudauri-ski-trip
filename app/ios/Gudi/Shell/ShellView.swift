@@ -520,7 +520,7 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             guard let d = runsData, let k = d.shelfRuns.first?.key, let f = d.filmLine(k) else { break }
             shell.run = k; shell.temp = "film"
-            for _ in 0..<100 where swapper.live?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            // started at once: the camera loop takes the live stage when it is up, so a shot never catches the wait
             shell.film.start(line: f, key: k, stageNow: { swapper.stage }, free: 0.8, reduceMotion: false)
             shell.film.moved(f.length * 0.45)
         case "gate": shell.sheet = .gate
