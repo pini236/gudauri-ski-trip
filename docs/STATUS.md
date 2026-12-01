@@ -311,6 +311,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **Manager: the design reviewer was asked for batched look #2 (`design/redesign/review-ios-batch2.md`): stage fixes re-look, I4, I5, I6 shots from the manual runs above.** Stage fixes merged (`4fc17b8`), percentage unchanged at 62% (fixes add no part). Shell wiring I3c is building.
 - 1.12.2026: **iOS stage fixes S1, L1, L2 (Sonnet) merged to `main`:** the live overlay, framing and gestures used 40 degrees field of view while Metal draws at 50 (now one value `fov_deg`), the framing uses the drawn lines, points behind terrain are hidden (overlay-side 12-step ray test, no shader pass), the live run sign was added, and S1 (the sign layer shrank to the sign at night) is fixed with a 12 pt clamp and `StageSignRules` tests.
   Gate: manual runs `shots=live` 46539905037 and `shots=stage` 46537081942 green on `8b0fba6` (the last commit is docs only). Not tested: device, 30 fps (the ray test reads about 12 elevation samples per drawn point), the Kobi-side run choice in motion. The design reviewer re-looks before any TestFlight.
 - 30.11.2026: **Manager: iPhone I4 merged (62%); shell wiring session I3c started (`session_017QrNw9LSrp6QyAvfcRTWPo`, brief `docs/handoff/2026-11-30-ios-i3c/BRIEF.md`) to wire I4, I5, I6 into the shell.** Stage fixes (S1, L1, L2) still building; the I4 sun-chip header duplicate text and a one-line caption are for the designer.
