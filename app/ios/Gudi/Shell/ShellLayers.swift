@@ -25,7 +25,7 @@ struct ShellRunLayer: View {
                 RunCardView(data: data, key: key, order: RunFacts.order(data.runs.pistes), videos: videos, full: $shell.runFull, topTemp: topTemp, weather: weather,
                             onPick: pick, onClose: closeRun,
                             onRideStart: { startFilm($0, key) }, onRideMove: { shell.film.moved($0) }, onRideEnd: { _ in endFilm(key) },
-                            remote: shell.film)
+                            remote: shell.film, qaRideAt: shell.qaRide)
                     .onDisappear { endFilm(key) }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let st = shell.station, let lift = data.runs.lifts.first(where: { $0.name == st }) {

@@ -17,7 +17,7 @@ struct RunsQAScreen: View {
     init(arg: String) {
         self.arg = arg
         let p = arg.split(separator: ":", maxSplits: 1).map(String.init)
-        if p.first == "shelf" { UserDefaults.standard.set(p.count > 1 ? p[1] : "lift", forKey: "shelf_sort") }
+        if p.first == "shelf" { UserDefaults.standard.set(p.count > 1 ? p[1] : "easy", forKey: "shelf_sort") }
     }
     /// The packaged videos file, as the map's model reads it (the card gets the whole list and picks its run's by key).
     private static let seedVideos: [Video] = {

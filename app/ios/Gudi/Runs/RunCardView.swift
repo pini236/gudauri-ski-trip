@@ -30,6 +30,8 @@ struct RunCardView: View {
     var onRideEnd: (Bool) -> Void = { _ in }
     /// The shell's film (I3f): a finger on the mountain scrubs the dot (`scrub`) or stops the clock (`stops` counts up).
     var remote: ShellFilm? = nil
+    /// QA only: opens riding, standing at this fraction of the line (the shell's film shots), so the strip is what the shot shows.
+    var qaRideAt: Float? = nil
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
@@ -76,7 +78,10 @@ struct RunCardView: View {
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: riding)
-        .task(id: key) { ownFilm = film == nil ? data.filmLine(key) : nil; if riding { endRide(completed: false) } }
+        .task(id: key) {
+            ownFilm = film == nil ? data.filmLine(key) : nil; if riding { endRide(completed: false) }
+            if let q = qaRideAt, let f = activeFilm { startRide(); rideD = f.length * q; onRideMove(rideD) }
+        }
         .task(id: riding) { await autoPlay() }
         .task(id: playing) { await clock() }
         .onChange(of: remote?.scrub) { _, v in if riding, let v { scrub(v) } }
@@ -95,7 +100,7 @@ struct RunCardView: View {
 
     /// Opens standing and starts by itself after 600 ms, not with reduced motion and not with a screen reader.
     private func autoPlay() async {
-        guard riding else { return }
+        guard riding, qaRideAt == nil else { return }
         if reduceMotion || UIAccessibility.isVoiceOverRunning { return }
         try? await Task.sleep(for: .milliseconds(FilmClock.startDelayMs))
         if riding && !Task.isCancelled { play() }

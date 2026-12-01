@@ -303,6 +303,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **iOS I3g (Sonnet): review fixes F1 and S1: the shell film shots now open the card riding, so the 76 pt strip replaces the card (the real tap path already did); the shelf chip row scrolls the saved choice into view; shelf shots renamed `diff`.**
 - 1.12.2026: **iOS I3g (Sonnet), branch `claude/ios-i3g`: no-descent end with the P.23 save rule (`ShellDayEnd`, `KeepRules`), run-done card after a one-descent measurement (auto stop now in the recorder), "meet here" on the station sheet, tap on the Kobi line.**
   Not built: compass hint (no Android source or string), shelf opening flight (no spec; no stub), run-done "why stopped" line; no device check.
 - 1.12.2026: **Design reviewer: iPhone batch 5 (`design/redesign/review-ios-batch5.md`): film over a run NO-GO on F1 (the full run card stays open during the film; show only the 76 pt flight strip), shelf without by-lift GO with S1 (the selected sun chip is half off the left edge).** Dot fix confirmed. Both fixes went to the I3g builder first; nits: shot names say `lift`, ru closed badge (R4) not shot.

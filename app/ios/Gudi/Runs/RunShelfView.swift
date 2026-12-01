@@ -179,6 +179,8 @@ struct RunShelfView: View {
                 .padding(.horizontal, 12)
             }
             .onChange(of: sort) { _, s in withAnimation { proxy.scrollTo(s, anchor: .center) } }
+            // a saved choice opens with its chip whole in view (Android's ChipScroll.target), once the row has its size
+            .task { try? await Task.sleep(for: .milliseconds(60)); proxy.scrollTo(sort, anchor: .center) }
         }
     }
 

@@ -548,11 +548,10 @@ struct ShellView: View {
         case "film", "film2":
             // the live camera on a run's line, the dot at 20 percent (`film2`: 70 percent) (the strip itself is the card's; its shots are `runs`)
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
-            guard let d = runsData, let k = d.shelfRuns.first?.key, let f = d.filmLine(k) else { break }
-            shell.run = k; shell.temp = "film"
-            // started at once: the camera loop takes the live stage when it is up, so a shot never catches the wait
-            shell.film.start(line: f, key: k, stageNow: { swapper.stage }, free: 0.8, reduceMotion: false)
-            shell.film.moved(f.length * (ShellFlag.qa.arg == "film2" ? 0.7 : 0.2))
+            guard let d = runsData, let k = d.shelfRuns.first?.key, d.filmLine(k) != nil else { break }
+            // the card opens riding (its strip replaces it, like a real tap on the ride button) and the camera loop follows the dot
+            shell.qaRide = ShellFlag.qa.arg == "film2" ? 0.7 : 0.2
+            shell.run = k
         case "gate": shell.sheet = .gate
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season

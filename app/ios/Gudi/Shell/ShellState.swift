@@ -22,6 +22,8 @@ final class ShellState {
     @ObservationIgnored var layerFrom: Any?
     /// The film over a run (the live camera follows the dot; the card owns the strip).
     let film = ShellFilm()
+    /// QA only: the card opens riding at this fraction of the line.
+    var qaRide: Float?
     var station: String?
     /// The finish sheet of the ski day (`DAYREC` build only).
     var finishSheet = false
