@@ -40,6 +40,7 @@ struct LivePickField: View {
             VStack(alignment: .leading, spacing: 0) {
                 GudiText(String(value[..<cut.lowerBound]), 12, 500).foregroundStyle(g.ink2)
                 GudiText(String(value[cut.upperBound...]), 16, 500).foregroundStyle(g.ink)
+                    .lineLimit(1).minimumScaleFactor(0.4)
             }
             .fixedSize(horizontal: false, vertical: true)
         } else {
