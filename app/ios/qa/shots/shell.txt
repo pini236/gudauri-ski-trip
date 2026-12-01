@@ -54,3 +54,5 @@ shell-film2-ru-day ru day 0 shell:film2
 # I3g: the end of a day on the shell
 shell-noride-he-day he day 0 shell:noride
 shell-rundone-en-night en night 0 shell:rundone
+shell-rundone-he-day he day 0 shell:rundone
+shell-rundone-he-ax2 he day 0 shell:rundone+text=ax2

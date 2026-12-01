@@ -68,18 +68,27 @@ struct LiveFourNumbers: View {
 }
 
 private struct SheetButton: View {
+    enum Kind { case plain, primary, secondary }
     let title: String
     var finish = false
+    var kind: Kind = .plain
     let action: () -> Void
     @Environment(\.ski) private var ski
     var body: some View {
+        let c = ski.colors
+        // Android's RunDoneCard: the main one filled with the record dot (white on day, deep violet on night), the others outlined
+        let on: Color = c.dark ? Color(red: 0.102, green: 0.043, blue: 0.239) : .white
         Button(action: action) {
             HStack(spacing: 8) {
                 if finish { RoundedRectangle(cornerRadius: 2).fill(recordRed).frame(width: 12, height: 12) }
-                GudiText(title, 16, 700).foregroundStyle(ski.colors.ink).multilineTextAlignment(.center)
+                if kind == .primary { Circle().fill(on).frame(width: 12, height: 12) }
+                GudiText(title, 16, 700).foregroundStyle(kind == .primary ? on : c.ink).multilineTextAlignment(.center)
             }
+            .padding(.horizontal, kind == .plain ? 0 : 18)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(ski.colors.rule, lineWidth: 1.5))
+            .background(kind == .primary ? c.accent : Color.clear, in: RoundedRectangle(cornerRadius: kind == .plain ? 14 : 26, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: kind == .plain ? 14 : 26, style: .continuous)
+                .stroke(kind == .primary ? Color.clear : (kind == .secondary ? c.muted : c.rule), lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -210,18 +219,27 @@ struct RunDoneCard: View {
             if let why {
                 GudiText(whyText(why), 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
             }
-            // three in a row when they fit on one line each, else one under the other (never a word cut in two)
+            // three in a row when they fit on one line each; else the main one on its own row and the pair under it (wrapping to one
+            // under the other at the largest sizes): never a word cut in two
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
                     // the ideal width is the whole word, so a label that does not fit sends the row to the stacked version (never cut)
-                    SheetButton(title: S.appRunAgain, action: onAgain).lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                    SheetButton(title: S.appRunFilm, action: onFilm).lineLimit(1).fixedSize(horizontal: true, vertical: false)
-                    SheetButton(title: S.appDayShare, action: onShare).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                    SheetButton(title: S.appRunAgain, kind: .primary, action: onAgain).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                    SheetButton(title: S.appRunFilm, kind: .secondary, action: onFilm).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                    SheetButton(title: S.appDayShare, kind: .secondary, action: onShare).lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 }
                 VStack(spacing: 8) {
-                    SheetButton(title: S.appRunAgain, action: onAgain)
-                    SheetButton(title: S.appRunFilm, action: onFilm)
-                    SheetButton(title: S.appDayShare, action: onShare)
+                    SheetButton(title: S.appRunAgain, kind: .primary, action: onAgain)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) {
+                            SheetButton(title: S.appRunFilm, kind: .secondary, action: onFilm).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                            SheetButton(title: S.appDayShare, kind: .secondary, action: onShare).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                        }
+                        VStack(spacing: 8) {
+                            SheetButton(title: S.appRunFilm, kind: .secondary, action: onFilm)
+                            SheetButton(title: S.appDayShare, kind: .secondary, action: onShare)
+                        }
+                    }
                 }
             }
         }
