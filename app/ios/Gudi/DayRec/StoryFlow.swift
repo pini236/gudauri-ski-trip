@@ -1,0 +1,74 @@
+import SwiftUI
+import GudiData
+import GudiDomain
+
+#if DAYREC
+/// The story of one day, whole: loads the day, its story, the painted mountain and the day's lines, then shows the story page
+/// (with its player) and, over it, the share sheet. This is the one entry view the shell wires (`StoryFlow(start:sample:onBack:)`);
+/// nothing of the day leaves the phone except what the skier shares from the sheet.
+struct StoryFlow: View {
+    let start: Int64
+    var sample = false
+    /// The QA routes open the player or the share sheet at once.
+    var playFrom: Int?
+    var shareAtOnce: Bool? = nil
+    var onSeeMountain: (() -> Void)?
+    var onBack: () -> Void
+
+    @Environment(AppModel.self) private var model
+    @Environment(\.ski) private var ski
+    @State private var story: DayRec.Moments?
+    @State private var summary: DayRec.DayModel.Summary?
+    @State private var paint = DayPaint.Day(lines: [], lifts: [])
+    @State private var mountain: PaintedMountain?
+    @State private var loaded = false
+    @State private var failed = false
+    @State private var sharing: Bool?
+    @State private var preview: UIImage?
+
+    private func runTitle(_ key: String) -> String {
+        "\u{2068}" + (model.runs?.pistes.first { $0.key == key }.map(runName(_:)) ?? key) + "\u{2069}"
+    }
+
+    var body: some View {
+        let c = ski.colors
+        ZStack {
+            c.snow.ignoresSafeArea()
+            if let story, let summary, loaded {
+                StoryPage(story: story, summary: summary, window: MomentWindowPaint(paint: paint, mountain: mountain, night: c.dark), sample: sample,
+                          preview: preview, name: runTitle, onShare: { v in sharing = v }, onBack: onBack, playFrom: playFrom)
+                    .fullScreenCover(isPresented: Binding(get: { sharing != nil }, set: { if !$0 { sharing = nil } })) {
+                        ShareSheet(story: story, summary: summary, paint: paint, night: c.dark, mountain: mountain, sample: sample,
+                                   startVideo: sharing ?? false, onSeeMountain: onSeeMountain, onBack: { sharing = nil })
+                    }
+            } else if failed {
+                VStack { GudiText(S.appDayEmpty, 16).foregroundStyle(c.ink); Button(S.appGBack, action: onBack).padding() }
+            } else {
+                ProgressView(S.appDayLoading)
+            }
+        }
+        .task { await load() }
+        .onAppear { if let s = shareAtOnce { sharing = s } }
+    }
+
+    private func load() async {
+        let dir = sample ? SampleDay.folder : DayRecorder.folder
+        let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
+        guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
+        let day = DayRec.DayModel.build(r, zone: tbilisi)
+        let trip = MomentsStore.tripKey(model.trip, start: entry.start, utcOffsetH: 4)
+        guard let st = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: trip) else { failed = true; return }
+        let url = entry.url, segs = r.segments, night = ski.colors.dark, terrain = model.terrainURL
+        let day2 = await Task.detached { WinData.paint(journal: url, segments: segs) }.value
+        let m = await PaintedMountain.load(night: night, terrainURL: terrain)
+        story = st; summary = day.summary; paint = day2; mountain = m; loaded = true
+        // the page's own preview of the picture, drawn once
+        let words = ShareWords.make(story: st, summary: day.summary), hide = ShareWords.hidden(st)
+        let pin = day.summary.maxAt.flatMap { day2.track.at($0) }
+        let rtl = ski.type.lang.rtl
+        preview = await Task.detached {
+            ShareScene(paint: day2, hide: hide, night: night, words: words, rtl: rtl, w: 1080, h: 1350, pin: pin, mountain: m).still()
+        }.value
+    }
+}
+#endif

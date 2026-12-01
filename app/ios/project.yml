@@ -52,6 +52,8 @@ targets:
         CFBundleLocalizations: [en, he, ru, ka]
         # "where am I" (round 19, m-7): only while the map is open, never sent or kept
         NSLocationWhenInUseUsageDescription: "Shows where you are on the trail map. Your location stays on this iPhone: it is not sent, saved or measured."
+        # the share sheet of the day saves a picture or a video to Photos, add-only (I9; the text is app.perm_photos_add)
+        NSPhotoLibraryAddUsageDescription: "Saves the picture or video of your day to your photos. The app only adds: it does not read your photo library."
         # the app's fonts (FT1, decision 36), the same files as Android's res/font; licences in app/ios/licenses
         UIAppFonts:
           - Fonts/karantina_bold.ttf

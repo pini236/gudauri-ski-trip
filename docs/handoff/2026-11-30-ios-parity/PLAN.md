@@ -72,3 +72,4 @@ Fixed formula so numbers compare between updates: 19 units. Preparation (audit, 
 1.12.2026 01:30: I3c merged (the I4, I5, I6 entry views reachable in the shell: +0.25 for I4 and +0.25 for I6; RunsButton in the dock, lifts pages, meetup flag, Kobi tag still open): 12.25 units = **64%**.
 1.12.2026 03:05: I8 merged (1.5 of 2: painted-mountain day map, day ridge page and recorder wiring open): 13.75 units = **72%**.
 1.12.2026 03:20: I5b merged (I5 whole: place and flight sheets, full trip form, StoreKit fallback; the shell wiring and a simulator look at the fallback are open): 14.0 units = **74%**.
+1.12.2026 04:00: I9 merged (story, share and video; records page and day map tiles still to use MountainWindow): 15.5 units = **82%**.
