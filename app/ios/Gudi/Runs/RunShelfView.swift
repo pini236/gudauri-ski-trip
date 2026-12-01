@@ -31,6 +31,7 @@ struct RunShelfView: View {
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var stripScale: CGFloat = 1
     @State private var chosen = ShelfSort.of(UserDefaults.standard.string(forKey: "shelf_sort"))
     @State private var midKey: String?
     @State private var keep: String?
@@ -132,7 +133,7 @@ struct RunShelfView: View {
     private func strip(flat: [ShelfFlat], mid: Int) -> some View {
         let gp = flat.indices.contains(mid) ? flat[mid].group : nil
         let noSnow = sort == .snow && !snowAny
-        let head = notice ?? (noSnow ? S.appShelfSnowNone : sortLabel(sort) + (groupTitle(gp).map { " · " + $0 } ?? ""))
+        let head = notice ?? (noSnow ? S.appShelfSnowNone : (Shelf.groupTitleLeads(gp) ? (groupTitle(gp) ?? sortLabel(sort)) : sortLabel(sort) + (groupTitle(gp).map { " · " + $0 } ?? "")))
         let pos = flat.isEmpty ? "" : S.appShelfPos(i: String(mid + 1), n: String(flat.count))
         let specs = ShelfAnswers.ticks(sort, flat: flat, by: data.byKey,
                                        sunShare: { k in sunShares.map { Float($0[k] ?? 0) } },
@@ -205,7 +206,7 @@ struct RunShelfView: View {
             }
             .scrollTargetLayout()
         }
-        .frame(height: 200)
+        .frame(height: 28 + 172 * min(stripScale, 1.9))
         .contentMargins(.horizontal, side, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: $midKey, anchor: .center)
@@ -340,6 +341,11 @@ struct ShelfCard: View {
         return (sort == .long ? [drop, steep, col] : [lenShown, drop, col]).joined(separator: " · ")
     }
 
+    /// The card follows the text size (R3, as Android X3): 232 by 172 at the standard size, up to 1.9 times taller and 1.3 wider.
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+    private var cardH: CGFloat { 172 * min(scale, 1.9) }
+    private var cardW: CGFloat { 232 * min(scale, 1.3) }
+
     var body: some View {
         let col = runPlate(r.color)
         Button(action: action) {
@@ -348,9 +354,10 @@ struct ShelfCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 6) {
                         RoundedRectangle(cornerRadius: 3).fill(col).frame(width: 6, height: 20)
-                        GudiText(r.title, 17, 700).foregroundStyle(g.ink).lineLimit(1).environment(\.layoutDirection, .leftToRight)
+                        GudiText(r.title, 17, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
+                            .environment(\.layoutDirection, .leftToRight).layoutPriority(0)
                         if closed {
-                            GudiText(S.appLensClosedLeg, 11, 700).foregroundStyle(g.red)
+                            GudiText(S.appLensClosedLeg, 11, 700).foregroundStyle(g.red).lineLimit(1).fixedSize().layoutPriority(1)
                                 .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(g.red.opacity(0.14)))
                         }
                     }
@@ -363,12 +370,12 @@ struct ShelfCard: View {
                     .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
                     if !caption.isEmpty { GudiText(caption, 12.5, 700).foregroundStyle(g.acc).lineLimit(1) }
                     Spacer(minLength: 0)
-                    GudiText(foot, 12, 400).foregroundStyle(g.ink2).lineLimit(2)
+                    GudiText(foot, 12, 400).foregroundStyle(g.ink2).lineLimit(3)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
-            .frame(width: 232, height: 172)
+            .frame(width: cardW, height: cardH)
             .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(g.paper))
             .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(g.line, lineWidth: 1))
             .shadow(color: .black.opacity(0.14), radius: 14, y: 4)

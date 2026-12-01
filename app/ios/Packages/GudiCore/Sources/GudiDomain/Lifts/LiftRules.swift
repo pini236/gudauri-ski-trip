@@ -7,6 +7,10 @@ public enum LiftRules {
     /// The board's lifts, in the data's order: named lifts that run.
     public static func board(_ lifts: [Lift]) -> [Lift] { lifts.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty && $0.status != "inactive" } }
 
+    /// The runs that go down from a lift's top station: named pieces only (an unnamed map piece has no name to show, only its
+    /// raw id), as Android's `LiveLifts` (`it.named && l.name in it.fromLifts`).
+    public static func runsFrom(_ lift: String, pistes: [Piste]) -> [Piste] { pistes.filter { $0.named && $0.fromLifts.contains(lift) } }
+
     /// Bottom then top of a lift: `(x0, y0, x1, y1)`, from its line's two ends, the lower one first.
     public static func ends(_ l: Lift, elev: (Double, Double) -> Double) -> (x0: Double, y0: Double, x1: Double, y1: Double)? {
         let line = l.line

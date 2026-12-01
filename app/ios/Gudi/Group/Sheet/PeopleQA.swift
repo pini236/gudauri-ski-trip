@@ -36,10 +36,10 @@ struct PeopleLiftsQAScreen: View {
             Group {
                 if kind == "lifts" { LiftsSheetView(lifts: lifts, status: status, rise: { Int($0.rise ?? "") }, forMe: $forMe) }
                 else if kind == "lift", let l = lifts.first {
-                    let runs = (model.runs?.pistes ?? []).filter { $0.fromLifts.contains(l.name) }.map { LiftRunItem(key: $0.key, title: $0.name, color: .gray) }
+                    let runs = LiftRules.runsFrom(l.name, pistes: model.runs?.pistes ?? []).map { LiftRunItem(key: $0.key, title: $0.name, color: .gray) }
                     LiftPanelView(l: l, status: status, heights: nil, rise: Int(l.rise ?? ""), runs: runs, onMeet: {})
                 } else if let l = lifts.first {
-                    let rows = (model.runs?.pistes ?? []).filter { $0.fromLifts.contains(l.name) }.prefix(5).map { StationRunRow(key: $0.key, title: $0.name, color: .gray, detail: Fmt.length(Int($0.len))) }
+                    let rows = LiftRules.runsFrom(l.name, pistes: model.runs?.pistes ?? []).prefix(5).map { StationRunRow(key: $0.key, title: $0.name, color: .gray, detail: Fmt.length(Int($0.len))) }
                     StationSheetView(lift: l.name, height: 2400, runs: Array(rows))
                 }
             }

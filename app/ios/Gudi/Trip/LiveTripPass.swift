@@ -246,7 +246,7 @@ struct LiveTripPassView: View {
         return VStack(alignment: .leading, spacing: 0) {
             GudiText(label, 11.5, 400).foregroundStyle(g.ink2).lineLimit(2)
             let empty = value == nil && add != nil
-            underlined(GudiText(value ?? add ?? "—", 15.5, 500).foregroundStyle(empty || active ? g.acc : g.ink).lineLimit(1), active: active, on: tappable)
+            underlined(GudiText(value ?? add ?? "—", 15.5, 500).foregroundStyle(empty || active ? g.acc : g.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true), active: active, on: tappable)
         }
         .frame(minHeight: 44, alignment: .topLeading)
         .contentShape(Rectangle())
@@ -304,7 +304,7 @@ struct LiveTripPassView: View {
                 if let n = w.num { GudiNumber(n, 66, weight: 300).foregroundStyle(g.ink) }
                 VStack(alignment: .leading, spacing: 2) {
                     if let words = w.words { GudiText(words, 17, 700).foregroundStyle(g.ink).lineLimit(2) }
-                    if let s = w.sub { GudiText(s, 12.5, 400).foregroundStyle(g.ink2).lineLimit(1) }
+                    if let s = w.sub { GudiText(s, 12.5, 400).foregroundStyle(g.ink2).lineLimit(2) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

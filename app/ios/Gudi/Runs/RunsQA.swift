@@ -19,6 +19,12 @@ struct RunsQAScreen: View {
         let p = arg.split(separator: ":", maxSplits: 1).map(String.init)
         if p.first == "shelf" { UserDefaults.standard.set(p.count > 1 ? p[1] : "lift", forKey: "shelf_sort") }
     }
+    /// The packaged videos file, as the map's model reads it (the card gets the whole list and picks its run's by key).
+    private static let seedVideos: [Video] = {
+        guard let url = Bundle.main.url(forResource: "videos-seed", withExtension: "json", subdirectory: "Data"),
+              let d = try? Data(contentsOf: url) else { return [] }
+        return Video.parse(d)
+    }()
     @Environment(\.ski) private var ski
     private var night: Bool { ski.colors.dark }
 
@@ -31,7 +37,7 @@ struct RunsQAScreen: View {
                 switch what {
                 case "card", "cardfull":
                     RunCardView(data: d, key: more.map({ $0.replacingOccurrences(of: "_", with: " ") }).flatMap { d.byKey[$0] != nil ? $0 : nil } ?? firstKey(d), order: RunFacts.order(d.runs.pistes),
-                                videos: [], full: $full, topTemp: -4, onRide: {})
+                                videos: Self.seedVideos, full: $full, topTemp: -4, onRide: {})
                         .onAppear { full = what == "cardfull" }
                 case "button":
                     RunsButton(count: d.shelfRuns.count, image: hero, night: night) {}.padding(.horizontal, 60).padding(.bottom, 80)

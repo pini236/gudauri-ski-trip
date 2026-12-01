@@ -30,4 +30,14 @@ final class LiftRulesTests: XCTestCase {
         let l = try lift(#"{"id":4,"name":"N","kind":"gondola","g":[[42.0,44.0]],"len":1}"#)
         XCTAssertNil(LiftRules.ends(l, elev: { _, _ in 0 })); XCTAssertNil(LiftRules.rise(l, elev: { _, _ in 0 }))
     }
+
+    func testRunsFromALiftAreNamedOnly() throws {
+        let runs = try RunsAndLifts.decode(Data(contentsOf: Repo.root.appendingPathComponent("site/data/runs-and-lifts.json")))
+        let lifts = runs.lifts.map(\.name).filter { n in runs.pistes.contains { $0.fromLifts.contains(n) } }
+        XCTAssertFalse(lifts.isEmpty)
+        for n in lifts {
+            let got = LiftRules.runsFrom(n, pistes: runs.pistes)
+            XCTAssertTrue(got.allSatisfy { $0.named && $0.fromLifts.contains(n) })
+        }
+    }
 }
