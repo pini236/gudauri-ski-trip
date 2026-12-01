@@ -22,7 +22,8 @@ struct ShellSheetContent: View {
 
     private var detents: Set<PresentationDetent> {
         switch sheet {
-        case .season, .gate: [.medium, .large]
+        case .season: [.fraction(0.45)]
+        case .gate: [.medium, .large]
         default: [.large]
         }
     }
@@ -35,9 +36,11 @@ struct ShellSheetContent: View {
             if let o = model.season?.open {
                 LiveSeasonSheet(open: o, trip: model.trip, prices: model.prices, today: model.seasonToday(date),
                                 onTrip: { shell.sheet = nil; model.go(.trip) }, onSkipass: { shell.sheet = .skipass })
+                    .frame(maxHeight: .infinity, alignment: .top).padding(.top, 20)
             }
         case .trip:
             LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = nil; model.go(.trip) })
+                .frame(maxHeight: .infinity, alignment: .top).padding(.top, 40)
         case .me:
             MeView(onBack: { shell.sheet = nil },
                    onOpenGroup: { shell.sheet = .group($0) },

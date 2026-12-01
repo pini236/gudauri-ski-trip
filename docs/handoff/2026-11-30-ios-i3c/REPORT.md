@@ -1,0 +1,6 @@
+# I3 session 3 report: I4, I5, I6 views wired into the shell (branch `claude/ios-i3c`)
+
+Wired (behind the DEBUG `ShellFlag`): dock runs button opens `RunShelfView`; a run chosen on the mountain (stage `onChoose`) or in the shelf opens `RunCardView` (close clears the stage choice); `StationSheet` layer exists (state `shell.station`); ski pass, pre-season (pill tap while counting down), trip pass, me, group page (first group) or gate with no group, invitation, invite: one sheet at a time (`ShellSheet`). Weather icon in the pill is `WeatherIcon`.
+Files: `Shell/ShellLayers.swift`, `ShellSheets.swift`, `ShellState.swift`, `ShellView.swift`, `TopPillView.swift`; QA `shell:{shelf,run,me,gate,skipass,season,trip}`.
+Gate: compile run green on `e8f6123`; manual `shots=shell,runs,trip,people` run 46541997428 green. Seen: shelf, run card, me, ski pass, gate fine; season and trip sheets floated mid-sheet (fixed: top aligned, season detent smaller; unverified by a run).
+Not done / needs the manager: `RunsButton` not in the dock (hero picture not wired); station tap and meetup flag need picture-stage calls; Kobi tag and rotate hint; lifts pages; "+ meetup" pill; `ReminderPermission` wiring; ru/ka "..." nit; no device, VoiceOver or 30 fps check.
