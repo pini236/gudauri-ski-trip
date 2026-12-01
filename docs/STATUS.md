@@ -307,6 +307,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Manager: Pini asked to speed up the iOS Mac bottleneck for free. Repo is public, so standard macOS runners cost nothing; the limit is GitHub's pool and 5 concurrent macOS jobs. DevOps asked to measure queue waits, test macos-15 for the compile-only job, and propose build-once-then-parallel shot files (architect review before any `ios.yml` change). Self-hosted Mac stays unbought.**
 - 2.12.2026: **Manager: Pini circled the tag in a second screenshot ("Tatra 1" lies on Tatra 2's line). Spec changed for the shelf tags builder: the pill is centred on its run's middle point (not dot-on-line with the name beside it).**
 - 2.12.2026: **Manager: Pini's phone (00:37): on the shelf every run name tag sits beside its run (`RunTag side = 44`), so "Tatra 1" reads as the next run; plus the reviewer's tags-over-the-cards. One builder for both (`claude/android-shelf-tags`, brief `docs/handoff/2026-12-02-android-shelf-tags/BRIEF.md`); the merge replaces store file 0.1.1206. Pini's wording read as the approval of the tag on its run (rule 7); the reviewer checks the shots.**
 - 1.12.2026: **Manager: Pini: no action on the Apple Mac pool queue ("we are already near the end"). The one-week measurement reminder of 7.12 (policy C) was deleted; nothing else changes. Queue waits stay as they are.**
