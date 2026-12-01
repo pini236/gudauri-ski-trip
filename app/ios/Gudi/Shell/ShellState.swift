@@ -21,6 +21,8 @@ final class ShellState {
     var station: String?
     /// The finish sheet of the ski day (`DAYREC` build only).
     var finishSheet = false
+    /// QA only: a made-up running day, so the shots show the recording pill without a recorder.
+    var recQA: Date?
     /// Bumped by Settings' "show the hints again".
     var again = 0
 

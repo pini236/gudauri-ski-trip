@@ -83,7 +83,7 @@ struct ShellView: View {
                         .transition(.opacity)
                 }
                 #if DAYREC
-                if let s = ShellRecord.since(model.dayRecorder) {
+                if let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
                     HStack { ShellRecordPill(since: s) { shell.finishSheet = true }; Spacer(minLength: 0) }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
@@ -291,7 +291,7 @@ struct ShellView: View {
 
     private var recordButton: AnyView? {
         #if DAYREC
-        AnyView(ShellDockRecord(since: ShellRecord.since(model.dayRecorder)) { model.go(.record) })
+        AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { model.go(.record) })
         #else
         nil
         #endif
@@ -435,7 +435,13 @@ struct ShellView: View {
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
         case "trip": shell.sheet = .trip
-        case "lifts": shell.sheet = .lifts
+        case "lifts": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .lifts
+        case "lift":
+            for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            if let n = LiftRules.board(model.runs?.lifts ?? []).first?.name { shell.sheet = .lift(n) }
+        case "ask": askMeetup = "qa"
+        case "rec": shell.recQA = Date().addingTimeInterval(-754)
+        case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
         default: break
         }
         #endif
