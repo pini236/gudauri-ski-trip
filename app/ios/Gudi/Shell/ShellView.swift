@@ -156,7 +156,7 @@ struct ShellView: View {
             }
             #endif
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
-            if !shell.menuOpen {
+            if !shell.menuOpen, !dayEndUp {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
@@ -422,6 +422,15 @@ struct ShellView: View {
     private var isRecording: Bool {
         #if DAYREC
         model.dayRecorder?.recording == true
+        #else
+        false
+        #endif
+    }
+
+    /// The end of a day (the no-descent sheet or the run-done card) is up: the mountain's buttons give way to it.
+    private var dayEndUp: Bool {
+        #if DAYREC
+        shell.dayEnd != nil
         #else
         false
         #endif

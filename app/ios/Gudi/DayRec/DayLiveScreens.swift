@@ -213,9 +213,10 @@ struct RunDoneCard: View {
             // three in a row when they fit on one line each, else one under the other (never a word cut in two)
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 8) {
-                    SheetButton(title: S.appRunAgain, action: onAgain).lineLimit(1).fixedSize(horizontal: false, vertical: true)
-                    SheetButton(title: S.appRunFilm, action: onFilm).lineLimit(1)
-                    SheetButton(title: S.appDayShare, action: onShare).lineLimit(1)
+                    // the ideal width is the whole word, so a label that does not fit sends the row to the stacked version (never cut)
+                    SheetButton(title: S.appRunAgain, action: onAgain).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                    SheetButton(title: S.appRunFilm, action: onFilm).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+                    SheetButton(title: S.appDayShare, action: onShare).lineLimit(1).fixedSize(horizontal: true, vertical: false)
                 }
                 VStack(spacing: 8) {
                     SheetButton(title: S.appRunAgain, action: onAgain)
