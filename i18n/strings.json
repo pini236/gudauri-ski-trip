@@ -26964,6 +26964,18 @@
     "ru",
     "ka"
    ]
+  },
+  "app.rec_word": {
+   "he": "מקליט",
+   "en": "Recording",
+   "ru": "Идёт запись",
+   "ka": "იწერება",
+   "where": "app/ios",
+   "note": "the word on the recording pill when no time is shown (iPhone I8); app.rec_now carries the time",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }
