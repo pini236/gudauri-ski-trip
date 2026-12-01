@@ -170,7 +170,7 @@ struct DayRidgePage: View {
     }
 
     private var breakBands: [(t0: Int64, minutes: Int)] {
-        data.day.chapters.flatMap(\.items).compactMap { if case .rest(let t, let m, true) = $0 { return (t, m) }; return nil }
+        data.day.chapters.flatMap(\.items).compactMap { if case .rest(let t, let m, true) = $0 { return (t0: t, minutes: m) }; return nil }
     }
 
     private var legend: some View {
@@ -247,7 +247,7 @@ struct LightScale: View {
         let ramp = (night ? DayPaint.night : DayPaint.day).map { Color(rgb: $0) }
         HStack(spacing: 6) {
             GudiText(S.appSpeedSlow, 11).foregroundStyle(c.muted)
-            LinearGradient(colors: dir == .rightToLeft ? ramp.reversed() : ramp, startPoint: .leading, endPoint: .trailing)
+            LinearGradient(colors: dir == .rightToLeft ? Array(ramp.reversed()) : ramp, startPoint: .leading, endPoint: .trailing)
                 .environment(\.layoutDirection, .leftToRight).frame(width: width, height: 5).clipShape(Capsule())
             GudiText(S.appSpeedFast, 11).foregroundStyle(c.muted)
             if lift {
@@ -377,7 +377,7 @@ struct DayRidgeLoader: View {
     var body: some View {
         Group {
             if let data {
-                DayRidgePage(data: data, sample: sample, places: model.places?.places.map { ($0.kind, $0.name, $0.lat, $0.lon) } ?? [],
+                DayRidgePage(data: data, sample: sample, places: model.places?.places.map { (kind: $0.kind, name: $0.name, lat: $0.lat, lon: $0.lon) } ?? [],
                              runs: model.runs, onShare: onShare, qaScrollTo: qaScrollTo, onBack: onBack)
             } else {
                 ZStack {

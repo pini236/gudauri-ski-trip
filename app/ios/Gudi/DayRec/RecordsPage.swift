@@ -89,7 +89,7 @@ struct RecordsPage: View {
     @Environment(\.ski) private var ski
     @Environment(AppModel.self) private var model
 
-    private func runName(_ key: String) -> String {
+    private func shown(_ key: String) -> String {
         "\u{2066}" + (model.runs?.pistes.first { $0.key == key }.map(runName(_:)) ?? key) + "\u{2069}"
     }
 
@@ -132,7 +132,7 @@ struct RecordsPage: View {
                                 ForEach(order[(i * 2)..<(i * 2 + 2)], id: \.self) { what in
                                     let r = data.rows.first { $0.what == what } ?? Records.Row(what: what)
                                     RecordTile(r: r, t: data.tiles[what], mountain: data.mountain, ghost: empty || r.value == null,
-                                               runName: runName, date: dateOf(r)) { if let d = r.day { Fx.shared.tick(0.3); onOpenDay(d.id) } }
+                                               runName: shown, date: dateOf(r)) { if let d = r.day { Fx.shared.tick(0.3); onOpenDay(d.id) } }
                                 }
                             }
                         }
@@ -167,7 +167,7 @@ struct RecordsPage: View {
         let value = row?.value
         let said: String = {
             guard let v = value else { return S.appRecordsEmptyTitle }
-            return [S.appMdRtSpeed, String(format: "%.1f", v) + " " + S.appMdUnitKmh, row?.runs.first.map(runName), row.flatMap(dateOf), S.appRunEstimate,
+            return [S.appMdRtSpeed, String(format: "%.1f", v) + " " + S.appMdUnitKmh, row?.runs.first.map(shown), row.flatMap(dateOf), S.appRunEstimate,
                     row?.fresh == true ? S.appRecordsNew : nil].compactMap { $0 }.joined(separator: ", ")
         }()
         return Button { if let d = row?.day { Fx.shared.tick(0.3); onOpenDay(d.id) } } label: {
@@ -183,7 +183,7 @@ struct RecordsPage: View {
                             GudiText(S.appMdUnitKmh, 14).foregroundStyle(.white.opacity(0.9))
                             if row?.fresh == true { NewTag() }
                         }
-                        GudiText([row?.runs.first.map(runName), row.flatMap(dateOf), S.appRunEstimate].compactMap { $0 }.joined(separator: " \u{00B7} "), 13)
+                        GudiText([row?.runs.first.map(shown), row.flatMap(dateOf), S.appRunEstimate].compactMap { $0 }.joined(separator: " \u{00B7} "), 13)
                             .foregroundStyle(.white.opacity(0.9)).lineLimit(2)
                     }
                     .padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)

@@ -318,6 +318,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 1.12.2026: **iOS I8c (Sonnet), branch `claude/ios-i8c`: day ridge page and timeline (`DayTimelineRules` + tests), My days windows, records page and the 55-minute stop notice, all behind `#if DAYREC`.**
+  Entry views: `DayRidgeLoader`, `RecordsLoader`, `MyDaysScreen` (windows inside), `StopWarningOverBreak`, `AutoStopLabel`. Not done: ride film from a descent, device and VoiceOver; run id in the report.
 - 1.12.2026: **Design reviewer batch 3 (`design/redesign/review-ios-batch3.md`): I5b, I8, I9, shell session 4 and the I8b day map all GO, with fixes D1 (quiet descent has no run name), D2 ("Hold to finish" drawn as an empty box, not the filled button), S2 (share sheet does not grow at AX2), M1 (day map text does not grow at AX2).** D1, D2, S2, M1 go to the I8c builder as its first commit; the lift panel run swatch colour (placeholder) is open for the shell/lifts owner. Batch 2 findings P1 and R2 confirmed fixed.
 - 1.12.2026: **Design reviewer: iPhone batch 3 (`design/redesign/review-ios-batch3.md`).** I5b GO (T1 fixed); I8 GO with two fixes (quiet descent has no run name; "hold to finish" drawn as an empty frame); I9 GO with one fix (share sheet does not grow at AX2); shell 4 GO (batch 2 P1 and R2 fixed); I8b GO with one fix (no growth at AX2). No code changed.
 - 1.12.2026: **Manager: iPhone builder I8c started (`session_017QrNwALtgmcjcdTbvnwBSo`, brief `docs/handoff/2026-12-01-ios-i8c/BRIEF.md`) for the day ridge and timeline, My days windows, the records page and the 55/60 minute warning view.** I3d and I9 main iOS runs: I9 green, I3d pending.
