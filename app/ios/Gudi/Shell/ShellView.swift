@@ -508,13 +508,25 @@ struct ShellView: View {
             for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }
             if let n = LiftRules.board(model.runs?.lifts ?? []).first?.name { shell.sheet = .lift(n) }
         case "station":
-            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
-            if let d = runsData { shell.station = d.runs.lifts.first { !d.fromStation(topOf: [$0.name]).isEmpty }?.name }
+            for _ in 0..<50 where runsData == nil || swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            if let d = runsData, let st = swapper.stage {
+                // a station with runs whose top is on the screen above the sheet
+                shell.station = d.runs.lifts.first { l in
+                    guard !d.fromStation(topOf: [l.name]).isEmpty, let t = d.top(of: l), let p = st.toScreen(x: Double(t.x), y: Double(t.y), up: 0) else { return false }
+                    return p.x > 40 && p.x < screen.width - 40 && p.y > 160 && p.y < screen.height * 0.55
+                }?.name
+            }
         case "flag":
-            for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
-            if let l = LiftRules.board(model.runs?.lifts ?? []).first, let lift = model.runs?.lifts.first(where: { $0.name == l.name }) {
-                shell.flagQA = [MeetFlags.In(id: "qa", group: "qa", station: lift.id + "b", at: date.addingTimeInterval(3600))]
-                flagInputs = shell.flagQA
+            for _ in 0..<50 where runsData == nil || swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            if let d = runsData, let st = swapper.stage {
+                let lift = d.runs.lifts.first { l in
+                    guard let m = ShellMeetFlags.place(l.id + "b", data: d), let p = st.toScreen(x: Double(m.x), y: Double(m.y), up: 4) else { return false }
+                    return p.x > 60 && p.x < screen.width - 120 && p.y > 220 && p.y < screen.height - 260
+                }
+                if let lift {
+                    shell.flagQA = [MeetFlags.In(id: "qa", group: "qa", station: lift.id + "b", at: date.addingTimeInterval(3600))]
+                    flagInputs = shell.flagQA
+                }
             }
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
