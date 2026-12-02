@@ -48,3 +48,12 @@ Pini on C, D, E: the white card, the blue run-name sign and the paper meetup car
 - **Hero:** the live (3D) mountain filling the whole 1200x630, no side fade. The painted picture cannot do it (it covers its frame, so a wide frame shows only a band of the portrait painting); the live camera widens with the frame. Rendered by a DEBUG-only QA route `live:<light>+wide=1` on branch `claude/share-preview-wide` (never merged to `main`), `ios.yml shots=share` run 46933295768. The sunset key rendered blank there, so this round has night and day only.
 - **Fragments, all from the new shell (`ios.yml` run 46879840659), all rounded:** the dock (`shell-he-night.png` / `shell-he-day.png`, fully round), the next-meetup row of the group sheet (`people-meetups-he.png`, radius 28), the run card body with the profile and the three numbers, head cut away (`runs-card-he-day.png`, radius 28). Captions are ink pills. Checked by the manager on `shots/frag-check.png`.
 - Files: `shots/og-f.jpg` (night, recommended), `shots/og-g.jpg` (bright day), 140 and 159 KB. Build: `node design/round41/build3.mjs`.
+
+## Round 4 (Pini, 2.12.2026): it must read as an app
+
+Pini on F and G: the mountain background is excellent, but loose fragments do not read as an app. Direction: BRIEF "Round 4 direction".
+
+- Background: the live 3D mountain full-bleed (as F/G), shaded only on the text side.
+- One big phone (frame drawn in code: thin dark bezel, the screen's rounded corners) with a real full-screen new-shell render (`shell-he-night` / `shell-he-day`), and two phones behind it, rotated, with `shell-run-he-day` (a run card over the mountain) and `shell-rec-he-day` (the dock while recording). All from `ios.yml` run 46879840659; no hints, no Example badges, no legacy routes. `shots/screens-r4.png` shows the four screens.
+- Beside the phone: the app icon (`app/ios` AppIcon), Gudi, one line "האפליקציה לגולשים בגודאורי", and a glass pill "לאייפון ולאנדרואיד" (Hebrew only, so no mixed-direction line). Main phone, icon and text sit in the central 630x630; the two back phones lean out to the left.
+- Files: `shots/og-n.jpg` (night) and `shots/og-d4.jpg` (day), 139 and 161 KB. Build: `node design/round41/build4.mjs`.
