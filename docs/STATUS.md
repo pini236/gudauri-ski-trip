@@ -322,7 +322,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 2.12.2026: **Share preview of `/app`, round 2 (Pini: keep the mountain, drop the old arrow signs): C night (recommended), D bright day, E sunset; the app's clean painted mountain (QA run 46879840659) with three real fragments (record bar, meetup card, Tatra 2 card) under short ink captions, 80 to 90 KB; `design/round41/`.**
+- 2.12.2026: **Share preview of `/app`, round 2 (Pini: keep the mountain, drop the old arrow signs): C night (recommended), D bright day, E sunset; the app's clean painted mountain (QA run 46879840659) with three real fragments (the dock with the record dot and runs button, meetup card, Tatra 2 card) under short ink captions, 80 to 90 KB; `design/round41/`.**
   Waiting for Pini's choice. A landscape render of the stage would fill the width without fades (a DevOps run).
 - 2.12.2026: **Pini added to the share-image direction: show the runs button of the dock (real fragment) so the image is in the app's own language; sent to builder `session_017QrNw7eFNjviDgn6ayVozW` (BRIEF addendum).**
 - 2.12.2026: **Pini saw the two share-image candidates: the mountain is excellent, but the blue, green and red signs are the old site look; he wants it more spectacular and in the language of the new design. Round 2 direction appended to `docs/handoff/2026-12-02-share-preview/BRIEF.md` (no signs, real app fragments, ink and snow, two new candidates); builder `session_017QrNw7eFNjviDgn6ayVozW` continues, nothing in `site/` changes yet.**

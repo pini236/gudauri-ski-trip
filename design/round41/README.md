@@ -29,11 +29,11 @@ After Pini chooses: copy the chosen `shots/og-<x>.jpg` to `site/og-app.jpg`, and
 
 Pini on A and B: the mountain is very good, but the blue, green and red arrow signs are the old site; he wants it more spectacular, in the new app's language. Direction: `docs/handoff/2026-12-02-share-preview/BRIEF.md`, "Round 2 direction".
 
-The arrow signs are gone. The hero is now the app's own painted mountain (the picture stage, a clean QA render with no pill or buttons: `stage-night`, `stage-after`, `stage-sunset` of `ios.yml` run 46879840659, 1206x2622). The three abilities are real crops of the app's fragments, each under one short ink caption (Karantina, white on ink): the record bar with the red dot (`מזהה לבד רכבלים ומסלולים`), a meetup card (`קבוצה ומפגשים עם החברים`), the Tatra 2 card with length, drop and the steepest part (`שיפוע, קושי וסרטונים לכל מסלול`). Gudi sits small in a glass pill. Added light only: a glow behind the peaks, a soft vignette, light snow at night; the sides take the render's own edge colours row by row.
+The arrow signs are gone. The hero is now the app's own painted mountain (the picture stage, a clean QA render with no pill or buttons: `stage-night`, `stage-after`, `stage-sunset` of `ios.yml` run 46879840659, 1206x2622). The three abilities are real crops of the app's fragments, each under one short ink caption (Karantina, white on ink): the dock of the app (the red record dot, the runs button "28 מסלולים", the menu pill; Pini's addendum, cut from the night store shot `09-night-he`) under `מקליטים את היום, והמסלולים מזוהים לבד`, a meetup card (`קבוצה ומפגשים עם החברים`), the Tatra 2 card with length, drop and the steepest part (`שיפוע, קושי וסרטונים לכל מסלול`). Gudi sits small in a glass pill. Added light only: a glow behind the peaks, a soft vignette, light snow at night; the sides take the render's own edge colours row by row.
 
 | | Candidate | |
 |---|---|---|
-| C | **Night** (recommended) | The mountain Pini liked, the strongest contrast for the white cards and the red dot |
+| C | **Night** (recommended) | The mountain Pini liked, the strongest contrast for the white cards and the red dot; the dock is the night one, so it sits most naturally here |
 | D | **Bright snowy day** | The same frame in the afternoon light |
 | E | Sunset (extra) | The app's own sunset light, not a colour grade; offered because a clean render exists |
 

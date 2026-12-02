@@ -2,7 +2,7 @@
 //   sh design/round41/crop.sh <ios-store-shots dir> <ios-screenshots dir>   (once: src/st-*.jpg, src/fr-*.png)
 //   node design/round41/build2.mjs   -> shots/og-c (night), og-d (bright day), og-e (sunset): .png, .jpg, -sq.png, -400.png
 // The mountain is the app's painted picture stage (clean QA render); the three abilities are real crops of the app's
-// own fragments (the record bar, a meetup card, the Tatra 2 card), each under one short ink caption. No invented geometry.
+// own fragments (the dock with the record dot and the runs button, a meetup card, the Tatra 2 card), each under one short ink caption. No invented geometry.
 import { chromium } from 'playwright';
 import { execFileSync } from 'node:child_process';
 import { statSync, writeFileSync, unlinkSync } from 'node:fs';
@@ -11,7 +11,7 @@ const FONT = 'file://' + ROOT + 'app/ios/Gudi/Resources/Fonts/';
 const SRC = 'file://' + HERE + 'src/';
 
 // one short caption per ability, in Pini's order (record, friends, every run); natural Hebrew that says what it does
-const CAP = ['מזהה לבד רכבלים ומסלולים', 'קבוצה ומפגשים עם החברים', 'שיפוע, קושי וסרטונים לכל מסלול'];
+const CAP = ['מקליטים את היום, והמסלולים מזוהים לבד', 'קבוצה ומפגשים עם החברים', 'שיפוע, קושי וסרטונים לכל מסלול'];
 
 // light: the hero file, the page ground, how dark the backdrop is, the snow, the glow behind the peaks
 const LIGHTS = {
@@ -57,7 +57,7 @@ body{position:relative;direction:rtl;font-family:P;background:${L.ground}}
 <div class="pill"><b>Gudi</b><span>גודאורי</span></div>
 <div class="frag" style="left:298px;top:300px;width:272px;transform:perspective(900px) rotateY(7deg)"><div class="cap">${CAP[2]}</div><img src="${SRC}fr-run.png"></div>
 <div class="frag" style="left:584px;top:312px;width:322px;transform:perspective(900px) rotateY(-7deg)"><div class="cap">${CAP[1]}</div><img src="${SRC}fr-meet.png"></div>
-<div class="frag" style="left:300px;top:490px;width:600px"><div class="cap" style="font-size:32px">${CAP[0]}</div><img src="${SRC}fr-rec.png"></div>
+<div class="frag" style="left:300px;top:488px;width:600px"><div class="cap" style="font-size:32px">${CAP[0]}</div><img src="${SRC}fr-dock.png" style="border-radius:46px"></div>
 `;
 
 const im = (...a) => execFileSync('convert', a);

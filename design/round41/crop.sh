@@ -21,7 +21,7 @@ if [ -n "$2" ]; then
   q stage-after.png  1206x1000+0+300 760x st-day.jpg     # the painted mountain, bright afternoon
   q stage-sunset.png 1206x1000+0+300 760x st-gold.jpg    # the painted mountain at sunset (the app's own light)
   # real app fragments, full resolution
-  c 03-sunset-he.png 1250x180+40+2176 1250x fr-rec.png  # the record bar with the red dot
+  c 09-night-he.png  1250x192+35+2556 1250x fr-dock.png # the dock: record dot, the runs button (28 runs), the menu pill
   c 06-meet-he.png   1290x400+18+1548 1290x fr-meet.png # the meetup card: place and time
   c 01-run3d-he.png  700x372+15+2072 700x fr-run.png  # the Tatra 2 card: length, drop, steepest part
 fi
