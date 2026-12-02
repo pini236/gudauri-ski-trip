@@ -9,10 +9,10 @@ name: iOS release
 # - Every action is pinned to a commit. No `curl | sh`: XcodeGen's hash is checked.
 # - The keychain is temporary and deleted at the end, also when the run fails.
 # - Without the secrets (before step 6 of docs/APPLE.md) the job ends green and does nothing.
-# MANUAL ONLY since 24.11.2026 (manager, Pini's iPhone scope decision; docs/CI-AUDIT.md): version 1.1 is already approved
-# in App Store Connect and the plain build carries 1.0.1, so every upload from a push failed (error 90478, 19 of 31 runs).
-# It returns to a push trigger only when the iPhone session raises the plain MARKETING_VERSION above 1.1; the architect
-# decides, as this is the release chain.
+# MANUAL ONLY (manager, Pini's iPhone scope decision, 24.11.2026; docs/CI-AUDIT.md): an upload from a push used to fail with
+# error 90478 when the version was already approved. Since I11 (2.12.2026) there is one build, MARKETING_VERSION 1.2.0 in
+# app/ios/project.yml; it stays manual because only Pini decides when a build goes to TestFlight (the architect: TestFlight
+# only from CI, never submit for review).
 on:
   workflow_dispatch:
     inputs:
@@ -35,7 +35,7 @@ env:
   XCODEGEN_SHA256: a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73
   BUNDLE_ID: io.github.pini236.skiapp
   TEAM_ID: ZX5CTJ88UA
-  # a push has no input, so it is always the plain 1.0 build
+  # one build (I11, 2.12.2026): the ski day is part of the app, version from app/ios/project.yml
 
 jobs:
   testflight:
