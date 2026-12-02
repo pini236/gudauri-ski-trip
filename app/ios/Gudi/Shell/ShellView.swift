@@ -159,8 +159,17 @@ struct ShellView: View {
                              onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
                     .background(.ultraThinMaterial).transition(.opacity)
             case .runDone(let r)?:
-                // a scroll view anchored at the bottom: at AX2 the card is taller than the space under the pill and the island, so it
-                // scrolls (the three buttons stay reachable) instead of reaching under them; 130 pt keeps clear of the pill
+                // normal size: a scroll view anchored at the bottom (130 pt keeps clear of the pill). At large text the buttons are pinned
+                // to the card bottom above the dock and only the content scrolls
+                if dts.isAccessibilitySize {
+                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
+                                onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
+                                onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
+                                onShare: { shell.dayEnd = nil; model.go(.story(r.start)) }, pinned: true)
+                        .padding(.horizontal, 8).padding(.bottom, dockHeight + 8)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
+                } else {
                 ScrollView {
                     RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
                                 onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
@@ -168,8 +177,9 @@ struct ShellView: View {
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
                         .padding(.horizontal, 8).padding(.bottom, 80)
                 }
-                .defaultScrollAnchor(dts.isAccessibilitySize ? .top : .bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
+                .defaultScrollAnchor(.bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
                 .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
+                }
             case nil: EmptyView()
             }
             #endif
