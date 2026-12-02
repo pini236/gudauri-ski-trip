@@ -32,6 +32,18 @@ struct FoodLayer: View {
     var qaSel: String?
     var qaHalf = false
 
+    /// the real fix, or (DEBUG shots only, `qa.you=1`) a made-up one beside the last place of the mountain list
+    private var me: CGPoint? {
+        if let you { return you }
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "qa.you") == "1",
+           let last = items.filter({ !$0.inVillage }).last {
+            return CGPoint(x: Geo.x(lon: last.place.lon) + 60, y: Geo.y(lat: last.place.lat) + 40)
+        }
+        #endif
+        return nil
+    }
+
     @Environment(\.gudi) private var g
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var tab = 0
@@ -75,7 +87,7 @@ struct FoodLayer: View {
                     if r != last { last = r; tick &+= 1 }
                     if tab == 1, r > 0, !framed { framed = true; reframe(all, geo.size); again = Date().addingTimeInterval(0.9) }
                     // the live model's own opening move can cancel the first call: once more after it
-                    if let t = again, Date() > t { again = nil; reframe(all, geo.size) }
+                    if let t = again, Date() > t { again = nil; reframe(all, geo.size); qaSteps(all, geo.size) }
                     try? await Task.sleep(for: .milliseconds(16))
                 }
             }
@@ -111,6 +123,17 @@ struct FoodLayer: View {
         }
         _ = stage.framePoints(all2, top: FoodMap.top, bottom: sheet + FoodMap.pinGap + 20, zoomFloor: card ? FoodMap.onePlaceM : FoodMap.manyPlacesM)
     }
+    /// DEBUG shots only: `qa.you=1` frames me and the nearest places; `qa.turn=1` turns the mountain, and `qa.north=1` then taps the compass.
+    private func qaSteps(_ all: [FoodItem], _ size: CGSize) {
+        #if DEBUG
+        let d = UserDefaults.standard
+        if d.string(forKey: "qa.you") == "1" { frameMe(all, size) }
+        if d.string(forKey: "qa.turn") == "1", let live = stage as? LiveStageModel {
+            live.rotate(0.9, at: CGPoint(x: size.width / 2, y: size.height / 3)); live.endRotate()
+            if d.string(forKey: "qa.north") == "1" { Task { try? await Task.sleep(for: .milliseconds(500)); onNorth() } }
+        }
+        #endif
+    }
     private func chosenList(_ all: [FoodItem]) -> [FoodItem] {
         if let c = all.first(where: { $0.place.id == sel }) { return [c] }
         return tab == 0 ? all.filter(\.inVillage) : nearestFirst(all.filter { !$0.inVillage })
@@ -118,13 +141,13 @@ struct FoodLayer: View {
 
     /// The mountain list nearest first once "where am I" has found me (Android: `FoodMap.byDistance`); as it came otherwise.
     private func nearestFirst(_ list: [FoodItem]) -> [FoodItem] {
-        guard let you else { return list }
+        guard let you = me else { return list }
         return FoodMap.byDistance(list, x: Double(you.x), y: Double(you.y)) { (Geo.x(lon: $0.lon), Geo.y(lat: $0.lat)) }
     }
 
     /// "Where am I" found me: me and the three nearest places in the free space.
     private func frameMe(_ all: [FoodItem], _ size: CGSize) {
-        guard let stage, let you else { return }
+        guard let stage, let you = me else { return }
         let near = nearestFirst(all.filter { !$0.inVillage }).prefix(3).map { CGPoint(x: Geo.x(lon: $0.place.lon), y: Geo.y(lat: $0.place.lat)) }
         _ = stage.framePoints([you] + near, top: FoodMap.top, bottom: (sel != nil ? FoodMap.card : max(base, FoodMap.peak)) + FoodMap.pinGap + 20, zoomFloor: FoodMap.manyPlacesM)
     }
@@ -134,9 +157,15 @@ struct FoodLayer: View {
     /// The painted village by the light now, scaled to the width and down to the peek sheet's top, with the pins spread over it.
     private func villageLayer(_ list: [FoodItem], size: CGSize, sheetH: Double) -> some View {
         let pw = frame?.width ?? 390, ph = frame?.height ?? 560
-        let fit = FoodMap.pictureFit(screenW: size.width, screenH: size.height, peek: FoodMap.peak, picW: pw, picH: ph)
         let raw: [(x: Double, y: Double)] = list.map { f in frame?.project(lat: f.place.lat, lon: f.place.lon) ?? (x: 0, y: 0) }
-        let at = FoodMap.spread(raw)
+        // review V1: the picture is centred on the pins (never baring a side), and the pins are spread inside the free window
+        // (below the buttons, above the peek sheet) so all of them show, none runs off an edge
+        let fit = FoodMap.villageFit(screenW: size.width, screenH: size.height, peek: FoodMap.peak, picW: pw, picH: ph,
+                                     xs: raw.isEmpty ? nil : (min: raw.map(\.x).min()!, max: raw.map(\.x).max()!))
+        let r = 13.0
+        let at = FoodMap.relax(raw.map { (x: $0.x * fit.k + fit.xOff, y: $0.y * fit.k) }, minDist: 2 * r + 4,
+                               xMin: r + 4, xMax: size.width - r - 4,
+                               yMin: Self.insets.top + FoodMap.top + r + 2, yMax: size.height - FoodMap.peak - FoodMap.pinGap - r - 2)
         return ZStack(alignment: .topLeading) {
             (light.night ? Color(rgb: 0x0B1424) : Color(rgb: 0xE9EEF3)).contentShape(Rectangle()).onTapGesture { if sel != nil { sel = nil } }
             if let picture {
@@ -147,7 +176,7 @@ struct FoodLayer: View {
                     .frame(width: size.width, height: size.height).accessibilityHidden(true).allowsHitTesting(false)
             }
             ForEach(Array(list.enumerated()), id: \.element.place.id) { i, f in
-                let c = CGPoint(x: at[i].x * fit.k + fit.xOff, y: at[i].y * fit.k)
+                let c = CGPoint(x: at[i].x, y: at[i].y)
                 let on = f.place.id == sel
                 if on || FoodMap.pinShown(x: c.x, y: c.y, width: size.width, topLimit: Self.insets.top + FoodMap.top, sheetTop: size.height - sheetH, gap: FoodMap.pinGap, radius: 13) {
                     Pin(item: f, on: on) { Fx.shared.tick(0.3); sel = f.place.id }.position(c)

@@ -136,6 +136,39 @@ public enum FoodMap {
         return (k, (w - picW * k) / 2)
     }
 
+    /// I7c (review V1): where the picture sits when the pins' x range `xs` should be centred (not the picture): the fill scale of `pictureFit`,
+    /// the offset moved toward the pins but never so far that the picture leaves a side of the screen bare.
+    public static func villageFit(screenW w: Double, screenH h: Double, peek: Double, picW: Double, picH: Double, xs: (min: Double, max: Double)?) -> (k: Double, xOff: Double) {
+        let f = pictureFit(screenW: w, screenH: h, peek: peek, picW: picW, picH: picH)
+        guard let xs else { return f }
+        let want = w / 2 - (xs.min + xs.max) / 2 * f.k
+        return (f.k, min(0, max(w - picW * f.k, want)))
+    }
+
+    /// I7c (review V1): the village pins spread inside a box. Pins closer than `minDist` push each other apart (a coincident pair
+    /// along a fixed angle by index), and every step clamps back into the box, so none leaves the screen and all of them stay visible.
+    /// Same order out as in; deterministic.
+    public static func relax(_ pins: [(x: Double, y: Double)], minDist: Double = 30, xMin: Double, xMax: Double, yMin: Double, yMax: Double) -> [(x: Double, y: Double)] {
+        var p = pins.map { (x: min(max($0.x, xMin), xMax), y: min(max($0.y, yMin), yMax)) }
+        guard p.count > 1 else { return p }
+        for _ in 0..<200 {
+            var moved = false
+            for i in p.indices { for j in p.indices where j > i {
+                var dx = p[j].x - p[i].x, dy = p[j].y - p[i].y
+                var d = hypot(dx, dy)
+                if d >= minDist { continue }
+                if d < 0.01 { let a = Double(j) * 2.399963; dx = cos(a); dy = sin(a); d = 1 }
+                let push = (minDist - d) / 2 + 0.05
+                p[i].x -= dx / d * push; p[i].y -= dy / d * push
+                p[j].x += dx / d * push; p[j].y += dy / d * push
+                moved = true
+            } }
+            for i in p.indices { p[i].x = min(max(p[i].x, xMin), xMax); p[i].y = min(max(p[i].y, yMin), yMax) }
+            if !moved { break }
+        }
+        return p
+    }
+
     /// P.28: the "+ meetup" pill on the group tile: only with a group of mine and a meetup flow to open.
     public static func meetPillShown(groups: Int, canMeet: Bool) -> Bool { groups > 0 && canMeet }
 }
