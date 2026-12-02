@@ -16,13 +16,15 @@ enum QAAudit {
             let roots = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             var lines: [String] = []
             var seen = Set<String>()
-            for w in roots { walk(w, screen: screen, lines: &lines, seen: &seen, depth: 0) }
+            var count = 0
+            for w in roots { walk(w, screen: screen, lines: &lines, seen: &seen, count: &count, depth: 0) }
+            lines.append("scanned\t\(screen)\t\(count) actionable elements")
             let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("a11y.txt")
             try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
         }
     }
 
-    @MainActor private static func walk(_ o: Any, screen: String, lines: inout [String], seen: inout Set<String>, depth: Int) {
+    @MainActor private static func walk(_ o: Any, screen: String, lines: inout [String], seen: inout Set<String>, count: inout Int, depth: Int) {
         guard depth < 60 else { return }
         if let v = o as? UIView, v.isHidden || v.alpha < 0.01 { return }
         if let e = o as? NSObject, e.isAccessibilityElement {
@@ -30,6 +32,7 @@ enum QAAudit {
             let actionable = traits.contains(.button) || traits.contains(.link) || traits.contains(.adjustable) || traits.contains(.keyboardKey)
             let f = e.accessibilityFrame
             if actionable, f.width > 8, f.height > 8, f.width < 700 || f.height < 700 {
+                count += 1
                 let label = (e.accessibilityLabel ?? "").trimmingCharacters(in: .whitespaces)
                 let value = (e.accessibilityValue ?? "").trimmingCharacters(in: .whitespaces)
                 let frame = "\(Int(f.minX)),\(Int(f.minY)),\(Int(f.width))x\(Int(f.height))"
@@ -42,14 +45,14 @@ enum QAAudit {
             return
         }
         if let c = o as? NSObject, let els = c.accessibilityElements, !els.isEmpty {
-            for e in els { walk(e, screen: screen, lines: &lines, seen: &seen, depth: depth + 1) }
+            for e in els { walk(e, screen: screen, lines: &lines, seen: &seen, count: &count, depth: depth + 1) }
             return
         }
         if let c = o as? NSObject, c.accessibilityElementCount() != NSNotFound, c.accessibilityElementCount() > 0 {
-            for i in 0..<c.accessibilityElementCount() { if let e = c.accessibilityElement(at: i) { walk(e, screen: screen, lines: &lines, seen: &seen, depth: depth + 1) } }
+            for i in 0..<c.accessibilityElementCount() { if let e = c.accessibilityElement(at: i) { walk(e, screen: screen, lines: &lines, seen: &seen, count: &count, depth: depth + 1) } }
             return
         }
-        if let v = o as? UIView { for s in v.subviews { walk(s, screen: screen, lines: &lines, seen: &seen, depth: depth + 1) } }
+        if let v = o as? UIView { for s in v.subviews { walk(s, screen: screen, lines: &lines, seen: &seen, count: &count, depth: depth + 1) } }
     }
     #else
     @MainActor static func runIfAsked() {}
