@@ -249,9 +249,11 @@ jobs:
           fi
           cat $FILES | grep -v '^#' | grep -v '^ *$' | while read -r name lang dn trip route; do
             xcrun simctl launch --terminate-running-process "$UDID" io.github.pini236.skiapp \
-              -lang "$lang" -dayNight "$dn" -qaTrip "$trip" -qaRoute "$route" < /dev/null
+              -lang "$lang" -dayNight "$dn" -qaTrip "$trip" -qaRoute "$route" -qaAudit "$name" < /dev/null
             sleep 6
             xcrun simctl io "$UDID" screenshot "shots/$name.png" < /dev/null
+            # the accessibility audit of this screen (report only, app/ios/qa/a11y-collect.sh); the app waits 4.5 s, the shot is at 6 s
+            app/ios/qa/a11y-collect.sh "$UDID" shots || true
             # a cold launch sometimes leaves a blank white screen (a different shot each run): a near-uniform image
             # compresses to under 0.8% of its pixel count in bytes; wait and shoot again, up to twice, then fail
             blank() { python3 -c 'import os,struct,sys;f=sys.argv[1];d=open(f,"rb").read(32);w,h=struct.unpack(">II",d[16:24]);sys.exit(0 if os.path.getsize(f)<0.008*w*h else 1)' "$1"; }

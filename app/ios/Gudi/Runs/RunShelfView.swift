@@ -370,7 +370,7 @@ struct ShelfCard: View {
                     }
                     .id(big + unit)
                     .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
-                    if !caption.isEmpty { GudiText(caption, 12.5, 700).foregroundStyle(g.acc).lineLimit(1) }
+                    if !caption.isEmpty { GudiText(caption, 12.5, 700).foregroundStyle(g.acc).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
                     Spacer(minLength: 0)
                     GudiText(foot, 12, 400).foregroundStyle(g.ink2).lineLimit(3)
                 }

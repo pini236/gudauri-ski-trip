@@ -20,6 +20,10 @@ struct ShellView: View {
     @State private var screen: CGSize = .zero
     /// The dock's height as drawn (it grows with the text): the button column stands above it.
     @State private var dockHeight: CGFloat = 64
+    /// Where the top pill ends on the screen: the picture's names stay under it (AX2 pill over Bidara).
+    @State private var pillBottom: CGFloat = 0
+    /// The same edge from the window top: the picture stage ignores the safe area, so its points are window points.
+    @State private var pillBottomGlobal: CGFloat = 0
     /// What the poll below reads from the stage (it is not observable: the live model draws on its own).
     @State private var away = false
     @State private var north = 0.0
@@ -69,6 +73,7 @@ struct ShellView: View {
                         .opacity(swapper.snapshotOpacity).ignoresSafeArea().allowsHitTesting(false)
                 }
             }
+            .environment(\.stageTopClear, pillBottomGlobal)
             .accessibilityHidden(shell.menuOpen)
 
             // a veil under the menu sheet (day .22, night .36)
@@ -85,6 +90,9 @@ struct ShellView: View {
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
+                .background(GeometryReader { geo in Color.clear
+                    .onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y }
+                    .onChange(of: geo.frame(in: .global).maxY, initial: true) { _, y in pillBottomGlobal = y } })
                 }
                 if let far = shell.far {
                     FarCard(seen: far) { shell.far = nil }
@@ -151,13 +159,17 @@ struct ShellView: View {
                              onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
                     .background(.ultraThinMaterial).transition(.opacity)
             case .runDone(let r)?:
-                VStack { Spacer(minLength: 0)
+                // a scroll view anchored at the bottom: at AX2 the card is taller than the space under the pill and the island, so it
+                // scrolls (the three buttons stay reachable) instead of reaching under them; 130 pt keeps clear of the pill
+                ScrollView {
                     RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
                                 onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
                                 onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
                         .padding(.horizontal, 8).padding(.bottom, 80)
-                }.transition(.opacity)
+                }
+                .defaultScrollAnchor(dts.isAccessibilitySize ? .top : .bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
+                .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
             case nil: EmptyView()
             }
             #endif
@@ -480,7 +492,8 @@ struct ShellView: View {
     private var weather: TopPill.Weather? {
         let w = model.weather(date)
         guard let f = w.usable, let n = f.now("village", at: w.local) else { return nil }
-        let hour = Int(w.local.prefix(2)) ?? 12
+        // w.local is "2027-01-12T11:25": the hour sits after the T (prefix(2) read the century and made every hour night)
+        let hour = w.local.split(separator: "T").last.flatMap { Int($0.prefix(2)) } ?? 12
         let pre = lifts.kind == .count || lifts.kind == .late || lifts.kind == .noData && model.season != nil
         // an answer without the WMO code reads as clear by day (TopPill.cond)
         return TopPill.weather(temp: n.temp, gust: n.gust, snow24: n.snow24, code: f.code("village", at: w.local), hour: hour, preSeason: pre, snowAhead: nil)

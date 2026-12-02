@@ -19,8 +19,19 @@ enum StageLabelFont {
 }
 
 /// The text over the painted mountain: four names with a halo, the kilometre numbers of a chosen run and its sign.
+/// The bottom edge of the top pill, in screen points (0 = unknown): a name never sits under it (the pill grows at large text and
+/// covered "Bidara" at AX2). The shell sets it; the picture layer moves a covered name down to just under the pill.
+private struct StageTopClearKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
+extension EnvironmentValues {
+    var stageTopClear: CGFloat {
+        get { self[StageTopClearKey.self] }
+        set { self[StageTopClearKey.self] = newValue }
+    }
+}
+
 struct StageTextLayer: View {
     let t: StageTexts
+    @Environment(\.stageTopClear) private var topClear
 
     var body: some View {
         let ink = t.night ? Color(red: 0xEA / 255, green: 0xF1 / 255, blue: 0xF8 / 255) : Color(red: 0x0E / 255, green: 0x22 / 255, blue: 0x33 / 255)
@@ -35,7 +46,8 @@ struct StageTextLayer: View {
                 .foregroundStyle(ink)
                 .shadow(color: halo, radius: 7 * sc).shadow(color: halo, radius: 3 * sc).shadow(color: halo, radius: 3 * sc)
                 .fixedSize()
-                .position(x: n.x, y: n.y)
+                // the name's box is about 30 pt tall (two lines): its top stays 6 pt under the pill
+                .position(x: n.x, y: max(n.y, topClear > 0 ? topClear + 21 : n.y))
                 .opacity(t.nameAlpha)
             }
             ForEach(Array(t.km.enumerated()), id: \.offset) { _, k in
