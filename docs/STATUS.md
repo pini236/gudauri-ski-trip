@@ -323,6 +323,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Share-image round 3 checked by the manager and sent to Pini: `design/round41/shots/og-f.jpg` (night, recommended) and `og-g.jpg` (bright day): the live 3D mountain fills the full 1200x630 (DEBUG-only wide route, branch `claude/share-preview-wide`, run 46933295768, not merged), fragments only from the new shell (dock, next-meetup row, run card body), radius 28, ink pill captions, no signs. Sunset missing (the live sunset render was blank). Round 2 images (c, d, e) are superseded. Open for Pini: image choice, description A or B, lift status in the text, and whether to refresh the iPhone store screenshots (5 of the 7 chosen scenes come from legacy screens).**
 - 2.12.2026: **Share preview round 3: `design/round41/shots/og-f.jpg` (night) and `og-g.jpg` (day): the live 3D mountain full width (DEBUG wide route, branch only, run 46933295768) with rounded new-shell fragments (dock, next-meetup row, run card body) under ink-pill captions; sent to the manager for a look, not to Pini.**
   The sunset live render came out blank; nothing in `site/` changed.
 - 2.12.2026: **Pini added to the share-image rules: no square (hard-cornered) components at all, the captions' ink bars included; everything rounded like the new design (BRIEF round 3 addendum, sent to builder `session_017QrNw7eFNjviDgn6ayVozW`).**
