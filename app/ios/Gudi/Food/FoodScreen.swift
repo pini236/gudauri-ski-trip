@@ -154,7 +154,7 @@ struct FoodLayer: View {
                 }
             }
         }
-        .frame(width: size.width, height: size.height)
+        .frame(width: size.width, height: size.height, alignment: .topLeading).clipped()
         // the picture's points run left to right whatever the language
         .environment(\.layoutDirection, .leftToRight)
     }
