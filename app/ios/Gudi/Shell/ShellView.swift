@@ -4,8 +4,8 @@ import GudiData
 import GudiDomain
 
 /// The mountain-first shell (I3, decision 91): the mountain is the screen, and everything else sits on it in glass: the top pill, the
-/// "me" button, the dock with the menu, the menu sheet, the first-run hints and the far-from-the-mountain card. Behind `ShellFlag`
-/// until Pini sees it on his iPhone. The stage is the picture stage (`MountainStage`); the live one (I2b) swaps in when it merges.
+/// "me" button, the dock with the menu, the menu sheet, the first-run hints and the far-from-the-mountain card. Always on.
+/// The stage is the picture stage (`MountainStage`); the live one (I2b) swaps in when it merges.
 struct ShellView: View {
     @Bindable var model: AppModel
     let date: Date
@@ -315,7 +315,7 @@ struct ShellView: View {
     /// The screenshots keep the hints out of every shot but `shell:hint`; a real run always allows them.
     private var hintsAllowed: Bool {
         #if DEBUG
-        let q = ShellFlag.qa
+        let q = QARoute.qa
         return q.name != "shell" || q.arg == "hint"
         #else
         return true
@@ -624,7 +624,7 @@ struct ShellView: View {
         swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
         #if DEBUG
         // the shots start from the picture (a choice kept from an earlier shot must not leak into the next)
-        if ShellFlag.qa.name == "shell" { liveChosen = Self.qaLive }
+        if QARoute.qa.name == "shell" { liveChosen = Self.qaLive }
         #endif
         stageReady = true
     }
@@ -651,7 +651,7 @@ struct ShellView: View {
 
     private static var qaLive: Bool {
         #if DEBUG
-        ShellFlag.qa.arg == "live"
+        QARoute.qa.arg == "live"
         #else
         false
         #endif
@@ -662,8 +662,8 @@ struct ShellView: View {
     private func qaStart() async {
         #if DEBUG
         // the food shots open at once: the screen shot is taken at a fixed time, and the live model it forces takes a while to come up
-        if ShellFlag.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
-        switch ShellFlag.qa.arg {
+        if QARoute.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
+        switch QARoute.qa.arg {
         case "menu": shell.menuOpen = true
         case "food":
             for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
@@ -684,7 +684,7 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             guard let d = runsData, let k = d.shelfRuns.first?.key, d.filmLine(k) != nil else { break }
             // the card opens riding (its strip replaces it, like a real tap on the ride button) and the camera loop follows the dot
-            shell.qaRide = ShellFlag.qa.arg == "film2" ? 0.7 : 0.2
+            shell.qaRide = QARoute.qa.arg == "film2" ? 0.7 : 0.2
             shell.run = k
         case "gate": shell.sheet = .gate
         case "skipass": shell.sheet = .skipass
