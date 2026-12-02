@@ -195,7 +195,8 @@ Verified on 2.12.2026: a manual production deployment of `main` (03797ff8) creat
 1. **אנדרואיד (aab לגוגל פליי):** ריצה ידנית של כל חלקי `android-qa`, כולל `redesign*` ו-`storesmoke` (התקנה נקייה של בניית החנות, נחתמת במפתח ניפוי בלבד; משלים את `android-store-smoke` ואינו מחליף אותו) (`scenario` ברשימה, או לפי חלק), **ירוקה על אותו קומיט** שממנו נבנה ה-aab. חלק אדום חוסם עד תיקון או החלטה מפורשת של פיני.
 2. **אייפון (`ios-release`):** ריצה ידנית של `ios.yml` עם הצילומים (`workflow_dispatch`), ירוקה על אותו קומיט. `ios-release.yml` בודק זאת בעצמו לפני הארכיון ונכשל אחרת.
 3. עשן `android-store-smoke` ושער החנות כרגיל.
-4. **המלצה (לא תנאי):** ריצה מלאה אחת בשבוע, גם בלי שחרור, כדי לתפוס התדרדרות מוקדם.
+4. **Site deployed? (architect, 2.12.2026, decision 93; English per CLAUDE.md):** the site is deployed by hand, so before any store upload or submission that depends on a site file (Kobi pictures by `rev`, `site/data` the apps download, peak data, `/privacy` and the App Privacy label) the manager deploys `main` to production and checks that the latest production deployment is `READY` and carries the sha with the change ("Deploying the site"). An app that expects a new `rev` from an old site falls back to live mode. CI site tests run on a local server and are not affected.
+5. **המלצה (לא תנאי):** ריצה מלאה אחת בשבוע, גם בלי שחרור, כדי לתפוס התדרדרות מוקדם.
 
 
 ## iOS Mac runners: measurement of 1.12.2026 (DevOps, written in English per CLAUDE.md)
