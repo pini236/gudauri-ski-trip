@@ -48,3 +48,15 @@ What changes:
 - If you think this bar needs a stronger model (Fable) or a tool we lack, say so in one line instead of compromising.
 
 Addendum (Pini, 2.12.2026): include the runs button of the dock (the "28 runs" button next to the record dot and the menu pill) in the image, so it is truly the same language as the app. Use the real dock fragment from the render, not a redraw.
+
+## Round 3 direction (Pini, 2.12.2026, after seeing C, D, E)
+
+Pini: the images still contain components in the OLD design language: the white card itself and the blue component with the run name (Tatra 2), and the same in the meetup card ("Goodaura" sign on a paper card).
+
+Cause (manager): the Tatra 2 card and the meetup card were cropped from the 1.2.0 store shots, which come from LEGACY screens (`map:Tatra_2` is the old map screen with "(מפה רשמית)" in the card; `meet:...+card` is the old meetup card). The new shell has its own run card (`runs:card:Tatra_2`: glass frame, radius 28, profile, numbers, film button; spec `design/handoff/2026-11-27-redesign-run-card/README.md`), shelf, people sheets and day drawing.
+
+Rules for round 3:
+- **Source fragments only from the new shell**, from the green `ios.yml shots=all` run 46879840659 (`runs-*`, `shell-*`, `people-*`, `dayrec*`) or the Android store shots (`qa/run.sh store`). Never from `map:`, `meet:`, `home`, `grp:page`, `games` routes.
+- **Forbidden in the image:** white paper cards, the clip-path sign shapes (blue, green, orange or red) with names, "(מפה רשמית)", the paper meetup card. If the new run card still has a coloured sign in its head, crop it out or choose a fragment without it (the profile and the three numbers, the shelf strip, the lit run on the mountain).
+- **Allowed new-language pieces:** the glass top pill, the dock (record dot, runs button, menu pill), the shelf and its cards, the new run card body (profile, numbers), the lit selected run on the mountain, the day drawn on the mountain, the group and meetup sheets of the new shell, Kobi's tag.
+- Keep the wide renders (`claude/share-preview-wide`) and the captions' ink bars. Before building, send the manager a one-line list of the fragments you chose and their source file names, with the new shell's file name each came from. The manager checks it against the rule, then the candidates go to Pini.
