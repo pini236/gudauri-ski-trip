@@ -404,6 +404,8 @@
 
 ## פריטים קטנים שאסור לפספס
 
+- (2.12.2026, design reviewer on iPhone batch 12, `design/redesign/review-ios-batch12.md`, none blocking) **iPhone food village:** (1) the village frame is off-centre: the pins hug the right edge and the left third is empty snow; centre on the pins with about 24 pt margin and the buildings mostly fit too; (2) the sort-after shot has no location dot (QA has no location): add a fixture location and check on the device that "me" is inside the frame.
+
 - (2.12.2026, design reviewer on iPhone batch 7, `design/redesign/review-ios-batch7.md`, none blocking) **iPhone leftovers:** (1) the top pill shows a moon for "clear" at 11:06 (`shell-pill-he-day`); by day it should be the sun: check the fixture and the weather icon code first; (2) at AX2 the run-done card reaches under the island and hides the pill: confirm it scrolls and the close button stays reachable; (3) at AX2 the pill covers the Bidara label (same as the Android large-text nit); (4) no ru pill shot yet: confirm the ru closed strip head wording matches Android. Goes to the I10 (accessibility and languages) builder.
 
 - (1.12.2026, design reviewer on the shelf fixes, `design/redesign/review-android-shelf-fixes.md`) **Mountain tags and run lines draw over the shelf cards** (the "Bombora" tag on the card, a line into the left card; Pini's own screenshot of 19:56 shows a blue line over the left card too). Fix: clip the tags and lines at the shelf's top, or draw them under the cards. Not blocking, not in 0.1.1141; batch with the next Android part (the top-pill large-text items).
