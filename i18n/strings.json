@@ -6420,7 +6420,7 @@
    ]
   },
   "applink.sub": {
-   "he": "מפת הסקי של גודאורי",
+   "he": "אפליקציית הסקי של גודאורי",
    "en": "Gudauri ski map",
    "ru": "Горнолыжная карта Гудаури",
    "ka": "გუდაურის სათხილამურო რუკა",
@@ -6468,12 +6468,12 @@
    ]
   },
   "applink.title": {
-   "he": "Gudi: מפת הסקי של גודאורי",
+   "he": "Gudi: אפליקציית הסקי של גודאורי",
    "en": "Gudi: Gudauri Ski Map",
    "ru": "Gudi: карта трасс Гудаури",
    "ka": "Gudi: გუდაურის რუკა",
    "where": "site/app.html",
-   "note": "title of /app, the name in the store (round 28)",
+   "note": "title of /app: the name in the store (round 28); in Hebrew it says app (Pini, 2.12.2026), as the share preview shows no other word for it",
    "check": [
     "ru",
     "ka"
