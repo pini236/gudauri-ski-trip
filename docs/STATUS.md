@@ -314,6 +314,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Architect: iPhone Crash Data label purposes are App Functionality and Analytics, as the Android form (I11 row corrected).** No code changed.
 - 2.12.2026: **Manager: iPhone I11b (Sentry crash reports) built on `claude/ios-i11b` (head `6472f4e`, run 46807361833 green: compile, GudiCore `CrashScrubTests`, gates); code read by me: PII, screenshot, view hierarchy, tracing, network breadcrumbs and session tracking off, DSN empty means off, simulator, QA and tests silent, events and breadcrumbs scrubbed. Not merged: waits for Pini (policy text, DSN) and the architect's confirmation of the label purposes (App Functionality only, or also Analytics as the Android form).** I11a (retire the split) started.
 - 2.12.2026: **Design reviewer: iPhone batch 13, I10b (`design/redesign/review-ios-batch13.md`, run 46804887154): GO, AX1 closed.** Run-done buttons sit above the dock at en AX2 and ru AX3, content scrolls between the pill and the buttons; normal size unchanged. No code changed.
 - 2.12.2026: **Manager: iPhone I10b merged to `main` (manual run 46804887154 `shots=i10` green on `a167bc18`; shots seen: run-done at AX2 en and AX3 ru with the three buttons pinned above the dock, normal size unchanged). Reviewer batch 11 AX1 closed in code; iPhone stays 86%. I11a (retire the plain/dayrec split) can start; I11b (Sentry) already running on its branch.**
