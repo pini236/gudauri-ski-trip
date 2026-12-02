@@ -229,7 +229,7 @@ struct ShellView: View {
     private func sheetsAndAsks(_ v: some View) -> some View {
         v
         .coordinateSpace(name: "shell")
-        .background(GeometryReader { geo in Color.clear.onChange(of: geo.frame(in: .global).origin, initial: true) { _, o in shellOrigin = o } })
+        .background(GeometryReader { geo in Color.clear.onChange(of: geo.frame(in: .global).origin, initial: true) { _, o in shellOrigin = o } }.ignoresSafeArea())
         .background(GeometryReader { geo in Color.clear.onChange(of: geo.size, initial: true) { _, sz in screen = sz } }.ignoresSafeArea())
         .onPreferenceChange(HintFramesKey.self) { rawFrames = $0 }
         .onPreferenceChange(FlightPanelKey.self) { if let r = $0 { shell.flight.panel = r.offsetBy(dx: -shellOrigin.x, dy: -shellOrigin.y) } }
