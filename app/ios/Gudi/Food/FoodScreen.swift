@@ -101,7 +101,13 @@ struct FoodLayer: View {
         let card = sel != nil
         let sheet = card ? FoodMap.card : FoodMap.peak
         let pts = list.map { CGPoint(x: Geo.x(lon: $0.place.lon), y: Geo.y(lat: $0.place.lat)) }
-        _ = stage.framePoints(pts, top: FoodMap.top, bottom: sheet + FoodMap.pinGap + 20, zoomFloor: card ? FoodMap.onePlaceM : FoodMap.manyPlacesM)
+        // a card keeps the nearest station in view with the place (review FD2), so a lift and the run it serves show
+        var all2 = pts
+        if card, let p = list.first?.place,
+           let st = places.stations.min(by: { hypot($0.lat - p.lat, $0.lon - p.lon) < hypot($1.lat - p.lat, $1.lon - p.lon) }) {
+            all2.append(CGPoint(x: Geo.x(lon: st.lon), y: Geo.y(lat: st.lat)))
+        }
+        _ = stage.framePoints(all2, top: FoodMap.top, bottom: sheet + FoodMap.pinGap + 20, zoomFloor: card ? FoodMap.onePlaceM : FoodMap.manyPlacesM)
     }
     private func chosenList(_ all: [FoodItem]) -> [FoodItem] {
         if let c = all.first(where: { $0.place.id == sel }) { return [c] }

@@ -595,7 +595,7 @@ struct ShellView: View {
             m.pal = StagePalette.read(c.pal)
             await m.load(terrainURL: app.terrainURL, runs: app.runs)
             // the screenshots pin the light (a noon in January); a real run follows the clock
-            m.setTime(Self.qaLive ? 1_799_733_600_000 : Int64(Date().timeIntervalSince1970 * 1000))
+            m.setTime(Self.liveEpoch(mode))
             return m
         }
         swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
@@ -613,6 +613,17 @@ struct ShellView: View {
         #else
         false
         #endif
+    }
+
+    /// The live model's clock. The screenshots pin it by the shot's day/night flag (noon or 22:00 in Gudauri, 12 January 2027: a run at
+    /// 05:36 lit the day shots as night, review FD1); a real build follows the clock.
+    private static func liveEpoch(_ mode: DayNight.Mode) -> Int64 {
+        #if DEBUG
+        if mode == .day { return 1_799_740_800_000 }     // 2027-01-12 08:00 UTC = 12:00 Gudauri
+        if mode == .night { return 1_799_776_800_000 }   // 2027-01-12 18:00 UTC = 22:00 Gudauri
+        if qaLive { return 1_799_733_600_000 }
+        #endif
+        return Int64(Date().timeIntervalSince1970 * 1000)
     }
 
     private static var qaLive: Bool {
