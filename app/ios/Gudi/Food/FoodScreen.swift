@@ -42,6 +42,7 @@ struct FoodLayer: View {
     /// bumped when the live model has redrawn since the last look: pins and the compass project again only then
     @State private var tick = 0
     @State private var picture: UIImage?
+    @State private var layer: VillageLayer?
 
     private var items: [FoodItem] {
         let names = Dictionary(data.runs.lifts.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
@@ -81,6 +82,7 @@ struct FoodLayer: View {
             .onChange(of: tab) { needLive(tab == 1); reframe(all, geo.size) }
             .onChange(of: you != nil) { _, found in if found, tab == 1 { frameMe(all, geo.size) } }
             .task(id: light.name) { picture = await VillagePicture.load(light.name) }
+            .task { layer = await VillageLayer.load() }
             .onChange(of: sel) { reframe(all, geo.size) }
         }
         .ignoresSafeArea()
@@ -140,6 +142,10 @@ struct FoodLayer: View {
             if let picture {
                 Image(uiImage: picture).resizable().frame(width: pw * fit.k, height: ph * fit.k).offset(x: fit.xOff).accessibilityHidden(true).allowsHitTesting(false)
             }
+            if let layer {
+                Canvas { ctx, _ in layer.draw(&ctx, k: fit.k, xOff: fit.xOff, night: light.night) }
+                    .frame(width: size.width, height: size.height).accessibilityHidden(true).allowsHitTesting(false)
+            }
             ForEach(Array(list.enumerated()), id: \.element.place.id) { i, f in
                 let c = CGPoint(x: at[i].x * fit.k + fit.xOff, y: at[i].y * fit.k)
                 let on = f.place.id == sel
@@ -149,6 +155,8 @@ struct FoodLayer: View {
             }
         }
         .frame(width: size.width, height: size.height)
+        // the picture's points run left to right whatever the language
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     private var backButton: some View {
@@ -396,5 +404,62 @@ enum VillagePicture {
                   let img = CGImageSourceCreateImageAtIndex(src, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else { return nil }
             return UIImage(cgImage: img)
         }.value
+    }
+}
+
+/// The village's roads, buildings, runs and lift wires (`Data/village-layer.json`, Android's village.json) in the picture's points.
+struct VillageLayer: @unchecked Sendable {
+    struct Detail { let kind: String; let pts: [CGPoint]; let fill: Color?; let stroke: Color?; let w: Double; let o: Double }
+    let day: [Detail], night: [Detail]
+    let pistes: [(Color, [[CGPoint]])], lifts: [[CGPoint]]
+
+    static func load() async -> VillageLayer? {
+        await Task.detached(priority: .utility) { () -> VillageLayer? in
+            guard let u = Bundle.main.url(forResource: "village-layer", withExtension: "json", subdirectory: "Data"),
+                  let d = try? Data(contentsOf: u), let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any],
+                  let det = o["details"] as? [String: Any] else { return nil }
+            func pts(_ a: Any?) -> [CGPoint] {
+                guard let n = (a as? [NSNumber])?.map(\.doubleValue) else { return [] }
+                return stride(from: 0, to: n.count - 1, by: 2).map { CGPoint(x: n[$0], y: n[$0 + 1]) }
+            }
+            func hex(_ s: Any?) -> Color? { (s as? String).flatMap { Int($0.dropFirst(), radix: 16) }.map { Color(rgb: UInt32($0)) } }
+            func details(_ a: Any?) -> [Detail] {
+                ((a as? [[String: Any]]) ?? []).map { Detail(kind: $0["k"] as? String ?? "", pts: pts($0["p"]), fill: hex($0["f"]), stroke: hex($0["s"]),
+                                                              w: ($0["w"] as? NSNumber)?.doubleValue ?? 1, o: ($0["o"] as? NSNumber)?.doubleValue ?? 1) }
+            }
+            let pistes = ((o["pistes"] as? [[String: Any]]) ?? []).map { p -> (Color, [[CGPoint]]) in
+                let c: Color
+                switch p["color"] as? String { case "green": c = Color(rgb: 0x2E9E4F); case "red": c = Color(rgb: 0xD93A2F); case "black": c = Color(rgb: 0x1B1F26); default: c = Color(rgb: 0x2F6FDB) }
+                return (c, ((p["l"] as? [Any]) ?? []).map { pts($0) })
+            }
+            let lifts = ((o["lifts"] as? [Any]) ?? []).flatMap { w -> [[CGPoint]] in
+                if let l = w as? [Any], l.first is [Any] { return l.map { pts($0) } }
+                return [pts(w)]
+            }
+            return VillageLayer(day: details(det["day"]), night: details(det["night"]), pistes: pistes, lifts: lifts)
+        }.value
+    }
+
+    func draw(_ ctx: inout GraphicsContext, k: Double, xOff: Double, night: Bool) {
+        func path(_ p: [CGPoint], close: Bool = false) -> Path {
+            var r = Path()
+            for (i, q) in p.enumerated() {
+                let pt = CGPoint(x: q.x * k + xOff, y: q.y * k)
+                if i == 0 { r.move(to: pt) } else { r.addLine(to: pt) }
+            }
+            if close { r.closeSubpath() }
+            return r
+        }
+        for d in night ? self.night : day {
+            if d.kind == "p" {
+                let pa = path(d.pts, close: true)
+                if let f = d.fill { ctx.fill(pa, with: .color(f)) }
+                if let s = d.stroke { ctx.stroke(pa, with: .color(s), lineWidth: d.w * k) }
+            } else if d.kind == "l", let s = d.stroke {
+                ctx.stroke(path(d.pts), with: .color(s.opacity(d.o)), style: StrokeStyle(lineWidth: d.w * k, lineCap: .round, lineJoin: .round))
+            }
+        }
+        for (c, ls) in pistes { for l in ls { ctx.stroke(path(l), with: .color(c), style: StrokeStyle(lineWidth: 3 * k, lineCap: .round, lineJoin: .round)) } }
+        for l in lifts { ctx.stroke(path(l), with: .color(night ? .white.opacity(0.8) : Color(rgb: 0x2A2F38)), lineWidth: 1.2 * k) }
     }
 }
