@@ -201,11 +201,11 @@ struct ShellView: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $shell.menuOpen) {
             MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
-                      onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
-                      onFood: { shell.menuOpen = false; shell.food = true },
                       onAccount: { shell.menuOpen = false; shell.sheet = .me },
                       onSettings: { shell.menuOpen = false; model.go(.about) },
-                      onLang: { langSheet = true })
+                      onLang: { langSheet = true },
+                      onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
+                      onFood: { shell.menuOpen = false; shell.food = true })
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
                 .presentationDetents([.fraction(0.68), .large])
