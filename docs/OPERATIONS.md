@@ -44,7 +44,7 @@
    - ההמלצות לאבטחה ולביצועים: רק ממצא שלא ברשימת הצפויים למטה.
    - לוגים של 24 שעות: תשובות 4xx ו-5xx של הפונקציה (`function_edge_logs`), שגיאות ב-`postgres_logs`, וזמני הביצוע (חציון ו-95%).
 2. **המשימה היומית:** הריצה המתוזמנת האחרונה של `server-keepalive` הצליחה, ו-`beat_at` עדכני מ-36 שעות.
-3. **Vercel:** הפריסה האחרונה של `main` במצב `READY`; שגיאות בזמן ריצה ב-7 ימים; כמה פריסות ב-24 שעות (מול 100 ביום, ראו "פתוח"); ושהכתובות `/`, `/privacy`, `/account` ו-`/data/runs-and-lifts.json` עונות.
+3. **Vercel:** (פריסות ידניות בלבד מ-2.12.2026, ראו "Deploying the site"; אין פריסה אוטומטית לבדוק) הפריסה האחרונה של הייצור במצב `READY` והיא של ה-sha שביקש פיני; שגיאות בזמן ריצה ב-7 ימים; כמה פריסות ב-24 שעות (מול 100 ביום, ראו "פתוח"); ושהכתובות `/`, `/privacy`, `/account` ו-`/data/runs-and-lifts.json` עונות.
 4. **GitHub Actions:** כשלים בענף הראשי מאז הבדיקה הקודמת, לפי תהליך; כשל שחוזר באותו חלק מדווחים לראש האיכות ולסשן המנהל. שלוש הגרסאות הקבועות קיימות ומעודכנות.
 5. **Sentry:** בעיות חדשות שלא נפתרו, ומספר האירועים בחודש מול המכסה.
 6. **PostHog:** מספר האירועים מתחילת החודש מול המכסה.
@@ -117,13 +117,29 @@
 
 ## פתוח
 
-1. **Vercel: מגבלת 100 פריסות ביום.** טופל ב-7.10.2026 (ביומן למטה): דילוג כשהתיקייה `site/` לא השתנתה, ופריסה רק ל-`main` ול-`preview/**`. **נשאר לאמת:** שדחיפה לענף של סשן כבר לא יוצרת פריסה, ושדחיפה ל-`main` בלי שינוי ב-`site/` לא נבנית.
+1. **Vercel: מגבלת 100 פריסות ביום.** **נסגר ב-2.12.2026 (החלטה 93): אין עוד פריסה אוטומטית, רק ידנית.** היסטוריה: טופל ב-7.10.2026 (ביומן למטה): דילוג כשהתיקייה `site/` לא השתנתה, ופריסה רק ל-`main` ול-`preview/**`. **נשאר לאמת:** שדחיפה לענף של סשן כבר לא יוצרת פריסה, ושדחיפה ל-`main` בלי שינוי ב-`site/` לא נבנית.
 2. **אין גיבוי למסד הנתונים** (R-1, המלצה מ-1 בארכיטקטורה). **תהליך מוכן ומכובה (1.11.2026, `.github/workflows/server-backup.yml`, `server/README.md` "גיבוי")**; ממתין לפיני: סוד, מפתח ציבורי ושחזור ניסיון.
 3. **אין התרעה שלא תלויה בגיטהאב** על המשימה היומית (R-12). סשן השרת מוסיף issue בכשל ובדיקת 36 שעות. בודק חיצוני חינמי (בדיקת זמינות) דורש חשבון של פיני: המלצה, לא חובה.
 4. **אין התרעות מכסה** ב-Sentry וב-PostHog (`docs/ARCHITECTURE.md`, סעיף 6). בינתיים הבדיקה היומית.
 
+## Deploying the site (decision 93, 2.12.2026; written in English per CLAUDE.md)
+
+**There are no automatic deployments.** `git.deploymentEnabled` is `false` in `site/vercel.json`, so a push to any branch, `main` included, creates nothing. The live site changes only when Pini asks, and the manager session (or DevOps, if the manager hands it over) deploys it. Nobody deploys on their own initiative.
+
+1. **Before:** `main` has a green run for the change (CLAUDE.md, "Tests"). Note the full sha of `main` (`git rev-parse origin/main`).
+2. **Deploy:** the Vercel connection, `create_deployment`, `teamId` `team_qwrboMpOhKh3ImqejEGVl7ST`, `requestBody`:
+   `{"name":"gudauri-ski-trip","project":"gudauri-ski-trip","target":"production","gitSource":{"type":"github","org":"pini236","repo":"gudauri-ski-trip","ref":"main","sha":"<full sha>"}}`.
+   The CLI alternative (a machine with a Vercel login): `vercel deploy --prod` from the **repo root** (the project's Root Directory is `site`; running it inside `site/` doubles the path).
+3. **After:** `list_deployments` shows the deployment `READY` with that sha; fetch the live page with `web_fetch_vercel_url` (this container cannot reach `vercel.app` directly) and check what changed; then a log line in `docs/STATUS.md`.
+4. **Limit:** Hobby, 100 deployments a day, rolling; canceled and skipped ones count. A refused deployment says `Deployment rate limited`; wait, do not retry in a loop.
+5. **Rollback:** unchanged (Pini only, see "When something fails").
+6. **Back to automatic deployments:** set `"deploymentEnabled": { "**": false, "main": true, "preview/**": true }` in `site/vercel.json` (the value from 7.10.2026 to 2.12.2026).
+
+Verified on 2.12.2026: a manual production deployment of `main` (03797ff8) created through `create_deployment` while the Git integration was off.
+
 ## יומן
 
+- 2.12.2026: **Site deployments are manual only (decision 93).** 81 deployments in 24 hours (68 canceled, all from session pushes, `[skip ci]` included) ended in `Deployment rate limited` and held back the share-preview deploy; Pini cancelled the automatic push. `git.deploymentEnabled: false`; the first manual production deploy went through `create_deployment`. The Ignored Build Step idea (`claude/vercel-ignore-docs`) is dropped: canceled and skipped deployments count toward the limit anyway.
 - 6.11.2026: **תשתיות: `ios-release.yml` מתקין את פרופיל ה-Live Activity (סוד שביעי)** (באישור הארכיטקט). רק `variant=dayrec` קורא את `IOS_PROFILE_LIVE_BASE64` (נכשל בלעדיו), מתקין את הפרופיל, מוסיף ל-`ExportOptions` את `${BUNDLE_ID}.live` ומוחק בסוף; בנייה רגילה זהה. **נשאר:** יעד ההרחבה והחתימה הידנית שלו ב-`project-dayrec.yml` (סשן האייפון); אחריו ריצה אחת של `variant=dayrec` עד הארכיון בלי העלאה; לא להפעיל `dayrec` לפני שערי פיני (הצהרות, מזהה `.live`, הסוד).
 
 - 6.11.2026: **תשתיות: סרטון להצהרת השירות בחזית ושני שערי חנות** (באישור הארכיטקט, בלי סודות חדשים). הסצנה `dayrecvideo` ב-`android-qa.yml` (הפעלה ידנית בלבד, GPS מומצא) מקליטה מהאמולטור ומפרסמת את התוצר `dayrec-service-video` ל-30 יום; ריצה 221 ירוקה, 1.4MB, להורדה מדף הריצה ב-Actions. שער אנדרואיד (`tools/check-android-store.sh` ב-`android.yml`): נכשל אם `DAYREC_UI` לא כבוי בגרסת החנות או אם `TESTER_EXPORT`/`RAW_LOG_EXPORT` דולקים. שער אייפון (`tools/check-ios-store-binary.sh` ב-`ios-release.yml`, בנייה רגילה): נכשל על `TesterExport`, `RawLogExport`, `DayRecorder` או `allowsBackgroundLocationUpdates` בקובץ. **שמות מוסכמים:** אנדרואיד `TESTER_EXPORT` ו-`RAW_LOG_EXPORT`; אייפון `TesterExport` ו-`RawLogExport`. **נשאר:** בסרטון אין קטע 'מודדים ירידה' (אין נקודת כניסה לבדיקה); השער באנדרואיד ירוץ לראשונה בדחיפה ל-`main`.
