@@ -90,7 +90,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
         MARKETING_VERSION: "1.2.0"
-        SENTRY_DSN: ""
+        SENTRY_DSN: "https://57bc9a0c0da6c7ce46ede7a5a65e5f67@o4512183732404224.ingest.de.sentry.io/4512530597609552"
         # never resets (R-8); CI passes the run number
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: false

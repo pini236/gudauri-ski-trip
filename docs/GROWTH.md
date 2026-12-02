@@ -143,7 +143,7 @@
 | Google Analytics 4 | הכל, בחינם | עוגיות, ולכן חובת הסכמה למשתמשים מאירופה. כבד ופחות פרטי |
 | טבלה משלנו ב-Supabase | שליטה מלאה | עבודה רבה, וחסרים לוחות מוכנים |
 
-**Sentry projects (I11b, 2.12.2026):** `gudi-web`, `gudi-android`, and `gudi-ios` (iPhone; Pini creates it, DSN empty = off). iPhone contract: `sendDefaultPii` off, no screenshot, view hierarchy, replay, tracing or profiling, no user; every event and breadcrumb scrubbed of coordinates and invite codes (`CrashScrub`); the settings switch closes the SDK.
+**Sentry projects (I11b, 2.12.2026):** `gudi-web`, `gudi-android`, and `gudi-ios` (iPhone; created by Pini 2.12.2026 with IP storage prevention; the DSN is in `app/ios/project.yml`, an empty value would mean off). iPhone contract: `sendDefaultPii` off, no screenshot, view hierarchy, replay, tracing or profiling, no user; every event and breadcrumb scrubbed of coordinates and invite codes (`CrashScrub`); the settings switch closes the SDK.
 
 **מעקב שגיאות:** Sentry (שכבה חינמית, לאמת) באתר ובאפליקציה, לפני ההפצה, כדי לדעת על תקלות אצל משתמשים לפני שהם מתלוננים. בלי פרטים מזהים.
 
