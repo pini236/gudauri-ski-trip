@@ -22,6 +22,8 @@ struct ShellView: View {
     @State private var dockHeight: CGFloat = 64
     /// Where the top pill ends on the screen: the picture's names stay under it (AX2 pill over Bidara).
     @State private var pillBottom: CGFloat = 0
+    /// The same edge from the window top: the picture stage ignores the safe area, so its points are window points.
+    @State private var pillBottomGlobal: CGFloat = 0
     /// What the poll below reads from the stage (it is not observable: the live model draws on its own).
     @State private var away = false
     @State private var north = 0.0
@@ -69,7 +71,7 @@ struct ShellView: View {
                         .opacity(swapper.snapshotOpacity).ignoresSafeArea().allowsHitTesting(false)
                 }
             }
-            .environment(\.stageTopClear, pillBottom)
+            .environment(\.stageTopClear, pillBottomGlobal)
             .accessibilityHidden(shell.menuOpen)
 
             // a veil under the menu sheet (day .22, night .36)
@@ -86,7 +88,9 @@ struct ShellView: View {
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
-                .background(GeometryReader { geo in Color.clear.onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y } })
+                .background(GeometryReader { geo in Color.clear
+                    .onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y }
+                    .onChange(of: geo.frame(in: .global).maxY, initial: true) { _, y in pillBottomGlobal = y } })
                 }
                 if let far = shell.far {
                     FarCard(seen: far) { shell.far = nil }
@@ -163,7 +167,7 @@ struct ShellView: View {
                         .padding(.horizontal, 8).padding(.bottom, 80)
                 }
                 .defaultScrollAnchor(.bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
-                .padding(.top, 130).transition(.opacity)
+                .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
             case nil: EmptyView()
             }
             #endif
