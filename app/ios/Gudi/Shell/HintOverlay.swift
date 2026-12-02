@@ -7,8 +7,10 @@ struct HintFramesKey: PreferenceKey {
     static func reduce(value: inout [String: CGRect], nextValue: () -> [String: CGRect]) { value.merge(nextValue()) { $1 } }
 }
 extension View {
-    func hintTarget(_ id: String, in space: String = "shell") -> some View {
-        background(GeometryReader { Color.clear.preference(key: HintFramesKey.self, value: [id: $0.frame(in: .named(space))]) })
+    /// The frame is measured in the screen's own (physical) space: a named coordinate space counts x from the trailing edge in a
+    /// right-to-left layout, so the shell turns these into its own space with `ShellView.shellOrigin` (hint spotlight RTL fix).
+    func hintTarget(_ id: String) -> some View {
+        background(GeometryReader { Color.clear.preference(key: HintFramesKey.self, value: [id: $0.frame(in: .global)]) })
     }
 }
 
