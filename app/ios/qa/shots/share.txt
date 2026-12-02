@@ -1,0 +1,4 @@
+# the share image of the app link (round 41): the picture stage in a 1200x630 pt frame scaled to the screen width, no UI
+share-night he night 0 stage:night+wide=1
+share-after he day 0 stage:after+wide=1
+share-sunset he day 0 stage:sunset+wide=1

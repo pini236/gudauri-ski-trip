@@ -4,7 +4,8 @@ import GudiDomain
 
 #if DEBUG
 /// The picture stage behind a QA route (`-qaRoute stage:<light>[+run=<key>][+z=<zoom>]`), compiled in DEBUG builds only;
-/// it does not replace the opening screen until the shell (I3) exists.
+/// it does not replace the opening screen until the shell (I3) exists. `+wide=1` hosts the same stage in a fixed
+/// 1200x630 pt frame (the share image's size), scaled to the screen width, with no UI (round 41, share preview only).
 struct StageQAScreen: View {
     let light: String
     @Environment(AppModel.self) private var app
@@ -12,6 +13,20 @@ struct StageQAScreen: View {
     @State private var failed = false
 
     var body: some View {
+        if UserDefaults.standard.string(forKey: "qa.wide") != nil {
+            GeometryReader { geo in
+                stage.frame(width: 1200, height: 630).clipped()
+                    .scaleEffect(geo.size.width / 1200)
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
+            .background(Color.black)
+            .ignoresSafeArea()
+        } else {
+            stage
+        }
+    }
+
+    private var stage: some View {
         ZStack {
             if let m = model { PictureStageView(model: m) } else { Color(red: 0.62, green: 0.71, blue: 0.85).ignoresSafeArea() }
             if failed { GudiText("stage: no data", 17, 500) }
