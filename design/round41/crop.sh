@@ -34,3 +34,5 @@ if [ "$3" = new ]; then
   convert "$Q/shell-he-night.png"     -crop 1140x156+33+2324 +repage "$O/n-dock-night.png" # the dock at night
   convert "$Q/shell-he-day.png"       -crop 1140x156+33+2324 +repage "$O/n-dock-day.png"   # the dock by day
 fi
+# Round 3 hero: the live (3D) mountain in the wide 1200x630 frame (DEBUG route live:<light>+wide=1, branch claude/share-preview-wide,
+# ios.yml shots=share run 46933295768): the band y 995..1628 of share-live-night.png and share-live-after.png -> src/w-night.jpg, w-after.jpg

@@ -40,3 +40,11 @@ The arrow signs are gone. The hero is now the app's own painted mountain (the pi
 Files: `shots/og-c.jpg`, `og-d.jpg`, `og-e.jpg` (80 to 90 KB), with `.png`, `-sq.png` and `-400.png` as before. Build: `sh design/round41/crop.sh <ios-store-shots dir> <ios-screenshots dir>`, then `node design/round41/build2.mjs`.
 
 **The limit:** the painted mountain exists only as a portrait phone render, so in a 1200x630 frame it stands in the middle and the sides are its edge colours. A landscape render of the same stage (iPad or iPhone in landscape, at night, noon and sunset) would fill the whole width without fades; that needs a DevOps QA run, not a stronger model.
+
+## Round 3 (Pini, 2.12.2026): only the new shell, nothing square
+
+Pini on C, D, E: the white card, the blue run-name sign and the paper meetup card are still the old look (they came from the legacy store-shot scenes); then, no square components at all. Rules: BRIEF "Round 3 direction" and its addendum.
+
+- **Hero:** the live (3D) mountain filling the whole 1200x630, no side fade. The painted picture cannot do it (it covers its frame, so a wide frame shows only a band of the portrait painting); the live camera widens with the frame. Rendered by a DEBUG-only QA route `live:<light>+wide=1` on branch `claude/share-preview-wide` (never merged to `main`), `ios.yml shots=share` run 46933295768. The sunset key rendered blank there, so this round has night and day only.
+- **Fragments, all from the new shell (`ios.yml` run 46879840659), all rounded:** the dock (`shell-he-night.png` / `shell-he-day.png`, fully round), the next-meetup row of the group sheet (`people-meetups-he.png`, radius 28), the run card body with the profile and the three numbers, head cut away (`runs-card-he-day.png`, radius 28). Captions are ink pills. Checked by the manager on `shots/frag-check.png`.
+- Files: `shots/og-f.jpg` (night, recommended), `shots/og-g.jpg` (bright day), 140 and 159 KB. Build: `node design/round41/build3.mjs`.

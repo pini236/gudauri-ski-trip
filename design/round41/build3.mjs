@@ -1,6 +1,6 @@
 // Round 41, third round (Pini, 2.12.2026: no paper cards, no name signs; fragments only from the new shell; the wide stage).
 //   sh design/round41/crop.sh <ios-store-shots dir> <ios-screenshots dir>   (once: src/st-*.jpg, src/fr-*.png)
-//   node design/round41/build3.mjs   -> shots/og-f (night), og-g (bright day), og-h (sunset): .png, .jpg, -sq.png, -400.png
+//   node design/round41/build3.mjs   -> shots/og-f (night), og-g (bright day): .png, .jpg, -sq.png, -400.png
 // The mountain is the app's painted picture stage (clean QA render); the three abilities are real crops of the app's
 // own fragments (the dock with the record dot and the runs button, a meetup card, the Tatra 2 card), each under one short ink caption. No invented geometry.
 import { chromium } from 'playwright';
@@ -17,7 +17,6 @@ const CAP = ['מקליטים את היום, והמסלולים מזוהים לב
 const LIGHTS = {
   f: { img: 'w-night.jpg', dock: 'n-dock-night.png', ground: '#0A1022', dim: .55, snow: .75, glow: 'rgba(150,180,255,.22)' },
   g: { img: 'w-after.jpg', dock: 'n-dock-day.png', ground: '#CFE0F2', dim: .28, snow: 0, glow: 'rgba(255,255,255,.35)' },
-  h: { img: 'w-sunset.jpg', dock: 'n-dock-day.png', ground: '#D9A3B4', dim: .32, snow: 0, glow: 'rgba(255,214,170,.35)' },
 };
 
 function flakes(n, seed) {  // deterministic light snow for the night
@@ -60,7 +59,7 @@ body{position:relative;direction:rtl;font-family:P;background:${L.ground}}
 `;
 
 // PREVIEW=1: lay out on the round-2 portrait renders until the wide ones exist (writes to the scratch dir, not shots/)
-if (process.env.PREVIEW) { LIGHTS.f.img = 'st-night.jpg'; LIGHTS.g.img = 'st-day.jpg'; LIGHTS.h.img = 'st-gold.jpg'; }
+if (process.env.PREVIEW) { LIGHTS.f.img = 'st-night.jpg'; LIGHTS.g.img = 'st-day.jpg'; }
 const OUTDIR = process.env.PREVIEW || OUT;
 const im = (...a) => execFileSync('convert', a);
 

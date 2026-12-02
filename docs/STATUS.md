@@ -323,6 +323,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Share preview round 3: `design/round41/shots/og-f.jpg` (night) and `og-g.jpg` (day): the live 3D mountain full width (DEBUG wide route, branch only, run 46933295768) with rounded new-shell fragments (dock, next-meetup row, run card body) under ink-pill captions; sent to the manager for a look, not to Pini.**
+  The sunset live render came out blank; nothing in `site/` changed.
 - 2.12.2026: **Pini added to the share-image rules: no square (hard-cornered) components at all, the captions' ink bars included; everything rounded like the new design (BRIEF round 3 addendum, sent to builder `session_017QrNw7eFNjviDgn6ayVozW`).**
 - 2.12.2026: **Pini: the share images (C, D, E) still hold old-language components (the white card and the blue run-name sign; the meetup paper card). Cause: those fragments were cropped from the 1.2.0 store shots, whose run-card and meetup scenes are produced by the legacy routes `map:Tatra_2` and `meet:...+card`, not the new shell (`runs:card:Tatra_2`). Round 3 rules in the BRIEF (fragments only from the new shell); builder `session_017QrNw7eFNjviDgn6ayVozW`. Open for Pini: the same two legacy scenes are in the iPhone store screenshot set he chose.**
 - 2.12.2026: **DevOps: wide stage renders for the share image need one DEBUG QA route (the app is iPhone-only and portrait-only, no zero-code route). Manager: the share-preview builder adds it on branch `claude/share-preview-wide` (not merged to `main`, Release untouched); DevOps runs `ios.yml shots=share` on it.**
