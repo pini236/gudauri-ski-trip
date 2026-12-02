@@ -13,11 +13,12 @@ const SRC = 'file://' + HERE + 'src/';
 const LINE = 'האפליקציה לגולשים בגודאורי';
 
 const LIGHTS = {
-  n5: { bg: 'w-night.jpg', shade: 'rgba(6,10,24,.55)' },
-  d5: { bg: 'w-after.jpg', shade: 'rgba(8,16,34,.42)' },
+  n5: { bg: 'w-night.jpg', shade: 'rgba(6,10,24,.55)', lift: 'brightness(1.45) contrast(1.08) saturate(1.05)' },
+  d5: { bg: 'w-after.jpg', shade: 'rgba(8,16,34,.42)', lift: 'none' },
 };
 // Pini's order: (a) the ski day with its summary in the middle and larger, (b) the group and its meetups, (c) a run's details and videos
-const MID = 'p-mydays-he-day.jpg', RIGHT = 'p-people-meetups-he.jpg', LEFT = 'p-runs-cardfull-he-day.jpg';
+// (b) the menu sheet over the mountain: the group tile, days, lifts and weather, food (people-meetups' top third is empty harness cream)
+const MID = 'p-mydays-he-day.jpg', RIGHT = 'p-shell-menu-he-day.jpg', LEFT = 'p-runs-cardfull-he-day.jpg';
 
 // a phone: thin dark bezel, the screen's own rounded corners, a soft edge light; w is the outer width
 const phone = (img, w, x, y, rot, z, dim = 0) => `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w * 2.164)}px;transform:rotate(${rot}deg);z-index:${z}">
@@ -29,7 +30,7 @@ const PAGE = L => `<style>
 *{box-sizing:border-box;margin:0}
 html,body{width:1200px;height:630px;overflow:hidden}
 body{position:relative;direction:rtl;font-family:P;background:#0A1022}
-.bg{position:absolute;inset:0;background:url(${SRC}${L.bg}) center/cover}
+.bg{position:absolute;inset:0;background:url(${SRC}${L.bg}) center/cover;filter:${L.lift}}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,${L.shade} 0,transparent 170px)}
 .vig{position:absolute;inset:0;background:radial-gradient(ellipse 760px 480px at 50% 55%,transparent 55%,rgba(6,10,24,.45) 100%)}
 .ph{position:absolute;border-radius:40px;padding:7px;background:linear-gradient(145deg,#3a3f4a,#0b0d12 30%,#0b0d12 70%,#2a2e36);
@@ -42,8 +43,8 @@ body{position:relative;direction:rtl;font-family:P;background:#0A1022}
 .head .pill{padding:7px 14px 8px;border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);font:700 16px/1 P}
 </style>
 <div class="bg"></div><div class="shade"></div><div class="vig"></div>
-${phone(LEFT, 200, 318, 168, -7, 1)}
-${phone(RIGHT, 200, 682, 168, 7, 1)}
+${phone(LEFT, 196, 290, 160, -4, 1)}
+${phone(RIGHT, 196, 714, 160, 4, 1)}
 ${phone(MID, 216, 492, 128, 0, 3)}
 <div class="head"><img src="${SRC}icon.png"><b>Gudi</b><p>${LINE}</p><div class="pill">לאייפון ולאנדרואיד</div></div>
 `;
