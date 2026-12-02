@@ -7,3 +7,5 @@ food-village-he-day he day 1 shell:food+tab=0
 food-ru-day ru day 0 shell:food+tab=1
 food-ax2-he-day he day 1 shell:food+tab=1+text=ax2
 food-menu-pill-he-day he day 1 shell:menu+group=1
+food-village-en-night en night 0 shell:food+tab=0
+food-village-card-he-day he day 1 shell:food+sel=first+tab=0

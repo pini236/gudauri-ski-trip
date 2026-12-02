@@ -66,4 +66,28 @@ final class FoodRulesTests: XCTestCase {
         let want = (try fixture())["village"] as! [String: Int]
         XCTAssertEqual(r.count, want["places"]); XCTAssertEqual(r.filter(\.inVillage).count, want["inVillage"]); XCTAssertEqual(r.filter { !$0.inVillage }.count, want["onMountain"])
     }
+
+    /// The painted village: pins that fall on one another move aside, and every one of the 16 draws inside the picture.
+    func testSpreadMovesCollidingPinsAside() {
+        let r = FoodMap.spread([(x: 100, y: 200), (x: 110, y: 200), (x: 100, y: 100), (x: 300, y: 50)])
+        XCTAssertEqual(r[2].x, 100); XCTAssertEqual(r[3].x, 300)
+        XCTAssertEqual(r[0].x, 100)   // the first of the two at the same height keeps its place
+        XCTAssertEqual(r[1].x, 144)   // the second moves 34 aside
+        for i in r.indices { for j in r.indices where i < j { XCTAssertGreaterThanOrEqual(hypot(r[i].x - r[j].x, r[i].y - r[j].y), 30) } }
+    }
+
+    func testPictureFillsTheWidthAndReachesTheSheet() {
+        let a = FoodMap.pictureFit(screenW: 390, screenH: 844, peek: 214, picW: 390, picH: 560)
+        XCTAssertEqual(a.k, (844 - 214) / 560, accuracy: 1e-9)   // tall screen: scaled up and cropped at the sides
+        XCTAssertLessThan(a.xOff, 0)
+        let b = FoodMap.pictureFit(screenW: 390, screenH: 500, peek: 214, picW: 390, picH: 560)
+        XCTAssertEqual(b.k, 1); XCTAssertEqual(b.xOff, 0)
+    }
+
+    func testByDistanceNearestFirst() {
+        let mk = { (id: String) in FoodItem(place: Place(id: id, kind: "food", name: id, lat: 0, lon: 0, seasonal: false, slope: false, liftId: nil), inVillage: false, where: .none, height: 0) }
+        let xs = ["a": 0.0, "b": 100.0, "c": 20.0]
+        let r = FoodMap.byDistance([mk("a"), mk("b"), mk("c")], x: 30, y: 0) { (xs[$0.id]!, 0) }
+        XCTAssertEqual(r.map(\.place.id), ["c", "a", "b"])
+    }
 }

@@ -33,6 +33,8 @@ struct ShellView: View {
     @State private var where_: WhereAmI?
     /// My groups as last read (nil while loading: the tile never says "none" before the answer, A-107).
     @State private var groups: [GroupSummary]?
+    /// The members of my first group, for the group tile's "n friends" line (nil until read).
+    @State private var firstGroupMembers: Int?
     /// The meetup the reminders' question is asked for (U01), then the phone's own question.
     @State private var askMeetup: String?
     @State private var runSpot: CGRect?
@@ -255,7 +257,12 @@ struct ShellView: View {
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
         .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
-        .onChange(of: shell.menuOpen) { _, open in if open { Task { groups = await GroupService.shared.myGroups().byStart() } } }
+        .onChange(of: shell.menuOpen) { _, open in
+            if open { Task {
+                groups = await GroupService.shared.myGroups().byStart()
+                if let id = groups?.first?.id, groups?.count == 1 { firstGroupMembers = await GroupService.shared.memberCount(id) } else { firstGroupMembers = nil }
+            } }
+        }
         .onChange(of: drawn) { _, d in if d { runSpot = hintRunSpot() } }
         .task(id: StageKey(shows: shows, ready: stageReady)) {
             guard stageReady else { return }
@@ -492,7 +499,7 @@ struct ShellView: View {
         guard let g = groups else { return "" }
         switch g.count {
         case 0: return S.appMenuGrpNone
-        case 1: return g[0].name
+        case 1: return firstGroupMembers.map { S.appMenuGrpNoMeet(count: $0) } ?? g[0].name
         default: return S.appVillGrpN(count: g.count)
         }
     }
@@ -501,12 +508,28 @@ struct ShellView: View {
     @ViewBuilder private var foodOverlay: some View {
         if shell.food, let d = runsData, let places = model.places {
             FoodLayer(data: d, places: places, frame: model.villageFrame, stageNow: { swapper.stage },
+                      light: villageLight, you: foodYou, onNorth: { swapper.stage?.home() },
                       needLive: foodNeedLive, onBack: { shell.food = false },
                       locate: { where_?.toggle(); Fx.shared.tick() },
                       qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places),
                       qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
                 .accessibilitySortPriority(3)
         }
+    }
+
+    /// The village picture's light now (the hero's rule: the sun, or the chosen mode) and whether it is a night one.
+    private var villageLight: (name: String, night: Bool) {
+        guard let v = contract?.view("front") else { return (mode == .night ? "night" : "noon", mode == .night) }
+        let lights = PeakLight.lights(v)
+        guard !lights.isEmpty else { return ("noon", false) }
+        let l = PeakLight.pick(lights, epochMs: Int64(date.timeIntervalSince1970 * 1000), mode: mode)
+        return (l.name, l.night)
+    }
+
+    /// Me on the mountain in metres, when "where am I" has a place on it.
+    private var foodYou: CGPoint? {
+        if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside { return CGPoint(x: x, y: y) }
+        return nil
     }
 
     private func foodNeedLive(_ on: Bool) {
