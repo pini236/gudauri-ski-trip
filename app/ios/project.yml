@@ -108,6 +108,22 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         SWIFT_VERSION: "6.0"
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp.tests
+  # The accessibility audit of the QA screens (architect 88a531a7, 2.12.2026): an XCUITest bundle, report only. Built only by
+  # `xcodebuild test -scheme GudiUITests` in the manual ios.yml run; never in the app, never in an archive
+  # (tools/check-ios-no-tests.sh stays the gate). No package.
+  GudiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GudiUITests
+    dependencies:
+      - target: Gudi
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "6.0"
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp.uitests
+        TEST_TARGET_NAME: Gudi
   # The Live Activity extension (docs/APPLE.md 5.9): its own bundle id and profile (GUDI_PROFILE_LIVE, the name of the
   # secret IOS_PROFILE_LIVE_BASE64's profile).
   GudiLive:
