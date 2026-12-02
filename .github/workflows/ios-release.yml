@@ -51,18 +51,26 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
-      - name: Gate, a full green iOS run (with the screenshots) on this commit (architect d696a6ae, 25.11.2026)
+          fetch-depth: 0   # the same-code check compares this commit with the commit the full run was made on
+      - name: Gate, a full green iOS run (with the screenshots) on this code (architect d696a6ae, 25.11.2026; same-code rule 2.12.2026)
         # the push build runs only the build and the tests; before anything is archived for the store, the by-hand full run
-        # (workflow_dispatch of ios.yml, screenshots included) must have passed on this same commit
+        # (workflow_dispatch of ios.yml, screenshots included) must have passed on this commit, or on an earlier commit with the
+        # same code: only docs/, design/, research/ and Markdown differ and the tree hashes of what the build packs are equal
+        # (tools/check-ios-same-code.sh). The record names both commits.
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success" --jq '.total_count')
-          if [ "${n:-0}" -lt 1 ]; then
-            echo "::error::no full, green run of ios.yml (workflow_dispatch, with the screenshots) on commit $GITHUB_SHA: run it first (docs/OPERATIONS.md, release list)"
-            exit 1
-          fi
-          echo "a full green ios.yml run exists on this commit"
+          shas=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?event=workflow_dispatch&status=success&per_page=30" --jq '.workflow_runs[]|select(.head_branch=="main")|.head_sha')
+          for t in $GITHUB_SHA $shas; do
+            if out=$(sh tools/check-ios-same-code.sh "$t" "$GITHUB_SHA" 2>&1); then
+              echo "$out"
+              echo "RELEASE RECORD: full green ios.yml run on $t, release commit $GITHUB_SHA"
+              echo "RELEASE RECORD: full green ios.yml run on $t, release commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done
+          echo "::error::no full, green run of ios.yml (workflow_dispatch, with the screenshots) on commit $GITHUB_SHA or on an earlier commit with the same code: run it first (docs/OPERATIONS.md, release list)"
+          exit 1
       - name: Are the secrets there
         id: gate
         env:
