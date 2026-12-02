@@ -46,3 +46,5 @@ What changes:
 - Keep the Gudi wordmark small. Keep text inside the central 630x630 and the file under 300 KB.
 - Deliver **two new candidates** (C: the night mountain Pini liked; D: a bright snowy day, golden hour only if a clean real render exists, no color grading that fakes it). If you need a cleaner shot (no pill or buttons) say exactly which one and the manager asks DevOps for a run. Same stop rule: show Pini, wait for his choice, touch `site/` only after.
 - If you think this bar needs a stronger model (Fable) or a tool we lack, say so in one line instead of compromising.
+
+Addendum (Pini, 2.12.2026): include the runs button of the dock (the "28 runs" button next to the record dot and the menu pill) in the image, so it is truly the same language as the app. Use the real dock fragment from the render, not a redraw.
