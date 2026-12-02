@@ -24,3 +24,19 @@ node design/round41/build.mjs                                   # shots/og-a.*, 
 ```
 
 After Pini chooses: copy the chosen `shots/og-<x>.jpg` to `site/og-app.jpg`, and in `site/app.html` set `og:image` to `https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1` (a new file name, so WhatsApp reads it again), with the alt text and the approved title and description.
+
+## Round 2 (Pini, 2.12.2026): keep the mountain, the new design language
+
+Pini on A and B: the mountain is very good, but the blue, green and red arrow signs are the old site; he wants it more spectacular, in the new app's language. Direction: `docs/handoff/2026-12-02-share-preview/BRIEF.md`, "Round 2 direction".
+
+The arrow signs are gone. The hero is now the app's own painted mountain (the picture stage, a clean QA render with no pill or buttons: `stage-night`, `stage-after`, `stage-sunset` of `ios.yml` run 46879840659, 1206x2622). The three abilities are real crops of the app's fragments, each under one short ink caption (Karantina, white on ink): the record bar with the red dot (`מזהה לבד רכבלים ומסלולים`), a meetup card (`קבוצה ומפגשים עם החברים`), the Tatra 2 card with length, drop and the steepest part (`שיפוע, קושי וסרטונים לכל מסלול`). Gudi sits small in a glass pill. Added light only: a glow behind the peaks, a soft vignette, light snow at night; the sides take the render's own edge colours row by row.
+
+| | Candidate | |
+|---|---|---|
+| C | **Night** (recommended) | The mountain Pini liked, the strongest contrast for the white cards and the red dot |
+| D | **Bright snowy day** | The same frame in the afternoon light |
+| E | Sunset (extra) | The app's own sunset light, not a colour grade; offered because a clean render exists |
+
+Files: `shots/og-c.jpg`, `og-d.jpg`, `og-e.jpg` (80 to 90 KB), with `.png`, `-sq.png` and `-400.png` as before. Build: `sh design/round41/crop.sh <ios-store-shots dir> <ios-screenshots dir>`, then `node design/round41/build2.mjs`.
+
+**The limit:** the painted mountain exists only as a portrait phone render, so in a 1200x630 frame it stands in the middle and the sides are its edge colours. A landscape render of the same stage (iPad or iPhone in landscape, at night, noon and sunset) would fill the whole width without fades; that needs a DevOps QA run, not a stronger model.

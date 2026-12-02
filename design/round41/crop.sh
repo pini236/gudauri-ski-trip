@@ -10,3 +10,18 @@ c 09-night-he.png 1320x1000+0+430 1320x  night.jpg     # the night mountain: Bid
 c 03-sunset-he.png 1320x704+0+1640 800x    rec.jpg       # runs and the record bar with the red button
 c 06-meet-he.png  1260x672+30+1540 800x    meet.jpg      # a meetup card: place, time, days to go
 c 01-run3d-he.png 1320x704+0+1810 800x    run.jpg       # Tatra 2: the end of its line and the card with length, drop, steepest part
+
+# Round 2 (Pini: keep the mountain, drop the old signs, new design language):
+# the painted mountain of the picture stage, clean (no pill, no buttons): iOS QA shots of ios.yml run 46879840659 (artifact ios-screenshots, 1206x2622)
+#   sh design/round41/crop.sh <ios-store-shots dir> <ios-screenshots dir>
+if [ -n "$2" ]; then
+  Q="$2"
+  q() { convert "$Q/$1" -crop "$2" +repage -resize "$3" -quality 92 "$O/$4"; }
+  q stage-night.png  1206x1000+0+300 760x st-night.jpg   # the painted mountain at night
+  q stage-after.png  1206x1000+0+300 760x st-day.jpg     # the painted mountain, bright afternoon
+  q stage-sunset.png 1206x1000+0+300 760x st-gold.jpg    # the painted mountain at sunset (the app's own light)
+  # real app fragments, full resolution
+  c 03-sunset-he.png 1250x180+40+2176 1250x fr-rec.png  # the record bar with the red dot
+  c 06-meet-he.png   1290x400+18+1548 1290x fr-meet.png # the meetup card: place and time
+  c 01-run3d-he.png  700x372+15+2072 700x fr-run.png  # the Tatra 2 card: length, drop, steepest part
+fi
