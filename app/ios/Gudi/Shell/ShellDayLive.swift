@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// Which live screen of the ski day is up, as a pure function of the recorder's feed (I8b `DayRec.Feed.stage(now:nearLift:)`), with
 /// the near-lift test through `LiveStageRules.nearBoarding` (A-118 and the day-gaps handoff, section 2). Only the break card is
 /// drawn today: the standing, walking and near-lift sheets need the day's four numbers (descents, drop, distance, top speed), and
@@ -77,4 +76,3 @@ struct ShellDayLiveLayer: View {
         VStack { Spacer(minLength: 0); c().padding(.horizontal, 8).padding(.bottom, 80) }
     }
 }
-#endif

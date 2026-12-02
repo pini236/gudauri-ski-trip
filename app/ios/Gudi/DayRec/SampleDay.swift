@@ -1,7 +1,6 @@
 import Foundation
 import GudiDomain
 
-#if DAYREC
 /// The example day of "My days" (round 29, "דוגמה"): a whole day built from the resort's real lines and lifts (the
 /// reference tool's log, `tools/fixtures/dayrec-logs/full_day.jsonl`), so that a new skier, and the App Store reviewer,
 /// who is not on the mountain, see a full timeline without snow (`docs/APPLE.md`, 5.9). Android's `SampleDay`.
@@ -31,4 +30,3 @@ enum SampleDay {
         return (try? DayStore(dir: dir))?.days().first
     }
 }
-#endif

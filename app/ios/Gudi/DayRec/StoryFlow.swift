@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// The story of one day, whole: loads the day, its story, the painted mountain and the day's lines, then shows the story page
 /// (with its player) and, over it, the share sheet. This is the one entry view the shell wires (`StoryFlow(start:sample:onBack:)`);
 /// nothing of the day leaves the phone except what the skier shares from the sheet.
@@ -74,4 +73,3 @@ struct StoryFlow: View {
         }.value
     }
 }
-#endif

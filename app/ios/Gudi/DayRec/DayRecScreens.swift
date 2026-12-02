@@ -2,8 +2,7 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
-/// The ski day's screens (round 29, decision 76), only in the build that has the recorder (`DAYREC`, 1.1): recording
+/// The ski day's screens (round 29, decision 76): recording
 /// ("Record"), the end of the day with its timeline, and my days. Android's dayrec/ui. Nothing here sends a reading.
 @ViewBuilder func dayRecScreen(_ r: Route) -> some View {
     switch r {
@@ -569,7 +568,3 @@ private struct DayScreen: View {
         }
     }
 }
-#else
-/// Plain (1.0) build: no ski day screens at all.
-@ViewBuilder func dayRecScreen(_ r: Route) -> some View { EmptyView() }
-#endif

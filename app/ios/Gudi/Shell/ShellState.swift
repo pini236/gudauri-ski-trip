@@ -27,12 +27,10 @@ final class ShellState {
     /// QA only: the card opens riding at this fraction of the line.
     var qaRide: Float?
     var station: String?
-    /// The finish sheet of the ski day (`DAYREC` build only).
+    /// The finish sheet of the ski day.
     var finishSheet = false
-    #if DAYREC
     /// The end of a day on the shell: the no-descent sheet (nothing saved) or the run-done card of a one-descent measurement.
     var dayEnd: ShellDayEnd.End?
-    #endif
     /// QA only: a made-up running day, so the shots show the recording pill without a recorder.
     var recQA: Date?
     /// QA only: a made-up meetup so the shots show a flag.

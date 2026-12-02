@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// The day drawn on the painted mountain (L06, A-242/A-243): the descents in the speed light over the faint runs, day or
 /// night by the screen's palette. One window, loaded in the background; the picture is decoded once and dropped with the view.
 struct DayMapCard: View {
@@ -31,4 +30,3 @@ struct DayMapCard: View {
             }
     }
 }
-#endif

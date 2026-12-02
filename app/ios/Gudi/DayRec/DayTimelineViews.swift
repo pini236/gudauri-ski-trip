@@ -1,7 +1,6 @@
 import SwiftUI
 import GudiDomain
 
-#if DAYREC
 typealias TL = DayRec.DayTimelineRules
 
 /// The pieces of the day's ridge page (boards DT1 to DT5): the four numbers, the "where the day went" bar, the rows on their
@@ -387,4 +386,3 @@ struct RidgeStrip: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(S.appDtTitle).accessibilityAddTraits(.isButton)
     }
 }
-#endif

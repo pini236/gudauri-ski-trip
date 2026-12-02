@@ -1,7 +1,6 @@
 import Foundation
 import GudiDomain
 
-#if DAYREC
 /// The words of a moment (decision 76; `docs/handoff/2026-10-30-dayrec-moments-copy/README.md`). The engine writes no
 /// text: a moment is a key and numbers, and this turns it into the keys of `i18n/strings.json` (`moment.<...>`) and the
 /// values of their placeholders. Android's `dayrec/ui/MomentText.kt`; here the placeholders are filled by name
@@ -237,4 +236,3 @@ enum MomentText {
                                              "queue_pattern", "vs_day", "flow", "favorite", "time_split", "steepest", "drop_compare",
                                              "tomorrow", "trip"]
 }
-#endif

@@ -9,7 +9,7 @@ struct Dock: View {
     let onMenu: () -> Void
     let onRuns: () -> Void
     let onRecord: () -> Void
-    /// The ski day's own record button (the `DAYREC` build); nil keeps the plain one.
+    /// The ski day's own record button; nil keeps the plain one.
     var recordView: AnyView? = nil
     /// The runs button with the hero-picture window (I4's `RunsButton`); nil keeps the plain one.
     var runsView: AnyView? = nil

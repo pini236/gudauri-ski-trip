@@ -1,9 +1,8 @@
 import SwiftUI
 
-#if DAYREC
 import GudiDomain
 
-/// The ski day on the shell (I3 session 4, only in the `DAYREC` build): the recording pill under the top pill while a day records
+/// The ski day on the shell (I3 session 4): the recording pill under the top pill while a day records
 /// (a tap opens the finish sheet), and the dock's record button with the running clock. The clock is read from the recorder's own
 /// start, once a second; nothing is stored here.
 enum ShellRecord {
@@ -52,4 +51,3 @@ struct ShellDockRecord: View {
         }
     }
 }
-#endif

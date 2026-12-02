@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// Your records (P05, P06, boards RS1 to RS3): the top speed big on a window of the mountain with its descent and its point,
 /// the number over the picture; under it four tiles, each with its own drawing (the longest descent, the biggest day, the
 /// most descents, the steepest). A tap opens that day. Against yourself only, on the phone. Without records: four ghosts and
@@ -361,4 +360,3 @@ struct RecordsLoader: View {
             .task(id: ski.colors.dark) { data = await RecordsData.make(night: ski.colors.dark, terrainURL: model.terrainURL) }
     }
 }
-#endif

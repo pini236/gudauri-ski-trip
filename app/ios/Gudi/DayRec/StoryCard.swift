@@ -1,7 +1,6 @@
 import SwiftUI
 import GudiDomain
 
-#if DAYREC
 /// "הסיפור של היום" (round 29, the insights): a head for the kind of day over its numbers, up to three insights
 /// against the skier's own days, and one idea for tomorrow. Android's `dayrec/ui/Story.kt`.
 /// The words come from the language file; no position, no name of anyone else, and no speed as a goal.
@@ -96,4 +95,3 @@ struct StoryCard: View {
         }
     }
 }
-#endif

@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// The end of a day on the shell (I3g): a day that just ended with no real descent inside the resort is never saved (P.23, the shared
 /// `min_descent_drop_m` rule through `KeepRules`), its journal goes, and the end sheet says so. A day with a descent is left as it is.
 enum ShellDayEnd {
@@ -49,4 +48,3 @@ enum ShellDayEnd {
                        located: !day.points.isEmpty, inResort: xs.indices.contains { DayRec.IdleWatch.inside(Double(xs[$0]), Double(ys[$0])) }))
     }
 }
-#endif

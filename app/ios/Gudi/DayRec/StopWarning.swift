@@ -1,7 +1,6 @@
 import SwiftUI
 import GudiDomain
 
-#if DAYREC
 /// The 55-minute notice over the break screen (L13, A-231): "You have not moved for 55 min", the line that says how long is
 /// left before the recording stops by itself, and one button to keep recording. The auto-stop itself is the recorder's and
 /// unchanged; this is only the view and its states. Entry view for the shell: `StopWarningOverBreak` while
@@ -49,4 +48,3 @@ struct AutoStopLabel: View {
             .background(ski.colors.rule, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
-#endif

@@ -13,7 +13,7 @@ enum Route: Hashable {
     case trip
     /// The ski-pass prices (round 40): what the trip's ski days cost on a pass.
     case skipass
-    /// The ski day's screens (round 29, decision 76): recording, my days, one day. Only the `DAYREC` build ever shows them.
+    /// The ski day's screens (round 29, decision 76): recording, my days, one day.
     case record, days
     case day(Int64)
     /// The example day of My days (round 29, "דוגמה"): a whole day for a new skier and for the App Store reviewer.
@@ -62,7 +62,7 @@ final class AppModel {
     let runs: RunsAndLifts?
     /// The terrain model (site/data/terrain.json), parsed by the map when it first opens.
     let terrainURL: URL?
-    /// The ski day's recorder (decision 76): made only by a build with the `DAYREC` flag (1.1, project-dayrec.yml),
+    /// The ski day's recorder (decision 76): made when the resort has the ski day,
     /// whatever the site lists; nil in 1.0. No screen yet (round 29).
     let dayRecorder: DayRecorder?
     /// Food and services near the stations (round 31); nil where the site does not list the feature.
@@ -130,11 +130,7 @@ final class AppModel {
         season = Season.parse(resorts)
         seenOpen = flags["seenopen"].flatMap(Season.localDate) ?? Season.localDate(UserDefaults.standard.string(forKey: "season.seen_open"))
         prices = resorts?.has(Prices.feature) == true ? store.read("prices.json").flatMap(Prices.parse) : nil
-        #if DAYREC
         dayRecorder = resorts?.has("dayrec") == true || flags["dayrec"] != nil ? DayRecorder() : nil
-        #else
-        dayRecorder = nil
-        #endif
         forecast = qaWeather == "sample" ? WeatherSource.sample(now: qaNow.map { Int64($0.timeIntervalSince1970 * 1000) } ?? now) : qaWeather != nil ? nil : WeatherSource.cached()
         status = LiftStatus(names: names, report: qaStatus.map { StatusSource.qa($0, now: now) } ?? StatusSource.cached(), now: now)
         // the screenshots on GitHub only (a launch argument): a made-up trip, never the crew's flight
@@ -142,10 +138,8 @@ final class AppModel {
         // and the screen to open at start, for the screenshots (app/ios/qa/shots)
         if let r = qa.first.flatMap(Route.init(qa:)) { path = [r] }
         statusSheet = flags["sheet"] == "status"
-        #if DAYREC
         // the simulator's end-to-end check: record a simulated route with no screen (simctl location)
         if flags["dayrec"] == "start" { dayRecorder?.start() }
-        #endif
     }
 
     /// A made-up trip for the screenshots (invented flight numbers, as Android's QA).
