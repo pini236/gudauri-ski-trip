@@ -648,3 +648,5 @@
 ## רעיונות אחרים
 
 (אין עדיין. מוסיפים כאן.)
+
+- (2.12.2026, iOS I10) **iPhone a11y audit:** the DEBUG `QAAudit` hook walks the UIKit tree and finds 0 actionable elements (SwiftUI exposes none without the AX runtime). Replace by an XCUITest pass (`XCUIElement` frames and labels) in a new UI-test target; needs `project.yml` and `ios.yml` changes by DevOps. Also open: `Gudi/Food/` VoiceOver and AX pass (I7b), device VoiceOver check.
