@@ -130,6 +130,8 @@ struct HintOverlay: View {
             .accessibilityAction(named: S.appHintNextA11y) { advance() }
             .accessibilityAction(named: S.appHintsSkipA11y) { finish() }
         }
+        // the rectangles are in the screen's space (the dim ignores the safe area): so does the bubble's layer
+        .ignoresSafeArea()
     }
 
     /// The X in a ring that drains over the hold (full while a screen reader is on: the ring then does not drain, A-075).
