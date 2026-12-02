@@ -14,7 +14,14 @@ test('הקישור הקצר: תגיות התצוגה בתחילת הדף', () =>
   expect(Buffer.byteLength(html)).toBeLessThan(300_000);
   const head = html.slice(0, html.indexOf('</head>'));
   expect(head).toContain('<meta property="og:title" content="Gudi: מפת הסקי של גודאורי">');
-  expect(head).toContain('<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og.jpg?v=27">');
+  // round 41: its own share image (design/round41, Pini 2.12.2026) and Pini's description, also for X/Twitter
+  expect(head).toContain('<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1">');
+  expect(head).toContain('<meta name="twitter:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1">');
+  expect(head).toMatch(/<meta property="og:description" content="[^"]*ויש אפילו משחקים\.">/);
+  expect(head.indexOf('<script')).toBeGreaterThan(head.indexOf('og:image:alt'));
+  const jpg = readFileSync('site/og-app.jpg');
+  expect(jpg.length).toBeLessThan(300 * 1024);
+  expect(jpg.readUInt16BE(0)).toBe(0xffd8);
   expect(head).toContain('<meta property="og:url" content="https://gudauri-ski-trip.vercel.app/app">');
   expect(head).toContain('<meta name="robots" content="noindex">');
   // a redirect page: not in the sitemap

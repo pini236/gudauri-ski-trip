@@ -4,20 +4,26 @@
 <meta charset="utf-8">
 <!-- /app: the short link to the app (round 28, decision 75). WhatsApp reads only the first 300KB of a page, and on the
      Google Play page the preview tags come after about 1MB, so a Play link shows no picture. This page is small, starts
-     with its own preview tags (in Hebrew: WhatsApp runs no code), and js/app-link.js hands over to Google Play. -->
+     with its own preview tags (in Hebrew: WhatsApp runs no code), and js/app-link.js hands over to Google Play.
+     Round 41 (2.12.2026): the share image og-app.jpg (design/round41, build6.mjs) and Pini's own description. -->
 <meta property="og:type" content="website">
 <meta property="og:locale" content="he_IL">
 <meta property="og:site_name" content="Gudi">
 <meta property="og:title" content="Gudi: מפת הסקי של גודאורי">
-<meta property="og:description" content="אפליקציה לאנדרואיד ולאייפון, בחינם: מפה בתלת-ממד, מסלולים, רכבלים ומזג אוויר לפי גובה">
+<meta property="og:description" content="הקלטת יום הגלישה שלכם כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא. פתיחת קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.">
 <meta property="og:url" content="https://gudauri-ski-trip.vercel.app/app">
-<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og.jpg?v=27">
+<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="שלט GUDAURI מושלג מול ההרים">
+<meta property="og:image:alt" content="האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gudi: מפת הסקי של גודאורי">
+<meta name="twitter:description" content="הקלטת יום הגלישה שלכם כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא. פתיחת קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.">
+<meta name="twitter:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1">
+<meta name="twitter:image:alt" content="האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי">
 <title data-i18n="applink.title">Gudi: מפת הסקי של גודאורי</title>
-<meta name="description" content="אפליקציה לאנדרואיד ולאייפון, בחינם: מפה בתלת-ממד, מסלולים, רכבלים ומזג אוויר לפי גובה">
+<meta name="description" content="הקלטת יום הגלישה שלכם כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא. פתיחת קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#DCE8F1" media="(prefers-color-scheme: light)">
@@ -41,6 +47,16 @@
     <a class="al-badge" id="alBadgeIos" href="https://apps.apple.com/app/gudi-gudauri-ski-map/id6825506333"><img id="alBadgeIosImg" src="img/badges/appstore-en.svg" height="52" alt="להורדה ב-App Store" data-i18n-attr="alt:applink.badge_alt_ios"></a>
   </div>
   <a class="al-site" id="alSite" href="/" data-i18n="applink.site">או למפה באתר</a>
+  <img class="al-shot" src="og-app.jpg?v=1" width="1200" height="630" alt="האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי" data-i18n-attr="alt:applink.shot_alt">
+  <ul class="al-list">
+    <li data-i18n="applink.f_day">הקלטת יום הגלישה, כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא</li>
+    <li data-i18n="applink.f_group">קבוצה עם החברים ונקודות מפגש על ההר</li>
+    <li data-i18n="applink.f_map">מפת ההר בתלת-ממד</li>
+    <li data-i18n="applink.f_weather">מזג אוויר ומצב הרכבלים</li>
+    <li data-i18n="applink.f_food">מקומות אוכל</li>
+    <li data-i18n="applink.f_runs">פרטי כל מסלול: רמת קושי, שיפוע וסרטונים אמיתיים</li>
+    <li data-i18n="applink.f_games">ויש אפילו משחקים</li>
+  </ul>
 </main>
 </body>
 </html>
