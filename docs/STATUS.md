@@ -83,6 +83,8 @@ Before any of them: **the Android bug fixes Pini reported** (run card frames and
 - [ ] 22. **Upload the iPhone app to the App Store** (`docs/APPLE.md`, gates and declarations; nothing is sent to Apple without Pini). After 21.
 - [ ] 23. **Redesign the games.** A special session; Pini decides first whether it is worth doing with Fable (decision 87 limits Fable to building missing screens). After 22.
 - [ ] 24. **The promo video** Pini asked for: a spectacular marketing video for Israelis flying to ski in Gudauri, showing what the app can do cleverly and its advantages, made with Fable. **Last in the queue**, so it includes all the final designs. Idea recorded in `docs/ROADMAP.md`.
+- [ ] 25. **(Pini, 2.12.2026; after the iPhone upload and his Monday tasks)** A separate "My groups" screen (today the group tile opens "Me" when there is more than one group); canvas first. Details: `docs/ROADMAP.md`, small items.
+- [ ] 26. **(Pini, 2.12.2026; after the iPhone upload, with P.28)** Meetup creation: product and UX thinking so that it is easy to find and clear, above all for a guest (a hook to sign in). Details: `docs/ROADMAP.md`, small items.
 
 ## Decisions (index)
 
@@ -317,6 +319,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Pini: two new items, both after the iPhone upload: a separate "My groups" screen (he has four groups and the group tile opens "Me"), and a product and UX rethink of meetup creation (hidden from a guest, a missed hook to sign in; with P.28).** Recorded in `docs/ROADMAP.md` small items and the ordered list (25, 26). Nothing started.
 - 2.12.2026: **Pini uploaded the Android release 2 build to Google Play** (his message of 2.12.2026, around 12:30Z; he did not state the version: the store file prepared was `0.1.1213`, run 46789662235, same Android code as `0.1.1212`). It goes through Google's review; the "What's new" text is in `docs/handoff/2026-12-01-android-release2/RELEASE-NOTES.md`. The hold on Android code pushes to `main` is lifted (a push now builds the next store file). Film memory (P.30) stays parked until a real-phone measurement.
 - 2.12.2026: **Design reviewer: iPhone 1.2.0 Release hints (`ios-release-shot.yml` run 46876350891 on `06932335`): GO; the real Release app shows the fixed hints in he and en, no further hint fixes** (`design/redesign/review-ios-batch17.md`). No code changed. Condition 3 of Pini's TestFlight approval is met; waiting for the Release shot log checks (condition 1) and `shots=all` 46876354840 (condition 2).
 - 2.12.2026: **Pini approved the TestFlight upload of iPhone 1.2.0 on condition that everything is green** (his message of 2.12.2026, 12:00Z). Manager reading of "green": (1) the Release shot (`ios-release-shot.yml` 46876350891 on `06932335`) shows the hints right in he and en, no Sentry events, no qaRoute strings, no crash; (2) `ios.yml shots=all` 46876354840 green on the same head; (3) the design reviewer's final GO on the Release hints; (4) no app-code change since (the same-code gate). Scope: upload to TestFlight only; no App Store submission, no phased release (Pini's, later). Then the manager gives DevOps the word to run `ios-release.yml`.
