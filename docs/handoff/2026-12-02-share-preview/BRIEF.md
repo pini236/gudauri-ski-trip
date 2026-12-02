@@ -84,3 +84,13 @@ Title stays `Gudi: מפת הסקי של גודאורי`. Description (og:descrip
 
 Default alt text (Hebrew): "האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי".
 Not applied yet: Pini still has to choose the image (night or day, with or without the icon). `site/` stays untouched until then.
+
+## Round 5 direction (Pini, 2.12.2026, after seeing N and D4)
+
+Pini: (1) every phone should show something SPECIAL about the app, not just the mountain; (2) maybe also show that there are games.
+
+- **Each phone = one special thing, in Pini's order of importance:** (a) the ski day: the recorded day with its summary (new-shell day screens: `dayrec3:ridge`, the day drawn on the mountain, `shell-rec-*`); (b) the group and the meetup points (`people-meetups-he`, the group sheet); (c) a run's details with slope, level and the real videos (`runs-cardfull-he-*`, open card with the video rows). If there is room for a fourth: weather, lift status or food from the new shell (`shell:food`).
+- **Layout consequence:** in round 4 the back phones were covered and showed only a strip. Re-lay the phones so the special part of each screen is visible (e.g. three phones side by side, slightly rotated and overlapping only at the edges, the middle one a little larger). Keep the icon, Gudi and the line, and the central 630x630 rule; the main special thing must sit in the centre.
+- **Sample badges:** a sample day carries the "Example" tag. For a marketing image prefer a real recorded day from a QA trip state if a clean one exists; if the only available day screen has the tag, tell the manager which and why before using it.
+- **Games:** the games screens in the app are still in the OLD design (the colored sign arrows on a post; the games redesign is a later item). Do NOT put the games list screen in a phone. If a game-play screen exists that looks clean in the new language, you may show it; otherwise the games go only into the description text. Send the manager what you find.
+- Same flow: contact sheet and layout sketch first, the manager checks, then build night and day, push, tell the manager. Description text is approved (see the section above); Pini may add "ויש גם משחקים" at the end, the manager will confirm.
