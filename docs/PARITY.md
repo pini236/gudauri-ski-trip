@@ -260,7 +260,7 @@
 | `sign_out`, `account_delete`, `group_create`, `group_leave`, `meetup_create` | יש | יש | יש | — | `meetup_create.reminder`: באתר תמיד false, באפליקציה true (מכוון, P-D8) |
 | `app_download` | יש | — | — | — | השלט לגוגל פליי (`store: play`) |
 | `video_play` | יש | יש | יש (31.10.2026) | — | רק מזהה יוטיוב, בשני הצדדים. A-36 נסגר (4.10.2026) |
-| Sentry | יש | יש | יש | — | |
+| Sentry | יש | יש | **I11b, בענף `claude/ios-i11b`, כבוי עד שיש DSN** | — | iPhone crash reports: `Gudi/App/CrashReporting.swift`, `sentry-cocoa` 9.35.0, no PII, no tracing, no replay, breadcrumbs and events scrubbed (`CrashScrub`); merges with the policy change after Pini's approval |
 | הקלטות שימוש בהסכמה נפרדת | אין | פיילוט בקוד (7.10.2026) | אין | — | Sentry בלבד, כבוי כברירת מחדל; רשימת המשחקים וחמשת המשחקים בלבד, עם מיסוך אוטומטי לרכיבי ממשק; תוכן המשחק עשוי להיות גלוי. מפה, מיקום, בית, טיול, חשבון וקבוצות חסומים. נדרש אימות בטלפון אמיתי; PostHog נשאר בלי הקלטות. [מדיניות הפרטיות](PRIVACY.md) |
 | בדיקות ב-GitHub | יש | יש | יש | יש | כולל בדיקה שהקבצים הבנויים באתר תואמים למקור (S-21 נסגר) |
 | כותרות אבטחה | יש | — | — | — | מדיניות אבטחת תוכן בלי סקריפט מוטמע, `frame-ancestors`, `X-Frame-Options`, `HSTS`, `COOP`, `Permissions-Policy` (S-22, R-3, 5.10.2026) |

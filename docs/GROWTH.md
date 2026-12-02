@@ -143,6 +143,8 @@
 | Google Analytics 4 | הכל, בחינם | עוגיות, ולכן חובת הסכמה למשתמשים מאירופה. כבד ופחות פרטי |
 | טבלה משלנו ב-Supabase | שליטה מלאה | עבודה רבה, וחסרים לוחות מוכנים |
 
+**Sentry projects (I11b, 2.12.2026):** `gudi-web`, `gudi-android`, and `gudi-ios` (iPhone; created by Pini 2.12.2026 with IP storage prevention; the DSN is in `app/ios/project.yml`, an empty value would mean off). iPhone contract: `sendDefaultPii` off, no screenshot, view hierarchy, replay, tracing or profiling, no user; every event and breadcrumb scrubbed of coordinates and invite codes (`CrashScrub`); the settings switch closes the SDK.
+
 **מעקב שגיאות:** Sentry (שכבה חינמית, לאמת) באתר ובאפליקציה, לפני ההפצה, כדי לדעת על תקלות אצל משתמשים לפני שהם מתלוננים. בלי פרטים מזהים.
 
 **לוגים (פיני שאל, 1.10.2026):** בלי כלי לוגים נפרד כרגע. האתר סטטי ואין לו שרת, ולכן אין מה לתעד מעבר למה ש-Sentry (שגיאות, עם "פירורי לחם" של מה שקרה לפני כל שגיאה) ו-PostHog (שימוש) כבר נותנים. כשיהיה צד שרת, משתמשים בלוגים המובנים: של Vercel לפונקציה של מצב הרכבלים, ושל Supabase לחשבונות ולמסד הנתונים. **חובה אחת:** הפונקציה של מצב הרכבלים רושמת כל קריאה לדף של MTA (הצליח או נכשל, וכמה רכבלים נמצאו), ומתריעה כשהיא נכשלת כמה פעמים ברצף, כי שם התקלה הצפויה. כלי לוגים מרכזי (למשל Axiom או Better Stack) רק אם יהיו כמה שרתים או שהלוגים המובנים לא יספיקו. בלי פרטים אישיים בלוגים.
