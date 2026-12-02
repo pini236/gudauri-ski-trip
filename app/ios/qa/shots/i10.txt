@@ -1,0 +1,20 @@
+# Part I10: languages and large text on the new shell. One shell, one shelf and one day screen per language (he en ru ka), the
+# pill at AX2 over the picture's names, the run-done card at AX2 (scrolls under the pill), the ru pill. The accessibility audit
+# (qa/a11y-collect.sh) runs on every shot of every list and writes a11y.txt next to the images.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+i10-shell-he he day 0 shell+weather=sample+status=fresh
+i10-shell-en en day 0 shell+weather=sample+status=fresh
+i10-shell-ru ru day 0 shell+weather=sample+status=fresh
+i10-shell-ka ka day 0 shell+weather=sample+status=fresh
+i10-shelf-he he day 0 runs:shelf:easy
+i10-shelf-en en day 0 runs:shelf:easy
+i10-shelf-ru ru day 0 runs:shelf:easy
+i10-shelf-ka ka day 0 runs:shelf:easy
+i10-ridge-he he day 0 dayrec3:ridge
+i10-ridge-en en day 0 dayrec3:ridge
+i10-ridge-ru ru day 0 dayrec3:ridge
+i10-ridge-ka ka day 0 dayrec3:ridge
+i10-pill-ru-day ru day 0 shell+weather=sample+status=fresh+now=2027-01-12T11:06
+i10-pill-en-ax3 en day 0 shell+weather=sample+status=fresh+text=ax3
+i10-rundone-en-ax2 en day 0 shell:rundone+text=ax2
+i10-rundone-ru-ax3 ru day 0 shell:rundone+text=ax3
