@@ -319,6 +319,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **iPhone 1.2.0 build 85 uploaded to TestFlight (`ios-release.yml` run 46898350575 on main `331fbe08`, all gates and the upload green; DevOps dispatched it after Pini approved in the DevOps session). Apple's email: delivery successful, warning ITMS-90725 only (built with the iOS 26.5 SDK; from April 2027 the iOS 27 SDK is required), recorded in ROADMAP.**
+  Next: Apple processing, then Pini and Miri test; store screenshots run after (`ios-store-shots.yml`); What's New, App Privacy label and submission are Pini's.
 - 2.12.2026: **Manager: all four TestFlight conditions hold (Release shot 46876350891 clean, `ios.yml shots=all` 46879840659 green on `0b363435`, reviewer GO on the Release hints, no app code change since); DevOps was given the word to dispatch `ios-release.yml` (TestFlight only, no App Store submission, no phased release).**
   Build number must be above 62; DevOps reports run id, build number and upload result. Pini and Miri (internal group "Gudi", iOS 26) test next; the App Privacy label, What's New and submission are Pini's.
 - 2.12.2026: **Pini: two new items, both after the iPhone upload: a separate "My groups" screen (he has four groups and the group tile opens "Me"), and a product and UX rethink of meetup creation (hidden from a guest, a missed hook to sign in; with P.28).** Recorded in `docs/ROADMAP.md` small items and the ordered list (25, 26). Nothing started.
