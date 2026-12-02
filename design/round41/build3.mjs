@@ -47,18 +47,21 @@ body{position:relative;direction:rtl;font-family:P;background:${L.ground}}
 .pill span{font:700 15px/1 P;color:#4B5A6F}
 .frag{position:absolute;filter:drop-shadow(0 14px 22px rgba(6,10,24,.45))}
 .frag img{display:block;width:100%}
-.cap{display:inline-block;background:#13233A;color:#fff;font:700 30px/1 K;letter-spacing:.4px;padding:5px 14px 6px;white-space:nowrap}
+.cap{display:inline-block;background:rgba(19,35,58,.92);color:#fff;font:700 27px/1 K;letter-spacing:.4px;padding:7px 18px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 6px 16px rgba(6,10,24,.35);margin-bottom:8px}
 .frag .cap{margin-bottom:0}
-.card{border-radius:0 0 22px 22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
+.card{border-radius:28px}
 </style>
 <div class="hero"></div><div class="glow"></div><div class="foot"></div><div class="vig"></div>
 <div class="snow">${L.snow ? flakes(90, 7) : ''}</div>
 <div class="pill"><b>Gudi</b><span>גודאורי</span></div>
-<div class="frag" style="left:300px;top:300px;width:290px"><div class="cap">${CAP[2]}</div><img class="card" src="${SRC}n-run.png"></div>
-<div class="frag" style="left:604px;top:300px;width:300px"><div class="cap">${CAP[1]}</div><img class="card" src="${SRC}n-meet.png"></div>
-<div class="frag" style="left:320px;top:484px;width:560px"><div class="cap" style="font-size:32px">${CAP[0]}</div><img src="${SRC}${L.dock}" style="border-radius:40px"></div>
+<div class="frag" style="left:296px;top:326px;width:252px"><div class="cap">${CAP[2]}</div><img class="card" src="${SRC}n-run.png"></div>
+<div class="frag" style="left:634px;top:350px;width:272px;text-align:left"><div class="cap">${CAP[1]}</div><img class="card" src="${SRC}n-meet.png"></div>
+<div class="frag" style="left:350px;top:508px;width:500px;text-align:center"><div class="cap">${CAP[0]}</div><img src="${SRC}${L.dock}" style="border-radius:999px"></div>
 `;
 
+// PREVIEW=1: lay out on the round-2 portrait renders until the wide ones exist (writes to the scratch dir, not shots/)
+if (process.env.PREVIEW) { LIGHTS.f.img = 'st-night.jpg'; LIGHTS.g.img = 'st-day.jpg'; LIGHTS.h.img = 'st-gold.jpg'; }
+const OUTDIR = process.env.PREVIEW || OUT;
 const im = (...a) => execFileSync('convert', a);
 
 const b = await chromium.launch({ executablePath: process.env.PW_CHROME || '/opt/pw-browsers/chromium', args: ['--allow-file-access-from-files'] });
@@ -70,13 +73,13 @@ for (const n of Object.keys(LIGHTS)) {
   unlinkSync(html);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(250);
-  const png = OUT + `og-${n}.png`, jpg = OUT + `og-${n}.jpg`;
+  const png = OUTDIR + `og-${n}.png`, jpg = OUTDIR + `og-${n}.jpg`;
   await page.screenshot({ path: png });
   for (const q of [88, 84, 80, 76, 72]) {
     im(png, '-colorspace', 'sRGB', '-strip', '-interlace', 'Plane', '-sampling-factor', '4:2:0', '-quality', String(q), jpg);
     if (statSync(jpg).size < 300 * 1024) { console.log(n, 'q', q, Math.round(statSync(jpg).size / 1024), 'KB'); break; }
   }
-  im(jpg, '-gravity', 'center', '-crop', '630x630+0+0', '+repage', OUT + `og-${n}-sq.png`);
-  im(jpg, '-resize', '400x', OUT + `og-${n}-400.png`);
+  im(jpg, '-gravity', 'center', '-crop', '630x630+0+0', '+repage', OUTDIR + `og-${n}-sq.png`);
+  im(jpg, '-resize', '400x', OUTDIR + `og-${n}-400.png`);
 }
 await b.close();
