@@ -16,6 +16,10 @@ struct MenuSheet: View {
         var daysLine: String
         var signedIn: Bool
         var langName: String
+        /// I7: the food tile (the places list) and the group tile's "+ meetup" pill (a group of mine and a meetup flow to open).
+        var showFood = false
+        var foodLine = ""
+        var showMeetPill = false
     }
     let info: Info
     let onTrip: () -> Void
@@ -23,6 +27,10 @@ struct MenuSheet: View {
     let onAccount: () -> Void
     let onSettings: () -> Void
     let onLang: () -> Void
+    /// The pill on the group tile opens the meetup flow; nil leaves the pill off.
+    var onMeet: (() -> Void)?
+    /// I7: the food tile (shown with `info.showFood`) opens the food screen.
+    var onFood: (() -> Void)?
     enum Tile: String, CaseIterable { case skipass, group, games, days, lifts }
 
     @Environment(\.gudi) private var g
@@ -46,6 +54,7 @@ struct MenuSheet: View {
                     ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 12), GridItem(.flexible())]
                 LazyVGrid(columns: cols, spacing: 12) {
                     ForEach(tiles, id: \.0) { t in tile(t.0, t.1, t.2, t.3) }
+                    if info.showFood, let onFood { tileBody("fork.knife", S.appVillFood, info.foodLine) { onFood() } }
                 }
                 let footer = dts.isAccessibilitySize
                     ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
@@ -82,7 +91,14 @@ struct MenuSheet: View {
     }
 
     private func tile(_ t: Tile, _ icon: String, _ title: String, _ line: String) -> some View {
-        Button { onTile(t) } label: {
+        tileBody(icon, title, line) { onTile(t) }
+            .overlay(alignment: .topTrailing) {
+                if t == .group, info.showMeetPill, let onMeet { meetPill(onMeet) }
+            }
+    }
+
+    private func tileBody(_ icon: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: iconCircle, height: iconCircle)
                 GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 3 : 1)
@@ -97,6 +113,21 @@ struct MenuSheet: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title + ", " + line)
         .accessibilityAddTraits(.isButton)
+    }
+
+    /// P.28: a 36 pt accent pill at the tile's top end corner, a 44 pt target; the rest of the tile opens the group.
+    private func meetPill(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: "plus").font(.system(size: 12, weight: .bold))
+                GudiText(S.appMenuMeetBtn, 13, 700)
+            }
+            .foregroundStyle(g.onAcc).padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(g.acc))
+            .frame(minWidth: 44, minHeight: 44)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4).padding(.trailing, 6)
+        .accessibilityLabel(S.appMenuMeetBtnA11y)
     }
 
     private func foot(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
