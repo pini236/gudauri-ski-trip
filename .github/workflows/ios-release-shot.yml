@@ -1,0 +1,98 @@
+name: iOS release shot
+
+# The Release configuration of the app, on a simulator, with NO QA launch arguments (DevOps, 2.12.2026, I11): the 21 `#if DEBUG`
+# blocks are compiled out of a Release build, so none of the screenshots of ios.yml (which use `-qaRoute`, `-qaTrip` and the DEBUG
+# QA screens) shows what a real Release app does. This takes a few plain launches: the shell as a user first sees it, after it has
+# settled (hints, the live clock), and in two languages. Manual only, no signing, no secrets, nothing uploaded. Not a gate:
+# the shots are for the design reviewer.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-release-shot-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  XCODE_PREFIX: Xcode_26.6
+  XCODEGEN_VERSION: "2.44.1"
+  XCODEGEN_SHA256: a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73
+
+jobs:
+  shot:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          X=$(ls -d /Applications/${XCODE_PREFIX}.app)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+      - name: XcodeGen (pinned, checked)
+        run: |
+          curl -fsSL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          SUM=$(shasum -a 256 xcodegen.zip | cut -d' ' -f1)
+          [ -n "$XCODEGEN_SHA256" ] && [ "$SUM" = "$XCODEGEN_SHA256" ] || { echo "::error::xcodegen.zip sha256 mismatch"; exit 1; }
+          unzip -q xcodegen.zip -d "$RUNNER_TEMP/xg"
+          echo "$RUNNER_TEMP/xg/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Data from the site, and the project
+        run: |
+          python3 tools/build-ios-data.py
+          python3 tools/build-ios-strings.py app/ios/Gudi/Resources/Data/strings.json app/ios/Gudi/Generated/S.swift
+          cd app/ios && xcodegen generate
+      - name: Build the Release configuration for the simulator
+        run: |
+          cd app/ios
+          xcodebuild -project Gudi.xcodeproj -scheme Gudi -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build > "$RUNNER_TEMP/build.log" 2>&1 || RC=$?
+          RC=${RC:-0}
+          tail -30 "$RUNNER_TEMP/build.log"
+          grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -40 || true
+          test "$RC" -eq 0
+      - name: Gate, no QA code in the Release build
+        run: |
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/Gudi.app)
+          sh tools/check-ios-no-tests.sh "$APP"
+          # the DEBUG QA entry points must be out of the executable
+          if strings -a "$APP/Gudi" | grep -q -E "qaRoute|qaTrip"; then echo "::warning::the Release executable still contains qaRoute/qaTrip strings"; strings -a "$APP/Gudi" | grep -E "qaRoute|qaTrip" | head -5; else echo "no qaRoute/qaTrip strings in the Release executable"; fi
+      - name: Plain launches and screenshots (no QA arguments)
+        run: |
+          set -u
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/Gudi.app)
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)['devices']
+          ios=sorted(k for k in d if 'iOS' in k)
+          phones=[x for x in d[ios[-1]] if x['name'].startswith('iPhone')]
+          print(phones[-1]['udid'])")
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl status_bar "$UDID" override --time 9:41 --dataNetwork wifi --wifiBars 3 --cellularBars 4 --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p shots
+          # a fresh simulator shows system banners for a while after boot: let them pass
+          xcrun simctl launch "$UDID" io.github.pini236.skiapp < /dev/null; sleep 30; xcrun simctl terminate "$UDID" io.github.pini236.skiapp < /dev/null || true
+          shoot() { # shoot <name> <seconds> [launch args...]
+            n="$1"; s="$2"; shift 2
+            xcrun simctl launch --terminate-running-process "$UDID" io.github.pini236.skiapp "$@" < /dev/null
+            sleep "$s"; xcrun simctl io "$UDID" screenshot "shots/$n.png" < /dev/null
+          }
+          shoot release-he-first 10 -AppleLanguages "(he)" -AppleLocale he_IL
+          shoot release-he-settled 40 -AppleLanguages "(he)" -AppleLocale he_IL
+          shoot release-en-first 10 -AppleLanguages "(en)" -AppleLocale en_US
+          shoot release-en-settled 40 -AppleLanguages "(en)" -AppleLocale en_US
+          ls -la shots
+          # a crash shows as a crash log from this app
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i gudi && { echo "::error::the Release app crashed"; exit 1; } || echo "no crash log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: ios-release-shots
+          path: shots/
+          retention-days: 14
