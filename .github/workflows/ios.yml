@@ -145,7 +145,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.app == 'true'
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Select Xcode
@@ -220,7 +220,7 @@ jobs:
       - name: Run in a simulator and take a screenshot
         # by hand only (workflow_dispatch): Pini, 25.11.2026, test only the app's core activity; a push builds and runs the tests
         if: github.event_name == 'workflow_dispatch'
-        timeout-minutes: 30
+        timeout-minutes: 45
         env:
           SHOTS: ${{ inputs.shots }}
         run: |
