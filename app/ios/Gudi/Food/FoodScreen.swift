@@ -105,7 +105,7 @@ struct FoodLayer: View {
                 ForEach(list, id: \.place.id) { f in
                     if let p = stage?.toScreen(x: Geo.x(lon: f.place.lon), y: Geo.y(lat: f.place.lat), up: 0) {
                         let on = f.place.id == sel
-                        if on || FoodMap.pinShown(x: p.x, y: p.y, width: size.width, topLimit: FoodMap.top, sheetTop: size.height - sheetH, gap: FoodMap.pinGap, radius: 13) {
+                        if on || FoodMap.pinShown(x: p.x, y: p.y, width: size.width, topLimit: Self.insets.top + FoodMap.top, sheetTop: size.height - sheetH, gap: FoodMap.pinGap, radius: 13) {
                             Pin(item: f, on: on) { Fx.shared.tick(0.3); sel = f.place.id }
                                 .position(p)
                         }

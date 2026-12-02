@@ -635,7 +635,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         var x0 = Double.infinity, x1 = -Double.infinity, z0 = Double.infinity, z1 = -Double.infinity
         for p in points { x0 = min(x0, Double(p.x)); x1 = max(x1, Double(p.x)); z0 = min(z0, Double(p.y)); z1 = max(z1, Double(p.y)) }
         let cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
-        let side = max(x1 - x0, z1 - z0, zoomFloor) * 1.25
+        // as Android's frameIn (it pads the box 260 m a side): never framed tighter than 520 m, a wide box a little roomy
+        let side = max(max(x1 - x0, z1 - z0) * 1.1, zoomFloor, 520)
         var end = cam
         end.tx = cx; end.tz = cz; end.ty = t.elev(cx, cz)
         // the ground metres one screen point covers so the box fills the free band, then the distance that gives it
