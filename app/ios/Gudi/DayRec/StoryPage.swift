@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// What a window onto the mountain needs, packed so the cards and the player share it (Android `MomentWindowPaint`).
 struct MomentWindowPaint: @unchecked Sendable {
     var paint: DayPaint.Day
@@ -464,4 +463,3 @@ struct StoryPlayer: View {
         }.padding(.horizontal, 12).padding(.top, 8)
     }
 }
-#endif

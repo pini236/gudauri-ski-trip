@@ -5,7 +5,6 @@ import SwiftUI
 /// the example day through the real story flow. Empty outside the dayrec build.
 struct StoryQAScreen: View {
     let arg: String
-    #if DAYREC
     var body: some View {
         StoryFlow(start: 0, sample: true, playFrom: playFrom, shareAtOnce: share, onSeeMountain: {}, onBack: {})
     }
@@ -15,8 +14,5 @@ struct StoryQAScreen: View {
     private var share: Bool? {
         switch arg { case "share-photo": false; case "share-video": true; default: nil }
     }
-    #else
-    var body: some View { EmptyView() }
-    #endif
 }
 #endif

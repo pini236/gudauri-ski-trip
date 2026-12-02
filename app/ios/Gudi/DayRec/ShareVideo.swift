@@ -3,7 +3,6 @@ import CoreGraphics
 import CoreVideo
 import GudiDomain
 
-#if DAYREC
 /// The day in a minute as a video, made on the phone only (architect ruling (h), 30.11.2026: `AVAssetWriter`, H.264, up to
 /// 60 s, 720p, 9:16; a temporary file; out only through the system share sheet). No library, no server. The frames are the
 /// share scene's own drawing. No location and no device metadata is written (the writer is given none), and the written
@@ -79,4 +78,3 @@ enum ShareVideo {
         return writer.status == .completed
     }
 }
-#endif

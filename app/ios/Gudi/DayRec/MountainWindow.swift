@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// The painted mountain for the day pictures (story, my days, records, share): the front picture of `peak.json` for a light,
 /// its projection and the height model. Not a stage method (I9 brief): it reads `StagePictures` and `PeakContract` only.
 /// One picture decoded at a time (the architect: at most two decoded pictures).
@@ -128,4 +127,3 @@ extension MountainWindow where Over == EmptyView {
         self.init(mountain: mountain, win: win, night: night, line: line, faintOn: faintOn) { _, _ in EmptyView() }
     }
 }
-#endif

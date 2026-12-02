@@ -3,7 +3,6 @@ import UIKit
 import Photos
 import GudiDomain
 
-#if DAYREC
 /// The words of the picture and the video (L11): the kind of day, four numbers, "Gudi" and "Gudauri \u{B7} date". No name, no
 /// place name, no coordinates; the head is the approved `moment.story.head.*` text.
 enum ShareWords {
@@ -395,4 +394,3 @@ struct ShareSheet: View {
         }
     }
 }
-#endif

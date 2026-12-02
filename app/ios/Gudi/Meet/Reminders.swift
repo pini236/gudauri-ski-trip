@@ -13,7 +13,6 @@ import GudiDomain
 enum Reminders {
     private static let prefix = "meetup."
     private static let offKey = "remindersOff"
-    private static let askedKey = "remindersAskedMeetups"
 
     static func isOn(_ id: String) -> Bool { !off.contains(id) }
 
@@ -53,10 +52,7 @@ enum Reminders {
             guard !made.isEmpty else { return }
             if await center.notificationSettings().authorizationStatus == .notDetermined {
                 // the shell asks with its own sheet first (U01), then the phone's question; nothing is scheduled until it is answered
-                if ShellFlag.on { return }
-                guard !UserDefaults.standard.bool(forKey: askedKey) else { return }
-                UserDefaults.standard.set(true, forKey: askedKey)
-                _ = try? await center.requestAuthorization(options: [.alert, .sound])
+                return
             }
             for r in made { try? await center.add(r) }
         }

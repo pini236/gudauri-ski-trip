@@ -4,8 +4,8 @@ import GudiData
 import GudiDomain
 
 /// The mountain-first shell (I3, decision 91): the mountain is the screen, and everything else sits on it in glass: the top pill, the
-/// "me" button, the dock with the menu, the menu sheet, the first-run hints and the far-from-the-mountain card. Behind `ShellFlag`
-/// until Pini sees it on his iPhone. The stage is the picture stage (`MountainStage`); the live one (I2b) swaps in when it merges.
+/// "me" button, the dock with the menu, the menu sheet, the first-run hints and the far-from-the-mountain card. Always on.
+/// The stage is the picture stage (`MountainStage`); the live one (I2b) swaps in when it merges.
 struct ShellView: View {
     @Bindable var model: AppModel
     let date: Date
@@ -103,12 +103,10 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
                 }
-                #if DAYREC
                 if let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
                     HStack { ShellRecordPill(since: s) { shell.finishSheet = true }; Spacer(minLength: 0) }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
-                #endif
                 if rotateHint, swapper.kind == .picture, canLive {
                     StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
@@ -149,10 +147,7 @@ struct ShellView: View {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
-            #if DAYREC
             if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { shell.finishSheet = true }) }
-            #endif
-            #if DAYREC
             switch shell.dayEnd {
             case .unsaved(let u)?:
                 NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
@@ -182,7 +177,6 @@ struct ShellView: View {
                 }
             case nil: EmptyView()
             }
-            #endif
             foodOverlay
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen, !shell.food {
@@ -254,24 +248,20 @@ struct ShellView: View {
         .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
         }
-        #if DAYREC
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.height(140)]).presentationBackground(g.surf)
         }
-        #endif
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
         }
-        #if DAYREC
         .onChange(of: isRecording) { was, now in
             // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
             let one = model.dayRecorder?.runMode == "run"
             if was && !now && model.path.isEmpty { let auto = model.dayRecorder?.lastAutoReason
                 Task { shell.dayEnd = await ShellDayEnd.settle(oneDescent: one, autoReason: auto) } }
         }
-        #endif
     }
 
     private func stageEffects(_ v: some View) -> some View {
@@ -315,7 +305,7 @@ struct ShellView: View {
     /// The screenshots keep the hints out of every shot but `shell:hint`; a real run always allows them.
     private var hintsAllowed: Bool {
         #if DEBUG
-        let q = ShellFlag.qa
+        let q = QARoute.qa
         return q.name != "shell" || q.arg == "hint"
         #else
         return true
@@ -425,11 +415,7 @@ struct ShellView: View {
     }
 
     private var recordButton: AnyView? {
-        #if DAYREC
         AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { model.go(.record) })
-        #else
-        nil
-        #endif
     }
 
     /// The dock's runs button with the hero-picture window (A-118 to A-120).
@@ -469,22 +455,13 @@ struct ShellView: View {
         }
     }
 
-    /// The 1.0 build's recorder is an empty stand-in, so the flag exists only with `DAYREC`.
     private var isRecording: Bool {
-        #if DAYREC
         model.dayRecorder?.recording == true
-        #else
-        false
-        #endif
     }
 
     /// The end of a day (the no-descent sheet or the run-done card) is up: the mountain's buttons give way to it.
     private var dayEndUp: Bool {
-        #if DAYREC
         shell.dayEnd != nil
-        #else
-        false
-        #endif
     }
 
     private var namedRuns: Int { model.runs?.pistes.filter { $0.named }.count ?? 0 }
@@ -624,7 +601,7 @@ struct ShellView: View {
         swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
         #if DEBUG
         // the shots start from the picture (a choice kept from an earlier shot must not leak into the next)
-        if ShellFlag.qa.name == "shell" { liveChosen = Self.qaLive }
+        if QARoute.qa.name == "shell" { liveChosen = Self.qaLive }
         #endif
         stageReady = true
     }
@@ -651,7 +628,7 @@ struct ShellView: View {
 
     private static var qaLive: Bool {
         #if DEBUG
-        ShellFlag.qa.arg == "live"
+        QARoute.qa.arg == "live"
         #else
         false
         #endif
@@ -662,8 +639,8 @@ struct ShellView: View {
     private func qaStart() async {
         #if DEBUG
         // the food shots open at once: the screen shot is taken at a fixed time, and the live model it forces takes a while to come up
-        if ShellFlag.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
-        switch ShellFlag.qa.arg {
+        if QARoute.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
+        switch QARoute.qa.arg {
         case "menu": shell.menuOpen = true
         case "food":
             for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
@@ -684,7 +661,7 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             guard let d = runsData, let k = d.shelfRuns.first?.key, d.filmLine(k) != nil else { break }
             // the card opens riding (its strip replaces it, like a real tap on the ride button) and the camera loop follows the dot
-            shell.qaRide = ShellFlag.qa.arg == "film2" ? 0.7 : 0.2
+            shell.qaRide = QARoute.qa.arg == "film2" ? 0.7 : 0.2
             shell.run = k
         case "gate": shell.sheet = .gate
         case "skipass": shell.sheet = .skipass
@@ -718,10 +695,8 @@ struct ShellView: View {
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
-        #if DAYREC
         case "noride": shell.dayEnd = .unsaved(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra")))
-        #endif
         default: break
         }
         #endif

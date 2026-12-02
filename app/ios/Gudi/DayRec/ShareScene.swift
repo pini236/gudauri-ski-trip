@@ -4,7 +4,6 @@ import CoreGraphics
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// The one drawing of the day for sharing (board L11): the picture (4:5, `still`), the video's frames (9:16) and the live card
 /// all call `draw`, so what is seen is what is written. Core Graphics with a top-left origin (the caller flips a bitmap
 /// context). The day's lines of light fill in on `now` (the day's clock); `Int64.max` draws the whole day.
@@ -227,4 +226,3 @@ struct ShareSceneView: View {
         .environment(\.layoutDirection, .leftToRight)
     }
 }
-#endif

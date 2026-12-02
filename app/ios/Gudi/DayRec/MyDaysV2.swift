@@ -1,7 +1,6 @@
 import SwiftUI
 import GudiDomain
 
-#if DAYREC
 /// My days v2 (I8, my-days handoff): the trip card with four numbers, the records row, one card per day (date, hours, three
 /// numbers, tags), the example day at the end (dimmed, never counted) and the empty state. Pure views: `MyDaysScreen` feeds
 /// them from the days store, the QA routes feed them made-up values. Days stored without a real descent are not listed
@@ -343,4 +342,3 @@ struct MyDaysScreen: View {
         return clock(a) + " \u{2013} " + clock(b)
     }
 }
-#endif

@@ -1,7 +1,6 @@
 import SwiftUI
 import GudiDomain
 
-#if DAYREC
 /// The end of a recording with no real descent (NS1 to NS3, replaces the old EM sheet) and the record button's states
 /// (RX3). Pure views of the values they get. The end screen has no delete (nothing was saved) and no top row of its own:
 /// the day bar above it stays (lesson X6/X7 of the Android pre-store fixes).
@@ -124,4 +123,3 @@ struct RecordDockButton: View {
         .accessibilityLabel(elapsed.map { S.appSrRecLive(time: $0) } ?? S.appRecSign)
     }
 }
-#endif

@@ -6,7 +6,6 @@ import GudiDomain
 /// The ridge opens the example day through the real loader. Empty outside the dayrec build.
 struct DayRec3QAScreen: View {
     let arg: String
-    #if DAYREC
     var body: some View {
         switch arg {
         case "ridge": DayRidgeLoader(start: 0, sample: true, onBack: {})
@@ -20,12 +19,8 @@ struct DayRec3QAScreen: View {
         default: EmptyView()
         }
     }
-    #else
-    var body: some View { EmptyView() }
-    #endif
 }
 
-#if DAYREC
 /// An opaque page behind a sheet-like QA screen (the shell's mountain would show through).
 private struct QABack: View {
     @Environment(\.ski) private var ski
@@ -61,9 +56,7 @@ private struct SampleDaysList: View {
             }
     }
 }
-#endif
 
-#if DAYREC
 /// The records page from made-up rows, every tile on the example day's window (the real page reads the days store).
 private struct SampleRecords: View {
     let empty: Bool
@@ -92,5 +85,4 @@ private struct SampleRecords: View {
             }
     }
 }
-#endif
 #endif

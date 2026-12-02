@@ -1,4 +1,3 @@
-#if DAYREC
 import Foundation
 import CoreLocation
 import CoreMotion
@@ -92,7 +91,7 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
 
     /// Whether the app declares background location (the `location` background mode in Info.plist). Without it
     /// `allowsBackgroundLocationUpdates = true` throws at run time, so a build that does not declare it (1.0) refuses to
-    /// record. This is the safety net; the gate is the build (`DAYREC`, project-dayrec.yml) and the plist check.
+    /// record. This is the safety net; the gate is the plist check.
     static var canRecordInBackground: Bool { BackgroundMode.declaresLocation(Bundle.main.infoDictionary) }
 
     var recording: Bool { if case .recording = state { return true }; return false }
@@ -297,11 +296,3 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         return withUnsafeBytes(of: &s.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
     }
 }
-#else
-/// Plain (1.0) build: the recorder is not compiled at all (architect, decision 76, condition 1).
-/// This empty stand-in only keeps `AppModel` and `GudiApp` compiling; it holds no location code.
-final class DayRecorder {
-    func start(oneDescent: Bool = false) {}
-    func flush() {}
-}
-#endif

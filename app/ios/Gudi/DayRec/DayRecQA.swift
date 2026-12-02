@@ -8,7 +8,6 @@ struct DayRecQAScreen: View {
     let arg: String
     @Environment(\.ski) private var ski
 
-    #if DAYREC
     private let nums = LiveDayNumbers(descents: 5, dropM: 2140, distM: 11_800, topKmh: 67.7)
     private let none = LiveDayNumbers(descents: 0, dropM: 0, distM: 0, topKmh: nil)
 
@@ -55,8 +54,5 @@ struct DayRecQAScreen: View {
         default: EmptyView()
         }
     }
-    #else
-    var body: some View { EmptyView() }
-    #endif
 }
 #endif

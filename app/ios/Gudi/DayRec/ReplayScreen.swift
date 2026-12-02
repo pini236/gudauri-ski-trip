@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// Where the day was at a time: the position (metres, as the map's) and the speed (km/h) between the two readings
 /// around it. Android's `ReplayAt`.
 enum ReplayAt {
@@ -140,4 +139,3 @@ struct ReplayScreen: View {
         }
     }
 }
-#endif

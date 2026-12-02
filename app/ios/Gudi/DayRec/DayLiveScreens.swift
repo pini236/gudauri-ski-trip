@@ -1,7 +1,6 @@
 import SwiftUI
 import GudiDomain
 
-#if DAYREC
 /// The redesigned live screens of the ski day (I8, day-gaps handoff section 2): standing, walking, near a lift, break,
 /// the run-done card, the recording pill and "hold to finish". Every view here is a pure function of the values it is
 /// given (no recorder, no clock, no position), so the QA routes can draw each state from a made-up value.
@@ -348,4 +347,3 @@ struct DescentQuiet: View {
         }
     }
 }
-#endif

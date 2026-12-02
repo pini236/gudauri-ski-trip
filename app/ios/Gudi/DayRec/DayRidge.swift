@@ -2,7 +2,6 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// What the ridge page draws from: the day as light (the thinned track), the height under each track point, the day's
 /// chapters and the analysis' segments. Built off the main thread from a day's journal and its analysis (never sent anywhere).
 struct RidgeData: @unchecked Sendable {
@@ -409,4 +408,3 @@ struct DayRidgeLoader: View {
         }
     }
 }
-#endif

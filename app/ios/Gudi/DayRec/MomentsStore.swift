@@ -1,7 +1,6 @@
 import Foundation
 import GudiDomain
 
-#if DAYREC
 /// The skier's history and the moments of each day, on the phone only (decision 76; the architect, 30.10.2026):
 /// beside the day's journal, never sent anywhere. Android's `dayrec/MomentsStore.kt`.
 ///
@@ -63,4 +62,3 @@ extension DayEngine {
         return out
     }
 }
-#endif
