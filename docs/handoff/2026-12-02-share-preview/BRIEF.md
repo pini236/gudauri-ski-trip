@@ -111,3 +111,9 @@ On Pini's phone WhatsApp showed six lines and cut the end (`ויש אפילו ..
 הקלטת יום הגלישה, כולל זיהוי הרכבלים והמסלולים וסיכום יומי מלא. קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.
 
 The next share test needs a new URL (WhatsApp caches by URL), for example `/app?s=w2`.
+
+## Pini's own trimmed wording (2.12.2026, night)
+
+After the first trim Pini sent his own version, which keeps `שלכם` and drops the `ה` of the lifts and runs. Live text (a comma added after `רכבלים`, and the hyphen in `תלת-ממד`, as in the earlier approved text); 230 characters (the first version had 247, the first trim 227):
+
+הקלטת יום הגלישה שלכם, כולל זיהוי רכבלים, מסלולים וסיכום יומי מלא. קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.
