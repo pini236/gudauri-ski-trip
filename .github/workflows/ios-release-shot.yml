@@ -86,8 +86,12 @@ jobs:
             xcrun simctl launch --terminate-running-process "$UDID" io.github.pini236.skiapp "$@" < /dev/null
             sleep "$s"; xcrun simctl io "$UDID" screenshot "shots/$n.png" < /dev/null
           }
+          # a fresh install per language, so the first-run hints show in both
+          fresh() { xcrun simctl terminate "$UDID" io.github.pini236.skiapp < /dev/null || true; xcrun simctl uninstall "$UDID" io.github.pini236.skiapp < /dev/null || true; xcrun simctl install "$UDID" "$APP"; }
+          fresh
           shoot release-he-first 10 -AppleLanguages "(he)" -AppleLocale he_IL
           shoot release-he-settled 40 -AppleLanguages "(he)" -AppleLocale he_IL
+          fresh
           shoot release-en-first 10 -AppleLanguages "(en)" -AppleLocale en_US
           shoot release-en-settled 40 -AppleLanguages "(en)" -AppleLocale en_US
           ls -la shots
