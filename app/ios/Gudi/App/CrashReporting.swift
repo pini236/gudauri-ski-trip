@@ -88,7 +88,7 @@ enum CrashReporting {
             event.serverName = nil
             event.transaction = event.transaction.map(CrashScrub.text)
             if let m = event.message { event.message = SentryMessage(formatted: CrashScrub.text(m.formatted)) }
-            for e in event.exceptions ?? [] { e.value = CrashScrub.text(e.value) }
+            for e in event.exceptions ?? [] { e.value = e.value.map(CrashScrub.text) }
             for b in event.breadcrumbs ?? [] {
                 b.message = b.message.map(CrashScrub.text)
                 b.data = nil
