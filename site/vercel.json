@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "git": {
-    "deploymentEnabled": { "**": false, "main": true, "preview/**": true }
+    "deploymentEnabled": false
   },
   "rewrites": [
     { "source": "/api/weather", "destination": "https://vanuhuzuhnljvcoihvys.supabase.co/functions/v1/api/weather" }

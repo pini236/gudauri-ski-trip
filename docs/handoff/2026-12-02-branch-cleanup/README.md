@@ -14,3 +14,4 @@ The cloud session cannot delete branches: the environment proxy refuses both the
 ## Added 2.12.2026 (share preview)
 - `claude/share-preview-wide`: DEBUG-only wide QA routes for the share image. **Must never be merged to `main`**; delete in the cleanup.
 - `claude/share-preview-r38` and `preview/share-preview-r38`: merged into `main` as c4955c6a; delete after the live `/app` check passes.
+- `claude/vercel-ignore-docs` (DevOps, c0f8df41): the Ignored Build Step proposal, never merged and not needed after decision 93 (no automatic deployments); delete in the cleanup.

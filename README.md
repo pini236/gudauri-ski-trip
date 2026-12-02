@@ -69,6 +69,7 @@ python3 tools/build-games.py
 - **Framework Preset:** Other
 - **Root Directory:** `site`
 - **Build Command:** ריק
+- **Deployment:** manual only (decision 93, 2.12.2026): `git.deploymentEnabled` is `false` in `site/vercel.json`; the manager session deploys on Pini's word, see `docs/OPERATIONS.md`, "Deploying the site".
 
 **נתונים:** "הטיול שלך" נשמר בדפדפן בלבד (`gud-trip`), ודף הבית מציג את הכרטיס של מי שמסתכל או כרטיס ריק. הטיסה והשמות של החבר׳ה ירדו מהאתר (החלטה 27, סבב 12); עותק לקנבס ב-`design/data/trip.json`. הסרטונים ב-`site/data/videos-seed.json`. האתר מציג אותם לקריאה בלבד, ולעדכון עורכים את הקובץ ועושים commit. הפריסה ב-Vercel אוטומטית בכל מיזוג ל-`main`. התחברות ומסד נתונים הם רעיון לעתיד (`docs/ROADMAP.md`).
 

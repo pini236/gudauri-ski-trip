@@ -3,7 +3,7 @@
 **This document is mandatory for everyone working in the repo: read it before starting, and update it before finishing.**
 The full rules are in `CLAUDE.md`, in the section "Mandatory for everyone working in the repo".
 
-Last updated: 30.11.2026 (decision 91: the order of the next big tasks, Android bug fixes first, the promo video last; the weekly usage limit lifted; earlier 2.11.2026: round 21 on the site, route name by name, Gudauri data fixes; earlier 30.10.2026: decision 76: speed measurement and ski tracking; decision 75: the short link to the app, `/app`; decision 72: round 26, the Google Play sign; decision 71: iOS starts now, in the cloud; Apple: the guide to the account and the App Store, `docs/APPLE.md`; decision 69: round 24, like the official map, approved; decision 68: prototype of several ski resorts, Sölden on the site; decision 67: the map is not on the home screen; decision 66: infrastructure is a DevOps person; decision 65: round 20 approved; decision 64: no source/certainty in the panel; decision 63: no panorama; decision 62: round 18 approved; decision 61: vision for every ski resort; decision 60: store page and the "קבוצה" sign unchanged)
+Last updated: 2.12.2026 (decision 93: the site is deployed by hand only; earlier 30.11.2026: decision 91: the order of the next big tasks, Android bug fixes first, the promo video last; the weekly usage limit lifted; earlier 2.11.2026: round 21 on the site, route name by name, Gudauri data fixes; earlier 30.10.2026: decision 76: speed measurement and ski tracking; decision 75: the short link to the app, `/app`; decision 72: round 26, the Google Play sign; decision 71: iOS starts now, in the cloud; Apple: the guide to the account and the App Store, `docs/APPLE.md`; decision 69: round 24, like the official map, approved; decision 68: prototype of several ski resorts, Sölden on the site; decision 67: the map is not on the home screen; decision 66: infrastructure is a DevOps person; decision 65: round 20 approved; decision 64: no source/certainty in the panel; decision 63: no panorama; decision 62: round 18 approved; decision 61: vision for every ski resort; decision 60: store page and the "קבוצה" sign unchanged)
 
 ## Who is working on what now
 
@@ -187,6 +187,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 90 | Separation between design review and new design |
 | 91 | The next big tasks in order: iPhone design, App Store, games, promo video last |
 | 92 | The "by lift" shelf chip is removed (both apps); default becomes by difficulty |
+| 93 | The site is deployed by hand only (no automatic Vercel deployment) |
 
 ## Stages
 
