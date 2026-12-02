@@ -276,6 +276,30 @@ jobs:
           tail -40 "$RUNNER_TEMP/test.log"
           grep -E "error:|Test Case .* failed" "$RUNNER_TEMP/test.log" | sort -u | head -40 || true
           test "$RC" -eq 0
+      - name: Accessibility audit, XCUITest (report only, never fails the job)
+        if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          # architect 88a531a7 (2.12.2026): GudiUITests walks the running app's accessibility tree on the screens of
+          # app/ios/qa/shots/a11y.txt and prints one line per finding. A screen with no actionable element says "not measured".
+          UDID=$(cat "$RUNNER_TEMP/udid")
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl terminate "$UDID" io.github.pini236.skiapp < /dev/null || true
+          export TEST_RUNNER_A11Y_SCREENS="$GITHUB_WORKSPACE/app/ios/qa/shots/a11y.txt"
+          export TEST_RUNNER_A11Y_OUT="$RUNNER_TEMP/a11y-uitest.txt"
+          : > "$TEST_RUNNER_A11Y_OUT"
+          cd app/ios
+          # the same derived data as the App tests step, so the app is not built twice
+          xcodebuild test -project Gudi.xcodeproj -scheme GudiUITests -destination "id=$UDID" \
+            -derivedDataPath "$RUNNER_TEMP/ddt" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/uitest.log" 2>&1 || true
+          tail -15 "$RUNNER_TEMP/uitest.log"
+          mkdir -p "$GITHUB_WORKSPACE/shots"
+          cp "$TEST_RUNNER_A11Y_OUT" "$GITHUB_WORKSPACE/shots/a11y-uitest.txt" || true
+          echo "---- a11y (XCUITest): findings"
+          grep -E "^(small|unlabeled)" "$TEST_RUNNER_A11Y_OUT" | head -80 || true
+          echo "---- a11y (XCUITest): per screen"
+          grep -E "^(scanned|not measured)" "$TEST_RUNNER_A11Y_OUT" || echo "not measured: the audit wrote nothing (see uitest.log)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
         with:
