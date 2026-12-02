@@ -108,7 +108,7 @@ struct RootView: View {
             }
             .tint(ski.colors.ink)
             .id(lang)
-            .onAppear { model.rememberSeason(date); QAAudit.runIfAsked() }
+            .onAppear { model.rememberSeason(date) }
             .environment(model)
             .environment(\.ski, ski)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)

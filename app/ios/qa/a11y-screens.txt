@@ -1,0 +1,23 @@
+# The screens of the XCUITest accessibility audit (GudiUITests, report only; architect 88a531a7). Same columns as the shot lists:
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+# The first two lines of each part list of the new design, in Hebrew and English.
+shell-he-day he day 1 shell
+shell-he-night he night 1 shell
+runs-shelf-diff-he-day he day 0 runs:shelf:easy
+runs-shelf-easy-en-day en day 0 runs:shelf:easy
+food-peek-he-day he day 1 shell:food+tab=1
+food-half-en-night en night 0 shell:food+half=1+tab=1
+people-meetups-he he day 0 people:g1:meetups+group=admin
+people-meetups-en-night en night 0 people:g1:meetups+group=admin
+skipass-he-day he day 1 trip:skipass
+skipass-he-night he night 1 trip:skipass
+dr-standing-he-day he day 0 dayrec:standing
+dr-standing-en-night en night 0 dayrec:standing
+day-map-he-day he day 0 daysample
+day-map-en-night en night 0 daysample
+ridge-he-day he day 0 dayrec3:ridge
+ridge-en-night en night 0 dayrec3:ridge
+st-page-he-day he day 0 story:page
+st-page-en-night en night 0 story:page
+i10-shell-he he day 0 shell+weather=sample+status=fresh
+i10-shell-en en day 0 shell+weather=sample+status=fresh
