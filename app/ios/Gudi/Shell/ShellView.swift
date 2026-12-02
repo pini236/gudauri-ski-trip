@@ -508,8 +508,8 @@ struct ShellView: View {
     @ViewBuilder private var foodOverlay: some View {
         if shell.food, let d = runsData, let places = model.places {
             FoodLayer(data: d, places: places, frame: model.villageFrame, stageNow: { swapper.stage },
-                      light: villageLight, you: foodYou, onNorth: { swapper.stage?.home() },
-                      needLive: foodNeedLive, onBack: { shell.food = false },
+                      needLive: foodNeedLive, onBack: { shell.food = false }, onNorth: { swapper.stage?.home() },
+                      light: villageLight, you: foodYou,
                       locate: { where_?.toggle(); Fx.shared.tick() },
                       qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places),
                       qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
