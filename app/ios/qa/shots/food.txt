@@ -9,3 +9,8 @@ food-ax2-he-day he day 1 shell:food+tab=1+text=ax2
 food-menu-pill-he-day he day 1 shell:menu+group=1
 food-village-en-night en night 0 shell:food+tab=0
 food-village-card-he-day he day 1 shell:food+sel=first+tab=0
+# I7c (V1): the compass tap and where-am-I, each as a before/after pair (DEBUG flags: `turn=1` turns the mountain, `north=1` then taps the compass, `you=1` is a made-up fix)
+food-turned-he-day he day 1 shell:food+tab=1+turn=1
+food-north-he-day he day 1 shell:food+tab=1+turn=1+north=1
+food-sort-before-he-day he day 1 shell:food+half=1+tab=1
+food-sort-after-he-day he day 1 shell:food+half=1+tab=1+you=1

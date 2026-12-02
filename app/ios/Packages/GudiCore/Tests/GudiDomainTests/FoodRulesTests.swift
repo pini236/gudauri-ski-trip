@@ -90,4 +90,26 @@ final class FoodRulesTests: XCTestCase {
         let r = FoodMap.byDistance([mk("a"), mk("b"), mk("c")], x: 30, y: 0) { (xs[$0.id]!, 0) }
         XCTAssertEqual(r.map(\.place.id), ["c", "a", "b"])
     }
+
+    func testRelaxKeepsSixteenCrowdedPinsInsideTheBox() {
+        // the village's real cluster: twelve pins within 60 x 80 picture points near the right edge, plus a few apart
+        var pins: [(x: Double, y: Double)] = [(75, 274), (105, 259), (173, 99), (258, 293)]
+        for i in 0..<12 { pins.append((x: 320 + Double(i % 4) * 20, y: 264 + Double(i / 4) * 22)) }
+        let r = FoodMap.relax(pins, minDist: 30, xMin: 20, xMax: 370, yMin: 120, yMax: 500)
+        XCTAssertEqual(r.count, 16)
+        for p in r { XCTAssertTrue(p.x >= 20 && p.x <= 370 && p.y >= 120 && p.y <= 500) }
+        for i in r.indices { for j in r.indices where j > i { XCTAssertGreaterThan(hypot(r[i].x - r[j].x, r[i].y - r[j].y), 27) } }
+        // a coincident pair separates, and the result is deterministic
+        let two = FoodMap.relax([(x: 50, y: 50), (x: 50, y: 50)], xMin: 0, xMax: 100, yMin: 0, yMax: 100)
+        XCTAssertGreaterThan(hypot(two[0].x - two[1].x, two[0].y - two[1].y), 28)
+        XCTAssertEqual(FoodMap.relax(pins, xMin: 20, xMax: 370, yMin: 120, yMax: 500).map(\.x), r.map(\.x))
+    }
+
+    func testVillageFitCentresThePinsWithoutBaringASide() {
+        let f = FoodMap.villageFit(screenW: 390, screenH: 844, peek: 214, picW: 390, picH: 560, xs: (min: 75, max: 381))
+        XCTAssertEqual(f.k, 630.0 / 560.0, accuracy: 1e-9)
+        XCTAssertLessThanOrEqual(f.xOff, 0)
+        XCTAssertGreaterThanOrEqual(f.xOff, 390 - 390 * f.k - 1e-9)
+        XCTAssertEqual(FoodMap.villageFit(screenW: 390, screenH: 844, peek: 214, picW: 390, picH: 560, xs: nil).xOff, FoodMap.pictureFit(screenW: 390, screenH: 844, peek: 214, picW: 390, picH: 560).xOff)
+    }
 }
