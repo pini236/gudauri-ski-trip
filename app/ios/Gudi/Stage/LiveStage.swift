@@ -822,10 +822,27 @@ struct LiveQAScreen: View {
     @State private var failed = false
     @State private var note = "start"
 
+    /// `+wide=1`: the same live mountain in a fixed 1200x630 pt frame scaled to the screen width, no note (round 41 share image)
+    private var wide: Bool { UserDefaults.standard.string(forKey: "qa.wide") != nil }
+
     var body: some View {
+        if wide {
+            GeometryReader { geo in
+                live.frame(width: 1200, height: 630).clipped()
+                    .scaleEffect(geo.size.width / 1200)
+                    .frame(width: geo.size.width, height: geo.size.height)
+            }
+            .background(Color.black)
+            .ignoresSafeArea()
+        } else {
+            live
+        }
+    }
+
+    private var live: some View {
         ZStack(alignment: .bottom) {
             if let m = model { LiveStageView(model: m).ignoresSafeArea() } else { Color(red: 0.62, green: 0.72, blue: 0.85).ignoresSafeArea() }
-            Text(verbatim: note).font(.system(size: 11, design: .monospaced)).padding(4).background(.white.opacity(0.7)).padding(.bottom, 30)
+            if !wide { Text(verbatim: note).font(.system(size: 11, design: .monospaced)).padding(4).background(.white.opacity(0.7)).padding(.bottom, 30) }
         }
         .task {
             guard let m = LiveStageModel.make() else { return }

@@ -2,3 +2,7 @@
 share-night he night 0 stage:night+wide=1
 share-after he day 0 stage:after+wide=1
 share-sunset he day 0 stage:sunset+wide=1
+# the live (3D) mountain in the same wide frame: the camera's wider view shows the whole mountain and its surroundings
+share-live-night he night 0 live:night+wide=1
+share-live-after he day 0 live:after+wide=1
+share-live-sunset he day 0 live:sunset+wide=1
