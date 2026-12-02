@@ -62,3 +62,16 @@ Rules for round 3:
 - Keep the wide renders (`claude/share-preview-wide`) and the captions' ink bars. Before building, send the manager a one-line list of the fragments you chose and their source file names, with the new shell's file name each came from. The manager checks it against the rule, then the candidates go to Pini.
 
 Addendum to round 3 (Pini, 2.12.2026): "and in general the square components". No hard-cornered rectangles anywhere in the image: this includes the ink caption bars of C, D, E. The new language is rounded: glass pills and cards with large radius (28 on cards, full pills for bars and buttons), soft shadow. Captions become rounded glass or ink pills, fragments are cropped with the new shell's own rounded corners (do not crop a rectangle out of a render; cut along the real rounded frame or mask it with the same radius).
+
+## Round 4 direction (Pini, 2.12.2026, after seeing F and G)
+
+Pini: the images came out not good at all. The mountain background is excellent, but these images must convince people to DOWNLOAD AN APP, so they must read as an app.
+
+What was wrong (manager): floating fragments (a card, a row, the dock) on a mountain read as a poster of loose UI pieces, not as an app. People recognise an app by seeing the app: a phone showing the real screens.
+
+Round 4 rules:
+- **Keep the background Pini likes:** the live 3D mountain, full-bleed (route `live:<light>+wide=1`, run 46933295768). Darken or vignette only on the text side so the text reads.
+- **Show the app as an app:** one big phone (real iPhone-style device frame drawn in code, thin rounded bezel, the screen's own rounded corners) with a real FULL-SCREEN render of the new shell, plus one or two more phones behind it, slightly rotated and overlapping, each with a different real screen. Candidate screens from the new shell only (ios.yml run 46879840659): the mountain with the dock and pill (`shell-he-night`, `shell-he-day`), the run card (`runs-card-he-*` or `runs-cardfull-he-*`), the ski day drawn on the mountain (`dayrec*` if clean), the group and meetup sheet (`people-meetups-he`). No hint overlays, no "Example" badges, no legacy routes (`map:`, `meet:`, `home`, `grp:page`, `games`).
+- **Next to the phones:** the app icon (our own, from the repo), the word Gudi, ONE short plain Hebrew line (for example "האפליקציה לגולשים בגודאורי"), no list of features in the image (the features are in the description text). No store logos or badges; if a hint of availability is needed use a plain rounded pill "iPhone ו-Android" only if it fits.
+- Everything rounded, no sign shapes, no hard-cornered boxes. Keep the important content (phone, icon, Gudi, the line) in the central 630x630; the full 1200x630 may carry the extra phone and the mountain.
+- Deliver two candidates (night and day). Same rule as before: send the manager a contact sheet of the chosen screens and layout sketch first, the manager checks, then you build, push, tell the manager, and the manager forwards to Pini. No site/ change until Pini chooses.
