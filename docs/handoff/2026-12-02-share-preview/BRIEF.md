@@ -103,3 +103,11 @@ Pini chose the DAY version ("more beautiful") and approved adding "ויש אפי
 - **A big brand block** with the room the fourth phone leaves: the app icon large (about 150 px), `Gudi` large in Karantina, the line `האפליקציה לגולשים בגודאורי` clearly readable, and ONE short sentence under it: `מקליטים את יום הגלישה, נפגשים עם החברים, ויש אפילו משחקים`. Keep the pill `לאייפון ולאנדרואיד`. The brand block must stay readable at the 400 px check size.
 - The old "central 630x630" rule is relaxed: it is a 1.91:1 image for the large link card. Keep icon, name and the main phone as near the centre as the layout allows.
 - Background unchanged (live 3D terrain); phone screens stay picture mode. Push, tell the manager the shots used; the manager forwards to Pini. After Pini's final yes: `site/og-app.jpg`, `site/app.html`, app-link test, branch push.
+
+## Trim for WhatsApp (2.12.2026, evening, Pini)
+
+On Pini's phone WhatsApp showed six lines and cut the end (`ויש אפילו ...`, 8 characters over). The description was shortened by 22 characters, the structure and the ending kept: `שלכם` and `שעברתם` removed, `, עם סיכום` became ` וסיכום`, and `פתיחת` removed. Live text:
+
+הקלטת יום הגלישה, כולל זיהוי הרכבלים והמסלולים וסיכום יומי מלא. קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.
+
+The next share test needs a new URL (WhatsApp caches by URL), for example `/app?s=w2`.
