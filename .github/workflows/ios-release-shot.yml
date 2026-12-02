@@ -45,6 +45,9 @@ jobs:
           python3 tools/build-ios-data.py
           python3 tools/build-ios-strings.py app/ios/Gudi/Resources/Data/strings.json app/ios/Gudi/Generated/S.swift
           cd app/ios && xcodegen generate
+          # keep sentry-cocoa on the pinned version (app/ios/Package.resolved)
+          mkdir -p Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp Package.resolved Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Build the Release configuration for the simulator
         run: |
           cd app/ios

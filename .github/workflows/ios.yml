@@ -199,6 +199,9 @@ jobs:
           cd app/ios
           # one build (I11, 2.12.2026): this workflow never signs or uploads
           xcodegen generate
+          # keep sentry-cocoa on the pinned version (app/ios/Package.resolved)
+          mkdir -p Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp Package.resolved Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Build for the simulator
         run: |
           cd app/ios
