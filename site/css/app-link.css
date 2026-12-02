@@ -25,3 +25,8 @@ body{background:linear-gradient(var(--sky1),var(--sky2) 55%,var(--snow)) fixed;c
 .al-badge img{display:block;height:52px;width:auto}
 .al-site{display:inline-flex;align-items:center;min-height:44px;color:var(--glacier)}
 a:focus-visible{outline:2px solid var(--glacier);outline-offset:2px}
+/* round 41: the share image and the abilities, for a visitor who stays on the page (desktop) */
+.al-shot{display:block;width:100%;max-width:720px;height:auto;border-radius:22px;box-shadow:0 10px 30px rgba(19,35,58,.22)}
+.al-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;max-width:560px;font-size:16px}
+.al-list li{padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.55)}
+@media (prefers-color-scheme: dark){.al-list li{background:rgba(255,255,255,.06)}}

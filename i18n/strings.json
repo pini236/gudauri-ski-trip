@@ -6479,6 +6479,102 @@
     "ka"
    ]
   },
+  "applink.f_day": {
+   "he": "הקלטת יום הגלישה, כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא",
+   "en": "Records your ski day, recognises the lifts and runs you took, with a full daily summary",
+   "ru": "Запись дня катания с распознаванием подъёмников и трасс и полной сводкой за день",
+   "ka": "ჩაწერს სათხილამურო დღეს, ცნობს თქვენს საბაგიროებსა და ტრასებს, სრული დღიური შეჯამებით",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.f_group": {
+   "he": "קבוצה עם החברים ונקודות מפגש על ההר",
+   "en": "A group with your friends and meeting points on the mountain",
+   "ru": "Группа с друзьями и точки встречи на горе",
+   "ka": "ჯგუფი მეგობრებთან და შეხვედრის ადგილები მთაზე",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.f_map": {
+   "he": "מפת ההר בתלת-ממד",
+   "en": "The mountain map in 3D",
+   "ru": "Карта горы в 3D",
+   "ka": "მთის რუკა 3D-ში",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.f_weather": {
+   "he": "מזג אוויר ומצב הרכבלים",
+   "en": "Weather and lift status",
+   "ru": "Погода и работа подъёмников",
+   "ka": "ამინდი და საბაგიროების მდგომარეობა",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.f_food": {
+   "he": "מקומות אוכל",
+   "en": "Places to eat",
+   "ru": "Где поесть",
+   "ka": "კვების ადგილები",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.f_runs": {
+   "he": "פרטי כל מסלול: רמת קושי, שיפוע וסרטונים אמיתיים",
+   "en": "Every run in detail: difficulty, slope and real videos",
+   "ru": "Каждая трасса подробно: сложность, уклон и настоящие видео",
+   "ka": "ყველა ტრასა დეტალურად: სირთულე, დახრილობა და ნამდვილი ვიდეოები",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.f_games": {
+   "he": "ויש אפילו משחקים",
+   "en": "And there are even games",
+   "ru": "И даже игры",
+   "ka": "და თამაშებიც კი",
+   "where": "site/app.html",
+   "note": "feature list on /app (round 41), the last item",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "applink.shot_alt": {
+   "he": "האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי",
+   "en": "The Gudi app on three phones, over the mountain of Gudauri",
+   "ru": "Приложение Gudi на трёх телефонах на фоне горы Гудаури",
+   "ka": "აპი Gudi სამ ტელეფონზე, გუდაურის მთის ფონზე",
+   "where": "site/app.html",
+   "note": "alt of the share image shown on /app (round 41)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "home.board_games_sub": {
    "he": "הירידה, בית הספר לסקי, שלג טרי ועוד",
    "en": "The Descent, Ski School, Fresh Snow and more",
