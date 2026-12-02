@@ -20,8 +20,10 @@ const LIGHTS = {
 // (b) the menu sheet over the mountain: the group tile, days, lifts and weather, food (people-meetups' top third is empty harness cream)
 // Pini: the big middle phone is the mountain picture screen (pill, dock); here the one with a meetup flag on the mountain,
 // so the group's meetup rides on the main screen; around it the ski days with their summary and a run's details.
-// Four phones do not fit the central 630 at a readable size, so the group has no phone of its own (see README).
-const MID = 'p-shell-flag-he-day.jpg', RIGHT = 'p-mydays-he-day.jpg', LEFT = 'p-runs-cardfull-he-day.jpg';
+// The fourth phone (the menu sheet with the group tile, lifts and weather, food) stands outside the central 630, on the far
+// right: whole in the wide preview, left out of WhatsApp's small square (four inside the square would be unreadable).
+// All screens are the picture mode (shell routes wait for the picture stage), never the live or 3D mountain.
+const MID = 'p-shell-flag-he-day.jpg', RIGHT = 'p-mydays-he-day.jpg', LEFT = 'p-runs-cardfull-he-day.jpg', FAR = 'p-shell-menu-he-day.jpg';
 
 // a phone: thin dark bezel, the screen's own rounded corners, a soft edge light; w is the outer width
 const phone = (img, w, x, y, rot, z, dim = 0) => `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w * 2.164)}px;transform:rotate(${rot}deg);z-index:${z}">
@@ -49,6 +51,7 @@ body{position:relative;direction:rtl;font-family:P;background:#0A1022}
 ${phone(LEFT, 196, 290, 160, -4, 1)}
 ${phone(RIGHT, 196, 714, 160, 4, 1)}
 ${phone(MID, 216, 492, 122, 0, 3)}
+${phone(FAR, 180, 948, 196, 7, 0)}
 <div class="head"><img src="${SRC}icon.png"><b>Gudi</b><p>${LINE}</p><div class="pill">לאייפון ולאנדרואיד</div></div>
 `;
 
