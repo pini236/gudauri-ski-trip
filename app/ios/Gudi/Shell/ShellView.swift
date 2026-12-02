@@ -500,7 +500,7 @@ struct ShellView: View {
     /// The food screen (I7) over the mountain; the live model is forced while it is up.
     @ViewBuilder private var foodOverlay: some View {
         if shell.food, let d = runsData, let places = model.places {
-            FoodLayer(data: d, places: places, frame: model.villageFrame, stage: swapper.stage,
+            FoodLayer(data: d, places: places, frame: model.villageFrame, stageNow: { swapper.stage },
                       needLive: foodNeedLive, onBack: { shell.food = false },
                       locate: { where_?.toggle(); Fx.shared.tick() },
                       qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places),

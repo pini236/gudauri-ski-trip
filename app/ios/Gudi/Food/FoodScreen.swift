@@ -11,7 +11,9 @@ struct FoodLayer: View {
     let data: RunsData
     let places: Places
     let frame: VillageFrame?
-    let stage: MountainStage?
+    /// The stage as it is now: it swaps (picture to live) after this screen opens, and the tasks below must see the new one.
+    let stageNow: () -> MountainStage?
+    private var stage: MountainStage? { stageNow() }
     /// the live model is needed while the screen is up
     var needLive: (Bool) -> Void = { _ in }
     var onBack: () -> Void
