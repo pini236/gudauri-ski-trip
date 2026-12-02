@@ -545,23 +545,46 @@ internal fun RunTag(view: Stage, scene: MapScene, key: String, title: String, co
 }
 
 /**
- * A rank on the mountain (version 2, "הארוכים"): a disc 22 with the number 1 to 6, ink with a 2 ring of the background,
- * about a third of the way down the run's line.
+ * The ranks on the mountain (version 2, "הארוכים"): discs 22 with the number 1 to 6, ink with a 2 ring of the background,
+ * about a third of the way down each run's line. The selected run's disc is drawn last (on top), and a disc closer than
+ * one disc width to an earlier one slides along its own line to the first free spot (shared start stations, review T1).
  */
 @Composable
-internal fun RankDisc(view: Stage, scene: MapScene, key: String, rank: Int, night: Boolean) {
+internal fun RankDiscs(view: Stage, scene: MapScene, keys: List<String>, selected: String?, night: Boolean) {
     val k = remember(night) { SheetInk(night) }
-    val pt = remember(key) {
-        scene.runs.pistes.firstOrNull { it.key == key }?.lines?.maxByOrNull { it.size }?.let { l -> val n = l.size / 2; if (n == 0) null else { val i = n / 3; floatArrayOf(l[i * 2], l[i * 2 + 1]) } }
-    } ?: return
-    var at by remember(key) { mutableStateOf<Offset?>(null) }
-    LaunchedEffect(key) { while (true) { withFrameNanos { }; at = view.toScreen(pt[0], pt[1])?.let { Offset(it[0], it[1]) } } }
-    val p = at ?: return
-    if (p.y < with(LocalDensity.current) { (TOP_GUARD_DP + 11).dp.toPx() }) return
-    val r = with(LocalDensity.current) { 11.dp.toPx() }
-    Box(Modifier.atScreen { IntOffset((p.x - r).toInt(), (p.y - r).toInt()) }.size(22.dp).border(2.dp, if (night) Color(0xFF0F1828) else Color.White, CircleShape)
-        .clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
-        Text(rank.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+    val lines = remember(keys) { keys.map { key -> scene.runs.pistes.firstOrNull { it.key == key }?.lines?.maxByOrNull { it.size } } }
+    var at by remember(keys) { mutableStateOf<List<Offset?>>(emptyList()) }
+    val d = with(LocalDensity.current) { 22.dp.toPx() }
+    val guard = with(LocalDensity.current) { (TOP_GUARD_DP + 11).dp.toPx() }
+    LaunchedEffect(keys, selected) {
+        while (true) {
+            withFrameNanos { }
+            val order = keys.indices.sortedBy { if (keys[it] == selected) 0 else it + 1 }   // the selected keeps its spot
+            val out = arrayOfNulls<Offset>(keys.size)
+            val placed = ArrayList<Offset>()
+            for (ix in order) {
+                val l = lines[ix] ?: continue
+                val n = l.size / 2; if (n == 0) continue
+                var pick: Offset? = null
+                for (f in floatArrayOf(.33f, .43f, .53f, .23f, .63f, .13f, .73f)) {
+                    val j = (n * f).toInt().coerceIn(0, n - 1)
+                    val o = view.toScreen(l[j * 2], l[j * 2 + 1])?.let { Offset(it[0], it[1]) } ?: continue
+                    if (pick == null) pick = o
+                    if (placed.none { (it - o).getDistance() < d }) { pick = o; break }
+                }
+                if (pick != null) { out[ix] = pick; placed.add(pick) }
+            }
+            at = out.toList()
+        }
+    }
+    val r = d / 2
+    for (ix in keys.indices.sortedByDescending { if (keys[it] == selected) -1 else it }) {   // the selected last
+        val p = at.getOrNull(ix) ?: continue
+        if (p.y < guard) continue
+        Box(Modifier.atScreen { IntOffset((p.x - r).toInt(), (p.y - r).toInt()) }.size(22.dp).border(2.dp, if (night) Color(0xFF0F1828) else Color.White, CircleShape)
+            .clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
+            Text((ix + 1).toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+        }
     }
 }
 

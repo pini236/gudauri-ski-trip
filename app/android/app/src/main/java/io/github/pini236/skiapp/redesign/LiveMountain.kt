@@ -847,7 +847,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             val wxShelf = io.github.pini236.skiapp.weather.LocalWeather.current.usable
             val shelfSnow = remember(wxShelf) { wxShelf?.points?.map { it.elevation.toFloat() to it.snow24 } }
             // drawn BEFORE the shelf so the cards hide them
-            if (veilA > .5f) shelfMode?.ranks?.forEachIndexed { i, key -> RankDisc(view, scene, key, i + 1, night) }
+            if (veilA > .5f) shelfMode?.ranks?.let { rk -> RankDiscs(view, scene, rk, shelfMid?.key, night) }
             if (veilA > .5f) shelfMid?.let { r -> RunTag(view, scene, r.key, r.title, r.color, night, onLine = true) }
             Shelf(scene, view, shelfRuns, night, haptics,
                 open = { flat -> Shelf.start(flat, ShelfMemory.last, null, null) },
