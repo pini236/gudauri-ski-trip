@@ -320,6 +320,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Architect: run videos inside the apps recommended (system web view with the site's nocookie iframe, no new dependency, created on tap and destroyed on close, navigation locked, privacy texts unchanged) and the iOS same-code release evidence recorded (allow-list of docs paths, exact "shots=all" title).** No code changed.
 - 2.12.2026: **Pini: a correction to the run videos: they must play inside the app, not redirect to YouTube (both apps hand off today; the site already embeds the player).** Recorded in `docs/ROADMAP.md` and the ordered list (27); architect review requested; recommendation: next update, not iPhone 1.2.0.
 - 2.12.2026: **iPhone 1.2.0 build 85 uploaded to TestFlight (`ios-release.yml` run 46898350575 on main `331fbe08`, all gates and the upload green; DevOps dispatched it after Pini approved in the DevOps session). Apple's email: delivery successful, warning ITMS-90725 only (built with the iOS 26.5 SDK; from April 2027 the iOS 27 SDK is required), recorded in ROADMAP.**
   Next: Apple processing, then Pini and Miri test; store screenshots run after (`ios-store-shots.yml`); What's New, App Privacy label and submission are Pini's.
