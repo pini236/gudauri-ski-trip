@@ -25,3 +25,12 @@ if [ -n "$2" ]; then
   c 06-meet-he.png   1290x400+18+1548 1290x fr-meet.png # the meetup card: place and time
   c 01-run3d-he.png  700x372+15+2072 700x fr-run.png  # the Tatra 2 card: length, drop, steepest part
 fi
+
+# Round 3 (Pini: no white paper card, no name sign): fragments only from the NEW shell, ios.yml run 46879840659
+#   sh design/round41/crop.sh <ios-store-shots dir> <ios-screenshots dir> new
+if [ "$3" = new ]; then
+  convert "$Q/runs-card-he-day.png"   -crop 1110x520+50+1460 +repage "$O/n-run.png"        # the run card body: profile, steepest part, drop, length
+  convert "$Q/people-meetups-he.png"  -crop 1100x262+62+1403 +repage "$O/n-meet.png"       # the group sheet: the next meetup row
+  convert "$Q/shell-he-night.png"     -crop 1140x156+33+2324 +repage "$O/n-dock-night.png" # the dock at night
+  convert "$Q/shell-he-day.png"       -crop 1140x156+33+2324 +repage "$O/n-dock-day.png"   # the dock by day
+fi
