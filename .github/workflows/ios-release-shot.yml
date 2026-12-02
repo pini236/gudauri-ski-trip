@@ -91,6 +91,10 @@ jobs:
           shoot release-en-first 10 -AppleLanguages "(en)" -AppleLocale en_US
           shoot release-en-settled 40 -AppleLanguages "(en)" -AppleLocale en_US
           ls -la shots
+          # the Sentry wrapper must stay silent on the simulator even with the DSN set: no event or envelope lines
+          xcrun simctl spawn "$UDID" log show --last 20m --style compact --predicate 'process == "Gudi" AND eventMessage CONTAINS[c] "sentry"' > shots/sentry-log.txt 2>&1 || true
+          echo "sentry log lines: $(wc -l < shots/sentry-log.txt)"
+          if grep -i -E "envelope|capture(d)? event|sending event|transport" shots/sentry-log.txt | head -5 | grep -q .; then echo "::error::Sentry sent or tried to send something from the simulator"; grep -i -E "envelope|capture|sending|transport" shots/sentry-log.txt | head -10; exit 1; else echo "no Sentry events from the simulator"; fi
           # a crash shows as a crash log from this app
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i gudi && { echo "::error::the Release app crashed"; exit 1; } || echo "no crash log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
