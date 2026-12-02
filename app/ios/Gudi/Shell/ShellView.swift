@@ -36,6 +36,12 @@ struct ShellView: View {
     /// physical in both layout directions (a named space is mirrored in Hebrew; the spotlight was).
     @State private var rawFrames: [String: CGRect] = [:]
     @State private var shellOrigin: CGPoint = .zero
+    @Environment(\.layoutDirection) private var layoutDir
+    /// A rectangle in the shell's physical space as the overlays place it: they draw from the trailing edge in Hebrew, so the
+    /// rectangle is reflected there (the hint spotlight and the shelf's travelling surface were mirrored in he).
+    private func drawn(_ r: CGRect) -> CGRect {
+        layoutDir == .rightToLeft ? CGRect(x: screen.width - r.maxX, y: r.minY, width: r.width, height: r.height) : r
+    }
     private var frames: [String: CGRect] { rawFrames.mapValues { $0.offsetBy(dx: -shellOrigin.x, dy: -shellOrigin.y) } }
     @State private var langSheet = false
     @State private var where_: WhereAmI?
@@ -143,7 +149,7 @@ struct ShellView: View {
             // A-121: the button's own surface travels into the shelf's strip panel (nothing travels with reduced motion)
             if !reduceMotion, shell.shelf || shell.flight.ms > 0, shell.run == nil, shell.station == nil, !shell.menuOpen,
                let from = shell.flight.button, let to = shell.flight.panel {
-                FlightGhost(ms: shell.flight.ms, from: from, to: to, crop: heroCrop, night: heroNight, word: S.appRunsButton)
+                FlightGhost(ms: shell.flight.ms, from: drawn(from), to: drawn(to), crop: heroCrop, night: heroNight, word: S.appRunsButton)
             }
             if let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
                 ShellMeetFlagLayer(data: d, flags: MeetFlags.pick(flagInputs, now: date, known: ShellMeetFlags.known(flagInputs.map(\.station), data: d)),
@@ -212,7 +218,7 @@ struct ShellView: View {
             }
 
             // first-run hints, once, when the mountain is quiet
-            HintOverlay(key: HintRules.mountainKey, steps: hintSteps, frames: runSpot.map { frames.merging(["run": $0]) { $1 } } ?? frames,
+            HintOverlay(key: HintRules.mountainKey, steps: hintSteps, frames: (runSpot.map { frames.merging(["run": $0]) { $1 } } ?? frames).mapValues(drawn),
                         ready: hintsAllowed && HintRules.ready(drawn: drawn, quietView: swapper.stage != nil && !away,
                                                                sheetOpen: shell.menuOpen || langSheet || shell.sheet != nil || runLayerUp, recording: isRecording, fromLink: false),
                         again: shell.again)
