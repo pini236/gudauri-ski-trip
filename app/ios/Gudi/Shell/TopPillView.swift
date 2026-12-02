@@ -49,7 +49,7 @@ struct TopPillView: View {
             VStack(alignment: .leading, spacing: 0) {
                 // a long line (the Russian "Подъёмники заработают 20 декабря") wraps to a second line and shrinks a little, never "..."
                 GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
-                if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
+                if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(3).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
             }
         }
         .frame(minHeight: 44)
@@ -61,7 +61,7 @@ struct TopPillView: View {
             WeatherIcon(cond: w.cond, size: 22).frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 0) {
                 GudiNumber("\(w.temp)°", 17, weight: 700).foregroundStyle(g.ink)
-                if !compact, let l = Self.line(w) { GudiText(l, 12, 500).foregroundStyle(g.ink2).lineLimit(1) }
+                if !compact, let l = Self.line(w) { GudiText(l, 12, 500).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
             }
         }
         .frame(minHeight: 44)

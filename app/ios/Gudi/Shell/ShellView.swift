@@ -166,7 +166,7 @@ struct ShellView: View {
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
                         .padding(.horizontal, 8).padding(.bottom, 80)
                 }
-                .defaultScrollAnchor(.bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
+                .defaultScrollAnchor(dts.isAccessibilitySize ? .top : .bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
                 .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
             case nil: EmptyView()
             }

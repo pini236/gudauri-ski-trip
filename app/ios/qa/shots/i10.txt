@@ -18,3 +18,4 @@ i10-pill-ru-day ru day 0 shell+weather=sample+status=fresh+now=2027-01-12T11:06
 i10-pill-en-ax3 en day 0 shell+weather=sample+status=fresh+text=ax3
 i10-rundone-en-ax2 en day 0 shell:rundone+text=ax2
 i10-rundone-ru-ax3 ru day 0 shell:rundone+text=ax3
+i10-shelf-closed-ru ru day 0 runs:shelf:closed
