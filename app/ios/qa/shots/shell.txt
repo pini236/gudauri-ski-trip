@@ -64,3 +64,16 @@ shell-pill-he-ax2 he day 0 shell+weather=sample+status=fresh+text=ax2
 shell-shelffly-he-day he day 0 shell:shelffly
 shell-shelffly-en-night en night 0 shell:shelffly
 shell-shelffly2-he-day he day 0 shell:shelffly2
+# hint spotlight RTL fix: every step alone, he and en day (the spotlight must sit on its control in both)
+shell-hint-run-he-day he day 1 shell:hint:run+hint=hold
+shell-hint-run-en-day en day 1 shell:hint:run+hint=hold
+shell-hint-find-he-day he day 1 shell:hint:find+hint=hold
+shell-hint-find-en-day en day 1 shell:hint:find+hint=hold
+shell-hint-rec-he-day he day 1 shell:hint:rec+hint=hold
+shell-hint-rec-en-day en day 1 shell:hint:rec+hint=hold
+shell-hint-menu-he-day he day 1 shell:hint:menu+hint=hold
+shell-hint-menu-en-day en day 1 shell:hint:menu+hint=hold
+shell-hint-mode-he-day he day 1 shell:hint:mode+hint=hold
+shell-hint-mode-en-day en day 1 shell:hint:mode+hint=hold
+shell-hint-me-he-day he day 1 shell:hint:me+hint=hold
+shell-hint-me-en-day en day 1 shell:hint:me+hint=hold

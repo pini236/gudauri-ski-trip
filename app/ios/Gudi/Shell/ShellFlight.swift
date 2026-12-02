@@ -125,8 +125,9 @@ struct FlightGhost: View, @preconcurrency Animatable {
         .frame(width: max(rect.width, 1), height: max(rect.height, 1))
         .clipShape(shape)
         .opacity(1 - gone)
-        .offset(x: rect.minX, y: rect.minY)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        // physical placement (`position`), so a right-to-left layout does not move the surface
+        .position(x: rect.midX, y: rect.midY)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .allowsHitTesting(false).accessibilityHidden(true)
     }
 }

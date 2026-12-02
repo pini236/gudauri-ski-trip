@@ -163,7 +163,7 @@ struct RunShelfView: View {
                 .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
                 .flightRise(flightMs, delay: 150, dur: 270, reduce: reduceMotion)
         }
-        .background(GeometryReader { geo in Color.clear.preference(key: FlightPanelKey.self, value: geo.frame(in: .named("shell"))) })
+        .background(GeometryReader { geo in Color.clear.preference(key: FlightPanelKey.self, value: geo.frame(in: .global)) })
         .padding(.horizontal, 12)
     }
 
