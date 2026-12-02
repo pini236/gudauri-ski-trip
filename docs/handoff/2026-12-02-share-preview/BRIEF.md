@@ -75,3 +75,12 @@ Round 4 rules:
 - **Next to the phones:** the app icon (our own, from the repo), the word Gudi, ONE short plain Hebrew line (for example "האפליקציה לגולשים בגודאורי"), no list of features in the image (the features are in the description text). No store logos or badges; if a hint of availability is needed use a plain rounded pill "iPhone ו-Android" only if it fits.
 - Everything rounded, no sign shapes, no hard-cornered boxes. Keep the important content (phone, icon, Gudi, the line) in the central 630x630; the full 1200x630 may carry the extra phone and the mountain.
 - Deliver two candidates (night and day). Same rule as before: send the manager a contact sheet of the chosen screens and layout sketch first, the manager checks, then you build, push, tell the manager, and the manager forwards to Pini. No site/ change until Pini chooses.
+
+## Approved description (Pini, 2.12.2026, his own wording)
+
+Title stays `Gudi: מפת הסקי של גודאורי`. Description (og:description, twitter:description and the page text), Pini's text with only two punctuation fixes (a comma between "רמת קושי" and "שיפוע", and a hyphen in "תלת-ממד"):
+
+הקלטת יום הגלישה שלכם כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא. פתיחת קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים.
+
+Default alt text (Hebrew): "האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי".
+Not applied yet: Pini still has to choose the image (night or day, with or without the icon). `site/` stays untouched until then.
