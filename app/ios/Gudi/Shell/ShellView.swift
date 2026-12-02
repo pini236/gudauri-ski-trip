@@ -638,11 +638,12 @@ struct ShellView: View {
     /// `shell:live` (the live model chosen), `shell:temp` (the live model for a moment, on the Kobi side).
     private func qaStart() async {
         #if DEBUG
-        try? await Task.sleep(for: .milliseconds(600))
+        // the food shots open at once: the screen shot is taken at a fixed time, and the live model it forces takes a while to come up
+        if ShellFlag.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
         switch ShellFlag.qa.arg {
         case "menu": shell.menuOpen = true
         case "food":
-            for _ in 0..<80 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
             shell.food = true
         case "far": shell.far = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
         case "away":
