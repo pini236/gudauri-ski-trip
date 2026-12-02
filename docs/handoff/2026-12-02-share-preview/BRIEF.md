@@ -117,3 +117,7 @@ The next share test needs a new URL (WhatsApp caches by URL), for example `/app?
 After the first trim Pini sent his own version, which keeps `שלכם` and drops the `ה` of the lifts and runs. Live text (a comma added after `רכבלים`, and the hyphen in `תלת-ממד`, as in the earlier approved text); 230 characters (the first version had 247, the first trim 227):
 
 הקלטת יום הגלישה שלכם, כולל זיהוי רכבלים, מסלולים וסיכום יומי מלא. קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.
+
+## Title says app (2.12.2026, night, Pini)
+
+Pini: the preview never says it is an app. The Hebrew title of `/app` is now `Gudi: אפליקציית הסקי של גודאורי` (was `Gudi: מפת הסקי של גודאורי`, the store name), and the line under the name on the page is `אפליקציית הסקי של גודאורי`. Hebrew only; en, ru and ka keep the store names. The share image already says `האפליקציה לגולשים בגודאורי`.
