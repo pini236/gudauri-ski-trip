@@ -9,9 +9,10 @@ import UIKit
 ///   unlabeled  an actionable element with no label and no value (VoiceOver says "button" and nothing else)
 enum QAAudit {
     #if DEBUG
-    static func runIfAsked() {
+    @MainActor static func runIfAsked() {
         guard let screen = UserDefaults.standard.string(forKey: "qaAudit"), !screen.isEmpty else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 4.5) {
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
             let roots = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)
             var lines: [String] = []
             var seen = Set<String>()
@@ -21,7 +22,7 @@ enum QAAudit {
         }
     }
 
-    private static func walk(_ o: Any, screen: String, lines: inout [String], seen: inout Set<String>, depth: Int) {
+    @MainActor private static func walk(_ o: Any, screen: String, lines: inout [String], seen: inout Set<String>, depth: Int) {
         guard depth < 60 else { return }
         if let v = o as? UIView, v.isHidden || v.alpha < 0.01 { return }
         if let e = o as? NSObject, e.isAccessibilityElement {
@@ -51,6 +52,6 @@ enum QAAudit {
         if let v = o as? UIView { for s in v.subviews { walk(s, screen: screen, lines: &lines, seen: &seen, depth: depth + 1) } }
     }
     #else
-    static func runIfAsked() {}
+    @MainActor static func runIfAsked() {}
     #endif
 }
