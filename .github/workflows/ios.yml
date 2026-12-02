@@ -3,6 +3,9 @@ name: iOS
 # The iPhone app (decision 71): built and tested on GitHub's Macs, with no Apple account yet. No signing and no
 # secrets here; signing and TestFlight come later in an `ios-release` environment limited to main (docs/APPLE.md, 4).
 # Reviewed by the architect (docs/ARCHITECTURE.md, 21.10.2026) and DevOps (decision 66) before merge.
+# the release gate reads this name to tell the full pre-store run (shots=all) from a small one
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('iOS manual shots={0}', inputs.shots) || 'iOS' }}
+
 on:
   push:
     paths: ['app/ios/**', 'site/data/**', 'site/games/descent/**', 'site/games/thumbs/**', 'site/img/pano/**', 'site/audio/**', 'site/js/relief.js', 'site/css/site.css', 'tools/fixtures/**', 'tools/build-ios-data.py', 'tools/build-runs-thumbs.py', 'tools/assets/**', 'tools/build-ios-strings.py', 'i18n/strings.json', '.github/workflows/ios.yml', 'tools/check-ios-variant.sh', 'tools/check-ios-isolation.sh', 'tools/check-ios-no-tests.sh']
