@@ -80,7 +80,7 @@ Round 4 rules:
 
 Title stays `Gudi: מפת הסקי של גודאורי`. Description (og:description, twitter:description and the page text), Pini's text with only two punctuation fixes (a comma between "רמת קושי" and "שיפוע", and a hyphen in "תלת-ממד"):
 
-הקלטת יום הגלישה שלכם כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא. פתיחת קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים.
+הקלטת יום הגלישה שלכם כולל זיהוי הרכבלים והמסלולים שעברתם, עם סיכום יומי מלא. פתיחת קבוצה עם החברים לקביעת נקודות מפגש על ההר. מפת ההר בתלת-ממד, מזג אוויר, מצב הרכבלים, מקומות אוכל, פרטי מסלולים, רמת קושי, שיפוע וסרטונים אמיתיים. ויש אפילו משחקים.
 
 Default alt text (Hebrew): "האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי".
 Not applied yet: Pini still has to choose the image (night or day, with or without the icon). `site/` stays untouched until then.
@@ -94,3 +94,12 @@ Pini: (1) every phone should show something SPECIAL about the app, not just the 
 - **Sample badges:** a sample day carries the "Example" tag. For a marketing image prefer a real recorded day from a QA trip state if a clean one exists; if the only available day screen has the tag, tell the manager which and why before using it.
 - **Games:** the games screens in the app are still in the OLD design (the colored sign arrows on a post; the games redesign is a later item). Do NOT put the games list screen in a phone. If a game-play screen exists that looks clean in the new language, you may show it; otherwise the games go only into the description text. Send the manager what you find.
 - Same flow: contact sheet and layout sketch first, the manager checks, then build night and day, push, tell the manager. Description text is approved (see the section above); Pini may add "ויש גם משחקים" at the end, the manager will confirm.
+
+## Round 6 direction (Pini, 2.12.2026, final steps)
+
+Pini chose the DAY version ("more beautiful") and approved adding "ויש אפילו משחקים." to the end of the description (updated above). He asked why there are 4 phones and where the app name, the icon and maybe a short sentence are (they were a small row at the top, too easy to miss).
+- **Build only the day image** (`og-d6.jpg`, plus `-400.png` check). The night version is dropped.
+- **Three phones, not four:** the main mountain picture screen in the middle (largest, `shell-flag-he-day`), run details (`runs-cardfull-he-day`) and the ski day summary (`mydays-he-day`). The menu phone is dropped; groups are the meetup flag on the main screen and games, food and weather are in the sentence and the description.
+- **A big brand block** with the room the fourth phone leaves: the app icon large (about 150 px), `Gudi` large in Karantina, the line `האפליקציה לגולשים בגודאורי` clearly readable, and ONE short sentence under it: `מקליטים את יום הגלישה, נפגשים עם החברים, ויש אפילו משחקים`. Keep the pill `לאייפון ולאנדרואיד`. The brand block must stay readable at the 400 px check size.
+- The old "central 630x630" rule is relaxed: it is a 1.91:1 image for the large link card. Keep icon, name and the main phone as near the centre as the layout allows.
+- Background unchanged (live 3D terrain); phone screens stay picture mode. Push, tell the manager the shots used; the manager forwards to Pini. After Pini's final yes: `site/og-app.jpg`, `site/app.html`, app-link test, branch push.
