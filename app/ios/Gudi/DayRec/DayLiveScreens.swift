@@ -194,9 +194,9 @@ struct RunDoneCard: View {
     let onShare: () -> Void
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
-    var body: some View {
+    var pinned = false
+    @ViewBuilder private var content: some View {
         let c = ski.colors
-        GlassSheet {
             GudiText(S.appRunSaved, 13, 700).foregroundStyle(c.green)
             GudiText(runName, 24, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -219,6 +219,8 @@ struct RunDoneCard: View {
             if let why {
                 GudiText(whyText(why), 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
             }
+    }
+    @ViewBuilder private var buttons: some View {
             // three in a row when they fit on one line each; else the main one on its own row and the pair under it (wrapping to one
             // under the other at the largest sizes): never a word cut in two
             ViewThatFits(in: .horizontal) {
@@ -242,6 +244,17 @@ struct RunDoneCard: View {
                     }
                 }
             }
+    }
+    var body: some View {
+        if pinned {
+            // large text: only the content scrolls, the buttons stay on the card bottom (the shell keeps the card above the dock)
+            GlassSheet {
+                ScrollView { VStack(alignment: .leading, spacing: 12) { content }.frame(maxWidth: .infinity, alignment: .leading) }
+                    .scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
+                buttons
+            }
+        } else {
+            GlassSheet { content; buttons }
         }
     }
     private func whyText(_ w: RunStopReason) -> String {
