@@ -27,6 +27,8 @@ struct RunShelfView: View {
     var onPick: (String) -> Void = { _ in }
     var onClose: () -> Void = {}
     var onMode: (ShelfMode) -> Void = { _ in }
+    /// A-121: the opening flight's clock in ms (`ShellFlight.ms`); nil keeps the plain fade-in.
+    var flightMs: Double? = nil
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
@@ -70,11 +72,11 @@ struct RunShelfView: View {
             sourceLine
         }
         .padding(.bottom, 22)
-        .opacity(appeared ? 1 : 0)
-        .offset(y: appeared || reduceMotion ? 0 : 24)
+        .opacity(flightMs != nil || appeared ? 1 : 0)
+        .offset(y: flightMs != nil || appeared || reduceMotion ? 0 : 24)
         .onAppear {
             if midKey == nil { midKey = flat.indices.contains(Shelf.start(flat, last: last, hereRun: hereRun, hereLift: hereLift)) ? flat[Shelf.start(flat, last: last, hereRun: hereRun, hereLift: hereLift)].key : nil }
-            withAnimation(.easeOut(duration: reduceMotion ? 0.15 : 0.45)) { appeared = true }
+            if flightMs == nil { withAnimation(.easeOut(duration: reduceMotion ? 0.15 : 0.45)) { appeared = true } }
             report(flat: flat, mid: mid)
         }
         .onChange(of: midKey) { _, k in
@@ -152,10 +154,16 @@ struct RunShelfView: View {
                 withAnimation(.easeOut(duration: 0.2)) { midKey = flat[i].key }
             }
         }
+        // the first row and the ticks come in at 270 to 470 ms; the panel's glass fades in under the travelling surface
+        .flightRise(flightMs, delay: 270, dur: 200, reduce: reduceMotion)
         .padding(.init(top: 11, leading: 14, bottom: 12, trailing: 14))
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper)
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+                .flightRise(flightMs, delay: 150, dur: 270, reduce: reduceMotion)
+        }
+        .background(GeometryReader { geo in Color.clear.preference(key: FlightPanelKey.self, value: geo.frame(in: .named("shell"))) })
         .padding(.horizontal, 12)
     }
 
@@ -178,6 +186,7 @@ struct RunShelfView: View {
                 }
                 .padding(.horizontal, 12)
             }
+            .flightRise(flightMs, delay: 140, dur: 330, dist: 14, reduce: reduceMotion)
             .onChange(of: sort) { _, s in withAnimation { proxy.scrollTo(s, anchor: .center) } }
             // a saved choice opens with its chip whole in view (Android's ChipScroll.target), once the row has its size
             .task { try? await Task.sleep(for: .milliseconds(60)); proxy.scrollTo(sort, anchor: .center) }
@@ -190,6 +199,7 @@ struct RunShelfView: View {
         let w = UIScreen.main.bounds.width
         let side = max((w - 232) / 2, 12)
         let rank = Dictionary(uniqueKeysWithValues: flat.enumerated().map { ($1.key, $0 + 1) })
+        let mi = midIndex
         return ScrollView(.horizontal, showsIndicators: false) {
             LazyHStack(spacing: 19) {
                 ForEach(flat, id: \.key) { f in
@@ -202,6 +212,8 @@ struct RunShelfView: View {
                             else { withAnimation(.easeOut(duration: 0.25)) { midKey = f.key } }
                         }
                         .opacity(isMid ? 1 : 0.72)
+                        // cards rise 46 and fade in, the middle one first, 45 ms apart (Android `LiveShelf`)
+                        .flightRise(flightMs, delay: 160 + 45 * Double(min(abs((rank[f.key] ?? 1) - 1 - mi), 3)), dur: 390, dist: 46, reduce: reduceMotion)
                         .id(f.key)
                     }
                 }

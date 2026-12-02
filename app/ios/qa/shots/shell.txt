@@ -60,3 +60,7 @@ shell-rundone-he-ax2 he day 0 shell:rundone+text=ax2
 shell-pill-he-day he day 0 shell+weather=sample+status=fresh
 shell-pill-en-night en night 0 shell+weather=sample+status=fresh
 shell-pill-he-ax2 he day 0 shell+weather=sample+status=fresh+text=ax2
+# I3i: the shelf's opening flight held in the air (the button's surface travelling; `shelffly2` the cards rising)
+shell-shelffly-he-day he day 0 shell:shelffly
+shell-shelffly-en-night en night 0 shell:shelffly
+shell-shelffly2-he-day he day 0 shell:shelffly2
