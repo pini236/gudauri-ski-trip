@@ -57,11 +57,13 @@ struct FoodLayer: View {
             .onDisappear { needLive(false) }
             .task {
                 // the live model comes up after this screen opens (it is forced): frame the places once it has drawn
-                var last = -1, framed = false
+                var last = -1, framed = false, again: Date?
                 while !Task.isCancelled {
                     let r = stage?.rev ?? 0
                     if r != last { last = r; tick &+= 1 }
-                    if r > 0, !framed { framed = true; reframe(all, geo.size) }
+                    if r > 0, !framed { framed = true; reframe(all, geo.size); again = Date().addingTimeInterval(0.9) }
+                    // the live model's own opening move can cancel the first call: once more after it
+                    if let t = again, Date() > t { again = nil; reframe(all, geo.size) }
                     try? await Task.sleep(for: .milliseconds(16))
                 }
             }
