@@ -18,7 +18,7 @@ enum QAAudit {
             var seen = Set<String>()
             var count = 0
             for w in roots { walk(w, screen: screen, lines: &lines, seen: &seen, count: &count, depth: 0) }
-            lines.append("scanned\t\(screen)\t\(count) actionable elements")
+            lines.append(count == 0 ? "not measured\t\(screen)" : "scanned\t\(screen)\t\(count) actionable elements")
             let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("a11y.txt")
             try? (lines.joined(separator: "\n") + "\n").write(to: url, atomically: true, encoding: .utf8)
         }
