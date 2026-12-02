@@ -107,17 +107,25 @@ final class AppModel {
             packaged: { name in Bundle.main.url(forResource: String(name.dropLast(5)), withExtension: "json", subdirectory: "Data").flatMap { try? Data(contentsOf: $0) } })
         runs = store.read("runs-and-lifts.json").flatMap { try? RunsAndLifts.decode($0) }
         // new data is read at the next launch, never swapped under the user's feet; nothing is fetched in the screenshots' runs
+        #if DEBUG
         if UserDefaults.standard.string(forKey: "qaRoute") == nil { Task.detached { await store.refresh() } }
+        #else
+        Task.detached { await store.refresh() }
+        #endif
         terrainURL = data("terrain")
         let names = runs.map { LiftStatus.names($0.mainLifts) } ?? []
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         // the screenshots' screen and switches, one launch argument: "map:Tatra_2+status=fresh+sheet=status"
-        let qa = (UserDefaults.standard.string(forKey: "qaRoute") ?? "").split(separator: "+").map(String.init)
+        // (DEBUG builds only; a Release build has no route, no flags and no switches)
+        var qa: [String] = []
         var flags: [String: String] = [:]
+        #if DEBUG
+        qa = (UserDefaults.standard.string(forKey: "qaRoute") ?? "").split(separator: "+").map(String.init)
         for f in qa.dropFirst() { let kv = f.split(separator: "=", maxSplits: 1).map(String.init); flags[kv[0]] = kv.count > 1 ? kv[1] : "1" }
         // a switch lives for one launch only: clear the last launch's
         for k in UserDefaults.standard.dictionaryRepresentation().keys where k.hasPrefix("qa.") { UserDefaults.standard.removeObject(forKey: k) }
         for (k, v) in flags where k != "status" && k != "sheet" { UserDefaults.standard.set(v, forKey: "qa." + k) }
+        #endif
         // the screenshots' own report (fresh, old, none), never the site's
         qaStatus = flags["status"]
         qaWeather = flags["weather"]
@@ -134,7 +142,11 @@ final class AppModel {
         forecast = qaWeather == "sample" ? WeatherSource.sample(now: qaNow.map { Int64($0.timeIntervalSince1970 * 1000) } ?? now) : qaWeather != nil ? nil : WeatherSource.cached()
         status = LiftStatus(names: names, report: qaStatus.map { StatusSource.qa($0, now: now) } ?? StatusSource.cached(), now: now)
         // the screenshots on GitHub only (a launch argument): a made-up trip, never the crew's flight
+        #if DEBUG
         trip = UserDefaults.standard.string(forKey: "qaTrip") == "1" ? Self.sample : Trip.from(json: UserDefaults.standard.data(forKey: "trip"))
+        #else
+        trip = Trip.from(json: UserDefaults.standard.data(forKey: "trip"))
+        #endif
         // and the screen to open at start, for the screenshots (app/ios/qa/shots)
         if let r = qa.first.flatMap(Route.init(qa:)) { path = [r] }
         statusSheet = flags["sheet"] == "status"

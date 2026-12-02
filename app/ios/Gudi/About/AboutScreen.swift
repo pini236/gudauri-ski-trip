@@ -133,9 +133,11 @@ struct AboutScreen: View {
         .onAppear {
             analytics = Telemetry.enabled
             // the screenshots open the licences page through the about page ("about:licenses")
+            #if DEBUG
             if UserDefaults.standard.string(forKey: "qaRoute") == "about:licenses" {
                 Task { try? await Task.sleep(for: .seconds(1.2)); licenses = true }
             }
+            #endif
         }
     }
 
