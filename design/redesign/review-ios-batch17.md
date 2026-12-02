@@ -9,3 +9,12 @@ Reviewer: design reviewer session `session_017QrNw7nFaumJ4hZW4rcMnk` (message to
 - `me` and `mode`: as before.
 
 Every hint bubble sits clear of its lit control in he and en. The final hints verdict for 1.2.0 follows after the Release shots (`ios-release-shot.yml` run 46876350891 on `06932335`).
+
+## Release hints (ios-release-shot run 46876350891 on `06932335`): GO, final for the 1.2.0 hints
+
+- en, first launch: step 1 (run hint), the lit point is clear above the bubble.
+- en, settled shot: still inside the hints (step 5, picture/live), the switch is lit and clear (only the shot name says "settled").
+- he, first launch: the runs step, the button lit and whole, the bubble above the dock, mirrored right.
+- he, settled: a clean shell.
+
+The real Release app shows the fixed hints in he and en; no further hint fixes.
