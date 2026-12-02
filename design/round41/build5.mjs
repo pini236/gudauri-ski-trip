@@ -18,7 +18,10 @@ const LIGHTS = {
 };
 // Pini's order: (a) the ski day with its summary in the middle and larger, (b) the group and its meetups, (c) a run's details and videos
 // (b) the menu sheet over the mountain: the group tile, days, lifts and weather, food (people-meetups' top third is empty harness cream)
-const MID = 'p-mydays-he-day.jpg', RIGHT = 'p-shell-menu-he-day.jpg', LEFT = 'p-runs-cardfull-he-day.jpg';
+// Pini: the big middle phone is the mountain picture screen (pill, dock); here the one with a meetup flag on the mountain,
+// so the group's meetup rides on the main screen; around it the ski days with their summary and a run's details.
+// Four phones do not fit the central 630 at a readable size, so the group has no phone of its own (see README).
+const MID = 'p-shell-flag-he-day.jpg', RIGHT = 'p-mydays-he-day.jpg', LEFT = 'p-runs-cardfull-he-day.jpg';
 
 // a phone: thin dark bezel, the screen's own rounded corners, a soft edge light; w is the outer width
 const phone = (img, w, x, y, rot, z, dim = 0) => `<div class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${Math.round(w * 2.164)}px;transform:rotate(${rot}deg);z-index:${z}">
@@ -45,7 +48,7 @@ body{position:relative;direction:rtl;font-family:P;background:#0A1022}
 <div class="bg"></div><div class="shade"></div><div class="vig"></div>
 ${phone(LEFT, 196, 290, 160, -4, 1)}
 ${phone(RIGHT, 196, 714, 160, 4, 1)}
-${phone(MID, 216, 492, 128, 0, 3)}
+${phone(MID, 216, 492, 122, 0, 3)}
 <div class="head"><img src="${SRC}icon.png"><b>Gudi</b><p>${LINE}</p><div class="pill">לאייפון ולאנדרואיד</div></div>
 `;
 
