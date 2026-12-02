@@ -12,6 +12,11 @@ options:
 packages:
   GudiCore:
     path: Packages/GudiCore
+  # crash reports (I11b): an exact version, the latest release older than two weeks (9.35.0, 16.11.2026); the revision
+  # is recorded in app/ios/Package.resolved
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    exactVersion: 9.35.0
 targets:
   Gudi:
     type: application
@@ -43,6 +48,8 @@ targets:
         product: GudiDomain
       - target: GudiLive
         embed: true
+      - package: Sentry
+        product: Sentry
     info:
       path: Gudi/Info.plist
       properties:
@@ -51,6 +58,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # HTTPS through the system only, so exempt (docs/APPLE.md, 5.5)
         ITSAppUsesNonExemptEncryption: false
+        # crash reports: the gudi-ios address (public by design); empty = off (CrashReporting.swift)
+        SentryDSN: $(SENTRY_DSN)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
@@ -81,6 +90,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
         MARKETING_VERSION: "1.2.0"
+        SENTRY_DSN: ""
         # never resets (R-8); CI passes the run number
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: false

@@ -16,7 +16,7 @@ import GudiDomain
 /// - The switch (settings) is kept on the phone; off means nothing is queued or sent, not even the change itself.
 /// - Small and polite: a queue of at most 100 events in memory, sent every 30 s and when the app goes to the
 ///   background, a 10 s timeout, and one try per batch (a failed batch is dropped, never retried in a loop).
-/// - Crash reports (Sentry) come later, with their own project (gudi-ios), off unless the switch is on.
+/// - Crash reports (Sentry, project gudi-ios) are `CrashReporting.swift`, behind the same switch.
 @MainActor
 final class Telemetry {
     static let shared = Telemetry()
@@ -168,6 +168,7 @@ final class Telemetry {
     /// The user's switch. Off drops what is queued and sends nothing more; on sends the change.
     func setEnabled(_ value: Bool) {
         Self.enabled = value
+        CrashReporting.apply(enabled: value)
         if value { event("settings_change", ["setting": "analytics", "on": true]) } else { queue.removeAll() }
     }
 
