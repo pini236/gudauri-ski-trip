@@ -51,15 +51,29 @@ struct FoodLayer: View {
                 pins(shown, chosen: chosen, size: geo.size, sheetH: sheetH)
                 topButtons(geo)
                 if let locate { whereButton(locate, sheetH: sheetH) }
-                sheet(shown: shown, village: village.count, rest: rest.count, chosen: chosen, sheetH: sheetH, bottomInset: geo.safeAreaInsets.bottom)
+                sheet(shown: shown, village: village.count, rest: rest.count, chosen: chosen, sheetH: sheetH, bottomInset: Self.insets.bottom)
             }
             .onAppear { guard !started else { return }; started = true; tab = qaTab; sel = qaSel; if qaHalf { base = FoodMap.half }; needLive(true); reframe(all, geo.size) }
             .onDisappear { needLive(false) }
-            .task { var last = -1; while !Task.isCancelled { let r = stage?.rev ?? 0; if r != last { last = r; tick &+= 1 }; try? await Task.sleep(for: .milliseconds(16)) } }
-            .onChange(of: tab) { sel = nil; reframe(all, geo.size) }
+            .task {
+                // the live model comes up after this screen opens (it is forced): frame the places once it has drawn
+                var last = -1, framed = false
+                while !Task.isCancelled {
+                    let r = stage?.rev ?? 0
+                    if r != last { last = r; tick &+= 1 }
+                    if r > 0, !framed { framed = true; reframe(all, geo.size) }
+                    try? await Task.sleep(for: .milliseconds(16))
+                }
+            }
+            .onChange(of: tab) { reframe(all, geo.size) }
             .onChange(of: sel) { reframe(all, geo.size) }
         }
+        .ignoresSafeArea()
         .accessibilityElement(children: .contain)
+    }
+
+    private static var insets: UIEdgeInsets {
+        (UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.keyWindow)?.safeAreaInsets ?? .zero
     }
 
     // MARK: camera
@@ -114,7 +128,7 @@ struct FoodLayer: View {
                 }
                 .accessibilityLabel(S.appMapNorthA11y)
             }
-            .padding(.horizontal, 12).padding(.top, 8)
+            .padding(.horizontal, 12).padding(.top, Self.insets.top + 8)
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -145,8 +159,8 @@ struct FoodLayer: View {
                     GudiText(S.appVillFood, 21, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                         .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 0) {
-                        TabCell(text: S.appFoodTabVillage(n: String(village)), on: tab == 0) { tab = 0 }
-                        TabCell(text: S.appFoodTabRest(n: String(rest)), on: tab == 1) { tab = 1 }
+                        TabCell(text: S.appFoodTabVillage(n: String(village)), on: tab == 0) { sel = nil; tab = 0 }
+                        TabCell(text: S.appFoodTabRest(n: String(rest)), on: tab == 1) { sel = nil; tab = 1 }
                     }
                     .frame(height: 44).background(Capsule().fill(g.line)).padding(.top, 8).padding(.bottom, 4)
                 }
@@ -171,7 +185,7 @@ struct FoodLayer: View {
             }
             Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity).frame(height: sheetH + bottomInset, alignment: .top)
+        .padding(.bottom, bottomInset).frame(maxWidth: .infinity).frame(height: sheetH, alignment: .top)
         .background(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24).fill(g.surf).ignoresSafeArea(edges: .bottom))
         .overlay(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24).stroke(g.line, lineWidth: 1))
         .animation(drag != nil || reduceMotion ? nil : .easeOut(duration: 0.25), value: sheetH)
