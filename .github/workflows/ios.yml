@@ -10,11 +10,6 @@ on:
     paths: ['app/ios/**', 'site/data/**', 'site/games/descent/**', 'site/games/thumbs/**', 'site/img/pano/**', 'site/audio/**', 'site/js/relief.js', 'site/css/site.css', 'tools/fixtures/**', 'tools/build-ios-data.py', 'tools/build-runs-thumbs.py', 'tools/assets/**', 'tools/build-ios-strings.py', 'i18n/strings.json', '.github/workflows/ios.yml', 'tools/check-ios-variant.sh', 'tools/check-ios-isolation.sh', 'tools/check-ios-no-tests.sh']
   workflow_dispatch:
     inputs:
-      variant:
-        description: 'plain = 1.0 (default). dayrec = 1.1 with day recording: simulator only, no signing, no upload'
-        type: choice
-        options: [plain, dayrec]
-        default: plain
       shots:
         description: "screenshot lists to run, comma separated names of app/ios/qa/shots/<name>.txt (e.g. stage or type,home); all = every list (the default; the pre-store full run stays full). Branch work only"
         type: string
@@ -30,7 +25,6 @@ permissions:
   contents: read
 
 env:
-  VARIANT: ${{ inputs.variant || 'plain' }}
   # the Mac image and Xcode are named, not "latest", so a run does not break when GitHub moves them
   XCODE_PREFIX: Xcode_26.6
   XCODEGEN_VERSION: "2.44.1"
@@ -166,9 +160,9 @@ jobs:
         uses: actions/cache@0400d5f644dc74513175e3cd8d07132dd4860809 # v4.2.4
         with:
           path: ${{ runner.temp }}/dd
-          key: ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/project-dayrec.yml', 'app/ios/**/Package.resolved') }}-${{ github.run_id }}
+          key: ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/**/Package.resolved') }}-${{ github.run_id }}
           restore-keys: |
-            ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/project-dayrec.yml', 'app/ios/**/Package.resolved') }}-
+            ios-dd-${{ steps.xc.outputs.v }}-${{ hashFiles('app/ios/project.yml', 'app/ios/**/Package.resolved') }}-
       # Push policy (manager and Pini, 30.11.2026: the Mac queue must not delay development): a branch push or a pull request only
       # COMPILES the app (build + the gates), with no simulator and no app tests; the simulator, the screenshots and the app
       # tests run on main and on a manual run (`shots` picks the lists). The logic tests run on Linux in every case.
@@ -200,13 +194,8 @@ jobs:
           python3 tools/build-ios-data.py
           python3 tools/build-ios-strings.py app/ios/Gudi/Resources/Data/strings.json app/ios/Gudi/Generated/S.swift
           cd app/ios
-          # a push or pull request is always plain; dayrec only by a manual run, and this workflow never signs or uploads
-          if [ "$VARIANT" = dayrec ]; then
-            test -f project-dayrec.yml || { echo "::error::project-dayrec.yml is missing"; exit 1; }
-            xcodegen generate --spec project-dayrec.yml
-          else
-            xcodegen generate
-          fi
+          # one build (I11, 2.12.2026): this workflow never signs or uploads
+          xcodegen generate
       - name: Build for the simulator
         run: |
           cd app/ios
@@ -218,8 +207,8 @@ jobs:
           # the compiler's own errors, which the last 40 lines usually leave out
           grep -E "error:|warning: .*will be an error" "$RUNNER_TEMP/build.log" | sort -u | head -60 || true
           test "$RC" -eq 0
-      - name: Gate, the compiled app matches the variant
-        run: sh tools/check-ios-variant.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gudi.app/Info.plist" "$VARIANT"
+      - name: Gate, the compiled app is the release build (keys, version above 1.1)
+        run: sh tools/check-ios-variant.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gudi.app/Info.plist"
       - name: Gate, the built app carries no test bundle
         run: sh tools/check-ios-no-tests.sh "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator/Gudi.app"
       - name: Run in a simulator and take a screenshot
