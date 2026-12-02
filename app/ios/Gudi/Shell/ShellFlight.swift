@@ -57,7 +57,7 @@ struct FlightCurve {
 
 /// One part of the shelf rising into place: `delay` and `dur` in ms of the opening clock, `dist` points of rise, fading in.
 /// Animatable, so the part itself is not rebuilt per frame (only this modifier is).
-struct FlightRise: ViewModifier, Animatable {
+struct FlightRise: ViewModifier, @preconcurrency Animatable {
     var ms: Double
     var delay: Double
     var dur: Double
@@ -81,7 +81,7 @@ extension View {
 /// The travelling surface: the button's own surface moves and grows into the strip panel (button rect to panel rect, radius 24 to 22),
 /// its picture zooming 2.1 around the peak and fading, its word fading, glass fading in; the last quarter hands over to the panel.
 /// Drawn over the screen from the button's rectangle, so it is the only copy of the button while it flies.
-struct FlightGhost: View, Animatable {
+struct FlightGhost: View, @preconcurrency Animatable {
     var ms: Double
     let from: CGRect
     let to: CGRect
