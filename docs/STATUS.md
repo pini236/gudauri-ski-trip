@@ -322,6 +322,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Share-image round 2 ready (`design/round41/shots/og-c.jpg` night, `og-d.jpg` bright day, `og-e.jpg` sunset; no arrow signs, real fragments: Tatra 2 card, meetup card, the dock with the runs button) and sent to Pini; nothing in `site/` changed. The painted mountain is a portrait render, so the sides fade in 1200x630: DevOps asked (branch run, QA only, no release code) for wide stage renders without UI.**
 - 2.12.2026: **Share preview of `/app`, round 2 (Pini: keep the mountain, drop the old arrow signs): C night (recommended), D bright day, E sunset; the app's clean painted mountain (QA run 46879840659) with three real fragments (the dock with the record dot and runs button, meetup card, Tatra 2 card) under short ink captions, 80 to 90 KB; `design/round41/`.**
   Waiting for Pini's choice. A landscape render of the stage would fill the width without fades (a DevOps run).
 - 2.12.2026: **Pini added to the share-image direction: show the runs button of the dock (real fragment) so the image is in the app's own language; sent to builder `session_017QrNw7eFNjviDgn6ayVozW` (BRIEF addendum).**
