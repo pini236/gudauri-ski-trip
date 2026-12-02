@@ -70,6 +70,9 @@ final class GroupService {
 
     func myGroups() async -> [GroupSummary] { (try? await api.myGroups()) ?? [] }
 
+    /// The group tile's "n friends": the members of a group, nil when the answer is not there (the tile then shows the name).
+    func memberCount(_ id: String) async -> Int? { (try? await api.group(id))?.members.count }
+
     func addMeetup(groupId: String, station: String, at: Date) async throws {
         try await api.addMeetup(groupId, station: station, at: at)
         Telemetry.shared.event("meetup_create", ["reminder": true])

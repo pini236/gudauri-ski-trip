@@ -415,6 +415,11 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         return Lens(cam, w: size.width, h: size.height, fov: fov).project(m.x, m.y, m.z).map { CGPoint(x: $0.x, y: $0.y) }
     }
     func awayFromHome() -> Bool { chosen != nil || abs(cam.dist - front.dist) > 1 || abs(cam.tx - front.tx) > 1 || abs(cam.tz - front.tz) > 1 }
+    /// Where north is on the screen, degrees clockwise from up (the compass's needle); north is up the map's y (Android's `LiveView.northDeg`).
+    func northDeg() -> Double {
+        guard let a = toScreen(x: cam.tx, y: cam.tz, up: 0), let b = toScreen(x: cam.tx, y: cam.tz - 400, up: 0) else { return 0 }
+        return atan2(Double(b.x - a.x), Double(a.y - b.y)) * 180 / .pi
+    }
     func pickKey(_ key: String) { onChoose?(key) }
     func home() { chosen = nil; fly(to: front, ms: 600) }
 

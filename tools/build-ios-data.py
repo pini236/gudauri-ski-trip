@@ -46,6 +46,14 @@ def village_frame(out):
     v = json.loads((ANDROID_PEAK / "village/village.json").read_text(encoding="utf-8"))["village"]
     frame = dict(v["proj"]); frame["W"] = v["W"]; frame["H"] = v["H"]
     (out / "village-frame.json").write_text(json.dumps(frame, separators=(",", ":")), encoding="utf-8")
+    # the village's vector layer (roads, buildings, runs, lift wires) the food screen draws over the picture, in the picture's points
+    keep = {"details": v["details"], "pistes": [{"color": x["color"], "l": x["l"]} for x in v["pistes"]],
+            "lifts": [x["wire"] for x in v["lifts"]]}
+    (out / "village-layer.json").write_text(json.dumps(keep, separators=(",", ":")), encoding="utf-8")
+    # the seven painted village pictures (the food screen's village tab), the very files Android packs
+    (out / "village").mkdir(exist_ok=True)
+    for name in v["images"].values():
+        shutil.copyfile(ANDROID_PEAK / "village" / name, out / "village" / Path(name).name)
 
 
 def peak_data(out):

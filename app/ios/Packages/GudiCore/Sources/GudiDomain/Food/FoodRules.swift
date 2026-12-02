@@ -21,6 +21,9 @@ public struct FoodItem: Sendable, Equatable {
 public struct VillageFrame: Sendable {
     let w: Double, h: Double, s: Double, c0: Double, c1: Double, near: Double, yc: Double, zref: Double, step: Double
     let f: [Double], c: [Double]
+    /// The picture's size in points (390 x 560 today).
+    public var width: Double { w }
+    public var height: Double { h }
 
     /// `village-frame.json` as `tools/build-ios-data.py` writes it; nil when it is not that.
     public static func parse(_ data: Data) -> VillageFrame? {
@@ -35,7 +38,7 @@ public struct VillageFrame: Sendable {
     static let kx = 111_320 * cos(42.51 * .pi / 180), ky = 111_320.0
 
     /// The picture point of (lat, lon) at height `zref`; nil beyond the table.
-    func project(lat: Double, lon: Double) -> (x: Double, y: Double)? {
+    public func project(lat: Double, lon: Double) -> (x: Double, y: Double)? {
         let e = (lon - 44.495) * Self.kx, n = (lat - 42.51) * Self.ky
         let u = e - c0, d = n - c1 + near
         let i = d / step, i0 = Int(i.rounded(.down)), t = i - Double(i0)
@@ -89,7 +92,7 @@ public enum FoodRules {
 /// The sheet's detents and the pins' rules (P.27, 30.11.2026), pure; heights in points.
 public enum FoodMap {
     public static let peak = 214.0, half = 452.0, card = 176.0
-    public static let top = 60.0, pinGap = 14.0, onePlaceM = 300.0, manyPlacesM = 500.0
+    public static let top = 60.0, pinGap = 14.0, onePlaceM = 800.0, manyPlacesM = 500.0
 
     /// The sheet's height after a drag ended at `h`, with `vUp` pt/s upward: the nearest stop, a fling jumps one.
     public static func settle(_ h: Double, vUp: Double, stops: [Double] = [peak, half]) -> Double {
@@ -111,6 +114,26 @@ public enum FoodMap {
             let da = (pa.0 - x) * (pa.0 - x) + (pa.1 - y) * (pa.1 - y), db = (pb.0 - x) * (pb.0 - x) + (pb.1 - y) * (pb.1 - y)
             return da != db ? da < db : a.offset < b.offset
         }.map(\.element)
+    }
+
+    /// The village picture's pins, spread as Android's `VillageMarks.spread`: a pin under 30 points from one already placed moves aside 34
+    /// (the lower ones place first). Same order out as in.
+    public static func spread(_ pins: [(x: Double, y: Double)]) -> [(x: Double, y: Double)] {
+        var out = [(x: Double, y: Double)?](repeating: nil, count: pins.count)
+        var placed: [(x: Double, y: Double)] = []
+        for i in pins.indices.sorted(by: { pins[$0].y != pins[$1].y ? pins[$0].y < pins[$1].y : $0 < $1 }) {
+            var p = pins[i]
+            while placed.contains(where: { hypot($0.x - p.x, $0.y - p.y) < 30 }) { p.x += 34 }
+            out[i] = p; placed.append(p)
+        }
+        return out.map { $0! }
+    }
+
+    /// Where the picture sits on a screen `w` x `h` with the peek sheet `peek` high: scaled to fill the width and down to the sheet's top,
+    /// centred sideways (Android's `LiveFood`: `kk`, `xOff`).
+    public static func pictureFit(screenW w: Double, screenH h: Double, peek: Double, picW: Double, picH: Double) -> (k: Double, xOff: Double) {
+        let k = max(w / picW, (h - peek) / picH)
+        return (k, (w - picW * k) / 2)
     }
 
     /// P.28: the "+ meetup" pill on the group tile: only with a group of mine and a meetup flow to open.
