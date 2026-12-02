@@ -33,3 +33,16 @@
 - Do not touch `site/index.html`, `site/og.jpg`, the apps, or any live service.
 - Do not claim "live lift status": it is not connected before the season (STATUS item 18). The manager decides when "lifts" appears in the text.
 - Do not add superlatives ("the best", "the only") or competitor names.
+
+## Round 2 direction (Pini, 2.12.2026, after seeing candidates A and B)
+
+Pini: the mountain in the picture looks very, very good (keep it), but the blue, green and red signs are the OLD site look. He does not want that. He wants it more spectacular and more impressive, built on the language of the NEW design.
+
+What changes:
+- **Remove** the sign post, the clip-path arrow signs and the blue, green and red sign colors. Those belong to the old site. (Real run colors inside the real mountain render stay, they are data.)
+- **Use the new app's language** (see `design/redesign/README.md` and the store shots in run 46914284980, the he montage): the mountain as a full-bleed hero with real light, ink-navy bars and headers (Karantina, white text), snow-white cards with soft shadow, the glass top pill, the round red record dot of the recording bar, the dock, a selected run lit on the mountain (Tatra 2 card is the best example). One accent at most; otherwise ink, snow and the mountain's own light.
+- **Make it spectacular:** bigger, brighter, more depth. Allowed: lighting, glow around the peaks, a soft vignette, light snow particles, shadows and a slight perspective on the real app fragments. Not allowed: invented geometry or fake UI; fragments must stay real crops of real renders (iOS run 46914284980 or the Android store shots from `qa/run.sh store`).
+- **The three abilities stay, in Pini's order** (record the ski day and the app recognizes lifts and runs; a friends group and meetups on the mountain; exact details on every run), but shown as real app fragments (recording bar, meetup or group card, Tatra 2 run card) with at most a short Karantina caption, not signs. Weather, lift activity and food are in the text description, not in the image.
+- Keep the Gudi wordmark small. Keep text inside the central 630x630 and the file under 300 KB.
+- Deliver **two new candidates** (C: the night mountain Pini liked; D: a bright snowy day, golden hour only if a clean real render exists, no color grading that fakes it). If you need a cleaner shot (no pill or buttons) say exactly which one and the manager asks DevOps for a run. Same stop rule: show Pini, wait for his choice, touch `site/` only after.
+- If you think this bar needs a stronger model (Fable) or a tool we lack, say so in one line instead of compromising.

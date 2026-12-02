@@ -322,6 +322,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Pini saw the two share-image candidates: the mountain is excellent, but the blue, green and red signs are the old site look; he wants it more spectacular and in the language of the new design. Round 2 direction appended to `docs/handoff/2026-12-02-share-preview/BRIEF.md` (no signs, real app fragments, ink and snow, two new candidates); builder `session_017QrNw7eFNjviDgn6ayVozW` continues, nothing in `site/` changes yet.**
 - 2.12.2026: **Share preview of `/app`: two 1200x630 candidates from the real iOS night render (A: sign post with Gudi and the three signs, recommended; B: the signs beside three real app windows), all text in the central square, 80 and 92 KB JPEG; `design/round41/` (round 38 was taken).**
   Waiting for Pini's choice (rule 7); then `site/og-app.jpg` and `site/app.html`. No golden-hour render without overlays exists in the store shots.
 - 2.12.2026: **Pini approved Opus for the share-preview image (no Fable) and asked for natural Hebrew that describes each ability, not marketing and not fragments. Brief `docs/handoff/2026-12-02-share-preview/BRIEF.md`; the session starts now, the image candidates wait for Pini's choice (rule 7).**
