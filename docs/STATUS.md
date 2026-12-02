@@ -85,6 +85,7 @@ Before any of them: **the Android bug fixes Pini reported** (run card frames and
 - [ ] 24. **The promo video** Pini asked for: a spectacular marketing video for Israelis flying to ski in Gudauri, showing what the app can do cleverly and its advantages, made with Fable. **Last in the queue**, so it includes all the final designs. Idea recorded in `docs/ROADMAP.md`.
 - [ ] 25. **(Pini, 2.12.2026; after the iPhone upload and his Monday tasks)** A separate "My groups" screen (today the group tile opens "Me" when there is more than one group); canvas first. Details: `docs/ROADMAP.md`, small items.
 - [ ] 26. **(Pini, 2.12.2026; after the iPhone upload, with P.28)** Meetup creation: product and UX thinking so that it is easy to find and clear, above all for a guest (a hook to sign in). Details: `docs/ROADMAP.md`, small items.
+- [ ] 27. **(Pini, 2.12.2026, a correction)** Run videos play inside the app (both apps), no hand-off to YouTube. Architect review first, then a canvas board, then builders. Details: `docs/ROADMAP.md`, small items.
 
 ## Decisions (index)
 
@@ -319,6 +320,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 2.12.2026: **Pini: a correction to the run videos: they must play inside the app, not redirect to YouTube (both apps hand off today; the site already embeds the player).** Recorded in `docs/ROADMAP.md` and the ordered list (27); architect review requested; recommendation: next update, not iPhone 1.2.0.
 - 2.12.2026: **iPhone 1.2.0 build 85 uploaded to TestFlight (`ios-release.yml` run 46898350575 on main `331fbe08`, all gates and the upload green; DevOps dispatched it after Pini approved in the DevOps session). Apple's email: delivery successful, warning ITMS-90725 only (built with the iOS 26.5 SDK; from April 2027 the iOS 27 SDK is required), recorded in ROADMAP.**
   Next: Apple processing, then Pini and Miri test; store screenshots run after (`ios-store-shots.yml`); What's New, App Privacy label and submission are Pini's.
 - 2.12.2026: **Manager: all four TestFlight conditions hold (Release shot 46876350891 clean, `ios.yml shots=all` 46879840659 green on `0b363435`, reviewer GO on the Release hints, no app code change since); DevOps was given the word to dispatch `ios-release.yml` (TestFlight only, no App Store submission, no phased release).**
