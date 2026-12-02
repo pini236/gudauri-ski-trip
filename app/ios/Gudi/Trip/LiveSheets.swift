@@ -223,7 +223,13 @@ struct LivePlaceSheet: View {
         }
         .padding(16)
         .background(g.paper)
-        .onAppear { searching = UserDefaults.standard.string(forKey: "qaRoute") == nil }
+        .onAppear {
+            #if DEBUG
+            searching = UserDefaults.standard.string(forKey: "qaRoute") == nil
+            #else
+            searching = true
+            #endif
+        }
     }
 
     private func pick(_ place: String) {
@@ -250,7 +256,14 @@ struct LiveFlightSheet: View {
         }
         .padding(16)
         .background(g.paper)
-        .onAppear { f = current; focus = UserDefaults.standard.string(forKey: "qaRoute") == nil }
+        .onAppear {
+            f = current
+            #if DEBUG
+            focus = UserDefaults.standard.string(forKey: "qaRoute") == nil
+            #else
+            focus = true
+            #endif
+        }
     }
 }
 

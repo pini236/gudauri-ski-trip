@@ -33,9 +33,12 @@ struct ShellRunLayer: View {
                              runs: data.fromStation(topOf: [lift.name]), onPick: pick, onClose: { shell.station = nil },
                              onMeet: { shell.station = nil; model.go(.meet(station: lift.id + "t")) })
                     .transition(.move(edge: .bottom).combined(with: .opacity))
-            } else if shell.shelf {
-                RunShelfView(data: data, onCenter: { stage?.pickKey($0.key) }, onPick: pick, onClose: { shell.shelf = false })
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if shell.shelf || shell.flight.ms > 0 {
+                // A-121: the shelf's parts enter with the opening flight (`ShellFlight`), so the layer itself has no transition;
+                // after a close it stays until the flight is back (the clock reaches 0)
+                RunShelfView(data: data, onCenter: { stage?.pickKey($0.key) }, onPick: pick, onClose: { shell.shelf = false },
+                             flightMs: shell.flight.ms)
+                    .allowsHitTesting(shell.shelf)
             }
         }
         .animation(.easeInOut(duration: 0.22), value: shell.run)

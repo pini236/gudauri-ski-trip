@@ -255,10 +255,14 @@ struct TripFormScreen: View {
         rDate = r?.date; rFlight = r?.flight ?? ""; rDep = r?.departs; rArr = r?.arrives
         manual = t?.ski != nil; sFrom = t?.ski?.lowerBound; sTo = t?.ski?.upperBound
         // round 20: "when do you fly?" opens the one calendar (the screenshots of the full form ask for "trip:form")
+        #if DEBUG
         let qa = UserDefaults.standard.string(forKey: "qaRoute")?.split(separator: "+").first.map(String.init)
         if t == nil, onSave == nil, qa != "trip:form" { calendar = true }
         // the screenshots of the calendar over a trip (its two flights in ink, the ski days shaded)
         if qa == "trip:calendar", onSave == nil { calendar = true }
+        #else
+        if t == nil, onSave == nil { calendar = true }
+        #endif
     }
 
     private func save() {

@@ -24,6 +24,8 @@ final class ShellState {
     @ObservationIgnored var layerFrom: Any?
     /// The film over a run (the live camera follows the dot; the card owns the strip).
     let film = ShellFilm()
+    /// The shelf's opening flight (A-121): the clock and the button's and panel's rectangles.
+    let flight = ShellFlight()
     /// QA only: the card opens riding at this fraction of the line.
     var qaRide: Float?
     var station: String?

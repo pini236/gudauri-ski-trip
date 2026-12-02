@@ -121,6 +121,7 @@ struct RootView: View {
     }
 
     private var qaTextSize: DynamicTypeSize? {
+        #if DEBUG
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
         case "xxxl": .xxxLarge
         case "ax2": .accessibility2
@@ -129,6 +130,9 @@ struct RootView: View {
         // shots do not depend on the simulator's own text size setting
         default: UserDefaults.standard.string(forKey: "qaRoute") != nil ? .large : nil
         }
+        #else
+        return nil
+        #endif
     }
 
     private func aboutScreen(_ mode: DayNight.Mode, _ lang: Lang) -> some View {

@@ -130,11 +130,16 @@ struct ShellView: View {
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
-            if let d = runsData, shell.run != nil || shell.shelf || shell.station != nil, !shell.menuOpen {
+            if let d = runsData, shell.run != nil || shell.shelf || shell.flight.ms > 0 || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
                               stageNow: { swapper.stage }, weather: model.weather(date), screenH: screen.height)
                     .padding(.horizontal, 8).padding(.bottom, 8)
                     .accessibilitySortPriority(3)
+            }
+            // A-121: the button's own surface travels into the shelf's strip panel (nothing travels with reduced motion)
+            if !reduceMotion, shell.shelf || shell.flight.ms > 0, shell.run == nil, shell.station == nil, !shell.menuOpen,
+               let from = shell.flight.button, let to = shell.flight.panel {
+                FlightGhost(ms: shell.flight.ms, from: from, to: to, crop: heroCrop, night: heroNight, word: S.appRunsButton)
             }
             if let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
                 ShellMeetFlagLayer(data: d, flags: MeetFlags.pick(flagInputs, now: date, known: ShellMeetFlags.known(flagInputs.map(\.station), data: d)),
@@ -216,6 +221,7 @@ struct ShellView: View {
         .coordinateSpace(name: "shell")
         .background(GeometryReader { geo in Color.clear.onChange(of: geo.size, initial: true) { _, sz in screen = sz } }.ignoresSafeArea())
         .onPreferenceChange(HintFramesKey.self) { frames = $0 }
+        .onPreferenceChange(FlightPanelKey.self) { if let r = $0 { shell.flight.panel = r } }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $shell.menuOpen) {
             MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
@@ -283,6 +289,11 @@ struct ShellView: View {
         .task(id: stageReady) { if stageReady { await pollStage() } }
         .onChange(of: runsData != nil) { _, _ in bindStage() }
         .onChange(of: swapper.kind) { _, k in bindStage(); if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
+        // A-121: the opening flight runs on its own clock (the render that shows the shelf has the clock at 0, so every part has a start)
+        .onChange(of: shell.shelf) { _, on in
+            if on { shell.flight.open(reduce: reduceMotion) }
+            else { shell.flight.close(reduce: reduceMotion, snap: shell.run != nil || shell.station != nil) }
+        }
         // the shelf and a station's sheet remember the view; closing them with no run picked flies back to it (a pick frames its run instead)
         .onChange(of: shell.shelf || shell.station != nil) { _, on in
             swapper.stage?.setShift(on ? ShellView.raiseUnderSheet : 0)
@@ -365,7 +376,13 @@ struct ShellView: View {
     /// Something of the runs part is up (the shelf, a run's card, a station): the dock and the button column give way.
     private var runLayerUp: Bool { runsData != nil && (shell.run != nil || shell.shelf || shell.station != nil) }
 
-    private func openShelf() { Fx.shared.tick(0.3); shell.run = nil; shell.station = nil; shell.shelf = true }
+    private func openShelf() {
+        Fx.shared.tick(0.3)
+        shell.run = nil; shell.station = nil
+        if let f = frames["find"] { shell.flight.button = f }
+        // the bar's buttons fade and sink 10 in the first 140 ms; the shelf's own parts and the surface follow the flight clock
+        withAnimation(reduceMotion ? .easeOut(duration: 0.15) : .easeIn(duration: 0.14)) { shell.shelf = true }
+    }
 
     /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
     /// A-176 (Android `shiftPx120`): the shelf and a station's sheet raise the mountain this many points; the picture scales and rises (300 ms).
@@ -652,6 +669,11 @@ struct ShellView: View {
         case "temp": shell.temp = "kobi"
         case "rotate": rotateHint = true
         case "shelf": for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.shelf = true
+        case "shelffly", "shelffly2":
+            // a frame of the opening held in the air: 90 ms of 550, the surface mid-flight (`shelffly2`: 250, the cards rising)
+            for _ in 0..<50 where runsData == nil || frames["find"] == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.flight.hold = QARoute.qa.arg == "shelffly2" ? 250 : 90
+            openShelf()
         case "run":
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             shell.run = runsData?.shelfRuns.first?.key
