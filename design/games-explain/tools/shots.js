@@ -12,5 +12,5 @@ const WAIT={cable:3400,'cable-4':3200,'cable-final':3200,win:3600,forf:6500,'for
   p.on('pageerror',e=>console.log('PAGEERROR',n,e.message));
   await p.route('**fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:`@font-face{font-family:Heebo;src:url(${font});font-weight:100 900}`}));
   await p.goto(URL+'?seed=7&top=54&shot='+n);await p.waitForTimeout(WAIT[n]||1000);
-  await p.screenshot({path:path.join(out,'s-'+n+'.jpg'),quality:86,type:'jpeg'});await c.close();console.log(n)}
+  await p.screenshot({path:path.join(out,'s-'+n+'.jpg'),quality:80,type:'jpeg'});await c.close();console.log(n)}
  await b.close()})().catch(e=>{console.error(e);process.exit(1)});
