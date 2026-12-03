@@ -14,6 +14,10 @@
 8. **Saving tokens (Pini, 3.12.2026; CLAUDE.md rule 12).** The intake session only records, routes, reconciles and reports. For every fix task decide, each time, whether a new session is cheaper than doing it here: a task that needs reading code, more than a few file edits, or a long CI loop gets its own session (Sonnet, effort medium or low, a brief of at most ten lines plus a handoff file), archived when it ends. Several small items in one area go to one session as a batch. Broad code searches go to an Explore agent. No research agents and no repeated design reviews without a real need. The intake session itself is replaced by a fresh one when it passes about 200K tokens or a compaction (the ledger carries everything over). Tell Pini in one short Hebrew line when a new session was opened for a task and why.
 9. Monday board "Gudauri 2027": one item for this ledger, updated once a day and at the end of each batch (CLAUDE.md rule 8); no copying of rows there.
 
+
+
+**Batch 1 (3.12, 11:45):** integration branch `claude/ios-batch1`, head `19f9c10` (merge of the iOS fix branches, all runs green). Contains I-1 part 1, I-4, I-5, I-6, I-7, I-8, I-9, I-10, I-11, I-12, I-13 (iPhone), I-14, I-15, I-16, I-17, I-18, I-20, I-21. Not in it: I-3 and I-13 Android (their own branches). Simulator build: `ios-simulator-app.yml` run 47098889594 (artifact `gudi-simulator`); screenshots: `ios.yml` run 47098894361 (`ios-screenshots`). Not merged to `main`; nothing VERIFIED yet.
+
 ## Rows
 
 | id | date | Pini said (short) | meaning | type | blocks 1.2.0? | state | owner | evidence |
