@@ -320,6 +320,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **אליאס: first playable prototype (private artifact https://claude.ai/artifact/Nw1oE13dV4Uc1Em4ArcNCy; hub, setup, rounds, cable climb, forehead mode, forfeit and trip board).** It still has the sunset clock; the session was asked for the three-clock-concept version in the games' new language.
 - 3.12.2026: **Yaniv: first playable prototype in the new look (private artifact https://claude.ai/artifact/DgN528b6mzD4bVizDykZys; real rules, 1 to 5 lift bots, motion, effects, sound).** Design language `design/games-yaniv/DESIGN-LANGUAGE.md` on branch `claude/games-yaniv-design`; Pini was shown it in the session; canvas and handoff docs continue.
 - 3.12.2026: **Pini told the Yaniv session (19:12Z): nothing from the old design language, and the games get their own new design language** (`design/games-yaniv/DESIGN-LANGUAGE.md`, shared with the explaining-game session); `COMMON.md` updated.
 - 3.12.2026: **Manager: Pini named the explaining game `אליאס` (store name needs a legal check, it is a boxed game's mark) and rejected the sun as the clock.** The design session designs three different clock concepts with a switch in the prototype; briefs on `main` updated, Monday update added.
