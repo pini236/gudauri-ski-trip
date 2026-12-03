@@ -110,12 +110,9 @@ struct RecordsPage: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 4) {
-                    Button(action: onBack) {
-                        Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink)
-                            .frame(width: 44, height: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).accessibilityLabel(S.appGBack)
+                    // the system bar's back button is the way back (one arrow, not two)
                     GudiText(S.appDayRecords, 21, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+                        .padding(.leading, 16).frame(minHeight: 44)
                 }
                 headline.padding(.top, 10)
                 if !loading {

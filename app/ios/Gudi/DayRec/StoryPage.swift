@@ -222,10 +222,8 @@ struct StoryPage: View {
     private var topPill: some View {
         let c = ski.colors
         return HStack(spacing: 0) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(c.ink).frame(width: 48, height: 48)
-            }.accessibilityLabel(S.appGBack)
-            GudiText(S.appDayStoryTitle + " \u{B7} " + dateText, 15, 700).foregroundStyle(c.ink).lineLimit(2)
+            // no own back arrow: the system bar's is the way back
+            GudiText(S.appDayStoryTitle + " \u{B7} " + dateText, 15, 700).foregroundStyle(c.ink).lineLimit(2).padding(.leading, 16)
             Spacer(minLength: 8)
             if sample {
                 GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)

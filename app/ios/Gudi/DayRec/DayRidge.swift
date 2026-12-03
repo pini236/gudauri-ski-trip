@@ -209,12 +209,9 @@ struct DayRidgePage: View {
     private var pill: some View {
         let c = ski.colors
         return HStack(spacing: 0) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink)
-                    .frame(width: 48, height: 48).contentShape(Rectangle())
-            }
-            .buttonStyle(.plain).accessibilityLabel(S.appGBack)
+            // no own back arrow: the system bar's is the way back
             GudiText(S.appRidgeTitle + " \u{00B7} " + date, 15, 700).foregroundStyle(c.ink).lineLimit(dts.isAccessibilitySize ? 4 : 2).frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 16)
                 .accessibilityAddTraits(.isHeader)
             Button(action: onShare) {
                 if dts.isAccessibilitySize {
