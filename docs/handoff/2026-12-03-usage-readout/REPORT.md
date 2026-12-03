@@ -1,6 +1,6 @@
 # Usage readout (3.12.2026)
 
-Source: PostHog EU project 291066, view `real_events`, 2.10.2026 to 2.12.2026, anonymous aggregates only (SQL counts, no ids). **Sentry was not available in this session (no tool), so question 5 (crashes) is NOT answered.** Counts under 30 are small: no percentage conclusions.
+Source: PostHog EU project 291066, view `real_events`, 2.10.2026 to 2.12.2026, anonymous aggregates only (SQL counts, no ids). **Sentry was not available in the session; the manager added it afterwards (last section).** Counts under 30 are small: no percentage conclusions.
 
 ## Summary
 1. 107 distinct real users, 2,671 events: web 54, Android 29, iPhone 24.
@@ -43,3 +43,8 @@ Top events by users: status_view 38, run_open 23, weather_view 20, lift_open 15,
 ## Open questions for Pini
 - Which of the US users are your friends or tests?
 - Can a session get a Sentry token (org `piniz`, read scope) so crash data can be added?
+
+## Sentry (added by the manager, 3.12.2026, after Pini re-signed in; read only)
+- Org `piniz`, window 90 days, unresolved issues. **gudi-ios: 0 issues. gudi-web: 0 issues.** **gudi-android: 5 issues, 1 to 3 events each, none from a store build:** `GUDI-ANDROID-C` (a CI "qa check", test noise), `-A`, `-B`, `-9` (ANRs; `-9` checked: environment `qa`, release `0.1-spike`, an x86 emulator, sideloaded, US), `-8` (a `coerceIn` exception, 23.11, 1 event, not checked).
+- Store releases `0.1.1141` and `0.1.1213` show 0 new issues. No release has session data (`firstEvent` empty), so **no crash-free percentage can be computed**; the honest statement is "no crash events from store builds", not "100% crash-free".
+- Caveats: iPhone crash reporting only starts with 1.2.0 (not public yet), so 0 on iPhone means nothing yet; with about 29 Android users a clean Sentry is weak evidence. Open: ANR `-A`, `-B` (24.11, `art::DumpNativeStack`) were not classified; `-8` should be looked at once.
