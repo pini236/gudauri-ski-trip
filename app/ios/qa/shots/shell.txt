@@ -83,3 +83,5 @@ shell-season-trip-en-night en night 1 shell:season+now=2026-12-01T10:00
 settings-he-day he day 0 shell:settings
 settings-en-night en night 0 shell:settings
 settings-en-ax2 en day 0 shell:settings+text=ax2
+shell-me-he-day he day 0 shell:me+group=two
+shell-me-guest-en-night en night 0 shell:me+group=member

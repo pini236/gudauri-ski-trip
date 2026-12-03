@@ -11,8 +11,7 @@ a11y-xxxl-list-he he day 0 map+list+view=2d+text=xxxl
 a11y-xxxl-status-en en day 0 map+status=fresh+sheet=status+view=2d+text=xxxl
 a11y-xxxl-weather-en en day 0 map+weather=sample+view=2d+text=xxxl
 a11y-xxxl-meet-en en day 1 meet:158744055b/1300/20270112+card+text=xxxl
-a11y-xxxl-flights-he he day 1 grp:page:g1:flights+group=admin+text=xxxl
-a11y-xxxl-account-en en day 0 grp:account+group=member+text=xxxl
-a11y-xxxl-join-ru ru day 0 grp:join:KZBQRM+group=invited+text=xxxl
 a11y-xxxl-games-en en day 0 games+text=xxxl
 a11y-ax3-about-ka ka day 0 shell:about+text=ax3
+a11y-xxxl-people-join-ru ru day 0 people-join:KZBQRM+group=invited+text=xxxl
+a11y-xxxl-people-me-en en day 0 people-me+group=member+text=xxxl
