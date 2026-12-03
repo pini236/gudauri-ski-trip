@@ -69,6 +69,7 @@ internal fun BoxScope.LiveSeason(around: Around, night: Boolean, haptics: Haptic
     val late = around.lateOpen
     val open = o?.open ?: late ?: return
     val date = shortDate(open)
+    androidx.activity.compose.BackHandler { onClose() }
     // the sheet: pulled down, the usual mountain
     Box(Modifier.align(Alignment.BottomCenter).pullSheet(onDown = { Qa.log("redesign season closed pull"); onClose() })) {
         LiveSheet(k, opaque = true) {
