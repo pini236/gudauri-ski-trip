@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Tests of the Yaniv reference engine, and the writer of the shared fixtures.
-     node design/games-yaniv/engine/test.js            check everything, compare with the fixtures on disk
-     node design/games-yaniv/engine/test.js --write    check, then (re)write fixtures/yaniv-rules.json and yaniv-games.json
+     node tools/yaniv/test.js            check everything, compare with the fixtures on disk
+     node tools/yaniv/test.js --write    check, then (re)write tools/fixtures/yaniv-rules.json and yaniv-games.json
    1. the hand-written cases of cases.js;  2. the hand-written scripted game;
    3. recorded whole games (seeded bots): replayed from the file with the engine alone, they must give the same scores;
    4. 1,200 random games: the 54 cards are always all there, no illegal state, every game ends. */
@@ -159,11 +159,11 @@ var games = seeds.map(function (s4) { var su = SETUPS[s4 % SETUPS.length]; var r
 games.forEach(replay);
 
 /* ---- the fixtures files ---- */
-var rules = { note: 'Yaniv with Assaf: rule cases written by hand (design/games-yaniv/engine/cases.js). Card codes: rank A 2-9 T J Q K + suit S H D C; jokers X1 X2. Every platform engine must give exactly these answers. See docs/handoff/2026-12-03-games-yaniv-design/FIXTURES.md.',
+var rules = { schema: 1, note: 'Yaniv with Assaf: rule cases written by hand (design/games-yaniv/engine/cases.js). Card codes: rank A 2-9 T J Q K + suit S H D C; jokers X1 X2. Every platform engine must give exactly these answers. See docs/handoff/2026-12-03-games-yaniv-design/FIXTURES.md.',
   defaults: Y.DEFAULTS, classify: C.classify.map(function (c) { return { cards: c[0], kind: c[1], order: c[2] || null, opts: c[3] || {}, why: c[4] || undefined }; }),
   takeable: C.takeable.map(function (c) { return { kind: c[0], cards: c[1], take: c[2] }; }),
   landing: C.landing.map(function (c) { return { total: c[0], gain: c[1], opts: c[2], to: c[3] }; }), score: C.score, script: C.script };
-var recorded = { note: 'Whole games played by the reference bots and recorded: per round the deck (index 0 is the top), the starter, every move (seat digit + T:cards | D deck | P:card from the table | S slap | N no slap | Y call), the reshuffled decks in the order they were needed, and the result. Replay them with the rules engine alone; the bots are not part of the contract.',
+var recorded = { schema: 1, note: 'Whole games played by the reference bots and recorded: per round the deck (index 0 is the top), the starter, every move (seat digit + T:cards | D deck | P:card from the table | S slap | N no slap | Y call), the reshuffled decks in the order they were needed, and the result. Replay them with the rules engine alone; the bots are not part of the contract.',
   games: games };
 function same(file, obj) { try { return eq(JSON.parse(fs.readFileSync(path.join(FIX, file), 'utf8')), JSON.parse(JSON.stringify(obj))); } catch (x) { return false; } }
 if (WRITE) {

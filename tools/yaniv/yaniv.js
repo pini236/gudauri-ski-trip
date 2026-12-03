@@ -1,7 +1,7 @@
 /* Yaniv with Assaf: the reference rules engine of the design prototype (3.12.2026).
    Pure and deterministic: no randomness inside (the deck order and the reshuffle are given from outside),
    no time, no DOM. It is the reference for the three builders; it is NOT the build.
-   Its tests (engine/test.js) write and check the shared fixtures (fixtures/*.json).
+   Its tests (tools/yaniv/test.js) write and check the shared fixtures (tools/fixtures/yaniv-*.json).
 
    Cards are two-character codes: rank A 2 3 4 5 6 7 8 9 T J Q K + suit S H D C; the jokers are X1 and X2.
    Works in Node (module.exports) and in a browser (window.Yaniv). */

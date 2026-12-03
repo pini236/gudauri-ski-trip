@@ -94,8 +94,9 @@
 | `meet_undo` | "החזרה" אחרי ביטול | |
 | `meet_share` | שיתוף נקודת מפגש | `method`: `whatsapp`, `image`, `copy` |
 | `meet_link_open` | פתיחה מקישור של נקודת מפגש | |
-| `game_start` | התחלת משחק | `game`: `descent`, `school`, `fresh`, `merge`, `snowball`; `level` (מסלול, שיעור או יריב, אם יש) |
-| `game_end` | סוף משחק, יציאה או הפסד | `game`; `level`; `score`; `seconds`; `completed`: true/false; `best`: true/false (שיא חדש). **`score` הוא הניקוד שהמשחק מציג** (בירידה: הנקודות, לא מספר הסלטות; בבית הספר לסקי: הכוכבים בשיעור). טבלת השיאים בקבוצה נבנית ממנו: בבית הספר לסקי סכום הכוכבים הטובים בכל שיעור, ובשאר המשחקים הניקוד הגבוה (2.10.2026) |
+| `game_start` | התחלת משחק | `game`: `descent`, `school`, `fresh`, `merge`, `snowball`; `level` (מסלול, שיעור או יריב, אם יש) (3.12.2026, Yaniv): `game` also `yaniv`; for `yaniv` add `mode`: `bots`, `real_cards`; `seats` (number); never names, cards or sums |
+| `game_end` | סוף משחק, יציאה או הפסד | `game`; `level`; `score`; `seconds`; `completed`: true/false; `best`: true/false (שיא חדש). **`score` הוא הניקוד שהמשחק מציג** (בירידה: הנקודות, לא מספר הסלטות; בבית הספר לסקי: הכוכבים בשיעור). טבלת השיאים בקבוצה נבנית ממנו: בבית הספר לסקי סכום הכוכבים הטובים בכל שיעור, ובשאר המשחקים הניקוד הגבוה (2.10.2026) (3.12.2026, Yaniv): for `yaniv` also `mode`, `seats`, `rounds` (number played) and `result`: `won`, `lost` for `bots`; `finished`, `left` for `real_cards`; never names, cards or sums |
+| `game_round` | (3.12.2026, new, Yaniv only) a Yaniv round ended | `game`: `yaniv`; `mode`; `seats`; `round` (number); `called`: `yaniv`, `assaf`. Never names, cards or sums. A client emits it only after this row exists |
 | `settings_change` | שינוי בהגדרות | `setting`: `sound`, `haptics`, `analytics`; `on`: true/false |
 | `best_reset` | איפוס השיאים | |
 | `app_download` | לחיצה על הורדה או על קישור לחנות | `store`: `play`, `appstore`, `apk`; `placement`: `home`, `about`, `banner` |

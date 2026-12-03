@@ -1,4 +1,5 @@
 {
+ "schema": 1,
  "note": "Yaniv with Assaf: rule cases written by hand (design/games-yaniv/engine/cases.js). Card codes: rank A 2-9 T J Q K + suit S H D C; jokers X1 X2. Every platform engine must give exactly these answers. See docs/handoff/2026-12-03-games-yaniv-design/FIXTURES.md.",
  "defaults": {
   "handSize": 5,

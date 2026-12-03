@@ -2,7 +2,7 @@
 
 **Why:** three engines (site, Android, iPhone; later the server as referee) with no shared code must give the same result for every hand. One wrong edge case and two phones show different scores. The architect's condition (3.12.2026): one shared rules fixtures file in `tools/fixtures/`, checked by all three clients.
 
-**Where the files are now:** `design/games-yaniv/fixtures/` (design stage). **At build time** they move, unchanged, to `tools/fixtures/yaniv-rules.json` and `tools/fixtures/yaniv-games.json`, next to the ski-day fixtures, and each platform adds a test that reads them (the site: a Playwright or node test; Android: a JVM unit test; iPhone: an XCTest). The reference engine and the writer stay in `design/games-yaniv/engine/` until the first platform engine exists, then move to `tools/yaniv/`.
+**Where the files are now:** `tools/fixtures/` (moved in step 0). **At build time** they move, unchanged, to `tools/fixtures/yaniv-rules.json` and `tools/fixtures/yaniv-games.json`, next to the ski-day fixtures, and each platform adds a test that reads them (the site: a Playwright or node test; Android: a JVM unit test; iPhone: an XCTest). The reference engine and the writer stay in `design/games-yaniv/engine/` until the first platform engine exists, then move to `tools/yaniv/`.
 
 Run: `node design/games-yaniv/engine/test.js` (checks the engine against the hand-written cases, replays the recorded games, plays 1,200 random games for invariants, and compares with the files on disk; `--write` rewrites the files). Today: 4,949 checks, 0 failed.
 
