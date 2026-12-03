@@ -208,3 +208,8 @@ Zero-cost question (standard macOS runners are free on this public repo; nothing
 - **macos-15 probe** (throwaway run 46764129162): started in 3 s while `macos-26` waited 7.5 min in the same minute, but its image has Xcode only up to 26.3 (iOS 26.0 to 26.2 runtimes), not the pinned `Xcode_26.6`. Possible only for a compile-only push check with an older SDK, and only if the architect accepts it.
 - **Duplicates:** 81 SHAs had a started app job; 38 of them had both a push run and a manual run (the push runs on those used 134 of 513 push Mac minutes; manual runs used 1,196 min in total).
 - Proposals: (a) fan-out of the manual run to three jobs, see `docs/handoff/2026-12-02-ios-fanout/PROPOSAL.md` (for the architect, no code on `main`); (b) optional `macos-15` compile-only push check; (c) builders do the manual run only and push UI branches with `[skip ci]`.
+
+## iOS simulator app for Pini's Mac (DevOps, 3.12.2026, written in English per CLAUDE.md)
+
+`.github/workflows/ios-simulator-app.yml`, manual dispatch only: builds the Release configuration for the iOS Simulator (arm64 and x86_64), runs the no-test-bundle check, zips `Gudi.app` and uploads it as the artifact `gudi-simulator` (7 days). No signing, no secrets, nothing sent to Apple; not a gate and not part of any release. The run summary prints the Xcode and SDK version, the minimum simulator runtime and a five-line how-to in Hebrew. Dispatch: `gh api -X POST repos/pini236/gudauri-ski-trip/actions/workflows/ios-simulator-app.yml/dispatches -f ref=main`.
+Note: any file outside docs, design, research and Markdown that changes after a `shots=all` run (this workflow file included) means the next release needs a new `shots=all` run (same-code gate).
