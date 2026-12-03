@@ -318,6 +318,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **Manager: Pini did not follow the game ideas, so a small playable mock of both was built (`research/games-new-mock.html`, published as a private artifact https://claude.ai/artifact/Tuy2PgQwDZvcGqoTa7LBti).** Rough sketch only (five-run schematic mountain, ten-chair round), not the design and not the real map; no app or site code. Pini decides the five questions after trying it.
 - 3.12.2026: **Games track 1 done and merged (docs only): `research/games-new.md`.** Recommends "The Whole Mountain" (`כל ההר`): four 90 s ski days on the painted mountain, a fork choice with one thumb, all 28 runs to light; reserve "Full Chair" (`כיסא מלא`). Five questions for Pini; a playable prototype is proposed before the final canvas; the architect is needed before code. Session `session_017QrNw6KDNKyVbmQBrHdkCN` archived.
 - 3.12.2026: **Decision 94 (Pini): the games start now in two parallel tracks, on the strongest model.** (1) research and concept for a new game, (2) a full redesign of the friends' descent on its own new canvas; Fable 5.2, high effort; canvas first, no code before his approval. Item 23 of Part D moves from "after the upload" to "started, design only". Briefs in `docs/handoff/2026-12-03-games-*`.
 - 3.12.2026: **Manager: Pini closed the weekly-usage-limit item (A.5): not relevant.** Marked closed in "Open now"; not to be raised again.
