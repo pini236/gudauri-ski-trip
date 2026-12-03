@@ -121,7 +121,7 @@ struct SettingsPane: View {
                 }
             }
         }
-        .tint(c.green)
+        .tint(c.good)
         .frame(minHeight: 54)
         .onChange(of: on.wrappedValue) { _, v in if let key { Telemetry.shared.event("settings_change", ["setting": key, "on": v]) } }
     }
