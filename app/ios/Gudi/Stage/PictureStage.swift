@@ -497,6 +497,8 @@ final class PictureStageModel: MountainStage {
     func backTo(_ view: Any) { if let s = view as? Saved { z = s.z; cx = s.cx; cy = s.cy } }
 
     func setTime(_ epochMs: Int64) { epoch = epochMs }
+    /// The display mode changed (I-25): the light picked from now on follows it.
+    func setMode(_ m: DayNight.Mode) { mode = m }
     var lightTime: Int64 { epoch }
     func sunUp() -> Bool { Sun.position(epoch).alt > 0 }
 }

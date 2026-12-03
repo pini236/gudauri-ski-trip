@@ -24,6 +24,9 @@ struct RunsButton: View {
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
+    @Environment(\.colorScheme) private var scheme
+    /// I-26: the plate follows the app's dark theme too; the picture's own brightening follows only the mountain's light (`night`).
+    private var dark: Bool { night || scheme == .dark }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var crop: CGImage?
     @GestureState private var pressed = false
@@ -34,7 +37,7 @@ struct RunsButton: View {
         GeometryReader { geo in
             let narrow = geo.size.width < 175
             ZStack {
-                shape.fill(LinearGradient(colors: night ? [Color(red: 0.11, green: 0.17, blue: 0.28), Color(red: 0.07, green: 0.11, blue: 0.19)]
+                shape.fill(LinearGradient(colors: dark ? [Color(red: 0.11, green: 0.17, blue: 0.28), Color(red: 0.07, green: 0.11, blue: 0.19)]
                                                          : [.white, Color(red: 0.93, green: 0.96, blue: 0.98)], startPoint: .top, endPoint: .bottom))
                 // the picture sits at the end edge, fading toward the word (it never mirrors)
                 HStack(spacing: 0) {
@@ -54,7 +57,7 @@ struct RunsButton: View {
                         .shadow(color: g.halo.opacity(0.6), radius: 3)
                         .padding(.trailing, 12)
                 }
-                shape.stroke(night ? Color.white.opacity(0.12) : Color(red: 0.05, green: 0.13, blue: 0.2).opacity(0.10), lineWidth: 1)
+                shape.stroke(dark ? Color.white.opacity(0.12) : Color(red: 0.05, green: 0.13, blue: 0.2).opacity(0.10), lineWidth: 1)
             }
             .clipShape(shape)
             .shadow(color: .black.opacity(0.14), radius: 8, y: 2)

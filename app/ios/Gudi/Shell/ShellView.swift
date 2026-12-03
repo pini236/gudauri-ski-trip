@@ -332,6 +332,12 @@ struct ShellView: View {
         }
         .task(id: stageReady) { if stageReady { await pollStage() } }
         .onChange(of: runsData != nil) { _, _ in bindStage() }
+        // I-25: the display mode changed in Settings: both stages and the dock's picture take the new light
+        .onChange(of: mode) { _, m in
+            swapper.picture?.setMode(m)
+            swapper.live?.setTime(Self.liveEpoch(m))
+            Task { await loadHeroCrop() }
+        }
         .onChange(of: swapper.kind) { _, k in bindStage(); if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         // A-121: the opening flight runs on its own clock (the render that shows the shelf has the clock at 0, so every part has a start)
         .onChange(of: shell.shelf) { _, on in
@@ -670,10 +676,11 @@ struct ShellView: View {
         contract = c
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
         let light = UserDefaults.standard.string(forKey: "qa.light")
-        let mode = self.mode
+        // the stage is made later than this call and the choice can change meanwhile: read it when it is made (I-25)
+        let mode: () -> DayNight.Mode = { DayNight.Mode(rawValue: UserDefaults.standard.string(forKey: "dayNight") ?? "") ?? .auto }
         let terrain = runsData?.terrain
         swapper.makePicture = {
-            let m = PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light)
+            let m = PictureStageModel(contract: c, meta: meta, mode: mode(), forcedLight: light)
             // places on the screen (the dot, the station ring and tap, the flags) need the height model
             if let terrain { m?.setTerrain(terrain) }
             return m
@@ -684,7 +691,7 @@ struct ShellView: View {
             m.pal = StagePalette.read(c.pal)
             await m.load(terrainURL: app.terrainURL, runs: app.runs)
             // the screenshots pin the light (a noon in January); a real run follows the clock
-            m.setTime(Self.liveEpoch(mode))
+            m.setTime(Self.liveEpoch(mode()))
             return m
         }
         swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
@@ -712,7 +719,7 @@ struct ShellView: View {
         if mode == .night { return 1_799_776_800_000 }   // 2027-01-12 18:00 UTC = 22:00 Gudauri
         if qaLive { return 1_799_733_600_000 }
         #endif
-        return Int64(Date().timeIntervalSince1970 * 1000)
+        return DayNight.lightTime(Int64(Date().timeIntervalSince1970 * 1000), mode)   // I-25: night/day pin the light, auto follows the clock
     }
 
     private static var qaLive: Bool {
