@@ -1,23 +1,24 @@
 # App Store screenshots for iPhone 1.2.0, new shell (3.12.2026, manager; replaces the 2.12 set of old screens).
 # Same format as app/ios/qa/shots/*.txt: <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+# 3.12 fix: runs:card, runs:shelf and shell:trip were QA harness or full-cover sheets with no mountain behind; now real shell scenes.
 # Candidates for Pini to choose (Apple allows 10 per size): his seven themes of 2.12 (run card, today, sunset, weather,
 # meetup, group, night) in the new shell, plus the shelf, the food screen, the ski day story and the menu (new in 1.2.0).
 # Sizes: iPhone 17 Pro Max 1320x2868 and iPhone 17 Pro 1206x2622. App Store languages: en, he, ru (no Georgian).
-01-runcard-en en day 0 runs:card:Tatra_2+status=fresh
-01-runcard-he he day 0 runs:card:Tatra_2+status=fresh
-01-runcard-ru ru day 0 runs:card:Tatra_2+status=fresh
-02-today-en en day 1 shell:trip+now=2027-01-12T10:00+weather=sample+status=fresh
-02-today-he he day 1 shell:trip+now=2027-01-12T10:00+weather=sample+status=fresh
-02-today-ru ru day 1 shell:trip+now=2027-01-12T10:00+weather=sample+status=fresh
+01-runcard-en en day 0 shell:run+status=fresh
+01-runcard-he he day 0 shell:run+status=fresh
+01-runcard-ru ru day 0 shell:run+status=fresh
+02-lifts-en en day 1 shell:lifts+weather=sample+status=fresh
+02-lifts-he he day 1 shell:lifts+weather=sample+status=fresh
+02-lifts-ru ru day 1 shell:lifts+weather=sample+status=fresh
 03-sunset-en en day 0 shell+time=17:40+status=fresh
 03-sunset-he he day 0 shell+time=17:40+status=fresh
 03-sunset-ru ru day 0 shell+time=17:40+status=fresh
 04-weather-en en day 0 shell:temp+weather=sample+status=fresh
 04-weather-he he day 0 shell:temp+weather=sample+status=fresh
 04-weather-ru ru day 0 shell:temp+weather=sample+status=fresh
-05-shelf-en en day 0 runs:shelf:open+status=fresh
-05-shelf-he he day 0 runs:shelf:open+status=fresh
-05-shelf-ru ru day 0 runs:shelf:open+status=fresh
+05-shelf-en en day 0 shell:shelf+status=fresh
+05-shelf-he he day 0 shell:shelf+status=fresh
+05-shelf-ru ru day 0 shell:shelf+status=fresh
 06-food-en en night 0 shell:food+half=1+tab=1
 06-food-he he night 0 shell:food+half=1+tab=1
 06-food-ru ru night 0 shell:food+half=1+tab=1
