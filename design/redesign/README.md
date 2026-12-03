@@ -5,6 +5,7 @@
 **The canvas, new work (since 3.12.2026, Pini):** https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2 (repo copy `canvas2/project/`; every new board goes here).
 **The old canvas, archive (15.11 to 3.12.2026, nothing deleted; at the 512-file limit):** https://claude.ai/artifact/8NrAKy97KWRj3JWcxx41yQ (repo copy `canvas/project/`).
 The board tools write to `canvas2/` by default; to regenerate an archive board run them with `GUDI_CANVAS=design/redesign/canvas`. Importing `mtn_boards` writes the H* boards as a side effect: delete them from `canvas2/project/` after a run.
+Pictures: the tools name assets by their old-canvas id; after generating into `canvas2/`, run `python3 design/redesign/tools/canvas2_assets.py` (map in `canvas2/assets.json`; it fails on a picture not yet copied into the new canvas).
 **שום קוד לא שונה.** עיצוב בלבד, עד שפיני בוחר (כלל 7).
 
 ## מה מחייב ומה לא

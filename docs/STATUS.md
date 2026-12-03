@@ -314,6 +314,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **Designer: new canvas boards showed no mountain** (pictures are assets of the old canvas, ids do not resolve on the new one): 16 pictures copied in, `canvas2/assets.json` + `tools/canvas2_assets.py` remap; IX1 to IX4 republished (version 4).
 - 3.12.2026: **Designer: I-13 approved by Pini (boards IX00 to IX4); builder handoff `design/handoff/2026-12-03-trip-pass-sheet/README.md`** (iPhone content-sized floating sheet, Android ring and tiles, states, 3 new keys with he/en/ru/ka, accessibility). The intake session starts the builders.
 - 3.12.2026: **Architect: no objection to the pre-season sheet I-13 on both apps.** Condition: the ring and the two tiles reuse the shared rules and fixtures (`season-countdown.json`, `skipass-calc.json`), the flight days come only from the trip saved on the phone, no per-platform price logic. No code changed.
 - 3.12.2026: **Designer: new design canvas for new work (Pini): https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, repo `design/redesign/canvas2/`;** the old canvas stays as the archive. I-13 (pre-season sheet, boards IX00 to IX4, page `ixfb`) moved there and waits for Pini; I-1 dropped (ROADMAP item). Tools now write to `canvas2/` by default.

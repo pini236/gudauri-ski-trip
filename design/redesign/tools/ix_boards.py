@@ -199,6 +199,10 @@ def main():
         j['pages'].insert(0, dict(id=PAGE, name=PAGE_NAME))
     j['launch'] = dict(view='canvas', page=PAGE)
     open(p, 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
+    if 'canvas2' in PROJ:  # pictures: old canvas ids -> the copies in the new canvas
+        import subprocess, sys
+        subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'canvas2_assets.py')]
+                       + [os.path.join(PROJ, f) for f in phones()], check=True)
     print('ok')
 
 
