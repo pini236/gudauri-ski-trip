@@ -4,7 +4,7 @@
   "v": 1,
   "at": "2026-12-03T19:40:00Z"
  },
- "title": "Gudi: תסביר",
+ "title": "Gudi: אליאס",
  "launch": {
   "view": "canvas",
   "page": "sum"
@@ -12,11 +12,11 @@
  "pages": [
   {
    "id": "sum",
-   "name": "תסביר: סיכום ושאלות"
+   "name": "אליאס: סיכום, שעונים ושאלות"
   },
   {
    "id": "flow",
-   "name": "תסביר: המסכים"
+   "name": "אליאס: המסכים"
   },
   {
    "id": "fh",
@@ -36,40 +36,48 @@
    "x": 0,
    "y": 0,
    "w": 1280,
-   "h": 1530,
-   "title": "תסביר: סיכום ושאלות",
+   "h": 1620,
+   "title": "אליאס: סיכום ושאלות",
+   "page": "sum"
+  },
+  "K0-Clocks.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1560,
+   "h": 970,
+   "title": "השעון: שלוש הצעות",
    "page": "sum"
   },
   "M1-Motion.dc.html": {
-   "x": 1360,
-   "y": 0,
+   "x": 0,
+   "y": 1740,
    "w": 1280,
-   "h": 940,
+   "h": 980,
    "title": "תנועה: מה זז, מתי וכמה זמן",
    "page": "sum"
   },
   "A1-Sound.dc.html": {
-   "x": 2720,
-   "y": 0,
+   "x": 1360,
+   "y": 1090,
    "w": 1280,
-   "h": 900,
+   "h": 1005,
    "title": "צליל ורטט: לכל אירוע",
    "page": "sum"
   },
   "X1-Access.dc.html": {
    "x": 0,
-   "y": 1650,
+   "y": 2840,
    "w": 1280,
-   "h": 770,
+   "h": 765,
    "title": "נגישות, קצוות ושפות",
    "page": "sum"
   },
   "N1-Names.dc.html": {
    "x": 1360,
-   "y": 1060,
+   "y": 2215,
    "w": 1280,
-   "h": 420,
-   "title": "שלוש הצעות לשם",
+   "h": 410,
+   "title": "השם, ושלושה שמות חלופיים",
    "page": "sum"
   },
   "S1-Setup.dc.html": {
@@ -93,7 +101,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "חבילות: מדף עם טעימה מכל חבילה",
+   "title": "חבילות: טעימה מכל חבילה, וכמה מילים נשארו",
    "page": "flow"
   },
   "S4-Settings.dc.html": {
@@ -109,7 +117,7 @@
    "y": 1184,
    "w": 390,
    "h": 844,
-   "title": "העברת הטלפון: הצבע של הקבוצה מציף את המסך",
+   "title": "העברת הטלפון: החותמת של הקבוצה נוחתת",
    "page": "flow"
   },
   "H2-Count.dc.html": {
@@ -117,15 +125,15 @@
    "y": 1184,
    "w": 390,
    "h": 844,
-   "title": "3, 2, 1 על הצבע",
+   "title": "3, 2, 1: עוד אין קלף על השולחן",
    "page": "flow"
   },
-  "H3-HandBlack.dc.html": {
+  "H3-HandViolet.dc.html": {
    "x": 940,
    "y": 1184,
    "w": 390,
    "h": 844,
-   "title": "הקבוצה השחורה",
+   "title": "הקבוצה הסגולה",
    "page": "flow"
   },
   "H4-HandOpen.dc.html": {
@@ -152,185 +160,217 @@
    "title": "שוויון בפסגה: מילה מכריעה",
    "page": "flow"
   },
-  "R1-Start.dc.html": {
+  "K1-RunStart.dc.html": {
    "x": 0,
    "y": 2368,
    "w": 390,
    "h": 844,
-   "title": "הסיבוב: המילה הראשונה, אור של אחר צהריים",
+   "title": "הירידה: תחילת הסיבוב",
    "page": "flow"
   },
-  "R2-Mid.dc.html": {
+  "K2-RunMid.dc.html": {
    "x": 470,
    "y": 2368,
    "w": 390,
    "h": 844,
-   "title": "אמצע הסיבוב: ארבע ברצף, ארבעה פנסים",
+   "title": "הירידה: אמצע הסיבוב",
    "page": "flow"
   },
-  "R3-Stamp.dc.html": {
+  "K3-RunLast5.dc.html": {
    "x": 940,
    "y": 2368,
    "w": 390,
    "h": 844,
-   "title": "נכון: החותמת על השלט",
+   "title": "הירידה: חמש שניות אחרונות, בין השערים",
    "page": "flow"
   },
-  "R4-Streak.dc.html": {
+  "K4-PassMid.dc.html": {
    "x": 1410,
    "y": 2368,
    "w": 390,
    "h": 844,
-   "title": "תשע ברצף: פנסים לבנים ושלג",
+   "title": "הכרטיס: אמצע הסיבוב",
    "page": "flow"
   },
-  "R5-Last5.dc.html": {
+  "K5-PassLast5.dc.html": {
    "x": 1880,
    "y": 2368,
    "w": 390,
    "h": 844,
-   "title": "חמש שניות אחרונות: השמש ברכס",
+   "title": "הכרטיס: חמש שניות אחרונות",
    "page": "flow"
   },
-  "R6-Who.dc.html": {
+  "K6-BallMid.dc.html": {
    "x": 2350,
    "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "כדור השלג: אמצע הסיבוב",
+   "page": "flow"
+  },
+  "K7-BallLast5.dc.html": {
+   "x": 2820,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "כדור השלג: חמש שניות אחרונות",
+   "page": "flow"
+  },
+  "K8-BallEnd.dc.html": {
+   "x": 3290,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "כדור השלג: הזמן נגמר, שלג על הקלף",
+   "page": "flow"
+  },
+  "R1-Stamp.dc.html": {
+   "x": 0,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "נכון: החותמת על הקלף",
+   "page": "flow"
+  },
+  "R2-Streak.dc.html": {
+   "x": 470,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "תשע ברצף: ערימה מלאה ומנורה חזקה",
+   "page": "flow"
+  },
+  "R3-Who.dc.html": {
+   "x": 940,
+   "y": 3552,
    "w": 390,
    "h": 844,
    "title": "הזמן נגמר: מי ניחש?",
    "page": "flow"
   },
-  "R7-Who4.dc.html": {
-   "x": 2820,
-   "y": 2368,
+  "R4-Who4.dc.html": {
+   "x": 1410,
+   "y": 3552,
    "w": 390,
    "h": 844,
    "title": "מי ניחש? ארבע קבוצות",
    "page": "flow"
   },
-  "R8-Review.dc.html": {
-   "x": 3290,
-   "y": 2368,
+  "R5-Review.dc.html": {
+   "x": 1880,
+   "y": 3552,
    "w": 390,
    "h": 844,
    "title": "הרשימה: נוגעים במילה כדי לתקן",
    "page": "flow"
   },
-  "C1-Cable.dc.html": {
+  "C1-Route.dc.html": {
    "x": 0,
-   "y": 3552,
+   "y": 4736,
    "w": 390,
    "h": 844,
-   "title": "הרכבל: האדומים הגיעו לתחנה",
+   "title": "הדרך: הכתומים הגיעו לתחנה",
    "page": "flow"
   },
-  "C2-Cable4.dc.html": {
+  "C2-Route4.dc.html": {
    "x": 470,
-   "y": 3552,
+   "y": 4736,
    "w": 390,
    "h": 844,
-   "title": "הרכבל: ארבע קבוצות",
+   "title": "הדרך: ארבע קבוצות",
    "page": "flow"
   },
   "C3-Final.dc.html": {
    "x": 940,
-   "y": 3552,
+   "y": 4736,
    "w": 390,
    "h": 844,
-   "title": "הרכבל: סיבוב אחרון",
+   "title": "הדרך: סיבוב אחרון",
    "page": "flow"
   },
   "C4-Win.dc.html": {
    "x": 1410,
-   "y": 3552,
+   "y": 4736,
    "w": 390,
    "h": 844,
-   "title": "הפסגה: הפנסים בצבע המנצחים",
+   "title": "הפסגה: החותמת של המנצחים",
    "page": "flow"
   },
   "E1-Long.dc.html": {
    "x": 0,
-   "y": 4736,
+   "y": 5920,
    "w": 390,
    "h": 844,
-   "title": "ביטוי ארוך: שלוש מילים בשורה",
+   "title": "ביטוי ארוך",
    "page": "flow"
   },
   "E2-Short.dc.html": {
    "x": 470,
-   "y": 4736,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "מילה קצרה: הכי גדול שנכנס",
    "page": "flow"
   },
-  "E3-Black.dc.html": {
+  "E3-Three.dc.html": {
    "x": 940,
-   "y": 4736,
-   "w": 390,
-   "h": 844,
-   "title": "הקבוצה השחורה בסיבוב",
-   "page": "flow"
-  },
-  "E4-Three.dc.html": {
-   "x": 1410,
-   "y": 4736,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "שלושה דילוגים חופשיים: נשארו שניים",
    "page": "flow"
   },
-  "E5-Lefty.dc.html": {
-   "x": 1880,
-   "y": 4736,
+  "E4-Lefty.dc.html": {
+   "x": 1410,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "יד שמאל: דלג בצד השני",
    "page": "flow"
   },
-  "E6-Big.dc.html": {
-   "x": 2350,
-   "y": 4736,
+  "E5-Big.dc.html": {
+   "x": 1880,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "טקסט גדול",
    "page": "flow"
   },
-  "E7-Mime.dc.html": {
-   "x": 2820,
-   "y": 4736,
+  "E6-Mime.dc.html": {
+   "x": 2350,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "סיבוב בלי מילים: רק פעלים, כל מילה 2",
    "page": "flow"
   },
-  "E8-Open.dc.html": {
-   "x": 3290,
-   "y": 4736,
+  "E7-Open.dc.html": {
+   "x": 2820,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "מילה לכולם: ניחשו, או מילה אחרת",
    "page": "flow"
   },
-  "E9-Who1.dc.html": {
-   "x": 3760,
-   "y": 4736,
+  "E8-Who1.dc.html": {
+   "x": 3290,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "קבוצה אחת: ניחשתם?",
    "page": "flow"
   },
-  "E10-Pause.dc.html": {
-   "x": 4230,
-   "y": 4736,
+  "E9-Pause.dc.html": {
+   "x": 3760,
+   "y": 5920,
    "w": 390,
    "h": 844,
-   "title": "עצירה ביד",
+   "title": "עצירה ביד, עם מתג השעונים",
    "page": "flow"
   },
-  "E11-Away.dc.html": {
-   "x": 4700,
-   "y": 4736,
+  "E10-Away.dc.html": {
+   "x": 4230,
+   "y": 5920,
    "w": 390,
    "h": 844,
    "title": "אחרי שיחה: השעון חיכה, המילה הוחלפה",
@@ -357,7 +397,7 @@
    "y": 0,
    "w": 844,
    "h": 390,
-   "title": "המילה על כל המסך. החדר מסביר",
+   "title": "המילה על קלף בכל המסך. החדר מסביר",
    "page": "fh"
   },
   "F4-Ok.dc.html": {
@@ -389,7 +429,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "הערב: הבית של משחקי הערב",
+   "title": "הערב: השולחן לפני שמתיישבים",
    "page": "night"
   },
   "B2-Board.dc.html": {
@@ -405,7 +445,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "השלט של המפסידים: נעצר על משימה",
+   "title": "המשימה למפסידים: נשלפה ונחתמה",
    "page": "night"
   },
   "B4-ForfEdit.dc.html": {
@@ -421,7 +461,7 @@
    "y": 0,
    "w": 390,
    "h": 844,
-   "title": "בשפות האחרות: האריח של תסביר לא מופיע",
+   "title": "בשפות האחרות: אליאס לא על השולחן",
    "page": "night"
   },
   "B6-Night.dc.html": {
@@ -436,7 +476,7 @@
    "x": 0,
    "y": 0,
    "w": 1680,
-   "h": 2040,
+   "h": 1900,
    "title": "שבע חבילות, 475 מילים לדוגמה",
    "page": "packs"
   },
@@ -451,6 +491,7 @@
  },
  "order": [
   "Main.dc.html",
+  "K0-Clocks.dc.html",
   "M1-Motion.dc.html",
   "A1-Sound.dc.html",
   "X1-Access.dc.html",
@@ -461,33 +502,37 @@
   "S4-Settings.dc.html",
   "H1-Hand.dc.html",
   "H2-Count.dc.html",
-  "H3-HandBlack.dc.html",
+  "H3-HandViolet.dc.html",
   "H4-HandOpen.dc.html",
   "H5-HandMime.dc.html",
   "H6-HandTie.dc.html",
-  "R1-Start.dc.html",
-  "R2-Mid.dc.html",
-  "R3-Stamp.dc.html",
-  "R4-Streak.dc.html",
-  "R5-Last5.dc.html",
-  "R6-Who.dc.html",
-  "R7-Who4.dc.html",
-  "R8-Review.dc.html",
-  "C1-Cable.dc.html",
-  "C2-Cable4.dc.html",
+  "K1-RunStart.dc.html",
+  "K2-RunMid.dc.html",
+  "K3-RunLast5.dc.html",
+  "K4-PassMid.dc.html",
+  "K5-PassLast5.dc.html",
+  "K6-BallMid.dc.html",
+  "K7-BallLast5.dc.html",
+  "K8-BallEnd.dc.html",
+  "R1-Stamp.dc.html",
+  "R2-Streak.dc.html",
+  "R3-Who.dc.html",
+  "R4-Who4.dc.html",
+  "R5-Review.dc.html",
+  "C1-Route.dc.html",
+  "C2-Route4.dc.html",
   "C3-Final.dc.html",
   "C4-Win.dc.html",
   "E1-Long.dc.html",
   "E2-Short.dc.html",
-  "E3-Black.dc.html",
-  "E4-Three.dc.html",
-  "E5-Lefty.dc.html",
-  "E6-Big.dc.html",
-  "E7-Mime.dc.html",
-  "E8-Open.dc.html",
-  "E9-Who1.dc.html",
-  "E10-Pause.dc.html",
-  "E11-Away.dc.html",
+  "E3-Three.dc.html",
+  "E4-Lefty.dc.html",
+  "E5-Big.dc.html",
+  "E6-Mime.dc.html",
+  "E7-Open.dc.html",
+  "E8-Who1.dc.html",
+  "E9-Pause.dc.html",
+  "E10-Away.dc.html",
   "F1-SetupFh.dc.html",
   "F2-Place.dc.html",
   "F3-Word.dc.html",

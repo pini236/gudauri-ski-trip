@@ -1,5 +1,5 @@
 /* Sound and haptics of the prototype. Follows design/games-yaniv/SOUND-HAPTICS-PRINCIPLES.md:
-   four materials (paper, wood, steel and cable, voice and horn), one key (D major pentatonic), three sizes (touch, move, moment).
+   the family's materials (paper, wood, the route's wooden tokens, voice and horn), one key (D major pentatonic), three sizes (touch, move, moment).
    Everything is synthesised in the browser: it proves timing, size and meaning, not material. */
 const Snd=(()=>{
  let ac=null,out=null,duck=null,nbuf=null,on=true;const log=[];
@@ -41,7 +41,11 @@ const Snd=(()=>{
   run(len){const c=ctx();if(!c)return;const t=c.currentTime,o=c.createOscillator(),lp=c.createBiquadFilter(),g=c.createGain(),lf=c.createOscillator(),lg=c.createGain();o.type='sawtooth';o.frequency.value=58;lp.type='lowpass';lp.frequency.value=340;
    lf.frequency.value=13;lg.gain.value=.05;lf.connect(lg);lg.connect(g.gain);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.2,t+.12);g.gain.setValueAtTime(.2,t+len-.1);g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
    o.connect(lp);lp.connect(g);g.connect(duck);o.start(t);lf.start(t);o.stop(t+len+.2);lf.stop(t+len+.2);noise({f:900,q:7,a:.1,d:len,p:.035})},
-  step(i){noise({f:1300+i*40,q:6,d:.035,p:.2});tone(300+i*14,{d:.045,p:.12,type:'triangle'})},
+  step(i){wood({f:760+((i*5)%9)*22,low:210+((i*5)%9)*7,p:.3,d:.035})},
+  arrive(){moment(.5);wood({f:420,low:120,p:.7,d:.08,moment:true});drum({p:.5,t:.01})},
+  punch(){noise({f:3100,q:4,d:.03,p:.22});tone(1900,{d:.025,p:.1,type:'square'});wood({f:900,low:260,p:.18,d:.03,t:.012})},
+  rip(){noise({f:3200,to:700,q:1.4,d:.26,p:.3,moment:true})},
+  burst(){noise({type:'lowpass',f:700,d:.3,p:.5,moment:true});tone(120,{to:50,d:.25,p:.5,moment:true})},
   clunk(){noise({f:700,q:2,d:.08,p:.4});tone(110,{to:70,d:.16,p:.4})},
   station(){E.clunk();bell(N.D5,{d:1.3,p:.2,t:.05});bell(N.Fs5,{d:1.3,p:.16,t:.2})},
   back(){noise({f:1400,to:500,q:5,d:.3,p:.14})},

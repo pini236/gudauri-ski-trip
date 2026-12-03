@@ -41,7 +41,7 @@
   {"id": "owl", "name": "אחרון ללכת לישון", "game": "both", "by": "latest_game_end", "line": "המשחק שנגמר הכי מאוחר"}
  ],
  "names": [
-  {"name": "תסביר", "why": "Says what to do in one word; how a table already asks for it ('בוא, תסביר'). Working name. Masculine imperative, as game names in Hebrew usually are."},
+  {"name": "תסביר", "why": "Fallback for the store name (the game is called אליאס in the screens; Pini, 3.12.2026; that name is a boxed game's mark and waits for the legal check). Says what to do in one word; how a table already asks for it ('בוא, תסביר'). Masculine imperative, as game names in Hebrew usually are."},
   {"name": "נו כבר", "why": "What the team shouts at the explainer; gender-neutral; two short words that are fun to say across a table; reads well on a tile with the clock."},
   {"name": "מה שמו", "why": "What everyone says when the word escapes them ('זה ה... מה שמו'); gender-neutral, dry, ours. Slightly less clear as an invitation to play."}
  ]
