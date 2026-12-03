@@ -196,6 +196,8 @@ struct LiveTripPassView: View {
             .background(TripCardPaper().fill(g.paper).shadow(color: shadow, radius: 11, y: 8))
             stub(t, isRet: isRet, front: front)
         }
+        // the falling stub is drawn over the card's own paper and shadow, and over the return ticket behind
+        .zIndex(front ? 1 : 0)
     }
 
     private func legTag(_ text: String) -> some View {
@@ -315,7 +317,7 @@ struct LiveTripPassView: View {
         .rotationEffect(.degrees(-Double(sx) * angle), anchor: sx > 0 ? .topTrailing : .topLeading)
         .offset(y: front ? drop : 0)
         .opacity(front ? alpha : 1)
-        .zIndex(tear > 0 ? 1 : 0)
+        .zIndex(1)
         .onTapGesture { if front { tearStub() } }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(front ? .isButton : [])
