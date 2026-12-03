@@ -22,6 +22,9 @@
 
 **Batch 2 (3.12, 13:15):** `claude/ios-batch1` head `8c31665` = batch 1 plus I-22 (`309bbcd`), I-23 (`071f5eb8`), I-24 (`45d4e188`), I-25 and I-26 (`f764511`), I-27 (`9deba70`), I-28 (`653c030f`), I-29 (`f684b09a`), I-30 (`5649505`), I-31 (`68edcc9`), I-32 (`7420e4bf`); every branch run was green, the head run starts on push. Simulator build and shots requested from DevOps. Not merged to `main`; nothing VERIFIED yet.
 
+
+**Design review of batch 2 (3.12, 14:23, reviewer, head `8c31665`, shots run 47113573216):** GO: I-13 season sheet, I-12 Now sheet, I-9 About, I-27, I-26, I-8 (code only; needs 2-3 mid-motion frames or a recording to judge the motion). NO-GO: I-15 (the top pill stays under the pass page; already fixed by I-34 on `claude/ios-pass-overlap`, `49baf4e7`). NOT SHOT, cannot judge: I-9 settings pane, I-28 (shots use the old non-embedded layout; trip-form-filled-he/en-night/ru are blank), I-20 (group-new-he is still the old form), I-32 (search page, L01, X02, X01, far sheet), I-24 (the dayrec harness hides the nav bar), I-23. Shell-route shots requested from the builders (branches `claude/ios-shots-*`). Reviewer note A1: account-he/en and account-guest-he are the old account design; asked the settings builder whether the Me sheet "כניסה" opens it (same family as I-9, I-20).
+
 ## Rows
 
 | id | date | Pini said (short) | meaning | type | blocks 1.2.0? | state | owner | evidence |
