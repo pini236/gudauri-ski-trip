@@ -203,7 +203,12 @@ struct ShellView: View {
             if !shell.menuOpen, !shell.food {
                 if !dayEndUp {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
-                          away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
+                          away: away, north: north, onHome: {
+                              Fx.shared.tick(0.3)
+                              // I-31: home from the Kobi side of a live moment goes straight back to the picture; turning the live model
+                              // home first and swapping 0.4 s later showed the live mountain for about a second
+                              if shell.temp == "kobi", swapper.kind == .live { shell.temp = nil } else { swapper.stage?.home() }
+                          },
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
                           kobiBack: swapper.kind == .picture && onKobi, onKobiBack: { Fx.shared.tick(0.3); swapper.stage?.backToFront() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
