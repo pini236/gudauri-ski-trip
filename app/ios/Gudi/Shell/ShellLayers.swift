@@ -38,7 +38,7 @@ struct ShellRunLayer: View {
             } else if shell.shelf || shell.flight.ms > 0 {
                 // A-121: the shelf's parts enter with the opening flight (`ShellFlight`), so the layer itself has no transition;
                 // after a close it stays until the flight is back (the clock reaches 0)
-                RunShelfView(data: data, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false },
+                RunShelfView(data: data, snowCm: shelfSnow, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false },
                              flightMs: shell.flight.ms)
                     .allowsHitTesting(shell.shelf)
                     .escapeAction { shell.shelf = false }
@@ -47,6 +47,13 @@ struct ShellRunLayer: View {
         .animation(.easeInOut(duration: 0.22), value: shell.run)
         .animation(.easeInOut(duration: 0.22), value: shell.shelf)
         .accessibilityElement(children: .contain)
+    }
+
+    /// I-22 (Android `shelfSnow`): the forecast's 24 h snow at each point's height, read at the run's top; nil without a usable forecast.
+    private var shelfSnow: ((String) -> Double?)? {
+        let pts = (weather?.usable?.points ?? []).compactMap { p in p.snow24.map { (Float(p.elevation), $0) } }
+        guard !pts.isEmpty else { return nil }
+        return { key in data.byKey[key].map { LensRules.snowAt(alt: Float($0.top), points: pts) } }
     }
 
     /// A run chosen in the shelf, the card's neighbours or the station: the card shows it and the stage plays its moment.

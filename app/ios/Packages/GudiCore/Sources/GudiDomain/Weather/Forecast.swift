@@ -10,7 +10,7 @@ public struct Forecast: Sendable {
         public let id: String
         public let elevation: Int
         public let lat: Double, lon: Double
-        let snow24: Double?
+        public let snow24: Double?
         let hours: [String]
         let h: [String: [Double?]]
         let days: [String]
