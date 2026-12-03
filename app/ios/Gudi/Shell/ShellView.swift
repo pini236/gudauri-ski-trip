@@ -484,7 +484,12 @@ struct ShellView: View {
                     shell.shelf = false; shell.station = nil; shell.run = key
                     // I-16: a tap on the live mountain flies to the run and marks it, like Android (the picture stage did it already)
                     if let live = swapper.stage as? LiveStageModel, live.chosen != key { live.choose(key) }
-                } else if shell.run != nil { shell.run = nil; shell.runFull = false }
+                } else {
+                    if shell.run != nil { shell.run = nil; shell.runFull = false }
+                    // I-30: a tap aside on the live mountain must also clear the stage's own choice, or the other runs stay dimmed
+                    // (the live model has no onChoose call inside choose(nil), so this does not loop)
+                    if let live = swapper.stage as? LiveStageModel, live.chosen != nil { live.choose(nil) }
+                }
             }
         }
     }
