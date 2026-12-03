@@ -11,7 +11,8 @@
 5. **Reconcile.** At the end of every day and before every build or store upload: (a) re-read Pini's messages of the period from the session transcript and check each one has a row (`N messages, M items, 0 missing`); (b) list `claude/ios-*` branches with commits not in `main` and match them to rows; (c) list every row not yet `VERIFIED`. Report the counts to Pini.
 6. **Builds carry ids.** Each simulator or TestFlight build is announced with the ids it contains, so Pini can verify exactly those.
 7. **A fix batch is one builder session per area** (Sonnet), with the design reviewer (`design/redesign/REVIEW.md`) on anything visual and the QA run of `ios.yml`. Nothing goes to Apple without Pini.
-8. Monday board "Gudauri 2027": one item for this ledger, updated once a day and at the end of each batch (CLAUDE.md rule 8); no copying of rows there.
+8. **Saving tokens (Pini, 3.12.2026; CLAUDE.md rule 12).** The intake session only records, routes, reconciles and reports. For every fix task decide, each time, whether a new session is cheaper than doing it here: a task that needs reading code, more than a few file edits, or a long CI loop gets its own session (Sonnet, effort medium or low, a brief of at most ten lines plus a handoff file), archived when it ends. Several small items in one area go to one session as a batch. Broad code searches go to an Explore agent. No research agents and no repeated design reviews without a real need. The intake session itself is replaced by a fresh one when it passes about 200K tokens or a compaction (the ledger carries everything over). Tell Pini in one short Hebrew line when a new session was opened for a task and why.
+9. Monday board "Gudauri 2027": one item for this ledger, updated once a day and at the end of each batch (CLAUDE.md rule 8); no copying of rows there.
 
 ## Rows
 
