@@ -27,7 +27,7 @@ struct ShellSheetContent: View {
     private var detents: Set<PresentationDetent> {
         switch sheet {
         case .season: [.fraction(0.45)]
-        case .gate, .lifts: [.medium, .large]
+        case .gate, .lifts, .weather: [.medium, .large]
         case .lift: [.medium]
         default: [.large]
         }
@@ -69,14 +69,21 @@ struct ShellSheetContent: View {
                          onHintsAgain: { shell.sheet = nil; ShellState.clearHints() })
         case .gate:
             GroupGate(onCreate: { shell.sheet = .newGroup }, onOpen: { shell.sheet = .invitation($0) })
-        case .lifts:
+        case .lifts, .weather:
             let board = LiftRules.board(model.runs?.lifts ?? [])
             let st = model.status
-            LiftsSheetView(lifts: board, status: st.report != nil ? st : nil, rise: { Int($0.rise ?? "") }, forMe: $forMe,
-                           onLift: { shell.sheet = .lift($0.name) },
-                           opening: openingRow,
-                           onOpening: { shell.sheet = .season })
-                .frame(maxHeight: .infinity, alignment: .top)
+            VStack(spacing: 0) {
+                NowHead(tab: sheet == .weather ? .weather : .lifts, onTab: { shell.sheet = $0 == .weather ? .weather : .lifts })
+                if sheet == .weather {
+                    WeatherTab(w: model.weather(date), status: st, trip: model.trip, lifts: board, onLift: { shell.sheet = .lift($0.name) })
+                } else {
+                    LiftsSheetView(lifts: board, status: st.report != nil ? st : nil, rise: { Int($0.rise ?? "") }, forMe: $forMe,
+                                   onLift: { shell.sheet = .lift($0.name) },
+                                   opening: openingRow,
+                                   onOpening: { shell.sheet = .season })
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
         case .lift(let name):
             if let l = (model.runs?.lifts ?? []).first(where: { $0.name == name }) {
                 let st = model.status

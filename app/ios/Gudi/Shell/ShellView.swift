@@ -97,7 +97,7 @@ struct ShellView: View {
                 if !shell.food {
                 HStack(alignment: .top, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
-                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { model.go(.map()) })
+                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
@@ -760,6 +760,7 @@ struct ShellView: View {
         case "season": shell.sheet = .season
         case "trip": shell.sheet = .trip
         case "lifts": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .lifts
+        case "weather": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .weather
         case "lift":
             for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }
             if let n = LiftRules.board(model.runs?.lifts ?? []).first?.name { shell.sheet = .lift(n) }

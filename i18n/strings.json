@@ -23569,7 +23569,7 @@
    "en": "The mountain now",
    "ru": "Гора сейчас",
    "ka": "მთა ახლა",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): כותרת הגיליון של הגלולה",
    "check": [
     "ru",
@@ -23641,7 +23641,7 @@
    "en": "New snow",
    "ru": "Новый снег",
    "ka": "ახალი თოვლი",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): מתחת למספר",
    "check": [
     "ru",
@@ -23653,7 +23653,7 @@
    "en": "{n} cm",
    "ru": "{n} см",
    "ka": "{n} სმ",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): המספר מעל הכיתוב",
    "check": [
     "ru",
@@ -23665,7 +23665,7 @@
    "en": "No snow",
    "ru": "Без снега",
    "ka": "თოვლის გარეშე",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): בכרטיס היום; קצר מ-weather.no_new_snow",
    "check": [
     "ru",
