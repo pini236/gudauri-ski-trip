@@ -26,7 +26,7 @@ Top events by users: status_view 38, run_open 23, weather_view 20, lift_open 15,
 
 ## Data quality
 - Pini and friends are probably a large share; the view excludes `is_internal` and pre-launch testers but I could not separate friends from strangers.
-- Web counts include pre-launch weeks (September data for web), and a US cluster that looks like crawlers or tests (11 + 8 users).
+- Manager check (3.12.2026): the headline counts reproduce (web 54, Android 29, iPhone 24 users; 1,094 + 890 + 687 = 2,671 events). The earliest web event in the view is 2.10.2026, so there is no September data (the line that said so was wrong). A US cluster looks like crawlers or tests (11 + 8 users).
 - About 57 en and 22 he users have no country: country is unreliable.
 - Never seen in the data: `story_view` once, `video_play` once, `app_download` twice; check the contract in `docs/GROWTH.md` for events that never arrive (not done here).
 - Android `first_open` column exists but I did not break out D1/D7: the sample is too small.
