@@ -4,7 +4,7 @@ Pini (3.12.2026): "maybe also another card design, with a casino vibe". This is 
 The first design ("ink on cloth and paper", `../DESIGN-LANGUAGE.md`) is untouched and stays the default. Design only; nothing under `site/`, `app/` or `server/` changed. Waiting for Pini.
 
 - **Playable test copy:** https://claude.ai/artifact/7LgocFNe7icVT5s8grcXmY (private). It opens in the new style so it is seen first; the switch `סגנון קלפים` is on the first screen and in the pause sheet. Source `../prototype-casino/`, built by `python3 design/games-yaniv/casino/tools/build_proto.py`.
-- **Stills:** `stills/` (25), one sheet to glance at in `previews/card-room.jpg`.
+- **Stills:** https://claude.ai/artifact/XdXVp5ztJ6vUFeuBMgW4RK (private; the page is `board.html`, captions in Hebrew for Pini). Files `stills/` (25), one sheet to glance at in `previews/card-room.jpg`.
 - **The deck as files:** `faces/` (54 faces and `back.svg`, vector, no font needed), `faces/four/` (diamonds and clubs in the four-colour option).
 - **Motion and sound:** `MOTION.md`, `SOUND.md` (only what differs from `../MOTION.md` and `../SOUND.md`; haptics do not change).
 
