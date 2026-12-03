@@ -237,7 +237,7 @@ struct ShellView: View {
         .sheet(isPresented: $shell.menuOpen) {
             MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
                       onAccount: { shell.menuOpen = false; shell.sheet = .me },
-                      onSettings: { shell.menuOpen = false; model.go(.about) },
+                      onSettings: { shell.menuOpen = false; shell.sheet = .settings },
                       onLang: { langSheet = true },
                       onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
                       onFood: { shell.menuOpen = false; shell.food = true })

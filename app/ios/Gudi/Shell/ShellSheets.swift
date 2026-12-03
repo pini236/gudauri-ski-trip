@@ -55,10 +55,13 @@ struct ShellSheetContent: View {
         case .me:
             MeView(onBack: { shell.sheet = nil },
                    onOpenGroup: { shell.sheet = .group($0) },
-                   onSettings: { shell.sheet = nil; model.go(.about) },
+                   onSettings: { shell.sheet = .settings },
                    onLanguage: onLang,
                    onAbout: { shell.sheet = nil; model.go(.about) },
                    onSignedOut: { shell.sheet = nil })
+        case .settings:
+            SettingsPane(onBack: { shell.sheet = nil }, onLanguage: onLang,
+                         onHintsAgain: { shell.sheet = nil; ShellState.clearHints() })
         case .gate:
             GroupGate(onCreate: { shell.sheet = nil; model.go(.groups(.new)) }, onOpen: { shell.sheet = .invitation($0) })
         case .lifts:

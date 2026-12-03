@@ -59,7 +59,7 @@ extension Notification.Name { static let hintsAgain = Notification.Name("gudi.hi
 /// The sheets the shell opens from its buttons and tiles (I3 session 3): ski pass, the pre-season sheet, the trip pass, "me", the group
 /// (its page, or the gate with no group), an invitation and the invite page.
 enum ShellSheet: Hashable, Identifiable {
-    case skipass, season, trip, me, gate, lifts
+    case skipass, season, trip, me, gate, lifts, settings
     case lift(String)
     case group(String)
     case invite(String)
@@ -70,6 +70,7 @@ enum ShellSheet: Hashable, Identifiable {
         case .season: "season"
         case .trip: "trip"
         case .me: "me"
+        case .settings: "settings"
         case .gate: "gate"
         case .lifts: "lifts"
         case .lift(let n): "lift:" + n
