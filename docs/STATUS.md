@@ -67,7 +67,7 @@ Before any of them: **the Android bug fixes Pini reported** (run card frames and
 - [ ] 25. **(Pini, 2.12.2026; after the iPhone upload and his Monday tasks)** A separate "My groups" screen (today the group tile opens "Me" when there is more than one group); canvas first. Details: `docs/ROADMAP.md`, small items.
 - [ ] 26. **(Pini, 2.12.2026; after the iPhone upload, with P.28)** Meetup creation: product and UX thinking so that it is easy to find and clear, above all for a guest (a hook to sign in). Details: `docs/ROADMAP.md`, small items.
 - [ ] 27. **(Pini, 2.12.2026, a correction)** Run videos play inside the app (both apps), no hand-off to YouTube. Architect review first, then a canvas board, then builders. Details: `docs/ROADMAP.md`, small items.
-- [ ] 28. **(Pini, 2.12.2026)** The share preview of `/app` (image, title, description) in the new design, highlighting only what is special, little text. Candidates in `docs/ROADMAP.md`, small items; canvas first, Pini approves, then implement (`site/app.html`, new `site/og-app.jpg`).
+- [x] 28. **(Pini, 2.12.2026; done and checked by Pini in WhatsApp, 3.12.2026)** The share preview of `/app` (image, title, description) in the new design, highlighting only what is special, little text. Candidates in `docs/ROADMAP.md`, small items; canvas first, Pini approves, then implement (`site/app.html`, new `site/og-app.jpg`).
 
 ## Decisions (index)
 
@@ -304,6 +304,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **Pini checked the `/app` share preview in WhatsApp: fine.** The share preview work (image, description, title) is closed; ordered item 28 done. Nothing else open on it.
 - 2.12.2026: **Share preview title says app (Pini):** Hebrew title of `/app` `Gudi: אפליקציית הסקי של גודאורי` and the line under the name; Hebrew only, `i18n/strings.json` (`applink.title`, `applink.sub`), `site/app.html`, the og:title test. Branch `claude/share-title-app` (24 checks green on `08e8f408`), merged to `main` as `b955decb` (`[skip ci]`); live since manual deployment `dpl_2gCiUQ1PpT4Fae6Kj9AhGyTJjr2t`, tags checked. Pini tests with `/app?s=w5`.
 - 2.12.2026: **Share preview description: Pini's own trimmed wording is live** (230 characters; a comma added after `רכבלים` and the hyphen in `תלת-ממד`). 13 checks green on `fb9f9b3f`, then manual production deployment `dpl_mkzPEPvXbYKShWP2TFYC4bj9ifQm`, live tags checked. Pini tests with `/app?s=w4`; if WhatsApp still cuts it, drop `פרטי מסלולים,`.
 - 2.12.2026: **Share preview description trimmed and live** (Pini's phone showed six lines and cut `ויש אפילו ...`, 8 characters over): 247 to 227 characters, structure and ending kept (`site/app.html`, 3 tags). All 8 branch-run checks green on `d7e219fe`, then manual production deployment `dpl_2ae4PouyMMCd5p5j1dv5iMbmSiBz`; live tags checked. Pini shares `/app?s=w2` (WhatsApp caches by URL).
