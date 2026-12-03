@@ -110,6 +110,9 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     /// The explaining sheet was dismissed without going on: back to idle, nothing is asked or recorded.
     func cancelAsk() { if state == .asking { state = .idle } }
 
+    /// Closes the explaining or blocked sheet without recording.
+    func dismissState() { if !recording { state = .idle } }
+
     /// After the explaining sheet: the system's question.
     func ask() { pendingStart = true; lm.requestWhenInUseAuthorization() }
 

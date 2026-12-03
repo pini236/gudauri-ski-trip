@@ -63,6 +63,7 @@ struct ShellView: View {
     @State private var heroNight = false
     private let heroPictures = StagePictures()
     @Environment(\.openURL) private var openURL
+    @Environment(\.ski) private var ski
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
@@ -213,7 +214,7 @@ struct ShellView: View {
                 }
                 if !runLayerUp {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton, runsView: runsButton)
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -271,6 +272,19 @@ struct ShellView: View {
         }
         .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).escapeAction { where_?.asking = false }.presentationDetents([.medium])
+        }
+        .sheet(isPresented: Binding(get: { recordStateSheet }, set: { if !$0 { model.dayRecorder?.dismissState() } })) {
+            Group {
+                if model.dayRecorder?.state == .asking {
+                    PermissionSheet { model.dayRecorder?.ask() }
+                } else {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(model.dayRecorder?.state == .approximate ? S.appRecErrPrecise : S.appRecErrPerm).font(ski.type.text(16))
+                        Button(S.appRecSettings) { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }
+                    }.padding(24)
+                }
+            }
+            .environment(\.ski, ski).environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
         }
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
@@ -467,8 +481,19 @@ struct ShellView: View {
         Task { await ReminderPermission.ask(); GroupService.shared.remindersChanged() }
     }
 
+    /// The dock's record: finish when a day records, otherwise start it here (Android's `record`); the permission and blocked states are sheets below.
+    private func recordTap() {
+        guard let rec = model.dayRecorder else { return }
+        if rec.recording { shell.finishSheet = true; return }
+        rec.start()
+    }
+
+    private var recordStateSheet: Bool {
+        switch model.dayRecorder?.state { case .asking?, .denied?, .approximate?: true; default: false }
+    }
+
     private var recordButton: AnyView? {
-        AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { model.go(.record) })
+        AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { recordTap() })
     }
 
     /// The dock's runs button with the hero-picture window (A-118 to A-120).
