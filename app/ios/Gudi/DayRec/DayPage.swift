@@ -17,7 +17,7 @@ struct SpeedRing: View {
 
     var body: some View {
         let night = scheme == .dark
-        let ramp: [UInt32] = night ? [0x5B46A8, 0x8A6BE6, 0xB99CFF, 0xF3A6F0, 0xFFF2FA] : [0xCFC2F4, 0xA98BEE, 0x8A5FE0, 0x6A3DC8, 0x4B22A0]
+        let ramp = night ? DayPaint.night : DayPaint.day
         let f = Self.fill(kmh)
         let col = Color(rgb: ramp[min(4, Int(f * 5))])
         let track = night ? Color.white.opacity(0.16) : Color.white.opacity(0.55)
