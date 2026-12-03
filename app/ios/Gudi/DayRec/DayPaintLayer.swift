@@ -20,7 +20,9 @@ final class LivePaint {
         let segs = await DayEngine.shared.final(e, dir: DayRecorder.folder)?.segments ?? []
         let built: (DayPaint.Day, (Float, Float))? = await Task.detached {
             guard let j = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
+            // only what is inside the height model is painted: a point outside would land on its rim (Android's bug B2)
             let pts = j.points.map { DayPaint.Pt(t: $0.t, x: Float(Geo.x($0.lon)), y: Float(Geo.y($0.lat)), kmh: $0.spd.map { $0 * 3.6 }) }
+                .filter { DayRec.IdleWatch.inside(Double($0.x), Double($0.y)) }
             guard let end = pts.last else { return nil }
             var s = segs.map { DayPaint.Seg(type: $0.type, t0: $0.t0, t1: $0.t1) }
             let tail = segs.last?.t1 ?? pts[0].t
