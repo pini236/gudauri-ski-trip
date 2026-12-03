@@ -68,7 +68,15 @@ struct ShellView: View {
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View { stageEffects(sheetsAndAsks(layers)) }
+    var body: some View {
+        stageEffects(sheetsAndAsks(layers))
+            // Android's search page: until the first location the day shows only the pulse (the day's clock starts at the first fix)
+            .overlay {
+                if let rec = model.dayRecorder, case .recording(let since, _) = rec.state, rec.last == nil {
+                    SearchPage(began: since) { rec.stop() }
+                }
+            }
+    }
 
     private var layers: some View {
         ZStack {
