@@ -54,6 +54,9 @@ public struct Forecast: Sendable {
 
     public func point(_ id: String) -> Point? { points.first { $0.id == id } }
 
+    /// The days a point's daily values cover, as ISO dates.
+    public func dayDates(_ id: String) -> [String] { point(id)?.days ?? [] }
+
     /// The hour that has begun ("2027-01-12T11:25" reads "2027-01-12T11:00").
     static func hourKey(_ at: String) -> String { String(at.prefix(13)) }
 
