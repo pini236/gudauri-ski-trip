@@ -1,0 +1,769 @@
+<title>מוק משחקים, סבב 2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&family=Noto+Sans+Georgian:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow column, three tabs, each a phone-sized playable sketch with notes under it (same shell as the round 1 mock). */
+:root{
+  --bg:#f3f6fa; --fg:#13202f; --muted:#546578; --card:#ffffff; --line:#d7dfe9;
+  --accent:#1c63c9; --accent-fg:#ffffff; --chip:#e6ecf3;
+  --display:Karantina,'IBM Plex Sans Hebrew',sans-serif;
+  --text:'IBM Plex Sans Hebrew',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --geo:'Noto Sans Georgian','IBM Plex Sans Hebrew',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e151e; --fg:#e7edf4; --muted:#97a8ba; --card:#16202c; --line:#283648;
+    --accent:#7ab6ff; --accent-fg:#071320; --chip:#1d2937; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e151e; --fg:#e7edf4; --muted:#97a8ba; --card:#16202c; --line:#283648;
+  --accent:#7ab6ff; --accent-fg:#071320; --chip:#1d2937; color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  background:var(--bg); color:var(--fg); margin:0;
+  font:400 16px/1.55 var(--text);
+  padding-block:20px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:460px;margin-inline:auto}
+h1{font:700 44px/1 var(--display);margin:0 0 8px;letter-spacing:.01em}
+.lede{color:var(--muted);margin:0 0 18px;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.snd{min-height:44px;min-width:44px;padding:0 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;font:500 14px var(--text);cursor:pointer;flex:none}
+.tabs{display:flex;gap:8px;margin:0 0 18px}
+.tab{flex:1;min-width:0;min-height:52px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;font:600 16px/1.2 var(--text);cursor:pointer;padding:6px 6px}
+.tab small{display:block;font-weight:400;font-size:12px;opacity:.8;margin-top:2px}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.idea{margin:0 0 14px;font-size:17px}
+.hint{margin:0 0 10px;font-weight:600;font-size:15px}
+ul.notes{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+ul.notes li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:8px;color:var(--muted);font-size:15px}
+details li b{color:var(--fg)}
+button:focus-visible,.phone:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---- phone frame (art inside uses fixed colours on purpose) ---- */
+.phone{position:relative;width:min(100%,390px);margin:0 auto;aspect-ratio:390/700;border-radius:30px;overflow:hidden;container-type:inline-size;background:#0b1530;box-shadow:0 0 0 6px #0b121d,0 16px 40px rgba(0,0,0,.28);user-select:none;-webkit-user-select:none;direction:ltr}
+.phone *{-webkit-tap-highlight-color:transparent}
+.btn{min-height:48px;padding:0 7cqw;border:0;border-radius:3.4cqw;background:#fff;color:#0d1b2e;font:600 4.4cqw/1 var(--text);cursor:pointer}
+
+/* ---- 1. flake ---- */
+#m1{touch-action:pan-y;cursor:ew-resize}
+#m1 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hud{position:absolute;left:0;right:0;top:0;padding:4cqw 4cqw 0;display:flex;justify-content:space-between;gap:2cqw;pointer-events:none;direction:rtl}
+.pill{background:rgba(6,12,30,.62);color:#fff;border-radius:3cqw;padding:1.4cqw 3.2cqw;font:500 3.5cqw/1.3 var(--text);white-space:nowrap}
+.pill b{font-weight:600}
+.pill.ok{background:#1f8a56}
+.start{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4cqw;background:rgba(6,12,30,.35)}
+.res{position:absolute;left:4cqw;right:4cqw;bottom:4cqw;background:rgba(6,12,30,.82);color:#fff;border-radius:5cqw;padding:4.5cqw 5cqw 5cqw;direction:rtl;text-align:center;display:grid;gap:1.6cqw;justify-items:center}
+.res .nm{font:700 11cqw/1 var(--display);letter-spacing:.01em}
+.res .ft{font:400 3.9cqw/1.4 var(--text);opacity:.92}
+.res .mm{font:500 3.5cqw/1.3 var(--text);opacity:.75;margin-bottom:1.6cqw}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:999px;padding:5px 11px;font-size:13px}
+.legend i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.coll{margin:16px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.coll li{display:grid;justify-items:center;gap:4px;text-align:center;font-size:11.5px;line-height:1.2;color:var(--muted)}
+.coll .th{width:100%;aspect-ratio:1;border-radius:50%;background:#0d1424;border:1px dashed #44536b;display:block;overflow:hidden}
+.coll .th img{width:100%;height:100%;display:block}
+.coll li.got{color:var(--fg);font-weight:600}
+.coll li.got .th{border:2px solid var(--accent)}
+.coll li.want .th{border:2px solid #e2a53a}
+.collh{margin:18px 0 0;font-weight:600;font-size:15px}
+
+/* ---- 2. signs ---- */
+.sg{position:absolute;inset:0;background:linear-gradient(#b9d0ea,#e9f1f9 46%,#ffffff 60%);display:flex;flex-direction:column;align-items:center;padding:4cqw 4cqw 3.4cqw;gap:2.4cqw}
+.sg .place{direction:rtl;align-self:stretch;display:flex;justify-content:space-between;align-items:center;font:500 3.6cqw/1.2 var(--text);color:#22344b}
+.sg .place b{background:rgba(255,255,255,.75);border-radius:3cqw;padding:1.2cqw 3cqw;font-weight:600}
+.board{position:relative;width:100%;background:#173a73;border-radius:3cqw;box-shadow:0 0 0 .9cqw #fff,0 0 0 1.3cqw #173a73,0 3cqw 6cqw rgba(20,40,80,.28);padding:3.4cqw 3cqw 3.6cqw;display:grid;justify-items:center;gap:2cqw;margin-top:1.4cqw}
+.board::after{content:"";position:absolute;left:50%;top:100%;width:2.6cqw;height:5cqw;margin-left:-1.3cqw;background:#5d6b7d;z-index:-1}
+.board .pic{font-size:11cqw;line-height:1;background:#fff;border-radius:2.4cqw;width:17cqw;height:17cqw;display:grid;place-items:center}
+.word{display:flex;justify-content:center;gap:1cqw;direction:ltr;width:100%}
+.lt{display:grid;justify-items:center;gap:1.2cqw;width:min(11.5cqw,calc(84cqw / var(--n)));flex:none}
+.lt .ge{font:700 calc(min(11.5cqw,84cqw / var(--n)) * .86)/1.15 var(--geo);color:#fff}
+.lt .sl{width:100%;min-height:44px;border:0;border-radius:1.8cqw;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.5);color:#fff;font:600 calc(min(11.5cqw,84cqw / var(--n)) * .46)/1 var(--text);cursor:pointer;padding:0}
+.lt .sl.next{box-shadow:inset 0 0 0 .7cqw #ffd45e}
+.lt .sl.lock{background:#fff;color:#173a73;box-shadow:none;cursor:default}
+.lt .sl.new{background:#ffd45e;color:#1b2b45;box-shadow:none}
+.lt .sl.bad{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-1.2cqw)}75%{transform:translateX(1.2cqw)}}
+.bank{display:flex;flex-wrap:wrap;justify-content:center;gap:2.4cqw;direction:rtl;margin-top:5cqw;min-height:15cqw}
+.tile{min-width:15cqw;min-height:48px;padding:0 3cqw;border:0;border-radius:2.6cqw;background:#fff;color:#12233c;font:600 6cqw/1 var(--text);cursor:pointer;box-shadow:0 .8cqw 0 #c3d1e3}
+.tile:disabled{opacity:.25;cursor:default}
+.opts{display:grid;gap:2.4cqw;width:100%;margin-top:5cqw;direction:rtl}
+.opts .tile{font-size:5cqw;width:100%}
+.opts .tile.right{background:#1f8a56;color:#fff;box-shadow:none;opacity:1}
+.opts .tile.wrong{background:#c8463c;color:#fff;box-shadow:none;opacity:1}
+.rev{direction:rtl;text-align:center;display:grid;gap:1.4cqw;justify-items:center;margin-top:3.4cqw;color:#12233c}
+.rev .rd{font:700 12cqw/1 var(--display)}
+.rev .mn{font:600 4.4cqw/1.3 var(--text)}
+.rev .fc{font:400 3.7cqw/1.4 var(--text);color:#3b4d66;max-width:80cqw}
+.rev .btn{background:#173a73;color:#fff;margin-top:1.6cqw}
+.alpha{margin-top:auto;width:100%;display:grid;gap:1.6cqw}
+.alpha .cnt{direction:rtl;font:600 3.6cqw/1.2 var(--text);color:#22344b;text-align:center}
+.alpha .grid{display:grid;grid-template-columns:repeat(11,1fr);gap:1cqw;direction:ltr}
+.alpha .c{aspect-ratio:1/1.25;border-radius:1.4cqw;background:#e3ebf5;display:grid;place-items:center;align-content:center;gap:.2cqw;color:#9aabc0}
+.alpha .c b{font:700 4.3cqw/1 var(--geo)}
+.alpha .c i{font:600 2.5cqw/1 var(--text);font-style:normal;min-height:2.5cqw}
+.alpha .c.on{background:#173a73;color:#fff}
+.alpha .c.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.35);background:#ffd45e;color:#1b2b45}}
+
+/* ---- 3. road ---- */
+.rdw{position:absolute;inset:0;background:radial-gradient(120cqw 90cqw at 72% 16%,#4a3413 0,#1c1a22 38%,#0a0f1c 74%);color:#f2ead9;direction:rtl;display:flex;flex-direction:column;padding:4.5cqw 5cqw 5cqw;gap:3.4cqw}
+.rdw::before{content:"";position:absolute;left:66%;top:9%;width:12cqw;height:12cqw;border-radius:50%;background:radial-gradient(#ffe3a1,#f0a93a 45%,rgba(240,169,58,0) 70%);pointer-events:none}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw;position:relative}
+.meter{background:rgba(255,255,255,.08);border-radius:2.4cqw;padding:1.6cqw 1cqw;text-align:center;font:400 3cqw/1.2 var(--text);color:#cfc4ae}
+.meter b{display:block;font:700 6.4cqw/1 var(--display);color:#fff;letter-spacing:.02em}
+.meter.dn b{color:#ff8f7a}
+.meter.up b{color:#9fe0a8}
+.rdw .st{font:500 3.4cqw/1.2 var(--text);color:#d9b56a;margin-top:6cqw;position:relative}
+.rdw h2{font:700 13cqw/.95 var(--display);margin:0;letter-spacing:.01em;position:relative}
+.rdw .tx{font:400 4.3cqw/1.5 var(--text);margin:0;position:relative}
+.ch{display:grid;gap:2.6cqw;margin-top:auto}
+.ch button{min-height:56px;border:0;border-radius:3cqw;background:#f2ead9;color:#1a1820;font:600 4.3cqw/1.25 var(--text);cursor:pointer;padding:2.4cqw 4cqw;text-align:right;display:flex;justify-content:space-between;align-items:center;gap:3cqw}
+.ch button small{font:500 3.3cqw/1.2 var(--text);color:#6b5a3a;white-space:nowrap}
+.aft{display:grid;gap:3cqw;margin-top:auto}
+.aft .out{font:500 4.3cqw/1.5 var(--text);margin:0}
+.aft .src{margin:0;border-right:.8cqw solid #d9b56a;padding:1cqw 3.4cqw 1cqw 0;font:400 3.7cqw/1.5 var(--text);color:#e2d6bd}
+.aft .src b{display:block;font:600 3.1cqw/1.2 var(--text);color:#d9b56a;margin-bottom:1cqw}
+.aft .btn{background:#d9b56a;color:#1a1820;justify-self:start}
+@media (prefers-reduced-motion: reduce){.lt .sl.bad,.alpha .c.pop{animation:none}}
+</style>
+
+<div class="wrap" dir="rtl" lang="he">
+  <div class="top">
+    <div>
+      <h1>משחקים: מוק לסבב 2</h1>
+      <p class="lede">שלושה רעיונות מהסבב השני, בגרסה קטנה שאפשר לנסות. זו סקיצה גסה להבנת הרעיון, לא העיצוב.</p>
+    </div>
+    <button class="snd" id="snd" type="button" aria-pressed="true">צליל: פועל</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="t1" aria-selected="true" aria-controls="p1" type="button">אין שניים זהים<small>פתית שלג</small></button>
+    <button class="tab" role="tab" id="t2" aria-selected="false" aria-controls="p2" type="button">מה כתוב שם<small>שלטים בגאורגית</small></button>
+    <button class="tab" role="tab" id="t3" aria-selected="false" aria-controls="p3" type="button">הדרך, 1837<small>חמישה קלפים</small></button>
+  </div>
+
+  <!-- ============ 1. No Two Alike ============ -->
+  <section id="p1" role="tabpanel" aria-labelledby="t1">
+    <p class="idea">אתם פתית שלג שנופל אל גודאורי. האוויר שעוברים בו קובע איך הפתית גדל. כך זה גם בטבע.</p>
+    <p class="hint">גוררים ימינה ושמאלה, או מקישים בצד שרוצים.</p>
+
+    <div class="phone" id="m1" tabindex="0" aria-label="משחק הפתית. חצים ימינה ושמאלה מזיזים את הפתית.">
+      <canvas></canvas>
+      <div class="hud">
+        <div class="pill ord">ההזמנה: <b></b></div>
+        <div class="pill alt"><b>5,200</b> מ׳</div>
+      </div>
+      <div class="start"><button class="btn" type="button">להפיל פתית</button></div>
+      <div class="res" hidden>
+        <div class="nm"></div>
+        <div class="ft"></div>
+        <div class="mm"></div>
+        <button class="btn" type="button">עוד פתית</button>
+      </div>
+    </div>
+
+    <ul class="legend" aria-label="סוגי האוויר">
+      <li style="--c:#4fd3e8"><i></i>‎-15° לח: ענפים</li>
+      <li style="--c:#789fff"><i></i>‎-15° יבש: זרועות חלקות</li>
+      <li style="--c:#ffc878"><i></i>‎-2°: לוחות</li>
+      <li style="--c:#96e18c"><i></i>‎-5°: מחט</li>
+      <li style="--c:#e6ecf5"><i></i>ערפל: כפור</li>
+    </ul>
+
+    <p class="collh">האוסף שלכם</p>
+    <ul class="coll" id="coll"></ul>
+
+    <ul class="notes">
+      <li>הכללים אמיתיים: הטמפרטורה קובעת אם הקרח גדל ללוח או לאורך, והלחות מוסיפה ענפים. שש הזרועות זהות כי הן עברו יחד באותו אוויר.</li>
+      <li>במשחק האמיתי הענן של היום זהה לכולם, ואפשר לבנות אותו מהתחזית האמיתית מעל גודאורי. במוק העננים אקראיים.</li>
+      <li>כל פתית הוא תמונה שרק לכם יש. שולחים אותה לקבוצה, ומשווים מי מילא את ההזמנה של היום.</li>
+      <li>במוק הפתית שטוח ומצויר בקווים פשוטים, ויש עשרה סוגים. במשחק יהיו יותר סוגים, רוח והתנגשויות.</li>
+    </ul>
+  </section>
+
+  <!-- ============ 2. What Does It Say ============ -->
+  <section id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+    <p class="idea">השלטים בגאורגיה כתובים באלפבית אחר. מילה שמנחשים נותנת אותיות, והאותיות פותחות את השלט הבא.</p>
+    <p class="hint">מקישים על צליל כדי לשים אותו במקום המסומן.</p>
+
+    <div class="phone" id="m2">
+      <div class="sg">
+        <div class="place"><b class="pl"></b><span class="num"></span></div>
+        <div class="board">
+          <div class="pic" aria-hidden="true"></div>
+          <div class="word"></div>
+        </div>
+        <div class="bank"></div>
+        <div class="opts" hidden></div>
+        <div class="rev" hidden>
+          <div class="rd"></div>
+          <div class="mn"></div>
+          <div class="fc"></div>
+          <button class="btn" type="button">לשלט הבא</button>
+        </div>
+        <div class="alpha">
+          <div class="cnt"></div>
+          <div class="grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <ul class="notes">
+      <li>לא משננים אותיות. מסיקים אותן ממילים שאפשר לנחש, כמו מונית, בנק ומסעדה, ואז קוראים לבד מילה שלא ראיתם.</li>
+      <li>במוק יש 11 שלטים ו־19 אותיות מתוך 33. במשחק: כ־40 שלטים בתחנה, בכפר, בתפריט, בדרך ובשדה התעופה, עד שקוראים תפריט שלם.</li>
+      <li>השלטים הם של ההר עצמו: שמות הרכבלים והמסלולים. עד הטיסה אפשר לקרוא את התפריט במסעדה בגודאורי.</li>
+      <li>הצלילים בעברית כאן הם קירוב שלי. דובר גאורגית צריך לבדוק כל מילה, ובמשחק קול אמיתי אומר כל מילה שנפתרה.</li>
+    </ul>
+  </section>
+
+  <!-- ============ 3. The Road, 1837 ============ -->
+  <section id="p3" role="tabpanel" aria-labelledby="t3" hidden>
+    <p class="idea">הדרך משדה התעופה לגודאורי היא הדרך הצבאית הגאורגית. ב־10.1 תיסעו בה שעתיים בחושך. ב־1837 חצו אותה בכרכרה, בשלג, במשך ימים.</p>
+    <p class="hint">בכל קלף בוחרים אחת משתי דרכים. לכל בחירה יש מחיר.</p>
+
+    <div class="phone" id="m3">
+      <div class="rdw">
+        <div class="meters">
+          <div class="meter" data-k="horses"><b>5</b>סוסים</div>
+          <div class="meter" data-k="warm"><b>4</b>חום</div>
+          <div class="meter" data-k="rub"><b>15</b>רובל</div>
+          <div class="meter" data-k="days"><b>1</b>יום</div>
+        </div>
+        <div class="st"></div>
+        <h2></h2>
+        <p class="tx"></p>
+        <div class="ch"></div>
+        <div class="aft" hidden>
+          <p class="out"></p>
+          <p class="src"><b>מהספר</b><span></span></p>
+          <button class="btn" type="button">ממשיכים</button>
+        </div>
+      </div>
+    </div>
+
+    <ul class="notes">
+      <li>חמשת הקלפים הולכים אחרי הפרק הראשון של "גיבור דורנו" של לרמונטוב, שעבר בדרך ב־1837. השורות המסומנות "מהספר" נבדקו מול המקור.</li>
+      <li>במשחק המלא: כ־12 תחנות מטביליסי עד ולדיקווקז, כ־100 קלפים, מזג אוויר ואירועים שמתחלפים. חצייה אחת אורכת שש עד שמונה דקות, ורוב הניסיונות הראשונים נכשלים לפני המעבר.</li>
+      <li>חצייה אחת בשבוע זהה לכולם, כך שיש על מה לדבר בקבוצה. בנסיעה האמיתית האפליקציה יכולה להראות באיזו תחנה עוברים עכשיו.</li>
+      <li>זה הרעיון עם הכי הרבה כתיבה, והוא צריך ציורים שאנחנו לא יודעים לצייר בקוד. במוק אין ציורים בכלל.</li>
+    </ul>
+  </section>
+
+  <details>
+    <summary>שלושת הרעיונות האחרים מהשישה, בשורה</summary>
+    <ul>
+      <li><b>תמאדה:</b> משחק לארוחת הערב של הקבוצה. הטלפון מונח על השולחן ומחלק את הברכה הבאה, אחד מרים כוסית, וכולם עונים "גאומרג׳וס" ומתופפים על השולחן. הטלפון מודד את התיפוף.</li>
+      <li><b>מה יהיה מחר:</b> כל ערב שלוש שאלות על מחר בגודאורי: כמה שלג ירד, כמה רוח תהיה ברכס, כמה קר יהיה בבוקר. למחרת ההר האמיתי עונה.</li>
+      <li><b>מותחים כבל:</b> מציבים עמודים על המדרון האמיתי ומותחים כבל של רכבל. בסוף רואים איך בנו את הרכבל האמיתי.</li>
+      <li>במסמך המחקר יש עוד 27 רעיונות, בשורה או שתיים כל אחד.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- sound (starts only after a tap) ---------- */
+var soundOn=true, AC=null;
+function ac(){
+  if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ AC=null; } }
+  if(AC && AC.state==='suspended'){ try{AC.resume();}catch(e){} }
+  return AC;
+}
+function tone(f,d,type,v,at){
+  if(!soundOn) return; var c=ac(); if(!c) return;
+  d=d||.15; v=v||.07; at=at||0;
+  try{
+    var o=c.createOscillator(), g=c.createGain(), t=c.currentTime+at;
+    o.type=type||'sine'; o.frequency.value=f;
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t+d+.03);
+  }catch(e){}
+}
+var sndBtn=$('#snd');
+sndBtn.addEventListener('click',function(){
+  soundOn=!soundOn; sndBtn.setAttribute('aria-pressed',String(soundOn)); sndBtn.textContent=soundOn?'צליל: פועל':'צליל: כבוי'; if(soundOn) ac();
+});
+
+/* ================= 1. No Two Alike ================= */
+var Flake=(function(){
+  var root=$('#m1'), cv=$('canvas',root), ctx=cv.getContext('2d'),
+      startEl=$('.start',root), resEl=$('.res',root), altEl=$('.alt b',root), ordEl=$('.ord',root), ordB=$('.ord b',root), coll=$('#coll');
+  var W=390,H=700,FY=250,SPEED=64,ROWS=10,GAP=190,FIRST=220,PH=130,PW=112,LX=[65,195,325];
+  var END=FIRST+(ROWS-1)*GAP+PH/2+90, T=END/SPEED, TOP=5200, GROUND=3276;
+  var K={
+    D:{t:'-15°',drops:3,c:'79,211,232'},
+    S:{t:'-15°',drops:1,c:'120,159,255'},
+    P:{t:'-2°', drops:1,c:'255,200,120'},
+    N:{t:'-5°', drops:2,c:'150,225,140'},
+    R:{t:'-3°', drops:0,c:'230,236,245'}
+  };
+  var NOTE={D:[784,880,988,1175],S:[587,659,740],P:[392,440,494],N:[523,1047],R:[196,220]};
+  var TYPES=[
+    ['star','כוכב פשוט','אוויר קר ויבש: שש זרועות בלי ענפים.'],
+    ['dendrite','כוכב מסועף','ב־‎-15° ובאוויר לח הזרועות מצמיחות ענפים.'],
+    ['fern','שרך','כמעט כל הדרך ב־‎-15° לח. הפתית הגדול מכולם.'],
+    ['plate','לוח משושה','קרוב לאפס הקרח גדל לרוחב ולא לאורך.'],
+    ['endplates','כוכב עם לוחות בקצוות','גדל בקור, וסיים את הדרך באוויר חם יותר.'],
+    ['plateext','לוח עם שלוחות','התחיל כלוח, ואז נכנס לאוויר קר ולח.'],
+    ['needle','מחט','ב־‎-5° הקרח גדל לאורך.'],
+    ['rimed','פתית מכופר','עבר בערפל, וטיפות קפאו עליו.'],
+    ['graupel','גראופל','קפאו עליו כל כך הרבה טיפות שכבר לא רואים את הצורה.'],
+    ['irregular','פתית לא סדיר','כך נראים רוב הפתיתים בטבע.']
+  ];
+  var TY={}; TYPES.forEach(function(t){ TY[t[0]]={name:t[1],fact:t[2]}; });
+  var ORDER=['endplates','fern','plateext','needle','rimed','plate','dendrite'];
+  var st=null, raf=0, running=false, last=0, round=0, specks=[], dpr=1;
+
+  TYPES.forEach(function(t){
+    var li=document.createElement('li'); li.dataset.k=t[0];
+    li.innerHTML='<span class="th"></span><span>'+t[1]+'</span>'; coll.appendChild(li);
+  });
+  for(var i=0;i<46;i++) specks.push({x:Math.random()*W,y:Math.random()*H,r:.6+Math.random()*1.4,v:.35+Math.random()*.7});
+
+  function newCrystal(){ return {L:5,core:4,segs:[],ev:[],rime:[],nextB:9,tm:{D:0,S:0,P:0,N:0,R:0},seq:[]}; }
+  function newRound(){
+    var rows=[],i,pool=['D','D','S','P','P','N','R'];
+    for(i=0;i<ROWS;i++){
+      var pick=[];
+      while(pick.length<3){ var k=pool[Math.floor(Math.random()*pool.length)]; if(pick.indexOf(k)<0) pick.push(k); }
+      rows.push(pick);
+    }
+    if(rows[0].indexOf('D')<0) rows[0][1]='D';
+    if(rows[ROWS-1].indexOf('P')<0) rows[ROWS-1][Math.floor(Math.random()*3)]='P';
+    if(rows[1].indexOf('P')<0 && rows[0].indexOf('P')<0) rows[1][0]='P';
+    st={t:0,x:195,tx:195,rows:rows,C:newCrystal(),phase:'ready',rot:0,beat:0,land:0,target:ORDER[round%ORDER.length],reg:null,done:false};
+    ordB.textContent=TY[st.target].name; ordEl.classList.remove('ok');
+    $$('li',coll).forEach(function(li){ li.classList.toggle('want',li.dataset.k===st.target && !li.classList.contains('got')); });
+    resEl.hidden=true; altEl.textContent=TOP.toLocaleString('en-US');
+  }
+
+  function regimeAt(){
+    var d=st.t*SPEED;
+    for(var i=0;i<ROWS;i++){
+      var cy=FY+FIRST+i*GAP-d;
+      if(Math.abs(cy-FY)<PH/2){
+        for(var j=0;j<3;j++) if(Math.abs(st.x-LX[j])<PW/2) return st.rows[i][j];
+      }
+    }
+    return null;
+  }
+  function seg(C,from,to,w){
+    var s=C.segs[C.segs.length-1];
+    if(s && s.w===w && Math.abs(s.r1-from)<.01) s.r1=to; else C.segs.push({r0:from,r1:to,w:w});
+  }
+  function grow(C,reg,dt){
+    var L0=C.L,i,e;
+    if(reg){ C.tm[reg]+=dt; if(C.seq[C.seq.length-1]!==reg) C.seq.push(reg); }
+    if(reg==='D'){
+      C.L+=5.5*dt; seg(C,L0,C.L,2.2);
+      while(C.L>=C.nextB){ C.ev.push({k:'b',r:C.nextB,len:0,pl:0}); C.nextB+=6; }
+      for(i=0;i<C.ev.length;i++){ e=C.ev[i]; if(e.k==='b'){ var cap=.5*(C.L-e.r)+4; if(e.len<cap) e.len+=3.4*dt*(1-e.len/cap); } }
+    } else if(reg==='S'){
+      C.L+=4*dt; seg(C,L0,C.L,4.2); C.nextB=Math.max(C.nextB,C.L+4);
+    } else if(reg==='P'){
+      e=C.ev[C.ev.length-1];
+      if(!(e && e.k==='p' && e.open)){ for(i=0;i<C.ev.length;i++) C.ev[i].open=false; e={k:'p',r:C.L,s:0,open:true}; C.ev.push(e); }
+      e.s+=4.6*dt; C.L=e.r+e.s*.92; C.core+=2*dt; C.nextB=Math.max(C.nextB,C.L+4);
+      for(i=0;i<C.ev.length;i++){ var b=C.ev[i]; if(b.k==='b' && b.len>3 && b.pl<5) b.pl+=1.7*dt; }
+    } else if(reg==='N'){
+      C.L+=6*dt; seg(C,L0,C.L,1); C.nextB=Math.max(C.nextB,C.L+4);
+    } else if(reg==='R'){
+      C.L+=1*dt; seg(C,L0,C.L,2.2);
+      var n=Math.random()<16*dt?1:0; if(Math.random()<16*dt-1) n++;
+      while(n-->0){
+        var a=Math.floor(Math.random()*6)*Math.PI/3, r=Math.random()*C.L, o=(Math.random()-.5)*2*(3+r*.35);
+        C.rime.push({x:r*Math.cos(a)-o*Math.sin(a),y:r*Math.sin(a)+o*Math.cos(a),r:1.1+Math.random()*1.3});
+      }
+    } else {
+      C.L+=.4*dt; seg(C,L0,C.L,1.6);
+    }
+    if(reg!=='P'){ e=C.ev[C.ev.length-1]; if(e && e.k==='p') e.open=false; }
+  }
+  function classify(C){
+    var tm=C.tm, tot=tm.D+tm.S+tm.P+tm.N+tm.R||1, f={D:tm.D/tot,S:tm.S/tot,P:tm.P/tot,N:tm.N/tot};
+    var seq=C.seq.filter(function(k){return k!=='R';}), first=seq[0], lastK=seq[seq.length-1], n=C.rime.length;
+    if(n>=58) return 'graupel';
+    if(n>=22) return 'rimed';
+    if(f.N>=.5) return 'needle';
+    if(f.P>=.6 && f.D<.15) return 'plate';
+    if(lastK==='P' && f.D+f.S>=.3) return 'endplates';
+    if(first==='P' && f.D>=.3) return 'plateext';
+    if(f.D>=.6) return 'fern';
+    if(f.D>=.25) return 'dendrite';
+    if(f.S>=.4) return 'star';
+    return 'irregular';
+  }
+
+  /* ---- drawing ---- */
+  function hex(c,x,y,r){ c.beginPath(); for(var k=0;k<6;k++){ var a=k*Math.PI/3, px=x+r*Math.cos(a), py=y+r*Math.sin(a); if(k) c.lineTo(px,py); else c.moveTo(px,py); } c.closePath(); }
+  function ln(c,x0,y0,x1,y1){ c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1,y1); c.stroke(); }
+  function drawCrystal(c,C,cx,cy,sc,rot,glow){
+    var a,i,e,s;
+    c.save(); c.translate(cx,cy); c.rotate(rot); c.scale(sc,sc);
+    c.lineCap='round'; c.lineJoin='round';
+    c.strokeStyle='rgba(238,247,255,.97)'; c.fillStyle='rgba(180,214,255,.30)';
+    if(glow){ c.shadowColor='rgba(130,195,255,.95)'; c.shadowBlur=9; }
+    for(a=0;a<6;a++){
+      c.save(); c.rotate(a*Math.PI/3);
+      for(i=0;i<C.segs.length;i++){ s=C.segs[i]; c.lineWidth=s.w; ln(c,s.r0,0,s.r1,0); }
+      for(i=0;i<C.ev.length;i++){
+        e=C.ev[i];
+        if(e.k==='p'){
+          if(e.s<.5) continue;
+          hex(c,e.r,0,e.s); c.fill(); c.lineWidth=1.1; c.stroke();
+          c.lineWidth=.5; ln(c,e.r-e.s,0,e.r+e.s,0); ln(c,e.r-e.s*.5,-e.s*.866,e.r+e.s*.5,e.s*.866); ln(c,e.r-e.s*.5,e.s*.866,e.r+e.s*.5,-e.s*.866);
+        } else if(e.len>.4){
+          for(s=-1;s<=1;s+=2){
+            var ex=e.r+e.len*.5, ey=s*e.len*.866;
+            c.lineWidth=1.5; ln(c,e.r,0,ex,ey);
+            if(e.len>8){
+              var fr=[.48,.76];
+              for(var q=0;q<2;q++){
+                var bx=e.r+e.len*.5*fr[q], by=s*e.len*.866*fr[q], tl=e.len*.34*(1-fr[q]*.55);
+                c.lineWidth=1.1; ln(c,bx,by,bx+tl,by); ln(c,bx,by,bx-tl*.5,by+s*tl*.866);
+              }
+            }
+            if(e.pl>.6){ hex(c,ex,ey,e.pl); c.fill(); c.lineWidth=.9; c.stroke(); }
+          }
+        }
+      }
+      c.restore();
+    }
+    hex(c,0,0,C.core); c.fill(); c.lineWidth=1.2; c.stroke();
+    c.shadowBlur=0; c.fillStyle='rgba(255,255,255,.93)';
+    for(i=0;i<C.rime.length;i++){ e=C.rime[i]; c.beginPath(); c.arc(e.x,e.y,e.r,0,6.2832); c.fill(); }
+    c.restore();
+  }
+  function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function icon(c,k,x,y){
+    var a,i;
+    c.save(); c.translate(x,y); c.strokeStyle='rgba(255,255,255,.92)'; c.fillStyle='rgba(255,255,255,.92)'; c.lineCap='round'; c.lineWidth=1.8;
+    if(k==='D'||k==='S'){
+      for(a=0;a<6;a++){ c.save(); c.rotate(a*Math.PI/3); ln(c,0,0,17,0);
+        if(k==='D'){ c.lineWidth=1.4; ln(c,7,0,10.5,-6); ln(c,7,0,10.5,6); ln(c,12,0,14.5,-4.3); ln(c,12,0,14.5,4.3); c.lineWidth=1.8; }
+        c.restore(); }
+    } else if(k==='P'){ hex(c,0,0,15); c.fillStyle='rgba(255,255,255,.22)'; c.fill(); c.stroke(); hex(c,0,0,6); c.stroke(); }
+    else if(k==='N'){ c.lineWidth=2.4; ln(c,0,-17,0,17); c.lineWidth=1.2; ln(c,-6,-9,-6,9); ln(c,6,-9,6,9); }
+    else { for(i=0;i<9;i++){ c.beginPath(); c.arc(Math.cos(i*2.4)*(4+i*1.3),Math.sin(i*2.4)*(4+i*1.3),1.8+(i%3)*.6,0,6.2832); c.fill(); } }
+    c.restore();
+  }
+  function drop(c,x,y){ c.beginPath(); c.moveTo(x,y-5); c.quadraticCurveTo(x+4.4,y+1,x,y+4); c.quadraticCurveTo(x-4.4,y+1,x,y-5); c.fill(); }
+  function draw(){
+    var c=ctx, d=st.t*SPEED, i,j,g;
+    c.setTransform(dpr*cv.width/(W*dpr),0,0,dpr*cv.height/(H*dpr),0,0);
+    g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#081128'); g.addColorStop(1,'#20387a'); c.fillStyle=g; c.fillRect(0,0,W,H);
+    c.fillStyle='rgba(255,255,255,.55)';
+    for(i=0;i<specks.length;i++){ var s=specks[i]; c.globalAlpha=.25+s.v*.5; c.beginPath(); c.arc(s.x,s.y,s.r,0,6.2832); c.fill(); }
+    c.globalAlpha=1;
+    /* air pockets */
+    var fade=st.phase==='land'?Math.max(0,1-st.land*2):1;
+    if(fade>0) for(i=0;i<ROWS;i++){
+      var cy=FY+FIRST+i*GAP-d; if(cy<-PH||cy>H+PH) continue;
+      for(j=0;j<3;j++){
+        var k=st.rows[i][j], kk=K[k], x=LX[j]-PW/2, y=cy-PH/2, inside=st.reg===k && Math.abs(cy-FY)<PH/2 && Math.abs(st.x-LX[j])<PW/2;
+        c.globalAlpha=fade;
+        g=c.createRadialGradient(LX[j],cy,6,LX[j],cy,PW*.75); g.addColorStop(0,'rgba('+kk.c+','+(inside?.5:.3)+')'); g.addColorStop(1,'rgba('+kk.c+',.07)');
+        rr(c,x,y,PW,PH,26); c.fillStyle=g; c.fill(); c.lineWidth=inside?2.4:1.2; c.strokeStyle='rgba('+kk.c+','+(inside?.95:.5)+')'; c.stroke();
+        icon(c,k,LX[j],cy+6);
+        c.fillStyle='rgba(255,255,255,.95)'; c.font='600 15px "IBM Plex Sans Hebrew",system-ui,sans-serif'; c.textAlign='left'; c.textBaseline='middle';
+        c.fillText(kk.t,x+12,y+18);
+        c.fillStyle='rgba(170,215,255,.95)'; for(var q=0;q<kk.drops;q++) drop(c,x+PW-14-q*11,y+18);
+      }
+    }
+    c.globalAlpha=1;
+    /* the mountain rising at the end */
+    var gy=FY+70+(END-d);
+    if(gy<H+40){
+      c.fillStyle='#dfe9f6'; c.beginPath(); c.moveTo(0,H); c.lineTo(0,gy+90); c.lineTo(70,gy+40); c.lineTo(135,gy+62); c.lineTo(205,gy); c.lineTo(262,gy+48); c.lineTo(322,gy+30); c.lineTo(390,gy+84); c.lineTo(390,H); c.closePath(); c.fill();
+      c.fillStyle='rgba(120,150,200,.45)'; c.beginPath(); c.moveTo(205,gy); c.lineTo(262,gy+48); c.lineTo(322,gy+30); c.lineTo(390,gy+84); c.lineTo(390,H); c.lineTo(250,H); c.closePath(); c.fill();
+    }
+    /* the crystal */
+    var C=st.C, sc=1, x0=st.x, y0=FY;
+    if(st.phase==='land'){
+      var p=Math.min(1,st.land/0.9), ez=p*p*(3-2*p), fit=Math.min(2.6,118/Math.max(24,C.L));
+      c.fillStyle='rgba(8,13,26,'+(.92*ez)+')'; c.beginPath(); c.arc(195,270,170*ez,0,6.2832); c.fill();
+      x0=st.x+(195-st.x)*ez; y0=FY+(270-FY)*ez; sc=1+(fit-1)*ez;
+    }
+    drawCrystal(c,C,x0,y0,sc,st.rot,true);
+  }
+  function resize(){
+    var r=root.getBoundingClientRect(); dpr=Math.min(2.5,window.devicePixelRatio||1);
+    cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr));
+    if(st) draw();
+  }
+  function thumb(C){
+    var o=document.createElement('canvas'); o.width=o.height=132; var c=o.getContext('2d');
+    c.fillStyle='#0d1424'; c.fillRect(0,0,132,132);
+    drawCrystal(c,C,66,66,Math.min(2.2,54/Math.max(22,C.L)),.26,false);
+    try{ return o.toDataURL('image/png'); }catch(e){ return ''; }
+  }
+  function finish(){
+    var k=classify(st.C), ty=TY[k], hit=k===st.target;
+    $('.nm',resEl).textContent=ty.name; $('.ft',resEl).textContent=ty.fact;
+    $('.mm',resEl).textContent=(hit?'מילאתם את ההזמנה. ':'')+'אורך זרוע '+(st.C.L*.03).toFixed(1)+' מ״מ';
+    resEl.hidden=false; if(hit){ ordEl.classList.add('ok'); round++; }
+    var li=$('li[data-k="'+k+'"]',coll), src=thumb(st.C);
+    if(li){ li.classList.add('got'); li.classList.remove('want'); if(src) $('.th',li).innerHTML='<img alt="" src="'+src+'">'; }
+    tone(523,.5,'sine',.06); tone(659,.5,'sine',.05,.08); tone(784,.7,'sine',.05,.16); if(hit) tone(1047,.9,'sine',.05,.3);
+  }
+  function frame(now){
+    if(!running) return;
+    var dt=Math.min(.05,(now-last)/1000||0); last=now;
+    for(var i=0;i<specks.length;i++){ var s=specks[i]; s.y-=SPEED*s.v*dt*(st.phase==='fall'?1:.12); if(s.y<-4){ s.y=H+4; s.x=Math.random()*W; } }
+    st.rot+=dt*.22;
+    if(st.phase==='fall'){
+      st.t+=dt; st.x+=(st.tx-st.x)*Math.min(1,dt*7);
+      st.reg=regimeAt(); grow(st.C,st.reg,dt);
+      st.beat-=dt;
+      if(st.reg && st.beat<=0){ var n=NOTE[st.reg]; tone(n[Math.floor(Math.random()*n.length)],.28,st.reg==='R'?'triangle':'sine',.035); st.beat=.3; }
+      altEl.textContent=Math.round(TOP-(TOP-GROUND)*Math.min(1,st.t/T)).toLocaleString('en-US');
+      if(st.t>=T){ st.phase='land'; st.land=0; st.reg=null; }
+    } else if(st.phase==='land'){
+      st.land+=dt; if(st.land>1 && !st.done){ st.done=true; finish(); }
+    }
+    draw(); raf=requestAnimationFrame(frame);
+  }
+  function go(){ if(st.phase==='ready'){ st.phase='fall'; startEl.hidden=true; ac(); } }
+  function setX(e){ var r=root.getBoundingClientRect(); st.tx=Math.max(34,Math.min(W-34,(e.clientX-r.left)/r.width*W)); }
+  root.addEventListener('pointerdown',function(e){ if(st && st.phase==='fall') setX(e); });
+  root.addEventListener('pointermove',function(e){ if(st && st.phase==='fall' && (e.pointerType==='mouse' || e.pressure>0 || e.buttons)) setX(e); });
+  root.addEventListener('keydown',function(e){
+    if(!st) return;
+    if(e.key==='ArrowLeft'){ st.tx=Math.max(34,st.tx-130); e.preventDefault(); }
+    if(e.key==='ArrowRight'){ st.tx=Math.min(W-34,st.tx+130); e.preventDefault(); }
+    if((e.key===' '||e.key==='Enter') && st.phase==='ready' && e.target===root){ go(); e.preventDefault(); }
+  });
+  $('button',startEl).addEventListener('click',function(e){ e.stopPropagation(); go(); });
+  $('button',resEl).addEventListener('click',function(e){ e.stopPropagation(); newRound(); st.phase='fall'; ac(); });
+  window.addEventListener('resize',resize);
+  return {
+    start:function(){ if(!st || st.done) { newRound(); startEl.hidden=false; } resize(); running=true; last=performance.now(); cancelAnimationFrame(raf); raf=requestAnimationFrame(frame); },
+    stop:function(){ running=false; cancelAnimationFrame(raf); raf=0; },
+    _s:function(){ return st; }, _classify:classify, _grow:grow, _new:newCrystal
+  };
+})();
+
+/* ================= 2. What Does It Say ================= */
+var Signs=(function(){
+  var root=$('#m2'), plEl=$('.pl',root), numEl=$('.num',root), picEl=$('.pic',root), wordEl=$('.word',root),
+      bankEl=$('.bank',root), optsEl=$('.opts',root), revEl=$('.rev',root), gridEl=$('.alpha .grid',root), cntEl=$('.alpha .cnt',root);
+  var ABC='ა ბ გ დ ე ვ ზ თ ი კ ლ მ ნ ო პ ჟ რ ს ტ უ ფ ქ ღ ყ შ ჩ ც ძ წ ჭ ხ ჯ ჰ'.split(' ');
+  var SND={'გ':'ג','უ':'אוּ','დ':'ד','ა':'אָ','რ':'ר','ი':'אִי','ბ':'בּ','ო':'אוֹ','ნ':'נ','კ':'ק','ხ':'ח','ლ':'ל','ტ':'ט','ქ':'כּ','ს':'ס','თ':'ת','ღ':'ע׳','ვ':'ו','ე':'אֶ'};
+  var SIGNS=[
+    {w:'გუდაური',pl:'התחנה התחתונה',pic:'🚠',rd:'גוּדָאוּרִי',mn:'גודאורי',fc:'זה השלט של התחנה שאתם עומדים בה. שש אותיות כבר שלכם.',decoys:[]},
+    {w:'ბარი',pl:'ברחוב של הכפר',pic:'🍸',rd:'בָּארִי',mn:'בר',fc:'בגאורגית שמות עצם נגמרים ב"אִי". בר הוא בארי, ומונית היא טקסי.',decoys:['מ','ס']},
+    {w:'რადიო',pl:'בחלון של חנות',pic:'📻',rd:'רָדִיוֹ',mn:'רדיו',fc:'אין בגאורגית אותיות גדולות וקטנות. לכל אות יש צורה אחת.',decoys:['אֶ','נ']},
+    {w:'ბანკი',pl:'ליד הכספומט',pic:'🏧',rd:'בַּנְקִי',mn:'בנק',fc:'',decoys:['ל','מ']},
+    {w:'ხინკალი',pl:'על חלון של מסעדה',pic:'🥟',rd:'חִינְקָלִי',mn:'חינקלי',fc:'אוכלים ביד ומחזיקים בקשר שלמעלה. את הקשר משאירים בצלחת, וכך סופרים כמה אכלתם.',decoys:['ס','ט']},
+    {w:'ტაქსი',pl:'על גג של מכונית',pic:'🚕',rd:'טַקְסִי',mn:'מונית',fc:'בגאורגית יש שני סוגים של ק ושני סוגים של ט. לכל אחד אות משלו.',decoys:['מ','פּ']},
+    {w:'თბილისი',pl:'שלט בכביש',pic:'🛣️',rd:'תְּבִּילִיסִי',mn:'טביליסי',fc:'',decoys:['מ','פּ']},
+    {w:'ღვინო',pl:'על בקבוק',pic:'🍷',rd:'גְוִינוֹ',mn:'יין',fc:'האות הראשונה נשמעת כמו ר׳ גרונית. בגאורגיה מכינים יין כבר כ־8,000 שנה.',decoys:['ז','מ']},
+    {w:'რესტორანი',pl:'שלט בלי תמונה',pic:'?',rd:'רֶסְטוֹרָנִי',mn:'מסעדה',fc:'עכשיו יש לכם 19 אותיות מתוך 33.',decoys:['ה','מ']},
+    {w:'სალათი',pl:'בתפריט. קוראים לבד',pic:'?',rd:'סָלָתִי',mn:'סלט',read:['סלט','מלח','סליחה'],ans:0,fc:'קראתם מילה שלא ראיתם אף פעם.'},
+    {w:'ტუალეტი',pl:'בתחנה העליונה. קוראים לבד',pic:'?',rd:'טוּאָלֶטִי',mn:'שירותים',read:['טלוויזיה','שירותים','כרטיס'],ans:1,fc:'את זה כבר תמצאו לבד בגודאורי.'}
+  ];
+  var idx=0, known={}, fill={}, cur=null, solved=false;
+
+  ABC.forEach(function(ch){ var d=document.createElement('div'); d.className='c'; d.dataset.ch=ch; d.innerHTML='<b>'+ch+'</b><i></i>'; gridEl.appendChild(d); });
+  function paintAlpha(fresh){
+    var n=0;
+    $$('.c',gridEl).forEach(function(d){
+      var ch=d.dataset.ch, on=!!known[ch]; if(on) n++;
+      d.classList.toggle('on',on); $('i',d).textContent=on?SND[ch]:'';
+      if(fresh && fresh.indexOf(ch)>=0){ d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); }
+    });
+    cntEl.textContent=n+' מתוך 33 אותיות';
+  }
+  function letters(){ return cur.w.split(''); }
+  function unknown(){ var u=[]; letters().forEach(function(ch){ if(!known[ch] && u.indexOf(ch)<0) u.push(ch); }); return u; }
+  function nextEmpty(){ var u=unknown(); for(var i=0;i<u.length;i++) if(!fill[u[i]]) return u[i]; return null; }
+  function paintWord(showAll){
+    var ne=solved?null:nextEmpty();
+    $$('.lt',wordEl).forEach(function(col){
+      var ch=col.dataset.ch, b=$('.sl',col);
+      b.className='sl';
+      if(cur.read && !showAll){ b.textContent=''; b.style.visibility='hidden'; return; }
+      b.style.visibility='';
+      if(known[ch] && !cur.fresh[ch]){ b.textContent=SND[ch]; b.classList.add('lock'); }
+      else if(known[ch]){ b.textContent=SND[ch]; b.classList.add('new'); }
+      else if(fill[ch]){ b.textContent=fill[ch]; }
+      else { b.textContent=''; if(ch===ne) b.classList.add('next'); }
+    });
+  }
+  function load(){
+    cur=SIGNS[idx]; cur.fresh={}; fill={}; solved=false;
+    plEl.textContent=cur.pl; numEl.textContent='שלט '+(idx+1)+' מתוך '+SIGNS.length; picEl.textContent=cur.pic;
+    wordEl.style.setProperty('--n',String(Math.max(5,cur.w.length)));
+    wordEl.innerHTML=''; wordEl.setAttribute('lang','ka');
+    letters().forEach(function(ch){
+      var col=document.createElement('div'); col.className='lt'; col.dataset.ch=ch;
+      col.innerHTML='<span class="ge">'+ch+'</span><button class="sl" type="button" aria-label="צליל האות"></button>';
+      wordEl.appendChild(col);
+    });
+    revEl.hidden=true; bankEl.innerHTML=''; optsEl.innerHTML='';
+    if(cur.read){
+      bankEl.hidden=true; optsEl.hidden=false;
+      cur.read.forEach(function(txt,i){
+        var b=document.createElement('button'); b.type='button'; b.className='tile'; b.textContent=txt;
+        b.addEventListener('click',function(){ answer(i,b); }); optsEl.appendChild(b);
+      });
+    } else {
+      bankEl.hidden=false; optsEl.hidden=true;
+      var tiles=unknown().map(function(ch){ return SND[ch]; }).concat(cur.decoys);
+      tiles.sort(function(){ return Math.random()-.5; });
+      tiles.forEach(function(sn){
+        var b=document.createElement('button'); b.type='button'; b.className='tile'; b.textContent=sn; b.dataset.s=sn;
+        b.addEventListener('click',function(){ place(sn,b); }); bankEl.appendChild(b);
+      });
+    }
+    paintWord(false); paintAlpha();
+  }
+  function place(sn,btn){
+    if(solved) return; var ch=nextEmpty(); if(!ch) return; ac();
+    fill[ch]=sn; btn.disabled=true; tone(520,.08,'triangle',.05); paintWord(false);
+    if(nextEmpty()===null) check();
+  }
+  function check(){
+    var u=unknown(), bad=u.filter(function(ch){ return fill[ch]!==SND[ch]; });
+    if(!bad.length){ win(u); return; }
+    tone(180,.22,'sawtooth',.04);
+    bad.forEach(function(ch){
+      $$('.lt',wordEl).forEach(function(col){ if(col.dataset.ch===ch) $('.sl',col).classList.add('bad'); });
+      var sn=fill[ch]; $$('.tile',bankEl).some(function(t){ if(t.dataset.s===sn && t.disabled){ t.disabled=false; return true; } return false; });
+    });
+    setTimeout(function(){ bad.forEach(function(ch){ delete fill[ch]; }); if(!solved) paintWord(false); },330);
+  }
+  function win(u){
+    solved=true; u.forEach(function(ch){ known[ch]=true; cur.fresh[ch]=true; });
+    paintWord(true); paintAlpha(u); reveal();
+    tone(659,.14,'sine',.07); tone(880,.16,'sine',.07,.1); tone(1175,.3,'sine',.06,.2);
+  }
+  function answer(i,btn){
+    if(solved) return; ac();
+    if(i===cur.ans){ solved=true; btn.classList.add('right'); $$('.tile',optsEl).forEach(function(t){ t.disabled=true; }); paintWord(true); reveal(); tone(659,.14,'sine',.07); tone(988,.3,'sine',.07,.1); }
+    else { btn.classList.add('wrong'); btn.disabled=true; tone(180,.22,'sawtooth',.04); }
+  }
+  function reveal(){
+    $('.rd',revEl).textContent=cur.rd; $('.mn',revEl).textContent=cur.mn; $('.fc',revEl).textContent=cur.fc;
+    $('.btn',revEl).textContent=idx===SIGNS.length-1?'מהתחלה':'לשלט הבא';
+    bankEl.hidden=true; optsEl.hidden=true; revEl.hidden=false;
+  }
+  wordEl.addEventListener('click',function(e){
+    var b=e.target.closest('.sl'); if(!b || solved || cur.read) return;
+    var ch=b.parentNode.dataset.ch; if(known[ch] || !fill[ch]) return;
+    var sn=fill[ch]; delete fill[ch];
+    $$('.tile',bankEl).some(function(t){ if(t.dataset.s===sn && t.disabled){ t.disabled=false; return true; } return false; });
+    paintWord(false);
+  });
+  $('.btn',revEl).addEventListener('click',function(){
+    if(idx===SIGNS.length-1){ idx=0; known={}; } else idx++;
+    load();
+  });
+  load();
+  return { start:function(){}, stop:function(){}, _s:function(){ return {idx:idx,known:known,fill:fill,cur:cur,SND:SND,SIGNS:SIGNS}; } };
+})();
+
+/* ================= 3. The Road, 1837 ================= */
+var Road=(function(){
+  var root=$('#m3'), stEl=$('.st',root), hEl=$('h2',root), txEl=$('.tx',root), chEl=$('.ch',root), aftEl=$('.aft',root),
+      outEl=$('.out',root), srcEl=$('.src',root), srcTx=$('.src span',root), nextBtn=$('.aft .btn',root);
+  var CARDS=[
+    {h:'עמק קוישאור',tx:'ערב. השמש יורדת מאחורי הרכס המושלג, ומעליכם ההר שצריך לעלות. הסוסים עייפים, והדרך קפואה.',
+     a:{t:'לשכור שוורים לעלייה',c:'6 רובל',e:{rub:-6},o:'השוורים מושכים לאט, אבל מושכים. הסוסים עולים מאחור בלי משא.'},
+     b:{t:'לעלות עם הסוסים',c:'הסוסים יתעייפו',e:{horses:-2},o:'מגיעים למעלה אחרי חצות. שני סוסים צולעים.'},
+     src:'המספר של לרמונטוב שוכר שישה שוורים וכמה אוסטים כדי למשוך את העגלה במעלה ההר הזה.'},
+    {h:'התחנה שלמעלה',tx:'בתחנה אין חדר לנוסעים. ליד הדרך יש בקתה, ועשן יוצא מהפתח שלה.',
+     a:{t:'לישון בבקתה',c:'יום, 2 רובל',e:{days:1,rub:-2,warm:1},o:'האש במרכז הבקתה, והעשן יוצא דרך חור בגג. חם, והעיניים צורבות.'},
+     b:{t:'להמשיך בלילה',c:'קר, והסוסים עייפים',e:{horses:-1,warm:-1},o:'נוסעים בחושך. לפנות בוקר כבר לא מרגישים את האצבעות.'},
+     src:'אצל לרמונטוב אין בתחנה חדר לנוסעים, והם מעבירים את הלילה בבקתה מלאת עשן.'},
+    {h:'הר גוּד',tx:'בוקר. הדרך מתפתלת במעלה ההר שגודאורי נקראת על שמו. העגלון מסתכל על השלג שתלוי מעל הדרך.',
+     a:{t:'לחכות שיתקרר',c:'יום, קר',e:{days:1,warm:-1},o:'מחכים עד הערב. שום דבר לא נופל, אבל יום הלך.'},
+     b:{t:'לעבור מהר ובשקט',c:'הסוסים יתעייפו',e:{horses:-1},o:'עוברים בלי לדבר. מאחוריכם משהו מתגלגל למטה, רחוק.'},
+     src:'העגלון האוסטי, כששואלים אותו אם היו כאן מפולות: "לא, אדוני. אבל הרבה מאיימות ליפול."'},
+    {h:'הר הצלב',tx:'סופת שלג. לא רואים את הסוס הראשון. עד תחנת קובי נשארה ירידה אחת, ובצד הדרך יש שתי בקתות.',
+     a:{t:'לפנות לבקתות',c:'יום, 3 רובל',e:{days:1,rub:-3,warm:1},o:'מחכים לסופה ליד האש. מישהו מתחיל לספר סיפור.'},
+     b:{t:'להמשיך לקובי',c:'קר מאוד, והסוסים עייפים',e:{horses:-2,warm:-2},o:'שעתיים רק כדי להקיף את ההר. הרוח לא מפסיקה.'},
+     src:'בראש המעבר עומד צלב אבן. לפי הכתובת שעליו הוא הוצב ב־1824, בפקודת הגנרל ירמולוב.'}
+  ];
+  var S, i, shown;
+  function meters(delta){
+    $$('.meter',root).forEach(function(m){
+      var k=m.dataset.k; $('b',m).textContent=S[k]; m.classList.remove('up','dn');
+      if(delta && delta[k]) m.classList.add(k==='days'||delta[k]<0?'dn':'up');
+    });
+  }
+  function reset(){ S={horses:5,warm:4,rub:15,days:1}; i=0; card(); }
+  function card(){
+    var c=CARDS[i]; shown=false;
+    stEl.textContent='קלף '+(i+1)+' מתוך 5'; hEl.textContent=c.h; txEl.textContent=c.tx; txEl.hidden=false;
+    chEl.innerHTML=''; chEl.hidden=false; aftEl.hidden=true; meters();
+    ['a','b'].forEach(function(k){
+      var o=c[k], b=document.createElement('button'); b.type='button';
+      var s=document.createElement('span'); s.textContent=o.t; var sm=document.createElement('small'); sm.textContent=o.c;
+      b.appendChild(s); b.appendChild(sm);
+      b.disabled=(o.e.rub && S.rub+o.e.rub<0);
+      b.addEventListener('click',function(){ choose(o,c); }); chEl.appendChild(b);
+    });
+  }
+  function choose(o,c){
+    if(shown) return; shown=true; ac();
+    for(var k in o.e) S[k]=Math.max(0,S[k]+o.e[k]);
+    meters(o.e); tone(220,.35,'triangle',.05); tone(330,.3,'sine',.04,.12);
+    chEl.hidden=true; txEl.hidden=true; aftEl.hidden=false; srcEl.hidden=false;
+    outEl.textContent=o.o; srcTx.textContent=c.src; nextBtn.textContent='ממשיכים';
+  }
+  function end(){
+    var dead=S.horses<=0||S.warm<=0;
+    stEl.textContent=dead?'נשארתם על ההר':'היום ה־'+S.days; hEl.textContent=dead?'לא הגעתם':'קובי';
+    txEl.hidden=false; chEl.hidden=true; aftEl.hidden=false; meters();
+    if(dead){
+      txEl.textContent=S.horses<=0?'הסוסים לא קמים. מחכים בשלג עד שיעבור מישהו עם שוורים.':'קר מדי בשביל להמשיך. חוזרים לבקתה האחרונה ומחכים לאביב.';
+      outEl.textContent='רוב החציות הראשונות נגמרות כך. מי שמשלם ומחכה מגיע.'; srcEl.hidden=true;
+      tone(147,.8,'sawtooth',.04);
+    } else {
+      txEl.textContent='הגעתם לתחנת קובי אחרי '+S.days+' ימים, עם '+S.horses+' סוסים ו־'+S.rub+' רובל. ב־10.1 תעברו את אותו קטע בעשרים דקות.';
+      outEl.textContent=S.rub>=4?'יש לכם כסף לארוחה חמה.':'לא נשאר כסף לארוחה.'; srcEl.hidden=false;
+      srcTx.textContent='נוסע מהמאה ה־19 כתב על תחנת קובי: המחירים גבוהים, ואת התנור כמעט לא מדליקים.';
+      tone(392,.4,'sine',.06); tone(494,.4,'sine',.05,.12); tone(587,.7,'sine',.05,.24);
+    }
+    nextBtn.textContent='חצייה חדשה'; i=-1;
+  }
+  nextBtn.addEventListener('click',function(){
+    if(i===-1){ reset(); return; }
+    if(S.horses<=0||S.warm<=0||i===CARDS.length-1){ end(); return; }
+    i++; card();
+  });
+  reset();
+  return { start:function(){}, stop:function(){}, _s:function(){ return {S:S,i:i}; } };
+})();
+
+/* ---------- tabs ---------- */
+var tabs=[ {t:$('#t1'),p:$('#p1'),g:Flake,h:'flake'}, {t:$('#t2'),p:$('#p2'),g:Signs,h:'signs'}, {t:$('#t3'),p:$('#p3'),g:Road,h:'road'} ];
+var active=0;
+function show(i){
+  active=i;
+  tabs.forEach(function(x,j){ var on=i===j; x.t.setAttribute('aria-selected',String(on)); x.p.hidden=!on; if(!on) x.g.stop(); });
+  tabs[i].g.start();
+  try{ history.replaceState(null,'','#'+tabs[i].h); }catch(e){}
+}
+tabs.forEach(function(x,i){ x.t.addEventListener('click',function(){ show(i); }); });
+document.addEventListener('visibilitychange',function(){ if(document.hidden) Flake.stop(); else if(active===0) Flake.start(); });
+window.__mock={Flake:Flake,Signs:Signs,Road:Road};
+var h0=location.hash.replace('#',''), i0=0; tabs.forEach(function(x,i){ if(x.h===h0) i0=i; });
+show(i0);
+})();
+</script>
