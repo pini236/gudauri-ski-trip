@@ -1,0 +1,553 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T19:40:00Z"
+ },
+ "title": "Gudi: אליאס",
+ "launch": {
+  "view": "canvas",
+  "page": "sum"
+ },
+ "pages": [
+  {
+   "id": "sum",
+   "name": "אליאס: סיכום, שעונים ושאלות"
+  },
+  {
+   "id": "flow",
+   "name": "אליאס: המסכים"
+  },
+  {
+   "id": "fh",
+   "name": "על המצח"
+  },
+  {
+   "id": "night",
+   "name": "הערב, הלוח והמשימות"
+  },
+  {
+   "id": "packs",
+   "name": "החבילות"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1620,
+   "title": "אליאס: סיכום ושאלות",
+   "page": "sum"
+  },
+  "K0-Clocks.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1560,
+   "h": 970,
+   "title": "השעון: שלוש הצעות",
+   "page": "sum"
+  },
+  "M1-Motion.dc.html": {
+   "x": 0,
+   "y": 1740,
+   "w": 1280,
+   "h": 980,
+   "title": "תנועה: מה זז, מתי וכמה זמן",
+   "page": "sum"
+  },
+  "A1-Sound.dc.html": {
+   "x": 1360,
+   "y": 1090,
+   "w": 1280,
+   "h": 1005,
+   "title": "צליל ורטט: לכל אירוע",
+   "page": "sum"
+  },
+  "X1-Access.dc.html": {
+   "x": 0,
+   "y": 2840,
+   "w": 1280,
+   "h": 765,
+   "title": "נגישות, קצוות ושפות",
+   "page": "sum"
+  },
+  "N1-Names.dc.html": {
+   "x": 1360,
+   "y": 2215,
+   "w": 1280,
+   "h": 410,
+   "title": "השם, ושלושה שמות חלופיים",
+   "page": "sum"
+  },
+  "S1-Setup.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "פתיחה: המסך הראשון הוא ההתחלה",
+   "page": "flow"
+  },
+  "S2-Setup4.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "פתיחה: ארבע קבוצות, שלושה דילוגים חופשיים",
+   "page": "flow"
+  },
+  "S3-Packs.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "חבילות: טעימה מכל חבילה, וכמה מילים נשארו",
+   "page": "flow"
+  },
+  "S4-Settings.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "הגדרות: צליל, רטט, יד שמאל, טקסט גדול, פחות תנועה",
+   "page": "flow"
+  },
+  "H1-Hand.dc.html": {
+   "x": 0,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "העברת הטלפון: החותמת של הקבוצה נוחתת",
+   "page": "flow"
+  },
+  "H2-Count.dc.html": {
+   "x": 470,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "3, 2, 1: עוד אין קלף על השולחן",
+   "page": "flow"
+  },
+  "H3-HandViolet.dc.html": {
+   "x": 940,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "הקבוצה הסגולה",
+   "page": "flow"
+  },
+  "H4-HandOpen.dc.html": {
+   "x": 1410,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "תחנה ראשונה: מילה לכולם",
+   "page": "flow"
+  },
+  "H5-HandMime.dc.html": {
+   "x": 1880,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "תחנה שנייה: בלי מילים",
+   "page": "flow"
+  },
+  "H6-HandTie.dc.html": {
+   "x": 2350,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "שוויון בפסגה: מילה מכריעה",
+   "page": "flow"
+  },
+  "K1-RunStart.dc.html": {
+   "x": 0,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "הירידה: תחילת הסיבוב",
+   "page": "flow"
+  },
+  "K2-RunMid.dc.html": {
+   "x": 470,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "הירידה: אמצע הסיבוב",
+   "page": "flow"
+  },
+  "K3-RunLast5.dc.html": {
+   "x": 940,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "הירידה: חמש שניות אחרונות, בין השערים",
+   "page": "flow"
+  },
+  "K4-PassMid.dc.html": {
+   "x": 1410,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "הכרטיס: אמצע הסיבוב",
+   "page": "flow"
+  },
+  "K5-PassLast5.dc.html": {
+   "x": 1880,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "הכרטיס: חמש שניות אחרונות",
+   "page": "flow"
+  },
+  "K6-BallMid.dc.html": {
+   "x": 2350,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "כדור השלג: אמצע הסיבוב",
+   "page": "flow"
+  },
+  "K7-BallLast5.dc.html": {
+   "x": 2820,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "כדור השלג: חמש שניות אחרונות",
+   "page": "flow"
+  },
+  "K8-BallEnd.dc.html": {
+   "x": 3290,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "כדור השלג: הזמן נגמר, שלג על הקלף",
+   "page": "flow"
+  },
+  "R1-Stamp.dc.html": {
+   "x": 0,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "נכון: החותמת על הקלף",
+   "page": "flow"
+  },
+  "R2-Streak.dc.html": {
+   "x": 470,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "תשע ברצף: ערימה מלאה ומנורה חזקה",
+   "page": "flow"
+  },
+  "R3-Who.dc.html": {
+   "x": 940,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "הזמן נגמר: מי ניחש?",
+   "page": "flow"
+  },
+  "R4-Who4.dc.html": {
+   "x": 1410,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "מי ניחש? ארבע קבוצות",
+   "page": "flow"
+  },
+  "R5-Review.dc.html": {
+   "x": 1880,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "הרשימה: נוגעים במילה כדי לתקן",
+   "page": "flow"
+  },
+  "C1-Route.dc.html": {
+   "x": 0,
+   "y": 4736,
+   "w": 390,
+   "h": 844,
+   "title": "הדרך: הכתומים הגיעו לתחנה",
+   "page": "flow"
+  },
+  "C2-Route4.dc.html": {
+   "x": 470,
+   "y": 4736,
+   "w": 390,
+   "h": 844,
+   "title": "הדרך: ארבע קבוצות",
+   "page": "flow"
+  },
+  "C3-Final.dc.html": {
+   "x": 940,
+   "y": 4736,
+   "w": 390,
+   "h": 844,
+   "title": "הדרך: סיבוב אחרון",
+   "page": "flow"
+  },
+  "C4-Win.dc.html": {
+   "x": 1410,
+   "y": 4736,
+   "w": 390,
+   "h": 844,
+   "title": "הפסגה: החותמת של המנצחים",
+   "page": "flow"
+  },
+  "E1-Long.dc.html": {
+   "x": 0,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "ביטוי ארוך",
+   "page": "flow"
+  },
+  "E2-Short.dc.html": {
+   "x": 470,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "מילה קצרה: הכי גדול שנכנס",
+   "page": "flow"
+  },
+  "E3-Three.dc.html": {
+   "x": 940,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "שלושה דילוגים חופשיים: נשארו שניים",
+   "page": "flow"
+  },
+  "E4-Lefty.dc.html": {
+   "x": 1410,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "יד שמאל: דלג בצד השני",
+   "page": "flow"
+  },
+  "E5-Big.dc.html": {
+   "x": 1880,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "טקסט גדול",
+   "page": "flow"
+  },
+  "E6-Mime.dc.html": {
+   "x": 2350,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "סיבוב בלי מילים: רק פעלים, כל מילה 2",
+   "page": "flow"
+  },
+  "E7-Open.dc.html": {
+   "x": 2820,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "מילה לכולם: ניחשו, או מילה אחרת",
+   "page": "flow"
+  },
+  "E8-Who1.dc.html": {
+   "x": 3290,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "קבוצה אחת: ניחשתם?",
+   "page": "flow"
+  },
+  "E9-Pause.dc.html": {
+   "x": 3760,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "עצירה ביד, עם מתג השעונים",
+   "page": "flow"
+  },
+  "E10-Away.dc.html": {
+   "x": 4230,
+   "y": 5920,
+   "w": 390,
+   "h": 844,
+   "title": "אחרי שיחה: השעון חיכה, המילה הוחלפה",
+   "page": "flow"
+  },
+  "F1-SetupFh.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "על המצח: אותה פתיחה, בלי קבוצות",
+   "page": "fh"
+  },
+  "F2-Place.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 844,
+   "h": 390,
+   "title": "שמים על המצח: הטבעת מתמלאת כשהטלפון זקוף",
+   "page": "fh"
+  },
+  "F3-Word.dc.html": {
+   "x": 1394,
+   "y": 0,
+   "w": 844,
+   "h": 390,
+   "title": "המילה על קלף בכל המסך. החדר מסביר",
+   "page": "fh"
+  },
+  "F4-Ok.dc.html": {
+   "x": 470,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "נכון: הבזק בהיר ושני תווים עולים",
+   "page": "fh"
+  },
+  "F5-Skip.dc.html": {
+   "x": 1394,
+   "y": 510,
+   "w": 844,
+   "h": 390,
+   "title": "דלג: הבזק כהה ושתי נקישות",
+   "page": "fh"
+  },
+  "F6-Recap.dc.html": {
+   "x": 470,
+   "y": 1020,
+   "w": 844,
+   "h": 390,
+   "title": "סוף התור: הרשימה והתוצאה",
+   "page": "fh"
+  },
+  "B1-Hub.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "הערב: השולחן לפני שמתיישבים",
+   "page": "night"
+  },
+  "B2-Board.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "הלוח של הטיול: שיאים, תארים וערבים",
+   "page": "night"
+  },
+  "B3-Forf.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "המשימה למפסידים: נשלפה ונחתמה",
+   "page": "night"
+  },
+  "B4-ForfEdit.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "המשימות: הקבוצה עורכת את הרשימה",
+   "page": "night"
+  },
+  "B5-Lang.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "בשפות האחרות: אליאס לא על השולחן",
+   "page": "night"
+  },
+  "B6-Night.dc.html": {
+   "x": 0,
+   "y": 1184,
+   "w": 1280,
+   "h": 1070,
+   "title": "משימות למפסידים ותארים: הטקסט המלא",
+   "page": "night"
+  },
+  "W1-Packs.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1680,
+   "h": 1900,
+   "title": "שבע חבילות, 475 מילים לדוגמה",
+   "page": "packs"
+  },
+  "W2-Forbidden.dc.html": {
+   "x": 1760,
+   "y": 0,
+   "w": 390,
+   "h": 620,
+   "title": "בהמשך: חבילת אסור להגיד",
+   "page": "packs"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "K0-Clocks.dc.html",
+  "M1-Motion.dc.html",
+  "A1-Sound.dc.html",
+  "X1-Access.dc.html",
+  "N1-Names.dc.html",
+  "S1-Setup.dc.html",
+  "S2-Setup4.dc.html",
+  "S3-Packs.dc.html",
+  "S4-Settings.dc.html",
+  "H1-Hand.dc.html",
+  "H2-Count.dc.html",
+  "H3-HandViolet.dc.html",
+  "H4-HandOpen.dc.html",
+  "H5-HandMime.dc.html",
+  "H6-HandTie.dc.html",
+  "K1-RunStart.dc.html",
+  "K2-RunMid.dc.html",
+  "K3-RunLast5.dc.html",
+  "K4-PassMid.dc.html",
+  "K5-PassLast5.dc.html",
+  "K6-BallMid.dc.html",
+  "K7-BallLast5.dc.html",
+  "K8-BallEnd.dc.html",
+  "R1-Stamp.dc.html",
+  "R2-Streak.dc.html",
+  "R3-Who.dc.html",
+  "R4-Who4.dc.html",
+  "R5-Review.dc.html",
+  "C1-Route.dc.html",
+  "C2-Route4.dc.html",
+  "C3-Final.dc.html",
+  "C4-Win.dc.html",
+  "E1-Long.dc.html",
+  "E2-Short.dc.html",
+  "E3-Three.dc.html",
+  "E4-Lefty.dc.html",
+  "E5-Big.dc.html",
+  "E6-Mime.dc.html",
+  "E7-Open.dc.html",
+  "E8-Who1.dc.html",
+  "E9-Pause.dc.html",
+  "E10-Away.dc.html",
+  "F1-SetupFh.dc.html",
+  "F2-Place.dc.html",
+  "F3-Word.dc.html",
+  "F4-Ok.dc.html",
+  "F5-Skip.dc.html",
+  "F6-Recap.dc.html",
+  "B1-Hub.dc.html",
+  "B2-Board.dc.html",
+  "B3-Forf.dc.html",
+  "B4-ForfEdit.dc.html",
+  "B5-Lang.dc.html",
+  "B6-Night.dc.html",
+  "W1-Packs.dc.html",
+  "W2-Forbidden.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
