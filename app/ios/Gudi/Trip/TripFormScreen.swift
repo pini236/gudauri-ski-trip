@@ -27,6 +27,8 @@ struct TripFormScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.gudi) private var g
+    @State private var editNum: String?
 
     @State private var loaded = false
     @State private var hadTrip = false
@@ -77,6 +79,7 @@ struct TripFormScreen: View {
         let c = ski.colors
         let lang = ski.type.lang
         FormFrame(embedded: embedded, title: title ?? S.appHomeTrip, onBack: { dismiss() }) {
+            if embedded { liveContent } else {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     // round 20: no opening line for my own trip; a member's flight an admin fills still says whose
@@ -145,6 +148,7 @@ struct TripFormScreen: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
+            }
         }
         .sheet(item: $pick) { p in
             // a sheet is a new window: the app's look and direction go with it
@@ -388,5 +392,191 @@ private struct FormFrame<Content: View>: View {
         } else {
             Screen(title: title) { content }
         }
+    }
+}
+
+
+// MARK: - The new design's form (I-28; Android's LiveTripForm.kt)
+
+extension TripFormScreen {
+    /// Two glass cards (the way out, the way back), the route in big codes with the details as pills under it, the ski days
+    /// in one line, save and the red "delete the trip" (two taps).
+    @ViewBuilder fileprivate var liveContent: some View {
+        let lang = ski.type.lang
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                if let intro { GudiText(intro, 13.5, 400).foregroundStyle(g.ink2).padding(16).frame(maxWidth: .infinity, alignment: .leading).modifier(Glass()) }
+                // the way out
+                VStack(alignment: .leading, spacing: 12) {
+                    cardHead(S.appPassOut, S.appTripOutNote)
+                    route(oFrom, oTo, auto: false, onFrom: { pick = .oFrom }, onTo: { pick = .oTo })
+                    Flow(spacing: 8) {
+                        pill(tripDayText(oDate, lang), S.appTripPickDate, nil, onClear: nil) { pick = .oDate }
+                        pill(oDep?.text, S.tripAddTime, S.ticketDeparts, onClear: { oDep = nil }) { pick = .oDep }
+                        pill(oArr?.text, S.tripAddTime, S.ticketArrives, onClear: { oArr = nil }) { pick = .oArr }
+                        numberPill("o", $oFlight)
+                    }
+                    if oDate == nil && tried { err(S.appTripErrDate) }
+                    else if tried && !(fromOk && toOk) { err(S.tripBadCode) }
+                }
+                .padding(16).modifier(Glass())
+                // the way back: one line until it has a date
+                if rDate == nil {
+                    Button { pick = .rDate } label: {
+                        HStack {
+                            GudiText(S.appTripBtnAddReturn, 15, 700).foregroundStyle(g.acc)
+                            Spacer()
+                            GudiText(S.tripBackOptional, 12, 400).foregroundStyle(g.ink2)
+                        }
+                        .padding(.horizontal, 18).frame(minHeight: 56).modifier(Glass())
+                    }
+                    .buttonStyle(.plain)
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        cardHead(S.appPassRet, S.tripBackOptional)
+                        route(oTo, oFrom, auto: true, onFrom: {}, onTo: {})
+                        Flow(spacing: 8) {
+                            pill(tripDayText(rDate, lang), S.appTripPickDate, nil, onClear: { rDate = nil }) { pick = .rDate }
+                            pill(rDep?.text, S.tripAddTime, S.ticketDeparts, onClear: { rDep = nil }) { pick = .rDep }
+                            pill(rArr?.text, S.tripAddTime, S.ticketArrives, onClear: { rArr = nil }) { pick = .rArr }
+                            numberPill("r", $rFlight)
+                        }
+                        if orderBad { err(S.tripBadOrder) }
+                    }
+                    .padding(16).modifier(Glass())
+                }
+                // the ski days
+                let t = trip ?? flights
+                let days = t?.skiDays()
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            GudiText(days.map { S.appTripSkiValue(count: t!.skiDayCount(), range: "\u{2066}" + dayRange($0) + "\u{2069}") } ?? S.appTripSkiNone, 17, 700)
+                                .foregroundStyle(g.ink)
+                            GudiText(manual ? S.tripSkiManual : S.appTripSkiCalc, 12.5, 400).foregroundStyle(g.ink2)
+                        }
+                        Spacer()
+                        if manual || oDate != nil {
+                            Button {
+                                if manual { manual = false } else {
+                                    if let d = flights?.flightSkiDays() { if sFrom == nil { sFrom = d.lowerBound }; if sTo == nil { sTo = d.upperBound } }
+                                    manual = true; pick = .sFrom
+                                }
+                            } label: { GudiText(manual ? S.appTripSkiAuto : S.appTripSkiChange, 14, 700).foregroundStyle(g.acc).frame(minHeight: 44) }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    if manual, let a = sFrom, let b = sTo, b < a { err(S.tripSkiOutside) }
+                }
+                .padding(16).modifier(Glass())
+                LiveButton(title: S.tripSave, enabled: trip != nil) { save() }
+                if hadTrip && canDelete {
+                    LiveQuietButton(title: armed ? S.tripDeleteConfirm : S.tripDelete, danger: true) {
+                        if armed { delete() } else { armed = true; Fx.shared.tick(0.5) }
+                    }
+                }
+                GudiText(S.appTripLocalNote, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+            }
+            .padding(.horizontal, 16).padding(.bottom, 24)
+            .frame(maxWidth: 560).frame(maxWidth: .infinity)
+        }
+        .scrollDismissesKeyboard(.interactively)
+    }
+
+    private func cardHead(_ title: String, _ note: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            GudiText(title, 17, 700).foregroundStyle(g.ink).accessibilityAddTraits(.isHeader)
+            Spacer()
+            GudiText(note, 12, 400).foregroundStyle(g.ink2)
+        }
+    }
+
+    private func err(_ t: String) -> some View { GudiText(t, 12.5, 400).foregroundStyle(g.red).fixedSize(horizontal: false, vertical: true) }
+
+    /// The route in big codes, always from, arrow, to, left to right; each code a button to the airports.
+    private func route(_ from: String, _ to: String, auto: Bool, onFrom: @escaping () -> Void, onTo: @escaping () -> Void) -> some View {
+        HStack(alignment: .top) {
+            HStack(alignment: .top, spacing: 10) {
+                code(from, onFrom)
+                GudiText("→", 22, 400).foregroundStyle(g.ink2).padding(.top, 2)
+                code(to, onTo)
+            }
+            .environment(\.layoutDirection, .leftToRight)
+            Spacer(minLength: 0)
+            if auto { GudiText(S.appTripBackAuto, 12, 400).foregroundStyle(g.ink2) }
+        }
+    }
+
+    private func code(_ place: String, _ action: @escaping () -> Void) -> some View {
+        let leg = Leg(Day(2000, 1, 1)!, from: place)
+        return Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                GudiText(leg.fromCode ?? "???", 30, 700).foregroundStyle(leg.fromCode == nil ? g.red : g.ink)
+                if !leg.fromCity.isEmpty { GudiText(leg.fromCity, 11.5, 400).foregroundStyle(g.ink2).lineLimit(2) }
+            }
+            .frame(minHeight: 44, alignment: .topLeading).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(place)
+    }
+
+    /// A detail as a pill: filled with its value (and a small label before it), or dashed with its "+"; a long press clears.
+    private func pill(_ value: String?, _ add: String, _ label: String?, onClear: (() -> Void)?, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                if value != nil, let label { GudiText(label, 11.5, 400).foregroundStyle(g.ink2) }
+                GudiText(value ?? (label.map { "\(add) · \($0)" } ?? add), 14, value != nil ? 500 : 400)
+                    .foregroundStyle(value != nil ? g.ink : g.ink2).monospacedDigit()
+            }
+            .padding(.horizontal, 12).frame(minHeight: 36)
+            .background { if value != nil { Capsule().fill(g.line) } else { Capsule().strokeBorder(g.ink2, style: StrokeStyle(lineWidth: 1, dash: [6, 5])) } }
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onLongPressGesture { if value != nil, let onClear { onClear(); Fx.shared.tick(0.4) } }
+        .accessibilityLabel((label.map { $0 + ", " } ?? "") + (value ?? add))
+        .accessibilityAction(named: S.appTripClear) { onClear?() }
+    }
+
+    private func numberPill(_ id: String, _ text: Binding<String>) -> some View {
+        Group {
+            if editNum == id {
+                FlightNumberPill(text: text) { editNum = nil }
+            } else {
+                pill(text.wrappedValue.isEmpty ? nil : text.wrappedValue, S.tripAddNumber, nil, onClear: { text.wrappedValue = "" }) { editNum = id }
+            }
+        }
+    }
+}
+
+/// The flight number in place: a field in capitals, Latin, left to right.
+private struct FlightNumberPill: View {
+    @Binding var text: String
+    let done: () -> Void
+    @FocusState private var focus: Bool
+    @Environment(\.gudi) private var g
+    var body: some View {
+        TextField("", text: $text, prompt: Text(S.appTripFlightHint).foregroundColor(g.ink2.opacity(0.7)))
+            .font(.custom("IBM Plex Sans", fixedSize: 14).weight(.medium))
+            .foregroundStyle(g.ink).focused($focus)
+            .textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable).submitLabel(.done)
+            .onSubmit(done)
+            .onChange(of: text) { _, v in let u = String(v.uppercased().prefix(12)); if u != v { text = u } }
+            .environment(\.layoutDirection, .leftToRight)
+            .padding(.horizontal, 12).frame(minWidth: 120, maxWidth: 180, minHeight: 36)
+            .overlay(Capsule().stroke(g.acc, lineWidth: 1.5))
+            .frame(minHeight: 44)
+            .onAppear { focus = true }
+            .onChange(of: focus) { _, f in if !f { done() } }
+            .accessibilityLabel(S.appTripFlightHint)
+    }
+}
+
+/// A glass card: the sheet's surface, radius 22.
+private struct Glass: ViewModifier {
+    @Environment(\.gudi) private var g
+    func body(content: Content) -> some View {
+        content.background(g.surf, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
     }
 }
