@@ -48,6 +48,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1712,7 +1714,18 @@ private fun BoxScope.AboutScreen(p: People, ui: PeopleUi, k: SheetInk) {
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
     FullScreen(k, stringResource(R.string.app_about_title), { ui.back() }, top = {
         Text("Gudi", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(44f), color = Color.White)
-        Text(stringResource(R.string.app_about_version, p.version), fontFamily = Gudi, fontSize = 13.5.sp, color = Color.White)
+        // a hidden long press marks this phone as internal for the measurement (is_internal): no text, a tick for on and two for off
+        val ictx = LocalContext.current
+        val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+        val iscope = rememberCoroutineScope()
+        Text(stringResource(R.string.app_about_version, p.version), Modifier.pointerInput(Unit) {
+            detectTapGestures(onLongPress = {
+                val now = !io.github.pini236.skiapp.telemetry.InternalFlag.on(ictx)
+                Telemetry.setInternal(ictx, now)
+                haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+                if (!now) iscope.launch { kotlinx.coroutines.delay(150); haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress) }
+            })
+        }, fontFamily = Gudi, fontSize = 13.5.sp, color = Color.White)
         Text(stringResource(R.string.about_unofficial), fontFamily = Gudi, fontSize = 13.5.sp, color = Color.White, textAlign = TextAlign.Center)
     }) {
         PBox(k) {
