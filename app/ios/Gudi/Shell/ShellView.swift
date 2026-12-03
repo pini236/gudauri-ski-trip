@@ -265,7 +265,11 @@ struct ShellView: View {
                     .transition(.opacity)
             }
         }
-        .sheet(item: Binding(get: { shell.sheet == .skipass ? nil : shell.sheet }, set: { shell.sheet = $0 })) { sh in
+        .sheet(item: Binding(get: { shell.sheet == .skipass ? nil : shell.sheet }, set: { new in
+            // the sheet closing because `.skipass` replaced it (the pass is an overlay, not a sheet) must not clear `.skipass` (I-29)
+            if new == nil && shell.sheet == .skipass { return }
+            shell.sheet = new
+        })) { sh in
             ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
                 .environment(\.dynamicTypeSize, dts)
                 .escapeAction { shell.sheet = nil }
