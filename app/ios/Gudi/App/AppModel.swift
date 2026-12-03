@@ -9,7 +9,6 @@ enum Route: Hashable {
     case games
     case game(String)
     case group
-    case about
     case trip
     /// The ski-pass prices (round 40): what the trip's ski days cost on a pass.
     case skipass
@@ -39,7 +38,6 @@ enum Route: Hashable {
         case "games": self = .games
         case "game": guard let arg else { return nil }; self = .game(arg)
         case "group": self = .group
-        case "about": self = .about
         case "trip": self = .trip
         case "skipass": self = .skipass
         case "record": self = .record

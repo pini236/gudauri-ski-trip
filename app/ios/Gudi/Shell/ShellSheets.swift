@@ -61,12 +61,14 @@ struct ShellSheetContent: View {
                    onOpenGroup: { shell.sheet = .group($0) },
                    onSettings: { shell.sheet = .settings },
                    onLanguage: onLang,
-                   onAbout: { shell.sheet = nil; model.go(.about) },
+                   onAbout: { shell.sheet = .about },
                    onSignedOut: { shell.sheet = nil },
                    onCreateGroup: { shell.sheet = .newGroup })
         case .settings:
             SettingsPane(onBack: { shell.sheet = nil }, onLanguage: onLang,
                          onHintsAgain: { shell.sheet = nil; ShellState.clearHints() })
+        case .about:
+            AboutPane(onBack: { shell.sheet = nil })
         case .gate:
             GroupGate(onCreate: { shell.sheet = .newGroup }, onOpen: { shell.sheet = .invitation($0) })
         case .lifts, .weather:

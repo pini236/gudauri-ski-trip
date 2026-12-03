@@ -89,7 +89,6 @@ struct RootView: View {
                         case .games: GamesScreen().fixedType()
                         case .game(let id): GameScreen(id: id).fixedType()
                         case .group: GroupScreen()
-                        case .about: aboutScreen(mode, lang)
                         case .trip: TripFormScreen(live: true)
                         case .skipass: SkipassScreen(prices: model.prices, tripDays: model.skiDays, today: model.seasonToday(date))
                         case .record, .days, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: dayRecScreen(r)
@@ -133,12 +132,6 @@ struct RootView: View {
         #else
         return nil
         #endif
-    }
-
-    private func aboutScreen(_ mode: DayNight.Mode, _ lang: Lang) -> some View {
-        AboutScreen(mode: mode, onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
-                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() },
-                    onHintsAgain: { model.path = []; ShellState.clearHints() })
     }
 
     private func setLang(_ l: Lang?, _ previous: Lang) {

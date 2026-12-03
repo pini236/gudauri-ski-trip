@@ -748,6 +748,8 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             shell.run = runsData?.shelfRuns.first?.key
         case "me": shell.sheet = .me
+        case "settings": shell.sheet = .settings
+        case "about", "licenses": shell.sheet = .about
         case "film", "film2":
             // the live camera on a run's line, the dot at 20 percent (`film2`: 70 percent) (the strip itself is the card's; its shots are `runs`)
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }

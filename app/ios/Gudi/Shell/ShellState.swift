@@ -73,6 +73,7 @@ enum ShellSheet: Hashable, Identifiable {
         case .newGroup: "newGroup"
         case .me: "me"
         case .settings: "settings"
+        case .about: "about"
         case .gate: "gate"
         case .lifts, .weather: "now"
         case .lift(let n): "lift:" + n
