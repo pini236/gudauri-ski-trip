@@ -103,7 +103,7 @@ struct ShellView: View {
             }
 
             VStack(spacing: 0) {
-                if !shell.food {
+                if !shell.food, shell.sheet != .skipass {
                 HStack(alignment: .top, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
                                 onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
@@ -137,6 +137,8 @@ struct ShellView: View {
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            // the ski pass page is open: nothing of the top rows shows through it (I-34)
+            .opacity(shell.sheet == .skipass ? 0 : 1).allowsHitTesting(shell.sheet != .skipass)
             .animation(.easeInOut(duration: 0.2), value: shell.far)
             // VoiceOver reads the pill and the cards first, then the buttons, then the dock (the hint, when up, before all)
             .accessibilityElement(children: .contain)
@@ -209,7 +211,7 @@ struct ShellView: View {
             }
             foodOverlay
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
-            if !shell.menuOpen, !shell.food {
+            if !shell.menuOpen, !shell.food, shell.sheet != .skipass {
                 if !dayEndUp {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: {
@@ -226,7 +228,7 @@ struct ShellView: View {
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
                 }
-                if !runLayerUp {
+                if !runLayerUp, shell.sheet != .skipass {
                 Dock(runsCount: namedRuns, recording: isRecording,
                      onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
