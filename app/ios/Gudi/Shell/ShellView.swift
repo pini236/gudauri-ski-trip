@@ -52,6 +52,7 @@ struct ShellView: View {
     /// The meetup the reminders' question is asked for (U01), then the phone's own question.
     @State private var askMeetup: String?
     @State private var farRec: ShellState.FarSeen?
+    @State private var livePaint = LivePaint()
     @State private var runSpot: CGRect?
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
@@ -172,6 +173,7 @@ struct ShellView: View {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
+            if dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { DayPaintLayer(stage: swapper.stage, paint: livePaint) }
             if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { rec.stop() }) }
             switch shell.dayEnd {
             case .unsaved(let u)?:
@@ -333,6 +335,15 @@ struct ShellView: View {
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
+        }
+        .task(id: dayPage) {
+            // the painted day: read again every five seconds while the recording page is up, and the view follows the dot
+            guard dayPage, let rec = model.dayRecorder else { return }
+            while !Task.isCancelled {
+                await livePaint.refresh(recorder: rec, skiing: rec.feed.act == "ski")
+                if let q = livePaint.last { swapper.stage?.center(x: Double(q.x), y: Double(q.y), edge: 80) }
+                try? await Task.sleep(for: .seconds(5))
+            }
         }
         .onChange(of: isRecording) { was, now in
             // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
