@@ -55,16 +55,17 @@ var SC = (function () {
     mark: function (r, move) {
       var k = rk(), p = C.rank.p, moved = false;
       k.order.forEach(function (i, s) {
-        var e = it(r, i); if (+e.dataset.s !== s) { moved = true; e.style.zIndex = +e.dataset.s > s ? 3 : 1; }
+        var e = it(r, i); if (!move && C.rank.held) { s = +e.dataset.s; }
+        if (+e.dataset.s !== s) { moved = true; e.style.zIndex = +e.dataset.s > s ? 3 : 1; }
         e.dataset.s = s; e.style.transition = move && !D.RM() ? 'transform 520ms cubic-bezier(.2,1.1,.3,1),background .3s,border-color .3s,opacity .3s' : 'background .3s,border-color .3s,opacity .3s';
         e.style.transform = 'translateY(' + s * p + 'px)';
-        var pl = q(e, '.pl'), t = V.out[i] ? '' : String(k.r[i]); if (pl.textContent !== t) { pl.textContent = t; if (move) re(pl, 'pop'); }
+        var pl = q(e, '.pl'), t = V.out[i] ? '' : String(k.r[i]); if ((move || !C.rank.held) && pl.textContent !== t) { pl.textContent = t; if (move) re(pl, 'pop'); }
         e.classList.toggle('lead', k.lead.indexOf(i) >= 0); e.classList.toggle('out', !!V.out[i]); e.classList.toggle('dz', !V.out[i] && dzone(V.tot[i]));
         var d = V.dl[i], dt = q(e, '.dt'); dt.textContent = V.out[i] ? D.T('out') : dlText(d); dt.className = 'dt num' + (V.out[i] ? ' o' : dlCls(d));
       });
       return moved;
     },
-    settle: async function (r) { if (C.rank.mark(r, true)) { D.AU.play('sortS'); await wait(540); D.AU.play('clunk'); } }
+    settle: async function (r) { C.rank.held = false; if (C.rank.mark(r, true)) { D.AU.play('sortS'); await wait(540); D.AU.play('clunk'); } }
   };
 
   /* ================= 2. the flip board: a unit of paper numerals per seat, the numerals flap over ================= */
@@ -107,12 +108,12 @@ var SC = (function () {
       C.snow.PH = PH;
       marks().concat([L]).forEach(function (m) { ax += '<i class="gl' + (m === L ? ' lim' : m === L / 2 ? ' m' : '') + '" style="bottom:' + (42 + m / L * PH) + 'px"><b class="num">' + m + '</b></i>'; });
       for (var i = 0; i < n; i++) {
-        var hp = Math.max(4, fr(V.tot[i]) * PH);
-        o += '<div class="sn" data-i="' + i + '" style="--c:' + ST.col[i] + ';width:' + w + 'px"><div class="pit" style="height:' + PH + 'px"><i class="pole" style="--sg:' + (PH * 25 / L).toFixed(2) + 'px"></i><i class="snw" style="height:' + hp + 'px"></i><div class="top" style="bottom:' + hp + 'px"><em class="dt num"></em><b class="v num">' + V.tot[i] + '</b></div></div><div class="ft">' + mk(i) + '<span>' + ST.name[i] + '</span></div></div>';
+        var hp = Math.max(4, fr(V.tot[i]) * PH), inn = hp > PH - 46;
+        o += '<div class="sn' + (inn ? ' in' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + ';width:' + w + 'px"><div class="pit" style="height:' + PH + 'px"><i class="pole" style="--sg:' + (PH * 25 / L).toFixed(2) + 'px"></i><i class="snw" style="height:' + hp + 'px"></i><div class="top" style="bottom:' + (inn ? hp - 52 : hp) + 'px"><em class="dt num"></em><b class="v num">' + V.tot[i] + '</b></div></div><div class="ft">' + mk(i) + '<span>' + ST.name[i] + '</span></div></div>';
       }
       return '<div class="snf" style="--ph:' + PH + 'px">' + ax + '<div class="cols">' + o + '</div></div>';
     },
-    put: function (r, i, v) { var e = it(r, i), hp = Math.max(4, Math.min(1.06, v / ST.limit) * C.snow.PH); q(e, '.snw').style.height = hp + 'px'; q(e, '.top').style.bottom = hp + 'px'; q(e, '.v').textContent = v; },
+    put: function (r, i, v) { var e = it(r, i), hp = Math.max(4, Math.min(1.06, v / ST.limit) * C.snow.PH), inn = hp > C.snow.PH - 46; q(e, '.snw').style.height = hp + 'px'; q(e, '.top').style.bottom = (inn ? hp - 52 : hp) + 'px'; e.classList.toggle('in', inn); q(e, '.v').textContent = v; },
     mark: function (r) {
       var k = rk(); qa(r, '.sn').forEach(function (e) {
         var i = +e.dataset.i, d = V.dl[i], dt = q(e, '.dt'); e.classList.toggle('lead', k.lead.indexOf(i) >= 0); e.classList.toggle('out', !!V.out[i]); e.classList.toggle('dz', !V.out[i] && dzone(V.tot[i]));
@@ -207,7 +208,7 @@ var SC = (function () {
       for (i = 0; i < n; i++) hd += '<div class="c">' + mk(i, 1) + '<span>' + ST.name[i] + '</span></div>';
       for (r = 0; r < K; r++) { var ln = lines[r - (K - lines.length)]; hs += '<div class="hl">'; for (i = 0; i < n; i++) hs += '<div class="c"><b class="num">' + (ln && ln[i] !== undefined && ln[i] !== null ? ln[i] : '') + '</b></div>'; hs += '</div>'; }
       for (i = 0; i < n; i++) now += '<div class="c cl" data-i="' + i + '" style="--c:' + INK[ST.id[i]] + '"><i class="pl num"></i><svg class="ring" viewBox="0 0 70 42" preserveAspectRatio="none" aria-hidden="true"><path d="' + RING + '" pathLength="100"/></svg><b class="v num">' + V.tot[i] + '</b><em class="dt num"></em><span class="fo">' + mk(i, 1) + hatch(V.tot[i]) + '</span><svg class="xx" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden="true"><path d="M6 8C22 22 40 40 55 53" pathLength="100"/><path d="M54 7C40 22 22 40 7 54" pathLength="100"/></svg></div>';
-      return '<div class="pd" style="--n:' + n + ';--vf:' + (n <= 4 ? 38 : n === 5 ? 34 : 28) + 'px"><i class="holes"></i><div class="hdr">' + hd + '</div><div class="hs">' + hs + '</div><div class="now">' + now + '</div><i class="pencil"><svg viewBox="0 0 74 14" aria-hidden="true"><path d="M0 7l11-5v10z" fill="#EAD9B5"/><path d="M0 7l4.4-2v4z" fill="#1A1B25"/><rect x="11" y="2" width="50" height="10" fill="#F7EFD9"/><rect x="11" y="5.3" width="50" height="3.4" fill="#E4D6B4"/><rect x="61" y="2" width="5" height="10" fill="#9AA3C7"/><rect x="66" y="2" width="8" height="10" rx="2.5" fill="#1A2A6C"/></svg></i></div>';
+      return '<div class="pd' + (n >= 5 ? ' nar' : '') + '" style="--n:' + n + ';--vf:' + (n <= 4 ? 38 : n === 5 ? 34 : 28) + 'px"><i class="holes"></i><div class="hdr">' + hd + '</div><div class="hs">' + hs + '</div><div class="now">' + now + '</div><i class="pencil"><svg viewBox="0 0 74 14" aria-hidden="true"><path d="M0 7l11-5v10z" fill="#EAD9B5"/><path d="M0 7l4.4-2v4z" fill="#1A1B25"/><rect x="11" y="2" width="50" height="10" fill="#F7EFD9"/><rect x="11" y="5.3" width="50" height="3.4" fill="#E4D6B4"/><rect x="61" y="2" width="5" height="10" fill="#9AA3C7"/><rect x="66" y="2" width="8" height="10" rx="2.5" fill="#1A2A6C"/></svg></i></div>';
     },
     put: function (r, i, v) { var e = it(r, i); q(e, '.v').textContent = v; q(e, 'u').style.width = fr(v) * 100 + '%'; },
     mark: function (r, draw) {
@@ -285,7 +286,7 @@ var SC = (function () {
   /* ================= the driver ================= */
   function build() {
     ST = D.state(); V = { tot: ST.tot.slice(), out: ST.out.slice(), dl: [] };
-    elS.dataset.c = cur; elS.innerHTML = C[cur].strip();
+    elS.dataset.c = cur; elS.classList.remove('hid'); elS.innerHTML = C[cur].strip();
     if (C[cur].legacy) { for (var i = 0; i < ST.n; i++) C.route.move(i, V.tot[i], 0); } else C[cur].stripMark(elS);
   }
   var runs = {};
@@ -311,7 +312,7 @@ var SC = (function () {
   function open(st, h) {
     ST = st; V = { tot: st.tot.slice(), out: st.out.slice(), dl: [] }; isOpen = true;
     if (C[cur].legacy) { elS.dataset.c = cur; elS.innerHTML = C.route.strip(); for (var i = 0; i < ST.n; i++) C.route.move(i, V.tot[i], 0); elS.classList.add('big'); $('cable').classList.add('big'); elF.classList.remove('on'); return; }
-    elS.classList.add('hid'); elF.dataset.c = cur; elF.style.height = h + 'px'; elF.innerHTML = C[cur].full(h, 'live'); C[cur].mark(elF);
+    C.rank.held = false; elS.classList.add('hid'); elF.dataset.c = cur; elF.style.height = h + 'px'; elF.innerHTML = C[cur].full(h, 'live'); C[cur].mark(elF); C.rank.held = true;
     elF.classList.remove('on'); void elF.offsetWidth; elF.classList.add('on');
   }
   function close() { isOpen = false; elF.classList.remove('on'); elS.classList.remove('hid', 'big'); var c = $('cable'); if (c) c.classList.remove('big'); }

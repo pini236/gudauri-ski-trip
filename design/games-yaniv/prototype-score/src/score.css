@@ -30,7 +30,7 @@
 
 /* the switch of the test copy: a paper tab in the corner while the score is on stage */
 #scSw{position:absolute;top:56px;left:10px;height:40px;z-index:57;display:none;align-items:center;border-radius:12px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.45);direction:ltr}
-#stage.sw #scSw{display:flex}
+#stage.scsw #scSw{display:flex}
 #stage.ltr #scSw{left:auto;right:10px}
 #scSw button{width:30px;height:40px;display:flex;align-items:center;justify-content:center}
 #scSw span{min-width:72px;text-align:center;white-space:nowrap}
@@ -135,6 +135,7 @@
 .sn.lead .v::before{content:"";display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:4px;background:var(--cream);clip-path:polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%)}
 .sn.out .snw,.sn.out .pit::after{background:#59607F;box-shadow:none}.sn.out .v{color:#9AA0BD}.sn.out .pole{opacity:0}.sn.out .ft{opacity:.5}
 .sn.landed .v{color:var(--amber)}
+.sn.in .top{z-index:3}.sn.in .v,.sn.in .dt{color:var(--ink);text-shadow:none}.sn.in .dt.r{color:var(--red-deep)}.sn.in .dt.z{color:var(--jo)}.sn.in.lead .v::before{background:var(--ink)}
 .sn .snw.pat{animation:pat .32s var(--land)}
 @keyframes pat{0%{transform:scaleY(.93) scaleX(1.05)}100%{transform:none}}
 .sn .snw.chunk{z-index:2}
@@ -189,6 +190,7 @@
 .pd .hdr{height:27px;border-bottom:1.8px solid rgba(26,27,37,.75);align-items:center}
 .pd .hdr .c{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}
 .pd .hdr .mk{width:12px;height:12px}
+.pd.nar .hdr{height:36px}.pd.nar .hdr .c{flex-direction:column;gap:2px;font-size:11px}.pd.nar .hdr .c span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pd .c + .c{border-inline-start:1px solid rgba(26,27,37,.17)}
 .pd .hs{flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:0;background:repeating-linear-gradient(to top,rgba(36,86,201,0) 0 21px,rgba(36,86,201,.17) 21px 22px)}
 .pd .hl{height:22px}

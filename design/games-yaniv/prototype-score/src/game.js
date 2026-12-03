@@ -187,7 +187,7 @@
   }
   function clearOverlays() {
     ['dim', 'next', 'slapS', 'quip'].forEach(function (id) { $(id).classList.remove('on'); }); stage.classList.remove('rev');
-    $('big').style.opacity = 0; $('bigA').style.opacity = 0; $('rows').innerHTML = ''; SC.close(); stage.classList.remove('sw'); lastR = null;
+    $('big').style.opacity = 0; $('bigA').style.opacity = 0; $('rows').innerHTML = ''; SC.close(); stage.classList.remove('scsw'); lastR = null;
     $('seats').style.opacity = 1; $('bar').style.opacity = 1; $('bar').style.pointerEvents = ''; $('place').classList.remove('lit'); $('bYaniv').classList.remove('on');
     Array.prototype.slice.call(stage.querySelectorAll('.chip,.say')).forEach(function (e) { e.remove(); }); FX.snow(true);
   }
@@ -420,7 +420,7 @@
     anim(top, [{ transform: top.style.transform }, { transform: tf(ltr ? 176 : 214, 76, 0.42, -2) }], { duration: 380, easing: EO });
     R.idx = HIST.length; lastR = R;
     openScore(R, 320); AU.play('whoosh'); await sleep(460); await beat('cable');
-    ui = 'scoring'; stage.classList.add('sw'); swName();
+    ui = 'scoring'; stage.classList.add('scsw'); swName();
     await scoreBeat(R);
     HIST.push({ caller: R.caller, assaf: R.assaf, gains: R.gains, after: R.after, landings: R.landings, out: R.out });
     drawTotals(); save();
@@ -525,7 +525,7 @@
     ui = 'busy'; $('next').classList.remove('on'); $('quip').classList.remove('on'); stage.classList.remove('rev');
     Array.prototype.slice.call($('rows').children).forEach(function (r) { r.classList.remove('on'); });
     anim($('big'), [{ opacity: 0 }], { duration: 1 }); anim($('bigA'), [{ opacity: $('bigA').style.opacity }, { opacity: 0 }], { duration: 200 });
-    $('dim').classList.remove('on'); SC.close(); stage.classList.remove('sw'); lastR = null; SC.build(); FX.snow(true);
+    $('dim').classList.remove('on'); SC.close(); stage.classList.remove('scsw'); lastR = null; SC.build(); FX.snow(true);
     if (G.winner !== null || G.players[0].out) { await sleep(250); $('rows').innerHTML = ''; showOver(); return; }
     Y.fullDeck().forEach(function (c, j) { C[c].el.className = 'cd down'; place(c, { x: DECK.x, y: DECK.y, r: 0, s: 0.82, z: 60 - j, face: false, op: 1 }, 320, EO, (j % 9) * 12); });
     AU.play('riffle'); await sleep(430);
@@ -542,7 +542,7 @@
     overW = w; drawFin();
     o.querySelector('.stats').innerHTML = '<div><b class="num">' + G.round + '</b><span>' + T('rounds') + '</span></div><div><b class="num">' + st.assafsCaught + '</b><span>' + T('assafs') + '</span></div><div><b class="num">' + st.landings + '</b><span>' + T('lands') + '</span></div>';
     $('againB').textContent = T('again'); $('exitB').textContent = T('exit');
-    o.classList.add('on'); store('yvsc.game', null); SC.close(); SC.build(); stage.classList.add('sw'); swName();
+    o.classList.add('on'); store('yvsc.game', null); SC.close(); SC.build(); $('score').classList.add('hid'); $('turnP').classList.remove('on'); stage.classList.add('scsw'); swName();
     if (iWon) { AU.play('win'); AU.vib('rise'); FX.burst(195, 250, 80, { speed: 460, g: 300, life: 1.5, cols: ['#F7EFD9', '#FFC27A', '#E2472F'], r: 2.8 }); } else AU.play('lose');
     live(iWon ? T('won') : T('wonBy') + ' ' + SEAT[w].P.name);
     if (auto && window.__yv.onOver) window.__yv.onOver(w);

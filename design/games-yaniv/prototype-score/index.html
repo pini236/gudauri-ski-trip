@@ -1,4 +1,4 @@
-<title>Gudi: יניב, תצוגת ניקוד</title>
+<title>תצוגות הניקוד ביניב</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&family=Suez+One&family=Noto+Sans+Georgian:wght@400;700;800&family=Playpen+Sans+Hebrew:wght@500;700;800&display=swap">
 <style>
@@ -315,7 +315,7 @@ table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;fon
 
 /* the switch of the test copy: a paper tab in the corner while the score is on stage */
 #scSw{position:absolute;top:56px;left:10px;height:40px;z-index:57;display:none;align-items:center;border-radius:12px;background:var(--paper);color:var(--ink);font-size:13px;font-weight:800;box-shadow:0 4px 12px rgba(0,0,0,.45);direction:ltr}
-#stage.sw #scSw{display:flex}
+#stage.scsw #scSw{display:flex}
 #stage.ltr #scSw{left:auto;right:10px}
 #scSw button{width:30px;height:40px;display:flex;align-items:center;justify-content:center}
 #scSw span{min-width:72px;text-align:center;white-space:nowrap}
@@ -420,6 +420,7 @@ table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;fon
 .sn.lead .v::before{content:"";display:inline-block;width:13px;height:13px;margin-right:4px;vertical-align:4px;background:var(--cream);clip-path:polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%)}
 .sn.out .snw,.sn.out .pit::after{background:#59607F;box-shadow:none}.sn.out .v{color:#9AA0BD}.sn.out .pole{opacity:0}.sn.out .ft{opacity:.5}
 .sn.landed .v{color:var(--amber)}
+.sn.in .top{z-index:3}.sn.in .v,.sn.in .dt{color:var(--ink);text-shadow:none}.sn.in .dt.r{color:var(--red-deep)}.sn.in .dt.z{color:var(--jo)}.sn.in.lead .v::before{background:var(--ink)}
 .sn .snw.pat{animation:pat .32s var(--land)}
 @keyframes pat{0%{transform:scaleY(.93) scaleX(1.05)}100%{transform:none}}
 .sn .snw.chunk{z-index:2}
@@ -474,6 +475,7 @@ table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;fon
 .pd .hdr{height:27px;border-bottom:1.8px solid rgba(26,27,37,.75);align-items:center}
 .pd .hdr .c{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden}
 .pd .hdr .mk{width:12px;height:12px}
+.pd.nar .hdr{height:36px}.pd.nar .hdr .c{flex-direction:column;gap:2px;font-size:11px}.pd.nar .hdr .c span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .pd .c + .c{border-inline-start:1px solid rgba(26,27,37,.17)}
 .pd .hs{flex:1;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;min-height:0;background:repeating-linear-gradient(to top,rgba(36,86,201,0) 0 21px,rgba(36,86,201,.17) 21px 22px)}
 .pd .hl{height:22px}
@@ -1230,16 +1232,17 @@ var SC = (function () {
     mark: function (r, move) {
       var k = rk(), p = C.rank.p, moved = false;
       k.order.forEach(function (i, s) {
-        var e = it(r, i); if (+e.dataset.s !== s) { moved = true; e.style.zIndex = +e.dataset.s > s ? 3 : 1; }
+        var e = it(r, i); if (!move && C.rank.held) { s = +e.dataset.s; }
+        if (+e.dataset.s !== s) { moved = true; e.style.zIndex = +e.dataset.s > s ? 3 : 1; }
         e.dataset.s = s; e.style.transition = move && !D.RM() ? 'transform 520ms cubic-bezier(.2,1.1,.3,1),background .3s,border-color .3s,opacity .3s' : 'background .3s,border-color .3s,opacity .3s';
         e.style.transform = 'translateY(' + s * p + 'px)';
-        var pl = q(e, '.pl'), t = V.out[i] ? '' : String(k.r[i]); if (pl.textContent !== t) { pl.textContent = t; if (move) re(pl, 'pop'); }
+        var pl = q(e, '.pl'), t = V.out[i] ? '' : String(k.r[i]); if ((move || !C.rank.held) && pl.textContent !== t) { pl.textContent = t; if (move) re(pl, 'pop'); }
         e.classList.toggle('lead', k.lead.indexOf(i) >= 0); e.classList.toggle('out', !!V.out[i]); e.classList.toggle('dz', !V.out[i] && dzone(V.tot[i]));
         var d = V.dl[i], dt = q(e, '.dt'); dt.textContent = V.out[i] ? D.T('out') : dlText(d); dt.className = 'dt num' + (V.out[i] ? ' o' : dlCls(d));
       });
       return moved;
     },
-    settle: async function (r) { if (C.rank.mark(r, true)) { D.AU.play('sortS'); await wait(540); D.AU.play('clunk'); } }
+    settle: async function (r) { C.rank.held = false; if (C.rank.mark(r, true)) { D.AU.play('sortS'); await wait(540); D.AU.play('clunk'); } }
   };
 
   /* ================= 2. the flip board: a unit of paper numerals per seat, the numerals flap over ================= */
@@ -1282,12 +1285,12 @@ var SC = (function () {
       C.snow.PH = PH;
       marks().concat([L]).forEach(function (m) { ax += '<i class="gl' + (m === L ? ' lim' : m === L / 2 ? ' m' : '') + '" style="bottom:' + (42 + m / L * PH) + 'px"><b class="num">' + m + '</b></i>'; });
       for (var i = 0; i < n; i++) {
-        var hp = Math.max(4, fr(V.tot[i]) * PH);
-        o += '<div class="sn" data-i="' + i + '" style="--c:' + ST.col[i] + ';width:' + w + 'px"><div class="pit" style="height:' + PH + 'px"><i class="pole" style="--sg:' + (PH * 25 / L).toFixed(2) + 'px"></i><i class="snw" style="height:' + hp + 'px"></i><div class="top" style="bottom:' + hp + 'px"><em class="dt num"></em><b class="v num">' + V.tot[i] + '</b></div></div><div class="ft">' + mk(i) + '<span>' + ST.name[i] + '</span></div></div>';
+        var hp = Math.max(4, fr(V.tot[i]) * PH), inn = hp > PH - 46;
+        o += '<div class="sn' + (inn ? ' in' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + ';width:' + w + 'px"><div class="pit" style="height:' + PH + 'px"><i class="pole" style="--sg:' + (PH * 25 / L).toFixed(2) + 'px"></i><i class="snw" style="height:' + hp + 'px"></i><div class="top" style="bottom:' + (inn ? hp - 52 : hp) + 'px"><em class="dt num"></em><b class="v num">' + V.tot[i] + '</b></div></div><div class="ft">' + mk(i) + '<span>' + ST.name[i] + '</span></div></div>';
       }
       return '<div class="snf" style="--ph:' + PH + 'px">' + ax + '<div class="cols">' + o + '</div></div>';
     },
-    put: function (r, i, v) { var e = it(r, i), hp = Math.max(4, Math.min(1.06, v / ST.limit) * C.snow.PH); q(e, '.snw').style.height = hp + 'px'; q(e, '.top').style.bottom = hp + 'px'; q(e, '.v').textContent = v; },
+    put: function (r, i, v) { var e = it(r, i), hp = Math.max(4, Math.min(1.06, v / ST.limit) * C.snow.PH), inn = hp > C.snow.PH - 46; q(e, '.snw').style.height = hp + 'px'; q(e, '.top').style.bottom = (inn ? hp - 52 : hp) + 'px'; e.classList.toggle('in', inn); q(e, '.v').textContent = v; },
     mark: function (r) {
       var k = rk(); qa(r, '.sn').forEach(function (e) {
         var i = +e.dataset.i, d = V.dl[i], dt = q(e, '.dt'); e.classList.toggle('lead', k.lead.indexOf(i) >= 0); e.classList.toggle('out', !!V.out[i]); e.classList.toggle('dz', !V.out[i] && dzone(V.tot[i]));
@@ -1382,7 +1385,7 @@ var SC = (function () {
       for (i = 0; i < n; i++) hd += '<div class="c">' + mk(i, 1) + '<span>' + ST.name[i] + '</span></div>';
       for (r = 0; r < K; r++) { var ln = lines[r - (K - lines.length)]; hs += '<div class="hl">'; for (i = 0; i < n; i++) hs += '<div class="c"><b class="num">' + (ln && ln[i] !== undefined && ln[i] !== null ? ln[i] : '') + '</b></div>'; hs += '</div>'; }
       for (i = 0; i < n; i++) now += '<div class="c cl" data-i="' + i + '" style="--c:' + INK[ST.id[i]] + '"><i class="pl num"></i><svg class="ring" viewBox="0 0 70 42" preserveAspectRatio="none" aria-hidden="true"><path d="' + RING + '" pathLength="100"/></svg><b class="v num">' + V.tot[i] + '</b><em class="dt num"></em><span class="fo">' + mk(i, 1) + hatch(V.tot[i]) + '</span><svg class="xx" viewBox="0 0 60 60" preserveAspectRatio="none" aria-hidden="true"><path d="M6 8C22 22 40 40 55 53" pathLength="100"/><path d="M54 7C40 22 22 40 7 54" pathLength="100"/></svg></div>';
-      return '<div class="pd" style="--n:' + n + ';--vf:' + (n <= 4 ? 38 : n === 5 ? 34 : 28) + 'px"><i class="holes"></i><div class="hdr">' + hd + '</div><div class="hs">' + hs + '</div><div class="now">' + now + '</div><i class="pencil"><svg viewBox="0 0 74 14" aria-hidden="true"><path d="M0 7l11-5v10z" fill="#EAD9B5"/><path d="M0 7l4.4-2v4z" fill="#1A1B25"/><rect x="11" y="2" width="50" height="10" fill="#F7EFD9"/><rect x="11" y="5.3" width="50" height="3.4" fill="#E4D6B4"/><rect x="61" y="2" width="5" height="10" fill="#9AA3C7"/><rect x="66" y="2" width="8" height="10" rx="2.5" fill="#1A2A6C"/></svg></i></div>';
+      return '<div class="pd' + (n >= 5 ? ' nar' : '') + '" style="--n:' + n + ';--vf:' + (n <= 4 ? 38 : n === 5 ? 34 : 28) + 'px"><i class="holes"></i><div class="hdr">' + hd + '</div><div class="hs">' + hs + '</div><div class="now">' + now + '</div><i class="pencil"><svg viewBox="0 0 74 14" aria-hidden="true"><path d="M0 7l11-5v10z" fill="#EAD9B5"/><path d="M0 7l4.4-2v4z" fill="#1A1B25"/><rect x="11" y="2" width="50" height="10" fill="#F7EFD9"/><rect x="11" y="5.3" width="50" height="3.4" fill="#E4D6B4"/><rect x="61" y="2" width="5" height="10" fill="#9AA3C7"/><rect x="66" y="2" width="8" height="10" rx="2.5" fill="#1A2A6C"/></svg></i></div>';
     },
     put: function (r, i, v) { var e = it(r, i); q(e, '.v').textContent = v; q(e, 'u').style.width = fr(v) * 100 + '%'; },
     mark: function (r, draw) {
@@ -1460,7 +1463,7 @@ var SC = (function () {
   /* ================= the driver ================= */
   function build() {
     ST = D.state(); V = { tot: ST.tot.slice(), out: ST.out.slice(), dl: [] };
-    elS.dataset.c = cur; elS.innerHTML = C[cur].strip();
+    elS.dataset.c = cur; elS.classList.remove('hid'); elS.innerHTML = C[cur].strip();
     if (C[cur].legacy) { for (var i = 0; i < ST.n; i++) C.route.move(i, V.tot[i], 0); } else C[cur].stripMark(elS);
   }
   var runs = {};
@@ -1486,7 +1489,7 @@ var SC = (function () {
   function open(st, h) {
     ST = st; V = { tot: st.tot.slice(), out: st.out.slice(), dl: [] }; isOpen = true;
     if (C[cur].legacy) { elS.dataset.c = cur; elS.innerHTML = C.route.strip(); for (var i = 0; i < ST.n; i++) C.route.move(i, V.tot[i], 0); elS.classList.add('big'); $('cable').classList.add('big'); elF.classList.remove('on'); return; }
-    elS.classList.add('hid'); elF.dataset.c = cur; elF.style.height = h + 'px'; elF.innerHTML = C[cur].full(h, 'live'); C[cur].mark(elF);
+    C.rank.held = false; elS.classList.add('hid'); elF.dataset.c = cur; elF.style.height = h + 'px'; elF.innerHTML = C[cur].full(h, 'live'); C[cur].mark(elF); C.rank.held = true;
     elF.classList.remove('on'); void elF.offsetWidth; elF.classList.add('on');
   }
   function close() { isOpen = false; elF.classList.remove('on'); elS.classList.remove('hid', 'big'); var c = $('cable'); if (c) c.classList.remove('big'); }
@@ -1726,7 +1729,7 @@ var SC = (function () {
   }
   function clearOverlays() {
     ['dim', 'next', 'slapS', 'quip'].forEach(function (id) { $(id).classList.remove('on'); }); stage.classList.remove('rev');
-    $('big').style.opacity = 0; $('bigA').style.opacity = 0; $('rows').innerHTML = ''; SC.close(); stage.classList.remove('sw'); lastR = null;
+    $('big').style.opacity = 0; $('bigA').style.opacity = 0; $('rows').innerHTML = ''; SC.close(); stage.classList.remove('scsw'); lastR = null;
     $('seats').style.opacity = 1; $('bar').style.opacity = 1; $('bar').style.pointerEvents = ''; $('place').classList.remove('lit'); $('bYaniv').classList.remove('on');
     Array.prototype.slice.call(stage.querySelectorAll('.chip,.say')).forEach(function (e) { e.remove(); }); FX.snow(true);
   }
@@ -1959,7 +1962,7 @@ var SC = (function () {
     anim(top, [{ transform: top.style.transform }, { transform: tf(ltr ? 176 : 214, 76, 0.42, -2) }], { duration: 380, easing: EO });
     R.idx = HIST.length; lastR = R;
     openScore(R, 320); AU.play('whoosh'); await sleep(460); await beat('cable');
-    ui = 'scoring'; stage.classList.add('sw'); swName();
+    ui = 'scoring'; stage.classList.add('scsw'); swName();
     await scoreBeat(R);
     HIST.push({ caller: R.caller, assaf: R.assaf, gains: R.gains, after: R.after, landings: R.landings, out: R.out });
     drawTotals(); save();
@@ -2064,7 +2067,7 @@ var SC = (function () {
     ui = 'busy'; $('next').classList.remove('on'); $('quip').classList.remove('on'); stage.classList.remove('rev');
     Array.prototype.slice.call($('rows').children).forEach(function (r) { r.classList.remove('on'); });
     anim($('big'), [{ opacity: 0 }], { duration: 1 }); anim($('bigA'), [{ opacity: $('bigA').style.opacity }, { opacity: 0 }], { duration: 200 });
-    $('dim').classList.remove('on'); SC.close(); stage.classList.remove('sw'); lastR = null; SC.build(); FX.snow(true);
+    $('dim').classList.remove('on'); SC.close(); stage.classList.remove('scsw'); lastR = null; SC.build(); FX.snow(true);
     if (G.winner !== null || G.players[0].out) { await sleep(250); $('rows').innerHTML = ''; showOver(); return; }
     Y.fullDeck().forEach(function (c, j) { C[c].el.className = 'cd down'; place(c, { x: DECK.x, y: DECK.y, r: 0, s: 0.82, z: 60 - j, face: false, op: 1 }, 320, EO, (j % 9) * 12); });
     AU.play('riffle'); await sleep(430);
@@ -2081,7 +2084,7 @@ var SC = (function () {
     overW = w; drawFin();
     o.querySelector('.stats').innerHTML = '<div><b class="num">' + G.round + '</b><span>' + T('rounds') + '</span></div><div><b class="num">' + st.assafsCaught + '</b><span>' + T('assafs') + '</span></div><div><b class="num">' + st.landings + '</b><span>' + T('lands') + '</span></div>';
     $('againB').textContent = T('again'); $('exitB').textContent = T('exit');
-    o.classList.add('on'); store('yvsc.game', null); SC.close(); SC.build(); stage.classList.add('sw'); swName();
+    o.classList.add('on'); store('yvsc.game', null); SC.close(); SC.build(); $('score').classList.add('hid'); $('turnP').classList.remove('on'); stage.classList.add('scsw'); swName();
     if (iWon) { AU.play('win'); AU.vib('rise'); FX.burst(195, 250, 80, { speed: 460, g: 300, life: 1.5, cols: ['#F7EFD9', '#FFC27A', '#E2472F'], r: 2.8 }); } else AU.play('lose');
     live(iWon ? T('won') : T('wonBy') + ' ' + SEAT[w].P.name);
     if (auto && window.__yv.onOver) window.__yv.onOver(w);
