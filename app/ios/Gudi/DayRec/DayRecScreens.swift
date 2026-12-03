@@ -341,7 +341,7 @@ private struct Num: View {
 }
 
 /// Before the system's question: what is recorded and where it stays (Android's explaining sheet).
-private struct PermissionSheet: View {
+struct PermissionSheet: View {
     let go: () -> Void
     @Environment(\.ski) private var ski
     var body: some View {

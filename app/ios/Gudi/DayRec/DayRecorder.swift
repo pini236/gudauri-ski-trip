@@ -107,6 +107,9 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// Closes the explaining or blocked sheet without recording.
+    func dismissState() { if !recording { state = .idle } }
+
     /// After the explaining sheet: the system's question.
     func ask() { pendingStart = true; lm.requestWhenInUseAuthorization() }
 
