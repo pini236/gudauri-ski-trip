@@ -1273,7 +1273,7 @@
     "one": "ფრენამდე {n} დღე",
     "other": "ფრენამდე {n} დღე"
    },
-   "where": "site/js/app.js",
+   "where": "site/js/app.js, app/android, app/ios",
    "note": "{n} = days left. Top bar: the number is drawn big in its own element, the text before and after it around it, so every form must keep {n}",
    "check": [
     "ru",
@@ -16209,7 +16209,7 @@
    "en": "When do you fly?",
    "ru": "Когда летите?",
    "ka": "როდის მიფრინავთ?",
-   "where": "site/js/app.js, app/android",
+   "where": "site/js/app.js, app/android, app/ios",
    "note": "round 20: the button on the empty pass, opens one calendar",
    "check": [
     "ru",
@@ -19672,6 +19672,57 @@
     "ka"
    ]
   },
+  "app.season_tile_flight": {
+   "he": {
+    "one": "יום לטיסה",
+    "two": "ימים לטיסה",
+    "other": "ימים לטיסה"
+   },
+   "en": {
+    "one": "day to the flight",
+    "other": "days to the flight"
+   },
+   "ru": {
+    "one": "день до вылета",
+    "few": "дня до вылета",
+    "many": "дней до вылета",
+    "other": "дня до вылета"
+   },
+   "ka": {
+    "one": "დღე ფრენამდე",
+    "other": "დღე ფრენამდე"
+   },
+   "where": "app/android, app/ios",
+   "note": "I-13 pre-season sheet: label under the days-to-flight number (the number is drawn apart)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.season_tile_buy": {
+   "he": "בקופה בכפר",
+   "en": "At the village ticket office",
+   "ru": "В кассе в посёлке",
+   "ka": "სოფლის სალაროში",
+   "where": "app/android, app/ios",
+   "note": "I-13 pre-season sheet: sub line of the ski pass tile",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.season_tile_when_sub": {
+   "he": "התאריכים, בלי הרשמה",
+   "en": "Your dates, no sign-up",
+   "ru": "Ваши даты, без регистрации",
+   "ka": "თქვენი თარიღები, რეგისტრაციის გარეშე",
+   "where": "app/android, app/ios",
+   "note": "I-13 pre-season sheet: sub line of the no-trip tile",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.season_source": {
    "he": "לפי MTA · מתוכננת, יכולה להשתנות עם השלג",
    "en": "Per MTA · planned, may change with snow",
@@ -21390,7 +21441,7 @@
     "one": "{n} სათხილამურო დღე · {range}",
     "other": "{n} სათხილამურო დღე · {range}"
    },
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סביב ההר (סבב ההשלמה, חלק 2): הספח, Q10",
    "check": [
     "ru",
@@ -21501,7 +21552,7 @@
     "one": "{n}-დღიანი სკი-პასი · {who}",
     "other": "{n}-დღიანი სკი-პასი · {who}"
    },
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סביב ההר (סבב ההשלמה, חלק 2): Q09",
    "check": [
     "ru",

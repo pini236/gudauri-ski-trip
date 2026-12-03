@@ -614,7 +614,7 @@
 
 | יכולת | אתר | אנדרואיד | אייפון | הערה |
 |---|---|---|---|---|
-| `is_internal`: `true` רק במכשיר שסומן ידנית, ואחרת לא נשלח בכלל | `?internal=1` נשמר בזיכרון הדפדפן, `?internal=0` מבטל; הפרמטר יורד מהכתובת בניקוי הקיים | בוצע (22.11.2026, `telemetry/InstallChannel.kt`): מגע ארוך על שורת הגרסה בעמוד האודות, בלי טקסט (רטט אחד להדלקה, שניים לכיבוי), נשמר בטלפון | בוצע (22.11.2026, `Telemetry.swift`): מגע ארוך על מספר הגרסה באודות, בלי טקסט, נשמר בטלפון | כשכבוי המאפיין מוסר (`unregister`), ולא נשלח `false`. לא נשלח אירוע על המתג |
+| `is_internal`: `true` רק במכשיר שסומן ידנית, ואחרת לא נשלח בכלל | `?internal=1` נשמר בזיכרון הדפדפן, `?internal=0` מבטל; הפרמטר יורד מהכתובת בניקוי הקיים | בוצע (22.11.2026, `telemetry/InstallChannel.kt`): מגע ארוך על שורת הגרסה בעמוד האודות (הישן, `home/Soon.kt`, ובמסך האודות החדש, `redesign/LivePeople.kt`, 3.12.2026), בלי טקסט (רטט אחד להדלקה, שניים לכיבוי), נשמר בטלפון | בוצע (22.11.2026, `Telemetry.swift`): מגע ארוך על מספר הגרסה באודות, בלי טקסט, נשמר בטלפון | כשכבוי המאפיין מוסר (`unregister`), ולא נשלח `false`. לא נשלח אירוע על המתג |
 | `install_channel`: רשימה סגורה, לעולם לא שם חבילה | `web` | בוצע (22.11.2026): `store`, `sideload`, `preview`, `emulator`, `unknown` | בוצע (22.11.2026, `Measure.installChannel`): (`appstore`, `testflight`, `simulator`, לפי `AppTransaction`) | אנדרואיד: `emulator` לפי `Telemetry.qaRun()`, `preview` לפי סוג הבנייה, ואחר כך המתקין (`getInstallSourceInfo` מ-API 30, מתחת `getInstallerPackageName`): Google Play הוא `store`, בלי מתקין או מתקין מערכת הוא `sideload`, כל השאר `unknown` |
 
 
