@@ -28,3 +28,5 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `live-rules.json` | live stage: light by sun altitude (seven keys), camera limits, Kobi side sign, side choice, the picture/live swap, texture budget (written by `tools/build-live-fixture.py`) | `LiveRulesFixtureTest` (Android); `LiveRulesTests` (iOS) |
 | `meet-flag.json` | the meeting flag on the mountain (today in Gudauri, an hour after, one per station) | `MeetFlagsTest` (Android); `MeetFlagsTests` (iOS) |
 | `people-rules.json` | people rules: avatar colour index, initial, what me opens, opening tab, places, circles, pasted code | `PeopleRulesFixtureTest` (Android); `PeopleRulesTests` (iOS) |
+| `yaniv-rules.json` | Yaniv with Assaf: hand-written rule cases (classify, takeable, landing, score, scripted game); `schema: 1` | `node tools/yaniv/test.js`; each platform's Yaniv engine test (site, Android, iPhone), which must land before its engine |
+| `yaniv-games.json` | Yaniv whole recorded games replayed by the rules engine alone; `schema: 1`; **written only by `tools/yaniv/test.js --write`, never by hand** | same as above |
