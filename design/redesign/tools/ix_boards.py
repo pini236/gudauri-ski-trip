@@ -3,7 +3,7 @@
 close button, was dropped by Pini the same day: regular users only, so the menu_x/card_x helpers are unused).
 I-13: the pre-season sheet opened from the top pill is three plain rows at the top of a full-height sheet. It becomes
 a sheet sized to its content: the wait ring from the pill, grown, and two tiles with big numbers.
-One canvas page, boards IX00 (summary and the decision) and IX1 onward, iPhone frame 393 x 852.
+Writes to the new canvas (design/redesign/canvas2, since 3.12.2026). One canvas page, boards IX00 (summary and the decision) and IX1 onward, iPhone frame 393 x 852.
 Usage: python3 design/redesign/tools/ix_boards.py"""
 import os, json
 import ip_boards as IP
@@ -178,7 +178,13 @@ def main():
     for fn, (title, body, fx, lang) in phones().items():
         IP.phone(fn, title, body, night=fx == 'night', lang=lang, fixed=fx)
     ix00()
-    p = os.path.join(PROJ, 'canvas.json'); j = json.load(open(p, encoding='utf8'))
+    p = os.path.join(PROJ, 'canvas.json')
+    if os.path.exists(p):
+        j = json.load(open(p, encoding='utf8'))
+    else:  # the new canvas (Pini, 3.12.2026): a fresh index
+        import datetime
+        j = {'v': 3, 'createdOnFiles': {'v': 1, 'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')},
+             'title': 'Gudi: עיצוב, מהאייפון והלאה', 'launch': {'view': 'canvas'}, 'pages': [], 'boards': {}, 'order': [], 'notes': {}, 'designSystems': []}
     for fn in [f for f in j['boards'] if f.startswith('IX')]:
         j['boards'].pop(fn)
     j['order'] = [f for f in j['order'] if not f.startswith('IX')]

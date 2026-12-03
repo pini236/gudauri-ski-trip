@@ -2,7 +2,9 @@
 
 פיני: "אני רוצה להתחיל ביצירת כיווני עיצוב וחווית משתמש חדשים לגמרי, בלי שמירה על העיצוב הקיים והמבנה הקיים בכלל... כיוונים אחרים לגמרי."
 
-**הקנבס (Claude Design):** https://claude.ai/artifact/8NrAKy97KWRj3JWcxx41yQ
+**The canvas, new work (since 3.12.2026, Pini):** https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2 (repo copy `canvas2/project/`; every new board goes here).
+**The old canvas, archive (15.11 to 3.12.2026, nothing deleted; at the 512-file limit):** https://claude.ai/artifact/8NrAKy97KWRj3JWcxx41yQ (repo copy `canvas/project/`).
+The board tools write to `canvas2/` by default; to regenerate an archive board run them with `GUDI_CANVAS=design/redesign/canvas`. Importing `mtn_boards` writes the H* boards as a side effect: delete them from `canvas2/project/` after a run.
 **שום קוד לא שונה.** עיצוב בלבד, עד שפיני בוחר (כלל 7).
 
 ## מה מחייב ומה לא
@@ -14,7 +16,7 @@
 
 - `tools/maps.py`: המפות לכל הכיוונים, מ-`site/data/` בלבד (צפון למעלה, קנה מידה אחד; רק הסגנון משתנה). מדפיס גם את הנתונים שעל המסכים.
 - `assets/`: המפות (`map-<כיוון>-<all|run|day>-<day|night>.svg`), התבליט של האתר חתוך לאותו חלון (`relief-*.jpg`), ותרשים הגבהים של כיוון ד (`ladder-d-*.svg`). הועלו לקנבס כנכסים.
-- `canvas/project/`: המקור של כל לוח בקנבס (`canvas.json` והלוחות `*.dc.html`).
+- `canvas/project/`: the source of every board on the old canvas (archive). `canvas2/project/`: the new canvas (`canvas.json` and the `*.dc.html` boards).
 
 ## מה אמיתי ומה דוגמה במסכים
 

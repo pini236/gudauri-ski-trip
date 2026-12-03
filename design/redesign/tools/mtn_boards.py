@@ -5,7 +5,7 @@ The run strip and the corridor mask are read from the data, so the boards never 
 import os,re,sys
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import mountain as M
-OUT=os.path.join(M.ROOT,'design/redesign/canvas/project')
+OUT=os.path.join(M.ROOT,os.environ.get('GUDI_CANVAS','design/redesign/canvas2')+'/project')
 B={ # asset name -> url in the canvas
  'south-day':'c5ce7fdcdc9e9466709fe0fbc252b1fc','south-dusk':'9c032e3766cfb10c0ee54d61ed3501be','south-night':'fe05008d942625ba0bf0a330225aabd7',
  'south-all-day':'1bbc7959e2c885a618b597a24fe08ae2','south-all-night':'835562a62961859fe86448131c3f45b3',
