@@ -1,0 +1,140 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 17c0-6 4-9 9-9h5m-4-4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="17" r="2.4" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-board" viewBox="0 0 24 24"><path d="M12 3v18M12 6h7l2 2.5-2 2.5h-7M12 13H5l-2 2.5L5 18h7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 7h11M9 12h11M9 17h11M4.5 7h.01M4.5 12h.01M4.5 17h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M8 9.5c1.3 0 2.7 0 4 0M7 14.5c2 1 8 1 10 0M5 12h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-all" viewBox="0 0 24 24"><circle cx="7" cy="8" r="3" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="currentColor"/><path d="M7 14l3.5 6h-7zM16 14l3.5 3.5L16 21l-3.5-3.5z" fill="currentColor"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-3 4 3 4H6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+
+<div id="stage">
+ <div id="bg">
+  <div id="skytop"></div><div id="fog"></div>
+  <img id="bg0" alt="" src="%%IMG_after%%"><img id="bg1" alt="" src="%%IMG_sunset%%"><img id="bg2" alt="" src="%%IMG_blue%%"><img id="bg3" alt="" src="%%IMG_night%%">
+  <div id="sunclip"><div id="sun" class="num"></div></div>
+  <div id="glow"></div>
+ </div>
+ <div id="veil"></div>
+ <div id="vig"></div>
+ <div id="flood"></div>
+
+ <!-- the evening hub -->
+ <section class="scr" id="s-hub" aria-label="הערב">
+  <div class="hd"><h1>הערב</h1><button class="ib" id="b-set" aria-label="הגדרות"><svg><use href="#i-gear"/></svg></button></div>
+  <div class="tiles">
+   <button class="tile" id="t-explain"><div class="art" id="art-explain"></div><b>תסביר</b><span class="s"><span class="num">2</span> עד <span class="num">4</span> קבוצות · טלפון אחד</span></button>
+   <button class="tile" id="t-yaniv" style="height:132px"><div class="art" id="art-yaniv"></div><b>יניב</b><span class="s">עם אסף</span></button>
+   <div class="duo"><button id="t-board"><svg><use href="#i-board"/></svg>הלוח של הטיול</button><button id="t-forf"><svg><use href="#i-list"/></svg>משימות</button></div>
+   <div class="soon">בקרוב: עוד משחק לשולחן</div>
+  </div>
+ </section>
+
+ <!-- setup: the first screen is the start -->
+ <section class="scr" id="s-setup" aria-label="תסביר">
+  <div class="hd"><button class="ib" data-go="hub" aria-label="חזרה"><svg><use href="#i-back"/></svg></button><h1>תסביר</h1><button class="ib" data-sheet="set" aria-label="הגדרות"><svg><use href="#i-gear"/></svg></button></div>
+  <div class="sheet" id="setup-sheet">
+   <div class="seg" id="seg-mode"><i></i><button data-mode="pass" class="on">מעבירים טלפון</button><button data-mode="fh">על המצח</button></div>
+   <div id="rows-pass">
+    <div class="cap">קבוצות</div>
+    <div class="chips" id="teams" style="gap:10px"></div>
+   </div>
+   <div class="cap">חבילות</div>
+   <div class="chips" id="pk-row"></div>
+   <div class="cap">שעון</div>
+   <div class="chips" id="ch-clock"></div>
+   <div id="rows-pass2">
+    <div class="cap">דילוג</div>
+    <div class="chips" id="ch-skip"></div>
+    <div class="cap">עד הפסגה</div>
+    <div class="chips" id="ch-target"></div>
+   </div>
+   <button class="cta" id="b-start" style="margin-top:18px">מתחילים</button>
+  </div>
+ </section>
+
+ <!-- the handover: the team arrives -->
+ <section class="scr" id="s-hand">
+  <button class="ib" id="b-menu" aria-label="עצירה" style="position:absolute;top:var(--top);inset-inline-start:14px;background:rgba(0,0,0,.18);color:var(--ti)"><svg><use href="#i-pause"/></svg></button>
+  <div class="rd" id="hd-rd"></div>
+  <span class="shp" id="hd-shp"></span>
+  <h2 id="hd-name"></h2>
+  <div class="k" id="hd-k"></div>
+  <button class="cta w" id="b-ready">מוכנים</button>
+ </section>
+ <div id="count" class="num" aria-live="assertive"></div>
+
+ <!-- the round -->
+ <section class="scr" id="s-round">
+  <div class="hd"><button class="ib" id="b-pause" aria-label="עצירה"><svg><use href="#i-pause"/></svg></button><div class="pill" id="r-team"></div><div class="pill cnt"><b id="c-ok" class="num">0</b><svg><use href="#i-ok"/></svg><b id="c-sk" class="num">0</b><svg><use href="#i-skip"/></svg></div></div>
+  <div class="pill" id="kind"></div>
+  <div id="big5" class="num"></div>
+  <svg id="cable" viewBox="0 0 390 24"><path d="M-10 4Q195 22 400 4" fill="none" stroke="#DDE5EE" stroke-width="2.2"/></svg>
+  <div id="lans"></div>
+  <div id="signs"></div>
+  <div id="streak"><span class="num" id="st-n"></span><span>ברצף</span></div>
+  <button id="b-skip"><svg><use href="#i-skip"/></svg><span>דלג</span><small class="num" id="sk-cost"></small></button>
+  <button id="b-ok" aria-label="נכון"><i></i><svg><use href="#i-ok"/></svg><span id="ok-t">נכון</span></button>
+  <div id="who"><h3 id="who-h">מי ניחש?</h3><div class="g" id="who-g"></div><button class="cta q" id="who-none">אף אחד</button></div>
+ </section>
+
+ <!-- the review of the round -->
+ <section class="scr" id="s-review">
+  <div class="sheet"><div id="rv-h"><span class="shp" id="rv-shp" style="width:26px;height:26px"></span><b id="rv-name"></b><span id="rv-t" class="num"></span></div><div id="rv-l"></div><button class="cta" id="b-tocable" style="margin-top:12px">לרכבל</button></div>
+ </section>
+
+ <!-- the climb on the cable -->
+ <section class="scr" id="s-cable">
+  <svg id="cb-svg" viewBox="0 0 390 844"></svg><div id="cb-stn"></div>
+  <div id="cb-top"></div><div id="cb-msg" class="pill"></div>
+  <div id="cb-bot"><button class="cta w" id="b-next"></button></div>
+ </section>
+
+ <!-- the winner at the summit -->
+ <section class="scr" id="s-win">
+  <div id="win-sign"><span class="shp" id="win-shp"></span><h2 id="win-name"></h2><p id="win-p"><span class="num">Kudebi</span> · <span class="num">2,985</span> מ׳</p><div class="st3" id="win-st"></div></div>
+  <div id="win-bot"><button class="cta" id="b-forf">משימה למפסידים</button><div class="duo"><button id="b-again">עוד משחק</button><button id="b-board2"><svg><use href="#i-board"/></svg>הלוח של הטיול</button></div></div>
+ </section>
+
+ <!-- the end-of-night ritual: the losers' sign -->
+ <section class="scr" id="s-forf">
+  <div class="hd"><button class="ib" data-go="hub" aria-label="סגירה"><svg><use href="#i-x"/></svg></button><h1></h1><button class="ib" data-sheet="ffed" aria-label="עריכת הרשימה"><svg><use href="#i-list"/></svg></button></div>
+  <div id="ff-who"></div><div id="post"></div><div id="ff-sign" aria-live="polite"></div>
+  <div id="ff-bot"><button class="cta w" id="b-ffdone">עשינו</button><button class="cta q" id="b-ffre">עוד אחת</button></div>
+ </section>
+
+ <!-- the trip board -->
+ <section class="scr" id="s-board">
+  <div class="hd"><button class="ib" data-go="hub" aria-label="חזרה"><svg><use href="#i-back"/></svg></button><h1>הלוח של הטיול</h1></div>
+  <div class="page" id="bd-page"></div>
+ </section>
+
+ <!-- forehead mode: landscape -->
+ <div id="fh">
+  <div id="fh-bg"></div><div id="fh-flash"></div>
+  <div id="fh-bar"><i></i></div>
+  <button class="ib" id="fh-x" aria-label="סגירה"><svg><use href="#i-x"/></svg></button>
+  <div id="fh-n" class="num"></div><div id="fh-sc"><span class="num" id="fh-ok">0</span><svg><use href="#i-ok"/></svg></div>
+  <div id="fh-word"></div>
+  <div id="fh-hint"></div>
+  <button class="fhz" id="fh-zok" style="right:0" aria-label="נכון"></button><button class="fhz" id="fh-zsk" style="left:0" aria-label="דלג"></button>
+  <div id="fh-msg"></div>
+  <div id="fh-recap"><div class="cols"><div class="l" id="fh-list"></div><div class="r"><b class="num" id="fh-total"></b><button class="cta" id="fh-next">הבא בתור</button><button class="cta q" id="fh-end">סיום</button></div></div></div>
+ </div>
+
+ <canvas id="fx"></canvas>
+
+ <!-- sheets -->
+ <div class="ov" id="ov-pause"><div class="sheet"><h2 id="pz-h">עצרנו</h2><div class="cap" id="pz-k" style="margin-top:0"></div><button class="cta" id="pz-go" style="margin-top:12px">ממשיכים</button><div class="duo" style="margin-top:10px"><button data-sheet="set">הגדרות</button><button id="pz-end">לסיים משחק</button></div></div></div>
+ <div class="ov" id="ov-packs"><div class="sheet"><h2>חבילות</h2><div class="body" id="pk-list"></div><button class="cta" data-close style="margin-top:12px">סגירה</button></div></div>
+ <div class="ov" id="ov-set"><div class="sheet"><h2>הגדרות</h2><div class="body" id="set-list"></div><button class="cta" data-close style="margin-top:12px">סגירה</button></div></div>
+ <div class="ov" id="ov-ffed"><div class="sheet"><h2>משימות למפסידים</h2><div style="display:flex;gap:8px;margin-bottom:8px"><input id="ff-new" placeholder="משימה חדשה" maxlength="60" enterkeyhint="done"><button class="chip on" id="ff-add">הוספה</button></div><div class="body" id="ff-list"></div><button class="cta" data-close style="margin-top:12px">סגירה</button></div></div>
+ <div id="toast" role="status"></div>
+</div>
