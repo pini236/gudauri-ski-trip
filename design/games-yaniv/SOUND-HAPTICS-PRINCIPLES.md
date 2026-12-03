@@ -3,10 +3,11 @@
 Owner: the Yaniv design session (decision 95). Read by the explaining-game session and by every builder of an evening game.
 This file is the **family character and the rules**. Each game keeps its own full event table (Yaniv: `SOUND.md` and `HAPTICS.md` in this folder).
 Status: design proposal, waiting for Pini with the canvas. Nothing here is built.
+The look these sounds belong to is `DESIGN-LANGUAGE.md` in this folder ("ink on cloth and paper", after Pini's ruling of 3.12.2026); section 2 was revised with it: the score is a stitched route with wooden tokens, and the big moments are stamps.
 
 ## 1. The character in one line
 
-**A wooden table in a mountain hut at night.** Everything you hear is a thing that could be in that room or outside its window: paper, wood, a steel cable, a station horn, a human voice. No arcade bleeps, no casino jingles, no coins, no synth pads, no music bed.
+**A wooden table in a mountain hut at night.** Everything you hear is a thing that could be in that room or outside its window: paper, wood, a stamp coming down, a station horn far outside, a human voice. No arcade bleeps, no casino jingles, no coins, no synth pads, no music bed.
 
 ## 2. Four materials, and what each one means
 
@@ -15,9 +16,10 @@ A sound's material tells the player what kind of thing happened, before they loo
 | Material | Means | Examples in Yaniv | Examples in the explaining game |
 |---|---|---|---|
 | **Paper** | A card or a word moved | lift, fan, deal, flip, draw | the next word sliding in, the pack opening |
-| **Wood** | Something was decided and put down | a throw landing, a sign hitting the table, the slap of a slapdown | "correct" lands (wood + note), the review list rows |
-| **Steel and cable** | The score moved | the cabin running on the cable, the clunk at a station, the slide back on an exact landing | the team's cabin climbing, the station where a word is open to all |
-| **Voice and horn** | The room should look up | `יניב`, `אסף!`, the winner | the buzzer (a station horn), "time is up" |
+| **Wood** | Something was decided and put down | a throw landing, the slap of a slapdown | "correct" lands (wood + note), the review list rows |
+| **Wooden tokens on the route** | The score moved | the token ticking along the stitched route (one tick per step, climbing in pitch), a knock when it stops, a bell and a falling slide on an exact landing | the team's token climbing, the ring where a word is open to all |
+| **The stamp** | A verdict | the Yaniv stamp (a firm knock), the Assaf stamp (the drum: the heaviest sound in the game) | a stamp on a word that was guessed; the forfeit stamp |
+| **Voice and horn** | The room should look up | `יניב`, `אסף!`, the winner | the buzzer (a lift-station horn, heard from outside), "time is up" |
 
 A fifth, quiet one: **air** (wind, a snow hiss) for things that leave: a sheet closing, the dim before the reveal, a card back in the deck. Never louder than a touch sound.
 
@@ -44,7 +46,7 @@ Rule: **good is pitched and rises; bad is low and falls; neutral has no pitch.**
 | **Moment** | 0.4 to 1.6 s | full | a few times a game | slam pattern |
 
 - Only one moment at a time. A moment lowers every other sound by 12 dB for its length.
-- A touch sound never waits for an animation; it plays on the finger. A move sound plays on the **contact frame** (the frame the card or sign lands), not when the motion starts.
+- A touch sound never waits for an animation; it plays on the finger. A move sound plays on the **contact frame** (the frame the card or stamp lands), not when the motion starts.
 - Sound to picture offset: under 20 ms. Haptic to picture: under 10 ms. If a platform cannot hold that for a sound, drop the sound, keep the haptic.
 
 ## 5. Never the same twice
@@ -80,7 +82,7 @@ Rules:
 
 ## 8. Everything works with sound and haptics off
 
-Every sound has a visible twin that carries the same information: the tick of the reveal is a number counting up; the slam is a sign and a shake; the clock tick is a ring closing; "correct" is the green surface flashing. A room that plays in silence, or a deaf player, loses atmosphere and nothing else. Screen-reader users get the same events as short announcements instead (each game's table has a column for it).
+Every sound has a visible twin that carries the same information: the tick of the reveal is a number counting up; the slam is a stamp and a shake; the clock tick is a ring closing; "correct" is the green surface flashing. A room that plays in silence, or a deaf player, loses atmosphere and nothing else. Screen-reader users get the same events as short announcements instead (each game's table has a column for it).
 
 ## 9. Voices
 
@@ -99,7 +101,7 @@ Sound and haptics are two switches, shared by all evening games, shown in the ga
 
 So tables, fixtures and analytics use one vocabulary. Each game maps its events to these classes.
 
-`touch.pick`, `touch.drop`, `move.put`, `move.take`, `move.deal`, `move.flip`, `good.small`, `good.big`, `turn.over` (the Assaf class), `pass` (a skip), `clock.tick`, `clock.last`, `clock.end`, `cable.run`, `cable.stop`, `cable.back`, `sign.in`, `sign.out`, `voice.call`, `voice.catch`.
+`touch.pick`, `touch.drop`, `move.put`, `move.take`, `move.deal`, `move.flip`, `good.small`, `good.big`, `turn.over` (the Assaf class), `pass` (a skip), `clock.tick`, `clock.last`, `clock.end`, `route.run`, `route.stop`, `route.back`, `stamp.in`, `stamp.out`, `voice.call`, `voice.catch`.
 
 ## 12. What the prototype does, and what a real sound set needs
 
@@ -107,7 +109,7 @@ The prototypes synthesise every sound in the browser (noise bursts through filte
 
 A shipping sound set needs:
 
-- About 45 one-shots for both games: paper (lift, slide, flip, fan, riffle: 3 variants each), wood (soft thump, hard slap, sign hit: 3 each), cable (run loop of 1.2 s, clunk, slide back), a frame drum, a station horn, the tuned notes (a struck metal or a kalimba-like tone, not a sine).
+- About 45 one-shots for both games: paper (lift, slide, flip, fan, riffle: 3 variants each), wood (soft thump, hard slap, stamp knock: 3 each), the route (a token tick in 3 variants, a stop knock, a slide back), a small bell, a frame drum, a station horn, the tuned notes (a struck metal or a kalimba-like tone, not a sine).
 - Either a foley session (a real deck on a real wooden table, one afternoon, a decent recorder) plus a day of editing, or a licensed library. A sound designer for two to three days would lift it clearly above what a model can synthesise; **this is a flag for Pini, not a silent compromise.**
 - Delivery: 48 kHz mono, peak -3 dB, each under 40 KB; OGG for Android, AAC in CAF for iPhone, both for the site. The whole set under 600 KB.
 - Players: Android `SoundPool` (preloaded, low latency), iPhone `AVAudioEngine` with preloaded buffers, the site WebAudio buffers. No streaming, no decoding at play time.
