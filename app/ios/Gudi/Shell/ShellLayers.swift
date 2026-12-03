@@ -27,11 +27,13 @@ struct ShellRunLayer: View {
                             onRideStart: { startFilm($0, key) }, onRideMove: { shell.film.moved($0) }, onRideEnd: { _ in endFilm(key) },
                             remote: shell.film, qaRideAt: shell.qaRide)
                     .onDisappear { endFilm(key) }
+                    .escapeAction { closeRun() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let st = shell.station, let lift = data.runs.lifts.first(where: { $0.name == st }) {
                 StationSheet(liftName: lift.name, height: data.top(of: lift).map { Int(data.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,
                              runs: data.fromStation(topOf: [lift.name]), onPick: pick, onClose: { shell.station = nil },
                              onMeet: { shell.station = nil; model.go(.meet(station: lift.id + "t")) })
+                    .escapeAction { shell.station = nil }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if shell.shelf || shell.flight.ms > 0 {
                 // A-121: the shelf's parts enter with the opening flight (`ShellFlight`), so the layer itself has no transition;
@@ -39,6 +41,7 @@ struct ShellRunLayer: View {
                 RunShelfView(data: data, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false },
                              flightMs: shell.flight.ms)
                     .allowsHitTesting(shell.shelf)
+                    .escapeAction { shell.shelf = false }
             }
         }
         .animation(.easeInOut(duration: 0.22), value: shell.run)

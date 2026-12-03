@@ -128,8 +128,8 @@ private struct RecordScreen: View {
                     }
                     .padding(16).frame(maxWidth: 520)
                 }
-                .sheet(isPresented: .constant(rec.state == .asking)) {
-                    PermissionSheet { rec.ask() }.environment(\.ski, ski).presentationDetents([.medium])
+                .sheet(isPresented: Binding(get: { rec.state == .asking }, set: { if !$0 { rec.cancelAsk() } })) {
+                    PermissionSheet { rec.ask() }.escapeAction { rec.cancelAsk() }.environment(\.ski, ski).presentationDetents([.medium])
                 }
             }
         }

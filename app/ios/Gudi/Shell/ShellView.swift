@@ -168,6 +168,7 @@ struct ShellView: View {
                 NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
                              onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
                     .background(.ultraThinMaterial).transition(.opacity)
+                    .escapeAction { shell.dayEnd = nil }
             case .runDone(let r)?:
                 // normal size: a scroll view anchored at the bottom (130 pt keeps clear of the pill). At large text the buttons are pinned
                 // to the card bottom above the dock and only the content scrolls
@@ -179,6 +180,7 @@ struct ShellView: View {
                         .padding(.horizontal, 8).padding(.bottom, dockHeight + 8)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
+                        .escapeAction { shell.dayEnd = nil }
                 } else {
                 ScrollView {
                     RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
@@ -189,6 +191,9 @@ struct ShellView: View {
                 }
                 .defaultScrollAnchor(.bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
                 .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
+                .escapeAction { shell.dayEnd = nil }
+                // swipe down on the card leaves it, like the run card (no look change)
+                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 80 && abs(v.translation.width) < 60 { shell.dayEnd = nil } })
                 }
             case nil: EmptyView()
             }
@@ -243,6 +248,7 @@ struct ShellView: View {
                       onFood: { shell.menuOpen = false; shell.food = true })
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
+                .escapeAction { shell.menuOpen = false }
                 .presentationDetents([.fraction(0.68), .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(g.surf)
@@ -252,6 +258,7 @@ struct ShellView: View {
         .sheet(item: $shell.sheet) { sh in
             ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
                 .environment(\.dynamicTypeSize, dts)
+                .escapeAction { shell.sheet = nil }
                 .environment(model)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
@@ -263,10 +270,11 @@ struct ShellView: View {
             } else { shell.far = nil }
         }
         .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
-            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
+            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).escapeAction { where_?.asking = false }.presentationDetents([.medium])
         }
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
+                .escapeAction { shell.finishSheet = false }
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.height(140)]).presentationBackground(g.surf)
         }
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {

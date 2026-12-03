@@ -155,6 +155,7 @@ struct TripFormScreen: View {
                 app.trip = app.trip?.withDates(o, r) ?? PassEdits.newTrip(out: o, ret: r, tlv: airportPlace("TLV"), tbs: airportPlace("TBS"))
                 saved = true
             }
+            .escapeAction { calendar = false }
             .environment(\.ski, ski)
             .gudiColors(night: ski.colors.dark)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
