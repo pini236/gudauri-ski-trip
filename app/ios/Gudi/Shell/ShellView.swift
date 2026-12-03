@@ -256,7 +256,16 @@ struct ShellView: View {
                 .presentationBackgroundInteraction(.disabled)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
-        .sheet(item: $shell.sheet) { sh in
+        // the ski pass is not a sheet: the pass hangs over the live mountain and its own panel rises from the bottom (I-15)
+        .overlay {
+            if shell.sheet == .skipass {
+                LiveSkipassView(prices: model.prices, trip: model.trip, today: model.seasonToday(date), onBack: { shell.sheet = nil })
+                    .environment(\.dynamicTypeSize, dts)
+                    .background(g.paper.opacity(0.28).ignoresSafeArea())
+                    .transition(.opacity)
+            }
+        }
+        .sheet(item: Binding(get: { shell.sheet == .skipass ? nil : shell.sheet }, set: { shell.sheet = $0 })) { sh in
             ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
                 .environment(\.dynamicTypeSize, dts)
                 .escapeAction { shell.sheet = nil }
