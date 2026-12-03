@@ -1,0 +1,27 @@
+// The stills of the boards. lv: 0 Pirveli morning, 1 Kikilo noon, 2 Tatra afternoon, 3 Sadzele 3 sunset, 4 Sadzele 1 blue hour and storm, 5 Pirveli night.
+const GHOST = "const g=E.build(w.li,w.me); let n=0; const rs=Math.random; let sd=7; Math.random=()=>{ sd=(sd*16807)%2147483647; return sd/2147483647; }; while(g.state!=='end'&&n<40000){ E.bot(g,1/60); E.step(g,1/60); n++; } Math.random=rs; w.ghost={who:w.me,r:g.rec.map(q=>[q[0]-.3,q[1],q[2],q[3]])};";
+module.exports = {
+  'p-start':    { lv:0, dir:'rtl', until:'return true', view:{ ax:.42 } },
+  'p-hold':     { lv:0, dir:'rtl', until:'return w.P.loading&&w.P.loadT>.12&&w.P.x>60', view:{ ax:.36 } },
+  'p-pirveli':  { lv:0, dir:'rtl', until:'return w.P.x>330&&w.P.air&&w.P.airT>.3' },
+  'p-kikilo':   { lv:1, dir:'rtl', until:'return w.crew.length>=3&&w.P.x>520&&!w.P.air&&w.P.crash<=0' },
+  'p-tatra':    { lv:2, dir:'rtl', until:'return w.P.x>900&&w.P.loading&&w.P.loadT>.2' },
+  'p-dog':      { lv:2, dir:'rtl', until:'return w.dog.x-w.P.x<11' },
+  'p-sadzele3': { lv:3, dir:'rtl', until:'return w.crew.length>=5&&w.P.x>w.RL*.74&&w.P.air&&w.P.airRot>2.4&&w.P.airT>.3', pre:'w.spots.forEach((s,k)=>s.x=w.RL*(.07+.11*k)+10)' },
+  'p-wind':     { lv:3, dir:'rtl', until:'const z=w.zones.filter(z=>z.kind==="wind")[2]; return z&&w.P.x>z.x0+16&&!w.P.air' },
+  'p-fog':      { lv:3, dir:'rtl', until:'const z=w.zones.find(z=>z.kind==="fog"); return w.P.x>(z.x0+z.x1)/2-10&&!w.P.air' },
+  'p-storm':    { lv:4, dir:'rtl', until:'return w.P.x>820&&w.crew.length>=3&&!w.P.air&&w.P.crash<=0', each:'w.storm.x=w.P.x-12.5; w.inStorm=0; w.stats.caught=false;', view:{ ax:.74 } },
+  'p-white':    { lv:4, dir:'rtl', until:'return w.P.x>1100&&!w.P.air&&w.P.crash<=0', each:'if(w.P.x>1040){ w.storm.x=w.P.x+26; }' },
+  'p-night':    { lv:5, dir:'rtl', until:'return w.crew.length>=4&&w.P.x>640&&w.P.air&&w.P.airT>.3' },
+  'p-crash':    { lv:1, dir:'rtl', until:'return w._c&&w.P.crash<.55', each:'if(!w._c&&w.crew.length>=3&&w.P.x>560&&!w.P.air){ w._c=1; E.crash(w); }' },
+  'p-back':     { lv:1, dir:'rtl', until:'return w._c&&w.strag&&w.strag.t<2.2', each:'if(!w._c&&w.crew.length>=3&&w.P.x>560&&!w.P.air){ w._c=1; E.crash(w); }' },
+  'p-ghost':    { lv:1, dir:'rtl', pre:GHOST, until:'return w.P.x>430&&w.P.air&&w.P.airT>.35' },
+  'p-finish':   { lv:3, dir:'rtl', until:'return w.state==="end"', settle:20, pre:'w.spots.forEach((s,k)=>s.x=w.RL*(.07+.11*k)+10)', view:{ ax:.62 } },
+  'p-ltr':      { lv:1, dir:'ltr', until:'return w.crew.length>=3&&w.P.x>520&&w.P.air&&w.P.airT>.3' },
+  'sel-morning':{ fn:'renderSelect', pic:'morning', sel:'Pirveli', open:1 },
+  'sel-noon':   { fn:'renderSelect', pic:'noon', sel:'Kikilo 1', open:3 },
+  'sel-sunset': { fn:'renderSelect', pic:'sunset', sel:'Sadzele 3', open:5 },
+  'sel-night':  { fn:'renderSelect', pic:'night', sel:'Pirveli', open:5 },
+  'cast-six':   { fn:'renderCast', mode:'six', you:5, W:1200, H:330, sc:50, gy:.74 },
+  'cast-poses': { fn:'renderCast', mode:'poses', fi:5, W:1200, H:380, sc:40, gy:.8 },
+};
