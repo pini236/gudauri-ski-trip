@@ -32,8 +32,8 @@ struct GudiApp: App {
                     // app_open's source: a link the app or the site shared (utm_medium=share), or any other link
                     Telemetry.shared.opened(by: Measure.source(of: url))
                     if MeetLink.parse(url: url.absoluteString)?.station != nil { Telemetry.shared.event("meet_link_open") }
-                    // an invitation (/j/<token>, /join/<code>, #join/<code>) opens the group's door; anything else the map or meeting point
-                    if let r = GroupService.route(for: url) { model.path = [r] } else { model.open(url) }
+                    // an invitation (/j/<token>, /join/<code>, #join/<code>) opens the shell's invitation sheet; anything else the map or meeting point
+                    if let code = GroupService.inviteCode(for: url) { model.path = []; model.pendingInvite = code } else { model.open(url) }
                 }
         }
             .onChange(of: phase) { _, p in

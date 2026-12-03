@@ -347,6 +347,9 @@ struct ShellView: View {
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
         .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
+        .onChange(of: model.pendingInvite, initial: true) { _, code in
+            if let code { shell.menuOpen = false; shell.sheet = .invitation(code); model.pendingInvite = nil }
+        }
         .onChange(of: shell.menuOpen) { _, open in
             if open { Task {
                 groups = await GroupService.shared.myGroups().byStart()

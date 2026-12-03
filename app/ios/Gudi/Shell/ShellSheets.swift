@@ -101,7 +101,7 @@ struct ShellSheetContent: View {
         case .invite(let id):
             InviteView(groupId: id, onBack: { shell.sheet = .group(id) })
         case .invitation(let code):
-            Invitation(code: code, onBack: { shell.sheet = .gate }, onRetype: { shell.sheet = .gate })
+            Invitation(code: code, onBack: { shell.sheet = nil }, onRetype: { shell.sheet = .gate }, onJoined: { shell.sheet = .group($0) })
         }
     }
 }

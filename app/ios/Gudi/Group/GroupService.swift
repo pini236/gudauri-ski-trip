@@ -10,7 +10,7 @@ import GudiDomain
 /// Other parts use it through these, and nothing else:
 /// - `GroupService.shared.submitBest(game:score:)`: a game's high score to the group tables (Q9, the contract's "השיאים").
 /// - `GroupService.shared.addMeetup(groupId:station:at:)` and `myGroups()`: the meeting point saves a meetup (Q8).
-/// - `GroupService.route(for:)`: an invite link (`/j/<token>`, `/join/<code>`) as a route, for the root's onOpenURL.
+/// - `GroupService.inviteCode(for:)`: an invite link (`/j/<token>`, `/join/<code>`) as its code, for the root's onOpenURL.
 /// - `tripSaved(_:)`: called by AppModel after "your trip" is saved, so a group shows it.
 @MainActor
 final class GroupService {
@@ -155,13 +155,14 @@ final class GroupService {
         return top ? S.meetWhereTopStation(lifts: n) : S.meetWhereBottomStation(lifts: n)
     }
 
-    /// An invite link of the site that opens here (A-31): `/j/<token>` or `/join/<code>`, also `#join/<code>`.
-    static func route(for url: URL) -> Route? {
+    /// An invite link of the site that opens here (A-31): `/j/<token>` or `/join/<code>`, also `#join/<code>`: the code or token,
+    /// which the shell opens as the invitation sheet.
+    static func inviteCode(for url: URL) -> String? {
         let s = url.absoluteString
-        if let code = InviteCode.fromLink(s) { return .groups(.join(code)) }
+        if let code = InviteCode.fromLink(s) { return code }
         if let f = url.fragment, f.hasPrefix("join/") {
             let c = InviteCode.clean(String(f.dropFirst(5)))
-            if InviteCode.isCode(c) { return .groups(.join(c)) }
+            if InviteCode.isCode(c) { return c }
         }
         return nil
     }
