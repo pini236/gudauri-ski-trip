@@ -1,0 +1,144 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T20:40:00Z"
+ },
+ "title": "Gudi: יניב",
+ "launch": {
+  "view": "canvas",
+  "page": "sum"
+ },
+ "pages": [
+  {
+   "id": "sum",
+   "name": "סיכום, שאלות ושפה עיצובית"
+  },
+  {
+   "id": "play",
+   "name": "המשחק: מסך אחרי מסך"
+  },
+  {
+   "id": "more",
+   "name": "קלפים אמיתיים, חדרים, קצוות"
+  },
+  {
+   "id": "spec",
+   "name": "תנועה, צליל, רטט"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1560,
+   "title": "יניב עם אסף: סיכום ושאלות לפיני",
+   "page": "sum"
+  },
+  "A1-Language.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1640,
+   "title": "השפה העיצובית: דיו על בד ונייר",
+   "page": "sum"
+  },
+  "B1-First.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1368,
+   "h": 1100,
+   "title": "לפני החלוקה והדקה הראשונה",
+   "page": "play"
+  },
+  "B2-Hand.dc.html": {
+   "x": 0,
+   "y": 1220,
+   "w": 1692,
+   "h": 1100,
+   "title": "היד: לבחור ולזרוק",
+   "page": "play"
+  },
+  "B3-Take.dc.html": {
+   "x": 0,
+   "y": 2440,
+   "w": 1692,
+   "h": 1100,
+   "title": "לקחת, להדביק, לקרוא",
+   "page": "play"
+  },
+  "B4-Reveal.dc.html": {
+   "x": 0,
+   "y": 3660,
+   "w": 2016,
+   "h": 1100,
+   "title": "הקריאה, החשיפה ואסף",
+   "page": "play"
+  },
+  "B5-Score.dc.html": {
+   "x": 0,
+   "y": 4880,
+   "w": 2340,
+   "h": 1100,
+   "title": "הניקוד, טבלת הסיבובים והסוף",
+   "page": "play"
+  },
+  "C1-RealCards.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 2340,
+   "h": 1100,
+   "title": "קלפים אמיתיים: האפליקציה סופרת",
+   "page": "more"
+  },
+  "C2-Rooms.dc.html": {
+   "x": 0,
+   "y": 1220,
+   "w": 2016,
+   "h": 1100,
+   "title": "חדרים (שלב 2): כל אחד בטלפון שלו",
+   "page": "more"
+  },
+  "C3-Edges.dc.html": {
+   "x": 0,
+   "y": 2440,
+   "w": 1692,
+   "h": 1900,
+   "title": "קצוות: שולחן קטן וגדול, טקסט גדול, שפות, הקול שלך",
+   "page": "more"
+  },
+  "D1-Beats.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1300,
+   "title": "הקריאה, פעימה אחרי פעימה",
+   "page": "spec"
+  },
+  "D2-Sound.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 1300,
+   "title": "צליל ורטט: החומרים, הגדלים, הטבלה",
+   "page": "spec"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A1-Language.dc.html",
+  "B1-First.dc.html",
+  "B2-Hand.dc.html",
+  "B3-Take.dc.html",
+  "B4-Reveal.dc.html",
+  "B5-Score.dc.html",
+  "C1-RealCards.dc.html",
+  "C2-Rooms.dc.html",
+  "C3-Edges.dc.html",
+  "D1-Beats.dc.html",
+  "D2-Sound.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
