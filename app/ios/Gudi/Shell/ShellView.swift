@@ -280,7 +280,9 @@ struct ShellView: View {
             } else { shell.far = nil }
         }
         .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
-            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).escapeAction { where_?.asking = false }.presentationDetents([.medium])
+            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).frame(maxHeight: .infinity, alignment: .top).background(ski.colors.redesignSheet)
+                .escapeAction { where_?.asking = false }
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(ski.colors.redesignSheet)
         }
         .sheet(isPresented: Binding(get: { recordStateSheet }, set: { if !$0 { model.dayRecorder?.dismissState() } })) {
             Group {
