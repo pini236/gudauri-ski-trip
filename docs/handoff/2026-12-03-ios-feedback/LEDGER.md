@@ -16,7 +16,7 @@
 
 
 
-**Batch 1 (3.12, 11:45):** integration branch `claude/ios-batch1`, head `19f9c10` (merge of the iOS fix branches, all runs green). Contains I-1 part 1, I-4, I-5, I-6, I-7, I-8, I-9, I-10, I-11, I-12, I-13 (iPhone), I-14, I-15, I-16, I-17, I-18, I-20, I-21. Not in it: I-3 and I-13 Android (their own branches). Simulator build: `ios-simulator-app.yml` run 47098889594 (artifact `gudi-simulator`); screenshots: `ios.yml` run 47098894361 (`ios-screenshots`). Not merged to `main`; nothing VERIFIED yet.
+**Batch 1 (3.12, 11:45):** integration branch `claude/ios-batch1`, head `19f9c10` (merge of the iOS fix branches, all runs green). Contains I-1 part 1, I-4, I-5, I-6, I-7, I-8, I-9, I-10, I-11, I-12, I-13 (iPhone), I-14, I-15, I-16, I-17, I-18, I-20, I-21. Not in it: I-3 and I-13 Android (their own branches). Simulator build: `ios-simulator-app.yml` run 47098889594, GREEN at 12:00 (artifact `gudi-simulator`, 29 MB, expires in 7 days; Pini can try it now); screenshots: `ios.yml` run 47098894361 (`ios-screenshots`). Not merged to `main`; nothing VERIFIED yet.
 
 ## Rows
 
