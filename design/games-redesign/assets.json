@@ -1,0 +1,32 @@
+{
+ "note": "Picture name (design/games-redesign/assets/<name>.jpg) -> its upload on the games canvas (3.12.2026). A re-rendered picture is a new upload: repoint the boards that show it.",
+ "canvas": "https://claude.ai/artifact/8ALs2VCjVg8fka18a2ECUE",
+ "map": {
+  "cast-poses": "b4bf26697822addf9e98611d22774312",
+  "cast-six": "63843b98085192205c1b577e6821accf",
+  "p-back": "13ed0cbd4aeda9c55033d380e524beae",
+  "p-crash": "7dd6f347db2fadbf9679e7b79ce81ce7",
+  "p-dog": "71aec26e46fc82bce293b8ca36eb4479",
+  "p-finish": "56df21ae5b11caf06eeea818086347d1",
+  "p-fog": "6f039e90d58e98ad66c18ba4b24dcf31",
+  "p-ghost": "e20f82ad929b7ccf860ad701d4df32ee",
+  "p-hold": "f111baf5e51daa34f50ba863990a9043",
+  "p-kikilo": "b44775444886bcd3ad85b42164581bbd",
+  "p-ltr": "f20890a80b4f9c413e6df7678caca8ce",
+  "p-night": "791c4b618391d3f73cbace7ba72e9a72",
+  "p-pirveli": "4e311be53573ffeb4a766106c6e9fc21",
+  "p-sadzele3": "bf2892c16a80b63a2620017e81dc2e27",
+  "p-start": "d476a10f0b08b37e4fe174c4ebeefc20",
+  "p-storm": "168ef9695121b2af47e37378f9830c0e",
+  "p-tatra": "3ab926df6cff3e040472a7c54756e391",
+  "p-white": "74076215936e57e958133fde1f6d6369",
+  "p-wind": "f49d8cf398e1a414d943d7489e1f150f",
+  "sel-morning": "afae1cccc32aad5ad9896973f42178b6",
+  "sel-night": "aebd38df69a7a7dc01f9c7fbd28940c3",
+  "sel-noon": "cf7fa361c17652836ad18adafe2860dc",
+  "sel-sunset": "9b1bcb6f6e126ef12e7b0ce5559ebd64",
+  "today-end": "c1f67f23eadcf27147c59439372a5e7f",
+  "today-menu": "8201e0c99dce84e74d323c978b950beb",
+  "today-play": "fe4d376684345b966c1a9ddb1576ac84"
+ }
+}
