@@ -36,7 +36,7 @@ struct ShellRunLayer: View {
             } else if shell.shelf || shell.flight.ms > 0 {
                 // A-121: the shelf's parts enter with the opening flight (`ShellFlight`), so the layer itself has no transition;
                 // after a close it stays until the flight is back (the clock reaches 0)
-                RunShelfView(data: data, onCenter: { stage?.pickKey($0.key) }, onPick: pick, onClose: { shell.shelf = false },
+                RunShelfView(data: data, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false },
                              flightMs: shell.flight.ms)
                     .allowsHitTesting(shell.shelf)
             }
@@ -50,7 +50,13 @@ struct ShellRunLayer: View {
     private func pick(_ key: String) {
         shell.shelf = false; shell.station = nil
         shell.run = key
-        stage?.pickKey(key)
+        if let live = stage as? LiveStageModel { if live.chosen != key { live.choose(key) } } else { stage?.pickKey(key) }
+    }
+
+    /// The shelf's middle card: the mountain shows the run without opening its card (on the live model `pickKey` would open the card
+    /// and close the shelf, so it frames and marks the run instead).
+    private func preview(_ key: String) {
+        if let live = stage as? LiveStageModel { live.choose(key) } else { stage?.pickKey(key) }
     }
 
     /// The film needs the live model: from the picture it comes up for the film and the picture is back after (Z05, Android's `temp = "ride"`).

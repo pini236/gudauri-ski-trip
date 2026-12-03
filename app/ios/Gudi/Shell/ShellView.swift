@@ -309,7 +309,11 @@ struct ShellView: View {
         .onChange(of: shell.shelf || shell.station != nil) { _, on in
             swapper.stage?.setShift(on ? ShellView.raiseUnderSheet : 0)
             if on { if shell.layerFrom == nil { shell.layerFrom = swapper.stage?.viewNow() } }
-            else { let b = shell.layerFrom; shell.layerFrom = nil; if let b, shell.run == nil { swapper.stage?.backTo(b) } }
+            else {
+                let b = shell.layerFrom; shell.layerFrom = nil
+                // I-7: closing with no pick clears the run the shelf was showing, then flies back to the view from before it opened
+                if shell.run == nil { swapper.stage?.choose(nil); if let b { swapper.stage?.backTo(b) } }
+            }
         }
         .task { await load() }
         .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
@@ -433,7 +437,11 @@ struct ShellView: View {
         st.onChoose = { key in
             Task { @MainActor in
                 guard runsData != nil else { return }
-                if let key { shell.shelf = false; shell.station = nil; shell.run = key } else if shell.run != nil { shell.run = nil; shell.runFull = false }
+                if let key {
+                    shell.shelf = false; shell.station = nil; shell.run = key
+                    // I-16: a tap on the live mountain flies to the run and marks it, like Android (the picture stage did it already)
+                    if let live = swapper.stage as? LiveStageModel, live.chosen != key { live.choose(key) }
+                } else if shell.run != nil { shell.run = nil; shell.runFull = false }
             }
         }
     }
