@@ -89,7 +89,7 @@ struct RunShelfView: View {
         .onChange(of: sort) { _, _ in
             // a new order keeps the middle card the same run (section 2)
             let f = self.flat
-            if let k = keep { midKey = f.indices.contains(Shelf.keep(f, key: k)) ? f[Shelf.keep(f, key: k)].key : f.first?.key }
+            if let k = keep { withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { midKey = f.indices.contains(Shelf.keep(f, key: k)) ? f[Shelf.keep(f, key: k)].key : f.first?.key } }
             report(flat: f, mid: self.midIndex)
         }
         .task(id: notice) {
@@ -97,7 +97,7 @@ struct RunShelfView: View {
             try? await Task.sleep(for: .seconds(2))
             notice = nil
         }
-        .gesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 && abs(v.translation.width) < 60 { onClose() } })
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 && abs(v.translation.width) < 60 { onClose() } })
         .accessibilityElement(children: .contain)
     }
 
@@ -179,7 +179,8 @@ struct RunShelfView: View {
                             if s == .sun && sunShares == nil { notice = S.appLensNoSun; return }
                             if s == .open && runOpen == nil { notice = openHint; return }
                             Fx.shared.tick(0.3)
-                            chosen = s
+                            // I-8: the cards and ticks glide to their new places (Android animates the re-arrangement)
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { chosen = s }
                             UserDefaults.standard.set(s.rawValue, forKey: "shelf_sort")
                         }.id(s)
                     }
@@ -289,12 +290,13 @@ struct RunStrip: View {
     var body: some View {
         GeometryReader { geo in
             HStack(alignment: .bottom, spacing: 2) {
-                ForEach(Array(specs.enumerated()), id: \.offset) { i, t in
+                ForEach(Array(specs.enumerated()), id: \.element.key) { i, t in
                     Capsule().fill(tone(t.tone, t.key).opacity(i == selected ? 1 : 0.6))
                         .frame(height: CGFloat(t.h) + (i == selected ? 4 : 0))
                         .padding(.leading, t.groupStart ? 5 : 0)
                 }
             }
+            .animation(.easeInOut(duration: 0.4), value: specs.map(\.key))
             .frame(width: geo.size.width, height: 34, alignment: .bottom)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { v in
