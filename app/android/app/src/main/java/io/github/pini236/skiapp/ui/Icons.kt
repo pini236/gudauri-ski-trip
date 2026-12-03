@@ -60,7 +60,6 @@ object Icons {
     val fork = line("fork", false, "M7 3v7a2 2 0 0 0 4 0V3M9 3v18", "M16 21V3c-2.5 2-3.5 5-3.5 8H16")
     val cup = line("cup", false, "M5 8h11v6a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z", "M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16", "M8 3.5v2M12 3.5v2")
     val lift = line("lift", false, "M2 5l20-3M12 3.5V8", "M6 8h12v10H6z", "M6 13h12")
-    val plane = line("plane", false, "M21 3L3 10.5l7 2.5 2.5 7z", "M10 13L21 3")
     val ticket = line("ticket", false, "M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z", "M14 8v10")
     val x = line("x", false, "M6 6l12 12M18 6L6 18")
     // the people's rows (part 3, R13 to R15): language, about, the settings' sound, vibration, display and measuring, a row's end
