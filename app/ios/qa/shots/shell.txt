@@ -80,3 +80,6 @@ shell-hint-me-en-day en day 1 shell:hint:me+hint=hold
 shell-season-trip-he-day he day 1 shell:season+now=2026-12-01T10:00
 shell-season-en-night en night 0 shell:season+now=2026-12-01T10:00
 shell-season-trip-en-night en night 1 shell:season+now=2026-12-01T10:00
+settings-he-day he day 0 shell:settings
+settings-en-night en night 0 shell:settings
+settings-en-ax2 en day 0 shell:settings+text=ax2
