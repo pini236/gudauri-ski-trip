@@ -71,7 +71,7 @@ Before any of them: **the Android bug fixes Pini reported** (run card frames and
 
 - [ ] 21. **A complete iPhone design.** Every product, design and experience decision made for Android (decisions 83 to 90, the redesign canvas, the UX pass, section P) must apply to the iPhone app, nothing missed; "to be taken very seriously". Order of work: an audit (every Android screen and rule against `docs/PARITY.md`, `design/handoff/*`, `design/redesign/`), the iOS state (`app/ios/`, the 29.11 location sheet is the first example), an architect review (rule 11: more than one platform), then Sonnet builders per area with the design reviewer checking, then the QA of `ios.yml`. Done when: the parity table has no open design row for iPhone and Pini has seen it on his iPhone. **(30.11.2026) Audit done:** 518 rows, plan with gate 0 and parts I1 to I11 in `docs/handoff/2026-11-30-ios-parity/` (`AUDIT.md`, `PLAN.md`); next the architect package (stage, `peak.json`, fixtures, fonts, release), design adaptation boards, and three confirmations from Pini.
 - [ ] 22. **Upload the iPhone app to the App Store** (`docs/APPLE.md`, gates and declarations; nothing is sent to Apple without Pini). After 21.
-- [~] 23. **Redesign the games (started 3.12.2026, decision 94: two design tracks, design only).** A special session; Pini decides first whether it is worth doing with Fable (decision 87 limits Fable to building missing screens). After 22.
+- [~] 23. **Games (started 3.12.2026, decisions 94 and 95, design only).** Pini chose Yaniv with Assaf and the explaining game (`research/games-israeli.md`); both are in design at a perfect and spectacular standard (two Fable sessions, rows above; briefs `docs/handoff/2026-12-03-games-evening-design/`); the descent redesign waits for his answers. Then architect, builders, stage 2 rooms. After 22 for the store upload.
 - [ ] 24. **The promo video** Pini asked for: a spectacular marketing video for Israelis flying to ski in Gudauri, showing what the app can do cleverly and its advantages, made with Fable. **Last in the queue**, so it includes all the final designs. Idea recorded in `docs/ROADMAP.md`.
 - [ ] 25. **(Pini, 2.12.2026; after the iPhone upload and his Monday tasks)** A separate "My groups" screen (today the group tile opens "Me" when there is more than one group); canvas first. Details: `docs/ROADMAP.md`, small items.
 - [ ] 26. **(Pini, 2.12.2026; after the iPhone upload, with P.28)** Meetup creation: product and UX thinking so that it is easy to find and clear, above all for a guest (a hook to sign in). Details: `docs/ROADMAP.md`, small items.
@@ -177,6 +177,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 92 | The "by lift" shelf chip is removed (both apps); default becomes by difficulty |
 | 93 | The site is deployed by hand only (no automatic Vercel deployment) |
 | 94 | Games: two tracks (a new game; a full redesign of the descent) and the strongest model for the hard parts |
+| 95 | Games: Yaniv with Assaf and the explaining game go to design at a perfect and spectacular standard |
 
 ## Stages
 
