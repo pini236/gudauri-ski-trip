@@ -1,11 +1,11 @@
 # About and settings, the licences, and the trip form (13.7, H2, round 20)
-about-he-day he day 0 about
-about-he-night he night 0 about
-about-en-day en day 0 about
-about-en-night en night 0 about
-about-ka-day ka day 0 about
-licenses-he he day 0 about:licenses
-licenses-en-night en night 0 about:licenses
+about-he-day he day 0 shell:about
+about-he-night he night 0 shell:about
+about-en-day en day 0 shell:about
+about-en-night en night 0 shell:about
+about-ka-day ka day 0 shell:about
+licenses-he he day 0 shell:licenses
+licenses-en-night en night 0 shell:licenses
 trip-calendar-he he day 0 trip
 trip-calendar-en-night en night 0 trip
 trip-form-empty-he he day 0 trip:form
