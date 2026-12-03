@@ -50,6 +50,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 #cable .cab.off{background:#3B4263;border-color:#7C82A0}
 #cable .cab b{position:absolute;left:50%;top:19px;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--cream);text-shadow:0 1px 3px #000;opacity:0;transition:opacity .25s}
 #cable.big .cab b{opacity:1}
+#cable .cab.lo b{top:32px}
 #cable .stn{position:absolute;top:0;left:0;font-size:10px;font-weight:700;color:var(--mut);transform:translate(-50%,0);opacity:0;transition:opacity .3s}
 #cable.big .stn{opacity:1}
 #cable.big{transform:translateY(64px);z-index:9}
@@ -1079,6 +1080,9 @@ var FX = (function () {
     el.style.transition = 'transform ' + mt(ms) + 'ms ' + (ease || 'linear') + ',background .4s,box-shadow .4s';
     el.style.transform = 'translate(' + (p.x + (out ? 0 : (LTR() ? -1 : 1) * i * 4.5 * (total === 0 ? 1 : 0))) + 'px,' + (p.y + 6) + 'px)';
     el.classList.toggle('off', out); el.querySelector('b').textContent = total;
+    var xs = []; for (var j = 0; j < SEAT.length; j++) xs.push([j, cabXY(G.players[j].total / G.opts.limit).x]); xs[i][1] = p.x;
+    xs.sort(function (u, v) { return u[1] - v[1]; }); var lo = false;                            // two tokens close together: the second number drops a line
+    xs.forEach(function (u, k) { lo = k > 0 && Math.abs(u[1] - xs[k - 1][1]) < 26 ? !lo : false; var c = $('cab' + u[0]); if (c) c.classList.toggle('lo', lo); });
     return { x: p.x, y: 52 + p.y + 6 + ($('cable').classList.contains('big') ? 64 : 0) };
   }
   function setLight() {}
@@ -1294,6 +1298,7 @@ var FX = (function () {
     $('bar').style.opacity = 0; $('bar').style.pointerEvents = 'none'; $('turnP').classList.remove('on'); $('place').classList.remove('lit'); $('bYaniv').classList.remove('on');
     $('dim').classList.add('on'); $('seats').style.opacity = 0; FX.snow(false);
     G.deck.concat(G.buried, G.prev ? G.prev.cards : []).forEach(function (c) { C[c].el.classList.remove('can', 'hot'); place(c, { op: 0 }, 0); });
+    R.order.forEach(function (o) { if (o !== 0) R.hands[o].forEach(function (c) { place(c, { op: 0 }, 0); }); });       // the other hands wait in the dark until their row
     big.querySelector('span').textContent = T('yaniv');
     var fx = callerMe ? (PREF.left ? 90 : 300) : seatX(R.caller), fy = callerMe ? 748 : 150;
     AU.play('whoosh'); AU.play('call'); AU.vib('rise'); live(seatName(R.caller) + ': ' + T('yaniv'));
@@ -1663,7 +1668,7 @@ var FX = (function () {
   AU.setSound(PREF.sound); AU.setHaptic(PREF.haptic);
   FX.init($('snow'), $('fx'), RM());
   window.__yv = { get G() { return G; }, get ui() { return ui; }, auto: function (v) { auto = v; if (v) { if (ui === 'throw' || ui === 'take') autoMove(); if (ui === 'revealed') nextRound(); } }, pref: PREF, newGame: newGame, hist: function () { return HIST; },
-    fast: function (v) { sleepFast = v; }, board: sbOpen, redraw: sbDraw, rowTap: sbTapRow, key: sbKey, undo: sbUndo, over: showOver, tap: tapCard, best: pickBest, 'throw': myThrow, take: myTake, call: myCall, next: nextRound, sheet: openSheet, setup: showSetup, say: say, slap: doSlap,
+    fast: function (v) { sleepFast = v; }, face: faceHTML, board: sbOpen, redraw: sbDraw, rowTap: sbTapRow, key: sbKey, undo: sbUndo, over: showOver, tap: tapCard, best: pickBest, 'throw': myThrow, take: myTake, call: myCall, next: nextRound, sheet: openSheet, setup: showSetup, say: say, slap: doSlap,
     /* build a table by hand: {seats, opts, hands, prev, deckTop, totals, turn, round, lang, left, hist} */
     scene: function (o) {
       gen++; ff = false; sleepFast = true; clearOverlays(); stage.classList.remove('pre'); $('setup').classList.remove('on'); $('over').classList.remove('on');

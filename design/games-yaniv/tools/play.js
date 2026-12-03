@@ -10,8 +10,8 @@ function page() {
   return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>html,body{margin:0;height:100%}</style>' + css + '</head><body>' +
     fs.readFileSync(path.join(R, 'prototype/index.html'), 'utf8') + '</body></html>';
 }
-async function open(scale, init) {
-  const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium' }), c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: scale || 1, hasTouch: true });
+async function open(scale, init, vp) {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || '/opt/pw-browsers/chromium' }), c = await b.newContext({ viewport: vp || { width: 390, height: 844 }, deviceScaleFactor: scale || 1, hasTouch: true });
   const p = await c.newPage(), errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push('PAGE ' + e.message));
   if (init) await p.addInitScript(init);

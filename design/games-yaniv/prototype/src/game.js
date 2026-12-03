@@ -167,6 +167,9 @@
     el.style.transition = 'transform ' + mt(ms) + 'ms ' + (ease || 'linear') + ',background .4s,box-shadow .4s';
     el.style.transform = 'translate(' + (p.x + (out ? 0 : (LTR() ? -1 : 1) * i * 4.5 * (total === 0 ? 1 : 0))) + 'px,' + (p.y + 6) + 'px)';
     el.classList.toggle('off', out); el.querySelector('b').textContent = total;
+    var xs = []; for (var j = 0; j < SEAT.length; j++) xs.push([j, cabXY(G.players[j].total / G.opts.limit).x]); xs[i][1] = p.x;
+    xs.sort(function (u, v) { return u[1] - v[1]; }); var lo = false;                            // two tokens close together: the second number drops a line
+    xs.forEach(function (u, k) { lo = k > 0 && Math.abs(u[1] - xs[k - 1][1]) < 26 ? !lo : false; var c = $('cab' + u[0]); if (c) c.classList.toggle('lo', lo); });
     return { x: p.x, y: 52 + p.y + 6 + ($('cable').classList.contains('big') ? 64 : 0) };
   }
   function setLight() {}
@@ -382,6 +385,7 @@
     $('bar').style.opacity = 0; $('bar').style.pointerEvents = 'none'; $('turnP').classList.remove('on'); $('place').classList.remove('lit'); $('bYaniv').classList.remove('on');
     $('dim').classList.add('on'); $('seats').style.opacity = 0; FX.snow(false);
     G.deck.concat(G.buried, G.prev ? G.prev.cards : []).forEach(function (c) { C[c].el.classList.remove('can', 'hot'); place(c, { op: 0 }, 0); });
+    R.order.forEach(function (o) { if (o !== 0) R.hands[o].forEach(function (c) { place(c, { op: 0 }, 0); }); });       // the other hands wait in the dark until their row
     big.querySelector('span').textContent = T('yaniv');
     var fx = callerMe ? (PREF.left ? 90 : 300) : seatX(R.caller), fy = callerMe ? 748 : 150;
     AU.play('whoosh'); AU.play('call'); AU.vib('rise'); live(seatName(R.caller) + ': ' + T('yaniv'));
@@ -751,7 +755,7 @@
   AU.setSound(PREF.sound); AU.setHaptic(PREF.haptic);
   FX.init($('snow'), $('fx'), RM());
   window.__yv = { get G() { return G; }, get ui() { return ui; }, auto: function (v) { auto = v; if (v) { if (ui === 'throw' || ui === 'take') autoMove(); if (ui === 'revealed') nextRound(); } }, pref: PREF, newGame: newGame, hist: function () { return HIST; },
-    fast: function (v) { sleepFast = v; }, board: sbOpen, redraw: sbDraw, rowTap: sbTapRow, key: sbKey, undo: sbUndo, over: showOver, tap: tapCard, best: pickBest, 'throw': myThrow, take: myTake, call: myCall, next: nextRound, sheet: openSheet, setup: showSetup, say: say, slap: doSlap,
+    fast: function (v) { sleepFast = v; }, face: faceHTML, board: sbOpen, redraw: sbDraw, rowTap: sbTapRow, key: sbKey, undo: sbUndo, over: showOver, tap: tapCard, best: pickBest, 'throw': myThrow, take: myTake, call: myCall, next: nextRound, sheet: openSheet, setup: showSetup, say: say, slap: doSlap,
     /* build a table by hand: {seats, opts, hands, prev, deckTop, totals, turn, round, lang, left, hist} */
     scene: function (o) {
       gen++; ff = false; sleepFast = true; clearOverlays(); stage.classList.remove('pre'); $('setup').classList.remove('on'); $('over').classList.remove('on');
