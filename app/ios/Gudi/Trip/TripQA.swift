@@ -18,7 +18,7 @@ struct TripQAScreen: View {
             switch kind.split(separator: ":").first.map(String.init) ?? "" {
             case "skipass": LiveSkipassView(prices: app.prices, trip: app.trip, today: today, onBack: {}, qa: kind.split(separator: ":").dropFirst().first.map(String.init))
             case "season":
-                VStack { Spacer(); LiveSeasonSheet(open: app.season?.open ?? Day(2026, 12, 20)!, trip: app.trip, prices: app.prices, today: today, onTrip: {}, onSkipass: {}) }
+                VStack { Spacer(); LiveSeasonSheet(open: app.season?.open ?? Day(2026, 12, 20)!, opening: app.opening(app.clock(Date())), late: app.lateOpen(app.clock(Date())) != nil, trip: app.trip, prices: app.prices, today: today, onTrip: {}, onSkipass: {}) }
             case "weather": WeatherIconSheet()
             case "card": LiveTripPassView(trip: app.trip, now: LocalMoment.now(app.clock(Date())), onForm: {})
             case "pickers": TripPickersQA()

@@ -14,19 +14,21 @@ struct ShellSheetContent: View {
     @Environment(\.gudi) private var g
     @Environment(\.ski) private var ski
     @State private var forMe = false
+    /// The pre-season sheet is as tall as its content (I-13).
+    @State private var seasonH: CGFloat = 340
 
     var body: some View {
         content
             .presentationDetents(detents)
-            .presentationDragIndicator(.visible)
-            .presentationBackground(g.surf)
+            .presentationDragIndicator(sheet == .season ? .hidden : .visible)
+            .presentationBackground(sheet == .season ? Color.clear : g.surf)
             // a place pushed on the navigation (a meetup's card, the meeting point) closes the sheet over it
             .onChange(of: model.path.count) { old, new in if new > old { shell.sheet = nil } }
     }
 
     private var detents: Set<PresentationDetent> {
         switch sheet {
-        case .season: [.fraction(0.45)]
+        case .season: [.height(seasonH)]
         case .gate, .lifts, .weather: [.medium, .large]
         case .lift: [.medium]
         default: [.large]
@@ -45,9 +47,10 @@ struct ShellSheetContent: View {
             LiveSkipassView(prices: model.prices, trip: model.trip, today: model.seasonToday(date), onBack: { shell.sheet = nil })
         case .season:
             if let o = model.season?.open {
-                LiveSeasonSheet(open: o, trip: model.trip, prices: model.prices, today: model.seasonToday(date),
-                                onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass })
-                    .frame(maxHeight: .infinity, alignment: .top).padding(.top, 20)
+                LiveSeasonSheet(open: o, opening: model.opening(date), late: model.lateOpen(date) != nil, trip: model.trip, prices: model.prices,
+                                today: model.seasonToday(date), onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass })
+                    .background(GeometryReader { p in Color.clear.onChange(of: p.size.height, initial: true) { _, h in if h > 0 { seasonH = h } } })
+                    .frame(maxHeight: .infinity, alignment: .top)
             }
         case .trip:
             LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = .tripForm })
