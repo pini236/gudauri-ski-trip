@@ -1,0 +1,23 @@
+# Yaniv stage 1: the builders' common brief (3.12.2026)
+
+The design is approved to move ahead (Pini, 3.12.2026: "proceed with this, do not replace the design") and the architect gave a go with conditions (`docs/ARCHITECTURE.md`, the Yaniv row). Build step 0 is merged: the fixtures are in `tools/fixtures/yaniv-rules.json` and `yaniv-games.json` (`"schema": 1`), the reference engine and its test are in `tools/yaniv/` (`node tools/yaniv/test.js`: 4,949 checks), the game events are in `docs/GROWTH.md` (`game_start`, `game_end`, `game_round` with `game: yaniv`), the parity rows are `docs/PARITY.md` section 27.
+
+**Read first, in this order:** `docs/handoff/2026-12-03-games-yaniv-design/HANDOFF.md` (what is the reference for what, what is built in stage 1, per-platform notes, the three places the feel is lost, effort), then `DESIGN.md`, `RULES.md`, `FIXTURES.md` in that folder, then `design/games-yaniv/DESIGN-LANGUAGE.md`, `MOTION.md`, `SOUND.md`, `HAPTICS.md`, `SOUND-HAPTICS-PRINCIPLES.md`. The prototype (https://claude.ai/artifact/DgN528b6mzD4bVizDykZys, source `design/games-yaniv/prototype/`) is the reference for feel, **not code to ship**. The Pini-approved look is the default deck style; a casino-style second deck and more cards in hand (9 and 10) are NOT in this build (separate design tests; 5 and 7 cards are).
+
+## Rules that bind you
+
+1. **Order inside your platform:** the fixtures test first (it fails), then the engine until it passes, then the bots, the table, the call and reveal and Assaf, the real-cards scoreboard, setup and sheets, sound and haptics, languages and accessibility. Commit in that order.
+2. **The three places where the feel is lost** (HANDOFF.md): the throw (under the finger with no delay, the group trailing, an overshoot on landing), the held breath before the last card and the 240 ms of silence before the red stamp, and the hit frame of Assaf (stamp stop, shake, flash, ink, sound and haptic on one frame). Test with a thumb on a real device where you can; say what you could not test.
+3. **No data leaves the phone in stage 1.** No `submit_score`, no server call. Measurement only through the GROWTH events: never names, cards or sums. Game state stays in app-private storage, excluded from backup. Names at the table are Pini's open decision (55): ship seat colour and shape only.
+4. **Words:** every text through `i18n/strings.json` under `yaniv.*`, four languages (he, en, ru, ka; ru and ka are drafts, mark them unchecked as the repo does), then the platform's generator (`python3 tools/build-site-strings.py` for the site; see `i18n/README.md`); run `python3 i18n/check.py`. App text rule: no explanatory lines when the UI is good.
+5. **Fonts:** Rubik and Suez One are OFL: ship the licence files, credit them where the app credits others, self-host on the site; Cyrillic and Georgian fall back per decision 36 (Suez One has none).
+6. **Accessibility is part of done:** suits never by colour alone, reduced motion, large text, left hand, screen-reader labels, sound-off and haptics-off play that still reads well.
+7. **No real-money look:** points only. Nothing that looks like chips, coins, bets or a casino.
+8. **A code change to how things look or behave that differs from the design goes back to the manager; do not invent.** An ambiguity: look in the prototype and the stills (`node design/games-yaniv/tools/shots.js <dir> <scene>`), then ask the manager.
+9. **Parity:** when a capability is done on your platform update its row in `docs/PARITY.md` (section 27) in the same commit.
+10. **Branch only.** Do not merge to `main` (the manager merges after the design reviewer's check, decision 90, and a full CI run). Do not edit `docs/STATUS.md`, `docs/ROADMAP.md` or `docs/DECISIONS.md`. Tests: only your platform's quick checks locally; the full runs are on GitHub (`CLAUDE.md`, Tests). Do not read full CI logs.
+11. **Report** to the manager (`session_01SJ69hvPgsv988fpVSzFq8z`) at the end only, at most ten lines: what works, what was tested on what, what is not done, what needs a real device or a human (sound set, device feel pass, Hebrew read of lines). One early line if you are blocked.
+
+## Gates that are not yours (list them in your report if they touch you)
+
+A rules check with people who play Yaniv; a Hebrew read of the bot lines; legal (the name `אליאס` is not part of this build; Yaniv fonts; store text; the simulated-gambling answers); a real sound set (synthesised sounds are placeholders); a device pass for feel; the iPhone 1.2.0 submission gate (the build-85 same-code rule: iPhone branches are not merged to `main` until the manager says).
