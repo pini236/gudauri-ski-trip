@@ -308,9 +308,10 @@ struct LiveTripPassView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20).frame(maxHeight: .infinity)
+            .padding(.horizontal, 20).padding(.vertical, 12).frame(maxHeight: .infinity)
         }
-        .frame(height: Self.stubHeight)
+        .frame(minHeight: Self.stubHeight)
+        .fixedSize(horizontal: false, vertical: true)
         .rotationEffect(.degrees(-Double(sx) * angle), anchor: sx > 0 ? .topTrailing : .topLeading)
         .offset(y: front ? drop : 0)
         .opacity(front ? alpha : 1)
