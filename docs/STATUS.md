@@ -320,6 +320,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **Yaniv: first playable prototype in the new look (private artifact https://claude.ai/artifact/DgN528b6mzD4bVizDykZys; real rules, 1 to 5 lift bots, motion, effects, sound).** Design language `design/games-yaniv/DESIGN-LANGUAGE.md` on branch `claude/games-yaniv-design`; Pini was shown it in the session; canvas and handoff docs continue.
 - 3.12.2026: **Pini told the Yaniv session (19:12Z): nothing from the old design language, and the games get their own new design language** (`design/games-yaniv/DESIGN-LANGUAGE.md`, shared with the explaining-game session); `COMMON.md` updated.
 - 3.12.2026: **Manager: Pini named the explaining game `אליאס` (store name needs a legal check, it is a boxed game's mark) and rejected the sun as the clock.** The design session designs three different clock concepts with a switch in the prototype; briefs on `main` updated, Monday update added.
 - 3.12.2026: **Manager: decision 95. Pini loved Yaniv with Assaf and wants the explaining game at the same standard: "perfect and spectacular", with motion, effects, full design and sound.** Two Fable 5.2 design sessions opened (Yaniv `session_017QrNw8xEPidKCxfVZXqM1L`; explaining game, hub and trip board `session_017QrNw6HNF7MApMtd2b4cE6`); briefs `docs/handoff/2026-12-03-games-evening-design/`; design only; architect told about stage 2 rooms.
