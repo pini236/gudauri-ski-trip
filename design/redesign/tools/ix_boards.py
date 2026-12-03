@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
-"""iPhone feedback, 3.12.2026 (ledger docs/handoff/2026-12-03-ios-feedback/LEDGER.md, rows I-1 and I-13).
-I-1: the shell's sheets and floating layers close only by a drag or a tap outside; users who cannot swipe (Switch
-Control, Voice Control, AssistiveTouch) are stuck. A visible close button, the same on every one of them.
+"""iPhone feedback, 3.12.2026 (ledger docs/handoff/2026-12-03-ios-feedback/LEDGER.md, row I-13; I-1, the visible
+close button, was dropped by Pini the same day: regular users only, so the menu_x/card_x helpers are unused).
 I-13: the pre-season sheet opened from the top pill is three plain rows at the top of a full-height sheet. It becomes
 a sheet sized to its content: the wait ring from the pill, grown, and two tiles with big numbers.
 One canvas page, boards IX00 (summary and the decision) and IX1 onward, iPhone frame 393 x 852.
@@ -15,7 +14,7 @@ from rn_boards import ic, li, PROJ
 from v56_boards import wb
 
 PAGE = 'ixfb'
-PAGE_NAME = 'אייפון: יציאה מכל גיליון, וגיליון הפתיחה (3.12)'
+PAGE_NAME = 'אייפון: גיליון לפני העונה (3.12)'
 
 XCSS = """
 .H .ix{position:absolute;top:8px;inset-inline-end:8px;width:44px;height:44px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;z-index:8}
@@ -96,7 +95,7 @@ def season_sheet(L='he', trip=True):
         a = tile(None, None, None, t['whens'], ask=t['when'])
         b = tile(P_PASS, '%s<small>₾</small>' % t['price1'], t['passl1'], t['passs'])
     return ('<div class="ixs glass"><span class="igrab"></span>%s%s<div class="ixt">%s%s</div></div>'
-            % (xbtn(L), hero, a, b))
+            % ('', hero, a, b))
 
 
 def pre_top_en():
@@ -110,7 +109,7 @@ def pre_screen(L='he', trip=True, notes=False):
     o = mountain() + (top_layer(L, TP.s_pre) if L == 'he' else pre_top_en())
     o += '<div class="dimv" style="background: rgba(40,62,110,.18)"></div>' + season_sheet(L, trip)
     if notes:
-        o += ann(28, 452, 'נפתח מהגלולה: הטבעת עוברת מהגלולה לגיליון') + ann(232, 520, 'סגירה, תמיד (I-1)')
+        o += ann(28, 452, 'נפתח מהגלולה: הטבעת עוברת מהגלולה לגיליון')
     return o
 
 
@@ -122,7 +121,7 @@ def old_screen():
     r = ''.join('<div class="r"><span><b>%s</b><small>%s</small></span><b style="font-size: 15px; font-weight: 500">%s</b></div>' % x for x in rows)
     o = mountain() + top_layer('he', TP.s_pre) + '<div class="dimv" style="background: rgba(10,16,28,.38)"></div>'
     o += '<div class="ixold" style="background: var(--bg)"><span class="igrab"></span><div style="height: 34px"></div>%s</div>' % r
-    o += ann(24, 470, 'היום: גובה מלא, שלוש שורות למעלה, השאר ריק') + ann(24, 760, 'ואין דרך לצאת בלי גרירה')
+    o += ann(24, 470, 'היום: גובה מלא, שלוש שורות למעלה, השאר ריק')
     return o
 
 
@@ -143,8 +142,6 @@ def phones():
         'IX2.dc.html': ('גיליון לפני העונה · ההצעה, ביום', pre_screen(notes=True), 'day', 'he'),
         'IX3.dc.html': ('גיליון לפני העונה · ההצעה, בלילה', pre_screen(), 'night', 'he'),
         'IX4.dc.html': ('גיליון לפני העונה · בלי טיול', pre_screen(trip=False), 'day', 'he'),
-        'IX5.dc.html': ('כפתור סגירה · בתפריט', menu_x(), 'day', 'he'),
-        'IX6.dc.html': ('כפתור סגירה · בכרטיס המסלול', card_x(), 'night', 'he'),
     }
 
 
@@ -153,22 +150,12 @@ def table(rows):
             % ''.join('<tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%%"><b>%s</b></td><td style="padding: 6px 10px; vertical-align: top">%s</td></tr>' % r for r in rows))
 
 
-HX = 1060
+HX = 760
 
 
 def ix00():
-    x = li('<b>ההמלצה: כפתור סגירה תמיד</b>, באותו מקום ובאותו מראה בכל גיליון ושכבה: עיגול אפור 30 עם X, ביעד מגע 44, בפינה העליונה בצד הסוף של השורה (בעברית משמאל, באנגלית מימין), כמו בגיליונות של אפל עצמה.',
-           '<b>למה תמיד ולא רק כשהנגישות דלוקה:</b> פיני עצמו לא מצא את היציאה, כלומר זו לא רק בעיה של נגישות. מראה אחד גם קל לבדוק; מראה שמשתנה לפי הגדרה נשבר בלי שמישהו רואה.',
-           '<b>החלופה:</b> רק כש-Switch Control, Voice Control או AssistiveTouch דלוקים. נקי יותר למי שמושך, אבל משאיר את המצב של פיני כמו שהוא.',
-           '<b>הגרירה והנגיעה מחוץ לגיליון נשארות.</b> ה-X מוסיף דרך, לא מחליף. הפעולה הנסתרת לקורא המסך (escape) נבנית בנפרד.',
-           '<b>מה לא משתנה:</b> עמודים עם חץ חזרה (הם בסדר), "החזקה לסיום" בהקלטה (ה-X סוגר את הגיליון, לא עוצר את ההקלטה), וחלון "היום נקטע" (חייב תשובה).')
-    where = table([
-        ('גיליונות', 'התפריט, הטיול, הקבוצה וגיליונות המשנה שלה, לוח הרכבלים, רכבל, לפני העונה, תחנה, השיאים, לוח השנה של הטיול'),
-        ('שכבות על ההר', 'המדף ("לאן יורדים?"), כרטיס המסלול (גם הנמוך), לוחות המפה'),
-        ('בלי יציאה בכלל היום', 'כרטיס סוף ירידה: X; גיליון הסיום של ההקלטה: X סוגר בלי לעצור; גיליון ההרשאה: X כמו "לא עכשיו"'),
-        ('קורא המסך', '"סגירה" (<span dir="ltr">common.close</span>, קיים). כשקורא המסך פעיל, ה-X הוא הפריט האחרון בגיליון')])
     s = li('<b>מה היה:</b> גיליון בגובה מלא, שלוש שורות בשליש העליון, והשאר ריק. באנדרואיד אותן שורות, בגיליון בגובה התוכן.',
-           '<b>ההצעה:</b> גיליון בגובה התוכן, צף 8 מהקצוות כמו כל גיליון באייפון. למעלה טבעת ההמתנה של הגלולה, גדולה (84), עם מספר הימים בתוכה, ולידה התאריך והמקור. מתחת שני אריחים: הטיול (ימים לטיסה) וכרטיס הסקי (המחיר), כל אחד עם מספר גדול. נגיעה באריח פותחת את המסך שלו.',
+           '<b>ההצעה:</b> גיליון בגובה התוכן, צף 8 מהקצוות כמו כל גיליון באייפון. למעלה טבעת ההמתנה של הגלולה, גדולה (84), עם מספר הימים בתוכה, ולידה התאריך והמקור. מתחת שני אריחים: הטיול (ימים לטיסה) וכרטיס הסקי (המחיר), כל אחד עם מספר גדול. נגיעה באריח פותחת את המסך שלו. נסגר בגרירה או בנגיעה מחוץ לגיליון, כמו היום.',
            '<b>בלי טיול:</b> אריח הטיול הוא "מתי טסים?" בצבע ההדגשה, וכרטיס הסקי ליום אחד.',
            '<b>תנועה:</b> הטבעת עוברת מהגלולה לגיליון ומתרחבת (250 מ״ש); בהפחתת תנועה פשוט מופיעה.',
            '<b>אותו דבר באנדרואיד:</b> הגיליון שם כבר בגובה התוכן; מקבל את הטבעת והאריחים, לא את הצפה.')
@@ -178,15 +165,13 @@ def ix00():
         ('אריח הטיול', 'המספר, ו<b>חדש:</b> <span dir="ltr">app.season_tile_flight</span> "ימים לטיסה" (צורות רבים, בלי המספר) · <span dir="ltr">app.trip_ski_line</span> (קיים)'),
         ('אריח הכרטיס', 'המחיר · <span dir="ltr">app.skipass_hero</span> (קיים) · <b>חדש:</b> <span dir="ltr">app.season_tile_buy</span> "בקופה בכפר"'),
         ('בלי טיול', '<span dir="ltr">trip.when_fly</span> (קיים) · <b>חדש:</b> <span dir="ltr">app.season_tile_when_sub</span> "התאריכים, בלי הרשמה"')])
-    inner = ('<p class="sec">בדיקת האייפון 1.2.0 · 3.12.2026 · ממתין לפיני</p><h1>יציאה מכל גיליון, וגיליון לפני העונה</h1>'
-             '<div class="rowx" style="align-items: stretch"><div class="card" style="flex: 1"><h2>I-1 · כפתור סגירה</h2>%s<h3 style="margin-top: 12px">איפה</h3>%s</div>'
-             '<div class="card" style="flex: 1"><h2>I-13 · גיליון לפני העונה</h2>%s<h3 style="margin-top: 12px">הטקסטים</h3>%s</div></div>'
-             '<div class="card"><h2>לפיני: שתי שאלות</h2>%s<p class="cap">הלוחות: IX1 היום, IX2 עד IX4 ההצעה (יום, לילה, בלי טיול; באנגלית נבדק ומתהפך נכון), IX5 ו-IX6 כפתור הסגירה בתפריט ובכרטיס המסלול. '
-             'ביושר: צויר בכלי העיצוב, לא נבדק באייפון. המקור: <span dir="ltr">docs/handoff/2026-12-03-ios-feedback/LEDGER.md</span>, שורות I-1 ו-I-13.</p></div>'
-             % (x, where, s, texts, ''.join('<p class="q"><span class="qn">%d</span><span>%s</span></p>' % (i + 1, q) for i, q in enumerate([
-                 '<b>כפתור סגירה בכל גיליון ושכבה, תמיד?</b> (כן; החלופה: רק כשאמצעי נגישות דלוק)',
-                 '<b>גיליון לפני העונה בגובה התוכן, עם הטבעת ושני אריחים?</b> (כן)']))))
-    wb('IX00-Exits.dc.html', 'יציאה מכל גיליון, וגיליון לפני העונה', 1280, HX, inner)
+    inner = ('<p class="sec">בדיקת האייפון 1.2.0 · 3.12.2026 · ממתין לפיני</p><h1>גיליון לפני העונה, מהגלולה העליונה</h1>'
+             '<div class="rowx" style="align-items: stretch"><div class="card" style="flex: 1.1"><h2>I-13 · מה משתנה</h2>%s</div>'
+             '<div class="card" style="flex: 1"><h2>הטקסטים</h2>%s</div></div>'
+             '<div class="card"><h2>לפיני: שאלה אחת</h2>%s<p class="cap">הלוחות: IX1 היום, IX2 עד IX4 ההצעה (יום, לילה, בלי טיול; באנגלית נבדק ומתהפך נכון). '
+             'ביושר: צויר בכלי העיצוב, לא נבדק באייפון. המקור: <span dir="ltr">docs/handoff/2026-12-03-ios-feedback/LEDGER.md</span>, שורה I-13.</p></div>'
+             % (s, texts, '<p class="q"><span class="qn">1</span><span><b>גיליון לפני העונה בגובה התוכן, עם הטבעת ושני אריחים?</b> (כן)</span></p>'))
+    wb('IX00-Exits.dc.html', 'גיליון לפני העונה', 1280, HX, inner)
 
 
 def main():
@@ -197,7 +182,7 @@ def main():
     for fn in [f for f in j['boards'] if f.startswith('IX')]:
         j['boards'].pop(fn)
     j['order'] = [f for f in j['order'] if not f.startswith('IX')]
-    j['boards']['IX00-Exits.dc.html'] = dict(x=0, y=0, w=1280, h=HX, title='יציאה מכל גיליון, וגיליון לפני העונה (IX00)', page=PAGE)
+    j['boards']['IX00-Exits.dc.html'] = dict(x=0, y=0, w=1280, h=HX, title='גיליון לפני העונה (IX00)', page=PAGE)
     j['order'].append('IX00-Exits.dc.html')
     y = HX + 160
     for i, (fn, (title, *_)) in enumerate(phones().items()):
