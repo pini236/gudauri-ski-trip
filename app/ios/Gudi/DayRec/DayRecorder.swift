@@ -94,6 +94,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     /// record. This is the safety net; the gate is the plist check.
     static var canRecordInBackground: Bool { BackgroundMode.declaresLocation(Bundle.main.infoDictionary) }
 
+    var isCut: Bool { if case .interrupted = state { return true }; return false }
+
     var recording: Bool { if case .recording = state { return true }; return false }
 
     /// "Starting the day": asks first when it must; the answer comes back to the delegate.
