@@ -4,6 +4,8 @@
 **First round: the friends' descent, rethought and redesigned.** Design only; nothing under `site/`, `app/` or `server/` changed. Waiting for Pini.
 Critique, the new experience and the screen list: `docs/handoff/2026-12-03-games-redesign-descent/DESIGN.md`. Builder notes: `HANDOFF.md` there.
 
+**Playable prototype (feel only, not the build):** https://claude.ai/artifact/CusPJ6pgmEEYPRmCdM5DiE , source `prototype/template.html`, built into `prototype/index.html` by `tools/build_proto.py` (inlines `tools/render/data.js` and `engine.js`). Six levels, pause, sound switch, a direction switch and a bot. Tested in a phone-sized browser by script; not yet played by a person on a phone.
+
 ## Pages and boards
 
 | Page | Boards |
@@ -29,6 +31,7 @@ Example: every score, time, star count, record and group place; the positions of
 
 ## Known
 
+- The stills in `assets/` were drawn before the push out of the gate was added to the engine (start speed 6, now 10); a re-render shifts the moments slightly.
 - The boards were checked in a local render, not inside the canvas.
 - Pictures are uploads of this canvas (`/_blob/<id>`); they do not resolve on another canvas.
 - The publish call: `root` = `design/games-redesign`, `file_path` = `project/canvas.json`, the boards in `files`.

@@ -59,7 +59,7 @@ function build(li, me){
 function spray(w,x,y,n,spd,up){ for(let i=0;i<n;i++) w.parts.push({x,y,vx:-spd*(0.3+Math.random()*0.7),vy:.6+Math.random()*(up||3),life:.5+Math.random()*.6,r:.1+Math.random()*.22}); }
 function note(w,type,k){ if(w.onNote) w.onNote(type,k); }
 function addPts(w,pts,x,y,fi){ w.score+=pts; w.pops.push({pts,x,y,t:0,fi}); }
-function press(w){ if(w.state==='ready'){ w.state='run'; w.P.s=6; note(w,'go'); } if(w.state!=='run') return; w.hold=true; const P=w.P; if(P.air){ P.flipArm=true; return; } P.loading=P.crash<=0; P.loadT=0; }
+function press(w){ if(w.state==='ready'){ w.state='run'; w.P.s=10; note(w,'go'); } /* a push out of the gate: the tops of the real runs are nearly flat */ if(w.state!=='run') return; w.hold=true; const P=w.P; if(P.air){ P.flipArm=true; return; } P.loading=P.crash<=0; P.loadT=0; }
 function release(w){ const was=w.hold, P=w.P; w.hold=false; P.flipArm=false; if(!was||!P.loading) return; P.loading=false; if(w.state!=='run'||P.air||P.crash>0) return;
   const lip=w.kickers.find(k=>k.x-P.x>-0.8&&k.x-P.x<3.4), k=Math.min(1,P.loadT/0.32); let pop=(5.2+3.6*k)*(lip?1.35:.62);
   const a=w.slope(P.x); P.air=true; P.vx=P.s*Math.cos(a)-pop*Math.sin(a)*.55; P.vy=P.s*Math.sin(a)+pop*Math.cos(a); P.airRot=0; P.airT=0; P.squash=1; P.perfect=!!lip;
