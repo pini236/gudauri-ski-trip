@@ -312,6 +312,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **Architect: no objection to the pre-season sheet I-13 on both apps.** Condition: the ring and the two tiles reuse the shared rules and fixtures (`season-countdown.json`, `skipass-calc.json`), the flight days come only from the trip saved on the phone, no per-platform price logic. No code changed.
 - 3.12.2026: **Designer: new design canvas for new work (Pini): https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, repo `design/redesign/canvas2/`;** the old canvas stays as the archive. I-13 (pre-season sheet, boards IX00 to IX4, page `ixfb`) moved there and waits for Pini; I-1 dropped (ROADMAP item). Tools now write to `canvas2/` by default.
 - 3.12.2026: **DevOps: new manual workflow `ios-simulator-app.yml` (Release app for the iOS Simulator as a zip artifact for Pini's own Mac, 7 days, no signing, no secrets, no gate or release change); row in `docs/OPERATIONS.md`. Run 47079628318 green: artifact `gudi-simulator` (29 MB, 7 days), version 1.2.0, arm64 and x86_64, needs an iOS 17.0 or newer simulator runtime.**
 - 3.12.2026: **Pini checked the `/app` share preview in WhatsApp: fine.** The share preview work (image, description, title) is closed; ordered item 28 done. Nothing else open on it.
