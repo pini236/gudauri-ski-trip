@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<title>יציאה מכל גיליון, וגיליון לפני העונה</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.HW{font-family:'Heebo',system-ui,sans-serif;color:#10161D;background:#F6F7F9}
+.HW h1,.HW h2,.HW h3,.HW p,.HW ul,.HW ol{margin:0}
+.HW ul,.HW ol{padding-inline-start:20px;display:flex;flex-direction:column;gap:7px}
+.HW li{font-size:15px;line-height:1.5}
+.HW .card{background:#fff;border:1px solid #D9DEE4;border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.HW .q{display:flex;gap:12px;align-items:baseline;font-size:15.5px;line-height:1.5}
+.HW .qn{font-weight:900;font-size:20px;min-width:24px}
+.HW .th{position:relative;overflow:hidden;border-radius:14px;border:1px solid #D9DEE4;flex:none;background:#DCE6F2}
+.HW .th img{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.HW .p{font-size:15px;line-height:1.55}
+.HW .sec{font-size:13px;font-weight:700;letter-spacing:.04em;color:#6B3FD4}
+.HW h1{font-size:34px;font-weight:900;line-height:1.15}
+.HW h2{font-size:23px;font-weight:700;line-height:1.25}
+.HW .lead{font-size:18px;line-height:1.55}
+.HW .cap{font-size:13.5px;line-height:1.45;color:#3C4753}
+.HW .cap b{color:#10161D;font-size:15px}
+.HW .rowx{display:flex;gap:16px;align-items:flex-start}
+.HW .fr{display:flex;flex-direction:column;gap:8px;flex:none}
+.HW .tm{font-size:22px;font-weight:300;direction:ltr;display:inline-block}
+
+@keyframes tkd{0%{stroke-dashoffset:1;opacity:1}28%{stroke-dashoffset:0;opacity:1}78%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes arc{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+@keyframes glo{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}50%{box-shadow:inset 0 0 14px 2px rgba(255,255,255,.45)}}
+.sh{position:relative;width:48px;height:48px;border-radius:50%;background:#E5352B;border:0;padding:0;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#fff;box-sizing:border-box;font-family:inherit;box-shadow:0 2px 6px rgba(120,20,15,.28)}
+.sh .rg{position:absolute;inset:0;overflow:visible}
+.sh .tk{stroke-dasharray:1;stroke-dashoffset:0}
+.sh.idle .tk{animation:tkd 6s ease-out infinite}
+.sh.live{animation:glo 2.4s ease-in-out infinite}
+.sh.live .tk{animation:tkd 2.4s linear infinite}
+.sh.live .ar{stroke-dasharray:1;animation:arc 60s linear infinite}
+.sh .stm{background:none!important;box-shadow:none!important;width:auto!important;height:auto!important;border-radius:0!important;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;line-height:1}
+.sh.fab{width:62px;height:62px;box-shadow:0 6px 16px rgba(120,20,15,.35)}
+@keyframes rdp{0%,100%{transform:scale(1)}50%{transform:scale(.9)}}
+.rb{position:relative;width:64px;height:64px;border-radius:50%;border:0;padding:0;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(14,34,51,.30);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 6px 18px rgba(8,18,36,.30);font-family:inherit;color:#fff}
+.night .rb{background:rgba(0,0,0,.40);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.rb .rg{position:absolute;inset:0;overflow:visible}
+.rb .dt{position:relative;width:44px;height:44px;border-radius:50%;background:#E5352B;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 4px rgba(90,10,6,.25)}
+.rb.live .dt{animation:rdp 2.4s ease-in-out infinite}
+.rb.live .ar{stroke-dasharray:1;animation:arc 60s linear infinite}
+.rb .dt .stm{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;line-height:1}
+.rb.still .dt,.rb.still .ar{animation:none!important}
+.sh.mid{width:56px;height:56px}
+.rq{height:44px;min-width:44px;border-radius:22px;border:0;padding:0;flex:none;display:flex;align-items:center;gap:7px;background:none;font-family:inherit;color:var(--ink)}
+.rq .o{position:relative;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center}
+.rq .o svg{position:absolute;inset:0}
+.rq .dt{width:30px;height:30px;border-radius:50%;background:#E5352B;box-shadow:inset 0 -2px 3px rgba(90,10,6,.25)}
+.rq .sq{width:16px;height:16px;border-radius:3px;background:#E5352B}
+.rq.on{padding-inline-end:12px;background:rgba(229,53,43,.12)}
+.night .rq.on{background:rgba(255,116,104,.16)}
+.rq .tm{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;line-height:1}
+.still .tk,.still .ar,.still.sh{animation:none!important}
+.nub{display:inline-flex;align-items:center;gap:7px;font-variant-numeric:tabular-nums;direction:ltr;font-weight:700}
+.nub i{width:9px;height:9px;border-radius:50%;background:#E5352B;box-shadow:0 0 0 3px rgba(229,53,43,.25)}
+
+.HW .stage{display:flex;align-items:center;justify-content:center;gap:24px;height:140px;border-radius:12px}
+.HW .stage.d{background:linear-gradient(#DDE8F3,#F4F7FA)}
+.HW .stage.n{background:linear-gradient(#0B1424,#16213A)}
+.HW .stage .z{zoom:1.7}
+.HW .opt{flex:1;min-width:0}
+.HW .opt h2 .k{display:inline-flex;width:34px;height:34px;border-radius:17px;background:#10161D;color:#fff;align-items:center;justify-content:center;font-size:18px;margin-inline-end:8px}
+.HW .opt.rec{border:3px solid #6B3FD4}
+.HW .pc{font-size:14.5px;line-height:1.5}
+.HW .pc b{display:inline-block;min-width:58px}
+.HW .mini{display:flex;align-items:center;gap:8px;height:52px;border-radius:26px;background:#fff;border:1px solid #D9DEE4;padding:0 6px 0 14px;font-size:14px;color:#56606C}
+</style>
+</helmet>
+<div class="HW" dir="rtl" style="width: 1280px; height: 1060px; box-sizing: border-box; padding: 44px 52px; display: flex; flex-direction: column; gap: 22px"><p class="sec">בדיקת האייפון 1.2.0 · 3.12.2026 · ממתין לפיני</p><h1>יציאה מכל גיליון, וגיליון לפני העונה</h1><div class="rowx" style="align-items: stretch"><div class="card" style="flex: 1"><h2>I-1 · כפתור סגירה</h2><ul style="margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 15px; line-height: 1.5"><li><b>ההמלצה: כפתור סגירה תמיד</b>, באותו מקום ובאותו מראה בכל גיליון ושכבה: עיגול אפור 30 עם X, ביעד מגע 44, בפינה העליונה בצד הסוף של השורה (בעברית משמאל, באנגלית מימין), כמו בגיליונות של אפל עצמה.</li><li><b>למה תמיד ולא רק כשהנגישות דלוקה:</b> פיני עצמו לא מצא את היציאה, כלומר זו לא רק בעיה של נגישות. מראה אחד גם קל לבדוק; מראה שמשתנה לפי הגדרה נשבר בלי שמישהו רואה.</li><li><b>החלופה:</b> רק כש-Switch Control, Voice Control או AssistiveTouch דלוקים. נקי יותר למי שמושך, אבל משאיר את המצב של פיני כמו שהוא.</li><li><b>הגרירה והנגיעה מחוץ לגיליון נשארות.</b> ה-X מוסיף דרך, לא מחליף. הפעולה הנסתרת לקורא המסך (escape) נבנית בנפרד.</li><li><b>מה לא משתנה:</b> עמודים עם חץ חזרה (הם בסדר), "החזקה לסיום" בהקלטה (ה-X סוגר את הגיליון, לא עוצר את ההקלטה), וחלון "היום נקטע" (חייב תשובה).</li></ul><h3 style="margin-top: 12px">איפה</h3><table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45"><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>גיליונות</b></td><td style="padding: 6px 10px; vertical-align: top">התפריט, הטיול, הקבוצה וגיליונות המשנה שלה, לוח הרכבלים, רכבל, לפני העונה, תחנה, השיאים, לוח השנה של הטיול</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>שכבות על ההר</b></td><td style="padding: 6px 10px; vertical-align: top">המדף ("לאן יורדים?"), כרטיס המסלול (גם הנמוך), לוחות המפה</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>בלי יציאה בכלל היום</b></td><td style="padding: 6px 10px; vertical-align: top">כרטיס סוף ירידה: X; גיליון הסיום של ההקלטה: X סוגר בלי לעצור; גיליון ההרשאה: X כמו "לא עכשיו"</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>קורא המסך</b></td><td style="padding: 6px 10px; vertical-align: top">"סגירה" (<span dir="ltr">common.close</span>, קיים). כשקורא המסך פעיל, ה-X הוא הפריט האחרון בגיליון</td></tr></table></div><div class="card" style="flex: 1"><h2>I-13 · גיליון לפני העונה</h2><ul style="margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 7px; font-size: 15px; line-height: 1.5"><li><b>מה היה:</b> גיליון בגובה מלא, שלוש שורות בשליש העליון, והשאר ריק. באנדרואיד אותן שורות, בגיליון בגובה התוכן.</li><li><b>ההצעה:</b> גיליון בגובה התוכן, צף 8 מהקצוות כמו כל גיליון באייפון. למעלה טבעת ההמתנה של הגלולה, גדולה (84), עם מספר הימים בתוכה, ולידה התאריך והמקור. מתחת שני אריחים: הטיול (ימים לטיסה) וכרטיס הסקי (המחיר), כל אחד עם מספר גדול. נגיעה באריח פותחת את המסך שלו.</li><li><b>בלי טיול:</b> אריח הטיול הוא "מתי טסים?" בצבע ההדגשה, וכרטיס הסקי ליום אחד.</li><li><b>תנועה:</b> הטבעת עוברת מהגלולה לגיליון ומתרחבת (250 מ״ש); בהפחתת תנועה פשוט מופיעה.</li><li><b>אותו דבר באנדרואיד:</b> הגיליון שם כבר בגובה התוכן; מקבל את הטבעת והאריחים, לא את הצפה.</li></ul><h3 style="margin-top: 12px">הטקסטים</h3><table style="border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45"><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>כותרת</b></td><td style="padding: 6px 10px; vertical-align: top"><span dir="ltr">app.tp_lifts_up_on</span> (קיים): "הרכבלים עולים ב-{date}"</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>מתחת</b></td><td style="padding: 6px 10px; vertical-align: top">היום בשבוע · <span dir="ltr">app.season_source</span> (קיים)</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>אריח הטיול</b></td><td style="padding: 6px 10px; vertical-align: top">המספר, ו<b>חדש:</b> <span dir="ltr">app.season_tile_flight</span> "ימים לטיסה" (צורות רבים, בלי המספר) · <span dir="ltr">app.trip_ski_line</span> (קיים)</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>אריח הכרטיס</b></td><td style="padding: 6px 10px; vertical-align: top">המחיר · <span dir="ltr">app.skipass_hero</span> (קיים) · <b>חדש:</b> <span dir="ltr">app.season_tile_buy</span> "בקופה בכפר"</td></tr><tr style="border-top: 1px solid #D9DEE4"><td style="padding: 6px 10px; vertical-align: top; width: 30%"><b>בלי טיול</b></td><td style="padding: 6px 10px; vertical-align: top"><span dir="ltr">trip.when_fly</span> (קיים) · <b>חדש:</b> <span dir="ltr">app.season_tile_when_sub</span> "התאריכים, בלי הרשמה"</td></tr></table></div></div><div class="card"><h2>לפיני: שתי שאלות</h2><p class="q"><span class="qn">1</span><span><b>כפתור סגירה בכל גיליון ושכבה, תמיד?</b> (כן; החלופה: רק כשאמצעי נגישות דלוק)</span></p><p class="q"><span class="qn">2</span><span><b>גיליון לפני העונה בגובה התוכן, עם הטבעת ושני אריחים?</b> (כן)</span></p><p class="cap">הלוחות: IX1 היום, IX2 עד IX4 ההצעה (יום, לילה, בלי טיול; באנגלית נבדק ומתהפך נכון), IX5 ו-IX6 כפתור הסגירה בתפריט ובכרטיס המסלול. ביושר: צויר בכלי העיצוב, לא נבדק באייפון. המקור: <span dir="ltr">docs/handoff/2026-12-03-ios-feedback/LEDGER.md</span>, שורות I-1 ו-I-13.</p></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
