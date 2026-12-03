@@ -214,7 +214,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 **A. What is blocking work now (most urgent)**
 - [ ] 3. **The tone of the moments** (round 29, question 11): the texts are ready in three tones and four languages (`docs/handoff/2026-10-30-dayrec-moments-copy/`), and displayed in the canvas in row t.
 
-- [ ] 5. **The account's weekly usage limit** (30.11.2026): it was reached on 27.11 at 14:26 UTC and every session stopped until 30.11 at 08:00 UTC; at last week's pace it will be reached again mid-week (it resets Mondays 08:00 UTC). If more credit can be added, it prevents another stop; the big tasks of Part D (iPhone design above all) are heavy. Decision: Pini.
+- [x] 5. **The account's weekly usage limit** (30.11.2026): **closed by Pini 3.12.2026, not relevant.** No action, nothing to raise again.
 
 **B. Actions only Pini can do**
 - [~] 4. Apple: the three signing files are backed up and the Mac was cleaned (31.10.2026). **Remaining:** remove the Apple ID from Xcode when there is battery (`docs/APPLE.md`, 4.2 e). **Pini (2.11.2026): leaves it for now.**
@@ -316,6 +316,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 3.12.2026: **Manager: Pini closed the weekly-usage-limit item (A.5): not relevant.** Marked closed in "Open now"; not to be raised again.
 - 3.12.2026: **Manager: Android release 3 merged to `main` (`d914e4a5`; branch run green on `d35a786`: android, unit tests, iOS).** In: Back closes the run card and the season sheet (I-3), the pre-season sheet ring and tiles (I-13, three new keys), the hidden `is_internal` long press in the new About screen. The store file builds from `main`; Pini uploads it after the design reviewer's on-device check of the season sheet, the full `android-qa` on the final SHA and his phone test.
 - 3.12.2026: **Manager: correction. Android `0.1.1213` is already live in Google Play (Pini told the manager; the manager had wrongly said it was still in review).** The wait-for-Google condition for the Android release 3 upload is dropped; what remains before Pini uploads is the design reviewer's on-device check of the season sheet, the full `android-qa` on the final SHA, and his phone test.
 - 3.12.2026: **Manager: Android release 3 integration branch `claude/android-release3` (`d35a786e`).** The internal-switch branch failed CI (a missing `detectTapGestures` import; fixed by the manager in `c3f0f8b2`); `claude/android-back-exit`, `claude/android-season-sheet` and it merged, one conflict in `LiveSeason.kt` resolved keeping both the BackHandler and the ring/tiles. Waiting for CI before the merge to `main`.
