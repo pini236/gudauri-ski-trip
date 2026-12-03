@@ -46,7 +46,7 @@ window.renderCast=async function(cfg){
   const sc=cfg.sc||44, put=(X,Y,fn)=>{ c.save(); c.translate(X,Y); c.scale(sc,-sc); fn(); c.restore(); };
   const t=.35, tint=night?.3:0;
   const GY=H*(cfg.gy||.72); if(cfg.mode==='six'){ for(let i=0;i<6;i++) put(W*(i+.5)/6,GY,()=>E.skier(c,0,0,0,0,i,{wave:i===cfg.you?null:.2+i*.31,scarf:i===cfg.you?t:null,speed:16,tint,you:i===cfg.you})); }
-  else { const f=cfg.fi==null?5:cfg.fi, P=[[{crouch:0,scarf:t,speed:18},0,0],[{crouch:1,scarf:t,speed:26},0,0],[{crouch:.1,scarf:t,speed:20,squash:1},-.35,1.0],[{crouch:1,scarf:t,speed:20},2.5,2.1],[{crouch:.6,scarf:t,speed:14,squash:-1},0,0],[{cheer:.4,scarf:t,speed:5},0,0]];
+  else { const f=cfg.fi==null?5:cfg.fi, P=[[{crouch:0,scarf:t,speed:18},0,0],[{crouch:1,scarf:t,speed:26},0,0],[{crouch:.1,scarf:t,speed:20,squash:1},-.22,.75],[{crouch:1,scarf:t,speed:20},3.0,2.6],[{crouch:.6,scarf:t,speed:14,squash:-1},0,0],[{cheer:.4,scarf:t,speed:5},0,0]];
     P.forEach((q,i)=>put(W*(i+.5)/9,GY,()=>E.skier(c,0,q[2],q[1],q[1],f,Object.assign({tint},q[0]))));
     put(W*6.5/9,GY,()=>E.skier(c,0,0,0,0,f,{ghost:1})); put(W*7.35/9,GY,()=>E.dog(c,0,0,0,null)); put(W*8.3/9,GY,()=>E.dog(c,0,0,0,.33)); put(W*7.35/9,GY-sc*2.2,()=>{ c.scale(1.4,1.4); E.khach(c,0,0,night); }); }
   return {ok:1};

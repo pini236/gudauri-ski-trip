@@ -18,10 +18,10 @@ module.exports = {
   'p-ghost':    { lv:1, dir:'rtl', pre:GHOST, until:'return w.P.x>430&&w.P.air&&w.P.airT>.35' },
   'p-finish':   { lv:3, dir:'rtl', until:'return w.state==="end"', settle:20, pre:'w.spots.forEach((s,k)=>s.x=w.RL*(.07+.11*k)+10)', view:{ ax:.62 } },
   'p-ltr':      { lv:1, dir:'ltr', until:'return w.crew.length>=3&&w.P.x>520&&w.P.air&&w.P.airT>.3' },
-  'sel-morning':{ fn:'renderSelect', pic:'morning', sel:'Pirveli', open:1 },
+  'sel-morning':{ fn:'renderSelect', pic:'morning', sel:'Pirveli', open:1, dy:-190 },
   'sel-noon':   { fn:'renderSelect', pic:'noon', sel:'Kikilo 1', open:3 },
   'sel-sunset': { fn:'renderSelect', pic:'sunset', sel:'Sadzele 3', open:5 },
-  'sel-night':  { fn:'renderSelect', pic:'night', sel:'Pirveli', open:5 },
+  'sel-night':  { fn:'renderSelect', pic:'night', sel:'Pirveli', open:5, dy:-190 },
   'cast-six':   { fn:'renderCast', mode:'six', you:5, W:1200, H:330, sc:50, gy:.74 },
   'cast-poses': { fn:'renderCast', mode:'poses', fi:5, W:1200, H:380, sc:40, gy:.8 },
 };
