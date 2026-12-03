@@ -104,7 +104,7 @@ struct DayRidgePage: View {
                         whereBar
                         ForEach(entries) { e in entry(e) }
                     }
-                    .padding(.horizontal, 16).padding(.top, dts.isAccessibilitySize ? 132 : 72).padding(.bottom, 40).frame(maxWidth: 560)
+                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 40).frame(maxWidth: 560)
                 }
                 .onAppear { if let q = qaScrollTo { DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { proxy.scrollTo("r\(max(rows.count * q / 100, 0))", anchor: .top) } } }
                 .overlay(alignment: .top) {
@@ -116,14 +116,14 @@ struct DayRidgePage: View {
                                 withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo("r\(i)", anchor: .top) }
                             }
                         }
-                        .padding(.horizontal, 16).padding(.top, 64).transition(.opacity)
+                        .padding(.horizontal, 16).padding(.top, 8).transition(.opacity)
                     }
                 }
             }
-            pill
         }
         .animation(.easeInOut(duration: 0.2), value: heroGone)
         .foregroundStyle(c.ink)
+        .dayBar(title: S.appRidgeTitle + " \u{00B7} " + date, sample: sample, share: onShare)
     }
 
     /// The time of the first row after the last one on screen (the strip's window ends there).
@@ -202,35 +202,6 @@ struct DayRidgePage: View {
         }
         let skiS = ds.reduce(0.0) { $0 + ($1.movingS > 0 ? $1.movingS : Double($1.t1 - $1.t0) / 1000) }
         return WhereBar(w: TL.where(totalS: total, skiS: skiS, liftS: sec("lift", nil), queueS: sec("stop", "queue")), ramp: ramp)
-    }
-
-    // MARK: the pill on top: back, the day and its date, the share, the example's badge
-
-    private var pill: some View {
-        let c = ski.colors
-        return HStack(spacing: 0) {
-            // no own back arrow: the system bar's is the way back
-            GudiText(S.appRidgeTitle + " \u{00B7} " + date, 15, 700).foregroundStyle(c.ink).lineLimit(dts.isAccessibilitySize ? 4 : 2).frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 16)
-                .accessibilityAddTraits(.isHeader)
-            Button(action: onShare) {
-                if dts.isAccessibilitySize {
-                    Image(systemName: "square.and.arrow.up").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink).frame(width: 48, height: 48)
-                } else {
-                    GudiText(S.appDayShare, 14, 700).foregroundStyle(c.ink).padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 44)
-                }
-            }
-            .buttonStyle(.plain).accessibilityLabel(S.appDayShare)
-            if sample && !dts.isAccessibilitySize {
-                GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(Color(rgb: 0xA98BEE).opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.trailing, 14)
-            }
-        }
-        .frame(minHeight: 48).padding(.trailing, 6)
-        .background(c.paper.opacity(0.96), in: Capsule())
-        .overlay(Capsule().stroke(c.rule, lineWidth: 1))
-        .shadow(color: .black.opacity(0.12), radius: 8, y: 2)
-        .padding(.horizontal, 8).padding(.top, 8)
     }
 
     private var date: String {
