@@ -39,6 +39,7 @@ struct ShellDayLiveLayer: View {
     var onSee: (Int64) -> Void = { _ in }
     var onFinish: () -> Void = {}
     @State private var kept = false
+    @State private var notifOff = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 5)) { t in
@@ -62,14 +63,53 @@ struct ShellDayLiveLayer: View {
                                       numbers: recorder.numbers, onSee: see, onFinish: onFinish)
                     }
                 case .descent:
-                    DescentQuiet(speed: DayRec.LiveNumbers.speedText(recorder.liveSpeed), runName: recorder.feed.runs?.first ?? "", onFinish: onFinish)
-                        .background(.ultraThinMaterial)
-                case .none: Color.clear.allowsHitTesting(false)
+                    speedPage(now: now, onLift: false)
+                case .none:
+                    if recorder.feed.act == "lift" { liftCard(see: see) } else { speedPage(now: now, onLift: false) }
                 }
             }
+            .overlay(alignment: .top) {
+                if case .recording(let since, _) = recorder.state {
+                    DayTopRow(since: since, oneDescent: recorder.runMode == "run").padding(.horizontal, 12).padding(.top, 8)
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if notifOff, hasSheet(ShellDayLive.sheet(feed: recorder.feed, now: now, nearLift: near)) {
+                    GudiText(S.appRecNoNotif, 13).foregroundStyle(.secondary).padding(.bottom, 240).padding(.horizontal, 16).multilineTextAlignment(.center)
+                }
+            }
+            .task { notifOff = await ReminderPermission.isOff() }
             .transition(.opacity)
             .onChange(of: recorder.idleWarnMin == nil) { _, none in if none { kept = false } }
         }
+    }
+
+    /// The sheets that carry the notifications-off line (standing, walking, near a lift, a break), never a descent.
+    private func hasSheet(_ s: ShellDayLive.Sheet) -> Bool {
+        switch s { case .standing, .walking, .nearLift, .pause: true; default: false }
+    }
+
+    private func speedPage(now: Int64, onLift: Bool) -> some View {
+        let key = recorder.feed.runs?.first
+        let piste = key.flatMap { k in data?.runs.pistes.first { $0.key == k } }
+        let act = recorder.feed.act
+        let place: String = {
+            switch act {
+            case "ski": return (recorder.feed.runs ?? []).isEmpty ? S.appRecOff : (recorder.feed.runs ?? []).map { k in data?.runs.pistes.first { $0.key == k }?.name ?? k }.joined(separator: " · ")
+            case "walk", "up": return S.appRecWalking
+            case nil: return ""
+            default: return S.appRecStanding
+            }
+        }()
+        let started: Int64 = { if case .recording(let s, _) = recorder.state { return DayRecorder.ms(s) } else { return 0 } }()
+        let weak = DayRec.LiveNumbers.weakGps(now: now, lastFix: recorder.last?.t ?? 0, startedAt: started)
+        return DaySpeedPage(kmh: recorder.liveSpeed.map { $0 * 3.6 }, dayBest: recorder.numbers.topKmh, placeText: place,
+                            runRef: act == "ski" ? piste?.refs.first : nil, runColor: act == "ski" ? piste.map { runPlate($0.color) } : nil,
+                            probably: act == "ski" && !(recorder.feed.runs ?? []).isEmpty, outside: false, weak: weak, onFinish: onFinish)
+    }
+
+    private func liftCard(see: @escaping () -> Void) -> some View {
+        DayLiftCard(head: S.appRecOnLift(lift: recorder.feed.lift ?? ""), numbers: recorder.numbers, onSee: see, onFinish: onFinish)
     }
 
     private func bottom<C: View>(@ViewBuilder _ c: () -> C) -> some View {
