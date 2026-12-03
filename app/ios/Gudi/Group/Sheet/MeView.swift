@@ -12,6 +12,8 @@ struct MeView: View {
     var onLanguage: () -> Void = {}
     var onAbout: () -> Void = {}
     var onSignedOut: () -> Void = {}
+    /// Where "create a group" goes; nil: the old pushed screen.
+    var onCreateGroup: (() -> Void)? = nil
 
     @Environment(AppModel.self) private var model
     @Environment(\.gudi) private var c
@@ -138,7 +140,7 @@ struct MeView: View {
                     .buttonStyle(.plain)
                     PeopleDivider()
                 }
-                if gs.isEmpty { navRow(S.appGCreate, nil, "plus", { model.go(.groups(.new)) }) }
+                if gs.isEmpty { navRow(S.appGCreate, nil, "plus", { if let f = onCreateGroup { f() } else { model.go(.groups(.new)) } }) }
             } else { SkeletonBar(height: 40).padding(.vertical, 10) }
         }
     }

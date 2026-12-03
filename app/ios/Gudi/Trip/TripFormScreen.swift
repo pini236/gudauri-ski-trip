@@ -21,6 +21,8 @@ struct TripFormScreen: View {
     var onDelete: (() -> Void)? = nil
     /// The new design's pieces (I5b); false keeps the store build's own.
     var live = false
+    /// Hosted in a shell sheet (I-14): the new design's own bar instead of the navigation bar of the old screens.
+    var embedded = false
 
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
@@ -74,7 +76,7 @@ struct TripFormScreen: View {
     var body: some View {
         let c = ski.colors
         let lang = ski.type.lang
-        Screen(title: title ?? S.appHomeTrip) {
+        FormFrame(embedded: embedded, title: title ?? S.appHomeTrip, onBack: { dismiss() }) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     // round 20: no opening line for my own trip; a member's flight an admin fills still says whose
@@ -358,5 +360,32 @@ struct FormPlace: View {
     var body: some View {
         if live { LivePlaceSheet(title: title, current: current, first: first, onPick: onPick) }
         else { TripPlaceSheet(title: title, current: current, first: first, onPick: onPick) }
+    }
+}
+
+
+/// The form's frame: the old screens' navigation bar, or (hosted in a shell sheet) the new design's bar with a back chevron.
+private struct FormFrame<Content: View>: View {
+    let embedded: Bool
+    let title: String
+    let onBack: () -> Void
+    @ViewBuilder let content: Content
+    @Environment(\.gudi) private var c
+    var body: some View {
+        if embedded {
+            VStack(spacing: 0) {
+                HStack {
+                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
+                        .accessibilityLabel(S.appGBack)
+                    GudiText(title, 21, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
+                    Spacer()
+                }
+                .padding(.horizontal, 8)
+                content
+            }
+            .background(c.bg.ignoresSafeArea())
+        } else {
+            Screen(title: title) { content }
+        }
     }
 }

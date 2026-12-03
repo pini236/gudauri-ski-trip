@@ -46,21 +46,26 @@ struct ShellSheetContent: View {
         case .season:
             if let o = model.season?.open {
                 LiveSeasonSheet(open: o, trip: model.trip, prices: model.prices, today: model.seasonToday(date),
-                                onTrip: { shell.sheet = nil; model.go(.trip) }, onSkipass: { shell.sheet = .skipass })
+                                onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass })
                     .frame(maxHeight: .infinity, alignment: .top).padding(.top, 20)
             }
         case .trip:
-            LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = nil; model.go(.trip) })
+            LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = .tripForm })
                 .frame(maxHeight: .infinity, alignment: .top).padding(.top, 40)
+        case .tripForm:
+            TripFormScreen(live: true, embedded: true).frame(maxHeight: .infinity, alignment: .top)
+        case .newGroup:
+            LiveNewGroup(onBack: { shell.sheet = .gate }, onCreated: { shell.sheet = .invite($0) })
         case .me:
             MeView(onBack: { shell.sheet = nil },
                    onOpenGroup: { shell.sheet = .group($0) },
                    onSettings: { shell.sheet = nil; model.go(.about) },
                    onLanguage: onLang,
                    onAbout: { shell.sheet = nil; model.go(.about) },
-                   onSignedOut: { shell.sheet = nil })
+                   onSignedOut: { shell.sheet = nil },
+                   onCreateGroup: { shell.sheet = .newGroup })
         case .gate:
-            GroupGate(onCreate: { shell.sheet = nil; model.go(.groups(.new)) }, onOpen: { shell.sheet = .invitation($0) })
+            GroupGate(onCreate: { shell.sheet = .newGroup }, onOpen: { shell.sheet = .invitation($0) })
         case .lifts:
             let board = LiftRules.board(model.runs?.lifts ?? [])
             let st = model.status
