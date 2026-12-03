@@ -25,9 +25,9 @@
 07-meetup-en en night 0 shell:flag
 07-meetup-he he night 0 shell:flag
 07-meetup-ru ru night 0 shell:flag
-08-group-en en night 0 people:g1:flights+group=member
-08-group-he he night 0 people:g1:flights+group=member
-08-group-ru ru night 0 people:g1:flights+group=member
+08-recording-en en night 0 shell:rec
+08-recording-he he night 0 shell:rec
+08-recording-ru ru night 0 shell:rec
 09-day-story-en en night 0 story:page
 09-day-story-he he night 0 story:page
 09-day-story-ru ru night 0 story:page
