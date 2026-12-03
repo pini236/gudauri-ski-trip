@@ -153,10 +153,10 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 /* the reveal */
 #dim{position:absolute;inset:0;background:radial-gradient(ellipse 300px 380px at 50% 40%,rgba(5,8,24,.55),rgba(3,5,16,.93) 100%);opacity:0;z-index:8;pointer-events:none;transition:opacity .32s linear}
 #dim.on{opacity:1}
-#big{position:absolute;left:0;top:0;z-index:50;pointer-events:none;opacity:0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+#big{position:absolute;left:0;top:0;will-change:transform,opacity;z-index:50;pointer-events:none;opacity:0;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
 #big .stamp{height:84px;min-width:200px;font-size:62px;padding:0 32px 5px;border-width:5px;border-radius:17px;background:rgba(13,22,66,.86)}
 #big .stamp::before{inset:5px;border-width:2px;border-radius:10px}
-#bigA{position:absolute;left:0;top:0;z-index:52;pointer-events:none;opacity:0;filter:drop-shadow(0 16px 26px rgba(0,0,0,.7))}
+#bigA{position:absolute;left:0;top:0;will-change:transform,opacity;z-index:52;pointer-events:none;opacity:0;filter:drop-shadow(0 16px 26px rgba(0,0,0,.7))}
 #bigA .stamp{height:98px;min-width:232px;font-size:74px;padding:0 34px 6px;border-width:6px;border-radius:19px}
 #bigA .stamp::before{inset:6px;border-width:2px;border-radius:11px}
 #bigA .by{position:absolute;right:-10px;top:-12px;width:32px;height:32px;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.45)}
@@ -220,7 +220,7 @@ button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 #rulesB .lb{white-space:nowrap}
 #rulesSum{font-size:13.5px;color:var(--mut);flex-basis:100%;order:5;text-align:start}
 #over{justify-content:flex-end;background:linear-gradient(rgba(5,8,24,.1) 0,rgba(5,8,24,.5) 50%,rgba(5,8,24,.9) 80%)}
-#over .who{position:absolute;top:190px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:18px}
+#over .who{position:absolute;top:120px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:18px}
 #over .who .stamp{height:96px;min-width:220px;font-size:60px;padding:0 30px 5px;border-width:5px;border-radius:18px;transform:rotate(-4deg)}
 #over .line{font-size:17px;font-weight:700;background:var(--paper);color:var(--ink);padding:8px 14px;border-radius:12px}
 .stats{display:flex;justify-content:space-around;margin:0 0 22px}
@@ -233,3 +233,59 @@ table.rt th{font-size:12.5px;font-weight:700;color:var(--mut)}
 table.rt tr.t td{font-weight:800;font-size:18px;border-bottom:0}
 table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;font-weight:800}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* real cards: the scoreboard */
+#board{position:absolute;inset:0;z-index:30;opacity:0;pointer-events:none;transition:opacity .3s}
+#board.on{opacity:1;pointer-events:auto}
+#sbRows{position:absolute;left:14px;right:14px;top:128px;display:flex;flex-direction:column;gap:8px;transition:opacity .3s}
+#board.dimmed #sbRows{opacity:.25}
+.sbr{display:flex;align-items:center;gap:12px;width:100%;padding:0 16px;border-radius:16px;background:rgba(7,12,40,.55);border:1.5px solid var(--rule);transition:background .2s,border-color .2s,opacity .3s}
+.sbr .mk{width:24px;height:24px}
+.sbr .nm{font-size:17px;font-weight:700}
+.sbr .tt{font-size:40px;font-weight:800;min-width:78px;text-align:end;line-height:1}
+.sbr .en{min-width:62px;height:46px;padding:0 8px;border-radius:12px;background:var(--soft);font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sbr .en.gn{background:transparent;color:#FF9685}.sbr .en.gn.z{color:var(--amber)}
+.sbr.cur{border-color:var(--cream);background:rgba(247,239,217,.14)}
+.sbr.cur .en{background:var(--cream);color:var(--ink)}
+.sbr.out{opacity:.4}.sbr.out .tt{font-size:18px}
+.sbr.win{border-color:var(--cream);background:rgba(247,239,217,.16)}
+.sbr em{font:400 21px/1 var(--shout);font-style:normal;border:2.5px solid var(--cream);border-radius:8px;padding:3px 9px 5px;transform:rotate(-4deg)}
+.sbr .dl{width:19px;height:27px;border-radius:3px;background:var(--red);box-shadow:0 0 0 2px var(--paper) inset,0 2px 4px rgba(0,0,0,.4);transform:rotate(9deg)}
+#sbPad{position:absolute;left:14px;right:14px;top:566px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;opacity:0;transform:translateY(24px);pointer-events:none;transition:opacity .2s,transform .3s var(--out)}
+#sbPad.on{opacity:1;transform:none;pointer-events:auto}
+#sbPad button{height:56px;border-radius:14px;background:rgba(7,12,40,.6);border:1.5px solid var(--rule);font-size:25px;font-weight:800;display:flex;align-items:center;justify-content:center}
+#sbPad button:active{background:rgba(247,239,217,.2)}
+#sbPad button.ok{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+#sbSeats{position:absolute;left:20px;right:20px;top:640px}
+#sbTools{position:absolute;left:14px;right:14px;top:770px;display:flex;justify-content:space-between;align-items:center;flex-direction:row-reverse}
+#sbUndo{height:44px;padding:0 10px;font-size:15px;font-weight:700;color:var(--mut)}
+/* rooms (stage 2): a turn clock, a seat a lift is holding, a banner, a waiting table */
+#myClock{position:absolute;left:14px;right:14px;top:556px;height:5px;border-radius:3px;background:rgba(247,239,217,.2);overflow:hidden;z-index:14}
+#myClock b{display:block;height:100%;background:var(--cream);transform-origin:100% 50%}
+.sclock{position:absolute;left:4px;right:4px;bottom:-9px;height:4px;border-radius:2px;background:rgba(247,239,217,.2);overflow:hidden}
+.sclock b{display:block;height:100%;background:var(--c);transform-origin:0 50%}
+.seat.held .tag{border-style:dashed}.seat.held .tot{color:var(--cream)}
+#banner{position:absolute;left:50%;top:462px;transform:translate(-50%,8px);z-index:46;padding:10px 16px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:15px;font-weight:700;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s var(--land)}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#stage.wait #cards,#stage.wait #seats,#stage.wait #bar{filter:saturate(.3) brightness(.6)}
+#extra{position:absolute;inset:0;z-index:66;pointer-events:none}
+/* the voice sheet (design only: nothing is recorded in the prototype) */
+.stamp.mini{height:40px;min-width:86px;padding:0 14px 2px;font-size:24px;border-width:3px;border-radius:10px;transform:rotate(-3deg)}
+.stamp.mini::before{inset:3px;border-radius:6px;border-width:1px}
+.vrow{min-height:70px}
+.rec{width:54px;height:54px;border-radius:50%;border:2px solid var(--cream);display:flex;align-items:center;justify-content:center;flex:none}
+.rec i{width:22px;height:22px;border-radius:50%;background:var(--red)}
+.rec.play{border-color:var(--rule)}
+.wave{display:flex;align-items:center;gap:3px;height:30px}
+.wave i{width:3px;border-radius:2px;background:var(--cream);height:30%}
+.wave i:nth-child(2){height:70%}.wave i:nth-child(3){height:100%}.wave i:nth-child(4){height:60%}.wave i:nth-child(5){height:85%}.wave i:nth-child(6){height:45%}.wave i:nth-child(7){height:65%}.wave i:nth-child(8){height:30%}
+/* large text: the words grow, the cards stay (their numerals are already 27 points) */
+#stage.xl .seat .tag{font-size:16.5px;height:36px}#stage.xl .seat .tot{font-size:15.5px}
+#stage.xl .btn{font-size:22px;height:64px}#stage.xl #sumB{font-size:33px;height:62px}#stage.xl #turnP{font-size:18px;height:38px}
+#stage.xl .rw .who{font-size:16.5px;width:96px}#stage.xl .rw .sm{font-size:32px}#stage.xl .row .lb{font-size:20px}#stage.xl .seg button{font-size:19px;height:46px}
+#stage.xl .stamp{font-size:44px;height:68px}#stage.xl #deckN{font-size:15px}#stage.xl .sheet h2{font-size:26px}#stage.xl #quip{font-size:18px}
+#over .fin{width:300px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
+#over .fin div{display:flex;align-items:center;gap:9px;height:40px;padding:0 13px;border-radius:11px;background:rgba(7,12,40,.5);border:1.5px solid var(--rule);font-size:15px;font-weight:700;direction:ltr}
+#over .fin div.w{border-color:var(--cream);background:rgba(247,239,217,.14)}
+#over .fin div.o{opacity:.5}
+#over .fin b{margin-left:auto;font-size:19px;font-weight:800}

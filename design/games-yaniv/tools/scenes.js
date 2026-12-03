@@ -1,6 +1,8 @@
 /* The stills of the Yaniv canvas: each scene builds a table by hand in the prototype and stops it at a moment.
    node tools/shots.js <out dir> [name ...]   (2x, 390 x 844) */
 const A3 = ['kudebi', 'soliko', 'sadzele'];
+/* the room lobby: a board only (stage 2); injected over the cloth by the stills tool, not part of the prototype */
+const LOBBY = `<div style="position:absolute;left:20px;right:20px;top:120px;display:flex;flex-direction:column;gap:10px;direction:rtl"><div style="display:flex;justify-content:center;margin-bottom:18px"><div class="stamp rough" style="height:84px;font-size:62px;border-width:5px;border-radius:17px;transform:rotate(-4deg);padding:0 30px 5px"><span>יניב</span></div></div>${[['#FF9A3D','circle','אני','בפנים'],['#FF6B57','triangle','דנה','בפנים'],['#62B5FF','square','יואב','בפנים'],['#C9A8FF','diamond','נועה','מצטרפת…'],['#55D694','pentagon','','מקום פנוי'],['#35D0C8','hexagon','','מקום פנוי']].map((r,i)=>`<div class="sbr" style="height:58px;--c:${r[0]};${i>3?'border-style:dashed;opacity:.75':''}"><i class="mk ${r[1]}"></i><span class="nm">${r[2]}</span><span class="sp"></span><span style="font-size:14px;font-weight:700;color:var(--mut)">${r[3]}</span>${i>3?'<span style="font-size:14px;font-weight:800;border:1.5px solid var(--rule);border-radius:10px;padding:6px 10px">רכבל</span>':''}</div>`).join('')}<div style="height:14px"></div><div class="btn">לחלק</div><div class="btn t">להזמין מהקבוצה</div></div>`;
 module.exports = {
   'setup': { run: async p => { await p.evaluate(() => window.__yv.setup()); } },
   'hand-idle': { scene: { seats: ['kudebi', 'soliko'], hands: [['4H', '7S', '7D', '9C', 'KD'], ['2S', '3S', '5H', 'JC', 'QC'], ['AS', '6D', '8H', 'TS', 'KH']], prev: ['6C'], totals: [12, 37, 20] } },
@@ -35,4 +37,34 @@ module.exports = {
   'en': { scene: { lang: 'en', seats: ['kudebi', 'soliko'], hands: [['AC', '2C', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H', 'TS']], prev: ['QS'], totals: [41, 37, 66], round: 4 } },
   'ru-assaf': { stop: 'assaf', scene: { lang: 'ru', seats: A3, hands: [['AC', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H'], ['AD', '3H']], prev: ['QS'], totals: [41, 37, 66, 9], round: 4 }, run: async p => { await p.evaluate(() => { window.__yv.call(); }); await p.waitForTimeout(600); } },
   'ka': { scene: { lang: 'ka', seats: ['kudebi', 'soliko'], hands: [['AC', '2C', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H', 'TS']], prev: ['QS'], totals: [41, 37, 66], round: 4 } }
+  ,
+  // the first hand: the best group lifts by itself, a light shows the way
+  'teach': { scene: { teach: true, fast: false, seats: ['kudebi', 'soliko'], hands: [['4H', '7S', '7D', '9C', 'KD'], ['2S', '3S', '5H', 'JC', 'QC'], ['AS', '6D', '8H', 'TS', 'KH']], prev: ['6C'], totals: [0, 0, 0] }, wait: 1900 },
+  'over-win': { scene: { seats: A3, hands: [['AC'], ['2S'], ['3S'], ['4S']], prev: ['QS'], totals: [62, 204, 231, 208], out: [1, 2, 3], round: 14, stats: [{ roundsWon: 6, yanivs: 5, assafsCaught: 3, assafsSuffered: 1, landings: 2, slapdowns: 4 }] }, run: async p => { await p.evaluate(() => { const g = window.__yv.G; g.winner = 0; g.phase = 'gameover'; window.__yv.over(); }); await p.waitForTimeout(900); } },
+  'over-lose': { scene: { seats: A3, hands: [['AC'], ['2S'], ['3S'], ['4S']], prev: ['QS'], totals: [212, 88, 231, 140], out: [0, 2], round: 11, stats: [{ roundsWon: 2, yanivs: 2, assafsCaught: 1, assafsSuffered: 3, landings: 0, slapdowns: 1 }] }, run: async p => { await p.evaluate(() => { window.__yv.over(); }); await p.waitForTimeout(900); } },
+  // real cards
+  'sb-idle': { run: async p => { await p.evaluate(() => window.__yv.board(4, { totals: [37, 62, 9, 81], dealer: 2 })); await p.evaluate(() => { window.__yv.hist().push({ caller: 0, assaf: false, gains: [0, 1, 2, 3], undo: [] }); window.__yv.redraw(); }); } },
+  'sb-start': { run: async p => { await p.evaluate(() => window.__yv.board(4)); } },
+  'sb-sums': { run: async p => { await p.evaluate(() => { window.__yv.board(4, { totals: [37, 62, 9, 81], dealer: 2 }); window.__yv.rowTap(2); window.__yv.key('5'); window.__yv.key('ok'); window.__yv.key('1'); window.__yv.key('4'); window.__yv.key('2'); }); } },
+  'sb-assaf': { stop: 'sb-assaf', run: async p => { await p.evaluate(() => { window.__yv.fast(true); window.__yv.board(4, { totals: [37, 62, 9, 81], dealer: 2 }); window.__yv.rowTap(2); ['5', 'ok', '1', '4', '2', '3', '4', 'ok'].forEach(k => window.__yv.key(k)); }); await p.waitForTimeout(700); } },
+  'sb-after': { run: async p => { await p.evaluate(() => { window.__yv.fast(true); window.__yv.board(4, { totals: [37, 62, 165, 81], dealer: 2 }); window.__yv.rowTap(2); ['5', 'ok', '1', '4', '2', '3', '4', 'ok'].forEach(k => window.__yv.key(k)); }); await p.waitForTimeout(900); } },
+  'sb-names': { run: async p => { await p.evaluate(() => window.__yv.board(5, { totals: [37, 62, 9, 81, 120], dealer: 1, names: ['דנה', 'יואב', 'נועה', 'עומר', 'מיכל'] })); } },
+  'sb-six-win': { run: async p => { await p.evaluate(() => { window.__yv.fast(true); window.__yv.board(6, { totals: [237, 62, 209, 191, 220, 204], dealer: 1 }); window.__yv.rowTap(1); ['3', 'ok', '2', '0', '2', '0'].forEach(k => window.__yv.key(k)); }); await p.waitForTimeout(1200); } },
+  // rooms (stage 2): boards only
+  'room-turn': { scene: { seats: A3, names: [null, 'דנה', 'יואב', 'נועה'], hands: [['3C', '4H', '8S', '9C', 'KD'], ['2S', '3S', '5D', 'JC', 'QC'], ['AS', '6D', '8H', 'TS'], ['AD', '2H', '4C']], prev: ['8C', '8D'], totals: [41, 37, 66, 9], round: 4, clock: 0.62 } },
+  'room-wait': { scene: { seats: A3, names: [null, 'דנה', 'יואב', 'נועה'], hands: [['3C', '4H', '8S', '9C', 'KD'], ['2S', '3S', '5D', 'JC', 'QC'], ['AS', '6D', '8H', 'TS'], ['AD', '2H', '4C']], prev: ['8C', '8D'], totals: [41, 37, 66, 9], round: 4, turn: 2, seatClock: [2, 0.3] } },
+  'room-held': { scene: { seats: A3, names: [null, 'דנה', 'יואב', 'נועה'], hands: [['3C', '4H', '8S', '9C', 'KD'], ['2S', '3S', '5D', 'JC', 'QC'], ['AS', '6D', '8H', 'TS'], ['AD', '2H', '4C']], prev: ['8C', '8D'], totals: [41, 37, 66, 9], round: 4, turn: 3, held: [[3, 'Soliko מחזיק']] } },
+  'room-lost': { scene: { seats: A3, names: [null, 'דנה', 'יואב', 'נועה'], hands: [['3C', '4H', '8S', '9C', 'KD'], ['2S', '3S', '5D', 'JC', 'QC'], ['AS', '6D', '8H', 'TS'], ['AD', '2H', '4C']], prev: ['8C', '8D'], totals: [41, 37, 66, 9], round: 4, turn: 1, wait: true, banner: 'השולחן מחכה לרשת' } },
+  'room-shapes': { scene: { seats: A3, names: [null, '', '', ''], hands: [['3C', '4H', '8S', '9C', 'KD'], ['2S', '3S', '5D', 'JC', 'QC'], ['AS', '6D', '8H', 'TS'], ['AD', '2H', '4C']], prev: ['8C', '8D'], totals: [41, 37, 66, 9], round: 4, clock: 0.62 } },
+  'room-lobby': { run: async p => { await p.evaluate(() => { window.__yv.setup(); document.getElementById('setup').classList.remove('on'); document.getElementById('extra').innerHTML = window.__lobby; }); } },
+  // edges
+  'xl': { scene: { xl: true, seats: ['kudebi', 'soliko'], hands: [['AC', '2C', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H', 'TS']], prev: ['QS'], totals: [41, 37, 66], round: 4 } },
+  'xl-reveal': { scene: { xl: true, seats: A3, hands: [['AC', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H'], ['AD', '3H']], prev: ['QS'], totals: [165, 37, 191, 9], round: 9 }, run: async p => { await p.evaluate(() => { window.__yv.call(); }); await p.waitForFunction(() => window.__yv.ui === 'revealed'); await p.waitForTimeout(400); } },
+  'voice': { scene: { seats: ['kudebi', 'soliko'], hands: [['4H', '7S', '7D', '9C', 'KD'], ['2S', '3S', '5H', 'JC', 'QC'], ['AS', '6D', '8H', 'TS', 'KH']], prev: ['6C'], totals: [12, 37, 20] }, run: async p => { await p.evaluate(() => window.__yv.sheet('voice')); await p.waitForTimeout(500); } },
+  'two': { scene: { seats: ['sadzele'], hands: [['4H', '7S', '7D', '9C', 'KD'], ['2S', '3S', '5H']], prev: ['6C'], totals: [12, 37] } },
+  'rm-reveal': { stop: 'assaf', scene: { seats: A3, hands: [['AC', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H'], ['AD', '3H']], prev: ['QS'], totals: [41, 37, 66, 9], round: 4 }, pre: () => { window.__yv.pref.calm = true; }, run: async p => { await p.evaluate(() => { window.__yv.call(); }); await p.waitForTimeout(600); } },
+  'en-reveal': { stop: 'assaf', scene: { lang: 'en', seats: A3, hands: [['AC', '4H'], ['2S', '3S', '5D', 'JC'], ['AS', '6D', '8H'], ['AD', '3H']], prev: ['QS'], totals: [41, 37, 66, 9], round: 4 }, run: async p => { await p.evaluate(() => { window.__yv.call(); }); await p.waitForTimeout(600); } },
+  'ka-setup': { run: async p => { await p.evaluate(() => { window.__yv.pref.lang = 'ka'; window.__yv.setup(); }); } },
+  'ru-setup': { run: async p => { await p.evaluate(() => { window.__yv.pref.lang = 'ru'; window.__yv.setup(); }); } },
+  __lobby: LOBBY
 };

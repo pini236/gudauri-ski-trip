@@ -29,6 +29,11 @@ C.score.forEach(function (c) {
   ok(r.assaf === e.assaf && eq(r.catchers, e.catchers) && eq(arr(r.gains, n), e.gains) && eq(arr(r.after, n), e.after) &&
      eq(r.landings, e.landings) && eq(r.out, e.out) && r.roundWinner === e.roundWinner && r.nextStarter === e.nextStarter && r.winner === e.winner &&
      (!e.lowest || eq(r.lowest, e.lowest)), 'score: ' + c.name + ' -> ' + JSON.stringify(r));
+  /* the same case through the scoreboard's door: the hand totals alone */
+  var g2 = Y.createGame(n, c.opts), sums = {};
+  for (i = 0; i < n; i++) { g2.players[i].total = c.totals[i]; g2.players[i].out = (c.out || []).indexOf(i) >= 0; if (!g2.players[i].out) sums[i] = Y.sum(c.hands[i]); }
+  var r2 = Y.scoreFromSums(g2, c.caller, sums);
+  ok(eq(arr(r2.gains, n), e.gains) && eq(arr(r2.after, n), e.after) && r2.assaf === e.assaf && eq(r2.out, e.out) && r2.winner === e.winner, 'score from sums: ' + c.name);
 });
 
 /* ---- 2. the scripted game ---- */

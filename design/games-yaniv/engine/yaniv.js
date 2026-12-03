@@ -213,8 +213,14 @@
   /* The call. Scores the round, applies the landings, takes out whoever passed the limit, names the next starter
      and, when one player is left, the winner. */
   function scoreRound(g, caller) {
-    var a = active(g), sums = {}, gains = {}, before = {}, after = {}, landings = [], out = [], o = g.opts;
-    a.forEach(function (p) { sums[p] = sum(g.players[p].hand); before[p] = g.players[p].total; });
+    var sums = {}, hands = {};
+    active(g).forEach(function (p) { sums[p] = sum(g.players[p].hand); hands[p] = g.players[p].hand.slice(); });
+    var r = scoreFromSums(g, caller, sums); r.hands = hands; return r;
+  }
+  /* The same, from the hand totals alone: this is all the real-cards scoreboard knows (sums: seat -> total of the hand). */
+  function scoreFromSums(g, caller, sums) {
+    var a = active(g), gains = {}, before = {}, after = {}, landings = [], out = [], o = g.opts;
+    a.forEach(function (p) { before[p] = g.players[p].total; });
     var S = sums[caller], others = [], i = nextActive(g, caller);
     while (i !== caller) { others.push(i); i = nextActive(g, i); }                 // in turn order after the caller
     var catchers = others.filter(function (p) { return sums[p] <= S; }), assaf = catchers.length > 0, roundWinner, lowest = [];
@@ -249,8 +255,7 @@
       g.phase = 'reveal';
       g.starter = g.players[roundWinner].out ? nextActive(g, roundWinner) : roundWinner;
     }
-    var hands = {}; a.forEach(function (p) { hands[p] = g.players[p].hand.slice(); });
-    g.last = { e: 'reveal', caller: caller, order: [caller].concat(others), hands: hands, sums: sums, assaf: assaf,
+    g.last = { e: 'reveal', caller: caller, order: [caller].concat(others), hands: null, sums: sums, assaf: assaf,
       catchers: catchers, lowest: lowest, roundWinner: roundWinner, gains: gains, before: before, after: after,
       landings: landings, out: out, winner: g.winner, nextStarter: g.phase === 'gameover' ? null : g.starter };
     return g.last;
@@ -264,5 +269,5 @@
     fullDeck: fullDeck, options: options, classify: classify, takeable: takeable, legalThrows: legalThrows, throwsWith: throwsWith,
     joinable: joinable, bestThrowWith: bestThrowWith, bestThrow: bestThrow, createGame: createGame, active: active,
     nextActive: nextActive, deal: deal, canCall: canCall, canSlap: canSlap, apply: apply, landing: landing,
-    scoreRound: scoreRound, rng: rng, shuffle: shuffle };
+    scoreRound: scoreRound, scoreFromSums: scoreFromSums, rng: rng, shuffle: shuffle };
 });
