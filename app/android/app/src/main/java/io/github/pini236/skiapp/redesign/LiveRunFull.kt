@@ -99,6 +99,7 @@ import kotlinx.coroutines.withContext
 @Composable
 internal fun RunSheets(key: String, r: PeakData.Run, d: PeakData, g: Glass, scene: MapScene, videos: List<Video>, night: Boolean,
                        haptics: Haptics, full: Boolean, onFull: (Boolean) -> Unit, onPick: (String) -> Unit, onClose: () -> Unit, onRide: (() -> Unit)? = null) {
+    androidx.activity.compose.BackHandler { if (full) onFull(false) else onClose() }
     val order = remember(scene) { scene.runs.pistes.let { RunFacts.order(it) } }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val next = NowRules.neighbour(order, key, 1); val prev = NowRules.neighbour(order, key, -1)
