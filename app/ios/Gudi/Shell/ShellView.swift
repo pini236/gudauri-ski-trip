@@ -210,7 +210,7 @@ struct ShellView: View {
             foodOverlay
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen, !shell.food {
-                if !dayEndUp {
+                if !dayEndUp, !isRecording {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: {
                               Fx.shared.tick(0.3)
