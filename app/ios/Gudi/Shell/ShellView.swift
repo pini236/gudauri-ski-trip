@@ -51,6 +51,7 @@ struct ShellView: View {
     @State private var firstGroupMembers: Int?
     /// The meetup the reminders' question is asked for (U01), then the phone's own question.
     @State private var askMeetup: String?
+    @State private var farRec: ShellState.FarSeen?
     @State private var runSpot: CGRect?
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
@@ -68,7 +69,15 @@ struct ShellView: View {
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View { stageEffects(sheetsAndAsks(layers)) }
+    var body: some View {
+        stageEffects(sheetsAndAsks(layers))
+            // Android's search page: until the first location the day shows only the pulse (the day's clock starts at the first fix)
+            .overlay {
+                if let rec = model.dayRecorder, case .recording(let since, _) = rec.state, rec.last == nil {
+                    SearchPage(began: since) { rec.stop() }
+                }
+            }
+    }
 
     private var layers: some View {
         ZStack {
@@ -293,18 +302,28 @@ struct ShellView: View {
                 .escapeAction { where_?.asking = false }
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(ski.colors.redesignSheet)
         }
-        .sheet(isPresented: Binding(get: { recordStateSheet }, set: { if !$0 { model.dayRecorder?.dismissState() } })) {
+        .sheet(isPresented: Binding(get: { recordStateSheet }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
             Group {
-                if model.dayRecorder?.state == .asking {
-                    PermissionSheet { model.dayRecorder?.ask() }
-                } else {
-                    VStack(alignment: .leading, spacing: 16) {
-                        Text(model.dayRecorder?.state == .approximate ? S.appRecErrPrecise : S.appRecErrPerm).font(ski.type.text(16))
-                        Button(S.appRecSettings) { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }
-                    }.padding(24)
+                switch model.dayRecorder?.state {
+                case .asking?:
+                    DayStartSheet(single: model.dayRecorder?.runMode == "run",
+                                  onGo: { one in model.dayRecorder?.start(oneDescent: one); model.dayRecorder?.ask() },
+                                  onLater: { model.dayRecorder?.dismissState() })
+                case .interrupted?:
+                    DayCutSheet(onResume: { model.dayRecorder?.resume() }, onClose: { model.dayRecorder?.dismissInterrupted() })
+                default:
+                    DayBlockedSheet(precise: model.dayRecorder?.state == .approximate) {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                    }
                 }
             }
-            .environment(\.ski, ski).environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
+            .environment(\.dynamicTypeSize, dts).presentationDetents([.medium, .large]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
+        }
+        .sheet(item: $farRec) { far in
+            DayFarSheet(lat: far.lat, lon: far.lon,
+                        onSample: { farRec = nil; model.go(.daySample) },
+                        onAnyway: { farRec = nil; model.dayRecorder?.start() })
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
         }
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
@@ -516,11 +535,19 @@ struct ShellView: View {
     private func recordTap() {
         guard let rec = model.dayRecorder else { return }
         if rec.recording { shell.finishSheet = true; return }
-        rec.start()
+        Task {
+            // Android asks for notifications once, before the first start; far from the mountain the sheet comes before the service
+            if !UserDefaults.standard.bool(forKey: "recNotifAsked") {
+                UserDefaults.standard.set(true, forKey: "recNotifAsked")
+                if await ReminderPermission.status() == .notDetermined { await ReminderPermission.ask() }
+            }
+            if let far = shell.far, Date().timeIntervalSince(far.at) < 120 { farRec = far; return }
+            rec.start()
+        }
     }
 
     private var recordStateSheet: Bool {
-        switch model.dayRecorder?.state { case .asking?, .denied?, .approximate?: true; default: false }
+        switch model.dayRecorder?.state { case .asking?, .denied?, .approximate?, .interrupted?: true; default: false }
     }
 
     private var recordButton: AnyView? {

@@ -40,7 +40,7 @@ final class ShellState {
     /// Bumped by Settings' "show the hints again".
     var again = 0
 
-    struct FarSeen: Equatable { let lat: Double, lon: Double; let at: Date }
+    struct FarSeen: Equatable, Identifiable { let lat: Double, lon: Double; let at: Date; var id: Date { at } }
 
     nonisolated static func next(_ key: String) -> Int { UserDefaults.standard.object(forKey: key) as? Int ?? 0 }
     nonisolated static func setNext(_ key: String, _ n: Int) { UserDefaults.standard.set(n, forKey: key) }
