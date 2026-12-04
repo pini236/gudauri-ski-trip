@@ -104,7 +104,7 @@ struct ShellView: View {
 
             VStack(spacing: 0) {
                 if !shell.food, shell.sheet != .skipass {
-                HStack(alignment: .top, spacing: 8) {
+                HStack(alignment: .center, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
                                 onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
