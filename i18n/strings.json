@@ -27123,57 +27123,6 @@
     "ru",
     "ka"
    ]
-  },
-  "app.season_tile_flight": {
-   "he": {
-    "one": "יום לטיסה",
-    "two": "ימים לטיסה",
-    "other": "ימים לטיסה"
-   },
-   "en": {
-    "one": "day to the flight",
-    "other": "days to the flight"
-   },
-   "ru": {
-    "one": "день до вылета",
-    "few": "дня до вылета",
-    "many": "дней до вылета",
-    "other": "дня до вылета"
-   },
-   "ka": {
-    "one": "დღე ფრენამდე",
-    "other": "დღე ფრენამდე"
-   },
-   "where": "app/android, app/ios",
-   "note": "I-13 pre-season sheet tile A: the number is drawn apart, so no {n}",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.season_tile_buy": {
-   "he": "בקופה בכפר",
-   "en": "At the village ticket office",
-   "ru": "В кассе в посёлке",
-   "ka": "სოფლის სალაროში",
-   "where": "app/android, app/ios",
-   "note": "I-13 pre-season sheet tile B sub line",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.season_tile_when_sub": {
-   "he": "התאריכים, בלי הרשמה",
-   "en": "Your dates, no sign-up",
-   "ru": "Ваши даты, без регистрации",
-   "ka": "თქვენი თარიღები, რეგისტრაციის გარეშე",
-   "where": "app/android, app/ios",
-   "note": "I-13 pre-season sheet tile A sub line when there is no trip",
-   "check": [
-    "ru",
-    "ka"
-   ]
   }
  }
 }
