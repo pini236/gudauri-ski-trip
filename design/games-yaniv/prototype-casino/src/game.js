@@ -24,14 +24,10 @@
   function applyDeck() {
     var de = document.documentElement, k, f;
     de.classList.toggle('club', CLUB()); de.classList.toggle('c4', CLUB() && !!PREF.four);
-    if (CLUB() && !feltDone) {                               // the back of the deck and the print on the felt are drawn once
+    if (CLUB() && !feltDone) {                               // the back of the deck is drawn once and used as a picture
       feltDone = true; de.style.setProperty('--club-back', 'url("data:image/svg+xml,' + encodeURIComponent(ClubDeck.back()) + '")');
-      var su = function (s, x, y) { return '<path d="' + ClubDeck.suit[s] + '" transform="translate(' + x + ' ' + y + ') scale(.62) translate(-12 -12)" fill="#D9B45A" fill-opacity=".5"/>'; };
-      $('felt').innerHTML = '<g fill="none" stroke="#D9B45A"><rect x="13" y="40" width="364" height="764" rx="38" stroke-opacity=".3" stroke-width="1.2"/><rect x="18" y="45" width="354" height="754" rx="34" stroke-opacity=".15" stroke-width=".8"/>' +
-        '<circle cx="195" cy="372" r="142" stroke-opacity=".36" stroke-width="1.3" stroke-dasharray="199.05 24" stroke-dashoffset="-12"/><circle cx="195" cy="372" r="135" stroke-opacity=".16" stroke-width=".8"/>' +
-        '<rect x="54" y="327" width="64" height="90" rx="8" stroke-opacity=".3" stroke-width="1.1"/></g>' + su('S', 195, 230) + su('H', 337, 372) + su('C', 195, 514) + su('D', 53, 372);
     }
-    for (k in C) { f = faceHTML(k); C[k].el.style.setProperty('--k', f.k); var fr = C[k].el.querySelector('.front'); fr.className = 'f front ' + f.cls; fr.innerHTML = f.h; }
+    for (k in C) { f = faceHTML(k); C[k].el.style.setProperty('--k', f.k); var fr = C[k].el.querySelector('.front'); fr.className = 'f front ' + f.cls; fr.innerHTML = f.h; if (CLUB()) MAT.cast(C[k].el, C[k]); }
     if (window.AU && AU.setStyle) AU.setStyle(PREF.deck);
   }
   function jit(code) { return jt[code] || (jt[code] = { dx: (Math.random() - 0.5) * 6, dy: (Math.random() - 0.5) * 6, r: (Math.random() - 0.5) * 15 }); }
@@ -100,21 +96,29 @@
     Y.fullDeck().forEach(function (code) {
       var el = document.createElement('div'), f = faceHTML(code);
       el.className = 'cd down'; el.dataset.c = code; el.style.setProperty('--k', f.k);
-      el.innerHTML = '<div class="in"><div class="f front ' + f.cls + '">' + f.h + '</div><div class="f back"></div></div>';
+      el.innerHTML = '<i class="sh"></i><div class="in"><div class="f front ' + f.cls + '">' + f.h + '</div><div class="f back"></div></div>';
       cardsEl.appendChild(el); C[code] = { el: el, x: DECK.x, y: DECK.y, r: 0, s: 0.82, z: 1, face: false };
       place(code, {}, 0);
     });
   }
   /* Move a card. o: x y r s z face op. ms 0 = at once. */
   function place(code, o, ms, ease, delay) {
-    var c = C[code], k; for (k in o) c[k] = o[k];
+    var c = C[code], k, x0 = c.x, y0 = c.y; for (k in o) c[k] = o[k];
     ms = mt(ms || 0);
     c.el.style.transition = (ms ? 'transform ' + ms + 'ms ' + (ease || EO) + ' ' + (delay || 0) + 'ms,' : '') + 'opacity .3s linear';
     c.el.style.transform = 'translate(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px) rotate(' + c.r.toFixed(1) + 'deg) scale(' + c.s + ')';
     c.el.style.zIndex = c.z; c.el.style.opacity = c.op === undefined ? 1 : c.op;
     c.el.classList.toggle('down', !c.face);
+    if (!CLUB()) return;
+    if (('x' in o || 'y' in o) && !('stk' in o)) c.stk = 0;
+    c.el.classList.toggle('stk', !!c.stk); c.el.classList.toggle('base', c.stk === 2);
+    MAT.cast(c.el, c);
+    if (ms > 90 && Math.abs(c.x - x0) + Math.abs(c.y - y0) > 40) {      // in the air: the soft shadow parts from the card and closes again as it lands
+      c.el.classList.add('fly'); clearTimeout(c.ft); c.ft = setTimeout(function () { c.el.classList.remove('fly'); }, (delay || 0) + ms * 0.62);
+    }
   }
   var DECK = { x: 86, y: 372 }, PILE = { x: 236, y: 366 }, HANDY = 628;
+  function stackY(k) { return k * 0.17; }                                  // how far up the screen the k-th card of a stack shows: a deck of 54 is 9 points high from the player's seat
 
   function sortKey(a) { var r = Y.rank(a), s = Y.isJoker(a) ? -1 : Y.SUITS.indexOf(Y.suit(a)); return PREF.sort === 'suit' ? s * 20 + r : r * 5 + s; }
   function myHand() { return G.players[0].hand.slice().sort(function (a, b) { return sortKey(a) - sortKey(b); }); }
@@ -150,9 +154,11 @@
   }
   function layTable(ms) {
     ms = ms === undefined ? 260 : ms;
+    var dn = G.deck.length;
     G.deck.forEach(function (code, i) {
       var el = C[code].el; el.classList.remove('hot', 'up', 'can', 'dimc', 'fresh');
-      place(code, { x: DECK.x, y: DECK.y - Math.max(0, 5 - i) * 0.9, r: 0, s: 0.82, z: 60 - Math.min(i, 55), face: false, op: 1 }, ms);
+      if (CLUB()) place(code, { x: DECK.x, y: DECK.y - stackY(dn - 1 - i), r: 0, s: 0.82, z: 60 - Math.min(i, 55), face: false, op: 1, stk: i === dn - 1 ? 2 : 1 }, ms);
+      else place(code, { x: DECK.x, y: DECK.y - Math.max(0, 5 - i) * 0.9, r: 0, s: 0.82, z: 60 - Math.min(i, 55), face: false, op: 1 }, ms);
     });
     G.buried.forEach(function (code, i) {
       var b = bur[code] || (bur[code] = { dx: (Math.random() - 0.5) * 34, dy: (Math.random() - 0.5) * 16, r: (Math.random() - 0.5) * 50 }), el = C[code].el;
@@ -227,7 +233,7 @@
     var i, k, a, order = [];
     Y.deal(G, Y.shuffle(Y.fullDeck(), Math.random)); bur = {}; jt = {}; sel = []; joinSet = []; ui = 'busy'; setLight(); drawTotals();
     for (i = 1; i < SEAT.length; i++) SEAT[i].mem = {};
-    Y.fullDeck().forEach(function (code, j) { C[code].el.className = 'cd down'; place(code, { x: DECK.x, y: DECK.y - Math.max(0, 5 - j) * 0.9, r: 0, s: 0.82, z: 60 - j, face: false, op: 1 }, 0); });
+    Y.fullDeck().forEach(function (code, j) { C[code].el.className = 'cd down'; place(code, CLUB() ? { x: DECK.x, y: DECK.y - stackY(53 - j), r: 0, s: 0.82, z: 60 - j, face: false, op: 1, stk: j === 53 ? 2 : 1 } : { x: DECK.x, y: DECK.y - Math.max(0, 5 - j) * 0.9, r: 0, s: 0.82, z: 60 - j, face: false, op: 1 }, 0); });
     $('deckN').textContent = 54; await sleep(200);
     if (CLUB()) await riffle(Y.fullDeck().slice().reverse());
     a = G.starter; do { order.push(a); a = Y.nextActive(G, a); } while (a !== G.starter);
@@ -248,8 +254,8 @@
     var h = myHand(), sl = handSlot(h.length);
     if (CLUB()) {                                                          // the hand is picked up as one packet, then fanned open with a snap per card
       h.forEach(function (c, j) { place(c, { x: 195 + (j - (h.length - 1) / 2) * 3, y: HANDY + 4, r: 0, s: sl.s, z: 100 + j, face: false }, 130, EO); });
-      AU.play('slide'); await sleep(150);
-      for (i = 0; i < h.length; i++) { place(h[i], { x: sl.x(i), y: HANDY + 8, r: 0, s: sl.s, z: 100 + i, face: true }, 210, EL); AU.play('flip', i * 4); await sleep(38); }
+      AU.play('slide'); await sleep(150); AU.play('fan');
+      for (i = 0; i < h.length; i++) { place(h[i], { x: sl.x(i), y: HANDY + 8, r: 0, s: sl.s, z: 100 + i, face: true }, 210, EL); await sleep(38); }
       await sleep(120);
     } else
     for (i = 0; i < h.length; i++) { place(h[i], { x: sl.x(i), y: HANDY + 8, r: 0, s: sl.s, z: 100 + i, face: true }, 240, EL); AU.play('pick'); await sleep(55); }
@@ -265,7 +271,7 @@
     for (i = 0; i < half; i++) { order.push(codes[i]); if (codes[half + i]) order.push(codes[half + i]); }
     order.forEach(function (c, j) { place(c, { x: DECK.x, y: DECK.y - j * 0.1, r: (j % 2 ? 4 : -4) * (1 - j / n), z: 60 + j }, 95, EI, j * step); });
     AU.play('riffle', n * step / 1000); await sleep(n * step + 120);
-    codes.forEach(function (c, j) { place(c, { x: DECK.x, y: DECK.y - Math.max(0, 5 - (n - 1 - j)) * 0.9, r: 0, z: 61 + j }, 130, EL); });
+    codes.forEach(function (c, j) { place(c, { x: DECK.x, y: DECK.y - stackY(j), r: 0, z: 61 + j, stk: j ? 1 : 2 }, 130, EL); });
     AU.play('square'); AU.vib('tick'); await sleep(170);
   }
   function save() {
@@ -523,7 +529,7 @@
     if (!RM() && !ff) { stage.classList.remove('shake'); stage.offsetWidth; stage.classList.add('shake'); anim($('flash'), [{ opacity: 0.42 }, { opacity: 0 }], { duration: 110, easing: 'linear' }); }
     FX.burst(195, 164, 40, { speed: 640, lines: true, g: 0, drag: 3.2, life: 0.42, r: 2.4, cols: ['#F7EFD9', '#FFB4A6'] });
     FX.burst(195, 170, 46, { speed: 380, g: 520, life: 0.9, cols: ['#E2472F', '#E2472F', '#B32C1B', '#F7EFD9'], w: 210, h: 70, r: 3.2 });   // ink
-    if (!RM() && !ff) { var lamp = $('lamp'); lamp.classList.remove('swing'); lamp.offsetWidth; lamp.classList.add('swing'); }
+    if (!RM() && !ff) { var lamp = $('lamp'); lamp.classList.remove('swing'); lamp.offsetWidth; lamp.classList.add('swing'); if (CLUB()) MAT.swing(lamp, $('glint')); }
     anim(big, [{ transform: tf(195, 168, 1, -5), opacity: 1 }, { transform: tf(214, 206, 0.92, -13), opacity: 0.5 }], { duration: 260, easing: EO });
     anim(bigA, [{ transform: tf(195, 160, 1, 6) }, { transform: tf(195, 160, 1.09, 7), offset: 0.35 }, { transform: tf(195, 160, 1, 6) }], { duration: 300, easing: EL });
     row.classList.add('catcher'); crow.classList.add('caught'); R.hands[p].forEach(function (c) { C[c].el.classList.add('asf'); });
@@ -543,7 +549,7 @@
     $('dim').classList.remove('on'); $('cable').classList.remove('big'); FX.snow(true);
     for (var i = 0; i < SEAT.length; i++) moveCab(i, G.players[i].total, 0);
     if (G.winner !== null || G.players[0].out) { await sleep(250); $('rows').innerHTML = ''; showOver(); return; }
-    Y.fullDeck().forEach(function (c, j) { C[c].el.className = 'cd down'; place(c, { x: DECK.x, y: DECK.y, r: 0, s: 0.82, z: 60 - j, face: false, op: 1 }, 320, EO, (j % 9) * 12); });
+    Y.fullDeck().forEach(function (c, j) { C[c].el.className = 'cd down'; place(c, { x: DECK.x, y: DECK.y - (CLUB() ? stackY(53 - j) : 0), r: 0, s: 0.82, z: 60 - j, face: false, op: 1 }, 320, EO, (j % 9) * 12); });
     AU.play(CLUB() ? 'slide' : 'riffle'); await sleep(430);
     $('rows').innerHTML = ''; $('seats').style.opacity = 1; $('bar').style.opacity = 1; $('bar').style.pointerEvents = '';
     await dealRound(); runTurns();
@@ -638,7 +644,8 @@
     s.querySelector('.lifts').innerHTML = B.ORDER.map(function (id) { return '<button class="lift" data-id="' + id + '" aria-pressed="' + (PREF.seats.indexOf(id) >= 0 ? 'true' : 'false') + '">' + markHTML(id) + B.PERSONAS[id].name + '</button>'; }).join('');
     $('deckRow').innerHTML = seg('sgDeck2', T('deck'), [['cloth', T('deckCloth')], ['club', T('deckClub')]], PREF.deck);
     $('setLimit').innerHTML = seg('sgLimit', T('upto'), [[100, '100', 1], [200, '200', 1]], o.limit);
-    $('fanx').innerHTML = ['AS', '5H', 'X1', 'JD', 'KC'].map(function (c, i) { var f = faceHTML(c); return '<div class="cd" style="--k:' + f.k + ';transform:translate(' + ((i - 2) * 46) + 'px,' + (Math.abs(i - 2) * Math.abs(i - 2) * 7) + 'px) rotate(' + ((i - 2) * 9) + 'deg) scale(1.02);z-index:' + i + '"><div class="in"><div class="f front ' + f.cls + '">' + f.h + '</div></div></div>'; }).join('');
+    $('fanx').innerHTML = ['AS', '5H', 'X1', 'JD', 'KC'].map(function (c, i) { var f = faceHTML(c); return '<div class="cd" style="--k:' + f.k + ';transform:translate(' + ((i - 2) * 46) + 'px,' + (Math.abs(i - 2) * Math.abs(i - 2) * 7) + 'px) rotate(' + ((i - 2) * 9) + 'deg) scale(1.02);z-index:' + i + '"><i class="sh"></i><div class="in"><div class="f front ' + f.cls + '">' + f.h + '</div></div></div>'; }).join('');
+    if (CLUB()) Array.prototype.forEach.call($('fanx').children, function (el, i) { MAT.cast(el, { x: 195 + (i - 2) * 46, y: 330 + Math.abs(i - 2) * Math.abs(i - 2) * 7, r: (i - 2) * 9, s: 1.02 }); });
     $('rulesSum').textContent = rulesSummary(); $('rulesB').querySelector('.lb').textContent = T('rules'); $('dealB').textContent = T('deal'); $('realB').textContent = T('real');
   }
   $('setup').addEventListener('click', function (e) {
@@ -681,7 +688,7 @@
     if (b.classList.contains('sw')) {
       var on = b.getAttribute('aria-checked') !== 'true';
       if (b.id === 'swSound') { PREF.sound = on; AU.setSound(on); } if (b.id === 'swHaptic') { PREF.haptic = on; AU.setHaptic(on); }
-      if (b.id === 'swLeft') PREF.left = on; if (b.id === 'swCalm') { PREF.calm = on; FX.setReduced(on); }
+      if (b.id === 'swLeft') PREF.left = on; if (b.id === 'swCalm') { PREF.calm = on; FX.setReduced(on); MAT.setCalm(on); }
       if (b.id === 'swFour') { PREF.four = on; applyDeck(); }
       if (b.id === 'swSlap') PREF.opts.slapdown = on; if (b.id === 'swLow') PREF.opts.lowestZero = on; if (b.id === 'swJok') PREF.opts.jokerInSets = on;
     }
@@ -761,7 +768,7 @@
       bigA.querySelector('span').textContent = T('assaf'); bigA.querySelector('.by').innerHTML = markHTML(SEAT[R.lowest[0]].id);
       await anim(bigA, [{ transform: tf(195, -120, 2.5, 12), opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: tf(195, 298, 1, 6), opacity: 1 }], { duration: 180, easing: EI });
       AU.play('assaf'); AU.vib('slam');
-      if (!RM() && !ff) { stage.classList.remove('shake'); stage.offsetWidth; stage.classList.add('shake'); anim($('flash'), [{ opacity: 0.42 }, { opacity: 0 }], { duration: 110, easing: 'linear' }); var lamp = $('lamp'); lamp.classList.remove('swing'); lamp.offsetWidth; lamp.classList.add('swing'); }
+      if (!RM() && !ff) { stage.classList.remove('shake'); stage.offsetWidth; stage.classList.add('shake'); anim($('flash'), [{ opacity: 0.42 }, { opacity: 0 }], { duration: 110, easing: 'linear' }); var lamp = $('lamp'); lamp.classList.remove('swing'); lamp.offsetWidth; lamp.classList.add('swing'); if (CLUB()) MAT.swing(lamp, $('glint')); }
       FX.burst(195, 300, 40, { speed: 640, lines: true, g: 0, drag: 3.2, life: 0.42, r: 2.4, cols: ['#F7EFD9', '#FFB4A6'] });
       FX.burst(195, 306, 46, { speed: 380, g: 520, life: 0.9, cols: ['#E2472F', '#E2472F', '#B32C1B', '#F7EFD9'], w: 210, h: 70, r: 3.2 });
       anim(big, [{ transform: tf(195, 306, 1, -5), opacity: 1 }, { transform: tf(214, 344, 0.92, -13), opacity: 0.5 }], { duration: 260, easing: EO });
@@ -811,7 +818,9 @@
     } catch (e) { return false; }
   }
   window.addEventListener('resize', fit); fit();
-  AU.setSound(PREF.sound); AU.setHaptic(PREF.haptic); applyDeck();
+  AU.setSound(PREF.sound); AU.setHaptic(PREF.haptic);
+  MAT.init(stage, function (fn) { for (var k in C) if (C[k].op !== 0) fn(C[k].el, C[k]); }); MAT.setCalm(RM());
+  applyDeck();
   FX.init($('snow'), $('fx'), RM());
   window.__yv = { get G() { return G; }, get ui() { return ui; }, auto: function (v) { auto = v; if (v) { if (ui === 'throw' || ui === 'take') autoMove(); if (ui === 'revealed') nextRound(); } }, pref: PREF, newGame: newGame, hist: function () { return HIST; },
     fast: function (v) { sleepFast = v; }, hold: function (v) { paused = v; }, face: faceHTML, deck: function (v, four) { PREF.deck = v; PREF.four = !!four; applyDeck(); if (ui === 'setup') drawSetup(); else if (G && !SB) layAll(0); }, board: sbOpen, redraw: sbDraw, rowTap: sbTapRow, key: sbKey, undo: sbUndo, over: showOver, tap: tapCard, best: pickBest, 'throw': myThrow, take: myTake, call: myCall, next: nextRound, sheet: openSheet, setup: showSetup, say: say, slap: doSlap,

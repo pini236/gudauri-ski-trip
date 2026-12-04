@@ -1,41 +1,54 @@
 /* The second deck style, "the card room" (design/games-yaniv/casino/README.md). Everything here is switched by one class on <html>:
    html.club = the card room; no class = the cloth deck of style.css, untouched. html.c4 adds the four-colour suits.
-   Deep felt, a dark wood rail with a brass line, one brass lamp, ivory cards with a gilt edge, and the shouts as brass and enamel plates.
+   Round 2 (3.12.2026): the room is no longer drawn. The felt, the rail and the light are baked pictures (casino/tools/bake.py, tex:NAME
+   below is put in by the build); this file stacks them the way light works, and gives every card a body: board, edge, shadow, gloss.
+     under the light: felt, rail, cards (each with its shadow)      -> #cloth, #rails, #cards
+     the light itself, multiplied over all of that                  -> #lamp   (it can swing; the reveal closes it further: #dim)
+     over the light: what mirrors the lamp, and the film's grain    -> #glint, the gloss on cards, #grain
+     over everything: the words and the controls                    -> seats, route, bar, plates
    Points only: nothing here is a chip, a coin or a stake. */
+@property --gx{syntax:"<length>";inherits:true;initial-value:34px}
+@property --gy{syntax:"<length>";inherits:true;initial-value:-80px}
 html.club{
-  --cloth:#0F4A38; --cloth-deep:#0A3327; --cloth-edge:#051B14; --night:#030C09;
-  --paper:#FFFDF6; --paper-2:#F1EAD6; --ink:#15110F; --cream:#F6EFD8; --mut:rgba(246,239,216,.7); --rule:rgba(217,180,90,.36); --soft:rgba(246,239,216,.09);
-  --red:#C4161C; --red-deep:#8E0F14; --amber:#F0CF7A;
-  --sp:#15110F; --he:#C4161C; --di:#C4161C; --cl:#15110F; --jo:#C4161C;
-  --gi:#A97F2B; --gi2:#D2AE57; --gold:#D9B45A; --lac:rgba(3,18,13,.66);
+  --cloth:#14553A; --cloth-deep:#0A2E20; --cloth-edge:#04130D; --night:#020705;
+  --paper:#FBF8EE; --paper-2:#F1EBDA; --ink:#16120F; --cream:#F5EEDC; --mut:rgba(245,238,220,.72); --rule:rgba(214,178,96,.38); --soft:rgba(245,238,220,.09);
+  --red:#B5121B; --red-deep:#7E0C13; --amber:#F2CF7C;
+  --sp:#16120F; --he:#B5121B; --di:#B5121B; --cl:#16120F; --jo:#B5121B;
+  --gi:#A47A28; --gi2:#CFA94F; --gold:#D6B260; --lac:rgba(6,16,12,.72);
   --brass:linear-gradient(105deg,#8A6A2A,#F6E3A6 22%,#C99A3C 45%,#FFF2C4 62%,#B8903C 80%,#8A6A2A);
   --shout:"Frank Ruhl Libre","Abril Fatface","Playfair Display","Noto Serif Georgian",Rubik,serif;
   --flick:cubic-bezier(.05,.7,.1,1);
+  --tx:0; --ty:0;
 }
 html.club.c4{--di:#1D4FB8;--cl:#0E7A45}
-#felt{display:none}
+#felt,#rails,#glint,#grain{display:none}
+.cd .sh{display:none}
 #cable .cab .mk{display:none}
 
-/* ---------- the table: felt, rail, brass line, lamp ---------- */
-.club #cloth{background-color:var(--cloth);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 .98'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E")}
-.club #cloth::before,.club #cloth::after{height:26px;left:0;right:0;
-  background-image:repeating-linear-gradient(91deg,rgba(0,0,0,0) 0 7px,rgba(0,0,0,.16) 7px 8px,rgba(255,200,140,.04) 8px 13px),linear-gradient(#5A2E1A,#3A1B0F 45%,#24100A);
-  box-shadow:0 1.5px 0 #C99A3C,0 2.5px 0 #F0D689,0 4px 0 rgba(0,0,0,.55),0 12px 22px rgba(0,0,0,.5)}
-.club #cloth::before{top:0}.club #cloth::after{bottom:0}
-.club #medal{display:none}
-.club #felt{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:opacity .4s}
-.club #stage.rev #felt{opacity:.25}
-.club #lamp{background:radial-gradient(ellipse 150px 70px at 50% 302px,rgba(255,226,170,.42),rgba(255,226,170,0) 100%),radial-gradient(ellipse 270px 330px at 50% 640px,rgba(255,214,150,.34),rgba(255,214,150,.11) 55%,rgba(255,214,150,0) 100%)}
-.club #lamp::before{content:"";position:absolute;left:50%;top:256px;width:132px;height:50px;margin-left:-66px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 50'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='.6'%3E%3Cstop offset='0' stop-color='%236E5220'/%3E%3Cstop offset='.28' stop-color='%23F6E3A6'/%3E%3Cstop offset='.5' stop-color='%23C99A3C'/%3E%3Cstop offset='.78' stop-color='%238A6A2A'/%3E%3Cstop offset='1' stop-color='%234A3512'/%3E%3C/linearGradient%3E%3CradialGradient id='g' cx='.5' cy='.5' r='.5'%3E%3Cstop offset='0' stop-color='%23FFFBEA'/%3E%3Cstop offset='.6' stop-color='%23FFD88A'/%3E%3Cstop offset='1' stop-color='%23B8762A'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect x='64.5' y='0' width='3' height='8' fill='%231B130C'/%3E%3Cpath d='M57 8h18l2 5H55z' fill='%238A6A2A'/%3E%3Cpath d='M8 38C8 20 36 12 66 12s58 8 58 26z' fill='url(%23b)'/%3E%3Cpath d='M22 30c6-8 20-12 36-13' fill='none' stroke='%23FFF6D0' stroke-opacity='.55' stroke-width='2' stroke-linecap='round'/%3E%3Cellipse cx='66' cy='38' rx='58' ry='9' fill='%234A3512'/%3E%3Cellipse cx='66' cy='39' rx='54' ry='7' fill='url(%23g)'/%3E%3C/svg%3E") center/100% 100% no-repeat;
-  filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
-.club #shade{background:radial-gradient(ellipse 330px 470px at 50% 46%,rgba(3,12,9,0) 40%,rgba(3,12,9,.66) 100%),linear-gradient(rgba(3,12,9,.12),rgba(3,12,9,0) 30%,rgba(3,12,9,0) 62%,rgba(3,12,9,.5))}
-.club #dim{background:radial-gradient(ellipse 300px 380px at 50% 40%,rgba(3,12,9,.5),rgba(2,8,6,.94) 100%)}
-.club .scrim{background:rgba(2,8,6,.68)}
-.club #setup{background:linear-gradient(rgba(3,12,9,0) 40%,rgba(3,12,9,.62) 62%,rgba(3,12,9,.86))}
-.club #over{background:linear-gradient(rgba(3,12,9,.1) 0,rgba(3,12,9,.52) 50%,rgba(3,12,9,.92) 80%)}
-@media (min-width:600px){.club #stage{box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(217,180,90,.25)}}
+/* ---------- the table ---------- */
+.club body{background:var(--night)}
+.club #stage{background:#04100b}
+.club #cloth{background:#0d3a28 url(tex:felt.webp) 0 0/390px 844px no-repeat}
+.club #cloth::before,.club #cloth::after,.club #medal,.club #shade,.club #lamp::before{display:none}
+.club #rails,.club #glint,.club #grain{display:block;position:absolute;inset:0;pointer-events:none}
+.club #rails i,.club #glint i{position:absolute;left:0;width:390px;background-size:390px 100%;background-repeat:no-repeat}
+.club #rails .t,.club #glint .t{top:0;height:62px}
+.club #rails .b,.club #glint .b{top:786px;height:58px}
+.club #rails .t{background-image:url(tex:rail-top.webp)}
+.club #rails .b{background-image:url(tex:rail-bot.webp)}
+.club #glint{z-index:11;mix-blend-mode:screen;will-change:transform}
+.club #glint .t{background-image:url(tex:rail-top-glint.webp);transform:translateX(calc(var(--tx)*-7px))}
+.club #glint .b{background-image:url(tex:rail-bot-glint.webp);transform:translateX(calc(var(--tx)*-9px))}
+.club #lamp{z-index:11;mix-blend-mode:multiply;background:url(tex:light.jpg) 0 0/100% 100% no-repeat}
+.club #grain{z-index:11;background:url(tex:grain.png) 0 0/64px 64px;mix-blend-mode:overlay;opacity:.2}
+.club #snow{z-index:11}
+.club #seats,.club #deckN,.club #deckTap{z-index:12}
+.club #cable{z-index:13}.club #cableTap{z-index:14}
+.club #dim{background:radial-gradient(ellipse 250px 330px at 50% 41%,rgba(2,8,6,.5),rgba(1,4,3,.95) 100%)}
+.club .scrim{background:rgba(1,5,4,.72)}
+.club #setup{background:linear-gradient(rgba(2,8,6,0) 38%,rgba(2,8,6,.66) 60%,rgba(2,8,6,.9))}
+.club #over{background:linear-gradient(rgba(2,8,6,.2) 0,rgba(2,8,6,.6) 50%,rgba(2,8,6,.94) 80%)}
+@media (min-width:600px){.club #stage{box-shadow:0 30px 80px rgba(0,0,0,.7),0 0 0 1px rgba(214,178,96,.18)}}
 
 /* ---------- the route: a brass line, and a small ivory place card for every seat (a square card with the seat's shape: never a disc) ---------- */
 .club #cable svg line{stroke:var(--gold);stroke-dasharray:none;stroke-width:1.4;opacity:.75}
@@ -43,74 +56,90 @@ html.club.c4{--di:#1D4FB8;--cl:#0E7A45}
 .club #cable svg circle[fill="#1A2A6C"]{fill:var(--cloth-deep)}
 .club #cable svg circle[fill="#F7EFD9"],.club #cable svg path[fill="#F7EFD9"]{fill:var(--gold)}
 .club #cable svg path{stroke:var(--gold)}
-.club #cable .cab{width:19px;height:19px;margin:-16px 0 0 -9.5px;border-radius:5px;background:linear-gradient(var(--paper),var(--paper-2));border:1px solid #B8903C;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.club #cable .cab{width:19px;height:19px;margin:-16px 0 0 -9.5px;border-radius:3px;background:linear-gradient(var(--paper),var(--paper-2));border:0;display:flex;align-items:center;justify-content:center;box-shadow:0 .5px 0 #B58F3C,0 1px 1.5px rgba(0,0,0,.8),0 3px 6px rgba(0,0,0,.45)}
 .club #cable .cab .mk{display:block;width:10.5px;height:10.5px}
-.club #cable .cab.off{background:#55635C;border-color:#7F8C85}.club #cable .cab.off .mk{opacity:.35}
+.club #cable .cab.off{background:#55635C}.club #cable .cab.off .mk{opacity:.35}
 .club #cable .cab b{top:21px}.club #cable .cab.lo b{top:34px}
 
 /* ---------- small controls: dark lacquer with a brass hairline ---------- */
-.club .rb,.club .seat .tag,.club #bSort,.club #sumB,.club .lift,.club #over .fin div,.club .sbr,.club #sbPad button{background:var(--lac);border:1px solid var(--rule)}
-.club #sumB.low{background:var(--brass);color:var(--ink);border-color:#8A6A2A;text-shadow:0 1px 0 rgba(255,246,208,.6)}
-.club .lift[aria-pressed="true"]{background:var(--cream);border-color:var(--gold);color:var(--ink)}
-.club .sbr.cur,.club .sbr.win{border-color:var(--gold);background:rgba(246,239,216,.13)}
+.club .rb,.club .seat .tag,.club #bSort,.club #sumB,.club .lift,.club #over .fin div,.club .sbr,.club #sbPad button{background:linear-gradient(rgba(14,30,23,.78),rgba(4,12,9,.82));border:1px solid var(--rule);box-shadow:0 1px 0 rgba(255,240,200,.07) inset,0 2px 5px rgba(0,0,0,.45)}
+.club #sumB.low{background:linear-gradient(#F3DC9A,#C99A3C 55%,#A97F2B);color:var(--ink);border-color:#7A5C1E;text-shadow:0 1px 0 rgba(255,246,208,.6);box-shadow:0 1px 0 rgba(255,250,225,.75) inset,0 -1px 0 rgba(90,60,10,.5) inset,0 2px 5px rgba(0,0,0,.5)}
+.club .lift[aria-pressed="true"]{background:linear-gradient(var(--paper),var(--paper-2));border-color:#B58F3C;color:var(--ink)}
+.club .sbr.cur,.club .sbr.win{border-color:var(--gold);background:rgba(245,238,220,.13)}
 .club .sbr.cur .en,.club #sbPad button.ok{background:var(--cream);color:var(--ink)}
 .club .sbr .dl{background:var(--red);box-shadow:0 0 0 2px var(--paper) inset,0 0 0 1px #B8903C,0 2px 4px rgba(0,0,0,.4);border-radius:2.5px}
-.club .sheet{background:#08261D;border-top:1px solid var(--gold)}
-.club .btn{box-shadow:0 0 0 1px #B8903C inset,0 3px 0 rgba(0,0,0,.34)}
-.club .btn.t{box-shadow:none}
-.club .btn:active{box-shadow:0 0 0 1px #B8903C inset,0 1px 0 rgba(0,0,0,.34)}
-.club #turnP,.club .say,.club #quip,.club #banner,.club #over .line{box-shadow:0 0 0 1px #B8903C inset,0 6px 18px rgba(0,0,0,.45)}
-.club .rw{background:rgba(246,239,216,.06)}.club .rw.me{background:rgba(246,239,216,.12)}
-.club .rw.caught{background:rgba(196,22,28,.3)}
-.club .rw.catcher{background:rgba(217,180,90,.16);box-shadow:0 0 0 1.5px var(--gold) inset}
+.club .sheet{background:linear-gradient(#0C2A20,#071B14);border-top:1px solid var(--gold)}
+.club .btn{background:linear-gradient(var(--paper),var(--paper-2));box-shadow:0 0 0 1px #B58F3C inset,0 1px 0 rgba(255,255,255,.9) inset,0 3px 0 rgba(0,0,0,.4),0 6px 14px rgba(0,0,0,.35)}
+.club .btn.t{background:none;box-shadow:none}
+.club .btn:active{box-shadow:0 0 0 1px #B58F3C inset,0 1px 0 rgba(0,0,0,.4)}
+.club #turnP,.club .say,.club #quip,.club #banner,.club #over .line{box-shadow:0 0 0 1px #B58F3C inset,0 6px 18px rgba(0,0,0,.5)}
+.club .rw{background:rgba(245,238,220,.06)}.club .rw.me{background:rgba(245,238,220,.12)}
+.club .rw.caught{background:rgba(181,18,27,.3)}
+.club .rw.catcher{background:rgba(214,178,96,.16);box-shadow:0 0 0 1.5px var(--gold) inset}
 .club .rw .sm.r{color:#FF8E86}
-.club .pts{border-radius:6px;box-shadow:0 0 0 1px #F0D689 inset,0 4px 10px rgba(0,0,0,.4)}
-.club .pts.p{box-shadow:0 0 0 1px #B8903C inset,0 4px 10px rgba(0,0,0,.4)}
-.club #place{border-radius:9px}
-.club #place.lit{border-color:rgba(240,207,122,.95);background:rgba(240,207,122,.07)}
+.club .pts{border-radius:4px;box-shadow:0 0 0 1px #F0D689 inset,0 4px 10px rgba(0,0,0,.45)}
+.club .pts.p{box-shadow:0 0 0 1px #B8903C inset,0 4px 10px rgba(0,0,0,.45)}
+/* the place to throw: not a dashed box, a glow on the felt */
+.club #place{border:0;border-radius:10px;transition:opacity .25s,transform .2s var(--land);opacity:0;background:radial-gradient(ellipse 62% 64% at 50% 50%,rgba(255,226,150,.2),rgba(255,226,150,.08) 60%,rgba(255,226,150,0) 100%);box-shadow:0 0 0 1px rgba(255,226,150,.2) inset,0 0 18px 2px rgba(255,214,120,.2)}
+.club #place.lit{opacity:1;animation:lit2 1.3s ease-in-out infinite}
+@keyframes lit2{0%,100%{box-shadow:0 0 0 1px rgba(255,226,150,.2) inset,0 0 18px 2px rgba(255,214,120,.18)}50%{box-shadow:0 0 0 1px rgba(255,226,150,.5) inset,0 0 28px 6px rgba(255,214,120,.34)}}
 .club #hint{background:linear-gradient(rgba(255,236,180,.85),rgba(255,236,180,0))}
 .club #myClock b,.club #slapR b{background:var(--gold)}
 
-/* ---------- the cards: ivory, a gilt edge, a foil glint when a card is lifted or arrives ---------- */
-.club .cd .f{border-radius:6.5px}
-.club .cd .front{border:1.3px solid transparent;background:linear-gradient(168deg,var(--paper),var(--paper-2)) padding-box,linear-gradient(135deg,#9A7631,#F6E3A6 30%,#C99A3C 55%,#FFF2C4 75%,#9A7631) border-box;box-shadow:0 2px 5px rgba(0,0,0,.45)}
+/* ---------- the cards ----------
+   A card is a board 0.3 mm thick with gilt edges. From the player's side its near edge shows as a hair of gold (--ex, --ey);
+   the edge that faces the lamp is lit and the far one is not (--sx, --sy point away from the lamp); it throws a tight shadow where
+   it touches the felt and a soft one when it is off it; and the lamp's glare lies at one place on the table (--gx, --gy, in the
+   card's own frame), broken up by the embossed finish. mat-club.js sets the six numbers whenever a card moves. */
+.club .cd{--sx:0;--sy:.5;--ex:0;--ey:1}
+.club .cd .f{border-radius:4px}
+.club .cd .sh{display:block;position:absolute;inset:0;border-radius:4px;z-index:-1;pointer-events:none;transition:opacity .16s;
+  box-shadow:calc(var(--sx)*1.2px) calc(var(--sy)*1.2px) 1.3px rgba(0,0,0,.82),calc(var(--sx)*3.2px) calc(var(--sy)*3.2px) 6px .5px rgba(0,0,0,.45),0 0 9px 1px rgba(0,0,0,.2)}
+.club .cd.stk .sh{display:none}
+.club .cd.stk.base .sh{display:block;box-shadow:calc(var(--sx)*2.5px) calc(var(--sy)*2.5px) 2px rgba(0,0,0,.85),calc(var(--sx)*9px) calc(var(--sy)*9px) 9px 1px rgba(0,0,0,.55),0 0 14px 2px rgba(0,0,0,.25)}
+.club .cd.up .sh,.club .cd.fly .sh{opacity:.25}
+.club .cd::after{inset:0;border-radius:6px;box-shadow:0 0 13px 3px rgba(0,0,0,.62);transform:translate(calc(var(--sx)*12px),calc(var(--sy)*12px + 6px)) scale(1.02);transition:opacity .16s}
+.club .cd.up::after,.club .cd.fly::after{opacity:1}
+.club .cd .front{border:0;background:linear-gradient(97deg,rgba(60,40,10,.035),rgba(60,40,10,0) 30%,rgba(255,255,255,.05) 58%,rgba(60,40,10,.04)),#FBF8EE url(tex:paper.webp) 0 0/68px 100px;
+  box-shadow:inset calc(var(--sx)*.6px) calc(var(--sy)*.6px) 0 rgba(255,246,222,.98),inset calc(var(--sx)*-.55px) calc(var(--sy)*-.55px) 0 rgba(92,66,26,.17),calc(var(--ex)*.5px) calc(var(--ey)*.5px) 0 #B8913F,calc(var(--ex)*.85px) calc(var(--ey)*.85px) .3px rgba(60,40,10,.6)}
 .club .cd .front::after{display:none}
-.club .cd .front .cf{position:absolute;inset:-1.3px;width:68px;height:100px;display:block}
+.club .cd .front .cf{position:absolute;inset:0;width:68px;height:100px;display:block}
 .club .cd .front .cf path,.club .cd .front .cf circle,.club .cd .front .cf rect{vector-effect:none}
-.club .cd .front::before{content:"";position:absolute;inset:-20% -70%;z-index:2;pointer-events:none;background:linear-gradient(105deg,rgba(255,244,205,0) 43%,rgba(255,244,205,.8) 50%,rgba(255,244,205,0) 57%);transform:translateX(-110%)}
-.club .cd.up .front::before,.club .cd.fresh .front::before,.club .cd.slapc .front::before{animation:glint .62s ease-out 1}
-@keyframes glint{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
-.club .cd .back{background:var(--paper) var(--club-back) center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(154,118,49,.8) inset,0 2px 5px rgba(0,0,0,.45)}
-.club .cd .back::before,.club .cd .back::after{display:none}
-.club .cd::before{border-radius:10px;border:2.5px solid #FFF2C4;box-shadow:0 0 16px 3px var(--amber)}
-.club .cd::after{border-radius:11px}
+.club .cd .back{background:var(--paper) var(--club-back) center/100% 100% no-repeat;
+  box-shadow:inset calc(var(--sx)*-.6px) calc(var(--sy)*.6px) 0 rgba(255,246,222,.9),inset calc(var(--sx)*.55px) calc(var(--sy)*-.55px) 0 rgba(92,66,26,.17),calc(var(--ex)*-.5px) calc(var(--ey)*.5px) 0 #B8913F,calc(var(--ex)*-.85px) calc(var(--ey)*.85px) .3px rgba(60,40,10,.6)}
+.club .cd .back::after{display:none}
+/* the gloss: where the lamp is mirrored. Soft on the face so the index stays black, stronger on the lacquered back */
+.club .cd .front::before,.club .cd .back::before{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border:0;border-radius:inherit;transform:none;animation:none;
+  -webkit-mask:url(tex:linen.png) 0 0/24px 24px;mask:url(tex:linen.png) 0 0/24px 24px;transition:--gx .26s,--gy .26s}
+.club .cd .front::before{background:radial-gradient(circle 150px at calc(var(--gx) + var(--tx)*16px) calc(var(--gy) + var(--ty)*16px),rgba(255,252,242,.26),rgba(255,252,242,.10) 40%,rgba(255,252,242,0) 100%)}
+.club .cd .back::before{background:radial-gradient(circle 150px at calc(68px - var(--gx) - var(--tx)*16px) calc(var(--gy) + var(--ty)*16px),rgba(255,236,214,.46),rgba(255,236,214,.15) 42%,rgba(255,236,214,0) 100%)}
+.club .cd::before{inset:-3.5px;border-radius:7px;border:1.5px solid rgba(255,238,180,.95);box-shadow:0 0 14px 3px rgba(255,214,120,.7),0 0 3px rgba(255,236,170,.9) inset}
 .club .cd.asf .front{box-shadow:0 0 0 2.5px var(--red),0 2px 6px rgba(0,0,0,.4)}
-.club .cd.dimc .front{filter:brightness(.66)}
+.club .cd.dimc .front{filter:brightness(.9)}
 
 /* ---------- the plate: the shouted words. Cut corners, a brass rim, a hairline, the word in foil ---------- */
-.club .stamp{--c:11px;--t:1.2px;border:0;border-radius:0;filter:none;isolation:isolate;height:60px;min-width:150px;padding:0 20px 2px;background:var(--brass);color:var(--cream);font:900 37px/1 var(--shout);
+.club .stamp,.club #big .stamp,.club #bigA .stamp,.club #setup .ttl .stamp{--c:11px;--t:1.2px;border:0;border-radius:0;filter:none;isolation:isolate;height:60px;min-width:150px;padding:0 20px 2px;background:linear-gradient(rgba(255,250,226,.7),rgba(255,250,226,0) 9%,rgba(0,0,0,0) 86%,rgba(46,28,4,.6)),linear-gradient(90deg,rgba(255,250,226,.38),rgba(255,250,226,0) 5%,rgba(0,0,0,0) 95%,rgba(46,28,4,.45)),linear-gradient(104deg,rgba(255,253,240,0) 40%,rgba(255,253,240,.95) 47%,rgba(255,253,240,0) 54%) calc(50% - var(--tx,0) * 70%) 0/320% 100% no-repeat,var(--brass) calc(50% + var(--tx,0) * 30%) 0/220% 100%;color:var(--cream);font:900 37px/1 var(--shout);
   clip-path:polygon(var(--c) 0,calc(100% - var(--c)) 0,100% var(--c),100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,var(--c) 100%,0 calc(100% - var(--c)),0 var(--c))}
-.club .stamp::before{content:"";position:absolute;inset:3px;z-index:-1;border:0;border-radius:0;opacity:1;--d:calc(var(--c) - 1.3px);background:linear-gradient(#141A17,#070B09);
+.club .stamp::before{content:"";position:absolute;inset:3px;z-index:-1;border:0;border-radius:0;opacity:1;--d:calc(var(--c) - 1.3px);background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.05) 38%,rgba(255,255,255,0) 52%,rgba(0,0,0,.28)),linear-gradient(108deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.13) 47%,rgba(255,255,255,0) 58%) calc(50% - var(--tx,0) * 60%) 0/280% 100% no-repeat,var(--en,linear-gradient(#141A17,#070B09));box-shadow:inset 0 3px 4px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.12);
   clip-path:polygon(var(--d) 0,calc(100% - var(--d)) 0,100% var(--d),100% calc(100% - var(--d)),calc(100% - var(--d)) 100%,var(--d) 100%,0 calc(100% - var(--d)),0 var(--d))}
 .club .stamp::after{content:"";position:absolute;inset:6.5px;z-index:-1;background:var(--gold);opacity:.85;--e:calc(var(--c) - 2.7px);--f:calc(var(--e) - .7px);--a:calc(var(--t) + var(--f));--b:calc(100% - var(--t) - var(--f));--m:calc(100% - var(--t));
   clip-path:polygon(evenodd,var(--e) 0,calc(100% - var(--e)) 0,100% var(--e),100% calc(100% - var(--e)),calc(100% - var(--e)) 100%,var(--e) 100%,0 calc(100% - var(--e)),0 var(--e),var(--e) 0,
     var(--a) var(--t),var(--b) var(--t),var(--m) var(--a),var(--m) var(--b),var(--b) var(--m),var(--a) var(--m),var(--t) var(--b),var(--t) var(--a),var(--a) var(--t))}
-.club .stamp span{position:relative;display:inline-flex;align-items:center;background:linear-gradient(100deg,#B8903C 0,#FFF2C4 18%,#D9B45A 36%,#F6E3A6 50%,#B8903C 64%,#FFF2C4 82%,#C99A3C 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:0 2px}
+.club .stamp span{position:relative;display:inline-flex;align-items:center;background:linear-gradient(100deg,#B8903C 0,#FFF2C4 18%,#D9B45A 36%,#F6E3A6 50%,#B8903C 64%,#FFF2C4 82%,#C99A3C 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:0 2px;filter:drop-shadow(0 -.6px 0 rgba(255,250,226,.85)) drop-shadow(0 1.3px 0 #4A3410) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 .club .stamp span::before,.club .stamp span::after{content:"";width:.17em;height:.17em;flex:none;transform:rotate(45deg);background:var(--gold);margin:.06em .3em 0}
 .club .stamp.fill{background:linear-gradient(#5E4517,#3A2A0C)}
-.club .stamp.fill::before{background:var(--brass)}
+.club .stamp.fill::before{--en:var(--brass)}
 .club .stamp.fill::after{background:#3A2A0C;opacity:.7}
-.club .stamp.fill span{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);text-shadow:0 1px 0 rgba(255,246,208,.65)}
+.club .stamp.fill span{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);filter:none;text-shadow:0 1px 0 rgba(255,246,208,.65),0 -1px 0 rgba(40,24,4,.5)}
 .club .stamp.fill span::before,.club .stamp.fill span::after{background:var(--ink)}
-.club .stamp.a::before{background:linear-gradient(#D01A21,#8E0F14)}
+.club .stamp.a::before{--en:linear-gradient(#D01A21,#8E0F14)}
 .club .stamp.a::after{background:#F6E3A6;opacity:.9}
 .club .stamp.rough{filter:none}
-.club #big .stamp,.club #setup .ttl .stamp{background:var(--brass)}
 .club #big .stamp{--c:16px;height:86px;min-width:214px;font-size:60px;padding:0 26px 3px}
 .club #big .stamp::before{inset:4px}.club #big .stamp::after{inset:8.5px}
 .club #bigA .stamp{--c:19px;--t:1.5px;height:100px;min-width:244px;font-size:72px;padding:0 30px 4px}
 .club #bigA .stamp::before{inset:5px}.club #bigA .stamp::after{inset:10px}
-.club #bigA .by{background:var(--paper);box-shadow:0 0 0 1px #B8903C inset,0 2px 6px rgba(0,0,0,.45);border-radius:8px}
+.club #bigA .by{background:var(--paper);box-shadow:0 0 0 1px #B8903C inset,0 2px 6px rgba(0,0,0,.45);border-radius:4px}
 .club #setup .ttl .stamp{--c:20px;--t:1.5px;height:108px;min-width:252px;font-size:78px;padding:0 30px 4px;transform:rotate(-4deg)}
 .club #setup .ttl .stamp::before{inset:5px}.club #setup .ttl .stamp::after{inset:10px}
 .club #over .who .stamp{--c:17px;height:96px;min-width:228px;font-size:58px;padding:0 26px 3px}
@@ -120,7 +149,8 @@ html.club.c4{--di:#1D4FB8;--cl:#0E7A45}
 .club #slapS .stamp{min-width:168px}
 .club #big .stamp span,.club #bigA .stamp span,.club #setup .ttl .stamp span{animation:foil 3.2s ease-in-out infinite}
 @keyframes foil{0%,55%{background-position:0 0}100%{background-position:100% 0}}
-.club #stage.rm .stamp span,.club #stage.rm .cd .front::before{animation:none}
+.club #stage.rm .stamp span{animation:none}
+.club #stage.rm .stamp,.club #stage.rm .stamp::before{background-position:50% 0,50% 0,50% 0,50% 0}
 .club #stage.xl .stamp{font-size:42px;height:66px}
 .club .sbr em{font:900 20px/1 var(--shout);border:1.5px solid var(--gold);border-radius:3px;color:var(--amber);padding:4px 9px 5px}
 .club #stage:lang(en) .stamp,.club #stage:lang(ru) .stamp,.club #stage:lang(ka) .stamp{letter-spacing:.01em}
@@ -139,4 +169,4 @@ html.club.c4{--di:#1D4FB8;--cl:#0E7A45}
 #deckRow{margin:0 0 4px}
 .sw.sm4{transform:scale(.9)}
 .club .sw[aria-checked="true"]{background:var(--red)}
-.club .seg button[aria-pressed="true"]{box-shadow:0 0 0 1px #B8903C inset}
+.club .seg button[aria-pressed="true"]{box-shadow:0 0 0 1px #B58F3C inset}

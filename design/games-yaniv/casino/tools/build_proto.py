@@ -17,7 +17,7 @@ def tex(s): return re.sub(r'tex:([A-Za-z0-9_.-]+\.(?:webp|png|jpg))', lambda m: 
 
 css = tex(rd(P + 'src/style.css') + '\n' + rd(P + 'src/club.css'))
 ENGINE = '../../tools/yaniv/'      # the rules and the bots: the repo's reference engine, read only (it moved there in build step 0)
-files = [ENGINE + 'yaniv.js', ENGINE + 'bots.js', P + 'src/text.js', P + 'src/audio.js', P + 'src/fx.js', P + 'src/glyphs-club.js', P + 'src/deck-club.js', P + 'src/mat-club.js', P + 'src/plate-club.js', P + 'src/game.js']
+files = [ENGINE + 'yaniv.js', ENGINE + 'bots.js', P + 'src/text.js', P + 'src/audio.js', P + 'src/fx.js', P + 'src/glyphs-club.js', P + 'src/deck-club.js', P + 'src/mat-club.js', P + 'src/game.js']
 js = '\n'.join(rd(p) for p in files)
 # the recorded sounds: every file the sound table names (AU_FILES in audio.js), as one object of data URIs
 # Each one goes in twice: the Ogg Opus file itself, and an MP3 copy made here (ffmpeg) that the page decodes only when the
