@@ -813,6 +813,8 @@ struct ShellView: View {
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
         case "trip": shell.sheet = .trip
+        case "tripform": shell.sheet = .tripForm
+        case "newgroup": shell.sheet = .newGroup
         case "lifts": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .lifts
         case "weather": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .weather
         case "lift":

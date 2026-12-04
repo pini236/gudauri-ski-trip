@@ -53,8 +53,10 @@ struct ShellSheetContent: View {
                     .frame(maxHeight: .infinity, alignment: .top)
             }
         case .trip:
-            LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = .tripForm })
-                .frame(maxHeight: .infinity, alignment: .top).padding(.top, 40)
+            // a scroll view: at a large text size the two tickets are taller than the sheet and must not be cut
+            ScrollView { LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = .tripForm }).padding(.top, 40).padding(.bottom, 24) }
+                .scrollClipDisabled()
+                .frame(maxHeight: .infinity, alignment: .top)
         case .tripForm:
             TripFormScreen(live: true, embedded: true).frame(maxHeight: .infinity, alignment: .top)
         case .newGroup:

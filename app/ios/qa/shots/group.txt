@@ -21,7 +21,9 @@ group-save-he he day 0 grp:page:g1:flights+group=member+gsheet=save
 group-same-he he day 0 grp:page:g1:flights+group=member+gsheet=same
 group-fill-en en day 0 grp:page:g1:flights+group=admin+gsheet=fill
 group-edit-he he night 0 grp:page:g1:members+group=admin+gsheet=edit
-group-new-he he day 1 grp:new+group=admin
+group-new-he he day 1 shell:newgroup
+group-new-en-night en night 1 shell:newgroup
+group-new-he-ax2 he day 1 shell:newgroup+text=ax2
 group-invite-he he day 0 grp:invite:g1+group=admin
 group-invite-en en night 0 grp:invite:g1+group=admin
 account-he he day 0 grp:account+group=two
