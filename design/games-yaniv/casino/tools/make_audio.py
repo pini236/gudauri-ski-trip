@@ -97,7 +97,7 @@ def shape(x, keep, pre=None):
     y = x[a:b].astype(np.float64)
     fi = min(len(y), int(0.002 * SR)); y[:fi] *= np.linspace(0, 1, fi)
     fo = min(len(y), int(0.03 * SR)); y[-fo:] *= np.linspace(1, 0, fo) ** 2
-    return y / (np.abs(y).max() + 1e-9) * 10 ** (-1 / 20)            # peak at -1 dBFS; levels are set per event in the player
+    return y / (np.abs(y).max() + 1e-9) * 10 ** (-3 / 20)            # peak at -3 dBFS (SOUND-HAPTICS-PRINCIPLES.md, 12); levels are set per event in the player
 
 
 def encode(y, out, rate, eq):
@@ -120,7 +120,7 @@ def main(dirs):
         encode(y, out, o.get('rate'), o.get('eq'))
         ms = round(len(load(out)) / SR * 1000)
         sha = hashlib.sha256(open(p, 'rb').read()).hexdigest()[:12]
-        proc = ['mono 48 kHz', ('cut %d ms before the hit' % o['pre'] if o.get('pre') is not None else 'cut from the onset') + ', %d ms kept, faded out' % o['keep'], 'peak -1 dBFS']
+        proc = ['mono 48 kHz', ('cut %d ms before the hit' % o['pre'] if o.get('pre') is not None else 'cut from the onset') + ', %d ms kept, faded out' % o['keep'], 'peak -3 dBFS']
         if o.get('rate'): proc.append('played at x%.2f (pitch and length)' % o['rate'])
         if o.get('eq'): proc.append('"%s" shaping (%s)' % (o['eq'], EQ[o['eq']]))
         proc.append('high-pass 25 Hz, Opus 40 kbps')
