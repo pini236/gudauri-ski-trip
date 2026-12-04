@@ -52,6 +52,9 @@ struct ShellView: View {
     /// The meetup the reminders' question is asked for (U01), then the phone's own question.
     @State private var askMeetup: String?
     @State private var farRec: ShellState.FarSeen?
+    @State private var livePaint = LivePaint()
+    /// QA only (`shell:rec-*`): forces the record start windows, the search page and the recording page without a recorder.
+    @State private var qaRec: String?
     @State private var runSpot: CGRect?
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
@@ -75,6 +78,14 @@ struct ShellView: View {
             .overlay {
                 if let rec = model.dayRecorder, case .recording(let since, _) = rec.state, rec.last == nil {
                     SearchPage(began: since) { rec.stop() }
+                } else if qaRec == "search" {
+                    SearchPage(began: Date().addingTimeInterval(-40)) {}
+                } else if qaRec == "page" {
+                    ZStack {
+                        DayPaintLayerQA()
+                        VStack { DayTopRow(since: Date().addingTimeInterval(-754), oneDescent: false).padding(.horizontal, 12).padding(.top, 8); Spacer() }
+                        DaySpeedPage(kmh: 47, dayBest: 64, placeText: "Tatra 2", runRef: "2", runColor: runPlate("red"), probably: true, outside: false, weak: false, onFinish: {})
+                    }
                 }
             }
     }
@@ -174,6 +185,7 @@ struct ShellView: View {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
+            if dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { DayPaintLayer(stage: swapper.stage, paint: livePaint) }
             if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { rec.stop() }) }
             switch shell.dayEnd {
             case .unsaved(let u)?:
@@ -299,13 +311,18 @@ struct ShellView: View {
                 shell.far = ShellState.FarSeen(lat: p.lat, lon: p.lon, at: Date())
             } else { shell.far = nil }
         }
-        .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
+        .sheet(isPresented: Binding(get: { where_?.asking == true || qaRec == "where" }, set: { if !$0 { where_?.asking = false; if qaRec == "where" { qaRec = nil } } })) {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).frame(maxHeight: .infinity, alignment: .top).background(ski.colors.redesignSheet)
                 .escapeAction { where_?.asking = false }
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(ski.colors.redesignSheet)
         }
-        .sheet(isPresented: Binding(get: { recordStateSheet }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
+        .sheet(isPresented: Binding(get: { recordStateSheet || ["start", "blocked", "cut"].contains(qaRec) }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
             Group {
+                switch qaRec ?? "" {
+                case "start": DayStartSheet(onGo: { _ in }, onLater: { qaRec = nil })
+                case "blocked": DayBlockedSheet(precise: false) {}
+                case "cut": DayCutSheet(onResume: {}, onClose: { qaRec = nil })
+                default:
                 switch model.dayRecorder?.state {
                 case .asking?:
                     DayStartSheet(single: model.dayRecorder?.runMode == "run",
@@ -317,6 +334,7 @@ struct ShellView: View {
                     DayBlockedSheet(precise: model.dayRecorder?.state == .approximate) {
                         if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
                     }
+                }
                 }
             }
             .environment(\.dynamicTypeSize, dts).presentationDetents([.medium, .large]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
@@ -335,6 +353,15 @@ struct ShellView: View {
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
+        }
+        .task(id: dayPage) {
+            // the painted day: read again every five seconds while the recording page is up, and the view follows the dot
+            guard dayPage, let rec = model.dayRecorder else { return }
+            while !Task.isCancelled {
+                await livePaint.refresh(recorder: rec, skiing: rec.feed.act == "ski")
+                if let q = livePaint.last { swapper.stage?.center(x: Double(q.x), y: Double(q.y), edge: 80) }
+                try? await Task.sleep(for: .seconds(5))
+            }
         }
         .onChange(of: isRecording) { was, now in
             // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
@@ -594,7 +621,7 @@ struct ShellView: View {
     }
 
     /// The recording is a page of its own once the first fix is in (Android's LiveDay): no top pill, no "me", no dock, no map controls.
-    private var dayPage: Bool { isRecording && model.dayRecorder?.last != nil && shell.sheet == nil }
+    private var dayPage: Bool { (isRecording && model.dayRecorder?.last != nil && shell.sheet == nil) || qaRec == "page" }
 
     private var isRecording: Bool {
         model.dayRecorder?.recording == true
@@ -844,6 +871,13 @@ struct ShellView: View {
                     flagInputs = shell.flagQA
                 }
             }
+        case "rec-start": qaRec = "start"
+        case "rec-blocked": qaRec = "blocked"
+        case "rec-cut": qaRec = "cut"
+        case "rec-far": farRec = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
+        case "rec-where": qaRec = "where"
+        case "rec-search": qaRec = "search"
+        case "rec-page": qaRec = "page"
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true

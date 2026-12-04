@@ -80,3 +80,24 @@ shell-hint-me-en-day en day 1 shell:hint:me+hint=hold
 shell-season-trip-he-day he day 1 shell:season+now=2026-12-01T10:00
 shell-season-en-night en night 0 shell:season+now=2026-12-01T10:00
 shell-season-trip-en-night en night 1 shell:season+now=2026-12-01T10:00
+# Record start (I-32), the where-am-I sheet (I-23) and the recording page (I-37): he day, en night, AX2 where the text grows
+rec-search-he-day he day 1 shell:rec-search
+rec-search-en-night en night 0 shell:rec-search
+rec-start-he-day he day 1 shell:rec-start
+rec-start-en-night en night 0 shell:rec-start
+rec-start-he-ax2 he day 1 shell:rec-start+text=ax2
+rec-blocked-he-day he day 1 shell:rec-blocked
+rec-blocked-en-night en night 0 shell:rec-blocked
+rec-blocked-he-ax2 he day 1 shell:rec-blocked+text=ax2
+rec-cut-he-day he day 1 shell:rec-cut
+rec-cut-en-night en night 0 shell:rec-cut
+rec-cut-he-ax2 he day 1 shell:rec-cut+text=ax2
+rec-far-he-day he day 1 shell:rec-far
+rec-far-en-night en night 0 shell:rec-far
+rec-far-he-ax2 he day 1 shell:rec-far+text=ax2
+rec-where-he-day he day 1 shell:rec-where
+rec-where-en-night en night 0 shell:rec-where
+rec-where-he-ax2 he day 1 shell:rec-where+text=ax2
+rec-page-he-day he day 1 shell:rec-page
+rec-page-en-night en night 0 shell:rec-page
+rec-page-he-ax2 he day 1 shell:rec-page+text=ax2
