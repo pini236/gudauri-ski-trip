@@ -1,0 +1,156 @@
+/* The third deck style, "Midnight" (חצות; design/games-yaniv/third/README.md). Everything here is switched by one class on <html>:
+   html.night = Midnight; no class = the cloth deck of style.css, untouched. html.n4 adds the four-colour suits (drawn by deck-night.js).
+   A mountain cabin after midnight: a bare pine table, moonlight through the window, the stove's fire low on the left.
+   The cards are midnight stock with silver and copper foil; Yaniv is a foil sign, Assaf an ember wax seal. Points only. */
+#fire{display:none}
+html.night{
+  --cloth:#2A1A10; --cloth-deep:#170E08; --cloth-edge:#0B0704; --night:#05070D;
+  --paper:#F5F3EC; --paper-2:#E6E3DA; --ink:#0D1424; --cream:#EEF1F6; --mut:rgba(238,241,246,.68); --rule:rgba(195,208,230,.3); --soft:rgba(238,241,246,.09);
+  --red:#F2552C; --red-deep:#B8341A; --amber:#FFB46E;
+  --sp:#F5F3EC; --he:#F2552C; --di:#F2552C; --cl:#F5F3EC; --jo:#F2552C;
+  --stock:#0D1424; --sky:#121B31; --ice:#9FB9DD; --silver:#E9EEF5; --cu:#F0AE78; --lac:rgba(8,12,24,.74);
+  --foil:linear-gradient(112deg,#7B8AA0 0,#B9C4D3 16%,#FFFFFF 30%,#A6B2C3 44%,#E9EEF5 58%,#8C99AC 72%,#F1E6D6 86%,#7B8AA0 100%);
+  --cuf:linear-gradient(112deg,#864622 0,#C77A42 18%,#FFE3BE 34%,#C0703A 52%,#F0AE78 70%,#96502A 100%);
+  --shout:"Noto Serif Hebrew","Fraunces","Noto Serif Display","Noto Serif Georgian",serif;
+}
+html.night.n4{--di:#E9B24A;--cl:#63C7D8}
+
+/* ---------- the table: pine boards, the window's moonlight, the stove ---------- */
+.night #cloth{background:#1B120C url("../img/table-base.jpg") 0 0/390px 844px no-repeat}
+.night #cloth::before,.night #cloth::after,.night #medal{display:none}
+.night #fire{display:block;position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:url("../img/table-fire.jpg") 0 0/390px 844px no-repeat;opacity:.6;
+  animation:flick 3.7s linear infinite}
+.night #fire::after{content:"";position:absolute;inset:0;background:inherit;opacity:0}
+.night #fire.flare::after{animation:flare 1.9s cubic-bezier(.15,.8,.25,1) 1}
+@keyframes flick{0%{opacity:.62}6%{opacity:.5}11%{opacity:.68}19%{opacity:.56}27%{opacity:.6}33%{opacity:.47}41%{opacity:.66}48%{opacity:.58}56%{opacity:.71}63%{opacity:.52}71%{opacity:.6}79%{opacity:.49}86%{opacity:.65}93%{opacity:.55}100%{opacity:.62}}
+@keyframes flare{0%{opacity:0}9%{opacity:1}22%{opacity:.82}34%{opacity:.95}100%{opacity:0}}
+.night #stage.rm #fire{animation:none}
+.night #stage.rm #fire.flare::after{animation:flareRM 1.2s ease-out 1}
+@keyframes flareRM{0%{opacity:0}20%{opacity:.55}100%{opacity:0}}
+.night #lamp{background:radial-gradient(ellipse 250px 290px at 50% 636px,rgba(255,168,104,.13),rgba(255,168,104,.04) 60%,rgba(255,168,104,0) 100%)}
+.night #shade{background:radial-gradient(ellipse 340px 480px at 50% 46%,rgba(4,6,12,0) 42%,rgba(4,6,12,.6) 100%),linear-gradient(rgba(4,6,12,.34),rgba(4,6,12,0) 32%,rgba(4,6,12,0) 64%,rgba(4,6,12,.42))}
+.night #dim{background:radial-gradient(ellipse 300px 380px at 50% 40%,rgba(4,6,12,.5),rgba(3,4,9,.94) 100%)}
+.night #flash{background:#FFE3BE}
+.night .scrim{background:rgba(3,4,9,.66)}
+.night #setup{background:linear-gradient(rgba(4,6,12,0) 38%,rgba(4,6,12,.62) 60%,rgba(4,6,12,.88))}
+.night #over{background:linear-gradient(rgba(4,6,12,.12) 0,rgba(4,6,12,.54) 50%,rgba(4,6,12,.92) 80%)}
+@media (min-width:600px){.night #stage{box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 1px rgba(195,208,230,.2)}}
+
+/* ---------- the score route: a placeholder (the scoring is being redesigned); only recoloured ---------- */
+.night #cable svg line{stroke:#C3D0E6;stroke-opacity:.6}
+.night #cable svg circle{stroke:#C3D0E6}
+.night #cable svg circle[fill="#1A2A6C"]{fill:var(--stock)}
+.night #cable svg circle[fill="#F7EFD9"],.night #cable svg path[fill="#F7EFD9"]{fill:var(--silver)}
+.night #cable svg path{stroke:#C3D0E6}
+.night #cable .cab{border-color:var(--silver)}
+.night #cable .cab.off{background:#2A3246;border-color:#69738A}
+
+/* ---------- small controls: midnight panels with a silver hairline ---------- */
+.night .rb,.night .seat .tag,.night #bSort,.night #sumB,.night .lift,.night #over .fin div,.night .sbr,.night #sbPad button{background:var(--lac);border:1px solid var(--rule);box-shadow:0 1px 0 rgba(233,238,245,.07) inset}
+.night #sumB.low{background:var(--foil);color:var(--ink);border-color:#E9EEF5;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.night .lift[aria-pressed="true"]{background:var(--silver);border-color:var(--silver);color:var(--ink)}
+.night .sbr.cur,.night .sbr.win{border-color:var(--silver);background:rgba(233,238,245,.12)}
+.night .sbr.cur .en,.night #sbPad button.ok{background:var(--silver);color:var(--ink)}
+.night .sbr .dl{background:var(--stock);box-shadow:0 0 0 1px #C3D0E6 inset,0 0 0 2.5px var(--stock) inset,0 0 0 3.2px rgba(240,174,120,.8) inset,0 2px 4px rgba(0,0,0,.5);border-radius:2.5px}
+.night .sbr em{font:800 20px/1 var(--shout);border:1.5px solid #C3D0E6;border-radius:4px;color:var(--silver);padding:4px 9px 5px}
+.night .sheet{background:#0B1120;border-top:1px solid rgba(195,208,230,.5)}
+.night .btn{background:var(--silver);box-shadow:0 0 0 1px rgba(255,255,255,.6) inset,0 3px 0 rgba(0,0,0,.4)}
+.night .btn.t{background:transparent;box-shadow:none}
+.night .btn:active{box-shadow:0 0 0 1px rgba(255,255,255,.6) inset,0 1px 0 rgba(0,0,0,.4)}
+.night #turnP,.night .say,.night #quip,.night #banner,.night #over .line{box-shadow:0 0 0 1px rgba(13,20,36,.18) inset,0 6px 18px rgba(0,0,0,.55)}
+.night .rw{background:rgba(233,238,245,.06)}.night .rw.me{background:rgba(233,238,245,.12)}
+.night .rw.caught{background:rgba(242,85,44,.26)}
+.night .rw.catcher{background:rgba(240,174,120,.14);box-shadow:0 0 0 1.5px var(--cu) inset}
+.night .rw .sm.g{color:var(--cu)}.night .rw .sm.r,.night .sbr .en.gn{color:#FF8F6E}.night .sbr .en.gn.z{color:var(--cu)}
+.night #place{border-radius:9px}
+.night #place.lit{border-color:rgba(233,238,245,.9);background:rgba(233,238,245,.06)}
+.night #hint{background:linear-gradient(rgba(214,228,250,.8),rgba(214,228,250,0))}
+.night #myClock b,.night #slapR b{background:var(--silver)}
+.night .sw[aria-checked="true"]{background:var(--red)}
+.night .seg button[aria-pressed="true"]{background:var(--silver)}
+.night .rec{border-color:var(--silver)}
+.night .wave i{background:var(--silver)}
+
+/* ---------- the cards: the faces and the back are whole SVG cards (deck-night.js); CSS only seats them and lights them ---------- */
+.night .cd .f{border-radius:4.6px}
+.night .cd .front{background:var(--stock);box-shadow:0 0 0 .5px rgba(195,208,230,.3),0 2px 6px rgba(0,0,0,.62)}
+.night .cd .front::after{display:none}
+.night .cd .front svg.nf{position:absolute;inset:0;width:68px;height:100px;display:block}
+.night .cd .back{background:var(--stock) var(--night-back) center/100% 100% no-repeat;box-shadow:0 0 0 .5px rgba(195,208,230,.3),0 2px 6px rgba(0,0,0,.62)}
+.night .cd .back::before,.night .cd .back::after{display:none}
+.night .cd::before{inset:-4px;border-radius:8.6px;border:2.5px solid var(--silver);box-shadow:0 0 16px 3px rgba(159,185,221,.85)}
+.night .cd.fresh::before{border-color:var(--amber);box-shadow:0 0 18px 4px rgba(255,150,80,.8)}
+.night .cd.slapc::before{border-color:#fff;box-shadow:0 0 26px 8px rgba(214,228,250,.9)}
+.night .cd::after{inset:-5px;border-radius:9.6px;box-shadow:0 18px 24px rgba(0,0,0,.66)}
+.night .cd.asf .front{box-shadow:0 0 0 2.5px var(--red),0 0 14px 2px rgba(242,85,44,.55),0 2px 6px rgba(0,0,0,.5)}
+.night .cd.dimc .front{filter:brightness(.55) saturate(.8)}
+
+/* ---------- the signs: Yaniv is a midnight plate with a foil frame and the word in foil;
+   the filled sign (the call button, the slap, "you won") is the inverse: a foil plate with the word in midnight ink ---------- */
+.night .stamp{border:1.6px solid transparent;border-radius:5px;filter:none;isolation:isolate;height:60px;min-width:146px;padding:0 20px 4px;color:var(--silver);font:800 37px/1 var(--shout);
+  background:linear-gradient(170deg,#18233D,#0B1120 70%) padding-box,var(--foil) border-box;box-shadow:0 0 0 1px rgba(5,7,13,.8),0 8px 18px rgba(0,0,0,.5)}
+.night .stamp::before{inset:4px;border-radius:2.5px;border:1px solid rgba(240,174,120,.62);opacity:1}
+.night .stamp::after{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;background:var(--silver);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);filter:drop-shadow(0 0 3px rgba(214,228,250,.9))}
+.night .stamp span{position:relative;display:inline-flex;align-items:center;background:var(--foil) 0 0/240% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding:0 2px .04em}
+.night .stamp span::before,.night .stamp span::after{content:"";width:.2em;height:.2em;flex:none;background:var(--cu);clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);margin:.08em .28em 0}
+.night .stamp.fill{border-width:0;background:var(--foil);box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 0 0 3px #0B1120 inset,0 0 0 4px rgba(13,20,36,.5) inset,0 8px 18px rgba(0,0,0,.55)}
+.night .stamp.fill::before{inset:6px;border-color:rgba(13,20,36,.4)}
+.night .stamp.fill::after{background:var(--cu);filter:none}
+.night .stamp.fill span{background:none;color:var(--ink);-webkit-text-fill-color:var(--ink);text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.night .stamp.fill span::before,.night .stamp.fill span::after{background:var(--ink)}
+
+/* ---------- Assaf: an ember wax seal pressed onto the table; the word is pressed into the wax ---------- */
+.night .stamp.a{border:0;min-width:0;height:auto;padding:0 26px 6px;border-radius:47% 53% 49% 51% / 54% 47% 53% 46%;color:#E25A33;
+  background:radial-gradient(ellipse 80% 70% at 50% 42%,#D24722 0,#C23C1B 50%,#A12E14 78%,#7A1E0C 100%);
+  box-shadow:0 0 0 3px #A12E14,0 0 0 4.5px rgba(110,22,6,.7),0 3px 0 4px rgba(80,14,2,.75),0 0 24px 5px rgba(242,85,44,.32),0 14px 24px rgba(0,0,0,.6),
+    inset 0 3px 2px rgba(255,190,150,.45),inset 0 -6px 10px rgba(70,10,0,.55)}
+.night .stamp.a::before{inset:9px;z-index:-1;border:0;border-radius:inherit;background:radial-gradient(ellipse at 50% 60%,#B8381A,#9E2C13);box-shadow:inset 0 3px 6px rgba(60,8,0,.6),inset 0 -1px 0 rgba(255,170,130,.25),0 1px 0 rgba(255,170,130,.35)}
+.night .stamp.a::after{left:14%;top:7%;width:30%;height:16%;margin:0;border-radius:50%;clip-path:none;filter:blur(2.5px);background:radial-gradient(rgba(255,236,220,.6),rgba(255,236,220,0) 70%)}
+.night .stamp.a span{background:none;color:#E8653D;-webkit-text-fill-color:#E8653D;text-shadow:0 -1px 0 rgba(255,214,190,.7),0 2px 1px rgba(60,8,0,.75),0 3px 6px rgba(60,8,0,.35)}
+.night .stamp.a span::before,.night .stamp.a span::after{display:none}
+
+/* sizes: the call (#big), the seal (#bigA), the first screen, the winner, and the small signs in the sheets */
+.night #big .stamp{height:86px;min-width:214px;font-size:60px;padding:0 26px 6px;border-width:2px;border-radius:7px;background:linear-gradient(170deg,#18233D,#0B1120 70%) padding-box,var(--foil) border-box}
+.night #big .stamp::before{inset:6px;border-radius:3px}
+.night #big .stamp::after{width:14px;height:14px;margin-left:-7px;top:-7px}
+.night #bigA .stamp{height:124px;min-width:176px;font-size:62px;padding:0 34px 8px;border-width:0;border-radius:47% 53% 49% 51% / 54% 47% 53% 46%;
+  box-shadow:0 0 0 4px #A12E14,-44px 9px 0 -34px #A12E14,40px -13px 0 -36px #A12E14,10px 33px 0 -40px #A12E14,0 0 0 5.5px rgba(110,22,6,.7),0 4px 0 5px rgba(80,14,2,.75),
+    0 0 30px 8px rgba(242,85,44,.36),0 16px 26px rgba(0,0,0,.6),inset 0 3px 2px rgba(255,190,150,.45),inset 0 -7px 12px rgba(70,10,0,.55)}
+.night #bigA .stamp::before{inset:13px;border-width:0;border-radius:inherit}
+.night #bigA .by{background:var(--stock);box-shadow:0 0 0 1px #C3D0E6 inset,0 2px 6px rgba(0,0,0,.5)}
+.night #setup .ttl{top:92px}
+.night #setup .ttl .stamp{height:108px;min-width:250px;font-size:78px;padding:0 28px 8px;border-width:2px;border-radius:8px;transform:rotate(-4deg);background:linear-gradient(170deg,#18233D,#0B1120 70%) padding-box,var(--foil) border-box}
+.night #setup .ttl .stamp::before{inset:7px;border-radius:3.5px}
+.night #setup .ttl .stamp::after{width:16px;height:16px;margin-left:-8px;top:-8px}
+.night #over .who .stamp{height:96px;min-width:226px;font-size:56px;padding:0 26px 7px;border-width:2px;border-radius:7px}
+/* the big signs carry a few stars in the plate */
+.night #big .stamp,.night #setup .ttl .stamp,.night #over .who .stamp:not(.fill){background:radial-gradient(1.2px 1.2px at 9% 26%,rgba(233,238,245,.7),transparent) padding-box,radial-gradient(1px 1px at 18% 78%,rgba(233,238,245,.5),transparent) padding-box,
+  radial-gradient(1.3px 1.3px at 86% 22%,rgba(233,238,245,.7),transparent) padding-box,radial-gradient(1px 1px at 93% 70%,rgba(240,174,120,.7),transparent) padding-box,radial-gradient(1px 1px at 72% 86%,rgba(233,238,245,.45),transparent) padding-box,
+  radial-gradient(1px 1px at 30% 12%,rgba(233,238,245,.45),transparent) padding-box,linear-gradient(170deg,#18233D,#0B1120 70%) padding-box,var(--foil) border-box}
+.night #over .who .stamp.fill{border-width:0}
+.night #over .who .stamp::before{inset:6px}
+.night .stamp.mini{height:42px;min-width:92px;font-size:23px;padding:0 10px 3px;border-width:1.2px;border-radius:4px}
+.night .stamp.mini::before{inset:3px}
+.night .stamp.mini::after{display:none}
+.night .stamp.a.mini{height:46px;min-width:70px;padding:0 14px 3px;border-width:0;border-radius:47% 53% 49% 51% / 54% 47% 53% 46%}
+.night .stamp.a.mini::before{inset:5px}
+.night #slapS .stamp{min-width:168px}
+.night #big .stamp span,.night #setup .ttl .stamp span,.night #over .who .stamp:not(.fill) span{animation:foil 3.4s ease-in-out infinite}
+@keyframes foil{0%,50%{background-position:0 0}100%{background-position:100% 0}}
+.night #stage.rm .stamp span{animation:none}
+.night #stage.xl .stamp{font-size:42px;height:66px}
+.night #stage.xl .stamp.a{height:auto}
+
+/* the shouted words in the other scripts: Fraunces (Latin), Noto Serif Display (Cyrillic), Noto Serif Georgian */
+.night #stage:lang(en) .stamp{font-family:"Fraunces",serif;font-weight:800;letter-spacing:.005em}
+.night #stage:lang(ru) .stamp{font-family:"Noto Serif Display",serif;font-weight:700}
+.night #stage:lang(ka) .stamp{font-family:"Noto Serif Georgian",serif;font-weight:700}
+.night #stage:lang(en) .stamp,.night #stage:lang(ru) .stamp{font-size:32px}.night #stage:lang(ka) .stamp{font-size:27px}
+.night #stage:lang(en) #big .stamp,.night #stage:lang(ru) #big .stamp{font-size:50px}.night #stage:lang(ka) #big .stamp{font-size:42px}
+.night #stage:lang(en) #bigA .stamp,.night #stage:lang(ru) #bigA .stamp{font-size:50px}.night #stage:lang(ka) #bigA .stamp{font-size:42px}
+.night #stage:lang(en) #setup .ttl .stamp,.night #stage:lang(ru) #setup .ttl .stamp{font-size:64px}.night #stage:lang(ka) #setup .ttl .stamp{font-size:52px}
+.night #stage:lang(en) #over .who .stamp,.night #stage:lang(ru) #over .who .stamp,.night #stage:lang(ka) #over .who .stamp{font-size:42px}
+.night #stage:lang(en) .stamp.mini,.night #stage:lang(ru) .stamp.mini,.night #stage:lang(ka) .stamp.mini{font-size:19px}
+
+/* the deck style row on the first screen and in the sheets */
+#deckRow{margin:0 0 4px}
