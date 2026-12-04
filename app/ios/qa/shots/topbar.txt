@@ -1,0 +1,12 @@
+# I-24: the one top bar (system back, title, share, example badge) on the day ridge, the story and the records pages, opened as
+# real pushed routes so the navigation bar shows (the dayrec harness hides it). Run with `-f variant=dayrec -f shots=topbar`.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+tb-ridge-he-day he day 0 daysample
+tb-ridge-en-night en night 0 daysample
+tb-ridge-ax2-en-day en day 0 daysample+text=ax2
+tb-story-he-day he day 0 storysample
+tb-story-en-night en night 0 storysample
+tb-story-ax2-en-day en day 0 storysample+text=ax2
+tb-records-he-day he day 0 records
+tb-records-en-night en night 0 records
+tb-records-ax2-en-day en day 0 records+text=ax2
