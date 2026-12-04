@@ -103,7 +103,7 @@ struct ShellView: View {
             }
 
             VStack(spacing: 0) {
-                if !shell.food, shell.sheet != .skipass {
+                if !shell.food, shell.sheet != .skipass, !dayPage {
                 HStack(alignment: .center, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
                                 onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
@@ -123,7 +123,7 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
                 }
-                if let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
+                if !dayPage, let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
                     HStack { ShellRecordPill(since: s) { shell.finishSheet = true }; Spacer(minLength: 0) }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
@@ -174,7 +174,7 @@ struct ShellView: View {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
-            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { shell.finishSheet = true }) }
+            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { rec.stop() }) }
             switch shell.dayEnd {
             case .unsaved(let u)?:
                 NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
@@ -212,7 +212,7 @@ struct ShellView: View {
             foodOverlay
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
             if !shell.menuOpen, !shell.food, shell.sheet != .skipass {
-                if !dayEndUp {
+                if !dayEndUp, !dayPage {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
                           away: away, north: north, onHome: {
                               Fx.shared.tick(0.3)
@@ -228,7 +228,7 @@ struct ShellView: View {
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
                 }
-                if !runLayerUp, shell.sheet != .skipass {
+                if !runLayerUp, shell.sheet != .skipass, !dayPage {
                 Dock(runsCount: namedRuns, recording: isRecording,
                      onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
@@ -592,6 +592,9 @@ struct ShellView: View {
         case .lifts: shell.sheet = .lifts
         }
     }
+
+    /// The recording is a page of its own once the first fix is in (Android's LiveDay): no top pill, no "me", no dock, no map controls.
+    private var dayPage: Bool { isRecording && model.dayRecorder?.last != nil && shell.sheet == nil }
 
     private var isRecording: Bool {
         model.dayRecorder?.recording == true
