@@ -82,6 +82,8 @@ final class AppModel {
     var statusLoaded = false
     /// False while the app is in the background: the polling and the clock tick then wait (battery, ski day with the screen off).
     var isActive = true
+    /// An invite link's code or token that arrived (onOpenURL); the shell opens its invitation sheet and clears it.
+    var pendingInvite: String?
     /// The lift the trail map should frame and open when it next opens ("see on the trail map" from the meeting point);
     /// the map clears it once read.
     var mapLift: String?
