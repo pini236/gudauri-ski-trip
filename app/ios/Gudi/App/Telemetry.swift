@@ -200,7 +200,6 @@ extension Route {
             case .account: "account"
             case .page, .new, .invite: "group"
             }
-        case .about: "about"
         case .trip: "trip"
         // the ski-pass screen is not in the contract's list of screen names either
         case .skipass: "home"

@@ -14,20 +14,22 @@ struct ShellSheetContent: View {
     @Environment(\.gudi) private var g
     @Environment(\.ski) private var ski
     @State private var forMe = false
+    /// The pre-season sheet is as tall as its content (I-13).
+    @State private var seasonH: CGFloat = 340
 
     var body: some View {
         content
             .presentationDetents(detents)
-            .presentationDragIndicator(.visible)
-            .presentationBackground(g.surf)
+            .presentationDragIndicator(sheet == .season ? .hidden : .visible)
+            .presentationBackground(sheet == .season ? Color.clear : g.surf)
             // a place pushed on the navigation (a meetup's card, the meeting point) closes the sheet over it
             .onChange(of: model.path.count) { old, new in if new > old { shell.sheet = nil } }
     }
 
     private var detents: Set<PresentationDetent> {
         switch sheet {
-        case .season: [.fraction(0.45)]
-        case .gate, .lifts: [.medium, .large]
+        case .season: [.height(seasonH)]
+        case .gate, .lifts, .weather: [.medium, .large]
         case .lift: [.medium]
         default: [.large]
         }
@@ -45,30 +47,50 @@ struct ShellSheetContent: View {
             LiveSkipassView(prices: model.prices, trip: model.trip, today: model.seasonToday(date), onBack: { shell.sheet = nil })
         case .season:
             if let o = model.season?.open {
-                LiveSeasonSheet(open: o, trip: model.trip, prices: model.prices, today: model.seasonToday(date),
-                                onTrip: { shell.sheet = nil; model.go(.trip) }, onSkipass: { shell.sheet = .skipass })
-                    .frame(maxHeight: .infinity, alignment: .top).padding(.top, 20)
+                LiveSeasonSheet(open: o, opening: model.opening(date), late: model.lateOpen(date) != nil, trip: model.trip, prices: model.prices,
+                                today: model.seasonToday(date), onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass })
+                    .background(GeometryReader { p in Color.clear.onChange(of: p.size.height, initial: true) { _, h in if h > 0 { seasonH = h } } })
+                    .frame(maxHeight: .infinity, alignment: .top)
             }
         case .trip:
-            LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = nil; model.go(.trip) })
-                .frame(maxHeight: .infinity, alignment: .top).padding(.top, 40)
+            // a scroll view: at a large text size the two tickets are taller than the sheet and must not be cut
+            ScrollView { LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = .tripForm }).padding(.top, 40).padding(.bottom, 24) }
+                .scrollClipDisabled()
+                .frame(maxHeight: .infinity, alignment: .top)
+        case .tripForm:
+            TripFormScreen(live: true, embedded: true).frame(maxHeight: .infinity, alignment: .top)
+        case .newGroup:
+            LiveNewGroup(onBack: { shell.sheet = .gate }, onCreated: { shell.sheet = .invite($0) })
         case .me:
             MeView(onBack: { shell.sheet = nil },
                    onOpenGroup: { shell.sheet = .group($0) },
-                   onSettings: { shell.sheet = nil; model.go(.about) },
+                   onSettings: { shell.sheet = .settings },
                    onLanguage: onLang,
-                   onAbout: { shell.sheet = nil; model.go(.about) },
-                   onSignedOut: { shell.sheet = nil })
+                   onAbout: { shell.sheet = .about },
+                   onSignedOut: { shell.sheet = nil },
+                   onCreateGroup: { shell.sheet = .newGroup })
+        case .settings:
+            SettingsPane(onBack: { shell.sheet = nil }, onLanguage: onLang,
+                         onHintsAgain: { shell.sheet = nil; ShellState.clearHints() })
+        case .about:
+            AboutPane(onBack: { shell.sheet = nil })
         case .gate:
-            GroupGate(onCreate: { shell.sheet = nil; model.go(.groups(.new)) }, onOpen: { shell.sheet = .invitation($0) })
-        case .lifts:
+            GroupGate(onCreate: { shell.sheet = .newGroup }, onOpen: { shell.sheet = .invitation($0) })
+        case .lifts, .weather:
             let board = LiftRules.board(model.runs?.lifts ?? [])
             let st = model.status
-            LiftsSheetView(lifts: board, status: st.report != nil ? st : nil, rise: { Int($0.rise ?? "") }, forMe: $forMe,
-                           onLift: { shell.sheet = .lift($0.name) },
-                           opening: openingRow,
-                           onOpening: { shell.sheet = .season })
-                .frame(maxHeight: .infinity, alignment: .top)
+            VStack(spacing: 0) {
+                NowHead(tab: sheet == .weather ? .weather : .lifts, onTab: { shell.sheet = $0 == .weather ? .weather : .lifts })
+                if sheet == .weather {
+                    WeatherTab(w: model.weather(date), status: st, trip: model.trip, lifts: board, onLift: { shell.sheet = .lift($0.name) })
+                } else {
+                    LiftsSheetView(lifts: board, status: st.report != nil ? st : nil, rise: { Int($0.rise ?? "") }, forMe: $forMe,
+                                   onLift: { shell.sheet = .lift($0.name) },
+                                   opening: openingRow,
+                                   onOpening: { shell.sheet = .season })
+                }
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
         case .lift(let name):
             if let l = (model.runs?.lifts ?? []).first(where: { $0.name == name }) {
                 let st = model.status
@@ -81,7 +103,7 @@ struct ShellSheetContent: View {
         case .invite(let id):
             InviteView(groupId: id, onBack: { shell.sheet = .group(id) })
         case .invitation(let code):
-            Invitation(code: code, onBack: { shell.sheet = .gate }, onRetype: { shell.sheet = .gate })
+            Invitation(code: code, onBack: { shell.sheet = nil }, onRetype: { shell.sheet = .gate }, onJoined: { shell.sheet = .group($0) })
         }
     }
 }

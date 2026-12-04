@@ -285,7 +285,7 @@ struct MyDaysScreen: View {
                        onRecords: { model.go(.records) }, onRecord: { model.go(.record) })
                 .foregroundStyle(ski.colors.ink)
         }
-        .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).environment(\.ski, ski).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).escapeAction { showRecords = false }.environment(\.ski, ski).presentationDetents([.medium, .large]) }
         .onAppear(perform: load)
     }
 

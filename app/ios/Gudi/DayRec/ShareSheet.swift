@@ -335,16 +335,17 @@ struct ShareSheet: View {
             Fx.shared.tick(primary ? 0.4 : 0.3)
             if st == .saved { if let u = URL(string: "photos-redirect://") { UIApplication.shared.open(u) } } else { press(kind) }
         } label: {
-            ZStack(alignment: .leading) {
-                if st == .busy {
-                    GeometryReader { g in
-                        Rectangle().fill(primary ? accent.opacity(0.55) : accent.opacity(0.16))
-                            .frame(width: g.size.width * CGFloat(StoryRules.fill(video: video, progress: making)))
+            GudiText(label, 15, 700).foregroundStyle(fg).multilineTextAlignment(.center).padding(.horizontal, 8).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                // the progress fill is a background of the label, so it can never size the button (I-21)
+                .background(alignment: .leading) {
+                    if st == .busy {
+                        GeometryReader { g in
+                            Rectangle().fill(primary ? accent.opacity(0.55) : accent.opacity(0.16))
+                                .frame(width: g.size.width * CGFloat(StoryRules.fill(video: video, progress: making)))
+                        }
                     }
                 }
-                GudiText(label, 15, 700).foregroundStyle(fg).multilineTextAlignment(.center).padding(.horizontal, 8).padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-            }
             .background(primary && st == .idle ? accent : .clear)
             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(edge, lineWidth: 1.5))

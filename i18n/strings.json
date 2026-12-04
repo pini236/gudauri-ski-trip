@@ -23620,7 +23620,7 @@
    "en": "The mountain now",
    "ru": "Гора сейчас",
    "ka": "მთა ახლა",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): כותרת הגיליון של הגלולה",
    "check": [
     "ru",
@@ -23692,7 +23692,7 @@
    "en": "New snow",
    "ru": "Новый снег",
    "ka": "ახალი თოვლი",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): מתחת למספר",
    "check": [
     "ru",
@@ -23704,7 +23704,7 @@
    "en": "{n} cm",
    "ru": "{n} см",
    "ka": "{n} სმ",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): המספר מעל הכיתוב",
    "check": [
     "ru",
@@ -23716,7 +23716,7 @@
    "en": "No snow",
    "ru": "Без снега",
    "ka": "თოვლის გარეშე",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "סבב ההשלמה, חלק 4 (סעיף 11 ב-design/handoff/2026-11-23-redesign-on-mountain): בכרטיס היום; קצר מ-weather.no_new_snow",
    "check": [
     "ru",
@@ -26463,7 +26463,7 @@
    "en": "Lifts start on {date}",
    "ru": "Подъёмники заработают {date}",
    "ka": "საბაგიროები ამუშავდება {date}",
-   "where": "app/android",
+   "where": "app/android, app/ios",
    "note": "top pill 27.11.2026, approved",
    "check": [
     "ru",
@@ -27119,6 +27119,57 @@
    "ka": "იწერება",
    "where": "app/ios",
    "note": "the word on the recording pill when no time is shown (iPhone I8); app.rec_now carries the time",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.season_tile_flight": {
+   "he": {
+    "one": "יום לטיסה",
+    "two": "ימים לטיסה",
+    "other": "ימים לטיסה"
+   },
+   "en": {
+    "one": "day to the flight",
+    "other": "days to the flight"
+   },
+   "ru": {
+    "one": "день до вылета",
+    "few": "дня до вылета",
+    "many": "дней до вылета",
+    "other": "дня до вылета"
+   },
+   "ka": {
+    "one": "დღე ფრენამდე",
+    "other": "დღე ფრენამდე"
+   },
+   "where": "app/android, app/ios",
+   "note": "I-13 pre-season sheet tile A: the number is drawn apart, so no {n}",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.season_tile_buy": {
+   "he": "בקופה בכפר",
+   "en": "At the village ticket office",
+   "ru": "В кассе в посёлке",
+   "ka": "სოფლის სალაროში",
+   "where": "app/android, app/ios",
+   "note": "I-13 pre-season sheet tile B sub line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.season_tile_when_sub": {
+   "he": "התאריכים, בלי הרשמה",
+   "en": "Your dates, no sign-up",
+   "ru": "Ваши даты, без регистрации",
+   "ka": "თქვენი თარიღები, რეგისტრაციის გარეშე",
+   "where": "app/android, app/ios",
+   "note": "I-13 pre-season sheet tile A sub line when there is no trip",
    "check": [
     "ru",
     "ka"

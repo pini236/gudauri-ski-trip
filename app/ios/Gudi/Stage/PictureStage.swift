@@ -222,7 +222,7 @@ final class PictureStageModel: MountainStage {
             zoom = PicturePlace(k: kz, x: -min(max((lo + hi) / 2 * kz - W / 2, 0), over), y: 0)
         }
         let whole = StageGeo.free(w: W, h: H, pictureW: pictureW, pictureH: pictureH, z: 1, cx: pictureW / 2, cy: pictureH / 2)
-        let target: PicturePlace
+        var target: PicturePlace
         if near {
             target = PicturePlace(k: zv.k * kz, x: zv.tx * kz + zoom.x, y: zv.ty * kz + zoom.y)
         } else {
@@ -232,6 +232,13 @@ final class PictureStageModel: MountainStage {
                 lift = min(max(whole.on(0, b.maxY).y - (H - sheetHeight - 12), 0), sheetHeight - 12)
             }
             target = PicturePlace(k: whole.k, x: whole.x, y: whole.y - lift)
+            // I-27: with the shelf or a station sheet up (`raise`) nothing covers the bottom edge, so a lifted picture that no longer
+            // reaches it scales up about the top centre until it does (as `StageGeo.raised` does for the free view)
+            if raise > 0 {
+                let bottom = target.y + pictureH * target.k
+                let s = max(1, H / max(bottom, 1))
+                target = PicturePlace(k: target.k * s, x: target.x * s + W / 2 * (1 - s), y: target.y * s)
+            }
         }
         let hero = Self.lerp(free, target, close)
         let zoomIn = near ? min(max((close - 0.5) / 0.5, 0), 1) : 0
@@ -497,6 +504,8 @@ final class PictureStageModel: MountainStage {
     func backTo(_ view: Any) { if let s = view as? Saved { z = s.z; cx = s.cx; cy = s.cy } }
 
     func setTime(_ epochMs: Int64) { epoch = epochMs }
+    /// The display mode changed (I-25): the light picked from now on follows it.
+    func setMode(_ m: DayNight.Mode) { mode = m }
     var lightTime: Int64 { epoch }
     func sunUp() -> Bool { Sun.position(epoch).alt > 0 }
 }

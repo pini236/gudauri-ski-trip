@@ -109,14 +109,6 @@ struct RecordsPage: View {
         let c = ski.colors
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 4) {
-                    Button(action: onBack) {
-                        Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink)
-                            .frame(width: 44, height: 44).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain).accessibilityLabel(S.appGBack)
-                    GudiText(S.appDayRecords, 21, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-                }
                 headline.padding(.top, 10)
                 if !loading {
                     if empty {
@@ -164,6 +156,7 @@ struct RecordsPage: View {
             .padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: 560, alignment: .leading)
         }
         .frame(maxWidth: .infinity).background(c.snow)
+        .dayBar(title: S.appDayRecords)
     }
 
     /// The headline: the top speed on a window of the mountain, the number over the picture (RS1).

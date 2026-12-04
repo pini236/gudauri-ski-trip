@@ -1,12 +1,14 @@
 import SwiftUI
 import GudiDomain
 
-/// The pre-season sheet (completion round part 2, Q10; Android's `LiveSeason.kt`): the planned opening date with its weekday and
-/// source, "your trip" (dates and ski days, or "when do you fly?") and the ski pass (days and adult price). The count itself is
-/// the top pill's wait ring (TP6, `TopPillView`). Pulling the sheet down gives the usual mountain (the shell does that).
-/// The rules of which state it is are `Season.decide` and `TopPill.lifts` (shared fixtures); this only draws.
+/// The pre-season sheet (ledger I-13, spec `design/handoff/2026-12-03-trip-pass-sheet/README.md`, boards IX00 to IX4): the top pill's
+/// wait ring grown into a head (the days inside, the opening date beside it), and two tiles: "your trip" (days to the flight, or
+/// "when do you fly?") and the ski pass (days and adult price). Content-sized and floating; pulling it down gives the usual mountain.
+/// Which state it is comes from `Season.decide` (the shell hands `OpeningView` and `late` over); the price from `Prices`. This only draws.
 struct LiveSeasonSheet: View {
     let open: Day
+    let opening: OpeningView?
+    let late: Bool
     let trip: Trip?
     let prices: Prices?
     let today: Day
@@ -15,47 +17,117 @@ struct LiveSeasonSheet: View {
 
     @Environment(\.gudi) private var g
     @Environment(\.ski) private var ski
+    @Environment(\.dynamicTypeSize) private var dts
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var grown = false
 
     var body: some View {
         let lang = ski.type.lang
-        VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 0) {
-                GudiText(S.appSeasonPlanned(date: shortDateText(open, lang)), 17, 700).foregroundStyle(g.ink)
-                GudiText(weekday(open, lang) + " · " + S.appSeasonSource, 12.5, 400).foregroundStyle(g.ink2)
-            }
-            .accessibilityElement(children: .combine)
-            row(S.appHomeTrip, sub: trip.flatMap { Self.skiLine($0, lang) },
-                end: trip == nil ? S.tripWhenFly : Self.daysToFlight(trip!, today), accent: trip == nil, action: onTrip)
-            if let p = prices, p.valid(today) {
-                let n = trip.map { $0.skiDayCount() }.flatMap { (1...Prices.maxDays).contains($0) ? $0 : nil } ?? 1
-                row(S.appSkipassTitle, sub: S.appSkipassHero(count: n, who: S.appSkipassAdult),
-                    end: p.price(days: n, child: false).map { S.appSkipassPrice(n: String($0.total)) }, accent: false, action: onSkipass)
+        VStack(spacing: 14) {
+            head(lang)
+            if dts.isAccessibilitySize {
+                VStack(spacing: 10) { tripTile(lang); passTile }
+            } else {
+                HStack(spacing: 10) { tripTile(lang); passTile }
             }
         }
-        .padding(.top, 10).padding(.horizontal, 16).padding(.bottom, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 6).padding(.horizontal, 16).padding(.bottom, 28)
+        .frame(maxWidth: .infinity)
         .background(
-            UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
-                .fill(g.paper).overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1))
-                .ignoresSafeArea(edges: .bottom)
+            UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 47, bottomTrailingRadius: 47, topTrailingRadius: 28, style: .continuous)
+                .fill(.regularMaterial)
+                .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 47, bottomTrailingRadius: 47, topTrailingRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1))
         )
+        .overlay(alignment: .top) { Capsule().fill(g.ink2.opacity(0.4)).frame(width: 36, height: 5).padding(.top, 6).accessibilityHidden(true) }
+        .padding(8)
+        .onAppear {
+            if reduceMotion { grown = true } else { withAnimation(.easeInOut(duration: 0.25)) { grown = true } }
+        }
     }
 
-    private func row(_ title: String, sub: String?, end: String?, accent: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: { Fx.shared.tick(0.3); action() }) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 0) {
-                    GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(2)
-                    if let s = sub { GudiText(s, 13, 400).foregroundStyle(g.ink2).lineLimit(2) }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let e = end { GudiText(e, 15, accent ? 700 : 500).foregroundStyle(accent ? g.acc : g.ink) }
+    // MARK: head
+
+    private func head(_ lang: Lang) -> some View {
+        let date = shortDateText(open, lang)
+        let today_ = opening?.kind == .openingDay
+        let tomorrow = opening?.kind == .countdown && opening?.days == 1
+        let moved = opening?.postponed == true
+        let title = late ? S.appSeasonLate(date: date) : today_ ? S.appSeasonToday : tomorrow ? S.appSeasonTomorrow : moved ? S.appSeasonMoved(date: date) : S.appTpLiftsUpOn(date: date)
+        let sub = late ? S.appSeasonLateSub : today_ ? S.appSeasonTodaySub : tomorrow ? S.appSeasonTomorrowSub(date: date) : moved ? S.appSeasonMovedSub : weekday(open, lang) + " · " + S.appSeasonSource
+        let days = opening.flatMap { $0.kind == .countdown ? $0.days : nil } ?? max(0, open.epochDay - today.epochDay)
+        let progress = (opening?.progress ?? 0)
+        let showNumber = !late && !today_ && days > 0
+        return HStack(spacing: 14) {
+            ZStack {
+                Circle().stroke(g.line, lineWidth: 5)
+                Circle().trim(from: 0, to: grown ? CGFloat(progress) : 0)
+                    .stroke(g.acc, style: StrokeStyle(lineWidth: 5, lineCap: .round)).rotationEffect(.degrees(-90))
+                if showNumber { GudiNumber("\(days)", 32, weight: 300).foregroundStyle(g.ink).minimumScaleFactor(0.6) }
             }
-            .frame(minHeight: 52)
-            .contentShape(Rectangle())
+            .frame(width: 84, height: 84)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(showNumber ? S.appSeasonDaysA11y(count: days, date: date) : title)
+            VStack(alignment: .leading, spacing: 2) {
+                GudiText(title, 19, 700).foregroundStyle(g.ink).fixedSize(horizontal: false, vertical: true)
+                GudiText(sub, 13, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: tiles
+
+    private func tripTile(_ lang: Lang) -> some View {
+        let d = trip.map { $0.out.date.epochDay - today.epochDay }.flatMap { $0 > 0 ? $0 : nil }
+        if let t = trip {
+            let line = Self.skiLine(t, lang)
+            let label = d.map { S.appSeasonTileFlight(count: $0) } ?? S.appHomeTrip
+            return tile(icon: "airplane", big: d.map { "\($0)" }, bigSize: 34, label: label, sub: line,
+                        a11y: [d.map { S.commonDaysToFlight(count: $0) } ?? S.appHomeTrip, line].compactMap { $0 }.joined(separator: ", "), action: onTrip)
+        }
+        return tile(icon: "plus", big: nil, bigSize: 34, label: S.tripWhenFly, accentLabel: true, sub: S.appSeasonTileWhenSub,
+                    a11y: S.tripWhenFly + ", " + S.appSeasonTileWhenSub, action: onTrip)
+    }
+
+    private var passTile: some View {
+        let n = trip.map { $0.skiDayCount() }.flatMap { (1...Prices.maxDays).contains($0) ? $0 : nil } ?? 1
+        let hero = S.appSkipassHero(count: n, who: S.appSkipassAdult)
+        let total = prices.flatMap { $0.valid(today) ? $0.price(days: n, child: false)?.total : nil }
+        return tile(icon: "ticket", big: total.map { "\($0)" }, bigSuffix: total == nil ? nil : "₾", bigSize: 34, label: hero, sub: S.appSeasonTileBuy,
+                    a11y: [hero, total.map { S.appSkipassPrice(n: "\($0)") }, S.appSeasonTileBuy].compactMap { $0 }.joined(separator: ", "), action: onSkipass)
+    }
+
+    private func tile(icon: String, big: String?, bigSuffix: String? = nil, bigSize: CGFloat, label: String, accentLabel: Bool = false,
+                      sub: String?, a11y: String, action: @escaping () -> Void) -> some View {
+        Button(action: { Fx.shared.tick(0.3); action() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top) {
+                    ZStack { Circle().fill(g.acc.opacity(ski.colors.dark ? 0.18 : 0.12)); Image(systemName: icon).font(.system(size: 14, weight: .medium)).foregroundStyle(g.acc) }
+                        .frame(width: 30, height: 30)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(g.ink2.opacity(0.7))
+                }
+                .accessibilityHidden(true)
+                Spacer(minLength: 8)
+                if let b = big {
+                    HStack(alignment: .firstTextBaseline, spacing: 2) {
+                        GudiNumber(b, bigSize, weight: 300).foregroundStyle(g.ink)
+                        if let x = bigSuffix { GudiText(x, 20, 400).foregroundStyle(g.ink) }
+                    }
+                }
+                GudiText(label, accentLabel ? 20 : 13.5, 700).foregroundStyle(accentLabel ? g.acc : g.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                if let s = sub { GudiText(s, 12.5, 400).foregroundStyle(g.ink2).lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 1) }
+            }
+            .padding(.top, 12).padding(.horizontal, 14).padding(.bottom, 13)
+            .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(ski.colors.dark ? Color.white.opacity(0.06) : Color(red: 20/255, green: 30/255, blue: 50/255).opacity(0.035)))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y)
         .accessibilityAddTraits(.isButton)
     }
 

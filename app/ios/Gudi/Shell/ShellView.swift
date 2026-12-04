@@ -51,6 +51,10 @@ struct ShellView: View {
     @State private var firstGroupMembers: Int?
     /// The meetup the reminders' question is asked for (U01), then the phone's own question.
     @State private var askMeetup: String?
+    @State private var farRec: ShellState.FarSeen?
+    @State private var livePaint = LivePaint()
+    /// QA only (`shell:rec-*`): forces the record start windows, the search page and the recording page without a recorder.
+    @State private var qaRec: String?
     @State private var runSpot: CGRect?
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
@@ -63,11 +67,28 @@ struct ShellView: View {
     @State private var heroNight = false
     private let heroPictures = StagePictures()
     @Environment(\.openURL) private var openURL
+    @Environment(\.ski) private var ski
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
 
-    var body: some View { stageEffects(sheetsAndAsks(layers)) }
+    var body: some View {
+        stageEffects(sheetsAndAsks(layers))
+            // Android's search page: until the first location the day shows only the pulse (the day's clock starts at the first fix)
+            .overlay {
+                if let rec = model.dayRecorder, case .recording(let since, _) = rec.state, rec.last == nil {
+                    SearchPage(began: since) { rec.stop() }
+                } else if qaRec == "search" {
+                    SearchPage(began: Date().addingTimeInterval(-40)) {}
+                } else if qaRec == "page" {
+                    ZStack {
+                        DayPaintLayerQA()
+                        VStack { DayTopRow(since: Date().addingTimeInterval(-754), oneDescent: false).padding(.horizontal, 12).padding(.top, 8); Spacer() }
+                        DaySpeedPage(kmh: 47, dayBest: 64, placeText: "Tatra 2", runRef: "2", runColor: runPlate("red"), probably: true, outside: false, weak: false, onFinish: {})
+                    }
+                }
+            }
+    }
 
     private var layers: some View {
         ZStack {
@@ -93,10 +114,10 @@ struct ShellView: View {
             }
 
             VStack(spacing: 0) {
-                if !shell.food {
-                HStack(alignment: .top, spacing: 8) {
+                if !shell.food, shell.sheet != .skipass, !dayPage {
+                HStack(alignment: .center, spacing: 8) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
-                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { model.go(.map()) })
+                                onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .padding(.horizontal, 12).padding(.top, 8)
@@ -113,7 +134,7 @@ struct ShellView: View {
                         .padding(.horizontal, 12).padding(.top, 8)
                         .transition(.opacity)
                 }
-                if let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
+                if !dayPage, let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
                     HStack { ShellRecordPill(since: s) { shell.finishSheet = true }; Spacer(minLength: 0) }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
@@ -127,6 +148,8 @@ struct ShellView: View {
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            // the ski pass page is open: nothing of the top rows shows through it (I-34)
+            .opacity(shell.sheet == .skipass ? 0 : 1).allowsHitTesting(shell.sheet != .skipass)
             .animation(.easeInOut(duration: 0.2), value: shell.far)
             // VoiceOver reads the pill and the cards first, then the buttons, then the dock (the hint, when up, before all)
             .accessibilityElement(children: .contain)
@@ -162,12 +185,14 @@ struct ShellView: View {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
-            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { shell.finishSheet = true }) }
+            if dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { DayPaintLayer(stage: swapper.stage, paint: livePaint) }
+            if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { rec.stop() }) }
             switch shell.dayEnd {
             case .unsaved(let u)?:
                 NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
                              onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
                     .background(.ultraThinMaterial).transition(.opacity)
+                    .escapeAction { shell.dayEnd = nil }
             case .runDone(let r)?:
                 // normal size: a scroll view anchored at the bottom (130 pt keeps clear of the pill). At large text the buttons are pinned
                 // to the card bottom above the dock and only the content scrolls
@@ -179,6 +204,7 @@ struct ShellView: View {
                         .padding(.horizontal, 8).padding(.bottom, dockHeight + 8)
                         .frame(maxHeight: .infinity, alignment: .bottom)
                         .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
+                        .escapeAction { shell.dayEnd = nil }
                 } else {
                 ScrollView {
                     RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
@@ -189,15 +215,23 @@ struct ShellView: View {
                 }
                 .defaultScrollAnchor(.bottom).scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
                 .padding(.top, max(pillBottom + 8, 130)).transition(.opacity)
+                .escapeAction { shell.dayEnd = nil }
+                // swipe down on the card leaves it, like the run card (no look change)
+                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 80 && abs(v.translation.width) < 60 { shell.dayEnd = nil } })
                 }
             case nil: EmptyView()
             }
             foodOverlay
             if let d = runsData, let st = shell.station { ShellStationRing(data: d, liftName: st, stage: swapper.stage) }
-            if !shell.menuOpen, !shell.food {
-                if !dayEndUp {
+            if !shell.menuOpen, !shell.food, shell.sheet != .skipass {
+                if !dayEndUp, !dayPage {
                 MapColumn(locateOn: where_?.on == true, onLocate: { where_?.toggle(); Fx.shared.tick() },
-                          away: away, north: north, onHome: { Fx.shared.tick(0.3); swapper.stage?.home() },
+                          away: away, north: north, onHome: {
+                              Fx.shared.tick(0.3)
+                              // I-31: home from the Kobi side of a live moment goes straight back to the picture; turning the live model
+                              // home first and swapping 0.4 s later showed the live mountain for about a second
+                              if shell.temp == "kobi", swapper.kind == .live { shell.temp = nil } else { swapper.stage?.home() }
+                          },
                           photo: canLive && swapper.kind != nil ? !liveChosen : nil, onPhoto: choosePhoto,
                           kobiBack: swapper.kind == .picture && onKobi, onKobiBack: { Fx.shared.tick(0.3); swapper.stage?.backToFront() })
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
@@ -206,9 +240,9 @@ struct ShellView: View {
                     .accessibilityElement(children: .contain)
                     .accessibilitySortPriority(4)
                 }
-                if !runLayerUp {
+                if !runLayerUp, shell.sheet != .skipass, !dayPage {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { model.go(.record) }, recordView: recordButton, runsView: runsButton)
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -237,21 +271,36 @@ struct ShellView: View {
         .sheet(isPresented: $shell.menuOpen) {
             MenuSheet(info: menuInfo, onTrip: { shell.menuOpen = false; shell.sheet = .trip }, onTile: tile,
                       onAccount: { shell.menuOpen = false; shell.sheet = .me },
-                      onSettings: { shell.menuOpen = false; model.go(.about) },
+                      onSettings: { shell.menuOpen = false; shell.sheet = .settings },
                       onLang: { langSheet = true },
                       onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
                       onFood: { shell.menuOpen = false; shell.food = true })
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
+                .escapeAction { shell.menuOpen = false }
                 .presentationDetents([.fraction(0.68), .large])
                 .presentationDragIndicator(.visible)
                 .presentationBackground(g.surf)
                 .presentationBackgroundInteraction(.disabled)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
-        .sheet(item: $shell.sheet) { sh in
+        // the ski pass is not a sheet: the pass hangs over the live mountain and its own panel rises from the bottom (I-15)
+        .overlay {
+            if shell.sheet == .skipass {
+                LiveSkipassView(prices: model.prices, trip: model.trip, today: model.seasonToday(date), onBack: { shell.sheet = nil })
+                    .environment(\.dynamicTypeSize, dts)
+                    .background(g.paper.opacity(0.28).ignoresSafeArea())
+                    .transition(.opacity)
+            }
+        }
+        .sheet(item: Binding(get: { shell.sheet == .skipass ? nil : shell.sheet }, set: { new in
+            // the sheet closing because `.skipass` replaced it (the pass is an overlay, not a sheet) must not clear `.skipass` (I-29)
+            if new == nil && shell.sheet == .skipass { return }
+            shell.sheet = new
+        })) { sh in
             ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
                 .environment(\.dynamicTypeSize, dts)
+                .escapeAction { shell.sheet = nil }
                 .environment(model)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
@@ -262,16 +311,57 @@ struct ShellView: View {
                 shell.far = ShellState.FarSeen(lat: p.lat, lon: p.lon, at: Date())
             } else { shell.far = nil }
         }
-        .sheet(isPresented: Binding(get: { where_?.asking == true }, set: { if !$0 { where_?.asking = false } })) {
-            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).presentationDetents([.medium])
+        .sheet(isPresented: Binding(get: { where_?.asking == true || qaRec == "where" }, set: { if !$0 { where_?.asking = false; if qaRec == "where" { qaRec = nil } } })) {
+            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).frame(maxHeight: .infinity, alignment: .top).background(ski.colors.redesignSheet)
+                .escapeAction { where_?.asking = false }
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(ski.colors.redesignSheet)
+        }
+        .sheet(isPresented: Binding(get: { recordStateSheet || ["start", "blocked", "cut"].contains(qaRec) }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
+            Group {
+                switch qaRec ?? "" {
+                case "start": DayStartSheet(onGo: { _ in }, onLater: { qaRec = nil })
+                case "blocked": DayBlockedSheet(precise: false) {}
+                case "cut": DayCutSheet(onResume: {}, onClose: { qaRec = nil })
+                default:
+                switch model.dayRecorder?.state {
+                case .asking?:
+                    DayStartSheet(single: model.dayRecorder?.runMode == "run",
+                                  onGo: { one in model.dayRecorder?.start(oneDescent: one); model.dayRecorder?.ask() },
+                                  onLater: { model.dayRecorder?.dismissState() })
+                case .interrupted?:
+                    DayCutSheet(onResume: { model.dayRecorder?.resume() }, onClose: { model.dayRecorder?.dismissInterrupted() })
+                default:
+                    DayBlockedSheet(precise: model.dayRecorder?.state == .approximate) {
+                        if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+                    }
+                }
+                }
+            }
+            .environment(\.dynamicTypeSize, dts).presentationDetents([.medium, .large]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
+        }
+        .sheet(item: $farRec) { far in
+            DayFarSheet(lat: far.lat, lon: far.lon,
+                        onSample: { farRec = nil; model.go(.daySample) },
+                        onAnyway: { farRec = nil; model.dayRecorder?.start() })
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
         }
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
+                .escapeAction { shell.finishSheet = false }
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.height(140)]).presentationBackground(g.surf)
         }
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
                 .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
+        }
+        .task(id: dayPage) {
+            // the painted day: read again every five seconds while the recording page is up, and the view follows the dot
+            guard dayPage, let rec = model.dayRecorder else { return }
+            while !Task.isCancelled {
+                await livePaint.refresh(recorder: rec, skiing: rec.feed.act == "ski")
+                if let q = livePaint.last { swapper.stage?.center(x: Double(q.x), y: Double(q.y), edge: 80) }
+                try? await Task.sleep(for: .seconds(5))
+            }
         }
         .onChange(of: isRecording) { was, now in
             // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
@@ -286,6 +376,9 @@ struct ShellView: View {
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
         .onChange(of: shell.sheet) { _, s in if s == nil { Task { await checkAsk() } } }
         .onReceive(NotificationCenter.default.publisher(for: .hintsAgain)) { _ in shell.again += 1 }
+        .onChange(of: model.pendingInvite, initial: true) { _, code in
+            if let code { shell.menuOpen = false; shell.sheet = .invitation(code); model.pendingInvite = nil }
+        }
         .onChange(of: shell.menuOpen) { _, open in
             if open { Task {
                 groups = await GroupService.shared.myGroups().byStart()
@@ -299,6 +392,12 @@ struct ShellView: View {
         }
         .task(id: stageReady) { if stageReady { await pollStage() } }
         .onChange(of: runsData != nil) { _, _ in bindStage() }
+        // I-25: the display mode changed in Settings: both stages and the dock's picture take the new light
+        .onChange(of: mode) { _, m in
+            swapper.picture?.setMode(m)
+            swapper.live?.setTime(Self.liveEpoch(m))
+            Task { await loadHeroCrop() }
+        }
         .onChange(of: swapper.kind) { _, k in bindStage(); if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
         // A-121: the opening flight runs on its own clock (the render that shows the shelf has the clock at 0, so every part has a start)
         .onChange(of: shell.shelf) { _, on in
@@ -309,7 +408,11 @@ struct ShellView: View {
         .onChange(of: shell.shelf || shell.station != nil) { _, on in
             swapper.stage?.setShift(on ? ShellView.raiseUnderSheet : 0)
             if on { if shell.layerFrom == nil { shell.layerFrom = swapper.stage?.viewNow() } }
-            else { let b = shell.layerFrom; shell.layerFrom = nil; if let b, shell.run == nil { swapper.stage?.backTo(b) } }
+            else {
+                let b = shell.layerFrom; shell.layerFrom = nil
+                // I-7: closing with no pick clears the run the shelf was showing, then flies back to the view from before it opened
+                if shell.run == nil { swapper.stage?.choose(nil); if let b { swapper.stage?.backTo(b) } }
+            }
         }
         .task { await load() }
         .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
@@ -433,7 +536,16 @@ struct ShellView: View {
         st.onChoose = { key in
             Task { @MainActor in
                 guard runsData != nil else { return }
-                if let key { shell.shelf = false; shell.station = nil; shell.run = key } else if shell.run != nil { shell.run = nil; shell.runFull = false }
+                if let key {
+                    shell.shelf = false; shell.station = nil; shell.run = key
+                    // I-16: a tap on the live mountain flies to the run and marks it, like Android (the picture stage did it already)
+                    if let live = swapper.stage as? LiveStageModel, live.chosen != key { live.choose(key) }
+                } else {
+                    if shell.run != nil { shell.run = nil; shell.runFull = false }
+                    // I-30: a tap aside on the live mountain must also clear the stage's own choice, or the other runs stay dimmed
+                    // (the live model has no onChoose call inside choose(nil), so this does not loop)
+                    if let live = swapper.stage as? LiveStageModel, live.chosen != nil { live.choose(nil) }
+                }
             }
         }
     }
@@ -451,8 +563,27 @@ struct ShellView: View {
         Task { await ReminderPermission.ask(); GroupService.shared.remindersChanged() }
     }
 
+    /// The dock's record: finish when a day records, otherwise start it here (Android's `record`); the permission and blocked states are sheets below.
+    private func recordTap() {
+        guard let rec = model.dayRecorder else { return }
+        if rec.recording { shell.finishSheet = true; return }
+        Task {
+            // Android asks for notifications once, before the first start; far from the mountain the sheet comes before the service
+            if !UserDefaults.standard.bool(forKey: "recNotifAsked") {
+                UserDefaults.standard.set(true, forKey: "recNotifAsked")
+                if await ReminderPermission.status() == .notDetermined { await ReminderPermission.ask() }
+            }
+            if let far = shell.far, Date().timeIntervalSince(far.at) < 120 { farRec = far; return }
+            rec.start()
+        }
+    }
+
+    private var recordStateSheet: Bool {
+        switch model.dayRecorder?.state { case .asking?, .denied?, .approximate?, .interrupted?: true; default: false }
+    }
+
     private var recordButton: AnyView? {
-        AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { model.go(.record) })
+        AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { recordTap() })
     }
 
     /// The dock's runs button with the hero-picture window (A-118 to A-120).
@@ -491,6 +622,9 @@ struct ShellView: View {
         case .lifts: shell.sheet = .lifts
         }
     }
+
+    /// The recording is a page of its own once the first fix is in (Android's LiveDay): no top pill, no "me", no dock, no map controls.
+    private var dayPage: Bool { (isRecording && model.dayRecorder?.last != nil && shell.sheet == nil) || qaRec == "page" }
 
     private var isRecording: Bool {
         model.dayRecorder?.recording == true
@@ -618,10 +752,11 @@ struct ShellView: View {
         contract = c
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
         let light = UserDefaults.standard.string(forKey: "qa.light")
-        let mode = self.mode
+        // the stage is made later than this call and the choice can change meanwhile: read it when it is made (I-25)
+        let mode: () -> DayNight.Mode = { DayNight.Mode(rawValue: UserDefaults.standard.string(forKey: "dayNight") ?? "") ?? .auto }
         let terrain = runsData?.terrain
         swapper.makePicture = {
-            let m = PictureStageModel(contract: c, meta: meta, mode: mode, forcedLight: light)
+            let m = PictureStageModel(contract: c, meta: meta, mode: mode(), forcedLight: light)
             // places on the screen (the dot, the station ring and tap, the flags) need the height model
             if let terrain { m?.setTerrain(terrain) }
             return m
@@ -632,7 +767,7 @@ struct ShellView: View {
             m.pal = StagePalette.read(c.pal)
             await m.load(terrainURL: app.terrainURL, runs: app.runs)
             // the screenshots pin the light (a noon in January); a real run follows the clock
-            m.setTime(Self.liveEpoch(mode))
+            m.setTime(Self.liveEpoch(mode()))
             return m
         }
         swapper.takeSnapshot = { [weak swapper] in swapper.flatMap { StageSnapshot.take($0, size: screen) } }
@@ -660,7 +795,7 @@ struct ShellView: View {
         if mode == .night { return 1_799_776_800_000 }   // 2027-01-12 18:00 UTC = 22:00 Gudauri
         if qaLive { return 1_799_733_600_000 }
         #endif
-        return Int64(Date().timeIntervalSince1970 * 1000)
+        return DayNight.lightTime(Int64(Date().timeIntervalSince1970 * 1000), mode)   // I-25: night/day pin the light, auto follows the clock
     }
 
     private static var qaLive: Bool {
@@ -698,6 +833,8 @@ struct ShellView: View {
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
             shell.run = runsData?.shelfRuns.first?.key
         case "me": shell.sheet = .me
+        case "settings": shell.sheet = .settings
+        case "about", "licenses": shell.sheet = .about
         case "film", "film2":
             // the live camera on a run's line, the dot at 20 percent (`film2`: 70 percent) (the strip itself is the card's; its shots are `runs`)
             for _ in 0..<50 where runsData == nil { try? await Task.sleep(for: .milliseconds(100)) }
@@ -709,7 +846,10 @@ struct ShellView: View {
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
         case "trip": shell.sheet = .trip
+        case "tripform": shell.sheet = .tripForm
+        case "newgroup": shell.sheet = .newGroup
         case "lifts": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .lifts
+        case "weather": for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }; shell.sheet = .weather
         case "lift":
             for _ in 0..<50 where model.runs == nil { try? await Task.sleep(for: .milliseconds(100)) }
             if let n = LiftRules.board(model.runs?.lifts ?? []).first?.name { shell.sheet = .lift(n) }
@@ -734,6 +874,13 @@ struct ShellView: View {
                     flagInputs = shell.flagQA
                 }
             }
+        case "rec-start": qaRec = "start"
+        case "rec-blocked": qaRec = "blocked"
+        case "rec-cut": qaRec = "cut"
+        case "rec-far": farRec = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
+        case "rec-where": qaRec = "where"
+        case "rec-search": qaRec = "search"
+        case "rec-page": qaRec = "page"
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true

@@ -200,9 +200,9 @@ struct GroupPage: View {
         switch s {
         case .save: SaveOfferSheet()
         case .same, .fill:
-            if let g = shown.group { FlightPickSheet(g: g, fill: s == .fill, forMember: forMember, watch: watch) }
+            if let g = shown.group { FlightPickSheet(g: g, fill: s == .fill, forMember: forMember, watch: watch).escapeAction { sheet = nil } }
         case .edit:
-            if let g = shown.group { EditGroupSheet(g: g, watch: watch) }
+            if let g = shown.group { EditGroupSheet(g: g, watch: watch).escapeAction { sheet = nil } }
         }
     }
 }

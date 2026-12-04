@@ -25,6 +25,7 @@ struct PassEditor: View {
     var live = false
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
+    @Environment(\.dismiss) private var dismissEditor
 
     var body: some View {
         let trip = app.trip
@@ -36,6 +37,7 @@ struct PassEditor: View {
                 TripCalendarSheet(trip: trip) { o, r in
                     app.trip = trip?.withDates(o, r) ?? PassEdits.newTrip(out: o, ret: r, tlv: tlv, tbs: tbs)
                 }
+                .escapeAction { dismissEditor() }
                 .presentationDetents([.large])
             case .place(let from):
                 if let trip {
