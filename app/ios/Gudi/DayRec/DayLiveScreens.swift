@@ -100,16 +100,17 @@ struct StandingSheet: View {
     let numbers: LiveDayNumbers
     let onSee: () -> Void
     let onFinish: () -> Void
+    /// Notifications are off on the phone: one small line at the foot of the sheet (I-48), no loose text over the mountain.
+    var notifOff = false
     @Environment(\.ski) private var ski
     var body: some View {
         GlassSheet {
             GudiText(walking ? S.appRecWalking : S.appRecStanding, 22, 700).foregroundStyle(ski.colors.ink)
                 .accessibilityAddTraits(.isHeader)
             LiveFourNumbers(n: numbers)
-            HStack(spacing: 8) {
-                SheetButton(title: S.appRecSeeDay, action: onSee)
-                SheetButton(title: S.appRecStop, finish: true, action: onFinish)
-            }
+            SheetButton(title: S.appRecSeeDay, action: onSee)
+            HoldToFinish(onFinish: onFinish)
+            if notifOff { NotifOffLine() }
         }
     }
 }
@@ -125,6 +126,8 @@ struct NearLiftSheet: View {
     let numbers: LiveDayNumbers
     let onSee: () -> Void
     let onFinish: () -> Void
+    /// Notifications are off on the phone: one small line at the foot of the sheet (I-48), no loose text over the mountain.
+    var notifOff = false
     @Environment(\.ski) private var ski
     var body: some View {
         let c = ski.colors
@@ -146,10 +149,9 @@ struct NearLiftSheet: View {
                 }
             }
             LiveFourNumbers(n: numbers)
-            HStack(spacing: 8) {
-                SheetButton(title: S.appRecSeeDay, action: onSee)
-                SheetButton(title: S.appRecStop, finish: true, action: onFinish)
-            }
+            SheetButton(title: S.appRecSeeDay, action: onSee)
+            HoldToFinish(onFinish: onFinish)
+            if notifOff { NotifOffLine() }
         }
     }
 }
@@ -286,6 +288,13 @@ struct RecordingPill: View {
 
 /// L03's finish control: a long press of about a second fills the button from the end side with a red veil; letting go
 /// cancels. For VoiceOver the activation action finishes (the screen reader's own double tap is the confirmation).
+struct NotifOffLine: View {
+    @Environment(\.ski) private var ski
+    var body: some View {
+        GudiText(S.appRecNoNotif, 12).foregroundStyle(ski.colors.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+    }
+}
+
 struct HoldToFinish: View {
     let onFinish: () -> Void
     @State private var fill: CGFloat = 0

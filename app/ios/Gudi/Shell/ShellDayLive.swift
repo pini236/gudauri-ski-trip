@@ -54,13 +54,13 @@ struct ShellDayLiveLayer: View {
                     } else {
                         VStack { Spacer(minLength: 0); BreakCard(minutes: m).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).padding(.horizontal, 8).padding(.bottom, 80) }
                     }
-                case .standing: bottom { StandingSheet(numbers: recorder.numbers, onSee: see, onFinish: onFinish) }
-                case .walking: bottom { StandingSheet(walking: true, numbers: recorder.numbers, onSee: see, onFinish: onFinish) }
+                case .standing: bottom { StandingSheet(numbers: recorder.numbers, onSee: see, onFinish: onFinish, notifOff: notifOff) }
+                case .walking: bottom { StandingSheet(walking: true, numbers: recorder.numbers, onSee: see, onFinish: onFinish, notifOff: notifOff) }
                 case .nearLift(let name):
                     bottom {
                         NearLiftSheet(liftName: name, standMin: Int(max(0, now - recorder.feed.since) / 60_000), rideMin: nil,
                                       riseM: data?.runs.lifts.first { $0.name == name }?.rise.flatMap { Int($0) }, open: nil,
-                                      numbers: recorder.numbers, onSee: see, onFinish: onFinish)
+                                      numbers: recorder.numbers, onSee: see, onFinish: onFinish, notifOff: notifOff)
                     }
                 case .descent:
                     speedPage(now: now, onLift: false)
@@ -73,20 +73,10 @@ struct ShellDayLiveLayer: View {
                     DayTopRow(since: since, oneDescent: recorder.runMode == "run").padding(.horizontal, 12).padding(.top, 8)
                 }
             }
-            .overlay(alignment: .bottom) {
-                if notifOff, hasSheet(ShellDayLive.sheet(feed: recorder.feed, now: now, nearLift: near)) {
-                    GudiText(S.appRecNoNotif, 13).foregroundStyle(.secondary).padding(.bottom, 240).padding(.horizontal, 16).multilineTextAlignment(.center)
-                }
-            }
             .task { notifOff = await ReminderPermission.isOff() }
             .transition(.opacity)
             .onChange(of: recorder.idleWarnMin == nil) { _, none in if none { kept = false } }
         }
-    }
-
-    /// The sheets that carry the notifications-off line (standing, walking, near a lift, a break), never a descent.
-    private func hasSheet(_ s: ShellDayLive.Sheet) -> Bool {
-        switch s { case .standing, .walking, .nearLift, .pause: true; default: false }
     }
 
     private func speedPage(now: Int64, onLift: Bool) -> some View {
