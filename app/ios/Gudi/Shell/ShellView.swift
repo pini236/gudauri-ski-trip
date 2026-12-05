@@ -120,6 +120,7 @@ struct ShellView: View {
                                 onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12).padding(.top, 8)
                 .background(GeometryReader { geo in Color.clear
                     .onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y }

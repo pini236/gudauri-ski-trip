@@ -23,7 +23,7 @@ targets:
     platform: iOS
     sources:
       - path: Gudi
-        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts]
+        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts, Resources/GameThumbs]
       - path: Gudi/Resources/Data
         type: folder
         buildPhase: resources
@@ -32,6 +32,10 @@ targets:
         buildPhase: resources
       # the example day of My days (`tools/build-ios-data.py`)
       - path: Gudi/Resources/DayRec
+        type: folder
+        buildPhase: resources
+      # I-52: the three game thumbnails of the menu's games tile (copies of `site/games/thumbs`, as Android's assets)
+      - path: Gudi/Resources/GameThumbs
         type: folder
         buildPhase: resources
     # the capabilities registered on the App ID (docs/APPLE.md, step 5): Sign in with Apple, and links from the site
