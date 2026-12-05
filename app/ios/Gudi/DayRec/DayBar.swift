@@ -23,14 +23,15 @@ private struct DayBarModifier: ViewModifier {
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    GudiText(title, 15, 700).foregroundStyle(c.ink).lineLimit(1).minimumScaleFactor(0.7)
-                        .accessibilityAddTraits(.isHeader)
+                    VStack(spacing: 1) {
+                        GudiText(title, 15, 700).foregroundStyle(c.ink).lineLimit(1).minimumScaleFactor(0.7)
+                            .accessibilityAddTraits(.isHeader)
+                        if sample && !dts.isAccessibilitySize {
+                            GudiText(S.appDaySample, 10.5).foregroundStyle(c.muted).lineLimit(1)
+                        }
+                    }
                 }
                 ToolbarItemGroup(placement: .topBarTrailing) {
-                    if sample && !dts.isAccessibilitySize {
-                        GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
-                            .background(Color(rgb: 0xA98BEE).opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                    }
                     if let share {
                         Button(action: share) {
                             if dts.isAccessibilitySize {
