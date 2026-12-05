@@ -414,6 +414,11 @@ struct ShellView: View {
                 if shell.run == nil { swapper.stage?.choose(nil); if let b { swapper.stage?.backTo(b) } }
             }
         }
+        // S07 (Android): the full sheet takes the screen from 236 down, so the chosen run is framed above it; back to low, framed as at the choice
+        .onChange(of: shell.runFull) { _, full in
+            guard let k = shell.run, shell.temp == nil, !shell.film.active else { return }
+            swapper.stage?.frameRunAbove(k, free: full ? min(max(236 / max(Double(screen.height), 400), 0.2), 0.5) : nil)
+        }
         .task { await load() }
         .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
         .task {
