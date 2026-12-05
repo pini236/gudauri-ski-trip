@@ -90,7 +90,9 @@ struct GamesScreen: View {
         }
         ZStack {
             (night ? Color(rgb: 0x0A1322) : Color(rgb: 0xE9EFF6)).ignoresSafeArea()
-            if let hero { Image(decorative: hero, scale: 1).resizable().scaledToFill().ignoresSafeArea() }
+            // the picture fills the screen but must not size the stack: as a sibling of the header it made the stack taller than the screen
+            // and pushed the header into the status bar (design review G1, I-42); in an overlay of a flexible clear view it only paints
+            if let hero { Color.clear.overlay { Image(decorative: hero, scale: 1).resizable().scaledToFill() }.clipped().ignoresSafeArea() }
             k.veil.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
