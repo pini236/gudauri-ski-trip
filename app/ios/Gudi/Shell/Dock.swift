@@ -28,7 +28,7 @@ struct Dock: View {
                     if !dts.isAccessibilitySize { GudiText(S.appDockMenu, 16, 700).lineLimit(1).minimumScaleFactor(0.8) }
                 }
                 .foregroundStyle(g.onInk)
-                .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: tap)
+                .padding(.horizontal, 18).frame(height: tap)
                 .background(Capsule().fill(g.ink))
             }
             .buttonStyle(.plain)

@@ -9,8 +9,8 @@ struct MeButton: View {
     var body: some View {
         Image(systemName: signedIn ? "person.crop.circle.fill" : "person.crop.circle")
             .font(.system(size: 24)).foregroundStyle(g.ink)
-            // as tall as the top pill (52) and on its centre line (the row aligns centres, Android's `CenterVertically`)
-            .frame(width: 52, height: 52)
+            // I-36: as tall as the top pill, whatever its height (the row is fixed to its ideal height, so this stretches to the pill), on its centre line
+            .frame(width: 52).frame(minHeight: 52, maxHeight: .infinity)
             .glassSurface(radius: 26)
             .nameHold(S.appMeTitle, above: false, action: action)
             .accessibilityLabel(S.appMeButtonA11y)

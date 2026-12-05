@@ -36,6 +36,8 @@ struct MenuSheet: View {
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @ScaledMetric(relativeTo: .body) private var iconCircle: CGFloat = 36
+    /// I-51: every tile has this height, in every language and text size (it fits the title and two lines of status).
+    @ScaledMetric(relativeTo: .body) private var tileHeight: CGFloat = 128
 
     private var tiles: [(Tile, String, String, String)] {
         var t: [(Tile, String, String, String)] = []
@@ -91,21 +93,27 @@ struct MenuSheet: View {
     }
 
     private func tile(_ t: Tile, _ icon: String, _ title: String, _ line: String) -> some View {
-        tileBody(icon, title, line) { onTile(t) }
+        tileBody(icon, title, line, end: t == .games ? AnyView(GameThumbs()) : nil) { onTile(t) }
             .overlay(alignment: .topTrailing) {
                 if t == .group, info.showMeetPill, let onMeet { meetPill(onMeet) }
             }
     }
 
-    private func tileBody(_ icon: String, _ title: String, _ line: String, _ action: @escaping () -> Void) -> some View {
+    private func tileBody(_ icon: String, _ title: String, _ line: String, end: AnyView? = nil, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
-                ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: iconCircle, height: iconCircle)
-                GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 3 : 1)
-                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 6 : 2).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 0) {
+                    ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: iconCircle, height: iconCircle)
+                    Spacer(minLength: 0)
+                    if let end { end }
+                }
+                Spacer(minLength: 0)
+                GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
+                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.8)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: dts.isAccessibilitySize ? 124 : 104, alignment: .topLeading)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(height: tileHeight, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
         }
@@ -141,5 +149,23 @@ struct MenuSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
+    }
+}
+
+/// I-52: three small game circles in the games tile (Android's `GameThumbs`: the first three games, 28 pt, overlapping 6, a 2 pt ring).
+/// A missing file leaves its place out.
+private struct GameThumbs: View {
+    @Environment(\.gudi) private var g
+    private static let images: [UIImage] = ["merge", "descent", "school"].compactMap { n in
+        Bundle.main.path(forResource: n, ofType: "webp", inDirectory: "GameThumbs").flatMap { UIImage(contentsOfFile: $0) }
+    }
+    var body: some View {
+        HStack(spacing: -6) {
+            ForEach(Array(Self.images.enumerated()), id: \.offset) { _, img in
+                Image(uiImage: img).resizable().scaledToFill().frame(width: 28, height: 28).clipShape(Circle())
+                    .overlay(Circle().stroke(g.surf, lineWidth: 2))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

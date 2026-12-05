@@ -28,6 +28,9 @@ struct RunsButton: View {
     /// I-26: the plate follows the app's dark theme too; the picture's own brightening follows only the mountain's light (`night`).
     private var dark: Bool { night || scheme == .dark }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var scaledHeight: CGFloat = 48
+    /// I-41: the same height as the dock's menu button (`Dock.tap`: 48 grown with the text, at most 64).
+    private var height: CGFloat { min(scaledHeight, 64) }
     @State private var crop: CGImage?
     @GestureState private var pressed = false
 
@@ -62,7 +65,7 @@ struct RunsButton: View {
             .clipShape(shape)
             .shadow(color: .black.opacity(0.14), radius: 8, y: 2)
         }
-        .frame(height: 48)
+        .frame(height: height)
         .scaleEffect(pressed && !reduceMotion ? 0.965 : 1)
         .animation(.easeOut(duration: 0.09), value: pressed)
         .opacity(hidden ? 0 : 1)
