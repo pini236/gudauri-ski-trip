@@ -318,7 +318,7 @@ struct LiveTripPassView: View {
         .offset(y: front ? drop : 0)
         .opacity(front ? alpha : 1)
         .zIndex(1)
-        .onTapGesture { if front { tearStub() } }
+        .gesture(DragGesture(minimumDistance: 30).onEnded { v in if front && abs(v.translation.width) > 80 && abs(v.translation.width) > abs(v.translation.height) { tearStub() } })
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(front ? .isButton : [])
         .accessibilityAction(named: S.ticketTearStub) { if front { tearStub() } }
