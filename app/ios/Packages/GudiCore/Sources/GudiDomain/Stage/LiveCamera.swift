@@ -67,6 +67,7 @@ public enum LiveCamera {
             let y = elev(p.x, p.z) + 6
             let dx = p.x - eye.x, dy = y - ey, dz = p.z - eye.z
             let len = (dx * dx + dy * dy + dz * dz).squareRoot()
+            guard len.isFinite else { continue }
             let n = Int(len / 30)
             var ok = true
             if n > 1 { for i in 1..<n {
