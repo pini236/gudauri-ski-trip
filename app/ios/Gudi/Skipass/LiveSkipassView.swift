@@ -30,7 +30,7 @@ struct LiveSkipassView: View {
         GeometryReader { geo in
             let fit = CGFloat(SkipassRules.fit(sheetHeight: Double(sheetH), screenHeight: Double(geo.size.height)))
             ZStack(alignment: .top) {
-                pass(width: geo.size.width)
+                pass(width: geo.size.width, inset: geo.safeAreaInsets.top)
                     .scaleEffect(fit, anchor: .top)
                 VStack(spacing: 0) {
                     Spacer(minLength: 0)
@@ -67,22 +67,24 @@ struct LiveSkipassView: View {
             }
             .accessibilityLabel(S.appGBack)
             GudiText(S.appSkipassTitle, 21, 700).foregroundStyle(g.ink)
+                .padding(.horizontal, 16).frame(height: 44).glassSurface(radius: 22)
             Spacer()
         }
         .padding(.horizontal, 16).padding(.top, 8)
     }
 
-    private func pass(width: CGFloat) -> some View {
+    private func pass(width: CGFloat, inset: CGFloat) -> some View {
         ZStack(alignment: .top) {
             Canvas { ctx, sz in
-                let slot = CGPoint(x: sz.width / 2, y: 142)
+                let slot = CGPoint(x: sz.width / 2, y: 142 + inset)
                 let st = StrokeStyle(lineWidth: 7, lineCap: .butt)
-                var a = Path(); a.move(to: CGPoint(x: sz.width * 150 / 390, y: -60)); a.addLine(to: CGPoint(x: slot.x - 14, y: slot.y))
-                var b = Path(); b.move(to: CGPoint(x: sz.width * 262 / 390, y: -60)); b.addLine(to: CGPoint(x: slot.x + 14, y: slot.y))
+                var a = Path(); a.move(to: CGPoint(x: sz.width * 150 / 390, y: -20)); a.addLine(to: CGPoint(x: slot.x - 14, y: slot.y))
+                var b = Path(); b.move(to: CGPoint(x: sz.width * 262 / 390, y: -20)); b.addLine(to: CGPoint(x: slot.x + 14, y: slot.y))
                 ctx.stroke(a, with: .color(g.acc), style: st)
                 ctx.stroke(b, with: .color(g.acc.opacity(0.82)), style: st)
             }
-            .frame(height: 150)
+            .frame(height: 150 + inset)
+            .offset(y: -inset)
             .accessibilityHidden(true)
 
             card
