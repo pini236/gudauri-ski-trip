@@ -585,6 +585,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
         let shown = s.draped[key]?.flatMap { $0 } ?? line
         let target = Framing.fitArea(shown.count > 1 ? shown : line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
+        // a run whose frame came out non-finite must not become the camera: every later elev() would trap (GUDI-IOS-2, I-56)
+        guard target.tx.isFinite, target.tz.isFinite, target.dist.isFinite, target.yaw.isFinite, target.pitch.isFinite else { return }
         let start = cam, turning = side != .keep
         let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
         let veil = 1.0
