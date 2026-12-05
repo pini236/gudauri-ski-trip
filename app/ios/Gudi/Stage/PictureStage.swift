@@ -313,6 +313,7 @@ final class PictureStageModel: MountainStage {
 
     // MARK: gestures (pan and pinch, tap)
 
+    private var glideTask: Task<Void, Never>?
     func pan(_ t: CGSize) {
         guard size.width > 0, chosen == nil else { return }
         let k = place.k
@@ -339,7 +340,7 @@ final class PictureStageModel: MountainStage {
         if onPreTap?(p) == true { return }
         onTapAt?(p); onTap?(p)
         let key = StageGeo.pick(view, radius: contract.radius, place: geometry().hero, sx: Double(p.x), sy: Double(p.y))
-        if let key { if key != chosen { showRing(at: p); choose(key) } } else { choose(nil) }
+        if let key { if key != chosen { showRing(at: p); choose(key); frameChosen(key) } } else { choose(nil) }
     }
 
     // MARK: the selection moment (A-020 to A-028)
@@ -423,7 +424,7 @@ final class PictureStageModel: MountainStage {
         if let key { select(key) } else { clearSelection() }
         onChoose?(key)
     }
-    func pickKey(_ key: String) { select(key, hold: StageMoment.momentMs) }
+    func pickKey(_ key: String) { select(key, hold: StageMoment.momentMs); frameChosen(key) }
     func moment(_ key: String, ms: Double) { select(key, hold: ms) }
 
     func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
@@ -467,12 +468,40 @@ final class PictureStageModel: MountainStage {
         guard avail > 40 else { return false }
         let bw = max(b.maxX - b.minX, 1) * 1.25, bh = max(b.maxY - b.minY, 1) * 1.25
         let kWant = min(size.width / bw, avail / bh)
+        let (z0, x0, y0) = (self.z, cx, cy)
         z = min(max(kWant / fit, max(1, zoomFloor)), StageGeo.zoomMax)
         let k = fit * z
         cx = (b.minX + b.maxX) / 2
         cy = (b.minY + b.maxY) / 2 - (top + avail / 2 - size.height / 2 - shift) / k
-        let c = StageGeo.centre(w: size.width, h: size.height, freePlace); cx = c.x; cy = c.y
+        let c = StageGeo.centre(w: size.width, h: size.height, freePlace)
+        glide(from: (z0, x0, y0), to: (z, c.x, c.y))
         return true
+    }
+    /// 450 ms ease-out to the framed view (Android's `glide`); a cut with reduced motion.
+    private func glide(from a: (z: Double, x: Double, y: Double), to b: (z: Double, x: Double, y: Double)) {
+        glideTask?.cancel()
+        z = a.z; cx = a.x; cy = a.y
+        if reduceMotion { z = b.z; cx = b.x; cy = b.y; wake?(); return }
+        let t0 = Date()
+        glideTask = Task { [self] in
+            while !Task.isCancelled {
+                let t = min(Date().timeIntervalSince(t0) / 0.45, 1), e = 1 - pow(1 - t, 3)
+                z = a.z + (b.z - a.z) * e; cx = a.x + (b.x - a.x) * e; cy = a.y + (b.y - a.y) * e
+                wake?()
+                if t >= 1 { break }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+        }
+    }
+    /// A run chosen: framed in the top 60 percent under the 112-point guard, as Android's `frameKey` (`CHOSEN_FREE` .6).
+    private func frameChosen(_ key: String) {
+        guard let b = bounds(of: [key]), size.height > 0 else { return }
+        frameBox(b, top: 112, bottom: size.height * 0.4, shift: 0)
+    }
+    /// Android's `frameKey(key, free ?: CHOSEN_FREE)`: the run in the top `free` share of the screen, under the 112-point guard.
+    func frameRunAbove(_ key: String, free: Double?) {
+        guard let b = bounds(of: [key]), size.height > 0 else { return }
+        frameBox(b, top: 112, bottom: size.height * (1 - (free ?? 0.6)), shift: 0)
     }
     func showRun(_ key: String, top: Double, bottom: Double, shift: Double) { showKeys([key], top: top, bottom: bottom, shift: shift) }
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {
