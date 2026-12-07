@@ -219,3 +219,19 @@ test('מדידה: סורק קישורים לא נספר, ואין ספרייה �
   const html = readFileSync('site/app.html', 'utf8');
   expect(html).not.toMatch(/posthog|telemetry\.js/);
 });
+
+test('מדידה: טלגרם באנדרואיד (דפדפן פנימי) נספר, TelegramBot לא; אותו מזהה לצפייה ולהורדה', async ({ browser }) => {
+  const tg = await beaconPage(browser, ANDROID + ' Telegram-Android/10.0');
+  await tg.page.waitForURL(u => u.href.startsWith(PLAY));
+  await tg.page.waitForTimeout(300);
+  expect(tg.beacons.length).toBe(1);
+  const [view, dl] = tg.beacons[0].batch;
+  expect(view.distinct_id).toBe(dl.distinct_id);
+  expect(view.distinct_id).toMatch(/^al-/);
+  expect(view.properties.is_internal).toBe(true); // test traffic
+  await tg.ctx.close();
+  const bot = await beaconPage(browser, 'TelegramBot (like TwitterBot)');
+  await new Promise(r => setTimeout(r, 400));
+  expect(bot.beacons.length).toBe(0);
+  await bot.ctx.close();
+});

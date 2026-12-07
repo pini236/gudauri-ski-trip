@@ -32,15 +32,17 @@
       var live=!/^(localhost|127\.)/.test(location.hostname)&&!navigator.webdriver&&!/headless/i.test(ua);
       if(!live&&!window.GUD_APPLINK_TEST)return false; // tests set the flag
       if(document.visibilityState&&document.visibilityState!=='visible')return false;
-      if(/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|twitter|skype|curl|headless/i.test(ua))return false;
+      if(/bot|crawl|spider|slurp|preview|facebookexternalhit|WhatsApp\/|TelegramBot|Twitterbot|skype|curl|headless/i.test(ua))return false;
       if((JSON.parse(localStorage.getItem('gud-prefs')||'{}')).analytics===false)return false;
       if(localStorage.getItem('gud-internal')==='1')return false;
     }catch(e){}
     return true;
   }
+  var VID='al-'+Math.random().toString(36).slice(2)+Date.now().toString(36); // one id per view, never stored
   function ev(name,props){
+    if(window.GUD_APPLINK_TEST)props.is_internal=true; // test traffic stays out of the dashboards
     props.$process_person_profile=false;props.$lib='web';props.platform='web';props.install_channel='web';
-    return {event:name,distinct_id:'al-'+Math.random().toString(36).slice(2)+Date.now().toString(36),properties:props,timestamp:new Date().toISOString()};
+    return {event:name,distinct_id:VID,properties:props,timestamp:new Date().toISOString()};
   }
   function send(list){
     try{if(!allowed()||!navigator.sendBeacon)return;
