@@ -329,6 +329,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 7.12.2026: **Architect: the `/app` measurement build is approved with three fixes** (`docs/ARCHITECTURE.md`): drop `telegram` and `whatsapp` from the crawler filter (they hide Telegram in-app visitors),
+  tag test events `is_internal`, one random id per view shared by its events. No code changed by the architect.
 - 7.12.2026: **Pini: for now only Israeli WhatsApp and Telegram groups (Hebrew only); the promo video is made together with him: scripts and creative ideas first (the pains the app solves, the local Israeli advantage), only then a Fable production session.** Plan updated (`docs/handoff/2026-12-06-promo-launch/PLAN.md`, stages 2 and 3); the store texts branch merged (`STORE-NOTES.md`): Android Play images date from 2.10.2026 (before the redesign) and should be re-shot before the posts; iPhone screenshot 08 (games) is outdated.
 - 6.12.2026: **Architect: promo `/app` measurement approved with conditions** (`docs/ARCHITECTURE.md`): GROWTH contract first, field `link_source`, one `sendBeacon` per view with no stored id
   and no library so the redirect never waits, same `s` value for Play and Apple `ct`, JS-only plus visible-page and crawler checks; inside the policy. No code changed.
