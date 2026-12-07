@@ -25,17 +25,19 @@
 6. **Privacy:** only a source tag and platform guess, no identifiers; expected inside the approved policy. The architect and legal confirm; any policy wording change is Pini's approval.
 7. **Deploy:** the site is deployed by hand only (decision 93); the page change goes live when Pini asks.
 
-## Stage 2: the promo video (Fable, Pini's request; storyboard first)
+## Stage 2: the promo video (made with Pini; Fable produces after he approves a script)
+
+**Pini, 7.12.2026:** the scripts and creative ideas are worked out together with him first (the pains the app solves, the local Israeli advantage); notes in `VIDEO-IDEAS.md`. No storyboard or render session starts before he approves a script.
 
 - Shows only what the store builds really do (painted mountain by the hour, runs and lifts, meeting points and the group, ski day recording and the film, weather and lift status, food, runs with real videos). **No games redesign, nothing unbuilt.**
 - Real captures from 1.2.1 (iPhone simulator, CI) and `0.1.1230` (Android emulator); a capture list comes from the storyboard.
-- Cuts: vertical 9:16 main (30 to 45 s), square for Telegram if needed; WhatsApp limit 16 MB; subtitles baked in (muted autoplay); text layers kept editable so Hebrew, Russian and English versions come from one cut; CC0 music and sounds only.
+- Cuts: vertical 9:16 main (30 to 45 s), square for Telegram if needed; WhatsApp limit 16 MB; subtitles baked in (muted autoplay); Hebrew only for now, text layers still kept editable; CC0 music and sounds only.
 - **Gate:** the storyboard goes to the design canvas for Pini's approval before any render.
 
 ## Stage 3: the distribution kit
 
 - Per group: ask the admin first (GROWTH.md rule 1; a link without approval is deleted as spam), present it as a free unofficial tool, no ads.
-- Short messages in he, ru, en (native-sounding, short, no fluff), one link per group, the video attached or linked.
+- Short messages in Hebrew only for now (native-sounding, short, no fluff), one link per group, the video attached or linked.
 - A groups sheet (name, platform, language, admin asked, link source, posted on) in this folder.
 
 ## Stage 4: launch and readout
@@ -45,7 +47,7 @@
 
 ## Questions for Pini (recommendation in brackets)
 
-1. Which groups, and in which languages? (start with one Hebrew WhatsApp group and one Russian Telegram group; video in Hebrew with Russian and English text variants)
-2. Start the Fable storyboard now, in parallel with the stores? (yes; no render before approval)
+1. ~~Which groups, and in which languages?~~ **Answered (Pini, 7.12.2026): for now only Israeli WhatsApp and Telegram groups, so Hebrew only (no Russian or English variants for now). Which groups exactly: still to list (GROWTH.md lists SNOW.ORG.IL on Telegram, 1,804 members, as the most active Israeli community found).**
+2. ~~Start the Fable storyboard now?~~ **Changed (Pini, 7.12.2026): the scripts are written together first.**
 3. The Apple provider token `pt` from App Store Connect (Analytics, Campaigns): please send it when you can.
 4. Posting starts only after both new versions are public in the stores? (yes)
