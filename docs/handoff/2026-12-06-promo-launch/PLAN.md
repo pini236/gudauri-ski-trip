@@ -25,6 +25,16 @@
 6. **Privacy:** only a source tag and platform guess, no identifiers; expected inside the approved policy. The architect and legal confirm; any policy wording change is Pini's approval.
 7. **Deploy:** the site is deployed by hand only (decision 93); the page change goes live when Pini asks.
 
+### Stage 1 status (7.12.2026) and the deploy checklist
+
+Built and merged to `main` (`5696edd6`; `tests` run 47785454914 green; architect approved with three fixes, `docs/ARCHITECTURE.md` 1ea5d56). **Not deployed.** Link format per group: `https://gudauri-ski-trip.vercel.app/app?s=<group>` (lowercase, letters, digits, `_`, `-`, up to 40 characters; a group, never a person).
+
+Before the manual deploy (Pini asks; the manager deploys, `docs/OPERATIONS.md`):
+1. The Apple provider token `pt` from Pini, set in the `PT` constant of `site/js/app-link.js` (until then Apple shows nothing per group).
+2. Both stores carry the new versions (stage 0), and the Google Play images are re-shot (they date from 2.10.2026).
+3. The PostHog "Launch" dashboard is built on project 291066 (not the default project) and checked against real events after the deploy: one graph per new event (`app_link_view` by `link_source` and `platform_guess`, `app_download` by `link_source` and `store`, a funnel view to download by the shared id, Android first opens by source). Internal and test events excluded.
+4. After the deploy: one test visit from a phone per platform with a test `s`, and check that the events arrive.
+
 ## Stage 2: the promo video (made with Pini; Fable produces after he approves a script)
 
 **Pini, 7.12.2026:** the scripts and creative ideas are worked out together with him first (the pains the app solves, the local Israeli advantage); notes in `VIDEO-IDEAS.md`. No storyboard or render session starts before he approves a script.
