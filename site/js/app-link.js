@@ -32,7 +32,7 @@
       var live=!/^(localhost|127\.)/.test(location.hostname)&&!navigator.webdriver&&!/headless/i.test(ua);
       if(!live&&!window.GUD_APPLINK_TEST)return false; // tests set the flag
       if(document.visibilityState&&document.visibilityState!=='visible')return false;
-      if(/bot|crawl|spider|slurp|preview|facebookexternalhit|WhatsApp\/|TelegramBot|Twitterbot|skype|curl|headless/i.test(ua))return false;
+      if(/bot|crawl|spider|slurp|preview|facebookexternalhit|TelegramBot|Twitterbot|skype|curl|headless/i.test(ua))return false;
       if((JSON.parse(localStorage.getItem('gud-prefs')||'{}')).analytics===false)return false;
       if(localStorage.getItem('gud-internal')==='1')return false;
     }catch(e){}

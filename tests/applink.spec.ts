@@ -212,7 +212,7 @@ test('מדידה: כשהמשלוח נכשל עדיין עוברים לחנות',
 });
 
 test('מדידה: סורק קישורים לא נספר, ואין ספרייה בדף', async ({ browser }) => {
-  const { ctx, beacons } = await beaconPage(browser, 'Mozilla/5.0 (compatible; WhatsApp/2.23; +http://www.whatsapp.com/)');
+  const { ctx, beacons } = await beaconPage(browser, 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)');
   await new Promise(r => setTimeout(r, 400));
   expect(beacons.length).toBe(0);
   await ctx.close();
