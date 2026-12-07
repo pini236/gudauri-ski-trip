@@ -99,7 +99,8 @@
 | `game_round` | (3.12.2026, new, Yaniv only) a Yaniv round ended | `game`: `yaniv`; `mode`; `seats`; `round` (number); `called`: `yaniv`, `assaf`. Never names, cards or sums. A client emits it only after this row exists |
 | `settings_change` | שינוי בהגדרות | `setting`: `sound`, `haptics`, `analytics`; `on`: true/false |
 | `best_reset` | איפוס השיאים | |
-| `app_download` | לחיצה על הורדה או על קישור לחנות | `store`: `play`, `appstore`, `apk`; `placement`: `home`, `about`, `banner` |
+| `app_download` | לחיצה על הורדה או על קישור לחנות | `store`: `play`, `appstore`, `apk`; `placement`: `home`, `about`, `banner`; **(6.12.2026, promo launch, `/app` only)** `link_source` (the lowercase `s` value, `[a-z0-9_-]`, max 40, default `share`), `trigger`: `redirect` (a phone sent on to its store) or `badge` (a click on a store badge) |
+| `app_link_view` | **(6.12.2026, new, `/app` only)** a visible view of the short link `/app?s=<group>` | `link_source` (as above); `platform_guess`: `android`, `ios`, `desktop`; `lang`. Sent by one `navigator.sendBeacon` from `site/js/app-link.js`, with no PostHog library and no stored id (a fresh random id per view, `$process_person_profile: false`), so the redirect never waits. Not sent when the analytics switch is off, in an `is_internal` browser, when the page is hidden, or for crawlers. The field is `link_source`, never `source` (`app_open.source` is an enum). A link names a group, never a person; the same value is the Play `utm_source` (with `utm_campaign=launch-2026`) and the Apple `ct` |
 | `provider_view` | הצגת נותן שירות (פעם אחת לכל מסך) | `provider` (מזהה מהקובץ); `category`; `placement` |
 | `provider_click` | לחיצה על נותן שירות | `provider`; `category`; `placement`; `channel`: `site`, `whatsapp`, `instagram`, `phone` |
 | `ad_view` | מודעה נראתה לפחות שנייה, חצי ממנה במסך | `ad` (מזהה מהקובץ); `placement` |
