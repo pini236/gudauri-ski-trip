@@ -19,6 +19,8 @@ The card-room prototype (a parked design branch) used real recordings from three
 
 The iPhone אליאס (E-I, 8.12.2026) ships no sound file: its ticks, clicks, stamp thud, buzzer and chimes are made on the phone by the existing `Synth.swift` (noise grains and sliding tones, our own code, the same one the other games use), called from `ExplainModel.swift`. New asset bytes: 0. A recorded set (CC0 packs or a sound designer) would replace them and then is listed in the register below.
 
+The iPhone Yaniv (Y-I, 8.12.2026) also ships no sound file: card taps, throws, the Assaf knock, number-wheel clicks and the win and lose notes come from the same `Synth.swift`, called from the Yaniv game screens. New asset bytes: 0 (the two fonts, Rubik and Suez One, are OFL and listed in `app/ios/licenses/`).
+
 ## Register
 
 | File in the app | Used for | Source (author, pack, page) | Licence | Checked | Original | Added by |
