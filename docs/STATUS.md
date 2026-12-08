@@ -336,6 +336,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Architect: games in the apps (games page, Yaniv, אליאס, number wheels) go on Android and iPhone with conditions** (`docs/ARCHITECTURE.md`): אליאס fixtures before engines, one word-pack source, forehead screen drawn rotated (no orientation change),
+  CC0 sound register and a 4 MB asset budget; **the real box picture is a no-go in any store build until a written legal check** (vector tile by default). No code changed.
 - 8.12.2026: **PostHog "משתמשים אמיתיים" dashboard fixed (Pini: all tiles failed on his phone; not the phone).** PostHog now rejects `{filters}` on a saved view; the 14 tiles use `{filters.dateRange.from/to}` and all 16 compute (30 days: 79 real devices, 75 new, 10 returning; iPhone 35, Android 26, web 18). Rule for the new Launch dashboard in `docs/OPERATIONS.md`.
 - 8.12.2026: **Pini's order: finish the games, then one store version with them, then the launch; link measurement and video run in parallel, nothing forgotten.** Plan updated with the parallel tracks and a checklist (`docs/handoff/2026-12-06-promo-launch/PLAN.md`); next: architect review of the games, then builders.
 - 8.12.2026: **Both games design branches merged to `main` (`43596970`, `641397ec`, design only, no image data); both design sessions archived.**
