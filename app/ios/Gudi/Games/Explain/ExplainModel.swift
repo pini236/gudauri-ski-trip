@@ -58,6 +58,9 @@ final class ExplainModel {
     var toast: String?
     var foreheadReady = false
     var flash: Int? // +1 correct, -1 skip, for the forehead screen
+    /// Screenshots only (`ExplainQA.swift`): a fixed clock position, and a flag that keeps sound and saving off.
+    @ObservationIgnored var qaProgress: Double?
+    @ObservationIgnored var qaApplied = false
 
     @ObservationIgnored private var saved: ExplainSaved
     @ObservationIgnored private var rng = Mulberry32.secure()
@@ -86,6 +89,7 @@ final class ExplainModel {
 
     /// 0...1 of the round's time gone, for the clock.
     func progress(_ now: Date) -> Double {
+        if let q = qaProgress { return q }
         guard hasClock, settings.seconds > 0 else { return 0 }
         let e = (pausedAt ?? now).timeIntervalSince(roundStart)
         return min(1, max(0, e / Double(roundTime)))

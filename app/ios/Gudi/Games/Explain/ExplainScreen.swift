@@ -32,7 +32,7 @@ struct ExplainScreen: View {
             guard t != nil else { return }
             Task { try? await Task.sleep(nanoseconds: 1_800_000_000); m.toast = nil }
         }
-        .task { m.synth.start() }
+        .task { if let qa { m.applyQA(qa) } else { m.synth.start() } }
     }
 
     private var missing: some View {

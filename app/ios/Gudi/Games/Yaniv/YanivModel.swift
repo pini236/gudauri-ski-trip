@@ -39,6 +39,9 @@ final class YanivModel {
     var turning: [Int: Turning] = [:]
     var botSeat: Int?                               // the bot that is thinking
     @ObservationIgnored var still = false
+    /// Screenshots only (`YanivQA.swift`): a frozen clock for the wheels, and a flag that keeps sound and saving off.
+    @ObservationIgnored var qaNow: Date?
+    @ObservationIgnored var qaApplied = false
     @ObservationIgnored private let rng = GameRandom()
     @ObservationIgnored private var mem: [YanivBots.Mem] = []
     @ObservationIgnored private var botTask: Task<Void, Never>?
@@ -249,7 +252,7 @@ final class YanivModel {
 
     /// The wheel value of a seat at a moment (a turning run, or where it stopped).
     func value(_ seat: Int, _ now: Date) -> Double {
-        if let t = turning[seat] { return t.run.value(at: now.timeIntervalSince(t.start)) }
+        if let t = turning[seat] { return t.run.value(at: (qaNow ?? now).timeIntervalSince(t.start)) }
         return seat < settled.count ? settled[seat] : 0
     }
 
@@ -310,7 +313,7 @@ final class YanivModel {
         return dir
     }
     private func persist() {
-        guard stage == .playing || stage == .reveal, let url = Self.file else { return }
+        guard !qaApplied, stage == .playing || stage == .reveal, let url = Self.file else { return }
         let saved = Saved(setup: setup, game: game, stage: stage == .reveal ? "reveal" : "playing")
         guard let d = try? JSONEncoder().encode(saved) else { return }
         try? d.write(to: url, options: .atomic)
