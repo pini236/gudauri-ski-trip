@@ -1,6 +1,24 @@
-# Android games, session 4: Pini's four visual bugs (G-16 to G-19), then motion polish
+# Android games, three small parallel sessions: Pini's four visual bugs (G-16 to G-19)
 
-Written 8.12.2026 (14:45Z) by the manager. Session 3 (`session_017QrNw8Zo1Sjvhf7CdiX8c9`) reached the 200K-token line and stops. **This session owns every Yaniv and אליאס Android file** (`games/yaniv/`, `game/explain/`, `redesign/GamesArt.kt`, `redesign/LiveGames.kt` tiles, sounds). Model: Opus 5.5, high effort (decision 108). Branch `claude/games-fix-android-4`, created from the head of `claude/games-fix-android-3` (merge `main` into it first). Branch only; the manager merges after the `android` run is green. Stop at about 200K tokens and write what remains into `FIXES-REMAINING.md`, "Session 4".
+## Parallel split (Pini's idea, 8.12.2026): three small sessions, each owns files, nobody edits another's
+
+Base: `main` (session 3 is merged, `5bf9558f`). Model: Opus 5.5 (decision 108). Each session works on its own branch from `main`, pushes there only, and the manager merges one at a time (A, then B, then C), each after its `android` run is green. Read only your own section below; the others are for context.
+
+| Session | Fixes | Branch | Owns (may edit) | Must NOT edit |
+|---|---|---|---|---|
+| A, tiles | G-16 | `claude/games-fix-tiles` | `redesign/LiveGames.kt`, `redesign/GamesArt.kt`, the games page qa scene, `docs/PARITY.md` (one row) | everything under `games/` |
+| B, table centre | G-17 and G-18 | `claude/games-fix-table` | in `YanivTable.kt` only the table-centre block (the deck and the pile, around lines 360 to 420) and the throw/take spots; `CardStage.kt` (`tableSpots`, the thrown group's spread), `CardGeometry.kt`, the qa table scene | `Reveal.kt`, `ScoreStrip.kt`, `redesign/` |
+| C, reveal | G-19 | `claude/games-fix-reveal` | `Reveal.kt` and the one call site of the reveal in `YanivTable.kt` (a single small hunk); the qa `reveal` scene | `CardStage.kt`, the table-centre block of `YanivTable.kt`, `redesign/` |
+
+Rules for all three:
+- **Never edit a file or block you do not own.** If you need a change there, `send_message` to its owner (ids in your first message) or to the manager; do not make it yourself.
+- C must not touch `CardStage.kt`: hide the table cards during the reveal with an opaque cloth-coloured panel drawn ABOVE the card layer inside `Reveal.kt` (animated alpha in and out), which also hides the dimmed hand; the rows sit on top of that panel.
+- `main` merges into your branch before every push; resolve conflicts only in your own files; never push to `main`.
+- `i18n/strings.json` and `docs/STATUS.md`: each session adds at most its own keys and one log line, at the END of its work; the manager resolves conflicts keeping both sides. Add strings keys with a small script that reads and writes this file only (same path, `ensure_ascii=False, indent=1`) and check for duplicate keys.
+- When done, report to the manager in ten lines with before/after stills and the green `android` run, then stop. About 200K tokens is the hard line; stop and write what remains into `FIXES-REMAINING.md` ("Session A", "Session B" or "Session C").
+- After A, B and C are merged, a fourth session does the motion polish and the `gamesreview` shot check (it touches the same files, so it cannot run in parallel).
+
+Written 8.12.2026 (14:45Z, split into three at 15:00Z) by the manager. Session 3 (`session_017QrNw8Zo1Sjvhf7CdiX8c9`) reached the 200K-token line and stopped; its work is merged.
 
 Read first: `docs/handoff/2026-12-08-games-page-build/FIXES-REMAINING.md` ("Session 3"), `design/redesign/review-games-android.md`, `design/games-yaniv/MOTION.md`. Not on a phone yet; the proof is the `android` run (read only the `e: file` lines of a failure) and the `gamesreview` shots of `android-qa`.
 
