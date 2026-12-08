@@ -24,3 +24,13 @@ Canvas https://claude.ai/artifact/YNE5drsF8igwHKjGpsR3Kv , source `design/games-
 - `.../CONTENT.md`, the names: the lift names stop being the default; they become one set, `הרכבלים של גודאורי`. New sets per language (Hebrew: Israeli names; English: everyday names; Russian and Georgian: drafts, unread). The default is the first set in the app's language. No names of the group or the friends in any set (decision 55). Typed names stay on the phone, are not sent and not in measurement events.
 - Seats keep colour and shape in every place (hand, score wheels, reveal, end, screen reader: name, shape and colour). Narrow seats (the six-seat score wheels, about 54 pt) cut a long name with dots; the full name shows where there is room.
 - Entry boards `E1`, `E2`, `E3` of `design/games-page/` replace the earlier versions that said `נגד המעליות`.
+
+## Final list of changes to the Yaniv and אליאס handoffs (8.12.2026, decisions 98 to 104)
+**Yaniv (`docs/handoff/2026-12-03-games-yaniv-design/`)**
+- `DESIGN.md`, setup and seats: the entry is the front screen on the cloth with the mode switch `מול הטלפון` / `קלפים אמיתיים` (the real-cards link is gone); both modes share one structure (how many players, then the seats as editable rows, pencil, one line, 14 characters, an empty name restores the set's name or `שחקן N`); the table limit moves to the rules control; a row opens the picker of six name sets; the seat "me" is editable; a game in progress shows E3 first. Boards `E1`, `E2`, `E3`, `N1`.
+- `CONTENT.md`, names: the lift names stop being the default and become one set (`הרכבלים של גודאורי`); sets per language (Hebrew: Israeli names; English: everyday names; Russian and Georgian: unread drafts), Georgian, ski nicknames, biblical (replaces `שמות משלי`), Chinese-style bots; the last typed names are remembered quietly. No names of the group or friends (decision 55); typed names stay on the phone, not sent, not measured.
+- The score display and the Yaniv card face follow the score session (number wheels).
+**אליאס (`docs/handoff/2026-12-03-games-explain-design/`)**
+- Setup: the clock row and the other two clocks go (snowball only, decision 99); the front screen with the mode switch (pass the phone / on the forehead, last mode remembered), boards `E4`, `E5`; the hub `הערב` is not built (decision 98).
+- Hebrew only, hidden in en, ru and ka; its tile on the games page is the real red game's picture (full bleed, snow, status only, `חדש` stamp) with the drawn red tile as a fallback (`T1` section 4).
+**Games page (`design/handoff/2026-11-26-redesign-ux-pass/part-6-games.md` and `docs/PARITY.md` section 28)**: see the sections above; apps only (decision 102).

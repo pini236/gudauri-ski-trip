@@ -103,17 +103,17 @@ dc-import{display:block;width:100%;height:100%}
 .ph.xl .new{font-size:16px}
 .ph.xl .rows .tile{min-height:112px}
 .fold span{position:absolute;top:4px;inset-inline-end:12px;font:700 12px Heebo,sans-serif;color:#fff;background:rgba(14,34,51,.7);padding:2px 8px;border-radius:6px}
-/* the אליאס tile: the real picture is the whole background (full bleed), text on top */
-.tile.full{position:relative;height:152px;background:#C20F26;color:#fff;border-color:rgba(255,255,255,.25)}
+/* the אליאס tile: the real picture is the whole background (full bleed); only the status shows on top (the title is in the picture) */
+.tile.full{position:relative;height:152px;background:#DD0710;color:#fff;border-color:rgba(255,255,255,.3)}
 .tile.full .pic{position:absolute;inset:0;height:auto;width:auto}
-.tile.full .tx{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(rgba(70,4,0,0),rgba(70,4,0,.84))}
-.tile.full .nm,.tile.full .st{color:#fff}
-.tile.full .st{opacity:.94}
-.hero.full{position:relative;background:#C20F26;color:#fff;justify-content:flex-end;border-color:rgba(255,255,255,.25)}
+.chip{position:absolute;inset-inline-start:8px;bottom:3px;z-index:2;background:rgba(80,4,0,.84);color:#fff;font:700 11.5px/14px Heebo,sans-serif;padding:3px 9px;border-radius:999px}
+.hero.full{position:relative;background:#DD0710;color:#fff;justify-content:flex-end;border-color:rgba(255,255,255,.3)}
 .hero.full .pic{position:absolute;inset:0;width:auto}
-.hero.full .tx{position:relative;z-index:2;width:168px;flex:none}
+.hero.full .tx{position:relative;z-index:2;width:140px;flex:none}
 .hero.full .k,.hero.full .nm,.hero.full .st{color:#fff}
+.hero.full .st{font-size:13px;font-weight:700}
 .hero.full .go{background:#fff;color:#8E0A1B}
 .tile.wide.full{height:88px;justify-content:flex-end}
 .tile.wide.full .pic{position:absolute;inset:0;width:auto;height:auto}
-.tile.wide.full .tx{position:relative;z-index:2;width:168px;flex:none;background:none;padding:0 14px;bottom:auto}
+.tile.wide.full .tx{position:relative;z-index:2;width:140px;flex:none;background:none;padding:0 14px;bottom:auto}
+.tile.wide.full .st{color:#fff;font:700 15px/20px Heebo,sans-serif}
