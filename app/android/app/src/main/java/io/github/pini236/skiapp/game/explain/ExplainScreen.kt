@@ -100,6 +100,11 @@ import kotlin.math.ceil
 
 private enum class Phase { SETUP, READY, ROUND, REVIEW, PICK, END }
 
+/** A minus and its number as one left-to-right piece inside Hebrew: isolated (U+2066..2069) and joined (U+2060), so the line
+ *  breaker never puts the 1 on a line of its own (it did, on the emulator, 8.12.2026). */
+private fun joined(s: String) = "\u2066" + s.replace("−", "−\u2060") + "\u2069"
+private fun minus(n: Int) = joined("−$n")
+
 /** One word of the round on screen: `ok`, `skip`, or `last` (the word the time ran out on). */
 private data class Rec(val word: String, val res: String)
 
@@ -228,12 +233,25 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
 
     // the emulator's fixed forehead round (debug builds only, qa.explain forehead): two teams, the orange team's turn, a fixed word,
     // the ball two fifths down; never saved, never measured, the clock stopped
+    // the other fixed screens for the design review: `round` (passed phone, six words in with a run of three), `review` (those
+    // words and the last one), `pick` (an open round's last word), `end` (orange reached the summit, 31 to 24)
     LaunchedEffect(ExplainQa.ask) {
-        if (ExplainQa.ask != "forehead") return@LaunchedEffect
+        val ask = ExplainQa.ask ?: return@LaunchedEffect
+        if (ask !in setOf("forehead", "round", "review", "pick", "end")) return@LaunchedEffect
         ExplainQa.ask = null
-        settings = settings.copy(forehead = true, teams = 2)
+        settings = settings.copy(forehead = ask == "forehead", teams = 2)
         game = ExplainRules.Game(2, settings.target); kind = ExplainRules.Kind.NORMAL; team = 0; seconds = 60
-        recs.clear(); paused = false; frozen = true; started = true; elapsed = 24f; current = "כדור שלג"; phase = Phase.ROUND
+        recs.clear(); paused = false; frozen = true; started = true; elapsed = 24f; current = "כדור שלג"; lastBy = null
+        val words = listOf("רכבל" to "ok", "חצ׳אפורי" to "ok", "מגלשה" to "skip", "שלג טרי" to "ok", "קסדה" to "ok", "פסגה" to "ok")
+        when (ask) {
+            "forehead" -> phase = Phase.ROUND
+            "round" -> { words.forEach { recs.add(Rec(it.first, it.second)) }; phase = Phase.ROUND }
+            "review" -> { words.forEach { recs.add(Rec(it.first, it.second)) }; recs.add(Rec(current, "last")); phase = Phase.REVIEW }
+            "pick" -> { kind = ExplainRules.Kind.OPEN; phase = Phase.PICK }
+            "end" -> game?.let { g ->
+                g.teams[0].score = 31; g.teams[1].score = 24; g.over = true; g.winner = 0; rev++; phase = Phase.END
+            }
+        }
     }
     // the clock: runs only in a round that has begun and is not paused; a frame redraws the canvas, the second recomposes
     LaunchedEffect(phase, started, paused) {
@@ -358,7 +376,7 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
             ArtAlias(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(18.dp)))
         } else {
         SegRow(stringResource(R.string.game_explain_rule), fam) {
-            Seg(listOf(stringResource(R.string.game_explain_rule_minus), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
+            Seg(listOf(joined(stringResource(R.string.game_explain_rule_minus)), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
                 rules.indexOf(s.rule).coerceAtLeast(0), fam) { onChange(s.copy(rule = rules[it])) }
         }
         val targets = listOf(15, 30, 45)
@@ -485,7 +503,7 @@ private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kin
                     CardStack(tally.cards, Modifier.size(34.dp, 40.dp))
                     if (tally.streak >= 2) Text(stringResource(R.string.game_explain_streak, tally.streak.toString()), style = body(15, true).copy(fontWeight = FontWeight.ExtraBold), color = tc, maxLines = 1)
                     Spacer(Modifier.weight(1f))
-                    val skipLabel = stringResource(R.string.game_explain_skip) + if (tally.nextSkip > 0) " −${tally.nextSkip}" else ""
+                    val skipLabel = stringResource(R.string.game_explain_skip) + if (tally.nextSkip > 0) " " + minus(tally.nextSkip) else ""
                     Text(skipLabel, Modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp))
                         .clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 16.dp, vertical = 12.dp), style = body(15, true), color = Y.cream)
                 }
@@ -560,8 +578,8 @@ private fun ReviewScreen(recs: List<Rec>, team: Int, teams: Int, lastBy: Int?, r
                 Column(Modifier.fillMaxWidth().paperRule(i == 0).clickable(enabled = !last) { onToggle(i) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(rec.word, Modifier.weight(1f), style = body(18, true), color = INK)
-                        val mark = when { last -> "★"; rec.res == "ok" -> "✓"; costs[i] > 0 -> "−${costs[i]}"; else -> "·" }
-                        Text(mark, style = heading(26), color = if (rec.res == "ok") TEAM_INK[2] else if (last) TEAM_INK[3] else INK_MUTED)
+                        val mark = when { last -> "★"; rec.res == "ok" -> "✓"; costs[i] > 0 -> minus(costs[i]); else -> "·" }
+                        Text(mark, maxLines = 1, softWrap = false, style = heading(26), color = if (rec.res == "ok") TEAM_INK[2] else if (last) TEAM_INK[3] else INK_MUTED)
                     }
                     if (last) {
                         Text(stringResource(R.string.game_explain_review_last), style = body(14), color = INK_MUTED)
@@ -614,5 +632,5 @@ private fun EndScreen(g: ExplainRules.Game, rev: Int, still: Boolean, onAgain: (
     }
 }
 
-/** Test hook (debug builds only, the emulator's `qa.explain` extra): `forehead` opens a fixed forehead round. */
+/** Test hook (debug builds only, the emulator's `qa.explain` extra): `forehead`, `round`, `review`, `pick` or `end` opens that fixed screen. */
 object ExplainQa { var ask by mutableStateOf<String?>(null) }

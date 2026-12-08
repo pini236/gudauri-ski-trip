@@ -397,6 +397,10 @@ gamesreview() {
       tapText "מתחילים סיבוב"; sleep 3; shot gr-explain-clock
       sleep 4; shot gr-explain-clock-later
       qa "--es qa.explain forehead"; sleep 2.5; shot gr-explain-forehead
+      qa "--es qa.explain round"; sleep 2.5; shot gr-explain-round-counts
+      qa "--es qa.explain review"; sleep 2.5; shot gr-explain-review
+      qa "--es qa.explain pick"; sleep 2.5; shot gr-explain-pick
+      qa "--es qa.explain end"; sleep 2.5; shot gr-explain-end
     else note "no round start button on the explain stamp card"; fi
   else note "no start button on the explain setup"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
