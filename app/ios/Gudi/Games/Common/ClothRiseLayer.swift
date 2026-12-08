@@ -25,6 +25,10 @@ struct ClothRiseLayer: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     @State private var t = 0.0
     @State private var leaving = false
+    /// The game is fully up: only then the window takes the dark scheme, so the status bar is light on the cloth (the iPhone side of
+    /// Android's light status bar). Set when the rise has finished, dropped at the first frame of the lowering, so the games page
+    /// under the cloth never flashes dark. The preference goes with this view, so a system back swipe that pops the page clears it.
+    @State private var risen = false
 
     var body: some View {
         GeometryReader { g in
@@ -37,14 +41,16 @@ struct ClothRiseLayer: View {
                 .modifier(ClothCut(t: t, from: from, to: to, calm: calm, art: game == "yaniv" ? .yaniv : .alias))
         }
         .ignoresSafeArea()
+        .preferredColorScheme(risen ? .dark : nil)
         .onAppear {
-            withAnimation(calm ? .linear(duration: 0.2) : .timingCurve(0.2, 0, 0, 1, duration: ClothRise.up)) { t = 1 }
+            withAnimation(calm ? .linear(duration: 0.2) : .timingCurve(0.2, 0, 0, 1, duration: ClothRise.up)) { t = 1 } completion: { if !leaving { risen = true } }
         }
     }
 
     private func leave() {
         guard !leaving else { return }
         leaving = true
+        risen = false
         withAnimation(calm ? .linear(duration: 0.16) : .timingCurve(0.4, 0, 1, 1, duration: ClothRise.down)) { t = 0 } completion: { onGone() }
     }
 }

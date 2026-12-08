@@ -28,7 +28,7 @@ struct YanivScreen: View {
             m.still = still
             if let qa { m.applyQA(qa) } else { m.synth.start() }
         }
-        .onDisappear { m.leave(); m.synth.stop() }
+        .onDisappear { m.leave(); m.synth.stop(); m.samples.stop() }
         .sheet(isPresented: $picker) { YanivNameSets(m: m) }
     }
 }

@@ -58,6 +58,8 @@ final class YanivModel {
     @ObservationIgnored private var lastTick = Date.distantPast
     @ObservationIgnored private var lastHaptic = Date.distantPast
     let synth = Synth()
+    /// The real card recordings (`YanivSamples`); the short notes stay in `synth`.
+    @ObservationIgnored let samples = YanivSamples()
 
     private static let setupKey = "yaniv.setup"
 
@@ -112,7 +114,7 @@ final class YanivModel {
         stage = .playing; selected = []; reveal = nil; scoreDone = false
         for i in mem.indices { mem[i].plan = nil }
         line = game.turn == 0 ? S.yanivYourTurn : S.yanivTurnOf(name: name(game.turn))
-        synth.grain(0, 0.07, 0.25, .band, 1800, 1)
+        samples.play("deck-riffle", 0.8)
         driveBots()
     }
 
@@ -126,7 +128,7 @@ final class YanivModel {
         guard stage == .playing, game.turn == 0, game.phase == .throwing else { return }
         if let i = selected.firstIndex(of: c) { selected.remove(at: i) } else { selected.append(c) }
         GameHaptics.tick(0.2)
-        synth.grain(0, 0.012, 0.15, .high, 3500, 1)
+        samples.play("card-tick", 0.7)
     }
     func throwSelected() {
         guard canThrow else { return }
@@ -144,9 +146,9 @@ final class YanivModel {
         guard let ev = try? game.apply(a, reshuffle: { Yaniv.shuffle($0) { self.rng.double() } }) else { return }
         for e in ev {
             switch e {
-            case .thrown: synth.grain(0, 0.05, 0.3, .band, 1700, 1); if me == 0 { GameHaptics.click(0.5) }
-            case .draw, .pick: synth.swish()
-            case .slapped: synth.grain(0, 0.04, 0.35, .band, 900, 1); GameHaptics.thud(0.6)
+            case .thrown: samples.play("card-lay", 0.95); if me == 0 { GameHaptics.click(0.5) }
+            case .draw, .pick: samples.play("card-take", 0.8)
+            case .slapped: samples.play("pad-soft", 1); samples.play("card-lay", 1, 0.9); GameHaptics.thud(0.6)
             case .reveal(let r): begin(r); return
             default: break
             }
@@ -207,20 +209,20 @@ final class YanivModel {
         scoreTask = Task { @MainActor [self] in
             if !still && !r.hands.isEmpty {
                 // the stamp first, then each hand one row at a time, the caller first, each card turning up in turn
-                revStamp = 1; synth.tone(0, 520, 260, 0.08, 0.35); GameHaptics.click(0.7)
+                revStamp = 1; samples.play("brass", 0.8); samples.play("pad-soft", 0.9); GameHaptics.click(0.7)
                 try? await Task.sleep(for: .milliseconds(420))
                 for (i, s) in r.order.enumerated() {
                     if Task.isCancelled { return }
                     revShown = i + 1; revCards = 0
                     for c in 1...max(1, r.hands[s]?.count ?? 0) {
                         try? await Task.sleep(for: .milliseconds(130)); revCards = c
-                        synth.grain(0, 0.02, 0.25, .high, 2600, 1)
+                        samples.play("card-tick", 0.6, min(1.5, 1 + Float(c) * 0.012 * 5))
                     }
                     try? await Task.sleep(for: .milliseconds(180))
                 }
                 revCards = Int.max
                 if r.assaf {
-                    revStamp = 2; synth.tone(0, 150, 58, 0.2, 0.6); GameHaptics.thud()
+                    revStamp = 2; samples.play("pad-heavy", 1); samples.play("brass", 1, 0.8); synth.tone(0, 128, 40, 0.8, 0.6); GameHaptics.thud()
                     try? await Task.sleep(for: .milliseconds(520 + 440))
                     for v in 1...6 { revTicks = v; try? await Task.sleep(for: .milliseconds(60)) }
                 }
@@ -232,11 +234,11 @@ final class YanivModel {
                 guard let b = r.before[p], let g = r.gains[p] else { continue }
                 if g > 0 { await turn(p, from: b, to: b + g, style: (p == r.caller && r.assaf) ? .assaf : .up) }
                 if let l = r.landings.first(where: { $0.p == p }) {
-                    synth.tone(0, 1175, 1175, 0.6, 0.3); synth.tone(0, 880, 880, 0.6, 0.22); GameHaptics.click(0.8)
+                    samples.play("brass", 0.7, 1.5); synth.tone(0, 1175, 1175, 0.6, 0.1); GameHaptics.click(0.8)
                     try? await Task.sleep(for: .milliseconds(still ? 50 : 500))
                     await turn(p, from: l.from, to: l.to, style: .backward)
                 }
-                if r.out.contains(p) { synth.tone(0, 180, 70, 0.12, 0.4); if p == 0 { GameHaptics.thud() } }
+                if r.out.contains(p) { samples.play("pad-heavy", 0.7, 0.85); synth.tone(0, 196, 82, 0.7, 0.3); if p == 0 { GameHaptics.thud() } }
             }
             finishScore(r)
         }
@@ -253,7 +255,7 @@ final class YanivModel {
 
     private func turn(_ p: Int, from: Int, to: Int, style: YanivWheels.Run.Style) async {
         if still {
-            settled[p] = Double(to); synth.grain(0, 0.012, 0.2, .high, 3000, 1); return
+            settled[p] = Double(to); samples.play("wood-tap", 0.32, 1.7); return
         }
         let run = YanivWheels.Run(from: Double(from), to: Double(to), style: style)
         let t0 = Date()
@@ -266,18 +268,18 @@ final class YanivModel {
             if v != last { click(seat: p, value: v, up: v > last, style: style); last = v }
             try? await Task.sleep(for: .milliseconds(8))
         }
-        synth.tone(0, 215, 96, 0.09, 0.4); if p == 0 { GameHaptics.thud(0.7) }
+        samples.play("wood-tap", 0.8, 0.9); samples.play("pad-soft", 0.4); if p == 0 { GameHaptics.thud(0.7) }
         settled[p] = Double(to); turning[p] = nil
     }
 
     private func click(seat: Int, value: Int, up: Bool, style: YanivWheels.Run.Style) {
         let now = Date()
-        if style == .assaf && value % 10 == 0 { synth.tone(0, 150, 58, 0.16, 0.5); GameHaptics.thud(0.9); return }
+        if style == .assaf && value % 10 == 0 { samples.play("pad-soft", min(1, 0.5 + 0.15 * Float(value / 10))); GameHaptics.thud(0.9); return }
         if now.timeIntervalSince(lastTick) < 0.038 { return }
         lastTick = now
-        if up { synth.grain(0, 0.014, 0.3, .high, 3000 + Double(value % 7) * 7, 1); synth.tone(0, 700, 480, 0.012, 0.15) }
-        else { synth.grain(0, 0.014, 0.2, .high, 2200, 1); synth.tone(0, 640, 260, 0.02, 0.12) }
-        if value % 10 == 0 { synth.tone(0, 330, 190, 0.05, 0.25) }
+        // the number wheels (SOUND.md wheel.tick, wheel.back, wheel.tok): a light wooden tick, a heavier one on every ten
+        if up { samples.play("wood-tap", 0.32, min(2, 1.7 + Float(value % 10) * 0.01)) } else { samples.play("wood-tap", 0.26, 1.5) }
+        if value % 10 == 0 { samples.play("wood-tap", 0.6, 1.1) }
         if seat == 0, now.timeIntervalSince(lastHaptic) >= 0.064 { lastHaptic = now; GameHaptics.tick(0.3) }
     }
 
