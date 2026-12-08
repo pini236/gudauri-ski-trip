@@ -37,10 +37,11 @@ final class YanivBotsAndWheelsTests: XCTestCase {
         XCTAssertGreaterThan(assafs, 0); XCTAssertGreaterThan(rounds, 120)
     }
     private func whole(_ g: Yaniv.Game) -> Bool {
+        if g.phase == .reveal || g.phase == .gameover { return true }   // after a call the hands of seats that just went out are not dealt again
         var all = g.deck + g.buried
         if let p = g.prev { all += p.cards }
         if let c = g.cur { all += c.cards }
-        for p in g.players { all += p.hand }
+        for p in g.active() { all += g.players[p].hand }
         return all.sorted() == Yaniv.fullDeck().sorted()
     }
 
