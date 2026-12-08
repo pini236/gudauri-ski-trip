@@ -1,7 +1,6 @@
 package io.github.pini236.skiapp.games.yaniv.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -16,7 +15,6 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.games.yaniv.Wheels
@@ -35,13 +33,10 @@ fun NumberWheels(
     family: FontFamily = FontFamily.Default,
     blurred: Boolean = false,               // a wheel faster than 26 numerals a second shows streaks instead of numerals
     hatched: Boolean = false,               // the last 50 points: hatched bands top and bottom
-    pale: Color = Y.ink.copy(alpha = .22f),
-    width: Dp,
-    height: Dp,
-) {
+    ) {
     val measurer = rememberTextMeasurer()
     val style = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = numeralSp, color = ink)
-    Canvas(modifier.size(width, height)) {
+    Canvas(modifier) {
         val w = size.width; val h = size.height
         drawRect(paper, size = size)
         val numH = h / windowHeights                       // the height of one numeral's slot
