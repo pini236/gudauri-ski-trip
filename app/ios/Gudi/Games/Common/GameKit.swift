@@ -15,7 +15,7 @@ enum GK {
 
 /// A line icon on a 24 unit grid; the back chevron points to the reading start (right in Hebrew).
 struct GameIcon: View {
-    enum Kind { case back, fwd, pause, pencil }
+    enum Kind { case back, fwd, pause, pencil, rules }
     let kind: Kind
     var size: CGFloat = 22
     var color: Color = YanivStyle.cream
@@ -34,6 +34,10 @@ struct GameIcon: View {
                 else { path.move(to: p(9, 5)); path.addLine(to: p(16, 12)); path.addLine(to: p(9, 19)) }
             case .pause:
                 path.move(to: p(9, 6)); path.addLine(to: p(9, 18)); path.move(to: p(15, 6)); path.addLine(to: p(15, 18))
+            case .rules:
+                path.move(to: p(4, 7)); path.addLine(to: p(14, 7)); path.move(to: p(18, 7)); path.addLine(to: p(20, 7))
+                path.move(to: p(4, 17)); path.addLine(to: p(6, 17)); path.move(to: p(10, 17)); path.addLine(to: p(20, 17))
+                path.addEllipse(in: CGRect(x: 14 * u, y: 5 * u, width: 4 * u, height: 4 * u)); path.addEllipse(in: CGRect(x: 6 * u, y: 15 * u, width: 4 * u, height: 4 * u))
             case .pencil:
                 path.move(to: p(4, 20)); path.addLine(to: p(8, 20)); path.addLine(to: p(19, 9)); path.addLine(to: p(15, 5)); path.addLine(to: p(4, 16)); path.closeSubpath()
             }
@@ -249,5 +253,22 @@ struct GameCloth: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+}
+
+/// A big button: a raised block of `fill` with the printed edge under it, which closes when it is pressed (Android `Button` in ExplainParts).
+struct BlockButton: View {
+    let title: String
+    let fill: Color
+    let onFace: Color
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title).font(YanivStyle.rubik(18, 800)).foregroundStyle(onFace).multilineTextAlignment(.center).lineLimit(2)
+                .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 56)
+        }
+        .buttonStyle(EdgeBlockStyle(fill: fill, edge: fill == YanivStyle.cream ? GK.edge : YanivStyle.night.opacity(0.45), radius: 14, depth: 4))
+        .accessibilityLabel(title)
     }
 }

@@ -189,23 +189,6 @@ struct SnowballClock: View {
     }
 }
 
-/// A big button: a raised block of `fill` with the printed edge under it, which closes when it is pressed (Android `Button`).
-struct BlockButton: View {
-    let title: String
-    let fill: Color
-    let onFace: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(YanivStyle.rubik(18, 800)).foregroundStyle(onFace).multilineTextAlignment(.center).lineLimit(2)
-                .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 56)
-        }
-        .buttonStyle(EdgeBlockStyle(fill: fill, edge: fill == YanivStyle.cream ? GK.edge : ExplainInk.night.opacity(0.45), radius: 14, depth: 4))
-        .accessibilityLabel(title)
-    }
-}
-
 /// A chip: the family's segment. Chosen is cream, weight 800 and the printed edge under it; never a fill alone.
 struct ExplainChip: View {
     let title: String
