@@ -14,3 +14,12 @@ Today (`docs/PARITY.md`, section 28; Android `redesign/LiveGames.kt`, iPhone `Ga
 6. Which platform differences matter (Compose, SwiftUI, browser) and what is cheap.
 
 **Deliverables:** a canvas (Design artifact type; the existing games canvas pattern is in `design/games-redesign/README.md`), `design/games-page/README.md`, the list of lines in `docs/PARITY.md` section 28 and the games handoffs to change, and at most four questions for Pini, each with a recommendation. Folder `design/games-page/`, branch `claude/games-page-six`, handoff notes in this folder.
+
+## Pini's addition on the אליאס tile (8.12.2026)
+
+Pini wants the אליאס tile on the games page to show **the real game**: the Hebrew boxed game the group knows (it is red), with **a light layer of snow over the picture** (the app's snow on signs and cards, `site/js/snow.js` and `design/README.md`; red with snow can look beautiful).
+
+**Do this, with one rule:**
+1. Search the web for pictures of the real Hebrew game (the box, the cards) and look at them as a **reference**: its red, its shapes, its look. Put the **links** in `design/games-page/README.md`. **Do not copy or commit any photo or art of the boxed game into the repo** (copyright and trademark; `docs/handoff/2026-12-03-games-evening-design/COMMON.md` already says never copy the boxed game's look, art, logo or word lists).
+2. Design **two versions of the tile** on the canvas, so Pini can choose with his eyes: **(A)** our own drawing of a red game box or red word card in that spirit, with snow over it (shippable); **(B)** a mock using the real product photo with snow over it, **marked clearly "not shippable until legal clears the picture and the name"**, only to show the look. Do not publish B outside the private canvas.
+3. In the README, say in two lines why B is a legal gate: a product photo is protected, the name `אליאס` is already a legal gate (decision 95), Apple (guideline on third-party intellectual property) and Google reject listings and app art that use another company's trademark or art. Recommend A. Pini decides.
