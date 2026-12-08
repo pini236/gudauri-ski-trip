@@ -50,8 +50,9 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
     // the emulator's fixed table (debug builds only, qa.yaniv scored): the score README's test, five seats at 47 (me), 133, 12, 168, 48,
     // limit 200, the lifts' names; never saved, never measured, nothing counted
     LaunchedEffect(YanivQa.ask) {
-        if (YanivQa.ask != "scored") return@LaunchedEffect
-        YanivQa.ask = null
+        val ask = YanivQa.ask
+        if (ask != "scored" && ask != "reveal") return@LaunchedEffect
+        YanivQa.ask = null; YanivQa.callNow = ask == "reveal"
         val st = YSetup(YSetup.MODE_BOTS, 5, "lifts", emptyList(), YOpts())
         val s = YanivSession(st, Random(7))
         listOf(47, 133, 12, 168, 48).forEachIndexed { i, t -> s.g.players[i].total = t }
@@ -78,5 +79,6 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
     }
 }
 
-/** Test hook (debug builds only, the emulator's `qa.yaniv` extra): `scored` opens the table at the fixed mid-game score. */
-object YanivQa { var ask by mutableStateOf<String?>(null) }
+/** Test hook (debug builds only, the emulator's `qa.yaniv` extra): `scored` opens the table at the fixed mid-game score; `reveal` the same
+ *  table, where on my first turn my hand becomes the lowest cards and I call, so the reveal can be shot. */
+object YanivQa { var ask by mutableStateOf<String?>(null); var callNow by mutableStateOf(false) }

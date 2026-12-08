@@ -390,6 +390,10 @@ gamesreview() {
     if [ -n "$(where "טבלת הסיבובים")" ]; then tapText "טבלת הסיבובים"; sleep 1.5; shot gr-yaniv-scored-rounds; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
   fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
+  # the reveal (G-19): the same table, my hand made lowest and called on my first turn; no card of the table may show through the rows
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv reveal"; sleep 9; shot gr-yaniv-reveal; sleep 6; shot gr-yaniv-reveal-end
+  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 0.15; shot gr-yaniv-reveal-out; sleep 2; shot gr-yaniv-after-reveal; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
   if tapText "מתחילים"; then
     sleep 3; shot gr-explain-stamp-card

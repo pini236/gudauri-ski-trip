@@ -446,9 +446,24 @@ fun YanivTable(
                 Box(Modifier.padding(top = 10.dp).width(200.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Y.cream.copy(alpha = .25f))) { Box(Modifier.fillMaxSize(slapLeft / 2500f).background(Y.amber)) }
             }
         }
-        // the reveal
+        // the reveal: an opaque panel above the card layer; it stays while it fades out after the next round deals (G-19)
         val r = rv
-        if (r != null) RevealLayer(r, names, rvShown, rvCards, rvStamp, rvDone, over, changes.toList(), fonts, calm) { if (over) { sheet = "end" } else nextRound() }
+        var held by remember { mutableStateOf<Reveal?>(null) }
+        LaunchedEffect(r) { if (r != null) held = r }
+        held?.let { h -> RevealLayer(h, names, rvShown, rvCards, rvStamp, rvDone, over, changes.toList(), fonts, calm, live = r != null, onGone = { if (rv == null) held = null }) { if (over) { sheet = "end" } else nextRound() } }
+        // test hook (debug builds only, qa.yaniv reveal): on my first turn to throw my hand becomes the lowest cards and I call
+        LaunchedEffect(g.turn, g.phase, YanivQa.callNow) {
+            if (!YanivQa.callNow || g.turn != 0 || g.phase != Phase.THROW) return@LaunchedEffect
+            YanivQa.callNow = false; delay(900)
+            val mine = g.players[0].hand
+            for (i in mine.indices) {
+                if (Yaniv.value(mine[i]) <= 1) continue
+                val want = ALL_CARDS.firstOrNull { Yaniv.value(it) <= 1 && it !in mine && (it in g.deck || (1 until n).any { p -> it in g.players[p].hand }) } ?: break
+                val from = if (want in g.deck) g.deck else (1 until n).map { g.players[it].hand }.first { want in it }
+                from[from.indexOf(want)] = mine[i]; mine[i] = want
+            }
+            bump(); delay(600); call()
+        }
         // sheets: the pause sheet holds the round table
         when (sheet) {
             "pause" -> Sheet(fam, stringResource(R.string.yaniv_u_pause), { sheet = null }) {
