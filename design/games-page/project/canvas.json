@@ -40,7 +40,7 @@
    "x": 0,
    "y": 0,
    "w": 1280,
-   "h": 1800,
+   "h": 2000,
    "title": "עמוד המשחקים עם שבעה משחקים: סיכום ושאלות",
    "page": "sum"
   },
@@ -96,13 +96,13 @@
    "x": 0,
    "y": 0,
    "w": 1280,
-   "h": 1300,
+   "h": 2200,
    "title": "T1 · האריחים בשלוש צורות ובכל מצב",
    "page": "tiles"
   },
   "ArtYaniv.dc.html": {
    "x": 0,
-   "y": 1420,
+   "y": 2320,
    "w": 420,
    "h": 300,
    "title": "תמונת האריח של יניב (רכיב)",
@@ -110,7 +110,7 @@
   },
   "ArtAlias.dc.html": {
    "x": 500,
-   "y": 1420,
+   "y": 2320,
    "w": 420,
    "h": 300,
    "title": "תמונת האריח של אליאס (רכיב)",
@@ -179,6 +179,38 @@
    "h": 1500,
    "title": "PL1 · מה שונה בין Compose, SwiftUI ודפדפן, ומה זול",
    "page": "plat"
+  },
+  "P1A-AliasRed.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "P1-A · אליאס אדום עם שלג (ציור שלנו, למשלוח)",
+   "page": "app"
+  },
+  "P1B-AliasPhoto.dc.html": {
+   "x": 1880,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "P1-B · אליאס עם תמונת המוצר, לא למשלוח (מקום לתמונה)",
+   "page": "app"
+  },
+  "ArtAliasA.dc.html": {
+   "x": 1000,
+   "y": 2320,
+   "w": 420,
+   "h": 300,
+   "title": "אליאס A: קופסה אדומה עם שלג (רכיב)",
+   "page": "tiles"
+  },
+  "ArtAliasB.dc.html": {
+   "x": 1500,
+   "y": 2320,
+   "w": 420,
+   "h": 300,
+   "title": "אליאס B: תמונת המוצר, לא למשלוח (רכיב)",
+   "page": "tiles"
   }
  },
  "order": [
@@ -199,7 +231,11 @@
   "E5-AliasForehead.dc.html",
   "Cloth.dc.html",
   "S1-Site.dc.html",
-  "PL1-Platforms.dc.html"
+  "PL1-Platforms.dc.html",
+  "P1A-AliasRed.dc.html",
+  "P1B-AliasPhoto.dc.html",
+  "ArtAliasA.dc.html",
+  "ArtAliasB.dc.html"
  ],
  "notes": {},
  "designSystems": []

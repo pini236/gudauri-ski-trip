@@ -37,3 +37,20 @@ Also changed by the decisions already taken: the clock row is gone from אליא
 - The tile drawings were made by a model in code. They are clean; an illustrator would make the stamps and the court art memorable (same flag as the family language).
 - The entry screens were drawn from the Yaniv and אליאס setup stills plus the new mode switch; the setup content itself did not change.
 - Not tried on a phone or in motion. The transition from the tile (the cloth rises over the page) is described in `PL1` and the handoff, not prototyped.
+
+## Addition (8.12.2026): the אליאס tile in red, two versions (Pini's direction)
+
+Pini wants the אליאס tile to show the real Hebrew boxed game (it is red) under a light layer of snow (the app's snow, `site/js/snow.js`, `design/README.md`). Canvas: `T1` section 4, `P1-A`, `P1-B`, components `ArtAliasA`, `ArtAliasB`.
+
+- **A (shippable):** our own drawing: a red box lid, a word card and a check stamp, a drift of snow along the top edge with two drips and a few flakes. Nothing from the boxed game's art, logo or wordmark.
+- **B (not shippable, private canvas only):** a mock for the look of the real product photo with the same snow. **The photo is not in it:** every retailer host (zap.co.il, bug.co.il) was blocked in this session's network, so B shows a marked empty slot with a "not shippable, not cleared legally" strip drawn inside the picture. To see B with the real photo: upload the photo to the private canvas and swap the slot in `ArtAliasB`. **No photo or art of the boxed game is, or may be, committed to this repo.**
+- **Why B is a legal gate:** a product photo is protected, and the name `אליאס` is already a legal gate (decision 95); Apple (the guideline on third-party intellectual property) and Google reject listings and app art that use another company's trademark or art.
+- **Recommendation: A.** It reads as the game the group knows (red, with snow) and can ship; B only after legal clears both the picture and the name. Pini decides.
+
+### Reference links (looked at as references only; found by search, the pages themselves could not be opened here, so nothing below is verified beyond the search snippets)
+
+- The Israeli edition, "אליאס האדום" (red), distributed by HaKubia: https://www.zap.co.il/compmodels.aspx?modelid=996035
+- Retailer pages of the HaKubia edition and the family edition: https://www.bug.co.il/אליאס-הקוביה-6416739551999 , https://www.bug.co.il/אליאס-משפחתי-הקוביה-6416739597355
+- The TikTok-driven demand in Israel (Maariv): https://www.maariv.co.il/news/israel/article-1237743
+- The game's history (Finnish Alias): https://en.wikipedia.org/wiki/Alias_(board_game)
+- Versions on BoardGameGeek, listed by the search: https://boardgamegeek.com/boardgameversion/320552 , https://boardgamegeek.com/boardgameversion/39405 , https://boardgamegeek.com/boardgameversion/262185 , https://boardgamegeek.com/boardgameversion/262017
