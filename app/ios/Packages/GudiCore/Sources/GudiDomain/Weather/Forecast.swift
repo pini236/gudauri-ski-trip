@@ -10,7 +10,7 @@ public struct Forecast: Sendable {
         public let id: String
         public let elevation: Int
         public let lat: Double, lon: Double
-        let snow24: Double?
+        public let snow24: Double?
         let hours: [String]
         let h: [String: [Double?]]
         let days: [String]
@@ -53,6 +53,9 @@ public struct Forecast: Sendable {
     }
 
     public func point(_ id: String) -> Point? { points.first { $0.id == id } }
+
+    /// The days a point's daily values cover, as ISO dates.
+    public func dayDates(_ id: String) -> [String] { point(id)?.days ?? [] }
 
     /// The hour that has begun ("2027-01-12T11:25" reads "2027-01-12T11:00").
     static func hourKey(_ at: String) -> String { String(at.prefix(13)) }

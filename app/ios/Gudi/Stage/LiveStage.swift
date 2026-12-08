@@ -330,6 +330,12 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         loading = false
         onNote?("loaded")
         redraw()
+        // I-54 (Android's opening): a little further and lower first, then a slow approach of 2.2 s to the opening view
+        if UserDefaults.standard.string(forKey: "qa.run") == nil {
+            let open = cam
+            cam.dist = open.dist * 1.25; cam.pitch = open.pitch * 0.8
+            fly(to: open, ms: 2200)
+        }
     }
 
     /// The light of a sun at `altDeg` / `azDeg` (the designer's frames use the keys' own): its keys blended, its shadows a moment later.
@@ -428,29 +434,38 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         if filmHandler != nil { return }
         anim?.cancel()
         defer { lastDrag = p }
+        // I-55: with a second finger down the drag's point is the pair's middle and it jumps when a finger lands or lifts;
+        // the pinch and the turn carry the move, the drag only keeps its place
+        if twoFingers { return }
         guard let a = lastDrag, terrain != nil else { return }
         cam = Moves.pan(cam, w: size.width, h: size.height, from: a.x, a.y, to: p.x, p.y, ground: ground, fov: fov)
         clampDist(); redraw(); wake?()
     }
     func endDrag() { lastDrag = nil }
+    /// A pinch or a turn is on (I-55): the drag ignores what the second finger does to its point.
+    private var pinching = false, turning2 = false
+    private var twoFingers: Bool { pinching || turning2 }
+    private func fingersChanged() { lastDrag = nil }
     func pinch(_ magnification: Double, at p: CGPoint) {
         if filmHandler != nil { return }
         anim?.cancel()
+        pinching = true
         let f = magnification / max(lastMag, 0.01); lastMag = magnification
         guard terrain != nil, f.isFinite, f > 0 else { return }
         cam = Moves.zoom(cam, w: size.width, h: size.height, at: p.x, p.y, factor: f, ground: ground, fov: fov)
         clampDist(); redraw(); wake?()
     }
-    func endPinch() { lastMag = 1 }
+    func endPinch() { lastMag = 1; pinching = false; fingersChanged() }
     func rotate(_ radians: Double, at p: CGPoint) {
         if filmHandler != nil { return }
         anim?.cancel()
+        turning2 = true
         let d = radians - lastRot; lastRot = radians
         guard terrain != nil else { return }
         cam = Moves.rotate(cam, w: size.width, h: size.height, at: p.x, p.y, angle: d, ground: ground, fov: fov)
         redraw(); wake?()
     }
-    func endRotate() { lastRot = 0 }
+    func endRotate() { lastRot = 0; turning2 = false; fingersChanged() }
 
     // MARK: the film (K12, Android's `LiveView.filmCamera`)
 
@@ -585,6 +600,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
         let shown = s.draped[key]?.flatMap { $0 } ?? line
         let target = Framing.fitArea(shown.count > 1 ? shown : line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
+        // a run whose frame came out non-finite must not become the camera: every later elev() would trap (GUDI-IOS-2, I-56)
+        guard target.tx.isFinite, target.tz.isFinite, target.dist.isFinite, target.yaw.isFinite, target.pitch.isFinite else { return }
         let start = cam, turning = side != .keep
         let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
         let veil = 1.0

@@ -196,6 +196,8 @@ struct LiveTripPassView: View {
             .background(TripCardPaper().fill(g.paper).shadow(color: shadow, radius: 11, y: 8))
             stub(t, isRet: isRet, front: front)
         }
+        // the falling stub is drawn over the card's own paper and shadow, and over the return ticket behind
+        .zIndex(front ? 1 : 0)
     }
 
     private func legTag(_ text: String) -> some View {
@@ -308,14 +310,15 @@ struct LiveTripPassView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.horizontal, 20).frame(maxHeight: .infinity)
+            .padding(.horizontal, 20).padding(.vertical, 12).frame(maxHeight: .infinity)
         }
-        .frame(height: Self.stubHeight)
+        .frame(minHeight: Self.stubHeight)
+        .fixedSize(horizontal: false, vertical: true)
         .rotationEffect(.degrees(-Double(sx) * angle), anchor: sx > 0 ? .topTrailing : .topLeading)
         .offset(y: front ? drop : 0)
         .opacity(front ? alpha : 1)
-        .zIndex(tear > 0 ? 1 : 0)
-        .onTapGesture { if front { tearStub() } }
+        .zIndex(1)
+        .gesture(DragGesture(minimumDistance: 30).onEnded { v in if front && abs(v.translation.width) > 80 && abs(v.translation.width) > abs(v.translation.height) { tearStub() } })
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(front ? .isButton : [])
         .accessibilityAction(named: S.ticketTearStub) { if front { tearStub() } }

@@ -110,13 +110,28 @@ struct ShareScene: @unchecked Sendable {
         c.setStrokeColor(rgb(night ? 0xB8C4D6 : 0x22303F, 0.8)); c.setLineWidth(1.4 * u); c.setLineDash(phase: 0, lengths: [0.01, 4 * u])
     }
 
+    /// 0...1: how much of a lift ride has happened at `now` (the line draws from the bottom station up).
+    private func liftFraction(_ i: Int, _ now: Int64) -> Double {
+        guard paint.liftT.indices.contains(i), paint.liftT[i].count >= 2 else { return 1 }
+        let t0 = paint.liftT[i][0], t1 = paint.liftT[i][1]
+        if now >= t1 || t1 <= t0 { return 1 }
+        return min(max(Double(now - t0) / Double(t1 - t0), 0), 1)
+    }
+
     private func drawOnMountain(_ c: CGContext, _ now: Int64, _ pl: (k: Float, ox: Float, oy: Float)) {
         let k = CGFloat(pl.k), ox = CGFloat(pl.ox), oy = CGFloat(pl.oy)
         c.saveGState(); dotted(c)
         for (i, l) in liftsOn.enumerated() {
             if (paint.liftT.indices.contains(i) ? paint.liftT[i][0] : Int64.min) > now { continue }
-            for j in 0..<(l.count / 2 - 1) where !(l[j * 2].isNaN || l[j * 2 + 2].isNaN) {
-                stroke(c, CGPoint(x: ox + CGFloat(l[j * 2]) * k, y: oy + CGFloat(l[j * 2 + 1]) * k), CGPoint(x: ox + CGFloat(l[j * 2 + 2]) * k, y: oy + CGFloat(l[j * 2 + 3]) * k))
+            let f = liftFraction(i, now)
+            let n = l.count / 2 - 1
+            for j in 0..<max(n, 0) where !(l[j * 2].isNaN || l[j * 2 + 2].isNaN) {
+                let a = Double(j) / Double(n), b = Double(j + 1) / Double(n)
+                if a >= f { break }
+                let e = b <= f ? 1.0 : (f - a) / (b - a)
+                let ax = ox + CGFloat(l[j * 2]) * k, ay = oy + CGFloat(l[j * 2 + 1]) * k
+                let bx = ox + CGFloat(l[j * 2 + 2]) * k, by = oy + CGFloat(l[j * 2 + 3]) * k
+                stroke(c, CGPoint(x: ax, y: ay), CGPoint(x: ax + (bx - ax) * e, y: ay + (by - ay) * e))
             }
         }
         c.restoreGState()
@@ -140,7 +155,9 @@ struct ShareScene: @unchecked Sendable {
         c.saveGState(); dotted(c)
         for (i, l) in paint.lifts.enumerated() {
             if (paint.liftT.indices.contains(i) ? paint.liftT[i][0] : Int64.min) > now { continue }
-            stroke(c, CGPoint(x: x(l[0]), y: y(l[1])), CGPoint(x: x(l[2]), y: y(l[3])))
+            let f = CGFloat(liftFraction(i, now))
+            let ax = x(l[0]), ay = y(l[1]), bx = x(l[2]), by = y(l[3])
+            stroke(c, CGPoint(x: ax, y: ay), CGPoint(x: ax + (bx - ax) * f, y: ay + (by - ay) * f))
         }
         c.restoreGState()
         for pass in 0..<2 {

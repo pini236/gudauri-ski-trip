@@ -23,7 +23,7 @@ targets:
     platform: iOS
     sources:
       - path: Gudi
-        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts]
+        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts, Resources/GameThumbs]
       - path: Gudi/Resources/Data
         type: folder
         buildPhase: resources
@@ -32,6 +32,10 @@ targets:
         buildPhase: resources
       # the example day of My days (`tools/build-ios-data.py`)
       - path: Gudi/Resources/DayRec
+        type: folder
+        buildPhase: resources
+      # I-52: the three game thumbnails of the menu's games tile (copies of `site/games/thumbs`, as Android's assets)
+      - path: Gudi/Resources/GameThumbs
         type: folder
         buildPhase: resources
     # the capabilities registered on the App ID (docs/APPLE.md, step 5): Sign in with Apple, and links from the site
@@ -89,7 +93,7 @@ targets:
         # iPhone only (docs/APPLE.md, 5.6)
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
-        MARKETING_VERSION: "1.2.0"
+        MARKETING_VERSION: "1.2.1"
         SENTRY_DSN: "https://57bc9a0c0da6c7ce46ede7a5a65e5f67@o4512183732404224.ingest.de.sentry.io/4512530597609552"
         # never resets (R-8); CI passes the run number
         CURRENT_PROJECT_VERSION: "1"
@@ -155,7 +159,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp.live
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
-        MARKETING_VERSION: "1.2.0"
+        MARKETING_VERSION: "1.2.1"
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: false
         SKIP_INSTALL: true

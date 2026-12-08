@@ -27,18 +27,21 @@ struct ShellRunLayer: View {
                             onRideStart: { startFilm($0, key) }, onRideMove: { shell.film.moved($0) }, onRideEnd: { _ in endFilm(key) },
                             remote: shell.film, qaRideAt: shell.qaRide)
                     .onDisappear { endFilm(key) }
+                    .escapeAction { closeRun() }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if let st = shell.station, let lift = data.runs.lifts.first(where: { $0.name == st }) {
                 StationSheet(liftName: lift.name, height: data.top(of: lift).map { Int(data.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,
                              runs: data.fromStation(topOf: [lift.name]), onPick: pick, onClose: { shell.station = nil },
                              onMeet: { shell.station = nil; model.go(.meet(station: lift.id + "t")) })
+                    .escapeAction { shell.station = nil }
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             } else if shell.shelf || shell.flight.ms > 0 {
                 // A-121: the shelf's parts enter with the opening flight (`ShellFlight`), so the layer itself has no transition;
                 // after a close it stays until the flight is back (the clock reaches 0)
-                RunShelfView(data: data, onCenter: { stage?.pickKey($0.key) }, onPick: pick, onClose: { shell.shelf = false },
+                RunShelfView(data: data, snowCm: shelfSnow, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false },
                              flightMs: shell.flight.ms)
                     .allowsHitTesting(shell.shelf)
+                    .escapeAction { shell.shelf = false }
             }
         }
         .animation(.easeInOut(duration: 0.22), value: shell.run)
@@ -46,11 +49,24 @@ struct ShellRunLayer: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// I-22 (Android `shelfSnow`): the forecast's 24 h snow at each point's height, read at the run's top; nil without a usable forecast.
+    private var shelfSnow: ((String) -> Double?)? {
+        let pts = (weather?.usable?.points ?? []).compactMap { p in p.snow24.map { (Float(p.elevation), $0) } }
+        guard !pts.isEmpty else { return nil }
+        return { key in data.byKey[key].map { LensRules.snowAt(alt: Float($0.top), points: pts) } }
+    }
+
     /// A run chosen in the shelf, the card's neighbours or the station: the card shows it and the stage plays its moment.
     private func pick(_ key: String) {
         shell.shelf = false; shell.station = nil
         shell.run = key
-        stage?.pickKey(key)
+        if let live = stage as? LiveStageModel { if live.chosen != key { live.choose(key) } } else { stage?.pickKey(key) }
+    }
+
+    /// The shelf's middle card: the mountain shows the run without opening its card (on the live model `pickKey` would open the card
+    /// and close the shelf, so it frames and marks the run instead).
+    private func preview(_ key: String) {
+        if let live = stage as? LiveStageModel { live.choose(key) } else { stage?.pickKey(key) }
     }
 
     /// The film needs the live model: from the picture it comes up for the film and the picture is back after (Z05, Android's `temp = "ride"`).

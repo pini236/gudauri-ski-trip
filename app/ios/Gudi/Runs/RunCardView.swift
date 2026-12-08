@@ -56,8 +56,9 @@ struct RunCardView: View {
 
     private var next: String? { CardNav.neighbour(order, key: key, step: 1) }
     private var prev: String? { CardNav.neighbour(order, key: key, step: -1) }
-    /// The next run's card sits at the start side (right in Hebrew, left in English).
-    private var nextSign: CGFloat { dir == .rightToLeft ? 1 : -1 }
+    /// The next run's card sits at the end side (left in Hebrew, right in English), the way the dots run; the previous one at the start side.
+    /// Moving the stack toward the start side (finger toward `-nextSign`) brings the next card in.
+    private var nextSign: CGFloat { dir == .rightToLeft ? -1 : 1 }
     private var runVideos: [Video] { Video.of(videos, key: key) }
     /// The temperature at the run's top: given by the shell, or read from the forecast at the run's top height.
     private var topNow: Int? {
@@ -193,8 +194,8 @@ struct RunCardView: View {
                 case .horizontal:
                     // the card follows along x only; y stays where it was
                     var nv = v.translation.width - (v.translation.width > 0 ? slop : -slop)
-                    if nv * nextSign > 0 && next == nil { nv = 0 }
-                    if nv * nextSign < 0 && prev == nil { nv = 0 }
+                    if nv * nextSign < 0 && next == nil { nv = 0 }
+                    if nv * nextSign > 0 && prev == nil { nv = 0 }
                     dragX = nv
                 case .vertical:
                     // up has no room to go when full: it gives a little and stops
@@ -208,8 +209,8 @@ struct RunCardView: View {
                 switch axis {
                 case .horizontal:
                     let nv = dragX
-                    if nv * nextSign > limit, let n = next { settle(to: n, sign: nextSign) }
-                    else if nv * nextSign < -limit, let p = prev { settle(to: p, sign: -nextSign) }
+                    if nv * nextSign < -limit, let n = next { settle(to: n, sign: -nextSign) }
+                    else if nv * nextSign > limit, let p = prev { settle(to: p, sign: nextSign) }
                     else { withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { dragX = 0 } }
                 case .vertical:
                     let y = v.translation.height, vel = v.predictedEndTranslation.height - y

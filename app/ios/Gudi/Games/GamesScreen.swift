@@ -1,136 +1,210 @@
 import SwiftUI
 import UIKit
+import GudiDomain
 
-/// A game on the games page, as the site lists it (site/index.html, #gamesPage) and Android's GamesScreen.kt: its trail
-/// colour, dark words on the light colours, its place in the site's order (which sets how far its sign reaches), and
-/// the first one wider.
-struct GameCard: Identifiable {
-    let key: String
-    let order: Int
-    let color: Color
-    let ink: Bool
-    let name: String
-    var thumb: String
-    var id: String { key }
+/// The games page of the new design (UX pass part 6, boards GA1 and GA2; Android `redesign/LiveGames.kt`): the veiled
+/// mountain behind, the first card the game last played (or the merge game, to start), then the other four in a grid with
+/// my best. Only the entry and the list are new; the games and their end screens do not change. The choices are plain
+/// functions in `GamesRules` (as Android's), so a test can hold them.
+enum GamesRules {
+    static let all = ["merge", "descent", "school", "snowball", "fresh"]
+    /// With no history: the merge game first, then the order of the board.
+    static let first = "merge"
+    static let defaultRest = ["descent", "school", "snowball", "fresh"]
+    static let lastKey = "games_page.last_played"
 
-    /// The games the app has (13.6), in the site's order; round 20: their names and pictures, no tag or label.
-    static var all: [GameCard] { [
-        GameCard(key: "descent", order: 0, color: Color(rgb: 0x1F5FC4), ink: false, name: S.gamesDescentName, thumb: "descent"),
-        GameCard(key: "school", order: 1, color: Color(rgb: 0x198549), ink: false, name: S.gamesSchoolName, thumb: "school"),
-        GameCard(key: "fresh", order: 2, color: Color(rgb: 0x5B9BFF), ink: true, name: S.gamesFreshName, thumb: "fresh-snow"),
-        GameCard(key: "merge", order: 3, color: SignColors.gold, ink: true, name: S.gamesMergeName, thumb: "merge"),
-        GameCard(key: "snowball", order: 4, color: Color(rgb: 0x13233A), ink: false, name: S.gamesSnowballName, thumb: "snowball"),
-    ] }
+    /// The first game and the other four; `last` is the key played last (nil with no history).
+    static func order(last: String?) -> (first: String, rest: [String]) {
+        guard let last, all.contains(last) else { return (first, defaultRest) }
+        let rest = all.filter { $0 != last }.sorted { (defaultRest.firstIndex(of: $0) ?? 99) < (defaultRest.firstIndex(of: $1) ?? 99) }
+        return (last, rest)
+    }
+    /// Two columns up to text scale 1.3, then one.
+    static func columns(accessibilitySize: Bool) -> Int { accessibilitySize ? 1 : 2 }
 }
 
-/// How far each sign reaches from the post, by its place in the site's list (.games-list li:nth-child).
-private let reach: [CGFloat] = [0.97, 0.90, 0.84, 0.90, 0.80]
+/// Whether the game has any score or star on this phone, and my best as one line (the strings of Android's list).
+@MainActor
+private enum GamesInfo {
+    static func played(_ g: String) -> Bool {
+        switch g {
+        case "school": return (1...LESSONS.count).contains { Bests.lesson($0) > 0 }
+        case "snowball", "descent": return Bests.get(g) > 0 || (1...Rung.all.count).contains { Bests.level(g, $0) > 0 }
+        default: return Bests.get(g) > 0
+        }
+    }
+    static func name(_ g: String) -> String {
+        switch g {
+        case "merge": S.gamesMergeName
+        case "descent": S.gamesDescentName
+        case "school": S.gamesSchoolName
+        case "snowball": S.gamesSnowballName
+        default: S.gamesFreshName
+        }
+    }
+    static func tag(_ g: String) -> String {
+        switch g {
+        case "merge": S.gamesMergeTag
+        case "descent": S.gamesDescentTag
+        case "school": S.gamesSchoolTag
+        case "snowball": S.gamesSnowballTag
+        default: S.gamesFreshTag
+        }
+    }
+    static func thumb(_ g: String) -> String { g == "fresh" ? "fresh-snow" : g }
+    static func best(_ g: String) -> String {
+        if !played(g) { return S.appCabinNotPlayed }
+        switch g {
+        case "school":
+            let n = max(1, (1...LESSONS.count).filter { Bests.lesson($0) > 0 }.count)
+            return S.appCabinLesson(n: String(n), total: String(LESSONS.count))
+        case "snowball":
+            let n = max(1, (1...Rung.all.count).filter { Bests.level(g, $0) > 0 }.count)
+            return S.appCabinLevel(n: String(n), total: String(Rung.all.count))
+        default:
+            let s = Bests.get(g)
+            return s > 0 ? S.appCabinBest(score: String(s)) : S.gamesFreshMeta
+        }
+    }
+}
 
-/// The games page (13.6), the site's #games of round 8 (GP2, decision 20): every game a trail sign in its colour on
-/// one post, fresh snow on each, its picture with a play mark, and the sign leans a little under the finger.
 struct GamesScreen: View {
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dts
+    @State private var hero: CGImage?
+    @State private var last: String? = UserDefaults.standard.string(forKey: GamesRules.lastKey)
 
     var body: some View {
-        Screen(title: S.navGames) {
-            ScrollView {
-                // round 20: no opening line, only the signs and their pictures
-                GeometryReader { g in
-                    let w = g.size.width - 34
-                    VStack(alignment: .leading, spacing: 34) {
-                        ForEach(Array(GameCard.all.enumerated()), id: \.element.id) { i, card in
-                            GameSign(card: card, index: i, width: w * reach[min(card.order, reach.count - 1)]) { app.go(.game(card.key)) }
-                        }
+        let night = ski.colors.dark
+        let k = GudiColors(night: night)
+        let tile = night ? Color.white.opacity(0.07) : Color.white.opacity(0.74)
+        let (first, rest) = GamesRules.order(last: last)
+        let cols = GamesRules.columns(accessibilitySize: dts.isAccessibilitySize || dts >= .accessibility1)
+        let open = { (g: String) in
+            GameHaptics.tick(0.3)
+            UserDefaults.standard.set(g, forKey: GamesRules.lastKey)
+            last = g
+            app.go(.game(g))
+        }
+        ZStack {
+            (night ? Color(rgb: 0x0A1322) : Color(rgb: 0xE9EFF6)).ignoresSafeArea()
+            // the picture fills the screen but must not size the stack: as a sibling of the header it made the stack taller than the screen
+            // and pushed the header into the status bar (design review G1, I-42); in an overlay of a flexible clear view it only paints
+            if let hero { Color.clear.overlay { Image(decorative: hero, scale: 1).resizable().scaledToFill() }.clipped().ignoresSafeArea() }
+            k.veil.ignoresSafeArea()
+            VStack(spacing: 0) {
+                HStack(spacing: 12) {
+                    Button { GameHaptics.tick(0.2); dismiss() } label: {
+                        Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(k.ink)
+                            .frame(width: 44, height: 44).background(Circle().fill(k.surf))
                     }
-                    .padding(.leading, 34).padding(.top, 30)
-                    .background(alignment: .topLeading) {
-                        // the post at the start side, with a cap of snow (.games-list::before and ::after)
-                        ZStack(alignment: .top) {
-                            Rectangle().fill(ski.colors.ink).frame(width: 10).padding(.top, 6)
-                            RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.25)).frame(width: 20, height: 14).offset(y: 2)
-                            RoundedRectangle(cornerRadius: 8).fill(Color.white).frame(width: 20, height: 14)
-                        }
-                        .frame(width: 20).padding(.leading, 5)
-                    }
+                    .accessibilityLabel(S.appGBack)
+                    GudiText(S.appCabinTitle, 21, 700).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
+                    GudiText(S.appGamesOffline, 12, 400).foregroundStyle(k.ink2).padding(.horizontal, 12).frame(height: 36)
+                        .background(Capsule().fill(k.surf)).overlay(Capsule().stroke(k.line, lineWidth: 1))
                 }
-                .frame(height: Self.height)
-                .padding(.horizontal, 12).padding(.top, 6).padding(.bottom, 32)
+                .padding(.horizontal, 12).padding(.vertical, 8)
+                ScrollView {
+                    VStack(spacing: 10) {
+                        FirstCard(game: first, hasLast: last != nil, k: k, tile: tile) { open(first) }
+                        let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: cols)
+                        LazyVGrid(columns: grid, spacing: 10) {
+                            ForEach(rest, id: \.self) { g in GridCard(game: g, k: k, tile: tile) { open(g) } }
+                        }
+                    }
+                    .frame(maxWidth: 560)
+                    .padding(.horizontal, 16).padding(.bottom, 24)
+                    .frame(maxWidth: .infinity)
+                }
             }
         }
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+        .task(id: night) {
+            // the veiled mountain: the sunset picture by day, the night picture at night
+            hero = await Task.detached(priority: .userInitiated) {
+                StagePictures.url(night ? "hero-night.webp" : "hero-sunset.webp").flatMap(StagePictures.decode)
+            }.value
+        }
     }
-
-    /// The post's height: the signs, the gaps and the snow above and below.
-    private static var height: CGFloat { 122 + 4 * 96 + 4 * 34 + 60 }
 }
 
-private struct GameSign: View {
-    let card: GameCard
-    let index: Int
-    let width: CGFloat
+private struct FirstCard: View {
+    let game: String
+    let hasLast: Bool
+    let k: GudiColors
+    let tile: Color
     let action: () -> Void
-    @Environment(\.ski) private var ski
-    @Environment(\.layoutDirection) private var dir
 
     var body: some View {
-        let rtl = dir == .rightToLeft
-        let feature = card.order == 0
-        let shape = SignShape(arrow: 30, rtl: rtl)
+        let name = GamesInfo.name(game)
+        let best = hasLast ? GamesInfo.best(game) : GamesInfo.tag(game)
         Button(action: action) {
             HStack(spacing: 0) {
-                Thumb(name: card.thumb, width: feature ? 124 : 96)
-                // round 20: the name only, no line under it
-                Text(card.name)
-                    .font(ski.type.display(feature ? 29 : 25))
-                    .foregroundStyle(card.ink ? SignColors.ink : .white)
-                    .lineLimit(2).minimumScaleFactor(0.7)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.leading, 10).padding(.trailing, 32).padding(.top, 8)
+                Thumb(name: GamesInfo.thumb(game)).frame(width: 150).frame(maxHeight: .infinity).clipped().accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    GudiText(hasLast ? S.appGamesLast : S.appGamesStartHere, 12, 700).foregroundStyle(k.acc)
+                    GudiText(name, 18, 700).foregroundStyle(k.ink).lineLimit(2)
+                    GudiText(best, 12, 400).foregroundStyle(k.ink2).lineLimit(2)
+                    GudiText(hasLast ? S.appGamesContinue : S.appGamesPlay, 13, 700).foregroundStyle(k.onAcc)
+                        .padding(.horizontal, 14).frame(height: 32).background(Capsule().fill(k.acc)).padding(.top, 8)
+                }
+                .padding(14).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
             }
-            .frame(width: width, height: feature ? 122 : 96)
-            .background(card.color)
-            .clipShape(shape)
-            .contentShape(shape)
-            .shadow(color: Color(rgb: 0x13233A, opacity: 0.2), radius: 6, y: 2)
-            .snow(seed: index + 7, arrow: 30)
+            .frame(height: 140)
+            .background(RoundedRectangle(cornerRadius: 20).fill(tile))
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(k.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 20))
         }
-        .buttonStyle(SwingStyle(rtl: rtl))
-        .accessibilityLabel(card.name)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name). \(best)")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-/// The sign swings on the post a little under the finger (the site's :active), not with reduced motion.
-private struct SwingStyle: ButtonStyle {
-    let rtl: Bool
-    @Environment(\.accessibilityReduceMotion) private var still
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .rotationEffect(.degrees(configuration.isPressed && !still ? (rtl ? -0.6 : 0.6) : 0), anchor: rtl ? .trailing : .leading)
-            .animation(.spring(response: 0.25, dampingFraction: 0.45), value: configuration.isPressed)
+private struct GridCard: View {
+    let game: String
+    let k: GudiColors
+    let tile: Color
+    let action: () -> Void
+
+    var body: some View {
+        let name = GamesInfo.name(game)
+        let best = GamesInfo.best(game)
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                Thumb(name: GamesInfo.thumb(game)).frame(height: 118).frame(maxWidth: .infinity).clipped().accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    GudiText(name, 15, 700).foregroundStyle(k.ink).lineLimit(2)
+                    GudiText(best, 12, 400).foregroundStyle(k.ink2).lineLimit(2)
+                }
+                .padding(12).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+            }
+            .background(RoundedRectangle(cornerRadius: 20).fill(tile))
+            .clipShape(RoundedRectangle(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(k.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 20))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name). \(best)")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-/// The game's picture and a play mark pointing the way of reading (round 20: no label on it).
+/// The game's picture (Data/thumbs), without a mark on it.
 private struct Thumb: View {
     let name: String
-    let width: CGFloat
 
     var body: some View {
         ZStack {
-            Color(rgb: 0xD5DFE8)
-            if let img = Thumb.image(name) {
-                Image(uiImage: img).resizable().scaledToFill().frame(width: width).clipped()
-            }
-            ZStack {
-                Circle().fill(Color(rgb: 0x13233A, opacity: 0.82))
-                Image(systemName: "play.fill").font(.system(size: 11, weight: .bold)).foregroundStyle(.white).offset(x: 1).accessibilityHidden(true)
-            }
-            .frame(width: 28, height: 28)
+            Color.black.opacity(0.13)
+            if let img = Thumb.image(name) { Image(uiImage: img).resizable().scaledToFill() }
         }
-        .frame(width: width)
-        .frame(maxHeight: .infinity)
-        .overlay(alignment: .trailing) { Rectangle().fill(Color.white.opacity(0.55)).frame(width: 4) }
-        .clipped()
     }
 
     @MainActor private static var cache: [String: UIImage] = [:]

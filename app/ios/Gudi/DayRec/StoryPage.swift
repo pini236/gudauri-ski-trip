@@ -200,10 +200,10 @@ struct StoryPage: View {
                     }
                     pictureSection
                 }
-                .padding(.horizontal, 14).padding(.top, 72).padding(.bottom, 28).frame(maxWidth: 520)
+                .padding(.horizontal, 14).padding(.top, 8).padding(.bottom, 28).frame(maxWidth: 520)
             }
-            topPill
         }
+        .dayBar(title: S.appDayStoryTitle + " \u{B7} " + dateText, sample: sample)
         .overlay {
             if let s = playStart {
                 StoryPlayer(deck: playSingle.map { [$0] } ?? sp.cards, start: s, story: story, texts: t.mapValues { ($0.title, $0.lines) }, window: window,
@@ -217,23 +217,6 @@ struct StoryPage: View {
             let n = min(3, sp.cards.filter { story.items[$0].key != "tomorrow" && story.items[$0].key != "trip" }.count)
             Telemetry.shared.event("story_view", ["moments": n, "surface": "end_of_day"])
         }
-    }
-
-    private var topPill: some View {
-        let c = ski.colors
-        return HStack(spacing: 0) {
-            Button(action: onBack) {
-                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(c.ink).frame(width: 48, height: 48)
-            }.accessibilityLabel(S.appGBack)
-            GudiText(S.appDayStoryTitle + " \u{B7} " + dateText, 15, 700).foregroundStyle(c.ink).lineLimit(2)
-            Spacer(minLength: 8)
-            if sample {
-                GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(Color(rgb: 0xA98BEE, opacity: 0.2), in: RoundedRectangle(cornerRadius: 10)).padding(.trailing, 14)
-            }
-        }
-        .frame(minHeight: 48).background(c.paper.opacity(0.96), in: Capsule()).overlay(Capsule().stroke(c.rule, lineWidth: 1))
-        .padding(8)
     }
 
     private var dateText: String {

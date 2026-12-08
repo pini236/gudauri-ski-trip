@@ -1,5 +1,7 @@
 # `אליאס` and the evening hub: builder handoff (3.12.2026)
 
+> **Superseded in part by decision 98 (Pini, 8.12.2026): the evening hub is not built; Yaniv and אליאס are two ordinary games in the existing games list. The trip board and the losers' card are parked.** Everything else in this document stands.
+
 **Not to be built before:** Pini's approval of the canvas (the look, the clock, the stations); the legal check of the store name and that no pack word is a brand; a native read of the word packs; the architect's review (rule 11: a capability on three platforms, new shared data files, a new storage area on the phone). Design: `DESIGN.md` here; the look: `design/games-explain/DESIGN-LANGUAGE.md` and the family's `design/games-yaniv/DESIGN-LANGUAGE.md`. The reference for look, motion, sound and timing is the prototype (https://claude.ai/artifact/Nw1oE13dV4Uc1Em4ArcNCy, source `design/games-explain/prototype/src/`); where this text and the prototype differ, section 6 says which one is right.
 
 ## 1. What each platform builds (no shared code)

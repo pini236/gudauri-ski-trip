@@ -1,5 +1,7 @@
 # `אליאס` (the explaining game) and the evening hub: the design (3.12.2026)
 
+> **Superseded in part by decision 98 (Pini, 8.12.2026): the evening hub is not built; Yaniv and אליאס are two ordinary games in the existing games list. The trip board and the losers' card are parked.** Everything else in this document stands.
+
 Design only (decisions 94 and 95). Nothing under `site/`, `app/` or `server/` changed. Waiting for Pini.
 Brief: `docs/handoff/2026-12-03-games-evening-design/COMMON.md` and `EXPLAIN.md`. Builder notes: `HANDOFF.md` here.
 

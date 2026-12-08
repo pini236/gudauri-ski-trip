@@ -182,6 +182,7 @@ private struct MapContent: View {
         .toolbarBackground(ski.colors.snow.opacity(0.9), for: .navigationBar)
         .sheet(item: panel) { p in
             sheet(p)
+                .escapeAction { panel.wrappedValue = nil }
                 .environment(\.ski, ski)
                 .presentationDetents(p == .run ? [.height(250), .medium, .large] : [.medium, .large], selection: $detent)
                 .presentationBackgroundInteraction(p == .ask ? .disabled : .enabled(upThrough: .medium))

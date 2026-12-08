@@ -94,6 +94,8 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
     /// record. This is the safety net; the gate is the plist check.
     static var canRecordInBackground: Bool { BackgroundMode.declaresLocation(Bundle.main.infoDictionary) }
 
+    var isCut: Bool { if case .interrupted = state { return true }; return false }
+
     var recording: Bool { if case .recording = state { return true }; return false }
 
     /// "Starting the day": asks first when it must; the answer comes back to the delegate.
@@ -106,6 +108,12 @@ final class DayRecorder: NSObject, CLLocationManagerDelegate {
         default: precise()
         }
     }
+
+    /// The explaining sheet was dismissed without going on: back to idle, nothing is asked or recorded.
+    func cancelAsk() { if state == .asking { state = .idle } }
+
+    /// Closes the explaining or blocked sheet without recording.
+    func dismissState() { if !recording { state = .idle } }
 
     /// After the explaining sheet: the system's question.
     func ask() { pendingStart = true; lm.requestWhenInUseAuthorization() }

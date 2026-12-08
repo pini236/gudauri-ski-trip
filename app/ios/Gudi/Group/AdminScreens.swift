@@ -70,6 +70,7 @@ struct GroupDates: View {
                 if p.id == "from" { from = d; if let t = to, let d, t < d { to = nil } } else { to = d }
                 pick = nil
             }
+            .escapeAction { pick = nil }
             .environment(\.ski, ski)
             .presentationDetents([.medium, .large])
         }

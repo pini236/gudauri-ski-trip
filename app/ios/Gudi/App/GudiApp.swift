@@ -32,8 +32,8 @@ struct GudiApp: App {
                     // app_open's source: a link the app or the site shared (utm_medium=share), or any other link
                     Telemetry.shared.opened(by: Measure.source(of: url))
                     if MeetLink.parse(url: url.absoluteString)?.station != nil { Telemetry.shared.event("meet_link_open") }
-                    // an invitation (/j/<token>, /join/<code>, #join/<code>) opens the group's door; anything else the map or meeting point
-                    if let r = GroupService.route(for: url) { model.path = [r] } else { model.open(url) }
+                    // an invitation (/j/<token>, /join/<code>, #join/<code>) opens the shell's invitation sheet; anything else the map or meeting point
+                    if let code = GroupService.inviteCode(for: url) { model.path = []; model.pendingInvite = code } else { model.open(url) }
                 }
         }
             .onChange(of: phase) { _, p in
@@ -89,7 +89,6 @@ struct RootView: View {
                         case .games: GamesScreen().fixedType()
                         case .game(let id): GameScreen(id: id).fixedType()
                         case .group: GroupScreen()
-                        case .about: aboutScreen(mode, lang)
                         case .trip: TripFormScreen(live: true)
                         case .skipass: SkipassScreen(prices: model.prices, tripDays: model.skiDays, today: model.seasonToday(date))
                         case .record, .days, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: dayRecScreen(r)
@@ -133,12 +132,6 @@ struct RootView: View {
         #else
         return nil
         #endif
-    }
-
-    private func aboutScreen(_ mode: DayNight.Mode, _ lang: Lang) -> some View {
-        AboutScreen(mode: mode, onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
-                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() },
-                    onHintsAgain: { model.path = []; ShellState.clearHints() })
     }
 
     private func setLang(_ l: Lang?, _ previous: Lang) {

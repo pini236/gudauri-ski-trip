@@ -9,7 +9,6 @@ enum Route: Hashable {
     case games
     case game(String)
     case group
-    case about
     case trip
     /// The ski-pass prices (round 40): what the trip's ski days cost on a pass.
     case skipass
@@ -39,7 +38,6 @@ enum Route: Hashable {
         case "games": self = .games
         case "game": guard let arg else { return nil }; self = .game(arg)
         case "group": self = .group
-        case "about": self = .about
         case "trip": self = .trip
         case "skipass": self = .skipass
         case "record": self = .record
@@ -84,6 +82,8 @@ final class AppModel {
     var statusLoaded = false
     /// False while the app is in the background: the polling and the clock tick then wait (battery, ski day with the screen off).
     var isActive = true
+    /// An invite link's code or token that arrived (onOpenURL); the shell opens its invitation sheet and clears it.
+    var pendingInvite: String?
     /// The lift the trail map should frame and open when it next opens ("see on the trail map" from the meeting point);
     /// the map clears it once read.
     var mapLift: String?
