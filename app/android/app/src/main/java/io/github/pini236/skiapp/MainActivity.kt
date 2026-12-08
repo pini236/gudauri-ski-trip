@@ -882,8 +882,10 @@ class MainActivity : ComponentActivity() {
         // the whole app goes dark at night, as the site does; the spike's map and game keep their day colours
         // the game keeps its day colours; the map follows the day and night switch, as on the site (A-11)
         val spike = top is Route.Game
-        // the merging game is a blue evening whatever the hour, and the snowball fight and the descent a blue sky: light icons over them
-        val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent")
+        // the merging game is a blue evening whatever the hour, and the snowball fight and the descent a blue sky; Yaniv and the explaining
+        // game sit on their dark printed cloth (review C1): light icons over all of them
+        val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent") ||
+            top == Route.Game("yaniv") || top == Route.Game("explain")
         val view = LocalView.current
         SideEffect { WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !evening && (spike || !frame.dark) }
         SkiTheme(dark = frame.dark) {
