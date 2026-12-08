@@ -1,0 +1,18 @@
+# iPhone games: wiring the finished logic to the screens (manager, 8.12.2026)
+
+Pini (8.12.2026): "open a Sonnet session for the wiring on the iPhone." Sonnet, medium effort, no agents, branch `claude/games-wiring-ios` from `main` (P2-I's partial work is already merged there). English everywhere; replies to Pini (if he writes to you) in plain Hebrew.
+
+## What exists (P2-I, merged) and is not used by any screen yet
+`GamesStatus` (the tile status rule) and `ClothRise` (math only) in `Packages/GudiCore/Sources/GudiDomain/Games/`, `GameRecords` (counters, UserDefaults, never sent, cleared by `Bests.reset` together with both saved games), `ExplainGame` is Codable, the keys `app.games_midgame`, `app.games_yaniv_won`, `app.games_yaniv_played`, `app.games_alias_words`, `app.games_fresh_meta` (generated accessors: `appGamesYanivWon(wins:games:)`, `appGamesYanivPlayed(games:)`, `appGamesAliasWords(words:)`). The Android side is the reference: `redesign/GamesStatus.kt`, `LiveGames.kt`, `game/GamesMemory.kt`, the result hooks in the Yaniv and אליאס screens and the saved game in `ExplainScreen` (`store.saveGame`).
+
+## Scope (in this order, push after each)
+1. **The games page** (`Games/GamesScreen.swift`): the tiles read their status line from `GamesStatus` (priority: a saved game in progress, then the result line, then `לא שוחק`), the `חדש` stamp ends at the game's first `game_start`. Remove the interim keys `app.games_mid` and `app.games_played` and their uses. Test every case of `tools/fixtures/games-status.json` through the real code path (it exists in `GamesStatusTests`; add a test only where the screen glue adds logic).
+2. **Recording results** at the end of a finished game: Yaniv `played` +1 and, against the phone, `phonePlayed` +1 and `phoneWins` +1 only when the Yaniv engine's own `winner` is the human seat (a left game counts nowhere); אליאס `played` +1 per finished game and `lastRoundWords` per finished timed round, with the same rule as Android (read `ExplainScreen.kt` on `main` and match it exactly). Keep the hooks small (one call at the end of the game in the model) because the Yaniv and אליאס screens will be redrawn later by the design session; the hooks must survive that.
+3. **A saved game for אליאס** on the same storage rule as Android (`ExplainGame` is already Codable): save when the player leaves mid-game, resume, discard.
+4. **The front screens** for Yaniv and אליאס when a saved game exists: `ממשיכים` and `משחק חדש` side by side (E3, board `E3` in `design/games-page/project/`); `משחק חדש` asks nothing and discards the saved game. Yaniv has `ממשיכים` today; add `משחק חדש` and the same for אליאס.
+
+## Not in scope
+The cloth-rise view, the tile pictures redraw (`GameArt`), the look of the Yaniv and אליאס screens, rules, names, sounds, number wheels, measurement events, the site. Architect points (docs/ARCHITECTURE.md, 8.12.2026): counters only, never sent or in Sentry or `submit_score`, deleted with the app and with any in-app reset of game data.
+
+## Checks and report
+`swift test --package-path app/ios/Packages/GudiCore` (Swift for Linux is under `/opt/swift/.../usr/bin`), `python3 i18n/check.py`, `python3 tools/check-site-i18n.py`; the `iOS` run on the branch, then `ios.yml` once with `shots=games-review` and look only at the games page shot. Update `docs/PARITY.md` sections 27 to 29 in the same commit and add one STATUS log line (at most three lines). Merge `origin/main` before every push; `strings.json` conflicts are merged key by key and checked for duplicate keys. Nothing goes to Apple. Report to the manager (`session_01SJ69hvPgsv988fpVSzFq8z`) at the end, at most 8 lines: branch, head SHA, run ids, what was not tried on a device.
