@@ -19,3 +19,4 @@ One row per fix Pini sends. States: NEW, IN-BRANCH (with SHA), DESIGN (sent to t
 | G-13 | both | Yaniv card fronts | King, queen and jack must show drawn figures with a small letter in the corners, like real cards. | design | APPROVED, session 3 builds |
 | G-14 | both | Yaniv joker | The joker does not read as a joker; replace it. | design | APPROVED, session 3 builds |
 | G-15 | both | Yaniv card corners | Corner number or letter is pushed against the card frame; not enough spacing (repeat complaint). | design | DESIGN-ROUTED (session 3) |
+| G-16 | both | Games page, wide Yaniv tile | In the continue state (build 0.1.1278) a grey full-height band sits at the seam between the picture and the empty side; caption and title sit on it; looks dirty. | design | DESIGN-ROUTED (session 3) |
