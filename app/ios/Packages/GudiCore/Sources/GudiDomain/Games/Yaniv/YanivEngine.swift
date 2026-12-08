@@ -120,7 +120,7 @@ public enum Yaniv {
         }
         return res
     }
-    private static func contains(_ big: [Card], _ small: [Card]) -> Bool { small.allSatisfy { big.contains($0) } }
+    fileprivate static func contains(_ big: [Card], _ small: [Card]) -> Bool { small.allSatisfy { big.contains($0) } }
     /// The legal throws that contain every card of `sel` (which may itself not be a throw yet).
     public static func throwsWith(_ hand: [Card], _ sel: [Card], _ opts: Options = Options()) -> [Group] {
         legalThrows(hand, opts).filter { contains($0.cards, sel) }
@@ -305,7 +305,6 @@ public enum Yaniv {
         return total
     }
 
-    fileprivate static func contains(_ big: [Card], _ small: [Card]) -> Bool { small.allSatisfy { big.contains($0) } }
 }
 
 extension Yaniv.Game {
