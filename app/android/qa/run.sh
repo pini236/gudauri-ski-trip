@@ -423,8 +423,13 @@ gamesreview() {
   qa "--es qa.yaniv frame"; sleep 4; shot gr-yaniv-frame
   # the reveal (G-19): the same table, my hand made lowest and called on my first turn; no card of the table may show through the rows
   adb shell input keyevent KEYCODE_BACK; sleep 1
-  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv reveal"; sleep 9; shot gr-yaniv-reveal; sleep 6; shot gr-yaniv-reveal-end
-  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 0.15; shot gr-yaniv-reveal-out; sleep 2; shot gr-yaniv-after-reveal; fi
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv reveal"; sleep 9; shot gr-yaniv-reveal; sleep 9; shot gr-yaniv-reveal-end
+  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 0.15; shot gr-yaniv-reveal-out; sleep 2; shot gr-yaniv-after-reveal
+  else note "G-19: no next-round button after the reveal (shot gr-yaniv-reveal-end)"; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  # Assaf (G-19): the first bot calls holding 7 and I catch it with 6; its row turns red and takes the +30
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv assaf"; sleep 5; shot gr-yaniv-assaf; sleep 4; shot gr-yaniv-assaf-stamp; sleep 5; shot gr-yaniv-assaf-end
+  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 2; shot gr-yaniv-assaf-after; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
   if tapText "מתחילים"; then

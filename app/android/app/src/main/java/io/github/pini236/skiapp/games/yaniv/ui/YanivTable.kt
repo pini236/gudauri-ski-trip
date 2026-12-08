@@ -436,10 +436,13 @@ fun YanivTable(
         var held by remember { mutableStateOf<Reveal?>(null) }
         LaunchedEffect(r) { if (r != null) held = r }
         held?.let { h -> RevealLayer(h, names, rvShown, rvCards, rvStamp, rvDone, over, changes.toList(), fonts, calm, live = r != null, onGone = { if (rv == null) held = null }) { if (over) { sheet = "end" } else nextRound() } }
-        // test hook (debug builds only, qa.yaniv reveal): on my first turn to throw my hand becomes the lowest cards and I call
-        LaunchedEffect(g.turn, g.phase, YanivQa.callNow) {
+        // test hook (debug builds only, qa.yaniv reveal): on my first turn to throw my hand becomes the lowest cards and I call.
+        // Not keyed on callNow: clearing it would restart (cancel) this very effect inside its wait, and the call never came.
+        LaunchedEffect(g.turn, g.phase) {
             if (!YanivQa.callNow || g.turn != 0 || g.phase != Phase.THROW) return@LaunchedEffect
-            YanivQa.callNow = false; delay(900)
+            delay(dealMs + 900L)   // after the deal has landed
+            if (!YanivQa.callNow || g.turn != 0 || g.phase != Phase.THROW) return@LaunchedEffect
+            YanivQa.callNow = false
             val mine = g.players[0].hand
             // swap my highest card for the lowest one in the deck or a bot's hand, until the hand may call
             val low = ALL_CARDS.sortedBy { Yaniv.value(it) }
