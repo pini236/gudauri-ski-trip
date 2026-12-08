@@ -2,8 +2,7 @@ import SwiftUI
 import GudiDomain
 
 /// Yaniv with Assaf on the phone (the iPhone's games folder, branch `claude/yaniv-ios`). The cloth, the cards, the stamps and the
-/// number wheels of `design/games-yaniv/`; the rules are the engine checked by the shared fixtures. A plain entry for now: the
-/// games page, the mode switch on its front and the last tile are the games-page session's.
+/// number wheels of `design/games-yaniv/`; the rules are the engine checked by the shared fixtures. The front screen is this setup (mode switch, names, rules, one primary button).
 struct YanivScreen: View {
     @State private var m = YanivModel()
     @Environment(\.accessibilityReduceMotion) private var still
@@ -44,7 +43,7 @@ private struct YanivSetupView: View {
                 }
                 Text(S.yanivName).font(YanivStyle.shout(64, lang)).foregroundStyle(YanivStyle.cream).rotationEffect(.degrees(-3))
                 if m.hasSaved {
-                    bigButton(S.yanivResume, fill: YanivStyle.amber, text: YanivStyle.ink) { m.resume() }
+                    bigButton(S.appGamesContinue, fill: YanivStyle.amber, text: YanivStyle.ink) { m.resume() }
                 }
                 HStack(spacing: 0) { modeButton(.bots, S.yanivModePhone); modeButton(.cards, S.yanivModeReal) }
                     .background(Capsule().fill(YanivStyle.night.opacity(0.5)))
@@ -72,7 +71,7 @@ private struct YanivSetupView: View {
                         chip(S.yanivHand(n: "7"), on: m.setup.handSize == 7) { m.setup.handSize = 7; m.saveSetup() }
                     }
                 }
-                bigButton(S.yanivUDeal, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
+                bigButton(m.hasSaved ? S.yanivUNewgame : S.yanivUDeal, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
             }
             .frame(maxWidth: 480).padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: .infinity)
         }

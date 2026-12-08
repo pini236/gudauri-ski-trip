@@ -17,9 +17,9 @@ struct GameScreen: View {
         // the descent and the snowball fight: Games/Descent and Games/Snowball
         case "descent": DescentScreen(qa: qa)
         case "snowball": SnowballScreen(qa: qa)
-        // the explaining game, in Hebrew only (the words and rules are Hebrew); with no games page tile yet it opens by `game:explain`
+        // the explaining game, in Hebrew only (the words and rules are Hebrew); the games page tile `alias` opens it
         case "explain": if ExplainStore.available(Strings.shared.lang) { ExplainScreen(qa: qa) } else { Soon(title: S.navGames) }
-        // Yaniv with Assaf (Games/Yaniv); a plain entry for now, the games page is another session's
+        // Yaniv with Assaf (Games/Yaniv)
         case "yaniv": YanivScreen()
         default: Soon(title: S.navGames)
         }

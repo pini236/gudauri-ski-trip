@@ -320,6 +320,11 @@ final class YanivModel {
         guard let url = Self.file else { throw CocoaError(.fileNoSuchFile) }
         return try JSONDecoder().decode(Saved.self, from: Data(contentsOf: url))
     }
+    /// Whether a game is waiting to be continued (the games page shows "game in progress" on the tile).
+    static func hasSavedGame() -> Bool {
+        guard let url = file, let d = try? Data(contentsOf: url) else { return false }
+        return (try? JSONDecoder().decode(Saved.self, from: d)) != nil
+    }
     private func clearSaved() { if let url = Self.file { try? FileManager.default.removeItem(at: url) }; hasSaved = false }
 
     func resume() {
