@@ -54,8 +54,21 @@ private val EIn = CubicBezierEasing(.6f, 0f, .9f, .4f)
  * cream frame; as the wheels ride, each row shows what it got. [shown] rows are out, [cards] cards of the last one; [changes] per seat.
  */
 @Composable
-internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, cards: Int, stamp: Int, done: Boolean, over: Boolean, changes: List<String?>,
-                         fonts: YFonts, calm: Boolean, onNext: () -> Unit) {
+internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: Int, stamp0: Int, done0: Boolean, over: Boolean, changes0: List<String?>,
+                         fonts: YFonts, calm: Boolean, live: Boolean = true, onGone: () -> Unit = {}, onNext: () -> Unit) {
+    // what the rows showed when the player tapped on: kept while the panel fades out, so nothing jumps before it is gone
+    val snap = remember { arrayOfNulls<Any>(5) }
+    if (live) { snap[0] = shown0; snap[1] = cards0; snap[2] = stamp0; snap[3] = done0; snap[4] = changes0 }
+    val shown = snap[0] as? Int ?: shown0; val cards = snap[1] as? Int ?: cards0; val stamp = snap[2] as? Int ?: stamp0
+    val done = snap[3] as? Boolean ?: done0
+    @Suppress("UNCHECKED_CAST") val changes = snap[4] as? List<String?> ?: changes0
+    // the panel: opaque, the table's own cloth darkened (the same colour the old 80 percent scrim gave), so no card of the table, the
+    // piles or my dimmed hand shows through; it fades in over the table (320 ms, as the lamp closes) and out when the next round deals
+    val fade = remember { Animatable(0f) }
+    LaunchedEffect(live) {
+        if (live) fade.animateTo(1f, tween(if (calm) 200 else 320, easing = EOut))
+        else { fade.animateTo(0f, tween(if (calm) 160 else 260)); onGone() }
+    }
     val callerSum = r.sums[r.caller] ?: 0
     val catcher = r.catchers.firstOrNull()
     // the stamps: the call pops in and settles; Assaf falls from above at 2.5 times its size and the screen shakes once
@@ -69,7 +82,7 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, cards: Int,
             shake.snapTo(1f); shake.animateTo(0f, tween(340))
         }
     }
-    Box(Modifier.fillMaxSize().background(Y.night.copy(alpha = .8f)).pointerInput(Unit) { detectTapGestures { } }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }.background(RevealPanel).pointerInput(live) { if (live) detectTapGestures { } }
         .graphicsLayer { val k = shake.value; translationX = if (k > 0f) (11f * density * k * kotlin.math.sin(k * 40f)) else 0f }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 96.dp, start = 14.dp, end = 14.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.height(150.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -99,11 +112,13 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, cards: Int,
                     val above = !isCaller && open == hand.size && sum > callerSum
                     val sumCol = when { caught -> Y.red; isCaller || catches -> Y.amber; else -> Y.cream }
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = if (above) .5f else 1f }.clip(RoundedCornerShape(12.dp))
-                            .background(if (caught) Y.red.copy(alpha = .18f) else Y.cream.copy(alpha = .07f))
+                        // a solid row: never see-through; a hand above the call dims its name and sum, never its cards
+                        val dim = if (above) .5f else 1f
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                            .background(if (caught) RevealRowCaught else RevealRow)
                             .border(if (caught || catches) 2.dp else 0.dp, if (caught) Y.red else if (catches) Y.cream else Color.Transparent, RoundedCornerShape(12.dp))
                             .padding(horizontal = 8.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.width(70.dp)) {
+                            Column(Modifier.width(70.dp).graphicsLayer { alpha = dim }) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     SeatShape(seat, 14.dp)
                                     Text(names[seat], Modifier.padding(start = 5.dp), fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -114,7 +129,7 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, cards: Int,
                             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 hand.take(open).forEach { c -> androidx.compose.runtime.key(c) { TurnUp(c, fonts, calm) } }
                             }
-                            Text("$sum", Modifier.padding(horizontal = 6.dp), fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = sumCol)
+                            Text("$sum", Modifier.padding(horizontal = 6.dp).graphicsLayer { alpha = dim }, fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = sumCol)
                             val ch = changes.getOrNull(seat)
                             Box(Modifier.width(52.dp), contentAlignment = Alignment.CenterEnd) {
                                 if (ch != null) Text(ch, Modifier.clip(RoundedCornerShape(8.dp)).background(if (caught) Y.red else if (ch.startsWith("0")) Y.amber else Y.cream)
@@ -125,10 +140,16 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, cards: Int,
                     }
                 }
             }
-            if (done) BtnC(if (over) stringResource(R.string.yaniv_u_cont) else stringResource(R.string.yaniv_u_next), fonts.body, Modifier.padding(top = 10.dp)) { onNext() }
+            if (done) BtnC(if (over) stringResource(R.string.yaniv_u_cont) else stringResource(R.string.yaniv_u_next), fonts.body, Modifier.padding(top = 10.dp)) { if (live) onNext() }
         }
     }
 }
+
+// the reveal's colours, opaque: the panel is the cloth under the old 80 percent night scrim, a row is that panel with the old 7 percent
+// cream (the caught row: 18 percent red), so the look is the approved one and nothing behind can show through
+internal val RevealPanel = Color(0xFF090F29)
+internal val RevealRow = Color(0xFF1A1F35)
+internal val RevealRowCaught = Color(0xFF30192A)
 
 /** A seat's mark and name on a small plate under a stamp: who called, who caught. */
 @Composable
