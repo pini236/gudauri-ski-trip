@@ -29084,31 +29084,31 @@
    "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   },
   "explain.team_orange": {
-   "he": "הכתומים",
-   "en": "הכתומים",
-   "ru": "הכתומים",
-   "ka": "הכתומים",
+   "he": "כתומים",
+   "en": "Orange",
+   "ru": "Orange",
+   "ka": "Orange",
    "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   },
   "explain.team_blue": {
-   "he": "הכחולים",
-   "en": "הכחולים",
-   "ru": "הכחולים",
-   "ka": "הכחולים",
+   "he": "כחולים",
+   "en": "Blue",
+   "ru": "Blue",
+   "ka": "Blue",
    "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   },
   "explain.team_green": {
-   "he": "הירוקים",
-   "en": "הירוקים",
-   "ru": "הירוקים",
-   "ka": "הירוקים",
+   "he": "ירוקים",
+   "en": "Green",
+   "ru": "Green",
+   "ka": "Green",
    "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   },
   "explain.team_violet": {
-   "he": "הסגולים",
-   "en": "הסגולים",
-   "ru": "הסגולים",
-   "ka": "הסגולים",
+   "he": "סגולים",
+   "en": "Violet",
+   "ru": "Violet",
+   "ka": "Violet",
    "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   },
   "explain.target": {
