@@ -40,7 +40,10 @@ final class YanivModel {
     var botSeat: Int?                               // the bot that is thinking
     // the reveal, card by card (MOTION.md; Android `RevealLayer`): rows shown, cards of the last row, stamps (1 the call, 2 Assaf),
     // and the six ticks of Assaf's +30 on the caller's sum. Everything shown at once in calm, Reduce Motion and the screenshots.
-    var revShown = Int.max, revCards = Int.max, revStamp = 2, revTicks = 6
+    var revShown = Int.max
+    var revCards = Int.max
+    var revStamp = 2
+    var revTicks = 6
     @ObservationIgnored var still = false
     /// Screenshots only (`YanivQA.swift`): a frozen clock for the wheels, and a flag that keeps sound and saving off.
     @ObservationIgnored var qaNow: Date?

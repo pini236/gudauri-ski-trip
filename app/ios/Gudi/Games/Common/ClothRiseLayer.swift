@@ -56,7 +56,7 @@ private struct ClothCut: ViewModifier, Animatable {
     let to: ClothRise.Box
     let calm: Bool
     let art: GameArt.Kind
-    var animatableData: Double { get { t } set { t = newValue } }
+    nonisolated var animatableData: Double { get { t } set { t = newValue } }
 
     func body(content: Content) -> some View {
         if calm {
