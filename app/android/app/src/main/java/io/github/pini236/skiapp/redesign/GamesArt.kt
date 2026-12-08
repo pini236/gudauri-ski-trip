@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -32,7 +33,7 @@ import io.github.pini236.skiapp.R
 
 /**
  * The two new tile pictures, drawn in code (0 bytes of image): ArtYaniv and ArtAliasA of design/games-page/project, a 140 x 100 box
- * cropped to fill. אליאס is our own red drawing only; the real box picture never enters the app (architect condition 9).
+ * cropped to fill and clipped to the box (the crop and the vignette reach past it; G-16). אליאס is our own red drawing only; the real box picture never enters the app (architect condition 9).
  */
 private val Cream = Color(0xFFF7EFD9); private val Ink = Color(0xFF1A1B25); private val Paper = Color(0xFFFBF5E6); private val SnowC = Color(0xFFF7FAFD)
 
@@ -71,7 +72,7 @@ private fun DrawScope.rr(x: Float, y: Float, w: Float, h: Float, r: Float, c: Co
 @Composable
 internal fun ArtYaniv(modifier: Modifier) {
     val ld = androidx.compose.ui.platform.LocalLayoutDirection.current; val fonts = rememberYFonts(); val tm = rememberTextMeasurer(); val name = stringResource(R.string.yaniv_name)
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         drawRect(Color(0xFF1A2A6C))
         viewBox {
             flowers(Cream)
@@ -120,7 +121,7 @@ internal fun ArtYaniv(modifier: Modifier) {
 @Composable
 internal fun ArtAlias(modifier: Modifier) {
     val tm = rememberTextMeasurer(); val fonts = rememberYFonts(); val name = stringResource(R.string.game_explain_name)
-    Canvas(modifier) {
+    Canvas(modifier.clipToBounds()) {
         drawRect(Color(0xFFC93A2A))
         viewBox {
             flowers(Color(0xFFFFE9DC))

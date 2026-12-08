@@ -61,6 +61,15 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
         setup = st; session = s; resumed = false; keep = false; screen = "table"
     }
 
+    // the table centre's fixed tables (debug builds only, qa.yaniv thrown / frame; YanivQaTable)
+    LaunchedEffect(YanivQa.ask) {
+        val ask = YanivQa.ask ?: return@LaunchedEffect
+        val t = YanivQaTable.of(ask) ?: return@LaunchedEffect
+        YanivQa.ask = null
+        if (ask == "frame") store.shown = false
+        setup = t.first; session = t.second; resumed = false; keep = false; screen = "table"
+    }
+
     when (screen) {
         "setup" -> YanivSetup(store, fonts, savedBots, savedReal, { enter.value },
             onDeal = { st ->
@@ -76,7 +85,7 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
             // a new game asks nothing: the kept game of this mode is dropped and the setup shows
             onNew = { mode -> store.clearGame(mode); haptics.tick(.3f); rev.intValue++ },
             onBack = onBack)
-        "table" -> { val s = session; val st = setup; if (s != null && st != null) YanivTable(s, resolvedNames(st.names, st.nameSet, st.seats), store, fonts, haptics, sounds, resumed, onNewGame = { toSetup() }, onExit = onBack, keep = keep) }
+        "table" -> { val s = session; val st = setup; if (s != null && st != null) androidx.compose.runtime.key(s) { YanivTable(s, resolvedNames(st.names, st.nameSet, st.seats), store, fonts, haptics, sounds, resumed, onNewGame = { toSetup() }, onExit = onBack, keep = keep) } }
         "board" -> { val b = board; val st = setup; if (b != null && st != null) YanivBoard(b, resolvedNames(st.names, st.nameSet, st.seats, real = true), store, fonts, haptics, sounds, onNewGame = { toSetup() }, onExit = onBack) }
     }
 }
