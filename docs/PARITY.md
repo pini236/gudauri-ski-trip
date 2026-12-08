@@ -690,7 +690,7 @@ Gap owners are left open until builders are assigned. Server is not needed in st
 
 ## 29. The explaining game (אליאס, decisions 98 to 104; builder branches `claude/explain-android`, `claude/explain-ios`)
 
-Fixtures: `tools/fixtures/explain-rules.json`, reference engine `tools/explain/`; word packs: `content/games/explain/packs.he.json`, copied by `tools/build-games-data.py` (match check). Hebrew only, apps only. The name is the key `game.explain.name` (today `נו כבר`: the store name `אליאס` and the real box picture are a no-go until a written legal check, architect condition 9); the tile is the vector drawing only.
+Fixtures: `tools/fixtures/explain-rules.json`, reference engine `tools/explain/`; word packs: `content/games/explain/packs.he.json`, copied by `tools/build-games-data.py` (match check). Hebrew only, apps only. The name is the key `game.explain.name` (`אליאס`, Pini's decision of 8.12.2026 with the legal risk stated, architect condition 9; the real box picture stays a no-go until a written legal check); the tile is the vector drawing only.
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|

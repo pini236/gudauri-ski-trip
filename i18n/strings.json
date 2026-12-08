@@ -27125,12 +27125,12 @@
    ]
   },
   "game.explain.name": {
-   "he": "נו כבר",
+   "he": "אליאס",
    "en": "Come on already",
    "ru": "Come on already",
    "ka": "Come on already",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "name of the game in the apps (store name pending the legal check; the design name is the boxed game's); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "name of the game in the apps: אליאס (Pini, 8.12.2026, with the legal risk stated, architect condition 9); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
