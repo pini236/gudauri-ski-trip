@@ -6,7 +6,7 @@
   "app.games_yaniv_won": "ניצחת {0} מתוך {1}",
   "app.games_yaniv_played": "משחקים: {0}",
   "app.games_alias_words": "מילים בסיבוב האחרון: {0}",
-  "app.games_fresh_meta": "לא שוחק (existing)",
+  "app.games_fresh_meta": "עוד לא שיחקת (the one never-played text on all seven tiles, design review 2 P2)",
   "app.games_new": "חדש"
  },
  "cases": [

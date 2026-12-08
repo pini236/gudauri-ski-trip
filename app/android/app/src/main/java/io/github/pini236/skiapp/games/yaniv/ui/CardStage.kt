@@ -308,22 +308,35 @@ internal fun spotsBounds(spots: List<Spot>, px: Float): Rect {
 }
 
 /**
- * The throw frame (G-17): the dashed outline of where the [m] lifted cards will land, centred on the pile at the landing height,
- * the size of their spread plus [TableGeo.FRAME_PAD]; in stage pixels, from the same anchors as [tableSpots]. Null when nothing is lifted.
+ * The throw frame (G-17, Y-T1): one dashed outline around the throws already on the pile and where the [m] lifted cards will land
+ * (their spread at the landing height), plus [TableGeo.FRAME_PAD]; in stage pixels, from the same anchors as [tableSpots].
+ * It goes round the pile, never across it, and [TableMarks] draws it under the card layer, so no dash crosses a card face
+ * (design review 2: the frame sat half a card below the pile and its top edge ran over the faces). Null when nothing is lifted.
  */
 internal fun throwFrame(g: YGame, m: Int, anchors: Map<String, Rect>, root: Offset, px: Float): Rect? {
     if (m <= 0) return null
     val pileR = anchors["pile"] ?: return null
     val midR = anchors["mid"] ?: return null
     val pile = pileR.center - root
-    val y = landingY(pile, !g.prev?.cards.isNullOrEmpty(), TableGeo.squeeze(midR.height / px), px)
-    val pad = TableGeo.FRAME_PAD * px
-    return spotsBounds(fanSpots(m, pile.x, y, TableGeo.CUR_S, px), px).inflate(pad)
+    val vk = TableGeo.squeeze(midR.height / px)
+    val prev = g.prev?.cards ?: emptyList(); val cur = g.cur?.cards ?: emptyList()
+    val y = landingY(pile, prev.isNotEmpty(), vk, px)
+    var box = spotsBounds(fanSpots(m, pile.x, y, TableGeo.CUR_S, px), px)
+    // the throws lying there now, as tableSpots lays them (a card that may be taken stands 5 dp higher)
+    val lying = when {
+        cur.isNotEmpty() && prev.isNotEmpty() -> listOf(fanSpots(prev.size, pile.x, pile.y - TableGeo.PREV_UP * px * vk, TableGeo.PREV_UNDER_S, px),
+            fanSpots(cur.size, pile.x, landingY(pile, true, vk, px), TableGeo.CUR_S, px))
+        cur.isNotEmpty() -> listOf(fanSpots(cur.size, pile.x, pile.y, TableGeo.CUR_S, px))
+        prev.isNotEmpty() -> listOf(fanSpots(prev.size, pile.x, pile.y, TableGeo.PREV_S, px))
+        else -> emptyList()
+    }
+    for (s in lying) { val b = spotsBounds(s, px); box = Rect(minOf(box.left, b.left), minOf(box.top, b.top - 5f * px), maxOf(box.right, b.right), maxOf(box.bottom, b.bottom)) }
+    return box.inflate(TableGeo.FRAME_PAD * px)
 }
 
 /**
- * What the card layer draws over the cards (G-17): the throw frame, one dashed card-cornered outline around where the lifted group
- * will land, breathing gently while it may be thrown; and the deck's count, a small cream badge on a dark chip on the deck's top
+ * What the card layer draws with the cards (G-17): the throw frame, one dashed card-cornered outline round the pile and where the
+ * lifted group will land, under the cards, breathing gently while it may be thrown; and the deck's count, a small cream badge on a dark chip on the deck's top
  * corner. [deck] and [frame] are in stage pixels.
  */
 @Composable
@@ -336,12 +349,13 @@ internal fun BoxScope.TableMarks(deck: Rect?, count: Int, showCount: Boolean, fr
     if (f != null && on > .01f) {
         val breath = rememberInfiniteTransition(label = "place")
         val pulse by breath.animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "pulse")
-        Canvas(Modifier.zIndex(150f).absoluteOffset { IntOffset(f.left.roundToInt(), f.top.roundToInt()) }
+        // under the card layer (the deck is 5 to 60, the buried throws from 61, the pile from 130): the frame goes round the pile, never over a face
+        Canvas(Modifier.zIndex(60.5f).absoluteOffset { IntOffset(f.left.roundToInt(), f.top.roundToInt()) }
             .size(with(d) { f.width.toDp() }, with(d) { f.height.toDp() }).clearAndSetSemantics { }) {
             val k = if (calm) .5f else pulse
             val rad = CornerRadius((TableGeo.CARD_W * TableGeo.CUR_S * TableGeo.RADIUS + TableGeo.FRAME_PAD).dp.toPx())
             drawRoundRect(Y.cream.copy(alpha = (.05f + .07f * k) * on), cornerRadius = rad)
-            // cream dashes on a thin ink edge, so the frame reads on the cloth and where it crosses the cards already on the pile
+            // cream dashes on a thin ink edge, so the frame reads on the cloth
             val sw = 2.dp.toPx(); val edge = 4f.dp.toPx()
             val dash = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
             val tl = Offset(edge / 2f, edge / 2f); val sz = Size(size.width - edge, size.height - edge)

@@ -87,15 +87,21 @@ class TableGeoTest {
             val g = game(if (onPrev) listOf("QS", "QH", "QD", "QC") else emptyList(), "set", null, Phase.THROW)
             if (!onPrev) g.prev = null
             val frame = throwFrame(g, m, anchors(), root, px)!!
-            // throw m cards: they land where the frame said
+            val pad = TableGeo.FRAME_PAD * px
+            // Y-T1: the frame goes round the throw lying on the pile (no dash across its faces), with the pad
+            if (onPrev) {
+                val lying = spotsBounds(g.prev!!.cards.map { spots(g).getValue(it) }, px)
+                assertTrue("m=$m pile inside the frame: $lying vs $frame", frame.deflate(pad - .5f).let { f ->
+                    lying.left >= f.left && lying.top >= f.top && lying.right <= f.right && lying.bottom <= f.bottom })
+            }
+            // throw m cards: they land inside the frame, centred on its width, with the pad round them
             val thrown = g.deck.take(m); g.deck = g.deck.drop(m).toMutableList()
             g.cur = Throw("run", thrown.toMutableList(), 0); g.phase = Phase.TAKE
             val landed = spotsBounds(thrown.map { spots(g).getValue(it) }, px)
             assertEquals("m=$m centre x", landed.center.x, frame.center.x, .5f)
-            assertEquals("m=$m centre y", landed.center.y, frame.center.y, .5f)
-            val pad = TableGeo.FRAME_PAD * px
-            assertEquals("m=$m pad left", pad, landed.left - frame.left, .5f)
-            assertEquals("m=$m pad top", pad, landed.top - frame.top, .5f)
+            assertTrue("m=$m landed inside the frame: $landed vs $frame", landed.left - frame.left >= pad - .5f && landed.top - frame.top >= pad - .5f &&
+                frame.right - landed.right >= pad - .5f && frame.bottom - landed.bottom >= pad - .5f)
+            if (!onPrev) assertEquals("m=$m on an empty pile the frame is the landing spread plus the pad", pad, landed.top - frame.top, .5f)
             assertTrue("m=$m frame inside the phone", frame.left >= 0f && frame.right <= widthDp * px)
             assertTrue("m=$m frame clear of the deck", frame.left >= stage(anchors().getValue("deck")).right)
         }

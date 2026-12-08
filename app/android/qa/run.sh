@@ -385,6 +385,9 @@ gr_tiles() { # G-16: no band at the picture-to-card seam on any tile, before and
 }
 
 gamesreview() {
+  # P3 (design review 2): the page is shot fresh first, so the `חדש` stamp is seen: no game started, none last played
+  adb shell am force-stop "$PKG"; sleep 1
+  adb shell run-as "$PKG" rm -f shared_prefs/games_page.xml > /dev/null 2>&1 || note "P3: the games-page store was not cleared"
   qa "--es qa.group member --es qa.tab home --es qa.trip none --es qa.mode night"
   waitlog "trip none" 20 || return 1
   waitlog "shadow ready" 90; sleep 1
@@ -401,7 +404,10 @@ gamesreview() {
   done
   adb shell settings put system font_scale 1.0; sleep 2
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
-  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2.5; shot gr-yaniv-setup
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2.5
+  # Y-S1: a system "isn't responding" box covered the setup: the dump closes it (unblock), then shoot, and once more after a pause
+  uidump; sleep 1; shot gr-yaniv-setup
+  sleep 3; uidump; shot gr-yaniv-setup-again
   if tapText "לחלק"; then
     sleep 3; shot gr-yaniv-table-wheels
     sleep 4; shot gr-yaniv-table-later

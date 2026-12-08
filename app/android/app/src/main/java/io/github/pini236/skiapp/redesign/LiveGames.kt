@@ -142,7 +142,7 @@ private fun statusOf(game: String, version: Int, openedNew: Set<String>): Status
             else -> stringResource(R.string.app_games_fresh_meta)
         }, l.live)
     }
-    if (!played(ctx, game)) return Status(stringResource(R.string.app_cabin_not_played), false)
+    if (!played(ctx, game)) return Status(stringResource(R.string.app_games_fresh_meta), false)
     return Status(when (game) {
         "school" -> {
             val n = (1..LESSONS.size).count { Bests.lesson(ctx, it) > 0 }.coerceAtLeast(1)
@@ -251,11 +251,12 @@ private fun NewStamp(modifier: Modifier) {
         .padding(horizontal = 6.dp, vertical = 2.dp).clearAndSetSemantics { }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1A1B25))
 }
 
+/** The live line is amber; on the day tile a darker amber (about 5:1, design review 2 P1), the dot keeps the bright amber. */
 @Composable
 private fun StatusLine(st: Status, k: SheetInk, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (st.live) Box(Modifier.padding(end = 5.dp).size(7.dp).clip(CircleShape).background(Color(0xFFB8741A)))
-        Text(st.text, fontFamily = Gudi, fontSize = 12.sp, color = if (st.live) Color(0xFFB8741A) else k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(st.text, fontFamily = Gudi, fontSize = 12.sp, color = if (st.live) (if (k.night) Color(0xFFB8741A) else Color(0xFF8A5600)) else k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

@@ -364,7 +364,7 @@ fun YanivTable(
                         val deckA11y = stringResource(R.string.yaniv_deck_a11y)
                         Box(Modifier.size(TableGeo.DECK_W.dp, TableGeo.DECK_H.dp).onGloballyPositioned { anchors.mark("deck", it.boundsInRoot()) }
                             .semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow, indication = null, interactionSource = null) { takeFrom("deck") })
-                        // the place to throw: a tap target centred on the pile; its dashed frame is drawn over the cards, around where the group lands
+                        // the place to throw: a tap target centred on the pile; its dashed frame goes round the pile and where the group lands, under the cards
                         val throwA11y = stringResource(R.string.yaniv_throw_a11y)
                         Box(Modifier.size(TableGeo.PILE_W.dp, TableGeo.PILE_H.dp).onGloballyPositioned { anchors.mark("pile", it.boundsInRoot()) }
                             .semantics { contentDescription = throwA11y; role = Role.Button }.clickable(enabled = legal && myTurnThrow, indication = null, interactionSource = null) { tryThrow() })

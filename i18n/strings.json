@@ -24518,18 +24518,6 @@
     "ka"
    ]
   },
-  "app.cabin_not_played": {
-   "he": "עוד לא שיחקת",
-   "en": "Not played yet",
-   "ru": "Вы ещё не играли",
-   "ka": "ჯერ არ გითამაშიათ",
-   "where": "app/android",
-   "note": "סבב ההשלמה, חלק 3 (סעיף 12 ב-design/handoff/2026-11-23-redesign-people): R11",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "app.cabin_table": {
    "he": "הטבלה של {group}",
    "en": "The {group} table",
@@ -29802,12 +29790,12 @@
    ]
   },
   "app.games_fresh_meta": {
-   "he": "לא שוחק",
-   "en": "Not played",
-   "ru": "Ещё не играли",
+   "he": "עוד לא שיחקת",
+   "en": "Not played yet",
+   "ru": "Вы ещё не играли",
    "ka": "ჯერ არ გითამაშიათ",
    "where": "app/android, app/ios",
-   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; the status of a game never played, all seven tiles (board T1)",
+   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; the status of a game never played, all seven tiles (board T1) ; 8.12.2026 session 5: one never-played text on all seven tiles, values taken from the removed app.cabin_not_played (design review 2, P2)",
    "check": [
     "ru",
     "ka"
