@@ -15,3 +15,6 @@ One row per fix Pini sends. States: NEW, IN-BRANCH (with SHA), DESIGN (sent to t
 | G-9 | both | Yaniv reveal | At a round result the canvas revealed card after card (drama); the app must too, and show who called Assaf and each player's result. | design | IN-BRANCH c1d2c73 (Android) |
 | G-10 | both | אליאס | The whole game (setup, stamp card, clock, forehead) is still in the old design language; it must use the new games language. (Screens attached by Pini: setup, stamp card with wheels.) | design | IN-BRANCH 92aa277 (Android) |
 | G-11 | both | Process | Pini: use Opus for the design and experience fixes if needed; changes of look go to the canvas first (rule 7). | idea | SETTLED (Opus) |
+| G-12 | both | Yaniv card fronts | Fronts 9 and 10 crowd the corner index; the pips need margins. | design | DESIGN-ROUTED (session 3) |
+| G-13 | both | Yaniv card fronts | King, queen and jack must show drawn figures with a small letter in the corners, like real cards. | design | DESIGN-ROUTED (session 3) |
+| G-14 | both | Yaniv joker | The joker does not read as a joker; replace it. | design | DESIGN-ROUTED (session 3) |
