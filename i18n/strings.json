@@ -29812,30 +29812,6 @@
     "ru",
     "ka"
    ]
-  },
-  "app.games_mid": {
-   "he": "משחק באמצע",
-   "en": "Game in progress",
-   "ru": "Игра идёт",
-   "ka": "თამაში მიმდინარეობს",
-   "where": "app/ios, app/android games page (decision 104)",
-   "note": "seven games page; ru and ka unread drafts",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.games_played": {
-   "he": "שיחקת",
-   "en": "Played",
-   "ru": "Сыграно",
-   "ka": "ნათამაშევია",
-   "where": "app/ios, app/android games page (decision 104)",
-   "note": "seven games page; ru and ka unread drafts",
-   "check": [
-    "ru",
-    "ka"
-   ]
   }
  }
 }
