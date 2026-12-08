@@ -392,7 +392,7 @@ gamesreview() {
   adb shell input keyevent KEYCODE_BACK; sleep 1
   # the table centre (G-17, G-18): my take after a four-card run (the ring on its two ends only) with my kings below; then my throw,
   # the first-hand hint lifting the nines and the dashed frame where they will land (qa.yaniv thrown / frame, never saved)
-  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv thrown"; sleep 3.5; shot gr-yaniv-thrown
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv thrown"; sleep 6; shot gr-yaniv-thrown
   qa "--es qa.yaniv frame"; sleep 4; shot gr-yaniv-frame
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
