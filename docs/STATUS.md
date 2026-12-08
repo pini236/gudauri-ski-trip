@@ -189,6 +189,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 100 | Yaniv: a clear mode label, name sets, and editable opponent names |
 | 101 | Games: the אליאס tile is the real game picture, full bleed, with snow |
 | 102 | The site: no new design or build for the games (apps only); the site stays as it is |
+| 103 | The `/app` share link is mandatory and kept current at all times |
 
 ## Stages
 
@@ -334,6 +335,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Pini: the `/app` share link must stay and stay up to date at all times (decision 103).** Checked live now (08:02Z): 200, Play badge with the share referrer, App Store badge (id6825506333), preview tags and `og-app.jpg`; the live page is the version before the measurement build (that goes live on Pini's ask). Daily check added to OPERATIONS and an automated daily job asked from DevOps.
 - 8.12.2026: **Pini: no design for the site now; leave the site as it is, maybe cancel it later (decision 102).** Yaniv and אליאס are apps only (Android and iPhone); the games-page site board (S1) is dropped, the site column of PARITY section 27 is "not planned". The `/app` link and the privacy and support pages are untouched (the stores and the promo use them).
 - 8.12.2026: **Pini's "the 7 is off inside the Yaniv card" was the Yaniv tile picture on the games page (an RTL start-anchored SVG text put the 7 on the frame), not the real card faces; the games-page session fixes it, the score session's card-face task is cancelled.** Network: Pini allowed www.bug.co.il, www.zap.co.il and play-smart.co.il in the Default environment so the designer can fetch the real Hebrew game's picture (decision 101); the file is not committed.
 - 8.12.2026: **Pini: the אליאס tile is the real game's picture as the whole background, with snow; legally fine per Pini (decision 101).** Version B had no photo (the session's network blocks the shop sites); the manager asks Pini to allow the hosts. Also sent to the designers: names and mode label (decision 100) and the Yaniv card face precision.
