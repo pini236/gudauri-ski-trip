@@ -233,38 +233,6 @@ internal fun RoundTable(history: List<RoundRec>, names: List<String>, totals: Li
     }
 }
 
-/**
- * The reveal on a dark scrim: the call's stamp, the hands one by one with their sums (the caller first), the red stamp for an Assaf, and a
- * button when the wheels have turned. The wheels themselves stay in the strip above.
- */
-@Composable
-internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, stamp: Int, done: Boolean, over: Boolean, winner: Int, fonts: YFonts, calm: Boolean, onNext: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Y.night.copy(alpha = .78f)).pointerInput(Unit) { detectTapGestures { } }) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 140.dp, start = 14.dp, end = 14.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.height(86.dp), contentAlignment = Alignment.Center) {
-                if (stamp >= 1) Text(stringResource(R.string.yaniv_u_yaniv), Modifier.rotate(-4f).clip(RoundedCornerShape(12.dp)).background(Y.cream).padding(horizontal = 26.dp, vertical = 8.dp), fontFamily = fonts.shout, fontSize = 46.sp, color = Y.redDeep)
-                if (stamp >= 2) Text(stringResource(R.string.yaniv_u_assaf), Modifier.rotate(5f).clip(RoundedCornerShape(12.dp)).background(Y.red).padding(horizontal = 26.dp, vertical = 10.dp), fontFamily = fonts.shout, fontSize = 56.sp, color = Y.cream)
-            }
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((idx, seat) in r.order.withIndex()) {
-                    if (idx >= shown) break
-                    val hand = r.hands?.get(seat) ?: emptyList()
-                    val caught = seat == r.caller && r.assaf && stamp >= 2
-                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Y.cream.copy(alpha = .07f)).border(if (caught) 2.dp else 0.dp, if (caught) Y.red else Color.Transparent, RoundedCornerShape(12.dp)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            SeatShape(seat, 16.dp)
-                            Text(names[seat], Modifier.padding(horizontal = 8.dp).width(64.dp), fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) { hand.forEach { CardFace(it, 36.dp, fonts.body) } }
-                            Text("${r.sums[seat] ?: 0}", fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = if (seat in r.lowest || (!r.assaf && seat == r.caller)) Y.amber else Y.cream)
-                        }
-                    }
-                }
-            }
-            if (done) BtnC(if (over) stringResource(R.string.yaniv_u_cont) else stringResource(R.string.yaniv_u_next), fonts.body, Modifier.padding(top = 10.dp)) { onNext() }
-        }
-    }
-}
-
 /** The end: who won as a stamp, the full view of the wheels (seats that are out are grey), and one tap to play again. */
 @Composable
 internal fun EndLayer(totals: List<Int>, outs: List<Boolean>, rounds: Int, names: List<String>, winner: Int, limit: Int, fonts: YFonts, onNewGame: () -> Unit, onExit: () -> Unit) {
