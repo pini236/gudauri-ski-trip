@@ -66,7 +66,7 @@ fun NumberWheels(
             }
         }
         // warm paper shade at the top and bottom of the drum (not metal, no glow)
-        drawRect(Brush.verticalGradient(0f to paper.copy(alpha = .85f), .28f to Color.Transparent, .72f to Color.Transparent, 1f to paper2.copy(alpha = .9f)), size = size)
+        drawRect(Brush.verticalGradient(0f to paper.copy(alpha = .85f), .28f to Color.Transparent, .72f to Color.Transparent, 1f to frame.copy(alpha = .9f)), size = size)
         if (hatched) {
             val bandH = h * .13f; var x = -bandH
             while (x < w + bandH) {
