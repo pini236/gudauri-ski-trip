@@ -190,6 +190,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 101 | Games: the אליאס tile is the real game picture, full bleed, with snow |
 | 102 | The site: no new design or build for the games (apps only); the site stays as it is |
 | 103 | The `/app` share link is mandatory and kept current at all times |
+| 104 | Games: Pini approves the games page, entry screens, names and number wheels (two additions) |
 
 ## Stages
 
@@ -335,6 +336,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Pini approved the games page, entry screens, names and number wheels as recommended (decision 104), with two additions: a biblical names set in place of `שמות משלי`, and a set of AI bots with Chinese-style (fictional) names.** The `/app` fix-only deploy permission accepted as recommended. Promo-launch questions still open; nothing deployed. Both design sessions finish the last boards, then the architect review and builders.
 - 8.12.2026: **The `/app` link check is live (decision 103): `.github/workflows/app-link-check.yml` (daily 05:41Z plus manual, read only), first run 48016032327 green on `main`; DevOps added it to the daily checks.** It goes red if `/app` is not 200, a store link or preview tag is missing, or a store page is not 200 (if a store blocks runner IPs it can go red on the store pages only; DevOps says which check).
 - 8.12.2026: **Yaniv score display final done: the number wheels (a paper drum per seat, one click per point, heavy knocks for Assaf), recommended to replace both the route and the flip board; the same wheel for אליאס on the stamp card.** Branch `claude/games-yaniv-score-final` `01fc417` (not merged, design only), README `design/games-yaniv/score/README.md`; builder impact stage 1: Android +1, iPhone +1 day (site dropped, decision 102); a sound designer would lift the click; not felt on a real phone. Games page: the real red box photo is the full-bleed background of the אליאס tile in the private canvas (600x800, soft on 3x phones), the Yaniv tile 7 fixed.
 - 8.12.2026: **Pini: the `/app` share link must stay and stay up to date at all times (decision 103).** Checked live now (08:02Z): 200, Play badge with the share referrer, App Store badge (id6825506333), preview tags and `og-app.jpg`; the live page is the version before the measurement build (that goes live on Pini's ask). Daily check added to OPERATIONS and an automated daily job asked from DevOps.
