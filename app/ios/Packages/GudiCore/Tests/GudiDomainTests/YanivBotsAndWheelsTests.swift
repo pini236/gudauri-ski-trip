@@ -40,7 +40,7 @@ final class YanivBotsAndWheelsTests: XCTestCase {
         var all = g.deck + g.buried
         if let p = g.prev { all += p.cards }
         if let c = g.cur { all += c.cards }
-        for p in g.active() { all += g.players[p].hand }
+        for p in g.players { all += p.hand }
         return all.sorted() == Yaniv.fullDeck().sorted()
     }
 
