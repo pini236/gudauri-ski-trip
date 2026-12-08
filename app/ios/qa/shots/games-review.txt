@@ -27,3 +27,8 @@ gr-explain-forehead-he-night he night 0 game:explain_forehead
 gr-explain-forehead-he-day he day 0 game:explain_forehead
 gr-explain-review-he-night he night 0 game:explain_review
 gr-explain-review-he-day he day 0 game:explain_review
+gr-explain-ready-he-night he night 0 game:explain_ready
+gr-explain-words-he-day he day 0 game:explain_words
+gr-explain-pick-he-night he night 0 game:explain_pick
+gr-explain-end-he-day he day 0 game:explain_end
+gr-explain-setup-forehead-he he night 0 game:explain_setupf
