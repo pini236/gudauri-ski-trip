@@ -2,6 +2,21 @@ package io.github.pini236.skiapp.games.yaniv.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -55,7 +70,8 @@ private val EIn = CubicBezierEasing(.6f, 0f, .9f, .4f)
  */
 @Composable
 internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: Int, stamp0: Int, done0: Boolean, over: Boolean, changes0: List<String?>,
-                         fonts: YFonts, calm: Boolean, live: Boolean = true, onGone: () -> Unit = {}, onNext: () -> Unit) {
+                         fonts: YFonts, calm: Boolean, live: Boolean = true, still: Boolean = calm, onTick: (Int) -> Unit = {}, onGone: () -> Unit = {},
+                         onNext: () -> Unit) {
     // what the rows showed when the player tapped on: kept while the panel fades out, so nothing jumps before it is gone
     val snap = remember { arrayOfNulls<Any>(5) }
     if (live) { snap[0] = shown0; snap[1] = cards0; snap[2] = stamp0; snap[3] = done0; snap[4] = changes0 }
@@ -76,16 +92,38 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: In
     val assafS = remember { Animatable(if (calm) 1f else 2.5f) }
     val shake = remember { Animatable(0f) }
     LaunchedEffect(stamp >= 1) { if (stamp >= 1 && !calm) { callS.animateTo(1.16f, tween(300, easing = EOut)); callS.animateTo(1f, spring(dampingRatio = .55f, stiffness = 420f)) } }
+    // Assaf's hit: the lamp swings on its cord (1.7 s, 3.4 degrees, decaying), red ink and lines burst from the stamp, and a red +30
+    // leaves the stamp for the caller's sum, which then counts up in six ticks (MOTION.md, +240 and +1,060)
+    val swing = remember { Animatable(1f) }
+    val fly = remember { Animatable(0f) }
+    var ticks by remember { mutableIntStateOf(0) }
+    var hit by remember { mutableStateOf<Any?>(null) }
+    val pen = ((r.gains[r.caller] ?: 0) - callerSum).coerceAtLeast(0)
     LaunchedEffect(stamp >= 2) {
         if (stamp >= 2 && !calm) {
             assafS.animateTo(1f, tween(180, easing = EIn))
-            shake.snapTo(1f); shake.animateTo(0f, tween(340))
+            if (!still) { hit = r; launch { swing.snapTo(0f); swing.animateTo(1f, tween(1700, easing = LinearEasing)) } }
+            launch { shake.snapTo(1f); shake.animateTo(0f, tween(340)) }
+            if (r.assaf && pen > 0) {
+                delay(520); fly.animateTo(1f, tween(440, easing = EOut))
+                for (v in 1..6) { ticks = v; onTick(v); delay(60) }
+            }
         }
     }
-    Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }.background(RevealPanel).pointerInput(live) { if (live) detectTapGestures { } }
+    var root by remember { mutableStateOf(Offset.Zero) }
+    var stampAt by remember { mutableStateOf<Offset?>(null) }
+    var sumAt by remember { mutableStateOf<Offset?>(null) }
+    Box(Modifier.fillMaxSize().graphicsLayer { alpha = fade.value }.background(RevealPanel).onGloballyPositioned { root = it.positionInRoot() }
+        .drawWithCache {
+            // the lamp over the table, a warm pool low in the middle, hanging from a point far above the screen
+            val pivot = Offset(size.width / 2f, -260.dp.toPx())
+            val lamp = Brush.radialGradient(listOf(Y.amber.copy(alpha = .12f), Y.amber.copy(alpha = .04f), Color.Transparent), Offset(size.width / 2f, size.height * .66f), size.width * .78f)
+            onDrawBehind { val deg = lampAngle(swing.value); if (deg == 0f) drawRect(lamp) else rotate(deg, pivot) { drawRect(lamp, Offset(-size.width, 0f), Size(size.width * 3f, size.height)) } }
+        }
+        .pointerInput(live) { if (live) detectTapGestures { } }
         .graphicsLayer { val k = shake.value; translationX = if (k > 0f) (11f * density * k * kotlin.math.sin(k * 40f)) else 0f }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(top = 96.dp, start = 14.dp, end = 14.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.height(150.dp).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(150.dp).fillMaxWidth().onGloballyPositioned { val b = it.boundsInRoot(); stampAt = b.center }, contentAlignment = Alignment.Center) {
                 if (stamp >= 1) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.graphicsLayer {
                     scaleX = callS.value; scaleY = callS.value; alpha = if (stamp >= 2) .5f else 1f
                     translationX = if (stamp >= 2) -34f * density else 0f
@@ -105,7 +143,7 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: In
                     if (idx >= shown) break
                     val hand = r.hands?.get(seat) ?: emptyList()
                     val open = if (idx == shown - 1) cards.coerceIn(0, hand.size) else hand.size
-                    val sum = hand.take(open).sumOf { Yaniv.value(it) }
+                    val sum = hand.take(open).sumOf { Yaniv.value(it) } + (if (isCallerRow(seat, r) && r.assaf) (pen * ticks + 3) / 6 else 0)
                     val isCaller = seat == r.caller
                     val caught = isCaller && r.assaf && stamp >= 2
                     val catches = stamp >= 2 && seat in r.catchers
@@ -129,7 +167,8 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: In
                             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                                 hand.take(open).forEach { c -> androidx.compose.runtime.key(c) { TurnUp(c, fonts, calm) } }
                             }
-                            Text("$sum", Modifier.padding(horizontal = 6.dp).graphicsLayer { alpha = dim }, fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = sumCol)
+                            Text("$sum", Modifier.padding(horizontal = 6.dp).graphicsLayer { alpha = dim }
+                                .then(if (isCaller) Modifier.onGloballyPositioned { sumAt = it.boundsInRoot().center } else Modifier), fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = sumCol)
                             val ch = changes.getOrNull(seat)
                             Box(Modifier.width(52.dp), contentAlignment = Alignment.CenterEnd) {
                                 if (ch != null) Text(ch, Modifier.clip(RoundedCornerShape(8.dp)).background(if (caught) Y.red else if (ch.startsWith("0")) Y.amber else Y.cream)
@@ -142,8 +181,33 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: In
             }
             if (done) BtnC(if (over) stringResource(R.string.yaniv_u_cont) else stringResource(R.string.yaniv_u_next), fonts.body, Modifier.padding(top = 10.dp)) { if (live) onNext() }
         }
+        val from = stampAt; val to = sumAt
+        if (from != null && to != null && fly.value > 0f && ticks < 6) {
+            Text("+$pen", Modifier.graphicsLayer {
+                val k = fly.value
+                translationX = from.x - root.x + (to.x - from.x) * k - size.width / 2f
+                translationY = from.y - root.y + (to.y - from.y) * k - size.height / 2f - 46f * density * kotlin.math.sin(k * 3.1416f)
+                val sc = 1.25f - .35f * k; scaleX = sc; scaleY = sc; rotationZ = 6f * (1f - k)
+            }.clip(RoundedCornerShape(8.dp)).background(Y.red).padding(horizontal = 8.dp, vertical = 2.dp).clearAndSetSemantics { },
+                fontFamily = fonts.shout, fontSize = 22.sp, color = Y.cream, maxLines = 1)
+        }
+        Burst(hit, stampAt?.let { it - root }, listOf(ASSAF_LINES to Offset(0f, -4f), ASSAF_INK to Offset(0f, 2f)), still)
     }
 }
+
+private fun isCallerRow(seat: Int, r: Reveal) = seat == r.caller
+
+/** The lamp's swing on its cord (prototype `@keyframes swing`): degrees at [t] of the 1.7 s, 0 at rest. */
+private fun lampAngle(t: Float): Float {
+    if (t <= 0f || t >= 1f) return 0f
+    val ks = LAMP_T; val vs = LAMP_DEG
+    var i = 0; while (i < ks.size - 2 && t > ks[i + 1]) i++
+    val u = ((t - ks[i]) / (ks[i + 1] - ks[i])).coerceIn(0f, 1f)
+    val e = u * u * (3f - 2f * u)
+    return vs[i] + (vs[i + 1] - vs[i]) * e
+}
+private val LAMP_T = floatArrayOf(0f, .12f, .32f, .52f, .72f, .88f, 1f)
+private val LAMP_DEG = floatArrayOf(0f, 3.4f, -2.5f, 1.6f, -.8f, .3f, 0f)
 
 // the reveal's colours, opaque: the panel is the cloth under the old 80 percent night scrim, a row is that panel with the old 7 percent
 // cream (the caught row: 18 percent red), so the look is the approved one and nothing behind can show through

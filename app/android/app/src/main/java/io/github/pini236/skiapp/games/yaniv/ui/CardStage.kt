@@ -111,6 +111,9 @@ internal class CardStage {
             val c = anim(code)
             if (!fresh && c.last == sp) continue
             val first = c.last == null
+            // a bot takes a card from the table: it reaches the seat face up and a touch larger, holds 240 ms so everyone sees which,
+            // then turns down into the fan (MOTION.md; a card face up going to a small face-down seat spot is only ever that)
+            val shownTake = !fresh && !first && !calm && c.last?.face == true && !sp.face && sp.s < .5f
             c.last = sp
             val cue = if (fresh) cues[code] else null
             c.job?.cancel()
@@ -124,6 +127,16 @@ internal class CardStage {
                 c.z = sp.z
                 val ms = if (calm) 120 else (cue?.ms ?: 260)
                 val spec: AnimationSpec<Float> = if (sp.land && !calm) spring(dampingRatio = .62f, stiffness = 380f) else tween(ms, easing = EOut)
+                if (shownTake) {
+                    launch { c.r.animateTo(sp.r, tween(300, easing = EOut)) }
+                    launch { c.a.animateTo(sp.a, tween(200)) }
+                    launch { c.x.animateTo(sp.x, tween(300, easing = EOut)) }
+                    c.y.animateTo(sp.y, tween(300, easing = EOut))
+                    delay(240)
+                    launch { c.s.animateTo(sp.s, tween(200, easing = EOut)) }
+                    c.flip.animateTo(0f, tween(200, easing = EOut))
+                    return@launch
+                }
                 launch { c.x.animateTo(sp.x, spec) }
                 launch { c.y.animateTo(sp.y, spec) }
                 launch { c.r.animateTo(sp.r, if (calm) tween(ms) else spring(dampingRatio = .8f, stiffness = Spring.StiffnessMediumLow)) }

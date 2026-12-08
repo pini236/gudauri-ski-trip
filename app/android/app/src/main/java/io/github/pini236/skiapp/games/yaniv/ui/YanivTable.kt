@@ -114,6 +114,8 @@ fun YanivTable(
     val changes = remember { mutableStateListOf<String?>().also { l -> repeat(n) { l.add(null) } } }
     val bank = remember { WheelBank(n, List(n) { g.players[it].total }) }
     val calm = store.calm
+    val still = calm || remember { io.github.pini236.skiapp.ui.Motion.reduced(ctx) }   // no dust, ink or swing
+    val firstCur = remember { g.cur }
     val left = store.leftHand
     val scope = rememberCoroutineScope()
     val stage = remember { CardStage() }
@@ -422,6 +424,10 @@ fun YanivTable(
                 marks = {
                     TableMarks(anchors["deck"]?.translate(-rootAt), g.deck.size, rv == null && !over,
                         if (legal && myTurnThrow) throwFrame(g, sel.size, anchors, rootAt, px) else null, calm, fam)
+                    // a throw lands: six specks of paper dust rise from under it (MOTION.md; not for the throw already there on opening)
+                    val landed = g.cur?.takeIf { it !== firstCur }
+                    val at = landed?.cards?.mapNotNull { layout.first[it] }?.takeIf { it.isNotEmpty() }?.let { l -> Offset(l.sumOf { it.x.toDouble() }.toFloat() / l.size, l.sumOf { it.y.toDouble() }.toFloat() / l.size) }
+                    Burst(landed, at, listOf(DUST to Offset(0f, 40f)), still, delayMs = 200)
                 })
         }
         // my slapdown window: the stamp and its bar
@@ -435,7 +441,8 @@ fun YanivTable(
         val r = rv
         var held by remember { mutableStateOf<Reveal?>(null) }
         LaunchedEffect(r) { if (r != null) held = r }
-        held?.let { h -> RevealLayer(h, names, rvShown, rvCards, rvStamp, rvDone, over, changes.toList(), fonts, calm, live = r != null, onGone = { if (rv == null) held = null }) { if (over) { sheet = "end" } else nextRound() } }
+        held?.let { h -> RevealLayer(h, names, rvShown, rvCards, rvStamp, rvDone, over, changes.toList(), fonts, calm, live = r != null, still = still,
+            onTick = { v -> sounds.wheelTick(v); if (v == 6) haptics.thud(.7f) }, onGone = { if (rv == null) held = null }) { if (over) { sheet = "end" } else nextRound() } }
         // test hook (debug builds only, qa.yaniv reveal): on my first turn to throw my hand becomes the lowest cards and I call.
         // Not keyed on callNow: clearing it would restart (cancel) this very effect inside its wait, and the call never came.
         LaunchedEffect(g.turn, g.phase) {
