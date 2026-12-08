@@ -21,3 +21,4 @@ One row per fix Pini sends. States: NEW, IN-BRANCH (with SHA), DESIGN (sent to t
 | G-15 | both | Yaniv card corners | Corner number or letter is pushed against the card frame; not enough spacing (repeat complaint). | design | DESIGN-ROUTED (session 3) |
 | G-16 | both | Games page, wide Yaniv tile | In the continue state (build 0.1.1278) a grey full-height band sits at the seam between the picture and the empty side; caption and title sit on it; looks dirty. | design | DESIGN-ROUTED (session 3) |
 | G-17 | both | Yaniv table | (0.1.1278) The dashed throw frame is not tied to the piles (half hidden behind both, a stray partial rectangle) and a grey `28` count sits under the wrong pile. | design | DESIGN-ROUTED (session 3, after G-15 and G-16) |
+| G-18 | both | Yaniv table | (0.1.1278) When several cards are thrown together the group overlaps so much that the cards and their numbers cannot be read. | design | DESIGN-ROUTED (session 3, after G-15 to G-17) |
