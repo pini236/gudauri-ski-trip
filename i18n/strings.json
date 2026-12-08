@@ -29590,7 +29590,7 @@
    "en": "Round {n}",
    "ru": "Раунд {n}",
    "ka": "რაუნდი {n}",
-   "where": "app/ios",
+   "where": "app/ios, app/android",
    "note": "round heading",
    "check": [
     "ru",
@@ -29765,13 +29765,49 @@
     "ka"
    ]
   },
-  "app.games_played_status": {
-   "he": "שוחק",
-   "en": "Played",
-   "ru": "Сыграно",
-   "ka": "ნათამაშებია",
+  "app.games_yaniv_won": {
+   "he": "ניצחת {wins} מתוך {games}",
+   "en": "Won {wins} of {games}",
+   "ru": "Побед: {wins} из {games}",
+   "ka": "მოგება: {wins}, თამაში: {games}",
    "where": "app/android, app/ios",
-   "note": "games page, 8.12.2026 (P-A)",
+   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; Yaniv against the phone: wins of games finished",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_yaniv_played": {
+   "he": "משחקים: {games}",
+   "en": "Games: {games}",
+   "ru": "Игр: {games}",
+   "ka": "თამაშები: {games}",
+   "where": "app/android, app/ios",
+   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; Yaniv with real cards only: games finished",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_alias_words": {
+   "he": "מילים בסיבוב האחרון: {words}",
+   "en": "Words in the last round: {words}",
+   "ru": "Слов в последнем раунде: {words}",
+   "ka": "სიტყვები ბოლო რაუნდში: {words}",
+   "where": "app/android, app/ios",
+   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; the game is Hebrew only, the other languages are never shown",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_fresh_meta": {
+   "he": "לא שוחק",
+   "en": "Not played",
+   "ru": "Ещё не играли",
+   "ka": "ჯერ არ გითამაშიათ",
+   "where": "app/android, app/ios",
+   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; the status of a game never played, all seven tiles (board T1)",
    "check": [
     "ru",
     "ka"

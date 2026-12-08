@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.FxPrefs
 import io.github.pini236.skiapp.fx.Haptics
+import io.github.pini236.skiapp.game.GamesMemory
+import io.github.pini236.skiapp.games.yaniv.YSetup
 import io.github.pini236.skiapp.games.yaniv.Action
 import io.github.pini236.skiapp.games.yaniv.Ev
 import io.github.pini236.skiapp.games.yaniv.Phase
@@ -185,6 +187,8 @@ fun YanivTable(
             val w = winnerNow()
             if (w == 0) sounds.win() else sounds.lose()
             Telemetry.event("game_end", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n, "rounds" to s.roundsPlayed, "result" to (if (w == 0) "won" else "lost")))
+            // the result stays on the phone: a win is the engine's own winner (null: I went out before the table had one)
+            store.record = store.record.finished(YSetup.MODE_BOTS, g.winner)
         }
         save(); rvDone = true
     }
@@ -226,7 +230,7 @@ fun YanivTable(
     }
     // what just changed stays under the wheels for 7 seconds after the next deal
     LaunchedEffect(g.round) { if (changes.any { it != null } && g.phase == Phase.THROW) { delay(7000); for (i in 0 until n) changes[i] = null } }
-    LaunchedEffect(Unit) { if (!resumed && g.phase == Phase.IDLE) { s.deal(); sounds.shuffle(); Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n)); save(); bump() } else if (g.phase == Phase.REVEAL) { s.deal(); save(); bump() } }
+    LaunchedEffect(Unit) { if (!resumed && g.phase == Phase.IDLE) { s.deal(); sounds.shuffle(); Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n)); GamesMemory.markStarted(ctx, "yaniv"); save(); bump() } else if (g.phase == Phase.REVEAL) { s.deal(); save(); bump() } }
     LaunchedEffect(bubble) { if (bubble != null) { delay(2400); bubble = null } }
 
     BackHandler { sheet = if (sheet == null) "pause" else null }

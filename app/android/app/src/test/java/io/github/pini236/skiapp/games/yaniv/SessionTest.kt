@@ -60,6 +60,44 @@ class SessionTest {
         assertEquals("me", Names.resolve("me", set, 0, fb))
     }
 
+    /** The record of finished games (round 2): only a finished game counts, and a win is the engine's own winner, ties included. */
+    @Test fun recordCountsFinishedGamesAndTheEnginesWinner() {
+        // real cards: a count only
+        var r = YanivRecord().finished(YSetup.MODE_REAL, 0)
+        assertEquals(YanivRecord(1, 0, 0), r)
+        // against the phone: won, lost, and out before the table had a winner
+        r = r.finished(YSetup.MODE_BOTS, 0).finished(YSetup.MODE_BOTS, 2).finished(YSetup.MODE_BOTS, null)
+        assertEquals(YanivRecord(4, 3, 1), r)
+        // a tie on the totals (both pass the limit with 205): the engine names one winner, and only that one counts
+        fun tie(caller: Int): Scoreboard {
+            val b = Scoreboard(YSetup(mode = YSetup.MODE_REAL, seats = 2, opts = YOpts(lowestZero = false)))
+            b.g.players[caller].total = 170; b.g.players[1 - caller].total = 200
+            b.submit(caller, mapOf(0 to 5, 1 to 5))
+            return b
+        }
+        val lost = tie(0)
+        assertEquals(lost.g.players[0].total, lost.g.players[1].total); assertEquals(1, lost.winner)
+        assertEquals(0, YanivRecord().finished(YSetup.MODE_BOTS, lost.winner).phoneWins)
+        val won = tie(1)
+        assertEquals(won.g.players[0].total, won.g.players[1].total); assertEquals(0, won.winner)
+        assertEquals(1, YanivRecord().finished(YSetup.MODE_BOTS, won.winner).phoneWins)
+    }
+
+    /** A game that was left is saved, not finished: the front screen reads its round and totals, and the record is not touched. */
+    @Test fun aLeftGameIsSavedNotCounted() {
+        val s = YanivSession(YSetup(seats = 3), Random(1)); s.deal()
+        repeat(6) { s.act(s.botActionAnySeat()) }
+        assertTrue(!s.finished)
+        val saved = YanivSaved.of(JSONObject(s.toJson().toString()))!!
+        assertEquals(YSetup.MODE_BOTS, saved.setup.mode); assertEquals(1, saved.round)
+        assertEquals(s.g.players.map { it.total }, saved.totals); assertEquals(listOf(false, false, false), saved.outs)
+        // the scoreboard: the round on the table is the one after the last recorded
+        val b = Scoreboard(YSetup(mode = YSetup.MODE_REAL, seats = 3)); b.submit(0, mapOf(0 to 4, 1 to 9, 2 to 20))
+        val sb = YanivSaved.of(JSONObject(b.toJson().toString()))!!
+        assertEquals(2, sb.round); assertEquals(listOf(0, 9, 20), sb.totals)
+        assertNull(YanivSaved.of(JSONObject("{}")))
+    }
+
     @Test fun scoreboardRoundsUndoAndRefusals() {
         val b = Scoreboard(YSetup(mode = YSetup.MODE_REAL, seats = 3))
         assertNull(b.submit(0, mapOf(0 to 9, 1 to 3, 2 to 20)))     // a caller with more than 7 is refused

@@ -119,4 +119,13 @@ class ExplainRulesTest {
             assertEquals(text, c.getInt("size"), ExplainRules.fitSize(c.getInt("lo"), c.getInt("hi")) { ExplainRules.fitsMetric(text, it, w, h) })
         }
     }
+
+    /** The words of the games page's status line: the correct ones and a last word a team took; zero is a result; one word for everyone is none. */
+    @Test fun guessedWordsOfARound() {
+        assertEquals(3, ExplainRules.guessed(Round(Kind.NORMAL, 0, listOf(Word("ok"), Word("skip"), Word("ok"), Word("last", 1)))))
+        assertEquals(1, ExplainRules.guessed(Round(Kind.MIME, 1, listOf(Word("ok"), Word("last", null)))))
+        assertEquals(0, ExplainRules.guessed(Round(Kind.NORMAL, 0, listOf(Word("skip"), Word("last")))))
+        assertNull(ExplainRules.guessed(Round(Kind.OPEN)))
+        assertNull(ExplainRules.guessed(Round(Kind.TIE)))
+    }
 }
