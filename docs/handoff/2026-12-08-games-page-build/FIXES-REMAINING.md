@@ -66,3 +66,8 @@ Also done after Pini's yes on the stills (8.12.2026, "the cards are good", one c
 Remains:
 1. Yaniv polish from MOTION.md (paper dust, lamp swing, `+30` flying, a bot's take shown face up, the 54-card gather).
 2. A look at the `gamesreview` shots of the new card fronts and the אליאס round, review, pick and end screens on the emulator.
+
+## Session C (G-19 reveal), 8.12.2026
+
+- Done and merged (`cb85cda7`): the reveal is an opaque panel (`RevealPanel`, the old scrim's composite colour) drawn above the card layer, fading in 320 ms and out after `עוד סיבוב`; rows solid (`RevealRow`, `RevealRowCaught`); a hand above the call dims only name and sum, card faces full opacity. Not seen on a device or in a shot.
+- Open: the debug scene `qa.yaniv reveal` (branch `claude/games-fix-reveal` `4eb0b17`, not merged) opens the table but my call never happens (gamesreview run 48096703267, shot `15-gr-yaniv-reveal-end` shows the table with my hand at 24): the `LaunchedEffect(g.turn, g.phase, YanivQa.callNow)` in `YanivTable.kt` does not fire or `callNow` is false by then. Next: log from the hook (`Qa.log`), or drive the call from the entry. The row-intersection test was not written (the panel is opaque, so no card can show through).
