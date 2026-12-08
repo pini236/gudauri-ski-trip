@@ -6,7 +6,10 @@ import GudiDomain
 struct YanivScreen: View {
     @State private var m = YanivModel()
     @Environment(\.accessibilityReduceMotion) private var still
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissPush
+    @Environment(\.gameExit) private var gameExit
+    /// Leave the game: down the cloth when it rose from its tile, else the navigation's back.
+    private func dismiss() { if let e = gameExit { e.run() } else { dismissPush() } }
     @State private var picker = false
     private let qa: String?
 
@@ -199,13 +202,22 @@ private struct YanivNameSets: View {
 private struct YanivPlayView: View {
     let m: YanivModel
     let dismiss: () -> Void
+    @Namespace private var ns
+    @Environment(\.accessibilityReduceMotion) private var calm
+
+    /// Every card that changes place moves (G-7): the hand and the pile share one namespace, and any change of them animates.
+    private var moveKey: [String] {
+        (m.game.players.first?.hand ?? []) + ["|"] + (m.game.prev?.cards ?? []) + ["|"] + (m.game.cur?.cards ?? []) + m.selected
+    }
 
     var body: some View {
         ZStack {
             VStack(spacing: 10) {
                 topBar
                 YanivScoreStrip(m: m).padding(.horizontal, 8)
-                if m.setup.mode == .bots { botsTable } else { YanivBoard(m: m) }
+                if m.setup.mode == .bots {
+                    botsTable.animation(calm ? nil : .spring(response: 0.32, dampingFraction: 0.84), value: moveKey)
+                } else { YanivBoard(m: m) }
             }
             .frame(maxWidth: 480).frame(maxWidth: .infinity)
             if m.stage == .reveal { YanivRevealView(m: m) }
@@ -260,27 +272,59 @@ private struct YanivPlayView: View {
         .accessibilityLabel("\(m.name(s)), \(S.yanivCardsN(n: String(p.hand.count)))")
     }
 
+    /// The table centre (G-17, G-18; Android `tableSpots`, `TableMarks`): one geometry, `YanivTableGeo`, for the deck place, the
+    /// pile and the throw frame, laid out **left to right in every language** (Android's root cause was a card layer mirrored in
+    /// Hebrew): the deck exactly one deck card, the pile's throws as spreads in play order (the previous one slides up when a new
+    /// one lands), the dashed frame round the pile and where my lifted cards will land, drawn under the cards. No deck count.
     private var piles: some View {
-        HStack(spacing: 22) {
+        let G = YanivTableGeo.self
+        let vk = G.squeeze(190)
+        let width = G.deckW + G.gap + G.pileW + 24, height = max(G.pileH, G.deckH) + G.prevUp * vk + 18
+        let deckX = G.deckW / 2 + 4, pileX = G.deckW + G.gap + G.pileW / 2 + 4, pileY = height / 2 + G.prevUp * vk / 2 - 4
+        let prev = m.game.prev?.cards ?? [], cur = m.game.cur?.cards ?? []
+        let spots = G.pileSpots(prev: prev.count, cur: cur.count, pileX: pileX, pileY: pileY, vk: vk)
+        let lifted = m.game.turn == 0 && m.game.phase == .throwing ? m.selected.count : 0
+        let frame = G.throwFrame(lifted: lifted, prev: prev.count, cur: cur.count, pileX: pileX, pileY: pileY, vk: vk)
+        let take = m.takeables
+        return ZStack(alignment: .topLeading) {
+            // the throw frame, under the cards: cream dashes on a thin ink edge, breathing while it may be thrown
+            if let f = frame {
+                let r = CGRect(x: f.x0, y: f.y0, width: f.x1 - f.x0, height: f.y1 - f.y0)
+                let rad = G.cardW * G.curS * G.radius + G.framePad
+                ThrowFrame(rect: r, radius: rad, calm: calm)
+            }
+            // the deck: the top three show, the top one highest; tap to take
             Button { m.takeDeck() } label: {
-                VStack(spacing: 4) {
-                    ZStack { YanivCard(code: nil, width: 64).offset(x: 3, y: 3); YanivCard(code: nil, width: 64) }
-                    Text(S.yanivDeck).font(YanivStyle.rubik(12, 700)).foregroundStyle(YanivStyle.cream.opacity(0.8))
-                }
+                ZStack { ForEach(0..<3, id: \.self) { i in YanivCard(code: nil, width: G.deckW).offset(y: -CGFloat(i) * 0.9) } }
             }
             .buttonStyle(.plain).disabled(!(m.game.turn == 0 && m.game.phase == .take))
             .accessibilityLabel(S.yanivTakeDeck)
-            VStack(spacing: 4) {
-                HStack(spacing: -22) {
-                    ForEach(m.game.prev?.cards ?? [], id: \.self) { c in
-                        Button { m.takeTable(c) } label: { YanivCard(code: c, width: 64, glow: m.takeables.contains(c)) }
-                            .buttonStyle(.plain).disabled(!m.takeables.contains(c))
-                    }
-                }
-                .frame(minHeight: 90)
-                Text(S.yanivTable).font(YanivStyle.rubik(12, 700)).foregroundStyle(YanivStyle.cream.opacity(0.8))
+            .position(x: deckX, y: pileY)
+            ForEach(Array(prev.enumerated()), id: \.element) { i, c in
+                let sp = spots.prev[i]
+                // a tap, not a disabled button: a disabled button greys the face (seen on the first shots)
+                YanivCard(code: c, width: G.cardW * sp.s, glow: take.contains(c))
+                    .contentShape(Rectangle())
+                    .onTapGesture { if take.contains(c) { m.takeTable(c) } }
+                    .accessibilityAddTraits(take.contains(c) ? .isButton : [])
+                    .matchedGeometryEffect(id: c, in: ns)
+                    .rotationEffect(.degrees(sp.r))
+                    .position(x: sp.x, y: sp.y - (take.contains(c) ? 5 : 0))
+                    .zIndex(130 + Double(i))
+            }
+            ForEach(Array(cur.enumerated()), id: \.element) { i, c in
+                let sp = spots.cur[i]
+                YanivCard(code: c, width: G.cardW * sp.s)
+                    .matchedGeometryEffect(id: c, in: ns)
+                    .rotationEffect(.degrees(sp.r))
+                    .position(x: sp.x, y: sp.y)
+                    .zIndex(140 + Double(i))
             }
         }
+        .frame(width: width, height: height)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(S.yanivTable)
     }
 
     @ViewBuilder private var slapBar: some View {
@@ -294,15 +338,17 @@ private struct YanivPlayView: View {
 
     private var hand: some View {
         let cards = m.game.players.first?.hand ?? []
-        let w: CGFloat = cards.count <= 5 ? 58 : 48
+        let w: CGFloat = YanivTableGeo.cardW * (cards.count <= 5 ? 0.86 : (cards.count == 6 ? 0.76 : 0.66))
+        let myTurn = m.game.turn == 0
         return VStack(spacing: 6) {
             HStack(spacing: 4) {
                 ForEach(cards, id: \.self) { c in
-                    Button { m.toggle(c) } label: { YanivCard(code: c, width: w, selected: m.selected.contains(c)) }.buttonStyle(.plain)
+                    Button { m.toggle(c) } label: { YanivCard(code: c, width: w, selected: m.selected.contains(c), dim: !myTurn) }.buttonStyle(.plain)
+                        .matchedGeometryEffect(id: c, in: ns)
                 }
             }
             .environment(\.layoutDirection, .leftToRight)
-            .frame(minHeight: w * 1.42 + 14)
+            .frame(minHeight: w * YanivTableGeo.ratio + 26)
             Text(S.yanivHandSum(n: String(Yaniv.sum(cards)))).font(YanivStyle.rubik(13, 700)).foregroundStyle(YanivStyle.cream.opacity(0.85))
         }
     }
@@ -371,20 +417,42 @@ private struct YanivBoard: View {
 
 // MARK: the reveal and the end
 
+extension YanivStyle {
+    /// The reveal's colours, opaque (Android `RevealPanel`, `RevealRow`, `RevealRowCaught`).
+    static let revealPanel = Color(rgb: 0x090F29), revealRow = Color(rgb: 0x1A1F35), revealRowCaught = Color(rgb: 0x30192A)
+}
+
+/// The reveal (MOTION.md, "The call, the reveal, Assaf"; Android `RevealLayer`, G-19): an **opaque** panel (the cloth under the old
+/// 80 percent night scrim) above the card layer, so no card of the table, the piles or my hand shows through; it fades in over 320 ms.
+/// The cream call stamp, then the hands one row at a time, the caller first, each card turning up in turn while the row's sum counts;
+/// a hand higher than the call dims only its name and sum, never its cards; then the red Assaf stamp falls, the screen shakes once,
+/// the lamp swings, and a red `+30` joins the caller's sum in six ticks. Rows are solid; all at once with Reduce Motion.
 private struct YanivRevealView: View {
     let m: YanivModel
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var fade = 0.0
+    @State private var assafScale = 2.5
+    @State private var shake = 0.0
+    @State private var swingStart: Date?
+    @State private var flown = false
+    @State private var flying = false
 
     var body: some View {
         let lang = Strings.shared.lang
         let r = m.reveal
         ZStack {
-            YanivStyle.night.opacity(0.88).ignoresSafeArea()
+            YanivStyle.revealPanel.ignoresSafeArea()
+            lamp.ignoresSafeArea().allowsHitTesting(false)
             ScrollView {
                 VStack(spacing: 14) {
                     if let r {
-                        stamp(r, lang)
+                        stamps(r, lang).frame(height: 150)
                         if m.setup.mode == .bots {
-                            VStack(spacing: 6) { ForEach(r.order, id: \.self) { s in handRow(s, r) } }
+                            VStack(spacing: 8) {
+                                ForEach(Array(r.order.enumerated()), id: \.element) { i, s in
+                                    if i < m.revShown { handRow(s, r, last: i == min(m.revShown, r.order.count) - 1) }
+                                }
+                            }
                         }
                         YanivScoreStrip(m: m, full: true)
                         ForEach(r.landings, id: \.p) { l in
@@ -394,31 +462,119 @@ private struct YanivRevealView: View {
                     bigButton(m.scoreDone ? ((m.game.phase == .gameover || m.iAmOut) ? S.yanivWins(name: m.name(m.winner)) : S.yanivUNext) : S.yanivUNext,
                               fill: YanivStyle.cream, text: YanivStyle.ink) { m.next() }
                 }
-                .frame(maxWidth: 480).padding(16).frame(maxWidth: .infinity)
+                .frame(maxWidth: 480).padding(.horizontal, 14).padding(.vertical, 16).frame(maxWidth: .infinity)
+            }
+        }
+        .offset(x: shake > 0 ? 11 * shake * sin(shake * 40) : 0)
+        .opacity(fade)
+        .onAppear {
+            withAnimation(.easeOut(duration: calm ? 0.2 : 0.32)) { fade = 1 }
+            if calm || m.revStamp >= 2 { assafScale = 1 }
+        }
+        .onChange(of: m.revStamp) { _, v in
+            guard v >= 2, m.reveal?.assaf == true, !calm else { assafScale = 1; return }
+            withAnimation(.easeIn(duration: 0.18)) { assafScale = 1 }
+            swingStart = .now
+            shake = 1
+            withAnimation(.linear(duration: 0.34)) { shake = 0 }
+            flying = true
+            withAnimation(.easeOut(duration: 0.44).delay(0.52)) { flown = true }
+        }
+    }
+
+    /// The lamp over the table: a warm pool low in the middle, hanging from a point far above the screen; after Assaf it swings on
+    /// its cord (1.7 s, 3.4 degrees, decaying).
+    private var lamp: some View {
+        TimelineView(.animation(minimumInterval: nil, paused: swingStart == nil)) { tl in
+            let t = swingStart.map { tl.date.timeIntervalSince($0) / 1.7 } ?? 1
+            let deg = t >= 1 ? 0 : 3.4 * sin(t * .pi * 4) * (1 - t)
+            GeometryReader { g in
+                RadialGradient(colors: [YanivStyle.amber.opacity(0.12), YanivStyle.amber.opacity(0.04), .clear],
+                               center: UnitPoint(x: 0.5, y: 0.66), startRadius: 0, endRadius: g.size.width * 0.78)
+                    .frame(width: g.size.width * 3, height: g.size.height).offset(x: -g.size.width)
+                    .rotationEffect(.degrees(deg), anchor: UnitPoint(x: 0.5, y: -260 / max(1, g.size.height)))
             }
         }
     }
 
-    private func stamp(_ r: Yaniv.Reveal, _ lang: Lang) -> some View {
-        VStack(spacing: 4) {
-            Text(r.assaf ? S.yanivUAssaf : S.yanivClean).font(YanivStyle.shout(r.assaf ? 64 : 48, lang))
-                .foregroundStyle(r.assaf ? YanivStyle.red : YanivStyle.cream)
-                .padding(.horizontal, 18).padding(.vertical, 4)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(r.assaf ? YanivStyle.red : YanivStyle.cream, lineWidth: 4))
-                .rotationEffect(.degrees(r.assaf ? 4 : -3))
-            Text(S.yanivCalled(name: m.name(r.caller))).font(YanivStyle.rubik(14, 600)).foregroundStyle(YanivStyle.cream.opacity(0.85))
-            if r.assaf, let c = r.catchers.first { Text(S.yanivCaughtBy(name: m.name(c))).font(YanivStyle.rubik(14, 600)).foregroundStyle(YanivStyle.cream.opacity(0.85)) }
+    private func stamps(_ r: Yaniv.Reveal, _ lang: Lang) -> some View {
+        let knocked = r.assaf && m.revStamp >= 2
+        return ZStack {
+            if m.revStamp >= 1 {
+                VStack(spacing: 8) {
+                    Text(S.yanivUYaniv).font(YanivStyle.shout(46, lang)).foregroundStyle(YanivStyle.redDeep)
+                        .padding(.horizontal, 26).padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(YanivStyle.cream)).rotationEffect(.degrees(-4))
+                    who(r.caller, fill: YanivStyle.cream, text: YanivStyle.ink).opacity(knocked ? 0 : 1)
+                }
+                .opacity(knocked ? 0.5 : 1).offset(x: knocked ? -34 : 0)
+                .transition(calm ? .opacity : .scale(scale: 0.5).combined(with: .opacity))
+            }
+            if knocked {
+                VStack(spacing: 8) {
+                    Text(S.yanivUAssaf).font(YanivStyle.shout(56, lang)).foregroundStyle(YanivStyle.cream)
+                        .padding(.horizontal, 26).padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(YanivStyle.red)).rotationEffect(.degrees(5))
+                        .overlay(alignment: .bottom) {
+                            // the red +30 leaves the stamp for the caller's sum
+                            if let pen = penalty(r), pen > 0, flying, !calm {
+                                Text("+\(pen)").font(YanivStyle.rubik(22, 900)).foregroundStyle(YanivStyle.red)
+                                    .offset(y: flown ? 150 : 20).opacity(flown ? 0 : 1)
+                            }
+                        }
+                    if let c = r.catchers.first { who(c, fill: YanivStyle.red, text: YanivStyle.cream) }
+                }
+                .scaleEffect(assafScale)
+            }
         }
+        .animation(calm ? nil : .spring(response: 0.35, dampingFraction: 0.55), value: m.revStamp)
     }
 
-    private func handRow(_ s: Int, _ r: Yaniv.Reveal) -> some View {
-        HStack(spacing: 6) {
-            SeatShape(seat: s).fill(YanivStyle.seatColors[s % 6]).frame(width: 10, height: 10)
-            Text(m.name(s)).font(YanivStyle.rubik(12, 700)).foregroundStyle(YanivStyle.cream).lineLimit(1).frame(width: 74, alignment: .leading)
-            HStack(spacing: 2) { ForEach(r.hands[s] ?? [], id: \.self) { c in YanivCard(code: c, width: 30) } }.environment(\.layoutDirection, .leftToRight)
-            Spacer(minLength: 0)
-            Text("\(r.sums[s] ?? 0)").font(YanivStyle.rubik(16, 800)).foregroundStyle(YanivStyle.cream)
+    private func penalty(_ r: Yaniv.Reveal) -> Int? { r.assaf ? max(0, (r.gains[r.caller] ?? 0) - (r.sums[r.caller] ?? 0)) : nil }
+
+    private func who(_ s: Int, fill: Color, text: Color) -> some View {
+        HStack(spacing: 5) {
+            SeatShape(seat: s).fill(YanivStyle.seatColors[s % 6]).frame(width: 14, height: 14)
+            Text(m.name(s)).font(YanivStyle.rubik(13, 700)).foregroundStyle(text).lineLimit(1)
         }
+        .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(fill))
+    }
+
+    private func handRow(_ s: Int, _ r: Yaniv.Reveal, last: Bool) -> some View {
+        let hand = r.hands[s] ?? []
+        let open = last ? min(max(0, m.revCards), hand.count) : hand.count
+        let isCaller = s == r.caller
+        let pen = isCaller ? (penalty(r) ?? 0) : 0
+        let sum = hand.prefix(open).reduce(0) { $0 + Yaniv.value($1) } + (pen > 0 ? (pen * min(6, m.revTicks) + 3) / 6 : 0)
+        let callerSum = r.sums[r.caller] ?? 0
+        let caught = isCaller && r.assaf && m.revStamp >= 2
+        let catches = m.revStamp >= 2 && r.catchers.contains(s)
+        let above = !isCaller && open == hand.count && sum > callerSum
+        let dim = above ? 0.5 : 1.0
+        let sumC = caught ? YanivStyle.red : (isCaller || catches ? YanivStyle.amber : YanivStyle.cream)
+        return HStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(spacing: 5) {
+                    SeatShape(seat: s).fill(YanivStyle.seatColors[s % 6]).frame(width: 14, height: 14)
+                    Text(m.name(s)).font(YanivStyle.rubik(12, 700)).foregroundStyle(YanivStyle.cream).lineLimit(1)
+                }
+            }
+            .frame(width: 74, alignment: .leading).opacity(dim)
+            HStack(spacing: 2) {
+                ForEach(Array(hand.enumerated()), id: \.element) { i, c in
+                    YanivCard(code: i < open ? c : nil, width: 30)
+                        .animation(calm ? nil : .easeOut(duration: 0.22), value: open)
+                }
+            }
+            Spacer(minLength: 0)
+            Text("\(sum)").font(YanivStyle.rubik(18, 800)).foregroundStyle(sumC).opacity(dim).monospacedDigit()
+        }
+        .padding(.horizontal, 8).padding(.vertical, 7)
+        .background(RoundedRectangle(cornerRadius: 12).fill(caught ? YanivStyle.revealRowCaught : YanivStyle.revealRow))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(caught ? YanivStyle.red : (catches ? YanivStyle.cream : .clear), lineWidth: caught || catches ? 2 : 0))
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(m.name(s)), \(sum)")
     }
 }
 

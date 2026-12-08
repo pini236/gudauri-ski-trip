@@ -7,7 +7,10 @@ import GudiDomain
 struct ExplainScreen: View {
     @State private var m = ExplainModel()
     @Environment(\.ski) private var ski
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissPush
+    @Environment(\.gameExit) private var gameExit
+    /// Leave the game: down the cloth when it rose from its tile, else the navigation's back.
+    private func dismiss() { if let e = gameExit { e.run() } else { dismissPush() } }
     @Environment(\.scenePhase) private var scene
     private let qa: String?
 

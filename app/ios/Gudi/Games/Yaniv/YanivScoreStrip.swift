@@ -3,7 +3,7 @@ import GudiDomain
 
 /// The score display: one paper window per seat with its total on the number wheels (decision 104). The strip (in play) and the
 /// full view (the reveal, the round table, the end) are the same windows at two sizes. Marks, none by colour alone: the leader has
-/// a star and an amber frame, the last 50 points hatched bands, a seat that is out is grey with its word. The wheels only show
+/// a star and an amber frame, the last 50 points a red window, a seat that is out is grey with its word. The wheels only show
 /// what the engine says.
 struct YanivScoreStrip: View {
     let m: YanivModel
@@ -40,17 +40,11 @@ struct YanivScoreStrip: View {
                 if leader && !out { Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(YanivStyle.amber) }
             }
             .frame(maxWidth: .infinity)
-            NumberWheels(value: v, wheels: 3, numeral: size, hatched: !out && YanivWheels.inLast50(total: total, limit: limit), grey: out)
-                .overlay(RoundedRectangle(cornerRadius: 5).stroke(YanivStyle.amber, lineWidth: leader && !out ? 2 : 0))
-            // a thin line of the way to the limit
-            GeometryReader { g in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(YanivStyle.cream.opacity(0.18))
-                    Capsule().fill(out ? YanivStyle.grey : YanivStyle.cream.opacity(0.85))
-                        .frame(width: g.size.width * CGFloat(YanivWheels.progress(total: total, limit: limit)))
-                }
-            }
-            .frame(height: 4)
+            // one wheel per digit, the window grows past 99 (approved stills, 8.12.2026); red in the last 50; no limit line
+            NumberWheels(value: v, wheels: max(YanivWheels.count(total), YanivWheels.count(Int(v.rounded(.up)))), numeral: size,
+                         heights: full ? 1.4 : 1.12, lead: leader && !out,
+                         danger: !out && YanivWheels.danger(total: total, limit: limit), grey: out,
+                         red: m.reveal?.assaf == true && m.reveal?.caller == s && m.turning[s] != nil)
             if out {
                 Text(S.yanivUOut).font(YanivStyle.rubik(11, 700)).foregroundStyle(YanivStyle.grey)
             } else if full, m.stage == .reveal, let c = change, m.scoreDone || m.turning[s] != nil {

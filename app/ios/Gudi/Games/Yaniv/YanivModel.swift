@@ -38,6 +38,12 @@ final class YanivModel {
     var settled: [Double] = []
     var turning: [Int: Turning] = [:]
     var botSeat: Int?                               // the bot that is thinking
+    // the reveal, card by card (MOTION.md; Android `RevealLayer`): rows shown, cards of the last row, stamps (1 the call, 2 Assaf),
+    // and the six ticks of Assaf's +30 on the caller's sum. Everything shown at once in calm, Reduce Motion and the screenshots.
+    var revShown = Int.max
+    var revCards = Int.max
+    var revStamp = 2
+    var revTicks = 6
     @ObservationIgnored var still = false
     /// Screenshots only (`YanivQA.swift`): a frozen clock for the wheels, and a flag that keeps sound and saving off.
     @ObservationIgnored var qaNow: Date?
@@ -196,8 +202,31 @@ final class YanivModel {
     private func playScore(_ r: Yaniv.Reveal) {
         scoreTask?.cancel()
         for (p, b) in r.before { settled[p] = Double(b) }
+        let all = still || r.hands.isEmpty
+        revShown = all ? Int.max : 0; revCards = all ? Int.max : 0; revStamp = all ? 2 : 0; revTicks = all ? 6 : 0
         scoreTask = Task { @MainActor [self] in
-            try? await Task.sleep(for: .milliseconds(still ? 100 : 900))
+            if !still && !r.hands.isEmpty {
+                // the stamp first, then each hand one row at a time, the caller first, each card turning up in turn
+                revStamp = 1; synth.tone(0, 520, 260, 0.08, 0.35); GameHaptics.click(0.7)
+                try? await Task.sleep(for: .milliseconds(420))
+                for (i, s) in r.order.enumerated() {
+                    if Task.isCancelled { return }
+                    revShown = i + 1; revCards = 0
+                    for c in 1...max(1, r.hands[s]?.count ?? 0) {
+                        try? await Task.sleep(for: .milliseconds(130)); revCards = c
+                        synth.grain(0, 0.02, 0.25, .high, 2600, 1)
+                    }
+                    try? await Task.sleep(for: .milliseconds(180))
+                }
+                revCards = Int.max
+                if r.assaf {
+                    revStamp = 2; synth.tone(0, 150, 58, 0.2, 0.6); GameHaptics.thud()
+                    try? await Task.sleep(for: .milliseconds(520 + 440))
+                    for v in 1...6 { revTicks = v; try? await Task.sleep(for: .milliseconds(60)) }
+                }
+                revShown = Int.max
+            }
+            try? await Task.sleep(for: .milliseconds(still ? 100 : 500))
             for p in r.order {
                 if Task.isCancelled { return }
                 guard let b = r.before[p], let g = r.gains[p] else { continue }
@@ -218,6 +247,7 @@ final class YanivModel {
     }
     func skipScore() {
         guard let r = reveal, !scoreDone else { return }
+        revShown = Int.max; revCards = Int.max; revStamp = 2; revTicks = 6
         scoreTask?.cancel(); finishScore(r)
     }
 

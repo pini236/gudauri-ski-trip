@@ -68,37 +68,3 @@ struct SeatShape: Shape {
     }
 }
 
-/// A card: paper with a rank and a suit (a glyph and a colour, never colour alone), or its red back.
-struct YanivCard: View {
-    let code: String?          // nil: the back
-    var width: CGFloat = 52
-    var selected = false
-    var glow = false           // a card the player may take
-
-    var body: some View {
-        let h = width * 1.42
-        ZStack {
-            if let code {
-                let suit = Yaniv.suit(code)
-                RoundedRectangle(cornerRadius: width * 0.12).fill(YanivStyle.paper)
-                VStack(spacing: 0) {
-                    Text(YanivStyle.rankText(code)).font(YanivStyle.rubik(width * 0.48, 800))
-                    Text(YanivStyle.suitGlyph(suit)).font(.system(size: width * 0.5, weight: .bold))
-                }
-                .foregroundStyle(Yaniv.isJoker(code) ? Color(rgb: 0xB8770B) : YanivStyle.suitColor(suit))
-                .minimumScaleFactor(0.6).lineLimit(1)
-            } else {
-                RoundedRectangle(cornerRadius: width * 0.12).fill(YanivStyle.red)
-                RoundedRectangle(cornerRadius: width * 0.08).stroke(YanivStyle.cream.opacity(0.7), lineWidth: 1.5).padding(width * 0.08)
-                RoundedRectangle(cornerRadius: width * 0.04).stroke(YanivStyle.cream.opacity(0.35), lineWidth: 1).padding(width * 0.2)
-            }
-        }
-        .frame(width: width, height: h)
-        .overlay(RoundedRectangle(cornerRadius: width * 0.12).stroke(glow ? YanivStyle.amber : YanivStyle.ink.opacity(0.35), lineWidth: glow || selected ? 3 : 1))
-        .offset(y: selected ? -h * 0.18 : 0)
-        .shadow(color: .black.opacity(0.35), radius: 2, y: 2)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(code.map { "\(YanivStyle.rankText($0)) \(YanivStyle.suitGlyph(Yaniv.suit($0)))" } ?? S.yanivDeck)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-}

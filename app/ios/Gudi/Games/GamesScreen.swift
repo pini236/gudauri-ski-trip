@@ -97,6 +97,10 @@ struct GamesScreen: View {
     @State private var last: String? = UserDefaults.standard.string(forKey: GamesRules.lastKey)
     @State private var started = GameRecords.started()
     @State private var mid: Set<String> = []
+    /// The tiles' places (global points) and the game rising from one (Yaniv and אליאס only, board `PL1`).
+    @State private var frames: [String: CGRect] = [:]
+    @State private var rise: Rise?
+    private struct Rise: Equatable { let game: String; let tile: CGRect }
 
     var body: some View {
         let night = ski.colors.dark
@@ -109,8 +113,13 @@ struct GamesScreen: View {
             GameHaptics.tick(0.3)
             GamesRules.markOpened(g)
             last = g
-            app.go(.game(GamesRules.route(g)))
+            if ["yaniv", "alias"].contains(g), let f = frames[g], g != "alias" || ExplainStore.available(Strings.shared.lang) {
+                rise = Rise(game: g, tile: f)
+            } else {
+                app.go(.game(GamesRules.route(g)))
+            }
         }
+        let place: (String) -> (CGRect) -> Void = { g in { f in frames[g] = f } }
         ZStack {
             (night ? Color(rgb: 0x0A1322) : Color(rgb: 0xE9EFF6)).ignoresSafeArea()
             // the picture fills the screen but must not size the stack: as a sibling of the header it made the stack taller than the screen
@@ -132,24 +141,36 @@ struct GamesScreen: View {
                 ScrollView {
                     VStack(spacing: 10) {
                         FirstCard(game: lay.card, hasLast: last != nil, mid: mid.contains(lay.card), stamp: lay.newStamp.contains(lay.card), k: k, tile: tile) { open(lay.card) }
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(lay.card))
                         if lay.columns == 1 {
                             ForEach(lay.grid, id: \.self) { g in
                                 RowTile(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), wide: false, k: k, tile: tile) { open(g) }
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g))
                             }
                         } else {
                             let body = lay.wideTail.map { w in lay.grid.filter { $0 != w } } ?? lay.grid
                             let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 2)
                             LazyVGrid(columns: grid, spacing: 10) {
-                                ForEach(body, id: \.self) { g in GridCard(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), k: k, tile: tile) { open(g) } }
+                                ForEach(body, id: \.self) { g in GridCard(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), k: k, tile: tile) { open(g) }
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g)) }
                             }
                             if let w = lay.wideTail {
                                 RowTile(game: w, mid: mid.contains(w), stamp: lay.newStamp.contains(w), wide: true, k: k, tile: tile) { open(w) }
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(w))
                             }
                         }
                     }
                     .frame(maxWidth: 560)
                     .padding(.horizontal, 16).padding(.bottom, 24)
                     .frame(maxWidth: .infinity)
+                }
+            }
+        }
+        .overlay {
+            if let r = rise {
+                ClothRiseLayer(game: r.game, tile: r.tile) {
+                    rise = nil
+                    mid = Set(["yaniv", "alias"].filter(GamesInfo.inProgress)); started = GameRecords.started()
                 }
             }
         }
@@ -172,9 +193,11 @@ private struct Status: View {
     let k: GudiColors
     var body: some View {
         if mid {
+            // the day amber is #8A5600 for contrast on the paper tile (design review 2, P1; Android LiveGames), #B8741A at night
+            let amber = Color(rgb: k.t.ink == RedesignTokens.night.ink ? 0xB8741A : 0x8A5600)
             HStack(spacing: 5) {
-                Circle().fill(Color(rgb: 0xB7791F)).frame(width: 7, height: 7)
-                GudiText(GamesInfo.status(game), 12, 700).foregroundStyle(Color(rgb: 0xB7791F)).lineLimit(2)
+                Circle().fill(amber).frame(width: 7, height: 7)
+                GudiText(GamesInfo.status(game), 12, 700).foregroundStyle(amber).lineLimit(2)
             }
         } else {
             GudiText(GamesInfo.status(game), 12, 400)
