@@ -56,6 +56,8 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
         val st = YSetup(YSetup.MODE_BOTS, 5, "lifts", emptyList(), YOpts())
         val s = YanivSession(st, Random(7))
         listOf(47, 133, 12, 168, 48).forEachIndexed { i, t -> s.g.players[i].total = t }
+        // leave the table for one frame first, so a table already open (an earlier qa scene) starts afresh on the new session
+        if (screen == "table") { screen = "setup"; androidx.compose.runtime.withFrameNanos { } }
         setup = st; session = s; resumed = false; keep = false; screen = "table"
     }
 
