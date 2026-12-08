@@ -17,6 +17,15 @@ data class ExplainSettings(
  * until a pack is used up, also after a restart). App-private preferences; the backup rules exclude all of them
  * (res/xml/data_extraction_rules.xml, allowBackup is off). Never sent anywhere, never measured.
  */
+/**
+ * The results אליאס keeps: finished games, and the words guessed right in the last finished round (null until a round is finished;
+ * zero is a result). A round or a game the players quit changes nothing: nothing is called for it.
+ */
+data class ExplainRecord(val played: Int = 0, val lastRoundWords: Int? = null) {
+    fun roundFinished(words: Int) = copy(lastRoundWords = words)
+    fun gameFinished() = copy(played = played + 1)
+}
+
 class ExplainStore(context: Context) {
     private val p = context.getSharedPreferences("explain", Context.MODE_PRIVATE)
 
@@ -58,6 +67,13 @@ class ExplainStore(context: Context) {
         g to base.copy(teams = g.teams.size, target = g.target, seconds = o.getInt("seconds"), forehead = o.getBoolean("forehead"),
             rule = ExplainRules.SkipRule.values().firstOrNull { it.key == o.getString("rule") } ?: base.rule)
     }.getOrNull()
+
+    // ---- the results (round 2, 8.12.2026): two numbers beside the saved game, on this phone only; never sent, never measured ----
+    var record: ExplainRecord
+        get() = ExplainRecord(p.getInt("rec_played", 0), if (p.contains("rec_last_words")) p.getInt("rec_last_words", 0) else null)
+        set(r) { p.edit().putInt("rec_played", r.played).apply { if (r.lastRoundWords == null) remove("rec_last_words") else putInt("rec_last_words", r.lastRoundWords) }.apply() }
+    /** The settings' reset of the games clears the results too. */
+    fun clearRecord() { p.edit().remove("rec_played").remove("rec_last_words").apply() }
 
     // ---- the decks ----
     fun loadDecks(): MutableMap<String, ExplainRules.Deck> = runCatching {

@@ -31,6 +31,32 @@ object Names {
     }
 }
 
+/**
+ * What Yaniv keeps of finished games (round 2, 8.12.2026): counters only, on this phone, beside the saved game. Never sent, never in a
+ * measurement event. The games page writes its status line from them (tools/fixtures/games-status.json).
+ */
+data class YanivRecord(val played: Int = 0, val phonePlayed: Int = 0, val phoneWins: Int = 0) {
+    /**
+     * A game that ended. Against the phone a win is the engine's own [winner] being seat 0 (a tie is decided by the engine's rule, not by
+     * a second look at the totals); null is a game that ended for me before the table had a winner (I went out). With real cards only the
+     * count grows. A game that was left is not finished: nothing calls this, and it counts nowhere.
+     */
+    fun finished(mode: String, winner: Int?): YanivRecord =
+        if (mode == YSetup.MODE_BOTS) YanivRecord(played + 1, phonePlayed + 1, phoneWins + if (winner == 0) 1 else 0) else copy(played = played + 1)
+}
+
+/** What the front screen shows of a saved game (board E3): the round, each seat's total and who is out. */
+class YanivSaved(val setup: YSetup, val round: Int, val totals: List<Int>, val outs: List<Boolean>) {
+    companion object {
+        /** From a saved table or a saved scoreboard; null when the file does not read (then there is nothing to continue). */
+        fun of(j: JSONObject): YanivSaved? = runCatching {
+            val setup = YanivSession.setupOf(j); val ps = j.getJSONArray("players")
+            val round = if (setup.mode == YSetup.MODE_BOTS) j.getInt("round") else j.getJSONArray("history").length() + 1
+            YanivSaved(setup, round.coerceAtLeast(1), List(setup.seats) { ps.getJSONObject(it).getInt("total") }, List(setup.seats) { ps.getJSONObject(it).getBoolean("out") })
+        }.getOrNull()
+    }
+}
+
 /** A game against the phone's players: the engine, the bots, the history, and a save that restores the same table. */
 class YanivSession(val setup: YSetup, val rnd: Random, restore: JSONObject? = null) {
     val n = setup.seats

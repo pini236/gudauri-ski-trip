@@ -36,6 +36,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -48,6 +49,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.Haptics
+import io.github.pini236.skiapp.game.GamesMemory
+import io.github.pini236.skiapp.games.yaniv.YSetup
 import io.github.pini236.skiapp.games.yaniv.Scoreboard
 import io.github.pini236.skiapp.games.yaniv.Yaniv
 import io.github.pini236.skiapp.telemetry.Telemetry
@@ -80,7 +83,9 @@ fun YanivBoard(b: Scoreboard, names: List<String>, store: YanivStore, fonts: YFo
             override fun stop(seat: Int, kind: WheelKind) { sounds.wheelStop(); haptics.thud(.5f) }
         }
     }
-    LaunchedEffect(Unit) { if (b.history.isEmpty()) Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to "real_cards", "seats" to n)) }
+    val ctx = LocalContext.current
+    var counted by remember { mutableStateOf(false) }       // a game taken back by undo and finished again is one game
+    LaunchedEffect(Unit) { if (b.history.isEmpty()) { Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to "real_cards", "seats" to n)); GamesMemory.markStarted(ctx, "yaniv") } }
     BackHandler { sheet = if (sheet == null) "pause" else null }
 
     val active = (0 until n).filter { !g.players[it].out }
@@ -111,6 +116,7 @@ fun YanivBoard(b: Scoreboard, names: List<String>, store: YanivStore, fonts: YFo
             for (i in 0 until n) bank.snap(i, g.players[i].total)
             if (b.winner != null) {
                 sounds.win(); store.clearGame(MODE)
+                if (!counted) { counted = true; store.record = store.record.finished(YSetup.MODE_REAL, b.winner) }
                 Telemetry.event("game_end", mapOf("game" to "yaniv", "mode" to "real_cards", "seats" to n, "rounds" to b.history.size, "result" to "finished"))
                 sheet = "end"
             }

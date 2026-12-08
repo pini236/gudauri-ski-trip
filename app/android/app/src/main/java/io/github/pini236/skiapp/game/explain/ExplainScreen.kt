@@ -6,6 +6,9 @@ import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,8 +46,12 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -53,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.fx.Synth
+import io.github.pini236.skiapp.game.GamesMemory
 import io.github.pini236.skiapp.i18n.Lang
 import io.github.pini236.skiapp.telemetry.Telemetry
 import io.github.pini236.skiapp.ui.BackLink
@@ -91,7 +99,11 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
         val s = store.settings()
         mutableStateOf(if (s.packs.isEmpty()) s.copy(packs = packs.map { it.id }.filter { it != "verbs" && it != "hard" }.toSet()) else s)
     }
-    val savedGame = remember { store.loadGame() }
+    // the game kept on the phone (a round was finished and the game is not over): the front screen offers it first (board E3)
+    var saved by remember { mutableStateOf(store.loadGame()) }
+    // the front screen settles onto the cloth once, after the cloth has risen from the tile (reduced motion: it is simply there)
+    val enter = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { enter.animateTo(1f, tween(260, delayMillis = 40, easing = CubicBezierEasing(.2f, 0f, 0f, 1f))) }
     var game by remember { mutableStateOf<ExplainRules.Game?>(null) }
     var rev by remember { mutableIntStateOf(0) }
     var phase by remember { mutableStateOf(Phase.SETUP) }
@@ -139,6 +151,7 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
     fun beginGame(g: ExplainRules.Game, s: ExplainSettings) {
         game = g; settings = s; store.save(s); rounds = 0; startedAt = System.currentTimeMillis(); rev++
         send("game_start", emptyMap())
+        GamesMemory.markStarted(context, "alias")       // the games page's `חדש` stamp ends at the first game_start
         phase = Phase.READY
     }
 
@@ -171,9 +184,12 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
         val g = game ?: return
         val words = recs.map { if (it.res == "last") ExplainRules.Word("last", lastBy) else ExplainRules.Word(it.res) }
         val open = kind == ExplainRules.Kind.OPEN || kind == ExplainRules.Kind.TIE
-        g.apply(if (open) ExplainRules.Round(kind) else ExplainRules.Round(kind, team, words), settings.rule, if (open) picked else null)
+        val round = if (open) ExplainRules.Round(kind) else ExplainRules.Round(kind, team, words)
+        g.apply(round, settings.rule, if (open) picked else null)
+        // the results stay on the phone (never sent, never measured): the words of the last finished round, and the finished games
+        ExplainRules.guessed(round)?.let { store.record = store.record.roundFinished(it) }
         rounds++; rev++
-        if (g.over) { store.clearGame(); leaveEvent("finished"); phase = Phase.END } else { store.saveGame(g, settings); phase = Phase.READY }
+        if (g.over) { store.clearGame(); store.record = store.record.gameFinished(); leaveEvent("finished"); phase = Phase.END } else { store.saveGame(g, settings); phase = Phase.READY }
     }
 
     // the clock: runs only in a round that has begun and is not paused; a frame redraws the canvas, the second recomposes
@@ -225,47 +241,57 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
         onDispose { sm.unregisterListener(l) }
     }
 
+    fun toSetup() { saved = store.loadGame(); phase = Phase.SETUP }
     BackHandler {
         when (phase) {
             Phase.SETUP -> onBack()
             Phase.ROUND -> paused = !paused
-            else -> { if (phase != Phase.END) leaveEvent("left"); phase = Phase.SETUP }
+            else -> { if (phase != Phase.END) leaveEvent("left"); toSetup() }
         }
     }
 
     val r = rev // every screen below reads the game after a change
-    Box(Modifier.fillMaxSize().background(CLOTH).drawBehind {
-        drawRect(Brush.radialGradient(listOf(CLOTH_LAMP, CLOTH), center = Offset(size.width / 2, size.height * .25f), radius = size.maxDimension * .8f))
-    }) {
+    Box(Modifier.fillMaxSize()) {
+        ExplainCloth()
         val g = game
         when (phase) {
-            Phase.SETUP -> SetupScreen(settings, packs, savedGame != null, onChange = { settings = it; store.save(it) }, onBack = onBack,
+            Phase.SETUP -> SetupScreen(settings, packs, saved, { enter.value }, onChange = { settings = it; store.save(it) }, onBack = onBack,
                 onStart = { beginGame(ExplainRules.Game(settings.teams, settings.target), settings) },
-                onContinue = { savedGame?.let { (sg, ss) -> beginGame(sg, ss) } },
-                onResume = if (g != null && !g.over && startedAt != 0L) ({ phase = Phase.READY }) else null)
-            Phase.READY -> if (g != null) ReadyScreen(g, r, settings, still, flip, onFlip = { flip = !flip }, onGo = ::startRound, onBack = { leaveEvent("left"); phase = Phase.SETUP })
+                onContinue = { saved?.let { (sg, ss) -> beginGame(sg, ss) } },
+                // a new game asks nothing: the kept game is dropped and the setup shows
+                onNew = { store.clearGame(); saved = null; haptics.tick(.3f) })
+            Phase.READY -> if (g != null) ReadyScreen(g, r, settings, still, flip, onFlip = { flip = !flip }, onGo = ::startRound, onBack = { leaveEvent("left"); toSetup() })
             Phase.ROUND -> if (g != null) RoundScreen(settings.forehead, flip, kind, team, current, seconds, { elapsed }, started, paused,
-                onOk = { mark("ok") }, onSkip = { mark("skip") }, onPause = { paused = !paused }, onQuit = { leaveEvent("left"); paused = false; phase = Phase.SETUP })
+                onOk = { mark("ok") }, onSkip = { mark("skip") }, onPause = { paused = !paused }, onQuit = { leaveEvent("left"); paused = false; toSetup() })
             Phase.REVIEW -> if (g != null) ReviewScreen(recs, team, g.teams.size, lastBy, settings.rule, kind,
                 onToggle = { i -> if (recs[i].res != "last") recs[i] = recs[i].copy(res = if (recs[i].res == "ok") "skip" else "ok") },
                 onLastBy = { lastBy = it }, onConfirm = { finishRound(null) })
             Phase.PICK -> if (g != null) PickScreen(g.teams.size, current, onPick = { finishRound(it) })
-            Phase.END -> if (g != null) EndScreen(g, r, still, onAgain = { phase = Phase.SETUP }, onBack = onBack)
+            Phase.END -> if (g != null) EndScreen(g, r, still, onAgain = { toSetup() }, onBack = onBack)
         }
         Unit
     }
 }
 
+/**
+ * The front screen on the game's cloth. With a game kept on the phone it is board E3: what the game stands at, then `משחק חדש`
+ * and `ממשיכים` (the primary one, at the thumb); otherwise the setup and the start button.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, hasSaved: Boolean, onChange: (ExplainSettings) -> Unit, onBack: () -> Unit,
-                        onStart: () -> Unit, onContinue: () -> Unit, onResume: (() -> Unit)?) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, saved: Pair<ExplainRules.Game, ExplainSettings>?, enter: () -> Float, onChange: (ExplainSettings) -> Unit, onBack: () -> Unit,
+                        onStart: () -> Unit, onContinue: () -> Unit, onNew: () -> Unit) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().graphicsLayer { val e = enter(); alpha = e; translationY = (1f - e) * 14.dp.toPx() }
+        .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         BackLink(stringResource(R.string.game_explain_back), onBack, PAPER)
         Text(stringResource(R.string.game_explain_name), style = heading(48), color = PAPER)
+        if (saved != null) {
+            SavedCard(saved.first, saved.second)
+            Spacer(Modifier.height(6.dp))
+            Button(stringResource(R.string.game_explain_new_game), Color.Transparent, PAPER, Modifier.fillMaxWidth().border(1.5.dp, PAPER.copy(alpha = .45f)), onNew)
+            Button(stringResource(R.string.app_games_continue), PAPER, INK, Modifier.fillMaxWidth(), onContinue)
+        } else {
         Text(stringResource(R.string.game_explain_tag), style = body(16), color = PAPER.copy(alpha = .8f))
-        if (onResume != null) Button(stringResource(R.string.game_explain_resume), PAPER, INK, Modifier.fillMaxWidth(), onResume)
-        else if (hasSaved) Button(stringResource(R.string.game_explain_continue), PAPER, INK, Modifier.fillMaxWidth(), onContinue)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip(stringResource(R.string.game_explain_mode_pass), !s.forehead, { onChange(s.copy(forehead = false)) }, Modifier.weight(1f))
             Chip(stringResource(R.string.game_explain_mode_forehead), s.forehead, { onChange(s.copy(forehead = true)) }, Modifier.weight(1f))
@@ -287,6 +313,31 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, hasS
         }
         Spacer(Modifier.height(6.dp))
         Button(stringResource(R.string.game_explain_start), TEAM_COLORS[0], PAPER, Modifier.fillMaxWidth(), onStart)
+        }
+    }
+}
+
+/** What the kept game stands at (board E3): the stamp, the target, each team's score, and how it is played. One item for the screen reader. */
+@Composable
+private fun SavedCard(g: ExplainRules.Game, s: ExplainSettings) {
+    val context = LocalContext.current
+    val stamp = stringResource(R.string.app_games_midgame)
+    val read = stamp + ". " + g.teams.joinToString(". ") { context.getString(R.string.game_explain_cd_wheel, teamName(context, it.id), it.score) }
+    Column(Modifier.fillMaxWidth().background(PAPER).border(1.dp, PAPER_EDGE).padding(horizontal = 16.dp, vertical = 14.dp).clearAndSetSemantics { contentDescription = read }) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stamp, Modifier.rotate(-3f).border(2.dp, INK).padding(horizontal = 10.dp, vertical = 2.dp), style = heading(24), color = INK)
+            Spacer(Modifier.weight(1f))
+            Text("${stringResource(R.string.game_explain_target)}: ${g.target}", style = body(14, true), color = INK_MUTED)
+        }
+        g.teams.forEach { t ->
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).drawBehind { drawLine(INK.copy(alpha = .16f), Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                TeamMark(t.id)
+                Text(teamName(context, t.id), Modifier.weight(1f), style = body(18, true), color = INK, maxLines = 1)
+                Text("${t.score}", style = heading(30), color = INK)
+            }
+        }
+        Text(stringResource(if (s.forehead) R.string.game_explain_mode_forehead else R.string.game_explain_mode_pass), Modifier.padding(top = 6.dp), style = body(14), color = INK_MUTED)
     }
 }
 

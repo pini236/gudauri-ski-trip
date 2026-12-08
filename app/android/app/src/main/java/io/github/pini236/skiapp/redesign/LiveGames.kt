@@ -59,6 +59,9 @@ import io.github.pini236.skiapp.i18n.Lang
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.game.Bests
+import io.github.pini236.skiapp.game.GamesMemory
+import io.github.pini236.skiapp.game.explain.ExplainStore
+import io.github.pini236.skiapp.games.yaniv.ui.YanivStore
 import io.github.pini236.skiapp.game.LESSONS
 import io.github.pini236.skiapp.game.RUNGS
 import io.github.pini236.skiapp.home.DayNight
@@ -103,11 +106,6 @@ private fun tagOf(game: String): Int = when (game) {
 }
 private fun thumbOf(game: String) = if (game == "fresh") "fresh-snow" else game
 
-/** The games page's own memory, beside the last played one: which of the two new games were opened (the `חדש` stamp goes after the first). */
-private const val PLAYED_PREF = "played_new"
-
-private fun playedNew(prefs: android.content.SharedPreferences): Set<String> = prefs.getStringSet(PLAYED_PREF, emptySet()) ?: emptySet()
-
 /** A game of the two new ones in the middle: Yaniv's file in the app's private folder, or the explaining game's saved game. */
 private fun midGame(ctx: android.content.Context, game: String): Boolean = when (game) {
     "yaniv" -> java.io.File(ctx.filesDir, "yaniv").let { d -> java.io.File(d, "bots.json").exists() || java.io.File(d, "real.json").exists() }
@@ -123,8 +121,17 @@ private fun statusOf(game: String, version: Int, openedNew: Set<String>): Status
     val ctx = LocalContext.current
     if (version < 0) return Status("", false)
     if (game == "yaniv" || game == "alias") {
-        if (midGame(ctx, game)) return Status(stringResource(R.string.app_games_midgame), true)
-        return Status(stringResource(if (game in openedNew) R.string.app_games_played_status else R.string.app_cabin_not_played), false)
+        // round 2: the one status rule (GamesStatus, tools/fixtures/games-status.json) over the records kept on this phone
+        val rec = if (game == "yaniv") YanivStore(ctx).record.let { GamesStatus.Record(it.played, it.phonePlayed, it.phoneWins) }
+            else ExplainStore(ctx).record.let { GamesStatus.Record(played = it.played, lastRoundWords = it.lastRoundWords) }
+        val l = GamesStatus.line(game, midGame(ctx, game), rec, false)
+        return Status(when (l.key) {
+            GamesStatus.MIDGAME -> stringResource(R.string.app_games_midgame)
+            GamesStatus.YANIV_WON -> stringResource(R.string.app_games_yaniv_won, l.args[0].toString(), l.args[1].toString())
+            GamesStatus.YANIV_PLAYED -> stringResource(R.string.app_games_yaniv_played, l.args[0].toString())
+            GamesStatus.ALIAS_WORDS -> stringResource(R.string.app_games_alias_words, l.args[0].toString())
+            else -> stringResource(R.string.app_games_fresh_meta)
+        }, l.live)
     }
     if (!played(ctx, game)) return Status(stringResource(R.string.app_cabin_not_played), false)
     return Status(when (game) {
@@ -153,11 +160,11 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     LaunchedEffect(Unit) { version++ }
     val lang = remember { Lang.current(ctx.resources).tag }
     val last = remember(version) { prefs.getString(GamesRules.LAST_PREF, null)?.takeIf { it in GamesTiles.available(lang) } }
-    val openedNew = remember(version) { playedNew(prefs) }
+    val openedNew = remember(version) { GamesMemory.started(ctx) }  // the `חדש` stamp ends at the game's first game_start
     val lay = GamesTiles.layout(lang, last, openedNew, LocalDensity.current.fontScale)
     val open = { g: String ->
         haptics.tick(.3f)
-        prefs.edit().putString(GamesRules.LAST_PREF, g).also { e -> if (g == "yaniv" || g == "alias") e.putStringSet(PLAYED_PREF, playedNew(prefs) + g) }.apply()
+        prefs.edit().putString(GamesRules.LAST_PREF, g).apply()
         onOpen(g)
     }
     val back = stringResource(R.string.app_g_back)
