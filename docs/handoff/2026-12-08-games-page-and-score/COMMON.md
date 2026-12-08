@@ -1,4 +1,4 @@
-# Games: the games page with six games, and the Yaniv score display (8.12.2026)
+# Games: the games page with seven games, and the Yaniv score display (8.12.2026)
 
 Design only (decisions 94 and 95): no code under `site/`, `app/` or `server/`, no server change, no deploy. Canvas first, Pini approves, then builders (CLAUDE.md rules 7 and 11). Do not edit `docs/STATUS.md`, `docs/ROADMAP.md` or `docs/DECISIONS.md`; do not merge to `main` (the manager merges). Write everything in English, and short.
 
