@@ -5,20 +5,19 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.AbsoluteAlignment
-import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -27,11 +26,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import io.github.pini236.skiapp.games.yaniv.Yaniv
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
@@ -64,7 +60,6 @@ internal fun DrawScope.suitShape(suit: Char, center: Offset, r: Float, color: Co
     drawPath(p, color)
 }
 
-private fun rankLabel(code: String): String = when (code[0]) { 'T' -> "10"; else -> code[0].toString() }
 
 /** An eight-point star (the joker; the leader of the score). */
 internal fun DrawScope.star(center: Offset, r: Float, color: Color, inner: Float = .45f) {
@@ -78,55 +73,113 @@ internal fun DrawScope.star(center: Offset, r: Float, color: Color, inner: Float
 }
 
 /**
- * One card face on warm paper (design/games-yaniv/DESIGN-LANGUAGE.md, "The cards"): a hairline frame inside the edge; the numeral and a
- * small suit in the top start corner. Number cards: one large suit at the bottom end; the ace: one large suit in the middle. Court cards:
- * the lower part is a field of the suit's ink with the suit in paper colour and a paper line inside it, the letter stays in the corner
- * with one, two or three small diamonds beside it (J, Q, K). The joker: an ochre eight-point star and a small `0`.
+ * A card front as Pini approved it on the stills (8.12.2026, design/games-yaniv/faces/): drawn K, Q and J (two-way, in a panel
+ * with a printed lattice), number cards with their pips, the ace in a ring, and a jester for the joker; the corner index is the
+ * Rubik outline set in from the edge by [CardGeometry] (corners.html shows the measured margins). All paths come from
+ * [CardArt], parsed once per glyph, suit and card and kept; nothing is built in the draw.
  */
 @Composable
 fun CardFace(code: String, width: Dp, family: FontFamily, modifier: Modifier = Modifier, lifted: Boolean = false, glow: Boolean = false, ring: Boolean = false) {
     val height = width * 1.47f
-    val shape = RoundedCornerShape(width * .12f)
-    val col = Y.suitColor(code)
-    val court = if (Yaniv.isJoker(code)) 0 else when (code[0]) { 'J' -> 1; 'Q' -> 2; 'K' -> 3; else -> 0 }
+    val shape = RoundedCornerShape(width * .11f)
     Box(modifier.size(width, height).drawBehind {
         // a short shadow when it lies, a longer one when lifted
         val d = (if (lifted || glow) 5 else 2).dp.toPx()
-        drawRoundRect(Y.night.copy(alpha = if (lifted || glow) .38f else .3f), Offset(0f, d), size, CornerRadius(width.toPx() * .12f))
+        drawRoundRect(Y.night.copy(alpha = if (lifted || glow) .38f else .3f), Offset(0f, d), size, CornerRadius(width.toPx() * .11f))
     }.clip(shape).background(Y.paper).border(if (glow || ring) 3.dp else 1.dp, when { glow -> Y.amber; ring -> Y.cream; else -> Y.paper2 }, shape)) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            val inset = w * .045f
-            drawRoundRect(Y.ink.copy(alpha = .14f), Offset(inset, inset), Size(w - 2 * inset, h - 2 * inset), CornerRadius(w * .08f), style = Stroke(.8.dp.toPx()))
-        }
-        if (Yaniv.isJoker(code)) {
-            Canvas(Modifier.fillMaxSize()) { star(Offset(size.width / 2f, size.height * .42f), size.width * .32f, Y.joker) }
-            Text("0", Modifier.align(Alignment.BottomCenter).padding(bottom = height * .08f), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = (width.value * .4f).sp, color = Y.joker)
-        } else {
-            Text(rankLabel(code), Modifier.align(AbsoluteAlignment.TopLeft).absolutePadding(left = width * .1f, top = height * .03f), fontFamily = family, fontWeight = FontWeight.ExtraBold,
-                fontSize = (width.value * (if (code[0] == 'T') .32f else .4f)).sp, color = col)
-            Canvas(Modifier.fillMaxSize()) {
-                val s = code[1]; val w = size.width; val h = size.height
-                if (court > 0) {
-                    // the letter's diamonds, beside it on the same line
-                    for (i in 0 until court) {
-                        val cx = w * (.5f + i * .13f); val cy = h * .14f; val dw = w * .045f; val dh = w * .065f
-                        drawPath(Path().apply { moveTo(cx, cy - dh); lineTo(cx + dw, cy); lineTo(cx, cy + dh); lineTo(cx - dw, cy); close() }, col)
-                    }
-                    // the field of the suit's ink, a paper line inside it, the suit in paper colour
-                    val l = w * .08f; val t = h * .38f; val fw = w - 2 * l; val fh = h * .92f - t
-                    drawRoundRect(col, Offset(l, t), Size(fw, fh), CornerRadius(w * .07f))
-                    val li = w * .05f
-                    drawRoundRect(Y.paper.copy(alpha = .85f), Offset(l + li, t + li), Size(fw - 2 * li, fh - 2 * li), CornerRadius(w * .04f), style = Stroke(1.dp.toPx()))
-                    suitShape(s, Offset(w / 2f, t + fh / 2f), w * .16f, Y.paper)
-                } else {
-                    suitShape(s, Offset(w * .22f, h * .42f), w * .09f, col)
-                    if (code[0] == 'A') suitShape(s, Offset(w * .5f, h * .62f), w * .22f, col)
-                    else suitShape(s, Offset(w * .64f, h * .73f), w * .21f, col)
-                }
-            }
+            val u = size.width / 100f
+            withTransform({ scale(u, u, Offset.Zero) }) { drawFront(code) }
         }
     }
+}
+
+private val GOLD = Color(0xFFE8B54A)
+private val GOLD2 = Color(0xFFB8770B)
+private val SKIN = Color(0xFFF7E0C6)
+private val JRED = Color(0xFFE2472F)
+private val JBLUE = Color(0xFF2456C9)
+private val TINT2 = Color(0xFFF4A890)
+private fun mix(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t)
+
+/** The colour of a role (CardArt.ROLES) on a card whose suit ink is [suit]. */
+private fun role(i: Int, suit: Color): Color = when (i) {
+    0 -> suit; 1 -> mix(Y.paper, suit, .22f); 2 -> mix(Y.paper, suit, .07f); 3 -> Y.ink; 4 -> Y.paper
+    5 -> GOLD; 6 -> GOLD2; 7 -> SKIN; 8 -> JRED; 9 -> JBLUE; else -> TINT2
+}
+private fun role(name: String, suit: Color) = role(CardArt.ROLES.indexOf(name), suit)
+
+/** The parsed paths, filled on first use and kept (draws only read them). */
+private object FrontPaths {
+    class Layer(val path: Path, val fill: Int, val stroke: Int, val style: Stroke?)
+    private val glyphs = HashMap<String, Path>()
+    private val suits = HashMap<Char, Path>()
+    private val layers = HashMap<String, List<Layer>>()
+    val lattice: Path by lazy { parse(CardArt.LATTICE) }
+    val latticeStroke = Stroke(.45f)
+    val ringStroke = Stroke(.8f)
+    val dotted = Stroke(.4f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(1f, 1.6f)))
+    val courtFrame = Stroke(1.3f)
+    val jokerFrame = Stroke(1.2f)
+    fun parse(d: String): Path = PathParser().parsePathString(d).toPath()
+    fun glyph(k: String) = glyphs.getOrPut(k) { parse(CardArt.GLYPHS.getValue(k).d) }
+    fun suit(s: Char) = suits.getOrPut(s) { parse(CardArt.SUITS.getValue(s)) }
+    fun layers(code: String): List<Layer> = layers.getOrPut(code) {
+        CardArt.LAYERS.getValue(code).split(';').map { l ->
+            val p = l.split(',', limit = 4)
+            val sw = p[2].toFloat()
+            Layer(parse(p[3]), p[0].toInt(), p[1].toInt(), if (p[1].toInt() >= 0) Stroke(sw, cap = StrokeCap.Round, join = StrokeJoin.Round) else null)
+        }
+    }
+}
+
+private fun DrawScope.mark(m: CardGeometry.Mark, suit: Color) {
+    val c = role(m.role, suit)
+    if (m.glyph != null) withTransform({ translate(m.x, m.y); scale(m.k, m.k, Offset.Zero) }) { drawPath(FrontPaths.glyph(m.glyph), c) }
+    else withTransform({ translate(m.x, m.y); scale(if (m.flip) -m.k else m.k, if (m.flip) -m.k else m.k, Offset.Zero); translate(-12f, -12f) }) { drawPath(FrontPaths.suit(m.suit), c) }
+}
+
+private fun DrawScope.layers(code: String, suit: Color) {
+    for (l in FrontPaths.layers(code)) {
+        if (l.fill >= 0) drawPath(l.path, role(l.fill, suit))
+        if (l.style != null) drawPath(l.path, role(l.stroke, suit), style = l.style)
+    }
+}
+
+/** One front on the 100 x 147 grid (the canvas is already scaled to it). */
+private fun DrawScope.drawFront(code: String) {
+    val joker = code[0] == 'X'
+    // the jokers take a suit's ink for their figure: the red one the hearts', the other the diamonds'
+    val suit = if (joker) (if (code[1] == '2') Y.diamond else Y.heart) else Y.suitColor(code)
+    val center = Offset(CardGeometry.CX, CardGeometry.CY)
+    val pTL = Offset(CardGeometry.PANEL_X, CardGeometry.PANEL_Y)
+    val pSize = Size(CardGeometry.PANEL_W, CardGeometry.PANEL_H)
+    val pR = CornerRadius(2f)
+    val pRight = CardGeometry.PANEL_X + CardGeometry.PANEL_W
+    val pBottom = CardGeometry.PANEL_Y + CardGeometry.PANEL_H
+    if (joker) {
+        drawRoundRect(mix(Y.paper, GOLD, .16f), pTL, pSize, pR)
+        clipRect(CardGeometry.PANEL_X, CardGeometry.PANEL_Y, pRight, pBottom) { layers(code, suit) }
+        drawRoundRect(GOLD2, pTL, pSize, pR, style = FrontPaths.jokerFrame)
+    } else when (code[0]) {
+        'J', 'Q', 'K' -> {
+            drawRoundRect(role(2, suit), pTL, pSize, pR)
+            clipRect(CardGeometry.PANEL_X, CardGeometry.PANEL_Y, pRight, pBottom) { drawPath(FrontPaths.lattice, suit.copy(alpha = .13f), style = FrontPaths.latticeStroke) }
+            // the upper half, then the same turned over about the card's centre
+            clipRect(CardGeometry.PANEL_X, CardGeometry.PANEL_Y, pRight, CardGeometry.CY) { layers(code, suit) }
+            withTransform({ rotate(180f, center) }) { clipRect(CardGeometry.PANEL_X, CardGeometry.PANEL_Y, pRight, CardGeometry.CY) { layers(code, suit) } }
+            drawRoundRect(suit, pTL, pSize, pR, style = FrontPaths.courtFrame)
+        }
+        'A' -> {
+            drawCircle(suit, 25f, center, style = FrontPaths.ringStroke)
+            drawCircle(suit, 22.6f, center, style = FrontPaths.dotted)
+            for (m in CardGeometry.field(code)) mark(m, suit)
+        }
+        else -> for (m in CardGeometry.field(code)) mark(m, suit)
+    }
+    val corner = CardGeometry.corner(code)
+    for (m in corner) mark(m, suit)
+    withTransform({ rotate(180f, center) }) { for (m in corner) mark(m, suit) }
 }
 
 /**

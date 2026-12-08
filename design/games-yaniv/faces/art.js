@@ -35,7 +35,8 @@ const pipD = (s, x, y, h, flip) => mapPath(SUIT[s], (px, py) => { const k = h / 
 const CX = [35.5, 50, 64.5];
 function pipRows(n) {
   const T = 30, B = 117, M = 73.5, q = (B - T) / 3;
-  const L = CX[0], C = CX[1], R = CX[2];
+  // 9 and 10 sit in from the corner index (corners.js): their outer columns at 38 and 62
+  const L = n >= 9 ? 38 : CX[0], C = CX[1], R = n >= 9 ? 62 : CX[2];
   switch (n) {
     case 2: return [[C, T], [C, B]];
     case 3: return [[C, T], [C, M], [C, B]];
@@ -49,7 +50,7 @@ function pipRows(n) {
   }
   return [];
 }
-const pipSize = n => n >= 9 ? 15 : n >= 7 ? 16.5 : 18;
+const pipSize = n => n >= 9 ? 14 : n >= 7 ? 16.5 : 18;
 
 /* ---------- court figures: the UPPER half only, inside the frame x 23..77, y 8..73.5; drawn again turned over ---------- */
 const FRAME = { x: 23, y: 8, w: 54, h: 131 };
@@ -263,4 +264,6 @@ function jester(v) {
 
 /* the panel's printed ground: a fine diagonal lattice (drawn under the figure) */
 function lattice() { let d = ''; for (let x = -131; x < 77; x += 4.2) d += `<path d="M${f(x)} 8L${f(x + 131)} 139M${f(x + 131)} 8L${f(x)} 139"/>`; return d; }
-module.exports = { lattice, SUIT, pipD, pipRows, pipSize, CX, COURTS, jester, FRAME, ell, rect, loz, mapPath, f };
+/* the same lattice as one path (the app draws it as a single stroke) */
+function latticeD() { let d = ''; for (let x = -131; x < 77; x += 4.2) d += `M${f(x)} 8L${f(x + 131)} 139M${f(x + 131)} 8L${f(x)} 139`; return d; }
+module.exports = { latticeD, lattice, SUIT, pipD, pipRows, pipSize, CX, COURTS, jester, FRAME, ell, rect, loz, mapPath, f };

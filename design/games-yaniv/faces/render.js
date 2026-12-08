@@ -1,6 +1,7 @@
 /* Draws a card face from art.js as SVG (the stills page, and the reference for CardArt.kt). */
 'use strict';
 const A = require('./art.js');
+const C = require('./corners.js');
 const { f } = A;
 const SUITC = { S: '#1A1B25', H: '#D63A2B', D: '#2456C9', C: '#17824F' };
 const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return '#' + x.map((v, i) => Math.round(v * (1 - t) + y[i] * t).toString(16).padStart(2, '0')).join(''); };
@@ -13,38 +14,34 @@ function layers(list, R) {
   return list.map(l => `<path d="${l.d}" fill="${l.fill ? R[l.fill] : 'none'}"${l.stroke ? ` stroke="${R[l.stroke]}" stroke-width="${l.sw}" stroke-linejoin="round" stroke-linecap="round"` : ''}/>`).join('');
 }
 const rk = c => c[0] === 'T' ? '10' : c[0];
-function index(c, R, s) {
-  const t = rk(c), ten = t === '10';
-  let g = `<text x="${ten ? 13.4 : 12.6}" y="${ten ? 26.5 : 28}" text-anchor="middle" font-family="Rubik" font-weight="900" font-size="${ten ? 21 : 27}" letter-spacing="${ten ? -1.2 : 0}" fill="${R.suit}">${t}</text>`;
-  g += `<path d="${A.pipD(s, 12.6, 38.4, 11)}" fill="${R.suit}"/>`;
+/* the corner index (corners.js), and the same turned over at the bottom right */
+function index(c, R) {
+  const g = C.corner(c).map(l => `<path d="${l.d}" fill="${R[l.role]}"/>`).join('');
   return g + `<g transform="rotate(180 50 73.5)">${g}</g>`;
 }
 let uid = 0;
+const P = C.PANEL, PR = `x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" rx="2"`;
 function face(c) {
   const s = c[1], R = roles(c[0] === 'X' ? (c[1] === '2' ? 'D' : 'H') : s);
   let g = `<rect x=".5" y=".5" width="99" height="146" rx="11" fill="${PAPER}" stroke="#E6DABB"/>`;
-  g += `<rect x="3.5" y="3.5" width="93" height="140" rx="8.5" fill="none" stroke="rgba(26,27,37,.16)" stroke-width=".8"/>`;
   if (c[0] === 'X') {
-    const Rj = Object.assign({}, R, { suit: '#B8770B' });
-    const jx = `<text x="12.6" y="27" text-anchor="middle" font-family="Rubik" font-weight="900" font-size="25" fill="${Rj.gold2}">0</text>` +
-      'JOKER'.split('').map((ch, i) => `<text x="12.6" y="${38 + i * 7.4}" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="7.4" fill="${R.red}">${ch}</text>`).join('');
     const id = 'jc' + (uid++);
-    g += `<clipPath id="${id}"><rect x="23" y="8" width="54" height="131" rx="2"/></clipPath>`;
-    g += `<rect x="23" y="8" width="54" height="131" rx="2" fill="${mix(PAPER, '#E8B54A', .16)}"/>`;
-    g += `<g clip-path="url(#${id})">${layers(A.jester(c[1]), R)}</g>`;
-    g += `<rect x="23" y="8" width="54" height="131" rx="2" fill="none" stroke="${Rj.gold2}" stroke-width="1.2"/>`;
-    return svg(g + jx + `<g transform="rotate(180 50 73.5)">${jx}</g>`);
+    g += `<clipPath id="${id}"><rect ${PR}/></clipPath>`;
+    g += `<rect ${PR} fill="${mix(PAPER, '#E8B54A', .16)}"/>`;
+    g += `<g clip-path="url(#${id})">${layers(C.toPanel(A.jester(c[1])), R)}</g>`;
+    g += `<rect ${PR} fill="none" stroke="${R.gold2}" stroke-width="1.2"/>`;
+    return svg(g + index(c, R));
   }
-  g += index(c, R, s);
+  g += index(c, R);
   if ('JQK'.includes(c[0])) {
     const id = 'cc' + (uid++);
-    g += `<clipPath id="${id}"><rect x="23" y="8" width="54" height="65.5"/></clipPath>`;
-    g += `<rect x="23" y="8" width="54" height="131" rx="2" fill="${R.panel}"/>`;
-    g += `<g clip-path="url(#${id}b)" stroke="${R.suit}" stroke-opacity=".13" stroke-width=".45">${A.lattice()}</g>`;
-    g += `<clipPath id="${id}b"><rect x="23" y="8" width="54" height="131" rx="2"/></clipPath>`;
-    const half = `<g clip-path="url(#${id})">${layers(A.COURTS[c[0]](s), R)}</g>`;
+    g += `<clipPath id="${id}"><rect x="${P.x}" y="${P.y}" width="${P.w}" height="${73.5 - P.y}"/></clipPath>`;
+    g += `<clipPath id="${id}b"><rect ${PR}/></clipPath>`;
+    g += `<rect ${PR} fill="${R.panel}"/>`;
+    g += `<g clip-path="url(#${id}b)"><path d="${A.latticeD()}" stroke="${R.suit}" stroke-opacity=".13" stroke-width=".45" fill="none"/></g>`;
+    const half = `<g clip-path="url(#${id})">${layers(C.toPanel(A.COURTS[c[0]](s)), R)}</g>`;
     g += half + `<g transform="rotate(180 50 73.5)">${half}</g>`;
-    g += `<rect x="23" y="8" width="54" height="131" rx="2" fill="none" stroke="${R.suit}" stroke-width="1.3"/>`;
+    g += `<rect ${PR} fill="none" stroke="${R.suit}" stroke-width="1.3"/>`;
   } else if (c[0] === 'A') {
     g += `<circle cx="50" cy="73.5" r="25" fill="none" stroke="${R.suit}" stroke-width=".8"/><circle cx="50" cy="73.5" r="22.6" fill="none" stroke="${R.suit}" stroke-width=".4" stroke-dasharray="1 1.6"/>`;
     g += `<path d="${A.pipD(s, 50, 73.5, 34)}" fill="${R.suit}"/>`;
