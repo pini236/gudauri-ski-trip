@@ -656,6 +656,7 @@ class MainActivity : ComponentActivity() {
             "open" -> { for (n in 1..io.github.pini236.skiapp.game.RUNGS.size) io.github.pini236.skiapp.game.Bests.setLevel(this, "snowball", n, 1); Qa.log("snowball rungs open") }
             "win" -> io.github.pini236.skiapp.game.SnowballQa.win?.invoke()
         } }
+        i.getStringExtra("qa.yaniv")?.let { io.github.pini236.skiapp.games.yaniv.ui.YanivQa.ask = it; Qa.log("yaniv $it") }
         i.getStringExtra("qa.tab")?.let { t -> when (t) {
             "map" -> nav.switchTo(Route.Map(nav.find<Route.Map>()?.run)); "games" -> nav.switchTo(Route.Games); "merge", "fresh", "school", "snowball", "descent", "yaniv", "explain" -> { nav.switchTo(Route.Games); nav.push(Route.Game(t)) }; "trip" -> nav.switchTo(Route.Trip)
             "home" -> nav.toStart()
@@ -881,8 +882,10 @@ class MainActivity : ComponentActivity() {
         // the whole app goes dark at night, as the site does; the spike's map and game keep their day colours
         // the game keeps its day colours; the map follows the day and night switch, as on the site (A-11)
         val spike = top is Route.Game
-        // the merging game is a blue evening whatever the hour, and the snowball fight and the descent a blue sky: light icons over them
-        val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent")
+        // the merging game is a blue evening whatever the hour, and the snowball fight and the descent a blue sky; Yaniv and the explaining
+        // game sit on their dark printed cloth (review C1): light icons over all of them
+        val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent") ||
+            top == Route.Game("yaniv") || top == Route.Game("explain")
         val view = LocalView.current
         SideEffect { WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !evening && (spike || !frame.dark) }
         SkiTheme(dark = frame.dark) {
@@ -1033,8 +1036,11 @@ class MainActivity : ComponentActivity() {
                     Route.Game("school") -> SchoolScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("snowball") -> io.github.pini236.skiapp.game.SnowballScreen(haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     // the explaining game: Hebrew only (the games page lists it only then); the route guards itself too
-                    Route.Game("explain") -> io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = { nav.back() })
-                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.yaniv.ui.YanivEntry(haptics, onBack = { nav.back() }) // a plain entry; the games page wires it (decision 98)
+                    // Yaniv and אליאס: the game's cloth rises from its tile over the games page (board PL1), and back runs it down
+                    Route.Game("explain") -> io.github.pini236.skiapp.games.ClothRiseHost("alias", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtAlias(it) }) { back ->
+                        io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = back) }
+                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.ClothRiseHost("yaniv", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtYaniv(it) }) { back ->
+                        io.github.pini236.skiapp.games.yaniv.ui.YanivEntry(haptics, onBack = back) }
                     Route.Game("descent") -> io.github.pini236.skiapp.game.DescentScreen(profiles, haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     Route.About -> AboutScreen(BuildConfig.VERSION_NAME, onPrivacy = ::openPrivacy, onSupport = ::openSupport, account = account, mode = dnMode, onMode = ::nextMode,
                         lang = Lang.current(resources), onLang = ::setLang,

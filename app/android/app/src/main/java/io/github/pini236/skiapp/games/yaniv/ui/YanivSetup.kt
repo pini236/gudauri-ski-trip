@@ -1,6 +1,19 @@
 package io.github.pini236.skiapp.games.yaniv.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import io.github.pini236.skiapp.i18n.Lang
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -75,34 +88,25 @@ internal fun setNames(set: String): List<String> {
     return stringResource(res.second).split('|')
 }
 
-/** The names the game will use: typed first, else the set's, else "player N". Seat 0 is me. */
+/** The names the game will use: typed first, else the set's (a real-cards table: none), else "player N". Seat 0 is me. */
 @Composable
-internal fun resolvedNames(typed: List<String>, set: String, n: Int): List<String> {
-    val names = setNames(set)
+internal fun resolvedNames(typed: List<String>, set: String, n: Int, real: Boolean = false): List<String> {
+    val names = if (real) emptyList() else setNames(set)
     val me = stringResource(R.string.yaniv_u_me)
     val ctx = LocalContext.current
     return List(n) { i -> if (i == 0) typed.getOrNull(0)?.trim()?.take(YSetup.NAME_MAX)?.ifEmpty { null } ?: me else Names.resolve(typed.getOrNull(i), names, i) { k -> ctx.getString(R.string.yaniv_player_n, k) } }
 }
 
 @Composable
-private fun Segment(options: List<String>, selected: Int, family: FontFamily, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).border(1.dp, Y.cream.copy(alpha = .45f), RoundedCornerShape(24.dp))) {
-        options.forEachIndexed { i, label ->
-            Box(Modifier.weight(1f).fillMaxSize().background(if (i == selected) Y.cream else Color.Transparent)
-                .semantics { role = Role.RadioButton; contentDescription = label; stateDescription = if (i == selected) "selected" else "" }.clickable { onSelect(i) }, contentAlignment = Alignment.Center) {
-                Text(label, fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = if (i == selected) Y.ink else Y.cream, maxLines = 1)
-            }
-        }
+private fun OptionRow(label: String, options: List<String>, selected: Int, family: FontFamily, onSelect: (Int) -> Unit) {
+    Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Lb(label, family)
+        Seg(options, selected, family) { onSelect(it) }
     }
 }
 
-@Composable
-private fun OptionRow(label: String, options: List<String>, selected: Int, family: FontFamily, onSelect: (Int) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Y.cream.copy(alpha = .8f))
-        Segment(options, selected, family, onSelect)
-    }
-}
+/** The name sets in the picker's order (board N1); in Georgian the everyday set is already Georgian, so the Georgian set is not repeated. */
+internal fun setOrder(lang: String): List<String> = listOf("local", "georgian", "lifts", "ski", "bible", "bots").filter { !(lang == "ka" && it == "georgian") }
 
 /**
  * Before the deal: the cloth, the title stamp, the mode (against the phone, or real cards), how many play, the name set and one
@@ -117,8 +121,12 @@ fun YanivSetup(store: YanivStore, fonts: YFonts, savedBots: YanivSaved?, savedRe
     val typed = remember { mutableStateListOf<String>().also { it.addAll(store.names); while (it.size < 6) it.add("") } }
     var opts by remember { mutableStateOf(store.opts) }
     var rules by remember { mutableStateOf(false) }
+    var picker by remember { mutableStateOf(false) }
+    var editing by remember { mutableIntStateOf(-1) }
+    val lang = Lang.current(LocalContext.current.resources).tag
+    val editA11y = stringResource(R.string.yaniv_edit_a11y)
     val saved = if (mode == YSetup.MODE_BOTS) savedBots else savedReal
-    val names = resolvedNames(typed, set, seats)
+    val names = resolvedNames(typed, set, seats, real = mode != YSetup.MODE_BOTS)
     val back = stringResource(R.string.app_g_back)
 
     BoxWithConstraints(Modifier.fillMaxSize().background(Y.clothDeep)) {
@@ -128,13 +136,14 @@ fun YanivSetup(store: YanivStore, fonts: YFonts, savedBots: YanivSaved?, savedRe
         val room = maxHeight - bars.calculateTopPadding() - bars.calculateBottomPadding()
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().graphicsLayer { val e = enter(); alpha = e; translationY = (1f - e) * 14.dp.toPx() }
             .verticalScroll(rememberScrollState()).heightIn(min = room).padding(horizontal = 18.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Pill(back, fam) { onBack() }
+            // the corner controls (board E1): back at the start side, the table's rules at the end side
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Ctl(GIcon.BACK, back) { onBack() }
+                Spacer(Modifier.weight(1f))
+                if (saved == null) Ctl(GIcon.RULES, stringResource(R.string.yaniv_u_rules)) { rules = true }
             }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.yaniv_name), Modifier.rotate(-4f).clip(RoundedCornerShape(14.dp)).background(Y.cream).padding(horizontal = 36.dp, vertical = 10.dp), fontFamily = fonts.shout, fontSize = 56.sp, color = Y.redDeep)
-            }
-            Segment(listOf(stringResource(R.string.yaniv_mode_phone), stringResource(R.string.yaniv_mode_real)), if (mode == YSetup.MODE_BOTS) 0 else 1, fam) { mode = if (it == 0) YSetup.MODE_BOTS else YSetup.MODE_REAL }
+            Box(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), contentAlignment = Alignment.Center) { StampTitle(stringResource(R.string.yaniv_name), fonts) }
+            Seg(listOf(stringResource(R.string.yaniv_mode_phone), stringResource(R.string.yaniv_mode_real)), if (mode == YSetup.MODE_BOTS) 0 else 1, fam) { mode = if (it == 0) YSetup.MODE_BOTS else YSetup.MODE_REAL; editing = -1 }
             if (saved != null) {
                 // a game of this mode is kept (board E3): what it stands at, then `משחק חדש` and `ממשיכים`, the primary one at the thumb
                 SavedGame(saved, fonts)
@@ -142,41 +151,57 @@ fun YanivSetup(store: YanivStore, fonts: YFonts, savedBots: YanivSaved?, savedRe
                 FrontButton(stringResource(R.string.yaniv_u_newgame), false, fam) { onNew(mode) }
                 FrontButton(stringResource(R.string.app_games_continue), true, fam) { store.mode = mode; onResume(mode) }
             } else {
-            // how many play (me included)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.yaniv_u_players), Modifier.weight(1f), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Y.cream)
-                Stepper("−", fam, seats > 2) { seats-- }
-                Text("$seats", Modifier.width(40.dp), fontFamily = fam, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = Y.cream, textAlign = TextAlign.Center)
-                Stepper("+", fam, seats < 6) { seats++ }
+            // how many play (me included), five options in one band
+            Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Lb(stringResource(R.string.yaniv_u_howmany), fam)
+                Seg((2..6).map { "$it" }, seats - 2, fam, fontSize = 17.sp) { seats = it + 2; editing = -1 }
             }
-            // the name set
-            Text(stringResource(R.string.yaniv_names), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Y.cream.copy(alpha = .8f))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((id, res) in YanivRes.SETS) {
-                    val on = id == set
-                    Text(stringResource(res.first), Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(if (on) Y.cream else Color.Transparent).border(1.dp, Y.cream.copy(alpha = .45f), RoundedCornerShape(22.dp))
-                        .semantics { role = Role.RadioButton; stateDescription = if (on) "selected" else "" }.clickable { set = id }.padding(horizontal = 16.dp, vertical = 12.dp),
-                        fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (on) Y.ink else Y.cream, maxLines = 1)
+            // who plays: one row per seat, the shape and the name in full cream and a pencil; a tap makes it a field (board N1)
+            Column(Modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Lb(stringResource(if (mode == YSetup.MODE_BOTS) R.string.yaniv_u_whoplays else R.string.yaniv_u_whosits), fam)
+                for (i in 0 until seats) {
+                    val fallback = typed[i].isBlank() && i > 0 && mode != YSetup.MODE_BOTS        // "player 2" at a real-cards table
+                    if (editing == i) NameField(i, typed[i], names[i], fam) { v -> if (v == null) editing = -1 else typed[i] = v }
+                    else RowRR(Modifier.semantics { role = Role.Button; contentDescription = "${names[i]}, $editA11y" }.clickable { editing = i }) {
+                        SeatShape(i, 15.dp)
+                        Text(names[i], Modifier.weight(1f), fontFamily = fam, fontWeight = if (fallback) FontWeight.Medium else FontWeight.Bold, fontSize = 16.sp,
+                            color = if (fallback) Y.cream.copy(alpha = .7f) else Y.cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        GameIcon(GIcon.PENCIL, 18.dp, Y.cream.copy(alpha = .72f))
+                    }
                 }
             }
-            // one editable name per seat: one line, at most 14 characters; an empty name brings back the set's
-            val fieldA11y = stringResource(R.string.yaniv_edit_a11y)
-            for (i in 0 until seats) {
-                Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(12.dp)).background(Y.cream.copy(alpha = .08f)).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    SeatShape(i, 18.dp)
-                    BasicTextField(typed[i], { v -> typed[i] = v.replace("\n", "").take(YSetup.NAME_MAX) }, Modifier.weight(1f).padding(horizontal = 12.dp).semantics { contentDescription = fieldA11y },
-                        singleLine = true, textStyle = TextStyle(fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Y.cream), cursorBrush = SolidColor(Y.cream),
-                        decorationBox = { inner -> if (typed[i].isEmpty()) Text(names[i], fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Y.cream.copy(alpha = .55f), maxLines = 1); inner() })
+            // the name set: one row with the chosen set; it opens the picker (a real-cards table has no set)
+            if (mode == YSetup.MODE_BOTS) {
+                val setTitle = stringResource((YanivRes.SETS[set] ?: YanivRes.SETS.getValue("local")).first)
+                val namesLabel = stringResource(R.string.yaniv_names)
+                RowRR(Modifier.padding(top = 4.dp).semantics { role = Role.Button; contentDescription = "$namesLabel, $setTitle" }.clickable { picker = true; editing = -1 }, minH = 56.dp, dashed = true) {
+                    Text(namesLabel, fontFamily = fam, fontSize = 13.sp, color = Y.cream.copy(alpha = .8f))
+                    Text(setTitle, Modifier.weight(1f), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Y.cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    GameIcon(GIcon.FWD, 18.dp, Y.cream.copy(alpha = .8f))
                 }
             }
-            // the table's rules, in one line
-            Text("${opts.handSize} · ${stringResource(R.string.yaniv_u_yanivat)}${opts.yanivAt} · ${stringResource(R.string.yaniv_u_penalty)} ${opts.penalty} · ${stringResource(R.string.yaniv_u_upto)} ${opts.limit}",
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(12.dp)).semantics { role = Role.Button }.clickable { rules = true }.padding(14.dp),
-                fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Y.cream, textAlign = TextAlign.Center)
-            Text(stringResource(R.string.yaniv_u_deal), Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Y.red).semantics { role = Role.Button }.clickable {
+            Spacer(Modifier.weight(1f).heightIn(min = 12.dp))
+            BtnC(stringResource(if (mode == YSetup.MODE_BOTS) R.string.yaniv_u_deal else R.string.yaniv_u_startcount), fam, Modifier.padding(bottom = 18.dp)) {
                 store.mode = mode; store.seats = seats; store.nameSet = set; store.names = typed.toList(); store.opts = opts
                 onDeal(YSetup(mode, seats, set, typed.take(seats).toList(), opts))
-            }.padding(vertical = 16.dp), fontFamily = fonts.shout, fontSize = 26.sp, color = Y.cream, textAlign = TextAlign.Center)
+            }
+            }
+        }
+        // the picker of name sets (board N1): a sheet on the cloth, the chosen row in cream; changing the set changes only names not typed
+        if (picker) Sheet(fam, stringResource(R.string.yaniv_names), { picker = false }) {
+            for (id in setOrder(lang)) {
+                val res = YanivRes.SETS[id] ?: continue
+                val on = id == set
+                val shape = RoundedCornerShape(14.dp)
+                val title = stringResource(res.first)
+                val sample = stringResource(res.second).split('|').joinToString(" · ")
+                Column(Modifier.fillMaxWidth().clip(shape).background(if (on) Y.cream else GK.veilRow).border(1.dp, if (on) Y.cream else GK.hairRow, shape)
+                    .semantics(mergeDescendants = true) { role = Role.RadioButton; selected = on }.clickable { set = id; picker = false }.padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(title, fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (on) Y.ink else Y.cream)
+                    Text(sample, fontFamily = fam, fontSize = 13.5.sp, color = (if (on) Y.ink else Y.cream).copy(alpha = .78f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        style = TextStyle(textDirection = TextDirection.Content))
+                }
             }
         }
         if (rules) Sheet(fam, stringResource(R.string.yaniv_u_rules), { rules = false }) {
@@ -194,10 +219,29 @@ fun YanivSetup(store: YanivStore, fonts: YFonts, savedBots: YanivSaved?, savedRe
     }
 }
 
+/**
+ * A name being typed (board N1, `.fld`): a cream field with an amber ring, the seat's shape, the name in ink, a count of the 14
+ * characters; empty shows the name it falls back to. Done on the keyboard, or a tap elsewhere, ends it ([onChange] null).
+ */
 @Composable
-private fun Stepper(label: String, family: FontFamily, enabled: Boolean, onClick: () -> Unit) {
-    Text(label, Modifier.size(48.dp).clip(RoundedCornerShape(24.dp)).border(1.dp, Y.cream.copy(alpha = if (enabled) .6f else .2f), RoundedCornerShape(24.dp)).semantics { role = Role.Button }
-        .clickable(enabled = enabled) { onClick() }.padding(top = 8.dp), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = Y.cream.copy(alpha = if (enabled) 1f else .35f), textAlign = TextAlign.Center)
+private fun NameField(seat: Int, value: String, fallback: String, family: FontFamily, onChange: (String?) -> Unit) {
+    val focus = remember { FocusRequester() }
+    var had by remember { mutableStateOf(false) }
+    val a11y = stringResource(R.string.yaniv_edit_a11y)
+    val shape = RoundedCornerShape(14.dp)
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).drawBehind { drawRoundRect(Y.amber.copy(alpha = .9f), Offset(-3.dp.toPx(), -3.dp.toPx()), Size(size.width + 6.dp.toPx(), size.height + 6.dp.toPx()), CornerRadius(17.dp.toPx())) }
+        .clip(shape).background(Y.cream).padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SeatShape(seat, 15.dp)
+        BasicTextField(value, { v -> onChange(v.replace("\n", "").take(YSetup.NAME_MAX)) },
+            Modifier.weight(1f).focusRequester(focus).onFocusChanged { if (it.isFocused) had = true else if (had) onChange(null) }.semantics { contentDescription = a11y },
+            singleLine = true, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { onChange(null) }),
+            textStyle = TextStyle(fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Y.ink, textDirection = TextDirection.Content), cursorBrush = SolidColor(Y.ink),
+            decorationBox = { inner -> Box { if (value.isEmpty()) Text(fallback, fontFamily = family, fontWeight = FontWeight.Medium, fontSize = 17.sp, color = Y.ink.copy(alpha = .5f), maxLines = 1); inner() } })
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text("${value.length}/${YSetup.NAME_MAX}", fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = Y.ink.copy(alpha = .62f))
+        }
+    }
+    LaunchedEffect(Unit) { focus.requestFocus() }
 }
 
 /** The ink stamp of a kept game: the words in a double ink frame, tilted, on the paper card. */
@@ -217,7 +261,7 @@ private fun InkStamp(text: String, fonts: YFonts) {
 @Composable
 private fun SavedGame(sv: YanivSaved, fonts: YFonts) {
     val fam = fonts.body
-    val names = resolvedNames(sv.setup.names, sv.setup.nameSet, sv.setup.seats)
+    val names = resolvedNames(sv.setup.names, sv.setup.nameSet, sv.setup.seats, real = sv.setup.mode != YSetup.MODE_BOTS)
     val stamp = stringResource(R.string.app_games_midgame)
     val round = stringResource(R.string.yaniv_round_n, sv.round.toString())
     val how = stringResource(if (sv.setup.mode == YSetup.MODE_BOTS) R.string.yaniv_mode_phone else R.string.yaniv_mode_real) + " · " + stringResource(R.string.yaniv_u_upto) + " " + sv.setup.opts.limit

@@ -378,9 +378,17 @@ gamesreview() {
   if tapText "לחלק"; then
     sleep 3; shot gr-yaniv-table-wheels
     sleep 4; shot gr-yaniv-table-later
-    # the table's own button opens the rounds table
-    if [ -n "$(where "טבלת הסיבובים")" ]; then tapText "טבלת הסיבובים"; sleep 1.5; shot gr-yaniv-rounds; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
+    # the rounds table lives in the pause sheet (review W9)
+    if [ -n "$(where "הפסקה")" ]; then tapText "הפסקה"; sleep 1.2; shot gr-yaniv-pause
+      if [ -n "$(where "טבלת הסיבובים")" ]; then tapText "טבלת הסיבובים"; sleep 1.5; shot gr-yaniv-rounds; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
+    fi
   else note "no deal button on the Yaniv setup (shot gr-yaniv-setup shows the screen)"; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  # the fixed mid-game score of the score README (47 me, 133, 12, 168, 48; limit 200), never saved: the wheels with numbers
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv scored"; sleep 3; shot gr-yaniv-scored
+  if [ -n "$(where "הפסקה")" ]; then tapText "הפסקה"; sleep 1.2
+    if [ -n "$(where "טבלת הסיבובים")" ]; then tapText "טבלת הסיבובים"; sleep 1.5; shot gr-yaniv-scored-rounds; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
+  fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
   if tapText "מתחילים"; then

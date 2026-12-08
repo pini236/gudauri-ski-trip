@@ -52,6 +52,7 @@ internal object YanivRes {
         "lifts" to (R.string.yaniv_set_lifts to R.string.yaniv_names_lifts),
         "local" to (R.string.yaniv_set_local to R.string.yaniv_names_local),
         "georgian" to (R.string.yaniv_set_georgian to R.string.yaniv_names_georgian),
+        "ski" to (R.string.yaniv_set_ski to R.string.yaniv_names_ski),
         "bible" to (R.string.yaniv_set_bible to R.string.yaniv_names_bible),
         "bots" to (R.string.yaniv_set_bots to R.string.yaniv_names_bots),
     )

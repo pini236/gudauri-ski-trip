@@ -42,4 +42,17 @@ class WheelsTest {
         assertTrue(Wheels.pale(47f, 2)); assertFalse(Wheels.pale(47f, 1)); assertFalse(Wheels.pale(147f, 2)); assertFalse(Wheels.pale(0f, 0))
         assertTrue(Wheels.pale(0f, 1))
     }
+
+    @Test fun nobodyLeadsAtTheDealThenTheLowestTotalLeadsAndTiesShare() {
+        assertTrue(Wheels.leaders(listOf(0, 0, 0), listOf(false, false, false)).isEmpty())
+        assertEquals(setOf(2), Wheels.leaders(listOf(47, 133, 12, 168, 48), List(5) { false }))
+        assertEquals(setOf(0, 2), Wheels.leaders(listOf(0, 9, 0), listOf(false, false, false)))
+        assertEquals(setOf(1), Wheels.leaders(listOf(5, 9, 220), listOf(true, false, true)))
+    }
+
+    @Test fun placesRankLowFirstTiesShareAndOutSeatsLast() {
+        assertEquals(listOf(2, 4, 1, 5, 3), Wheels.places(listOf(47, 133, 12, 168, 48), List(5) { false }))
+        assertEquals(listOf(1, 1, 3), Wheels.places(listOf(10, 10, 30), List(3) { false }))
+        assertEquals(listOf(3, 1, 2), Wheels.places(listOf(5, 90, 120), listOf(true, false, false)))
+    }
 }
