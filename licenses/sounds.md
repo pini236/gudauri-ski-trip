@@ -19,4 +19,4 @@ The card-room prototype (a parked design branch) used real recordings from three
 
 | File in the app | Used for | Source (author, pack, page) | Licence | Checked | Original | Added by |
 |---|---|---|---|---|---|---|
-| | | | | | | |
+| (no file: synthesised in code at run time by `app/android/.../fx/Synth.kt`, called from `games/yaniv/ui/YanivSounds.kt`) | the Yaniv game's cards, stamps, Assaf, call, win and lose notes, number-wheel clicks and knocks (stand-ins for a recorded set) | our own synthesis (the repo's own code, `fx/Synth.kt`); no sample and no third-party pack; no asset shipped, 0 bytes | CC0 | 2026-12-08 | | Android builder Y-A |
