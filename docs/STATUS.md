@@ -355,6 +355,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Yaniv card fronts built on Android after Pini's yes (`claude/games-fix-android-3`, android run green, not on a phone): drawn K/Q/J, roomier 9 and 10, jester joker, from `CardArt.kt` generated out of `design/games-yaniv/faces/`.**
+  His correction (corner index against the frame) fixed by measurement: ink 5.5 units from the edges, minimum 5.21 (3.5 dp at 68 dp), `CardGeometryTest` fails under 5; corners https://claude.ai/artifact/RpZneVNXrLwYhaChEgb6MV
 - 8.12.2026: **Android games session 3 (`claude/games-fix-android-3`, not merged, not on a phone): the approved wheels (a wheel per digit, no leading zeros, red in the last 50, hatched line gone) and back built; tile pictures to the boards; אליאס setup to E4 and paper review/end; G2 checked (store never shows the old page).**
   New card-front stills (drawn courts, roomier 9/10, jester joker) wait for Pini: https://claude.ai/artifact/5rvDvrwWhG2FBgMCgrA8LC; what remains in `FIXES-REMAINING.md`, "Session 3".
 - 8.12.2026: **Design session 2 merged to `main` (`ead3caa7`: tap and selection, every card moves and the reveal, אליאס in the games language, 23 CC0 card sounds; `android` run 48064223108 green, not on a phone). Pini on the stills: card back excellent, wheels approved; the 9 and 10 fronts crowd the index, court cards need drawn figures with corner letters, the joker must be replaced.**

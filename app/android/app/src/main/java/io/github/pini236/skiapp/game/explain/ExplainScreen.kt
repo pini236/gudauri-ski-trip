@@ -228,12 +228,25 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
 
     // the emulator's fixed forehead round (debug builds only, qa.explain forehead): two teams, the orange team's turn, a fixed word,
     // the ball two fifths down; never saved, never measured, the clock stopped
+    // the other fixed screens for the design review: `round` (passed phone, six words in with a run of three), `review` (those
+    // words and the last one), `pick` (an open round's last word), `end` (orange reached the summit, 31 to 24)
     LaunchedEffect(ExplainQa.ask) {
-        if (ExplainQa.ask != "forehead") return@LaunchedEffect
+        val ask = ExplainQa.ask ?: return@LaunchedEffect
+        if (ask !in setOf("forehead", "round", "review", "pick", "end")) return@LaunchedEffect
         ExplainQa.ask = null
-        settings = settings.copy(forehead = true, teams = 2)
+        settings = settings.copy(forehead = ask == "forehead", teams = 2)
         game = ExplainRules.Game(2, settings.target); kind = ExplainRules.Kind.NORMAL; team = 0; seconds = 60
-        recs.clear(); paused = false; frozen = true; started = true; elapsed = 24f; current = "כדור שלג"; phase = Phase.ROUND
+        recs.clear(); paused = false; frozen = true; started = true; elapsed = 24f; current = "כדור שלג"; lastBy = null
+        val words = listOf("רכבל" to "ok", "חצ׳אפורי" to "ok", "מגלשה" to "skip", "שלג טרי" to "ok", "קסדה" to "ok", "פסגה" to "ok")
+        when (ask) {
+            "forehead" -> phase = Phase.ROUND
+            "round" -> { words.forEach { recs.add(Rec(it.first, it.second)) }; phase = Phase.ROUND }
+            "review" -> { words.forEach { recs.add(Rec(it.first, it.second)) }; recs.add(Rec(current, "last")); phase = Phase.REVIEW }
+            "pick" -> { kind = ExplainRules.Kind.OPEN; phase = Phase.PICK }
+            "end" -> game?.let { g ->
+                g.teams[0].score = 31; g.teams[1].score = 24; g.over = true; g.winner = 0; rev++; phase = Phase.END
+            }
+        }
     }
     // the clock: runs only in a round that has begun and is not paused; a frame redraws the canvas, the second recomposes
     LaunchedEffect(phase, started, paused) {
@@ -614,5 +627,5 @@ private fun EndScreen(g: ExplainRules.Game, rev: Int, still: Boolean, onAgain: (
     }
 }
 
-/** Test hook (debug builds only, the emulator's `qa.explain` extra): `forehead` opens a fixed forehead round. */
+/** Test hook (debug builds only, the emulator's `qa.explain` extra): `forehead`, `round`, `review`, `pick` or `end` opens that fixed screen. */
 object ExplainQa { var ask by mutableStateOf<String?>(null) }

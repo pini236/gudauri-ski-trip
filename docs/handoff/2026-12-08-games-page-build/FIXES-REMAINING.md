@@ -54,8 +54,15 @@ Done (not on a phone; the `android` run is the compile check):
 - **אליאס setup to E4** (order and words, `Seg`, `Lb`, `BtnC`; keys `game.explain.len_*`), and the review, pick and end screens on the paper card.
 - **G2 checked:** the store flavour is a release build, `Redesign.on()` is always true and `Redesign.games` returns the new page outside DEBUG, so the old signpost page (`GamesScreen`) never shows in a store build (`RedesignOffTest` holds `on()` true by default).
 
-Remains (in this order):
-1. **After Pini's yes on the stills:** write `design/games-yaniv/faces/build-kotlin.js` (emit `art.js` layers as path strings plus role per layer into `games/yaniv/ui/CardArt.kt`), then `CardFace` draws: corner index (rank Rubik 900 at x 12.6, `10` at 21 units with -1.2 tracking, suit pip under it, the same turned 180), pips from `pipRows`/`pipSize` (turned over below the middle), the court panel (x 23..77, y 8..139, tint ground and lattice, upper half clipped then the same rotated 180, suit-colour frame), the joker (one way up, gold frame). Use `PathParser().parsePathString(d).toPath()` once per path (cache in a `remember`/object), never in the draw loop. If Pini wants an illustrator, only `art.js` changes.
-2. **אליאס K3 and E5 done (`claude/games-fix-android-3`):** the counts chip (`5 ✓ 1 ↷`), the streak (`4 ברצף`) and the small card stack beside the skip, whose label says `−1` while a skip costs; the forehead setup is board E5 (mode, packs, clock, the game picture; teams, skip and summit keep their last values); the ready screen's go is the cream `btnc`. Not checked on a shot yet (needs the qa hooks of item 4).
-3. Yaniv polish from MOTION.md (paper dust, lamp swing, `+30` flying, a bot's take shown face up, the 54-card gather).
-4. `qa/run.sh` `gamesreview` already shoots the אליאס setup, stamp card, clock and forehead; review, pick and end need a qa hook (`qa.explain review|end`) to be shot.
+Also done after Pini's yes on the stills (8.12.2026, "the cards are good", one correction: the corner index was against the frame):
+- **Card fronts built** (`396986f`): `design/games-yaniv/faces/build-kotlin.js` writes `games/yaniv/ui/CardArt.kt` (about 100 KB of
+  path data); `CardFace` draws the drawn K/Q/J, the pips, the ace and the jester from it, paths parsed once and kept.
+- **The corner, by measurement:** the rank is Rubik as outlines (`glyphs.py`), its ink 5.5 units (of 100) from the left and top edges,
+  the panel at x 26..74, 9 and 10 pips at x 38..62, no inner rule (`CardGeometry.kt`, the same numbers as `corners.js`). Smallest
+  gap on all 54 cards 5.21 units (3.5 dp at 68 dp); `CardGeometryTest` fails under 5 units (3.4 dp). Old and new corners for Pini:
+  https://claude.ai/artifact/RpZneVNXrLwYhaChEgb6MV
+- **qa hooks** `qa.explain round|review|pick|end` and their shots in the `gamesreview` part.
+
+Remains:
+1. Yaniv polish from MOTION.md (paper dust, lamp swing, `+30` flying, a bot's take shown face up, the 54-card gather).
+2. A look at the `gamesreview` shots of the new card fronts and the אליאס round, review, pick and end screens on the emulator.
