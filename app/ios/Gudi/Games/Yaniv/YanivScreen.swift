@@ -8,6 +8,9 @@ struct YanivScreen: View {
     @Environment(\.accessibilityReduceMotion) private var still
     @Environment(\.dismiss) private var dismiss
     @State private var picker = false
+    private let qa: String?
+
+    init(qa: String? = nil) { self.qa = qa }
 
     var body: some View {
         ZStack {
@@ -18,7 +21,10 @@ struct YanivScreen: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { m.still = still; m.synth.start() }
+        .onAppear {
+            m.still = still
+            if let qa { m.applyQA(qa) } else { m.synth.start() }
+        }
         .onDisappear { m.leave(); m.synth.stop() }
         .sheet(isPresented: $picker) { YanivNameSets(m: m) }
     }
