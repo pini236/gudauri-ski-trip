@@ -359,10 +359,37 @@ games() {
 # ---- the games for the design reviewer (8.12.2026; by hand only, scenario gamesreview): the games page (he night, en day,
 # text 1.0 and 1.3), Yaniv setup, table, score wheels, and אליאס setup, clock, forehead. The inner screens are reached by the
 # visible buttons, so a screen that is not reached is a note (the reviewer sees the shot that was taken), not a failure. ----
+gr_tiles_at() { # gr_tiles_at <state>: the whole games page at 360 dp and at 480 dp (the widest phone), day and night (G-16)
+  local dp w mode
+  for dp in 360 480; do
+    w=$((dp * DENSITY / 160)); adb shell wm size "${w}x$H"; sleep 2
+    for mode in night day; do
+      qa "--es qa.mode $mode --es qa.tab games"; sleep 2.5; shot "gr-tiles-$1-$mode-${dp}dp"
+      # the last of the seven tiles is below the fold on a phone: one more shot scrolled to the end
+      drag $((w / 2)) $((H * 80 / 100)) $((w / 2)) $((H * 20 / 100)) 400; sleep 1; shot "gr-tiles-$1-$mode-${dp}dp-end"
+    done
+  done
+  adb shell wm size reset; sleep 2
+}
+gr_tiles() { # G-16: no band at the picture-to-card seam on any tile, before and after the Yaniv tile turns wide (continue)
+  gr_tiles_at page
+  # Yaniv opened from its tile (that makes it the last played) and dealt (that saves a game): the first card in the continue state
+  qa "--es qa.mode night --es qa.tab games"; sleep 2
+  local xy; xy=$(where "~^יניב")
+  if [ -n "$xy" ]; then
+    tap $xy; sleep 3
+    if [ -n "$(where "לחלק")" ]; then tapText "לחלק"; sleep 3; else note "G-16: no deal button after the Yaniv tile"; fi
+    adb shell input keyevent KEYCODE_BACK; sleep 1.5
+    gr_tiles_at continue
+  else note "G-16: no Yaniv tile on the games page"; seen_texts; fi
+}
+
 gamesreview() {
   qa "--es qa.group member --es qa.tab home --es qa.trip none --es qa.mode night"
   waitlog "trip none" 20 || return 1
   waitlog "shadow ready" 90; sleep 1
+  # the debug build shows the new games page only once the run asks for the redesign (close keeps the mountain shut)
+  qa "--es qa.redesign close"; sleep 1
   local scale loc mode
   for scale in 1.0 1.3; do
     adb shell settings put system font_scale $scale; sleep 2
@@ -394,6 +421,9 @@ gamesreview() {
   # the first-hand hint lifting the nines and the dashed frame where they will land (qa.yaniv thrown / frame, never saved)
   qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv thrown"; sleep 6; shot gr-yaniv-thrown
   qa "--es qa.yaniv frame"; sleep 4; shot gr-yaniv-frame
+  # the reveal (G-19): the same table, my hand made lowest and called on my first turn; no card of the table may show through the rows
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv reveal"; sleep 9; shot gr-yaniv-reveal; sleep 6; shot gr-yaniv-reveal-end
+  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 0.15; shot gr-yaniv-reveal-out; sleep 2; shot gr-yaniv-after-reveal; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
   if tapText "מתחילים"; then
@@ -409,6 +439,7 @@ gamesreview() {
     else note "no round start button on the explain stamp card"; fi
   else note "no start button on the explain setup"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
+  gr_tiles
   qa "--es qa.tab home"; sleep 1
 }
 
