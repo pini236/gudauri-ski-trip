@@ -71,3 +71,14 @@ Remains:
 
 - Done and merged (`cb85cda7`): the reveal is an opaque panel (`RevealPanel`, the old scrim's composite colour) drawn above the card layer, fading in 320 ms and out after `עוד סיבוב`; rows solid (`RevealRow`, `RevealRowCaught`); a hand above the call dims only name and sum, card faces full opacity. Not seen on a device or in a shot.
 - Open: the debug scene `qa.yaniv reveal` (branch `claude/games-fix-reveal` `4eb0b17`, not merged) opens the table but my call never happens (gamesreview run 48096703267, shot `15-gr-yaniv-reveal-end` shows the table with my hand at 24): the `LaunchedEffect(g.turn, g.phase, YanivQa.callNow)` in `YanivTable.kt` does not fire or `callNow` is false by then. Next: log from the hook (`Qa.log`), or drive the call from the entry. The row-intersection test was not written (the panel is opaque, so no card can show through).
+
+## Session 4 (Opus, branch `claude/games-session4-android`, 8.12.2026)
+
+- Done (not on a phone; `android` run 48106968482 green on `9f6b937`, shots in `gamesreview` run 48106982328):
+  - G-19 seen: the qa reveal hook was keyed on `YanivQa.callNow` and cleared it, so it cancelled itself; fixed. New scene `qa.yaniv assaf` (the first bot calls with 7, I catch it with 6). Shots 14 to 22: rows opaque, nothing shows through, faces full opacity, the screen after `עוד סיבוב` clean.
+  - G-16 (tiles 31 to 46), G-17 and G-18 (07, 12, 13) look right in the shots.
+  - Motion (MOTION.md): paper dust on a throw, a bot's take shown face up for 240 ms, the lamp swinging on the reveal panel, Assaf's ink and lines, a red `+30` flying to the caller's sum which counts up in six ticks; all off in calm and with animations off (`Burst.kt`, one closed-form canvas, at most 90 specks).
+  - On Assaf the knocked-aside call stamp drops its name plate (it collided with the catcher's plate). אליאס end title `{team} ניצחו`.
+- Not built: the 54-card gather (MOTION.md "next round"): the opaque reveal panel covers the table while the cards return to the deck, so it would not be seen and costs 54 moving layers.
+- Open: feel of the motion on a real phone (frames during Assaf); the deck count badge waits for Pini.
+
