@@ -71,12 +71,14 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import io.github.pini236.skiapp.games.yaniv.ui.BtnC
 import io.github.pini236.skiapp.games.yaniv.ui.Ctl
+import io.github.pini236.skiapp.redesign.ArtAlias
 import io.github.pini236.skiapp.games.yaniv.ui.Lb
 import io.github.pini236.skiapp.games.yaniv.ui.Seg
 import io.github.pini236.skiapp.games.yaniv.ui.GIcon
@@ -100,6 +102,9 @@ private enum class Phase { SETUP, READY, ROUND, REVIEW, PICK, END }
 
 /** One word of the round on screen: `ok`, `skip`, or `last` (the word the time ran out on). */
 private data class Rec(val word: String, val res: String)
+
+/** What the round's chips show (board K3): correct and skipped so far, the run of correct words, the cards played, what the next skip costs. */
+private data class Tally(val ok: Int, val skip: Int, val streak: Int, val cards: Int, val nextSkip: Int)
 
 /** The explaining game is Hebrew only (its words are Hebrew): the games page lists it only then, and this guards the route too. */
 fun explainAvailable(context: Context): Boolean = Lang.current(context.resources).tag == "he"
@@ -300,6 +305,8 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
                 onNew = { store.clearGame(); saved = null; haptics.tick(.3f) })
             Phase.READY -> if (g != null) ReadyScreen(g, r, settings, still, flip, onFlip = { flip = !flip }, onGo = ::startRound, onBack = { leaveEvent("left"); toSetup() })
             Phase.ROUND -> if (g != null) RoundScreen(settings.forehead, flip, kind, team, current, seconds, { elapsed }, started, paused,
+                Tally(recs.count { it.res == "ok" }, recs.count { it.res == "skip" }, recs.takeLastWhile { it.res == "ok" }.size, recs.size,
+                    ExplainRules.skipCosts(recs.map { ExplainRules.Word(it.res) } + ExplainRules.Word("skip"), settings.rule, kind).last()),
                 onOk = { mark("ok") }, onSkip = { mark("skip") }, onPause = { paused = !paused }, onQuit = { leaveEvent("left"); paused = false; toSetup() })
             Phase.REVIEW -> if (g != null) ReviewScreen(recs, team, g.teams.size, lastBy, settings.rule, kind,
                 onToggle = { i -> if (recs[i].res != "last") recs[i] = recs[i].copy(res = if (recs[i].res == "ok") "skip" else "ok") },
@@ -332,7 +339,8 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
         // board E4: the mode, teams, packs, the clock, skipping, the way to the summit, then the one cream button
         val fam = rememberYFonts().body
         Seg(listOf(stringResource(R.string.game_explain_mode_pass), stringResource(R.string.game_explain_mode_forehead)), if (s.forehead) 1 else 0, fam) { onChange(s.copy(forehead = it == 1)) }
-        SegRow(stringResource(R.string.game_explain_teams), fam) { Seg((2..4).map { "$it" }, s.teams - 2, fam, fontSize = 17.sp) { onChange(s.copy(teams = it + 2)) } }
+        // board E5: on the forehead the setup is the mode, the packs and the clock, then the game's picture; the rest keeps its last values
+        if (!s.forehead) SegRow(stringResource(R.string.game_explain_teams), fam) { Seg((2..4).map { "$it" }, s.teams - 2, fam, fontSize = 17.sp) { onChange(s.copy(teams = it + 2)) } }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Lb(stringResource(R.string.game_explain_packs), fam)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -346,6 +354,9 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
         val secs = listOf(30, 45, 60, 90)
         SegRow(stringResource(R.string.game_explain_seconds), fam) { Seg(secs.map { "$it" }, secs.indexOf(s.seconds).coerceAtLeast(0), fam, fontSize = 17.sp) { onChange(s.copy(seconds = secs[it])) } }
         val rules = listOf(ExplainRules.SkipRule.MINUS, ExplainRules.SkipRule.THREE, ExplainRules.SkipRule.FREE)
+        if (s.forehead) {
+            ArtAlias(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(18.dp)))
+        } else {
         SegRow(stringResource(R.string.game_explain_rule), fam) {
             Seg(listOf(stringResource(R.string.game_explain_rule_minus), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
                 rules.indexOf(s.rule).coerceAtLeast(0), fam) { onChange(s.copy(rule = rules[it])) }
@@ -354,6 +365,7 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
         val lens = listOf(stringResource(R.string.game_explain_len_short), stringResource(R.string.game_explain_len_normal), stringResource(R.string.game_explain_len_long))
         SegRow(stringResource(R.string.game_explain_target), fam) {
             Seg(targets.mapIndexed { i, n -> "${lens[i]} · $n" }, targets.indexOf(s.target).coerceAtLeast(0), fam, fontSize = 15.sp) { onChange(s.copy(target = targets[it])) }
+        }
         }
         Spacer(Modifier.height(6.dp))
         BtnC(stringResource(R.string.game_explain_start), fam, Modifier.fillMaxWidth(), onStart)
@@ -416,14 +428,15 @@ private fun ReadyScreen(g: ExplainRules.Game, rev: Int, s: ExplainSettings, stil
                     }
                 }
             }
-            Button(stringResource(R.string.game_explain_go), Y.cream, INK, Modifier.fillMaxWidth(), onGo)
+            // the one cream button of the family (E4 `btnc`)
+            BtnC(stringResource(R.string.game_explain_go), rememberYFonts().body, Modifier.fillMaxWidth(), onGo)
             if (s.forehead) Chip(stringResource(R.string.game_explain_flip), flip, onFlip)
         }
     }
 }
 
 @Composable
-private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kind, team: Int, word: String, seconds: Int, elapsed: () -> Float, started: Boolean, paused: Boolean,
+private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kind, team: Int, word: String, seconds: Int, elapsed: () -> Float, started: Boolean, paused: Boolean, tally: Tally,
                         onOk: () -> Unit, onSkip: () -> Unit, onPause: () -> Unit, onQuit: () -> Unit) {
     val context = LocalContext.current
     // the seconds stay for the screen reader only: on screen the ball's place on the slope is the clock (K1)
@@ -443,6 +456,11 @@ private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kin
                         TeamMark(team, Modifier.size(16.dp))
                         Text(teamName(context, team), style = body(15, true).copy(fontWeight = FontWeight.ExtraBold), color = Y.cream, maxLines = 1)
                     }
+                    Spacer(Modifier.weight(1f))
+                    // the counts chip at the end: correct and skipped so far (K3)
+                    val countsA11y = stringResource(R.string.game_explain_counts_a11y, tally.ok.toString(), tally.skip.toString())
+                    Text("${tally.ok} ✓  ${tally.skip} ↷", Modifier.clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp))
+                        .padding(horizontal = 12.dp, vertical = 8.dp).semantics { contentDescription = countsA11y }, style = body(15, true).copy(fontWeight = FontWeight.ExtraBold), color = Y.cream, maxLines = 1)
                 }
                 SnowClock(seconds, elapsed, Modifier.semantics { contentDescription = clockA11y })
                 // the word on a tilted paper card: inner hairline, soft lower edge
@@ -462,8 +480,13 @@ private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kin
                     }
                 }
                 // skip: a small dark control at the end side; correct: one huge block in the team's colour (K2)
-                if (!open && !forehead) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Text(stringResource(R.string.game_explain_skip), Modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp))
+                if (!open && !forehead) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // the start side: the small stack of cards played and the run of correct words (K3)
+                    CardStack(tally.cards, Modifier.size(34.dp, 40.dp))
+                    if (tally.streak >= 2) Text(stringResource(R.string.game_explain_streak, tally.streak.toString()), style = body(15, true).copy(fontWeight = FontWeight.ExtraBold), color = tc, maxLines = 1)
+                    Spacer(Modifier.weight(1f))
+                    val skipLabel = stringResource(R.string.game_explain_skip) + if (tally.nextSkip > 0) " −${tally.nextSkip}" else ""
+                    Text(skipLabel, Modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp))
                         .clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 16.dp, vertical = 12.dp), style = body(15, true), color = Y.cream)
                 }
                 if (forehead && !open) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -477,6 +500,26 @@ private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kin
     }
     if (forehead) Box(Modifier.fillMaxSize().quarterTurn(flip)) { content(Modifier.fillMaxSize()) }
     else content(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding())
+}
+
+/** The cards played this round as a small paper stack, one sheet per card up to five, each a little turned. */
+@Composable
+private fun CardStack(cards: Int, modifier: Modifier) {
+    Canvas(modifier) {
+        val n = cards.coerceIn(0, 5)
+        val w = size.width * .62f; val h = size.height * .78f
+        val r = CornerRadius(3.dp.toPx())
+        if (n == 0) { drawRoundRect(PAPER.copy(alpha = .25f), Offset((size.width - w) / 2, (size.height - h) / 2), Size(w, h), r, style = Stroke(1.dp.toPx())); return@Canvas }
+        for (i in 0 until n) {
+            val a = (i - (n - 1) / 2f) * 5f
+            withTransform({ rotate(a, Offset(size.width / 2, size.height * .9f)) }) {
+                val tl = Offset((size.width - w) / 2, (size.height - h) / 2 - i * 1.dp.toPx())
+                drawRoundRect(Y.night.copy(alpha = .35f), tl + Offset(0f, 1.5.dp.toPx()), Size(w, h), r)
+                drawRoundRect(PAPER, tl, Size(w, h), r)
+                drawRoundRect(INK.copy(alpha = .14f), tl, Size(w, h), r, style = Stroke(1.dp.toPx()))
+            }
+        }
+    }
 }
 
 /** `נכון`: one block in the team's colour, a hairline inner frame, a check and the word in Suez One; its 6 dp edge closes when pressed. */

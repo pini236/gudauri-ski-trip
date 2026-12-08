@@ -29933,6 +29933,30 @@
     "ru",
     "ka"
    ]
+  },
+  "game.explain.streak": {
+   "he": "{n} ברצף",
+   "en": "{n} in a row",
+   "ru": "{n} in a row",
+   "ka": "{n} in a row",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "the round: correct words in a row, beside the card stack (board K3); Hebrew-only game: ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.counts_a11y": {
+   "he": "{ok} נכונות, {skip} דילוגים",
+   "en": "{ok} correct, {skip} skipped",
+   "ru": "{ok} correct, {skip} skipped",
+   "ka": "{ok} correct, {skip} skipped",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "screen reader only: the round's counts chip (5 ✓ 1 ↷); Hebrew-only game: ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }
