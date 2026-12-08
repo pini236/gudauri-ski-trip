@@ -681,9 +681,9 @@ Gap owners are left open until builders are assigned. Server is not needed in st
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
-| Rules engine passing the shared fixtures (4,949 checks in the reference) | gap | gap | gap | each platform's fixtures test lands before its engine |
-| Bots mode (1 to 5 lift bots, offline) | gap | gap | gap | design: `design/games-yaniv/`, handoff `docs/handoff/2026-12-03-games-yaniv-design/` |
-| Real-cards scoreboard (real cards on the table, the app keeps score) | gap | gap | gap | |
+| Rules engine passing the shared fixtures (4,949 checks in the reference) | not planned (decision 102) | gap | gap | each platform's fixtures test lands before its engine |
+| Bots mode (1 to 5 lift bots, offline) | not planned (decision 102) | gap | gap | design: `design/games-yaniv/`, handoff `docs/handoff/2026-12-03-games-yaniv-design/` |
+| Real-cards scoreboard (real cards on the table, the app keeps score) | not planned (decision 102) | gap | gap | |
 | Trip board (on the phone only) | — | gap | gap | not on the site |
-| `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | gap | gap | gap | no names, cards or sums |
-| Rooms (real players on their own phones, Supabase realtime) | design boards only | design boards only | design boards only | gated by the architect; not stage 1 |
+| `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | not planned (decision 102) | gap | gap | no names, cards or sums |
+| Rooms (real players on their own phones, Supabase realtime) | not planned (decision 102) | design boards only | design boards only | gated by the architect; not stage 1 |

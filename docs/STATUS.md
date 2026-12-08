@@ -188,6 +188,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 99 | Games: Yaniv in the `בד מודפס` look, אליאס with the snowball clock, a readable Yaniv score display |
 | 100 | Yaniv: a clear mode label, name sets, and editable opponent names |
 | 101 | Games: the אליאס tile is the real game picture, full bleed, with snow |
+| 102 | The site: no new design or build for the games (apps only); the site stays as it is |
 
 ## Stages
 
@@ -333,6 +334,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Pini: no design for the site now; leave the site as it is, maybe cancel it later (decision 102).** Yaniv and אליאס are apps only (Android and iPhone); the games-page site board (S1) is dropped, the site column of PARITY section 27 is "not planned". The `/app` link and the privacy and support pages are untouched (the stores and the promo use them).
 - 8.12.2026: **Pini's "the 7 is off inside the Yaniv card" was the Yaniv tile picture on the games page (an RTL start-anchored SVG text put the 7 on the frame), not the real card faces; the games-page session fixes it, the score session's card-face task is cancelled.** Network: Pini allowed www.bug.co.il, www.zap.co.il and play-smart.co.il in the Default environment so the designer can fetch the real Hebrew game's picture (decision 101); the file is not committed.
 - 8.12.2026: **Pini: the אליאס tile is the real game's picture as the whole background, with snow; legally fine per Pini (decision 101).** Version B had no photo (the session's network blocks the shop sites); the manager asks Pini to allow the hosts. Also sent to the designers: names and mode label (decision 100) and the Yaniv card face precision.
 - 8.12.2026: **Pini: the Yaniv mode `מול הרכבלים` and the lift names are not clear; make it clear, or choose name sets automatically with sensible names, or let the player edit the names (decision 100).** Brief `NAMES.md` to the games-page session; the score session told. Games page: seven-game canvas done (https://claude.ai/artifact/YNE5drsF8igwHKjGpsR3Kv), אליאס red tile A and a marked B slot added; Yaniv score wheels first playable https://claude.ai/artifact/3z4DcvvggdZD2EhJnoa3xs.
