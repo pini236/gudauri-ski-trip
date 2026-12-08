@@ -12,7 +12,7 @@ extension ExplainModel {
         settings.target = 30
         game = ExplainGame(teams: 3, target: 30)
         shown = [0, 0, 0]
-        next = ExplainNext(kind: .normal, team: 0)
+        next = game?.nextRound()
         self.word = word
         paused = false
         switch state {
@@ -27,7 +27,7 @@ extension ExplainModel {
                 lastEvents = game?.applyRound(ExplainRound(team: t, kind: .normal, words: Array(repeating: ExplainWord(.ok), count: n)), rule: rule) ?? []
             }
             shown = game?.teams.map(\.score) ?? [0, 0, 0]
-            next = ExplainNext(kind: .normal, team: 1)
+            next = game?.nextRound()
             phase = .between
         default: // "clock"
             settings.mode = "pass"
