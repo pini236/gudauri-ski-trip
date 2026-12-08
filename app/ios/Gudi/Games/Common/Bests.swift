@@ -73,6 +73,10 @@ enum Bests {
         let d = UserDefaults.standard
         for k in [prefs, levels, sent] + levelGames.map({ stars + $0 }) { d.removeObject(forKey: k) }
         for k in d.dictionaryRepresentation().keys where games.contains(where: { k.hasPrefix($0 + ".") }) { d.removeObject(forKey: k) }
+        // the Yaniv and אליאס results and their saved games go with the rest of the game data (architect, 8.12.2026)
+        GameRecords.reset()
+        YanivModel.discardSavedGame()
+        ExplainStore.discardGame()
     }
 
     static func all() -> [String: Int] { dict(prefs) }

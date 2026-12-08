@@ -29836,6 +29836,50 @@
     "ru",
     "ka"
    ]
+  },
+  "app.games_yaniv_won": {
+   "he": "ניצחת {won} מתוך {played}",
+   "en": "Won {won} of {played}",
+   "ru": "Побед: {won} из {played}",
+   "ka": "მოგება: {won} / {played}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_yaniv_played": {
+   "he": "משחקים: {n}",
+   "en": "Games: {n}",
+   "ru": "Игр: {n}",
+   "ka": "თამაში: {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_alias_words": {
+   "he": "מילים בסיבוב האחרון: {n}",
+   "en": "Words last round: {n}",
+   "ru": "Слов в последнем раунде: {n}",
+   "ka": "სიტყვები ბოლო რაუნდში: {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_fresh_meta": {
+   "he": "לא שוחק",
+   "en": "Not played",
+   "ru": "Не сыграно",
+   "ka": "არ თამაშობდა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

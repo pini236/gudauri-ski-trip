@@ -43,6 +43,11 @@ enum ExplainStore {
         try? f.setResourceValues(v)
     }
 
+    /// The settings' reset of game data: the saved state goes (settings and decks start fresh).
+    nonisolated static func discardGame() {
+        if let u = fileURL(create: false) { try? FileManager.default.removeItem(at: u) }
+    }
+
     /// The packs, copied into the app by `tools/build-games-data.py` (the one source `content/games/explain/packs.he.json`).
     nonisolated static func loadPacks() -> ExplainPackFile? {
         guard let u = Bundle.main.url(forResource: "packs.he", withExtension: "json", subdirectory: "Data/games/explain"),
