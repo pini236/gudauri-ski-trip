@@ -141,22 +141,22 @@ struct GamesScreen: View {
                 ScrollView {
                     VStack(spacing: 10) {
                         FirstCard(game: lay.card, hasLast: last != nil, mid: mid.contains(lay.card), stamp: lay.newStamp.contains(lay.card), k: k, tile: tile) { open(lay.card) }
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: place(lay.card)
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(lay.card))
                         if lay.columns == 1 {
                             ForEach(lay.grid, id: \.self) { g in
                                 RowTile(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), wide: false, k: k, tile: tile) { open(g) }
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: place(g)
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g))
                             }
                         } else {
                             let body = lay.wideTail.map { w in lay.grid.filter { $0 != w } } ?? lay.grid
                             let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 2)
                             LazyVGrid(columns: grid, spacing: 10) {
                                 ForEach(body, id: \.self) { g in GridCard(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), k: k, tile: tile) { open(g) }
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: place(g) }
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g)) }
                             }
                             if let w = lay.wideTail {
                                 RowTile(game: w, mid: mid.contains(w), stamp: lay.newStamp.contains(w), wide: true, k: k, tile: tile) { open(w) }
-                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: place(w)
+                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(w))
                             }
                         }
                     }
