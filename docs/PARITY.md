@@ -674,6 +674,9 @@
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
 | Games page in the new design: veiled mountain behind, the first card is the game last played (or the merge game to start) with a continue button, the other four in a grid with my best, a back circle and "works offline"; two columns, one from large text; the games and their end screens unchanged | old list (site `#gamesPage`) | yes (`redesign/LiveGames.kt`, `GamesRules`) | gap closed on branch `claude/ios-games-page` (`Games/GamesScreen.swift`, `GamesRules`); not merged, not on a device | Last played is kept on the phone only (`games_page.last_played`). The "group table" pill of Android's page is not on iPhone yet (no table route in the new shell); open row |
+| Seven games on the page (P-A, 8.12.2026): the first row now reads the other six (five in en, ru, ka), default order merge, yaniv, alias, then descent, school, snowball, fresh; one pure rule (`redesign/GamesTiles.kt`) held by `tools/fixtures/games-page-tiles.json` | not planned (decision 102) | built on `claude/games-page-android` (`GamesTilesTest`), not on a phone | gap: P-I (`claude/games-page-ios`) | Rule: card = last played else merge; odd grid tail = full-width row (88 high, 128 wide picture); font scale above 1.3 = one column of rows (104 wide picture) |
+| Yaniv and אליאס tiles: picture drawn in code (`redesign/GamesArt.kt`, our own red tile for אליאס, no real box picture), name, one status line (`משחק באמצע` with a dot, `שוחק`, or `עוד לא שיחקת`), the `חדש` stamp until the first open, one accessibility item per tile, press shrinks to 98 percent | not planned | built, not on a phone | gap: P-I | Last result line (won 3 of 5, words in the last round) is not built: the games keep no result record yet. The stamp ends at the first open (stored in `games_page.played_new`), not at the first finished game |
+| אליאס is Hebrew only: its tile is hidden in en, ru and ka | not planned | built | gap: P-I | Count 7 in Hebrew, 6 elsewhere |
 
 ## 27. Yaniv with Assaf (stage 1 design merged 3.12.2026; step 0 on `claude/yaniv-step0`)
 
@@ -689,6 +692,7 @@ Gap owners are left open until builders are assigned. Server is not needed in st
 | Trip board (on the phone only) | — | gap | gap | not on the site |
 | `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | not planned (decision 102) | `game_start` and `game_end` in both modes, `game_round` in real cards only (branch) | built on `claude/yaniv-ios` (CI-checked, not merged, not tried on a phone) | no names, cards or sums |
 | Rooms (real players on their own phones, Supabase realtime) | not planned (decision 102) | design boards only | design boards only | gated by the architect; not stage 1 |
+| Front screen with a mode switch (E1 to E5, P-A): the existing Yaniv setup (cloth, stamp title, `מול הטלפון` / `קלפים אמיתיים`, continue, names, rules sheet with the table limit, deal) is the front screen; the games page opens it by the route `games/yaniv`. The last mode is remembered (`YanivStore.mode`) | not planned | yes, as built by Y-A; no extra cloth-rise motion yet | gap: P-I | `ממשיכים` shows on the setup when a game is saved; a separate `משחק חדש` button is not added (dealing again replaces the saved game) |
 
 ## 29. The explaining game (אליאס, decisions 98 to 105; builder branches `claude/explain-android` (merged), `claude/explain-ios`)
 

@@ -50,6 +50,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.rotate
+import io.github.pini236.skiapp.i18n.Lang
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.game.Bests
@@ -89,7 +95,7 @@ private fun played(ctx: android.content.Context, game: String): Boolean = when (
 
 private fun nameOf(game: String): Int = when (game) {
     "merge" -> R.string.games_merge_name; "descent" -> R.string.games_descent_name; "school" -> R.string.games_school_name
-    "snowball" -> R.string.games_snowball_name; else -> R.string.games_fresh_name
+    "snowball" -> R.string.games_snowball_name; "yaniv" -> R.string.yaniv_name; "alias" -> R.string.game_explain_name; else -> R.string.games_fresh_name
 }
 private fun tagOf(game: String): Int = when (game) {
     "merge" -> R.string.games_merge_tag; "descent" -> R.string.games_descent_tag; "school" -> R.string.games_school_tag
@@ -97,13 +103,31 @@ private fun tagOf(game: String): Int = when (game) {
 }
 private fun thumbOf(game: String) = if (game == "fresh") "fresh-snow" else game
 
+/** The games page's own memory, beside the last played one: which of the two new games were opened (the `חדש` stamp goes after the first). */
+private const val PLAYED_PREF = "played_new"
+
+private fun playedNew(prefs: android.content.SharedPreferences): Set<String> = prefs.getStringSet(PLAYED_PREF, emptySet()) ?: emptySet()
+
+/** A game of the two new ones in the middle: Yaniv's file in the app's private folder, or the explaining game's saved game. */
+private fun midGame(ctx: android.content.Context, game: String): Boolean = when (game) {
+    "yaniv" -> java.io.File(ctx.filesDir, "yaniv").let { d -> java.io.File(d, "bots.json").exists() || java.io.File(d, "real.json").exists() }
+    "alias" -> ctx.getSharedPreferences("explain", android.content.Context.MODE_PRIVATE).contains("game")
+    else -> false
+}
+
+private class Status(val text: String, val live: Boolean)
+
 /** My best, one line, from the strings the old list used; never played says so. */
 @Composable
-private fun bestOf(game: String, version: Int): String {
+private fun statusOf(game: String, version: Int, openedNew: Set<String>): Status {
     val ctx = LocalContext.current
-    if (version < 0) return ""
-    if (!played(ctx, game)) return stringResource(R.string.app_cabin_not_played)
-    return when (game) {
+    if (version < 0) return Status("", false)
+    if (game == "yaniv" || game == "alias") {
+        if (midGame(ctx, game)) return Status(stringResource(R.string.app_games_midgame), true)
+        return Status(stringResource(if (game in openedNew) R.string.app_games_played_status else R.string.app_cabin_not_played), false)
+    }
+    if (!played(ctx, game)) return Status(stringResource(R.string.app_cabin_not_played), false)
+    return Status(when (game) {
         "school" -> {
             val n = (1..LESSONS.size).count { Bests.lesson(ctx, it) > 0 }.coerceAtLeast(1)
             stringResource(R.string.app_cabin_lesson, n.toString(), LESSONS.size.toString())
@@ -113,7 +137,7 @@ private fun bestOf(game: String, version: Int): String {
             stringResource(R.string.app_cabin_level, n.toString(), RUNGS.size.toString())
         }
         else -> Bests.get(ctx, game).let { s -> if (s > 0) stringResource(R.string.app_cabin_best, s.toString()) else stringResource(R.string.games_fresh_meta) }
-    }
+    }, false)
 }
 
 @Composable
@@ -127,10 +151,15 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     val prefs = remember { ctx.getSharedPreferences("games_page", android.content.Context.MODE_PRIVATE) }
     var version by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { version++ }
-    val last = remember(version) { prefs.getString(GamesRules.LAST_PREF, null)?.takeIf { it in GamesRules.ALL } }
-    val (first, rest) = remember(last) { GamesRules.order(last) }
-    val open = { g: String -> haptics.tick(.3f); prefs.edit().putString(GamesRules.LAST_PREF, g).apply(); onOpen(g) }
-    val cols = GamesRules.columns(LocalDensity.current.fontScale)
+    val lang = remember { Lang.current(ctx.resources).tag }
+    val last = remember(version) { prefs.getString(GamesRules.LAST_PREF, null)?.takeIf { it in GamesTiles.available(lang) } }
+    val openedNew = remember(version) { playedNew(prefs) }
+    val lay = GamesTiles.layout(lang, last, openedNew, LocalDensity.current.fontScale)
+    val open = { g: String ->
+        haptics.tick(.3f)
+        prefs.edit().putString(GamesRules.LAST_PREF, g).also { e -> if (g == "yaniv" || g == "alias") e.putStringSet(PLAYED_PREF, playedNew(prefs) + g) }.apply()
+        onOpen(g)
+    }
     val back = stringResource(R.string.app_g_back)
 
     // the veiled mountain: the sunset picture by day, the night picture at night, under the sheet's veil
@@ -153,12 +182,16 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
             }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
                 .padding(start = 16.dp, end = 16.dp, bottom = 24.dp).widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FirstCard(first, last != null, version, k, tile, open)
-                rest.chunked(cols).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        row.forEach { g -> Box(Modifier.weight(1f)) { GridCard(g, version, k, tile, open) } }
-                        if (row.size < cols) repeat(cols - row.size) { Box(Modifier.weight(1f)) }
+                FirstCard(lay.card, last != null, version, openedNew, k, tile, open)
+                if (lay.columns == 1) lay.grid.forEach { g -> GridTile(g, TileKind.ROW, lay, version, openedNew, k, tile, open) }
+                else {
+                    val pairs = if (lay.wideTail != null) lay.grid.dropLast(1) else lay.grid
+                    pairs.chunked(2).forEach { row ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            row.forEach { g -> Box(Modifier.weight(1f)) { GridTile(g, TileKind.GRID, lay, version, openedNew, k, tile, open) } }
+                        }
                     }
+                    lay.wideTail?.let { GridTile(it, TileKind.ROW, lay, version, openedNew, k, tile, open) }
                 }
                 if (onTable != null && tableName != null) {
                     Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(k.surf).border(1.dp, k.line, RoundedCornerShape(24.dp))
@@ -171,44 +204,95 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     }
 }
 
+private enum class TileKind { GRID, ROW }
+
 @Composable
 private fun Thumb(game: String, modifier: Modifier) {
     val ctx = LocalContext.current
+    if (game == "yaniv") { ArtYaniv(modifier); return }
+    if (game == "alias") { ArtAlias(modifier); return }
     val img = remember(game) { runCatching { ctx.assets.open("thumbs/${thumbOf(game)}.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull() }
     if (img != null) Image(img, null, modifier, contentScale = ContentScale.Crop) else Box(modifier.background(Color(0x22000000)))
 }
 
+/** The `חדש` stamp: cream with ink, tilted 5 degrees, at the end-top corner of the picture. */
 @Composable
-private fun FirstCard(game: String, hasLast: Boolean, version: Int, k: SheetInk, tile: Color, open: (String) -> Unit) {
+private fun NewStamp(modifier: Modifier) {
+    Text(stringResource(R.string.app_games_new), modifier.rotate(5f).clip(RoundedCornerShape(4.dp)).background(Color(0xFFF7EFD9)).border(1.dp, Color(0xFF1A1B25), RoundedCornerShape(4.dp))
+        .padding(horizontal = 6.dp, vertical = 2.dp).clearAndSetSemantics { }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1A1B25))
+}
+
+@Composable
+private fun StatusLine(st: Status, k: SheetInk, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        if (st.live) Box(Modifier.padding(end = 5.dp).size(7.dp).clip(CircleShape).background(Color(0xFFB8741A)))
+        Text(st.text, fontFamily = Gudi, fontSize = 12.sp, color = if (st.live) Color(0xFFB8741A) else k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** A tile is one item: the name, then the status ("יניב, משחק באמצע"); the picture is not read; a press shrinks it to 98 percent. */
+@Composable
+private fun Modifier.tileFrame(tile: Color, k: SheetInk, a11y: String, onClick: () -> Unit): Modifier {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    val sc by animateFloatAsState(if (pressed) .98f else 1f, label = "press")
+    return this.scale(sc).clip(RoundedCornerShape(20.dp)).background(tile).border(1.dp, k.line, RoundedCornerShape(20.dp))
+        .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = a11y }.clickable(src, null) { onClick() }
+}
+
+@Composable
+private fun FirstCard(game: String, hasLast: Boolean, version: Int, openedNew: Set<String>, k: SheetInk, tile: Color, open: (String) -> Unit) {
     val name = stringResource(nameOf(game))
-    val best = if (hasLast) bestOf(game, version) else stringResource(tagOf(game))
+    val st = statusOf(game, version, openedNew)
+    val sub = if (hasLast || game == "yaniv" || game == "alias") st.text else stringResource(tagOf(game))
     val line = stringResource(if (hasLast) R.string.app_games_last else R.string.app_games_start_here)
-    val a11y = "$name. $best"
-    Row(Modifier.fillMaxWidth().height(140.dp).clip(RoundedCornerShape(20.dp)).background(tile).border(1.dp, k.line, RoundedCornerShape(20.dp))
-        .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = a11y }.clickable { open(game) }) {
+    val going = hasLast && st.live
+    Row(Modifier.fillMaxWidth().height(140.dp).tileFrame(tile, k, "$name. $sub") { open(game) }) {
         // the picture at the start side; mirrored with the layout direction
-        Thumb(game, Modifier.width(150.dp).fillMaxSize().clearAndSetSemantics { })
+        Box(Modifier.width(150.dp).fillMaxSize()) {
+            Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
+            if ((game == "yaniv" || game == "alias") && game !in openedNew) NewStamp(Modifier.align(Alignment.TopEnd).padding(8.dp))
+        }
         Column(Modifier.weight(1f).fillMaxSize().padding(14.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.Center) {
             Text(line, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.acc)
             Text(name, Modifier.padding(top = 2.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(best, Modifier.padding(top = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (going) StatusLine(st, k, Modifier.padding(top = 2.dp)) else Text(sub, Modifier.padding(top = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Box(Modifier.padding(top = 8.dp).height(32.dp).clip(RoundedCornerShape(16.dp)).background(k.acc).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(if (hasLast) R.string.app_games_continue else R.string.app_games_play), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc)
+                Text(stringResource(if (going) R.string.app_games_continue else R.string.app_games_play), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc)
             }
         }
     }
 }
 
 @Composable
-private fun GridCard(game: String, version: Int, k: SheetInk, tile: Color, open: (String) -> Unit) {
+private fun GridTile(game: String, kind: TileKind, lay: GamesTiles.Layout, version: Int, openedNew: Set<String>, k: SheetInk, tile: Color, open: (String) -> Unit) {
     val name = stringResource(nameOf(game))
-    val best = bestOf(game, version)
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(tile).border(1.dp, k.line, RoundedCornerShape(20.dp))
-        .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "$name. $best" }.clickable { open(game) }) {
-        Thumb(game, Modifier.fillMaxWidth().height(118.dp).clearAndSetSemantics { })
-        Column(Modifier.padding(12.dp).clearAndSetSemantics { }) {
-            Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(best, Modifier.padding(top = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val st = statusOf(game, version, openedNew)
+    val stamp = game in lay.newStamp
+    val a11y = if (stamp && !st.live) "$name. ${stringResource(R.string.app_games_new)}" else "$name. ${st.text}"
+    if (kind == TileKind.GRID) {
+        Column(Modifier.fillMaxWidth().tileFrame(tile, k, a11y) { open(game) }) {
+            Box(Modifier.fillMaxWidth().height(96.dp)) {
+                Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
+                if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(6.dp))
+            }
+            Column(Modifier.padding(12.dp).clearAndSetSemantics { }) {
+                Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                StatusLine(st, k, Modifier.padding(top = 2.dp))
+            }
+        }
+    } else {
+        // a full-width row: 88 high with a 128 wide picture, or 104 wide in the one-column page
+        val one = lay.columns == 1
+        Row(Modifier.fillMaxWidth().height(88.dp).tileFrame(tile, k, a11y) { open(game) }, verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(if (one) 104.dp else 128.dp).fillMaxSize()) {
+                Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
+                if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(6.dp))
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 14.dp).clearAndSetSemantics { }) {
+                Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                StatusLine(st, k, Modifier.padding(top = 2.dp))
+            }
         }
     }
 }
