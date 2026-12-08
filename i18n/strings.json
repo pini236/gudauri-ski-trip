@@ -29771,7 +29771,6 @@
    "ru": "Побед: {wins} из {games}",
    "ka": "მოგება: {wins}, თამაში: {games}",
    "where": "app/android, app/ios",
-   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; Yaniv against the phone: wins of games finished",
    "check": [
     "ru",
     "ka"
@@ -29783,7 +29782,6 @@
    "ru": "Игр: {games}",
    "ka": "თამაშები: {games}",
    "where": "app/android, app/ios",
-   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; Yaniv with real cards only: games finished",
    "check": [
     "ru",
     "ka"
@@ -29795,7 +29793,6 @@
    "ru": "Слов в последнем раунде: {words}",
    "ka": "სიტყვები ბოლო რაუნდში: {words}",
    "where": "app/android, app/ios",
-   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; the game is Hebrew only, the other languages are never shown",
    "check": [
     "ru",
     "ka"
@@ -29807,7 +29804,6 @@
    "ru": "Ещё не играли",
    "ka": "ჯერ არ გითამაშიათ",
    "where": "app/android, app/ios",
-   "note": "games page round 2, 8.12.2026 (tools/fixtures/games-status.json); ru and ka unread drafts; the status of a game never played, all seven tiles (board T1)",
    "check": [
     "ru",
     "ka"
