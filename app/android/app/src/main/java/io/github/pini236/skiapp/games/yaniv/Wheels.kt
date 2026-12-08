@@ -1,0 +1,47 @@
+package io.github.pini236.skiapp.games.yaniv
+
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.sin
+
+/**
+ * The number wheels (design/games-yaniv/score/README.md, decision 104): a paper window with the total in ink, on a drum of
+ * [wheels] wheels (hundreds, tens, units). It only DISPLAYS [value] (the engine's score, as a Float so a turn can be animated);
+ * the last wheel turns one numeral per point and the one before it moves only while the last passes from 9 to 0, as in a counter.
+ * Geometry of a drum: four numerals per wheel on a cylinder, 0.85 rad between two numerals; a numeral at angle a is moved by
+ * sin(a)/0.85 of its height, squeezed to cos(a) and faded to 0.2 + 0.8 cos^2(a). A short number shows a pale zero (047).
+ */
+object Wheels {
+    const val STEP = 0.85f
+
+    /** The position of each wheel for a counter at [value]: positions[0] is the units wheel. */
+    fun positions(value: Float, wheels: Int): FloatArray {
+        val p = FloatArray(wheels)
+        var cur = value.coerceAtLeast(0f)
+        for (k in 0 until wheels) {
+            p[k] = cur
+            val frac = cur - floor(cur / 10f) * 10f              // 0 until 10
+            cur = floor(cur / 10f) + (frac - 9f).coerceIn(0f, 1f) // the next wheel moves while this one passes 9 to 0
+        }
+        return p
+    }
+
+    /** Whether the window shows a pale zero on wheel [k] (a leading wheel at 0 above a short number). */
+    fun pale(value: Float, k: Int): Boolean = k > 0 && value < Math.pow(10.0, k.toDouble()).toFloat() - 0.001f
+
+    /** The numerals that are visible on a wheel at position [p]: their digit, vertical offset in numeral heights, scale and alpha. */
+    class Num(val digit: Int, val dy: Float, val sy: Float, val alpha: Float)
+    fun numerals(p: Float): List<Num> {
+        val base = floor(p).toInt()
+        val out = ArrayList<Num>(4)
+        for (i in -1..2) {
+            val d = (base + i) - p                            // numerals between this one and the window's centre
+            val a = d * STEP
+            if (abs(a) >= Math.PI.toFloat() / 2f) continue
+            val c = cos(a)
+            out.add(Num(Math.floorMod(base + i, 10), sin(a) / STEP, c, 0.2f + 0.8f * c * c))
+        }
+        return out
+    }
+}
