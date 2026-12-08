@@ -1,5 +1,13 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import io.github.pini236.skiapp.games.ClothRiseHandoff
+import kotlinx.coroutines.launch
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -162,10 +170,17 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     val last = remember(version) { prefs.getString(GamesRules.LAST_PREF, null)?.takeIf { it in GamesTiles.available(lang) } }
     val openedNew = remember(version) { GamesMemory.started(ctx) }  // the `חדש` stamp ends at the game's first game_start
     val lay = GamesTiles.layout(lang, last, openedNew, LocalDensity.current.fontScale)
+    // the page records itself, so the cloth of Yaniv and אליאס can rise over it from the tapped tile (board PL1)
+    val pageLayer = rememberGraphicsLayer()
+    val scope = rememberCoroutineScope()
+    var opening by remember { mutableStateOf(false) }
     val open = { g: String ->
-        haptics.tick(.3f)
-        prefs.edit().putString(GamesRules.LAST_PREF, g).apply()
-        onOpen(g)
+        if (!opening) {
+            haptics.tick(.3f)
+            prefs.edit().putString(GamesRules.LAST_PREF, g).apply()
+            if (g == "yaniv" || g == "alias") { opening = true; scope.launch { ClothRiseHandoff.take(g, pageLayer); opening = false; onOpen(g) } }
+            else onOpen(g)
+        }
     }
     val back = stringResource(R.string.app_g_back)
 
@@ -173,7 +188,7 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     val hero = remember(night) {
         runCatching { ctx.assets.open("redesign/img/hero-${if (night) "night" else "sunset"}.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()
     }
-    Box(Modifier.fillMaxSize().background(bg)) {
+    Box(Modifier.fillMaxSize().drawWithContent { pageLayer.record { this@drawWithContent.drawContent() }; drawLayer(pageLayer) }.background(bg)) {
         if (hero != null) Image(hero, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(k.veil))
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
@@ -254,7 +269,7 @@ private fun FirstCard(game: String, hasLast: Boolean, version: Int, openedNew: S
     val sub = if (hasLast || game == "yaniv" || game == "alias") st.text else stringResource(tagOf(game))
     val line = stringResource(if (hasLast) R.string.app_games_last else R.string.app_games_start_here)
     val going = hasLast && st.live
-    Row(Modifier.fillMaxWidth().height(140.dp).tileFrame(tile, k, "$name. $sub") { open(game) }) {
+    Row(Modifier.fillMaxWidth().height(140.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(tile, k, "$name. $sub") { open(game) }) {
         // the picture at the start side; mirrored with the layout direction
         Box(Modifier.width(150.dp).fillMaxSize()) {
             Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
@@ -278,7 +293,7 @@ private fun GridTile(game: String, kind: TileKind, lay: GamesTiles.Layout, versi
     val stamp = game in lay.newStamp
     val a11y = if (stamp && !st.live) "$name. ${stringResource(R.string.app_games_new)}" else "$name. ${st.text}"
     if (kind == TileKind.GRID) {
-        Column(Modifier.fillMaxWidth().tileFrame(tile, k, a11y) { open(game) }) {
+        Column(Modifier.fillMaxWidth().onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(tile, k, a11y) { open(game) }) {
             Box(Modifier.fillMaxWidth().height(96.dp)) {
                 Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
                 if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(6.dp))
@@ -291,7 +306,7 @@ private fun GridTile(game: String, kind: TileKind, lay: GamesTiles.Layout, versi
     } else {
         // a full-width row: 88 high with a 128 wide picture, or 104 wide in the one-column page
         val one = lay.columns == 1
-        Row(Modifier.fillMaxWidth().height(88.dp).tileFrame(tile, k, a11y) { open(game) }, verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(88.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(tile, k, a11y) { open(game) }, verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(if (one) 104.dp else 128.dp).fillMaxSize()) {
                 Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
                 if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(6.dp))

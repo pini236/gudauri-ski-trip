@@ -271,7 +271,7 @@ internal fun EndLayer(totals: List<Int>, outs: List<Boolean>, rounds: Int, names
     Box(Modifier.fillMaxSize().background(Y.night.copy(alpha = .9f)).pointerInput(Unit) { detectTapGestures { } }) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             VSpace(24)
-            StampTitle(if (winner == 0) stringResource(R.string.yaniv_u_won) else stringResource(R.string.yaniv_winner_is, names[winner]), fonts, size = 40.sp)
+            StampTitle(if (winner == 0) stringResource(R.string.yaniv_u_won) else stringResource(R.string.yaniv_winner_is, names[winner]), fonts, textSize = 40.sp)
             VSpace(28)
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 FullView(totals, names, outs, limit, fonts.body)

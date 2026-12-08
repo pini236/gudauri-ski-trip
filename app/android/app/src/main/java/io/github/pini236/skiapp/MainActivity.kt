@@ -1034,8 +1034,11 @@ class MainActivity : ComponentActivity() {
                     Route.Game("school") -> SchoolScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("snowball") -> io.github.pini236.skiapp.game.SnowballScreen(haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     // the explaining game: Hebrew only (the games page lists it only then); the route guards itself too
-                    Route.Game("explain") -> io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = { nav.back() })
-                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.yaniv.ui.YanivEntry(haptics, onBack = { nav.back() }) // a plain entry; the games page wires it (decision 98)
+                    // Yaniv and אליאס: the game's cloth rises from its tile over the games page (board PL1), and back runs it down
+                    Route.Game("explain") -> io.github.pini236.skiapp.games.ClothRiseHost("alias", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtAlias(it) }) { back ->
+                        io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = back) }
+                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.ClothRiseHost("yaniv", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtYaniv(it) }) { back ->
+                        io.github.pini236.skiapp.games.yaniv.ui.YanivEntry(haptics, onBack = back) }
                     Route.Game("descent") -> io.github.pini236.skiapp.game.DescentScreen(profiles, haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     Route.About -> AboutScreen(BuildConfig.VERSION_NAME, onPrivacy = ::openPrivacy, onSupport = ::openSupport, account = account, mode = dnMode, onMode = ::nextMode,
                         lang = Lang.current(resources), onLang = ::setLang,

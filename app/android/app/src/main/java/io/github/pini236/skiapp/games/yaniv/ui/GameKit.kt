@@ -116,14 +116,14 @@ fun Ctl(icon: GIcon, a11y: String, modifier: Modifier = Modifier, onClick: () ->
  * four degrees, on a faint dark field.
  */
 @Composable
-fun StampTitle(text: String, fonts: YFonts, modifier: Modifier = Modifier, size: TextUnit = 64.sp) {
+fun StampTitle(text: String, fonts: YFonts, modifier: Modifier = Modifier, textSize: TextUnit = 64.sp) {
     Text(text, modifier.rotate(-4f).drawBehind {
         val r = 14.dp.toPx(); val o = 4.dp.toPx()
         drawRoundRect(Y.night.copy(alpha = .28f), cornerRadius = CornerRadius(r))
         drawRoundRect(Y.cream, Offset(o / 2, o / 2), Size(size.width - o, size.height - o), CornerRadius(r - o / 2), style = Stroke(o))
         val i = o + 3.dp.toPx() + .75.dp.toPx()
         drawRoundRect(Y.cream, Offset(i, i), Size(size.width - 2 * i, size.height - 2 * i), CornerRadius((r - i).coerceAtLeast(3.dp.toPx())), style = Stroke(1.5.dp.toPx()))
-    }.padding(start = 30.dp, end = 30.dp, top = 8.dp, bottom = 4.dp), fontFamily = fonts.shout, fontSize = size, color = Y.cream, maxLines = 1, softWrap = false)
+    }.padding(start = 30.dp, end = 30.dp, top = 8.dp, bottom = 4.dp), fontFamily = fonts.shout, fontSize = textSize, color = Y.cream, maxLines = 1, softWrap = false)
 }
 
 /** `lb`: the label over a group of controls. */
