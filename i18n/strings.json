@@ -27123,6 +27123,1462 @@
     "ru",
     "ka"
    ]
+  },
+  "yaniv.u.real": {
+   "he": "קלפים אמיתיים, אנחנו סופרים",
+   "en": "Real cards, we keep score",
+   "ru": "Настоящие карты, мы считаем",
+   "ka": "ნამდვილი კარტი, ჩვენ ვითვლით",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"real\""
+  },
+  "yaniv.u.dealer": {
+   "he": "מחלק",
+   "en": "Deals",
+   "ru": "Сдаёт",
+   "ka": "არიგებს",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"dealer\""
+  },
+  "yaniv.u.undo": {
+   "he": "לבטל סיבוב",
+   "en": "Undo round",
+   "ru": "Отменить раунд",
+   "ka": "რაუნდის გაუქმება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"undo\""
+  },
+  "yaniv.u.players": {
+   "he": "שחקנים",
+   "en": "Players",
+   "ru": "Игроки",
+   "ka": "მოთამაშეები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"players\""
+  },
+  "yaniv.u.yaniv": {
+   "he": "יניב",
+   "en": "Yaniv",
+   "ru": "Янив",
+   "ka": "იანივ",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"yaniv\""
+  },
+  "yaniv.u.assaf": {
+   "he": "אסף!",
+   "en": "Assaf!",
+   "ru": "Асаф!",
+   "ka": "ასაფ!",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"assaf\""
+  },
+  "yaniv.u.slap": {
+   "he": "הדבק!",
+   "en": "Slap!",
+   "ru": "Клади!",
+   "ka": "დადე!",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"slap\""
+  },
+  "yaniv.u.turn": {
+   "he": "תורך",
+   "en": "Your turn",
+   "ru": "Твой ход",
+   "ka": "შენი სვლაა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"turn\""
+  },
+  "yaniv.u.deal": {
+   "he": "לחלק",
+   "en": "Deal",
+   "ru": "Раздать",
+   "ka": "დარიგება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"deal\""
+  },
+  "yaniv.u.next": {
+   "he": "עוד סיבוב",
+   "en": "Next round",
+   "ru": "Ещё раунд",
+   "ka": "კიდევ რაუნდი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"next\""
+  },
+  "yaniv.u.again": {
+   "he": "עוד משחק",
+   "en": "Play again",
+   "ru": "Ещё игра",
+   "ka": "კიდევ თამაში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"again\""
+  },
+  "yaniv.u.exit": {
+   "he": "יציאה",
+   "en": "Exit",
+   "ru": "Выход",
+   "ka": "გასვლა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"exit\""
+  },
+  "yaniv.u.cont": {
+   "he": "להמשיך",
+   "en": "Continue",
+   "ru": "Продолжить",
+   "ka": "გაგრძელება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"cont\""
+  },
+  "yaniv.u.sound": {
+   "he": "צלילים",
+   "en": "Sound",
+   "ru": "Звук",
+   "ka": "ხმა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"sound\""
+  },
+  "yaniv.u.haptic": {
+   "he": "רטט",
+   "en": "Vibration",
+   "ru": "Вибрация",
+   "ka": "ვიბრაცია",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"haptic\""
+  },
+  "yaniv.u.left": {
+   "he": "יד שמאל",
+   "en": "Left hand",
+   "ru": "Левая рука",
+   "ka": "მარცხენა ხელი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"left\""
+  },
+  "yaniv.u.calm": {
+   "he": "פחות תנועה",
+   "en": "Less motion",
+   "ru": "Меньше движения",
+   "ka": "ნაკლები მოძრაობა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"calm\""
+  },
+  "yaniv.u.lang": {
+   "he": "שפה",
+   "en": "Language",
+   "ru": "Язык",
+   "ka": "ენა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"lang\""
+  },
+  "yaniv.u.newgame": {
+   "he": "משחק חדש",
+   "en": "New game",
+   "ru": "Новая игра",
+   "ka": "ახალი თამაში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"newgame\""
+  },
+  "yaniv.u.me": {
+   "he": "אני",
+   "en": "Me",
+   "ru": "Я",
+   "ka": "მე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"me\""
+  },
+  "yaniv.u.won": {
+   "he": "ניצחת",
+   "en": "You won",
+   "ru": "Победа",
+   "ka": "მოიგე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"won\""
+  },
+  "yaniv.u.wonby": {
+   "he": "ניצחון",
+   "en": "Winner",
+   "ru": "Победа",
+   "ka": "გამარჯვება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"wonBy\""
+  },
+  "yaniv.u.upto": {
+   "he": "עד",
+   "en": "To",
+   "ru": "До",
+   "ka": "მდე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"upto\""
+  },
+  "yaniv.u.rules": {
+   "he": "חוקי השולחן",
+   "en": "Table rules",
+   "ru": "Правила стола",
+   "ka": "მაგიდის წესები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"rules\""
+  },
+  "yaniv.u.yanivat": {
+   "he": "יניב מ־",
+   "en": "Yaniv at",
+   "ru": "Янив от",
+   "ka": "იანივი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"yanivAt\""
+  },
+  "yaniv.u.penalty": {
+   "he": "אסף עולה",
+   "en": "Assaf costs",
+   "ru": "Асаф стоит",
+   "ka": "ასაფი ღირს",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"penalty\""
+  },
+  "yaniv.u.slapdown": {
+   "he": "הדבקה",
+   "en": "Slapdown",
+   "ru": "Подкладка",
+   "ka": "მიკვრა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"slapdown\""
+  },
+  "yaniv.u.landings": {
+   "he": "נחיתה מדויקת",
+   "en": "Exact landing",
+   "ru": "Точное попадание",
+   "ka": "ზუსტი დაჯდომა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"landings\""
+  },
+  "yaniv.u.lowest": {
+   "he": "הנמוך מקבל 0",
+   "en": "Lowest scores 0",
+   "ru": "Младшему 0",
+   "ka": "უმცირესს 0",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"lowest\""
+  },
+  "yaniv.u.jokersets": {
+   "he": "ג׳וקר בזוג",
+   "en": "Joker in a pair",
+   "ru": "Джокер в паре",
+   "ka": "ჯოკერი წყვილში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"jokerSets\""
+  },
+  "yaniv.u.cards": {
+   "he": "קלפים ביד",
+   "en": "Cards in hand",
+   "ru": "Карт в руке",
+   "ka": "კარტი ხელში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"cards\""
+  },
+  "yaniv.u.exact": {
+   "he": "מדויקת",
+   "en": "Exact",
+   "ru": "Точно",
+   "ka": "ზუსტი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"exact\""
+  },
+  "yaniv.u.fifties": {
+   "he": "כל 50",
+   "en": "Every 50",
+   "ru": "Каждые 50",
+   "ka": "ყოველი 50",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"fifties\""
+  },
+  "yaniv.u.off": {
+   "he": "בלי",
+   "en": "Off",
+   "ru": "Нет",
+   "ka": "გამორთული",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"off\""
+  },
+  "yaniv.u.round": {
+   "he": "סיבוב",
+   "en": "Round",
+   "ru": "Раунд",
+   "ka": "რაუნდი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"round\""
+  },
+  "yaniv.u.total": {
+   "he": "סה״כ",
+   "en": "Total",
+   "ru": "Итого",
+   "ka": "ჯამი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"total\""
+  },
+  "yaniv.u.rounds": {
+   "he": "סיבובים",
+   "en": "Rounds",
+   "ru": "Раунды",
+   "ka": "რაუნდები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"rounds\""
+  },
+  "yaniv.u.assafs": {
+   "he": "אסף",
+   "en": "Assafs",
+   "ru": "Асаф",
+   "ka": "ასაფი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"assafs\""
+  },
+  "yaniv.u.lands": {
+   "he": "נחיתות",
+   "en": "Landings",
+   "ru": "Попадания",
+   "ka": "დაჯდომები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"lands\""
+  },
+  "yaniv.u.out": {
+   "he": "בחוץ",
+   "en": "Out",
+   "ru": "Вне игры",
+   "ka": "გარეთ",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"out\""
+  },
+  "yaniv.u.sortrank": {
+   "he": "מיון לפי מספר",
+   "en": "Sort by number",
+   "ru": "По числу",
+   "ka": "რიცხვით",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"sortRank\""
+  },
+  "yaniv.u.sortsuit": {
+   "he": "מיון לפי צורה",
+   "en": "Sort by suit",
+   "ru": "По масти",
+   "ka": "ფერით",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"sortSuit\""
+  },
+  "yaniv.u.pause": {
+   "he": "הפסקה",
+   "en": "Pause",
+   "ru": "Пауза",
+   "ka": "პაუზა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"pause\""
+  },
+  "yaniv.u.table": {
+   "he": "טבלת הסיבובים",
+   "en": "Round table",
+   "ru": "Таблица раундов",
+   "ka": "რაუნდების ცხრილი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"table\""
+  },
+  "yaniv.u.decka": {
+   "he": "הקופה",
+   "en": "The deck",
+   "ru": "Колода",
+   "ka": "დასტა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"deckA\""
+  },
+  "yaniv.u.placea": {
+   "he": "לזרוק לכאן",
+   "en": "Throw here",
+   "ru": "Бросить сюда",
+   "ka": "აქ დააგდე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"placeA\""
+  },
+  "yaniv.u.handsum": {
+   "he": "סכום היד",
+   "en": "Hand total",
+   "ru": "Сумма руки",
+   "ka": "ხელის ჯამი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"handSum\""
+  },
+  "yaniv.line.kudebi.call": {
+   "he": "יניב. לא חיכיתי, לא אחכה.",
+   "en": "Yaniv. Never waited, never will.",
+   "ru": "Yaniv. Never waited, never will.",
+   "ka": "Yaniv. Never waited, never will.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.caught": {
+   "he": "שוב. מי היה מאמין.",
+   "en": "Again. Who knew.",
+   "ru": "Again. Who knew.",
+   "ka": "Again. Who knew.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.catch": {
+   "he": "גם שעון מקולקל צודק.",
+   "en": "Even a broken clock.",
+   "ru": "Even a broken clock.",
+   "ka": "Even a broken clock.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.win": {
+   "he": "אמרתי שזה עובד.",
+   "en": "Told you it works.",
+   "ru": "Told you it works.",
+   "ka": "Told you it works.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.slap": {
+   "he": "ראיתם? ראיתם.",
+   "en": "You saw that. You saw.",
+   "ru": "You saw that. You saw.",
+   "ka": "You saw that. You saw.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.out": {
+   "he": "נסגרתי בגלל רוח.",
+   "en": "Closed for wind.",
+   "ru": "Closed for wind.",
+   "ka": "Closed for wind.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.champ": {
+   "he": "מהר וטוב. בעיקר מהר.",
+   "en": "Fast and good. Mostly fast.",
+   "ru": "Fast and good. Mostly fast.",
+   "ka": "Fast and good. Mostly fast.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.stuck": {
+   "he": "עוד רגע הייתי קורא.",
+   "en": "I was about to call.",
+   "ru": "I was about to call.",
+   "ka": "I was about to call.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.call": {
+   "he": "ספרתי פעמיים. יניב.",
+   "en": "Counted twice. Yaniv.",
+   "ru": "Counted twice. Yaniv.",
+   "ka": "Counted twice. Yaniv.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.caught": {
+   "he": "זה לא היה בתוכנית.",
+   "en": "That was not the plan.",
+   "ru": "That was not the plan.",
+   "ka": "That was not the plan.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.catch": {
+   "he": "חיכיתי לזה בסבלנות.",
+   "en": "I waited for this.",
+   "ru": "I waited for this.",
+   "ka": "I waited for this.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.win": {
+   "he": "לאט, ובלי הפתעות.",
+   "en": "Slowly, no surprises.",
+   "ru": "Slowly, no surprises.",
+   "ka": "Slowly, no surprises.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.slap": {
+   "he": "במקרה. לא לספר.",
+   "en": "By accident. Tell no one.",
+   "ru": "By accident. Tell no one.",
+   "ka": "By accident. Tell no one.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.out": {
+   "he": "יוצא מסודר.",
+   "en": "Leaving in order.",
+   "ru": "Leaving in order.",
+   "ka": "Leaving in order.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.champ": {
+   "he": "לא מיהרתי לשום מקום.",
+   "en": "I was in no hurry.",
+   "ru": "I was in no hurry.",
+   "ka": "I was in no hurry.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.stuck": {
+   "he": "היה לי קלף אחד מיותר.",
+   "en": "One card too many.",
+   "ru": "One card too many.",
+   "ka": "One card too many.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.call": {
+   "he": "עכשיו אפשר. יניב.",
+   "en": "Now it is time. Yaniv.",
+   "ru": "Now it is time. Yaniv.",
+   "ka": "Now it is time. Yaniv.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.caught": {
+   "he": "חיכיתי יותר מדי.",
+   "en": "I waited too long.",
+   "ru": "I waited too long.",
+   "ka": "I waited too long.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.catch": {
+   "he": "למטה תמיד יש מקום.",
+   "en": "There is always room below.",
+   "ru": "There is always room below.",
+   "ka": "There is always room below.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.win": {
+   "he": "היה שווה לחכות.",
+   "en": "Worth the wait.",
+   "ru": "Worth the wait.",
+   "ka": "Worth the wait.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.slap": {
+   "he": "נפל לי מלמעלה.",
+   "en": "It fell from above.",
+   "ru": "It fell from above.",
+   "ka": "It fell from above.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.out": {
+   "he": "מלמעלה רואים הכול. גם את זה.",
+   "en": "You see it all from up here. This too.",
+   "ru": "You see it all from up here. This too.",
+   "ka": "You see it all from up here. This too.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.champ": {
+   "he": "מי שמחכה, מגיע.",
+   "en": "Those who wait, arrive.",
+   "ru": "Those who wait, arrive.",
+   "ka": "Those who wait, arrive.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.stuck": {
+   "he": "עוד סיבוב אחד והייתי שם.",
+   "en": "One more round and I was there.",
+   "ru": "One more round and I was there.",
+   "ka": "One more round and I was there.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.call": {
+   "he": "רגע, זה נחשב? יניב.",
+   "en": "Wait, does this count? Yaniv.",
+   "ru": "Wait, does this count? Yaniv.",
+   "ka": "Wait, does this count? Yaniv.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.caught": {
+   "he": "אה. ככה זה עובד.",
+   "en": "Oh. So that is how.",
+   "ru": "Oh. So that is how.",
+   "ka": "Oh. So that is how.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.catch": {
+   "he": "אני? תפסתי?",
+   "en": "Me? I caught someone?",
+   "ru": "Me? I caught someone?",
+   "ka": "Me? I caught someone?",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.win": {
+   "he": "פעם ראשונה שלי.",
+   "en": "My first time.",
+   "ru": "My first time.",
+   "ka": "My first time.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.slap": {
+   "he": "לחצתי בטעות.",
+   "en": "I pressed by mistake.",
+   "ru": "I pressed by mistake.",
+   "ka": "I pressed by mistake.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.out": {
+   "he": "היה נחמד, תודה.",
+   "en": "It was nice, thanks.",
+   "ru": "It was nice, thanks.",
+   "ka": "It was nice, thanks.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.champ": {
+   "he": "מזל של מתחילים.",
+   "en": "Beginner's luck.",
+   "ru": "Beginner's luck.",
+   "ka": "Beginner's luck.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.stuck": {
+   "he": "שכחתי שסופרים.",
+   "en": "I forgot we count.",
+   "ru": "I forgot we count.",
+   "ka": "I forgot we count.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.call": {
+   "he": "הגעתי. בדרך הארוכה.",
+   "en": "I am here. The long way.",
+   "ru": "I am here. The long way.",
+   "ka": "I am here. The long way.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.caught": {
+   "he": "ניסיתי קיצור דרך. טעות.",
+   "en": "Tried a shortcut. Mistake.",
+   "ru": "Tried a shortcut. Mistake.",
+   "ka": "Tried a shortcut. Mistake.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.catch": {
+   "he": "בסוף כולם עוברים אצלי.",
+   "en": "Everyone passes through me.",
+   "ru": "Everyone passes through me.",
+   "ka": "Everyone passes through me.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.win": {
+   "he": "ישר ושטוח, כמו שאני אוהב.",
+   "en": "Straight and flat, as I like it.",
+   "ru": "Straight and flat, as I like it.",
+   "ka": "Straight and flat, as I like it.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.slap": {
+   "he": "זה היה בדרך.",
+   "en": "It was on the way.",
+   "ru": "It was on the way.",
+   "ka": "It was on the way.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.out": {
+   "he": "ממשיך ברגל.",
+   "en": "Walking from here.",
+   "ru": "Walking from here.",
+   "ka": "Walking from here.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.champ": {
+   "he": "לאט, אבל עם כולם.",
+   "en": "Slowly, but with everyone.",
+   "ru": "Slowly, but with everyone.",
+   "ka": "Slowly, but with everyone.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.stuck": {
+   "he": "חיכיתי לקלף שיחבר.",
+   "en": "Waiting for the card that connects.",
+   "ru": "Waiting for the card that connects.",
+   "ka": "Waiting for the card that connects.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.name": {
+   "he": "יניב",
+   "en": "Yaniv",
+   "ru": "Янив",
+   "ka": "იანივი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.mode.phone": {
+   "he": "מול הטלפון",
+   "en": "Against the phone",
+   "ru": "Против телефона",
+   "ka": "ტელეფონის წინააღმდეგ",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.mode.real": {
+   "he": "קלפים אמיתיים",
+   "en": "Real cards",
+   "ru": "Настоящие карты",
+   "ka": "ნამდვილი კარტი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.player_n": {
+   "he": "שחקן {n}",
+   "en": "Player {n}",
+   "ru": "Игрок {n}",
+   "ka": "მოთამაშე {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.names": {
+   "he": "שמות",
+   "en": "Names",
+   "ru": "Имена",
+   "ka": "სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.name_field": {
+   "he": "שם",
+   "en": "Name",
+   "ru": "Имя",
+   "ka": "სახელი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.lifts": {
+   "he": "הרכבלים של גודאורי",
+   "en": "Gudauri lifts",
+   "ru": "Подъёмники Гудаури",
+   "ka": "გუდაურის საბაგიროები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.local": {
+   "he": "שמות ישראליים",
+   "en": "Everyday names",
+   "ru": "Обычные имена",
+   "ka": "ჩვეულებრივი სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.georgian": {
+   "he": "שמות גאורגיים",
+   "en": "Georgian names",
+   "ru": "Грузинские имена",
+   "ka": "ქართული სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.bible": {
+   "he": "שמות מהתנ״ך",
+   "en": "Biblical names",
+   "ru": "Библейские имена",
+   "ka": "ბიბლიური სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.bots": {
+   "he": "בוטים בסגנון סיני",
+   "en": "Chinese-style bots",
+   "ru": "Боты в китайском стиле",
+   "ka": "ჩინური სტილის ბოტები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.names.lifts": {
+   "he": "קודבי|סוליקו|סדזלה|פירוולי|שינו",
+   "en": "Kudebi|Soliko|Sadzele|Pirveli|Shino",
+   "ru": "Кудеби|Солико|Садзеле|Пирвели|Шино",
+   "ka": "კუდები|სოლიკო|საძელე|პირველი|შინო",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.local": {
+   "he": "נועה|איתי|מאיה|עומר|תמר",
+   "en": "Sam|Maya|Leo|Nora|Ben",
+   "ru": "Саша|Маша|Дима|Катя|Миша",
+   "ka": "ნიკა|ანა|დათო|მარი|გიო",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.georgian": {
+   "he": "ניקה|תמר|גיורגי|ננה|לבן",
+   "en": "Nika|Tamar|Giorgi|Nana|Levan",
+   "ru": "Ника|Тамар|Гиорги|Нана|Леван",
+   "ka": "ნიკა|თამარი|გიორგი|ნანა|ლევანი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.bible": {
+   "he": "שרה|רבקה|שמשון|אסתר|נועם",
+   "en": "Sarah|Rebecca|Samson|Esther|Noah",
+   "ru": "Сара|Ревекка|Самсон|Эсфирь|Ной",
+   "ka": "სარა|რებეკა|სამსონი|ესთერი|ნოე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.bots": {
+   "he": "בו־לין|מי־האו|צ׳ן־7|לי־בוט|שיאו־9",
+   "en": "Bo-Lin|Mei-Hao|Chen-7|Li-Bot|Xiao-9",
+   "ru": "Бо-Лин|Мэй-Хао|Чен-7|Ли-Бот|Сяо-9",
+   "ka": "ბო-ლინი|მეი-ჰაო|ჩენ-7|ლი-ბოტი|სიაო-9",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.sb.who": {
+   "he": "מי קרא יניב",
+   "en": "Who called Yaniv",
+   "ru": "Кто сказал Янив",
+   "ka": "ვინ თქვა იანივი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.sums": {
+   "he": "סכומי הידיים",
+   "en": "Hand totals",
+   "ru": "Суммы рук",
+   "ka": "ხელების ჯამები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.save": {
+   "he": "לרשום",
+   "en": "Record",
+   "ru": "Записать",
+   "ka": "ჩაწერა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.over": {
+   "he": "לא יותר מ־{n}",
+   "en": "At most {n}",
+   "ru": "Не больше {n}",
+   "ka": "არა უმეტეს {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.dealer": {
+   "he": "מחלק: {name}",
+   "en": "Deals: {name}",
+   "ru": "Сдаёт: {name}",
+   "ka": "არიგებს: {name}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.winner_is": {
+   "he": "{name} ניצח",
+   "en": "{name} won",
+   "ru": "Победил {name}",
+   "ka": "გაიმარჯვა {name}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.seat_a11y": {
+   "he": "{name}, {cards} קלפים, {total} נקודות",
+   "en": "{name}, {cards} cards, {total} points",
+   "ru": "{name}, карт: {cards}, очков: {total}",
+   "ka": "{name}, {cards} კარტი, {total} ქულა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.score_a11y": {
+   "he": "{name} {total}",
+   "en": "{name} {total}",
+   "ru": "{name} {total}",
+   "ka": "{name} {total}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.card_a11y": {
+   "he": "{rank} {suit}",
+   "en": "{rank} {suit}",
+   "ru": "{rank} {suit}",
+   "ka": "{rank} {suit}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.chosen_a11y": {
+   "he": "נבחר",
+   "en": "chosen",
+   "ru": "выбрана",
+   "ka": "არჩეულია",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.s": {
+   "he": "עלה",
+   "en": "spades",
+   "ru": "пики",
+   "ka": "ყვავი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.h": {
+   "he": "לב",
+   "en": "hearts",
+   "ru": "червы",
+   "ka": "გული",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.d": {
+   "he": "יהלום",
+   "en": "diamonds",
+   "ru": "бубны",
+   "ka": "აგური",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.c": {
+   "he": "תלתן",
+   "en": "clubs",
+   "ru": "трефы",
+   "ka": "ჯვარი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.x": {
+   "he": "ג׳וקר",
+   "en": "joker",
+   "ru": "джокер",
+   "ka": "ჯოკერი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.call_a11y": {
+   "he": "לקרוא יניב. סכום היד {n}",
+   "en": "Call Yaniv. Hand total {n}",
+   "ru": "Сказать Янив. Сумма руки {n}",
+   "ka": "თქვი იანივი. ხელის ჯამი {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.deck_a11y": {
+   "he": "לקחת מהקופה",
+   "en": "Take from the deck",
+   "ru": "Взять из колоды",
+   "ka": "აიღე დასტიდან",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.throw_a11y": {
+   "he": "לזרוק את הנבחרים",
+   "en": "Throw the chosen cards",
+   "ru": "Бросить выбранные",
+   "ka": "გადააგდე არჩეულები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.table_a11y": {
+   "he": "על השולחן",
+   "en": "On the table",
+   "ru": "На столе",
+   "ka": "მაგიდაზე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.close": {
+   "he": "סגירה",
+   "en": "Close",
+   "ru": "Закрыть",
+   "ka": "დახურვა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.edit_a11y": {
+   "he": "לשנות שם",
+   "en": "Change the name",
+   "ru": "Изменить имя",
+   "ka": "სახელის შეცვლა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }
