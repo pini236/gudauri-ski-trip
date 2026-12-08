@@ -1,0 +1,1306 @@
+{
+ "schema": 1,
+ "note": "Rules of the explaining game (אליאס), written by tools/explain/test.js --write; never edit by hand. Spec: docs/handoff/2026-12-03-games-explain-design/HANDOFF.md section 3 with decisions 98 to 104: the snowball clock only, the number wheels and stamp card (no route, no token place). Every platform proves the same values in its own test. Words are `ok`, `skip`, `last` (+ `:team` = who took it, `:n` nobody); skip rules `minus`, `free`, `three`.",
+ "tol": 0.001,
+ "roundTotals": [
+  {
+   "name": "three ok, no skips",
+   "rule": "minus",
+   "kind": "normal",
+   "team": 0,
+   "words": "ok ok ok",
+   "total": 3,
+   "costs": [
+    0,
+    0,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "skip costs one under minus",
+   "rule": "minus",
+   "kind": "normal",
+   "team": 0,
+   "words": "ok skip ok skip",
+   "total": 0,
+   "costs": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "free: skips cost nothing",
+   "rule": "free",
+   "kind": "normal",
+   "team": 0,
+   "words": "ok skip skip skip skip ok",
+   "total": 2,
+   "costs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "three: first three free, the rest cost",
+   "rule": "three",
+   "kind": "normal",
+   "team": 0,
+   "words": "skip skip skip skip skip ok",
+   "total": -1,
+   "costs": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "mime doubles the words",
+   "rule": "minus",
+   "kind": "mime",
+   "team": 0,
+   "words": "ok ok skip",
+   "total": 3,
+   "costs": [
+    0,
+    0,
+    1
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "last word to the same team",
+   "rule": "minus",
+   "kind": "normal",
+   "team": 0,
+   "words": "ok ok last:0",
+   "total": 3,
+   "costs": [
+    0,
+    0,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "last word to the same team in mime",
+   "rule": "minus",
+   "kind": "mime",
+   "team": 0,
+   "words": "ok last:0",
+   "total": 4,
+   "costs": [
+    0,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "last word to another team: it gets +1",
+   "rule": "minus",
+   "kind": "normal",
+   "team": 0,
+   "words": "ok ok last:1",
+   "total": 2,
+   "costs": [
+    0,
+    0,
+    0
+   ],
+   "otherBonus": {
+    "team": 1,
+    "points": 1
+   },
+   "review": null
+  },
+  {
+   "name": "last word to nobody",
+   "rule": "minus",
+   "kind": "normal",
+   "team": 0,
+   "words": "ok last:n",
+   "total": 1,
+   "costs": [
+    0,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "costs more than words (the score clamps at zero in the game)",
+   "rule": "minus",
+   "kind": "normal",
+   "team": 0,
+   "words": "skip skip ok",
+   "total": -1,
+   "costs": [
+    1,
+    1,
+    0
+   ],
+   "otherBonus": null,
+   "review": null
+  },
+  {
+   "name": "review change: a skip turned correct under three",
+   "rule": "three",
+   "kind": "normal",
+   "team": 0,
+   "words": "skip skip skip skip ok",
+   "total": 0,
+   "costs": [
+    0,
+    0,
+    0,
+    1,
+    0
+   ],
+   "otherBonus": null,
+   "review": {
+    "row": 0,
+    "to": "ok",
+    "total": 2
+   }
+  }
+ ],
+ "stations": [
+  {
+   "target": 15,
+   "stations": [
+    5,
+    10
+   ]
+  },
+  {
+   "target": 30,
+   "stations": [
+    10,
+    20
+   ]
+  },
+  {
+   "target": 45,
+   "stations": [
+    15,
+    30
+   ]
+  },
+  {
+   "target": 12,
+   "stations": [
+    4,
+    8
+   ]
+  }
+ ],
+ "games": [
+  {
+   "name": "pass s1 exactly: an open round is queued; the next round is it",
+   "teams": 2,
+   "target": 15,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok ok ok"
+     },
+     "scores": [
+      5,
+      0
+     ],
+     "st": [
+      1,
+      0
+     ],
+     "events": [
+      "open"
+     ],
+     "next": {
+      "kind": "open",
+      "team": 0
+     },
+     "turn": 1
+    },
+    {
+     "round": {
+      "kind": "open"
+     },
+     "picked": 1,
+     "scores": [
+      5,
+      2
+     ],
+     "st": [
+      1,
+      0
+     ],
+     "next": {
+      "kind": "normal",
+      "team": 1
+     },
+     "turn": 1
+    }
+   ]
+  },
+  {
+   "name": "jump over s1 and s2 in one round: both fire, the open word first, then mime",
+   "teams": 2,
+   "target": 15,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok ok ok ok ok ok ok ok ok"
+     },
+     "scores": [
+      11,
+      0
+     ],
+     "st": [
+      2,
+      0
+     ],
+     "events": [
+      "open",
+      "mime"
+     ],
+     "next": {
+      "kind": "open",
+      "team": 0
+     },
+     "turn": 1
+    },
+    {
+     "round": {
+      "kind": "open"
+     },
+     "picked": null,
+     "scores": [
+      11,
+      0
+     ],
+     "st": [
+      2,
+      0
+     ],
+     "next": {
+      "kind": "normal",
+      "team": 1
+     },
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok"
+     },
+     "scores": [
+      11,
+      1
+     ],
+     "st": [
+      2,
+      0
+     ],
+     "next": {
+      "kind": "mime",
+      "team": 0,
+      "T": 45,
+      "pack": "verbs"
+     },
+     "turn": 2
+    }
+   ]
+  },
+  {
+   "name": "mime flag clears after the mime round",
+   "teams": 2,
+   "target": 30,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok ok ok ok ok ok ok ok"
+     },
+     "scores": [
+      10,
+      0
+     ],
+     "st": [
+      1,
+      0
+     ],
+     "events": [
+      "open"
+     ],
+     "turn": 1
+    },
+    {
+     "round": {
+      "kind": "open"
+     },
+     "picked": 0,
+     "scores": [
+      12,
+      0
+     ],
+     "st": [
+      1,
+      0
+     ],
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok"
+     },
+     "scores": [
+      12,
+      1
+     ],
+     "st": [
+      1,
+      0
+     ],
+     "turn": 2
+    }
+   ]
+  },
+  {
+   "name": "a station by the open-word bonus fires too (queued, section 6)",
+   "teams": 2,
+   "target": 15,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok ok"
+     },
+     "scores": [
+      4,
+      0
+     ],
+     "st": [
+      0,
+      0
+     ],
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok"
+     },
+     "scores": [
+      4,
+      1
+     ],
+     "st": [
+      0,
+      0
+     ],
+     "turn": 2
+    },
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "skip skip ok ok ok"
+     },
+     "scores": [
+      5,
+      1
+     ],
+     "st": [
+      1,
+      0
+     ],
+     "events": [
+      "open"
+     ],
+     "next": {
+      "kind": "open",
+      "team": 0
+     },
+     "turn": 3
+    }
+   ]
+  },
+  {
+   "name": "the other team takes the last word and passes a station with the +1",
+   "teams": 2,
+   "target": 15,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok"
+     },
+     "scores": [
+      1,
+      0
+     ],
+     "st": [
+      0,
+      0
+     ],
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok ok ok ok"
+     },
+     "scores": [
+      1,
+      4
+     ],
+     "st": [
+      0,
+      0
+     ],
+     "turn": 2
+    },
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok last:1"
+     },
+     "scores": [
+      2,
+      5
+     ],
+     "st": [
+      0,
+      1
+     ],
+     "events": [
+      "open"
+     ],
+     "next": {
+      "kind": "open",
+      "team": 1
+     },
+     "turn": 3
+    }
+   ]
+  },
+  {
+   "name": "never a station at or above the target",
+   "teams": 2,
+   "target": 15,
+   "rule": "free",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok ok ok ok ok ok ok ok ok ok ok ok ok"
+     },
+     "scores": [
+      15,
+      0
+     ],
+     "st": [
+      0,
+      0
+     ],
+     "events": [],
+     "final": true,
+     "turn": 1
+    }
+   ]
+  },
+  {
+   "name": "first to the target, the others still play: the lap ends and the leader wins",
+   "teams": 3,
+   "target": 5,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok ok ok ok"
+     },
+     "scores": [
+      6,
+      0,
+      0
+     ],
+     "final": true,
+     "over": false,
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok ok"
+     },
+     "scores": [
+      6,
+      2,
+      0
+     ],
+     "over": false,
+     "turn": 2
+    },
+    {
+     "round": {
+      "team": 2,
+      "kind": "normal",
+      "words": "ok"
+     },
+     "scores": [
+      6,
+      2,
+      1
+     ],
+     "over": true,
+     "winner": 0,
+     "turn": 3
+    }
+   ]
+  },
+  {
+   "name": "last in the lap reaches the target: ends at once",
+   "teams": 2,
+   "target": 5,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok"
+     },
+     "scores": [
+      2,
+      0
+     ],
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok ok ok ok ok ok"
+     },
+     "scores": [
+      2,
+      6
+     ],
+     "final": true,
+     "over": true,
+     "winner": 1,
+     "turn": 2,
+     "ignoreQueue": true
+    }
+   ]
+  },
+  {
+   "name": "two teams tie at the end of the lap: tie rounds until one leads",
+   "teams": 2,
+   "target": 3,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok"
+     },
+     "scores": [
+      3,
+      0
+     ],
+     "final": true,
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok ok ok"
+     },
+     "scores": [
+      3,
+      3
+     ],
+     "final": true,
+     "over": false,
+     "tied": [
+      0,
+      1
+     ],
+     "next": {
+      "kind": "tie",
+      "teams": [
+       0,
+       1
+      ]
+     },
+     "turn": 2,
+     "ignoreQueue": true
+    },
+    {
+     "round": {
+      "kind": "tie"
+     },
+     "picked": 1,
+     "scores": [
+      3,
+      4
+     ],
+     "over": true,
+     "winner": 1,
+     "turn": 2
+    }
+   ]
+  },
+  {
+   "name": "a tie round that picks nobody leaves the tie",
+   "teams": 2,
+   "target": 3,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok ok"
+     },
+     "scores": [
+      3,
+      0
+     ],
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 1,
+      "kind": "normal",
+      "words": "ok ok ok"
+     },
+     "scores": [
+      3,
+      3
+     ],
+     "tied": [
+      0,
+      1
+     ],
+     "turn": 2,
+     "ignoreQueue": true
+    },
+    {
+     "round": {
+      "kind": "tie"
+     },
+     "picked": null,
+     "scores": [
+      3,
+      3
+     ],
+     "over": false,
+     "tied": [
+      0,
+      1
+     ],
+     "turn": 2
+    }
+   ]
+  },
+  {
+   "name": "one team only: every round ends the lap",
+   "teams": 1,
+   "target": 3,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok"
+     },
+     "scores": [
+      2
+     ],
+     "over": false,
+     "turn": 1
+    },
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "ok ok"
+     },
+     "scores": [
+      4
+     ],
+     "over": true,
+     "winner": 0,
+     "turn": 2
+    }
+   ]
+  },
+  {
+   "name": "a score never goes below zero",
+   "teams": 2,
+   "target": 15,
+   "rule": "minus",
+   "note": "A step: round (open and tie have no words; picked = the team that gets +2 or +1, null nobody); expected scores, stations passed per team, events fired, turn, final, over, winner, tied, next round. After a step with ignoreQueue the open rounds still queued are dropped (the test jumps to the next step).",
+   "steps": [
+    {
+     "round": {
+      "team": 0,
+      "kind": "normal",
+      "words": "skip skip"
+     },
+     "scores": [
+      0,
+      0
+     ],
+     "turn": 1
+    }
+   ]
+  }
+ ],
+ "boxes": [
+  {
+   "target": 15,
+   "width": 250,
+   "expect": {
+    "perRow": 5,
+    "rows": 3,
+    "size": 46,
+    "stationBoxes": [
+     5,
+     10
+    ],
+    "summit": 15
+   }
+  },
+  {
+   "target": 30,
+   "width": 250,
+   "expect": {
+    "perRow": 10,
+    "rows": 3,
+    "size": 22,
+    "stationBoxes": [
+     10,
+     20
+    ],
+    "summit": 30
+   }
+  },
+  {
+   "target": 45,
+   "width": 250,
+   "expect": {
+    "perRow": 15,
+    "rows": 3,
+    "size": 13,
+    "stationBoxes": [
+     15,
+     30
+    ],
+    "summit": 45
+   }
+  },
+  {
+   "target": 12,
+   "width": 250,
+   "expect": {
+    "perRow": 4,
+    "rows": 3,
+    "size": 46,
+    "stationBoxes": [
+     4,
+     8
+    ],
+    "summit": 12
+   }
+  }
+ ],
+ "clock": {
+  "note": "The snowball clock: T seconds, CH the band height (92 or 110), p = elapsed / T. Segment 2 is the last five seconds. rot in degrees (negative turns the other way).",
+  "cases": [
+   {
+    "T": 30,
+    "CH": 92,
+    "p": 0,
+    "segment": 1,
+    "x": 330,
+    "y": 18,
+    "cx": 329.3503760794643,
+    "cy": 12.035271275081502,
+    "r": 6,
+    "rot": 0
+   },
+   {
+    "T": 30,
+    "CH": 92,
+    "p": 0.5,
+    "segment": 1,
+    "x": 208.8,
+    "y": 31.2,
+    "cx": 207.11097780660725,
+    "cy": 15.691705315211903,
+    "r": 15.6,
+    "rot": -120
+   },
+   {
+    "T": 30,
+    "CH": 92,
+    "p": 0.8333333333333334,
+    "segment": 1,
+    "x": 128,
+    "y": 40,
+    "cx": 125.61804562470252,
+    "cy": 18.12932800863217,
+    "r": 22,
+    "rot": -320
+   },
+   {
+    "T": 30,
+    "CH": 92,
+    "p": 0.9166666666666666,
+    "segment": 2,
+    "x": 74.00000000000003,
+    "y": 61.999999999999986,
+    "cx": 62.86974182425121,
+    "cy": 34.680275386798336,
+    "r": 29.499999999999993,
+    "rot": -100
+   },
+   {
+    "T": 30,
+    "CH": 92,
+    "p": 1,
+    "segment": 2,
+    "x": 20,
+    "y": 84,
+    "cx": 6.04001516939978,
+    "cy": 49.734582688526736,
+    "r": 37,
+    "rot": -240
+   },
+   {
+    "T": 45,
+    "CH": 110,
+    "p": 0,
+    "segment": 1,
+    "x": 330,
+    "y": 18,
+    "cx": 329.11857848102574,
+    "cy": 12.065095105573374,
+    "r": 6,
+    "rot": 0
+   },
+   {
+    "T": 45,
+    "CH": 110,
+    "p": 0.5,
+    "segment": 1,
+    "x": 216.375,
+    "y": 34.875,
+    "cx": 214.17144620256437,
+    "cy": 20.037737763933436,
+    "r": 15,
+    "rot": -180
+   },
+   {
+    "T": 45,
+    "CH": 110,
+    "p": 0.8888888888888888,
+    "segment": 1,
+    "x": 128,
+    "y": 48,
+    "cx": 124.76812109709441,
+    "cy": 26.23868205376904,
+    "r": 22,
+    "rot": -80
+   },
+   {
+    "T": 45,
+    "CH": 110,
+    "p": 0.9444444444444444,
+    "segment": 2,
+    "x": 74,
+    "y": 75,
+    "cx": 60.80719893275124,
+    "cy": 48.61439786550248,
+    "r": 29.5,
+    "rot": -220
+   },
+   {
+    "T": 45,
+    "CH": 110,
+    "p": 1,
+    "segment": 2,
+    "x": 20,
+    "y": 102,
+    "cx": 3.4530969665015583,
+    "cy": 68.90619393300312,
+    "r": 37,
+    "rot": 0
+   },
+   {
+    "T": 60,
+    "CH": 110,
+    "p": 0,
+    "segment": 1,
+    "x": 330,
+    "y": 18,
+    "cx": 329.11857848102574,
+    "cy": 12.065095105573374,
+    "r": 6,
+    "rot": 0
+   },
+   {
+    "T": 60,
+    "CH": 110,
+    "p": 0.5,
+    "segment": 1,
+    "x": 219.8181818181818,
+    "y": 34.36363636363637,
+    "cx": 217.65469263524503,
+    "cy": 19.79614253186192,
+    "r": 14.727272727272728,
+    "rot": -240
+   },
+   {
+    "T": 60,
+    "CH": 110,
+    "p": 0.9166666666666666,
+    "segment": 1,
+    "x": 128,
+    "y": 48,
+    "cx": 124.76812109709441,
+    "cy": 26.23868205376904,
+    "r": 22,
+    "rot": -200
+   },
+   {
+    "T": 60,
+    "CH": 110,
+    "p": 0.9583333333333334,
+    "segment": 2,
+    "x": 73.99999999999993,
+    "y": 75.00000000000003,
+    "cx": 60.80719893275116,
+    "cy": 48.614397865502504,
+    "r": 29.50000000000001,
+    "rot": -340
+   },
+   {
+    "T": 60,
+    "CH": 110,
+    "p": 1,
+    "segment": 2,
+    "x": 20,
+    "y": 102,
+    "cx": 3.4530969665015583,
+    "cy": 68.90619393300312,
+    "r": 37,
+    "rot": -120
+   },
+   {
+    "T": 90,
+    "CH": 92,
+    "p": 0,
+    "segment": 1,
+    "x": 330,
+    "y": 18,
+    "cx": 329.3503760794643,
+    "cy": 12.035271275081502,
+    "r": 6,
+    "rot": 0
+   },
+   {
+    "T": 90,
+    "CH": 92,
+    "p": 0.5,
+    "segment": 1,
+    "x": 223.05882352941177,
+    "y": 29.647058823529413,
+    "cx": 221.4920834857669,
+    "cy": 15.26153660460833,
+    "r": 14.470588235294118,
+    "rot": 0
+   },
+   {
+    "T": 90,
+    "CH": 92,
+    "p": 0.9444444444444444,
+    "segment": 1,
+    "x": 128,
+    "y": 40,
+    "cx": 125.61804562470252,
+    "cy": 18.12932800863217,
+    "r": 22,
+    "rot": -80
+   },
+   {
+    "T": 90,
+    "CH": 92,
+    "p": 0.9722222222222222,
+    "segment": 2,
+    "x": 74,
+    "y": 62,
+    "cx": 62.86974182425118,
+    "cy": 34.68027538679834,
+    "r": 29.5,
+    "rot": -220
+   },
+   {
+    "T": 90,
+    "CH": 92,
+    "p": 1,
+    "segment": 2,
+    "x": 20,
+    "y": 84,
+    "cx": 6.04001516939978,
+    "cy": 49.734582688526736,
+    "r": 37,
+    "rot": 0
+   }
+  ]
+ },
+ "deck": {
+  "note": "mulberry32(seed); draw(): one rnd() spent for the weighted pack pick, then n rnd() calls when the pack is (re)shuffled (descending Fisher-Yates, j = floor(rnd() * (i + 1))). Saved state is {pack: {o: order, i: index}}.",
+  "packs": {
+   "a": [
+    "a0",
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6"
+   ],
+   "b": [
+    "b0",
+    "b1",
+    "b2",
+    "b3",
+    "b4"
+   ]
+  },
+  "cases": [
+   {
+    "ids": [
+     "a"
+    ],
+    "seed": 11,
+    "draws": 20,
+    "words": [
+     "a4",
+     "a0",
+     "a1",
+     "a5",
+     "a2",
+     "a6",
+     "a3",
+     "a2",
+     "a6",
+     "a3",
+     "a1",
+     "a5",
+     "a0",
+     "a4",
+     "a2",
+     "a4",
+     "a0",
+     "a6",
+     "a3",
+     "a1"
+    ]
+   },
+   {
+    "ids": [
+     "b"
+    ],
+    "seed": 29,
+    "draws": 20,
+    "words": [
+     "b3",
+     "b2",
+     "b4",
+     "b1",
+     "b0",
+     "b4",
+     "b2",
+     "b1",
+     "b0",
+     "b3",
+     "b2",
+     "b1",
+     "b0",
+     "b3",
+     "b4",
+     "b3",
+     "b2",
+     "b0",
+     "b4",
+     "b1"
+    ]
+   },
+   {
+    "ids": [
+     "a",
+     "b"
+    ],
+    "seed": 5,
+    "draws": 20,
+    "words": [
+     "b2",
+     "b4",
+     "b1",
+     "a4",
+     "a0",
+     "a5",
+     "b0",
+     "a2",
+     "b3",
+     "b4",
+     "a3",
+     "a1",
+     "a6",
+     "b3",
+     "a3",
+     "a6",
+     "a2",
+     "b2",
+     "b0",
+     "b1"
+    ]
+   }
+  ]
+ },
+ "textFit": {
+  "note": "Against this metric table only (the real fit uses the real font: within 1 px of the search, section 3 rule 9): width = size * (space 0.25, narrow chars 0.28, others 0.5); greedy wrap on spaces; fits when lines * size * 1.08 <= H and every line <= W. Integer sizes in [lo, hi], the largest that fits, lo when none.",
+  "metric": {
+   "space": 0.25,
+   "narrow": 0.28,
+   "normal": 0.5,
+   "narrowChars": "\"'.,:;!׳״"
+  },
+  "cases": [
+   {
+    "text": "רכבל",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 84
+   },
+   {
+    "text": "מקלחת קרה",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 84
+   },
+   {
+    "text": "הודעה קולית ארוכה",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 61
+   },
+   {
+    "text": "דוח חניה",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 84
+   },
+   {
+    "text": "חצ׳אפורי עם גבינה",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 80
+   },
+   {
+    "text": "שכן מלמעלה שמרעיש בשבת בבוקר",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 61
+   },
+   {
+    "text": "כוס קפה בבית קפה על הר בגאורגיה",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 57
+   },
+   {
+    "text": "אוטובוס",
+    "W": 303,
+    "H": 200,
+    "hi": 84,
+    "lo": 22,
+    "size": 84
+   }
+  ]
+ }
+}
