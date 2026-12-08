@@ -49,6 +49,7 @@ const Snd=(()=>{
   clunk(){noise({f:700,q:2,d:.08,p:.4});tone(110,{to:70,d:.16,p:.4})},
   station(){E.clunk();bell(N.D5,{d:1.3,p:.2,t:.05});bell(N.Fs5,{d:1.3,p:.16,t:.2})},
   box(){wood({f:900,low:260,p:.3,d:.03});noise({f:2200,q:2,d:.03,p:.12})},
+  wbox(){noise({type:'highpass',f:3000,d:.012,p:.16});tone(720,{type:'triangle',to:480,d:.022,p:.14,vary:1});wood({f:900,low:240,p:.26,d:.03,t:.03})},
   layer(){noise({f:1500,to:900,q:.9,d:.07,p:.16});wood({f:420,low:140,p:.2,d:.05,t:.03})},
   sortS(){noise({f:700,to:2400,q:1.1,d:.34,p:.14});wood({f:520,low:150,p:.3,d:.05,t:.3})},
   back(){noise({f:1400,to:500,q:5,d:.3,p:.14})},

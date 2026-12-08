@@ -2,9 +2,9 @@
    Pini (3.12.2026): the route's tokens stand still and a difference of one point cannot be seen. These are five other ways to show
    the same score (the rules, stations and the numbers do not change); `route` is today's display, kept for comparison.
    A display implements build / init / put(t, value) / settle / pos. put() is called every frame while a token moves. */
-const PROGS=[['stamps','כרטיס חותמות'],['ledger','טבלה'],['pile','ערימות'],['lanes','מסלולים'],['rings','טבעות'],['route','המסלול של היום']];
+const PROGS=[['wheels','גלגל וחותמות'],['stamps','כרטיס חותמות'],['ledger','טבלה'],['pile','ערימות'],['lanes','מסלולים'],['rings','טבעות'],['route','המסלול של היום']];
 const useProg=()=>cfg.prog!=='route';
-const stepSnd=()=>useProg()?({stamps:'box',pile:'layer'}[cfg.prog]||'step'):'step';
+const stepSnd=()=>useProg()?({wheels:'wbox',stamps:'box',pile:'layer'}[cfg.prog]||'step'):'step';
 let LM=null,RP=0;
 const PG=(()=>{
  let el,T,s1,s2,sorted=[];
@@ -24,6 +24,21 @@ const PG=(()=>{
     const c=mkEl('pc st',`<div class="inf">${sh(t)}<b class="num n">0</b><small>${nm(t.id)}</small></div><div class="gr" style="grid-template-columns:repeat(${cols},${bs}px)">${bx}</div>`,rgb(t));
     el.appendChild(c);t.sc=t.tok=c;t.pg={n:c.querySelector('.n'),bx:[...c.querySelectorAll('.bx')],k:0}})},
   put(t,v){const n=Math.min(T,fl(v));t.pg.n.textContent=num(v);if(n===t.pg.k)return;
+   t.pg.bx.forEach((b,k)=>{const on=k<n;if(on!==b.classList.contains('on')){b.classList.toggle('on',on);if(on)anim(b,[{transform:'scale(2.1) rotate(-14deg)',opacity:0},{transform:'scale(.92) rotate(2deg)',opacity:1,offset:.78},{transform:'none',opacity:1}],{duration:130,easing:'cubic-bezier(.6,0,.9,.4)'})}});t.pg.k=n},
+  pos(t){const b=t.pg.bx[Math.max(0,Math.min(T,t.pg.k)-1)];return b}
+ };
+ /* ---- wheels (8.12.2026): the stamp card, and the team's number is a paper drum that turns with every word (the same wheel as Yaniv's score) ---- */
+ const WA=.85,WHL='<i class="w"><s></s><s></s><s></s><s></s></i>';
+ const wroll=(dm,x)=>{const ws=dm._w||(dm._w=[...dm.querySelectorAll('.w')]),n=ws.length;x=Math.max(0,x);
+  for(let j=0;j<n;j++){const p=10**j,pos=j===0?x:Math.floor(x/p+1e-9)+Math.max(0,(x%p)-(p-1)),k=Math.floor(pos+1e-6),f=Math.max(0,pos-k),cells=ws[n-1-j].children;
+   for(let c=0;c<4;c++){const e=cells[c],d=k+c-1,g=d<0?'':String(d%10),th=(c-1-f)*WA;if(e._g!==g){e._g=g;e.textContent=g}e.classList.toggle('z',j>0&&d===0);
+    if(g===''||Math.abs(th)>=1.52){e.style.opacity=0;continue}const cs=Math.cos(th);e.style.opacity=(.2+.8*cs*cs).toFixed(3);e.style.transform=`translateY(calc(var(--dh)*${(Math.sin(th)/WA).toFixed(4)})) scaleY(${cs.toFixed(4)})`}}};
+ D.wheels={
+  build(){const cols=s1,bs=Math.min(46,Math.floor((250-(cols-1)*3)/cols));el.className='fl';
+   G.teams.forEach(t=>{let bx='';for(let k=1;k<=T;k++)bx+=`<i class="bx${k===s1||k===s2?' stn':''}${k===T?' sum':''}" style="width:${bs}px;height:${bs}px"><svg aria-hidden="true"><use href="#i-ok"/></svg></i>`;
+    const c=mkEl('pc st wh',`<div class="inf"><span class="who">${sh(t)}<small>${nm(t.id)}</small></span><span class="dm"><span class="ws">${WHL}${WHL}</span><i class="sh"></i></span></div><div class="gr" style="grid-template-columns:repeat(${cols},${bs}px)">${bx}</div>`,rgb(t));
+    el.appendChild(c);t.sc=t.tok=c;t.pg={dm:c.querySelector('.dm'),bx:[...c.querySelectorAll('.bx')],k:0};wroll(t.pg.dm,0)})},
+  put(t,v){const n=Math.min(T,fl(v));wroll(t.pg.dm,v);if(n===t.pg.k)return;
    t.pg.bx.forEach((b,k)=>{const on=k<n;if(on!==b.classList.contains('on')){b.classList.toggle('on',on);if(on)anim(b,[{transform:'scale(2.1) rotate(-14deg)',opacity:0},{transform:'scale(.92) rotate(2deg)',opacity:1,offset:.78},{transform:'none',opacity:1}],{duration:130,easing:'cubic-bezier(.6,0,.9,.4)'})}});t.pg.k=n},
   pos(t){const b=t.pg.bx[Math.max(0,Math.min(T,t.pg.k)-1)];return b}
  };

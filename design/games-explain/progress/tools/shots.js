@@ -2,7 +2,7 @@
 // scenes: pt-before pt-mid pt-after pt-after2 pt-four pt-long pt-two pt-big pt-start pt-last (and any scene of ../../prototype-progress)
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 const URL='file://'+path.resolve(__dirname,'..','..','prototype-progress','index.html');
-const a=process.argv.slice(2),out=a[0],ci=a.indexOf('--c'),ids=ci>0?a[ci+1].split(','):['stamps','ledger','pile','lanes','rings','route'];
+const a=process.argv.slice(2),out=a[0],ci=a.indexOf('--c'),ids=ci>0?a[ci+1].split(','):['wheels','stamps','ledger','pile','lanes','rings','route'];
 const scenes=a.slice(1,ci>0?ci:undefined);if(!out||!scenes.length){console.error('usage: shots.js <out> <scene...> [--c ids]');process.exit(1)}
 fs.mkdirSync(out,{recursive:true});
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROME||'/opt/pw-browsers/chromium'});

@@ -13,7 +13,7 @@ const SH={circ:'<circle cx="12" cy="12" r="9.5"/>',sq:'<rect x="3" y="3" width="
 const shape=(id,fill)=>`<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" fill="${fill||TEAMS[id].c}" stroke-linejoin="round">${SH[TEAMS[id].shape]}</svg>`;
 const ic=n=>`<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const store={get(k,d){if(SHOT)return d;try{const v=localStorage.getItem('gx2.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){if(SHOT)return;try{localStorage.setItem('gx2.'+k,JSON.stringify(v))}catch(e){}}};
-const cfg=Object.assign({teams:['orange','blue'],packs:['general','ski','georgia','trip'],clock:60,look:'run',prog:'stamps',skip:'minus',target:30,mode:'pass',left:false,big:false,calm:false,sound:true,hap:true},store.get('cfg',{}));
+const cfg=Object.assign({teams:['orange','blue'],packs:['general','ski','georgia','trip'],clock:60,look:'run',prog:'wheels',skip:'minus',target:30,mode:'pass',left:false,big:false,calm:false,sound:true,hap:true},store.get('cfg',{}));
 if(matchMedia('(prefers-reduced-motion: reduce)').matches&&store.get('cfg',null)==null)cfg.calm=true;
 if(Q.get('clock'))cfg.look=Q.get('clock');if(Q.get('prog'))cfg.prog=Q.get('prog');
 const save=()=>store.set('cfg',cfg);

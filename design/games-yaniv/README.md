@@ -5,6 +5,7 @@ The design itself, the screens and the open questions: `docs/handoff/2026-12-03-
 
 - **Playable prototype:** https://claude.ai/artifact/DgN528b6mzD4bVizDykZys (private). Source `prototype/template.html` + `prototype/src/*`, built into `prototype/index.html` by `python3 design/games-yaniv/tools/build_proto.py`.
 - **Canvas:** https://claude.ai/artifact/WhEKb7ivfPrg68nDi4mW94 ("Gudi: יניב"). Source `project/`, pictures `assets/` (uploads mapped in `assets.json`).
+- **The score display (8.12.2026, proposal waiting for Pini):** the number wheels, `score/README.md` (playable https://claude.ai/artifact/3z4DcvvggdZD2EhJnoa3xs, stills https://claude.ai/artifact/UWXmLtxTwAhRJaACrfwU4L). The route below is today's display until he approves.
 - **The look:** `DESIGN-LANGUAGE.md`, "ink on cloth and paper". Pini (3.12.2026): the games have their own language; nothing from the old site's look, no obligation to the app's.
 
 ## Files

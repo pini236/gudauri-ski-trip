@@ -1,0 +1,137 @@
+<title>גלגלי המספרים ביניב</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Suez+One&display=swap">
+<style>
+/* One look on purpose: the game's own table. A dark printed cloth, cream print, paper for the things you read closely. */
+:root{
+  --cloth:#1A2A6C; --cloth-deep:#0F1A49; --night:#070B22;
+  --cream:#F7EFD9; --mut:rgba(247,239,217,.72); --rule:rgba(247,239,217,.2);
+  --paper:#FBF5E6; --ink:#1A1B25; --amber:#FFC27A; --red:#E2472F;
+  --text:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif; --shout:"Suez One","Rubik",serif;
+  color-scheme:dark;
+}
+body{background:var(--cloth-deep);color:var(--cream);font-family:var(--text);font-size:16px;line-height:1.55;direction:rtl}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:44px}
+header{display:flex;flex-direction:column;gap:10px}
+h1{font-family:var(--shout);font-weight:400;font-size:clamp(34px,8vw,52px);line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:22px;font-weight:800;margin:0;text-wrap:balance}
+p{margin:0;max-width:62ch}
+.lead{font-size:18px;color:var(--cream)}
+.mut{color:var(--mut)}
+section{display:flex;flex-direction:column;gap:14px}
+a.go{align-self:flex-start;display:inline-block;background:var(--cream);color:var(--ink);font-weight:800;text-decoration:none;padding:12px 20px;border-radius:16px;box-shadow:0 3px 0 rgba(0,0,0,.45)}
+a.go:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+figcaption{font-size:14.5px;color:var(--mut)}
+figcaption b{color:var(--cream);font-weight:700}
+img{display:block;border-radius:14px;border:1px solid var(--rule);background:var(--night)}
+.band img{width:100%;max-width:560px}
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}
+.phones img{width:100%}.phones figure{max-width:300px}
+.frames{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px;counter-reset:f}
+.frames img{width:100%}
+.frames figcaption::before{counter-increment:f;content:counter(f);display:inline-block;min-width:22px;height:22px;line-height:22px;margin-inline-end:8px;border-radius:50%;background:var(--cream);color:var(--ink);font-weight:800;font-size:13px;text-align:center}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;padding:0;margin:0;list-style:none;font-size:14.5px;color:var(--mut)}
+.key b{color:var(--cream)}
+.qs{display:flex;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none;counter-reset:q}
+.qs li{background:var(--paper);color:var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.qs li::before{counter-increment:q;content:"שאלה " counter(q);font-size:13px;font-weight:800;opacity:.6}
+.qs strong{font-weight:800}
+.qs span{font-size:15px}
+table{border-collapse:collapse;font-size:14.5px;width:100%;max-width:640px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:700;color:var(--mut)}
+.tw{overflow-x:auto}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>גלגלי המספרים</h1>
+    <p class="lead">לכל שחקן חלון נייר עם המספר שלו, גדול. כשהניקוד משתנה הגלגלים מסתובבים נקודה אחרי נקודה, ושומעים תקתוק על כל נקודה.</p>
+    <p class="mut">את הצליל ואת התנועה רואים בעותק שאפשר לשחק בו. בהגדרות שלו אפשר לעבור בין התצוגה הזאת לבין הקודמות.</p>
+    <a class="go" href="https://claude.ai/artifact/3z4DcvvggdZD2EhJnoa3xs">לעותק המשחק</a>
+  </header>
+
+  <section>
+    <h2>בזמן המשחק</h2>
+    <div class="bands">
+      <figure class="band"><img src="stills/strip-5.jpg" alt="חמישה חלונות מספרים בראש המסך: 47, 133, 12, 168, 48" width="780" height="240"><figcaption><b>חמישה שחקנים.</b> 47, 133, 12, 168, 48.</figcaption></figure>
+      <figure class="band"><img src="stills/strip-2.jpg" alt="שני חלונות מספרים: 47 ו-133" width="780" height="240"><figcaption><b>שניים.</b> המספרים גדלים כשיש מקום.</figcaption></figure>
+      <figure class="band"><img src="stills/strip-6.jpg" alt="שישה חלונות מספרים בשורה אחת" width="780" height="240"><figcaption><b>שישה.</b> עדיין שורה אחת.</figcaption></figure>
+    </div>
+    <ul class="key">
+      <li><b>כוכב ומסגרת בהירה:</b> מי מוביל</li>
+      <li><b>פסים בחלון:</b> 50 הנקודות האחרונות לפני הגבול</li>
+      <li><b>תווית "אני":</b> המספר שלך</li>
+      <li><b>הפס מתחת:</b> כמה מהדרך לגבול</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>אותו מצב בשלוש תצוגות</h2>
+    <div class="bands">
+      <figure class="band"><img src="stills/cmp-route.jpg" alt="המסלול של היום: קו עם אסימונים בלי מספרים" width="780" height="240"><figcaption><b>המסלול של היום.</b> אין מספרים.</figcaption></figure>
+      <figure class="band"><img src="stills/cmp-flip.jpg" alt="הלוח המתהפך: ספרות קטנות חצויות בקו" width="780" height="240"><figcaption><b>הלוח המתהפך.</b> הספרות קטנות, והקו באמצע חותך אותן.</figcaption></figure>
+      <figure class="band"><img src="stills/strip-5.jpg" alt="גלגלי המספרים" width="780" height="240"><figcaption><b>גלגלי המספרים.</b> ספרות שלמות, גדולות פי שניים.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>סוף סיבוב, לפי הסדר</h2>
+    <p class="mut">סיבוב הבדיקה: Kudebi קרא יניב ונתפס באסף. Sadzele הגיע בדיוק ל-200 וירד ל-100.</p>
+    <div class="frames">
+      <figure><img src="stills/round-1.jpg" alt="חמשת המספרים לפני החיבור" width="780" height="660"><figcaption>לפני: 12, 133, 47, 48, 168.</figcaption></figure>
+      <figure><img src="stills/round-2.jpg" alt="הגלגל של Kudebi מסתובב מ-133 ל-138" width="780" height="660"><figcaption>חמש הנקודות של Kudebi. תקתוק על כל נקודה.</figcaption></figure>
+      <figure><img src="stills/round-3.jpg" alt="מסגרת אדומה סביב Kudebi, הגלגל רץ" width="780" height="660"><figcaption>השלושים של האסף: מסגרת אדומה, ודפיקה כבדה על כל עשר.</figcaption></figure>
+      <figure><img src="stills/round-4.jpg" alt="Kudebi נעצר על 168" width="780" height="660"><figcaption>נעצר על 168, עם פסים: הוא קרוב לגבול.</figcaption></figure>
+      <figure><img src="stills/round-5.jpg" alt="הגלגל של Sadzele עובר מ-199 ל-200" width="780" height="660"><figcaption>Sadzele: שלושת הגלגלים מתחלפים יחד ב-200.</figcaption></figure>
+      <figure><img src="stills/round-6.jpg" alt="Sadzele על 200" width="780" height="660"><figcaption>בדיוק 200.</figcaption></figure>
+      <figure><img src="stills/round-7.jpg" alt="הגלגל רץ אחורה במהירות" width="780" height="660"><figcaption>נחיתה מדויקת: הגלגל רץ אחורה, והתקתוק יורד.</figcaption></figure>
+      <figure><img src="stills/round-8.jpg" alt="Sadzele על 100 בצבע חום-זהוב" width="780" height="660"><figcaption>נעצר על 100.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>אחרי הסיבוב</h2>
+    <div class="phones">
+      <figure><img src="stills/after.jpg" alt="המסך בסוף הסיבוב: חמישה גלגלים, מתחת לכל אחד כמה קיבל" width="780" height="1688"><figcaption>מתחת לכל מספר: כמה קיבל בסיבוב. העיגול הקטן מסמן נחיתה מדויקת.</figcaption></figure>
+      <figure><img src="stills/play-5.jpg" alt="שולחן המשחק עם רצועת המספרים למעלה" width="780" height="1688"><figcaption>השולחן כולו בזמן המשחק.</figcaption></figure>
+    </div>
+    <figure class="band"><img src="stills/strip-next.jpg" alt="רצועת המספרים עם השינוי של הסיבוב האחרון מתחת לכל מספר" width="780" height="240"><figcaption>כשהסיבוב הבא מתחיל, השינוי נשאר מתחת למספרים עוד שבע שניות.</figcaption></figure>
+  </section>
+
+  <section>
+    <h2>מצבים נוספים</h2>
+    <div class="phones">
+      <figure><img src="stills/two.jpg" alt="שני שחקנים בסוף סיבוב" width="780" height="1688"><figcaption>שני שחקנים.</figcaption></figure>
+      <figure><img src="stills/six.jpg" alt="שישה שחקנים בסוף סיבוב" width="780" height="1688"><figcaption>שישה שחקנים.</figcaption></figure>
+      <figure><img src="stills/out.jpg" alt="שחקן שעבר את הגבול באפור" width="780" height="1688"><figcaption>שחקן שעבר את הגבול: אפור, והמילה "בחוץ".</figcaption></figure>
+      <figure><img src="stills/over.jpg" alt="סוף המשחק" width="780" height="1688"><figcaption>סוף המשחק.</figcaption></figure>
+      <figure><img src="stills/sheet.jpg" alt="טבלת הסיבובים" width="780" height="1688"><figcaption>טבלת הסיבובים.</figcaption></figure>
+      <figure><img src="stills/xl.jpg" alt="טקסט גדול" width="780" height="1688"><figcaption>טקסט גדול.</figcaption></figure>
+      <figure><img src="stills/ltr.jpg" alt="אנגלית, משמאל לימין" width="780" height="1688"><figcaption>אנגלית.</figcaption></figure>
+    </div>
+    <p class="mut">בלי תנועה: המספר מתחלף במקום, עם תקתוק אחד. בלי צליל: המסגרת, המספר הקטן מתחת והצבע החום-זהוב של נחיתה אומרים את אותו הדבר.</p>
+  </section>
+
+  <section>
+    <h2>אליאס</h2>
+    <p>אותו גלגל, על כרטיס החותמות של הקבוצה: המספר מסתובב, וחותמת נוחתת על כל מילה. התחנות והפסגה מסומנות בסוף כל שורה.</p>
+    <div class="phones">
+      <figure><img src="stills/alias-before.jpg" alt="שלוש קבוצות: 2, 9 ו-10 מתוך 12" width="780" height="1688"><figcaption>2, 9 ו-10 מתוך 12.</figcaption></figure>
+      <figure><img src="stills/alias-after.jpg" alt="אחרי התור: 5, 10 ו-10" width="780" height="1688"><figcaption>אחרי התור: הכתומים עברו תחנה.</figcaption></figure>
+      <figure><img src="stills/alias-four.jpg" alt="ארבע קבוצות עד 30" width="780" height="1688"><figcaption>ארבע קבוצות, עד 30.</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>ארבע שאלות</h2>
+    <ol class="qs">
+      <li><strong>זה מה שזכרת, "ספירלה של מספרים שמסתובבת"?</strong><span>ההמלצה: כן. גלגלי המספרים מחליפים את המסלול, והלוח המתהפך יורד.</span></li>
+      <li><strong>האפס החיוור לפני מספר קצר (047) נשאר?</strong><span>ההמלצה: נשאר. כך כל מספר יושב באותו מקום, ורואים שזה גלגל.</span></li>
+      <li><strong>הסכום האפור הקטן מתחת לקלפים של כל שחקן: להוריד?</strong><span>ההמלצה: להוריד. המספר מופיע פעם אחת, גדול, למעלה.</span></li>
+      <li><strong>באליאס: הגלגל על כרטיס החותמות?</strong><span>ההמלצה: כן. שני המשחקים מקבלים את אותו גלגל, וכל אחד שומר על המראה שלו.</span></li>
+    </ol>
+  </section>
+</div>
