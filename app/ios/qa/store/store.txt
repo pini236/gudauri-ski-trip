@@ -31,4 +31,20 @@
 09-night-en en night 1 -
 09-night-he he night 1 -
 09-night-ru ru night 1 -
-10-location-ask-he he day 0 map+view=2d+sheet=ask
+# 8.12.2026 relaunch set: 08 is the new games page (current main, games port); 10 to 12 added (menu, ski pass, recording card).
+10-menu-en en day 1 shell:menu
+10-menu-he he day 1 shell:menu
+10-menu-ru ru day 1 shell:menu
+11-skipass-en en day 1 shell:skipass
+11-skipass-he he day 1 shell:skipass
+11-skipass-ru ru day 1 shell:skipass
+12-record-en en day 1 shell:rec-start
+12-record-he he day 1 shell:rec-start
+12-record-ru ru day 1 shell:rec-start
+# WAIT art: shot only after the manager says the Yaniv card art is final (do not run before):
+# 13-yaniv-table-en en day 0 game:yaniv_table
+# 13-yaniv-table-he he night 0 game:yaniv_table
+# 13-yaniv-table-ru ru day 0 game:yaniv_table
+# 14-yaniv-reveal-en en day 0 game:yaniv_reveal
+# 14-yaniv-reveal-he he night 0 game:yaniv_reveal
+# 14-yaniv-reveal-ru ru day 0 game:yaniv_reveal
