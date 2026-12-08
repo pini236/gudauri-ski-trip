@@ -5,7 +5,7 @@ import Foundation
 /// real product or company, and the Chinese-style set is bots of the game, not a claim about artificial intelligence. Typed
 /// names stay on the phone and are never sent or measured. The Russian and Georgian sets are drafts nobody has read yet.
 public enum YanivNames {
-    public enum SetId: String, CaseIterable, Sendable { case language, georgian, lifts, ski, biblical, chinese }
+    public enum SetId: String, CaseIterable, Codable, Sendable { case language, georgian, lifts, ski, biblical, chinese }
 
     public static let maxLength = 14
 

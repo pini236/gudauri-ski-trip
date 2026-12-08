@@ -681,9 +681,10 @@ Gap owners are left open until builders are assigned. Server is not needed in st
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
-| Rules engine passing the shared fixtures (4,949 checks in the reference) | not planned (decision 102) | gap | gap | each platform's fixtures test lands before its engine |
-| Bots mode (1 to 5 lift bots, offline) | not planned (decision 102) | gap | gap | design: `design/games-yaniv/`, handoff `docs/handoff/2026-12-03-games-yaniv-design/` |
-| Real-cards scoreboard (real cards on the table, the app keeps score) | not planned (decision 102) | gap | gap | |
+| Rules engine passing the shared fixtures (4,949 checks in the reference) | not planned (decision 102) | gap | built on `claude/yaniv-ios` (`GudiDomain/Games/Yaniv`, `YanivFixtureTests` reads both fixture files; not merged, CI result in STATUS) | each platform's fixtures test lands before its engine |
+| Bots mode (1 to 5 rule-based bots, offline; name sets incl. biblical and Chinese-style, every name editable, 14 characters) | not planned (decision 102) | gap | built on `claude/yaniv-ios`, not tried on a phone (tap to choose and throw; the drag throw and the card-flight motion are not built) | design: `design/games-yaniv/`, handoff `docs/handoff/2026-12-03-games-yaniv-design/` |
+| Real-cards scoreboard (real cards on the table, the app keeps score) | not planned (decision 102) | gap | built on `claude/yaniv-ios` (hand totals by seat, who called, the same wheels) | |
 | Trip board (on the phone only) | — | gap | gap | not on the site |
-| `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | not planned (decision 102) | gap | gap | no names, cards or sums |
+| `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | not planned (decision 102) | gap | built on `claude/yaniv-ios` | no names, cards or sums |
+| Score display: the number wheels (decision 104), score only from the engine | not planned (decision 102) | gap | built on `claude/yaniv-ios` (`NumberWheels`, `YanivScoreStrip`; clicks and tick haptic per point, Assaf knocks, backward run on an exact landing; reduced motion changes in place) | the click and haptic feel is not tried on a phone; the sounds are synthesised stand-ins |
 | Rooms (real players on their own phones, Supabase realtime) | not planned (decision 102) | design boards only | design boards only | gated by the architect; not stage 1 |

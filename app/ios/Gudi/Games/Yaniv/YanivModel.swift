@@ -1,0 +1,337 @@
+import SwiftUI
+import GudiDomain
+
+/// One Yaniv game on the phone: the setup, the table against the five rule-based bots, the real-cards scoreboard, the reveal and
+/// the end. The rules are `Yaniv.Game` (checked against the shared fixtures); this class only sequences them in time, keeps the
+/// choices on the phone and plays the sounds. Names stay on the phone and are never sent or measured. No score leaves the phone.
+@MainActor
+@Observable
+final class YanivModel {
+    enum Stage { case setup, playing, reveal, over }
+    enum Mode: String, Codable { case bots, cards }
+
+    struct Setup: Codable, Equatable {
+        var mode = Mode.bots
+        var seats = 4
+        var limit = 200
+        var handSize = 5
+        var set = YanivNames.SetId.language
+        /// Typed names by seat (seat 0 is me against the phone); empty means the set's name or "Player N".
+        var typed = Array(repeating: "", count: 6)
+    }
+    private struct Saved: Codable { var setup: Setup; var game: Yaniv.Game; var stage: String }
+
+    var setup = Setup()
+    var stage = Stage.setup
+    var game = Yaniv.Game(players: 2)
+    var selected: [String] = []
+    var line = ""                                   // the status line under the table
+    var reveal: Yaniv.Reveal?
+    var scoreDone = false
+    var hasSaved = false
+    var slapUntil: Date?
+    // real cards
+    var sums = Array(repeating: 0, count: 6)
+    var caller: Int?
+    // the wheels
+    struct Turning { var run: YanivWheels.Run; var start: Date }
+    var settled: [Double] = []
+    var turning: [Int: Turning] = [:]
+    var botSeat: Int?                               // the bot that is thinking
+    @ObservationIgnored var still = false
+    @ObservationIgnored private let rng = GameRandom()
+    @ObservationIgnored private var mem: [YanivBots.Mem] = []
+    @ObservationIgnored private var botTask: Task<Void, Never>?
+    @ObservationIgnored private var scoreTask: Task<Void, Never>?
+    @ObservationIgnored private var slapTask: Task<Void, Never>?
+    @ObservationIgnored private var started: Date?
+    @ObservationIgnored private var roundsPlayed = 0
+    @ObservationIgnored private var lastTick = Date.distantPast
+    @ObservationIgnored private var lastHaptic = Date.distantPast
+    let synth = Synth()
+
+    private static let setupKey = "yaniv.setup"
+
+    init() {
+        if let d = UserDefaults.standard.data(forKey: Self.setupKey), let s = try? JSONDecoder().decode(Setup.self, from: d) {
+            setup = s
+            if setup.typed.count < 6 { setup.typed += Array(repeating: "", count: 6 - setup.typed.count) }
+        }
+        setup.set = YanivNames.picker(Strings.shared.lang).contains(setup.set) ? setup.set : .language
+        hasSaved = (try? loadSaved()) != nil
+    }
+
+    // MARK: names
+
+    var lang: Lang { Strings.shared.lang }
+    func name(_ seat: Int) -> String {
+        let typed = seat < setup.typed.count ? setup.typed[seat] : ""
+        if setup.mode == .bots {
+            if seat == 0 { let t = YanivNames.clean(typed); return t.isEmpty ? S.yanivMe : t }
+            return YanivNames.shown(typed: typed, set: setup.set, lang: lang, bot: seat - 1, fallback: S.yanivPlayerN(n: String(seat + 1)))
+        }
+        return YanivNames.shown(typed: typed, set: setup.set, lang: lang, bot: seat, fallback: S.yanivPlayerN(n: String(seat + 1)))
+    }
+    func rename(_ seat: Int, _ raw: String) {
+        setup.typed[seat] = String(raw.replacingOccurrences(of: "\n", with: " ").prefix(YanivNames.maxLength))
+        saveSetup()
+    }
+    func saveSetup() { if let d = try? JSONEncoder().encode(setup) { UserDefaults.standard.set(d, forKey: Self.setupKey) } }
+
+    var seatsList: [Int] { Array(0..<game.n) }
+    var iAmOut: Bool { setup.mode == .bots && game.players.first?.out == true }
+
+    // MARK: starting
+
+    func start() {
+        saveSetup()
+        var o = Yaniv.Options(); o.limit = setup.limit; o.handSize = setup.handSize
+        game = Yaniv.Game(players: setup.seats, opts: o)
+        mem = Array(repeating: YanivBots.Mem(), count: setup.seats)
+        settled = Array(repeating: 0, count: setup.seats)
+        turning = [:]; selected = []; reveal = nil; roundsPlayed = 0; caller = nil; sums = Array(repeating: 0, count: 6)
+        started = .now
+        game.starter = rng.int(setup.seats)
+        Telemetry.shared.event("game_start", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats])
+        if setup.mode == .bots { dealRound() } else { stage = .playing; line = "" }
+        persist()
+    }
+
+    private func dealRound() {
+        try? game.deal(Yaniv.shuffle(Yaniv.fullDeck()) { rng.double() })
+        stage = .playing; selected = []; reveal = nil; scoreDone = false
+        for i in mem.indices { mem[i].plan = nil }
+        line = game.turn == 0 ? S.yanivYourTurn : S.yanivTurnOf(name: name(game.turn))
+        synth.grain(0, 0.07, 0.25, .band, 1800, 1)
+        driveBots()
+    }
+
+    // MARK: my moves (against the phone)
+
+    var canThrow: Bool { game.turn == 0 && game.phase == .throwing && Yaniv.classify(selected, game.opts) != nil }
+    var canCall: Bool { stage == .playing && game.canCall(0) }
+    var takeables: [String] { game.turn == 0 && game.phase == .take ? Yaniv.takeable(game.prev) : [] }
+
+    func toggle(_ c: String) {
+        guard stage == .playing, game.turn == 0, game.phase == .throwing else { return }
+        if let i = selected.firstIndex(of: c) { selected.remove(at: i) } else { selected.append(c) }
+        GameHaptics.tick(0.2)
+        synth.grain(0, 0.012, 0.15, .high, 3500, 1)
+    }
+    func throwSelected() {
+        guard canThrow else { return }
+        let s = selected; selected = []
+        run(.throwCards(s))
+    }
+    func takeDeck() { guard game.turn == 0, game.phase == .take else { return }; run(.takeDeck) }
+    func takeTable(_ c: String) { guard game.turn == 0, game.phase == .take, takeables.contains(c) else { return }; run(.takeTable(c)) }
+    func slap(_ yes: Bool) { guard game.turn == 0, game.phase == .slap else { return }; slapTask?.cancel(); slapUntil = nil; run(yes ? .slap : .noSlap) }
+    func call() { guard canCall else { return }; selected = []; run(.yaniv) }
+
+    /// One action of whoever's turn it is; the events make the sounds and the hand-over.
+    private func run(_ a: Yaniv.Action) {
+        let me = game.turn
+        guard let ev = try? game.apply(a, reshuffle: { Yaniv.shuffle($0) { self.rng.double() } }) else { return }
+        for e in ev {
+            switch e {
+            case .thrown: synth.grain(0, 0.05, 0.3, .band, 1700, 1); if me == 0 { GameHaptics.click(0.5) }
+            case .draw, .pick: synth.swish()
+            case .slapped: synth.grain(0, 0.04, 0.35, .band, 900, 1); GameHaptics.thud(0.6)
+            case .reveal(let r): begin(r); return
+            default: break
+            }
+        }
+        if game.phase == .slap && game.turn == 0 { startSlapWindow() }
+        line = game.turn == 0 ? (game.phase == .take ? S.yanivTakeWhich : S.yanivYourTurn) : S.yanivTurnOf(name: name(game.turn))
+        persist()
+        driveBots()
+    }
+
+    private func startSlapWindow() {
+        slapUntil = Date().addingTimeInterval(2.5)
+        slapTask?.cancel()
+        slapTask = Task { @MainActor [self] in
+            try? await Task.sleep(for: .seconds(2.5))
+            if !Task.isCancelled, game.phase == .slap, game.turn == 0 { slapUntil = nil; run(.noSlap) }
+        }
+    }
+
+    // MARK: the bots
+
+    func driveBots() {
+        botTask?.cancel(); botSeat = nil
+        guard setup.mode == .bots, stage == .playing, game.turn != 0 else { return }
+        botTask = Task { @MainActor [self] in
+            while !Task.isCancelled, stage == .playing, game.turn != 0, game.phase != .reveal, game.phase != .gameover {
+                let p = game.turn, persona = YanivBots.persona(p - 1)
+                botSeat = p
+                let wait = game.phase == .throwing ? Int.random(in: persona.think) : (game.phase == .take ? 450 : 250)
+                try? await Task.sleep(for: .milliseconds(wait))
+                if Task.isCancelled { return }
+                var m = mem[p]
+                let a = YanivBots.move(game, p, persona, { self.rng.double() }, &m)
+                mem[p] = m
+                run(a)
+            }
+            botSeat = nil
+        }
+    }
+
+    // MARK: the call and the score
+
+    private func begin(_ r: Yaniv.Reveal) {
+        botTask?.cancel(); slapTask?.cancel(); botSeat = nil; slapUntil = nil
+        reveal = r; stage = .reveal; roundsPlayed += 1; scoreDone = false
+        Telemetry.shared.event("game_round", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats,
+                                             "round": roundsPlayed, "called": r.assaf ? "assaf" : "yaniv"])
+        persist()
+        playScore(r)
+    }
+
+    /// The wheels turn seat by seat: the caller first; the thirty of an Assaf as three even turns; an exact landing runs backward.
+    private func playScore(_ r: Yaniv.Reveal) {
+        scoreTask?.cancel()
+        for (p, b) in r.before { settled[p] = Double(b) }
+        scoreTask = Task { @MainActor [self] in
+            try? await Task.sleep(for: .milliseconds(still ? 100 : 900))
+            for p in r.order {
+                if Task.isCancelled { return }
+                guard let b = r.before[p], let g = r.gains[p] else { continue }
+                if g > 0 { await turn(p, from: b, to: b + g, style: (p == r.caller && r.assaf) ? .assaf : .up) }
+                if let l = r.landings.first(where: { $0.p == p }) {
+                    synth.tone(0, 1175, 1175, 0.6, 0.3); synth.tone(0, 880, 880, 0.6, 0.22); GameHaptics.click(0.8)
+                    try? await Task.sleep(for: .milliseconds(still ? 50 : 500))
+                    await turn(p, from: l.from, to: l.to, style: .backward)
+                }
+                if r.out.contains(p) { synth.tone(0, 180, 70, 0.12, 0.4); if p == 0 { GameHaptics.thud() } }
+            }
+            finishScore(r)
+        }
+    }
+    private func finishScore(_ r: Yaniv.Reveal) {
+        for (p, a) in r.after { settled[p] = Double(a) }
+        turning = [:]; scoreDone = true
+    }
+    func skipScore() {
+        guard let r = reveal, !scoreDone else { return }
+        scoreTask?.cancel(); finishScore(r)
+    }
+
+    private func turn(_ p: Int, from: Int, to: Int, style: YanivWheels.Run.Style) async {
+        if still {
+            settled[p] = Double(to); synth.grain(0, 0.012, 0.2, .high, 3000, 1); return
+        }
+        let run = YanivWheels.Run(from: Double(from), to: Double(to), style: style)
+        let t0 = Date()
+        turning[p] = Turning(run: run, start: t0)
+        var last = from
+        while !Task.isCancelled {
+            let dt = Date().timeIntervalSince(t0)
+            if dt >= run.total { break }
+            let v = Int(run.value(at: dt).rounded(.down))
+            if v != last { click(seat: p, value: v, up: v > last, style: style); last = v }
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+        synth.tone(0, 215, 96, 0.09, 0.4); if p == 0 { GameHaptics.thud(0.7) }
+        settled[p] = Double(to); turning[p] = nil
+    }
+
+    private func click(seat: Int, value: Int, up: Bool, style: YanivWheels.Run.Style) {
+        let now = Date()
+        if style == .assaf && value % 10 == 0 { synth.tone(0, 150, 58, 0.16, 0.5); GameHaptics.thud(0.9); return }
+        if now.timeIntervalSince(lastTick) < 0.038 { return }
+        lastTick = now
+        if up { synth.grain(0, 0.014, 0.3, .high, 3000 + Double(value % 7) * 7, 1); synth.tone(0, 700, 480, 0.012, 0.15) }
+        else { synth.grain(0, 0.014, 0.2, .high, 2200, 1); synth.tone(0, 640, 260, 0.02, 0.12) }
+        if value % 10 == 0 { synth.tone(0, 330, 190, 0.05, 0.25) }
+        if seat == 0, now.timeIntervalSince(lastHaptic) >= 0.064 { lastHaptic = now; GameHaptics.tick(0.3) }
+    }
+
+    /// The wheel value of a seat at a moment (a turning run, or where it stopped).
+    func value(_ seat: Int, _ now: Date) -> Double {
+        if let t = turning[seat] { return t.run.value(at: now.timeIntervalSince(t.start)) }
+        return seat < settled.count ? settled[seat] : 0
+    }
+
+    // MARK: after the reveal
+
+    func next() {
+        guard stage == .reveal else { return }
+        if !scoreDone { skipScore(); return }
+        if game.phase == .gameover || (setup.mode == .bots && iAmOut) { finish(); return }
+        if setup.mode == .bots { dealRound() } else { stage = .playing; caller = nil; sums = Array(repeating: 0, count: 6); game.phase = .idle; reveal = nil }
+        persist()
+    }
+
+    /// Against the phone the game also ends for me the moment I am out; the lowest total is then the winner.
+    var winner: Int {
+        if let w = game.winner { return w }
+        let live = game.players.indices.min { game.players[$0].total < game.players[$1].total }
+        return live ?? 0
+    }
+    var iWon: Bool { winner == 0 }
+
+    private func finish() {
+        stage = .over; clearSaved()
+        let result = setup.mode == .bots ? (iWon ? "won" : "lost") : "finished"
+        Telemetry.shared.event("game_end", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats,
+                                           "rounds": roundsPlayed, "result": result,
+                                           "seconds": Int(Date.now.timeIntervalSince(started ?? .now)), "completed": true])
+        started = nil
+    }
+
+    func leave() {
+        botTask?.cancel(); scoreTask?.cancel(); slapTask?.cancel()
+        if let s = started, stage != .over, stage != .setup {
+            Telemetry.shared.event("game_end", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats,
+                                               "rounds": roundsPlayed, "result": "left", "seconds": Int(Date.now.timeIntervalSince(s)), "completed": false])
+            started = nil
+        }
+    }
+    func toSetup() { stage = .setup; hasSaved = (try? loadSaved()) != nil }
+
+    // MARK: the real-cards scoreboard (the phone only counts)
+
+    var liveSeats: [Int] { game.active() }
+    func score() {
+        guard setup.mode == .cards, stage == .playing, let c = caller else { return }
+        var s: [Int: Int] = [:]
+        for p in liveSeats { s[p] = max(0, sums[p]) }
+        game.round += 1
+        let r = game.scoreFromSums(caller: c, sums: s)
+        begin(r)
+    }
+
+    // MARK: kept on the phone (app-private, not in the backup)
+
+    private static var file: URL? {
+        guard var dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true) else { return nil }
+        dir.append(path: "yaniv-game.json")
+        return dir
+    }
+    private func persist() {
+        guard stage == .playing || stage == .reveal, let url = Self.file else { return }
+        let saved = Saved(setup: setup, game: game, stage: stage == .reveal ? "reveal" : "playing")
+        guard let d = try? JSONEncoder().encode(saved) else { return }
+        try? d.write(to: url, options: .atomic)
+        var u = url; var v = URLResourceValues(); v.isExcludedFromBackup = true; try? u.setResourceValues(v)
+    }
+    private func loadSaved() throws -> Saved {
+        guard let url = Self.file else { throw CocoaError(.fileNoSuchFile) }
+        return try JSONDecoder().decode(Saved.self, from: Data(contentsOf: url))
+    }
+    private func clearSaved() { if let url = Self.file { try? FileManager.default.removeItem(at: url) }; hasSaved = false }
+
+    func resume() {
+        guard let s = try? loadSaved() else { hasSaved = false; return }
+        setup = s.setup; game = s.game
+        mem = Array(repeating: YanivBots.Mem(), count: game.n)
+        settled = game.players.map { Double($0.total) }
+        turning = [:]; selected = []; started = .now
+        if s.stage == "reveal", let r = game.last { reveal = r; stage = .reveal; scoreDone = true; for (p, a) in r.after { settled[p] = Double(a) } }
+        else { stage = .playing; reveal = nil }
+        line = game.turn == 0 ? S.yanivYourTurn : S.yanivTurnOf(name: name(game.turn))
+        if game.phase == .slap { try? game.apply(.noSlap) }          // a slapdown window does not wait while the app is away
+        driveBots()
+    }
+}

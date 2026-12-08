@@ -27123,6 +27123,618 @@
     "ru",
     "ka"
    ]
+  },
+  "yaniv.name": {
+   "he": "יניב",
+   "en": "Yaniv",
+   "ru": "Янив",
+   "ka": "იანივი",
+   "where": "app/ios",
+   "note": "game name on the iPhone games list (plain entry)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.mode_bots": {
+   "he": "מול הטלפון",
+   "en": "Against the phone",
+   "ru": "Против телефона",
+   "ka": "ტელეფონის წინააღმდეგ",
+   "where": "app/ios",
+   "note": "mode switch, decision 100",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.mode_cards": {
+   "he": "קלפים אמיתיים",
+   "en": "Real cards",
+   "ru": "Настоящие карты",
+   "ka": "ნამდვილი ბარათები",
+   "where": "app/ios",
+   "note": "mode switch: the phone only counts",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.players": {
+   "he": "כמה שחקנים",
+   "en": "Players",
+   "ru": "Сколько игроков",
+   "ka": "რამდენი მოთამაშე",
+   "where": "app/ios",
+   "note": "setup row",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.me": {
+   "he": "אני",
+   "en": "Me",
+   "ru": "Я",
+   "ka": "მე",
+   "where": "app/ios",
+   "note": "the player's own seat label",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.player_n": {
+   "he": "שחקן {n}",
+   "en": "Player {n}",
+   "ru": "Игрок {n}",
+   "ka": "მოთამაშე {n}",
+   "where": "app/ios",
+   "note": "empty name falls back to this",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.name_field": {
+   "he": "שם",
+   "en": "Name",
+   "ru": "Имя",
+   "ka": "სახელი",
+   "where": "app/ios",
+   "note": "text field placeholder, up to 14 characters",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.names": {
+   "he": "שמות",
+   "en": "Names",
+   "ru": "Имена",
+   "ka": "სახელები",
+   "where": "app/ios",
+   "note": "row that opens the name sets",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set_language": {
+   "he": "שמות ישראליים",
+   "en": "Everyday names",
+   "ru": "Русские имена",
+   "ka": "ქართული სახელები",
+   "where": "app/ios",
+   "note": "set 1: the app language's set, N1",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set_georgian": {
+   "he": "שמות גאורגיים",
+   "en": "Georgian names",
+   "ru": "Грузинские имена",
+   "ka": "ქართული სახელები",
+   "where": "app/ios",
+   "note": "set 2",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set_lifts": {
+   "he": "הרכבלים של גודאורי",
+   "en": "Gudauri lifts",
+   "ru": "Подъёмники Гудаури",
+   "ka": "გუდაურის საბაგიროები",
+   "where": "app/ios",
+   "note": "set 3",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set_ski": {
+   "he": "כינויים של סקי",
+   "en": "Ski nicknames",
+   "ru": "Лыжные прозвища",
+   "ka": "სათხილამურო მეტსახელები",
+   "where": "app/ios",
+   "note": "set 4",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set_biblical": {
+   "he": "שמות תנ״כיים",
+   "en": "Biblical names",
+   "ru": "Библейские имена",
+   "ka": "ბიბლიური სახელები",
+   "where": "app/ios",
+   "note": "set 5, decision 104",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set_chinese": {
+   "he": "בוטים בסגנון סיני",
+   "en": "Bots with Chinese-style names",
+   "ru": "Боты с китайскими именами",
+   "ka": "ჩინური სტილის ბოტები",
+   "where": "app/ios",
+   "note": "set 6, decision 104: fictional names, rule-based bots",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.limit": {
+   "he": "עד {n}",
+   "en": "Up to {n}",
+   "ru": "До {n}",
+   "ka": "{n}-მდე",
+   "where": "app/ios",
+   "note": "game limit chip",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.hand": {
+   "he": "{n} קלפים",
+   "en": "{n} cards",
+   "ru": "{n} карт",
+   "ka": "{n} ბარათი",
+   "where": "app/ios",
+   "note": "hand size chip",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.start": {
+   "he": "לחלק",
+   "en": "Deal",
+   "ru": "Раздать",
+   "ka": "დარიგება",
+   "where": "app/ios",
+   "note": "start the game",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.call": {
+   "he": "יניב",
+   "en": "Yaniv",
+   "ru": "Янив",
+   "ka": "იანივი",
+   "where": "app/ios",
+   "note": "the call button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.throw": {
+   "he": "לזרוק",
+   "en": "Throw",
+   "ru": "Сбросить",
+   "ka": "გადაგდება",
+   "where": "app/ios",
+   "note": "throw the chosen cards",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.take_deck": {
+   "he": "מהחפיסה",
+   "en": "From the deck",
+   "ru": "Из колоды",
+   "ka": "დასტიდან",
+   "where": "app/ios",
+   "note": "take a card from the deck",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.slap": {
+   "he": "לזרוק גם אותו",
+   "en": "Throw it too",
+   "ru": "Сбросить и её",
+   "ka": "ესეც გადააგდე",
+   "where": "app/ios",
+   "note": "slapdown offer",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.keep": {
+   "he": "להשאיר",
+   "en": "Keep",
+   "ru": "Оставить",
+   "ka": "დატოვება",
+   "where": "app/ios",
+   "note": "decline the slapdown",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.your_turn": {
+   "he": "התור שלך",
+   "en": "Your turn",
+   "ru": "Твой ход",
+   "ka": "შენი ჯერია",
+   "where": "app/ios",
+   "note": "turn line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.turn_of": {
+   "he": "התור של {name}",
+   "en": "{name}'s turn",
+   "ru": "Ходит {name}",
+   "ka": "{name}-ის ჯერია",
+   "where": "app/ios",
+   "note": "turn line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.pick_cards": {
+   "he": "בחר קלפים לזרוק",
+   "en": "Choose cards to throw",
+   "ru": "Выбери карты",
+   "ka": "აირჩიე ბარათები",
+   "where": "app/ios",
+   "note": "hint on an empty choice",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.take_which": {
+   "he": "קח קלף",
+   "en": "Take a card",
+   "ru": "Возьми карту",
+   "ka": "აიღე ბარათი",
+   "where": "app/ios",
+   "note": "take phase",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.assaf": {
+   "he": "אסף!",
+   "en": "Assaf!",
+   "ru": "Ассаф!",
+   "ka": "ასაფი!",
+   "where": "app/ios",
+   "note": "the stamp when a caller is caught",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.clean": {
+   "he": "יניב נקי",
+   "en": "Clean Yaniv",
+   "ru": "Чистый Янив",
+   "ka": "სუფთა იანივი",
+   "where": "app/ios",
+   "note": "the stamp when nobody caught the caller",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.called": {
+   "he": "{name} קרא יניב",
+   "en": "{name} called Yaniv",
+   "ru": "{name} сказал Янив",
+   "ka": "{name}-მა თქვა იანივი",
+   "where": "app/ios",
+   "note": "reveal line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.caught_by": {
+   "he": "{name} תפס",
+   "en": "Caught by {name}",
+   "ru": "Поймал {name}",
+   "ka": "დაიჭირა {name}-მა",
+   "where": "app/ios",
+   "note": "reveal line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.round_n": {
+   "he": "סיבוב {n}",
+   "en": "Round {n}",
+   "ru": "Раунд {n}",
+   "ka": "რაუნდი {n}",
+   "where": "app/ios",
+   "note": "round heading",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.next_round": {
+   "he": "סיבוב הבא",
+   "en": "Next round",
+   "ru": "Следующий раунд",
+   "ka": "შემდეგი რაუნდი",
+   "where": "app/ios",
+   "note": "button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.out": {
+   "he": "בחוץ",
+   "en": "Out",
+   "ru": "Выбыл",
+   "ka": "გავარდა",
+   "where": "app/ios",
+   "note": "a seat past the limit",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.exact": {
+   "he": "נחיתה מדויקת, חוזרים ל-{n}",
+   "en": "Exact landing, back to {n}",
+   "ru": "Точно в цель, назад к {n}",
+   "ka": "ზუსტი დაჯდომა, ვბრუნდებით {n}-ზე",
+   "where": "app/ios",
+   "note": "exact landing line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.wins": {
+   "he": "{name} ניצח",
+   "en": "{name} wins",
+   "ru": "Побеждает {name}",
+   "ka": "იმარჯვებს {name}",
+   "where": "app/ios",
+   "note": "end line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.you_won": {
+   "he": "ניצחת",
+   "en": "You won",
+   "ru": "Ты победил",
+   "ka": "შენ გაიმარჯვე",
+   "where": "app/ios",
+   "note": "end line against the phone",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.you_out": {
+   "he": "יצאת מהמשחק",
+   "en": "You are out",
+   "ru": "Ты выбыл",
+   "ka": "შენ გავარდი",
+   "where": "app/ios",
+   "note": "end line against the phone",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.again": {
+   "he": "עוד משחק",
+   "en": "Play again",
+   "ru": "Ещё раз",
+   "ka": "კიდევ ერთხელ",
+   "where": "app/ios",
+   "note": "end button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.leave": {
+   "he": "לצאת",
+   "en": "Leave",
+   "ru": "Выйти",
+   "ka": "გასვლა",
+   "where": "app/ios",
+   "note": "leave the game",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.resume": {
+   "he": "להמשיך משחק",
+   "en": "Continue the game",
+   "ru": "Продолжить игру",
+   "ka": "თამაშის გაგრძელება",
+   "where": "app/ios",
+   "note": "a game in progress",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.score_a11y": {
+   "he": "{name}: {n}",
+   "en": "{name}: {n}",
+   "ru": "{name}: {n}",
+   "ka": "{name}: {n}",
+   "where": "app/ios",
+   "note": "one window of the score strip, the whole number only",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.cards_n": {
+   "he": "{n} קלפים",
+   "en": "{n} cards",
+   "ru": "{n} карт",
+   "ka": "{n} ბარათი",
+   "where": "app/ios",
+   "note": "opponent's hand count",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.hand_sum": {
+   "he": "סכום היד: {n}",
+   "en": "Hand: {n}",
+   "ru": "В руке: {n}",
+   "ka": "ხელში: {n}",
+   "where": "app/ios",
+   "note": "my hand total",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.deck": {
+   "he": "חפיסה",
+   "en": "Deck",
+   "ru": "Колода",
+   "ka": "დასტა",
+   "where": "app/ios",
+   "note": "pile label",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.table": {
+   "he": "שולחן",
+   "en": "Table",
+   "ru": "Стол",
+   "ka": "მაგიდა",
+   "where": "app/ios",
+   "note": "pile label",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.who_called": {
+   "he": "מי קרא יניב",
+   "en": "Who called Yaniv",
+   "ru": "Кто сказал Янив",
+   "ka": "ვინ თქვა იანივი",
+   "where": "app/ios",
+   "note": "real-cards scoreboard",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sum_of": {
+   "he": "סכום הקלפים של {name}",
+   "en": "{name}'s cards total",
+   "ru": "Сумма карт: {name}",
+   "ka": "{name}-ის ბარათების ჯამი",
+   "where": "app/ios",
+   "note": "real-cards scoreboard field",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.score_it": {
+   "he": "לחשב",
+   "en": "Score it",
+   "ru": "Подсчитать",
+   "ka": "დათვლა",
+   "where": "app/ios",
+   "note": "real-cards scoreboard button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.change": {
+   "he": "{n} נקודות",
+   "en": "{n} points",
+   "ru": "{n} очк.",
+   "ka": "{n} ქულა",
+   "where": "app/ios",
+   "note": "round change under a window",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.rules": {
+   "he": "כללים",
+   "en": "Rules",
+   "ru": "Правила",
+   "ka": "წესები",
+   "where": "app/ios",
+   "note": "setup row",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.close": {
+   "he": "סגירה",
+   "en": "Close",
+   "ru": "Закрыть",
+   "ka": "დახურვა",
+   "where": "app/ios",
+   "note": "close a sheet",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

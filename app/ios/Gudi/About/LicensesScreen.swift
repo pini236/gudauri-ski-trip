@@ -20,6 +20,8 @@ extension OpenLicense {
         OpenLicense(id: "plex", name: "IBM Plex Sans", license: ofl, file: "OFL-IBMPlexSans"),
         OpenLicense(id: "oswald", name: "Oswald", license: ofl, file: "OFL-Oswald"),
         OpenLicense(id: "noto-georgian", name: "Noto Sans Georgian", license: ofl, file: "OFL-NotoSansGeorgian"),
+        OpenLicense(id: "rubik", name: "Rubik", license: ofl, file: "OFL-Rubik"),
+        OpenLicense(id: "suez-one", name: "Suez One", license: ofl, file: "OFL-SuezOne"),
     ]
 
     /// The full text, as it was written (the files are resources of the app's bundle).

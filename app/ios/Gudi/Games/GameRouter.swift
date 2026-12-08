@@ -16,6 +16,8 @@ struct GameScreen: View {
         // the descent and the snowball fight: Games/Descent and Games/Snowball
         case "descent": DescentScreen(qa: qa)
         case "snowball": SnowballScreen(qa: qa)
+        // Yaniv with Assaf (Games/Yaniv); a plain entry for now, the games page is another session's
+        case "yaniv": YanivScreen()
         default: Soon(title: S.navGames)
         }
     }

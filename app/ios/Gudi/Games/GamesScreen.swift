@@ -113,6 +113,13 @@ struct GamesScreen: View {
                         LazyVGrid(columns: grid, spacing: 10) {
                             ForEach(rest, id: \.self) { g in GridCard(game: g, k: k, tile: tile) { open(g) } }
                         }
+                        // Yaniv: a plain entry until the games page (seven games) is built by its own session
+                        Button { GameHaptics.tick(0.3); app.go(.game("yaniv")) } label: {
+                            GudiText(S.yanivName, 18, 700).foregroundStyle(k.ink).frame(maxWidth: .infinity, minHeight: 56)
+                                .background(RoundedRectangle(cornerRadius: 16).fill(tile))
+                                .overlay(RoundedRectangle(cornerRadius: 16).stroke(k.line, lineWidth: 1))
+                        }
+                        .buttonStyle(.plain)
                     }
                     .frame(maxWidth: 560)
                     .padding(.horizontal, 16).padding(.bottom, 24)

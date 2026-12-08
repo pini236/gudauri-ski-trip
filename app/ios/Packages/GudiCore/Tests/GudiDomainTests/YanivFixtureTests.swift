@@ -11,7 +11,7 @@ final class YanivFixtureTests: XCTestCase {
     private func ints(_ v: Any?) -> [Int?] { (v as? [Any] ?? []).map { ($0 as? NSNumber)?.intValue } }
     private func arr(_ d: [Int: Int], _ n: Int) -> [Int?] { (0..<n).map { d[$0] } }
     private func lands(_ v: Any?) -> [[Int]] { (v as? [[String: Any]] ?? []).map { [RulesFixture.int($0["p"]), RulesFixture.int($0["from"]), RulesFixture.int($0["to"])] } }
-    private func lands(_ l: [Yaniv.Landing]) -> [[Int]] { l.map { [$0.p, $0.from, $0.to] } }
+    private func landsOf(_ l: [Yaniv.Landing]) -> [[Int]] { l.map { [$0.p, $0.from, $0.to] } }
 
     func testTheDefaultsAreTheFixturesDefaults() throws {
         let d = try RulesFixture.load("yaniv-rules.json")
@@ -64,7 +64,7 @@ final class YanivFixtureTests: XCTestCase {
             XCTAssertEqual(rv.catchers, strsInt(e["catchers"]), name)
             XCTAssertEqual(arr(rv.gains, n), ints(e["gains"]), name)
             XCTAssertEqual(arr(rv.after, n), ints(e["after"]), name)
-            XCTAssertEqual(lands(rv.landings), lands(e["landings"]), name)
+            XCTAssertEqual(landsOf(rv.landings), lands(e["landings"]), name)
             XCTAssertEqual(rv.out, strsInt(e["out"]), name)
             XCTAssertEqual(rv.roundWinner, RulesFixture.int(e["roundWinner"]), name)
             XCTAssertEqual(rv.nextStarter, RulesFixture.optInt(e["nextStarter"]), name)
@@ -159,7 +159,7 @@ final class YanivFixtureTests: XCTestCase {
                 XCTAssertEqual(r.catchers, strsInt(x["catchers"]), why)
                 XCTAssertEqual(arr(r.gains, n), ints(x["gains"]), "\(why) gains")
                 XCTAssertEqual(arr(r.after, n), ints(x["after"]), "\(why) after")
-                XCTAssertEqual(lands(r.landings), lands(x["landings"]), "\(why) landings")
+                XCTAssertEqual(landsOf(r.landings), lands(x["landings"]), "\(why) landings")
                 XCTAssertEqual(r.out, strsInt(x["out"]), "\(why) out")
                 XCTAssertEqual(r.nextStarter, RulesFixture.optInt(x["nextStarter"]), "\(why) next")
             }

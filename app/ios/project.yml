@@ -86,6 +86,8 @@ targets:
           - Fonts/plex_sans.ttf
           - Fonts/oswald.ttf
           - Fonts/noto_sans_georgian.ttf
+          - Fonts/rubik.ttf
+          - Fonts/suez_one.ttf
           - Fonts/heebo.ttf
     settings:
       base:

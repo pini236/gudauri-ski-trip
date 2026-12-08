@@ -10,9 +10,9 @@ public enum Yaniv {
     public static let ranks = Array("A23456789TJQK")
     public static let suits = Array("SHDC")
 
-    public enum Landings: String, Sendable { case exact, fifties, off }
+    public enum Landings: String, Codable, Sendable { case exact, fifties, off }
 
-    public struct Options: Equatable, Sendable {
+    public struct Options: Equatable, Codable, Sendable {
         public var handSize = 5
         public var yanivAt = 7
         public var penalty = 30
@@ -58,8 +58,8 @@ public enum Yaniv {
 
     // MARK: what a group of cards is
 
-    public enum Kind: String, Sendable { case single, set, run }
-    public struct Group: Equatable, Sendable {
+    public enum Kind: String, Codable, Sendable { case single, set, run }
+    public struct Group: Equatable, Codable, Sendable {
         public var kind: Kind
         public var cards: [Card]
         public var by: Int
@@ -145,23 +145,23 @@ public enum Yaniv {
 
     // MARK: the game
 
-    public enum Phase: String, Sendable { case idle, throwing = "throw", take, slap, reveal, gameover }
+    public enum Phase: String, Codable, Sendable { case idle, throwing = "throw", take, slap, reveal, gameover }
 
-    public struct Stats: Equatable, Sendable {
+    public struct Stats: Equatable, Codable, Sendable {
         public var roundsWon = 0, yanivs = 0, assafsCaught = 0, assafsSuffered = 0, landings = 0, slapdowns = 0
     }
-    public struct Player: Equatable, Sendable {
+    public struct Player: Equatable, Codable, Sendable {
         public var hand: [Card] = []
         public var total = 0
         public var out = false
         public var stats = Stats()
     }
-    public struct Landing: Equatable, Sendable { public var p: Int; public var from: Int; public var to: Int }
+    public struct Landing: Equatable, Codable, Sendable { public var p: Int; public var from: Int; public var to: Int }
 
     public enum Action: Equatable, Sendable { case yaniv, throwCards([Card]), takeDeck, takeTable(Card), slap, noSlap }
 
     /// The result of a call; per seat dictionaries hold only the seats that played this round.
-    public struct Reveal: Equatable, Sendable {
+    public struct Reveal: Equatable, Codable, Sendable {
         public var caller = 0
         public var order: [Int] = []
         public var hands: [Int: [Card]] = [:]
@@ -192,7 +192,7 @@ public enum Yaniv {
 
     public struct Refused: Error, Equatable { public var why: String }
 
-    public struct Game: Equatable, Sendable {
+    public struct Game: Equatable, Codable, Sendable {
         public var opts: Options
         public var n: Int
         public var players: [Player]

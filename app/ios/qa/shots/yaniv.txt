@@ -1,0 +1,3 @@
+# Yaniv (Games/Yaniv): the setup screen, in two languages and both modes of the light
+yaniv-setup-he he night 0 game:yaniv
+yaniv-setup-en en day 0 game:yaniv
