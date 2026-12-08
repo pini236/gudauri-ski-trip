@@ -186,6 +186,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 97 | Games round 2: a real card room, a third card style, a readable score display, maximum effort |
 | 98 | Games: Yaniv and אליאס are two ordinary games in the games list, no evening hub |
 | 99 | Games: Yaniv in the `בד מודפס` look, אליאס with the snowball clock, a readable Yaniv score display |
+| 100 | Yaniv: a clear mode label, name sets, and editable opponent names |
 
 ## Stages
 
@@ -331,6 +332,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Pini: the Yaniv mode `מול הרכבלים` and the lift names are not clear; make it clear, or choose name sets automatically with sensible names, or let the player edit the names (decision 100).** Brief `NAMES.md` to the games-page session; the score session told. Games page: seven-game canvas done (https://claude.ai/artifact/YNE5drsF8igwHKjGpsR3Kv), אליאס red tile A and a marked B slot added; Yaniv score wheels first playable https://claude.ai/artifact/3z4DcvvggdZD2EhJnoa3xs.
 - 8.12.2026: **Sentry GUDI-IOS-5 (first event of 1.2.1+89, symbolicated): a 3 s hang 6 s after launch on a development-kernel iPhone16,2 in Cupertino (ethernet, charging), with SwiftUI freeing text-layout caches and no app function in the frames.** Same device kind as GUDI-IOS-3: most likely Apple's review of 1.2.1 starting; no change to the build, watched (ledger I-58).
 - 8.12.2026: **Pini: the אליאס tile should show the real Hebrew game (red) with a layer of snow over it.** Brief updated (`PAGE.md`): the session looks for the real game as a reference and designs two versions: our own red drawing (shippable) and a mock with the real photo (not shippable until legal clears the picture and the name; nothing is copied into the repo). Pini decides on the canvas.
 - 8.12.2026: **Pini chose: Yaniv in the `בד מודפס` look, אליאס with the snowball clock (decision 99); the Yaniv progress line must be readable in real time (a rotating, ticking number drum is his idea).** Two design sessions started (briefs `docs/handoff/2026-12-08-games-page-and-score/`): the games page with seven games (five today plus Yaniv and אליאס), and the Yaniv score display then אליאס's climb. Card room and Midnight parked.
