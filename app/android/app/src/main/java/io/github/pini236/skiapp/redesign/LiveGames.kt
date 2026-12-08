@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -228,9 +229,15 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
 
 private enum class TileKind { GRID, ROW }
 
+/**
+ * A tile's picture, clipped to its own box with a clean edge (the boards' `.pic{overflow:hidden}`), the one rule for all seven
+ * tiles. G-16: the two pictures drawn in code (Yaniv, אליאס) cover their box by cropping and their vignette reaches past it; with
+ * no clip that dark edge lay on the pale card as a grey or brown band under the text.
+ */
 @Composable
-private fun Thumb(game: String, modifier: Modifier) {
+private fun Thumb(game: String, box: Modifier) {
     val ctx = LocalContext.current
+    val modifier = box.clipToBounds()
     if (game == "yaniv") { ArtYaniv(modifier); return }
     if (game == "alias") { ArtAlias(modifier); return }
     val img = remember(game) { runCatching { ctx.assets.open("thumbs/${thumbOf(game)}.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull() }
