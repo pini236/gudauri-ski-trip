@@ -7,6 +7,7 @@ extension YanivModel {
     func applyQA(_ state: String) {
         guard !qaApplied else { return }
         qaApplied = true
+        samples.muted = true // screenshots: no sound
         setup = Setup(); setup.seats = 4
         game = Yaniv.Game(players: 4)
         var rnd = Yaniv.Mulberry(seed: 7)

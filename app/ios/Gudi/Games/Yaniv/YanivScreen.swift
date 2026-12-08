@@ -28,7 +28,7 @@ struct YanivScreen: View {
             m.still = still
             if let qa { m.applyQA(qa) } else { m.synth.start() }
         }
-        .onDisappear { m.leave(); m.synth.stop() }
+        .onDisappear { m.leave(); m.synth.stop(); m.samples.stop() }
         .sheet(isPresented: $picker) { YanivNameSets(m: m) }
     }
 }
@@ -39,55 +39,109 @@ private struct YanivSetupView: View {
     let m: YanivModel
     @Binding var picker: Bool
     let dismiss: () -> Void
+    @State private var rules = false
+    @State private var editing: Int?
+    @FocusState private var field: Int?
 
+    /// The front screen on the game's cloth (boards E1 to E3, N1; Android `YanivSetup`): back and the table's rules at the corners,
+    /// the stamp title, the mode switch, how many play, who plays (a row per seat, a tap makes it a field), the name set, one button.
     var body: some View {
-        let lang = Strings.shared.lang
-        ScrollView {
-            VStack(spacing: 16) {
-                HStack {
-                    Button { dismiss() } label: {
-                        Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(YanivStyle.cream).frame(width: 44, height: 44)
-                    }.accessibilityLabel(S.appGBack)
-                    Spacer()
-                }
-                Text(S.yanivName).font(YanivStyle.shout(64, lang)).foregroundStyle(YanivStyle.cream).rotationEffect(.degrees(-3))
-                HStack(spacing: 0) { modeButton(.bots, S.yanivModePhone); modeButton(.cards, S.yanivModeReal) }
-                    .background(Capsule().fill(YanivStyle.night.opacity(0.5)))
-                row(S.yanivUPlayers) {
-                    HStack(spacing: 6) { ForEach(2...6, id: \.self) { n in chip("\(n)", on: m.setup.seats == n) { m.setup.seats = n; m.saveSetup() } } }
-                }
-                VStack(spacing: 8) {
-                    ForEach(0..<m.setup.seats, id: \.self) { s in seatRow(s) }
-                }
-                Button { picker = true } label: {
+        GeometryReader { geo in
+            ScrollView {
+                VStack(spacing: 14) {
                     HStack {
-                        Text(S.yanivNames).font(YanivStyle.rubik(15, 700))
+                        GameCtl(icon: .back, a11y: S.appGBack) { dismiss() }
                         Spacer()
-                        Text(setName(m.setup.set)).font(YanivStyle.rubik(14, 500)).lineLimit(1)
-                        Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold))
+                        if !m.hasSaved { GameCtl(icon: .rules, a11y: S.yanivURules) { rules = true } }
                     }
-                    .foregroundStyle(YanivStyle.cream).padding(.horizontal, 14).frame(minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(YanivStyle.night.opacity(0.4)))
+                    .padding(.top, 4)
+                    GameStampTitle(text: S.yanivName).padding(.top, 2).padding(.bottom, 10)
+                    GameSeg(options: [S.yanivModePhone, S.yanivModeReal], selected: m.setup.mode == .bots ? 0 : 1) {
+                        m.setup.mode = $0 == 0 ? .bots : .cards; m.saveSetup(); editing = nil
+                    }
+                    if m.hasSaved {
+                        // E3: a game waiting; `משחק חדש` then `ממשיכים`, the primary one at the thumb; the new game asks nothing
+                        Spacer(minLength: 12)
+                        BlockButton(title: S.yanivUNewgame, fill: GK.veil, onFace: YanivStyle.cream) { m.start() }
+                        GameButtonC(title: S.appGamesContinue) { m.resume() }.padding(.bottom, 18)
+                    } else {
+                        VStack(spacing: 8) {
+                            GameLabel(S.yanivUHowmany)
+                            GameSeg(options: (2...6).map(String.init), selected: m.setup.seats - 2, fontSize: 17) { m.setup.seats = $0 + 2; m.saveSetup(); editing = nil }
+                        }
+                        .padding(.top, 4)
+                        VStack(spacing: 8) {
+                            GameLabel(m.setup.mode == .bots ? S.yanivUWhoplays : S.yanivUWhosits)
+                            ForEach(0..<m.setup.seats, id: \.self) { s in seatRow(s) }
+                        }
+                        .padding(.top, 4)
+                        if m.setup.mode == .bots {
+                            Button { picker = true; editing = nil } label: {
+                                GameRow(minH: 56, dashed: true) {
+                                    Text(S.yanivNames).font(YanivStyle.rubik(13, 500)).foregroundStyle(YanivStyle.cream.opacity(0.8))
+                                    Text(setName(m.setup.set)).font(YanivStyle.rubik(16, 700)).foregroundStyle(YanivStyle.cream).lineLimit(1)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                    GameIcon(kind: .fwd, size: 18, color: YanivStyle.cream.opacity(0.8))
+                                }
+                            }
+                            .buttonStyle(.plain).padding(.top, 4)
+                            .accessibilityLabel("\(S.yanivNames), \(setName(m.setup.set))")
+                        }
+                        Spacer(minLength: 12)
+                        GameButtonC(title: m.setup.mode == .bots ? S.yanivUDeal : S.yanivUStartcount) { editing = nil; m.start() }.padding(.bottom, 18)
+                    }
                 }
-                row(S.yanivURules) {
-                    HStack(spacing: 6) {
-                        chip(S.yanivLimit(n: "200"), on: m.setup.limit == 200) { m.setup.limit = 200; m.saveSetup() }
-                        chip(S.yanivLimit(n: "100"), on: m.setup.limit == 100) { m.setup.limit = 100; m.saveSetup() }
-                        chip(S.yanivHand(n: "5"), on: m.setup.handSize == 5) { m.setup.handSize = 5; m.saveSetup() }
-                        chip(S.yanivHand(n: "7"), on: m.setup.handSize == 7) { m.setup.handSize = 7; m.saveSetup() }
-                    }
-                }
-                if m.hasSaved {
-                    // E3: a game waiting; `ממשיכים` and `משחק חדש` side by side, the new game asks nothing and replaces the saved one
-                    HStack(spacing: 10) {
-                        bigButton(S.appGamesContinue, fill: YanivStyle.amber, text: YanivStyle.ink) { m.resume() }
-                        bigButton(S.yanivUNewgame, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
-                    }
-                } else {
-                    bigButton(S.yanivUDeal, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
+                .frame(maxWidth: 480).padding(.horizontal, 18).padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: geo.size.height)
+            }
+        }
+        .sheet(isPresented: $rules) { rulesSheet }
+    }
+
+    /// The table's rules (Android's rules sheet): the score limit and the cards in a hand.
+    private var rulesSheet: some View {
+        VStack(spacing: 14) {
+            Text(S.yanivURules).font(YanivStyle.rubik(22, 800)).foregroundStyle(YanivStyle.cream).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(spacing: 6) {
+                GameLabel(S.yanivUUpto)
+                GameSeg(options: [S.yanivLimit(n: "200"), S.yanivLimit(n: "100")], selected: m.setup.limit == 200 ? 0 : 1) { m.setup.limit = $0 == 0 ? 200 : 100; m.saveSetup() }
+            }
+            VStack(spacing: 6) {
+                GameLabel(S.yanivUCards)
+                GameSeg(options: [S.yanivHand(n: "5"), S.yanivHand(n: "7")], selected: m.setup.handSize == 5 ? 0 : 1) { m.setup.handSize = $0 == 0 ? 5 : 7; m.saveSetup() }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(20)
+        .presentationDetents([.medium])
+        .presentationBackground(YanivStyle.clothDeep)
+    }
+
+    /// A seat: its shape and its name in full cream with a pencil; a tap makes it a field (one line, 14 characters; an empty name
+    /// gives back the set's name, or "player 2" at a real-cards table, shown dimmer).
+    @ViewBuilder private func seatRow(_ s: Int) -> some View {
+        if editing == s {
+            HStack(spacing: 10) {
+                SeatShape(seat: s).fill(YanivStyle.seatColors[s % 6]).frame(width: 15, height: 15)
+                TextField(m.name(s), text: Binding(get: { m.setup.typed[s] }, set: { m.rename(s, $0) }))
+                    .font(YanivStyle.rubik(16, 700)).foregroundStyle(YanivStyle.ink).submitLabel(.done)
+                    .focused($field, equals: s).onSubmit { editing = nil }
+            }
+            .padding(.horizontal, 14).frame(minHeight: 48)
+            .background(RoundedRectangle(cornerRadius: 14).fill(YanivStyle.paper))
+            .onAppear { field = s }
+        } else {
+            let fallback = m.setup.typed[s].isEmpty && s > 0 && m.setup.mode != .bots
+            Button { editing = s } label: {
+                GameRow {
+                    SeatShape(seat: s).fill(YanivStyle.seatColors[s % 6]).frame(width: 15, height: 15)
+                    Text(m.name(s)).font(YanivStyle.rubik(16, fallback ? 500 : 700)).foregroundStyle(YanivStyle.cream.opacity(fallback ? 0.7 : 1)).lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    GameIcon(kind: .pencil, size: 18, color: YanivStyle.cream.opacity(0.72))
                 }
             }
-            .frame(maxWidth: 480).padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: .infinity)
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(m.name(s)), \(S.yanivEditA11y)")
         }
     }
 
@@ -102,42 +156,6 @@ private struct YanivSetupView: View {
         }
     }
 
-    private func modeButton(_ mode: YanivModel.Mode, _ title: String) -> some View {
-        let on = m.setup.mode == mode
-        return Button { m.setup.mode = mode; m.saveSetup() } label: {
-            Text(title).font(YanivStyle.rubik(16, 800)).foregroundStyle(on ? YanivStyle.ink : YanivStyle.cream)
-                .frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(on ? YanivStyle.cream : .clear))
-        }
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private func row<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(YanivStyle.rubik(13, 700)).foregroundStyle(YanivStyle.cream.opacity(0.8))
-            content()
-        }.frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func chip(_ t: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(t).font(YanivStyle.rubik(14, 800)).foregroundStyle(on ? YanivStyle.ink : YanivStyle.cream).lineLimit(1).minimumScaleFactor(0.7)
-                .padding(.horizontal, 10).frame(minWidth: 44, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 10).fill(on ? YanivStyle.cream : YanivStyle.night.opacity(0.4)))
-        }
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    /// A seat: its shape and colour, and its name to type (one line, 14 characters; an empty name gives back the set's name).
-    private func seatRow(_ s: Int) -> some View {
-        HStack(spacing: 10) {
-            SeatShape(seat: s).fill(YanivStyle.seatColors[s % 6]).frame(width: 16, height: 16)
-            TextField(m.name(s), text: Binding(get: { m.setup.typed[s] }, set: { m.rename(s, $0) }))
-                .font(YanivStyle.rubik(16, 600)).foregroundStyle(YanivStyle.ink).submitLabel(.done)
-                .padding(.horizontal, 12).frame(minHeight: 46)
-                .background(RoundedRectangle(cornerRadius: 10).fill(YanivStyle.paper))
-            Image(systemName: "pencil").font(.system(size: 13)).foregroundStyle(YanivStyle.cream.opacity(0.7)).accessibilityHidden(true)
-        }
-    }
 }
 
 private func bigButton(_ title: String, fill: Color, text: Color, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {

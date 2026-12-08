@@ -27,7 +27,7 @@ struct ExplainTeamLook {
     static func of(_ key: String) -> ExplainTeamLook { all.first { $0.key == key } ?? all[0] }
 }
 
-enum ExplainPhase { case setup, hand, count, round, who, review, between, end }
+enum ExplainPhase { case setup, hand, count, round, who, review, end }
 
 /// One word shown in the round, and what became of it.
 struct ExplainPlayed: Identifiable {
@@ -252,9 +252,10 @@ final class ExplainModel {
     private func afterApply(_ before: [Int]) {
         guard let g = game else { return }
         recordResult(g, round: lastRound)
-        phase = .between
         UIApplication.shared.isIdleTimerDisabled = false
         stopMotion()
+        // as Android: straight to the next team's ready screen (the stamp cards, their wheels turning), or the end
+        if g.over { finish() } else { toHand() }
         animate(from: before, to: g.teams.map(\.score))
     }
 
@@ -292,10 +293,12 @@ final class ExplainModel {
         }
     }
 
-    /// From the stamp card to the next hand-over, or the end.
-    func carryOn() {
-        if game?.over == true { finish() } else { toHand() }
-    }
+    /// `משחק חדש` on the front screen with a kept game (E3): asks nothing, the kept game is dropped and the setup shows.
+    func dropSaved() { ExplainStore.clearGame(); hasSaved = false; GameHaptics.tick(0.3) }
+    /// The kept game for the front screen's card, read when there is one.
+    func savedPreview() -> ExplainSavedGame? { hasSaved ? ExplainStore.loadGame() : nil }
+    /// The setup's number of teams: the first n of orange, blue, green, violet (Android: teams 0 to n-1).
+    func setTeams(_ n: Int) { settings.teams = Array(ExplainTeamLook.all.prefix(max(2, min(4, n))).map(\.key)); save() }
 
     private func finish() {
         phase = .end
@@ -371,11 +374,12 @@ final class ExplainModel {
         let para = NSMutableParagraphStyle(); para.alignment = .center; para.lineHeightMultiple = 1.08
         let longest = text.split(separator: " ").map(String.init)
         let fits: (Int) -> Bool = { s in
-            let font = GameFonts.text(.he, CGFloat(s), bold: true)
+            let font = ExplainInk.rubikUI(CGFloat(s), 900)
             let attrs: [NSAttributedString.Key: Any] = [.font: font, .paragraphStyle: para]
             if longest.contains(where: { ($0 as NSString).size(withAttributes: [.font: font]).width > width }) { return false }
             let r = (text as NSString).boundingRect(with: CGSize(width: width, height: .greatestFiniteMagnitude), options: [.usesLineFragmentOrigin], attributes: attrs, context: nil)
-            return ceil(r.height) <= height
+            // up to two lines (Android `maxLines = 2`)
+            return ceil(r.height) <= min(height, font.lineHeight * 1.08 * 2 + 2)
         }
         return CGFloat(ExplainFit.size(hi: hi, lo: lo, fits: fits))
     }

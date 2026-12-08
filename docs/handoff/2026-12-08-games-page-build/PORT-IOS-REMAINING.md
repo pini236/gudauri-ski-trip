@@ -1,43 +1,36 @@
-# iPhone games port: done and remaining (8.12.2026)
+# iPhone games port: done and remaining (8.12.2026, after session 2)
 
-Session `session_017QrNw9bxGKnFBW6Es5ftqS` (Opus 5.5), branch `claude/games-port-ios`, not merged, not on a device. Brief: `PORT-IOS.md`.
-No Swift compiler in the cloud: the `iOS` workflow run on the branch is the first compile (see STATUS log for run ids).
+Session 1 `session_017QrNw9bxGKnFBW6Es5ftqS` (`claude/games-port-ios`, merged), session 2 `session_017QrNwARRmufLLjMDQ385BP` (`claude/games-port-ios-2`, not merged, not on a device). Briefs: `PORT-IOS.md`, `PORT-IOS-2.md`. No Swift compiler in the cloud: the `iOS` workflow on the branch is the compile.
 
-## Done
+## Done in session 2
 
-**A. Yaniv**
-- Number wheels as approved: `NumberWheels` is now the Android `WheelWindow` (ink body, a paper cylinder per digit, neighbours peeking, no leading zeros, red body and numerals in the last 50, amber frame for the leader, grey when out, red while a caught caller takes the 30, ochre on an exact landing). Domain: `YanivWheels.count`, `shown`, `danger`, `places`; `leaders` empty until someone has points. The hatched band and the progress line are gone. Tests in `YanivBotsAndWheelsTests`.
-- Card fronts and back: `tools/build-ios-cardart.py` copies Android `CardArt.kt` (generated from `design/games-yaniv/faces/`) into `GudiDomain/Games/Yaniv/YanivCardArt.swift`; `YanivCardGeometry` ports `CardGeometry` (corner marks, pips, margins); `Gudi/Games/Yaniv/YanivCards.swift` draws drawn courts, roomier 9/10, the ace ring, the jester joker and the approved back. Test: every one of the 54 cards keeps at least 5 units (`YanivCardGeometryTests`). Card ratio is now 1.47.
-- Table centre (G-17, G-18): `YanivTableGeo` (deck one card at .82, pile spreads with the previous throw sliding up, step never under the widest corner index, throw frame round the pile and the landing spot) in one LTR coordinate space; the dashed frame is drawn under the cards (`ThrowFrame`); no deck count. Hand and pile cards share a `matchedGeometryEffect` namespace, so a throw and a take fly (spring, off with Reduce Motion).
-- Reveal (G-19): opaque panel `#090F29`, solid rows `#1A1F35` / caught `#30192A`, fades in 320 ms; the call stamp, then rows one at a time with cards turning up one by one (model `revShown`, `revCards`); a hand above the call dims only its name and sum; Assaf falls (2.5x to 1x), the screen shakes once, the lamp swings 1.7 s, a red `+30` leaves the stamp and the caller's sum counts up in six ticks. All at once with Reduce Motion and in the screenshot states.
+**Re-shoot of the branch start** (`shots=games-review` run 48145996603 on `c8168f4`): the pile card is in full colour (no disabled grey) and no `+30` shows under the stamp in the still state; both session 1 fixes hold.
 
-**B. אליאס**
-- Team names on iPhone set to the Android texts (`כתומים`, `כחולים`, `ירוקים`, `סגולים`); colours and shapes were already right.
+**Family kit** `Gudi/Games/Common/GameKit.swift` (Android `GameKit.kt`, `Cloth`): `GK` colours, `GameIcon` (back, fwd, pause, pencil, rules), `GameCtl`, `GameStampTitle`, `GameLabel`, `GameSeg`, `GameRow`, `GameButtonC`, `EdgeBlockStyle`, `BlockButton`, `GameSeatChip`, `GameCloth` (printed flowers, zigzag borders, lamp, vignette).
 
-**C. Games page**
-- Cloth rise into Yaniv and אליאס from their tiles (`Games/Common/ClothRiseLayer.swift`, numbers from `ClothRise`): the game opens as an overlay on the games page, cut to the growing rectangle with the tile picture fading and the shadow; back runs it down. The games leave through the new `gameExit` environment value (falls back to `dismiss` when pushed by a link or a screenshot route).
-- Day amber `#8A5600` (night `#B8741A`) for a game in progress. The never-played text was already `app.games_fresh_meta` (`עוד לא שיחקת`).
+**B. אליאס** (`Explain/ExplainParts.swift`, `ExplainScreen.swift`, `ExplainModel.swift`, `ExplainQA.swift`), on Android `ExplainScreen.kt` / `ExplainParts.kt`, reading the Android keys `game.explain.*` (no strings change):
+- K1 to K5: pause control, team chip, counts chip (`2 ✓ 1 ↷`), the snowball clock with three tree gates, a solid rolled line, the dashed trail, the white ball, amber only in the last five seconds, seconds for VoiceOver only; the word on a tilted paper card (Rubik 900, up to two lines, measured with Rubik); card stack, streak, `דילוג −1` small, one `נכון` block 27 percent high (150 to 236 pt) in the team colour.
+- S1 to S4: paper stamp card (radius 24, soft edge, 3 pt frame for the team in turn), mark and name over a two-wheel `NumberWheels` window in a 3 pt team frame, ink boxes filling from the start side, dashed stations with a ring, the ink summit triangle.
+- E4 setup (mode, teams 2 to 4, packs without verbs and hard, clock, skip, `קצר · 15`, one cream button), E3 kept-game card with `משחק חדש` (asks nothing) and `ממשיכים`, E5 forehead setup with the game's picture.
+- Ready screen (Android `ReadyScreen`: the cards, `תור: {team}`, mime / open / tie lines, `מתחילים סיבוב`, flip chip on the forehead); the `between` phase is gone (after a round straight to the ready screen, wheels turning). Review on one paper card (✓, `−1`, ★, `·`), pick, end `{team} ניצחו`, the forehead round = the same round content a quarter turn round with skip and correct (1:2).
+- Teams wear the Yaniv seat shapes (`SeatShape` 0, 2, 4, 3).
+- QA states added: `ready`, `words`, `pick`, `end`, `setupf` (shots `gr-explain-ready-he-night`, `-words-he-day`, `-pick-he-night`, `-end-he-day`, `-setup-forehead-he`).
 
-## Remaining (in the brief's order)
+**C. Tile pictures** (`GamesArt.swift`) to `ArtYaniv` / `ArtAliasA`: flowers, lamp and vignette, two rings, the backs' lattice, the front's inner frame and small diamond, the stamp from `S.yanivName`, the אליאס under-sheet, the check's inner frame, snow on the card edge, blue snow edge, two icicles. Status words checked against Android: same keys and rule.
 
-**A. Yaniv**
-- Bot cards do not fly from the opponents' fans (their backs have no ids); the 240 ms face-up show of a bot's take; the paper dust on a throw. Android `CardStage.kt` keeps every card on one stage; iPhone uses a shared namespace for my hand and the pile only.
-- The deal animation (48 ms around the table, my cards turning up 55 ms apart).
-- Assaf's ink spatter and lines (only the fall, shake, lamp swing and `+30` are built); the `+30` flies straight down, not to the measured sum position.
-- Family components (`Ctl` 48, `StampTitle`, `Lb`, `Seg`, `RowRR`, `BtnC`, `SeatChip`) on the setup and the strip's cream `אני` label with me first; the leader's eight-point star on the window corner (the strip still uses an SF star).
-- The 23 CC0 card sounds (still the synth) and haptics per `HAPTICS.md`.
-- Light status bar on both games: the games are pushed in the shell's `NavigationStack` with the bar hidden, so `preferredColorScheme` would change the whole window. Needs a decision (a `UIHostingController` status-bar override in `App/`, outside the games folder); ask the manager.
-- System back swipe while a risen game is open pops the games page under it (the game's `onDisappear` saves); check on a device.
+**A. Yaniv leftovers**
+- Setup on the family components (back and rules controls, stamp title, mode seg, how many, a row per seat that turns into a field on tap, the dashed name-set row, rules in a sheet, one cream button; with a kept game `משחק חדש` then `ממשיכים`).
+- Strip: my seat's cream `אני` label (seat 0, first at the start side), the eight-point leader star (`EightStar`) on the window's corner.
+- 23 CC0 card recordings (`Yaniv/Sounds/yaniv-*.m4a`, AAC from the Android Ogg, 128 KB; `YanivSamples`, muted in QA states; registered in `licenses/sounds.md`, `check-sounds.py --strict` clean) for deal, tick, lay, take, slap, stamp, reveal ticks, Assaf, landing, out and the wheels; the short notes stay synthesised.
+- Haptics per `HAPTICS.md`: take a card thump (me), my slapdown and an exact landing double (`GameHaptics.double`).
+- Light status bar (manager decision 2): `.preferredColorScheme(.dark)` on `ClothRiseLayer` set when the rise completes, dropped at the start of the lowering. The app root's `.preferredColorScheme` (`App/GudiApp.swift:115`) outranks an inner one, so the manager changed it (8.12.2026): `ClothRiseLayer` raises `GameChrome.shared.forceDark` when the rise has finished and clears it at the lowering and on disappear; the root reads it. Compiled by `iOS`; needs a device look (light icons on the cloth, no dark flash of the games page).
 
-**B. אליאס**: K1 to K5 (round: no seconds number, amber in the last five, the top row, one `נכון` block 27 percent high, `דלג −1`, streak and stack, slope with three gates, tilted paper word card), S1 to S4 (stamp card rows and one two-wheel window in a team frame; the window should now use the new `NumberWheels` with `wheels: 2`), E4 setup and review/pick/end screens, E5 forehead check. Not started.
+## Remaining
 
-**C. Games page**: the tile pictures to the boards (`ArtYaniv.dc.html`, `ArtAliasA.dc.html`, `T1-Tiles.dc.html`: flowers, lamp, vignette, rings, lattice, card frames, snow edge, icicles); status-word parity check against PARITY section 28.
+**A. Yaniv motion** (MOTION.md; Android `CardStage.kt`): bot cards flying from the opponents' fans, the deal (48 ms round the table, my cards turning up 55 ms apart), Assaf's ink spatter and lines, the `+30` flying to the measured sum, the paper dust on a throw, the 240 ms face-up show of a bot's take. The Yaniv E3 saved-game card (Android `SavedGame`, what the kept game stands at) is not on iPhone. Haptics not yet: my turn soft, slapdown window tick, Yaniv called rise, held-breath soft, I pass the limit slam, I win rise, refused entry double.
+**B. אליאס**: flow differences kept (3-2-1 count-in, a separate "who took the last word" screen, open and tie rounds pick on the word screen instead of `נכון` then pick); the family components use fixed Rubik sizes, so AX2 shots do not grow (as before). Not on a device: forehead tilt, the paper wheels' turning.
+**C.** nothing open beyond a device look.
 
 ## Checks
-- `iOS` run 48134321087 green on `8ef6e3a` (Linux logic tests incl. the new wheel, card margin and table geometry tests; simulator build). `ios.yml shots=games-review` run 48136755945 on `8ef6e3a`, looked at: `gr-yaniv-table-he-night` (deck left, pile right, dashed frame round the pile and the landing spot, drawn fronts, wheels `64 112 35 150` without leading zeros, leader framed), `gr-yaniv-reveal-he-night` (opaque panel and rows, Assaf stamp, caught row red, a hand above the call dimmed in name and sum only, `164` red in the last 50), `gr-games-he-night`, `gr-yaniv-end-en-day`.
-- Seen and fixed after that run (not re-shot): the pile card was greyed by a disabled button (now a tap), and the `+30` showed under the stamp in the still state (now only while it flies).
-- Seen, not fixed: the end screen (`YanivOverView`) is still a 92 percent night overlay, so the table shows faintly through it; Android's end is not in G-19's scope, so ask the manager whether it should be opaque too.
-
-## Manager answers (8.12.2026, after the report)
-- End screen: keep the translucent night overlay (Android's end is `Y.night` at .9 too, `YanivParts.kt:239`); no change.
-- Light status bar: stay inside the games folder: apply `.preferredColorScheme(.dark)` to the risen game only after the cloth rise has finished, and drop it at the start of the lowering, so the games page under the cloth never flashes dark; no `App/` change.
+- `iOS` run 48147909863 green on `e0fde1f` (Linux logic tests, gates, simulator build); first compile of all session 2 code.
+- `shots=games-review` run 48151458530 on `e0fde1f`, looked at: `gr-explain-clock-he-night`, `-setup-he`, `-ready-he-night`, `-words-he-day`, `-pick-he-night`, `-end-he-day`, `-forehead-he-night` (skip button collapsed: fixed after the run, 1:2 split, not re-shot), `-setup-forehead-he`, `-setup-he-ax2`, `gr-yaniv-setup-he`, `gr-yaniv-table-he-night` (cream `אני`, star), `gr-games-he-night` (tile pictures).

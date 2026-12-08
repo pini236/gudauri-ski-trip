@@ -33,18 +33,28 @@ struct YanivScoreStrip: View {
         let size = full ? CGFloat(bigSize()) : CGFloat(YanivWheels.stripNumeralSize(seats: m.game.n))
         let change = m.reveal?.gains[s]
         return VStack(spacing: 3) {
+            // the seat's name over its window: my own (seat 0) as a cream label, the others in cream; the shape at the start
             HStack(spacing: 4) {
-                SeatShape(seat: s).fill(out ? YanivStyle.grey : YanivStyle.seatColors[s % 6]).frame(width: 10, height: 10)
-                Text(m.name(s)).font(YanivStyle.rubik(full ? 13 : 11, 700)).foregroundStyle(out ? YanivStyle.grey : YanivStyle.cream)
-                    .lineLimit(1).truncationMode(.tail)
-                if leader && !out { Image(systemName: "star.fill").font(.system(size: 9)).foregroundStyle(YanivStyle.amber) }
+                SeatShape(seat: s).fill(out ? YanivStyle.grey : YanivStyle.seatColors[s % 6]).frame(width: full ? 15 : 10, height: full ? 15 : 10)
+                if s == 0 {
+                    Text(m.name(s)).font(YanivStyle.rubik(full ? 14 : (m.game.n >= 5 ? 11 : 12), 800)).foregroundStyle(YanivStyle.ink)
+                        .lineLimit(1).truncationMode(.tail).padding(.horizontal, 6).padding(.vertical, 1)
+                        .background(RoundedRectangle(cornerRadius: 6).fill(YanivStyle.cream))
+                } else {
+                    Text(m.name(s)).font(YanivStyle.rubik(full ? 14 : (m.game.n >= 5 ? 11 : 12), 700)).foregroundStyle(out ? YanivStyle.grey : YanivStyle.cream.opacity(0.92))
+                        .lineLimit(1).truncationMode(.tail)
+                }
             }
             .frame(maxWidth: .infinity)
-            // one wheel per digit, the window grows past 99 (approved stills, 8.12.2026); red in the last 50; no limit line
+            // one wheel per digit, the window grows past 99 (approved stills, 8.12.2026); red in the last 50; no limit line;
+            // the leader's eight-point star on the window's top end corner
             NumberWheels(value: v, wheels: max(YanivWheels.count(total), YanivWheels.count(Int(v.rounded(.up)))), numeral: size,
                          heights: full ? 1.4 : 1.12, lead: leader && !out,
                          danger: !out && YanivWheels.danger(total: total, limit: limit), grey: out,
                          red: m.reveal?.assaf == true && m.reveal?.caller == s && m.turning[s] != nil)
+                .overlay(alignment: .topTrailing) {
+                    if leader && !out { EightStar().fill(YanivStyle.amber).frame(width: full ? 20 : 15, height: full ? 20 : 15).offset(x: full ? 8 : 6, y: -7).accessibilityHidden(true) }
+                }
             if out {
                 Text(S.yanivUOut).font(YanivStyle.rubik(11, 700)).foregroundStyle(YanivStyle.grey)
             } else if full, m.stage == .reveal, let c = change, m.scoreDone || m.turning[s] != nil {
@@ -58,4 +68,19 @@ struct YanivScoreStrip: View {
     }
 
     private func bigSize() -> Int { m.game.n <= 2 ? 64 : (m.game.n <= 3 ? 52 : 44) }
+}
+
+/// The leader's eight-point star (Android `star`, inner radius .45).
+struct EightStar: Shape {
+    var inner: CGFloat = 0.45
+    func path(in r: CGRect) -> Path {
+        let c = CGPoint(x: r.midX, y: r.midY), R = min(r.width, r.height) / 2
+        var p = Path()
+        for i in 0 ..< 16 {
+            let rr = i % 2 == 0 ? R : R * inner, a = -Double.pi / 2 + Double(i) * Double.pi / 8
+            let pt = CGPoint(x: c.x + rr * CGFloat(cos(a)), y: c.y + rr * CGFloat(sin(a)))
+            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
+        }
+        p.closeSubpath(); return p
+    }
 }

@@ -21,4 +21,10 @@ enum GameHaptics {
     static func tick(_ scale: CGFloat = 0.5) { if FxPrefs.haptics { light.impactOccurred(intensity: min(1, max(0.05, scale))) } }
     static func click(_ scale: CGFloat = 0.8) { if FxPrefs.haptics { medium.impactOccurred(intensity: min(1, max(0.05, scale))) } }
     static func thud(_ scale: CGFloat = 1) { if FxPrefs.haptics { heavy.impactOccurred(intensity: min(1, max(0.05, scale))) } }
+    /// `double` (design/games-yaniv/HAPTICS.md): two firm taps 90 ms apart (my slapdown, an exact landing).
+    static func double() {
+        guard FxPrefs.haptics else { return }
+        medium.impactOccurred(intensity: 0.9)
+        Task { @MainActor in try? await Task.sleep(for: .milliseconds(90)); medium.impactOccurred(intensity: 0.9) }
+    }
 }

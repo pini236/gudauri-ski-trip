@@ -112,7 +112,7 @@ struct RootView: View {
             .environment(model)
             .environment(\.ski, ski)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
-            .preferredColorScheme(frame.dark ? .dark : .light)
+            .preferredColorScheme(frame.dark || GameChrome.shared.forceDark ? .dark : .light)
             // the app follows Dynamic Type up to AX2 (board IP5); the old screens draw their text at fixed sizes and
             // the new parts scale (GudiText); the screenshots can pin one (qa flag text=xxxl)
             .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .accessibility2))
