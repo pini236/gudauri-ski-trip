@@ -687,3 +687,16 @@ Gap owners are left open until builders are assigned. Server is not needed in st
 | Trip board (on the phone only) | — | gap | gap | not on the site |
 | `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | not planned (decision 102) | gap | gap | no names, cards or sums |
 | Rooms (real players on their own phones, Supabase realtime) | not planned (decision 102) | design boards only | design boards only | gated by the architect; not stage 1 |
+
+## 29. The explaining game (אליאס, decisions 98 to 104; builder branches `claude/explain-android`, `claude/explain-ios`)
+
+Fixtures: `tools/fixtures/explain-rules.json`, reference engine `tools/explain/`; word packs: `content/games/explain/packs.he.json`, copied by `tools/build-games-data.py` (match check). Hebrew only, apps only. The name is the key `game.explain.name` (today `נו כבר`: the store name `אליאס` and the real box picture are a no-go until a written legal check, architect condition 9); the tile is the vector drawing only.
+
+| Capability | Site | Android | iPhone | Note |
+|---|---|---|---|---|
+| Rules engine passing the shared fixtures (round totals, skip rules, stations, end and tie, boxes, snowball clock, seeded deck, text fit search) | not planned (decision 102) | branch `claude/explain-android` (`game/explain/ExplainRules.kt`, `ExplainRulesTest`; fixture test passes with a local Kotlin compile, the Gradle run is on CI), not merged | gap | the deck takes an injected generator (tests mulberry32, the app SecureRandom); app-private preferences, excluded from backup |
+| Snowball clock, stamp card with number wheels (the wheels only display the engine's score) | not planned | branch, not merged; not on a device | gap | box sizes from `boxes()`; wheel in `ExplainParts.kt` |
+| Forehead mode (the one screen drawn a quarter turn inside the portrait window, tilt by the gravity sensor, screen awake only in a round) | not planned | branch, not merged; not held on a phone | gap | no orientation setting changes; tap buttons stay for accessibility |
+| Word packs copied from the one source, never fetched | not planned | branch (`assets/games/explain/packs.he.json`, checked by `build-games-data.py --check --strict --only android`) | gap | a native read of the words is still open |
+| `game_start` and `game_end` for `explain` with `mode` (fields in `docs/GROWTH.md`) | not planned | branch | gap | no names, words or scores |
+| Games page tile and entry | not planned | gap (route `games/explain` exists; the games page session lists it, Hebrew only) | gap | the page is a later session |

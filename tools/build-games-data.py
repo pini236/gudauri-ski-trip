@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Copy the games' shared data files from content/games/ into both apps, and check the copies match (architect
 condition 3, docs/ARCHITECTURE.md, 8.12.2026). The source is the only file anyone edits; the app copies are build
-output (git-ignored, made at build time like build-ios-data.py's). Never fetched at run time.
+output (the Android copy is committed so `--check --strict` can prove it matches). Never fetched at run time.
 
   python3 tools/build-games-data.py            copy every source into every app that exists
   python3 tools/build-games-data.py --check    fail (exit 1) if a copy exists and differs from its source
   python3 tools/build-games-data.py --strict   with --check: a missing copy also fails (use after the apps wire it in)
+  python3 tools/build-games-data.py --only android   (or ios) work on one app's folder only (each platform builder commits its own copy)
 
 A source is sha256-matched byte for byte. The pack file must also pass the shape check below."""
 import hashlib, json, shutil, sys
@@ -37,11 +38,13 @@ def shape(src):
 
 def main(argv):
     check, strict = "--check" in argv, "--strict" in argv
+    only = argv[argv.index("--only") + 1] if "--only" in argv else None
+    targets = [t for t in TARGET_DIRS if not only or "/" + only + "/" in t]
     bad = 0
     for s in SOURCES:
         src = ROOT / s
         for e in shape(src): print("SHAPE", s, e); bad += 1
-        for t in TARGET_DIRS:
+        for t in targets:
             dst = ROOT / t / src.name
             if check:
                 if not dst.exists():
