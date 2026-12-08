@@ -156,11 +156,12 @@ fun ScoreStrip(
                     val isLead = i in lead
                     val ch = changes.getOrNull(i)
                     // a wheel per digit of what the window shows: grows past 99 on the way up, shrinks under 100 on the way down
-                    val showing by remember(i) { derivedStateOf { Wheels.count(ceil(bank.anims[i].value).toInt()) } }
+                    // keyed on the bank too: a new table brings a new bank with a different number of seats
+                    val showing by remember(i, bank) { derivedStateOf { Wheels.count(ceil(bank.anims.getOrNull(i)?.value ?: 0f).toInt()) } }
                     Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = a11y(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
                         SeatHead(i, names[i], family, i == 0, nameSp, 10.dp, Modifier.height(20.dp))
                         Box(Modifier.padding(top = 3.dp)) {
-                            WheelWindow({ bank.anims[i].value }, numeral, family, wheels = maxOf(showing, Wheels.count(totals[i])), lead = isLead, danger = !out[i] && totals[i] > limit - 50, out = out[i], red = counting == i && caught == i)
+                            WheelWindow({ bank.anims.getOrNull(i)?.value ?: totals[i].toFloat() }, numeral, family, wheels = maxOf(showing, Wheels.count(totals[i])), lead = isLead, danger = !out[i] && totals[i] > limit - 50, out = out[i], red = counting == i && caught == i)
                             if (isLead) LeadStar(15.dp, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-7).dp))
                         }
                         Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(14.dp), contentAlignment = Alignment.Center) {

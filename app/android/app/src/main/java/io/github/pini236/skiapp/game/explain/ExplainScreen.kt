@@ -100,6 +100,11 @@ import kotlin.math.ceil
 
 private enum class Phase { SETUP, READY, ROUND, REVIEW, PICK, END }
 
+/** A minus and its number as one left-to-right piece inside Hebrew: isolated (U+2066..2069) and joined (U+2060), so the line
+ *  breaker never puts the 1 on a line of its own (it did, on the emulator, 8.12.2026). */
+private fun joined(s: String) = "\u2066" + s.replace("−", "−\u2060") + "\u2069"
+private fun minus(n: Int) = joined("−$n")
+
 /** One word of the round on screen: `ok`, `skip`, or `last` (the word the time ran out on). */
 private data class Rec(val word: String, val res: String)
 
@@ -371,7 +376,7 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
             ArtAlias(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(18.dp)))
         } else {
         SegRow(stringResource(R.string.game_explain_rule), fam) {
-            Seg(listOf(stringResource(R.string.game_explain_rule_minus), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
+            Seg(listOf(joined(stringResource(R.string.game_explain_rule_minus)), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
                 rules.indexOf(s.rule).coerceAtLeast(0), fam) { onChange(s.copy(rule = rules[it])) }
         }
         val targets = listOf(15, 30, 45)
@@ -498,7 +503,7 @@ private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kin
                     CardStack(tally.cards, Modifier.size(34.dp, 40.dp))
                     if (tally.streak >= 2) Text(stringResource(R.string.game_explain_streak, tally.streak.toString()), style = body(15, true).copy(fontWeight = FontWeight.ExtraBold), color = tc, maxLines = 1)
                     Spacer(Modifier.weight(1f))
-                    val skipLabel = stringResource(R.string.game_explain_skip) + if (tally.nextSkip > 0) " −${tally.nextSkip}" else ""
+                    val skipLabel = stringResource(R.string.game_explain_skip) + if (tally.nextSkip > 0) " " + minus(tally.nextSkip) else ""
                     Text(skipLabel, Modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp))
                         .clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 16.dp, vertical = 12.dp), style = body(15, true), color = Y.cream)
                 }
@@ -573,8 +578,8 @@ private fun ReviewScreen(recs: List<Rec>, team: Int, teams: Int, lastBy: Int?, r
                 Column(Modifier.fillMaxWidth().paperRule(i == 0).clickable(enabled = !last) { onToggle(i) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(rec.word, Modifier.weight(1f), style = body(18, true), color = INK)
-                        val mark = when { last -> "★"; rec.res == "ok" -> "✓"; costs[i] > 0 -> "−${costs[i]}"; else -> "·" }
-                        Text(mark, style = heading(26), color = if (rec.res == "ok") TEAM_INK[2] else if (last) TEAM_INK[3] else INK_MUTED)
+                        val mark = when { last -> "★"; rec.res == "ok" -> "✓"; costs[i] > 0 -> minus(costs[i]); else -> "·" }
+                        Text(mark, maxLines = 1, softWrap = false, style = heading(26), color = if (rec.res == "ok") TEAM_INK[2] else if (last) TEAM_INK[3] else INK_MUTED)
                     }
                     if (last) {
                         Text(stringResource(R.string.game_explain_review_last), style = body(14), color = INK_MUTED)
