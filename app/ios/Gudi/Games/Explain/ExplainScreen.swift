@@ -289,9 +289,11 @@ struct ExplainScreen: View {
                 if open {
                     pickRow
                 } else if m.forehead {
+                    // skip one part, correct two (Android weights 1 and 2)
+                    let third = (g.size.width - 32 - 10) / 3
                     HStack(spacing: 10) {
-                        BlockButton(title: S.gameExplainSkip, fill: ExplainInk.muted, onFace: ExplainInk.paper) { m.mark(.skip) }.frame(maxWidth: .infinity)
-                        BlockButton(title: S.gameExplainCorrect, fill: tc, onFace: ExplainInk.ink) { m.mark(.ok) }.frame(maxWidth: .infinity).layoutPriority(1)
+                        BlockButton(title: S.gameExplainSkip, fill: ExplainInk.muted, onFace: ExplainInk.paper) { m.mark(.skip) }.frame(width: third)
+                        BlockButton(title: S.gameExplainCorrect, fill: tc, onFace: ExplainInk.ink) { m.mark(.ok) }.frame(width: third * 2)
                     }
                 } else {
                     HStack(spacing: 10) {
