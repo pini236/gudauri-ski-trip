@@ -37,3 +37,7 @@ No Swift compiler in the cloud: the `iOS` workflow run on the branch is the firs
 - `iOS` run 48134321087 green on `8ef6e3a` (Linux logic tests incl. the new wheel, card margin and table geometry tests; simulator build). `ios.yml shots=games-review` run 48136755945 on `8ef6e3a`, looked at: `gr-yaniv-table-he-night` (deck left, pile right, dashed frame round the pile and the landing spot, drawn fronts, wheels `64 112 35 150` without leading zeros, leader framed), `gr-yaniv-reveal-he-night` (opaque panel and rows, Assaf stamp, caught row red, a hand above the call dimmed in name and sum only, `164` red in the last 50), `gr-games-he-night`, `gr-yaniv-end-en-day`.
 - Seen and fixed after that run (not re-shot): the pile card was greyed by a disabled button (now a tap), and the `+30` showed under the stamp in the still state (now only while it flies).
 - Seen, not fixed: the end screen (`YanivOverView`) is still a 92 percent night overlay, so the table shows faintly through it; Android's end is not in G-19's scope, so ask the manager whether it should be opaque too.
+
+## Manager answers (8.12.2026, after the report)
+- End screen: keep the translucent night overlay (Android's end is `Y.night` at .9 too, `YanivParts.kt:239`); no change.
+- Light status bar: stay inside the games folder: apply `.preferredColorScheme(.dark)` to the risen game only after the cloth rise has finished, and drop it at the start of the lowering, so the games page under the cloth never flashes dark; no `App/` change.
