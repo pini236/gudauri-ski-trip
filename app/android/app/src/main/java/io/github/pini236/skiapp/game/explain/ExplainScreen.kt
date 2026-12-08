@@ -45,6 +45,7 @@ import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
@@ -74,7 +75,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import io.github.pini236.skiapp.games.yaniv.ui.BtnC
 import io.github.pini236.skiapp.games.yaniv.ui.Ctl
+import io.github.pini236.skiapp.games.yaniv.ui.Lb
+import io.github.pini236.skiapp.games.yaniv.ui.Seg
 import io.github.pini236.skiapp.games.yaniv.ui.GIcon
 import io.github.pini236.skiapp.games.yaniv.ui.GK
 import io.github.pini236.skiapp.games.yaniv.ui.Y
@@ -325,27 +329,34 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
             Button(stringResource(R.string.game_explain_new_game), GK.veil, Y.cream, Modifier.fillMaxWidth(), onNew)
             Button(stringResource(R.string.app_games_continue), Y.cream, INK, Modifier.fillMaxWidth(), onContinue)
         } else {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Chip(stringResource(R.string.game_explain_mode_pass), !s.forehead, { onChange(s.copy(forehead = false)) }, Modifier.weight(1f))
-            Chip(stringResource(R.string.game_explain_mode_forehead), s.forehead, { onChange(s.copy(forehead = true)) }, Modifier.weight(1f))
-        }
-        SetupRow(stringResource(R.string.game_explain_teams)) { (2..4).forEach { n -> Chip("$n", s.teams == n, { onChange(s.copy(teams = n)) }) } }
-        SetupRow(stringResource(R.string.game_explain_target)) { listOf(15, 30, 45).forEach { n -> Chip("$n", s.target == n, { onChange(s.copy(target = n)) }) } }
-        SetupRow(stringResource(R.string.game_explain_seconds)) { listOf(30, 45, 60, 90).forEach { n -> Chip("$n", s.seconds == n, { onChange(s.copy(seconds = n)) }) } }
-        SetupRow(stringResource(R.string.game_explain_rule)) {
-            Chip(stringResource(R.string.game_explain_rule_minus), s.rule == ExplainRules.SkipRule.MINUS, { onChange(s.copy(rule = ExplainRules.SkipRule.MINUS)) })
-            Chip(stringResource(R.string.game_explain_rule_free), s.rule == ExplainRules.SkipRule.FREE, { onChange(s.copy(rule = ExplainRules.SkipRule.FREE)) })
-            Chip(stringResource(R.string.game_explain_rule_three), s.rule == ExplainRules.SkipRule.THREE, { onChange(s.copy(rule = ExplainRules.SkipRule.THREE)) })
-        }
-        SetupRow(stringResource(R.string.game_explain_packs)) {
-            packs.filter { it.id != "verbs" && it.id != "hard" }.forEach { p ->
-                val on = p.id in s.packs
-                // at least one pack stays on
-                Chip(p.name, on, { val next = if (on) s.packs - p.id else s.packs + p.id; if (next.isNotEmpty()) onChange(s.copy(packs = next)) })
+        // board E4: the mode, teams, packs, the clock, skipping, the way to the summit, then the one cream button
+        val fam = rememberYFonts().body
+        Seg(listOf(stringResource(R.string.game_explain_mode_pass), stringResource(R.string.game_explain_mode_forehead)), if (s.forehead) 1 else 0, fam) { onChange(s.copy(forehead = it == 1)) }
+        SegRow(stringResource(R.string.game_explain_teams), fam) { Seg((2..4).map { "$it" }, s.teams - 2, fam, fontSize = 17.sp) { onChange(s.copy(teams = it + 2)) } }
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Lb(stringResource(R.string.game_explain_packs), fam)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                packs.filter { it.id != "verbs" && it.id != "hard" }.forEach { p ->
+                    val on = p.id in s.packs
+                    // at least one pack stays on
+                    Chip(p.name, on, { val next = if (on) s.packs - p.id else s.packs + p.id; if (next.isNotEmpty()) onChange(s.copy(packs = next)) })
+                }
             }
         }
+        val secs = listOf(30, 45, 60, 90)
+        SegRow(stringResource(R.string.game_explain_seconds), fam) { Seg(secs.map { "$it" }, secs.indexOf(s.seconds).coerceAtLeast(0), fam, fontSize = 17.sp) { onChange(s.copy(seconds = secs[it])) } }
+        val rules = listOf(ExplainRules.SkipRule.MINUS, ExplainRules.SkipRule.THREE, ExplainRules.SkipRule.FREE)
+        SegRow(stringResource(R.string.game_explain_rule), fam) {
+            Seg(listOf(stringResource(R.string.game_explain_rule_minus), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
+                rules.indexOf(s.rule).coerceAtLeast(0), fam) { onChange(s.copy(rule = rules[it])) }
+        }
+        val targets = listOf(15, 30, 45)
+        val lens = listOf(stringResource(R.string.game_explain_len_short), stringResource(R.string.game_explain_len_normal), stringResource(R.string.game_explain_len_long))
+        SegRow(stringResource(R.string.game_explain_target), fam) {
+            Seg(targets.mapIndexed { i, n -> "${lens[i]} · $n" }, targets.indexOf(s.target).coerceAtLeast(0), fam, fontSize = 15.sp) { onChange(s.copy(target = targets[it])) }
+        }
         Spacer(Modifier.height(6.dp))
-        Button(stringResource(R.string.game_explain_start), Y.cream, INK, Modifier.fillMaxWidth(), onStart)
+        BtnC(stringResource(R.string.game_explain_start), fam, Modifier.fillMaxWidth(), onStart)
         }
     }
 }
@@ -374,13 +385,10 @@ private fun SavedCard(g: ExplainRules.Game, s: ExplainSettings) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** `lb` over one `seg` (board E4). */
 @Composable
-private fun SetupRow(title: String, content: @Composable () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = body(14, true), color = PAPER.copy(alpha = .75f))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-    }
+private fun SegRow(title: String, family: FontFamily, content: @Composable () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { Lb(title, family); content() }
 }
 
 @Composable
