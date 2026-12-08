@@ -302,8 +302,11 @@ private struct YanivPlayView: View {
             .position(x: deckX, y: pileY)
             ForEach(Array(prev.enumerated()), id: \.element) { i, c in
                 let sp = spots.prev[i]
-                Button { m.takeTable(c) } label: { YanivCard(code: c, width: G.cardW * sp.s, glow: take.contains(c)) }
-                    .buttonStyle(.plain).disabled(!take.contains(c))
+                // a tap, not a disabled button: a disabled button greys the face (seen on the first shots)
+                YanivCard(code: c, width: G.cardW * sp.s, glow: take.contains(c))
+                    .contentShape(Rectangle())
+                    .onTapGesture { if take.contains(c) { m.takeTable(c) } }
+                    .accessibilityAddTraits(take.contains(c) ? .isButton : [])
                     .matchedGeometryEffect(id: c, in: ns)
                     .rotationEffect(.degrees(sp.r))
                     .position(x: sp.x, y: sp.y - (take.contains(c) ? 5 : 0))
@@ -432,6 +435,7 @@ private struct YanivRevealView: View {
     @State private var shake = 0.0
     @State private var swingStart: Date?
     @State private var flown = false
+    @State private var flying = false
 
     var body: some View {
         let lang = Strings.shared.lang
@@ -473,6 +477,7 @@ private struct YanivRevealView: View {
             swingStart = .now
             shake = 1
             withAnimation(.linear(duration: 0.34)) { shake = 0 }
+            flying = true
             withAnimation(.easeOut(duration: 0.44).delay(0.52)) { flown = true }
         }
     }
@@ -512,7 +517,7 @@ private struct YanivRevealView: View {
                         .background(RoundedRectangle(cornerRadius: 12).fill(YanivStyle.red)).rotationEffect(.degrees(5))
                         .overlay(alignment: .bottom) {
                             // the red +30 leaves the stamp for the caller's sum
-                            if let pen = penalty(r), pen > 0, !calm {
+                            if let pen = penalty(r), pen > 0, flying, !calm {
                                 Text("+\(pen)").font(YanivStyle.rubik(22, 900)).foregroundStyle(YanivStyle.red)
                                     .offset(y: flown ? 150 : 20).opacity(flown ? 0 : 1)
                             }

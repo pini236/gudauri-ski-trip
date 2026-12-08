@@ -33,5 +33,7 @@ No Swift compiler in the cloud: the `iOS` workflow run on the branch is the firs
 
 **C. Games page**: the tile pictures to the boards (`ArtYaniv.dc.html`, `ArtAliasA.dc.html`, `T1-Tiles.dc.html`: flowers, lamp, vignette, rings, lattice, card frames, snow edge, icicles); status-word parity check against PARITY section 28.
 
-## Checks still to do
-- `ios.yml shots=games-review` on the branch head, then look at: `game:yaniv_table`, `yaniv_wheels`, `yaniv_reveal`, `yaniv_end`, the games page. The table shot should show the frame round the pile (one card selected), the reveal shot no table card through the rows.
+## Checks
+- `iOS` run 48134321087 green on `8ef6e3a` (Linux logic tests incl. the new wheel, card margin and table geometry tests; simulator build). `ios.yml shots=games-review` run 48136755945 on `8ef6e3a`, looked at: `gr-yaniv-table-he-night` (deck left, pile right, dashed frame round the pile and the landing spot, drawn fronts, wheels `64 112 35 150` without leading zeros, leader framed), `gr-yaniv-reveal-he-night` (opaque panel and rows, Assaf stamp, caught row red, a hand above the call dimmed in name and sum only, `164` red in the last 50), `gr-games-he-night`, `gr-yaniv-end-en-day`.
+- Seen and fixed after that run (not re-shot): the pile card was greyed by a disabled button (now a tap), and the `+30` showed under the stamp in the still state (now only while it flies).
+- Seen, not fixed: the end screen (`YanivOverView`) is still a 92 percent night overlay, so the table shows faintly through it; Android's end is not in G-19's scope, so ask the manager whether it should be opaque too.
