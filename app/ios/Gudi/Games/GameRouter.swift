@@ -1,4 +1,5 @@
 import SwiftUI
+import GudiDomain
 
 /// One game, by its id as on Android and the site (descent, school, fresh, merge, snowball). The games are full screen
 /// with their own way back; each opens here.
