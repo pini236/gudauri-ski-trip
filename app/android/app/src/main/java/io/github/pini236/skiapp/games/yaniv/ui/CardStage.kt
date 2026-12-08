@@ -328,9 +328,12 @@ internal fun BoxScope.TableMarks(deck: Rect?, count: Int, showCount: Boolean, fr
             val k = if (calm) .5f else pulse
             val rad = CornerRadius((TableGeo.CARD_W * TableGeo.CUR_S * TableGeo.RADIUS + TableGeo.FRAME_PAD).dp.toPx())
             drawRoundRect(Y.cream.copy(alpha = (.05f + .07f * k) * on), cornerRadius = rad)
-            val sw = 2.dp.toPx()
-            drawRoundRect(Y.cream.copy(alpha = .9f * on), topLeft = Offset(sw / 2f, sw / 2f), size = Size(size.width - sw, size.height - sw), cornerRadius = rad,
-                style = Stroke(sw, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))))
+            // cream dashes on a thin ink edge, so the frame reads on the cloth and where it crosses the cards already on the pile
+            val sw = 2.dp.toPx(); val edge = 4f.dp.toPx()
+            val dash = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))
+            val tl = Offset(edge / 2f, edge / 2f); val sz = Size(size.width - edge, size.height - edge)
+            drawRoundRect(Y.ink.copy(alpha = .5f * on), topLeft = tl, size = sz, cornerRadius = rad, style = Stroke(edge, pathEffect = dash))
+            drawRoundRect(Y.cream.copy(alpha = .95f * on), topLeft = tl, size = sz, cornerRadius = rad, style = Stroke(sw, pathEffect = dash))
         }
     }
     if (deck != null) {
