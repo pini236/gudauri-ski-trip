@@ -172,9 +172,11 @@ private struct Status: View {
     let k: GudiColors
     var body: some View {
         if mid {
+            // the day amber is #8A5600 for contrast on the paper tile (design review 2, P1; Android LiveGames), #B8741A at night
+            let amber = Color(rgb: k.t.ink == RedesignTokens.night.ink ? 0xB8741A : 0x8A5600)
             HStack(spacing: 5) {
-                Circle().fill(Color(rgb: 0xB7791F)).frame(width: 7, height: 7)
-                GudiText(GamesInfo.status(game), 12, 700).foregroundStyle(Color(rgb: 0xB7791F)).lineLimit(2)
+                Circle().fill(amber).frame(width: 7, height: 7)
+                GudiText(GamesInfo.status(game), 12, 700).foregroundStyle(amber).lineLimit(2)
             }
         } else {
             GudiText(GamesInfo.status(game), 12, 400)
