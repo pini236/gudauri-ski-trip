@@ -28641,10 +28641,10 @@
    ]
   },
   "game.explain.team_0": {
-   "he": "קבוצה אדומה",
-   "en": "Red team",
-   "ru": "Red team",
-   "ka": "Red team",
+   "he": "כתומים",
+   "en": "Orange",
+   "ru": "Orange",
+   "ka": "Orange",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
    "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
@@ -28653,10 +28653,10 @@
    ]
   },
   "game.explain.team_1": {
-   "he": "קבוצה כחולה",
-   "en": "Blue team",
-   "ru": "Blue team",
-   "ka": "Blue team",
+   "he": "כחולים",
+   "en": "Blue",
+   "ru": "Blue",
+   "ka": "Blue",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
    "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
@@ -28665,10 +28665,10 @@
    ]
   },
   "game.explain.team_2": {
-   "he": "קבוצה ירוקה",
-   "en": "Green team",
-   "ru": "Green team",
-   "ka": "Green team",
+   "he": "ירוקים",
+   "en": "Green",
+   "ru": "Green",
+   "ka": "Green",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
    "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
@@ -28677,10 +28677,10 @@
    ]
   },
   "game.explain.team_3": {
-   "he": "קבוצה כתומה",
-   "en": "Orange team",
-   "ru": "Orange team",
-   "ka": "Orange team",
+   "he": "סגולים",
+   "en": "Violet",
+   "ru": "Violet",
+   "ka": "Violet",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
    "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
@@ -29909,6 +29909,18 @@
     "ka"
    ],
    "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone; board N1 set 4 (with yaniv.set_ski)"
+  },
+  "game.explain.seconds_a11y": {
+   "he": "נשארו {n} שניות",
+   "en": "{n} seconds left",
+   "ru": "{n} seconds left",
+   "ka": "{n} seconds left",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "screen reader only: the round clock (the snowball shows it on screen); Hebrew-only game: ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

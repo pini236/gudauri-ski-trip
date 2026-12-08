@@ -657,6 +657,7 @@ class MainActivity : ComponentActivity() {
             "win" -> io.github.pini236.skiapp.game.SnowballQa.win?.invoke()
         } }
         i.getStringExtra("qa.yaniv")?.let { io.github.pini236.skiapp.games.yaniv.ui.YanivQa.ask = it; Qa.log("yaniv $it") }
+        i.getStringExtra("qa.explain")?.let { io.github.pini236.skiapp.game.explain.ExplainQa.ask = it; Qa.log("explain $it") }
         i.getStringExtra("qa.tab")?.let { t -> when (t) {
             "map" -> nav.switchTo(Route.Map(nav.find<Route.Map>()?.run)); "games" -> nav.switchTo(Route.Games); "merge", "fresh", "school", "snowball", "descent", "yaniv", "explain" -> { nav.switchTo(Route.Games); nav.push(Route.Game(t)) }; "trip" -> nav.switchTo(Route.Trip)
             "home" -> nav.toStart()

@@ -57,6 +57,30 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import io.github.pini236.skiapp.games.yaniv.ui.Ctl
+import io.github.pini236.skiapp.games.yaniv.ui.GIcon
+import io.github.pini236.skiapp.games.yaniv.ui.GK
+import io.github.pini236.skiapp.games.yaniv.ui.Y
+import io.github.pini236.skiapp.games.yaniv.ui.StampTitle
+import io.github.pini236.skiapp.games.yaniv.ui.rememberYFonts
+import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.fx.Synth
@@ -122,6 +146,7 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
     var paused by remember { mutableStateOf(false) }
     var lastBy by remember { mutableStateOf<Int?>(null) }
     val tilt = remember { ExplainTilt() }
+    var frozen by remember { mutableStateOf(false) }        // the emulator's fixed forehead round: no clock, no sound
 
     fun send(name: String, extra: Map<String, Any>) {
         val g = game ?: return
@@ -192,9 +217,18 @@ fun ExplainScreen(haptics: Haptics, onBack: () -> Unit) {
         if (g.over) { store.clearGame(); store.record = store.record.gameFinished(); leaveEvent("finished"); phase = Phase.END } else { store.saveGame(g, settings); phase = Phase.READY }
     }
 
+    // the emulator's fixed forehead round (debug builds only, qa.explain forehead): two teams, the orange team's turn, a fixed word,
+    // the ball two fifths down; never saved, never measured, the clock stopped
+    LaunchedEffect(ExplainQa.ask) {
+        if (ExplainQa.ask != "forehead") return@LaunchedEffect
+        ExplainQa.ask = null
+        settings = settings.copy(forehead = true, teams = 2)
+        game = ExplainRules.Game(2, settings.target); kind = ExplainRules.Kind.NORMAL; team = 0; seconds = 60
+        recs.clear(); paused = false; frozen = true; started = true; elapsed = 24f; current = "כדור שלג"; phase = Phase.ROUND
+    }
     // the clock: runs only in a round that has begun and is not paused; a frame redraws the canvas, the second recomposes
     LaunchedEffect(phase, started, paused) {
-        if (phase != Phase.ROUND || !started || paused) return@LaunchedEffect
+        if (phase != Phase.ROUND || !started || paused || frozen) return@LaunchedEffect
         var last = androidx.compose.runtime.withFrameNanos { it }
         var lastWhole = ceil(seconds - elapsed).toInt()
         while (true) {
@@ -283,15 +317,14 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
                         onStart: () -> Unit, onContinue: () -> Unit, onNew: () -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().graphicsLayer { val e = enter(); alpha = e; translationY = (1f - e) * 14.dp.toPx() }
         .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        BackLink(stringResource(R.string.game_explain_back), onBack, PAPER)
-        Text(stringResource(R.string.game_explain_name), style = heading(48), color = PAPER)
+        Row(Modifier.fillMaxWidth()) { Ctl(GIcon.BACK, stringResource(R.string.game_explain_back)) { onBack() } }
+        Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) { StampTitle(stringResource(R.string.game_explain_name), rememberYFonts(), textSize = 56.sp) }
         if (saved != null) {
             SavedCard(saved.first, saved.second)
             Spacer(Modifier.height(6.dp))
-            Button(stringResource(R.string.game_explain_new_game), Color.Transparent, PAPER, Modifier.fillMaxWidth().border(1.5.dp, PAPER.copy(alpha = .45f)), onNew)
-            Button(stringResource(R.string.app_games_continue), PAPER, INK, Modifier.fillMaxWidth(), onContinue)
+            Button(stringResource(R.string.game_explain_new_game), GK.veil, Y.cream, Modifier.fillMaxWidth(), onNew)
+            Button(stringResource(R.string.app_games_continue), Y.cream, INK, Modifier.fillMaxWidth(), onContinue)
         } else {
-        Text(stringResource(R.string.game_explain_tag), style = body(16), color = PAPER.copy(alpha = .8f))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Chip(stringResource(R.string.game_explain_mode_pass), !s.forehead, { onChange(s.copy(forehead = false)) }, Modifier.weight(1f))
             Chip(stringResource(R.string.game_explain_mode_forehead), s.forehead, { onChange(s.copy(forehead = true)) }, Modifier.weight(1f))
@@ -312,7 +345,7 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
             }
         }
         Spacer(Modifier.height(6.dp))
-        Button(stringResource(R.string.game_explain_start), TEAM_COLORS[0], PAPER, Modifier.fillMaxWidth(), onStart)
+        Button(stringResource(R.string.game_explain_start), Y.cream, INK, Modifier.fillMaxWidth(), onStart)
         }
     }
 }
@@ -355,7 +388,7 @@ private fun ReadyScreen(g: ExplainRules.Game, rev: Int, s: ExplainSettings, stil
     val context = LocalContext.current
     val next = g.next()
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BackLink(stringResource(R.string.game_explain_back), onBack, PAPER)
+        Row(Modifier.fillMaxWidth()) { Ctl(GIcon.BACK, stringResource(R.string.game_explain_back)) { onBack() } }
         g.teams.forEach { t ->
             val name = teamName(context, t.id)
             StampCard(t.id, name, t.score, g.target, next != null && next.team == t.id && next.kind != ExplainRules.Kind.TIE, still, stringResource(R.string.game_explain_cd_wheel, name, t.score))
@@ -375,7 +408,7 @@ private fun ReadyScreen(g: ExplainRules.Game, rev: Int, s: ExplainSettings, stil
                     }
                 }
             }
-            Button(stringResource(R.string.game_explain_go), TEAM_COLORS[0], PAPER, Modifier.fillMaxWidth(), onGo)
+            Button(stringResource(R.string.game_explain_go), Y.cream, INK, Modifier.fillMaxWidth(), onGo)
             if (s.forehead) Chip(stringResource(R.string.game_explain_flip), flip, onFlip)
         }
     }
@@ -384,35 +417,79 @@ private fun ReadyScreen(g: ExplainRules.Game, rev: Int, s: ExplainSettings, stil
 @Composable
 private fun RoundScreen(forehead: Boolean, flip: Boolean, kind: ExplainRules.Kind, team: Int, word: String, seconds: Int, elapsed: () -> Float, started: Boolean, paused: Boolean,
                         onOk: () -> Unit, onSkip: () -> Unit, onPause: () -> Unit, onQuit: () -> Unit) {
+    val context = LocalContext.current
+    // the seconds stay for the screen reader only: on screen the ball's place on the slope is the clock (K1)
     val left by remember(seconds) { derivedStateOf { secondsLabel(seconds - elapsed()) } }
     val open = kind == ExplainRules.Kind.OPEN || kind == ExplainRules.Kind.TIE
+    val tc = if (kind == ExplainRules.Kind.TIE) Y.cream else TEAM_COLORS[team % 4]
+    val clockA11y = stringResource(R.string.game_explain_seconds_a11y, left)
     val content: @Composable (Modifier) -> Unit = { m ->
-        Column(m.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (kind != ExplainRules.Kind.TIE) TeamMark(team)
-                Spacer(Modifier.padding(4.dp))
-                Text(if (started) "$left" else stringResource(R.string.game_explain_level_phone), style = heading(if (forehead) 44 else 38), color = PAPER, modifier = Modifier.weight(1f))
-                Chip(stringResource(if (paused) R.string.game_explain_resume else R.string.game_explain_pause), paused, onPause)
-            }
-            SnowClock(seconds, elapsed)
-            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).background(PAPER).border(2.dp, PAPER_EDGE)) {
-                if (started && !paused) {
-                    FitText(word, maxWidth.value - 39f, maxHeight.value - 52f, if (forehead) 40 else 22, if (forehead) 150 else 84, INK, Modifier.align(Alignment.Center).padding(20.dp))
-                } else if (paused) {
-                    Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Button(stringResource(R.string.game_explain_resume), TEAM_COLORS[2], PAPER, onClick = onPause)
-                        Button(stringResource(R.string.game_explain_quit), INK, PAPER, onClick = onQuit)
+        BoxWithConstraints(m) {
+            val h = maxHeight
+            Column(Modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                // the top row: pause at the start, the team's chip beside it
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Ctl(GIcon.PAUSE, stringResource(if (paused) R.string.game_explain_resume else R.string.game_explain_pause)) { onPause() }
+                    if (kind != ExplainRules.Kind.TIE) Row(Modifier.clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        TeamMark(team, Modifier.size(16.dp))
+                        Text(teamName(context, team), style = body(15, true).copy(fontWeight = FontWeight.ExtraBold), color = Y.cream, maxLines = 1)
                     }
                 }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!open) Button(stringResource(R.string.game_explain_skip), INK_MUTED, PAPER, Modifier.weight(1f), onSkip)
-                Button(stringResource(R.string.game_explain_correct), TEAM_COLORS[2], PAPER, Modifier.weight(1f), onOk)
+                SnowClock(seconds, elapsed, Modifier.semantics { contentDescription = clockA11y })
+                // the word on a tilted paper card: inner hairline, soft lower edge
+                BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(horizontal = 4.dp, vertical = 6.dp).rotate(-1.5f)
+                    .drawBehind { drawRoundRect(Y.night.copy(alpha = .4f), Offset(0f, 6.dp.toPx()), size, CornerRadius(14.dp.toPx())) }
+                    .clip(RoundedCornerShape(14.dp)).background(PAPER)
+                    .drawBehind { val i = 6.dp.toPx(); drawRoundRect(INK.copy(alpha = .16f), Offset(i, i), Size(size.width - 2 * i, size.height - 2 * i), CornerRadius(9.dp.toPx()), style = Stroke(1.dp.toPx())) }) {
+                    if (started && !paused) {
+                        FitText(word, maxWidth.value - 44f, maxHeight.value - 44f, if (forehead) 40 else 22, if (forehead) 150 else 84, INK, Modifier.align(Alignment.Center).padding(22.dp))
+                    } else if (paused) {
+                        Column(Modifier.align(Alignment.Center), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Button(stringResource(R.string.game_explain_resume), tc, INK, onClick = onPause)
+                            Button(stringResource(R.string.game_explain_quit), INK, PAPER, onClick = onQuit)
+                        }
+                    } else {
+                        Text(stringResource(R.string.game_explain_level_phone), Modifier.align(Alignment.Center).padding(20.dp), style = heading(28), color = INK, textAlign = TextAlign.Center)
+                    }
+                }
+                // skip: a small dark control at the end side; correct: one huge block in the team's colour (K2)
+                if (!open && !forehead) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    Text(stringResource(R.string.game_explain_skip), Modifier.heightIn(min = 46.dp).clip(RoundedCornerShape(12.dp)).background(GK.veil).border(1.dp, GK.hair, RoundedCornerShape(12.dp))
+                        .clickable(role = Role.Button, onClick = onSkip).padding(horizontal = 16.dp, vertical = 12.dp), style = body(15, true), color = Y.cream)
+                }
+                if (forehead && !open) Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(stringResource(R.string.game_explain_skip), INK_MUTED, PAPER, Modifier.weight(1f), onSkip)
+                    Button(stringResource(R.string.game_explain_correct), tc, INK, Modifier.weight(2f), onOk)
+                }
+                if (!forehead) OkBlock(stringResource(R.string.game_explain_correct), tc, (h * .27f).coerceIn(150.dp, 236.dp), onOk)
+                else if (open) Button(stringResource(R.string.game_explain_correct), tc, INK, Modifier.fillMaxWidth(), onOk)
             }
         }
     }
     if (forehead) Box(Modifier.fillMaxSize().quarterTurn(flip)) { content(Modifier.fillMaxSize()) }
     else content(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding())
+}
+
+/** `נכון`: one block in the team's colour, a hairline inner frame, a check and the word in Suez One; its 6 dp edge closes when pressed. */
+@Composable
+private fun OkBlock(text: String, color: Color, height: Dp, onOk: () -> Unit) {
+    val src = remember { MutableInteractionSource() }
+    val down by src.collectIsPressedAsState()
+    val shape = RoundedCornerShape(22.dp)
+    Box(Modifier.fillMaxWidth().height(height).padding(bottom = 6.dp).offset(y = if (down) 6.dp else 0.dp)
+        .drawBehind { if (!down) drawRoundRect(Y.night.copy(alpha = .5f), Offset(0f, 6.dp.toPx()), size, CornerRadius(22.dp.toPx())) }
+        .clip(shape).background(color)
+        .drawBehind { val i = 8.dp.toPx(); drawRoundRect(INK.copy(alpha = .3f), Offset(i, i), Size(size.width - 2 * i, size.height - 2 * i), CornerRadius(15.dp.toPx()), style = Stroke(1.dp.toPx())) }
+        .clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onOk), contentAlignment = Alignment.Center) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            Canvas(Modifier.size(40.dp)) {
+                val w = size.width
+                drawPath(Path().apply { moveTo(w * .12f, w * .54f); lineTo(w * .4f, w * .8f); lineTo(w * .9f, w * .2f) }, INK, style = Stroke(w * .14f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            Text(text, style = shout(46), color = INK)
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -432,7 +509,7 @@ private fun ReviewScreen(recs: List<Rec>, team: Int, teams: Int, lastBy: Int?, r
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(rec.word, Modifier.weight(1f), style = body(18, true), color = INK)
                         val mark = when { last -> "★"; rec.res == "ok" -> "✓"; costs[i] > 0 -> "−${costs[i]}"; else -> "·" }
-                        Text(mark, style = heading(26), color = if (rec.res == "ok") TEAM_COLORS[2] else if (last) TEAM_COLORS[3] else TEAM_COLORS[0])
+                        Text(mark, style = heading(26), color = if (rec.res == "ok") TEAM_INK[2] else if (last) TEAM_INK[3] else INK_MUTED)
                     }
                     if (last) {
                         Text(stringResource(R.string.game_explain_review_last), style = body(14), color = INK_MUTED)
@@ -445,7 +522,7 @@ private fun ReviewScreen(recs: List<Rec>, team: Int, teams: Int, lastBy: Int?, r
             }
         }
         Text(stringResource(R.string.game_explain_review_total, total), style = heading(30), color = PAPER)
-        Button(stringResource(R.string.game_explain_confirm), TEAM_COLORS[2], PAPER, Modifier.fillMaxWidth(), onConfirm)
+        Button(stringResource(R.string.game_explain_confirm), TEAM_COLORS[2], INK, Modifier.fillMaxWidth(), onConfirm)
     }
 }
 
@@ -477,7 +554,10 @@ private fun EndScreen(g: ExplainRules.Game, rev: Int, still: Boolean, onAgain: (
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.game_explain_end_won, teamName(context, g.winner ?: 0)), style = heading(44), color = PAPER)
         g.teams.forEach { t -> StampCard(t.id, teamName(context, t.id), t.score, g.target, t.id == g.winner, still, stringResource(R.string.game_explain_cd_wheel, teamName(context, t.id), t.score)) }
-        Button(stringResource(R.string.game_explain_new_game), TEAM_COLORS[0], PAPER, Modifier.fillMaxWidth(), onAgain)
+        Button(stringResource(R.string.game_explain_new_game), Y.cream, INK, Modifier.fillMaxWidth(), onAgain)
         Button(stringResource(R.string.game_explain_back), INK, PAPER, Modifier.fillMaxWidth(), onBack)
     }
 }
+
+/** Test hook (debug builds only, the emulator's `qa.explain` extra): `forehead` opens a fixed forehead round. */
+object ExplainQa { var ask by mutableStateOf<String?>(null) }
