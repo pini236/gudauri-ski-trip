@@ -32,7 +32,7 @@ The UI is Hebrew, RTL, phone first. (The Hebrew original of this file is `docs/a
     - A log line is at most three lines. Detail stays in the commit, the handoff, or the area's own doc.
     - At the end of every week the manager session moves the log older than the last week to the archive.
     - Report to the manager session only at the end of a task or when stuck, not on every step.
-    - Model: Sonnet by default; Opus or Fable only when Pini decides.
+    - Model: Sonnet by default; **work that needs precision and beautiful design (visual screens, motion, drawn art, store images, the promo video) runs on Fable to build and Opus to review (Pini, 8.12.2026, decision 106)**; Opus or Fable for anything else only when Pini decides.
     - No research agents and no repeated design reviews when there is no real need.
     - **A session per task:** a new session for each task, closed (archived) when it ends, not a session that lives for weeks: every step re-reads the whole conversation. A session that grew past about 200K tokens (or went through a context compaction) is replaced by a new one that starts from `docs/STATUS.md`. Standing role sessions (architect, server, content, quality) stay, but dormant until they have a task.
     - **Effort level:** medium or low for routine work (implementing to a spec, log lines, relaying messages); high only for new graphic design and architecture decisions.

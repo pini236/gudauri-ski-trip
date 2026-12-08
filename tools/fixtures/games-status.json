@@ -200,5 +200,128 @@
    "started": false,
    "stamp": false
   }
- ]
+ ],
+ "counting": {
+  "note": "How a record changes (architect, 8.12.2026): phoneWins comes from the Yaniv engine's own winner (ties as the engine rules them, tools/fixtures/yaniv-*.json), never a separate lowest-total check; a game the player left is not finished and changes nothing; real-cards games count only played. אליאס: lastRoundWords is the right-word count of the last finished round, a round the player quit changes nothing.",
+  "cases": [
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": true,
+    "engineWinner": "human",
+    "before": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 3,
+     "phonePlayed": 3,
+     "phoneWins": 2
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": true,
+    "engineWinner": "bot",
+    "before": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 3,
+     "phonePlayed": 3,
+     "phoneWins": 1
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": true,
+    "engineWinner": "bot",
+    "tie": true,
+    "note": "a tie goes to whoever the engine says; the human is not counted a winner unless the engine says so",
+    "before": {
+     "played": 0,
+     "phonePlayed": 0,
+     "phoneWins": 0
+    },
+    "after": {
+     "played": 1,
+     "phonePlayed": 1,
+     "phoneWins": 0
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": false,
+    "before": {
+     "played": 1,
+     "phonePlayed": 1,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 2,
+     "phonePlayed": 1,
+     "phoneWins": 1
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "left",
+    "vsPhone": true,
+    "before": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    }
+   },
+   {
+    "game": "alias",
+    "event": "roundFinished",
+    "words": 7,
+    "before": {
+     "played": 0,
+     "lastRoundWords": null
+    },
+    "after": {
+     "played": 0,
+     "lastRoundWords": 7
+    },
+    "note": "played counts finished games, not rounds"
+   },
+   {
+    "game": "alias",
+    "event": "gameFinished",
+    "before": {
+     "played": 0,
+     "lastRoundWords": 7
+    },
+    "after": {
+     "played": 1,
+     "lastRoundWords": 7
+    }
+   },
+   {
+    "game": "alias",
+    "event": "quit",
+    "before": {
+     "played": 1,
+     "lastRoundWords": 7
+    },
+    "after": {
+     "played": 1,
+     "lastRoundWords": 7
+    }
+   }
+  ]
+ }
 }
