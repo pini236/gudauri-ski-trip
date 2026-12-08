@@ -5,13 +5,13 @@ One row per fix Pini sends. States: NEW, IN-BRANCH (with SHA), DESIGN (sent to t
 | Id | Platform | Area | What Pini saw or wants | Type | State |
 |---|---|---|---|---|---|
 | G-1 | both | אליאס tile | The picture showed the sample words `פרה על הכביש` and read as a random sentence; it must read as the game אליאס. The card now draws the game name (Android `eb8bcbd`, iPhone `c18c299`, both unmerged). | design | IN-BRANCH |
-| G-2 | both | Yaniv cards | Card faces and backs look bad; must look much nicer and authentic. | design | DESIGN-ROUTED |
-| G-3 | both | Yaniv table | Dragging a card is a bad experience; a tap must be enough. The game must feel intuitive and inviting. Pini: the canvas version was nicer; the app must beat it. | design | DESIGN-ROUTED |
-| G-4 | both | Yaniv score wheels | The score numbers at the top (three digits per player, grey leading zeros) do not look like a real, authentic rotating number wheel. Needs to look better. | design | DESIGN-ROUTED |
-| G-5 | both | Yaniv score wheels | The hatched lines under the score numbers are unclear and have no visible purpose; remove or explain by design. | design | DESIGN-ROUTED |
-| G-6 | both | Yaniv hand | Bug: with two identical cards (same code, two decks) tapping one selects both (selection keyed by card code in `YanivTable.kt` `sel` and iOS `YanivModel.selected`); must key by card instance. | bug | DESIGN-ROUTED (with G-3) |
-| G-7 | both | Yaniv motion | No card motion; everything is sharp. Wanted as in the canvas: the deal at the start, opponents' cards moving, every state change animated. | design | DESIGN-ROUTED |
-| G-8 | both | Yaniv sound | Sounds must be much more authentic, nice and fitting; search the web for suitable ones (round result especially). CC0 register `licenses/sounds.md`. | design | DESIGN-ROUTED |
-| G-9 | both | Yaniv reveal | At a round result the canvas revealed card after card (drama); the app must too, and show who called Assaf and each player's result. | design | DESIGN-ROUTED |
-| G-10 | both | אליאס | The whole game (setup, stamp card, clock, forehead) is still in the old design language; it must use the new games language. (Screens attached by Pini: setup, stamp card with wheels.) | design | DESIGN-ROUTED |
+| G-2 | both | Yaniv cards | Card faces and backs look bad; must look much nicer and authentic. | design | STILLS-FOR-PINI (artifact 3WqvmQED15mdrn6f5NsjvN, waiting for his word) |
+| G-3 | both | Yaniv table | Dragging a card is a bad experience; a tap must be enough. The game must feel intuitive and inviting. Pini: the canvas version was nicer; the app must beat it. | design | IN-BRANCH 98d88ca (claude/games-fix-android-2, Android) |
+| G-4 | both | Yaniv score wheels | The score numbers at the top (three digits per player, grey leading zeros) do not look like a real, authentic rotating number wheel. Needs to look better. | design | STILLS-FOR-PINI (artifact 3WqvmQED15mdrn6f5NsjvN, waiting for his word) |
+| G-5 | both | Yaniv score wheels | The hatched lines under the score numbers are unclear and have no visible purpose; remove or explain by design. | design | STILLS-FOR-PINI (artifact 3WqvmQED15mdrn6f5NsjvN, waiting for his word) |
+| G-6 | both | Yaniv hand | Bug: with two identical cards (same code, two decks) tapping one selects both (selection keyed by card code in `YanivTable.kt` `sel` and iOS `YanivModel.selected`); must key by card instance. | bug | IN-BRANCH 98d88ca (claude/games-fix-android-2, Android) |
+| G-7 | both | Yaniv motion | No card motion; everything is sharp. Wanted as in the canvas: the deal at the start, opponents' cards moving, every state change animated. | design | IN-BRANCH 01c14bc (Android) |
+| G-8 | both | Yaniv sound | Sounds must be much more authentic, nice and fitting; search the web for suitable ones (round result especially). CC0 register `licenses/sounds.md`. | design | IN-BRANCH 592efd0 (Android) |
+| G-9 | both | Yaniv reveal | At a round result the canvas revealed card after card (drama); the app must too, and show who called Assaf and each player's result. | design | IN-BRANCH c1d2c73 (Android) |
+| G-10 | both | אליאס | The whole game (setup, stamp card, clock, forehead) is still in the old design language; it must use the new games language. (Screens attached by Pini: setup, stamp card with wheels.) | design | IN-BRANCH 92aa277 (Android) |
 | G-11 | both | Process | Pini: use Opus for the design and experience fixes if needed; changes of look go to the canvas first (rule 7). | idea | SETTLED (Opus) |
