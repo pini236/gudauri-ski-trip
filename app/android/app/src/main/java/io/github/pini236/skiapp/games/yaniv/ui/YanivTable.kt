@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -56,6 +57,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -268,11 +270,18 @@ fun YanivTable(
     fun tap(card: String) {
         if (g.turn != 0 || g.phase != Phase.THROW) return
         val hand = g.players[0].hand
+        // a tap moves this one card only (G-6): a second tap puts it back, a card that can join is added, any other card starts a new choice
+        hintOn = false
         if (card in sel) { sel.remove(card); sounds.putBack(); return }
         haptics.tick(.25f)
         if (sel.isNotEmpty() && card in Yaniv.joinable(hand, sel.toList(), g.opts)) { sel.add(card); sounds.join(); return }
-        val best = Yaniv.bestThrowWith(hand, card, g.opts)
-        sel.clear(); if (best != null) sel.addAll(best.cards) else sel.add(card); sounds.pick()
+        sel.clear(); sel.add(card); sounds.pick()
+    }
+    /** A long press lifts the best group that holds the card (the prototype's 380 ms press). */
+    fun pickBest(card: String) {
+        if (g.turn != 0 || g.phase != Phase.THROW) return
+        val best = Yaniv.bestThrowWith(g.players[0].hand, card, g.opts) ?: return
+        hintOn = false; sel.clear(); sel.addAll(best.cards); if (best.cards.size > 1) sounds.join() else sounds.pick(); haptics.click(.6f)
     }
 
     val hand = g.players[0].hand.let { h -> if (store.sortBySuit) h.sortedWith(compareBy<String>({ "SHDC".indexOf(Yaniv.suit(it) ?: 'X') }, { Yaniv.rank(it) })) else h.sortedBy { Yaniv.rank(it) } }
@@ -316,7 +325,7 @@ fun YanivTable(
                 }
             }
             // the middle of the table: the medallion, the deck and the pile
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth().clickable(enabled = legal && myTurnThrow, indication = null, interactionSource = null) { tryThrow() }, contentAlignment = Alignment.Center) {
                 Medallion(Modifier.fillMaxSize())
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(horizontalArrangement = Arrangement.spacedBy(30.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -361,8 +370,8 @@ fun YanivTable(
                             val name = cardName(c)
                             val chosenA11y = stringResource(R.string.yaniv_chosen_a11y)
                             CardFace(c, cw, fam, Modifier.offset(0.dp, if (chosen) (-26).dp else if (rise) (-12).dp else 0.dp)
-                                .semantics { contentDescription = name; role = Role.Button; if (chosen) stateDescription = chosenA11y }
-                                .clickable(enabled = myTurnThrow) { tap(c) }, ring = rise, glow = chosen, lifted = chosen)
+                                .semantics { contentDescription = name; role = Role.Button; if (chosen) stateDescription = chosenA11y; onClick { tap(c); true } }
+                                .pointerInput(c, myTurnThrow) { if (myTurnThrow) detectTapGestures(onTap = { tap(c) }, onLongPress = { pickBest(c) }) }, ring = rise, glow = chosen, lifted = chosen)
                         }
                     }
                 }
