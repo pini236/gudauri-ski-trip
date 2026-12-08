@@ -26,6 +26,7 @@ figcaption{font-size:14.5px;color:var(--mut)}
 figcaption b{color:var(--cream);font-weight:700}
 img{display:block;border-radius:14px;border:1px solid var(--rule);background:var(--night)}
 .band img{width:100%;max-width:560px}
+.wide img{width:100%;max-width:900px}
 .bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 .phones{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}
 .phones img{width:100%}.phones figure{max-width:300px}
@@ -37,6 +38,7 @@ img{display:block;border-radius:14px;border:1px solid var(--rule);background:var
 .qs{display:flex;flex-direction:column;gap:12px;padding:0;margin:0;list-style:none;counter-reset:q}
 .qs li{background:var(--paper);color:var(--ink);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
 .qs li::before{counter-increment:q;content:"שאלה " counter(q);font-size:13px;font-weight:800;opacity:.6}
+.qs.done li::before{content:counter(q)}
 .qs strong{font-weight:800}
 .qs span{font-size:15px}
 table{border-collapse:collapse;font-size:14.5px;width:100%;max-width:640px}
@@ -123,15 +125,17 @@ th{font-weight:700;color:var(--mut)}
       <figure><img src="stills/alias-after.jpg" alt="אחרי התור: 5, 10 ו-10" width="780" height="1688"><figcaption>אחרי התור: הכתומים עברו תחנה.</figcaption></figure>
       <figure><img src="stills/alias-four.jpg" alt="ארבע קבוצות עד 30" width="780" height="1688"><figcaption>ארבע קבוצות, עד 30.</figcaption></figure>
     </div>
+    <figure class="wide"><img src="stills/alias-film.jpg" alt="שמונה תמונות לפי הסדר: הגלגל של הכתומים מסתובב מ-2 ל-5 וחותמות נוחתות, ואז הכחולים עולים מ-9 ל-10" width="1590" height="1290"><figcaption>סיבוב הבדיקה, מימין לשמאל ומלמעלה למטה: הכתומים עולים מ-2 ל-5 ועוברים תחנה, ואז הכחולים משתווים לירוקים ב-10.</figcaption></figure>
   </section>
 
   <section>
-    <h2>ארבע שאלות</h2>
-    <ol class="qs">
-      <li><strong>זה מה שזכרת, "ספירלה של מספרים שמסתובבת"?</strong><span>ההמלצה: כן. גלגלי המספרים מחליפים את המסלול, והלוח המתהפך יורד.</span></li>
-      <li><strong>האפס החיוור לפני מספר קצר (047) נשאר?</strong><span>ההמלצה: נשאר. כך כל מספר יושב באותו מקום, ורואים שזה גלגל.</span></li>
-      <li><strong>הסכום האפור הקטן מתחת לקלפים של כל שחקן: להוריד?</strong><span>ההמלצה: להוריד. המספר מופיע פעם אחת, גדול, למעלה.</span></li>
-      <li><strong>באליאס: הגלגל על כרטיס החותמות?</strong><span>ההמלצה: כן. שני המשחקים מקבלים את אותו גלגל, וכל אחד שומר על המראה שלו.</span></li>
+    <h2>מה הוחלט</h2>
+    <p class="mut">פיני, 8.12.2026, החלטה 104.</p>
+    <ol class="qs done">
+      <li><strong>גלגלי המספרים מחליפים את המסלול.</strong><span>הלוח המתהפך יורד.</span></li>
+      <li><strong>האפס החיוור נשאר.</strong><span>כל מספר יושב באותו מקום.</span></li>
+      <li><strong>הסכום האפור מתחת לקלפים ירד.</strong><span>המספר מופיע פעם אחת, גדול, למעלה. כך זה כבר בעותק המשחק.</span></li>
+      <li><strong>באליאס: אותו גלגל, על כרטיס החותמות.</strong><span>כל משחק שומר על המראה שלו.</span></li>
     </ol>
   </section>
 </div>

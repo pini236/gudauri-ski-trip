@@ -1,10 +1,10 @@
 # Yaniv: the score display, final proposal "the number wheels" (8.12.2026)
 
-Design only (decisions 94, 95, 98, 99). Nothing under `site/`, `app/` or `server/` changed. Waiting for Pini.
+Design only (decisions 94, 95, 98, 99). Nothing under `site/`, `app/` or `server/` changed. **Approved by Pini (decision 104, 8.12.2026):** the wheels replace the route and the flip board, the pale zero stays, the small grey total under the opponents' cards is removed, and אליאס gets the same wheel on its stamp card. Apps only, Android and iPhone (decision 102).
 Brief: `docs/handoff/2026-12-08-games-page-and-score/SCORE.md`. Branch `claude/games-yaniv-score-final` (from `claude/games-score-redesign`, not merged).
 
 - **Playable copy (default Yaniv, the new display first, the older ones behind the switch):** https://claude.ai/artifact/3z4DcvvggdZD2EhJnoa3xs (private). Source `../prototype-score/`, built by `python3 design/games-yaniv/score/tools/build_proto.py`. The switch is in the pause sheet (`תצוגת ניקוד`) and on the round-end screen; `סיבוב בדיקה` on the setup screen plays the fixed test.
-- **Stills (Hebrew captions, the four questions at the end):** https://claude.ai/artifact/UWXmLtxTwAhRJaACrfwU4L (private). Page `board.html`, pictures `stills/` (26).
+- **Stills (Hebrew captions, the four questions at the end):** https://claude.ai/artifact/UWXmLtxTwAhRJaACrfwU4L (private). Page `board.html`, pictures `stills/` (27).
 - **אליאס with the same wheel:** https://claude.ai/artifact/AZyadYg4rGs9jfTfrGXNot (private). Source `design/games-explain/prototype-progress/` (display `wheels`), built by `python3 design/games-explain/progress/tools/build_proto.py`.
 
 ## What Pini asked and what this is
@@ -30,7 +30,16 @@ Numeral size in the strip: 34 pt for 2 and 3 seats, 32 for 4, 29 for 5, 24 for 6
 Marks, none by colour alone: **leader** = the eight-point star and an amber frame (ties share it); **the last 50 points** = hatched bands inside the window, top and bottom, and the hatched end of the line; **out** = grey paper and the word `בחוץ`; **me** = the cream label; **a caught caller** = a red frame while the thirty is added and a red `+35`; **an exact landing** = ochre numerals and a small ring before the change (`○ −68`).
 A short number shows a pale zero in the empty wheels (`047`), so every number sits in the same place and the window reads as wheels (question 2).
 
-**Names (decision 100: names can be typed by the player).** A name is one line, never wraps, and is cut with an ellipsis at its end, in the name's own direction (`dir="auto"`: a Hebrew name is cut on the left, a Latin one on the right). Assumed limit for a typed name: **12 characters**. What shows before the cut, measured with typed Hebrew and Latin names on six seats: the strip about 6 letters at six seats (40 pt), 7 to 8 at five (48 pt), the whole 12 at two to four; the full view about 7 letters at five and six seats (51 pt), the whole name at two to four. The shape and colour stay beside every name, so a cut name is still told apart. An empty name leaves the shape alone. Names are never sent anywhere by this display.
+**Names (decisions 100 and 104: every name can be typed, up to 14 characters, board N1 of the games page).** A name is one line, never wraps, and is cut with an ellipsis at its end, in the name's own direction (`dir="auto"`: a Hebrew name is cut on the left, a Latin one on the right). A 14-character name never fits whole; measured with a 14-character Hebrew name and a 14-character Latin one, what shows before the ellipsis is:
+
+| Seats | Strip (in play) | Full view (round end) |
+|---|---|---|
+| 2 and 3 | 9 to 10 letters (67 pt) | 9 letters at two seats (84 pt), 7 at three (55 pt) |
+| 4 | 8 to 9 (61 pt) | 7 (63 pt) |
+| 5 | 6 to 7 (47 pt) | 7 (55 pt) |
+| 6 | 6 (40 pt) | 7 (51 pt) |
+
+The shape and colour stay beside every name, so two cut names are still told apart. An empty name leaves the shape alone. Names are never sent anywhere by this display. If the games-page session wants more of the name at five and six seats, the only room is a shorter limit or a second line; neither is drawn here.
 
 "What just changed": at the round end the change is written under every window; when the next round is dealt it stays under the strip's numbers for 7 seconds, then the line to the limit returns.
 
@@ -71,7 +80,7 @@ Render again: `node design/games-yaniv/score/tools/shots.js <dir> [scene ...] --
 ## אליאס
 
 The team climb has the same problem. The wheel alone is too little there (a score of 0 to 45 with two stations needs the stations in view), so it joins the best of the earlier progress concepts, the stamp card: **a card per team with a box per word, the two station boxes and the summit box marked at the row ends, and the team's number on the same paper drum, framed in the team's colour.** A word won = the wheel turns one numeral with its click and a stamp lands in the next box. Display `wheels` (`גלגל וחותמות`) in `design/games-explain/prototype-progress/`, first in its switch. Stills `stills/alias-*.jpg`: three teams at 2, 9 and 10 of 12 (stations at 4 and 8), after the turn, four teams to 30. The snowball clock and the game's cards are untouched.
-Not done for אליאס: its own README (`design/games-explain/progress/`) and a film of the change; its fixed test plays in the copy (`סיבוב בדיקה`).
+Its own document: `design/games-explain/progress/README.md`; the change, frame by frame: `stills/alias-film.jpg`; the fixed test plays in the copy (`סיבוב בדיקה`).
 
 ## For the builders
 
@@ -85,23 +94,17 @@ The games are built for Android and iPhone only (decision 102, 8.12.2026); the b
 Cheap everywhere: no picture, no shader, no blur, no blend mode; 12 text draws per drum; one drum turns at a time. What disappears with the route: the path, the tokens and their overlap rules, the slide of the route into the stage at the round end.
 Stage 1 effort becomes Android 17 to 18 and iPhone 18 builder-days (from 16 to 17 and 17).
 
-### Lines to change when Pini approves
+### The exact changes to the builder documents
 
-- `design/games-yaniv/DESIGN-LANGUAGE.md` line 79, "The route": replace with the number wheels (the first three sections of this file).
-- `design/games-yaniv/MOTION.md` lines 19, 71, 72 (the route line never moves; the route slides down; "the points ride"): the motion table above.
-- `design/games-yaniv/SOUND.md` lines 28 to 30 (`route.run`, `route.stop`, `route.back`): the sound table above (`wheel.tick`, `wheel.tok`, `wheel.down`, `wheel.stop`, `wheel.ten`, `wheel.lock`).
-- `design/games-yaniv/HAPTICS.md` lines 23 and 30 ("my token stops on the route"; the real-cards rule): "my wheel stops" plus the tick per point on my wheel.
-- `docs/handoff/2026-12-03-games-yaniv-design/DESIGN.md` lines 20, 26, 68 and 74 (the table's route with tokens; the sheet opens by a tap on the route; the screen reader's "route summary"; the note on tokens instead of the cable).
-- `docs/handoff/2026-12-03-games-yaniv-design/HANDOFF.md` line 69: "The call, the reveal, Assaf, the route | 3 | 3 | 2" becomes "... the number wheels | 4 | 4", and the totals (the site column goes with decision 102).
-- `docs/handoff/2026-12-03-games-yaniv-build/ANDROID.md` line 9 and `IOS.md` line 9: the effort figures above.
-- אליאס, `docs/handoff/2026-12-03-games-explain-design/HANDOFF.md` lines 18 (the route as a path), 47 (a token's place on the route) and 77 (the route's 1.5 days: the card and the wheel are about the same); `DESIGN.md` lines 31, 87 and 116.
-- `docs/PARITY.md` sections 27 and 28: no row names the route, nothing to change.
+`HANDOFF-CHANGES.md` in this folder: every line as it stands and the text that replaces it, for Yaniv and for אליאס, apps only. Not applied by this session; the documents belong to the manager's merge.
 
-## Questions for Pini (four, on the stills page too)
+## The four questions, answered by Pini (8.12.2026, decision 104): yes to all four recommendations
+
+The grey total is removed in the copy when the wheels are the display (it stays with the other displays of the switch, which are there for comparison only).
 
 1. Is this what you remembered? **Recommended: yes; the number wheels replace the route, the flip board is dropped.**
 2. The pale zero before a short number (`047`). **Recommended: keep; every number sits in the same place.**
-3. The small grey total under each opponent's cards repeats the strip. **Recommended: remove it; the number appears once, large, on top.** (Still shown in the copy.)
+3. The small grey total under each opponent's cards repeats the strip. **Recommended: remove it; the number appears once, large, on top.**
 4. אליאס: the wheel on the stamp card. **Recommended: yes.**
 
 ## Real, example, stand-in, known

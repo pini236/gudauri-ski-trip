@@ -411,7 +411,7 @@ var SC = (function () {
   /* ================= the driver ================= */
   function build() {
     ST = D.state(); V = { tot: ST.tot.slice(), out: ST.out.slice(), dl: [] };
-    elS.dataset.c = cur; elS.classList.remove('hid'); elS.innerHTML = C[cur].strip();
+    elS.dataset.c = cur; D.stage.dataset.sc = cur; elS.classList.remove('hid'); elS.innerHTML = C[cur].strip();
     if (C[cur].legacy) { for (var i = 0; i < ST.n; i++) C.route.move(i, V.tot[i], 0); } else C[cur].stripMark(elS);
   }
   var runs = {};
