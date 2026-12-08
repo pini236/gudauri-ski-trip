@@ -376,15 +376,19 @@ gamesreview() {
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2.5; shot gr-yaniv-setup
   if tapText "לחלק"; then
-    sleep 3; shot gr-yaniv-table
+    sleep 3; shot gr-yaniv-table-wheels
     sleep 4; shot gr-yaniv-table-later
-    if tapText "לחשב"; then sleep 1.5; shot gr-yaniv-wheels; else note "no wheels button on the Yaniv table (shot gr-yaniv-table shows the screen)"; fi
+    # the table's own button opens the rounds table
+    if [ -n "$(where "טבלת הסיבובים")" ]; then tapText "טבלת הסיבובים"; sleep 1.5; shot gr-yaniv-rounds; adb shell input keyevent KEYCODE_BACK; sleep 1; fi
   else note "no deal button on the Yaniv setup (shot gr-yaniv-setup shows the screen)"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
   if tapText "מתחילים"; then
-    sleep 3; shot gr-explain-clock
-    if tapText "מוכנים"; then sleep 2.5; shot gr-explain-forehead; else note "no ready button on the explain clock screen"; fi
+    sleep 3; shot gr-explain-stamp-card
+    if [ -n "$(where "מתחילים סיבוב")" ]; then
+      tapText "מתחילים סיבוב"; sleep 3; shot gr-explain-clock
+      sleep 4; shot gr-explain-clock-later
+    else note "no round start button on the explain stamp card"; fi
   else note "no start button on the explain setup"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.tab home"; sleep 1
