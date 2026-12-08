@@ -20,6 +20,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.games.yaniv.ui.rememberYFonts
@@ -31,6 +32,9 @@ import io.github.pini236.skiapp.R
  * cropped to fill. אליאס is our own red drawing only; the real box picture never enters the app (architect condition 9).
  */
 private val Cream = Color(0xFFF7EFD9); private val Ink = Color(0xFF1A1B25); private val Paper = Color(0xFFFBF5E6); private val SnowC = Color(0xFFF7FAFD)
+
+/** Text is measured at density 1, so N.sp is N units of the 140 x 100 box, as in the SVG boards. */
+private val Box1 = Density(1f, 1f)
 
 private inline fun DrawScope.viewBox(content: DrawScope.() -> Unit) {
     val s = maxOf(size.width / 140f, size.height / 100f)
@@ -57,13 +61,15 @@ internal fun ArtYaniv(modifier: Modifier) {
                         rr(-17f, -52f, 34f, 50f, 4f, Paper)
                         val p = Path().apply { moveTo(4f, -37f); relativeLineTo(6f, 8f); relativeLineTo(-6f, 8f); relativeLineTo(-6f, -8f); close() }
                         drawPath(p, Color(0xFF2456C9))
-                        drawText(tm, "7", Offset(-14f, -46f), TextStyle(fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, color = Color(0xFF2456C9)))
+                        val seven = tm.measure("7", TextStyle(fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 10.5.sp, color = Color(0xFF2456C9)), density = Box1)
+                        drawText(seven, topLeft = Offset(-9.5f - seven.size.width / 2f, -37.5f - seven.firstBaseline))
+                        drawPath(Path().apply { moveTo(-9.5f, -34.5f); relativeLineTo(2.6f, 3.4f); relativeLineTo(-2.6f, 3.4f); relativeLineTo(-2.6f, -3.4f); close() }, Color(0xFF2456C9))
                     }
                 }
                 translate(70f, 76f) { rotate(-6f, Offset.Zero) {
                     rr(-33f, -12f, 66f, 24f, 5f, Cream)
                     drawRoundRect(Ink, Offset(-30.4f, -9.4f), Size(60.8f, 18.8f), CornerRadius(3f), style = Stroke(.8f))
-                    val r = tm.measure(name, TextStyle(fontFamily = fonts.shout, fontSize = 14.sp, color = Ink), layoutDirection = ld)
+                    val r = tm.measure(name, TextStyle(fontFamily = fonts.shout, fontSize = 19.sp, color = Ink), layoutDirection = ld, density = Box1)
                     drawText(r, topLeft = Offset(-r.size.width / 2f, -r.size.height / 2f))
                 } }
             } } }
@@ -73,7 +79,7 @@ internal fun ArtYaniv(modifier: Modifier) {
 
 @Composable
 internal fun ArtAlias(modifier: Modifier) {
-    val tm = rememberTextMeasurer(); val fonts = rememberYFonts()
+    val tm = rememberTextMeasurer(); val fonts = rememberYFonts(); val name = stringResource(R.string.game_explain_name)
     Canvas(modifier) {
         drawRect(Color(0xFFC93A2A))
         viewBox {
@@ -85,10 +91,10 @@ internal fun ArtAlias(modifier: Modifier) {
                 } }
                 translate(70f, 55f) { rotate(4f, Offset.Zero) {
                     rr(-40f, -26f, 80f, 51f, 4.5f, Paper)
-                    for ((t, y) in listOf("פרה על" to -22f, "הכביש" to -2f)) {
-                        val r = tm.measure(t, TextStyle(fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 10.sp, color = Ink), layoutDirection = LayoutDirection.Rtl)
-                        drawText(r, topLeft = Offset(-r.size.width / 2f, y))
-                    }
+                    // the game's name on the card, large, as the Yaniv card carries its name (not sample words)
+                    val r = tm.measure(name, TextStyle(fontFamily = fonts.shout, fontSize = 26.sp, color = Ink), layoutDirection = LayoutDirection.Rtl, density = Box1)
+                    val k = minOf(1f, 70f / r.size.width)
+                    scale(k, k, Offset.Zero) { drawText(r, topLeft = Offset(-r.size.width / 2f, -r.size.height / 2f)) }
                 } }
                 translate(113f, 30f) { rotate(9f, Offset.Zero) {
                     rr(-13f, -13f, 26f, 26f, 4f, Paper, .95f)

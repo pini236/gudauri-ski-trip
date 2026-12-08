@@ -67,6 +67,13 @@ object ExplainRules {
         return Total(ok * m - cost + bonus, ok, cost, if (other) lastBy else null, if (other) 1 else 0)
     }
 
+    /**
+     * The words guessed right in a finished round, for the games page's status line (tools/fixtures/games-status.json: zero is a result):
+     * the correct ones, and the last word when a team took it. A round of one word for everyone (open, tie) is not a round of words: null.
+     */
+    fun guessed(r: Round): Int? =
+        if (r.kind == Kind.OPEN || r.kind == Kind.TIE) null else r.words.count { it.res == "ok" || (it.res == "last" && it.by != null) }
+
     // ---- 2. stations, scores, the end ----
 
     fun stations(target: Int): IntArray = intArrayOf(ceil(target / 3.0).toInt(), ceil(target * 2 / 3.0).toInt())
