@@ -29740,6 +29740,42 @@
     "ru",
     "ka"
    ]
+  },
+  "app.games_new": {
+   "he": "חדש",
+   "en": "New",
+   "ru": "Новое",
+   "ka": "ახალი",
+   "where": "app/android, app/ios",
+   "note": "games page, 8.12.2026 (P-A)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_midgame": {
+   "he": "משחק באמצע",
+   "en": "Game in progress",
+   "ru": "Игра идёт",
+   "ka": "თამაში მიმდინარეობს",
+   "where": "app/android, app/ios",
+   "note": "games page, 8.12.2026 (P-A)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.games_played_status": {
+   "he": "שוחק",
+   "en": "Played",
+   "ru": "Сыграно",
+   "ka": "ნათამაშებია",
+   "where": "app/android, app/ios",
+   "note": "games page, 8.12.2026 (P-A)",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

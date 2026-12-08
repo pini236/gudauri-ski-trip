@@ -657,7 +657,7 @@ class MainActivity : ComponentActivity() {
             "win" -> io.github.pini236.skiapp.game.SnowballQa.win?.invoke()
         } }
         i.getStringExtra("qa.tab")?.let { t -> when (t) {
-            "map" -> nav.switchTo(Route.Map(nav.find<Route.Map>()?.run)); "games" -> nav.switchTo(Route.Games); "merge", "fresh", "school", "snowball", "descent", "yaniv" -> { nav.switchTo(Route.Games); nav.push(Route.Game(t)) }; "trip" -> nav.switchTo(Route.Trip)
+            "map" -> nav.switchTo(Route.Map(nav.find<Route.Map>()?.run)); "games" -> nav.switchTo(Route.Games); "merge", "fresh", "school", "snowball", "descent", "yaniv", "explain" -> { nav.switchTo(Route.Games); nav.push(Route.Game(t)) }; "trip" -> nav.switchTo(Route.Trip)
             "home" -> nav.toStart()
             else -> Route.parse(t)?.let { nav.toStart(); nav.push(it) } ?: Qa.log("bad tab $t")
         } }
@@ -1020,7 +1020,7 @@ class MainActivity : ComponentActivity() {
                         var myGroups by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<io.github.pini236.skiapp.group.GroupSummary>>(emptyList()) }
                         androidx.compose.runtime.LaunchedEffect(Unit) { if (groupApi.ready) myGroups = runCatching { groupApi.myGroups() }.getOrDefault(emptyList()) }
                         val grp = myGroups.firstOrNull()
-                        if (!io.github.pini236.skiapp.redesign.Redesign.games(dnMode, haptics, onOpen = { g -> nav.push(Route.Game(g)) }, tableName = grp?.name,
+                        if (!io.github.pini236.skiapp.redesign.Redesign.games(dnMode, haptics, onOpen = { g -> nav.push(Route.Game(if (g == "alias") "explain" else g)) }, tableName = grp?.name,
                                 onTable = grp?.let { gg -> { nav.push(Route.Group(gg.id, GroupTab.SCORES.key)) } }) {
                                 // back from the menu's games returns to the menu
                                 io.github.pini236.skiapp.redesign.Redesign.reopenMenu = io.github.pini236.skiapp.redesign.Redesign.gamesFromMenu
