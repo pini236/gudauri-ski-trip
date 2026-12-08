@@ -1,0 +1,14 @@
+# Games for the design reviewer (8.12.2026, manual runs only: `shots=games-review`): the games page and the two new games.
+# Only what the routes reach. The Yaniv table and score wheels and the explain clock and forehead screens need a state
+# after the route (like "descent play"); the game builders add `game:yaniv <state>` / `game:explain <state>` and then they are listed here.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+gr-games-he-night he night 0 games
+gr-games-en-day en day 0 games
+gr-games-he-ax2 he day 0 games+text=ax2
+gr-games-en-ax2 en night 0 games+text=ax2
+gr-yaniv-setup-he he night 0 game:yaniv
+gr-yaniv-setup-en en day 0 game:yaniv
+gr-yaniv-setup-he-ax2 he day 0 game:yaniv+text=ax2
+gr-explain-setup-he he night 0 game:explain
+gr-explain-setup-he-day he day 0 game:explain
+gr-explain-setup-he-ax2 he day 0 game:explain+text=ax2

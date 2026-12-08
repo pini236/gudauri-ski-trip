@@ -22,7 +22,7 @@ else
     part="${part#"${part%%[![:space:]]*}"}"
     part="${part%"${part##*[![:space:]]}"}"
     case "$part" in
-      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|kobi|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
+      core|map|descent|games|school|snowball|home|group|meet|status|run|locate|weather|lang|phone|store|bigtext|dayrecvideo|kobi|gamesreview|redesign|redesign2|redesign3|redesign4|redesign5|storesmoke) ;;
       *) echo "Unknown or empty QA scenario: '$part'" >&2; exit 2 ;;
     esac
     [[ -z "${selected[$part]+present}" ]] || { echo "Duplicate QA scenario: '$part'" >&2; exit 2; }
@@ -353,6 +353,40 @@ games() {
   qa "--es qa.merge near --es qa.tab merge"; sleep 2; shot merge-en
   qa "--es qa.tab fresh"; sleep 2; drag $((W * 20 / 100)) $((H * 35 / 100)) $((W * 80 / 100)) $((H * 45 / 100)) 700; sleep 0.5; shot fresh-en
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
+  qa "--es qa.tab home"; sleep 1
+}
+
+# ---- the games for the design reviewer (8.12.2026; by hand only, scenario gamesreview): the games page (he night, en day,
+# text 1.0 and 1.3), Yaniv setup, table, score wheels, and אליאס setup, clock, forehead. The inner screens are reached by the
+# visible buttons, so a screen that is not reached is a note (the reviewer sees the shot that was taken), not a failure. ----
+gamesreview() {
+  qa "--es qa.group member --es qa.tab home --es qa.trip none --es qa.mode night"
+  waitlog "trip none" 20 || return 1
+  waitlog "shadow ready" 90; sleep 1
+  local scale loc mode
+  for scale in 1.0 1.3; do
+    adb shell settings put system font_scale $scale; sleep 2
+    for loc in he en; do
+      mode=night; [ $loc = en ] && mode=day
+      adb shell cmd locale set-app-locales "$PKG" --locales $loc > /dev/null 2>&1; sleep 3
+      qa "--es qa.mode $mode --es qa.tab games"; sleep 2.5; shot gr-page-$loc-$mode-x$scale
+    done
+  done
+  adb shell settings put system font_scale 1.0; sleep 2
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2.5; shot gr-yaniv-setup
+  if tapText "לחלק"; then
+    sleep 3; shot gr-yaniv-table
+    sleep 4; shot gr-yaniv-table-later
+    if tapText "לחשב"; then sleep 1.5; shot gr-yaniv-wheels; else note "no wheels button on the Yaniv table (shot gr-yaniv-table shows the screen)"; fi
+  else note "no deal button on the Yaniv setup (shot gr-yaniv-setup shows the screen)"; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1
+  qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
+  if tapText "מתחילים"; then
+    sleep 3; shot gr-explain-clock
+    if tapText "מוכנים"; then sleep 2.5; shot gr-explain-forehead; else note "no ready button on the explain clock screen"; fi
+  else note "no start button on the explain setup"; fi
+  adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.tab home"; sleep 1
 }
 
