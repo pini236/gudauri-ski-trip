@@ -15,6 +15,10 @@ One list of every sound file that ships in an app, with its source and licence (
 
 The card-room prototype (a parked design branch) used real recordings from three Kenney packs (CC0) for card tick, deal, shove, lay, draw, riffle and wood tap. The exact pack names and the file list are in that branch's `design/games-yaniv/audio/SOURCES.md`; the Yaniv builders copy them into this table when they pick the files they ship. The explaining game's timer ticks, stamp, buzzer and the paper sound start from the same packs or from our own synthesis.
 
+## Synthesised in app code (no files)
+
+The iPhone אליאס (E-I, 8.12.2026) ships no sound file: its ticks, clicks, stamp thud, buzzer and chimes are made on the phone by the existing `Synth.swift` (noise grains and sliding tones, our own code, the same one the other games use), called from `ExplainModel.swift`. New asset bytes: 0. A recorded set (CC0 packs or a sound designer) would replace them and then is listed in the register below.
+
 ## Register
 
 | File in the app | Used for | Source (author, pack, page) | Licence | Checked | Original | Added by |
