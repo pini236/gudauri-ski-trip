@@ -117,10 +117,12 @@ fun YanivTable(
         }
     }
 
-    val myOut = g.players[0].out
-    val over = s.finished || myOut
-    val winnerSeat: Int = g.winner ?: (0 until n).minByOrNull { g.players[it].total } ?: 0
-    fun save() { if (!over) store.saveGame(MODE, s.toJson()) else store.clearGame(MODE) }
+    // read fresh each time: the reveal runs in a coroutine that outlives the composition that started it
+    fun isOver() = s.finished || g.players[0].out
+    fun winnerNow(): Int = g.winner ?: (0 until n).minByOrNull { g.players[it].total } ?: 0
+    val over = isOver()
+    val winnerSeat = winnerNow()
+    fun save() { if (!isOver()) store.saveGame(MODE, s.toJson()) else store.clearGame(MODE) }
     fun say(seat: Int, event: String) {
         if (lang != "he" && lang != "en") return
         val persona = s.personas.getOrNull(seat) ?: return
@@ -179,10 +181,10 @@ fun YanivTable(
             delay(120)
         }
         for (seat in 0 until n) bank.snap(seat, g.players[seat].total)
-        if (over) {
-            if (winnerSeat == 0) sounds.win() else sounds.lose()
-            if (!s.finished || winnerSeat != 0) {} // the end screen comes below
-            Telemetry.event("game_end", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n, "rounds" to s.roundsPlayed, "result" to (if (winnerSeat == 0) "won" else "lost")))
+        if (isOver()) {
+            val w = winnerNow()
+            if (w == 0) sounds.win() else sounds.lose()
+            Telemetry.event("game_end", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n, "rounds" to s.roundsPlayed, "result" to (if (w == 0) "won" else "lost")))
         }
         save(); rvDone = true
     }
