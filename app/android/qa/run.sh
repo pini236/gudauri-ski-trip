@@ -429,7 +429,7 @@ gamesreview() {
   adb shell input keyevent KEYCODE_BACK; sleep 1
   # Assaf (G-19): the first bot calls holding 7 and I catch it with 6; its row turns red and takes the +30
   qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv assaf"; sleep 5; shot gr-yaniv-assaf; sleep 4; shot gr-yaniv-assaf-stamp; sleep 5; shot gr-yaniv-assaf-end
-  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 2; shot gr-yaniv-assaf-after; fi
+  if [ -n "$(where "עוד סיבוב")" ]; then tapText "עוד סיבוב"; sleep 2; shot gr-yaniv-assaf-after; sleep 3; shot gr-yaniv-assaf-dealt; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
   qa "--es qa.mode night --es qa.tab games/explain"; sleep 2.5; shot gr-explain-setup
   if tapText "מתחילים"; then

@@ -130,7 +130,8 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown0: Int, cards0: In
                 }) {
                     Text(stringResource(R.string.yaniv_u_yaniv), Modifier.rotate(-4f).clip(RoundedCornerShape(12.dp)).background(Y.cream).padding(horizontal = 26.dp, vertical = 6.dp),
                         fontFamily = fonts.shout, fontSize = 46.sp, color = Y.redDeep)
-                    Who(r.caller, names[r.caller], Y.cream, Y.ink, fonts, Modifier.padding(top = 8.dp))
+                    // knocked aside by Assaf, the call keeps its stamp but not its plate (the caller is in the red row; two plates collided)
+                    Who(r.caller, names[r.caller], Y.cream, Y.ink, fonts, Modifier.padding(top = 8.dp).graphicsLayer { alpha = if (stamp >= 2) 0f else 1f })
                 }
                 if (stamp >= 2) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.graphicsLayer { scaleX = assafS.value; scaleY = assafS.value }) {
                     Text(stringResource(R.string.yaniv_u_assaf), Modifier.rotate(5f).clip(RoundedCornerShape(12.dp)).background(Y.red).padding(horizontal = 26.dp, vertical = 8.dp),
