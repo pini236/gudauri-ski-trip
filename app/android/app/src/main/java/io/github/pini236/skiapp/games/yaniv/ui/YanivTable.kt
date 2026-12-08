@@ -415,6 +415,7 @@ fun YanivTable(
         val slapping = g.phase == Phase.SLAP && g.turn == 0 && rv == null
         val deckTop = g.deck.firstOrNull()
         val chosenA11y = stringResource(R.string.yaniv_chosen_a11y)
+        val labels = HashMap<String, String>(64).also { m -> for (c in ALL_CARDS) m[c] = cardName(c) }
         val layout = tableSpots(g, hand, n, outs, sel, joinable, takeable, myTurnThrow || myTurnTake || slapping, rv != null || over, anchors, rootAt, px, calm)
         if (layout != null) {
             LaunchedEffect(layout.first, g.round) { stage.go(scope, layout.first, layout.second, layout.third, g.round, calm) }
@@ -425,7 +426,7 @@ fun YanivTable(
                     slapping && c == g.slapCard -> Dress(glow = true, lifted = true, hot = true)
                     else -> Dress()
                 } },
-                label = { cardName(it) }, chosenLabel = chosenA11y,
+                label = { labels[it] ?: it }, chosenLabel = chosenA11y,
                 onTap = { c -> when {
                     myTurnThrow && c in handSet -> tap(c)
                     myTurnTake && c in takeable -> takeFrom(c)
