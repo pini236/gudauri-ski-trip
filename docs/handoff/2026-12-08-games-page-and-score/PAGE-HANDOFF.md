@@ -18,3 +18,9 @@ Canvas https://claude.ai/artifact/YNE5drsF8igwHKjGpsR3Kv , source `design/games-
 - `design/handoff/2026-11-26-redesign-ux-pass/part-6-games.md`: the grid text above.
 - `docs/handoff/2026-12-03-games-yaniv-design/`: setup screen (mode switch replaces the real-cards link; rules to the corner control).
 - `docs/handoff/2026-12-03-games-explain-design/`: remove the clock row and the other two clocks (decision 99); the evening hub is not built (decision 98).
+
+## Names and the mode label of Yaniv (NAMES.md; draft until Pini approves)
+- `docs/handoff/2026-12-03-games-yaniv-design/DESIGN.md`, setup and seats: the mode switch reads `מול הטלפון` / `קלפים אמיתיים` (not `מול הרכבלים`); both modes show "how many players" and the seats as rows with an editable name (pencil, one line, 14 characters, an empty name restores the set's name or `שחקן N`); the table limit (200 or 100) moves to the rules control; a row `שמות` opens the picker of five sets (`N1`).
+- `.../CONTENT.md`, the names: the lift names stop being the default; they become one set, `הרכבלים של גודאורי`. New sets per language (Hebrew: Israeli names; English: everyday names; Russian and Georgian: drafts, unread). The default is the first set in the app's language. No names of the group or the friends in any set (decision 55). Typed names stay on the phone, are not sent and not in measurement events.
+- Seats keep colour and shape in every place (hand, score wheels, reveal, end, screen reader: name, shape and colour). Narrow seats (the six-seat score wheels, about 54 pt) cut a long name with dots; the full name shows where there is room.
+- Entry boards `E1`, `E2`, `E3` of `design/games-page/` replace the earlier versions that said `נגד המעליות`.

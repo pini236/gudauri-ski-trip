@@ -193,7 +193,7 @@
    "y": 964,
    "w": 390,
    "h": 844,
-   "title": "P1-B · אליאס עם תמונת המוצר, לא למשלוח (מקום לתמונה)",
+   "title": "P1-B · אליאס עם תמונת המשחק האמיתי כרקע מלא (פרטי)",
    "page": "app"
   },
   "ArtAliasA.dc.html": {
@@ -204,13 +204,21 @@
    "title": "אליאס A: קופסה אדומה עם שלג (רכיב)",
    "page": "tiles"
   },
-  "ArtAliasB.dc.html": {
+  "ArtAliasPhoto.dc.html": {
    "x": 1500,
    "y": 2320,
    "w": 420,
    "h": 300,
-   "title": "אליאס B: תמונת המוצר, לא למשלוח (רכיב)",
+   "title": "אליאס: תמונה מלאה עם שלג (רכיב, פרטי)",
    "page": "tiles"
+  },
+  "N1-Names.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 1280,
+   "h": 3060,
+   "title": "N1 · יניב: שם המצב ושמות השחקנים",
+   "page": "entry"
   }
  },
  "order": [
@@ -235,7 +243,8 @@
   "P1A-AliasRed.dc.html",
   "P1B-AliasPhoto.dc.html",
   "ArtAliasA.dc.html",
-  "ArtAliasB.dc.html"
+  "ArtAliasPhoto.dc.html",
+  "N1-Names.dc.html"
  ],
  "notes": {},
  "designSystems": []
