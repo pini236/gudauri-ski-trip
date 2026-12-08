@@ -129,7 +129,7 @@ internal object CardGeometry {
 }
 
 /**
- * The table centre's one geometry (G-17 and G-18, Pini 8.12.2026: the dashed throw frame and the deck count were not tied to the
+ * The table centre's one geometry (G-17 and G-18, Pini 8.12.2026: the dashed throw frame and the deck count (since removed) were not tied to the
  * piles, and a thrown group hid its own cards). The anchors in YanivTable are sized from these numbers and the card layer
  * ([tableSpots], [throwFrame]) places the cards from the same numbers, in dp. Held by TableGeoTest.
  */

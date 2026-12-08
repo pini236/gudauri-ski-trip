@@ -160,7 +160,7 @@ internal class Dress(val glow: Boolean = false, val ring: Boolean = false, val l
 /**
  * The layer that draws every card, above the table and under the sheets. Taps reach only the cards that are [Dress.hot]. The places
  * are absolute stage pixels, so the layer is laid out left to right in every language (G-17: in Hebrew the offsets were mirrored, which
- * put the deck's cards on the throw place and the pile's cards over the deck count). [marks] draws over the cards in the same pixels.
+ * put the deck's cards on the throw place and the pile's cards over the deck). [marks] draws over the cards in the same pixels.
  */
 @Composable
 internal fun CardLayer(stage: CardStage, codes: List<String>, family: FontFamily, dress: (String) -> Dress, label: (String) -> String, chosenLabel: String,
@@ -336,11 +336,11 @@ internal fun throwFrame(g: YGame, m: Int, anchors: Map<String, Rect>, root: Offs
 
 /**
  * What the card layer draws with the cards (G-17): the throw frame, one dashed card-cornered outline round the pile and where the
- * lifted group will land, under the cards, breathing gently while it may be thrown; and the deck's count, a small cream badge on a dark chip on the deck's top
- * corner. [deck] and [frame] are in stage pixels.
+ * lifted group will land, under the cards, breathing gently while it may be thrown. [frame] is in stage pixels. (The deck count
+ * badge is gone: Pini, 8.12.2026.)
  */
 @Composable
-internal fun BoxScope.TableMarks(deck: Rect?, count: Int, showCount: Boolean, frame: Rect?, calm: Boolean, family: FontFamily) {
+internal fun BoxScope.TableMarks(frame: Rect?, calm: Boolean) {
     val d = LocalDensity.current
     val held = remember { arrayOfNulls<Rect>(1) }                // the last frame stays while it fades out
     if (frame != null) held[0] = frame
@@ -361,16 +361,6 @@ internal fun BoxScope.TableMarks(deck: Rect?, count: Int, showCount: Boolean, fr
             val tl = Offset(edge / 2f, edge / 2f); val sz = Size(size.width - edge, size.height - edge)
             drawRoundRect(Y.ink.copy(alpha = .5f * on), topLeft = tl, size = sz, cornerRadius = rad, style = Stroke(edge, pathEffect = dash))
             drawRoundRect(Y.cream.copy(alpha = .95f * on), topLeft = tl, size = sz, cornerRadius = rad, style = Stroke(sw, pathEffect = dash))
-        }
-    }
-    if (deck != null) {
-        val a by animateFloatAsState(if (showCount && count > 0) 1f else 0f, tween(if (calm) 1 else 200), label = "count")
-        if (a > .01f) Box(Modifier.zIndex(61f)
-            .absoluteOffset { IntOffset((deck.left - 6.dp.toPx()).roundToInt(), (deck.top - 8.dp.toPx()).roundToInt()) }
-            .graphicsLayer { alpha = a }.height(22.dp).widthIn(min = 22.dp).clip(RoundedCornerShape(11.dp)).background(Y.ink.copy(alpha = .88f))
-            .border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(11.dp)).padding(horizontal = 5.dp).clearAndSetSemantics { },
-            contentAlignment = Alignment.Center) {
-            Text("$count", fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Y.cream, maxLines = 1)
         }
     }
 }

@@ -363,6 +363,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Yaniv deck count badge removed on Android (Pini: remove the number next to the pile; `claude/games-remove-deck-count`, not on a phone): `TableMarks` now draws only the throw frame; the deck place, anchors and `TableGeoTest` are unchanged.**
+  The iPhone Yaniv port has no such badge to remove; the PARITY games row needs no change.
 - 8.12.2026: **Games session 5 (`claude/games-session5-android` `20e4af1`, not merged, not on a phone): day amber `#8A5600` (P1), one never-played text `עוד לא שיחקת` on all seven tiles via `app.games_fresh_meta` (P2; `app.cabin_not_played` removed; iPhone shows the new text too), throw frame round the pile and landing spot, under the cards (Y-T1).**
   `android` run 48116144744 green; `gamesreview` run 48116232855: stamp seen (shot 01), setup without the dialog (05, 06), frame (13, 14), day amber (43).
 - 8.12.2026: **Design review 2 merged (docs): every Android games screen GO (setup on a partial view); three should-fix (day amber 2.9:1, two never-played texts, throw frame dashes over the pile faces) go to session 5 (Opus, `session_017QrNw6dd8y8vPyrNnJMEf6`).**

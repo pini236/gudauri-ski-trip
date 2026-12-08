@@ -359,7 +359,7 @@ fun YanivTable(
                 Medallion(Modifier.fillMaxSize())
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(horizontalArrangement = Arrangement.spacedBy(TableGeo.GAP.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // the deck's place, exactly one deck card (TableGeo); the cards lie in the card layer, the count is the badge on its corner
+                        // the deck's place, exactly one deck card (TableGeo); the cards lie in the card layer
                         val deckGlow = myTurnTake && (g.deck.isNotEmpty() || g.buried.isNotEmpty())
                         val deckA11y = stringResource(R.string.yaniv_deck_a11y)
                         Box(Modifier.size(TableGeo.DECK_W.dp, TableGeo.DECK_H.dp).onGloballyPositioned { anchors.mark("deck", it.boundsInRoot()) }
@@ -422,8 +422,7 @@ fun YanivTable(
                 } },
                 onLong = { c -> if (myTurnThrow && c in handSet) pickBest(c) },
                 marks = {
-                    TableMarks(anchors["deck"]?.translate(-rootAt), g.deck.size, rv == null && !over,
-                        if (legal && myTurnThrow) throwFrame(g, sel.size, anchors, rootAt, px) else null, calm, fam)
+                    TableMarks(if (legal && myTurnThrow) throwFrame(g, sel.size, anchors, rootAt, px) else null, calm)
                     // a throw lands: six specks of paper dust rise from under it (MOTION.md; not for the throw already there on opening)
                     val landed = g.cur?.takeIf { it !== firstCur }
                     val at = landed?.cards?.mapNotNull { layout.first[it] }?.takeIf { it.isNotEmpty() }?.let { l -> Offset(l.sumOf { it.x.toDouble() }.toFloat() / l.size, l.sumOf { it.y.toDouble() }.toFloat() / l.size) }
