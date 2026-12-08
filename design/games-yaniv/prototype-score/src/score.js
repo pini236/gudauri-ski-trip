@@ -94,7 +94,7 @@ var SC = (function () {
     net: true, hold: false,
     strip: function () {
       var n = ST.n, H = n <= 3 ? 38 : n === 4 ? 36 : n === 5 ? 32 : 27, h = '';
-      for (var i = 0; i < n; i++) h += '<div class="it' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><span class="hd">' + mk(i) + '<em>' + ST.name[i] + '</em></span>' + drumHTML() + '<i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div>';
+      for (var i = 0; i < n; i++) h += '<div class="it' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><span class="hd">' + mk(i) + '<em dir="auto">' + ST.name[i] + '</em></span>' + drumHTML() + '<i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div>';
       return '<div class="ss" data-n="' + n + '" style="--dh:' + H + 'px;--dz:' + 5000 / ST.limit + '%">' + h + '</div>';
     },
     stripPut: function (r, i, v) { var e = it(r, i); roll(q(e, '.dm'), v); gauge(e, v); },
@@ -108,7 +108,7 @@ var SC = (function () {
     },
     full: function (h) {
       var n = ST.n, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), k = Math.min(1.5, (362 - (cols - 1) * 10) / cols / 114, (h - (rows - 1) * 10) / rows / 140), o = '';
-      for (var i = 0; i < n; i++) o += '<div class="du' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><div class="hd">' + mk(i) + '<span>' + ST.name[i] + '</span><i class="pl num"></i></div>' + drumHTML() + '<div class="ft"><i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div></div>';
+      for (var i = 0; i < n; i++) o += '<div class="du' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><div class="hd">' + mk(i) + '<span dir="auto">' + ST.name[i] + '</span><i class="pl num"></i></div>' + drumHTML() + '<div class="ft"><i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div></div>';
       return '<div class="db" style="--k:' + k.toFixed(3) + ';--dz:' + 5000 / ST.limit + '%;max-width:' + Math.ceil(cols * (114 * k + 10) + 2) + 'px">' + o + '</div>';
     },
     put: function (r, i, v) { var e = it(r, i); roll(q(e, '.dm'), v); gauge(e, v); },

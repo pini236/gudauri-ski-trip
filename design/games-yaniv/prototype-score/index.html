@@ -353,7 +353,7 @@ table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;fon
 #score[data-c="drum"] .it{flex:1;min-width:0;max-width:calc(var(--dh)*2.1);display:flex;flex-direction:column;gap:3px;position:relative}
 #score[data-c="drum"] .hd{display:flex;align-items:center;justify-content:center;gap:4px;height:15px;font-size:10.5px;font-weight:700;color:var(--cream);white-space:nowrap;overflow:hidden}
 #score[data-c="drum"] .hd .mk{width:9px;height:9px;flex:none}
-#score[data-c="drum"] .hd em{font-style:normal;overflow:hidden;text-overflow:ellipsis;opacity:.86;unicode-bidi:plaintext}
+#score[data-c="drum"] .hd em{font-style:normal;overflow:hidden;text-overflow:ellipsis;opacity:.86;min-width:0}
 #score[data-c="drum"] .ss[data-n="6"] .hd{font-size:9.5px;gap:2px}#score[data-c="drum"] .ss[data-n="6"] .hd .mk{width:8px;height:8px}
 #score[data-c="drum"] .it.me .hd em{opacity:1;background:var(--cream);color:var(--ink);font-weight:800;padding:0 5px;border-radius:4px;line-height:14px}
 #score[data-c="drum"] .mt{height:4px;margin:1px 1px 0}
@@ -367,7 +367,7 @@ table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;fon
 .du{--dh:calc(52px*var(--k));--win:1.56;width:calc(114px*var(--k));height:calc(140px*var(--k));box-sizing:border-box;padding:calc(6px*var(--k)) calc(8px*var(--k)) 0;border-radius:calc(14px*var(--k));background:rgba(7,12,40,.66);border:1.5px solid var(--rule);display:flex;flex-direction:column;position:relative;transition:transform .22s var(--out),border-color .2s,background .3s,opacity .3s}
 .du .hd{display:flex;align-items:center;gap:calc(5px*var(--k));height:calc(23px*var(--k));font-size:calc(12.5px*var(--k));font-weight:700;white-space:nowrap}
 .du .hd .mk{width:calc(13px*var(--k));height:calc(13px*var(--k));flex:none}
-.du .hd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.du .hd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:start}
 .du.me .hd span{flex:none;background:var(--cream);color:var(--ink);font-weight:800;padding:0 calc(6px*var(--k));border-radius:5px;line-height:calc(18px*var(--k))}
 .du.me .hd .pl{margin-inline-start:auto}
 .du .pl{width:calc(18px*var(--k));height:calc(18px*var(--k));box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(247,239,217,.5);display:flex;align-items:center;justify-content:center;font-size:calc(11px*var(--k));font-weight:800;font-style:normal;flex:none}
@@ -1344,7 +1344,7 @@ var SC = (function () {
     net: true, hold: false,
     strip: function () {
       var n = ST.n, H = n <= 3 ? 38 : n === 4 ? 36 : n === 5 ? 32 : 27, h = '';
-      for (var i = 0; i < n; i++) h += '<div class="it' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><span class="hd">' + mk(i) + '<em>' + ST.name[i] + '</em></span>' + drumHTML() + '<i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div>';
+      for (var i = 0; i < n; i++) h += '<div class="it' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><span class="hd">' + mk(i) + '<em dir="auto">' + ST.name[i] + '</em></span>' + drumHTML() + '<i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div>';
       return '<div class="ss" data-n="' + n + '" style="--dh:' + H + 'px;--dz:' + 5000 / ST.limit + '%">' + h + '</div>';
     },
     stripPut: function (r, i, v) { var e = it(r, i); roll(q(e, '.dm'), v); gauge(e, v); },
@@ -1358,7 +1358,7 @@ var SC = (function () {
     },
     full: function (h) {
       var n = ST.n, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), k = Math.min(1.5, (362 - (cols - 1) * 10) / cols / 114, (h - (rows - 1) * 10) / rows / 140), o = '';
-      for (var i = 0; i < n; i++) o += '<div class="du' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><div class="hd">' + mk(i) + '<span>' + ST.name[i] + '</span><i class="pl num"></i></div>' + drumHTML() + '<div class="ft"><i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div></div>';
+      for (var i = 0; i < n; i++) o += '<div class="du' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><div class="hd">' + mk(i) + '<span dir="auto">' + ST.name[i] + '</span><i class="pl num"></i></div>' + drumHTML() + '<div class="ft"><i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div></div>';
       return '<div class="db" style="--k:' + k.toFixed(3) + ';--dz:' + 5000 / ST.limit + '%;max-width:' + Math.ceil(cols * (114 * k + 10) + 2) + 'px">' + o + '</div>';
     },
     put: function (r, i, v) { var e = it(r, i); roll(q(e, '.dm'), v); gauge(e, v); },

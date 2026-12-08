@@ -30,6 +30,8 @@ Numeral size in the strip: 34 pt for 2 and 3 seats, 32 for 4, 29 for 5, 24 for 6
 Marks, none by colour alone: **leader** = the eight-point star and an amber frame (ties share it); **the last 50 points** = hatched bands inside the window, top and bottom, and the hatched end of the line; **out** = grey paper and the word `בחוץ`; **me** = the cream label; **a caught caller** = a red frame while the thirty is added and a red `+35`; **an exact landing** = ochre numerals and a small ring before the change (`○ −68`).
 A short number shows a pale zero in the empty wheels (`047`), so every number sits in the same place and the window reads as wheels (question 2).
 
+**Names (decision 100: names can be typed by the player).** A name is one line, never wraps, and is cut with an ellipsis at its end, in the name's own direction (`dir="auto"`: a Hebrew name is cut on the left, a Latin one on the right). Assumed limit for a typed name: **12 characters**. What shows before the cut, measured with typed Hebrew and Latin names on six seats: the strip about 6 letters at six seats (40 pt), 7 to 8 at five (48 pt), the whole 12 at two to four; the full view about 7 letters at five and six seats (51 pt), the whole name at two to four. The shape and colour stay beside every name, so a cut name is still told apart. An empty name leaves the shape alone. Names are never sent anywhere by this display.
+
 "What just changed": at the round end the change is written under every window; when the next round is dealt it stays under the strip's numbers for 7 seconds, then the line to the limit returns.
 
 ## Motion (all numbers are the prototype's)
@@ -73,16 +75,15 @@ Not done for אליאס: its own README (`design/games-explain/progress/`) and a
 
 ## For the builders
 
-One component, `NumberWheels(value: Float, wheels: 3)`, used at two sizes; the strip and the full view are ordinary rows and grids around it.
+The games are built for Android and iPhone only (decision 102, 8.12.2026); the browser copy is the reference, not a client. One component, `NumberWheels(value: Float, wheels: 3)`, used at two sizes; the strip and the full view are ordinary rows and grids around it. Reference code: `prototype-score/src/score.js` (`roll`, `turn`, `C.drum`, about 110 lines) and `score.css` (about 60 lines), transforms and opacity only.
 
 | | How | Cost against the route |
 |---|---|---|
-| Browser | as in `prototype-score/src/score.js` (`roll`, `turn`, `C.drum`, about 110 lines) and `score.css` (about 60 lines); transforms and opacity only | +0.5 day |
 | Android (Compose) | one `Animatable<Float>` per seat; a `Canvas` that draws four measured numerals per wheel with `translate` and `scale(1f, cos)` inside a rounded clip, and one vertical gradient over it; clicks from the `SoundPool` already used for the reveal's ticks; haptic `HapticFeedbackConstants.CLOCK_TICK` (or `VibrationEffect.Composition.PRIMITIVE_TICK` on API 30+) | +1 day |
 | iPhone (SwiftUI) | a view with `animatableData` = the value (or `TimelineView(.animation)` while turning); `Canvas` with the ten numerals resolved once; haptic `UISelectionFeedbackGenerator.selectionChanged()` per click, `prepare()` when the score comes on stage. **Not** `.contentTransition(.numericText)`: it slides digits, it has no drum, no neighbours and no carry | +1 day |
 
 Cheap everywhere: no picture, no shader, no blur, no blend mode; 12 text draws per drum; one drum turns at a time. What disappears with the route: the path, the tokens and their overlap rules, the slide of the route into the stage at the round end.
-Stage 1 effort becomes Android 17 to 18, iPhone 18, site 11 builder-days (from 16 to 17, 17, 10 to 11).
+Stage 1 effort becomes Android 17 to 18 and iPhone 18 builder-days (from 16 to 17 and 17).
 
 ### Lines to change when Pini approves
 
@@ -91,8 +92,8 @@ Stage 1 effort becomes Android 17 to 18, iPhone 18, site 11 builder-days (from 1
 - `design/games-yaniv/SOUND.md` lines 28 to 30 (`route.run`, `route.stop`, `route.back`): the sound table above (`wheel.tick`, `wheel.tok`, `wheel.down`, `wheel.stop`, `wheel.ten`, `wheel.lock`).
 - `design/games-yaniv/HAPTICS.md` lines 23 and 30 ("my token stops on the route"; the real-cards rule): "my wheel stops" plus the tick per point on my wheel.
 - `docs/handoff/2026-12-03-games-yaniv-design/DESIGN.md` lines 20, 26, 68 and 74 (the table's route with tokens; the sheet opens by a tap on the route; the screen reader's "route summary"; the note on tokens instead of the cable).
-- `docs/handoff/2026-12-03-games-yaniv-design/HANDOFF.md` line 69: "The call, the reveal, Assaf, the route | 3 | 3 | 2" becomes "... the number wheels | 4 | 4 | 2.5", and the totals.
-- `docs/handoff/2026-12-03-games-yaniv-build/ANDROID.md` line 9, `IOS.md` line 9, `SITE.md` line 9: the effort figures above.
+- `docs/handoff/2026-12-03-games-yaniv-design/HANDOFF.md` line 69: "The call, the reveal, Assaf, the route | 3 | 3 | 2" becomes "... the number wheels | 4 | 4", and the totals (the site column goes with decision 102).
+- `docs/handoff/2026-12-03-games-yaniv-build/ANDROID.md` line 9 and `IOS.md` line 9: the effort figures above.
 - אליאס, `docs/handoff/2026-12-03-games-explain-design/HANDOFF.md` lines 18 (the route as a path), 47 (a token's place on the route) and 77 (the route's 1.5 days: the card and the wheel are about the same); `DESIGN.md` lines 31, 87 and 116.
 - `docs/PARITY.md` sections 27 and 28: no row names the route, nothing to change.
 
