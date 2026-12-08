@@ -6,7 +6,10 @@ import GudiDomain
 struct YanivScreen: View {
     @State private var m = YanivModel()
     @Environment(\.accessibilityReduceMotion) private var still
-    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dismiss) private var dismissPush
+    @Environment(\.gameExit) private var gameExit
+    /// Leave the game: down the cloth when it rose from its tile, else the navigation's back.
+    private func dismiss() { if let e = gameExit { e.run() } else { dismissPush() } }
     @State private var picker = false
     private let qa: String?
 
