@@ -360,6 +360,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **G-19 reveal fixed on `claude/games-fix-reveal` (session C, not merged, not on a phone): the reveal is an opaque panel above the card layer (the old scrim's colour; fades in 320 ms, out after `עוד סיבוב`), rows solid, a hand above the call dims only its name and sum.**
+  Table cards, piles and my dimmed hand no longer show through; new debug scene `qa.yaniv reveal` (shots `gr-yaniv-reveal*` in `gamesreview`).
 - 8.12.2026: **Pini closed the open games questions (decision 107): Yaniv keeps the default table rules (5 or 7 cards is a setup choice), the 475 אליאס words ship and get a native read after the full launch, the vector אליאס drawing stays in every build, the descent redesign waits; decision 108 records Opus for fixes and Fable only on his word.** Open items A.6, A.7, A.11 closed; nothing here blocks the launch.
 - 8.12.2026: **Yaniv card fronts built on Android after Pini's yes (`claude/games-fix-android-3`, android run green, not on a phone): drawn K/Q/J, roomier 9 and 10, jester joker, from `CardArt.kt` generated out of `design/games-yaniv/faces/`.**
   His correction (corner index against the frame) fixed by measurement: ink 5.5 units from the edges, minimum 5.21 (3.5 dp at 68 dp), `CardGeometryTest` fails under 5; corners https://claude.ai/artifact/RpZneVNXrLwYhaChEgb6MV
