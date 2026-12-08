@@ -404,6 +404,7 @@
 
 ## פריטים קטנים שאסור לפספס
 
+- (8.12.2026, decision 98) Parked, not deleted: the shared trip board (records and titles of both games, the nights) and the losers' card with its 25 forfeits, from the dropped evening hub. If wanted later, each game's end screen links to them. Design: `docs/handoff/2026-12-03-games-explain-design/DESIGN.md`, section 11; `design/games-explain/content/night.json`.
 - **(3.12.2026, games-design session; ideas left out of the descent redesign on purpose, `docs/handoff/2026-12-03-games-redesign-descent/`)** (1) send your ghost to a friend with the result link (needs a server contract); (2) a daily challenge on one run; (3) play a run's game from its run card in the app (the game's level is the same profile the card shows); (4) the wave's notes as a small tune per run; (5) a seventh run when another lit or signature run enters the data. None is designed; each needs Pini and, for (1), the architect.
 - **(2.12.2026, share preview builder)** The iPhone store screenshots: 5 of the 7 that Pini chose (run card, sunset, weather, meetup, group) come from legacy screens (`map:`, `meet:`, `grp:page` routes in `app/ios/qa/store/store.txt`), not the new shell. Refresh them from the new shell (`runs:card`, `shell`, `people-meetups`, the menu) before the next upload; open question to Pini.
 - **(2.12.2026, share preview builder)** The live sunset wide render for the share image came out blank (`share-live-sunset`, run 46933295768: the key did not load in time). If a sunset share image is ever wanted, re-run it.

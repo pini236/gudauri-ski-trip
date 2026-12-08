@@ -1,5 +1,7 @@
 # Evening games, design stage: the common brief (3.12.2026)
 
+> **Superseded in part by decision 98 (Pini, 8.12.2026): the evening hub is not built; Yaniv and אליאס are two ordinary games in the existing games list. The trip board and the losers' card are parked.** Everything else in this document stands.
+
 **Asked by Pini (3.12.2026), after the round 3 research and mock:** he loved Yaniv with Assaf. "It is mandatory, mandatory, that the implementation and execution are perfect and spectacular, with effects, motion, full design and sounds for everything needed." And the explaining game (Pini, 3.12.2026: "Alias, that is the name you call it!!"; the working name is **`אליאס`**) "can be really cool too: apply everything I said about Yaniv and Assaf to it as well."
 Decision 95 records this. **Model: the strongest available (Fable 5.2), high effort, for both sessions.**
 

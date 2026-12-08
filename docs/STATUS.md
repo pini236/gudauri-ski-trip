@@ -184,6 +184,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 95 | Games: Yaniv with Assaf and the explaining game go to design at a perfect and spectacular standard |
 | 96 | Games have their own design language, not the app's |
 | 97 | Games round 2: a real card room, a third card style, a readable score display, maximum effort |
+| 98 | Games: Yaniv and אליאס are two ordinary games in the games list, no evening hub |
 
 ## Stages
 
@@ -329,6 +330,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Pini: Yaniv and אליאס are two ordinary games in the existing games list, not an evening hub (decision 98).** The hub is not built; the trip board and the losers' card are parked (ROADMAP). Next: a canvas board for the games page with six games (rule 7), then the score display decision.
 - 8.12.2026: **Pini submitted iPhone 1.2.1 (build 89) to Apple (per Pini; not checked in App Store Connect).** Crash hunt builder finished (`claude/ios-crash-hunt` `f9b59bba`, `iOS` run 48008425847 green, NOT merged, not in build 89): no certain cause for GUDI-IOS-2/4 (build 86 has no symbols); hardening of NaN and infinity paths in the camera math, `peak.json` parsed off the main thread (I-57, I-58). Report `docs/handoff/2026-12-08-ios-crash-hunt/REPORT.md`; next step waits for Sentry events from 1.2.1.
 - 8.12.2026: **Two new store alerts on 1.2.0+86 forwarded by Pini: GUDI-IOS-4 (fatal trap in a gesture update that triggers a layout pass, 10 s after launch, Jeddah, iOS 27.2.1; Sentry links it to GUDI-IOS-2, so two users on two iOS majors) and GUDI-IOS-3 (a 3 to 3.8 s launch hang on a development-kernel device in Cupertino, likely an Apple review device).** Neither can be symbolicated (build 86 has no symbols). Crash hunt builder started (`docs/handoff/2026-12-08-ios-crash-hunt/BRIEF.md`, ledger I-57 and I-58); build 89 (hardening and symbols) is still in TestFlight, not in the store.
 - 7.12.2026: **Architect: the `/app` measurement build is approved with three fixes** (`docs/ARCHITECTURE.md`): drop `telegram` and `whatsapp` from the crawler filter (they hide Telegram in-app visitors),
