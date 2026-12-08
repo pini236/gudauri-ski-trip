@@ -41,10 +41,20 @@
 12-record-en en day 1 shell:rec-start
 12-record-he he day 1 shell:rec-start
 12-record-ru ru day 1 shell:rec-start
+# new-shell versions of the mountain, lifts and weather (01, 04, 05 above are the older map pages):
+13-shellrun-en en day 1 shell:run
+13-shellrun-he he day 1 shell:run
+13-shellrun-ru ru day 1 shell:run
+14-shelllifts-en en day 1 shell:lifts
+14-shelllifts-he he day 1 shell:lifts
+14-shelllifts-ru ru day 1 shell:lifts
+15-shellweather-en en day 1 shell:weather
+15-shellweather-he he day 1 shell:weather
+15-shellweather-ru ru day 1 shell:weather
 # WAIT art: shot only after the manager says the Yaniv card art is final (do not run before):
-# 13-yaniv-table-en en day 0 game:yaniv_table
-# 13-yaniv-table-he he night 0 game:yaniv_table
-# 13-yaniv-table-ru ru day 0 game:yaniv_table
-# 14-yaniv-reveal-en en day 0 game:yaniv_reveal
-# 14-yaniv-reveal-he he night 0 game:yaniv_reveal
-# 14-yaniv-reveal-ru ru day 0 game:yaniv_reveal
+# 16-yaniv-table-en en day 0 game:yaniv_table
+# 16-yaniv-table-he he night 0 game:yaniv_table
+# 16-yaniv-table-ru ru day 0 game:yaniv_table
+# 17-yaniv-reveal-en en day 0 game:yaniv_reveal
+# 17-yaniv-reveal-he he night 0 game:yaniv_reveal
+# 17-yaniv-reveal-ru ru day 0 game:yaniv_reveal
