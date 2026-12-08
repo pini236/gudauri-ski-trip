@@ -28605,12 +28605,12 @@
    ]
   },
   "game.explain.mode_pass": {
-   "he": "מעבירים את הטלפון",
+   "he": "מעבירים טלפון",
    "en": "Pass the phone",
    "ru": "Pass the phone",
    "ka": "Pass the phone",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "switch; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "mode switch (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
@@ -28689,24 +28689,24 @@
    ]
   },
   "game.explain.target": {
-   "he": "מילים לניצחון",
-   "en": "Words to win",
-   "ru": "Words to win",
-   "ka": "Words to win",
+   "he": "עד הפסגה",
+   "en": "To the summit",
+   "ru": "To the summit",
+   "ka": "To the summit",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "setup label: words to win (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
    ]
   },
   "game.explain.seconds": {
-   "he": "שניות בסיבוב",
-   "en": "Seconds a round",
-   "ru": "Seconds a round",
-   "ka": "Seconds a round",
+   "he": "שעון, בשניות",
+   "en": "Clock, in seconds",
+   "ru": "Clock, in seconds",
+   "ka": "Clock, in seconds",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "setup label (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
@@ -28725,48 +28725,48 @@
    ]
   },
   "game.explain.rule_minus": {
-   "he": "מוריד נקודה",
-   "en": "Costs a point",
-   "ru": "Costs a point",
-   "ka": "Costs a point",
+   "he": "−1",
+   "en": "−1",
+   "ru": "−1",
+   "ka": "−1",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "skip rule option: a skip costs a point (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
    ]
   },
   "game.explain.rule_free": {
-   "he": "בחינם",
+   "he": "חופשי",
    "en": "Free",
    "ru": "Free",
    "ka": "Free",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "skip rule option (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
    ]
   },
   "game.explain.rule_three": {
-   "he": "שלושה בחינם",
-   "en": "Three free",
-   "ru": "Three free",
-   "ka": "Three free",
+   "he": "3 חופשיים",
+   "en": "3 free",
+   "ru": "3 free",
+   "ka": "3 free",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "skip rule option (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
    ]
   },
   "game.explain.packs": {
-   "he": "חבילות מילים",
-   "en": "Word packs",
-   "ru": "Word packs",
-   "ka": "Word packs",
+   "he": "חבילות",
+   "en": "Packs",
+   "ru": "Packs",
+   "ka": "Packs",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
-   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "note": "setup label (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"
@@ -29893,6 +29893,66 @@
    "ka": "{n} seconds left",
    "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
    "note": "screen reader only: the round clock (the snowball shows it on screen); Hebrew-only game: ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.len_short": {
+   "he": "קצר",
+   "en": "Short",
+   "ru": "Short",
+   "ka": "Short",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "target option, shown as \"קצר · 15\" (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.len_normal": {
+   "he": "רגיל",
+   "en": "Normal",
+   "ru": "Normal",
+   "ka": "Normal",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "target option, shown as \"רגיל · 30\" (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.len_long": {
+   "he": "ארוך",
+   "en": "Long",
+   "ru": "Long",
+   "ka": "Long",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "target option, shown as \"ארוך · 45\" (board E4); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.streak": {
+   "he": "{n} ברצף",
+   "en": "{n} in a row",
+   "ru": "{n} in a row",
+   "ka": "{n} in a row",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "the round: correct words in a row, beside the card stack (board K3); Hebrew-only game: ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.counts_a11y": {
+   "he": "{ok} נכונות, {skip} דילוגים",
+   "en": "{ok} correct, {skip} skipped",
+   "ru": "{ok} correct, {skip} skipped",
+   "ka": "{ok} correct, {skip} skipped",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "screen reader only: the round's counts chip (5 ✓ 1 ↷); Hebrew-only game: ru and ka are the English text as a placeholder",
    "check": [
     "ru",
     "ka"

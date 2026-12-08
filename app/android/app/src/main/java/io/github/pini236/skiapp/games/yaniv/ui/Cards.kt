@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -66,10 +67,10 @@ internal fun DrawScope.suitShape(suit: Char, center: Offset, r: Float, color: Co
 private fun rankLabel(code: String): String = when (code[0]) { 'T' -> "10"; else -> code[0].toString() }
 
 /** An eight-point star (the joker; the leader of the score). */
-internal fun DrawScope.star(center: Offset, r: Float, color: Color) {
+internal fun DrawScope.star(center: Offset, r: Float, color: Color, inner: Float = .45f) {
     val p = Path()
     for (i in 0 until 16) {
-        val rr = if (i % 2 == 0) r else r * .45f; val a = -PI / 2 + i * PI / 8
+        val rr = if (i % 2 == 0) r else r * inner; val a = -PI / 2 + i * PI / 8
         val x = center.x + (rr * cos(a)).toFloat(); val y = center.y + (rr * sin(a)).toFloat()
         if (i == 0) p.moveTo(x, y) else p.lineTo(x, y)
     }
@@ -128,26 +129,41 @@ fun CardFace(code: String, width: Dp, family: FontFamily, modifier: Modifier = M
     }
 }
 
-/** A card back: red, a cream frame inside the edge, a cream printed lattice and an eight-point rosette in the middle. */
+/**
+ * A card back, as Pini approved it on the stills (8.12.2026, design/games-yaniv/cards-wheels/board.html, "excellent: keep it"):
+ * a paper border, a red field, a cream frame, a fine cream lattice, four cream-ringed studs in the corners and an oval medallion
+ * with an eight-point star. Drawn on a 100 x 147 grid.
+ */
 @Composable
 fun CardBack(width: Dp, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(width * .12f)
-    Box(modifier.size(width, width * 1.47f).clip(shape).background(Y.red).border(1.dp, Y.cream.copy(alpha = .9f), shape)) {
+    val shape = RoundedCornerShape(width * .11f)
+    Box(modifier.size(width, width * 1.47f).clip(shape).background(Y.paper).border(1.dp, Y.paper2, shape)) {
         Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height; val m = w * .1f
-            drawRoundRect(Y.cream.copy(alpha = .85f), Offset(m, m), Size(w - 2 * m, h - 2 * m), CornerRadius(w * .05f), style = Stroke((w * .028f).coerceAtLeast(1f)))
-            clipRect(m, m, w - m, h - m) {
-                val step = (w - 2 * m) / 4f; var x = m - h
-                while (x <= w + h) {
-                    drawLine(Y.cream.copy(alpha = .3f), Offset(x, m), Offset(x + h, m + h), (w * .014f).coerceAtLeast(.8f))
-                    drawLine(Y.cream.copy(alpha = .3f), Offset(x, m + h), Offset(x + h, m), (w * .014f).coerceAtLeast(.8f))
-                    x += step
+            val u = size.width / 100f
+            fun o(x: Float, y: Float) = Offset(x * u, y * u)
+            fun sz(w: Float, h: Float) = Size(w * u, h * u)
+            val hair = (.8f * u).coerceAtLeast(.6f)
+            drawRoundRect(Y.red, o(5f, 5f), sz(90f, 137f), CornerRadius(7f * u))
+            drawRoundRect(Y.cream, o(9f, 9f), sz(82f, 129f), CornerRadius(4f * u), style = Stroke((1.1f * u).coerceAtLeast(.8f)))
+            val field = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(11.5f * u, 11.5f * u, 88.5f * u, 135.5f * u, CornerRadius(2.5f * u))) }
+            clipPath(field) {
+                var x = -140f
+                while (x <= 240f) {
+                    drawLine(Y.cream.copy(alpha = .42f), o(x, 0f), o(x + 147f, 147f), hair)
+                    drawLine(Y.cream.copy(alpha = .42f), o(x, 147f), o(x + 147f, 0f), hair)
+                    x += 7f
                 }
             }
-            val c = Offset(w / 2f, h / 2f)
-            drawCircle(Y.red, w * .2f, c)
-            star(c, w * .17f, Y.cream)
-            drawCircle(Y.red, w * .04f, c)
+            drawRoundRect(Y.cream, o(11.5f, 11.5f), sz(77f, 124f), CornerRadius(2.5f * u), style = Stroke((.6f * u).coerceAtLeast(.5f)))
+            for ((cx, cy) in listOf(18f to 18f, 82f to 18f, 18f to 129f, 82f to 129f)) {
+                drawCircle(Y.red, 4.2f * u, o(cx, cy)); drawCircle(Y.cream, 4.2f * u, o(cx, cy), style = Stroke(hair))
+                drawCircle(Y.cream, 1.4f * u, o(cx, cy))
+            }
+            drawOval(Y.red, o(28f, 46.5f), sz(44f, 54f))
+            drawOval(Y.cream, o(28f, 46.5f), sz(44f, 54f), style = Stroke((1.1f * u).coerceAtLeast(.8f)))
+            drawOval(Y.cream, o(31.5f, 50f), sz(37f, 47f), style = Stroke((.6f * u).coerceAtLeast(.5f)))
+            star(o(50f, 73.5f), 15f * u, Y.cream, inner = .55f)
+            drawCircle(Y.red, 4f * u, o(50f, 73.5f))
         }
     }
 }

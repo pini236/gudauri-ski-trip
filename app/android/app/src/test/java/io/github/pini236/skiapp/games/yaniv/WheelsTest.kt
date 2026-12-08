@@ -38,9 +38,18 @@ class WheelsTest {
         assertTrue(n.size in 3..4)
     }
 
-    @Test fun theZeroBeforeAShortNumberIsPale() {
-        assertTrue(Wheels.pale(47f, 2)); assertFalse(Wheels.pale(47f, 1)); assertFalse(Wheels.pale(147f, 2)); assertFalse(Wheels.pale(0f, 0))
-        assertTrue(Wheels.pale(0f, 1))
+    @Test fun oneWheelPerDigitAndNoLeadingZeros() {
+        assertEquals(2, Wheels.count(0)); assertEquals(2, Wheels.count(47)); assertEquals(3, Wheels.count(133)); assertEquals(2, Wheels.count(99))
+        assertEquals(3, Wheels.count(100))
+        // 47: the tens wheel prints 4, its neighbours above (index 3) and below (5); the hundreds wheel of 47 (index 0) is blank
+        val p = Wheels.positions(47f, 3)
+        assertTrue(Wheels.numerals(p[1]).filter { Wheels.shown(1, it.index) }.any { it.digit == 4 && it.dy == 0f })
+        assertTrue(Wheels.numerals(p[2]).none { Wheels.shown(2, it.index) && it.dy == 0f })
+        // 7: the tens wheel is blank, the units wheel prints 7
+        assertFalse(Wheels.numerals(Wheels.positions(7f, 2)[1]).any { Wheels.shown(1, it.index) && it.dy == 0f })
+        // 105: the tens wheel prints a real 0 (index 10)
+        assertTrue(Wheels.numerals(Wheels.positions(105f, 3)[1]).any { Wheels.shown(1, it.index) && it.digit == 0 && it.dy == 0f })
+        assertTrue(Wheels.shown(0, 0))
     }
 
     @Test fun nobodyLeadsAtTheDealThenTheLowestTotalLeadsAndTiesShare() {

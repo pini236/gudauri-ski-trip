@@ -43,3 +43,19 @@ Remains (next session, in this order):
 2. **אליאס leftovers (K3, E4, A1 to A5):** the counts chip (`5 ✓ 1 ↷`), the streak and the small card stack beside the skip; the setup in E4 order and words (`שעון, בשניות`, skip `−1` / `3 חופשיים` / `חופשי`, `עד הפסגה` with `קצר · 15`, `רגיל · 30`, `ארוך · 45`; `מעבירים טלפון`) with `Seg` and `Lb`; the ready, review, pick and end screens on paper cards (today they only took the new colours, fonts, chips and buttons); the forehead screen against `E5-AliasForehead.dc.html`.
 3. **Item 4:** the tile pictures (`redesign/GamesArt.kt`) and G2 (store flavour never shows the old signpost page).
 4. Yaniv polish from MOTION.md not built: paper dust and specks, the lamp swing, the stamp's `+30` flying to the caller's sum, a bot's take shown face up for 240 ms, the 54-card gather before a new deal (cards snap to the deck today).
+
+## Session 3 (Opus, branch `claude/games-fix-android-3`, 8.12.2026): done and what remains
+
+Done (not on a phone; the `android` run is the compile check):
+- **Wheels as approved** (`85e88db`): `WheelWindow` is an ink body with one paper cylinder per digit, neighbours peeking, no leading zeros (`Wheels.count`, `Wheels.shown`, unit test), the window grows a wheel past 99 and shrinks under 100 on the way down; red body and numerals within 50 of the limit; `LimitLine` (the hatched line) removed from the strip and the full view.
+- **The back** Pini called excellent, drawn as on the first stills (`9e125e9`, `CardBack`).
+- **New card-front stills** for Pini (rule 7): https://claude.ai/artifact/5rvDvrwWhG2FBgMCgrA8LC, source `design/games-yaniv/faces/` (`art.js` path data, `render.js`, `build-board.js`). Drawn K/Q/J (two-way, letter and suit in two corners), 9/10/ace with the pip field clear of the index, a jester joker (0 and JOKER in the corners). **Not built: waiting for his three answers.**
+- **Tile pictures** to the boards (`GamesArt.kt`): flowers, lamp and vignette, rings, the back lattice, card frames, snow edge and icicles; the אליאס card keeps the name from the string key.
+- **אליאס setup to E4** (order and words, `Seg`, `Lb`, `BtnC`; keys `game.explain.len_*`), and the review, pick and end screens on the paper card.
+- **G2 checked:** the store flavour is a release build, `Redesign.on()` is always true and `Redesign.games` returns the new page outside DEBUG, so the old signpost page (`GamesScreen`) never shows in a store build (`RedesignOffTest` holds `on()` true by default).
+
+Remains (in this order):
+1. **After Pini's yes on the stills:** write `design/games-yaniv/faces/build-kotlin.js` (emit `art.js` layers as path strings plus role per layer into `games/yaniv/ui/CardArt.kt`), then `CardFace` draws: corner index (rank Rubik 900 at x 12.6, `10` at 21 units with -1.2 tracking, suit pip under it, the same turned 180), pips from `pipRows`/`pipSize` (turned over below the middle), the court panel (x 23..77, y 8..139, tint ground and lattice, upper half clipped then the same rotated 180, suit-colour frame), the joker (one way up, gold frame). Use `PathParser().parsePathString(d).toPath()` once per path (cache in a `remember`/object), never in the draw loop. If Pini wants an illustrator, only `art.js` changes.
+2. **אליאס K3 and E5 done (`claude/games-fix-android-3`):** the counts chip (`5 ✓ 1 ↷`), the streak (`4 ברצף`) and the small card stack beside the skip, whose label says `−1` while a skip costs; the forehead setup is board E5 (mode, packs, clock, the game picture; teams, skip and summit keep their last values); the ready screen's go is the cream `btnc`. Not checked on a shot yet (needs the qa hooks of item 4).
+3. Yaniv polish from MOTION.md (paper dust, lamp swing, `+30` flying, a bot's take shown face up, the 54-card gather).
+4. `qa/run.sh` `gamesreview` already shoots the אליאס setup, stamp card, clock and forehead; review, pick and end need a qa hook (`qa.explain review|end`) to be shot.

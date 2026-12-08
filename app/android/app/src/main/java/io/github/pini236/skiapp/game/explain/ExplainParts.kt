@@ -175,6 +175,14 @@ internal fun TeamMark(i: Int, modifier: Modifier = Modifier) { SeatShape(TEAM_SE
  * row is a station (dashed ink with a ring) or the summit (an ink triangle). Boxes have radius 4 and an ink edge; a won word fills the
  * next box in the team's colour with an ink check. The cards never re-sort.
  */
+/** The games' paper card (the `paper` style of g.css): radius 24, a soft darker edge under it on the cloth. */
+internal fun Modifier.paperCard(): Modifier = this
+    .drawBehind { drawRoundRect(Y.night.copy(alpha = .35f), Offset(0f, 5.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
+    .clip(RoundedCornerShape(24.dp)).background(PAPER)
+
+/** A hairline between two rows on a paper card. */
+internal fun Modifier.paperRule(first: Boolean): Modifier = if (first) this else drawBehind { drawLine(INK.copy(alpha = .14f), Offset(0f, 0f), Offset(size.width, 0f), 1.dp.toPx()) }
+
 @Composable
 internal fun StampCard(i: Int, name: String, score: Int, target: Int, active: Boolean, still: Boolean, description: String, modifier: Modifier = Modifier) {
     val color = TEAM_COLORS[i % 4]
