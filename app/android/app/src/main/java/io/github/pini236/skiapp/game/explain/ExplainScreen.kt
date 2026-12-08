@@ -510,10 +510,11 @@ private fun ReviewScreen(recs: List<Rec>, team: Int, teams: Int, lastBy: Int?, r
     val costs = ExplainRules.skipCosts(words, rule, kind)
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.game_explain_review_title), style = heading(36), color = PAPER)
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // the round's words on one paper card, a hairline between them (tap a word to change ✓ and skip)
+        Column(Modifier.weight(1f, fill = false).paperCard().verticalScroll(rememberScrollState())) {
             recs.forEachIndexed { i, rec ->
                 val last = rec.res == "last"
-                Column(Modifier.fillMaxWidth().background(PAPER).clickable(enabled = !last) { onToggle(i) }.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().paperRule(i == 0).clickable(enabled = !last) { onToggle(i) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(rec.word, Modifier.weight(1f), style = body(18, true), color = INK)
                         val mark = when { last -> "★"; rec.res == "ok" -> "✓"; costs[i] > 0 -> "−${costs[i]}"; else -> "·" }
@@ -530,7 +531,7 @@ private fun ReviewScreen(recs: List<Rec>, team: Int, teams: Int, lastBy: Int?, r
             }
         }
         Text(stringResource(R.string.game_explain_review_total, total), style = heading(30), color = PAPER)
-        Button(stringResource(R.string.game_explain_confirm), TEAM_COLORS[2], INK, Modifier.fillMaxWidth(), onConfirm)
+        BtnC(stringResource(R.string.game_explain_confirm), rememberYFonts().body, Modifier.fillMaxWidth(), onConfirm)
     }
 }
 
@@ -547,9 +548,11 @@ private fun PickScreen(teams: Int, word: String, onPick: (Int?) -> Unit) {
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.game_explain_pick_open), style = heading(40), color = PAPER)
         Text(word, style = body(18), color = PAPER.copy(alpha = .8f))
-        (0 until teams).forEach { t ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).background(PAPER).clickable { onPick(t) }.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                TeamMark(t); Text(teamName(context, t), style = heading(26), color = INK)
+        Column(Modifier.fillMaxWidth().paperCard()) {
+            (0 until teams).forEach { t ->
+                Row(Modifier.fillMaxWidth().paperRule(t == 0).heightIn(min = 60.dp).clickable { onPick(t) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    TeamMark(t); Text(teamName(context, t), style = heading(26), color = INK)
+                }
             }
         }
         Button(stringResource(R.string.game_explain_nobody), INK, PAPER, Modifier.fillMaxWidth()) { onPick(null) }
@@ -562,8 +565,9 @@ private fun EndScreen(g: ExplainRules.Game, rev: Int, still: Boolean, onAgain: (
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.game_explain_end_won, teamName(context, g.winner ?: 0)), style = heading(44), color = PAPER)
         g.teams.forEach { t -> StampCard(t.id, teamName(context, t.id), t.score, g.target, t.id == g.winner, still, stringResource(R.string.game_explain_cd_wheel, teamName(context, t.id), t.score)) }
-        Button(stringResource(R.string.game_explain_new_game), Y.cream, INK, Modifier.fillMaxWidth(), onAgain)
-        Button(stringResource(R.string.game_explain_back), INK, PAPER, Modifier.fillMaxWidth(), onBack)
+        Spacer(Modifier.height(4.dp))
+        BtnC(stringResource(R.string.game_explain_new_game), rememberYFonts().body, Modifier.fillMaxWidth(), onAgain)
+        Button(stringResource(R.string.game_explain_back), GK.veil, Y.cream, Modifier.fillMaxWidth(), onBack)
     }
 }
 
