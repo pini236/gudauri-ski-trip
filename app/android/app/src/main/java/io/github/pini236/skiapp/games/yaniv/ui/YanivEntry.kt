@@ -29,6 +29,7 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
     val ctx = LocalContext.current
     val store = remember { YanivStore(ctx) }
     val sounds = remember { YanivSounds(ctx) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { sounds.release() } }
     val fonts = rememberYFonts()
     var screen by remember { mutableStateOf("setup") }
     var session by remember { mutableStateOf<YanivSession?>(null) }

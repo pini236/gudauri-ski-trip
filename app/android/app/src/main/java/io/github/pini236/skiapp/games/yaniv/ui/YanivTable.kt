@@ -183,6 +183,7 @@ fun YanivTable(
         delay(if (calm) 300 else 900)
         // the hands, the caller first: one card at a time (100 ms for the caller, 135 for the others); before the last card of the last
         // hand nothing moves for 560 ms, and that hand turns up at 250 ms a card
+        sounds.reveal()
         for ((idx, seat) in order.withIndex()) {
             val lastHand = idx == order.lastIndex && order.size > 2
             rvShown = idx + 1; rvCards = 0
@@ -272,6 +273,8 @@ fun YanivTable(
     // what just changed stays under the wheels for 7 seconds after the next deal
     LaunchedEffect(g.round) { if (changes.any { it != null } && g.phase == Phase.THROW) { delay(7000); for (i in 0 until n) changes[i] = null } }
     LaunchedEffect(Unit) { if (!resumed && g.phase == Phase.IDLE) { s.deal(); sounds.shuffle(); if (keep) { Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n)); GamesMemory.markStarted(ctx, "yaniv") }; save(); bump() } else if (g.phase == Phase.REVEAL) { s.deal(); save(); bump() } }
+    // the deal's sound: one card's flick every 48 ms while the cards fly (calm: the riffle alone)
+    LaunchedEffect(g.round) { if (!calm && g.turns == 0 && g.phase == Phase.THROW) { delay(120); repeat(dealCount) { sounds.deal(it); delay(48) } } }
     LaunchedEffect(bubble) { if (bubble != null) { delay(2400); bubble = null } }
 
     BackHandler { sheet = if (sheet == null) "pause" else null }
