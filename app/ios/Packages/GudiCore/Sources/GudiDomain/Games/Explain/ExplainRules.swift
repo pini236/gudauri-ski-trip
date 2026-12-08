@@ -29,7 +29,7 @@ public struct ExplainTotal: Equatable, Sendable {
     public var otherTeam: Int?, otherPoints: Int
 }
 
-public struct ExplainTeam: Equatable, Sendable {
+public struct ExplainTeam: Equatable, Sendable, Codable {
     public let id: Int
     public var score = 0
     /// Stations passed: 0, 1 or 2.
@@ -58,7 +58,8 @@ public struct ExplainBall: Sendable {
     public var x, y, cx, cy, r, rot: Double
 }
 
-public struct ExplainGame: Sendable {
+/// Codable so a game in progress is kept on the phone between rounds (as Android's saved game).
+public struct ExplainGame: Sendable, Codable {
     public private(set) var teams: [ExplainTeam]
     public let target: Int
     public private(set) var turn = 0

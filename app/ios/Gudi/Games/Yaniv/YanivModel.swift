@@ -325,7 +325,9 @@ final class YanivModel {
         guard let url = file, let d = try? Data(contentsOf: url) else { return false }
         return (try? JSONDecoder().decode(Saved.self, from: d)) != nil
     }
-    private func clearSaved() { if let url = Self.file { try? FileManager.default.removeItem(at: url) }; hasSaved = false }
+    private func clearSaved() { Self.discardSavedGame(); hasSaved = false }
+    /// The settings' reset of game data also drops a game waiting to be continued.
+    static func discardSavedGame() { if let url = file { try? FileManager.default.removeItem(at: url) } }
 
     func resume() {
         guard let s = try? loadSaved() else { hasSaved = false; return }

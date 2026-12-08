@@ -80,9 +80,8 @@ struct GameArt: View {
         card.translateBy(x: 70, y: 55); card.rotate(by: .degrees(4))
         card.fill(rr(-40, -26, 80, 52, 4.5), with: .color(c(0xFBF5E6)))
         card.stroke(rr(-36.5, -22.5, 73, 44, 2.5), with: .color(c(0x1A1B25, 0.2)), lineWidth: 0.6)
-        let f = YanivStyle.rubik(14.5, 800)
-        card.draw(Text("פרה על").font(f).foregroundColor(c(0x1A1B25)), at: CGPoint(x: 0, y: -6))
-        card.draw(Text("הכביש").font(f).foregroundColor(c(0x1A1B25)), at: CGPoint(x: 0, y: 14))
+        // the game's name on the card, large, like the Yaniv tile's stamp (a sample sentence read as random words)
+        card.draw(Text(S.explainName).font(Font(UIFont(name: "SuezOne-Regular", size: 24) ?? .systemFont(ofSize: 24, weight: .black))).foregroundColor(c(0x1A1B25)), at: CGPoint(x: 0, y: 1))
         var chk = g
         chk.translateBy(x: 113, y: 30); chk.rotate(by: .degrees(9))
         chk.fill(rr(-13, -13, 26, 26, 4), with: .color(c(0xFBF5E6, 0.95)))
