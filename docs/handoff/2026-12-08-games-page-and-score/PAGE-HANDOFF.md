@@ -11,7 +11,7 @@ Canvas https://claude.ai/artifact/YNE5drsF8igwHKjGpsR3Kv , source `design/games-
 - Accessibility: a tile is one item: name, then status ("יניב, משחק באמצע", "אליאס, חדש"); pictures are not read; press shrinks the tile to 98 percent, no other motion.
 - Opening a game: a front screen on the game's own cloth (E1 to E5): back at the start side, the stamp title, a mode switch, the game's setup, one primary button. With a game in progress: E3 first (`ממשיכים`, `משחק חדש`). The last mode is remembered. The cloth rises over the page; reduced motion: a cross-fade.
 - Strings (new keys, all four languages except alias): game names, `חדש`, `משחק באמצע`, the mode switch labels, `ממשיכים`/`משחק חדש`, the status for a last result. Hebrew written natively, short.
-- Site: two signs in `site/index.html` (`#gamesPage`) in the same shape; Yaniv `#B32C1B` with white text, אליאס `#F7EFD9` with ink; count line becomes 7 (6 in other languages).
+- Site: not designed and not changed (Pini, decision 102); apps only, Android and iPhone.
 
 ## Doc lines to change after approval (not done here)
 - `docs/PARITY.md` section 28: the first row (the other four becomes the other six, five in en, ru, ka; default order), new rows: Yaniv and אליאס tiles and states; אליאס hidden outside Hebrew and the wide tail tile. Section 27: a row for the front screen with a mode switch. אליאס has no section yet: add one when builders start.

@@ -27,10 +27,6 @@
    "name": "איך המשחקים נפתחים"
   },
   {
-   "id": "site",
-   "name": "האתר"
-  },
-  {
    "id": "plat",
    "name": "פלטפורמות והעברה לבונים"
   }
@@ -164,20 +160,12 @@
    "title": "הבד של המשחקים (רכיב)",
    "page": "entry"
   },
-  "S1-Site.dc.html": {
-   "x": 0,
-   "y": 0,
-   "w": 1280,
-   "h": 1340,
-   "title": "S1 · האתר: הרשימה עם יניב ואליאס",
-   "page": "site"
-  },
   "PL1-Platforms.dc.html": {
    "x": 0,
    "y": 0,
    "w": 1280,
    "h": 1500,
-   "title": "PL1 · מה שונה בין Compose, SwiftUI ודפדפן, ומה זול",
+   "title": "PL1 · מה שונה בין Compose ל־SwiftUI, ומה זול",
    "page": "plat"
   },
   "P1A-AliasRed.dc.html": {
@@ -238,7 +226,6 @@
   "E4-AliasPass.dc.html",
   "E5-AliasForehead.dc.html",
   "Cloth.dc.html",
-  "S1-Site.dc.html",
   "PL1-Platforms.dc.html",
   "P1A-AliasRed.dc.html",
   "P1B-AliasPhoto.dc.html",
