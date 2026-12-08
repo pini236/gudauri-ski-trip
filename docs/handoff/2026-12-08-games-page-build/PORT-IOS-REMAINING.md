@@ -23,7 +23,7 @@ Session 1 `session_017QrNw9bxGKnFBW6Es5ftqS` (`claude/games-port-ios`, merged), 
 - Strip: my seat's cream `אני` label (seat 0, first at the start side), the eight-point leader star (`EightStar`) on the window's corner.
 - 23 CC0 card recordings (`Yaniv/Sounds/yaniv-*.m4a`, AAC from the Android Ogg, 128 KB; `YanivSamples`, muted in QA states; registered in `licenses/sounds.md`, `check-sounds.py --strict` clean) for deal, tick, lay, take, slap, stamp, reveal ticks, Assaf, landing, out and the wheels; the short notes stay synthesised.
 - Haptics per `HAPTICS.md`: take a card thump (me), my slapdown and an exact landing double (`GameHaptics.double`).
-- Light status bar (manager decision 2): `.preferredColorScheme(.dark)` on `ClothRiseLayer` set when the rise completes, dropped at the start of the lowering. **Probably no effect:** the app root sets `.preferredColorScheme` (`App/GudiApp.swift:115`), and an outer preference overrides an inner one. Needs a device check or an `App/` change (manager / Pini).
+- Light status bar (manager decision 2): `.preferredColorScheme(.dark)` on `ClothRiseLayer` set when the rise completes, dropped at the start of the lowering. The app root's `.preferredColorScheme` (`App/GudiApp.swift:115`) outranks an inner one, so the manager changed it (8.12.2026): `ClothRiseLayer` raises `GameChrome.shared.forceDark` when the rise has finished and clears it at the lowering and on disappear; the root reads it. Compiled by `iOS`; needs a device look (light icons on the cloth, no dark flash of the games page).
 
 ## Remaining
 

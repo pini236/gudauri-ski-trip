@@ -1,5 +1,15 @@
 import SwiftUI
+import Observation
 import GudiDomain
+
+/// Asks the app root for the dark scheme while a game is fully up, so the status bar is light on the cloth (the iPhone side of
+/// Android's light status bar). The root `.preferredColorScheme` in `App/GudiApp.swift` outranks any preference set inside the
+/// games, so the games only raise this flag and the root reads it.
+@MainActor @Observable
+final class GameChrome {
+    static let shared = GameChrome()
+    var forceDark = false
+}
 
 /// How a game leaves when it was opened by the cloth rise: the game's own back controls call this instead of `dismiss`, so they
 /// leave the same way they came (Android `ClothRiseHost`'s `back`). Nil when the game was pushed (a link, the screenshots).
@@ -41,7 +51,8 @@ struct ClothRiseLayer: View {
                 .modifier(ClothCut(t: t, from: from, to: to, calm: calm, art: game == "yaniv" ? .yaniv : .alias))
         }
         .ignoresSafeArea()
-        .preferredColorScheme(risen ? .dark : nil)
+        .onChange(of: risen) { _, up in GameChrome.shared.forceDark = up }
+        .onDisappear { GameChrome.shared.forceDark = false }
         .onAppear {
             withAnimation(calm ? .linear(duration: 0.2) : .timingCurve(0.2, 0, 0, 1, duration: ClothRise.up)) { t = 1 } completion: { if !leaving { risen = true } }
         }
