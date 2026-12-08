@@ -125,14 +125,12 @@ fun YanivBoard(b: Scoreboard, names: List<String>, store: YanivStore, fonts: YFo
     }
 
     Box(Modifier.fillMaxSize().background(Y.clothDeep)) {
-        Cloth()
+        Cloth(medallion = null)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                Pill(stringResource(R.string.yaniv_u_pause), fam) { sheet = "pause" }
-                Text(stringResource(R.string.yaniv_sb_dealer, names[b.dealer]), Modifier.weight(1f).padding(horizontal = 8.dp), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Y.cream.copy(alpha = .85f), textAlign = TextAlign.Center)
-                Pill(stringResource(R.string.yaniv_u_table), fam) { sheet = "table" }
-            }
-            ScoreStrip(bank, names, totals, outs, g.opts.limit, fam, stringResource(R.string.yaniv_u_me), changes.toList()) { i -> "${names[i]} ${totals[i]}" }
+            VSpace(20)
+            ScoreStrip(bank, names, totals, outs, g.opts.limit, fam, changes.toList(),
+                endSlot = { Ctl(GIcon.PAUSE, stringResource(R.string.yaniv_u_pause)) { sheet = "pause" } }) { i -> "${names[i]} ${totals[i]}" }
+            Text(stringResource(R.string.yaniv_sb_dealer, names[b.dealer]), Modifier.fillMaxWidth().padding(horizontal = 16.dp), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Y.cream.copy(alpha = .85f), textAlign = TextAlign.Center)
             Box(Modifier.fillMaxWidth().height(70.dp), contentAlignment = Alignment.Center) {
                 if (stamp == 1) Text(stringResource(R.string.yaniv_u_yaniv), Modifier.rotate(-4f).clip(RoundedCornerShape(12.dp)).background(Y.cream).padding(horizontal = 24.dp, vertical = 6.dp), fontFamily = fonts.shout, fontSize = 38.sp, color = Y.redDeep)
                 if (stamp == 2) Text(stringResource(R.string.yaniv_u_assaf), Modifier.rotate(5f).clip(RoundedCornerShape(12.dp)).background(Y.red).padding(horizontal = 24.dp, vertical = 6.dp), fontFamily = fonts.shout, fontSize = 44.sp, color = Y.cream)
@@ -173,12 +171,13 @@ fun YanivBoard(b: Scoreboard, names: List<String>, store: YanivStore, fonts: YFo
         when (sheet) {
             "pause" -> Sheet(fam, stringResource(R.string.yaniv_u_pause), { sheet = null }) {
                 SheetRow(stringResource(R.string.yaniv_u_cont), fam) { sheet = null }
+                SheetRow(stringResource(R.string.yaniv_u_table), fam) { sheet = "table" }
                 Toggle(stringResource(R.string.yaniv_u_calm), store.calm, fam) { store.calm = it; ver.intValue++ }
                 SheetRow(stringResource(R.string.yaniv_u_newgame), fam) { sheet = null; store.clearGame(MODE); onNewGame() }
                 SheetRow(stringResource(R.string.yaniv_u_exit), fam) { sheet = null; onExit() }
             }
-            "table" -> Sheet(fam, stringResource(R.string.yaniv_u_table), { sheet = null }) { RoundTable(b.history, names, totals, fam) }
-            "end" -> EndLayer(totals, outs, b.history.size, names, b.winner ?: 0, fonts, onNewGame = { store.clearGame(MODE); onNewGame() }, onExit = { store.clearGame(MODE); onExit() })
+            "table" -> Sheet(fam, stringResource(R.string.yaniv_u_table), { sheet = null }) { RoundTable(b.history, names, totals, outs, g.opts.limit, fam) }
+            "end" -> EndLayer(totals, outs, b.history.size, names, b.winner ?: 0, g.opts.limit, fonts, onNewGame = { store.clearGame(MODE); onNewGame() }, onExit = { store.clearGame(MODE); onExit() })
         }
     }
 }

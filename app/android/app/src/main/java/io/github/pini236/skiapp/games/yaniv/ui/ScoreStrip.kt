@@ -1,5 +1,14 @@
 package io.github.pini236.skiapp.games.yaniv.ui
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.TextUnit
+import io.github.pini236.skiapp.R
+import io.github.pini236.skiapp.games.yaniv.Wheels
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
@@ -89,59 +98,142 @@ class WheelBank(val n: Int, initial: List<Int>) {
     }
 }
 
-/** The seat's colour index: seat 0 is the circle (mine); every other seat keeps its own colour and shape. */
-internal fun seatIndex(seat: Int) = seat
 
-/** The way to the limit: a thin line, its last 50 points hatched. */
+/**
+ * The way to the limit under a window: a thin track, filled in the seat's colour from the start side, its last 50 points hatched at
+ * the end side; a seat that is out is grey.
+ */
 @Composable
-private fun LimitLine(total: Int, limit: Int, color: Color, modifier: Modifier) {
+internal fun LimitLine(total: Int, limit: Int, color: Color, modifier: Modifier) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(modifier) {
         val w = size.width; val h = size.height
-        drawRect(Color(0x33F7EFD9), size = size)
-        val f = (total.toFloat() / limit).coerceIn(0f, 1f)
-        drawRect(color, size = androidx.compose.ui.geometry.Size(w * f, h))
+        fun x(v: Float) = if (rtl) w - v else v
+        val r = CornerRadius(h / 2f)
+        drawRoundRect(Y.cream.copy(alpha = .16f), cornerRadius = r)
         val hatchFrom = w * ((limit - 50f) / limit).coerceIn(0f, 1f)
-        var x = hatchFrom
-        while (x < w) { drawLine(Color(0xCCF7EFD9), Offset(x, h), Offset(x + h, 0f), 1f); x += h * 1.4f }
+        var hx = hatchFrom
+        while (hx < w) { drawLine(Y.cream.copy(alpha = .55f), Offset(x(hx), h), Offset(x(hx + h * 1.1f), 0f), 1.dp.toPx()); hx += h * 1.5f }
+        val f = (total.toFloat() / limit).coerceIn(0f, 1f)
+        if (f > 0f) { val fw = (w * f).coerceAtLeast(h); drawRoundRect(color, Offset(if (rtl) w - fw else 0f, 0f), Size(fw, h), r) }
+        else drawCircle(color, h * .75f, Offset(x(h * .75f), h / 2f))
+    }
+}
+
+/** The seat's name over its window: my own as a cream label (`אני`), the others in cream; the shape always beside it, at the start. */
+@Composable
+private fun SeatHead(seat: Int, name: String, family: FontFamily, me: Boolean, fontSize: TextUnit, shape: Dp, modifier: Modifier = Modifier) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        SeatShape(seat, shape)
+        if (me) Text(name, Modifier.clip(RoundedCornerShape(6.dp)).background(Y.cream).padding(horizontal = 6.dp, vertical = 1.dp), fontFamily = family, fontWeight = FontWeight.ExtraBold,
+            fontSize = fontSize, color = Y.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        else Text(name, Modifier.weight(1f, fill = false), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = fontSize, color = Y.cream.copy(alpha = .92f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** The leader's eight-point star, on the window's top end corner. */
+@Composable
+private fun LeadStar(size: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) { star(Offset(this.size.width / 2f, this.size.height / 2f), this.size.width / 2f, Y.amber) }
+}
+
+/** What changed this round, under a window: `+21` in cream, `0` and an exact landing (`○ −68`) in amber, a caught caller in red. */
+@Composable
+private fun ChangeText(ch: String, family: FontFamily, fontSize: TextUnit, caught: Boolean) {
+    val col = when { caught -> Y.red; ch.startsWith("0") || ch.contains('○') -> Y.amber; else -> Y.cream }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Text(ch, fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = fontSize, color = col, maxLines = 1)
     }
 }
 
 /**
- * The strip (in play): one paper window per seat in seat order, me first; over it the seat's shape and name, under it the line of
- * the way to the limit. The leader has the eight-point star and an amber frame; a seat in its last 50 points has hatched bands; a seat
- * that passed the limit is grey. Numerals and windows read left to right.
+ * The strip (in play, the top band): one window per seat in seat order, me first at the start side; over each window the seat's
+ * shape and name, under it the line of the way to the limit (for 7 seconds after a deal, what changed instead). The leader has the
+ * star on the window's corner and an amber frame, only once someone has points; the last 50 points are hatched; a seat that is out is
+ * grey with the word `בחוץ`. [endSlot] (the pause control) closes the band at the end side.
  */
 @Composable
 fun ScoreStrip(
-    bank: WheelBank, names: List<String>, totals: List<Int>, out: List<Boolean>, limit: Int, family: FontFamily, meLabel: String,
-    changes: List<String?> = emptyList(), a11y: (Int) -> String,
+    bank: WheelBank, names: List<String>, totals: List<Int>, out: List<Boolean>, limit: Int, family: FontFamily,
+    changes: List<String?> = emptyList(), caught: Int? = null, counting: Int? = null, endSlot: @Composable () -> Unit = {}, a11y: (Int) -> String,
 ) {
     val n = names.size
-    val live = totals.indices.filter { !out[it] }
-    val lead = live.minOfOrNull { totals[it] }
-    val numeral = when (n) { 2, 3 -> 34; 4 -> 32; 5 -> 29; else -> 24 }
-    val windowH = (numeral * 1.5f).dp
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-            for (i in 0 until n) {
-                val v = bank.anims[i].value
-                val isLead = !out[i] && lead != null && totals[i] == lead
-                val last50 = !out[i] && totals[i] >= limit - 50
-                Column(Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = a11y(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        SeatShape(seatIndex(i), 11.dp)
-                        Text(if (i == 0) meLabel else names[i], Modifier.padding(start = 3.dp).weight(1f, fill = false), fontFamily = family, fontWeight = FontWeight.Bold,
-                            fontSize = 10.sp, color = if (i == 0) Y.cream else Y.cream.copy(alpha = .85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (isLead) Canvas(Modifier.padding(start = 2.dp).size(11.dp)) { star(Offset(size.width / 2f, size.height / 2f), size.width / 2f, Y.amber) }
-                    }
-                    Box(Modifier.padding(top = 2.dp).fillMaxWidth().clip(RoundedCornerShape(6.dp))
-                        .border(if (isLead) 2.dp else 1.dp, if (isLead) Y.amber else Color.Transparent, RoundedCornerShape(6.dp))) {
-                        NumberWheels(v, Modifier.fillMaxWidth().height(windowH), wheels = 3, numeralSp = numeral.sp, family = family,
-                            paper = if (out[i]) Color(0xFFC9C3B2) else Y.paper, hatched = last50, blurred = false)
-                    }
-                    LimitLine(totals[i], limit, if (out[i]) Color(0xFF8C8A80) else Y.seat[seatIndex(i) % Y.seat.size], Modifier.padding(top = 3.dp).fillMaxWidth().height(4.dp))
+    val lead = Wheels.leaders(totals, out)
+    val outWord = stringResource(R.string.yaniv_u_out)
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
+        val gap = 4.dp
+        val per = (maxWidth - 56.dp - gap * (n - 1)) / n
+        val design = when (n) { 2, 3 -> 34.dp; 4 -> 32.dp; 5 -> 29.dp; else -> 24.dp }
+        val numeral = minOf(design, per / 2.06f)
+        val nameSp = if (n >= 5) 11.sp else 12.sp
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
+                for (i in 0 until n) {
+                    val isLead = i in lead
                     val ch = changes.getOrNull(i)
-                    if (ch != null) Text(ch, fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = if (ch.startsWith("+")) Y.amber else Y.cream, maxLines = 1)
+                    Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = a11y(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
+                        SeatHead(i, names[i], family, i == 0, nameSp, 10.dp, Modifier.height(20.dp))
+                        Box(Modifier.padding(top = 3.dp)) {
+                            WheelWindow({ bank.anims[i].value }, numeral, family, lead = isLead, hatched = !out[i] && totals[i] >= limit - 50, out = out[i], red = counting == i && caught == i)
+                            if (isLead) LeadStar(15.dp, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-7).dp))
+                        }
+                        Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(14.dp), contentAlignment = Alignment.Center) {
+                            when {
+                                ch != null -> ChangeText(ch, family, 11.sp, caught == i)
+                                out[i] -> Text(outWord, fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = Y.cream.copy(alpha = .7f), maxLines = 1)
+                                else -> LimitLine(totals[i], limit, Y.seat[i % Y.seat.size], Modifier.fillMaxWidth(.86f).height(4.dp))
+                            }
+                        }
+                    }
+                }
+            }
+            Box(Modifier.padding(start = 8.dp)) { endSlot() }
+        }
+    }
+}
+
+/**
+ * The full view (the round table sheet, the end of the game): the same windows, larger, in a grid of two or three columns; at each
+ * head the seat's shape and name and its place (the leader's star in place of 1); under each window the line and the round's change.
+ */
+@Composable
+fun FullView(totals: List<Int>, names: List<String>, out: List<Boolean>, limit: Int, family: FontFamily, changes: List<String?> = emptyList(), caught: Int? = null) {
+    val n = names.size
+    val lead = Wheels.leaders(totals, out)
+    val places = Wheels.places(totals, out)
+    val cols = when (n) { 1, 2 -> n; 4 -> 2; else -> 3 }
+    val outWord = stringResource(R.string.yaniv_u_out)
+    val placeA11y = stringResource(R.string.yaniv_u_place)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 10.dp
+        val cellW = (maxWidth - gap * (cols - 1)) / cols
+        val numeral = minOf(if (n <= 2) 70.dp else 47.dp, (cellW - 22.dp) / 2.06f)
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
+            for (rowSeats in (0 until n).chunked(cols)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) {
+                    for (i in rowSeats) {
+                        val isLead = i in lead
+                        val shape = RoundedCornerShape(18.dp)
+                        Column(Modifier.width(cellW).clip(shape).background(if (isLead) Y.amber.copy(alpha = .06f) else Y.night.copy(alpha = .35f))
+                            .border(if (isLead) 1.5.dp else 1.dp, if (isLead) Y.amber.copy(alpha = .85f) else Y.cream.copy(alpha = .22f), shape)
+                            .clearAndSetSemantics { contentDescription = "${names[i]}, ${totals[i]}, $placeA11y ${places[i]}" + (changes.getOrNull(i)?.let { ", $it" } ?: "") }
+                            .padding(10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                                SeatHead(i, names[i], family, i == 0, 14.sp, 15.dp, Modifier.weight(1f))
+                                if (isLead) LeadStar(20.dp)
+                                else Box(Modifier.size(22.dp).border(1.5.dp, Y.cream.copy(alpha = .8f), CircleShape), contentAlignment = Alignment.Center) {
+                                    Text("${places[i]}", fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = Y.cream)
+                                }
+                            }
+                            WheelWindow({ totals[i].toFloat() }, numeral, family, Modifier.padding(top = 8.dp), heights = 1.56f, lead = isLead,
+                                hatched = !out[i] && totals[i] >= limit - 50, out = out[i], ochre = changes.getOrNull(i)?.contains('○') == true)
+                            Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (out[i]) Text(outWord, Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream.copy(alpha = .75f))
+                                else LimitLine(totals[i], limit, Y.seat[i % Y.seat.size], Modifier.weight(1f).height(5.dp))
+                                changes.getOrNull(i)?.let { ChangeText(it, family, 15.sp, caught == i) }
+                            }
+                        }
+                    }
                 }
             }
         }

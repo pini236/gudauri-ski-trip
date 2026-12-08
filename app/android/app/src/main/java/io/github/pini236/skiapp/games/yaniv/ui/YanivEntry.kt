@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.games.yaniv.Scoreboard
+import io.github.pini236.skiapp.games.yaniv.YOpts
 import io.github.pini236.skiapp.games.yaniv.YSetup
 import io.github.pini236.skiapp.games.yaniv.YanivSaved
 import io.github.pini236.skiapp.games.yaniv.YanivSession
@@ -34,6 +35,7 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
     var board by remember { mutableStateOf<Scoreboard?>(null) }
     var setup by remember { mutableStateOf<YSetup?>(null) }
     var resumed by remember { mutableStateOf(false) }
+    var keep by remember { mutableStateOf(true) }
     val rev = remember { mutableIntStateOf(0) }
     // what each kept game stands at, for the front screen (board E3); a file that does not read is no game
     val savedBots = remember(rev.intValue) { store.loadGame("bots")?.let { YanivSaved.of(it) } }
@@ -42,7 +44,18 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
     val enter = remember { Animatable(if (Motion.reduced(ctx)) 1f else 0f) }
     LaunchedEffect(Unit) { enter.animateTo(1f, tween(260, delayMillis = 40, easing = CubicBezierEasing(.2f, 0f, 0f, 1f))) }
 
-    fun toSetup() { screen = "setup"; session = null; board = null; rev.intValue++ }
+    fun toSetup() { screen = "setup"; session = null; board = null; keep = true; rev.intValue++ }
+
+    // the emulator's fixed table (debug builds only, qa.yaniv scored): the score README's test, five seats at 47 (me), 133, 12, 168, 48,
+    // limit 200, the lifts' names; never saved, never measured, nothing counted
+    LaunchedEffect(YanivQa.ask) {
+        if (YanivQa.ask != "scored") return@LaunchedEffect
+        YanivQa.ask = null
+        val st = YSetup(YSetup.MODE_BOTS, 5, "lifts", emptyList(), YOpts())
+        val s = YanivSession(st, Random(7))
+        listOf(47, 133, 12, 168, 48).forEachIndexed { i, t -> s.g.players[i].total = t }
+        setup = st; session = s; resumed = false; keep = false; screen = "table"
+    }
 
     when (screen) {
         "setup" -> YanivSetup(store, fonts, savedBots, savedReal, { enter.value },
@@ -59,7 +72,10 @@ fun YanivEntry(haptics: Haptics, onBack: () -> Unit) {
             // a new game asks nothing: the kept game of this mode is dropped and the setup shows
             onNew = { mode -> store.clearGame(mode); haptics.tick(.3f); rev.intValue++ },
             onBack = onBack)
-        "table" -> { val s = session; val st = setup; if (s != null && st != null) YanivTable(s, resolvedNames(st.names, st.nameSet, st.seats), store, fonts, haptics, sounds, resumed, onNewGame = { toSetup() }, onExit = onBack) }
-        "board" -> { val b = board; val st = setup; if (b != null && st != null) YanivBoard(b, resolvedNames(st.names, st.nameSet, st.seats), store, fonts, haptics, sounds, onNewGame = { toSetup() }, onExit = onBack) }
+        "table" -> { val s = session; val st = setup; if (s != null && st != null) YanivTable(s, resolvedNames(st.names, st.nameSet, st.seats), store, fonts, haptics, sounds, resumed, onNewGame = { toSetup() }, onExit = onBack, keep = keep) }
+        "board" -> { val b = board; val st = setup; if (b != null && st != null) YanivBoard(b, resolvedNames(st.names, st.nameSet, st.seats, real = true), store, fonts, haptics, sounds, onNewGame = { toSetup() }, onExit = onBack) }
     }
 }
+
+/** Test hook (debug builds only, the emulator's `qa.yaniv` extra): `scored` opens the table at the fixed mid-game score. */
+object YanivQa { var ask by mutableStateOf<String?>(null) }

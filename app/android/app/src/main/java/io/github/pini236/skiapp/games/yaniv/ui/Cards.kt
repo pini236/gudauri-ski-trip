@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.AbsoluteAlignment
+import androidx.compose.foundation.layout.absolutePadding
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +21,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -70,46 +76,78 @@ internal fun DrawScope.star(center: Offset, r: Float, color: Color) {
     p.close(); drawPath(p, color)
 }
 
-/** One card face on warm paper: the numeral and a small suit at the top start, one large suit at the end. */
+/**
+ * One card face on warm paper (design/games-yaniv/DESIGN-LANGUAGE.md, "The cards"): a hairline frame inside the edge; the numeral and a
+ * small suit in the top start corner. Number cards: one large suit at the bottom end; the ace: one large suit in the middle. Court cards:
+ * the lower part is a field of the suit's ink with the suit in paper colour and a paper line inside it, the letter stays in the corner
+ * with one, two or three small diamonds beside it (J, Q, K). The joker: an ochre eight-point star and a small `0`.
+ */
 @Composable
 fun CardFace(code: String, width: Dp, family: FontFamily, modifier: Modifier = Modifier, lifted: Boolean = false, glow: Boolean = false, ring: Boolean = false) {
     val height = width * 1.47f
     val shape = RoundedCornerShape(width * .12f)
     val col = Y.suitColor(code)
-    val frame = when { glow -> Y.amber; ring -> Y.cream; else -> Y.paper2 }
-    Box(modifier.size(width, height).clip(shape).background(Y.paper).border(if (glow || ring) 3.dp else 1.dp, frame, shape)) {
+    val court = if (Yaniv.isJoker(code)) 0 else when (code[0]) { 'J' -> 1; 'Q' -> 2; 'K' -> 3; else -> 0 }
+    Box(modifier.size(width, height).drawBehind {
+        // a short shadow when it lies, a longer one when lifted
+        val d = (if (lifted || glow) 5 else 2).dp.toPx()
+        drawRoundRect(Y.night.copy(alpha = if (lifted || glow) .38f else .3f), Offset(0f, d), size, CornerRadius(width.toPx() * .12f))
+    }.clip(shape).background(Y.paper).border(if (glow || ring) 3.dp else 1.dp, when { glow -> Y.amber; ring -> Y.cream; else -> Y.paper2 }, shape)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width; val h = size.height
+            val inset = w * .045f
+            drawRoundRect(Y.ink.copy(alpha = .14f), Offset(inset, inset), Size(w - 2 * inset, h - 2 * inset), CornerRadius(w * .08f), style = Stroke(.8.dp.toPx()))
+        }
         if (Yaniv.isJoker(code)) {
             Canvas(Modifier.fillMaxSize()) { star(Offset(size.width / 2f, size.height * .42f), size.width * .32f, Y.joker) }
             Text("0", Modifier.align(Alignment.BottomCenter).padding(bottom = height * .08f), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = (width.value * .4f).sp, color = Y.joker)
         } else {
-            Text(rankLabel(code), Modifier.align(Alignment.TopStart).padding(start = width * .1f, top = height * .03f), fontFamily = family, fontWeight = FontWeight.ExtraBold,
+            Text(rankLabel(code), Modifier.align(AbsoluteAlignment.TopLeft).absolutePadding(left = width * .1f, top = height * .03f), fontFamily = family, fontWeight = FontWeight.ExtraBold,
                 fontSize = (width.value * (if (code[0] == 'T') .32f else .4f)).sp, color = col)
             Canvas(Modifier.fillMaxSize()) {
-                val s = code[1]
-                suitShape(s, Offset(size.width * .22f, size.height * .42f), size.width * .09f, col)
-                suitShape(s, Offset(size.width * .62f, size.height * .72f), size.width * .22f, col)
-            }
-            // the court cards add a filled lower half and one to three diamonds (never colour alone)
-            val court = when (code[0]) { 'J' -> 1; 'Q' -> 2; 'K' -> 3; else -> 0 }
-            if (court > 0) Canvas(Modifier.fillMaxSize()) {
-                drawRect(col.copy(alpha = .12f), Offset(0f, size.height * .55f), androidx.compose.ui.geometry.Size(size.width, size.height * .45f))
-                for (i in 0 until court) drawPath(Path().apply { val cx = size.width * (.5f + (i - (court - 1) / 2f) * .16f); val cy = size.height * .2f
-                    moveTo(cx, cy - size.width * .06f); lineTo(cx + size.width * .045f, cy); lineTo(cx, cy + size.width * .06f); lineTo(cx - size.width * .045f, cy); close() }, col)
+                val s = code[1]; val w = size.width; val h = size.height
+                if (court > 0) {
+                    // the letter's diamonds, beside it on the same line
+                    for (i in 0 until court) {
+                        val cx = w * (.5f + i * .13f); val cy = h * .14f; val dw = w * .045f; val dh = w * .065f
+                        drawPath(Path().apply { moveTo(cx, cy - dh); lineTo(cx + dw, cy); lineTo(cx, cy + dh); lineTo(cx - dw, cy); close() }, col)
+                    }
+                    // the field of the suit's ink, a paper line inside it, the suit in paper colour
+                    val l = w * .08f; val t = h * .38f; val fw = w - 2 * l; val fh = h * .92f - t
+                    drawRoundRect(col, Offset(l, t), Size(fw, fh), CornerRadius(w * .07f))
+                    val li = w * .05f
+                    drawRoundRect(Y.paper.copy(alpha = .85f), Offset(l + li, t + li), Size(fw - 2 * li, fh - 2 * li), CornerRadius(w * .04f), style = Stroke(1.dp.toPx()))
+                    suitShape(s, Offset(w / 2f, t + fh / 2f), w * .16f, Y.paper)
+                } else {
+                    suitShape(s, Offset(w * .22f, h * .42f), w * .09f, col)
+                    if (code[0] == 'A') suitShape(s, Offset(w * .5f, h * .62f), w * .22f, col)
+                    else suitShape(s, Offset(w * .64f, h * .73f), w * .21f, col)
+                }
             }
         }
     }
 }
 
-/** A card back: red with a cream printed lattice. */
+/** A card back: red, a cream frame inside the edge, a cream printed lattice and an eight-point rosette in the middle. */
 @Composable
 fun CardBack(width: Dp, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(width * .12f)
-    Box(modifier.size(width, width * 1.47f).clip(shape).background(Y.red).border(1.dp, Y.redDeep, shape)) {
-        Canvas(Modifier.fillMaxSize().padding(width * .09f)) {
-            val step = size.width / 3f
-            drawRect(Y.cream.copy(alpha = .55f), style = Stroke(1.5f))
-            var x = 0f
-            while (x <= size.width) { drawLine(Y.cream.copy(alpha = .35f), Offset(x, 0f), Offset(x - size.height * .4f, size.height), 1.2f); drawLine(Y.cream.copy(alpha = .35f), Offset(x, 0f), Offset(x + size.height * .4f, size.height), 1.2f); x += step }
+    Box(modifier.size(width, width * 1.47f).clip(shape).background(Y.red).border(1.dp, Y.cream.copy(alpha = .9f), shape)) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = size.width; val h = size.height; val m = w * .1f
+            drawRoundRect(Y.cream.copy(alpha = .85f), Offset(m, m), Size(w - 2 * m, h - 2 * m), CornerRadius(w * .05f), style = Stroke((w * .028f).coerceAtLeast(1f)))
+            clipRect(m, m, w - m, h - m) {
+                val step = (w - 2 * m) / 4f; var x = m - h
+                while (x <= w + h) {
+                    drawLine(Y.cream.copy(alpha = .3f), Offset(x, m), Offset(x + h, m + h), (w * .014f).coerceAtLeast(.8f))
+                    drawLine(Y.cream.copy(alpha = .3f), Offset(x, m + h), Offset(x + h, m), (w * .014f).coerceAtLeast(.8f))
+                    x += step
+                }
+            }
+            val c = Offset(w / 2f, h / 2f)
+            drawCircle(Y.red, w * .2f, c)
+            star(c, w * .17f, Y.cream)
+            drawCircle(Y.red, w * .04f, c)
         }
     }
 }

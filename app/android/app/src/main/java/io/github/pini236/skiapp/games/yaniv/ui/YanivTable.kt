@@ -1,6 +1,12 @@
 package io.github.pini236.skiapp.games.yaniv.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -79,7 +85,7 @@ private const val MODE = "bots"
 @Composable
 fun YanivTable(
     s: YanivSession, names: List<String>, store: YanivStore, fonts: YFonts, haptics: Haptics, sounds: YanivSounds,
-    resumed: Boolean, onNewGame: () -> Unit, onExit: () -> Unit,
+    resumed: Boolean, onNewGame: () -> Unit, onExit: () -> Unit, keep: Boolean = true,
 ) {
     val ctx = LocalContext.current
     val lang = remember { Lang.current(ctx.resources).tag }
@@ -96,6 +102,8 @@ fun YanivTable(
     var bubble by remember { mutableStateOf<Pair<Int, String>?>(null) }
     var slapLeft by remember { mutableIntStateOf(0) }       // milliseconds left in my slapdown window (0: none)
     var hintOn by remember { mutableStateOf(false) }
+    var counting by remember { mutableStateOf<Int?>(null) }   // the seat whose wheels are turning in the reveal
+    var caughtSeat by remember { mutableStateOf<Int?>(null) } // a caught caller (red frame and change)
     val changes = remember { mutableStateListOf<String?>().also { l -> repeat(n) { l.add(null) } } }
     val bank = remember { WheelBank(n, List(n) { g.players[it].total }) }
     val calm = store.calm
@@ -124,7 +132,7 @@ fun YanivTable(
     fun winnerNow(): Int = g.winner ?: (0 until n).minByOrNull { g.players[it].total } ?: 0
     val over = isOver()
     val winnerSeat = winnerNow()
-    fun save() { if (!isOver()) store.saveGame(MODE, s.toJson()) else store.clearGame(MODE) }
+    fun save() { if (!keep) return; if (!isOver()) store.saveGame(MODE, s.toJson()) else store.clearGame(MODE) }
     fun say(seat: Int, event: String) {
         if (lang != "he" && lang != "en") return
         val persona = s.personas.getOrNull(seat) ?: return
@@ -171,6 +179,7 @@ fun YanivTable(
             val gain = r.gains[seat] ?: 0
             val land = r.landings.firstOrNull { it.p == seat }
             changes[seat] = if (gain > 0) "+$gain" else "0"
+            counting = seat; if (seat == r.caller && r.assaf) caughtSeat = seat
             if (seat == r.caller && r.assaf) {
                 val own = r.sums[seat] ?: 0
                 if (own > 0) bank.turn(seat, before + own, WheelKind.UP, fx, calm)
@@ -182,13 +191,14 @@ fun YanivTable(
             if (seat in r.out) { sounds.wheelLock(); sounds.out(); if (seat == 0) haptics.thud(1f) else haptics.click(.8f); say(seat, "out") }
             delay(120)
         }
+        counting = null
         for (seat in 0 until n) bank.snap(seat, g.players[seat].total)
         if (isOver()) {
             val w = winnerNow()
             if (w == 0) sounds.win() else sounds.lose()
-            Telemetry.event("game_end", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n, "rounds" to s.roundsPlayed, "result" to (if (w == 0) "won" else "lost")))
+            if (keep) Telemetry.event("game_end", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n, "rounds" to s.roundsPlayed, "result" to (if (w == 0) "won" else "lost")))
             // the result stays on the phone: a win is the engine's own winner (null: I went out before the table had one)
-            store.record = store.record.finished(YSetup.MODE_BOTS, g.winner)
+            if (keep) store.record = store.record.finished(YSetup.MODE_BOTS, g.winner)
         }
         save(); rvDone = true
     }
@@ -230,7 +240,7 @@ fun YanivTable(
     }
     // what just changed stays under the wheels for 7 seconds after the next deal
     LaunchedEffect(g.round) { if (changes.any { it != null } && g.phase == Phase.THROW) { delay(7000); for (i in 0 until n) changes[i] = null } }
-    LaunchedEffect(Unit) { if (!resumed && g.phase == Phase.IDLE) { s.deal(); sounds.shuffle(); Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n)); GamesMemory.markStarted(ctx, "yaniv"); save(); bump() } else if (g.phase == Phase.REVEAL) { s.deal(); save(); bump() } }
+    LaunchedEffect(Unit) { if (!resumed && g.phase == Phase.IDLE) { s.deal(); sounds.shuffle(); if (keep) { Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n)); GamesMemory.markStarted(ctx, "yaniv") }; save(); bump() } else if (g.phase == Phase.REVEAL) { s.deal(); save(); bump() } }
     LaunchedEffect(bubble) { if (bubble != null) { delay(2400); bubble = null } }
 
     BackHandler { sheet = if (sheet == null) "pause" else null }
@@ -275,123 +285,146 @@ fun YanivTable(
     val takeable = if (myTurnTake) Yaniv.takeable(g.prev) else emptyList()
     val totals = List(n) { g.players[it].total }
     val outs = List(n) { g.players[it].out }
-    val meLabel = stringResource(R.string.yaniv_u_me)
     val fam = fonts.body
+    val myTurn = g.turn == 0 && (g.phase == Phase.THROW || g.phase == Phase.TAKE) && rv == null && !over
 
-    Box(Modifier.fillMaxSize().background(Y.clothDeep)) {
-        Cloth()
+    Box(Modifier.fillMaxSize().background(Y.cloth)) {
+        Cloth(medallion = null)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
-            // the top row: pause, the limit, sort
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Pill(stringResource(R.string.yaniv_u_pause), fam) { sheet = "pause" }
-                Text(stringResource(R.string.yaniv_u_upto) + " " + g.opts.limit, Modifier.weight(1f).padding(horizontal = 8.dp), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Y.cream.copy(alpha = .8f), textAlign = TextAlign.Center)
-                Pill(stringResource(R.string.yaniv_u_table), fam) { sheet = "table" }
-            }
-            ScoreStrip(bank, names, totals, outs, g.opts.limit, fam, meLabel, changes.toList()) { i -> "${names[i]} ${totals[i]}" }
-            VSpace(6)
-            // the opponents' hands
+            // the strip of number wheels, me first; the pause control closes it at the end side
+            VSpace(26)
+            ScoreStrip(bank, names, totals, outs, g.opts.limit, fam, changes.toList(), caught = caughtSeat, counting = counting,
+                endSlot = { Ctl(GIcon.PAUSE, stringResource(R.string.yaniv_u_pause)) { sheet = "pause" } }) { i -> "${names[i]} ${totals[i]}" }
+            VSpace(14)
+            // the opponents: a name label each (shape and name; lit on its turn), its hand as small fanned backs below
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
                 for (i in 1 until n) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        val turn = g.turn == i && g.phase != Phase.REVEAL && !over
-                        Box(Modifier.size(26.dp).clip(CircleShape).border(if (turn) 2.dp else 0.dp, if (turn) Y.amber else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) { SeatShape(i, 16.dp) }
+                        val turn = g.turn == i && g.phase != Phase.REVEAL && !over && rv == null
+                        SeatChip(i, names[i], fam, Modifier.widthIn(max = 118.dp).graphicsLayer { alpha = if (outs[i]) .45f else 1f }, turn = turn, breathe = !calm)
                         val cnt = if (outs[i]) 0 else g.players[i].hand.size
-                        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                            Box(Modifier.padding(top = 3.dp).height(32.dp).width((14 * cnt + 14).dp)) { for (c in 0 until cnt) CardBack(18.dp, Modifier.offset((c * 14).dp, 0.dp)) }
-                        }
+                        FannedBacks(cnt, Modifier.padding(top = 10.dp))
                     }
                 }
             }
             bubble?.let { (seat, line) ->
-                Text("${names[seat]}: $line", Modifier.padding(horizontal = 24.dp, vertical = 4.dp).clip(RoundedCornerShape(12.dp)).background(Y.paper).padding(horizontal = 12.dp, vertical = 6.dp).align(Alignment.CenterHorizontally),
-                    fontFamily = fam, fontSize = 13.sp, color = Y.ink, maxLines = 2)
+                Row(Modifier.padding(horizontal = 24.dp, vertical = 6.dp).clip(RoundedCornerShape(14.dp)).background(Y.cream).padding(horizontal = 12.dp, vertical = 7.dp).align(Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    SeatShape(seat, 13.dp)
+                    Text(names[seat], fontFamily = fam, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = Y.ink, maxLines = 1)
+                    Text(line, fontFamily = fam, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = Y.ink, maxLines = 2)
+                }
             }
-            // the table: the deck, and the pile
+            // the middle of the table: the medallion, the deck and the pile
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+                Medallion(Modifier.fillMaxSize())
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // the deck
+                    Row(horizontalArrangement = Arrangement.spacedBy(30.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // the deck: a small stack, its count under it in small grey
                         val deckGlow = myTurnTake && (g.deck.isNotEmpty() || g.buried.isNotEmpty())
                         val deckA11y = stringResource(R.string.yaniv_deck_a11y)
-                        Box(Modifier.semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow) { takeFrom("deck") }, contentAlignment = Alignment.Center) {
-                            CardBack(54.dp, Modifier.then(if (deckGlow) Modifier.border(3.dp, Y.amber, RoundedCornerShape(7.dp)) else Modifier))
-                            Text("${g.deck.size}", fontFamily = fam, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Y.cream)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(Modifier.semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow) { takeFrom("deck") }) {
+                                if (g.deck.size > 2) CardBack(56.dp, Modifier.offset(3.dp, 4.dp))
+                                if (g.deck.size > 1) CardBack(56.dp, Modifier.offset(1.5.dp, 2.dp))
+                                CardBack(56.dp, Modifier.then(if (deckGlow) Modifier.border(3.dp, Y.amber, RoundedCornerShape(7.dp)) else Modifier))
+                            }
+                            Text("${g.deck.size}", Modifier.padding(top = 10.dp).clearAndSetSemantics { }, fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream.copy(alpha = .5f))
                         }
                         // the pile: the previous throw (what may be taken glows), then my own throw
                         val throwA11y = stringResource(R.string.yaniv_throw_a11y)
-                        Row(Modifier.then(if (legal && myTurnThrow) Modifier.border(2.dp, Y.amber, RoundedCornerShape(10.dp)).padding(3.dp) else Modifier.padding(5.dp))
+                        Row(Modifier.padding(bottom = 22.dp).then(if (legal && myTurnThrow) Modifier.border(2.dp, Y.amber, RoundedCornerShape(10.dp)).padding(3.dp) else Modifier.padding(5.dp))
                             .semantics { contentDescription = throwA11y; role = Role.Button }.clickable(enabled = legal && myTurnThrow) { tryThrow() },
                             horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                             g.prev?.cards?.forEach { c -> val ok = c in takeable
-                                CardFace(c, 54.dp, fam, Modifier.clickable(enabled = ok) { takeFrom(c) }, glow = ok) }
-                            g.cur?.cards?.forEach { c -> CardFace(c, 54.dp, fam) }
-                            if (g.prev == null && g.cur == null) Box(Modifier.size(54.dp, 79.dp).border(1.dp, Y.cream.copy(alpha = .25f), RoundedCornerShape(7.dp)))
+                                CardFace(c, 56.dp, fam, Modifier.clickable(enabled = ok) { takeFrom(c) }, glow = ok) }
+                            g.cur?.cards?.forEach { c -> CardFace(c, 56.dp, fam) }
+                            if (g.prev == null && g.cur == null) Box(Modifier.size(56.dp, 82.dp).border(1.dp, Y.cream.copy(alpha = .25f), RoundedCornerShape(7.dp)))
                         }
                     }
                 }
+                // whose turn: mine, a cream chip over the hand
+                if (myTurn && !(hintOn && sel.isNotEmpty()))
+                    Text(stringResource(R.string.yaniv_u_turn), Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(Y.cream).padding(horizontal = 18.dp, vertical = 7.dp),
+                        fontFamily = fam, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Y.ink)
             }
-            // the call, and the sum
-            Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                val callSlot: @Composable () -> Unit = {
-                    if (canCall) {
-                        val callA11y = stringResource(R.string.yaniv_call_a11y, handSum)
-                        Text(stringResource(R.string.yaniv_u_yaniv), Modifier.rotate(-4f).clip(RoundedCornerShape(10.dp)).background(Y.cream).semantics { contentDescription = callA11y; role = Role.Button }
-                            .clickable { call() }.padding(horizontal = 22.dp, vertical = 10.dp), fontFamily = fonts.shout, fontSize = 30.sp, color = Y.redDeep)
-                    }
-                }
-                val sortSlot: @Composable () -> Unit = {
-                    Pill(stringResource(if (store.sortBySuit) R.string.yaniv_u_sortsuit else R.string.yaniv_u_sortrank), fam) { store.sortBySuit = !store.sortBySuit; bump() }
-                }
-                if (left) { callSlot(); Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { SumLabel(handSum, canCall, fam) }; sortSlot() }
-                else { sortSlot(); Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { SumLabel(handSum, canCall, fam) }; callSlot() }
-            }
-            if (myTurnThrow && sel.isEmpty() && !hintOn) Text(stringResource(R.string.yaniv_u_turn), Modifier.align(Alignment.CenterHorizontally).padding(top = 2.dp), fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Y.amber)
             // my hand: left to right in rising order, as on printed cards
-            BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 12.dp).height(150.dp).pointerInput(sel.size, legal) {
+            BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp).height(140.dp).pointerInput(sel.size, legal) {
                 var dy = 0f
                 detectDragGestures(onDragStart = { dy = 0f }, onDrag = { _, d -> dy += d.y }, onDragEnd = { if (dy < -84.dp.toPx() && legal) tryThrow(); dy = 0f }, onDragCancel = { dy = 0f })
             }) {
-                val cw = ((maxWidth - 24.dp - 4.dp * (hand.size - 1).coerceAtLeast(0)) / hand.size.coerceAtLeast(1)).coerceAtMost(68.dp)
+                val cw = ((maxWidth - 24.dp - 6.dp * (hand.size - 1).coerceAtLeast(0)) / hand.size.coerceAtLeast(1)).coerceAtMost(68.dp)
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(Modifier.align(Alignment.BottomCenter), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+                    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
                         for (c in hand) {
                             val chosen = c in sel; val rise = c in joinable
                             val name = cardName(c)
                             val chosenA11y = stringResource(R.string.yaniv_chosen_a11y)
                             CardFace(c, cw, fam, Modifier.offset(0.dp, if (chosen) (-26).dp else if (rise) (-12).dp else 0.dp)
                                 .semantics { contentDescription = name; role = Role.Button; if (chosen) stateDescription = chosenA11y }
-                                .clickable(enabled = myTurnThrow) { tap(c) }, ring = rise, glow = chosen)
+                                .clickable(enabled = myTurnThrow) { tap(c) }, ring = rise, glow = chosen, lifted = chosen)
                         }
                     }
                 }
+            }
+            // the call at the thumb, the hand's total and the sort control (left hand: mirrored)
+            Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 26.dp).height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                val callSlot: @Composable () -> Unit = {
+                    if (canCall) {
+                        val callA11y = stringResource(R.string.yaniv_call_a11y, handSum)
+                        Text(stringResource(R.string.yaniv_u_yaniv), Modifier.rotate(-4f).drawBehind { drawRoundRect(GK.edge, Offset(0f, 3.dp.toPx()), size, CornerRadius(12.dp.toPx())) }
+                            .clip(RoundedCornerShape(12.dp)).background(Y.cream).semantics { contentDescription = callA11y; role = Role.Button }
+                            .clickable { call() }.padding(horizontal = 26.dp, vertical = 6.dp), fontFamily = fonts.shout, fontSize = 38.sp, color = Y.ink)
+                    }
+                }
+                val sortSlot: @Composable () -> Unit = {
+                    Ctl(GIcon.SORT, stringResource(if (store.sortBySuit) R.string.yaniv_u_sortsuit else R.string.yaniv_u_sortrank)) { store.sortBySuit = !store.sortBySuit; bump() }
+                }
+                if (!left) { Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { callSlot() }; SumLabel(handSum, canCall, fam); sortSlot() }
+                else { sortSlot(); SumLabel(handSum, canCall, fam); Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { callSlot() } }
             }
         }
         // my slapdown window: the stamp and its bar
         if (g.phase == Phase.SLAP && g.turn == 0 && rv == null) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.yaniv_u_slap), Modifier.rotate(-5f).clip(RoundedCornerShape(12.dp)).background(Y.red).clickable {
+                Text(stringResource(R.string.yaniv_u_slap), Modifier.rotate(-5f).clip(RoundedCornerShape(12.dp)).background(Y.cream).semantics { role = Role.Button }.clickable {
                     val evs = runCatching { s.act(Action.Slap) }.getOrNull(); if (evs != null) { play(evs, 0); sel.clear(); save(); bump() }
-                }.padding(horizontal = 28.dp, vertical = 14.dp), fontFamily = fonts.shout, fontSize = 40.sp, color = Y.cream)
-                Box(Modifier.padding(top = 10.dp).width(200.dp).height(5.dp).background(Y.cream.copy(alpha = .25f))) { Box(Modifier.fillMaxSize(slapLeft / 2500f).background(Y.amber)) }
+                }.padding(horizontal = 28.dp, vertical = 12.dp), fontFamily = fonts.shout, fontSize = 40.sp, color = Y.ink)
+                Box(Modifier.padding(top = 10.dp).width(200.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Y.cream.copy(alpha = .25f))) { Box(Modifier.fillMaxSize(slapLeft / 2500f).background(Y.amber)) }
             }
         }
         // the reveal
         val r = rv
         if (r != null) RevealLayer(r, names, rvShown, rvStamp, rvDone, over, winnerSeat, fonts, calm) { if (over) { sheet = "end" } else nextRound() }
-        // sheets
+        // sheets: the pause sheet holds the round table
         when (sheet) {
             "pause" -> Sheet(fam, stringResource(R.string.yaniv_u_pause), { sheet = null }) {
                 SheetRow(stringResource(R.string.yaniv_u_cont), fam) { sheet = null }
+                SheetRow(stringResource(R.string.yaniv_u_table), fam) { sheet = "table" }
                 Toggle(stringResource(R.string.yaniv_u_sound), FxPrefs.sound(ctx), fam) { FxPrefs.set(ctx, "sound", it); bump() }
                 Toggle(stringResource(R.string.yaniv_u_haptic), FxPrefs.haptics(ctx), fam) { FxPrefs.set(ctx, "haptics", it); bump() }
                 Toggle(stringResource(R.string.yaniv_u_left), store.leftHand, fam) { store.leftHand = it; bump() }
                 Toggle(stringResource(R.string.yaniv_u_calm), store.calm, fam) { store.calm = it; bump() }
-                SheetRow(stringResource(R.string.yaniv_u_newgame), fam) { sheet = null; store.clearGame(MODE); onNewGame() }
+                SheetRow(stringResource(R.string.yaniv_u_newgame), fam) { sheet = null; if (keep) store.clearGame(MODE); onNewGame() }
                 SheetRow(stringResource(R.string.yaniv_u_exit), fam) { sheet = null; onExit() }
             }
-            "table" -> Sheet(fam, stringResource(R.string.yaniv_u_table), { sheet = null }) { RoundTable(s.history, names, totals, fam) }
+            "table" -> Sheet(fam, stringResource(R.string.yaniv_u_table), { sheet = null }) { RoundTable(s.history, names, totals, outs, g.opts.limit, fam) }
             "end" -> {}
         }
-        if (over && rvDone && sheet == "end") EndLayer(totals, outs, s.roundsPlayed, names, winnerSeat, fonts, onNewGame = { store.clearGame(MODE); onNewGame() }, onExit = { store.clearGame(MODE); onExit() })
+        if (over && rvDone && sheet == "end") EndLayer(totals, outs, s.roundsPlayed, names, winnerSeat, g.opts.limit, fonts, onNewGame = { if (keep) store.clearGame(MODE); onNewGame() }, onExit = { if (keep) store.clearGame(MODE); onExit() })
+    }
+}
+
+/** An opponent's hand: small red backs fanned and tilted, overlapping, centred under the name label. */
+@Composable
+private fun FannedBacks(count: Int, modifier: Modifier = Modifier) {
+    val w = 22.dp; val stepX = 9.dp
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Box(modifier.width(w + stepX * (count - 1).coerceAtLeast(0) + 8.dp).height(w * 1.47f + 10.dp)) {
+            for (c in 0 until count) {
+                val t = if (count <= 1) 0f else c / (count - 1f) - .5f
+                CardBack(w, Modifier.offset(x = 4.dp + stepX * c, y = 5.dp + (6.dp * (t * t * 2f))).rotate(t * 22f))
+            }
+        }
     }
 }

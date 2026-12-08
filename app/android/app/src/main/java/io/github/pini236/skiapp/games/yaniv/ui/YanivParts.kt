@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +35,14 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
@@ -56,40 +67,84 @@ import io.github.pini236.skiapp.games.yaniv.RoundRec
 
 @Composable internal fun VSpace(h: Int) = Spacer(Modifier.height(h.dp))
 
-/** The blue printed cloth: a field of small flowers and dots, two borders, one warm lamp over the lower middle, a dark vignette. */
+/**
+ * The blue printed cloth (design/games-page/project/Cloth.dc.html): a field of four-petal flowers and dots in cream at 8 percent on a
+ * 52 dp grid, a printed border (a zigzag between two lines) at the top and the bottom, one warm lamp over the lower middle and a dark
+ * vignette. [medallion]: the round medallion where the deck and the throws meet, centred at that fraction of the height (null: none;
+ * the table draws its own in the middle of the table, [Medallion]).
+ */
 @Composable
-internal fun Cloth() {
-    Canvas(Modifier.fillMaxSize()) {
-        drawRect(Brush.verticalGradient(0f to Y.clothDeep, .55f to Y.cloth, 1f to Y.clothDeep), size = size)
-        val step = 52.dp.toPx(); val ink = Y.cream.copy(alpha = .07f)
-        var y = step / 2f; var row = 0
-        while (y < size.height) {
-            var x = if (row % 2 == 0) step / 2f else step; 
-            while (x < size.width) {
-                drawCircle(ink, 3.dp.toPx(), Offset(x, y))
-                for (k in 0 until 4) { val a = k * Math.PI / 2; drawCircle(ink, 2.dp.toPx(), Offset(x + (9.dp.toPx() * Math.cos(a)).toFloat(), y + (9.dp.toPx() * Math.sin(a)).toFloat())) }
-                x += step
-            }
-            y += step / 2f; row++
+internal fun Cloth(medallion: Float? = .56f) {
+    Spacer(Modifier.fillMaxSize().drawWithCache {
+        // built once per size: the two borders and the light; nothing is allocated while drawing
+        val line = Y.cream.copy(alpha = .3f)
+        fun zig(top: Float) = Path().apply {
+            val zs = 4.dp.toPx(); var zx = 0f; var up = true
+            moveTo(0f, top + 11.dp.toPx())
+            while (zx < size.width) { zx += zs; lineTo(zx, top + (if (up) 5 else 11).dp.toPx()); up = !up }
         }
-        drawLine(Y.cream.copy(alpha = .14f), Offset(0f, 8.dp.toPx()), Offset(size.width, 8.dp.toPx()), 2f)
-        drawLine(Y.cream.copy(alpha = .14f), Offset(0f, size.height - 8.dp.toPx()), Offset(size.width, size.height - 8.dp.toPx()), 2f)
-        drawRect(Brush.radialGradient(listOf(Y.amber.copy(alpha = .20f), Color.Transparent), Offset(size.width / 2f, size.height * .72f), size.width * .9f), size = size)
-        drawRect(Brush.radialGradient(listOf(Color.Transparent, Y.night.copy(alpha = .55f)), Offset(size.width / 2f, size.height / 2f), size.height * .75f), size = size)
+        val tops = floatArrayOf(6.dp.toPx(), size.height - 22.dp.toPx())
+        val zigs = tops.map { zig(it) }
+        val lamp = Brush.radialGradient(listOf(Y.amber.copy(alpha = .17f), Color.Transparent), Offset(size.width / 2f, size.height * .66f), size.width * .78f)
+        val vignette = Brush.radialGradient(0f to Color.Transparent, .42f to Color.Transparent, 1f to Y.night.copy(alpha = .66f), center = Offset(size.width / 2f, size.height / 2f), radius = size.height * .62f)
+        val step = 52.dp.toPx(); val ink = Y.cream.copy(alpha = .08f)
+        val rx = 3.4.dp.toPx(); val ry = 7.dp.toPx(); val off = 9.dp.toPx(); val c1 = 2.6.dp.toPx(); val c2 = 1.8.dp.toPx()
+        val stroke = Stroke(1.4.dp.toPx()); val hair = 1.dp.toPx()
+        onDrawBehind {
+            drawRect(Y.cloth)
+            var y = 0f
+            while (y < size.height + step) {
+                var x = 0f
+                while (x < size.width + step) {
+                    val cx = x + step / 2f; val cy = y + step / 2f
+                    drawOval(ink, Offset(cx - rx, cy - off - ry), Size(2 * rx, 2 * ry)); drawOval(ink, Offset(cx - rx, cy + off - ry), Size(2 * rx, 2 * ry))
+                    drawOval(ink, Offset(cx - off - ry, cy - rx), Size(2 * ry, 2 * rx)); drawOval(ink, Offset(cx + off - ry, cy - rx), Size(2 * ry, 2 * rx))
+                    drawCircle(ink, c1, Offset(cx, cy)); drawCircle(ink, c2, Offset(x, y))
+                    x += step
+                }
+                y += step
+            }
+            for (k in 0..1) {
+                val t = tops[k]
+                drawLine(line, Offset(0f, t), Offset(size.width, t), hair); drawLine(line, Offset(0f, t + 16.dp.toPx()), Offset(size.width, t + 16.dp.toPx()), hair)
+                drawPath(zigs[k], line, style = stroke)
+            }
+            medallion?.let { drawMedallion(Offset(size.width / 2f, size.height * it)) }
+            drawRect(lamp); drawRect(vignette)
+        }
+    })
+}
+
+/** The medallion, "the middle of the table": a hairline ring (330 dp), a dashed ring inside it and a garland of petals between them. */
+internal fun DrawScope.drawMedallion(c: Offset) {
+    val r1 = 165.dp.toPx(); val r2 = 148.dp.toPx()
+    drawCircle(Y.cream.copy(alpha = .14f), r1, c, style = Stroke(1.dp.toPx()))
+    drawCircle(Y.cream.copy(alpha = .12f), r2, c, style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))))
+    val petal = Y.cream.copy(alpha = .06f)
+    val pr = 128.dp.toPx(); val pw = 5.dp.toPx(); val ph = 12.dp.toPx()
+    for (k in 0 until 20) {
+        val a = (k * 18f)
+        rotate(a, c) { drawOval(petal, Offset(c.x - pw, c.y - pr - ph), Size(2 * pw, 2 * ph)) }
     }
+    drawCircle(Y.cream.copy(alpha = .1f), 108.dp.toPx(), c, style = Stroke(1.dp.toPx()))
 }
 
+/** The medallion alone, centred in its box: the table's middle, where the deck and the pile lie. */
 @Composable
-internal fun Pill(label: String, family: FontFamily, onClick: () -> Unit) {
-    Text(label, Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, Y.cream.copy(alpha = .5f), RoundedCornerShape(22.dp))
-        .semantics { role = Role.Button }.clickable { onClick() }.padding(horizontal = 16.dp, vertical = 12.dp), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Y.cream, maxLines = 1)
+internal fun Medallion(modifier: Modifier) {
+    Canvas(modifier) { drawMedallion(Offset(size.width / 2f, size.height / 2f)) }
 }
 
+/** The hand's total beside the sort control: an outlined dark box with cream numerals; a cream block with ink when a call is possible. */
 @Composable
 internal fun SumLabel(sum: Int, callable: Boolean, family: FontFamily) {
     val hs = stringResource(R.string.yaniv_u_handsum)
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Text("$sum", Modifier.semantics { contentDescription = "$hs $sum" }, fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 27.sp, color = if (callable) Y.cream else Y.cream.copy(alpha = .55f))
+    val shape = RoundedCornerShape(16.dp)
+    Box(Modifier.heightIn(min = 60.dp).widthIn(min = 64.dp).clip(shape).background(if (callable) Y.cream else GK.veil).border(1.dp, if (callable) Y.cream else GK.hair, shape)
+        .clearAndSetSemantics { contentDescription = "$hs $sum" }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text("$sum", fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 27.sp, color = if (callable) Y.ink else Y.cream, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+        }
     }
 }
 
@@ -101,14 +156,16 @@ internal fun cardName(code: String): String {
     return stringResource(R.string.yaniv_card_a11y, rank, suit)
 }
 
-/** A bottom sheet on a dark scrim; a tap on the scrim or the back button closes it. */
+/** A bottom sheet on a dark scrim (deep cloth, a hairline top edge, radius 24); a tap on the scrim or the back button closes it. */
 @Composable
 internal fun Sheet(family: FontFamily, title: String, onClose: () -> Unit, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     Box(Modifier.fillMaxSize().background(Y.night.copy(alpha = .6f)).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { onClose() }) {
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).background(Y.clothDeep)
-            .border(1.dp, Y.cream.copy(alpha = .25f), RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)).pointerInput(Unit) { detectTapGestures { } }
-            .navigationBarsPadding().padding(16.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(title, fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Y.cream)
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().clip(shape).background(Y.clothDeep)
+            .drawBehind { drawLine(Y.cream.copy(alpha = .4f), Offset(24.dp.toPx(), 0f), Offset(size.width - 24.dp.toPx(), 0f), 1.dp.toPx()) }
+            .pointerInput(Unit) { detectTapGestures { } }
+            .navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, Modifier.padding(bottom = 4.dp), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Y.cream)
             content()
         }
     }
@@ -131,30 +188,47 @@ internal fun Toggle(label: String, on: Boolean, family: FontFamily, onChange: (B
     }
 }
 
-/** A sheet row of the round table: the gains per seat per round, then the totals; zeros in amber, a caught caller in red. */
+/**
+ * The round table sheet (score README, "Full"): the windows in a grid with places and the last round's change, then every round's gains
+ * per seat in seat order from the start side (me first), the totals last; zeros in amber, a caught caller in red.
+ */
 @Composable
-internal fun RoundTable(history: List<RoundRec>, names: List<String>, totals: List<Int>, family: FontFamily) {
+internal fun RoundTable(history: List<RoundRec>, names: List<String>, totals: List<Int>, outs: List<Boolean>, limit: Int, family: FontFamily) {
     val n = names.size
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(Modifier.fillMaxWidth()) {
-                Text("", Modifier.width(26.dp))
-                for (i in 0 until n) Text(names[i], Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Y.cream.copy(alpha = .8f), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    val last = history.lastOrNull()
+    val prev = if (history.size >= 2) history[history.size - 2].after else List(n) { 0 }
+    val changes: List<String?> = List(n) { i ->
+        val l = last ?: return@List null
+        val g = l.gains.getOrNull(i) ?: return@List null
+        val after = l.after.getOrNull(i); val before = prev.getOrNull(i) ?: 0
+        val gain = if (g > 0) "+$g" else "0"
+        if (l.landing && after != null && after != before + g) "$gain ○ ${after - before - g}".replace("-", "−") else gain
+    }
+    FullView(totals, names, outs, limit, family, changes, caught = last?.takeIf { it.assaf }?.caller)
+    if (history.isEmpty()) return
+    val head = Y.cream.copy(alpha = .7f)
+    Column(Modifier.padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+            Text(stringResource(R.string.yaniv_u_round), Modifier.width(52.dp), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = head)
+            for (i in 0 until n) Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                SeatShape(i, 14.dp)
+                Text(names[i], fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream.copy(alpha = .85f), maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
             }
-            history.forEachIndexed { ri, h ->
-                Row(Modifier.fillMaxWidth()) {
-                    Text("${ri + 1}", Modifier.width(26.dp), fontFamily = family, fontSize = 12.sp, color = Y.cream.copy(alpha = .6f))
-                    for (i in 0 until n) {
-                        val g = h.gains.getOrNull(i)
-                        val col = when { g == null -> Y.cream.copy(alpha = .3f); g == 0 -> Y.amber; h.assaf && i == h.caller -> Y.red; else -> Y.cream }
-                        Text(g?.toString() ?: "–", Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = col, textAlign = TextAlign.Center)
-                    }
+        }
+        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Y.cream.copy(alpha = .25f)))
+        history.forEachIndexed { ri, h ->
+            Row(Modifier.fillMaxWidth()) {
+                Text("${ri + 1}", Modifier.width(52.dp), fontFamily = family, fontSize = 13.sp, color = head)
+                for (i in 0 until n) {
+                    val g = h.gains.getOrNull(i)
+                    val col = when { g == null -> Y.cream.copy(alpha = .3f); h.assaf && i == h.caller -> Y.red; g == 0 -> Y.amber; else -> Y.cream }
+                    Text(g?.toString() ?: "–", Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = col, textAlign = TextAlign.Center)
                 }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
-                Text("Σ", Modifier.width(26.dp), fontFamily = family, fontSize = 13.sp, color = Y.cream.copy(alpha = .7f))
-                for (i in 0 until n) Text("${totals[i]}", Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = Y.cream, textAlign = TextAlign.Center)
-            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+            Text(stringResource(R.string.yaniv_u_total), Modifier.width(52.dp), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, color = Y.cream)
+            for (i in 0 until n) Text("${totals[i]}", Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Y.cream, textAlign = TextAlign.Center)
         }
     }
 }
@@ -186,39 +260,27 @@ internal fun RevealLayer(r: Reveal, names: List<String>, shown: Int, stamp: Int,
                     }
                 }
             }
-            if (done) Text(if (over) stringResource(R.string.yaniv_u_cont) else stringResource(R.string.yaniv_u_next), Modifier.padding(top = 10.dp).clip(RoundedCornerShape(28.dp)).background(Y.cream).semantics { role = Role.Button }.clickable { onNext() }.padding(horizontal = 36.dp, vertical = 14.dp),
-                fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Y.ink)
+            if (done) BtnC(if (over) stringResource(R.string.yaniv_u_cont) else stringResource(R.string.yaniv_u_next), fonts.body, Modifier.padding(top = 10.dp)) { onNext() }
         }
     }
 }
 
-/** The end: who won, the standings with the wheels, and one tap to play again. */
+/** The end: who won as a stamp, the full view of the wheels (seats that are out are grey), and one tap to play again. */
 @Composable
-internal fun EndLayer(totals: List<Int>, outs: List<Boolean>, rounds: Int, names: List<String>, winner: Int, fonts: YFonts, onNewGame: () -> Unit, onExit: () -> Unit) {
-    val n = names.size
+internal fun EndLayer(totals: List<Int>, outs: List<Boolean>, rounds: Int, names: List<String>, winner: Int, limit: Int, fonts: YFonts, onNewGame: () -> Unit, onExit: () -> Unit) {
     Box(Modifier.fillMaxSize().background(Y.night.copy(alpha = .9f)).pointerInput(Unit) { detectTapGestures { } }) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            VSpace(30)
-            Text(if (winner == 0) stringResource(R.string.yaniv_u_won) else stringResource(R.string.yaniv_winner_is, names[winner]), Modifier.rotate(-3f).clip(RoundedCornerShape(14.dp)).background(Y.cream).padding(horizontal = 28.dp, vertical = 14.dp),
-                fontFamily = fonts.shout, fontSize = 40.sp, color = Y.redDeep, textAlign = TextAlign.Center)
-            VSpace(26)
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                val order = (0 until n).sortedWith(compareBy({ outs[it] }, { totals[it] }))
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    order.forEachIndexed { place, seat ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text("${place + 1}", Modifier.width(28.dp), fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp, color = Y.cream)
-                            SeatShape(seat, 18.dp)
-                            Text(if (seat == 0) stringResource(R.string.yaniv_u_me) else names[seat], Modifier.padding(start = 8.dp).weight(1f), fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Y.cream, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            NumberWheels(totals[seat].toFloat(), Modifier.width(96.dp).height(46.dp), wheels = 3, numeralSp = 30.sp, family = fonts.body, paper = if (outs[seat]) Color(0xFFC9C3B2) else Y.paper)
-                        }
-                    }
-                }
-                Text("${stringResource(R.string.yaniv_u_rounds)}: $rounds", fontFamily = fonts.body, fontSize = 14.sp, color = Y.cream.copy(alpha = .7f))
+        Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            VSpace(24)
+            StampTitle(if (winner == 0) stringResource(R.string.yaniv_u_won) else stringResource(R.string.yaniv_winner_is, names[winner]), fonts, size = 40.sp)
+            VSpace(28)
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                FullView(totals, names, outs, limit, fonts.body)
+                Text("${stringResource(R.string.yaniv_u_rounds)}: $rounds", fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Y.cream.copy(alpha = .75f))
             }
-            Text(stringResource(R.string.yaniv_u_again), Modifier.clip(RoundedCornerShape(28.dp)).background(Y.cream).semantics { role = Role.Button }.clickable { onNewGame() }.padding(horizontal = 40.dp, vertical = 14.dp), fontFamily = fonts.body, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = Y.ink)
-            VSpace(8)
-            Text(stringResource(R.string.yaniv_u_exit), Modifier.clip(RoundedCornerShape(28.dp)).semantics { role = Role.Button }.clickable { onExit() }.padding(horizontal = 40.dp, vertical = 12.dp), fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Y.cream)
+            VSpace(12)
+            BtnC(stringResource(R.string.yaniv_u_again), fonts.body) { onNewGame() }
+            Text(stringResource(R.string.yaniv_u_exit), Modifier.padding(top = 6.dp).heightIn(min = 48.dp).semantics { role = Role.Button }.clickable { onExit() }.padding(horizontal = 40.dp, vertical = 13.dp),
+                fontFamily = fonts.body, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Y.cream)
         }
     }
 }

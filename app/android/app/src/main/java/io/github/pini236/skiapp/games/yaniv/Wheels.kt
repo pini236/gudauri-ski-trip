@@ -44,4 +44,21 @@ object Wheels {
         }
         return out
     }
+
+    /**
+     * Who wears the leader's star (lowest total among the seats still in): nobody until someone has points (at the deal every seat
+     * is 0 and nobody leads); ties share it.
+     */
+    fun leaders(totals: List<Int>, out: List<Boolean>): Set<Int> {
+        val live = totals.indices.filter { !out.getOrElse(it) { false } }
+        if (live.none { totals[it] > 0 }) return emptySet()
+        val low = live.minOf { totals[it] }
+        return live.filter { totals[it] == low }.toSet()
+    }
+
+    /** Each seat's place: the lowest total first, ties share a place, seats that are out after every seat still in. */
+    fun places(totals: List<Int>, out: List<Boolean>): List<Int> {
+        fun key(i: Int) = (if (out.getOrElse(i) { false }) 1_000_000 else 0) + totals[i]
+        return totals.indices.map { i -> 1 + totals.indices.count { key(it) < key(i) } }
+    }
 }

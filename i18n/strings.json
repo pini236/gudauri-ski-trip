@@ -29422,7 +29422,7 @@
    "en": "Ski nicknames",
    "ru": "Лыжные прозвища",
    "ka": "სათხილამურო მეტსახელები",
-   "where": "app/ios",
+   "where": "app/android, app/ios",
    "note": "set 4",
    "check": [
     "ru",
@@ -29836,6 +29836,79 @@
     "ru",
     "ka"
    ]
+  },
+  "yaniv.u.howmany": {
+   "he": "כמה שחקנים",
+   "en": "How many players",
+   "ru": "Сколько игроков",
+   "ka": "რამდენი მოთამაშე",
+   "where": "app/android",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv setup label, board E1 (Y-FIX-A)"
+  },
+  "yaniv.u.whoplays": {
+   "he": "מי משחק",
+   "en": "Who's playing",
+   "ru": "Кто играет",
+   "ka": "ვინ თამაშობს",
+   "where": "app/android",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv setup label against the phone, board E1"
+  },
+  "yaniv.u.whosits": {
+   "he": "מי יושב",
+   "en": "Who's at the table",
+   "ru": "Кто за столом",
+   "ka": "ვინ ზის მაგიდასთან",
+   "where": "app/android",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv setup label with real cards, board E2"
+  },
+  "yaniv.u.startcount": {
+   "he": "מתחילים לספור",
+   "en": "Start counting",
+   "ru": "Начать счёт",
+   "ka": "დავიწყოთ დათვლა",
+   "where": "app/android",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv real-cards primary button, board E2"
+  },
+  "yaniv.u.place": {
+   "he": "מקום",
+   "en": "place",
+   "ru": "место",
+   "ka": "ადგილი",
+   "where": "app/android",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "screen reader only: a seat's place in the round table"
+  },
+  "yaniv.names.ski": {
+   "he": "אבקה|קרחון|פיסטה|שלגון|סלאלום",
+   "en": "Powder|Glacier|Piste|Slush|Slalom",
+   "ru": "Пудра|Лёд|Трасса|Снежок|Слалом",
+   "ka": "ფხვნილი|ყინული|ტრასა|თოვლი|სლალომი",
+   "where": "app/android",
+   "check": [
+    "he",
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone; board N1 set 4 (with yaniv.set_ski)"
   }
  }
 }
