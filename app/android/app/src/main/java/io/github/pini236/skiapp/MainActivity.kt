@@ -1032,6 +1032,8 @@ class MainActivity : ComponentActivity() {
                     Route.Game("fresh") -> FreshSnowScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("school") -> SchoolScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("snowball") -> io.github.pini236.skiapp.game.SnowballScreen(haptics, onBack = { nav.back() }, onBest = { sendBests() })
+                    // the explaining game: Hebrew only (the games page lists it only then); the route guards itself too
+                    Route.Game("explain") -> io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = { nav.back() })
                     Route.Game("descent") -> io.github.pini236.skiapp.game.DescentScreen(profiles, haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     Route.About -> AboutScreen(BuildConfig.VERSION_NAME, onPrivacy = ::openPrivacy, onSupport = ::openSupport, account = account, mode = dnMode, onMode = ::nextMode,
                         lang = Lang.current(resources), onLang = ::setLang,
