@@ -441,9 +441,11 @@ fun YanivTable(
             if (!YanivQa.callNow || g.turn != 0 || g.phase != Phase.THROW) return@LaunchedEffect
             YanivQa.callNow = false; delay(900)
             val mine = g.players[0].hand
-            for (i in mine.indices) {
-                if (Yaniv.value(mine[i]) <= 1) continue
-                val want = ALL_CARDS.firstOrNull { Yaniv.value(it) <= 1 && it !in mine && (it in g.deck || (1 until n).any { p -> it in g.players[p].hand }) } ?: break
+            // swap my highest card for the lowest one in the deck or a bot's hand, until the hand may call
+            val low = ALL_CARDS.sortedBy { Yaniv.value(it) }
+            while (Yaniv.sum(mine) > g.opts.yanivAt) {
+                val i = mine.indices.maxBy { Yaniv.value(mine[it]) }
+                val want = low.firstOrNull { it !in mine && Yaniv.value(it) < Yaniv.value(mine[i]) && (it in g.deck || (1 until n).any { p -> it in g.players[p].hand }) } ?: break
                 val from = if (want in g.deck) g.deck else (1 until n).map { g.players[it].hand }.first { want in it }
                 from[from.indexOf(want)] = mine[i]; mine[i] = want
             }
