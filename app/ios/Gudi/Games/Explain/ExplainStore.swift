@@ -19,8 +19,15 @@ struct ExplainSaved: Codable {
     var decks: [String: ExplainDeckState] = [:]
 }
 
+/// A game left between rounds: the rules' state, the settings it was started with, and the rounds counted for the end event.
+struct ExplainSavedGame: Codable {
+    var game: ExplainGame
+    var settings: ExplainSettings
+    var rounds: Int
+}
+
 enum ExplainStore {
-    nonisolated private static func fileURL(create: Bool) -> URL? {
+    nonisolated private static func fileURL(create: Bool, name: String = "state.json") -> URL? {
         guard var dir = try? FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: create) else { return nil }
         dir.appendPathComponent("explain", isDirectory: true)
         if create {
@@ -28,7 +35,7 @@ enum ExplainStore {
             var v = URLResourceValues(); v.isExcludedFromBackup = true
             try? dir.setResourceValues(v)
         }
-        return dir.appendingPathComponent("state.json")
+        return dir.appendingPathComponent(name)
     }
 
     nonisolated static func load() -> ExplainSaved {
@@ -43,10 +50,26 @@ enum ExplainStore {
         try? f.setResourceValues(v)
     }
 
-    /// The settings' reset of game data: the saved state goes (settings and decks start fresh).
+    /// The settings' reset of game data: the saved state and the saved game go (settings and decks start fresh).
     nonisolated static func discardGame() {
         if let u = fileURL(create: false) { try? FileManager.default.removeItem(at: u) }
+        clearGame()
     }
+
+    // MARK: the game left in the middle (same storage rule as the settings: app-private, excluded from backup)
+
+    nonisolated static func saveGame(_ g: ExplainSavedGame) {
+        guard let u = fileURL(create: true, name: "game.json"), let d = try? JSONEncoder().encode(g) else { return }
+        try? d.write(to: u, options: .atomic)
+    }
+    nonisolated static func loadGame() -> ExplainSavedGame? {
+        guard let u = fileURL(create: false, name: "game.json"), let d = try? Data(contentsOf: u) else { return nil }
+        return try? JSONDecoder().decode(ExplainSavedGame.self, from: d)
+    }
+    nonisolated static func clearGame() {
+        if let u = fileURL(create: false, name: "game.json") { try? FileManager.default.removeItem(at: u) }
+    }
+    nonisolated static func hasSavedGame() -> Bool { loadGame() != nil }
 
     /// The packs, copied into the app by `tools/build-games-data.py` (the one source `content/games/explain/packs.he.json`).
     nonisolated static func loadPacks() -> ExplainPackFile? {
