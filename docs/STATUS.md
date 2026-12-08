@@ -361,6 +361,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Design review 2 of the Android games (run 48106982328, `main` `c669cb3a`): games page, Yaniv table, reveal, Assaf, round table and every אליאס screen GO; Yaniv setup GO on a partial view (an emulator dialog covers it).**
+  Should-fix: day amber `משחק באמצע` 2.9:1, two "never played" texts on one page, the throw frame's dashes cross the pile faces. `design/redesign/review-games-android-2.md`, branch `claude/review-games-android-2`.
 - 8.12.2026: **Games session 4 (`claude/games-session4-android` `9f6b937`, not merged, not on a phone): G-16 to G-19 seen on screen in `gamesreview` run 48106982328 (the reveal hook cancelled itself; fixed, plus a `qa.yaniv assaf` scene); Yaniv motion: throw dust, a bot's take shown face up, lamp swing, ink and a flying `+30` on Assaf.**
   Not built: the 54-card gather (hidden under the opaque reveal panel). אליאס end title in the plural (`ניצחו`). Remaining: `FIXES-REMAINING.md`, "Session 4".
 - 8.12.2026: **Session 4 started (Opus, `session_017QrNw9gz8RiUnUjSnq1TM3`): shows G-19 on screen (session C's qa scene never reaches the reveal), motion polish, games shot check; A, B, C archived.** Preview 0.1.1292 (main `687b82ff`, `android` and `android-qa` green) is the build with all four fixes; main `5160835d` adds qa scene commits only.
