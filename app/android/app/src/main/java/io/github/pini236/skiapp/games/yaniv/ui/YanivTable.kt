@@ -2,6 +2,18 @@ package io.github.pini236.skiapp.games.yaniv.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
@@ -12,6 +24,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -56,6 +69,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,6 +111,7 @@ fun YanivTable(
     var sheet by remember { mutableStateOf<String?>(null) }
     var rv by remember { mutableStateOf<Reveal?>(null) }
     var rvShown by remember { mutableIntStateOf(0) }
+    var rvCards by remember { mutableIntStateOf(0) }       // cards turned up in the last row out
     var rvStamp by remember { mutableIntStateOf(0) }       // 0 none, 1 the call, 2 Assaf
     var rvDone by remember { mutableStateOf(false) }
     var bubble by remember { mutableStateOf<Pair<Int, String>?>(null) }
@@ -109,7 +124,14 @@ fun YanivTable(
     val calm = store.calm
     val left = store.leftHand
     val scope = rememberCoroutineScope()
+    val stage = remember { CardStage() }
+    val anchors = remember { mutableStateMapOf<String, Rect>() }
+    var rootAt by remember { mutableStateOf(Offset.Zero) }
+    val px = LocalDensity.current.density
     ver.intValue // read: the table redraws when the game changes
+    // the deal: one card every 48 ms around the table, then my cards turn up 55 ms apart (MOTION.md); calm deals at once
+    val dealCount = (0 until n).count { !g.players[it].out } * g.opts.handSize
+    val dealMs = if (calm) 0 else dealCount * 48 + 250 + g.opts.handSize * 55 + 260
 
     val fx = remember {
         object : WheelFx {
@@ -152,19 +174,28 @@ fun YanivTable(
         }
     }
     suspend fun playReveal(r: Reveal) {
-        rv = r; rvShown = 0; rvStamp = 0; rvDone = false; sel.clear(); slapLeft = 0
+        for (i in 0 until n) changes[i] = null
+        rv = r; rvShown = 0; rvCards = 0; rvStamp = 0; rvDone = false; sel.clear(); slapLeft = 0
         val order = r.order
         delay(250)
         sounds.callNotes(); haptics.click(.9f); delay(250); sounds.stamp(); haptics.thud(.8f); rvStamp = 1
         if (r.caller != 0) say(r.caller, "call")
         delay(if (calm) 300 else 900)
+        // the hands, the caller first: one card at a time (100 ms for the caller, 135 for the others); before the last card of the last
+        // hand nothing moves for 560 ms, and that hand turns up at 250 ms a card
+        sounds.reveal()
         for ((idx, seat) in order.withIndex()) {
-            if (idx == order.lastIndex && order.size > 2) { sounds.heart(); delay(400); delay(240) }
-            rvShown = idx + 1
+            val lastHand = idx == order.lastIndex && order.size > 2
+            rvShown = idx + 1; rvCards = 0
+            delay(if (calm) 80 else 260)
             val hand = r.hands?.get(seat) ?: emptyList()
             var run = 0
-            for (c in hand) { run += Yaniv.value(c); sounds.flipTick(run); delay(if (calm) 30 else 90) }
-            delay(if (calm) 200 else 600)
+            for ((k, c) in hand.withIndex()) {
+                if (lastHand && k == hand.lastIndex) { sounds.heart(); delay(if (calm) 240 else 560) }
+                run += Yaniv.value(c); rvCards = k + 1; sounds.flipTick(run); if (seat == 0) haptics.tick(.3f)
+                delay(if (calm) 40 else if (lastHand) 250 else if (idx == 0) 100 else 135)
+            }
+            delay(if (calm) 200 else 420)
         }
         if (r.assaf) {
             delay(240); rvStamp = 2; sounds.assaf(); haptics.thud(1f); delay(if (calm) 400 else 1200)
@@ -210,11 +241,12 @@ fun YanivTable(
             Phase.THROW, Phase.TAKE -> {
                 if (g.turn == 0) {
                     if (!store.shown && g.phase == Phase.THROW && sel.isEmpty()) {          // the first hand teaches by light: the best group lifts by itself
-                        delay(650)
+                        delay(650L + (if (g.turns == 0) dealMs else 0))
                         Yaniv.bestThrow(g.players[0].hand, g.opts)?.let { t -> sel.clear(); sel.addAll(t.cards); sounds.pick(); hintOn = true }
                     }
                     return@LaunchedEffect
                 }
+                if (g.turns == 0 && g.phase == Phase.THROW) delay(dealMs.toLong())
                 delay(if (g.phase == Phase.TAKE) (if (calm) 120 else 420).toLong() else (if (calm) 200 else s.thinkMs().coerceAtMost(1500)).toLong())
                 val by = g.turn
                 val evs = s.act(s.botAction())
@@ -241,6 +273,8 @@ fun YanivTable(
     // what just changed stays under the wheels for 7 seconds after the next deal
     LaunchedEffect(g.round) { if (changes.any { it != null } && g.phase == Phase.THROW) { delay(7000); for (i in 0 until n) changes[i] = null } }
     LaunchedEffect(Unit) { if (!resumed && g.phase == Phase.IDLE) { s.deal(); sounds.shuffle(); if (keep) { Telemetry.event("game_start", mapOf("game" to "yaniv", "mode" to MODE, "seats" to n)); GamesMemory.markStarted(ctx, "yaniv") }; save(); bump() } else if (g.phase == Phase.REVEAL) { s.deal(); save(); bump() } }
+    // the deal's sound: one card's flick every 48 ms while the cards fly (calm: the riffle alone)
+    LaunchedEffect(g.round) { if (!calm && g.turns == 0 && g.phase == Phase.THROW) { delay(120); repeat(dealCount) { sounds.deal(it); delay(48) } } }
     LaunchedEffect(bubble) { if (bubble != null) { delay(2400); bubble = null } }
 
     BackHandler { sheet = if (sheet == null) "pause" else null }
@@ -260,6 +294,10 @@ fun YanivTable(
         val evs = runCatching { s.act(Action.Take(from)) }.getOrNull() ?: return
         play(evs, 0); save(); bump()
     }
+    fun doSlap() {
+        if (g.phase != Phase.SLAP || g.turn != 0) return
+        val evs = runCatching { s.act(Action.Slap) }.getOrNull(); if (evs != null) { play(evs, 0); sel.clear(); save(); bump() }
+    }
     fun call() {
         if (!Yaniv.canCall(g, 0)) return
         val evs = s.act(Action.Call); bump()
@@ -268,11 +306,18 @@ fun YanivTable(
     fun tap(card: String) {
         if (g.turn != 0 || g.phase != Phase.THROW) return
         val hand = g.players[0].hand
+        // a tap moves this one card only (G-6): a second tap puts it back, a card that can join is added, any other card starts a new choice
+        hintOn = false
         if (card in sel) { sel.remove(card); sounds.putBack(); return }
         haptics.tick(.25f)
         if (sel.isNotEmpty() && card in Yaniv.joinable(hand, sel.toList(), g.opts)) { sel.add(card); sounds.join(); return }
-        val best = Yaniv.bestThrowWith(hand, card, g.opts)
-        sel.clear(); if (best != null) sel.addAll(best.cards) else sel.add(card); sounds.pick()
+        sel.clear(); sel.add(card); sounds.pick()
+    }
+    /** A long press lifts the best group that holds the card (the prototype's 380 ms press). */
+    fun pickBest(card: String) {
+        if (g.turn != 0 || g.phase != Phase.THROW) return
+        val best = Yaniv.bestThrowWith(g.players[0].hand, card, g.opts) ?: return
+        hintOn = false; sel.clear(); sel.addAll(best.cards); if (best.cards.size > 1) sounds.join() else sounds.pick(); haptics.click(.6f)
     }
 
     val hand = g.players[0].hand.let { h -> if (store.sortBySuit) h.sortedWith(compareBy<String>({ "SHDC".indexOf(Yaniv.suit(it) ?: 'X') }, { Yaniv.rank(it) })) else h.sortedBy { Yaniv.rank(it) } }
@@ -288,7 +333,7 @@ fun YanivTable(
     val fam = fonts.body
     val myTurn = g.turn == 0 && (g.phase == Phase.THROW || g.phase == Phase.TAKE) && rv == null && !over
 
-    Box(Modifier.fillMaxSize().background(Y.cloth)) {
+    Box(Modifier.fillMaxSize().background(Y.cloth).onGloballyPositioned { rootAt = it.positionInRoot() }) {
         Cloth(medallion = null)
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             // the strip of number wheels, me first; the pause control closes it at the end side
@@ -302,8 +347,7 @@ fun YanivTable(
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         val turn = g.turn == i && g.phase != Phase.REVEAL && !over && rv == null
                         SeatChip(i, names[i], fam, Modifier.widthIn(max = 118.dp).graphicsLayer { alpha = if (outs[i]) .45f else 1f }, turn = turn, breathe = !calm)
-                        val cnt = if (outs[i]) 0 else g.players[i].hand.size
-                        FannedBacks(cnt, Modifier.padding(top = 10.dp))
+                        Box(Modifier.padding(top = 8.dp).size(72.dp, 40.dp).onGloballyPositioned { anchors.mark("seat$i", it.boundsInRoot()) })
                     }
                 }
             }
@@ -316,31 +360,33 @@ fun YanivTable(
                 }
             }
             // the middle of the table: the medallion, the deck and the pile
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth().onGloballyPositioned { anchors.mark("mid", it.boundsInRoot()) }
+                .clickable(enabled = legal && myTurnThrow, indication = null, interactionSource = null) { tryThrow() }, contentAlignment = Alignment.Center) {
                 Medallion(Modifier.fillMaxSize())
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(30.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // the deck: a small stack, its count under it in small grey
+                    Row(horizontalArrangement = Arrangement.spacedBy(26.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // the deck: the cards lie in the card layer; this is its place, its count under it in small grey
                         val deckGlow = myTurnTake && (g.deck.isNotEmpty() || g.buried.isNotEmpty())
                         val deckA11y = stringResource(R.string.yaniv_deck_a11y)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow) { takeFrom("deck") }) {
-                                if (g.deck.size > 2) CardBack(56.dp, Modifier.offset(3.dp, 4.dp))
-                                if (g.deck.size > 1) CardBack(56.dp, Modifier.offset(1.5.dp, 2.dp))
-                                CardBack(56.dp, Modifier.then(if (deckGlow) Modifier.border(3.dp, Y.amber, RoundedCornerShape(7.dp)) else Modifier))
-                            }
+                            Box(Modifier.size(56.dp, 82.dp).onGloballyPositioned { anchors.mark("deck", it.boundsInRoot()) }
+                                .semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow, indication = null, interactionSource = null) { takeFrom("deck") })
                             Text("${g.deck.size}", Modifier.padding(top = 10.dp).clearAndSetSemantics { }, fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream.copy(alpha = .5f))
                         }
-                        // the pile: the previous throw (what may be taken glows), then my own throw
+                        // the place to throw: a dashed cream outline that breathes while a legal group is lifted
                         val throwA11y = stringResource(R.string.yaniv_throw_a11y)
-                        Row(Modifier.padding(bottom = 22.dp).then(if (legal && myTurnThrow) Modifier.border(2.dp, Y.amber, RoundedCornerShape(10.dp)).padding(3.dp) else Modifier.padding(5.dp))
-                            .semantics { contentDescription = throwA11y; role = Role.Button }.clickable(enabled = legal && myTurnThrow) { tryThrow() },
-                            horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            g.prev?.cards?.forEach { c -> val ok = c in takeable
-                                CardFace(c, 56.dp, fam, Modifier.clickable(enabled = ok) { takeFrom(c) }, glow = ok) }
-                            g.cur?.cards?.forEach { c -> CardFace(c, 56.dp, fam) }
-                            if (g.prev == null && g.cur == null) Box(Modifier.size(56.dp, 82.dp).border(1.dp, Y.cream.copy(alpha = .25f), RoundedCornerShape(7.dp)))
-                        }
+                        val lit = legal && myTurnThrow
+                        val breath = rememberInfiniteTransition(label = "place")
+                        val pulse by breath.animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "pulse")
+                        Box(Modifier.size(150.dp, 104.dp).onGloballyPositioned { anchors.mark("pile", it.boundsInRoot()) }
+                            .drawBehind {
+                                if (!lit) return@drawBehind
+                                val k = if (calm) .5f else pulse
+                                drawRoundRect(Y.cream.copy(alpha = .05f + .07f * k), cornerRadius = CornerRadius(12.dp.toPx()))
+                                drawRoundRect(Y.cream.copy(alpha = .9f), cornerRadius = CornerRadius(12.dp.toPx()),
+                                    style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))))
+                            }
+                            .semantics { contentDescription = throwA11y; role = Role.Button }.clickable(enabled = lit, indication = null, interactionSource = null) { tryThrow() })
                     }
                 }
                 // whose turn: mine, a cream chip over the hand
@@ -348,25 +394,8 @@ fun YanivTable(
                     Text(stringResource(R.string.yaniv_u_turn), Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp).clip(RoundedCornerShape(14.dp)).background(Y.cream).padding(horizontal = 18.dp, vertical = 7.dp),
                         fontFamily = fam, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = Y.ink)
             }
-            // my hand: left to right in rising order, as on printed cards
-            BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 4.dp).height(140.dp).pointerInput(sel.size, legal) {
-                var dy = 0f
-                detectDragGestures(onDragStart = { dy = 0f }, onDrag = { _, d -> dy += d.y }, onDragEnd = { if (dy < -84.dp.toPx() && legal) tryThrow(); dy = 0f }, onDragCancel = { dy = 0f })
-            }) {
-                val cw = ((maxWidth - 24.dp - 6.dp * (hand.size - 1).coerceAtLeast(0)) / hand.size.coerceAtLeast(1)).coerceAtMost(68.dp)
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(Modifier.align(Alignment.BottomCenter).padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Bottom) {
-                        for (c in hand) {
-                            val chosen = c in sel; val rise = c in joinable
-                            val name = cardName(c)
-                            val chosenA11y = stringResource(R.string.yaniv_chosen_a11y)
-                            CardFace(c, cw, fam, Modifier.offset(0.dp, if (chosen) (-26).dp else if (rise) (-12).dp else 0.dp)
-                                .semantics { contentDescription = name; role = Role.Button; if (chosen) stateDescription = chosenA11y }
-                                .clickable(enabled = myTurnThrow) { tap(c) }, ring = rise, glow = chosen, lifted = chosen)
-                        }
-                    }
-                }
-            }
+            // my hand: its place; the cards lie in the card layer, left to right in rising order, as on printed cards
+            Box(Modifier.fillMaxWidth().padding(top = 4.dp).height(140.dp).onGloballyPositioned { anchors.mark("hand", it.boundsInRoot()) })
             // the call at the thumb, the hand's total and the sort control (left hand: mirrored)
             Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 26.dp).height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 val callSlot: @Composable () -> Unit = {
@@ -384,18 +413,42 @@ fun YanivTable(
                 else { sortSlot(); SumLabel(handSum, canCall, fam); Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { callSlot() } }
             }
         }
+        // every card, moving between its places
+        val handSet = hand.toSet()
+        val slapping = g.phase == Phase.SLAP && g.turn == 0 && rv == null
+        val deckTop = g.deck.firstOrNull()
+        val chosenA11y = stringResource(R.string.yaniv_chosen_a11y)
+        val labels = HashMap<String, String>(64).also { m -> for (c in ALL_CARDS) m[c] = cardName(c) }
+        val layout = tableSpots(g, hand, n, outs, sel, joinable, takeable, myTurnThrow || myTurnTake || slapping, rv != null || over, anchors, rootAt, px, calm)
+        if (layout != null) {
+            LaunchedEffect(layout.first, g.round) { stage.go(scope, layout.first, layout.second, layout.third, g.round, calm) }
+            CardLayer(stage, ALL_CARDS, fam,
+                dress = { c -> when {
+                    myTurnThrow && c in handSet -> Dress(glow = c in sel, ring = c in joinable, lifted = c in sel, hot = true, chosen = c in sel)
+                    myTurnTake && (c in takeable || c == deckTop) -> Dress(glow = true, hot = true)
+                    slapping && c == g.slapCard -> Dress(glow = true, lifted = true, hot = true)
+                    else -> Dress()
+                } },
+                label = { labels[it] ?: it }, chosenLabel = chosenA11y,
+                onTap = { c -> when {
+                    myTurnThrow && c in handSet -> tap(c)
+                    myTurnTake && c in takeable -> takeFrom(c)
+                    myTurnTake && c == deckTop -> takeFrom("deck")
+                    slapping && c == g.slapCard -> doSlap()
+                    else -> {}
+                } },
+                onLong = { c -> if (myTurnThrow && c in handSet) pickBest(c) })
+        }
         // my slapdown window: the stamp and its bar
         if (g.phase == Phase.SLAP && g.turn == 0 && rv == null) {
             Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.yaniv_u_slap), Modifier.rotate(-5f).clip(RoundedCornerShape(12.dp)).background(Y.cream).semantics { role = Role.Button }.clickable {
-                    val evs = runCatching { s.act(Action.Slap) }.getOrNull(); if (evs != null) { play(evs, 0); sel.clear(); save(); bump() }
-                }.padding(horizontal = 28.dp, vertical = 12.dp), fontFamily = fonts.shout, fontSize = 40.sp, color = Y.ink)
+                Text(stringResource(R.string.yaniv_u_slap), Modifier.rotate(-5f).clip(RoundedCornerShape(12.dp)).background(Y.cream).semantics { role = Role.Button }.clickable { doSlap() }.padding(horizontal = 28.dp, vertical = 12.dp), fontFamily = fonts.shout, fontSize = 40.sp, color = Y.ink)
                 Box(Modifier.padding(top = 10.dp).width(200.dp).height(5.dp).clip(RoundedCornerShape(3.dp)).background(Y.cream.copy(alpha = .25f))) { Box(Modifier.fillMaxSize(slapLeft / 2500f).background(Y.amber)) }
             }
         }
         // the reveal
         val r = rv
-        if (r != null) RevealLayer(r, names, rvShown, rvStamp, rvDone, over, winnerSeat, fonts, calm) { if (over) { sheet = "end" } else nextRound() }
+        if (r != null) RevealLayer(r, names, rvShown, rvCards, rvStamp, rvDone, over, changes.toList(), fonts, calm) { if (over) { sheet = "end" } else nextRound() }
         // sheets: the pause sheet holds the round table
         when (sheet) {
             "pause" -> Sheet(fam, stringResource(R.string.yaniv_u_pause), { sheet = null }) {
@@ -415,16 +468,5 @@ fun YanivTable(
     }
 }
 
-/** An opponent's hand: small red backs fanned and tilted, overlapping, centred under the name label. */
-@Composable
-private fun FannedBacks(count: Int, modifier: Modifier = Modifier) {
-    val w = 22.dp; val stepX = 9.dp
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Box(modifier.width(w + stepX * (count - 1).coerceAtLeast(0) + 8.dp).height(w * 1.47f + 10.dp)) {
-            for (c in 0 until count) {
-                val t = if (count <= 1) 0f else c / (count - 1f) - .5f
-                CardBack(w, Modifier.offset(x = 4.dp + stepX * c, y = 5.dp + (6.dp * (t * t * 2f))).rotate(t * 22f))
-            }
-        }
-    }
-}
+/** Writes a measured place only when it moved, so a layout pass never re-triggers itself. */
+private fun MutableMap<String, Rect>.mark(k: String, r: Rect) { if (this[k] != r) this[k] = r }

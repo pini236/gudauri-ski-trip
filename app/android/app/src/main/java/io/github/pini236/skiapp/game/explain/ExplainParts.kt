@@ -51,51 +51,74 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import io.github.pini236.skiapp.ui.Ski
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import io.github.pini236.skiapp.games.yaniv.ui.Cloth
+import io.github.pini236.skiapp.games.yaniv.ui.GK
+import io.github.pini236.skiapp.games.yaniv.ui.SeatShape
+import io.github.pini236.skiapp.games.yaniv.ui.WheelWindow
+import io.github.pini236.skiapp.games.yaniv.ui.Y
+import io.github.pini236.skiapp.games.yaniv.ui.rememberYFonts
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 
-// one look, the same in both themes: a printed cloth under a lamp, paper cards, ink (the games' own language, decision 96)
-internal val CLOTH = Color(0xFF1B2A41)
-internal val CLOTH_LAMP = Color(0xFF2C4263)
-internal val PAPER = Color(0xFFF6EFE0)
-internal val PAPER_EDGE = Color(0xFFD9CFB8)
-internal val INK = Color(0xFF13233A)
-internal val INK_MUTED = Color(0xFF5B6678)
-internal val TEAM_COLORS = listOf(Color(0xFFC8352B), Color(0xFF2F6DB5), Color(0xFF2E8B57), Color(0xFFE08A1E))
+// the games' design language (decision 96, design/games-explain/DESIGN-LANGUAGE.md): the family's printed cloth, paper, ink, and the
+// family's seat colours and shapes for the teams (never red: red is Assaf's)
+internal val CLOTH = Y.cloth
+internal val PAPER = Y.paper
+internal val PAPER_EDGE = Y.paper2
+internal val INK = Y.ink
+internal val INK_MUTED = Color(0xFF5E5A52)
+/** Orange circle, blue square, green pentagon, violet diamond: Yaniv's seats 0, 2, 4 and 3. */
+private val TEAM_SEAT = intArrayOf(0, 2, 4, 3)
+internal val TEAM_COLORS = List(4) { Y.seat[TEAM_SEAT[it]] }
+/** The same teams' ink, for marks and numbers on paper. */
+internal val TEAM_INK = listOf(Color(0xFFC9610F), Color(0xFF2456C9), Color(0xFF17824F), Color(0xFF6E46C8))
 
-/** The game's cloth, full screen: one colour under a lamp. The games page raises the same cloth from the tile, so the two must be one drawing. */
+/** The game's cloth, full screen: Yaniv's printed cloth (one family; the games page raises the same cloth from the tile). */
 @Composable
 internal fun ExplainCloth(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().background(CLOTH).drawBehind {
-        drawRect(Brush.radialGradient(listOf(CLOTH_LAMP, CLOTH), center = Offset(size.width / 2, size.height * .25f), radius = size.maxDimension * .8f))
-    })
+    Box(modifier.fillMaxSize().background(CLOTH)) { Cloth(medallion = null) }
 }
 
-/** The explaining screen's text styles: the app's display and text fonts. */
-@Composable internal fun heading(size: Int = 30) = TextStyle(fontFamily = Ski.type.display, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = (size * 1.05f).sp)
-@Composable internal fun body(size: Int = 16, bold: Boolean = false) = TextStyle(fontFamily = Ski.type.text, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, fontSize = size.sp, lineHeight = (size * 1.35f).sp)
+/** The text styles: Rubik for everything, as the rest of the games. */
+@Composable internal fun heading(size: Int = 30) = TextStyle(fontFamily = rememberYFonts().body, fontWeight = FontWeight.ExtraBold, fontSize = size.sp, lineHeight = (size * 1.08f).sp)
+@Composable internal fun body(size: Int = 16, bold: Boolean = false) = TextStyle(fontFamily = rememberYFonts().body, fontWeight = if (bold) FontWeight.Bold else FontWeight.Medium, fontSize = size.sp, lineHeight = (size * 1.35f).sp)
+@Composable internal fun shout(size: Int) = TextStyle(fontFamily = rememberYFonts().shout, fontSize = size.sp, lineHeight = (size * 1.05f).sp)
 
-/** A chip of the setup rows: 44 high, straight corners (the app's chips). */
+/** A chip: the family's segment. Chosen is cream, weight 800 and the printed edge under it; never a fill alone. */
 @Composable
 internal fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier.heightIn(min = 44.dp).widthIn(min = 44.dp)
-        .background(if (selected) PAPER else Color.Transparent).border(1.5.dp, if (selected) PAPER else PAPER.copy(alpha = .45f))
-        .clickable(role = Role.RadioButton, onClick = onClick).padding(horizontal = 12.dp),
+    val shape = RoundedCornerShape(12.dp)
+    Row(modifier.heightIn(min = 46.dp).widthIn(min = 46.dp)
+        .drawBehind { if (selected) drawRoundRect(GK.edge, Offset(0f, 3.dp.toPx()), size, CornerRadius(12.dp.toPx())) }
+        .clip(shape).background(if (selected) Y.cream else GK.veil).border(1.dp, if (selected) Y.cream else GK.hair, shape)
+        .clickable(role = Role.RadioButton, onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        Text(text, style = body(15, true), color = if (selected) INK else PAPER)
+        Text(text, style = body(15, true).copy(fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Bold), color = if (selected) INK else Y.cream)
     }
 }
 
-/** A big button; [fill] the colour of its face. */
+/** A big button: a raised block of [fill] with the printed edge under it, which closes when it is pressed. */
 @Composable
 internal fun Button(text: String, fill: Color, onFace: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Row(modifier.heightIn(min = 52.dp).background(fill).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
+    val src = remember { MutableInteractionSource() }
+    val down by src.collectIsPressedAsState()
+    val shape = RoundedCornerShape(14.dp)
+    Row(modifier.heightIn(min = 56.dp).offset(y = if (down) 4.dp else 0.dp)
+        .drawBehind { if (!down) drawRoundRect(if (fill == Y.cream) GK.edge else Y.night.copy(alpha = .45f), Offset(0f, 4.dp.toPx()), size, CornerRadius(14.dp.toPx())) }
+        .clip(shape).background(fill).clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick).padding(horizontal = 20.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        Text(text, style = body(18, true), color = onFace, textAlign = TextAlign.Center)
+        Text(text, style = body(18, true).copy(fontWeight = FontWeight.ExtraBold), color = onFace, textAlign = TextAlign.Center)
     }
 }
 
@@ -111,109 +134,87 @@ internal fun Modifier.quarterTurn(flip: Boolean): Modifier = layout { m, c ->
 
 /**
  * The text of a word card at the largest size that fits (22 to [hi] sp for a card, 40 to 150 for the forehead), the
- * search the fixtures prove (ExplainRules.fitSize), measured with the real font.
+ * search the fixtures prove (ExplainRules.fitSize), measured with the real font (Rubik, as drawn).
  */
 @Composable
 internal fun FitText(text: String, widthDp: Float, heightDp: Float, lo: Int, hi: Int, color: Color, modifier: Modifier = Modifier) {
     val tm = rememberTextMeasurer(); val d = LocalDensity.current
-    val family = Ski.type.display
-    val size = remember(text, widthDp, heightDp, lo, hi) {
+    val family = rememberYFonts().body
+    val size = remember(text, widthDp, heightDp, lo, hi, family) {
         val wPx = (widthDp * d.density).toInt().coerceAtLeast(10); val hPx = heightDp * d.density
         ExplainRules.fitSize(lo, hi) { s ->
-            val r = tm.measure(text, TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = s.sp, lineHeight = (s * 1.08f).sp, textAlign = TextAlign.Center),
-                constraints = Constraints(maxWidth = wPx))
-            !r.didOverflowWidth && r.size.height <= hPx
+            val r = tm.measure(text, TextStyle(fontFamily = family, fontWeight = FontWeight.Black, fontSize = s.sp, lineHeight = (s * 1.08f).sp, textAlign = TextAlign.Center),
+                constraints = Constraints(maxWidth = wPx), maxLines = 2)
+            !r.didOverflowWidth && !r.hasVisualOverflow && r.size.height <= hPx
         }
     }
-    Text(text, modifier, color = color, textAlign = TextAlign.Center,
-        style = TextStyle(fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = size.sp, lineHeight = (size * 1.08f).sp, textAlign = TextAlign.Center))
+    Text(text, modifier, color = color, textAlign = TextAlign.Center, maxLines = 2,
+        style = TextStyle(fontFamily = family, fontWeight = FontWeight.Black, fontSize = size.sp, lineHeight = (size * 1.08f).sp, textAlign = TextAlign.Center))
 }
 
 /**
- * The paper drum of two numerals (the number wheels, design/games-yaniv/score/README.md): it only displays [value], the
- * engine's score. It turns one numeral a point; a pale zero in the empty tens wheel. [still] puts the number in place.
+ * The score: Yaniv's number wheels, two wheels in a 3 dp frame of the team's colour (design/games-yaniv/score/README.md, decision 104).
+ * It only displays [value], the engine's score, turning one numeral a point; [still] puts the number in place.
  */
 @Composable
 internal fun ScoreWheel(value: Int, color: Color, px: Int, still: Boolean, modifier: Modifier = Modifier) {
     val pos by animateFloatAsState(value.toFloat(), animationSpec = if (still) tween(0) else tween(300 + 170 * 3), label = "wheel")
-    val h = px * 1.15f; val w = px * .62f
-    val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER } }
-    Canvas(modifier.size((w * 2 + 6).dp, h.dp).clipToBounds()) {
-        val u = density
-        val ones = pos; val tens = floor(pos / 10f) + max(0f, (pos % 10f) - 9f)
-        paint.textSize = px * u * .95f
-        for (k in 0..1) {
-            val x0 = k * (w + 6) * u; val ww = w * u; val hh = h * u
-            drawRect(PAPER, Offset(x0, 0f), Size(ww, hh))
-            drawRect(color, Offset(x0, 0f), Size(ww, hh), style = Stroke(2.5f * u))
-            drawIntoCanvas { c ->
-                val nc = c.nativeCanvas
-                val p = if (k == 0) tens else ones
-                val base = floor(p).toInt(); val fr = p - base
-                for (j in -1..2) {
-                    val n = base + j
-                    val y = hh / 2 + (j - fr) * hh * .9f + paint.textSize * .35f
-                    if (n < 0) continue
-                    val digit = if (k == 0) n % 10 else n % 10
-                    val pale = k == 0 && n == 0
-                    paint.color = if (pale) android.graphics.Color.argb(70, 19, 35, 58) else android.graphics.Color.rgb(19, 35, 58)
-                    nc.drawText(digit.toString(), x0 + ww / 2, y, paint)
-                }
-            }
-        }
+    val shape = RoundedCornerShape(10.dp)
+    Box(modifier.clip(shape).background(color).padding(3.dp)) {
+        WheelWindow({ pos }, px.dp, rememberYFonts().body, wheels = 2)
     }
 }
 
-/** The team's mark: a circle, a square, a triangle or a diamond in its colour. */
+/** The team's mark: the family's seat shape in its colour (orange circle, blue square, green pentagon, violet diamond). */
 @Composable
-internal fun TeamMark(i: Int, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(22.dp)) {
-        val c = TEAM_COLORS[i % 4]; val s = this.size.minDimension
-        when (i % 4) {
-            0 -> drawCircle(c, s / 2)
-            1 -> drawRect(c, Offset(s * .1f, s * .1f), Size(s * .8f, s * .8f))
-            2 -> drawPath(Path().apply { moveTo(s / 2, 0f); lineTo(s, s); lineTo(0f, s); close() }, c)
-            else -> drawPath(Path().apply { moveTo(s / 2, 0f); lineTo(s, s / 2); lineTo(s / 2, s); lineTo(0f, s / 2); close() }, c)
-        }
-    }
-}
+internal fun TeamMark(i: Int, modifier: Modifier = Modifier) { SeatShape(TEAM_SEAT[i % 4], 22.dp, modifier) }
 
 /**
- * A team's stamp card: its mark and name, the score on the wheel, and a box for every word up to the target, in rows of
- * one third of the target (so a row ends at a station or at the summit); the station boxes are dashed with a ring, the
- * summit box carries a triangle; a won word fills the next box with a check. The cards never re-sort.
+ * A team's stamp card on paper (radius 24, a soft lower edge): at the start side the team's mark and name over its number wheels; then
+ * a box for every word up to the target, in rows of one third of the target that fill from the start side, so the LAST box of each
+ * row is a station (dashed ink with a ring) or the summit (an ink triangle). Boxes have radius 4 and an ink edge; a won word fills the
+ * next box in the team's colour with an ink check. The cards never re-sort.
  */
 @Composable
 internal fun StampCard(i: Int, name: String, score: Int, target: Int, active: Boolean, still: Boolean, description: String, modifier: Modifier = Modifier) {
     val color = TEAM_COLORS[i % 4]
-    Column(modifier.fillMaxWidth().background(PAPER).border(if (active) 3.dp else 1.dp, if (active) color else PAPER_EDGE).padding(12.dp)
-        .semantics(mergeDescendants = true) { contentDescription = description }) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            TeamMark(i)
-            Text(name, Modifier.weight(1f), style = heading(24), color = INK, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            ScoreWheel(score, color, 34, still)
+    val shape = RoundedCornerShape(24.dp)
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Row(modifier.fillMaxWidth()
+        .drawBehind { drawRoundRect(Y.night.copy(alpha = .35f), Offset(0f, 5.dp.toPx()), size, CornerRadius(24.dp.toPx())) }
+        .clip(shape).background(PAPER).border(if (active) 3.dp else 0.dp, if (active) color else Color.Transparent, shape).padding(14.dp)
+        .semantics(mergeDescendants = true) { contentDescription = description },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                TeamMark(i, Modifier.size(15.dp))
+                Text(name, Modifier.widthIn(max = 96.dp), style = body(14, true).copy(fontWeight = FontWeight.ExtraBold), color = INK, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+            ScoreWheel(score, color, 30, still)
         }
-        Spacer(Modifier.height(8.dp))
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        BoxWithConstraints(Modifier.weight(1f)) {
             val b = remember(target, maxWidth) { ExplainRules.boxes(target, maxWidth.value.toInt()) }
             val sizeDp = max(8, b.size)
             val filled by animateFloatAsState(score.toFloat(), animationSpec = if (still) tween(0) else tween(300 + 170 * 3), label = "boxes")
             Canvas(Modifier.fillMaxWidth().height(((sizeDp + 3) * b.rows).dp)) {
                 val u = density; val s = sizeDp * u; val gap = 3 * u
+                val r = CornerRadius(4 * u)
                 for (n in 0 until target) {
                     val col = n % b.perRow; val row = n / b.perRow
-                    val x = col * (s + gap); val y = row * (s + gap)
+                    val x = if (rtl) size.width - (col + 1) * (s + gap) + gap else col * (s + gap)
+                    val y = row * (s + gap)
                     val done = n < floor(filled).toInt()
-                    val station = (n + 1) == b.stationBoxes[0] || (n + 1) == b.stationBoxes[1]
-                    if (done) drawRect(color, Offset(x, y), Size(s, s))
-                    else if (station) drawRect(color, Offset(x, y), Size(s, s), style = Stroke(1.5f * u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f * u, 3f * u))))
-                    else drawRect(PAPER_EDGE, Offset(x, y), Size(s, s), style = Stroke(1.2f * u))
-                    if (done && s >= 14 * u) {
+                    val summit = n == target - 1
+                    val station = !summit && ((n + 1) == b.stationBoxes[0] || (n + 1) == b.stationBoxes[1])
+                    if (done) drawRoundRect(color, Offset(x, y), Size(s, s), r)
+                    if (station && !done) drawRoundRect(INK, Offset(x, y), Size(s, s), r, style = Stroke(1.4f * u, pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.5f * u, 2.5f * u))))
+                    else drawRoundRect(INK.copy(alpha = if (done) .9f else .55f), Offset(x, y), Size(s, s), r, style = Stroke(1.2f * u))
+                    if (done && s >= 12 * u) {
                         val p = Path().apply { moveTo(x + s * .25f, y + s * .52f); lineTo(x + s * .43f, y + s * .7f); lineTo(x + s * .76f, y + s * .3f) }
-                        drawPath(p, PAPER, style = Stroke(2f * u))
+                        drawPath(p, INK, style = Stroke(2f * u))
                     }
-                    if (station && !done) drawCircle(color, s * .12f, Offset(x + s / 2, y + s / 2))
-                    if (n == target - 1) drawPath(Path().apply { moveTo(x + s / 2, y + s * .22f); lineTo(x + s * .78f, y + s * .74f); lineTo(x + s * .22f, y + s * .74f); close() }, if (done) PAPER else color)
+                    if (station && !done) drawCircle(INK, s * .16f, Offset(x + s / 2, y + s / 2), style = Stroke(1.3f * u))
+                    if (summit && !done) drawPath(Path().apply { moveTo(x + s / 2, y + s * .2f); lineTo(x + s * .82f, y + s * .76f); lineTo(x + s * .18f, y + s * .76f); close() }, INK)
                 }
             }
         }
@@ -221,24 +222,40 @@ internal fun StampCard(i: Int, name: String, score: Int, target: Int, active: Bo
 }
 
 /**
- * The snowball clock: the ball rolls down a short course and grows; the last five seconds are the steeper stretch.
- * [elapsed] is read when drawing only, so a frame redraws the canvas without recomposing the screen.
+ * The snowball clock (K1, K4): no number on screen; the ball's place on the slope is the clock. Three trees stand as gates on the
+ * course, the part already rolled is a solid packed line and the rest is a dashed trail; the ball grows as it rolls; the last five
+ * seconds turn amber. [elapsed] is read when drawing only, so a frame redraws the canvas without recomposing the screen.
  */
 @Composable
 internal fun SnowClock(seconds: Int, elapsed: () -> Float, modifier: Modifier = Modifier) {
     val ch = 110
     Canvas(modifier.fillMaxWidth().height((ch * 0.9f).dp)) {
         val k = size.width / 342f
-        val b = ExplainRules.snowball(seconds, ch, (elapsed() / seconds).toDouble())
-        val course = Path().apply { moveTo(330f * k, 18f * k); lineTo(128f * k, (ch * .44f).toInt() * k); lineTo(20f * k, (ch - 8f) * k) }
-        drawPath(course, PAPER.copy(alpha = .35f), style = Stroke(2f * density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f * density, 8f * density))))
+        val t = (elapsed() / seconds).coerceIn(0f, 1f)
+        val b = ExplainRules.snowball(seconds, ch, t.toDouble())
+        val a = Offset(330f * k, 18f * k); val m = Offset(128f * k, (ch * .44f).toInt() * k); val z = Offset(20f * k, (ch - 8f) * k)
+        val late = seconds - elapsed() in 0f..5f
+        val line = if (late) Y.amber else Y.cream
+        val course = Path().apply { moveTo(a.x, a.y); lineTo(m.x, m.y); lineTo(z.x, z.y) }
+        drawPath(course, line.copy(alpha = .35f), style = Stroke(2f * density, pathEffect = PathEffect.dashPathEffect(floatArrayOf(8f * density, 7f * density))))
         val c = Offset(b.cx.toFloat() * k, b.cy.toFloat() * k); val r = b.r.toFloat() * k
-        drawCircle(Color(0x33000000), r, c + Offset(0f, 3f * density))
+        // the rolled part: solid and thick, from the top to the ball
+        val rolled = Path().apply { moveTo(a.x, a.y); if (c.x < m.x) { lineTo(m.x, m.y) }; lineTo(c.x, c.y) }
+        drawPath(rolled, line.copy(alpha = .9f), style = Stroke(4f * density, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        // three trees as gates along the course
+        for (f in floatArrayOf(.25f, .5f, .75f)) {
+            val p = if (f < .5f) a + (m - a) * (f / .5f) else m + (z - m) * ((f - .5f) / .5f)
+            val tx = p.x; val ty = p.y - 6f * density; val th = 16f * density
+            drawPath(Path().apply { moveTo(tx, ty - th); lineTo(tx + th * .42f, ty); lineTo(tx - th * .42f, ty); close() }, Y.club.copy(alpha = if (t >= f) .55f else 1f))
+            drawLine(Y.cream.copy(alpha = .6f), Offset(tx, ty), Offset(tx, ty + 4f * density), 2f * density)
+        }
+        drawCircle(Color(0x44000000), r, c + Offset(0f, 3f * density))
         drawCircle(Color.White, r, c)
         rotate(b.rot.toFloat(), c) {
             drawArc(PAPER_EDGE, 20f, 70f, false, Offset(c.x - r * .62f, c.y - r * .62f), Size(r * 1.24f, r * 1.24f), style = Stroke(r * .08f))
             drawArc(PAPER_EDGE, 200f, 60f, false, Offset(c.x - r * .38f, c.y - r * .38f), Size(r * .76f, r * .76f), style = Stroke(r * .07f))
         }
+        if (late) drawCircle(Y.amber, r + 3f * density, c, style = Stroke(2f * density))
     }
 }
 

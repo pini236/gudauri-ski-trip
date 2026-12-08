@@ -396,6 +396,7 @@ gamesreview() {
     if [ -n "$(where "מתחילים סיבוב")" ]; then
       tapText "מתחילים סיבוב"; sleep 3; shot gr-explain-clock
       sleep 4; shot gr-explain-clock-later
+      qa "--es qa.explain forehead"; sleep 2.5; shot gr-explain-forehead
     else note "no round start button on the explain stamp card"; fi
   else note "no start button on the explain setup"; fi
   adb shell input keyevent KEYCODE_BACK; sleep 1
