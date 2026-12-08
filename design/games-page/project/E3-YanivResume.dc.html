@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>יניב: יש משחק באמצע</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./g.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;800&amp;family=Suez+One&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="gm">
+  <div class="cl"><dc-import name="Cloth" hint-size="390px,844px"></dc-import></div>
+  <button class="ctl a" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="stampT">יניב</div>
+  <div class="in">
+    <div class="paper" style="position: absolute; left: 16px; right: 16px; top: 236px; padding: 24px 24px 22px">
+      <div style="display: flex; align-items: center; justify-content: space-between">
+        <span style="display: inline-block; transform: rotate(-3deg); font: 400 22px/1.1 'Suez One', Rubik, serif; color: #1A1B25; border: 2.5px solid #1A1B25; border-radius: 8px; padding: 5px 14px 3px; box-shadow: inset 0 0 0 2px #FBF5E6, inset 0 0 0 3.2px #1A1B25">משחק באמצע</span>
+        <span style="font-size: 15px; font-weight: 700; color: #1A1B25">סיבוב 4</span>
+      </div>
+      <div style="margin-top: 18px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-top: 1px solid rgba(26,27,37,.16)"><i class="sh c" style="width: 20px; height: 20px"></i><b style="font-size: 18px; font-weight: 700; flex: 1">אתה</b><b style="font-size: 27px; font-weight: 800; direction: ltr; font-variant-numeric: tabular-nums">48</b></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-top: 1px solid rgba(26,27,37,.16)"><i class="sh t" style="width: 20px; height: 20px"></i><b style="font-size: 18px; font-weight: 700; flex: 1">Kudebi</b><b style="font-size: 27px; font-weight: 800; direction: ltr; font-variant-numeric: tabular-nums">91</b></div>
+        <div style="display: flex; align-items: center; gap: 12px; height: 52px; border-top: 1px solid rgba(26,27,37,.16)"><i class="sh s" style="width: 20px; height: 20px"></i><b style="font-size: 18px; font-weight: 700; flex: 1">Soliko</b><b style="font-size: 27px; font-weight: 800; direction: ltr; font-variant-numeric: tabular-nums">63</b></div>
+      </div>
+      <div style="margin-top: 10px; font-size: 13.5px; color: rgba(26,27,37,.72); font-weight: 500">נגד המעליות · עד 200</div>
+    </div>
+  </div>
+  <div class="btnc sec" style="bottom: 118px">משחק חדש</div>
+  <div class="btnc">ממשיכים</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>אליאס: על המצח</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./g.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700;800&amp;family=Suez+One&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="gm">
+  <div class="cl"><dc-import name="Cloth" hint-size="390px,844px"></dc-import></div>
+  <button class="ctl a" aria-label="חזרה"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button class="ctl b" aria-label="הגדרות"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <div class="stampT">אליאס</div>
+  <div class="in">
+    <div class="seg" style="position: absolute; left: 16px; right: 16px; top: 214px"><span>מעבירים טלפון</span><span class="on">על המצח</span></div>
+    <div style="position: absolute; left: 16px; right: 16px; top: 284px">
+      <div class="lb">חבילות</div>
+      <div class="chips"><span class="cp sm on">מכל הבא ליד</span><span class="cp sm">על ההר</span><span class="cp sm">חצ׳אפורי ושות׳</span></div>
+    </div>
+    <div style="position: absolute; left: 16px; right: 16px; top: 362px">
+      <div class="lb">שעון, בשניות</div>
+      <div class="chips"><span class="cp sm">30</span><span class="cp sm">45</span><span class="cp sm on">60</span><span class="cp sm">90</span></div>
+    </div>
+    <div style="position: absolute; left: 16px; right: 16px; top: 470px; height: 190px; border-radius: 18px; overflow: hidden; border: 1px solid rgba(247,239,217,.3)"><dc-import name="ArtAlias" hint-size="358px,190px"></dc-import></div>
+  </div>
+  <div class="btnc">מתחילים</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
