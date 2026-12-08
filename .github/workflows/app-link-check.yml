@@ -1,0 +1,35 @@
+# The /app share link must always work (decision 103, docs/OPERATIONS.md "The /app share link").
+# Read only, no secrets. Fails when the live page, its store links, its share-preview tags or the store pages break.
+name: app-link-check
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the live /app page, its tags and the store pages
+        run: |
+          BASE=https://gudauri-ski-trip.vercel.app
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
+          fail=0
+          err() { echo "::error::$*"; fail=1; }
+          status() { curl -sS -L -m 30 --retry 2 --retry-delay 3 -A "$UA" -o /dev/null -w '%{http_code}' "$1" || echo 000; }
+          code=$(curl -sS -m 30 --retry 2 --retry-delay 3 -A "$UA" -o page.html -w '%{http_code}' "$BASE/app" || echo 000)
+          [ "$code" = 200 ] || err "GET /app answered $code"
+          grep -q 'play.google.com/store/apps/details?id=io.github.pini236.skiapp' page.html || err "the Google Play link (id=io.github.pini236.skiapp) is missing from /app"
+          grep -q 'apps.apple.com/[^"]*id6825506333' page.html || err "the App Store link (id6825506333) is missing from /app"
+          for p in og:title og:description og:image; do
+            grep -q "property=\"$p\" content=\"[^\"]" page.html || err "$p is missing or empty on /app"
+          done
+          img=$(grep -o 'property="og:image" content="[^"]*"' page.html | head -1 | sed 's/.*content="//;s/"$//' | sed 's/&amp;/\&/g')
+          if [ -n "$img" ]; then c=$(status "$img"); [ "$c" = 200 ] || err "og:image $img answered $c"; fi
+          c=$(status 'https://play.google.com/store/apps/details?id=io.github.pini236.skiapp'); [ "$c" = 200 ] || err "the Google Play page answered $c"
+          appstore=$(grep -o 'https://apps.apple.com/[^"]*id6825506333[^"]*' page.html | head -1 | sed 's/&amp;/\&/g')
+          c=$(status "${appstore:-https://apps.apple.com/app/id6825506333}"); [ "$c" = 200 ] || err "the App Store page answered $c"
+          [ "$fail" = 0 ] && echo "the /app link and both store pages are fine"
+          exit $fail

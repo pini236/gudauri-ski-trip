@@ -122,6 +122,13 @@
 3. **אין התרעה שלא תלויה בגיטהאב** על המשימה היומית (R-12). סשן השרת מוסיף issue בכשל ובדיקת 36 שעות. בודק חיצוני חינמי (בדיקת זמינות) דורש חשבון של פיני: המלצה, לא חובה.
 4. **אין התרעות מכסה** ב-Sentry וב-PostHog (`docs/ARCHITECTURE.md`, סעיף 6). בינתיים הבדיקה היומית.
 
+## The `/app` share link: a mandatory live service (decision 103, 8.12.2026; written in English per CLAUDE.md)
+
+`https://gudauri-ski-trip.vercel.app/app` (source `site/app.html`, `site/js/app-link.js`) is what Pini shares in WhatsApp and Telegram; it must always work and stay current, whatever happens to the rest of the site (decision 102).
+**Daily check (add to the daily list, item 9):** fetch it with `web_fetch_vercel_url` (this container cannot reach `vercel.app` directly) and confirm: status 200; the Google Play badge link (`id=io.github.pini236.skiapp`, with its `referrer`) and the App Store badge link (`id6825506333`, with `ct` once the measurement build is live) are present; `og:title`, `og:description` and `og:image` are present and `og-app.jpg` answers 200; both store pages still exist (a store link that returns 404 means the id changed or the app was removed from the store: tell the manager at once).
+**Automated:** a daily GitHub Actions job (DevOps, `app-link-check.yml`) does the same with `curl`, and goes red when any of it fails. A red run is read the same day.
+**When something is wrong:** a broken store link or a wrong page is fixed on `main` (the smallest change, `tests/applink.spec.ts` green) and goes live by the manual deploy below; the manager tells Pini the moment it is wrong and when it is fixed. **Never** move, rename or remove `/app` before a replacement already works and Pini has said so (`vercel.json` rewrites included).
+
 ## Deploying the site (decision 93, 2.12.2026; written in English per CLAUDE.md)
 
 **There are no automatic deployments.** `git.deploymentEnabled` is `false` in `site/vercel.json`, so a push to any branch, `main` included, creates nothing. The live site changes only when Pini asks, and the manager session (or DevOps, if the manager hands it over) deploys it. Nobody deploys on their own initiative.
