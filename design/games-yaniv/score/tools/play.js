@@ -18,7 +18,7 @@ module.exports = { open, page };
 if (require.main === module) (async () => {
   const mode = process.argv[2];
   if (mode === 'games') {
-    const n = +process.argv[3] || 6, ids = ['pad', 'rank', 'flip', 'snow', 'lift', 'route']; let fail = 0;
+    const n = +process.argv[3] || 6, ids = ['drum', 'flip', 'pad', 'rank', 'snow', 'lift', 'route']; let fail = 0;
     for (let i = 0; i < n; i++) {
       const seats = [['kudebi', 'soliko'], ['kudebi', 'soliko', 'sadzele', 'pirveli', 'shino'], ['sadzele'], ['kudebi', 'pirveli', 'shino']][i % 4];
       const opts = [{ limit: 100 }, { limit: 100, handSize: 7 }, { limit: 100, yanivAt: 5, landings: 'fifties' }, { limit: 200, jokerInSets: true }][i % 4];

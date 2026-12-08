@@ -325,6 +325,72 @@ table.rt td.z{color:var(--amber);font-weight:800}table.rt td.a{color:#FF9685;fon
 #setup .two{display:flex;gap:8px}#setup .two .btn{flex:1}
 #scoreRow .val{font-size:15px;font-weight:700;color:var(--cream)}
 
+
+/* ---------- 0. the number wheels (8.12.2026) ---------- */
+/* one paper window per seat; three wheels of ink numerals behind it; the shade at the top and bottom is what makes it a drum */
+.dm{position:relative;display:block;direction:ltr;height:calc(var(--dh)*var(--win,1.12));border-radius:calc(var(--dh)*.19);background:var(--paper);overflow:hidden;box-shadow:0 0 0 1.5px rgba(247,239,217,.3),0 3px 9px rgba(0,0,0,.45)}
+.dm .ws{position:absolute;inset:0;display:flex;justify-content:center}
+.dm .w{position:relative;width:calc(var(--dh)*.575);height:100%;flex:none}
+.dm .w + .w::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:rgba(92,62,24,.16)}
+.dm .w s{font-style:normal;position:absolute;left:0;right:0;top:50%;height:var(--dh);margin-top:calc(var(--dh)*-.5);line-height:var(--dh);font-size:calc(var(--dh)*.9);font-weight:800;text-align:center;text-decoration:none;color:var(--ink);font-variant-numeric:tabular-nums;transition:color .3s}
+.dm .w.sp s{opacity:.3 !important}
+.dm .w.sp::after{content:"";position:absolute;inset:0 12%;background:repeating-linear-gradient(180deg,rgba(26,27,37,.5) 0 2px,rgba(26,27,37,0) 2px 7px);opacity:.55}
+.dm .sh{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(180deg,rgba(92,62,24,.5),rgba(120,88,40,.14) 19%,rgba(120,88,40,0) 34%,rgba(120,88,40,0) 66%,rgba(120,88,40,.14) 81%,rgba(92,62,24,.5));box-shadow:inset 0 0 0 1px rgba(92,62,24,.3)}
+.dm .w s.z{color:rgba(26,27,37,.11)}
+.dm.zr{animation:zr .5s ease-out}
+@keyframes dlock{0%{transform:translateX(0)}25%{transform:translateX(-3px)}55%{transform:translateX(3px)}100%{transform:none}}
+.dm.lock{animation:dlock .22s linear}
+@keyframes dkn{0%{transform:scale(1.045)}30%{transform:scale(1.045) translateY(4px)}100%{transform:scale(1.045)}}
+.mt{position:relative;display:block;border-radius:3px;background:rgba(247,239,217,.16);overflow:hidden}
+.mt u{position:absolute;inset-inline-start:0;top:0;bottom:0;background:var(--c);border-radius:3px}
+.mt .dzn{position:absolute;inset-inline-end:0;top:0;bottom:0;width:var(--dz);background:repeating-linear-gradient(115deg,rgba(247,239,217,.4) 0 2px,rgba(247,239,217,0) 2px 5px)}
+/* the last fifty points: a hatched band inside the window, top and bottom (a shape, not a colour) */
+.dz > .dm::before{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(26,27,37,.78) 0 2.5px,rgba(26,27,37,0) 2.5px 6px) top/100% calc(var(--dh)*.11) no-repeat,repeating-linear-gradient(115deg,rgba(26,27,37,.78) 0 2.5px,rgba(26,27,37,0) 2.5px 6px) bottom/100% calc(var(--dh)*.11) no-repeat}
+/* the strip: every seat's number, large, with its shape and name above and the way to the limit below */
+#score[data-c="drum"]{top:41px;height:70px}
+#score[data-c="drum"] .ss{align-items:flex-start;justify-content:center;gap:6px}
+#score[data-c="drum"] .ss[data-n="5"]{gap:4px}#score[data-c="drum"] .ss[data-n="6"]{gap:3px}
+#score[data-c="drum"] .it{flex:1;min-width:0;max-width:calc(var(--dh)*2.1);display:flex;flex-direction:column;gap:3px;position:relative}
+#score[data-c="drum"] .hd{display:flex;align-items:center;justify-content:center;gap:4px;height:15px;font-size:10.5px;font-weight:700;color:var(--cream);white-space:nowrap;overflow:hidden}
+#score[data-c="drum"] .hd .mk{width:9px;height:9px;flex:none}
+#score[data-c="drum"] .hd em{font-style:normal;overflow:hidden;text-overflow:ellipsis;opacity:.86;unicode-bidi:plaintext}
+#score[data-c="drum"] .ss[data-n="6"] .hd{font-size:9.5px;gap:2px}#score[data-c="drum"] .ss[data-n="6"] .hd .mk{width:8px;height:8px}
+#score[data-c="drum"] .it.me .hd em{opacity:1;background:var(--cream);color:var(--ink);font-weight:800;padding:0 5px;border-radius:4px;line-height:14px}
+#score[data-c="drum"] .mt{height:4px;margin:1px 1px 0}
+#score[data-c="drum"] .it.lead .dm{box-shadow:0 0 0 2px var(--amber),0 0 14px rgba(255,194,122,.45)}
+#score[data-c="drum"] .it.lead::after{content:"";position:absolute;top:11px;inset-inline-end:-4px;z-index:3;width:13px;height:13px;background:var(--amber);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));clip-path:polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%)}
+#score[data-c="drum"] .it.out{opacity:.5}#score[data-c="drum"] .it.out .dm{background:#9A9EB5}
+#score[data-c="drum"] .dt{position:absolute;left:0;right:0;bottom:-3px;height:13px;line-height:13px;text-align:center;font-size:11.5px;font-weight:800;background:var(--cloth-deep);border-radius:4px;opacity:0;transition:opacity .4s;pointer-events:none}
+#score[data-c="drum"] .dt.on{opacity:1}
+/* the full view: the same drums, large, while the points are added */
+.db{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:10px;height:100%;margin:0 auto}
+.du{--dh:calc(52px*var(--k));--win:1.56;width:calc(114px*var(--k));height:calc(140px*var(--k));box-sizing:border-box;padding:calc(6px*var(--k)) calc(8px*var(--k)) 0;border-radius:calc(14px*var(--k));background:rgba(7,12,40,.66);border:1.5px solid var(--rule);display:flex;flex-direction:column;position:relative;transition:transform .22s var(--out),border-color .2s,background .3s,opacity .3s}
+.du .hd{display:flex;align-items:center;gap:calc(5px*var(--k));height:calc(23px*var(--k));font-size:calc(12.5px*var(--k));font-weight:700;white-space:nowrap}
+.du .hd .mk{width:calc(13px*var(--k));height:calc(13px*var(--k));flex:none}
+.du .hd span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.du.me .hd span{flex:none;background:var(--cream);color:var(--ink);font-weight:800;padding:0 calc(6px*var(--k));border-radius:5px;line-height:calc(18px*var(--k))}
+.du.me .hd .pl{margin-inline-start:auto}
+.du .pl{width:calc(18px*var(--k));height:calc(18px*var(--k));box-sizing:border-box;border-radius:50%;border:1.5px solid rgba(247,239,217,.5);display:flex;align-items:center;justify-content:center;font-size:calc(11px*var(--k));font-weight:800;font-style:normal;flex:none}
+.du .pl:empty{border-color:transparent}
+.du .pl.pop{animation:pop .32s var(--land)}
+.du.lead .pl{border:0;border-radius:0;background:var(--amber);clip-path:polygon(50% 0,62% 21%,85% 15%,79% 38%,100% 50%,79% 62%,85% 85%,62% 79%,50% 100%,38% 79%,15% 85%,21% 62%,0 50%,21% 38%,15% 15%,38% 21%)}
+.du .dm{margin-top:calc(2px*var(--k))}
+.du .ft{display:flex;align-items:center;gap:6px;height:calc(27px*var(--k));padding:0 calc(1px*var(--k))}
+.du .mt{flex:1;height:calc(6px*var(--k))}
+.du .dt{font-size:calc(15px*var(--k));font-weight:800;min-width:calc(30px*var(--k));text-align:center;display:inline-block}
+.du .dt:empty{display:none}
+.du .dt.pop{animation:pop .3s var(--land)}
+.du.lead{border-color:rgba(255,194,122,.75)}
+.du.lead .dm{box-shadow:0 0 0 2px var(--amber),0 0 22px rgba(255,194,122,.4)}
+.du.act{transform:scale(1.045);border-color:var(--cream);background:rgba(18,28,84,.9);z-index:2}
+.du.hit{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+.du.kn{animation:dkn .16s ease-out}
+.du.out{opacity:.55}.du.out .dm{background:#9A9EB5}.du.out u{background:#7C82A0}
+.du.landed .dm s{color:var(--jo)}
+.du.zr .dm{animation:zr .5s ease-out}
+#stage.xl .du .hd{font-size:calc(14px*var(--k))}#stage.xl .du .dt{font-size:calc(17px*var(--k))}#stage.xl #score[data-c="drum"] .hd{font-size:11.5px}
+#stage.rm .dm,#stage.rm .du{animation:none !important;transition:none !important}
+
 /* ---------- 1. the ranked table ---------- */
 #score[data-c="rank"] .it{display:flex;flex-direction:column;gap:5px;flex:1;max-width:60px;padding:0 3px;position:relative}
 #score[data-c="rank"] .it span{display:flex;align-items:center;justify-content:center;gap:4px;direction:ltr}
@@ -1019,10 +1085,10 @@ var SUITNAMES = { he: { S: 'עלה', H: 'לב', D: 'יהלום', C: 'תלתן', 
 /* the test copy's own words: the switch between score displays (the product ships one display and no switch) */
 (function () {
   var X = {
-    he: { scoreView: 'תצוגת ניקוד', c_pad: 'דף ניקוד', c_rank: 'טבלה מדורגת', c_flip: 'לוח מתהפך', c_snow: 'מד שלג', c_lift: 'רכבלים', c_route: 'המסלול של היום', test: 'סיבוב בדיקה' },
-    en: { scoreView: 'Score display', c_pad: 'Score pad', c_rank: 'Ranked table', c_flip: 'Flip board', c_snow: 'Snow stakes', c_lift: 'Lift lines', c_route: "Today's route", test: 'Test round' },
-    ru: { scoreView: 'Счёт', c_pad: 'Блокнот', c_rank: 'Таблица мест', c_flip: 'Табло', c_snow: 'Снегомер', c_lift: 'Канатки', c_route: 'Маршрут (сейчас)', test: 'Пробный раунд' },
-    ka: { scoreView: 'ქულები', c_pad: 'ფურცელი', c_rank: 'ცხრილი', c_flip: 'დაფა', c_snow: 'თოვლი', c_lift: 'საბაგირო', c_route: 'მარშრუტი (დღეს)', test: 'სატესტო რაუნდი' }
+    he: { scoreView: 'תצוגת ניקוד', c_drum: 'גלגלי מספרים', c_pad: 'דף ניקוד', c_rank: 'טבלה מדורגת', c_flip: 'לוח מתהפך', c_snow: 'מד שלג', c_lift: 'רכבלים', c_route: 'המסלול של היום', test: 'סיבוב בדיקה' },
+    en: { scoreView: 'Score display', c_drum: 'Number wheels', c_pad: 'Score pad', c_rank: 'Ranked table', c_flip: 'Flip board', c_snow: 'Snow stakes', c_lift: 'Lift lines', c_route: "Today's route", test: 'Test round' },
+    ru: { scoreView: 'Счёт', c_drum: 'Барабаны', c_pad: 'Блокнот', c_rank: 'Таблица мест', c_flip: 'Табло', c_snow: 'Снегомер', c_lift: 'Канатки', c_route: 'Маршрут (сейчас)', test: 'Пробный раунд' },
+    ka: { scoreView: 'ქულები', c_drum: 'ბორბლები', c_pad: 'ფურცელი', c_rank: 'ცხრილი', c_flip: 'დაფა', c_snow: 'თოვლი', c_lift: 'საბაგირო', c_route: 'მარშრუტი (დღეს)', test: 'სატესტო რაუნდი' }
   };
   for (var l in X) for (var k in X[l]) TXT[l][k] = X[l][k];
 })();
@@ -1109,6 +1175,13 @@ var AU = (function () {
     scratch: function (dur) { dur = dur || 0.15; var n = Math.max(2, Math.round(dur / 0.045)); for (var i = 0; i < n; i++) nz(i * dur / n, 0.04, { f: 3400 * vary() + (i % 2) * 700, q: 1.1, g: 0.075, at: 0.008 }); },
     penTap: function () { tn(0, 820, 0.022, { f2: 420, g: 0.1 }); nz(0, 0.012, { f: 2600, q: 1.4, g: 0.06 }); },
     sortS: function () { nz(0, 0.3, { f: 900, f2: 1700, q: 0.8, g: 0.09, at: 0.1 }); },
+    /* the number wheels: a paper drum on a detent. One click per point, a lower knock when the next wheel moves, a heavy knock for each ten of a penalty */
+    drumTick: function (k) { var v = vary(); nz(0, 0.012, { type: 'highpass', f: 3000 * v, g: 0.11 }); tn(0, (700 + Math.min(k || 0, 30) * 7) * v, 0.022, { type: 'triangle', f2: 480, g: 0.1 }); },
+    drumTok: function () { var v = vary(); nz(0, 0.016, { f: 1500 * v, q: 1.1, g: 0.14 }); tn(0, 330 * v, 0.05, { f2: 190, g: 0.24 }); },
+    drumDn: function (k) { nz(0, 0.014, { f: Math.max(900, 2600 - (k || 0) * 45), q: 1.4, g: 0.1 }); tn(0, Math.max(260, 640 - (k || 0) * 11), 0.024, { type: 'triangle', f2: 240, g: 0.085 }); },
+    drumStop: function () { tn(0, 215, 0.09, { f2: 96, g: 0.36 }); nz(0, 0.024, { type: 'highpass', f: 1500, g: 0.2 }); nz(0.07, 0.014, { type: 'highpass', f: 2600, g: 0.08 }); },
+    drumTen: function (k) { duck(0.25); tn(0, 150, 0.16, { f2: 58, g: 0.7 + Math.min(k || 0, 3) * 0.08, moment: true }); nz(0, 0.05, { type: 'lowpass', f: 1100, g: 0.4, moment: true }); nz(0, 0.02, { f: 2800, q: 1.5, g: 0.16, moment: true }); },
+    drumLock: function () { tn(0, 180, 0.12, { f2: 70, g: 0.4 }); nz(0, 0.03, { f: 900, q: 0.9, g: 0.25 }); nz(0.09, 0.02, { f: 2200, q: 1.5, g: 0.12 }); },
     lose: function () { note(0, N.A4, 0.5, 0.14, true); note(0.16, N.Fs4, 0.5, 0.14, true); note(0.32, N.D4, 0.9, 0.16, true); }
   };
   var H = { tick: [8], thump: [18], double: [16, 74, 16], slam: [70, 36, 170], rise: [9, 95, 14, 95, 24], soft: [12] };
@@ -1175,7 +1248,7 @@ var FX = (function () {
   return { init: init, burst: burst, snow: function (v) { snowOn = v; }, setReduced: function (v) { rm = v; if (!v && !run) { run = true; requestAnimationFrame(frame); } if (v) { parts.length = 0; if (sctx) { sctx.clearRect(0, 0, W, H); fctx.clearRect(0, 0, W, H); } run = false; } } };
 })();
 
-/* The score display of the Yaniv test copy "prototype-score" (3.12.2026): five concepts and today's route behind one switch.
+/* The score display of the Yaniv test copy "prototype-score" (3.12.2026; the number wheels added 8.12.2026): six concepts and today's route behind one switch.
    Design only; the rules, the engine and the fixtures do not change: only how the score is shown.
    Every concept is the same thing at three sizes: the strip (in play, the top band), the full view (the round-end moment
    and the round table sheet) and the final view (the end of the game). game.js drives it through
@@ -1183,8 +1256,8 @@ var FX = (function () {
    The glance every concept has to answer: who has exactly how many points, who leads, who is close to the limit, what just changed. */
 var SC = (function () {
   'use strict';
-  var D = null, cur = 'pad', ST = null, V = { tot: [], out: [], dl: [] }, elS, elF, isOpen = false, C = {};
-  var LIST = ['pad', 'rank', 'flip', 'snow', 'lift', 'route'];
+  var D = null, cur = 'drum', ST = null, V = { tot: [], out: [], dl: [] }, elS, elF, isOpen = false, C = {};
+  var LIST = ['drum', 'flip', 'pad', 'rank', 'snow', 'lift', 'route'];
   /* the seat colours as inks on paper (the cloth colours are too light for paper) */
   var INK = { me: '#C9610F', kudebi: '#C4402E', soliko: '#2456C9', sadzele: '#6E46C8', pirveli: '#17824F', shino: '#0E7F7A' };
   function q(r, s) { return r.querySelector(s); }
@@ -1208,6 +1281,131 @@ var SC = (function () {
   function at(el) { var r = el.getBoundingClientRect(), s = D.stage.getBoundingClientRect(), k = D.K(); return { x: (r.left + r.width / 2 - s.left) / k, y: (r.top + r.height / 2 - s.top) / k }; }
   function re(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
   function wait(ms) { return D.sleep(D.RM() ? Math.min(ms, 60) : ms); }
+
+  /* ================= 0. the number wheels (8.12.2026): a paper drum of numerals per seat; the wheels turn one point at a time and click =================
+     Pini's words: "a spiral of numbers that rotates, and you hear ticks when a number changes for people".
+     Three wheels behind one paper window (hundreds, tens, units). A wheel is four numerals placed on a cylinder; the last wheel turns with the
+     score, the others turn only while the wheel after them passes from 9 to 0, as in a counter. Up turns one way and down the other. */
+  var DA = 0.85, LAST = null, tagT = 0;                                   // the angle between two numerals on the drum
+  var WH = '<i class="w"><s></s><s></s><s></s><s></s></i>';
+  function drumHTML() { return '<span class="dm"><span class="ws">' + WH + WH + WH + '</span><i class="sh"></i></span>'; }
+  function glyph(j, k) { return k < 0 ? '' : String(k % 10); }
+  /* draw the wheels of one drum at value x (x may stand between two numbers while the drum turns); dt in ms tells how fast it is turning */
+  function roll(dm, x, dt) {
+    var ws = dm._w || (dm._w = qa(dm, '.w')), n = ws.length, j, c; x = Math.max(0, x); dm._p = dm._p || [];
+    for (j = 0; j < n; j++) {
+      var p = Math.pow(10, j), pos = j === 0 ? x : Math.floor(x / p + 1e-9) + Math.max(0, (x % p) - (p - 1)), k = Math.floor(pos + 1e-6), f = Math.max(0, pos - k), w = ws[n - 1 - j], cells = w.children;
+      if (dt !== undefined) { var fast = dt > 0 && Math.abs(pos - (dm._p[j] === undefined ? pos : dm._p[j])) / dt * 1000 > 26; if (fast !== !!w._f) { w._f = fast; w.classList.toggle('sp', fast); } }
+      dm._p[j] = pos;
+      for (c = 0; c < 4; c++) {
+        var s = cells[c], g = glyph(j, k + c - 1), th = (c - 1 - f) * DA;
+        var z = j > 0 && k + c - 1 === 0; if (s._g !== g) { s._g = g; s.textContent = g; } if (s._z !== z) { s._z = z; s.classList.toggle('z', z); }
+        if (g === '' || Math.abs(th) >= 1.52) { if (s._h !== 1) { s._h = 1; s.style.opacity = 0; } continue; }
+        var cs = Math.cos(th); s._h = 0; s.style.opacity = (0.2 + 0.8 * cs * cs).toFixed(3);
+        s.style.transform = 'translateY(calc(var(--dh)*' + (Math.sin(th) / DA).toFixed(4) + ')) scaleY(' + cs.toFixed(4) + ')';
+      }
+    }
+  }
+  function eo(u) { return 1 - (1 - u) * (1 - u); }                         // the end is slow: the last points are heard one by one
+  function eio(u) { return u * u * (3 - 2 * u); }
+  /* turn a drum from one value to another. step(v, last) is called once for every whole number passed */
+  function turn(dm, from, to, ms, ease, step, alive) {
+    return new Promise(function (res) {
+      var dir = to > from ? 1 : -1, last = Math.round(from), end = Math.round(to), fin = false;
+      function done(ok) { if (fin) return; fin = true; while (step && last !== end) { last += dir; step(last, last === end); } roll(dm, to, 0); res(ok !== false); }
+      ms = D.mt(ms); if (!ms || ms < 2 || from === to) return done();
+      var t0 = performance.now(), lt = t0; setTimeout(done, ms + 500);
+      (function f(now) {
+        if (fin) return; if (!dm.isConnected || (alive && !alive())) { fin = true; return res(false); }
+        var u = D.mt(1) ? Math.min(1, (now - t0) / ms) : 1, x = from + (to - from) * ease(u);
+        roll(dm, x, now - lt); lt = now;
+        var v = dir > 0 ? Math.floor(x + 1e-6) : Math.ceil(x - 1e-6);
+        while (step && last !== v && last !== end) { last += dir; step(last, last === end); }
+        if (u < 1) requestAnimationFrame(f); else done();
+      })(t0);
+    });
+  }
+  /* the wheel passes its stop by a fifth of a numeral and falls back into it */
+  async function seat(dm, to, dir) { await turn(dm, to, to + 0.2 * dir, 70, eo); await turn(dm, to + 0.2 * dir, to, 150, eio); }
+  function gauge(e, v) { var u = q(e, 'u'); if (u) u.style.width = fr(v) * 100 + '%'; }
+  /* one click per point; never closer than 38 ms; every tenth point is the lower knock of the next wheel moving */
+  function clicks(r, i, me, down) {
+    var e = it(r, i), lastS = -1e9, lastH = -1e9, k = 0;
+    return function (v, last) {
+      V.tot[i] = v; gauge(e, v); e.classList.toggle('dz', !V.out[i] && dzone(v));
+      var now = performance.now(), ten = down ? v % 10 === 9 : v % 10 === 0;
+      if (last || !(ten || now - lastS >= 38)) return;
+      lastS = now; D.AU.play(down ? 'drumDn' : ten ? 'drumTok' : 'drumTick', k++);
+      if (me && now - lastH >= 64) { lastH = now; D.AU.vib('tick'); }
+    };
+  }
+  function drumMark(e, i, k) { e.classList.toggle('out', !!V.out[i]); e.classList.toggle('dz', !V.out[i] && dzone(V.tot[i])); if (!C.drum.hold) e.classList.toggle('lead', k.lead.indexOf(i) >= 0); }
+  C.drum = {
+    net: true, hold: false,
+    strip: function () {
+      var n = ST.n, H = n <= 3 ? 38 : n === 4 ? 36 : n === 5 ? 32 : 27, h = '';
+      for (var i = 0; i < n; i++) h += '<div class="it' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><span class="hd">' + mk(i) + '<em>' + ST.name[i] + '</em></span>' + drumHTML() + '<i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div>';
+      return '<div class="ss" data-n="' + n + '" style="--dh:' + H + 'px;--dz:' + 5000 / ST.limit + '%">' + h + '</div>';
+    },
+    stripPut: function (r, i, v) { var e = it(r, i); roll(q(e, '.dm'), v); gauge(e, v); },
+    stripRoll: function (r, i, from, to, ms, alive) { var e = it(r, i); return turn(q(e, '.dm'), from, to, ms, eio, function (v) { V.tot[i] = v; gauge(e, v); }, alive); },
+    stripMark: function (r) {
+      var k = rk(); qa(r, '.it').forEach(function (e) { var i = +e.dataset.i; if (!q(e, '.dm')._p) roll(q(e, '.dm'), V.tot[i]); drumMark(e, i, k); });
+      if (LAST) {                                                        // what the last round did stays under the numbers while the next one is dealt
+        var L = LAST; LAST = null; qa(r, '.it').forEach(function (e) { var i = +e.dataset.i, d = L[i], dt = q(e, '.dt'); if (!d || V.out[i]) return; dt.textContent = dlText(d); dt.className = 'dt num on' + dlCls(d); });
+        clearTimeout(tagT); tagT = setTimeout(function () { qa(r, '.dt.on').forEach(function (x) { x.classList.remove('on'); }); }, 7000);
+      }
+    },
+    full: function (h) {
+      var n = ST.n, cols = n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), k = Math.min(1.5, (362 - (cols - 1) * 10) / cols / 114, (h - (rows - 1) * 10) / rows / 140), o = '';
+      for (var i = 0; i < n; i++) o += '<div class="du' + (i === 0 ? ' me' : '') + '" data-i="' + i + '" style="--c:' + ST.col[i] + '"><div class="hd">' + mk(i) + '<span>' + ST.name[i] + '</span><i class="pl num"></i></div>' + drumHTML() + '<div class="ft"><i class="mt"><i class="dzn"></i><u style="width:' + fr(V.tot[i]) * 100 + '%"></u></i><em class="dt num"></em></div></div>';
+      return '<div class="db" style="--k:' + k.toFixed(3) + ';--dz:' + 5000 / ST.limit + '%;max-width:' + Math.ceil(cols * (114 * k + 10) + 2) + 'px">' + o + '</div>';
+    },
+    put: function (r, i, v) { var e = it(r, i); roll(q(e, '.dm'), v); gauge(e, v); },
+    mark: function (r) {
+      var k = rk(); qa(r, '.du').forEach(function (e) {
+        var i = +e.dataset.i, d = V.dl[i], dt = q(e, '.dt'), dm = q(e, '.dm'); if (!dm._p) roll(dm, V.tot[i]);
+        drumMark(e, i, k); if (!C.drum.hold) q(e, '.pl').textContent = V.out[i] || e.classList.contains('lead') ? '' : k.r[i];
+        dt.textContent = V.out[i] ? D.T('out') : dlText(d); dt.className = 'dt num' + (V.out[i] ? ' o' : dlCls(d));
+      });
+    },
+    /* a seat's points: its own cards click in one by one; a caught caller's thirty then comes as three full turns of the last wheel, a heavy knock for every ten */
+    run: async function (r, i, from, gain, info) {
+      var e = it(r, i), dm = q(e, '.dm'), to = from + gain, pen = info.red ? Math.min(info.pen || 30, gain) : 0, own = gain - pen, dt;
+      C.drum.hold = true; V.dl[i] = { g: gain, red: info.red }; C.drum.mark(r); e.classList.add('act'); dt = q(e, '.dt');
+      if (D.RM()) { V.tot[i] = to; C.drum.put(r, i, to); e.classList.toggle('dz', dzone(to)); D.AU.play(pen ? 'drumTen' : 'drumStop'); if (info.me || pen) D.AU.vib('thump'); await wait(140); e.classList.remove('act'); return; }
+      re(dt, 'pop');
+      if (own > 0) await turn(dm, from, from + own, Math.min(1000, 300 + own * 18), pen ? eio : eo, clicks(r, i, info.me));
+      if (pen) {
+        if (own > 0) await D.sleep(190);
+        var base = clicks(r, i, info.me), n10 = 0;
+        e.classList.add('hit');
+        await turn(dm, from + own, to, pen * 31, function (u) { return u; }, function (v, last) {
+          base(v, last || (v - from - own) % 10 === 0);
+          if ((v - from - own) % 10 === 0) { n10++; D.AU.play('drumTen', n10); re(e, 'kn'); if (last) D.AU.vib('thump'); }
+        });
+        e.classList.remove('hit');
+      }
+      await seat(dm, to, 1); if (!pen) { D.AU.play('drumStop'); if (info.me) D.AU.vib('thump'); }
+      e.classList.remove('act');
+    },
+    /* an exact landing: the drum runs free, backward, down to the half, and is caught there */
+    land: async function (r, i, from, to) {
+      var e = it(r, i), dm = q(e, '.dm');
+      if (D.RM()) { V.tot[i] = to; C.drum.put(r, i, to); e.classList.toggle('dz', dzone(to)); D.AU.play('drumStop'); await wait(140); return; }
+      e.classList.add('act', 'fall');
+      await turn(dm, from, to, Math.min(1100, 500 + (from - to) * 5), eio, clicks(r, i, false, true));
+      await seat(dm, to, -1); D.AU.play('drumStop'); re(dm, 'zr');
+      e.classList.remove('act', 'fall');
+    },
+    out: async function (r, i) { var e = it(r, i); e.classList.add('out'); if (!D.RM()) re(q(e, '.dm'), 'lock'); D.AU.play('drumLock'); await wait(220); },
+    settle: async function (r) {
+      var had = qa(r, '.du.lead').map(function (e) { return e.dataset.i; }).join(); C.drum.hold = false; C.drum.mark(r);
+      var now = qa(r, '.du.lead'), has = now.map(function (e) { return e.dataset.i; }).join();
+      if (had !== has && has !== '') { D.AU.play('join'); if (!D.RM()) now.forEach(function (e) { re(q(e, '.pl'), 'pop'); re(q(e, '.dm'), 'zr'); }); await wait(340); }
+      LAST = V.dl.slice();
+    }
+  };
 
   /* ================= 1. the ranked table: rows in order of place, a bar toward the limit, rows change places ================= */
   C.rank = {
@@ -1475,6 +1673,7 @@ var SC = (function () {
     function done() { V.tot[i] = total; V.out[i] = total > ST.limit; c.stripPut(elS, i, total); c.stripMark(elS); }
     ms = D.mt(ms || 0);
     if (!ms || !n) done();
+    else if (c.stripRoll) c.stripRoll(elS, i, from, total, ms, function () { return my === runs[i] && elS.contains(e); }).then(function (ok) { if (ok) done(); });
     else {
       var t0 = performance.now(), last = from;
       (function f(now) {
@@ -1522,7 +1721,7 @@ var SC = (function () {
       await D.sleep(260); await D.beat('landing');
       var p = anchor(i); D.AU.play('back'); D.AU.vib('double'); D.FX.burst(p.x, p.y, 26, { speed: 200, g: 60, life: 0.7, cols: ['#F7EFD9', '#FFC27A'] });
       if (c.land) await c.land(elF, i, info.land.from, info.land.to); else { if (c.pre) c.pre(elF, i); await count(i, info.land.from, info.land.to, 620, true); if (c.stop) c.stop(elF, i); else D.AU.play('clunk'); }
-      V.tot[i] = info.land.to; V.dl[i] = c.run ? { g: gain, red: info.red } : { g: info.land.to - from, land: true }; var e = it(elF, i); if (e) e.classList.add('landed'); c.mark(elF); await D.sleep(120);
+      V.tot[i] = info.land.to; V.dl[i] = c.run && !c.net ? { g: gain, red: info.red } : { g: info.land.to - from, land: true }; var e = it(elF, i); if (e) e.classList.add('landed'); c.mark(elF); await D.sleep(120);
     } else if (info.out) {
       await D.sleep(200); V.out[i] = true; if (c.out) await c.out(elF, i); c.mark(elF); D.AU.play('dark'); if (info.me) D.AU.vib('slam'); await D.sleep(450); await D.beat('out');
     }
@@ -1553,7 +1752,7 @@ var SC = (function () {
   /* ---------- what is remembered on the phone ---------- */
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var PREF = { sound: true, haptic: true, left: false, calm: null, sort: 'rank', lang: 'he', seats: ['kudebi', 'soliko'], opts: {}, taught: false, score: 'pad' };
+  var PREF = { sound: true, haptic: true, left: false, calm: null, sort: 'rank', lang: 'he', seats: ['kudebi', 'soliko'], opts: {}, taught: false, score: 'drum' };
   (function () { var p = load('yvsc.prefs'), k; if (p) for (k in p) PREF[k] = p[k]; })();
   function savePrefs() { store('yvsc.prefs', PREF); }
   var RMSYS = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2016,7 +2215,7 @@ var SC = (function () {
       sq.textContent = '+' + gain; sq.className = 'sm num' + (q === R.caller ? ' r' : '');
       var a0 = ctr(sq), a1 = SC.anchor(q);
       await flyChip('+' + gain, a0.x, a0.y, a1.x, a1.y, q === R.caller && R.assaf ? '' : 'p', 340);
-      await SC.add(q, from, gain, { red: q === R.caller && R.assaf, land: land, out: out, me: q === 0 });
+      await SC.add(q, from, gain, { red: q === R.caller && R.assaf, pen: G.opts.penalty, land: land, out: out, me: q === 0 });
       if (out) rw.classList.add('safe');
       await sleep(140);
     }

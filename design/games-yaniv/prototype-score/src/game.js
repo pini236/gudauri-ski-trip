@@ -11,7 +11,7 @@
   /* ---------- what is remembered on the phone ---------- */
   function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
   function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
-  var PREF = { sound: true, haptic: true, left: false, calm: null, sort: 'rank', lang: 'he', seats: ['kudebi', 'soliko'], opts: {}, taught: false, score: 'pad' };
+  var PREF = { sound: true, haptic: true, left: false, calm: null, sort: 'rank', lang: 'he', seats: ['kudebi', 'soliko'], opts: {}, taught: false, score: 'drum' };
   (function () { var p = load('yvsc.prefs'), k; if (p) for (k in p) PREF[k] = p[k]; })();
   function savePrefs() { store('yvsc.prefs', PREF); }
   var RMSYS = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -474,7 +474,7 @@
       sq.textContent = '+' + gain; sq.className = 'sm num' + (q === R.caller ? ' r' : '');
       var a0 = ctr(sq), a1 = SC.anchor(q);
       await flyChip('+' + gain, a0.x, a0.y, a1.x, a1.y, q === R.caller && R.assaf ? '' : 'p', 340);
-      await SC.add(q, from, gain, { red: q === R.caller && R.assaf, land: land, out: out, me: q === 0 });
+      await SC.add(q, from, gain, { red: q === R.caller && R.assaf, pen: G.opts.penalty, land: land, out: out, me: q === 0 });
       if (out) rw.classList.add('safe');
       await sleep(140);
     }

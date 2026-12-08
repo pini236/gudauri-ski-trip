@@ -45,10 +45,10 @@ var SUITNAMES = { he: { S: 'עלה', H: 'לב', D: 'יהלום', C: 'תלתן', 
 /* the test copy's own words: the switch between score displays (the product ships one display and no switch) */
 (function () {
   var X = {
-    he: { scoreView: 'תצוגת ניקוד', c_pad: 'דף ניקוד', c_rank: 'טבלה מדורגת', c_flip: 'לוח מתהפך', c_snow: 'מד שלג', c_lift: 'רכבלים', c_route: 'המסלול של היום', test: 'סיבוב בדיקה' },
-    en: { scoreView: 'Score display', c_pad: 'Score pad', c_rank: 'Ranked table', c_flip: 'Flip board', c_snow: 'Snow stakes', c_lift: 'Lift lines', c_route: "Today's route", test: 'Test round' },
-    ru: { scoreView: 'Счёт', c_pad: 'Блокнот', c_rank: 'Таблица мест', c_flip: 'Табло', c_snow: 'Снегомер', c_lift: 'Канатки', c_route: 'Маршрут (сейчас)', test: 'Пробный раунд' },
-    ka: { scoreView: 'ქულები', c_pad: 'ფურცელი', c_rank: 'ცხრილი', c_flip: 'დაფა', c_snow: 'თოვლი', c_lift: 'საბაგირო', c_route: 'მარშრუტი (დღეს)', test: 'სატესტო რაუნდი' }
+    he: { scoreView: 'תצוגת ניקוד', c_drum: 'גלגלי מספרים', c_pad: 'דף ניקוד', c_rank: 'טבלה מדורגת', c_flip: 'לוח מתהפך', c_snow: 'מד שלג', c_lift: 'רכבלים', c_route: 'המסלול של היום', test: 'סיבוב בדיקה' },
+    en: { scoreView: 'Score display', c_drum: 'Number wheels', c_pad: 'Score pad', c_rank: 'Ranked table', c_flip: 'Flip board', c_snow: 'Snow stakes', c_lift: 'Lift lines', c_route: "Today's route", test: 'Test round' },
+    ru: { scoreView: 'Счёт', c_drum: 'Барабаны', c_pad: 'Блокнот', c_rank: 'Таблица мест', c_flip: 'Табло', c_snow: 'Снегомер', c_lift: 'Канатки', c_route: 'Маршрут (сейчас)', test: 'Пробный раунд' },
+    ka: { scoreView: 'ქულები', c_drum: 'ბორბლები', c_pad: 'ფურცელი', c_rank: 'ცხრილი', c_flip: 'დაფა', c_snow: 'თოვლი', c_lift: 'საბაგირო', c_route: 'მარშრუტი (დღეს)', test: 'სატესტო რაუნდი' }
   };
   for (var l in X) for (var k in X[l]) TXT[l][k] = X[l][k];
 })();

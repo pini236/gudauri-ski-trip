@@ -80,6 +80,13 @@ var AU = (function () {
     scratch: function (dur) { dur = dur || 0.15; var n = Math.max(2, Math.round(dur / 0.045)); for (var i = 0; i < n; i++) nz(i * dur / n, 0.04, { f: 3400 * vary() + (i % 2) * 700, q: 1.1, g: 0.075, at: 0.008 }); },
     penTap: function () { tn(0, 820, 0.022, { f2: 420, g: 0.1 }); nz(0, 0.012, { f: 2600, q: 1.4, g: 0.06 }); },
     sortS: function () { nz(0, 0.3, { f: 900, f2: 1700, q: 0.8, g: 0.09, at: 0.1 }); },
+    /* the number wheels: a paper drum on a detent. One click per point, a lower knock when the next wheel moves, a heavy knock for each ten of a penalty */
+    drumTick: function (k) { var v = vary(); nz(0, 0.012, { type: 'highpass', f: 3000 * v, g: 0.11 }); tn(0, (700 + Math.min(k || 0, 30) * 7) * v, 0.022, { type: 'triangle', f2: 480, g: 0.1 }); },
+    drumTok: function () { var v = vary(); nz(0, 0.016, { f: 1500 * v, q: 1.1, g: 0.14 }); tn(0, 330 * v, 0.05, { f2: 190, g: 0.24 }); },
+    drumDn: function (k) { nz(0, 0.014, { f: Math.max(900, 2600 - (k || 0) * 45), q: 1.4, g: 0.1 }); tn(0, Math.max(260, 640 - (k || 0) * 11), 0.024, { type: 'triangle', f2: 240, g: 0.085 }); },
+    drumStop: function () { tn(0, 215, 0.09, { f2: 96, g: 0.36 }); nz(0, 0.024, { type: 'highpass', f: 1500, g: 0.2 }); nz(0.07, 0.014, { type: 'highpass', f: 2600, g: 0.08 }); },
+    drumTen: function (k) { duck(0.25); tn(0, 150, 0.16, { f2: 58, g: 0.7 + Math.min(k || 0, 3) * 0.08, moment: true }); nz(0, 0.05, { type: 'lowpass', f: 1100, g: 0.4, moment: true }); nz(0, 0.02, { f: 2800, q: 1.5, g: 0.16, moment: true }); },
+    drumLock: function () { tn(0, 180, 0.12, { f2: 70, g: 0.4 }); nz(0, 0.03, { f: 900, q: 0.9, g: 0.25 }); nz(0.09, 0.02, { f: 2200, q: 1.5, g: 0.12 }); },
     lose: function () { note(0, N.A4, 0.5, 0.14, true); note(0.16, N.Fs4, 0.5, 0.14, true); note(0.32, N.D4, 0.9, 0.16, true); }
   };
   var H = { tick: [8], thump: [18], double: [16, 74, 16], slam: [70, 36, 170], rise: [9, 95, 14, 95, 24], soft: [12] };
