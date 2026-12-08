@@ -30,6 +30,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -99,27 +102,6 @@ class WheelBank(val n: Int, initial: List<Int>) {
 }
 
 
-/**
- * The way to the limit under a window: a thin track, filled in the seat's colour from the start side, its last 50 points hatched at
- * the end side; a seat that is out is grey.
- */
-@Composable
-internal fun LimitLine(total: Int, limit: Int, color: Color, modifier: Modifier) {
-    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Canvas(modifier) {
-        val w = size.width; val h = size.height
-        fun x(v: Float) = if (rtl) w - v else v
-        val r = CornerRadius(h / 2f)
-        drawRoundRect(Y.cream.copy(alpha = .16f), cornerRadius = r)
-        val hatchFrom = w * ((limit - 50f) / limit).coerceIn(0f, 1f)
-        var hx = hatchFrom
-        while (hx < w) { drawLine(Y.cream.copy(alpha = .55f), Offset(x(hx), h), Offset(x(hx + h * 1.1f), 0f), 1.dp.toPx()); hx += h * 1.5f }
-        val f = (total.toFloat() / limit).coerceIn(0f, 1f)
-        if (f > 0f) { val fw = (w * f).coerceAtLeast(h); drawRoundRect(color, Offset(if (rtl) w - fw else 0f, 0f), Size(fw, h), r) }
-        else drawCircle(color, h * .75f, Offset(x(h * .75f), h / 2f))
-    }
-}
-
 /** The seat's name over its window: my own as a cream label (`אני`), the others in cream; the shape always beside it, at the start. */
 @Composable
 private fun SeatHead(seat: Int, name: String, family: FontFamily, me: Boolean, fontSize: TextUnit, shape: Dp, modifier: Modifier = Modifier) {
@@ -148,8 +130,8 @@ private fun ChangeText(ch: String, family: FontFamily, fontSize: TextUnit, caugh
 
 /**
  * The strip (in play, the top band): one window per seat in seat order, me first at the start side; over each window the seat's
- * shape and name, under it the line of the way to the limit (for 7 seconds after a deal, what changed instead). The leader has the
- * star on the window's corner and an amber frame, only once someone has points; the last 50 points are hatched; a seat that is out is
+ * shape and name, under it what changed this round (for 7 seconds after a deal). The leader has the
+ * star on the window's corner and an amber frame, only once someone has points; a seat within 50 points of the limit has a red window; a seat that is out is
  * grey with the word `בחוץ`. [endSlot] (the pause control) closes the band at the end side.
  */
 @Composable
@@ -163,25 +145,28 @@ fun ScoreStrip(
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
         val gap = 4.dp
         val per = (maxWidth - 56.dp - gap * (n - 1)) / n
-        val design = when (n) { 2, 3 -> 34.dp; 4 -> 32.dp; 5 -> 29.dp; else -> 24.dp }
-        val numeral = minOf(design, per / 2.06f)
+        val design = when (n) { 2, 3 -> 32.dp; 4 -> 29.dp; 5 -> 27.dp; else -> 23.dp }
+        // every window in the band at one numeral size, sized for the widest (a wheel per digit, so it shrinks once a score passes 99)
+        val most = totals.maxOfOrNull { Wheels.count(it) } ?: 2
+        val numeral = minOf(design, per / wheelWidthRatio(most))
         val nameSp = if (n >= 5) 11.sp else 12.sp
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(gap), verticalAlignment = Alignment.Bottom) {
                 for (i in 0 until n) {
                     val isLead = i in lead
                     val ch = changes.getOrNull(i)
+                    // a wheel per digit of what the window shows: grows past 99 on the way up, shrinks under 100 on the way down
+                    val showing by remember(i) { derivedStateOf { Wheels.count(ceil(bank.anims[i].value).toInt()) } }
                     Column(Modifier.weight(1f).clearAndSetSemantics { contentDescription = a11y(i) }, horizontalAlignment = Alignment.CenterHorizontally) {
                         SeatHead(i, names[i], family, i == 0, nameSp, 10.dp, Modifier.height(20.dp))
                         Box(Modifier.padding(top = 3.dp)) {
-                            WheelWindow({ bank.anims[i].value }, numeral, family, lead = isLead, hatched = !out[i] && totals[i] >= limit - 50, out = out[i], red = counting == i && caught == i)
+                            WheelWindow({ bank.anims[i].value }, numeral, family, wheels = maxOf(showing, Wheels.count(totals[i])), lead = isLead, danger = !out[i] && totals[i] > limit - 50, out = out[i], red = counting == i && caught == i)
                             if (isLead) LeadStar(15.dp, Modifier.align(Alignment.TopEnd).offset(x = 6.dp, y = (-7).dp))
                         }
                         Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(14.dp), contentAlignment = Alignment.Center) {
                             when {
                                 ch != null -> ChangeText(ch, family, 11.sp, caught == i)
                                 out[i] -> Text(outWord, fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = Y.cream.copy(alpha = .7f), maxLines = 1)
-                                else -> LimitLine(totals[i], limit, Y.seat[i % Y.seat.size], Modifier.fillMaxWidth(.86f).height(4.dp))
                             }
                         }
                     }
@@ -194,7 +179,7 @@ fun ScoreStrip(
 
 /**
  * The full view (the round table sheet, the end of the game): the same windows, larger, in a grid of two or three columns; at each
- * head the seat's shape and name and its place (the leader's star in place of 1); under each window the line and the round's change.
+ * head the seat's shape and name and its place (the leader's star in place of 1); under each window the round's change.
  */
 @Composable
 fun FullView(totals: List<Int>, names: List<String>, out: List<Boolean>, limit: Int, family: FontFamily, changes: List<String?> = emptyList(), caught: Int? = null) {
@@ -207,7 +192,8 @@ fun FullView(totals: List<Int>, names: List<String>, out: List<Boolean>, limit: 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 10.dp
         val cellW = (maxWidth - gap * (cols - 1)) / cols
-        val numeral = minOf(if (n <= 2) 70.dp else 47.dp, (cellW - 22.dp) / 2.06f)
+        val most = totals.maxOfOrNull { Wheels.count(it) } ?: 2
+        val numeral = minOf(if (n <= 2) 64.dp else 44.dp, (cellW - 22.dp) / wheelWidthRatio(most))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
             for (rowSeats in (0 until n).chunked(cols)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally)) {
@@ -225,11 +211,11 @@ fun FullView(totals: List<Int>, names: List<String>, out: List<Boolean>, limit: 
                                     Text("${places[i]}", fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 11.sp, color = Y.cream)
                                 }
                             }
-                            WheelWindow({ totals[i].toFloat() }, numeral, family, Modifier.padding(top = 8.dp), heights = 1.56f, lead = isLead,
-                                hatched = !out[i] && totals[i] >= limit - 50, out = out[i], ochre = changes.getOrNull(i)?.contains('○') == true)
+                            WheelWindow({ totals[i].toFloat() }, numeral, family, Modifier.padding(top = 8.dp), wheels = Wheels.count(totals[i]), heights = 1.4f, lead = isLead,
+                                danger = !out[i] && totals[i] > limit - 50, out = out[i], ochre = changes.getOrNull(i)?.contains('○') == true)
                             Row(Modifier.fillMaxWidth().padding(top = 8.dp).height(18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 if (out[i]) Text(outWord, Modifier.weight(1f), fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream.copy(alpha = .75f))
-                                else LimitLine(totals[i], limit, Y.seat[i % Y.seat.size], Modifier.weight(1f).height(5.dp))
+                                else Box(Modifier.weight(1f))
                                 changes.getOrNull(i)?.let { ChangeText(it, family, 15.sp, caught == i) }
                             }
                         }
