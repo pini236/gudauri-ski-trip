@@ -2,6 +2,23 @@
 
 **Goal:** post the app link and a promo video in dedicated WhatsApp and Telegram groups of Gudauri skiers, and measure per group how many opened the link, on which platform, clicked a store button, and installed. **Order:** stores first, then measurement and video in parallel, then the kit, then posting (Pini posts; nobody else posts anywhere).
 
+## Order and parallel tracks (Pini, 8.12.2026: "finish the games, then a store version, then start the launch in the groups; do not forget what the launch needs")
+
+**Main line:** (1) finish the games (architect review of `docs/handoff/2026-12-08-games-page-and-score/DECIDED.md`, then Android and iPhone builders, design review, a full run), (2) one new store version for each store that carries the games, (3) launch in the groups. **The launch waits for step 2** (the 1.2.1 and `0.1.1230` versions are the stage 0 below; the games version is the one the posts point to).
+
+**Parallel tracks that run now, while the games are built (so nothing is left for the last day):**
+
+| Track | Now | Waits for | Owner |
+|---|---|---|---|
+| Link measurement (`/app` page events) | built and merged to `main`, not deployed | the Apple `pt` token from Pini; Pini's "deploy"; the PostHog "Launch" dashboard built and checked first | manager (dashboard, deploy), Pini (`pt`) |
+| PostHog dashboards readable | `real_events` dashboard fixed on 8.12 (see `docs/OPERATIONS.md`, incident log): the saved view rejects `{filters}`, tiles now use the date range placeholders; the same rule applies to the new "Launch" dashboard | nothing | manager |
+| Promo video | scripts and ideas with Pini (`VIDEO-IDEAS.md`); **the games are now in the store version, so the video may show Yaniv and אליאס once they are built** (recommended: script now, capture the games scenes after the games build; Pini decides) | Pini's script approval, then the canvas storyboard, then Fable production | manager with Pini |
+| Store images | Android Play images date from 2.10.2026; iPhone scene 08 (games) is outdated; both are re-shot **after** the games build, in one pass | the games build | manager and DevOps |
+| Groups list and admin approvals | list the groups Pini knows (Israeli, Hebrew, WhatsApp and Telegram) | Pini | Pini |
+| Distribution kit (messages, groups sheet) | draft in Hebrew after the video script | the video script | manager |
+
+**Do not forget (checklist, tick when done):** [ ] `pt` token set in `site/js/app-link.js` · [ ] "Launch" dashboard on project 291066, checked against real events after the deploy · [ ] manual deploy of `/app` (Pini's word) and one test visit per platform · [ ] store images re-shot after the games build · [ ] video approved and cut (9:16, under 16 MB, subtitles baked in) · [ ] groups listed and admins asked · [ ] Sentry watched for 48 hours after the first post · [ ] the `/app` daily check (decision 103) green.
+
 ## Stage 0: the stores carry the fixes (first; Pini's gates)
 
 | | Live now | Ready | What Pini does | Not in it |
