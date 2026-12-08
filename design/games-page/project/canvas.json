@@ -1,0 +1,238 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-08T09:00:00Z"
+ },
+ "title": "Gudi: עמוד המשחקים עם שבעה משחקים",
+ "launch": {
+  "view": "canvas",
+  "page": "sum"
+ },
+ "pages": [
+  {
+   "id": "sum",
+   "name": "סיכום ושאלות"
+  },
+  {
+   "id": "app",
+   "name": "העמוד באפליקציה"
+  },
+  {
+   "id": "tiles",
+   "name": "האריחים של יניב ואליאס"
+  },
+  {
+   "id": "entry",
+   "name": "איך המשחקים נפתחים"
+  },
+  {
+   "id": "plat",
+   "name": "פלטפורמות והעברה לבונים"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 2000,
+   "title": "עמוד המשחקים עם שבעה משחקים: סיכום ושאלות",
+   "page": "sum"
+  },
+  "P1-Day.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P1 · עברית, יום, עם היסטוריה (שבעה משחקים)",
+   "page": "app"
+  },
+  "P2-Night.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P2 · עברית, לילה",
+   "page": "app"
+  },
+  "P3-Resume.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P3 · המשחק האחרון הוא יניב, באמצע",
+   "page": "app"
+  },
+  "P4-First.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "P4 · פעם ראשונה, בלי היסטוריה",
+   "page": "app"
+  },
+  "P5-English.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "P5 · אנגלית: שישה משחקים, בלי אליאס",
+   "page": "app"
+  },
+  "P6-Big.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 390,
+   "h": 1240,
+   "title": "P6 · טקסט גדול: עמודה אחת",
+   "page": "app"
+  },
+  "T1-Tiles.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 2200,
+   "title": "T1 · האריחים בשלוש צורות ובכל מצב",
+   "page": "tiles"
+  },
+  "ArtYaniv.dc.html": {
+   "x": 0,
+   "y": 2320,
+   "w": 420,
+   "h": 300,
+   "title": "תמונת האריח של יניב (רכיב)",
+   "page": "tiles"
+  },
+  "ArtAlias.dc.html": {
+   "x": 500,
+   "y": 2320,
+   "w": 420,
+   "h": 300,
+   "title": "תמונת האריח של אליאס (רכיב)",
+   "page": "tiles"
+  },
+  "E1-YanivLifts.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "E1 · יניב: נגד המעליות",
+   "page": "entry"
+  },
+  "E2-YanivCards.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "E2 · יניב: קלפים אמיתיים",
+   "page": "entry"
+  },
+  "E3-YanivResume.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "E3 · יניב: יש משחק באמצע",
+   "page": "entry"
+  },
+  "E4-AliasPass.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "E4 · אליאס: מעבירים טלפון",
+   "page": "entry"
+  },
+  "E5-AliasForehead.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "E5 · אליאס: על המצח",
+   "page": "entry"
+  },
+  "Cloth.dc.html": {
+   "x": 0,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "הבד של המשחקים (רכיב)",
+   "page": "entry"
+  },
+  "PL1-Platforms.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1500,
+   "title": "PL1 · מה שונה בין Compose ל־SwiftUI, ומה זול",
+   "page": "plat"
+  },
+  "P1A-AliasRed.dc.html": {
+   "x": 1410,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "P1-A · אליאס אדום עם שלג (ציור שלנו, למשלוח)",
+   "page": "app"
+  },
+  "P1B-AliasPhoto.dc.html": {
+   "x": 1880,
+   "y": 964,
+   "w": 390,
+   "h": 844,
+   "title": "P1-B · אליאס עם תמונת המשחק האמיתי כרקע מלא (פרטי)",
+   "page": "app"
+  },
+  "ArtAliasA.dc.html": {
+   "x": 1000,
+   "y": 2320,
+   "w": 420,
+   "h": 300,
+   "title": "אליאס A: קופסה אדומה עם שלג (רכיב)",
+   "page": "tiles"
+  },
+  "ArtAliasPhoto.dc.html": {
+   "x": 1500,
+   "y": 2320,
+   "w": 420,
+   "h": 300,
+   "title": "אליאס: תמונה מלאה עם שלג (רכיב, פרטי)",
+   "page": "tiles"
+  },
+  "N1-Names.dc.html": {
+   "x": 470,
+   "y": 964,
+   "w": 1280,
+   "h": 3400,
+   "title": "N1 · יניב: שם המצב ושמות השחקנים",
+   "page": "entry"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "P1-Day.dc.html",
+  "P2-Night.dc.html",
+  "P3-Resume.dc.html",
+  "P4-First.dc.html",
+  "P5-English.dc.html",
+  "P6-Big.dc.html",
+  "T1-Tiles.dc.html",
+  "ArtYaniv.dc.html",
+  "ArtAlias.dc.html",
+  "E1-YanivLifts.dc.html",
+  "E2-YanivCards.dc.html",
+  "E3-YanivResume.dc.html",
+  "E4-AliasPass.dc.html",
+  "E5-AliasForehead.dc.html",
+  "Cloth.dc.html",
+  "PL1-Platforms.dc.html",
+  "P1A-AliasRed.dc.html",
+  "P1B-AliasPhoto.dc.html",
+  "ArtAliasA.dc.html",
+  "ArtAliasPhoto.dc.html",
+  "N1-Names.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}
