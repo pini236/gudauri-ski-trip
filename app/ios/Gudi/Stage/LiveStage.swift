@@ -374,6 +374,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
 
     private func frame(_ v: MTKView) -> LiveFrameU? {
         guard let d = data, let t = terrain, let L = light else { return nil }
+        keepCameraFinite()
         let w = max(Double(v.bounds.width), 1), h = max(Double(v.bounds.height), 1)
         size = CGSize(width: w, height: h)
         let e = cam.eye(above: t.elev)
@@ -430,8 +431,11 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     func home() { chosen = nil; fly(to: front, ms: 600) }
 
     // gestures: the ground under the fingers stays under them (`Moves`)
+    /// GUDI-IOS-4 (I-57): a camera that ever went NaN or infinite goes back to the opening view instead of reaching the terrain lookups.
+    private func keepCameraFinite() { if !cam.isFinite { cam = front.isFinite ? front : Orbit.start } }
     func drag(to p: CGPoint) {
         if filmHandler != nil { return }
+        keepCameraFinite()
         anim?.cancel()
         defer { lastDrag = p }
         // I-55: with a second finger down the drag's point is the pair's middle and it jumps when a finger lands or lifts;
@@ -448,6 +452,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private func fingersChanged() { lastDrag = nil }
     func pinch(_ magnification: Double, at p: CGPoint) {
         if filmHandler != nil { return }
+        keepCameraFinite()
         anim?.cancel()
         pinching = true
         let f = magnification / max(lastMag, 0.01); lastMag = magnification
@@ -458,6 +463,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     func endPinch() { lastMag = 1; pinching = false; fingersChanged() }
     func rotate(_ radians: Double, at p: CGPoint) {
         if filmHandler != nil { return }
+        keepCameraFinite()
         anim?.cancel()
         turning2 = true
         let d = radians - lastRot; lastRot = radians

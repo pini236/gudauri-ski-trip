@@ -68,7 +68,8 @@ public enum LiveCamera {
             let dx = p.x - eye.x, dy = y - ey, dz = p.z - eye.z
             let len = (dx * dx + dy * dy + dz * dz).squareRoot()
             guard len.isFinite else { continue }
-            let n = Int(len / 30)
+            // at most 2,000 steps: a huge finite length must not overflow Int() either (I-57)
+            let n = Int(min(len / 30, 2000))
             var ok = true
             if n > 1 { for i in 1..<n {
                 let f = Float(i) / Float(n), px = eye.x + dx * f, pz = eye.z + dz * f

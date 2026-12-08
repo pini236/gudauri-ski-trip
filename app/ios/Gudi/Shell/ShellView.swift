@@ -753,8 +753,10 @@ struct ShellView: View {
             if let t { where_ = WhereAmI(runs: runs, terrain: t); runsData = RunsData(runs: runs, terrain: t) }
             if let u = Bundle.main.url(forResource: "videos-seed", withExtension: "json", subdirectory: "Data"), let d = try? Data(contentsOf: u) { videos = Video.parse(d) }
         }
-        guard !stageReady, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
-              let c = (try? Data(contentsOf: url)).flatMap({ try? PeakContract.parse($0) }) else { return }
+        guard !stageReady, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data") else { return }
+        // I-58 (GUDI-IOS-3, a 3 s hang at launch): the 580 KB contract is read and parsed off the main thread; `PeakContract` is Sendable
+        let parsed = await Task.detached(priority: .userInitiated) { (try? Data(contentsOf: url)).flatMap { try? PeakContract.parse($0) } }.value
+        guard let c = parsed else { return }
         contract = c
         let meta = Dictionary(uniqueKeysWithValues: (model.runs?.pistes ?? []).map { ($0.key, $0) })
         let light = UserDefaults.standard.string(forKey: "qa.light")

@@ -18,6 +18,9 @@ public struct Orbit: Sendable, Equatable {
 
     public static let fov = 40.0
 
+    /// False when any part of the camera is NaN or infinite (GUDI-IOS-4, I-57: such a camera must never reach the terrain lookups).
+    public var isFinite: Bool { tx.isFinite && ty.isFinite && tz.isFinite && dist.isFinite && yaw.isFinite && pitch.isFinite }
+
     /// Where the eye is, before the lift that keeps it above a ridge.
     public var eye: SIMD3<Double> {
         let cp = cos(pitch)
@@ -118,6 +121,8 @@ public struct Lens: Sendable {
     /// The snow under a screen point: march the ray over the terrain and refine where it meets it; nil on the sky.
     public func hit(_ px: Double, _ py: Double, _ terrain: (Double, Double) -> Double, maxDist: Double? = nil) -> SIMD3<Double>? {
         let d = ray(px, py), far = maxDist ?? s.dist * 6
+        // a non-finite ray or range (a camera or a touch that went out of range) finds no snow instead of walking a NaN into the terrain (I-57)
+        guard d.x.isFinite, d.y.isFinite, d.z.isFinite, eye.x.isFinite, eye.y.isFinite, eye.z.isFinite, far.isFinite else { return nil }
         var prev = 0.0, t = 0.0, step = max(s.dist * 0.01, 8)
         func under(_ t: Double) -> Bool { eye.y + d.y * t <= terrain(eye.x + d.x * t, eye.z + d.z * t) }
         while t < far {
@@ -162,6 +167,7 @@ public enum Moves {
 
     /// One finger (or the middle of two) moved from (x0, y0) to (x1, y1): the snow under it moves with it.
     public static func pan(_ s: Orbit, w: Double, h: Double, from x0: Double, _ y0: Double, to x1: Double, _ y1: Double, ground: (Double, Double) -> Double, fov: Double = Orbit.fov) -> Orbit {
+        guard usable(s, w, h, x0, y0, x1, y1) else { return s }
         if let a = Lens(s, w: w, h: h, fov: fov).hit(x0, y0, ground), hypot(a.x - s.tx, a.z - s.tz) < s.dist * 3 {
             return hold(s, w, h, a, x1, y1, ground, fov)
         }
@@ -179,6 +185,7 @@ public enum Moves {
 
     /// Zoom by `factor` (more than 1 is closer) towards (fx, fy): the snow there stays where it is on the screen.
     public static func zoom(_ s: Orbit, w: Double, h: Double, at fx: Double, _ fy: Double, factor: Double, ground: (Double, Double) -> Double, fov: Double = Orbit.fov) -> Orbit {
+        guard usable(s, w, h, fx, fy, factor), factor > 0 else { return s }
         var next = s; next.dist = min(max(s.dist / factor, minDist), maxDist)
         guard let a = Lens(s, w: w, h: h, fov: fov).hit(fx, fy, ground) else { next.ty = ground(next.tx, next.tz); return next }
         return hold(next, w, h, a, fx, fy, ground, fov)
@@ -186,6 +193,7 @@ public enum Moves {
 
     /// Turn the map by `angle` radians on the screen (positive clockwise, as the fingers turn, y down) around (fx, fy).
     public static func rotate(_ s: Orbit, w: Double, h: Double, at fx: Double, _ fy: Double, angle: Double, ground: (Double, Double) -> Double, fov: Double = Orbit.fov) -> Orbit {
+        guard usable(s, w, h, fx, fy, angle) else { return s }
         let g = Lens(s, w: w, h: h, fov: fov).hit(fx, fy, ground) ?? SIMD3(s.tx, s.ty, s.tz)
         let ox = s.tx - g.x, oz = s.tz - g.z
         let c = cos(angle), sn = sin(angle)
@@ -199,12 +207,16 @@ public enum Moves {
         var n = s; n.pitch = min(max(s.pitch + dy / h * 1.6, minPitch), maxPitch); return n
     }
 
-    /// An angle difference wrapped to -π...π.
+    /// A gesture move is computed only from a finite camera, a screen of real size and finite touches: anything else leaves the camera
+    /// where it is (GUDI-IOS-4, I-57: a NaN here reached an `Int()` in the terrain lookup and trapped inside a gesture callback).
+    static func usable(_ s: Orbit, _ w: Double, _ h: Double, _ v: Double...) -> Bool {
+        s.isFinite && w.isFinite && h.isFinite && w > 0 && h > 0 && v.allSatisfy(\.isFinite)
+    }
+
+    /// An angle difference wrapped to -π...π. A non-finite angle is 0 (the old loops never ended on infinity, nor on a huge angle).
     public static func wrap(_ a: Double) -> Double {
-        var d = a
-        while d > .pi { d -= 2 * .pi }
-        while d < -.pi { d += 2 * .pi }
-        return d
+        guard a.isFinite else { return 0 }
+        return a.remainder(dividingBy: 2 * .pi)
     }
 
     /// True when two fingers moved by (dx0, dy0) and (dx1, dy1) mostly up or down together: the tilt gesture.

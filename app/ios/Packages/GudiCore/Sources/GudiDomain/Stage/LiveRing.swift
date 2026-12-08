@@ -15,7 +15,9 @@ public final class LiveRing: @unchecked Sendable {
         public func inside(_ x: Float, _ y: Float) -> Bool { x >= x0 && x <= x1 && y >= y0 && y <= y1 }
         /// Bilinear, clamped to the edge.
         public func at(_ x: Float, _ y: Float) -> Float {
-            let c = min(max((x - x0) / cell, 0), Float(nx) - 1.0001), r = min(max((y - y0) / cell, 0), Float(ny) - 1.0001)
+            // a NaN or infinite point must not reach Int(): it traps (GUDI-IOS-4, I-57)
+            let fx = x.isFinite ? x : x0, fy = y.isFinite ? y : y0
+            let c = min(max((fx - x0) / cell, 0), Float(nx) - 1.0001), r = min(max((fy - y0) / cell, 0), Float(ny) - 1.0001)
             let c0 = Int(c), r0 = Int(r), fc = c - Float(c0), fr = r - Float(r0), i = r0 * nx + c0
             let a = Float(h[i]) * (1 - fc) + Float(h[i + 1]) * fc, b = Float(h[i + nx]) * (1 - fc) + Float(h[i + nx + 1]) * fc
             return a * (1 - fr) + b * fr
@@ -163,7 +165,7 @@ public final class LiveRing: @unchecked Sendable {
             }
         } }
         func innerY(_ x: Float, _ y: Float) -> Float {
-            let c = min(max((x - gi.x0) / gi.cell, 0), Float(gi.nx) - 1.0001), r = min(max((y - gi.y0) / gi.cell, 0), Float(gi.ny) - 1.0001)
+            let c = min(max((x.isFinite ? x - gi.x0 : 0) / gi.cell, 0), Float(gi.nx) - 1.0001), r = min(max((y.isFinite ? y - gi.y0 : 0) / gi.cell, 0), Float(gi.ny) - 1.0001)
             let c0 = Int(c), r0 = Int(r), fc = c - Float(c0), fr = r - Float(r0), k = r0 * gi.nx + c0
             return (yi[k] * (1 - fc) + yi[k + 1] * fc) * (1 - fr) + (yi[k + gi.nx] * (1 - fc) + yi[k + gi.nx + 1] * fc) * fr
         }
