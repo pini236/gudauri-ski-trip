@@ -147,8 +147,8 @@ final class YanivModel {
         for e in ev {
             switch e {
             case .thrown: samples.play("card-lay", 0.95); if me == 0 { GameHaptics.click(0.5) }
-            case .draw, .pick: samples.play("card-take", 0.8)
-            case .slapped: samples.play("pad-soft", 1); samples.play("card-lay", 1, 0.9); GameHaptics.thud(0.6)
+            case .draw, .pick: samples.play("card-take", 0.8); if me == 0 { GameHaptics.thud(0.6) } // HAPTICS.md: I take a card, thump
+            case .slapped: samples.play("pad-soft", 1); samples.play("card-lay", 1, 0.9); if me == 0 { GameHaptics.double() }
             case .reveal(let r): begin(r); return
             default: break
             }
@@ -234,7 +234,7 @@ final class YanivModel {
                 guard let b = r.before[p], let g = r.gains[p] else { continue }
                 if g > 0 { await turn(p, from: b, to: b + g, style: (p == r.caller && r.assaf) ? .assaf : .up) }
                 if let l = r.landings.first(where: { $0.p == p }) {
-                    samples.play("brass", 0.7, 1.5); synth.tone(0, 1175, 1175, 0.6, 0.1); GameHaptics.click(0.8)
+                    samples.play("brass", 0.7, 1.5); synth.tone(0, 1175, 1175, 0.6, 0.1); GameHaptics.double()
                     try? await Task.sleep(for: .milliseconds(still ? 50 : 500))
                     await turn(p, from: l.from, to: l.to, style: .backward)
                 }
