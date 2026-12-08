@@ -209,6 +209,8 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 104 | Games: Pini approves the games page, entry screens, names and number wheels (two additions) |
 | 105 | Games: the explaining game is called `אליאס` in the apps (Pini accepted the legal risk; the real box picture stays out) |
 | 106 | Strong models (Fable to build, Opus to review) for work that needs precision and beautiful design |
+| 107 | Games launch scope: keep the vector אליאס picture, the word read after the launch, the descent redesign later |
+| 108 | Models for fixes: Opus for design and experience fixes, Fable only when Pini decides |
 
 ## Stages
 
@@ -247,11 +249,11 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 **A. What is blocking work now (most urgent)**
 - [ ] 3. **The tone of the moments** (round 29, question 11): the texts are ready in three tones and four languages (`docs/handoff/2026-10-30-dayrec-moments-copy/`), and displayed in the canvas in row t.
 
-- [~] 6. **Yaniv design (3.12.2026): mostly answered by decisions 98 to 100 and 104** (look `בד מודפס`, number wheels instead of the route, names, no evening hub). **Still open:** your table's rules (how many cards in hand; the 9 and 10 cards test copy needs this), the two shouted words (an own recording is not in stage 1), an illustrator for the court figures (parked with the card styles). Details: `docs/handoff/2026-12-03-games-yaniv-design/DESIGN.md`.
-- [~] 7. **אליאס design (3.12.2026): mostly answered** (the snowball clock, the name `אליאס` (decision 105), stations at the row ends, no hub). **Still open:** who reads the 475 sample words and the forfeits (a native Hebrew read), recorded sounds (G-8 searches for CC0 sounds now).
+- [x] 6. **Yaniv design: answered (Pini, 8.12.2026, decision 107): the table rules keep the defaults (five cards in hand, with 7 as a setup choice; Yaniv at 7, Assaf 30, the lowest gets 0, to 200, exact landings, slapdown on), look `בד מודפס`, number wheels, names, no evening hub.** Left for later, not blocking: the two shouted words (an own recording is not in stage 1) and an illustrator for the court figures (the drawn figures ship now).
+- [x] 7. **אליאס design: answered (Pini, 8.12.2026, decisions 105 and 107): the snowball clock, the name `אליאס`, stations at the row ends, no hub; the 475 sample words and the forfeits ship as they are and the native Hebrew read happens after the full launch (ROADMAP).** Recorded sounds: the CC0 set is in (G-8).
 - [x] 8. **Yaniv card room style: parked (Pini, 8.12.2026, decision 98 and 99); back in `docs/ROADMAP.md`.**
 - [x] 9. **Yaniv third style "Midnight": parked (Pini, 8.12.2026); back in `docs/ROADMAP.md`.**
-- [~] 11. **Games: the name `אליאס` is decided (Pini, 8.12.2026, decision 105, risk accepted); still open: the real אליאס box picture in the store builds (architect condition 9).** Builders ship our own red vector tile. The real picture in a store build risks rejection or takedown (Apple 5.2, Play IP) right before the launch, and a public CI build can be unpacked. Recommendation: keep the vector tile for the store; use the real picture only after a written legal check; the same gate for the name. Pini decides.
+- [x] 11. **Games: the real אליאס box picture stays out (Pini, 8.12.2026, decision 107): the apps and every store build keep our own vector drawing, so nothing here can delay the launch; the name `אליאס` stays (decision 105, risk accepted, one key to fall back).**
 - [x] 5. **The account's weekly usage limit** (30.11.2026): **closed by Pini 3.12.2026, not relevant.** No action, nothing to raise again.
 - [~] 10. **iPhone 1.2.1 build 89 submitted to Apple by Pini (8.12.2026, per Pini; not checked in App Store Connect, release mode not confirmed to the repo; he pasted What's New and checked the review notes himself).** Waiting for Apple's review; then Pini releases. Build 89 was not tried on a device before submitting (ledger rows stay IN-BUILD). Still open: I-32 and I-49 (search screen before recording), I-37 (max speed shows a dash), I-1 part 2, a re-shot of the games page header, the white thumb ring and the AX2 recording title (design review nits). The crash hunt hardening (`claude/ios-crash-hunt`, ledger I-57, I-58) is NOT in build 89: it waits for Sentry events from 1.2.1 (symbols) and goes into 1.2.2 if still needed.
 
@@ -355,6 +357,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 8.12.2026: **Pini closed the open games questions (decision 107): Yaniv keeps the default table rules (5 or 7 cards is a setup choice), the 475 אליאס words ship and get a native read after the full launch, the vector אליאס drawing stays in every build, the descent redesign waits; decision 108 records Opus for fixes and Fable only on his word.** Open items A.6, A.7, A.11 closed; nothing here blocks the launch.
 - 8.12.2026: **Android games session 3 (`claude/games-fix-android-3`, not merged, not on a phone): the approved wheels (a wheel per digit, no leading zeros, red in the last 50, hatched line gone) and back built; tile pictures to the boards; אליאס setup to E4 and paper review/end; G2 checked (store never shows the old page).**
   New card-front stills (drawn courts, roomier 9/10, jester joker) wait for Pini: https://claude.ai/artifact/5rvDvrwWhG2FBgMCgrA8LC; what remains in `FIXES-REMAINING.md`, "Session 3".
 - 8.12.2026: **Design session 2 merged to `main` (`ead3caa7`: tap and selection, every card moves and the reveal, אליאס in the games language, 23 CC0 card sounds; `android` run 48064223108 green, not on a phone). Pini on the stills: card back excellent, wheels approved; the 9 and 10 fronts crowd the index, court cards need drawn figures with corner letters, the joker must be replaced.**
