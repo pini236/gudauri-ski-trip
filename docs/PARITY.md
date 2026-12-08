@@ -687,3 +687,16 @@ Gap owners are left open until builders are assigned. Server is not needed in st
 | Trip board (on the phone only) | — | gap | gap | not on the site |
 | `game_start`, `game_end`, `game_round` for `yaniv` (fields in `docs/GROWTH.md`; the GROWTH row comes before any client emits) | not planned (decision 102) | gap | gap | no names, cards or sums |
 | Rooms (real players on their own phones, Supabase realtime) | not planned (decision 102) | design boards only | design boards only | gated by the architect; not stage 1 |
+
+## 29. אליאס, the explaining game (decisions 98 to 104; E-I on `claude/explain-ios`, 8.12.2026)
+
+Fixtures: `tools/fixtures/explain-rules.json`; reference engine `tools/explain/`; word source `content/games/explain/packs.he.json` (copied by `tools/build-games-data.py`; the iPhone copy is made by `tools/build-ios-data.py`). Hebrew only. Vector tile only: the real box picture and the name `אליאס` are a no-go in a store build until a written legal check (architect condition 9), so the one name key `explain.name` holds `נו כבר`.
+
+| Capability | Site | Android | iPhone | Note |
+|---|---|---|---|---|
+| Rules engine on the fixture (totals, three skip rules, stations, end, tie rounds, boxes, snowball clock, deck with an injected generator, text-fit search) | not planned (decision 102) | gap (E-A) | built on the branch, not on a device (`ExplainTests`, GudiDomain) | deck seeds from secure random in the app, mulberry32 in tests |
+| Setup, hand-over, count-in, round, who guessed, review, stamp cards with the number wheels, end | not planned | gap (E-A) | built on the branch, not on a device | wheels only display the engine's score; Rubik and Suez One are not shipped (font licence gate), the app's Plex Hebrew is used meanwhile |
+| Forehead mode: the one screen drawn rotated inside the portrait window, no orientation change, screen awake only during a round | not planned | gap (E-A) | built (`ForeheadTilt` tested; the sensor is not tried on a device) | long-press pauses; a flip button turns it 180 degrees |
+| Deck state app-private, excluded from backup; names and words never measured | not planned | gap (E-A) | built | `ExplainStore` |
+| `game_start` and `game_end` with `game: explain`, `mode`, `teams`, `rounds`, `result` | not planned | gap (E-A) | built | GROWTH rows exist |
+| Shown only in Hebrew | not planned | gap (E-A) | built (`game:explain` shows "soon" in the other languages) | no games page tile yet: the games page is a later session |

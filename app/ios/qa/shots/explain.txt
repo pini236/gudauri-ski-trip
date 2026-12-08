@@ -1,0 +1,3 @@
+# אליאס, the explaining game (Games/Explain): the setup (Hebrew only; the game shows "soon" in the other languages)
+explain-setup-he he night 0 game:explain
+explain-setup-he-day he day 0 game:explain

@@ -27123,6 +27123,363 @@
     "ru",
     "ka"
    ]
+  },
+  "explain.name": {
+   "he": "נו כבר",
+   "en": "נו כבר",
+   "ru": "נו כבר",
+   "ka": "נו כבר",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.mode_pass": {
+   "he": "מעבירים את הטלפון",
+   "en": "מעבירים את הטלפון",
+   "ru": "מעבירים את הטלפון",
+   "ka": "מעבירים את הטלפון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.mode_forehead": {
+   "he": "על המצח",
+   "en": "על המצח",
+   "ru": "על המצח",
+   "ka": "על המצח",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.teams": {
+   "he": "קבוצות",
+   "en": "קבוצות",
+   "ru": "קבוצות",
+   "ka": "קבוצות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.teams_min": {
+   "he": "צריך לפחות שתי קבוצות",
+   "en": "צריך לפחות שתי קבוצות",
+   "ru": "צריך לפחות שתי קבוצות",
+   "ka": "צריך לפחות שתי קבוצות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_orange": {
+   "he": "הכתומים",
+   "en": "הכתומים",
+   "ru": "הכתומים",
+   "ka": "הכתומים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_blue": {
+   "he": "הכחולים",
+   "en": "הכחולים",
+   "ru": "הכחולים",
+   "ka": "הכחולים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_green": {
+   "he": "הירוקים",
+   "en": "הירוקים",
+   "ru": "הירוקים",
+   "ka": "הירוקים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_violet": {
+   "he": "הסגולים",
+   "en": "הסגולים",
+   "ru": "הסגולים",
+   "ka": "הסגולים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.target": {
+   "he": "יעד",
+   "en": "יעד",
+   "ru": "יעד",
+   "ka": "יעד",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.target_n": {
+   "he": "{n} נקודות",
+   "en": "{n} נקודות",
+   "ru": "{n} נקודות",
+   "ka": "{n} נקודות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.skip_rule": {
+   "he": "דילוג",
+   "en": "דילוג",
+   "ru": "דילוג",
+   "ka": "דילוג",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.rule_minus": {
+   "he": "עולה נקודה",
+   "en": "עולה נקודה",
+   "ru": "עולה נקודה",
+   "ka": "עולה נקודה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.rule_free": {
+   "he": "בחינם",
+   "en": "בחינם",
+   "ru": "בחינם",
+   "ka": "בחינם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.rule_three": {
+   "he": "שלושה בחינם",
+   "en": "שלושה בחינם",
+   "ru": "שלושה בחינם",
+   "ka": "שלושה בחינם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.time": {
+   "he": "זמן לסיבוב",
+   "en": "זמן לסיבוב",
+   "ru": "זמן לסיבוב",
+   "ka": "זמן לסיבוב",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.seconds_n": {
+   "he": "{n} שניות",
+   "en": "{n} שניות",
+   "ru": "{n} שניות",
+   "ka": "{n} שניות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.packs": {
+   "he": "חבילות מילים",
+   "en": "חבילות מילים",
+   "ru": "חבילות מילים",
+   "ka": "חבילות מילים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.packs_min": {
+   "he": "צריך לפחות חבילה אחת",
+   "en": "צריך לפחות חבילה אחת",
+   "ru": "צריך לפחות חבילה אחת",
+   "ka": "צריך לפחות חבילה אחת",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.start": {
+   "he": "מתחילים",
+   "en": "מתחילים",
+   "ru": "מתחילים",
+   "ka": "מתחילים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.hand_to": {
+   "he": "הטלפון עובר ל{team}",
+   "en": "הטלפון עובר ל{team}",
+   "ru": "הטלפון עובר ל{team}",
+   "ka": "הטלפון עובר ל{team}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.ready": {
+   "he": "מוכנים",
+   "en": "מוכנים",
+   "ru": "מוכנים",
+   "ka": "מוכנים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.forehead_hold": {
+   "he": "מצמידים למצח, המסך החוצה",
+   "en": "מצמידים למצח, המסך החוצה",
+   "ru": "מצמידים למצח, המסך החוצה",
+   "ka": "מצמידים למצח, המסך החוצה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.forehead_wait": {
+   "he": "מיישרים את הטלפון",
+   "en": "מיישרים את הטלפון",
+   "ru": "מיישרים את הטלפון",
+   "ka": "מיישרים את הטלפון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.flip": {
+   "he": "הפוך",
+   "en": "הפוך",
+   "ru": "הפוך",
+   "ka": "הפוך",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.correct": {
+   "he": "נכון",
+   "en": "נכון",
+   "ru": "נכון",
+   "ka": "נכון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.skip": {
+   "he": "דלג",
+   "en": "דלג",
+   "ru": "דלג",
+   "ka": "דלג",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.pause": {
+   "he": "הפסקה",
+   "en": "הפסקה",
+   "ru": "הפסקה",
+   "ka": "הפסקה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.resume": {
+   "he": "ממשיכים",
+   "en": "ממשיכים",
+   "ru": "ממשיכים",
+   "ka": "ממשיכים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.quit": {
+   "he": "יוצאים",
+   "en": "יוצאים",
+   "ru": "יוצאים",
+   "ka": "יוצאים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.kind_mime": {
+   "he": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "en": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "ru": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "ka": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.kind_open": {
+   "he": "מילה לכולם",
+   "en": "מילה לכולם",
+   "ru": "מילה לכולם",
+   "ka": "מילה לכולם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.kind_tie": {
+   "he": "מילה מכריעה",
+   "en": "מילה מכריעה",
+   "ru": "מילה מכריעה",
+   "ka": "מילה מכריעה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.who": {
+   "he": "מי ניחש?",
+   "en": "מי ניחש?",
+   "ru": "מי ניחש?",
+   "ka": "מי ניחש?",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.nobody": {
+   "he": "אף אחד",
+   "en": "אף אחד",
+   "ru": "אף אחד",
+   "ka": "אף אחד",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review": {
+   "he": "בודקים את הסיבוב",
+   "en": "בודקים את הסיבוב",
+   "ru": "בודקים את הסיבוב",
+   "ka": "בודקים את הסיבוב",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_total": {
+   "he": "סך הכול {n}",
+   "en": "סך הכול {n}",
+   "ru": "סך הכול {n}",
+   "ka": "סך הכול {n}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_ok": {
+   "he": "נכון",
+   "en": "נכון",
+   "ru": "נכון",
+   "ka": "נכון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_skip": {
+   "he": "דילוג",
+   "en": "דילוג",
+   "ru": "דילוג",
+   "ka": "דילוג",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_last": {
+   "he": "אחרונה",
+   "en": "אחרונה",
+   "ru": "אחרונה",
+   "ka": "אחרונה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.confirm": {
+   "he": "אישור",
+   "en": "אישור",
+   "ru": "אישור",
+   "ka": "אישור",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.station_open": {
+   "he": "תחנה: מילה לכולם",
+   "en": "תחנה: מילה לכולם",
+   "ru": "תחנה: מילה לכולם",
+   "ka": "תחנה: מילה לכולם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.station_mime": {
+   "he": "תחנה: הסיבוב הבא פנטומימה",
+   "en": "תחנה: הסיבוב הבא פנטומימה",
+   "ru": "תחנה: הסיבוב הבא פנטומימה",
+   "ka": "תחנה: הסיבוב הבא פנטומימה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.wins": {
+   "he": "{team} ניצחו",
+   "en": "{team} ניצחו",
+   "ru": "{team} ניצחו",
+   "ka": "{team} ניצחו",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.tie": {
+   "he": "תיקו, מילה מכריעה",
+   "en": "תיקו, מילה מכריעה",
+   "ru": "תיקו, מילה מכריעה",
+   "ka": "תיקו, מילה מכריעה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.again": {
+   "he": "משחק חדש",
+   "en": "משחק חדש",
+   "ru": "משחק חדש",
+   "ka": "משחק חדש",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.to_games": {
+   "he": "לרשימת המשחקים",
+   "en": "לרשימת המשחקים",
+   "ru": "לרשימת המשחקים",
+   "ka": "לרשימת המשחקים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.wheel_a11y": {
+   "he": "{team}: {n} נקודות",
+   "en": "{team}: {n} נקודות",
+   "ru": "{team}: {n} נקודות",
+   "ka": "{team}: {n} נקודות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.card_a11y": {
+   "he": "{team}, {n} מתוך {total}",
+   "en": "{team}, {n} מתוך {total}",
+   "ru": "{team}, {n} מתוך {total}",
+   "ka": "{team}, {n} מתוך {total}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.round_n": {
+   "he": "סיבוב {n}",
+   "en": "סיבוב {n}",
+   "ru": "סיבוב {n}",
+   "ka": "סיבוב {n}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.words_ok": {
+   "he": "{n} נכון",
+   "en": "{n} נכון",
+   "ru": "{n} נכון",
+   "ka": "{n} נכון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   }
  }
 }
