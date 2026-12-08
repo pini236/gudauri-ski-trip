@@ -1,4 +1,5 @@
 import SwiftUI
+import GudiDomain
 
 /// The pictures of the two new tiles, drawn in code (vector, 0 bytes): `ArtYaniv` and `ArtAliasA` of `design/games-page/project/`
 /// (viewBox 140 by 100, "slice": the drawing fills the frame and the overflow is cut). Our own red tile for אליאס: the real box
