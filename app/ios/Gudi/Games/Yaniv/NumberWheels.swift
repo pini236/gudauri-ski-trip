@@ -1,54 +1,73 @@
 import SwiftUI
 import GudiDomain
 
-/// The number wheels (decision 104): a paper drum of numerals printed in ink, as a counter. One component at two sizes, used by the
-/// score strip and by the full view (and, with two wheels, by אליאס's stamp card). It **only displays** the value it is given: the
-/// turning, the clicks and the totals come from the engine and the model. Numerals are drawn on a cylinder (four per wheel, 0.85 rad
-/// apart); a short number shows a pale zero in the empty wheels. Left to right in every language.
+/// One counter window of the number wheels (decision 104, approved by Pini on the stills 8.12.2026,
+/// `design/games-yaniv/cards-wheels/board.html`; Android `WheelWindow`): an ink body holding one paper wheel per digit, each a
+/// cylinder (darker at its top and bottom, bright in the middle) with the neighbouring numerals peeking squeezed above and below.
+/// No leading zeros: `47` is two wheels, the window grows a wheel past 99 (callers pass `wheels = YanivWheels.count(total)`; a wheel
+/// not yet reached is blank). It **only displays** `value` (the engine's score). Marks, none by colour alone: `lead` (an amber
+/// frame; the star is drawn by the caller), `danger` (the last 50 points: red body and numerals), `grey` (out), `red` (a caught
+/// caller while the thirty is added), `ochre` (an exact landing). Left to right in every language.
 struct NumberWheels: View {
     let value: Double
-    var wheels = 3
+    var wheels = 2
     var numeral: CGFloat = 34
-    var hatched = false            // the last 50 points: hatched bands inside the window
-    var grey = false               // out of the game
+    var heights: CGFloat = 1.12
+    var lead = false
+    var danger = false
+    var grey = false
+    var red = false
+    var ochre = false
+
+    /// The window's size for a numeral size and a number of wheels (Rubik's tabular digit is about 0.6 of the size).
+    static func size(numeral: CGFloat, wheels: Int, heights: CGFloat = 1.12) -> CGSize {
+        let cell = numeral * 0.6 + numeral * 0.12, gap = numeral * 0.05, padX = numeral * 0.12, padY = numeral * 0.15
+        return CGSize(width: cell * CGFloat(wheels) + gap * CGFloat(wheels - 1) + padX * 2, height: numeral * heights + padY * 2)
+    }
 
     var body: some View {
-        let w = numeral * 0.62 * CGFloat(wheels) + 8, h = numeral * 1.12
-        let paper = grey ? YanivStyle.grey.opacity(0.5) : YanivStyle.paper
-        ZStack {
-            RoundedRectangle(cornerRadius: 5).fill(paper)
-            Canvas { ctx, size in
-                let pos = YanivWheels.positions(value, wheels: wheels)
-                let ww = size.width / CGFloat(wheels)
-                for k in 0..<wheels {
-                    let x = (CGFloat(wheels - 1 - k) + 0.5) * ww      // the units wheel is the rightmost
-                    let p = pos[k]
-                    let base = Int(p.rounded(.down))
-                    let pale = YanivWheels.isPale(wheel: k, value: value)
-                    for n in (base - 1)...(base + 2) {
-                        let r = YanivWheels.numeral(delta: Double(n) - p)
-                        if r.opacity <= 0 { continue }
-                        var c = ctx
-                        c.opacity = r.opacity * (pale ? 0.22 : 1)
-                        c.translateBy(x: x, y: size.height / 2 + CGFloat(r.offset) * numeral)
-                        c.scaleBy(x: 1, y: CGFloat(r.squeeze))
-                        c.draw(Text(verbatim: String(((n % 10) + 10) % 10)).font(YanivStyle.rubik(numeral, 800)).foregroundStyle(YanivStyle.ink), at: .zero)
-                    }
-                }
-                if hatched {
-                    var band = Path()
-                    for i in stride(from: -size.height, to: size.width, by: 5) {
-                        band.move(to: CGPoint(x: i, y: 0)); band.addLine(to: CGPoint(x: i + 3, y: 3))
-                        band.move(to: CGPoint(x: i, y: size.height - 3)); band.addLine(to: CGPoint(x: i + 3, y: size.height))
-                    }
-                    ctx.stroke(band, with: .color(YanivStyle.red.opacity(0.8)), lineWidth: 1.5)
+        let sz = Self.size(numeral: numeral, wheels: wheels, heights: heights)
+        let hot = (danger || red) && !grey
+        let ink = ochre ? Color(rgb: 0xC08A2E) : (hot ? YanivStyle.red : YanivStyle.ink)
+        let bodyC = grey ? Color(rgb: 0x5B5A60) : (hot ? YanivStyle.red : YanivStyle.ink)
+        let paper = grey ? Color(rgb: 0xC9C3B2) : YanivStyle.paper
+        let rim = Color(rgb: 0x8C7A55)
+        let r = sz.height * 0.16
+        Canvas { ctx, size in
+            let cell = numeral * 0.72, gap = numeral * 0.05, padX = numeral * 0.12, padY = numeral * 0.15
+            let cellH = size.height - 2 * padY, numH = cellH / heights
+            let pos = YanivWheels.positions(value, wheels: wheels)
+            let cyl = Gradient(stops: [.init(color: rim, location: 0), .init(color: paper, location: 0.22),
+                                       .init(color: grey ? paper : Color(rgb: 0xFFFDF6), location: 0.5),
+                                       .init(color: paper, location: 0.78), .init(color: rim, location: 1)])
+            for k in 0..<wheels {
+                let col = wheels - 1 - k                         // the units wheel is the last column: numbers read left to right
+                let x0 = padX + CGFloat(col) * (cell + gap)
+                let rect = CGRect(x: x0, y: padY, width: cell, height: cellH)
+                let cellPath = Path(roundedRect: rect, cornerRadius: cell * 0.12)
+                ctx.fill(cellPath, with: .linearGradient(cyl, startPoint: CGPoint(x: 0, y: padY), endPoint: CGPoint(x: 0, y: padY + cellH)))
+                var c = ctx
+                c.clip(to: cellPath)
+                let p = pos[k], base = Int(p.rounded(.down))
+                for i in -1...2 {
+                    let idx = base + i
+                    let n = YanivWheels.numeral(delta: Double(idx) - p)
+                    if n.opacity <= 0 || !YanivWheels.shown(wheel: k, index: idx) { continue }
+                    // the neighbours peek faintly; the numeral at the window is full ink
+                    let a = min(1, max(0, n.opacity * (0.55 + 0.45 * min(1, max(0, (n.squeeze - 0.66) / 0.34)))))
+                    var g = c
+                    g.opacity = a
+                    g.translateBy(x: x0 + cell / 2, y: size.height / 2 + CGFloat(n.offset) * numH)
+                    g.scaleBy(x: 1, y: max(0.05, CGFloat(n.squeeze)))
+                    g.draw(Text(verbatim: String(((idx % 10) + 10) % 10)).font(YanivStyle.rubik(numeral, 800).monospacedDigit()).foregroundStyle(ink), at: .zero)
                 }
             }
-            // the warm shade of paper at the top and the bottom, not metal and not glass
-            LinearGradient(colors: [paper, paper.opacity(0), paper.opacity(0), paper], startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
         }
-        .frame(width: w, height: h)
-        .clipShape(RoundedRectangle(cornerRadius: 5))
+        .frame(width: sz.width, height: sz.height)
+        .background(RoundedRectangle(cornerRadius: r).fill(bodyC))
+        .overlay(RoundedRectangle(cornerRadius: r).inset(by: lead ? 1.25 : 0.5)
+            .stroke(lead ? YanivStyle.amber : Color.white.opacity(0.12), lineWidth: lead ? 2.5 : 1))
+        .background(RoundedRectangle(cornerRadius: r).fill(YanivStyle.night.opacity(0.45)).offset(y: 2))
         .environment(\.layoutDirection, .leftToRight)
     }
 }

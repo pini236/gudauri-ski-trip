@@ -79,6 +79,25 @@ final class YanivBotsAndWheelsTests: XCTestCase {
         XCTAssertFalse(YanivWheels.isPale(wheel: 0, value: 0))
     }
 
+    func testOneWheelPerDigitAndNoLeadingZeros() {
+        XCTAssertEqual(YanivWheels.count(0), 2)
+        XCTAssertEqual(YanivWheels.count(47), 2)
+        XCTAssertEqual(YanivWheels.count(99), 2)
+        XCTAssertEqual(YanivWheels.count(100), 3)
+        XCTAssertEqual(YanivWheels.count(133), 3)
+        XCTAssertEqual(YanivWheels.count(-5), 2)
+        // 7: the tens wheel sits at index 0, blank; the units always print, 0 included
+        XCTAssertTrue(YanivWheels.shown(wheel: 0, index: 0))
+        XCTAssertFalse(YanivWheels.shown(wheel: 1, index: 0))
+        XCTAssertTrue(YanivWheels.shown(wheel: 1, index: 4))
+        // 100: the tens wheel's index is 10, a real 0
+        let p = YanivWheels.positions(100, wheels: 3)
+        XCTAssertTrue(YanivWheels.shown(wheel: 1, index: Int(p[1].rounded(.down))))
+        XCTAssertTrue(YanivWheels.shown(wheel: 2, index: Int(p[2].rounded(.down))))
+        XCTAssertTrue(YanivWheels.danger(total: 151, limit: 200))
+        XCTAssertFalse(YanivWheels.danger(total: 150, limit: 200))
+    }
+
     func testARunStartsEndsAndPassesItsStopByAFifth() {
         let r = YanivWheels.Run(from: 47, to: 54)
         XCTAssertEqual(r.value(at: 0), 47)
@@ -97,6 +116,8 @@ final class YanivBotsAndWheelsTests: XCTestCase {
     func testTheMarksOfTheStrip() {
         XCTAssertEqual(YanivWheels.leaders(totals: [47, 133, 12, 168, 48], out: [false, false, false, false, false]), [2])
         XCTAssertEqual(YanivWheels.leaders(totals: [10, 10, 5], out: [false, false, true]), [0, 1])
+        XCTAssertEqual(YanivWheels.leaders(totals: [0, 0, 0], out: [false, false, false]), [], "nobody leads at the deal")
+        XCTAssertEqual(YanivWheels.places(totals: [47, 12, 47, 5], out: [false, false, false, true]), [2, 1, 2, 4])
         XCTAssertTrue(YanivWheels.inLast50(total: 168, limit: 200))
         XCTAssertFalse(YanivWheels.inLast50(total: 150, limit: 200))
         XCTAssertEqual(YanivWheels.progress(total: 100, limit: 200), 0.5)

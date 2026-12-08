@@ -19,8 +19,19 @@ public enum YanivWheels {
         return out
     }
 
-    /// The pale zero: a leading wheel shows its zero pale when the whole number is too short to reach it (047).
+    /// The pale zero of the first stills (047). Replaced by `shown` (approved 8.12.2026: no leading zeros); kept for old callers.
     public static func isPale(wheel k: Int, value: Double) -> Bool { k > 0 && value < pow(10, Double(k)) }
+
+    /// How many wheels a window shows for a total (approved on the stills, 8.12.2026): one per digit, at least `min`;
+    /// `47` is two wheels, `133` three, the window grows a wheel when the score passes 99. Same as Android `Wheels.count`.
+    public static func count(_ total: Int, min: Int = 2) -> Int { Swift.max(min, String(Swift.max(0, total)).count) }
+
+    /// Whether a numeral is printed (no leading zeros: `47`, never `047`). On wheel k > 0 the numeral at drum index `index` (the
+    /// wheel's absolute count, `floor(position) + i`) is blank while it is 0 or less; index 10 is a real 0 (the tens of 100).
+    public static func shown(wheel k: Int, index: Int) -> Bool { k == 0 || index > 0 }
+
+    /// The last 50 points before the limit (Android `danger`): the window's body and numerals turn red.
+    public static func danger(total: Int, limit: Int) -> Bool { total > limit - 50 }
 
     /// One numeral of a drum as drawn: its vertical offset (in numeral heights), its vertical squeeze and its opacity, for a
     /// numeral `delta` places from the drum's current position. Four numerals per wheel on a cylinder, 0.85 rad apart.
@@ -78,11 +89,18 @@ public enum YanivWheels {
     /// The way to the limit, 0 to 1, for the thin line under a window; the last 50 are hatched.
     public static func progress(total: Int, limit: Int) -> Double { limit <= 0 ? 0 : min(1, max(0, Double(total) / Double(limit))) }
     public static func inLast50(total: Int, limit: Int) -> Bool { total > limit - 50 && total <= limit }
-    /// Seats holding the lowest total among those still in (ties share the star).
+    /// Seats holding the lowest total among those still in (ties share the star); nobody until someone has points (at the deal
+    /// every seat is 0 and nobody leads), as Android `Wheels.leaders`.
     public static func leaders(totals: [Int], out: [Bool]) -> [Int] {
-        let live = totals.indices.filter { !out[$0] }
+        let live = totals.indices.filter { !(out.indices.contains($0) && out[$0]) }
+        if !live.contains(where: { totals[$0] > 0 }) { return [] }
         guard let low = live.map({ totals[$0] }).min() else { return [] }
         return live.filter { totals[$0] == low }
+    }
+    /// Each seat's place: the lowest total first, ties share a place, seats that are out after every seat still in.
+    public static func places(totals: [Int], out: [Bool]) -> [Int] {
+        func key(_ i: Int) -> Int { ((out.indices.contains(i) && out[i]) ? 1_000_000 : 0) + totals[i] }
+        return totals.indices.map { i in 1 + totals.indices.filter { key($0) < key(i) }.count }
     }
     /// Numeral size in the strip (pt) by seats: 34 for 2 and 3, 32 for 4, 29 for 5, 24 for 6.
     public static func stripNumeralSize(seats: Int) -> Double {
