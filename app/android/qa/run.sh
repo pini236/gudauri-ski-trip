@@ -363,6 +363,8 @@ gamesreview() {
   qa "--es qa.group member --es qa.tab home --es qa.trip none --es qa.mode night"
   waitlog "trip none" 20 || return 1
   waitlog "shadow ready" 90; sleep 1
+  # the debug build shows the new games page only after the redesign is asked for (RedesignQa.asked); without it the old signpost page shows
+  qa "--es qa.redesign open"; waitlog "redesign ready" 75; sleep 3
   local scale loc mode
   for scale in 1.0 1.3; do
     adb shell settings put system font_scale $scale; sleep 2
