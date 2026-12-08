@@ -115,7 +115,7 @@ function replay(rec) {
     Y.deal(g, R.deck);
     R.moves.forEach(function (m) {
       ok(g.turn === +m.charAt(0), 'replay seed ' + rec.seed + ' round ' + ri + ' turn');
-      var ev = Y.apply(g, act(m.slice(1)), function () { return rs.shift(); });
+      var ev = Y.apply(g, act(m.slice(1)), function () { return rs.shift().slice(); });
       if (ev[0].e === 'reveal') last = ev[0];
     });
     var n = rec.players, x = R.result;

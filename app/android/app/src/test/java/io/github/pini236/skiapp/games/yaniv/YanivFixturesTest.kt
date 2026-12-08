@@ -107,7 +107,7 @@ class YanivFixturesTest {
             val st = steps.getJSONObject(i); assertEquals("step $i turn", st.getInt("p"), g.turn)
             val before = g.snapshot()
             val res = runCatching { Yaniv.apply(g, act(st.getString("a"))) }
-            if (st.has("error")) { assertTrue("step $i should be refused: ${st.optString("why")}", res.isFailure); assertEquals("step $i changed the game", before, g.snapshot()); continue }
+            if (st.optBoolean("error", false)) { assertTrue("step $i should be refused: ${st.optString("why")}", res.isFailure); assertEquals("step $i changed the game", before, g.snapshot()); continue }
             if (res.isFailure) fail("step $i: ${res.exceptionOrNull()}")
             val e = st.optJSONObject("expect") ?: continue
             if (e.has("phase")) assertEquals("step $i phase", e.getString("phase"), g.phase.name.lowercase())
@@ -138,7 +138,8 @@ class YanivFixturesTest {
                 val moves = R.getJSONArray("moves")
                 for (mi in 0 until moves.length()) {
                     val m = moves.getString(mi); assertEquals("$tag move $mi seat", m[0] - '0', g.turn)
-                    val evs = Yaniv.apply(g, act(m.substring(1))) { _ -> strs(resh.getJSONArray(rk++)) }
+                    val evs = try { Yaniv.apply(g, act(m.substring(1))) { _ -> strs(resh.getJSONArray(rk++)) } }
+                        catch (x: Exception) { throw AssertionError("$tag move $mi $m deck=${g.deck.size} buried=${g.buried.size} phase=${g.phase}: $x") }
                     evs.forEach { if (it is Ev.Round) last = it.r }
                 }
                 assertEquals(tag, resh.length(), rk)
