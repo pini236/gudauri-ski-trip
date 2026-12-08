@@ -149,7 +149,9 @@ final class YanivFixtureTests: XCTestCase {
                 var last: Yaniv.Reveal?
                 for m in strs(R["moves"]) {
                     XCTAssertEqual(g.turn, Int(String(m.first!)), "\(why) turn")
-                    let ev = try g.apply(Self.action(String(m.dropFirst())), reshuffle: { _ in reshuffles.isEmpty ? [] : reshuffles.removeFirst() })
+                    let ev: [Yaniv.Event]
+                    do { ev = try g.apply(Self.action(String(m.dropFirst())), reshuffle: { _ in reshuffles.isEmpty ? [] : reshuffles.removeFirst() }) }
+                    catch { return XCTFail("\(why) move \(m) refused: \(error) phase \(g.phase) deck \(g.deck.count) buried \(g.buried.count)") }
                     if case .reveal(let r)? = ev.first { last = r }
                 }
                 let x = R["result"] as! [String: Any], r = try XCTUnwrap(last, why)

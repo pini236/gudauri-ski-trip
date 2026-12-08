@@ -272,7 +272,9 @@ public enum Yaniv {
                 if phase != .take { throw Refused(why: "take: wrong phase") }
                 if deck.isEmpty && buried.isEmpty { throw Refused(why: "take: the deck is empty, take from the table") }
                 if deck.isEmpty {
-                    deck = reshuffle(buried); buried = []
+                    let fresh = reshuffle(buried)
+                    if fresh.isEmpty { throw Refused(why: "take: the reshuffle gave no cards") }
+                    deck = fresh; buried = []
                     ev.append(.reshuffle(n: deck.count))
                 }
                 let card = deck.removeFirst(); players[p].hand.append(card)
