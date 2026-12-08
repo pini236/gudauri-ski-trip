@@ -36,7 +36,7 @@ struct ExplainScreen: View {
     }
 
     private var missing: some View {
-        VStack { topBar(title: S.explainName); Spacer(); Text(S.explainToGames).font(ski.type.text(16)).foregroundStyle(ExplainInk.cream); Spacer() }
+        VStack { topBar(title: S.gameExplainName); Spacer(); Text(S.explainToGames).font(ski.type.text(16)).foregroundStyle(ExplainInk.cream); Spacer() }
     }
 
     @ViewBuilder private var content: some View {
@@ -99,7 +99,7 @@ struct ExplainScreen: View {
 
     private var setup: some View {
         VStack(spacing: 0) {
-            topBar(title: S.explainName)
+            topBar(title: S.gameExplainName)
             ScrollView {
                 VStack(spacing: 18) {
                     HStack(spacing: 8) {
@@ -148,7 +148,7 @@ struct ExplainScreen: View {
 
     private var hand: some View {
         VStack(spacing: 18) {
-            topBar(title: S.explainName)
+            topBar(title: S.gameExplainName)
             Spacer()
             if let k = kindLabel(m.kind) { paper(k) }
             Text(S.explainHandTo(team: look(m.team).name)).font(ski.type.text(20, .bold)).foregroundStyle(ExplainInk.cream).multilineTextAlignment(.center)
@@ -353,7 +353,7 @@ struct ExplainScreen: View {
 
     private var end: some View {
         VStack(spacing: 8) {
-            topBar(title: S.explainName)
+            topBar(title: S.gameExplainName)
             if let w = m.game?.winner {
                 paper(S.explainWins(team: look(w).name))
                 stamp(look(w), size: 46).padding(.vertical, 8)

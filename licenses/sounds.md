@@ -24,3 +24,9 @@ The iPhone אליאס (E-I, 8.12.2026) ships no sound file: its ticks, clicks, s
 | File in the app | Used for | Source (author, pack, page) | Licence | Checked | Original | Added by |
 |---|---|---|---|---|---|---|
 | | | | | | | |
+
+## Synthesised in the app (no file, no asset budget used)
+
+| Sound | Used for | Source | Licence | Added by |
+|---|---|---|---|---|
+| ding, tone, square buzzer, wheel click (`fx/Synth.kt` calls in `game/explain/ExplainScreen.kt`) | the explaining game: correct, skip, last five seconds, time up | generated on the phone by the app's own `Synth` (code in this repo) | ours (the repo's licence); no recording, no third-party sample | the Android explain builder (8.12.2026) |

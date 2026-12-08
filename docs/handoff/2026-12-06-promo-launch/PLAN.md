@@ -78,3 +78,27 @@ Before the manual deploy (Pini asks; the manager deploys, `docs/OPERATIONS.md`):
 2. ~~Start the Fable storyboard now?~~ **Changed (Pini, 7.12.2026): the scripts are written together first.**
 3. The Apple provider token `pt` from App Store Connect (Analytics, Campaigns): please send it when you can.
 4. Posting starts only after both new versions are public in the stores? (yes)
+
+## The manager's own checklist (8.12.2026, at Pini's request: "a short list, nothing missed")
+
+**Games build** (`docs/handoff/2026-12-08-games-build/PLAN.md`)
+- [ ] Watch the four builders (Y-A, Y-I, E-A, E-I); when one reports, check its CI result and merge to `main` only when green, then free its STATUS row and update Monday.
+- [ ] Start the games-page builders (P-A, P-I) when both games of a platform are merged.
+- [ ] Design reviewer per platform, then a full `android-qa` and `ios.yml` run on the final SHA, then hand the build to Pini for a phone test.
+- [ ] Ask Pini for the open inputs when they matter: native read of the 475 Hebrew words, Russian and Georgian reads, sound designer or CC0 only, the picture and name decision (A.11).
+
+**Store versions**
+- [ ] Android: build the store file, tell Pini the version; iPhone: the same-code gate (full `ios.yml shots=all` on `main`), `ios-release.yml` to TestFlight, tell Pini the build number. Pini uploads and submits (Apple first, review takes days).
+- [ ] Store images re-shot after the games (Android Play images date from 2.10.2026; iPhone scene 08), and the What's New texts (he, en, ru).
+- [ ] 1.2.1 in Apple review: watch Sentry for new events; the crash hunt hardening goes to 1.2.2 only if still needed. Android `0.1.1230`: Pini decides whether to upload it or skip to the games version.
+
+**Promo launch**
+- [ ] PostHog "Launch" dashboard on project 291066 (use the date range placeholders, never `{filters}` on a view), checked on real events after the deploy.
+- [ ] Deploy the `/app` measurement build only on Pini's word, with the Apple `pt` token set; one test visit per platform; the daily `/app` check stays green (decision 103).
+- [ ] Video: script and ideas with Pini (`VIDEO-IDEAS.md`), canvas storyboard for his approval, Fable production after that; the games scenes captured after the games build.
+- [ ] Kit: Hebrew messages per group and a groups sheet, after Pini lists the groups and admins approve.
+- [ ] After the first post: 48 hours of Sentry and PostHog watching, a Hebrew readout to Pini at 24 and 72 hours.
+
+**Housekeeping**
+- [ ] STATUS is 67 KB (limit about 60 KB): at the end of the week move the log older than a week to `docs/STATUS-ARCHIVE.md`.
+- [ ] Monday: one update a day and at the end of each stage; every action documented (STATUS log line, three lines at most).

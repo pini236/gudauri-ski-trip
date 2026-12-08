@@ -27124,12 +27124,485 @@
     "ka"
    ]
   },
-  "explain.name": {
-   "he": "נו כבר",
-   "en": "נו כבר",
-   "ru": "נו כבר",
-   "ka": "נו כבר",
-   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  "game.explain.name": {
+   "he": "אליאס",
+   "en": "Come on already",
+   "ru": "Come on already",
+   "ka": "Come on already",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "name of the game in the apps: אליאס (Pini, 8.12.2026, with the legal risk stated, architect condition 9); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.tag": {
+   "he": "מסבירים מילים בקבוצות",
+   "en": "Explain words in teams",
+   "ru": "Explain words in teams",
+   "ka": "Explain words in teams",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "status line under the name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.mode_pass": {
+   "he": "מעבירים את הטלפון",
+   "en": "Pass the phone",
+   "ru": "Pass the phone",
+   "ka": "Pass the phone",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "switch; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.mode_forehead": {
+   "he": "על המצח",
+   "en": "On the forehead",
+   "ru": "On the forehead",
+   "ka": "On the forehead",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "switch; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.teams": {
+   "he": "קבוצות",
+   "en": "Teams",
+   "ru": "Teams",
+   "ka": "Teams",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_0": {
+   "he": "קבוצה אדומה",
+   "en": "Red team",
+   "ru": "Red team",
+   "ka": "Red team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_1": {
+   "he": "קבוצה כחולה",
+   "en": "Blue team",
+   "ru": "Blue team",
+   "ka": "Blue team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_2": {
+   "he": "קבוצה ירוקה",
+   "en": "Green team",
+   "ru": "Green team",
+   "ka": "Green team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_3": {
+   "he": "קבוצה כתומה",
+   "en": "Orange team",
+   "ru": "Orange team",
+   "ka": "Orange team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.target": {
+   "he": "מילים לניצחון",
+   "en": "Words to win",
+   "ru": "Words to win",
+   "ka": "Words to win",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.seconds": {
+   "he": "שניות בסיבוב",
+   "en": "Seconds a round",
+   "ru": "Seconds a round",
+   "ka": "Seconds a round",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule": {
+   "he": "דילוג",
+   "en": "Skipping",
+   "ru": "Skipping",
+   "ka": "Skipping",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule_minus": {
+   "he": "מוריד נקודה",
+   "en": "Costs a point",
+   "ru": "Costs a point",
+   "ka": "Costs a point",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule_free": {
+   "he": "בחינם",
+   "en": "Free",
+   "ru": "Free",
+   "ka": "Free",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule_three": {
+   "he": "שלושה בחינם",
+   "en": "Three free",
+   "ru": "Three free",
+   "ka": "Three free",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.packs": {
+   "he": "חבילות מילים",
+   "en": "Word packs",
+   "ru": "Word packs",
+   "ka": "Word packs",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.start": {
+   "he": "מתחילים",
+   "en": "Start",
+   "ru": "Start",
+   "ka": "Start",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.continue": {
+   "he": "להמשיך משחק",
+   "en": "Continue game",
+   "ru": "Continue game",
+   "ka": "Continue game",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.new_game": {
+   "he": "משחק חדש",
+   "en": "New game",
+   "ru": "New game",
+   "ka": "New game",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.turn": {
+   "he": "תור: {team}",
+   "en": "Turn: {team}",
+   "ru": "Turn: {team}",
+   "ka": "Turn: {team}",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.go": {
+   "he": "מתחילים סיבוב",
+   "en": "Start the round",
+   "ru": "Start the round",
+   "ka": "Start the round",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.flip": {
+   "he": "הפוך",
+   "en": "Flip",
+   "ru": "Flip",
+   "ka": "Flip",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button, forehead mode; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.ready_mime": {
+   "he": "פנטומימה: בלי מילים, כל מילה שווה כפול",
+   "en": "Mime: no words, every word counts double",
+   "ru": "Mime: no words, every word counts double",
+   "ka": "Mime: no words, every word counts double",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen banner; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.ready_open": {
+   "he": "מילה לכולם: מילה אחת, כל הקבוצות מנחשות",
+   "en": "Word for all: one word, every team guesses",
+   "ru": "Word for all: one word, every team guesses",
+   "ka": "Word for all: one word, every team guesses",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen banner; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.ready_tie": {
+   "he": "שוברים שוויון: מילה אחת",
+   "en": "Tie break: one word",
+   "ru": "Tie break: one word",
+   "ka": "Tie break: one word",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen banner; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.correct": {
+   "he": "נכון",
+   "en": "Correct",
+   "ru": "Correct",
+   "ka": "Correct",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.skip": {
+   "he": "דילוג",
+   "en": "Skip",
+   "ru": "Skip",
+   "ka": "Skip",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.pause": {
+   "he": "הפסקה",
+   "en": "Pause",
+   "ru": "Pause",
+   "ka": "Pause",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.resume": {
+   "he": "להמשיך",
+   "en": "Resume",
+   "ru": "Resume",
+   "ka": "Resume",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.quit": {
+   "he": "לצאת מהמשחק",
+   "en": "Leave the game",
+   "ru": "Leave the game",
+   "ka": "Leave the game",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.level_phone": {
+   "he": "ישרו את הטלפון",
+   "en": "Hold the phone level",
+   "ru": "Hold the phone level",
+   "ka": "Hold the phone level",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "forehead state; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.review_title": {
+   "he": "סיכום הסיבוב",
+   "en": "Round summary",
+   "ru": "Round summary",
+   "ka": "Round summary",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "review title; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.review_last": {
+   "he": "המילה האחרונה: מי תפס?",
+   "en": "Last word: who got it?",
+   "ru": "Last word: who got it?",
+   "ka": "Last word: who got it?",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "review row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.review_total": {
+   "he": "סה״כ: {n}",
+   "en": "Total: {n}",
+   "ru": "Total: {n}",
+   "ka": "Total: {n}",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "review total; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.nobody": {
+   "he": "אף אחד",
+   "en": "Nobody",
+   "ru": "Nobody",
+   "ka": "Nobody",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.confirm": {
+   "he": "לאשר",
+   "en": "Confirm",
+   "ru": "Confirm",
+   "ka": "Confirm",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.pick_open": {
+   "he": "מי ניחשה?",
+   "en": "Who guessed it?",
+   "ru": "Who guessed it?",
+   "ka": "Who guessed it?",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "open round; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.end_won": {
+   "he": "{team} ניצחה",
+   "en": "{team} won",
+   "ru": "{team} won",
+   "ka": "{team} won",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "end screen; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.back": {
+   "he": "חזרה למשחקים",
+   "en": "Back to games",
+   "ru": "Back to games",
+   "ka": "Back to games",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.cd_wheel": {
+   "he": "{team}: {n} נקודות",
+   "en": "{team}: {n} points",
+   "ru": "{team}: {n} points",
+   "ka": "{team}: {n} points",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "accessibility description of a team card; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
   },
   "explain.mode_pass": {
    "he": "מעבירים את הטלפון",
