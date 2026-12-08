@@ -52,7 +52,7 @@ struct YanivScoreStrip: View {
             }
             .frame(height: 4)
             if out {
-                Text(S.yanivOut).font(YanivStyle.rubik(11, 700)).foregroundStyle(YanivStyle.grey)
+                Text(S.yanivUOut).font(YanivStyle.rubik(11, 700)).foregroundStyle(YanivStyle.grey)
             } else if full, m.stage == .reveal, let c = change, m.scoreDone || m.turning[s] != nil {
                 Text(c == 0 ? "0" : "+\(c)").font(YanivStyle.rubik(14, 800))
                     .foregroundStyle(c == 0 ? YanivStyle.amber : (s == m.reveal?.caller && m.reveal?.assaf == true ? YanivStyle.red : YanivStyle.cream))
@@ -60,7 +60,7 @@ struct YanivScoreStrip: View {
         }
         .padding(.horizontal, 2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(S.yanivScoreA11y(name: m.name(s), n: String(Int(m.value(s, .distantFuture)))))
+        .accessibilityLabel(S.yanivScoreWin(name: m.name(s), n: String(Int(m.value(s, .distantFuture)))))
     }
 
     private func bigSize() -> Int { m.game.n <= 2 ? 64 : (m.game.n <= 3 ? 52 : 44) }

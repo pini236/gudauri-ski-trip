@@ -117,6 +117,10 @@ def main():
     (out / "thumbs").mkdir(exist_ok=True)
     for img in sorted((SITE / "games/thumbs").glob("*.webp")):
         shutil.copyfile(img, out / "thumbs" / img.name)
+    # the explaining game's word packs: the one source content/games/explain/packs.he.json, copied as it is
+    # (tools/build-games-data.py --check is the match check; never fetched at run time)
+    (out / "games/explain").mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / "content/games/explain/packs.he.json", out / "games/explain/packs.he.json")
     peak_data(out)
     village_frame(out)
     print(f"copied {len(FILES)} files and {len(panos)} views to {out}")

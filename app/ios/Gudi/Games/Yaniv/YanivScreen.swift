@@ -46,9 +46,9 @@ private struct YanivSetupView: View {
                 if m.hasSaved {
                     bigButton(S.yanivResume, fill: YanivStyle.amber, text: YanivStyle.ink) { m.resume() }
                 }
-                HStack(spacing: 0) { modeButton(.bots, S.yanivModeBots); modeButton(.cards, S.yanivModeCards) }
+                HStack(spacing: 0) { modeButton(.bots, S.yanivModePhone); modeButton(.cards, S.yanivModeReal) }
                     .background(Capsule().fill(YanivStyle.night.opacity(0.5)))
-                row(S.yanivPlayers) {
+                row(S.yanivUPlayers) {
                     HStack(spacing: 6) { ForEach(2...6, id: \.self) { n in chip("\(n)", on: m.setup.seats == n) { m.setup.seats = n; m.saveSetup() } } }
                 }
                 VStack(spacing: 8) {
@@ -64,7 +64,7 @@ private struct YanivSetupView: View {
                     .foregroundStyle(YanivStyle.cream).padding(.horizontal, 14).frame(minHeight: 48)
                     .background(RoundedRectangle(cornerRadius: 12).fill(YanivStyle.night.opacity(0.4)))
                 }
-                row(S.yanivRules) {
+                row(S.yanivURules) {
                     HStack(spacing: 6) {
                         chip(S.yanivLimit(n: "200"), on: m.setup.limit == 200) { m.setup.limit = 200; m.saveSetup() }
                         chip(S.yanivLimit(n: "100"), on: m.setup.limit == 100) { m.setup.limit = 100; m.saveSetup() }
@@ -72,7 +72,7 @@ private struct YanivSetupView: View {
                         chip(S.yanivHand(n: "7"), on: m.setup.handSize == 7) { m.setup.handSize = 7; m.saveSetup() }
                     }
                 }
-                bigButton(S.yanivStart, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
+                bigButton(S.yanivUDeal, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
             }
             .frame(maxWidth: 480).padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: .infinity)
         }
@@ -80,12 +80,12 @@ private struct YanivSetupView: View {
 
     private func setName(_ s: YanivNames.SetId) -> String {
         switch s {
-        case .language: S.yanivSetLanguage
+        case .language: S.yanivSetLocal
         case .georgian: S.yanivSetGeorgian
         case .lifts: S.yanivSetLifts
         case .ski: S.yanivSetSki
-        case .biblical: S.yanivSetBiblical
-        case .chinese: S.yanivSetChinese
+        case .biblical: S.yanivSetBible
+        case .chinese: S.yanivSetBots
         }
     }
 
@@ -174,12 +174,12 @@ private struct YanivNameSets: View {
     }
     private func title(_ s: YanivNames.SetId) -> String {
         switch s {
-        case .language: S.yanivSetLanguage
+        case .language: S.yanivSetLocal
         case .georgian: S.yanivSetGeorgian
         case .lifts: S.yanivSetLifts
         case .ski: S.yanivSetSki
-        case .biblical: S.yanivSetBiblical
-        case .chinese: S.yanivSetChinese
+        case .biblical: S.yanivSetBible
+        case .chinese: S.yanivSetBots
         }
     }
 }
@@ -207,7 +207,7 @@ private struct YanivPlayView: View {
         HStack {
             Button { dismiss() } label: {
                 Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(YanivStyle.cream).frame(width: 44, height: 44)
-            }.accessibilityLabel(S.yanivLeave)
+            }.accessibilityLabel(S.yanivUExit)
             Spacer()
             Text(S.yanivRoundN(n: String(max(1, m.game.round)))).font(YanivStyle.rubik(14, 700)).foregroundStyle(YanivStyle.cream.opacity(0.85))
             Spacer()
@@ -299,7 +299,7 @@ private struct YanivPlayView: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            if m.canCall { smallButton(S.yanivCall, fill: YanivStyle.cream, text: YanivStyle.ink) { m.call() } }
+            if m.canCall { smallButton(S.yanivUYaniv, fill: YanivStyle.cream, text: YanivStyle.ink) { m.call() } }
             smallButton(S.yanivThrow, fill: YanivStyle.red, text: YanivStyle.cream, enabled: m.canThrow) { m.throwSelected() }
         }
         .padding(.horizontal, 16)
@@ -322,7 +322,7 @@ private struct YanivBoard: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 10) {
-                Text(S.yanivWhoCalled).font(YanivStyle.rubik(14, 700)).foregroundStyle(YanivStyle.cream.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
+                Text(S.yanivSbWho).font(YanivStyle.rubik(14, 700)).foregroundStyle(YanivStyle.cream.opacity(0.85)).frame(maxWidth: .infinity, alignment: .leading)
                 ForEach(m.liveSeats, id: \.self) { s in line(s) }
                 bigButton(S.yanivScoreIt, fill: YanivStyle.cream, text: YanivStyle.ink, enabled: m.caller != nil) { m.score() }
             }
@@ -381,7 +381,7 @@ private struct YanivRevealView: View {
                             if m.scoreDone { Text(S.yanivExact(n: String(l.to))).font(YanivStyle.rubik(14, 700)).foregroundStyle(YanivStyle.amber) }
                         }
                     }
-                    bigButton(m.scoreDone ? ((m.game.phase == .gameover || m.iAmOut) ? S.yanivWins(name: m.name(m.winner)) : S.yanivNextRound) : S.yanivNextRound,
+                    bigButton(m.scoreDone ? ((m.game.phase == .gameover || m.iAmOut) ? S.yanivWins(name: m.name(m.winner)) : S.yanivUNext) : S.yanivUNext,
                               fill: YanivStyle.cream, text: YanivStyle.ink) { m.next() }
                 }
                 .frame(maxWidth: 480).padding(16).frame(maxWidth: .infinity)
@@ -391,7 +391,7 @@ private struct YanivRevealView: View {
 
     private func stamp(_ r: Yaniv.Reveal, _ lang: Lang) -> some View {
         VStack(spacing: 4) {
-            Text(r.assaf ? S.yanivAssaf : S.yanivClean).font(YanivStyle.shout(r.assaf ? 64 : 48, lang))
+            Text(r.assaf ? S.yanivUAssaf : S.yanivClean).font(YanivStyle.shout(r.assaf ? 64 : 48, lang))
                 .foregroundStyle(r.assaf ? YanivStyle.red : YanivStyle.cream)
                 .padding(.horizontal, 18).padding(.vertical, 4)
                 .overlay(RoundedRectangle(cornerRadius: 12).stroke(r.assaf ? YanivStyle.red : YanivStyle.cream, lineWidth: 4))
@@ -421,13 +421,13 @@ private struct YanivOverView: View {
         ZStack {
             YanivStyle.night.opacity(0.92).ignoresSafeArea()
             VStack(spacing: 16) {
-                Text(m.setup.mode == .bots ? (m.iWon ? S.yanivYouWon : S.yanivYouOut) : S.yanivWins(name: m.name(m.winner)))
+                Text(m.setup.mode == .bots ? (m.iWon ? S.yanivUWon : S.yanivYouOut) : S.yanivWins(name: m.name(m.winner)))
                     .font(YanivStyle.shout(44, lang)).foregroundStyle(YanivStyle.cream).multilineTextAlignment(.center)
                     .padding(.horizontal, 16).rotationEffect(.degrees(-3))
                 if m.setup.mode == .bots && !m.iWon { Text(S.yanivWins(name: m.name(m.winner))).font(YanivStyle.rubik(16, 700)).foregroundStyle(YanivStyle.cream.opacity(0.85)) }
                 YanivScoreStrip(m: m, full: true).padding(.horizontal, 16)
-                bigButton(S.yanivAgain, fill: YanivStyle.cream, text: YanivStyle.ink) { m.toSetup() }.padding(.horizontal, 16)
-                bigButton(S.yanivLeave, fill: YanivStyle.night.opacity(0.6), text: YanivStyle.cream) { dismiss() }.padding(.horizontal, 16)
+                bigButton(S.yanivUAgain, fill: YanivStyle.cream, text: YanivStyle.ink) { m.toSetup() }.padding(.horizontal, 16)
+                bigButton(S.yanivUExit, fill: YanivStyle.night.opacity(0.6), text: YanivStyle.cream) { dismiss() }.padding(.horizontal, 16)
             }
             .frame(maxWidth: 480)
         }

@@ -67,7 +67,7 @@ final class YanivModel {
     func name(_ seat: Int) -> String {
         let typed = seat < setup.typed.count ? setup.typed[seat] : ""
         if setup.mode == .bots {
-            if seat == 0 { let t = YanivNames.clean(typed); return t.isEmpty ? S.yanivMe : t }
+            if seat == 0 { let t = YanivNames.clean(typed); return t.isEmpty ? S.yanivUMe : t }
             return YanivNames.shown(typed: typed, set: setup.set, lang: lang, bot: seat - 1, fallback: S.yanivPlayerN(n: String(seat + 1)))
         }
         return YanivNames.shown(typed: typed, set: setup.set, lang: lang, bot: seat, fallback: S.yanivPlayerN(n: String(seat + 1)))

@@ -27124,61 +27124,1078 @@
     "ka"
    ]
   },
+  "yaniv.u.real": {
+   "he": "קלפים אמיתיים, אנחנו סופרים",
+   "en": "Real cards, we keep score",
+   "ru": "Настоящие карты, мы считаем",
+   "ka": "ნამდვილი კარტი, ჩვენ ვითვლით",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"real\""
+  },
+  "yaniv.u.dealer": {
+   "he": "מחלק",
+   "en": "Deals",
+   "ru": "Сдаёт",
+   "ka": "არიგებს",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"dealer\""
+  },
+  "yaniv.u.undo": {
+   "he": "לבטל סיבוב",
+   "en": "Undo round",
+   "ru": "Отменить раунд",
+   "ka": "რაუნდის გაუქმება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"undo\""
+  },
+  "yaniv.u.players": {
+   "he": "שחקנים",
+   "en": "Players",
+   "ru": "Игроки",
+   "ka": "მოთამაშეები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"players\""
+  },
+  "yaniv.u.yaniv": {
+   "he": "יניב",
+   "en": "Yaniv",
+   "ru": "Янив",
+   "ka": "იანივ",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"yaniv\""
+  },
+  "yaniv.u.assaf": {
+   "he": "אסף!",
+   "en": "Assaf!",
+   "ru": "Асаф!",
+   "ka": "ასაფ!",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"assaf\""
+  },
+  "yaniv.u.slap": {
+   "he": "הדבק!",
+   "en": "Slap!",
+   "ru": "Клади!",
+   "ka": "დადე!",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"slap\""
+  },
+  "yaniv.u.turn": {
+   "he": "תורך",
+   "en": "Your turn",
+   "ru": "Твой ход",
+   "ka": "შენი სვლაა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"turn\""
+  },
+  "yaniv.u.deal": {
+   "he": "לחלק",
+   "en": "Deal",
+   "ru": "Раздать",
+   "ka": "დარიგება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"deal\""
+  },
+  "yaniv.u.next": {
+   "he": "עוד סיבוב",
+   "en": "Next round",
+   "ru": "Ещё раунд",
+   "ka": "კიდევ რაუნდი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"next\""
+  },
+  "yaniv.u.again": {
+   "he": "עוד משחק",
+   "en": "Play again",
+   "ru": "Ещё игра",
+   "ka": "კიდევ თამაში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"again\""
+  },
+  "yaniv.u.exit": {
+   "he": "יציאה",
+   "en": "Exit",
+   "ru": "Выход",
+   "ka": "გასვლა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"exit\""
+  },
+  "yaniv.u.cont": {
+   "he": "להמשיך",
+   "en": "Continue",
+   "ru": "Продолжить",
+   "ka": "გაგრძელება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"cont\""
+  },
+  "yaniv.u.sound": {
+   "he": "צלילים",
+   "en": "Sound",
+   "ru": "Звук",
+   "ka": "ხმა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"sound\""
+  },
+  "yaniv.u.haptic": {
+   "he": "רטט",
+   "en": "Vibration",
+   "ru": "Вибрация",
+   "ka": "ვიბრაცია",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"haptic\""
+  },
+  "yaniv.u.left": {
+   "he": "יד שמאל",
+   "en": "Left hand",
+   "ru": "Левая рука",
+   "ka": "მარცხენა ხელი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"left\""
+  },
+  "yaniv.u.calm": {
+   "he": "פחות תנועה",
+   "en": "Less motion",
+   "ru": "Меньше движения",
+   "ka": "ნაკლები მოძრაობა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"calm\""
+  },
+  "yaniv.u.lang": {
+   "he": "שפה",
+   "en": "Language",
+   "ru": "Язык",
+   "ka": "ენა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"lang\""
+  },
+  "yaniv.u.newgame": {
+   "he": "משחק חדש",
+   "en": "New game",
+   "ru": "Новая игра",
+   "ka": "ახალი თამაში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"newgame\""
+  },
+  "yaniv.u.me": {
+   "he": "אני",
+   "en": "Me",
+   "ru": "Я",
+   "ka": "მე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"me\""
+  },
+  "yaniv.u.won": {
+   "he": "ניצחת",
+   "en": "You won",
+   "ru": "Победа",
+   "ka": "მოიგე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"won\""
+  },
+  "yaniv.u.wonby": {
+   "he": "ניצחון",
+   "en": "Winner",
+   "ru": "Победа",
+   "ka": "გამარჯვება",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"wonBy\""
+  },
+  "yaniv.u.upto": {
+   "he": "עד",
+   "en": "To",
+   "ru": "До",
+   "ka": "მდე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"upto\""
+  },
+  "yaniv.u.rules": {
+   "he": "חוקי השולחן",
+   "en": "Table rules",
+   "ru": "Правила стола",
+   "ka": "მაგიდის წესები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"rules\""
+  },
+  "yaniv.u.yanivat": {
+   "he": "יניב מ־",
+   "en": "Yaniv at",
+   "ru": "Янив от",
+   "ka": "იანივი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"yanivAt\""
+  },
+  "yaniv.u.penalty": {
+   "he": "אסף עולה",
+   "en": "Assaf costs",
+   "ru": "Асаф стоит",
+   "ka": "ასაფი ღირს",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"penalty\""
+  },
+  "yaniv.u.slapdown": {
+   "he": "הדבקה",
+   "en": "Slapdown",
+   "ru": "Подкладка",
+   "ka": "მიკვრა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"slapdown\""
+  },
+  "yaniv.u.landings": {
+   "he": "נחיתה מדויקת",
+   "en": "Exact landing",
+   "ru": "Точное попадание",
+   "ka": "ზუსტი დაჯდომა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"landings\""
+  },
+  "yaniv.u.lowest": {
+   "he": "הנמוך מקבל 0",
+   "en": "Lowest scores 0",
+   "ru": "Младшему 0",
+   "ka": "უმცირესს 0",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"lowest\""
+  },
+  "yaniv.u.jokersets": {
+   "he": "ג׳וקר בזוג",
+   "en": "Joker in a pair",
+   "ru": "Джокер в паре",
+   "ka": "ჯოკერი წყვილში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"jokerSets\""
+  },
+  "yaniv.u.cards": {
+   "he": "קלפים ביד",
+   "en": "Cards in hand",
+   "ru": "Карт в руке",
+   "ka": "კარტი ხელში",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"cards\""
+  },
+  "yaniv.u.exact": {
+   "he": "מדויקת",
+   "en": "Exact",
+   "ru": "Точно",
+   "ka": "ზუსტი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"exact\""
+  },
+  "yaniv.u.fifties": {
+   "he": "כל 50",
+   "en": "Every 50",
+   "ru": "Каждые 50",
+   "ka": "ყოველი 50",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"fifties\""
+  },
+  "yaniv.u.off": {
+   "he": "בלי",
+   "en": "Off",
+   "ru": "Нет",
+   "ka": "გამორთული",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"off\""
+  },
+  "yaniv.u.round": {
+   "he": "סיבוב",
+   "en": "Round",
+   "ru": "Раунд",
+   "ka": "რაუნდი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"round\""
+  },
+  "yaniv.u.total": {
+   "he": "סה״כ",
+   "en": "Total",
+   "ru": "Итого",
+   "ka": "ჯამი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"total\""
+  },
+  "yaniv.u.rounds": {
+   "he": "סיבובים",
+   "en": "Rounds",
+   "ru": "Раунды",
+   "ka": "რაუნდები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"rounds\""
+  },
+  "yaniv.u.assafs": {
+   "he": "אסף",
+   "en": "Assafs",
+   "ru": "Асаф",
+   "ka": "ასაფი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"assafs\""
+  },
+  "yaniv.u.lands": {
+   "he": "נחיתות",
+   "en": "Landings",
+   "ru": "Попадания",
+   "ka": "დაჯდომები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"lands\""
+  },
+  "yaniv.u.out": {
+   "he": "בחוץ",
+   "en": "Out",
+   "ru": "Вне игры",
+   "ka": "გარეთ",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"out\""
+  },
+  "yaniv.u.sortrank": {
+   "he": "מיון לפי מספר",
+   "en": "Sort by number",
+   "ru": "По числу",
+   "ka": "რიცხვით",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"sortRank\""
+  },
+  "yaniv.u.sortsuit": {
+   "he": "מיון לפי צורה",
+   "en": "Sort by suit",
+   "ru": "По масти",
+   "ka": "ფერით",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"sortSuit\""
+  },
+  "yaniv.u.pause": {
+   "he": "הפסקה",
+   "en": "Pause",
+   "ru": "Пауза",
+   "ka": "პაუზა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"pause\""
+  },
+  "yaniv.u.table": {
+   "he": "טבלת הסיבובים",
+   "en": "Round table",
+   "ru": "Таблица раундов",
+   "ka": "რაუნდების ცხრილი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"table\""
+  },
+  "yaniv.u.decka": {
+   "he": "הקופה",
+   "en": "The deck",
+   "ru": "Колода",
+   "ka": "დასტა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"deckA\""
+  },
+  "yaniv.u.placea": {
+   "he": "לזרוק לכאן",
+   "en": "Throw here",
+   "ru": "Бросить сюда",
+   "ka": "აქ დააგდე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"placeA\""
+  },
+  "yaniv.u.handsum": {
+   "he": "סכום היד",
+   "en": "Hand total",
+   "ru": "Сумма руки",
+   "ka": "ხელის ჯამი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "Yaniv word from the design prototype text.js, key \"handSum\""
+  },
+  "yaniv.line.kudebi.call": {
+   "he": "יניב. לא חיכיתי, לא אחכה.",
+   "en": "Yaniv. Never waited, never will.",
+   "ru": "Yaniv. Never waited, never will.",
+   "ka": "Yaniv. Never waited, never will.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.caught": {
+   "he": "שוב. מי היה מאמין.",
+   "en": "Again. Who knew.",
+   "ru": "Again. Who knew.",
+   "ka": "Again. Who knew.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.catch": {
+   "he": "גם שעון מקולקל צודק.",
+   "en": "Even a broken clock.",
+   "ru": "Even a broken clock.",
+   "ka": "Even a broken clock.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.win": {
+   "he": "אמרתי שזה עובד.",
+   "en": "Told you it works.",
+   "ru": "Told you it works.",
+   "ka": "Told you it works.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.slap": {
+   "he": "ראיתם? ראיתם.",
+   "en": "You saw that. You saw.",
+   "ru": "You saw that. You saw.",
+   "ka": "You saw that. You saw.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.out": {
+   "he": "נסגרתי בגלל רוח.",
+   "en": "Closed for wind.",
+   "ru": "Closed for wind.",
+   "ka": "Closed for wind.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.champ": {
+   "he": "מהר וטוב. בעיקר מהר.",
+   "en": "Fast and good. Mostly fast.",
+   "ru": "Fast and good. Mostly fast.",
+   "ka": "Fast and good. Mostly fast.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.kudebi.stuck": {
+   "he": "עוד רגע הייתי קורא.",
+   "en": "I was about to call.",
+   "ru": "I was about to call.",
+   "ka": "I was about to call.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.call": {
+   "he": "ספרתי פעמיים. יניב.",
+   "en": "Counted twice. Yaniv.",
+   "ru": "Counted twice. Yaniv.",
+   "ka": "Counted twice. Yaniv.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.caught": {
+   "he": "זה לא היה בתוכנית.",
+   "en": "That was not the plan.",
+   "ru": "That was not the plan.",
+   "ka": "That was not the plan.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.catch": {
+   "he": "חיכיתי לזה בסבלנות.",
+   "en": "I waited for this.",
+   "ru": "I waited for this.",
+   "ka": "I waited for this.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.win": {
+   "he": "לאט, ובלי הפתעות.",
+   "en": "Slowly, no surprises.",
+   "ru": "Slowly, no surprises.",
+   "ka": "Slowly, no surprises.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.slap": {
+   "he": "במקרה. לא לספר.",
+   "en": "By accident. Tell no one.",
+   "ru": "By accident. Tell no one.",
+   "ka": "By accident. Tell no one.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.out": {
+   "he": "יוצא מסודר.",
+   "en": "Leaving in order.",
+   "ru": "Leaving in order.",
+   "ka": "Leaving in order.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.champ": {
+   "he": "לא מיהרתי לשום מקום.",
+   "en": "I was in no hurry.",
+   "ru": "I was in no hurry.",
+   "ka": "I was in no hurry.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.soliko.stuck": {
+   "he": "היה לי קלף אחד מיותר.",
+   "en": "One card too many.",
+   "ru": "One card too many.",
+   "ka": "One card too many.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.call": {
+   "he": "עכשיו אפשר. יניב.",
+   "en": "Now it is time. Yaniv.",
+   "ru": "Now it is time. Yaniv.",
+   "ka": "Now it is time. Yaniv.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.caught": {
+   "he": "חיכיתי יותר מדי.",
+   "en": "I waited too long.",
+   "ru": "I waited too long.",
+   "ka": "I waited too long.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.catch": {
+   "he": "למטה תמיד יש מקום.",
+   "en": "There is always room below.",
+   "ru": "There is always room below.",
+   "ka": "There is always room below.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.win": {
+   "he": "היה שווה לחכות.",
+   "en": "Worth the wait.",
+   "ru": "Worth the wait.",
+   "ka": "Worth the wait.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.slap": {
+   "he": "נפל לי מלמעלה.",
+   "en": "It fell from above.",
+   "ru": "It fell from above.",
+   "ka": "It fell from above.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.out": {
+   "he": "מלמעלה רואים הכול. גם את זה.",
+   "en": "You see it all from up here. This too.",
+   "ru": "You see it all from up here. This too.",
+   "ka": "You see it all from up here. This too.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.champ": {
+   "he": "מי שמחכה, מגיע.",
+   "en": "Those who wait, arrive.",
+   "ru": "Those who wait, arrive.",
+   "ka": "Those who wait, arrive.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.sadzele.stuck": {
+   "he": "עוד סיבוב אחד והייתי שם.",
+   "en": "One more round and I was there.",
+   "ru": "One more round and I was there.",
+   "ka": "One more round and I was there.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.call": {
+   "he": "רגע, זה נחשב? יניב.",
+   "en": "Wait, does this count? Yaniv.",
+   "ru": "Wait, does this count? Yaniv.",
+   "ka": "Wait, does this count? Yaniv.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.caught": {
+   "he": "אה. ככה זה עובד.",
+   "en": "Oh. So that is how.",
+   "ru": "Oh. So that is how.",
+   "ka": "Oh. So that is how.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.catch": {
+   "he": "אני? תפסתי?",
+   "en": "Me? I caught someone?",
+   "ru": "Me? I caught someone?",
+   "ka": "Me? I caught someone?",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.win": {
+   "he": "פעם ראשונה שלי.",
+   "en": "My first time.",
+   "ru": "My first time.",
+   "ka": "My first time.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.slap": {
+   "he": "לחצתי בטעות.",
+   "en": "I pressed by mistake.",
+   "ru": "I pressed by mistake.",
+   "ka": "I pressed by mistake.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.out": {
+   "he": "היה נחמד, תודה.",
+   "en": "It was nice, thanks.",
+   "ru": "It was nice, thanks.",
+   "ka": "It was nice, thanks.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.champ": {
+   "he": "מזל של מתחילים.",
+   "en": "Beginner's luck.",
+   "ru": "Beginner's luck.",
+   "ka": "Beginner's luck.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.pirveli.stuck": {
+   "he": "שכחתי שסופרים.",
+   "en": "I forgot we count.",
+   "ru": "I forgot we count.",
+   "ka": "I forgot we count.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.call": {
+   "he": "הגעתי. בדרך הארוכה.",
+   "en": "I am here. The long way.",
+   "ru": "I am here. The long way.",
+   "ka": "I am here. The long way.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.caught": {
+   "he": "ניסיתי קיצור דרך. טעות.",
+   "en": "Tried a shortcut. Mistake.",
+   "ru": "Tried a shortcut. Mistake.",
+   "ka": "Tried a shortcut. Mistake.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.catch": {
+   "he": "בסוף כולם עוברים אצלי.",
+   "en": "Everyone passes through me.",
+   "ru": "Everyone passes through me.",
+   "ka": "Everyone passes through me.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.win": {
+   "he": "ישר ושטוח, כמו שאני אוהב.",
+   "en": "Straight and flat, as I like it.",
+   "ru": "Straight and flat, as I like it.",
+   "ka": "Straight and flat, as I like it.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.slap": {
+   "he": "זה היה בדרך.",
+   "en": "It was on the way.",
+   "ru": "It was on the way.",
+   "ka": "It was on the way.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.out": {
+   "he": "ממשיך ברגל.",
+   "en": "Walking from here.",
+   "ru": "Walking from here.",
+   "ka": "Walking from here.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.champ": {
+   "he": "לאט, אבל עם כולם.",
+   "en": "Slowly, but with everyone.",
+   "ru": "Slowly, but with everyone.",
+   "ka": "Slowly, but with everyone.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
+  "yaniv.line.shino.stuck": {
+   "he": "חיכיתי לקלף שיחבר.",
+   "en": "Waiting for the card that connects.",
+   "ru": "Waiting for the card that connects.",
+   "ka": "Waiting for the card that connects.",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "bot line; ru and ka are NOT written (English placeholder, the app shows no bubble in ru and ka)"
+  },
   "yaniv.name": {
    "he": "יניב",
    "en": "Yaniv",
    "ru": "Янив",
    "ka": "იანივი",
-   "where": "app/ios",
-   "note": "game name on the iPhone games list (plain entry)",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
    ]
   },
-  "yaniv.mode_bots": {
+  "yaniv.mode.phone": {
    "he": "מול הטלפון",
    "en": "Against the phone",
    "ru": "Против телефона",
    "ka": "ტელეფონის წინააღმდეგ",
-   "where": "app/ios",
-   "note": "mode switch, decision 100",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
    ]
   },
-  "yaniv.mode_cards": {
+  "yaniv.mode.real": {
    "he": "קלפים אמיתיים",
    "en": "Real cards",
    "ru": "Настоящие карты",
-   "ka": "ნამდვილი ბარათები",
-   "where": "app/ios",
-   "note": "mode switch: the phone only counts",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.players": {
-   "he": "כמה שחקנים",
-   "en": "Players",
-   "ru": "Сколько игроков",
-   "ka": "რამდენი მოთამაშე",
-   "where": "app/ios",
-   "note": "setup row",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.me": {
-   "he": "אני",
-   "en": "Me",
-   "ru": "Я",
-   "ka": "მე",
-   "where": "app/ios",
-   "note": "the player's own seat label",
+   "ka": "ნამდვილი კარტი",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
@@ -27189,20 +28206,7 @@
    "en": "Player {n}",
    "ru": "Игрок {n}",
    "ka": "მოთამაშე {n}",
-   "where": "app/ios",
-   "note": "empty name falls back to this",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.name_field": {
-   "he": "שם",
-   "en": "Name",
-   "ru": "Имя",
-   "ka": "სახელი",
-   "where": "app/ios",
-   "note": "text field placeholder, up to 14 characters",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
@@ -27213,48 +28217,1205 @@
    "en": "Names",
    "ru": "Имена",
    "ka": "სახელები",
-   "where": "app/ios",
-   "note": "row that opens the name sets",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
    ]
   },
-  "yaniv.set_language": {
-   "he": "שמות ישראליים",
-   "en": "Everyday names",
-   "ru": "Русские имена",
-   "ka": "ქართული სახელები",
-   "where": "app/ios",
-   "note": "set 1: the app language's set, N1",
+  "yaniv.name_field": {
+   "he": "שם",
+   "en": "Name",
+   "ru": "Имя",
+   "ka": "სახელი",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
    ]
   },
-  "yaniv.set_georgian": {
-   "he": "שמות גאורגיים",
-   "en": "Georgian names",
-   "ru": "Грузинские имена",
-   "ka": "ქართული სახელები",
-   "where": "app/ios",
-   "note": "set 2",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.set_lifts": {
+  "yaniv.set.lifts": {
    "he": "הרכבלים של גודאורי",
    "en": "Gudauri lifts",
    "ru": "Подъёмники Гудаури",
    "ka": "გუდაურის საბაგიროები",
-   "where": "app/ios",
-   "note": "set 3",
+   "where": "app/android, app/ios",
    "check": [
     "ru",
     "ka"
    ]
+  },
+  "yaniv.set.local": {
+   "he": "שמות ישראליים",
+   "en": "Everyday names",
+   "ru": "Обычные имена",
+   "ka": "ჩვეულებრივი სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.georgian": {
+   "he": "שמות גאורגיים",
+   "en": "Georgian names",
+   "ru": "Грузинские имена",
+   "ka": "ქართული სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.bible": {
+   "he": "שמות מהתנ״ך",
+   "en": "Biblical names",
+   "ru": "Библейские имена",
+   "ka": "ბიბლიური სახელები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.set.bots": {
+   "he": "בוטים בסגנון סיני",
+   "en": "Chinese-style bots",
+   "ru": "Боты в китайском стиле",
+   "ka": "ჩინური სტილის ბოტები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.names.lifts": {
+   "he": "קודבי|סוליקו|סדזלה|פירוולי|שינו",
+   "en": "Kudebi|Soliko|Sadzele|Pirveli|Shino",
+   "ru": "Кудеби|Солико|Садзеле|Пирвели|Шино",
+   "ka": "კუდები|სოლიკო|საძელე|პირველი|შინო",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.local": {
+   "he": "נועה|איתי|מאיה|עומר|תמר",
+   "en": "Sam|Maya|Leo|Nora|Ben",
+   "ru": "Саша|Маша|Дима|Катя|Миша",
+   "ka": "ნიკა|ანა|დათო|მარი|გიო",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.georgian": {
+   "he": "ניקה|תמר|גיורגי|ננה|לבן",
+   "en": "Nika|Tamar|Giorgi|Nana|Levan",
+   "ru": "Ника|Тамар|Гиорги|Нана|Леван",
+   "ka": "ნიკა|თამარი|გიორგი|ნანა|ლევანი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.bible": {
+   "he": "שרה|רבקה|שמשון|אסתר|נועם",
+   "en": "Sarah|Rebecca|Samson|Esther|Noah",
+   "ru": "Сара|Ревекка|Самсон|Эсфирь|Ной",
+   "ka": "სარა|რებეკა|სამსონი|ესთერი|ნოე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.names.bots": {
+   "he": "בו־לין|מי־האו|צ׳ן־7|לי־בוט|שיאו־9",
+   "en": "Bo-Lin|Mei-Hao|Chen-7|Li-Bot|Xiao-9",
+   "ru": "Бо-Лин|Мэй-Хао|Чен-7|Ли-Бот|Сяо-9",
+   "ka": "ბო-ლინი|მეი-ჰაო|ჩენ-7|ლი-ბოტი|სიაო-9",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ],
+   "note": "five names, separated by |; no names of the group or friends (decision 55); ru and ka unread drafts. Names a player types stay on the phone"
+  },
+  "yaniv.sb.who": {
+   "he": "מי קרא יניב",
+   "en": "Who called Yaniv",
+   "ru": "Кто сказал Янив",
+   "ka": "ვინ თქვა იანივი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.sums": {
+   "he": "סכומי הידיים",
+   "en": "Hand totals",
+   "ru": "Суммы рук",
+   "ka": "ხელების ჯამები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.save": {
+   "he": "לרשום",
+   "en": "Record",
+   "ru": "Записать",
+   "ka": "ჩაწერა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.over": {
+   "he": "לא יותר מ־{n}",
+   "en": "At most {n}",
+   "ru": "Не больше {n}",
+   "ka": "არა უმეტეს {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.sb.dealer": {
+   "he": "מחלק: {name}",
+   "en": "Deals: {name}",
+   "ru": "Сдаёт: {name}",
+   "ka": "არიგებს: {name}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.winner_is": {
+   "he": "{name} ניצח",
+   "en": "{name} won",
+   "ru": "Победил {name}",
+   "ka": "გაიმარჯვა {name}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.seat_a11y": {
+   "he": "{name}, {cards} קלפים, {total} נקודות",
+   "en": "{name}, {cards} cards, {total} points",
+   "ru": "{name}, карт: {cards}, очков: {total}",
+   "ka": "{name}, {cards} კარტი, {total} ქულა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.score_a11y": {
+   "he": "{name} {total}",
+   "en": "{name} {total}",
+   "ru": "{name} {total}",
+   "ka": "{name} {total}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.card_a11y": {
+   "he": "{rank} {suit}",
+   "en": "{rank} {suit}",
+   "ru": "{rank} {suit}",
+   "ka": "{rank} {suit}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.chosen_a11y": {
+   "he": "נבחר",
+   "en": "chosen",
+   "ru": "выбрана",
+   "ka": "არჩეულია",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.s": {
+   "he": "עלה",
+   "en": "spades",
+   "ru": "пики",
+   "ka": "ყვავი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.h": {
+   "he": "לב",
+   "en": "hearts",
+   "ru": "червы",
+   "ka": "გული",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.d": {
+   "he": "יהלום",
+   "en": "diamonds",
+   "ru": "бубны",
+   "ka": "აგური",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.c": {
+   "he": "תלתן",
+   "en": "clubs",
+   "ru": "трефы",
+   "ka": "ჯვარი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.suit.x": {
+   "he": "ג׳וקר",
+   "en": "joker",
+   "ru": "джокер",
+   "ka": "ჯოკერი",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.call_a11y": {
+   "he": "לקרוא יניב. סכום היד {n}",
+   "en": "Call Yaniv. Hand total {n}",
+   "ru": "Сказать Янив. Сумма руки {n}",
+   "ka": "თქვი იანივი. ხელის ჯამი {n}",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.deck_a11y": {
+   "he": "לקחת מהקופה",
+   "en": "Take from the deck",
+   "ru": "Взять из колоды",
+   "ka": "აიღე დასტიდან",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.throw_a11y": {
+   "he": "לזרוק את הנבחרים",
+   "en": "Throw the chosen cards",
+   "ru": "Бросить выбранные",
+   "ka": "გადააგდე არჩეულები",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.table_a11y": {
+   "he": "על השולחן",
+   "en": "On the table",
+   "ru": "На столе",
+   "ka": "მაგიდაზე",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.close": {
+   "he": "סגירה",
+   "en": "Close",
+   "ru": "Закрыть",
+   "ka": "დახურვა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "yaniv.edit_a11y": {
+   "he": "לשנות שם",
+   "en": "Change the name",
+   "ru": "Изменить имя",
+   "ka": "სახელის შეცვლა",
+   "where": "app/android, app/ios",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.name": {
+   "he": "אליאס",
+   "en": "Come on already",
+   "ru": "Come on already",
+   "ka": "Come on already",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "name of the game in the apps: אליאס (Pini, 8.12.2026, with the legal risk stated, architect condition 9); Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.tag": {
+   "he": "מסבירים מילים בקבוצות",
+   "en": "Explain words in teams",
+   "ru": "Explain words in teams",
+   "ka": "Explain words in teams",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "status line under the name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.mode_pass": {
+   "he": "מעבירים את הטלפון",
+   "en": "Pass the phone",
+   "ru": "Pass the phone",
+   "ka": "Pass the phone",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "switch; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.mode_forehead": {
+   "he": "על המצח",
+   "en": "On the forehead",
+   "ru": "On the forehead",
+   "ka": "On the forehead",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "switch; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.teams": {
+   "he": "קבוצות",
+   "en": "Teams",
+   "ru": "Teams",
+   "ka": "Teams",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_0": {
+   "he": "קבוצה אדומה",
+   "en": "Red team",
+   "ru": "Red team",
+   "ka": "Red team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_1": {
+   "he": "קבוצה כחולה",
+   "en": "Blue team",
+   "ru": "Blue team",
+   "ka": "Blue team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_2": {
+   "he": "קבוצה ירוקה",
+   "en": "Green team",
+   "ru": "Green team",
+   "ka": "Green team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.team_3": {
+   "he": "קבוצה כתומה",
+   "en": "Orange team",
+   "ru": "Orange team",
+   "ka": "Orange team",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "team name; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.target": {
+   "he": "מילים לניצחון",
+   "en": "Words to win",
+   "ru": "Words to win",
+   "ka": "Words to win",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.seconds": {
+   "he": "שניות בסיבוב",
+   "en": "Seconds a round",
+   "ru": "Seconds a round",
+   "ka": "Seconds a round",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule": {
+   "he": "דילוג",
+   "en": "Skipping",
+   "ru": "Skipping",
+   "ka": "Skipping",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule_minus": {
+   "he": "מוריד נקודה",
+   "en": "Costs a point",
+   "ru": "Costs a point",
+   "ka": "Costs a point",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule_free": {
+   "he": "בחינם",
+   "en": "Free",
+   "ru": "Free",
+   "ka": "Free",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.rule_three": {
+   "he": "שלושה בחינם",
+   "en": "Three free",
+   "ru": "Three free",
+   "ka": "Three free",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "skip rule chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.packs": {
+   "he": "חבילות מילים",
+   "en": "Word packs",
+   "ru": "Word packs",
+   "ka": "Word packs",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "setup row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.start": {
+   "he": "מתחילים",
+   "en": "Start",
+   "ru": "Start",
+   "ka": "Start",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.continue": {
+   "he": "להמשיך משחק",
+   "en": "Continue game",
+   "ru": "Continue game",
+   "ka": "Continue game",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.new_game": {
+   "he": "משחק חדש",
+   "en": "New game",
+   "ru": "New game",
+   "ka": "New game",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.turn": {
+   "he": "תור: {team}",
+   "en": "Turn: {team}",
+   "ru": "Turn: {team}",
+   "ka": "Turn: {team}",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.go": {
+   "he": "מתחילים סיבוב",
+   "en": "Start the round",
+   "ru": "Start the round",
+   "ka": "Start the round",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.flip": {
+   "he": "הפוך",
+   "en": "Flip",
+   "ru": "Flip",
+   "ka": "Flip",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button, forehead mode; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.ready_mime": {
+   "he": "פנטומימה: בלי מילים, כל מילה שווה כפול",
+   "en": "Mime: no words, every word counts double",
+   "ru": "Mime: no words, every word counts double",
+   "ka": "Mime: no words, every word counts double",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen banner; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.ready_open": {
+   "he": "מילה לכולם: מילה אחת, כל הקבוצות מנחשות",
+   "en": "Word for all: one word, every team guesses",
+   "ru": "Word for all: one word, every team guesses",
+   "ka": "Word for all: one word, every team guesses",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen banner; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.ready_tie": {
+   "he": "שוברים שוויון: מילה אחת",
+   "en": "Tie break: one word",
+   "ru": "Tie break: one word",
+   "ka": "Tie break: one word",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "ready screen banner; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.correct": {
+   "he": "נכון",
+   "en": "Correct",
+   "ru": "Correct",
+   "ka": "Correct",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.skip": {
+   "he": "דילוג",
+   "en": "Skip",
+   "ru": "Skip",
+   "ka": "Skip",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.pause": {
+   "he": "הפסקה",
+   "en": "Pause",
+   "ru": "Pause",
+   "ka": "Pause",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.resume": {
+   "he": "להמשיך",
+   "en": "Resume",
+   "ru": "Resume",
+   "ka": "Resume",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.quit": {
+   "he": "לצאת מהמשחק",
+   "en": "Leave the game",
+   "ru": "Leave the game",
+   "ka": "Leave the game",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.level_phone": {
+   "he": "ישרו את הטלפון",
+   "en": "Hold the phone level",
+   "ru": "Hold the phone level",
+   "ka": "Hold the phone level",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "forehead state; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.review_title": {
+   "he": "סיכום הסיבוב",
+   "en": "Round summary",
+   "ru": "Round summary",
+   "ka": "Round summary",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "review title; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.review_last": {
+   "he": "המילה האחרונה: מי תפס?",
+   "en": "Last word: who got it?",
+   "ru": "Last word: who got it?",
+   "ka": "Last word: who got it?",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "review row; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.review_total": {
+   "he": "סה״כ: {n}",
+   "en": "Total: {n}",
+   "ru": "Total: {n}",
+   "ka": "Total: {n}",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "review total; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.nobody": {
+   "he": "אף אחד",
+   "en": "Nobody",
+   "ru": "Nobody",
+   "ka": "Nobody",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "chip; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.confirm": {
+   "he": "לאשר",
+   "en": "Confirm",
+   "ru": "Confirm",
+   "ka": "Confirm",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.pick_open": {
+   "he": "מי ניחשה?",
+   "en": "Who guessed it?",
+   "ru": "Who guessed it?",
+   "ka": "Who guessed it?",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "open round; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.end_won": {
+   "he": "{team} ניצחה",
+   "en": "{team} won",
+   "ru": "{team} won",
+   "ka": "{team} won",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "end screen; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.back": {
+   "he": "חזרה למשחקים",
+   "en": "Back to games",
+   "ru": "Back to games",
+   "ka": "Back to games",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "button; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "game.explain.cd_wheel": {
+   "he": "{team}: {n} נקודות",
+   "en": "{team}: {n} points",
+   "ru": "{team}: {n} points",
+   "ka": "{team}: {n} points",
+   "where": "app/android/app/src/main/java/io/github/pini236/skiapp/game/explain/ExplainScreen.kt",
+   "note": "accessibility description of a team card; Hebrew-only game (unreachable in other languages): ru and ka are the English text as a placeholder",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "explain.name": {
+   "he": "אליאס",
+   "en": "אליאס",
+   "ru": "אליאס",
+   "ka": "אליאס",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.mode_pass": {
+   "he": "מעבירים את הטלפון",
+   "en": "מעבירים את הטלפון",
+   "ru": "מעבירים את הטלפון",
+   "ka": "מעבירים את הטלפון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.mode_forehead": {
+   "he": "על המצח",
+   "en": "על המצח",
+   "ru": "על המצח",
+   "ka": "על המצח",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.teams": {
+   "he": "קבוצות",
+   "en": "קבוצות",
+   "ru": "קבוצות",
+   "ka": "קבוצות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.teams_min": {
+   "he": "צריך לפחות שתי קבוצות",
+   "en": "צריך לפחות שתי קבוצות",
+   "ru": "צריך לפחות שתי קבוצות",
+   "ka": "צריך לפחות שתי קבוצות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_orange": {
+   "he": "הכתומים",
+   "en": "הכתומים",
+   "ru": "הכתומים",
+   "ka": "הכתומים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_blue": {
+   "he": "הכחולים",
+   "en": "הכחולים",
+   "ru": "הכחולים",
+   "ka": "הכחולים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_green": {
+   "he": "הירוקים",
+   "en": "הירוקים",
+   "ru": "הירוקים",
+   "ka": "הירוקים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.team_violet": {
+   "he": "הסגולים",
+   "en": "הסגולים",
+   "ru": "הסגולים",
+   "ka": "הסגולים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.target": {
+   "he": "יעד",
+   "en": "יעד",
+   "ru": "יעד",
+   "ka": "יעד",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.target_n": {
+   "he": "{n} נקודות",
+   "en": "{n} נקודות",
+   "ru": "{n} נקודות",
+   "ka": "{n} נקודות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.skip_rule": {
+   "he": "דילוג",
+   "en": "דילוג",
+   "ru": "דילוג",
+   "ka": "דילוג",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.rule_minus": {
+   "he": "עולה נקודה",
+   "en": "עולה נקודה",
+   "ru": "עולה נקודה",
+   "ka": "עולה נקודה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.rule_free": {
+   "he": "בחינם",
+   "en": "בחינם",
+   "ru": "בחינם",
+   "ka": "בחינם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.rule_three": {
+   "he": "שלושה בחינם",
+   "en": "שלושה בחינם",
+   "ru": "שלושה בחינם",
+   "ka": "שלושה בחינם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.time": {
+   "he": "זמן לסיבוב",
+   "en": "זמן לסיבוב",
+   "ru": "זמן לסיבוב",
+   "ka": "זמן לסיבוב",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.seconds_n": {
+   "he": "{n} שניות",
+   "en": "{n} שניות",
+   "ru": "{n} שניות",
+   "ka": "{n} שניות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.packs": {
+   "he": "חבילות מילים",
+   "en": "חבילות מילים",
+   "ru": "חבילות מילים",
+   "ka": "חבילות מילים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.packs_min": {
+   "he": "צריך לפחות חבילה אחת",
+   "en": "צריך לפחות חבילה אחת",
+   "ru": "צריך לפחות חבילה אחת",
+   "ka": "צריך לפחות חבילה אחת",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.start": {
+   "he": "מתחילים",
+   "en": "מתחילים",
+   "ru": "מתחילים",
+   "ka": "מתחילים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.hand_to": {
+   "he": "הטלפון עובר ל{team}",
+   "en": "הטלפון עובר ל{team}",
+   "ru": "הטלפון עובר ל{team}",
+   "ka": "הטלפון עובר ל{team}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.ready": {
+   "he": "מוכנים",
+   "en": "מוכנים",
+   "ru": "מוכנים",
+   "ka": "מוכנים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.forehead_hold": {
+   "he": "מצמידים למצח, המסך החוצה",
+   "en": "מצמידים למצח, המסך החוצה",
+   "ru": "מצמידים למצח, המסך החוצה",
+   "ka": "מצמידים למצח, המסך החוצה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.forehead_wait": {
+   "he": "מיישרים את הטלפון",
+   "en": "מיישרים את הטלפון",
+   "ru": "מיישרים את הטלפון",
+   "ka": "מיישרים את הטלפון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.flip": {
+   "he": "הפוך",
+   "en": "הפוך",
+   "ru": "הפוך",
+   "ka": "הפוך",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.correct": {
+   "he": "נכון",
+   "en": "נכון",
+   "ru": "נכון",
+   "ka": "נכון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.skip": {
+   "he": "דלג",
+   "en": "דלג",
+   "ru": "דלג",
+   "ka": "דלג",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.pause": {
+   "he": "הפסקה",
+   "en": "הפסקה",
+   "ru": "הפסקה",
+   "ka": "הפסקה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.resume": {
+   "he": "ממשיכים",
+   "en": "ממשיכים",
+   "ru": "ממשיכים",
+   "ka": "ממשיכים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.quit": {
+   "he": "יוצאים",
+   "en": "יוצאים",
+   "ru": "יוצאים",
+   "ka": "יוצאים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.kind_mime": {
+   "he": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "en": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "ru": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "ka": "פנטומימה, בלי מילים. כל מילה שווה כפול",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.kind_open": {
+   "he": "מילה לכולם",
+   "en": "מילה לכולם",
+   "ru": "מילה לכולם",
+   "ka": "מילה לכולם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.kind_tie": {
+   "he": "מילה מכריעה",
+   "en": "מילה מכריעה",
+   "ru": "מילה מכריעה",
+   "ka": "מילה מכריעה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.who": {
+   "he": "מי ניחש?",
+   "en": "מי ניחש?",
+   "ru": "מי ניחש?",
+   "ka": "מי ניחש?",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.nobody": {
+   "he": "אף אחד",
+   "en": "אף אחד",
+   "ru": "אף אחד",
+   "ka": "אף אחד",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review": {
+   "he": "בודקים את הסיבוב",
+   "en": "בודקים את הסיבוב",
+   "ru": "בודקים את הסיבוב",
+   "ka": "בודקים את הסיבוב",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_total": {
+   "he": "סך הכול {n}",
+   "en": "סך הכול {n}",
+   "ru": "סך הכול {n}",
+   "ka": "סך הכול {n}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_ok": {
+   "he": "נכון",
+   "en": "נכון",
+   "ru": "נכון",
+   "ka": "נכון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_skip": {
+   "he": "דילוג",
+   "en": "דילוג",
+   "ru": "דילוג",
+   "ka": "דילוג",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.review_last": {
+   "he": "אחרונה",
+   "en": "אחרונה",
+   "ru": "אחרונה",
+   "ka": "אחרונה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.confirm": {
+   "he": "אישור",
+   "en": "אישור",
+   "ru": "אישור",
+   "ka": "אישור",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.station_open": {
+   "he": "תחנה: מילה לכולם",
+   "en": "תחנה: מילה לכולם",
+   "ru": "תחנה: מילה לכולם",
+   "ka": "תחנה: מילה לכולם",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.station_mime": {
+   "he": "תחנה: הסיבוב הבא פנטומימה",
+   "en": "תחנה: הסיבוב הבא פנטומימה",
+   "ru": "תחנה: הסיבוב הבא פנטומימה",
+   "ka": "תחנה: הסיבוב הבא פנטומימה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.wins": {
+   "he": "{team} ניצחו",
+   "en": "{team} ניצחו",
+   "ru": "{team} ניצחו",
+   "ka": "{team} ניצחו",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.tie": {
+   "he": "תיקו, מילה מכריעה",
+   "en": "תיקו, מילה מכריעה",
+   "ru": "תיקו, מילה מכריעה",
+   "ka": "תיקו, מילה מכריעה",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.again": {
+   "he": "משחק חדש",
+   "en": "משחק חדש",
+   "ru": "משחק חדש",
+   "ka": "משחק חדש",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.to_games": {
+   "he": "לרשימת המשחקים",
+   "en": "לרשימת המשחקים",
+   "ru": "לרשימת המשחקים",
+   "ka": "לרשימת המשחקים",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.wheel_a11y": {
+   "he": "{team}: {n} נקודות",
+   "en": "{team}: {n} נקודות",
+   "ru": "{team}: {n} נקודות",
+   "ka": "{team}: {n} נקודות",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.card_a11y": {
+   "he": "{team}, {n} מתוך {total}",
+   "en": "{team}, {n} מתוך {total}",
+   "ru": "{team}, {n} מתוך {total}",
+   "ka": "{team}, {n} מתוך {total}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.round_n": {
+   "he": "סיבוב {n}",
+   "en": "סיבוב {n}",
+   "ru": "סיבוב {n}",
+   "ka": "סיבוב {n}",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
+  },
+  "explain.words_ok": {
+   "he": "{n} נכון",
+   "en": "{n} נכון",
+   "ru": "{n} נכון",
+   "ka": "{n} נכון",
+   "where": "app/ios Games/Explain; Hebrew only: the game is not offered in en, ru, ka (the three copy the Hebrew so the check passes)"
   },
   "yaniv.set_ski": {
    "he": "כינויים של סקי",
@@ -27263,30 +29424,6 @@
    "ka": "სათხილამურო მეტსახელები",
    "where": "app/ios",
    "note": "set 4",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.set_biblical": {
-   "he": "שמות תנ״כיים",
-   "en": "Biblical names",
-   "ru": "Библейские имена",
-   "ka": "ბიბლიური სახელები",
-   "where": "app/ios",
-   "note": "set 5, decision 104",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.set_chinese": {
-   "he": "בוטים בסגנון סיני",
-   "en": "Bots with Chinese-style names",
-   "ru": "Боты с китайскими именами",
-   "ka": "ჩინური სტილის ბოტები",
-   "where": "app/ios",
-   "note": "set 6, decision 104: fictional names, rule-based bots",
    "check": [
     "ru",
     "ka"
@@ -27311,30 +29448,6 @@
    "ka": "{n} ბარათი",
    "where": "app/ios",
    "note": "hand size chip",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.start": {
-   "he": "לחלק",
-   "en": "Deal",
-   "ru": "Раздать",
-   "ka": "დარიგება",
-   "where": "app/ios",
-   "note": "start the game",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.call": {
-   "he": "יניב",
-   "en": "Yaniv",
-   "ru": "Янив",
-   "ka": "იანივი",
-   "where": "app/ios",
-   "note": "the call button",
    "check": [
     "ru",
     "ka"
@@ -27436,18 +29549,6 @@
     "ka"
    ]
   },
-  "yaniv.assaf": {
-   "he": "אסף!",
-   "en": "Assaf!",
-   "ru": "Ассаф!",
-   "ka": "ასაფი!",
-   "where": "app/ios",
-   "note": "the stamp when a caller is caught",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "yaniv.clean": {
    "he": "יניב נקי",
    "en": "Clean Yaniv",
@@ -27496,30 +29597,6 @@
     "ka"
    ]
   },
-  "yaniv.next_round": {
-   "he": "סיבוב הבא",
-   "en": "Next round",
-   "ru": "Следующий раунд",
-   "ka": "შემდეგი რაუნდი",
-   "where": "app/ios",
-   "note": "button",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.out": {
-   "he": "בחוץ",
-   "en": "Out",
-   "ru": "Выбыл",
-   "ka": "გავარდა",
-   "where": "app/ios",
-   "note": "a seat past the limit",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "yaniv.exact": {
    "he": "נחיתה מדויקת, חוזרים ל-{n}",
    "en": "Exact landing, back to {n}",
@@ -27544,18 +29621,6 @@
     "ka"
    ]
   },
-  "yaniv.you_won": {
-   "he": "ניצחת",
-   "en": "You won",
-   "ru": "Ты победил",
-   "ka": "შენ გაიმარჯვე",
-   "where": "app/ios",
-   "note": "end line against the phone",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "yaniv.you_out": {
    "he": "יצאת מהמשחק",
    "en": "You are out",
@@ -27563,30 +29628,6 @@
    "ka": "შენ გავარდი",
    "where": "app/ios",
    "note": "end line against the phone",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.again": {
-   "he": "עוד משחק",
-   "en": "Play again",
-   "ru": "Ещё раз",
-   "ka": "კიდევ ერთხელ",
-   "where": "app/ios",
-   "note": "end button",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.leave": {
-   "he": "לצאת",
-   "en": "Leave",
-   "ru": "Выйти",
-   "ka": "გასვლა",
-   "where": "app/ios",
-   "note": "leave the game",
    "check": [
     "ru",
     "ka"
@@ -27604,7 +29645,7 @@
     "ka"
    ]
   },
-  "yaniv.score_a11y": {
+  "yaniv.score_win": {
    "he": "{name}: {n}",
    "en": "{name}: {n}",
    "ru": "{name}: {n}",
@@ -27664,18 +29705,6 @@
     "ka"
    ]
   },
-  "yaniv.who_called": {
-   "he": "מי קרא יניב",
-   "en": "Who called Yaniv",
-   "ru": "Кто сказал Янив",
-   "ka": "ვინ თქვა იანივი",
-   "where": "app/ios",
-   "note": "real-cards scoreboard",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "yaniv.sum_of": {
    "he": "סכום הקלפים של {name}",
    "en": "{name}'s cards total",
@@ -27707,30 +29736,6 @@
    "ka": "{n} ქულა",
    "where": "app/ios",
    "note": "round change under a window",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.rules": {
-   "he": "כללים",
-   "en": "Rules",
-   "ru": "Правила",
-   "ka": "წესები",
-   "where": "app/ios",
-   "note": "setup row",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "yaniv.close": {
-   "he": "סגירה",
-   "en": "Close",
-   "ru": "Закрыть",
-   "ka": "დახურვა",
-   "where": "app/ios",
-   "note": "close a sheet",
    "check": [
     "ru",
     "ka"

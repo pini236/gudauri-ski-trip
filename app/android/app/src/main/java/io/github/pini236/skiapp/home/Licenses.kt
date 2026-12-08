@@ -56,6 +56,8 @@ internal val OPEN_LICENSES = listOfNotNull(
     OpenLicense("plex", "IBM Plex Sans", OFL, "OFL-IBMPlexSans.txt"),
     OpenLicense("oswald", "Oswald", OFL, "OFL-Oswald.txt"),
     OpenLicense("noto-georgian", "Noto Sans Georgian", OFL, "OFL-NotoSansGeorgian.txt"),
+    OpenLicense("rubik", "Rubik (Yaniv)", OFL, "OFL-Rubik.txt"),
+    OpenLicense("suez-one", "Suez One (Yaniv)", OFL, "OFL-SuezOne.txt"),
     OpenLicense("androidx", "Jetpack Compose, AndroidX", APACHE, "Apache-2.0.txt"),
     OpenLicense("kotlin", "Kotlin, kotlinx", APACHE, "Apache-2.0.txt"),
     OpenLicense("okhttp", "OkHttp", APACHE, "Apache-2.0.txt"),
