@@ -6,12 +6,38 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.absoluteOffset
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.Text
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
+import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.derivedStateOf
@@ -114,19 +140,24 @@ internal class CardStage {
     }
 }
 
-/** How one card is dressed now: the amber edge of a chosen or takeable card, the cream ring of one that can join, the long shadow. */
-internal class Dress(val glow: Boolean = false, val ring: Boolean = false, val lifted: Boolean = false, val hot: Boolean = false, val chosen: Boolean = false)
+/** How one card is dressed now: the amber edge of a chosen or takeable card, the cream ring of one that can join, the long shadow;
+ *  [dim]: a card of the group on offer that may not be taken (the middle of a run). */
+internal class Dress(val glow: Boolean = false, val ring: Boolean = false, val lifted: Boolean = false, val hot: Boolean = false, val chosen: Boolean = false, val dim: Boolean = false)
 
-/** The layer that draws every card, above the table and under the sheets. Taps reach only the cards that are [Dress.hot]. */
+/**
+ * The layer that draws every card, above the table and under the sheets. Taps reach only the cards that are [Dress.hot]. The places
+ * are absolute stage pixels, so the layer is laid out left to right in every language (G-17: in Hebrew the offsets were mirrored, which
+ * put the deck's cards on the throw place and the pile's cards over the deck count). [marks] draws over the cards in the same pixels.
+ */
 @Composable
 internal fun CardLayer(stage: CardStage, codes: List<String>, family: FontFamily, dress: (String) -> Dress, label: (String) -> String, chosenLabel: String,
-                       onTap: (String) -> Unit, onLong: (String) -> Unit) {
+                       onTap: (String) -> Unit, onLong: (String) -> Unit, marks: @Composable BoxScope.() -> Unit = {}) {
     val tap by rememberUpdatedState(onTap)
     val long by rememberUpdatedState(onLong)
     val d = LocalDensity.current
-    val w = 68.dp
-    val wPx = with(d) { w.toPx() }; val hPx = wPx * 1.47f
-    Box(Modifier.fillMaxSize()) {
+    val w = TableGeo.CARD_W.dp
+    val wPx = with(d) { w.toPx() }; val hPx = wPx * TableGeo.RATIO
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Box(Modifier.fillMaxSize()) {
         for (code in codes) key(code) {
             val c = stage.anim(code)
             if (c.shown.value) {
@@ -134,7 +165,7 @@ internal fun CardLayer(stage: CardStage, codes: List<String>, family: FontFamily
                 val name = label(code)
                 val faceUp = c.faceUp.value
                 Box(Modifier.zIndex(c.z)
-                    .offset { IntOffset((c.x.value - wPx / 2f).toInt(), (c.y.value - hPx / 2f).toInt()) }
+                    .absoluteOffset { IntOffset((c.x.value - wPx / 2f).roundToInt(), (c.y.value - hPx / 2f).roundToInt()) }
                     .graphicsLayer {
                         val f = c.flip.value
                         rotationZ = c.r.value; scaleX = c.s.value; scaleY = c.s.value; alpha = c.a.value
@@ -148,10 +179,12 @@ internal fun CardLayer(stage: CardStage, codes: List<String>, family: FontFamily
                 ) {
                     if (faceUp) CardFace(code, w, family, lifted = dr.lifted, glow = dr.glow, ring = dr.ring)
                     else CardBack(w, if (dr.glow) Modifier.border(3.dp, Y.amber, RoundedCornerShape(8.dp)) else Modifier)
+                    if (dr.dim && faceUp) Box(Modifier.matchParentSize().clip(RoundedCornerShape(w * TableGeo.RADIUS)).background(Y.night.copy(alpha = .4f)))
                 }
             }
         }
-    }
+        marks()
+    } }
 }
 
 internal val ALL_CARDS: List<String> = Yaniv.fullDeck()
@@ -173,7 +206,7 @@ internal fun tableSpots(
     val midR = anchors["mid"] ?: return null
     for (i in 1 until n) if (anchors["seat$i"] == null && !outs[i]) return null
     val deck = deckR.center - root; val pile = pileR.center - root
-    val vk = (midR.height / (210f * px)).coerceIn(.62f, 1f)           // a short phone: the two throws stand closer
+    val vk = TableGeo.squeeze(midR.height / px)                          // a short phone: the two throws stand closer
     val spots = HashMap<String, Spot>(64)
     // the opponents: small backs fanned under each name (a seat that is out holds nothing on the table)
     for (i in 1 until n) {
@@ -183,28 +216,28 @@ internal fun tableSpots(
         h.forEachIndexed { j, c -> val t = j - (m - 1) / 2f; spots[c] = Spot(a.x + t * 9f * px, a.y + t * t * 1.2f * px, t * 5f, .34f, false, 20f + j) }
     }
     // the deck: the top three show, the top one highest
-    g.deck.forEachIndexed { i, c -> spots[c] = Spot(deck.x, deck.y - maxOf(0, 3 - i) * .9f * px, 0f, .82f, false, 60f - minOf(i, 55), if (i < 3) 1f else 0f) }
+    g.deck.forEachIndexed { i, c -> spots[c] = Spot(deck.x, deck.y - maxOf(0, 3 - i) * .9f * px, 0f, TableGeo.DECK_S, false, 60f - minOf(i, 55), if (i < 3) 1f else 0f) }
     // the buried throws: scattered under the pile, dim; only the last six show
     val nb = g.buried.size
     g.buried.forEachIndexed { i, c -> spots[c] = Spot(pile.x + scatter(c, 1) * 34f * px, pile.y + scatter(c, 2) * 16f * px, scatter(c, 3) * 50f, .8f, true, 61f + i, if (i >= nb - 6) .5f else 0f) }
-    // the previous throw slides up and shrinks when the new one lands; what may be taken rises 5
+    // the throws: a spread in play order, every corner index in sight (G-18); the previous throw slides up and shrinks when the new one
+    // lands, and what may be taken rises 5
     val prev = g.prev?.cards ?: emptyList(); val cur = g.cur?.cards ?: emptyList()
     fun fan(cards: List<String>, cy: Float, s: Float, z: Float, land: Boolean) {
-        val m = cards.size; val step = (if (m > 4) 19f else 25f) * px
-        cards.forEachIndexed { i, c -> val t = i - (m - 1) / 2f; val can = c in takeable
-            spots[c] = Spot(pile.x + t * step, cy - (if (can) 5f * px else 0f), t * 4f, s, true, z + i, 1f, land) }
+        fanSpots(cards.size, pile.x, cy, s, px).forEachIndexed { i, sp -> val c = cards[i]
+            spots[c] = sp.copy(y = sp.y - (if (c in takeable) 5f * px else 0f), z = z + i, land = land) }
     }
-    if (prev.isNotEmpty()) { if (cur.isNotEmpty()) fan(prev, pile.y - 56f * px * vk, .78f, 130f, false) else fan(prev, pile.y, .82f, 130f, false) }
-    if (cur.isNotEmpty()) fan(cur, pile.y + (if (prev.isNotEmpty()) 28f * px * vk else 0f), .86f, 140f, true)
+    if (prev.isNotEmpty()) { if (cur.isNotEmpty()) fan(prev, pile.y - TableGeo.PREV_UP * px * vk, TableGeo.PREV_UNDER_S, 130f, false) else fan(prev, pile.y, TableGeo.PREV_S, 130f, false) }
+    if (cur.isNotEmpty()) fan(cur, landingY(pile, prev.isNotEmpty(), vk, px), TableGeo.CUR_S, 140f, true)
     // my hand: a row at the bottom; a chosen card up 24 and a touch larger, one that can join up 9; off my turn it sinks 8 and dims
     if (!outs[0]) {
         val m = hand.size
         val avail = handR.width - 24f * px
         var sc = if (m <= 5) 1f else if (m == 6) .86f else .74f
         val gap = (if (m <= 5) 6f else 5f) * px
-        var cw = 68f * px * sc
+        var cw = TableGeo.CARD_W * px * sc
         val full = m * cw + (m - 1).coerceAtLeast(0) * gap
-        if (full > avail && full > 0f) { sc *= avail / full; cw = 68f * px * sc }
+        if (full > avail && full > 0f) { sc *= avail / full; cw = TableGeo.CARD_W * px * sc }
         val row = m * cw + (m - 1).coerceAtLeast(0) * gap
         val cx = handR.center.x - root.x
         val x0 = cx - row / 2f + cw / 2f
@@ -232,6 +265,82 @@ internal fun tableSpots(
         hand.forEachIndexed { j, c -> cues[c]?.let { cues[c] = Cue(it.delay, after + j * 55, 250) } }
         prev.forEach { c -> cues[c] = Cue(delay = after, ms = 260) }
     }
-    val deckSpot = Spot(deck.x, deck.y, 0f, .82f, false, 1f)
+    val deckSpot = Spot(deck.x, deck.y, 0f, TableGeo.DECK_S, false, 1f)
     return Triple(spots, cues, deckSpot)
+}
+
+/** An [m]-card spread centred at [cx], [cy] at scale [s]: in play order left to right, each card a [TableGeo.step] right of the last,
+ *  turned [TableGeo.TILT] a card (the two ends never more than twice that, so a long run stays clear of the deck). */
+internal fun fanSpots(m: Int, cx: Float, cy: Float, s: Float, px: Float): List<Spot> {
+    val step = TableGeo.step(m, s) * px
+    val tilt = TableGeo.TILT * minOf(1f, 4f / maxOf(1, m - 1))
+    return List(m) { i -> val t = i - (m - 1) / 2f; Spot(cx + t * step, cy, t * tilt, s, true) }
+}
+
+/** The height at which a new throw lands: the pile's centre, or below the throw already lying there. */
+internal fun landingY(pile: Offset, onPrev: Boolean, vk: Float, px: Float): Float = pile.y + if (onPrev) TableGeo.CUR_DOWN * px * vk else 0f
+
+/** The box around the turned cards of [spots] (68 dp cards at their scales), in stage pixels. */
+internal fun spotsBounds(spots: List<Spot>, px: Float): Rect {
+    var l = Float.MAX_VALUE; var t = Float.MAX_VALUE; var r = -Float.MAX_VALUE; var b = -Float.MAX_VALUE
+    for (sp in spots) {
+        val hw = TableGeo.CARD_W * sp.s * px / 2f; val hh = hw * TableGeo.RATIO
+        val a = Math.toRadians(sp.r.toDouble()); val cs = kotlin.math.cos(a).toFloat(); val sn = kotlin.math.sin(a).toFloat()
+        for ((dx, dy) in listOf(-hw to -hh, hw to -hh, hw to hh, -hw to hh)) {
+            val x = sp.x + dx * cs - dy * sn; val y = sp.y + dx * sn + dy * cs
+            l = minOf(l, x); t = minOf(t, y); r = maxOf(r, x); b = maxOf(b, y)
+        }
+    }
+    return Rect(l, t, r, b)
+}
+
+/**
+ * The throw frame (G-17): the dashed outline of where the [m] lifted cards will land, centred on the pile at the landing height,
+ * the size of their spread plus [TableGeo.FRAME_PAD]; in stage pixels, from the same anchors as [tableSpots]. Null when nothing is lifted.
+ */
+internal fun throwFrame(g: YGame, m: Int, anchors: Map<String, Rect>, root: Offset, px: Float): Rect? {
+    if (m <= 0) return null
+    val pileR = anchors["pile"] ?: return null
+    val midR = anchors["mid"] ?: return null
+    val pile = pileR.center - root
+    val y = landingY(pile, !g.prev?.cards.isNullOrEmpty(), TableGeo.squeeze(midR.height / px), px)
+    val pad = TableGeo.FRAME_PAD * px
+    return spotsBounds(fanSpots(m, pile.x, y, TableGeo.CUR_S, px), px).inflate(pad)
+}
+
+/**
+ * What the card layer draws over the cards (G-17): the throw frame, one dashed card-cornered outline around where the lifted group
+ * will land, breathing gently while it may be thrown; and the deck's count, a small cream badge on a dark chip on the deck's top
+ * corner. [deck] and [frame] are in stage pixels.
+ */
+@Composable
+internal fun BoxScope.TableMarks(deck: Rect?, count: Int, showCount: Boolean, frame: Rect?, calm: Boolean, family: FontFamily) {
+    val d = LocalDensity.current
+    val held = remember { arrayOfNulls<Rect>(1) }                // the last frame stays while it fades out
+    if (frame != null) held[0] = frame
+    val on by animateFloatAsState(if (frame != null) 1f else 0f, tween(if (calm) 1 else 180), label = "frame")
+    val f = held[0]
+    if (f != null && on > .01f) {
+        val breath = rememberInfiniteTransition(label = "place")
+        val pulse by breath.animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "pulse")
+        Canvas(Modifier.zIndex(150f).absoluteOffset { IntOffset(f.left.roundToInt(), f.top.roundToInt()) }
+            .size(with(d) { f.width.toDp() }, with(d) { f.height.toDp() }).clearAndSetSemantics { }) {
+            val k = if (calm) .5f else pulse
+            val rad = CornerRadius((TableGeo.CARD_W * TableGeo.CUR_S * TableGeo.RADIUS + TableGeo.FRAME_PAD).dp.toPx())
+            drawRoundRect(Y.cream.copy(alpha = (.05f + .07f * k) * on), cornerRadius = rad)
+            val sw = 2.dp.toPx()
+            drawRoundRect(Y.cream.copy(alpha = .9f * on), topLeft = Offset(sw / 2f, sw / 2f), size = Size(size.width - sw, size.height - sw), cornerRadius = rad,
+                style = Stroke(sw, pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))))
+        }
+    }
+    if (deck != null) {
+        val a by animateFloatAsState(if (showCount && count > 0) 1f else 0f, tween(if (calm) 1 else 200), label = "count")
+        if (a > .01f) Box(Modifier.zIndex(61f)
+            .absoluteOffset { IntOffset((deck.left - 6.dp.toPx()).roundToInt(), (deck.top - 8.dp.toPx()).roundToInt()) }
+            .graphicsLayer { alpha = a }.height(22.dp).widthIn(min = 22.dp).clip(RoundedCornerShape(11.dp)).background(Y.ink.copy(alpha = .88f))
+            .border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(11.dp)).padding(horizontal = 5.dp).clearAndSetSemantics { },
+            contentAlignment = Alignment.Center) {
+            Text("$count", fontFamily = family, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Y.cream, maxLines = 1)
+        }
+    }
 }

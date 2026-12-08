@@ -127,3 +127,51 @@ internal object CardGeometry {
         return Margins(left, top, inner)
     }
 }
+
+/**
+ * The table centre's one geometry (G-17 and G-18, Pini 8.12.2026: the dashed throw frame and the deck count were not tied to the
+ * piles, and a thrown group hid its own cards). The anchors in YanivTable are sized from these numbers and the card layer
+ * ([tableSpots], [throwFrame]) places the cards from the same numbers, in dp. Held by TableGeoTest.
+ */
+internal object TableGeo {
+    /** A hand card (scale 1): width, height ratio and corner radius (a share of the width, as Cards.kt draws it). */
+    const val CARD_W = 68f
+    const val RATIO = 1.47f
+    const val RADIUS = .11f
+
+    /** The deck's place is exactly one deck card. */
+    const val DECK_S = .82f
+    const val DECK_W = CARD_W * DECK_S
+    const val DECK_H = DECK_W * RATIO
+
+    /** The throw place (the prototype's #place, 150 x 104 centred on the pile) and the room between it and the deck. */
+    const val PILE_W = 150f
+    const val PILE_H = 104f
+    const val GAP = 26f
+
+    /** The pile: the last throw alone lies at the centre; when a new one lands, the previous slides up and the new one lies below. */
+    const val PREV_S = .82f
+    const val PREV_UNDER_S = .78f
+    const val CUR_S = .86f
+    const val PREV_UP = 56f
+    const val CUR_DOWN = 28f
+
+    /** A spread: the prototype's 25 dp step for up to four cards, never under [SPREAD]; four degrees of turn per card. */
+    const val WIDE_STEP = 25f
+    const val TILT = 4f
+
+    /** Room between a landing group's cards and the dashed frame around them. */
+    const val FRAME_PAD = 5f
+
+    private val codes: List<String> = "A23456789TJQK".flatMap { r -> "SHDC".map { s -> "$r$s" } } + listOf("X1", "X2")
+
+    /** Card units (of 100) from a card's left edge past its widest corner index plus the corner margin: the least step of a spread,
+     *  so every card's rank and suit stay in sight under its right neighbour. */
+    val SPREAD: Float by lazy { codes.maxOf { c -> CardGeometry.corner(c).maxOf { it.box[2] } } + CardGeometry.MARGIN }
+
+    /** The step between neighbours of an [m]-card spread at scale [s], in dp. */
+    fun step(m: Int, s: Float): Float = maxOf(if (m <= 4) WIDE_STEP else 0f, CARD_W * s * SPREAD / 100f)
+
+    /** How much a short phone pulls the two throws together (the middle of the table is under 210 dp). */
+    fun squeeze(midHeightDp: Float): Float = (midHeightDp / 210f).coerceIn(.62f, 1f)
+}

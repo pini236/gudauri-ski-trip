@@ -1,15 +1,8 @@
 package io.github.pini236.skiapp.games.yaniv.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -18,7 +11,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -364,29 +356,16 @@ fun YanivTable(
                 .clickable(enabled = legal && myTurnThrow, indication = null, interactionSource = null) { tryThrow() }, contentAlignment = Alignment.Center) {
                 Medallion(Modifier.fillMaxSize())
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(26.dp), verticalAlignment = Alignment.CenterVertically) {
-                        // the deck: the cards lie in the card layer; this is its place, its count under it in small grey
+                    Row(horizontalArrangement = Arrangement.spacedBy(TableGeo.GAP.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // the deck's place, exactly one deck card (TableGeo); the cards lie in the card layer, the count is the badge on its corner
                         val deckGlow = myTurnTake && (g.deck.isNotEmpty() || g.buried.isNotEmpty())
                         val deckA11y = stringResource(R.string.yaniv_deck_a11y)
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(Modifier.size(56.dp, 82.dp).onGloballyPositioned { anchors.mark("deck", it.boundsInRoot()) }
-                                .semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow, indication = null, interactionSource = null) { takeFrom("deck") })
-                            Text("${g.deck.size}", Modifier.padding(top = 10.dp).clearAndSetSemantics { }, fontFamily = fam, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Y.cream.copy(alpha = .5f))
-                        }
-                        // the place to throw: a dashed cream outline that breathes while a legal group is lifted
+                        Box(Modifier.size(TableGeo.DECK_W.dp, TableGeo.DECK_H.dp).onGloballyPositioned { anchors.mark("deck", it.boundsInRoot()) }
+                            .semantics { contentDescription = deckA11y; role = Role.Button }.clickable(enabled = deckGlow, indication = null, interactionSource = null) { takeFrom("deck") })
+                        // the place to throw: a tap target centred on the pile; its dashed frame is drawn over the cards, around where the group lands
                         val throwA11y = stringResource(R.string.yaniv_throw_a11y)
-                        val lit = legal && myTurnThrow
-                        val breath = rememberInfiniteTransition(label = "place")
-                        val pulse by breath.animateFloat(0f, 1f, infiniteRepeatable(tween(600), RepeatMode.Reverse), label = "pulse")
-                        Box(Modifier.size(150.dp, 104.dp).onGloballyPositioned { anchors.mark("pile", it.boundsInRoot()) }
-                            .drawBehind {
-                                if (!lit) return@drawBehind
-                                val k = if (calm) .5f else pulse
-                                drawRoundRect(Y.cream.copy(alpha = .05f + .07f * k), cornerRadius = CornerRadius(12.dp.toPx()))
-                                drawRoundRect(Y.cream.copy(alpha = .9f), cornerRadius = CornerRadius(12.dp.toPx()),
-                                    style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx()))))
-                            }
-                            .semantics { contentDescription = throwA11y; role = Role.Button }.clickable(enabled = lit, indication = null, interactionSource = null) { tryThrow() })
+                        Box(Modifier.size(TableGeo.PILE_W.dp, TableGeo.PILE_H.dp).onGloballyPositioned { anchors.mark("pile", it.boundsInRoot()) }
+                            .semantics { contentDescription = throwA11y; role = Role.Button }.clickable(enabled = legal && myTurnThrow, indication = null, interactionSource = null) { tryThrow() })
                     }
                 }
                 // whose turn: mine, a cream chip over the hand
@@ -417,6 +396,7 @@ fun YanivTable(
         val handSet = hand.toSet()
         val slapping = g.phase == Phase.SLAP && g.turn == 0 && rv == null
         val deckTop = g.deck.firstOrNull()
+        val prevCards = g.prev?.cards?.toSet() ?: emptySet()
         val chosenA11y = stringResource(R.string.yaniv_chosen_a11y)
         val labels = HashMap<String, String>(64).also { m -> for (c in ALL_CARDS) m[c] = cardName(c) }
         val layout = tableSpots(g, hand, n, outs, sel, joinable, takeable, myTurnThrow || myTurnTake || slapping, rv != null || over, anchors, rootAt, px, calm)
@@ -426,6 +406,7 @@ fun YanivTable(
                 dress = { c -> when {
                     myTurnThrow && c in handSet -> Dress(glow = c in sel, ring = c in joinable, lifted = c in sel, hot = true, chosen = c in sel)
                     myTurnTake && (c in takeable || c == deckTop) -> Dress(glow = true, hot = true)
+                    myTurnTake && c in prevCards -> Dress(dim = true)
                     slapping && c == g.slapCard -> Dress(glow = true, lifted = true, hot = true)
                     else -> Dress()
                 } },
@@ -437,7 +418,11 @@ fun YanivTable(
                     slapping && c == g.slapCard -> doSlap()
                     else -> {}
                 } },
-                onLong = { c -> if (myTurnThrow && c in handSet) pickBest(c) })
+                onLong = { c -> if (myTurnThrow && c in handSet) pickBest(c) },
+                marks = {
+                    TableMarks(anchors["deck"]?.translate(-rootAt), g.deck.size, rv == null && !over,
+                        if (legal && myTurnThrow) throwFrame(g, sel.size, anchors, rootAt, px) else null, calm, fam)
+                })
         }
         // my slapdown window: the stamp and its bar
         if (g.phase == Phase.SLAP && g.turn == 0 && rv == null) {
