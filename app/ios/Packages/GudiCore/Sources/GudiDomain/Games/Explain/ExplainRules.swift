@@ -16,6 +16,15 @@ public struct ExplainWord: Equatable, Sendable {
     public init(_ res: ExplainRes, by: Int? = nil) { self.res = res; self.by = by }
 }
 
+public extension ExplainRound {
+    /// The words guessed right in a finished timed round (the games page's result line); nil for the open and tie rounds, which
+    /// have no word count. The last word counts only when a team took it. Same rule as Android's `ExplainRules.guessed`.
+    var guessed: Int? {
+        if kind == .open || kind == .tie { return nil }
+        return words.filter { $0.res == .ok || ($0.res == .last && $0.by != nil) }.count
+    }
+}
+
 public struct ExplainRound: Sendable {
     public var team: Int
     public var kind: ExplainKind

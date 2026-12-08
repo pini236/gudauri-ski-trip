@@ -136,7 +136,14 @@ struct ExplainScreen: View {
                 }
                 .padding(16)
             }
-            CreamButton(title: S.explainStart) { m.start() }.padding(.horizontal, 16).padding(.bottom, 12)
+            if m.hasSaved {
+                HStack(spacing: 10) {
+                    CreamButton(title: S.appGamesContinue, fill: ExplainInk.amber) { m.resume() }
+                    CreamButton(title: S.explainAgain) { m.start() }
+                }.padding(.horizontal, 16).padding(.bottom, 12)
+            } else {
+                CreamButton(title: S.explainStart) { m.start() }.padding(.horizontal, 16).padding(.bottom, 12)
+            }
         }
     }
 

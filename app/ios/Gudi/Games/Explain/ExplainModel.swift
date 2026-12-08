@@ -71,6 +71,10 @@ final class ExplainModel {
     @ObservationIgnored private var startedAt: Date?
     @ObservationIgnored private var rounds = 0
     @ObservationIgnored private var ended = false
+    @ObservationIgnored private var counted = false
+    @ObservationIgnored private var lastRound: ExplainRound?
+    /// A game left between rounds is waiting on the phone (the front screen's `ממשיכים`).
+    var hasSaved = ExplainStore.hasSavedGame()
     let synth = Synth()
     let motion = ForeheadMotion()
 
@@ -120,7 +124,9 @@ final class ExplainModel {
         save()
         game = ExplainGame(teams: settings.teams.count, target: settings.target)
         shown = Array(repeating: 0, count: settings.teams.count)
-        rounds = 0; ended = false; startedAt = .now
+        rounds = 0; ended = false; counted = false; startedAt = .now
+        ExplainStore.clearGame(); hasSaved = false
+        GameRecords.markStarted("alias")
         Telemetry.shared.event("game_start", ["game": "explain", "mode": settings.mode, "teams": settings.teams.count])
         synth.start()
         toHand()
@@ -219,7 +225,7 @@ final class ExplainModel {
         let r = ExplainRound(team: self.team, kind: kind, words: [])
         let before = g.teams.map(\.score)
         lastEvents = g.applyRound(r, rule: rule, picked: team)
-        game = g; rounds += 1
+        game = g; rounds += 1; lastRound = r
         afterApply(before)
     }
 
@@ -237,17 +243,32 @@ final class ExplainModel {
     func confirmReview() {
         guard var g = game else { return }
         let before = g.teams.map(\.score)
-        lastEvents = g.applyRound(reviewRound, rule: rule)
-        game = g; rounds += 1
+        let r = reviewRound
+        lastEvents = g.applyRound(r, rule: rule)
+        game = g; rounds += 1; lastRound = r
         afterApply(before)
     }
 
     private func afterApply(_ before: [Int]) {
         guard let g = game else { return }
+        recordResult(g, round: lastRound)
         phase = .between
         UIApplication.shared.isIdleTimerDisabled = false
         stopMotion()
         animate(from: before, to: g.teams.map(\.score))
+    }
+
+    /// The results stay on the phone (never sent, never measured): the words of the finished timed round, the finished game;
+    /// a game still going is saved for `ממשיכים`, a finished one is not. Not in screenshot states.
+    private func recordResult(_ g: ExplainGame, round: ExplainRound?) {
+        guard !qaApplied else { return }
+        if let w = round?.guessed { GameRecords.updateAlias { $0.roundFinished(words: w) } }
+        if g.over {
+            ExplainStore.clearGame(); hasSaved = false
+            if !counted { counted = true; GameRecords.updateAlias { $0.gameFinished() } }
+        } else {
+            ExplainStore.saveGame(ExplainSavedGame(game: g, settings: settings, rounds: rounds)); hasSaved = true
+        }
     }
 
     /// The wheels turn one point at a time, a click per point (300 ms, then 170 ms a point).
@@ -297,7 +318,19 @@ final class ExplainModel {
         paused = on
     }
 
-    func newGame() { leaveGame(); phase = .setup; game = nil }
+    func newGame() { leaveGame(); phase = .setup; game = nil; hasSaved = ExplainStore.hasSavedGame() }
+
+    /// `ממשיכים`: the game left between rounds goes on at the next hand-over.
+    func resume() {
+        guard packFile != nil, let s = ExplainStore.loadGame() else { hasSaved = false; return }
+        settings = s.settings; game = s.game; rounds = s.rounds
+        shown = s.game.teams.map(\.score)
+        ended = false; counted = false; startedAt = .now
+        synth.start()
+        toHand()
+    }
+
+
 
     func leaveGame() {
         ticker?.cancel(); animator?.cancel()

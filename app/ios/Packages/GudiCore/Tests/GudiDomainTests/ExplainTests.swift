@@ -168,4 +168,13 @@ final class ExplainTiltAndPacksTests: XCTestCase {
         XCTAssertTrue(f.packs.contains { $0.id == "verbs" } && f.packs.contains { $0.id == "hard" })
         for p in f.packs { XCTAssertEqual(p.taste.count, 3, p.id); XCTAssertFalse(p.all.isEmpty, p.id); XCTAssertEqual(Set(p.all).count, p.all.count, p.id) }
     }
+
+    /// The words of a finished timed round for the games page: correct ones, and the last word only when a team took it; none for open and tie rounds.
+    func testGuessedWordsOfARound() {
+        let w: [ExplainWord] = [ExplainWord(.ok), ExplainWord(.skip), ExplainWord(.ok), ExplainWord(.last, by: 1)]
+        XCTAssertEqual(ExplainRound(team: 0, kind: .normal, words: w).guessed, 3)
+        XCTAssertEqual(ExplainRound(team: 0, kind: .mime, words: [ExplainWord(.last)]).guessed, 0)
+        XCTAssertNil(ExplainRound(team: 0, kind: .open, words: []).guessed)
+        XCTAssertNil(ExplainRound(team: 0, kind: .tie, words: []).guessed)
+    }
 }

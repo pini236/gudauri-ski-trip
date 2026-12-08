@@ -95,6 +95,7 @@ final class YanivModel {
         turning = [:]; selected = []; reveal = nil; roundsPlayed = 0; caller = nil; sums = Array(repeating: 0, count: 6)
         started = .now
         game.starter = rng.int(setup.seats)
+        GameRecords.markStarted("yaniv")
         Telemetry.shared.event("game_start", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats])
         if setup.mode == .bots { dealRound() } else { stage = .playing; line = "" }
         persist()
@@ -276,6 +277,8 @@ final class YanivModel {
 
     private func finish() {
         stage = .over; clearSaved()
+        // the result stays on the phone (never sent, never measured): a finished game, and a win only when the engine's own winner is me
+        if !qaApplied { GameRecords.updateYaniv { $0.finished(againstPhone: setup.mode == .bots, humanWon: game.winner == 0) } }
         let result = setup.mode == .bots ? (iWon ? "won" : "lost") : "finished"
         Telemetry.shared.event("game_end", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats,
                                            "rounds": roundsPlayed, "result": result,

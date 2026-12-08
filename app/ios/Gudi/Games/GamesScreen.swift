@@ -24,7 +24,7 @@ enum GamesRules {
 private enum GamesInfo {
     static func played(_ g: String) -> Bool {
         switch g {
-        case "yaniv", "alias": return GamesRules.played().contains(g)
+        case "yaniv", "alias": return false
         case "school": return (1...LESSONS.count).contains { Bests.lesson($0) > 0 }
         case "snowball", "descent": return Bests.get(g) > 0 || (1...Rung.all.count).contains { Bests.level(g, $0) > 0 }
         default: return Bests.get(g) > 0
@@ -52,12 +52,29 @@ private enum GamesInfo {
         }
     }
     static func thumb(_ g: String) -> String { g == "fresh" ? "fresh-snow" : g }
-    /// A game waiting to be continued (only Yaniv keeps one).
-    static func inProgress(_ g: String) -> Bool { g == "yaniv" && YanivModel.hasSavedGame() }
-    static func best(_ g: String) -> String {
-        if !played(g) { return S.appCabinNotPlayed }
+    /// A game waiting to be continued (Yaniv and אליאס keep one).
+    static func inProgress(_ g: String) -> Bool {
         switch g {
-        case "yaniv", "alias": return S.appGamesPlayed
+        case "yaniv": YanivModel.hasSavedGame()
+        case "alias": ExplainStore.hasSavedGame()
+        default: false
+        }
+    }
+    /// The tile's status line: one rule for the seven games (`GamesStatus`, held by `tools/fixtures/games-status.json`).
+    static func status(_ g: String) -> String {
+        let hasBest = !["yaniv", "alias"].contains(g) && played(g)
+        let line = GamesStatus.line(game: g, inProgress: inProgress(g), record: GameRecords.record(g), hasBest: hasBest)
+        switch line.key {
+        case GamesStatus.midgame: return S.appGamesMidgame
+        case GamesStatus.yanivWon: return S.appGamesYanivWon(wins: String(line.args[0]), games: String(line.args[1]))
+        case GamesStatus.yanivPlayed: return S.appGamesYanivPlayed(games: String(line.args[0]))
+        case GamesStatus.aliasWords: return S.appGamesAliasWords(words: String(line.args[0]))
+        case GamesStatus.best: return best(g)
+        default: return S.appGamesFreshMeta
+        }
+    }
+    private static func best(_ g: String) -> String {
+        switch g {
         case "school":
             let n = max(1, (1...LESSONS.count).filter { Bests.lesson($0) > 0 }.count)
             return S.appCabinLesson(n: String(n), total: String(LESSONS.count))
@@ -78,8 +95,8 @@ struct GamesScreen: View {
     @Environment(\.dynamicTypeSize) private var dts
     @State private var hero: CGImage?
     @State private var last: String? = UserDefaults.standard.string(forKey: GamesRules.lastKey)
-    @State private var played = GamesRules.played()
-    @State private var mid = false
+    @State private var started = GameRecords.started()
+    @State private var mid: Set<String> = []
 
     var body: some View {
         let night = ski.colors.dark
@@ -87,11 +104,11 @@ struct GamesScreen: View {
         let tile = night ? Color.white.opacity(0.07) : Color.white.opacity(0.74)
         // the rule is one pure function held by the shared fixture; an accessibility size is the "font scale above 1.3" of the board
         let big = dts.isAccessibilitySize || dts >= .accessibility1
-        let lay = GamesPage.layout(lang: Strings.shared.lang.rawValue, last: last, played: played, fontScale: big ? 1.5 : 1)
+        let lay = GamesPage.layout(lang: Strings.shared.lang.rawValue, last: last, played: started, fontScale: big ? 1.5 : 1)
         let open = { (g: String) in
             GameHaptics.tick(0.3)
             GamesRules.markOpened(g)
-            last = g; played = GamesRules.played()
+            last = g
             app.go(.game(GamesRules.route(g)))
         }
         ZStack {
@@ -114,19 +131,19 @@ struct GamesScreen: View {
                 .padding(.horizontal, 12).padding(.vertical, 8)
                 ScrollView {
                     VStack(spacing: 10) {
-                        FirstCard(game: lay.card, hasLast: last != nil, mid: mid && lay.card == "yaniv", stamp: lay.newStamp.contains(lay.card), k: k, tile: tile) { open(lay.card) }
+                        FirstCard(game: lay.card, hasLast: last != nil, mid: mid.contains(lay.card), stamp: lay.newStamp.contains(lay.card), k: k, tile: tile) { open(lay.card) }
                         if lay.columns == 1 {
                             ForEach(lay.grid, id: \.self) { g in
-                                RowTile(game: g, mid: mid && g == "yaniv", stamp: lay.newStamp.contains(g), wide: false, k: k, tile: tile) { open(g) }
+                                RowTile(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), wide: false, k: k, tile: tile) { open(g) }
                             }
                         } else {
                             let body = lay.wideTail.map { w in lay.grid.filter { $0 != w } } ?? lay.grid
                             let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 2)
                             LazyVGrid(columns: grid, spacing: 10) {
-                                ForEach(body, id: \.self) { g in GridCard(game: g, mid: mid && g == "yaniv", stamp: lay.newStamp.contains(g), k: k, tile: tile) { open(g) } }
+                                ForEach(body, id: \.self) { g in GridCard(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), k: k, tile: tile) { open(g) } }
                             }
                             if let w = lay.wideTail {
-                                RowTile(game: w, mid: mid && w == "yaniv", stamp: lay.newStamp.contains(w), wide: true, k: k, tile: tile) { open(w) }
+                                RowTile(game: w, mid: mid.contains(w), stamp: lay.newStamp.contains(w), wide: true, k: k, tile: tile) { open(w) }
                             }
                         }
                     }
@@ -138,7 +155,7 @@ struct GamesScreen: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { mid = GamesInfo.inProgress("yaniv"); played = GamesRules.played() }
+        .onAppear { mid = Set(["yaniv", "alias"].filter(GamesInfo.inProgress)); started = GameRecords.started() }
         .task(id: night) {
             // the veiled mountain: the sunset picture by day, the night picture at night
             hero = await Task.detached(priority: .userInitiated) {
@@ -157,17 +174,17 @@ private struct Status: View {
         if mid {
             HStack(spacing: 5) {
                 Circle().fill(Color(rgb: 0xB7791F)).frame(width: 7, height: 7)
-                GudiText(S.appGamesMid, 12, 700).foregroundStyle(Color(rgb: 0xB7791F)).lineLimit(2)
+                GudiText(GamesInfo.status(game), 12, 700).foregroundStyle(Color(rgb: 0xB7791F)).lineLimit(2)
             }
         } else {
-            GudiText(GamesInfo.best(game), 12, 400)
+            GudiText(GamesInfo.status(game), 12, 400)
                 .foregroundStyle(k.ink2).lineLimit(2)
         }
     }
 }
 
 @MainActor private func label(_ game: String, _ mid: Bool, _ stamp: Bool) -> String {
-    let status = mid ? S.appGamesMid : (stamp ? S.appGamesNew : GamesInfo.best(game))
+    let status = stamp && !mid ? S.appGamesNew : GamesInfo.status(game)
     return "\(GamesInfo.name(game)), \(status)"
 }
 

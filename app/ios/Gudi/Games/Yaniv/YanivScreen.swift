@@ -48,9 +48,6 @@ private struct YanivSetupView: View {
                     Spacer()
                 }
                 Text(S.yanivName).font(YanivStyle.shout(64, lang)).foregroundStyle(YanivStyle.cream).rotationEffect(.degrees(-3))
-                if m.hasSaved {
-                    bigButton(S.appGamesContinue, fill: YanivStyle.amber, text: YanivStyle.ink) { m.resume() }
-                }
                 HStack(spacing: 0) { modeButton(.bots, S.yanivModePhone); modeButton(.cards, S.yanivModeReal) }
                     .background(Capsule().fill(YanivStyle.night.opacity(0.5)))
                 row(S.yanivUPlayers) {
@@ -77,7 +74,15 @@ private struct YanivSetupView: View {
                         chip(S.yanivHand(n: "7"), on: m.setup.handSize == 7) { m.setup.handSize = 7; m.saveSetup() }
                     }
                 }
-                bigButton(m.hasSaved ? S.yanivUNewgame : S.yanivUDeal, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
+                if m.hasSaved {
+                    // E3: a game waiting; `ממשיכים` and `משחק חדש` side by side, the new game asks nothing and replaces the saved one
+                    HStack(spacing: 10) {
+                        bigButton(S.appGamesContinue, fill: YanivStyle.amber, text: YanivStyle.ink) { m.resume() }
+                        bigButton(S.yanivUNewgame, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
+                    }
+                } else {
+                    bigButton(S.yanivUDeal, fill: YanivStyle.cream, text: YanivStyle.ink) { m.start() }
+                }
             }
             .frame(maxWidth: 480).padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: .infinity)
         }
