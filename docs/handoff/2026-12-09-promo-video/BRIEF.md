@@ -1,0 +1,39 @@
+# Promo video, version 1 from the real screens (brief for the video builder, 9.12.2026)
+
+Pini (9.12.2026): "start with the first version from the real screens; I want several variations; a high-level video; I also have a tool that generates short clips and images and will bring you results." Read `docs/handoff/2026-12-06-promo-launch/SCRIPT-DRAFT.md` (the draft script, in Hebrew captions), `VIDEO-IDEAS.md` (the concepts) and `LAUNCH-LIST.md` (context) in the same folder first. The bar is "spectacular in every respect" (`CLAUDE.md`, permanent rules): motion design that looks made by a studio, not a slideshow and not an AI template.
+
+## What to deliver (all from one template, so variations are cheap)
+
+1. **V-A "the group chat"** (about 40 s): the drawn group chat with four questions, each answered by a real screen; ends with the end card. Concept A of `VIDEO-IDEAS.md`, with the payoff of C.
+2. **V-B "five questions, five seconds"** (about 25 s): rapid fire, a question and its answer every second or two, dry captions.
+3. **V-C "my day on the mountain"** (about 30 s): the recording card, the day, the story of the day; the cinematic one.
+4. Each variation in two cuts: **without** the games shot and **with** it (games: iPhone 1.3.0 is waiting for Apple, so the first post may go without games).
+5. For each cut: an MP4 (H.264 High, AAC or silent, 1080x1920, 30 fps, **hard cap 16 MB, aim at 12 MB**) and a **poster frame** PNG 1080x1920 (the first frame is the WhatsApp preview, so it must be strong on its own).
+6. The template and scripts in the repo under `design/promo-video/` (source only, small files); the rendered videos are NOT committed (the repo is public and git keeps binaries forever): upload them to a **draft** GitHub release `promo-video-draft` (visible to the owner only) and send the manager the link.
+
+## Source of truth for the screens (real, nothing invented)
+
+- iPhone store shots, Hebrew set, 1320x2868, run `48198718428` of `ios-store-shots.yml` (artifact `ios-store-shots`, 231 MB; download with `gh api repos/pini236/gudauri-ski-trip/actions/artifacts/<id>/zip`, find the id with `gh api repos/pini236/gudauri-ski-trip/actions/runs/48198718428/artifacts`). Scene list: `app/ios/qa/store/store.txt` on the branch `claude/store-images-relaunch`.
+- Use only the new-shell scenes: `13-shellrun` (a run), `02-today`, `15-shellweather`, `10-menu`, `11-skipass`, `12-record`, `09-night`, `08-games`, `16-yaniv-table`, `17-yaniv-reveal`. Do not use `01`, `03` to `07` (older page styles) and **not `14-shelllifts`** (it shows sample live lift status, which is not connected yet; no live lift status anywhere in the video).
+- If a shot needs motion the stills cannot give (a swipe, a throw), fake it only with honest camera moves (pan, zoom, parallax between the phone and its frame); never animate fake UI that the app does not have. Real screen recordings may come later (a second round).
+
+## Rules (truthful and clean)
+
+- Only what the store builds do today. Free, Hebrew, works without signal: all true. No claim of live lift status, no prices, no ratings, no "official".
+- The drawn chat: made-up generic names, no real people, **no WhatsApp or Telegram logos or exact interface copies** (a generic chat look, bubbles and a header, is fine).
+- Captions are native Hebrew: short, plain, informative, not poetic, no fluff (`CLAUDE.md`, "App text"). Use the draft captions; improve them if you can and list the changes for Pini. Right to left must render correctly. Fonts: the project's (`Karantina` for headings, `IBM Plex Sans Hebrew` for text; look for the files in the repo first; the cloud network blocks most hosts, so do not rely on downloading fonts).
+- Muted-first: it must work with no sound. Sound is optional: only CC0 material from `licenses/sounds.md`, or none; nothing that needs a licence.
+- Brand: the blue sign, snow white, the mountain picture; keep it consistent with `design/README.md` and the store images. The app name for the end card is `גודי` and the full name `Gudi: Gudauri Ski Map` only if there is room.
+- Pini reads and approves every caption before any post. Do not post, send or publish anything anywhere.
+
+## Optional layer: plates from Pini's generator (arrive later)
+
+Pini will run prompts on his own image and video generator (file `GENERATOR-PROMPTS.md`) and send back short plates named `P1` to `P7` (dawn mountain, friends on a chairlift with a flat green phone screen, hand with a green-screen phone, skier from behind, night village, a snow wipe on black, the snowy sign at golden hour). Build the template so each variation works **without** them (a graphic fallback) and gets better **with** them: key the green screen and put a real screen in it, screen-blend the snow wipe, use P1/P5/P7 as backgrounds. Do not wait for them. The manager will tell you how the files arrive.
+
+## Process
+
+- Model: Fable (Pini's decision, decisions 106 and 108); the design reviewer (Opus) checks after you. Stop at about 200K tokens or when a first full set exists, whichever is first, and report.
+- Build with HTML/CSS/JS rendered frame by frame (Playwright is installed; `chromium.launch()` needs no options) and encode with `ffmpeg` (installed). Check file size and playback (ffprobe) for every output; look at the poster frames and at a few frames of each cut.
+- First report as soon as ONE cut (V-A without games) exists: the draft release link, in at most ten lines, so Pini can react while you continue with the rest. Then the full set.
+- Register in `docs/STATUS.md` (one log line, three lines at most), commit the source to the branch `claude/promo-video` and merge to `main` (docs and source only, so the iPhone same-code gate is not affected). Report to the manager session `session_01SJ69hvPgsv988fpVSzFq8z` only at those two points or when stuck.
+- Timing: Pini wants to post on 10.12.2026 if the video is ready and approved by noon (Israel time); otherwise the video goes in a second post. A first cut tonight is the target.
