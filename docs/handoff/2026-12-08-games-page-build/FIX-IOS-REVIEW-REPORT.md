@@ -22,6 +22,11 @@ Branch `claude/games-ios-review-fixes`, Opus, not merged, not on a device. Sourc
 - IE4 (skip arrow): same as Android E-N2, open there too.
 - The forehead word size beyond the face fix (fit limits equal Android, 40 to 150): judge on the new shots.
 
-## Shots
+## Shots (`iOS` push run 48193018148 green; `shots=games-review` run 48193081760 green, branch `d8229bb`)
 
-See the log line in `docs/STATUS.md` for the run numbers.
+- IC1: `gr-yaniv-setup-en`, `gr-yaniv-table-en-day`, `gr-yaniv-end-en-day`, `gr-explain-clock-he-day`: light status bar in day.
+- IE1, IE2: `gr-explain-clock-he-day`, `gr-explain-forehead-he-day`, `gr-explain-pick-he-night`: the word and headings in heavy Rubik.
+- IY1, IY2: `gr-yaniv-table-*`: cloth with hems; each fan under its own wheel with the seat shape.
+- IP1, IP2, IP3: `gr-games-en-day` (text clear of the picture, two-line subtitle), `gr-games-he-ax2` (one column, large text).
+- IE3: `gr-explain-forehead-he-day` has no status bar; IY4: `gr-yaniv-end-en-day`.
+- New nit: at AX2 the games page header chip `גם בלי קליטה` truncates next to the title.
