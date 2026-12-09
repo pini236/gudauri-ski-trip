@@ -21,7 +21,7 @@ Not found: GPU memory that grows with use. The live stage uploads its buffers an
 - Memory warning (breadcrumb `live: memory warning`) and coming back to the front: a redraw.
 - `Map3DEngine.render` (the map screen and the replay): a non-finite camera re-frames the mountain (it already clamped the target).
 
-No visual change when nothing fails. The ledger rows live on `claude/ios-fixes-round3` only, so they are not edited here: set both to `FIXED-BRANCH (claude/ios-3d-black <sha>)` when merging. The intake session's early clamp commit `acde327a` (same idea, margin 4 percent, no step cap, no pinch fix) can be dropped: this branch replaces it (keep one, they touch the same lines).
+No visual change when nothing fails. **The early clamp `acde327a` (merged to `main` with round 3) is replaced here**: its `clampDist` body (4 percent margin, finite reset) gave way to `settle(from:)` (Android's exact box, step cap, the step before instead of the front view); `clampDist` is back to the distance only. Ledger rows I-67 and I-68 set to FIXED-BRANCH.
 
 ## To check on a phone
 
