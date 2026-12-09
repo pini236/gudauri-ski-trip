@@ -85,8 +85,9 @@ struct RootView: View {
                         case .map(let run): MapScreen(run: run)
                         // the meeting point: a grid of day and hour blocks, signs and the meeting card, all at fixed sizes
                         case .meet(let station): MeetScreen(station: station).fixedType()
-                        // the games page (signs on a post) and the games themselves: art and play fields at fixed sizes
-                        case .games: GamesScreen().fixedType()
+                        // the games page follows Dynamic Type (one column at an accessibility size, the shared tile fixture; design
+                        // review IP3); the games themselves keep their art and play fields at fixed sizes
+                        case .games: GamesScreen()
                         case .game(let id): GameScreen(id: id).fixedType()
                         case .group: GroupScreen()
                         case .trip: TripFormScreen(live: true)

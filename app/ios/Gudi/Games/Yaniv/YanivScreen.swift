@@ -17,7 +17,8 @@ struct YanivScreen: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [YanivStyle.cloth, YanivStyle.clothDeep], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            // the family's printed cloth with its hems and the lamp, behind setup and table (design review IY1; Android, אליאס)
+            GameCloth()
             switch m.stage {
             case .setup: YanivSetupView(m: m, picker: $picker, dismiss: { dismiss() })
             case .playing, .reveal, .over: YanivPlayView(m: m, dismiss: { m.leave(); dismiss() })
@@ -259,7 +260,10 @@ private struct YanivPlayView: View {
     // against the phone
     private var botsTable: some View {
         VStack(spacing: 10) {
-            HStack(alignment: .top, spacing: 6) {
+            // each bot's fan in its own seat's column of the score strip above (same columns, spacing and margins; my column stays
+            // empty), with the seat's shape on its count, so whose fan is whose reads at a glance (design review IY2)
+            HStack(alignment: .top, spacing: 4) {
+                Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
                 ForEach(1..<max(1, m.game.n), id: \.self) { s in opponent(s) }
             }
             .padding(.horizontal, 8)
@@ -281,7 +285,10 @@ private struct YanivPlayView: View {
                 ForEach(0..<min(p.hand.count, 7), id: \.self) { _ in YanivCard(code: nil, width: 22) }
             }
             .frame(height: 32).opacity(p.out ? 0.3 : 1)
-            Text(S.yanivCardsN(n: String(p.hand.count))).font(YanivStyle.rubik(11, 600)).foregroundStyle(YanivStyle.cream.opacity(0.8))
+            HStack(spacing: 3) {
+                SeatShape(seat: s).fill(p.out ? YanivStyle.grey : YanivStyle.seatColors[s % 6]).frame(width: 9, height: 9)
+                Text(S.yanivCardsN(n: String(p.hand.count))).font(YanivStyle.rubik(11, 600)).foregroundStyle(YanivStyle.cream.opacity(0.8)).lineLimit(1)
+            }
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
@@ -611,7 +618,9 @@ private struct YanivOverView: View {
                 if m.setup.mode == .bots && !m.iWon { Text(S.yanivWins(name: m.name(m.winner))).font(YanivStyle.rubik(16, 700)).foregroundStyle(YanivStyle.cream.opacity(0.85)) }
                 YanivScoreStrip(m: m, full: true).padding(.horizontal, 16)
                 bigButton(S.yanivUAgain, fill: YanivStyle.cream, text: YanivStyle.ink) { m.toSetup() }.padding(.horizontal, 16)
-                bigButton(S.yanivUExit, fill: YanivStyle.night.opacity(0.6), text: YanivStyle.cream) { dismiss() }.padding(.horizontal, 16)
+                // the solid `ctl` fill with its hairline, so the hand and pile under the translucent panel do not show through (IY4)
+                bigButton(S.yanivUExit, fill: YanivStyle.clothDeep, text: YanivStyle.cream) { dismiss() }
+                    .overlay(RoundedRectangle(cornerRadius: 14).stroke(GK.hair, lineWidth: 1).allowsHitTesting(false)).padding(.horizontal, 16)
             }
             .frame(maxWidth: 480)
         }

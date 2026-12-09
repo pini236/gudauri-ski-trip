@@ -13,7 +13,7 @@ enum ExplainInk {
     /// Rubik as a UIKit font (the word's measuring font, the same face the card draws).
     static func rubikUI(_ size: CGFloat, _ weight: CGFloat) -> UIFont {
         let attrs: [UIFontDescriptor.AttributeName: Any] = [
-            .name: "Rubik-Regular",
+            .name: "Rubik-Light", // the file's PostScript name (its default instance is wght 300); "Rubik-Regular" matched nothing and fell back to the system face (design review IE1, IE2)
             UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [NSNumber(value: 0x7767_6874): weight],
         ]
         return UIFont(descriptor: UIFontDescriptor(fontAttributes: attrs), size: size)

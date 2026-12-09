@@ -34,7 +34,7 @@ enum YanivStyle {
     /// Rubik is a variable font: the `wght` axis sets the weight (as the app's Heebo).
     static func rubik(_ size: CGFloat, _ weight: CGFloat = 700) -> Font {
         let attrs: [UIFontDescriptor.AttributeName: Any] = [
-            .name: "Rubik-Regular",
+            .name: "Rubik-Light", // the file's PostScript name (its default instance is wght 300); "Rubik-Regular" matched nothing and fell back to the system face (design review IE1, IE2)
             UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wght: weight],
         ]
         return Font(UIFont(descriptor: UIFontDescriptor(fontAttributes: attrs), size: size))

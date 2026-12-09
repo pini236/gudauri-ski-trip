@@ -18,9 +18,9 @@ struct GameScreen: View {
         case "descent": DescentScreen(qa: qa)
         case "snowball": SnowballScreen(qa: qa)
         // the explaining game, in Hebrew only (the words and rules are Hebrew); the games page tile `alias` opens it
-        case "explain": if ExplainStore.available(Strings.shared.lang) { ExplainScreen(qa: qa) } else { Soon(title: S.navGames) }
+        case "explain": if ExplainStore.available(Strings.shared.lang) { ExplainScreen(qa: qa).gameChrome() } else { Soon(title: S.navGames) }
         // Yaniv with Assaf (Games/Yaniv)
-        case "yaniv": YanivScreen(qa: qa)
+        case "yaniv": YanivScreen(qa: qa).gameChrome()
         default: Soon(title: S.navGames)
         }
     }

@@ -256,7 +256,7 @@ private struct FirstCard: View {
         let name = GamesInfo.name(game)
         Button(action: action) {
             HStack(spacing: 0) {
-                TilePicture(game: game, stamp: stamp).frame(width: 150).frame(maxHeight: .infinity)
+                Color.clear.frame(width: 150)
                 VStack(alignment: .leading, spacing: 2) {
                     GudiText(hasLast ? S.appGamesLast : S.appGamesStartHere, 12, 700).foregroundStyle(k.acc)
                     GudiText(name, 18, 700).foregroundStyle(k.ink).lineLimit(2)
@@ -264,9 +264,11 @@ private struct FirstCard: View {
                     GudiText(hasLast || mid ? S.appGamesContinue : S.appGamesPlay, 13, 700).foregroundStyle(k.onAcc)
                         .padding(.horizontal, 14).frame(height: 32).background(Capsule().fill(k.acc)).padding(.top, 8)
                 }
-                .padding(14).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+                .padding(14).frame(maxWidth: .infinity, minHeight: 140, alignment: .leading).accessibilityHidden(true)
             }
-            .frame(height: 140)
+            // at least 140 high: a two-line English subtitle (IP2) and larger text grow the card instead of cutting it; the
+            // picture is the card's start-side background, so it always fills the card's height and never runs under the text (IP1)
+            .background(alignment: .leading) { TilePicture(game: game, stamp: stamp).frame(width: 150).frame(maxHeight: .infinity).clipped() }
             .tileFrame(k, tile)
         }
         .buttonStyle(PressShrink())
@@ -287,7 +289,7 @@ private struct GridCard: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                TilePicture(game: game, stamp: stamp).frame(height: 96).frame(maxWidth: .infinity)
+                TilePicture(game: game, stamp: stamp).frame(height: 96).frame(maxWidth: .infinity).clipped()
                 VStack(alignment: .leading, spacing: 2) {
                     GudiText(GamesInfo.name(game), 15, 700).foregroundStyle(k.ink).lineLimit(2)
                     Status(game: game, mid: mid, k: k)
@@ -316,7 +318,7 @@ private struct RowTile: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
-                TilePicture(game: game, stamp: stamp).frame(width: wide ? 128 : 104).frame(minHeight: wide ? 88 : 96).frame(maxHeight: .infinity)
+                TilePicture(game: game, stamp: stamp).frame(width: wide ? 128 : 104).frame(minHeight: wide ? 88 : 96).frame(maxHeight: .infinity).clipped()
                 VStack(alignment: .leading, spacing: 2) {
                     GudiText(GamesInfo.name(game), 15, 700).foregroundStyle(k.ink).lineLimit(3)
                     Status(game: game, mid: mid, k: k)
@@ -338,10 +340,11 @@ private struct Thumb: View {
     let name: String
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.13)
-            if let img = Thumb.image(name) { Image(uiImage: img).resizable().scaledToFill() }
-        }
+        // the picture only paints: as a ZStack child its fill size sized the tile picture past its frame, so it ran under the
+        // card's text (design review IP1); an overlay of a flexible colour keeps it inside the frame it is given
+        Color.black.opacity(0.13)
+            .overlay { if let img = Thumb.image(name) { Image(uiImage: img).resizable().scaledToFill() } }
+            .clipped()
     }
 
     @MainActor private static var cache: [String: UIImage] = [:]
