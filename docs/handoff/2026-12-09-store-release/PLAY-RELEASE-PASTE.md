@@ -9,7 +9,7 @@ Since `0.1.1213`: the Back button closes the run card and the pre-season sheet (
 
 ## 2. Release notes (limit 500 characters per language)
 
-**he-IL** (about 430)
+**iw-IL** (about 430)
 ```
 • דף משחקים חדש עם שבעה משחקים
 • יניב: משחק קלפים מול בוטים או עם חפיסה אמיתית, עם גלגלי מספרים בלוח הניקוד
