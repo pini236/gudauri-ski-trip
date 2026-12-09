@@ -693,3 +693,4 @@
 - (8.12.2026, games audit) The design reviewer session has waited since 5.12 for approval to delete four stale local stashes that duplicate `main` (harmless; delete when it next runs).
 - (8.12.2026, decision 107) The descent redesign (decision 94, second track) and its six open questions wait until after the launch; the descent stays as it is in the apps.
 - (8.12.2026, decision 107) The real אליאס box picture stays out of every build and the repo; reopen only if Pini asks, with a written legal check first.
+- (9.12.2026, Pini sent a screenshot of App Store Connect) Apple banner on the app: "Update Your Age Ratings Responses" (location and other new questions); answers are not required until 15.1.2027, unless something in the cut-off line applies (read it in full). Pini to read the banner and answer the new age-rating questions before that date; the manager checks the wording with him during the 1.3.0 submission.
