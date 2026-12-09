@@ -1,4 +1,32 @@
-# Promo video, version 1 from the real screens (9.12.2026)
+# Promo video from the real screens (9.12.2026)
+
+**Current state (9.12.2026, evening): Pini plans the videos directly with the builder session.** He approved the direct ad (V-D) for the first post and asked for an influencer-style recommendation cut (V-E) with a Hebrew narration from his own tool. The review page (private, owner only): https://claude.ai/artifact/RS74YVoNxVdKeSEY5TPs6o. Nothing is posted; Pini approves every caption.
+
+## V-D "the direct ad" and V-E "the recommendation" (`ad.html`)
+
+| File | Cut | Length | Size |
+|---|---|---|---|
+| `gudi-promo-d.mp4` | V-D, the direct ad | 22.3 s | 9.1 MB |
+| `gudi-promo-ds.mp4` | V-D short cut (the mountain, weather, recording, end card) | 12.0 s | 6.3 MB |
+| `gudi-promo-d-games.mp4` | V-D with the games beat (only after the iPhone 1.3.0 release) | 25.7 s | 10.2 MB |
+| `gudi-promo-e.mp4` | V-E, silent draft, captions timed by an estimate | 26.1 s | 9.6 MB |
+| `gudi-promo-e-games.mp4` | V-E with the games sentence | 28.3 s | 10.2 MB |
+
+- **Look:** snow white, the headline word in Karantina in the sign blue, one phone that stays on screen. The opening is the app's own clean mountain picture full screen; the camera pulls back and it becomes the phone's screen.
+- **Motion on the screens (Level 1, honest):** each beat's real sheet (cut from the real shot by its own outline, table `SH` in `ad.html`) rises over the previous screen, the rest of the screen dissolves in, a light sweep passes once, and the camera moves. Nothing is redrawn and no number changes.
+- **Check (required by the brief):** `node render.mjs d --check` renders every settled screen flat at 1320x2868 and it is compared with the real screenshot: **maximum difference 0** on `13-shellrun`, `15-shellweather`, `12-record`, `10-menu` (9.12.2026).
+- **Captions of V-D** are the spec's (`docs/handoff/2026-12-09-promo-video/V-D-DIRECT-AD.md`); one change: the games line is `יניב, אליאס ועוד משחקים` (Yaniv on the screen is against bots, so not "with the friends"). The end card uses the allowed offline line `המפה והמסלולים עובדים גם בלי קליטה`.
+- **V-E narration script and the voice instructions** are on the review page and in `ad.html` (`CUTS.e`, the `say` lines). No Hebrew text-to-speech exists in the cloud environment, so Pini runs it in his tool. When the audio arrives: measure the sentence times (`ffmpeg -af silencedetect`), write them to `assets/narration.js` as `window.NARR={n:[[start,end],...],dur:<seconds>}` (key `g` for the games cut), and render with `--audio <file>`; the running captions follow the measured times.
+- **Open with Pini:** the menu screen shows `390` on the ski pass tile (a price; the camera can frame it out); whether he films a five-second opening himself for V-E (stronger than any narration; an AI-generated presenter is not recommended: a fake person recommending the app can cost trust in the groups).
+- **Research note for V-E:** the builder cannot watch videos; the structure comes from written guides on app recommendation videos (a hook in the first two or three seconds that names the situation, the real app on screen, captions that match the voice, one clear next step, under 30 s). Sources: https://www.gotolstoy.com/blog/how-to-structure-ugc-ads , https://motionapp.com/blog/how-to-write-ugc-ad-scripts , https://openclip.app/use-cases/ugc-ads-for-mobile-apps , https://create.microsoft.com/he-il/learn/articles/how-to-structure-video-more-views
+
+### Plates from Pini's video tool (the picture only, never the UI)
+
+`prep2.py` writes the screens pack to `assets/pack/`: `A1-mountain-day/` (`picture-only.png`, the app's clean morning render aligned to screen 13, status bar strip replaced by mirrored sky; `mask.png`, white where the picture shows on screen 13; `mask-fullbleed.png`, white except the four name labels; `full.png`; `plate-prompt.txt`), `A2-mountain-night/` and `screens/` (the eight real Hebrew screens). Screens 15, 12, 10 and 09 show another view of the mountain under a veil and have no clean render, so they get no plate. A returned loop goes to `plates/A1-*.mp4`; `prep.py` cuts it to frames and `ad.html` plays it under the real labels and UI (ping-pong, so no loop seam). **Not tested with a real plate yet** (the frame cutter of `prep.py` crops to 1080x1920; a plate for `ad.html` must keep the 1320x2868 aspect: adjust when the first file arrives).
+
+## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
+
+Before any use: V-B without games shows the ski pass screen with prices (must be swapped), and the end chip was changed to `המפה עובדת בלי קליטה`.
 
 Brief: `docs/handoff/2026-12-09-promo-video/BRIEF.md`. One HTML template draws every cut frame by frame; Playwright screenshots the frames and `ffmpeg` encodes them. **Nothing here is posted anywhere; Pini approves every caption first.** The rendered videos are not in the repo (public repo): they are in the draft GitHub release `promo-video-draft`.
 

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>Gudi promo: the direct ad and the recommendation cut</title>
+<!-- ?v=d (the direct ad, about 22 s) | ds (short cut) | e (the recommendation cut, narration with running captions); &g=1 adds the games beat.
+     One phone stays on screen; every screen is the real Hebrew store shot. Motion on a screen is only: the real sheet (cut from the real
+     shot by its own outline) rising over the previous screen, a dissolve of the rest, and camera moves. When a beat settles the screen
+     is the real screenshot, pixel for pixel (render.mjs check). The mountain picture under screen 13 and in the opening is the app's own
+     clean render; an animated plate from Pini's tool can replace it (assets/plates/A1), with the real UI and labels pasted on top. -->
+<style>
+@font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
+@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
+@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
+:root{--ink:#13233A;--blue:#1F5FC4;--snow:#F4F7FA}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#F4F7FA}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;direction:rtl;font-family:P;color:var(--ink)}
+#bg,#world,canvas,#fog,#type,#end,#wash{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#bg img{position:absolute;left:-108px;top:-420px;width:1296px}
+#world{perspective:2600px;perspective-origin:540px 1100px}
+.ph{position:absolute;left:0;top:0;width:752px;height:1596px;border-radius:108px;padding:16px;transform-origin:50% 50%;
+  background:linear-gradient(140deg,#6a7080 0,#1a1d25 9%,#0b0d12 50%,#1a1d25 91%,#555b69 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,0 80px 130px rgba(30,60,110,.34),0 20px 44px rgba(30,60,110,.26)}
+.scr{position:relative;width:720px;height:1564px;border-radius:92px;overflow:hidden;background:#dfe8f1}
+.nat{position:absolute;left:0;top:0;width:1320px;height:2868px;transform:scale(.5454545);transform-origin:0 0}
+.nat img,.nat .sw{position:absolute;left:0;top:0;width:1320px;height:2868px}
+.nat .sw{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:300% 100%;opacity:0}
+#fog{height:900px;background:linear-gradient(180deg,#F4F7FA 0,#F4F7FA 610px,rgba(244,247,250,.72) 700px,rgba(244,247,250,0) 840px)}
+#wash{background:#F4F7FA;opacity:0}
+#endpic{position:absolute;left:0;top:1090px;width:1080px;opacity:0;-webkit-mask-image:linear-gradient(180deg,transparent 470px,#000 640px);mask-image:linear-gradient(180deg,transparent 470px,#000 640px)}
+.hw{position:absolute;left:0;top:104px;width:1080px;height:340px;overflow:hidden;text-align:center}
+.hw b{display:block;font:400 330px/340px K;color:var(--blue);white-space:nowrap}
+.cp{position:absolute;left:70px;top:452px;width:940px;text-align:center;font:700 47px/1.32 P;color:var(--ink)}
+.kr{position:absolute;left:40px;top:150px;width:1000px;height:430px;display:grid;place-items:center;text-align:center;font:400 190px/1.0 K;color:var(--ink)}
+.kr span{display:inline-block;margin:0 .09em}.kr span.on{color:var(--blue)}
+.chip{position:absolute;left:0;top:1716px;width:1080px;display:flex;justify-content:center}
+.chip div{display:flex;align-items:center;gap:20px;padding:14px 34px 14px 16px;border-radius:999px;background:rgba(255,255,255,.92);
+  box-shadow:0 18px 44px rgba(30,60,110,.30);font:700 40px/1 P}
+.chip img{width:76px;height:76px;border-radius:18px}
+#end{text-align:center;display:none}
+#end img{position:absolute;left:400px;top:250px;width:280px;height:280px;border-radius:64px;box-shadow:0 36px 80px rgba(30,60,110,.35)}
+#end h1{position:absolute;left:0;top:540px;width:1080px;font:400 400px/1 K;color:var(--blue)}
+#end p{position:absolute;left:0;top:950px;width:1080px;font:700 62px/1.2 P}
+#end .row{position:absolute;left:0;top:1080px;width:1080px;display:flex;justify-content:center;gap:22px}
+#end .row s{text-decoration:none;font:700 50px/1 P;padding:24px 44px 30px;border-radius:999px;background:#fff;box-shadow:0 10px 30px rgba(30,60,110,.16),inset 0 0 0 2px #D5DFEA}
+#end .off{position:absolute;left:0;top:1236px;width:1080px;font:400 42px/1.3 P;color:#34455E}
+#end .st{position:absolute;left:0;top:1340px;width:1080px;font:700 44px/1.3 P}
+#end .go{position:absolute;left:250px;top:1470px;width:580px;font:700 52px/1 P;padding:34px 0 40px;border-radius:999px;background:var(--blue);color:#fff;box-shadow:0 22px 50px rgba(31,95,196,.4)}
+</style>
+<div id="stage"><div id="bg"><img src="assets/bgl.jpg"></div><canvas id="s1" width="1080" height="1920"></canvas>
+<div id="world"><div class="ph"><div class="scr"><div class="nat" id="nat"></div></div></div></div>
+<div id="wash"></div><img id="endpic" src="assets/base-morning.png"><div id="fog"></div><div id="type"></div>
+<div id="end"><img src="assets/icon.png"><h1>גודי</h1><p>מפת הסקי של גודאורי</p><div class="row"><s>חינם</s><s>בעברית</s></div>
+<div class="off">המפה והמסלולים עובדים גם בלי קליטה</div><div class="st">ב־Google Play וב־App Store</div><div class="go">הקישור בהודעה</div></div>
+<canvas id="s2" width="1080" height="1920"></canvas></div>
+<script src="assets/plates.js"></script>
+<script src="assets/narration.js" onerror="0"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search),V=Q.get('v')||'d',G=Q.get('g')==='1',FLAT=Q.get('flat'),PL=window.PLATES||{},NARR=window.NARR||null;
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
+const E={out:u=>1-Math.pow(1-u,4),io:u=>u<.5?8*u*u*u*u:1-Math.pow(-2*u+2,4)/2,expo:u=>u>=1?1:1-Math.pow(2,-10*u),in:u=>u*u*u,back:u=>1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)};
+const seg=(t,a,b,e=E.out)=>e(clamp((t-a)/(b-a)));
+const el=(p,tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;p.appendChild(e);return e};
+// the outline of the real sheet on each screen, in screenshot pixels [left, top, right, bottom, corner radius]; 'full' = a whole page
+const SH={'13-shellrun':[70,1324,1246,2643,88],'15-shellweather':[24,1382,1295,2843,96],'12-record':[24,1397,1295,2843,96],'10-menu':[24,1109,1295,2842,96]};
+const W=1320,H=2868;
+
+// ---- the cuts: every caption is here (Hebrew, for Pini to approve) ----
+const PIC1=[.5,.37,1.56,1160],PIC2=[.5,.43,1.92,1210];
+const B={
+  run:{shot:'13-shellrun',pose:[.5,.69,1,1262]},weather:{shot:'15-shellweather',pose:[.5,.70,1,1252]},
+  record:{shot:'12-record',pose:[.5,.70,1,1252]},menu:{shot:'10-menu',pose:[.5,.69,.95,1244]},
+  games:{shot:'08-games',shot2:'16-yaniv-table',pose:[.5,.5,.75,1262]}};
+const CUTS={
+  d:()=>[{dur:2.6,pose:PIC1,chip:1,head:'גודאורי',cap:'נוסעים לסקי בגודאורי?<br>הנה מה שיהיה לכם ביד'},
+    {dur:3.2,pose:PIC2,move:3.2,head:'ההר',cap:'כל המסלולים והרכבלים על ההר,<br>בתמונה או בתלת־ממד'},
+    {dur:3.3,...B.run,head:'המסלול',cap:'פרופיל גובה, שיפוע, אורך וירידה<br>לכל מסלול'},
+    {dur:3.0,...B.weather,head:'מזג אוויר',cap:'לפי גובה, מהכפר ועד הפסגות,<br>עם הרוח ברכס'},
+    {dur:3.4,...B.record,head:'היום שלך',cap:'מקליטים את היום, והאפליקציה מזהה<br>את הרכבלים והמסלולים'},
+    {dur:3.0,...B.menu,head:'הכל במקום אחד',cap:'הטיול, הקבוצה, האוכל וכרטיס הסקי'},
+    ...(G?[{dur:3.4,...B.games,head:'ובערב',cap:'יניב, אליאס ועוד משחקים'}]:[]),{dur:3.8,end:1}],
+  ds:()=>[{dur:2.0,pose:PIC1,chip:1,head:'גודאורי',cap:'נוסעים לסקי בגודאורי?<br>הנה מה שיהיה לכם ביד'},
+    {dur:2.0,pose:PIC2,move:2.0,head:'ההר',cap:'כל המסלולים והרכבלים על ההר,<br>בתמונה או בתלת־ממד'},
+    {dur:2.3,...B.weather,head:'מזג אוויר',cap:'לפי גובה, מהכפר ועד הפסגות,<br>עם הרוח ברכס'},
+    {dur:2.4,...B.record,head:'היום שלך',cap:'מקליטים את היום, והאפליקציה מזהה<br>את הרכבלים והמסלולים'},
+    ...(G?[{dur:2.3,...B.games,head:'ובערב',cap:'יניב, אליאס ועוד משחקים'}]:[]),{dur:3.3,end:1}],
+  e:()=>[{pose:PIC1,chip:1,say:'טסים לסקי בגודאורי? יש אפליקציה שאתם חייבים להכיר.'},
+    {pose:PIC2,move:9,say:'קוראים לה גודי, וכל ההר נמצא בה: המסלולים והרכבלים.'},
+    {...B.run,say:'לכל מסלול יש פרופיל גובה, שיפוע ואורך.'},
+    {...B.weather,say:'מזג אוויר לפי גובה, מהכפר ועד הפסגה.'},
+    {...B.record,say:'שמים את הטלפון בכיס, והיא מקליטה את היום ומזהה לבד רכבלים וירידות.'},
+    {...B.menu,say:'הטיסה, הקבוצה, איפה אוכלים: הכול במקום אחד.'},
+    ...(G?[{...B.games,say:'ובערב? יניב ואליאס.'}]:[]),
+    {end:1,dur:4.2,say:'היא בחינם, בעברית, והמפה עובדת גם בלי קליטה. הקישור כאן למטה.'}]};
+const BT=CUTS[V]();
+// narration timing: the measured sentence times when assets/narration.js exists, else an estimate (about 15 characters a second)
+let T=0;BT.forEach((b,i)=>{const n=NARR&&NARR[(G?'g':'n')]&&NARR[G?'g':'n'][i];
+  if(b.say){b.s0=n?n[0]:T+.12;b.s1=n?n[1]:b.s0+b.say.length/15;if(!b.end)b.dur=Math.max(2.2,(n?n[1]-T:b.s1-T)+.38)}
+  if(b.move===9)b.move=b.dur;b.at=T;T+=b.dur});
+window.DUR=NARR&&NARR.dur?Math.max(T,NARR.dur):T;window.FPS=30;window.SCRIPT=BT.filter(b=>b.say).map(b=>b.say);
+const ENDB=BT[BT.length-1];
+
+// ---- the phone screen: real pixels only ----
+const nat=document.getElementById('nat'),ph=document.querySelector('.ph');
+const img=(src,parent=nat)=>{const i=el(parent,'img');i.src=src;return i};
+const plate=PL.A1?img('assets/base-morning.png'):null;                      // animated plate frames go here
+const base=img('assets/base-morning.png');if(plate)base.style.display='none';
+const labels=img('assets/labels-morning.png');                              // the app's own peak names, always the real pixels
+const hole=([l,t,r,b,q])=>`path(evenodd,"M0 0H${W}V${H}H0Z M${l+q} ${t}H${r-q}A${q} ${q} 0 0 1 ${r} ${t+q}V${b-q}A${q} ${q} 0 0 1 ${r-q} ${b}H${l+q}A${q} ${q} 0 0 1 ${l} ${b-q}V${t+q}A${q} ${q} 0 0 1 ${l+q} ${t}Z")`;
+const LAY=[];
+BT.forEach(b=>{[b.shot,b.shot2].forEach((s,k)=>{if(!s)return;const sh=SH[s]||null,L={s,sh,at:b.at+(k?b.dur*.52:.1)};
+  if(sh){L.rest=img(plate&&s==='13-shellrun'?'assets/ui-13-shellrun.png':`assets/scr-${s}.png`);L.hole=hole(sh)}
+  L.sheet=img(`assets/scr-${s}.png`);
+  L.sheet.style.clipPath=sh?`inset(${sh[1]}px ${W-sh[2]}px ${H-sh[3]}px ${sh[0]}px round ${sh[4]}px)`:'none';
+  L.sw=el(nat,'div','sw');if(sh)L.sw.style.clipPath=L.sheet.style.clipPath;
+  L.rise=sh?H-sh[1]+60:H;LAY.push(L)})});
+function screen(t){
+  if(plate){const n=PL.A1,k=Math.floor(t*30)%(2*n-2),f=1+(k<n?k:2*n-2-k);plate.src=`assets/plates/A1/${String(f).padStart(5,'0')}.jpg`}
+  LAY.forEach((L,i)=>{const u=seg(t,L.at,L.at+.62,E.expo),nx=LAY[i+1];
+    const on=t>=L.at&&!(nx&&t>nx.at+.75);   // the next screen fully covers this one once it has settled
+    L.sheet.style.display=on?'block':'none';if(L.rest)L.rest.style.display=on?'block':'none';
+    if(!on){L.sw.style.opacity=0;return}
+    L.sheet.style.transform=`translateY(${(1-u)*L.rise}px)`;
+    if(L.rest)L.rest.style.opacity=seg(t,L.at+.05,L.at+.5,E.io);
+    if(L.rest)L.rest.style.clipPath=t>=L.at+.7?'none':L.hole;   // settled: the whole real screenshot, no seam
+    const w=clamp((t-L.at-.45)/.7);L.sw.style.opacity=w>0&&w<1?.9*Math.sin(w*Math.PI):0;L.sw.style.backgroundPosition=`${100-w*100}% 0`;L.sw.style.transform=L.sheet.style.transform})}
+
+// ---- camera: one phone, a pose per beat ----
+const pose=([u,v,s,Y])=>({x:540-(u-.5)*720*s,y:Y-(v-.5)*1564*s,s});
+function camera(t){let i=0;BT.forEach((b,k)=>{if(b.at<=t)i=k});const b=BT[i],p=BT[Math.max(0,i-1)];
+  const to=pose(b.pose||p.pose||PIC1),from=pose(p.pose||b.pose||PIC1),lt=t-b.at;
+  const u=i?seg(lt,0,b.move||.95,b.move?E.io:E.expo):1,m={x:lerp(from.x,to.x,u),y:lerp(from.y,to.y,u),s:lerp(from.s,to.s,u)};
+  const flat=x=>x.pose&&!x.shot?0:1,r=lerp(flat(p),flat(b),u),d=clamp(lt/b.dur);
+  m.s*=1+(b.move?0:.035)*d+(i?0:.03*d);
+  let ex=0;if(b.end){ex=seg(lt,0,.7,E.in);m.y+=ex*1900;m.s*=1-.1*ex}
+  const ry=(-7+Math.sin(t*.8)*1.6)*r,rx=(4+Math.cos(t*.6)*.7)*r,rz=(1.1+Math.sin(t*.5)*.3)*r+ex*5;
+  ph.style.transform=`translate3d(${m.x-376}px,${m.y-798+Math.sin(t*1.1)*7*r}px,0) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg) scale(${m.s})`}
+
+// ---- type ----
+const ty=document.getElementById('type');
+BT.forEach(b=>{if(b.head){b.hw=el(el(ty,'div','hw'),'b',null,b.head);const n=b.head.length;b.hw.style.fontSize=(n<=7?330:n<=10?280:214)+'px';b.cp=el(ty,'div','cp',b.cap)}
+  if(b.chip)b.ch=el(ty,'div','chip','<div><span>גודי · מפת הסקי של גודאורי</span><img src="assets/icon.png"></div>');
+  if(b.say&&!b.end){const ws=b.say.split(' '),tot=ws.reduce((a,w)=>a+w.length+1,0);let c=0,grp=[],len=0;b.kr=[];
+    ws.forEach((w,k)=>{const t0=lerp(b.s0,b.s1,c/tot);c+=w.length+1;
+      if(grp.length&&(grp.length>=3||len+w.length>19||/[?:,.]$/.test(grp[grp.length-1].w))){b.kr.push(grp);grp=[];len=0}
+      grp.push({w,t0});len+=w.length+1});b.kr.push(grp);
+    b.kr=b.kr.map((g,k,a)=>{const e=el(ty,'div','kr'),inner=el(e,'div'),n=g.reduce((x,y)=>x+y.w.length+1,0);e.style.fontSize=(n>15?150:n>11?176:206)+'px';
+      return{e,g:g.map(x=>({...x,sp:el(inner,'span',null,x.w)})),t0:g[0].t0,t1:a[k+1]?a[k+1][0].t0:b.s1+.3}})}});
+function type(t){BT.forEach((b,i)=>{const nx=BT[i+1],lt=t-b.at,out=nx?seg(t,nx.at-.04,nx.at+.26,E.in):0,first=i===0;
+  if(b.hw){const a=first?1:seg(lt,.06,.6,E.expo);b.hw.style.transform=`translateY(${(1-a)*104-out*104}%)`;b.hw.parentNode.style.display=lt>=0&&out<1?'block':'none';
+    const c=first?1:seg(lt,.3,.75);b.cp.style.opacity=lt>=0?c*(1-out):0;b.cp.style.transform=`translateY(${(1-c)*26-out*30}px)`}
+  if(b.ch){b.ch.style.opacity=1-seg(lt,b.dur-.5,b.dur-.1);b.ch.style.transform=`translateY(${seg(lt,b.dur-.5,b.dur-.1,E.in)*60}px)`;b.ch.style.display=lt<b.dur?'flex':'none'}
+  if(b.kr)b.kr.forEach((k,j)=>{const on=t>=k.t0-(first&&!j?9:0)&&t<k.t1;k.e.style.display=on?'grid':'none';if(!on)return;
+    const a=first&&!j?1:seg(t,k.t0,k.t0+.16,E.back);k.e.style.transform=`scale(${.86+.14*a})`;k.e.style.opacity=clamp(a*2);
+    k.g.forEach(x=>x.sp.classList.toggle('on',t>=x.t0-(first&&!j&&x===k.g[0]?9:0)))})})}
+
+// ---- end card ----
+const endpic=document.getElementById('endpic'),end=document.getElementById('end'),wash=document.getElementById('wash'),fog=document.getElementById('fog');
+const pop=(e,u)=>{e.style.opacity=clamp(u*3);e.style.transform=`translateY(${(1-u)*34}px) scale(${.6+.4*u})`};
+function endcard(t){const lt=t-ENDB.at;end.style.display=lt>=0?'block':'none';wash.style.opacity=.8*seg(lt,0,.7);endpic.style.opacity=seg(lt,.5,1.5,E.io);endpic.style.transform=`translateY(${(1-seg(lt,.5,1.9,E.out))*70}px)`;
+  if(lt<0)return;const c=end.children;
+  const a=seg(lt,.25,.9,E.back);c[0].style.opacity=clamp(a*2.5);c[0].style.transform=`scale(${.5+.5*a}) rotate(${(1-a)*-10}deg)`;
+  const b=seg(lt,.45,1.1,E.expo);c[1].style.opacity=clamp(b*2);c[1].style.transform=`translateY(${(1-b)*90}px) scale(${1+.02*lt/ENDB.dur})`;
+  const p=seg(lt,.8,1.3);c[2].style.opacity=p;c[2].style.transform=`translateY(${(1-p)*28}px)`;
+  [...c[3].children].forEach((s,i)=>pop(s,seg(lt,1.1+i*.14,1.55+i*.14,E.back)));
+  [c[4],c[5]].forEach((e,i)=>{const u=seg(lt,1.45+i*.18,1.95+i*.18);e.style.opacity=u;e.style.transform=`translateY(${(1-u)*24}px)`});
+  pop(c[6],seg(lt,2.0,2.5,E.back))}
+
+// ---- snow ----
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(11),FL=[...Array(70)].map((_,i)=>({x:R()*1080,y:R()*1960,r:i<58?1.8+R()*3.4:12+R()*20,v:i<58?60+R()*90:180+R()*150,w:R()*6.28,k:.4+R()}));
+const c1=document.getElementById('s1').getContext('2d'),c2=document.getElementById('s2').getContext('2d');
+function snow(t){c1.clearRect(0,0,1080,1920);c2.clearRect(0,0,1080,1920);
+  FL.forEach((f,i)=>{const near=i>=58,c=near?c2:c1,y=(f.y+f.v*t)%1980-30,x=(f.x+Math.sin(f.w+t*f.k)*(near?60:26)+t*(near?34:12)+1080)%1140-30;
+    if(near){const g=c.createRadialGradient(x,y,0,x,y,f.r);g.addColorStop(0,'rgba(255,255,255,.5)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g}
+    else c.fillStyle=`rgba(150,176,210,${.3+.3*f.k/1.4})`;c.beginPath();c.arc(x,y,f.r,0,6.3);c.fill()})}
+const bgi=document.querySelector('#bg img');
+window.seek=t=>{t=Math.min(t,window.DUR-1e-4);screen(t);if(FLAT)return;camera(t);type(t);endcard(t);snow(t);bgi.style.transform=`scale(${1.04+.05*t/T})`};
+if(FLAT){document.body.style.cssText='width:1320px;height:2868px';nat.style.transform='none';document.body.appendChild(nat);document.getElementById('stage').remove();
+  window.SETTLED=Object.fromEntries(LAY.map((L,i)=>[L.s,L.at+1.4]))}
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>document.fonts.load('400 100px K','גודי')).then(()=>seek(0));
+</script>
+</html>
