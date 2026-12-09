@@ -374,6 +374,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **Analyst findings read: 94 real devices in 30 days (iPhone 38, web 29, Android 27), 10 active on 2+ days; the redesigned apps send no map, run or status events, so core feature use is invisible (proposal in ROADMAP, a 1.3.1 item at the earliest).** The Launch dashboard link tiles stay empty until the manual `/app` deploy.
 - 9.12.2026: **PostHog "Launch" dashboard built (project 291066, dashboard 1195488, 8 tiles, all compute, link tiles empty until the `/app` deploy) and the pre-launch baseline written (`docs/handoff/2026-12-09-posthog-analyst/BASELINE.md`: 94 real devices in 30 days, 10 returning).**
   Found: country is empty on every event since 1.11, and the redesigned apps send no `map_view`, `run_open` or `status_view`; proposals in the baseline, nothing changed.
 - 9.12.2026: **Launch list written at Pini's request: gates before the first post, ten decisions for Pini (groups, link address, support address, message, video, timing, success, support, game name, release safety), work by owner, after the post, later.** `docs/handoff/2026-12-06-promo-launch/LAUNCH-LIST.md`; nothing posted or deployed.
