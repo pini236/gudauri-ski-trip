@@ -1,5 +1,5 @@
 // Promo video renderer: screenshots the template frame by frame and pipes the frames to ffmpeg.
-//   node design/promo-video/render.mjs <a|b|c> [games] [--frames 0,3.5,12]   (frames: stills only, seconds)
+//   node design/promo-video/render.mjs <a|b|c|d> [games] [short] [--frames 0,3.5,12]   (frames: stills only, seconds)
 // Output (not committed): design/promo-video/out/gudi-promo-<cut>.mp4 and -poster.png (the exact first frame).
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
@@ -9,16 +9,16 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), OUT = join(HERE, 'out');
 const [v = 'a', ...rest] = process.argv.slice(2);
-const games = rest.includes('games'), fi = rest.indexOf('--frames');
+const games = rest.includes('games'), short = rest.includes('short'), fi = rest.indexOf('--frames');
 const stills = fi >= 0 ? rest[fi + 1].split(',').map(Number) : null;
-const name = `gudi-promo-${v}${games ? '-games' : ''}`;
+const name = `gudi-promo-${v}${short ? '-short' : ''}${games ? '-games' : ''}`;
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 page.on('console', m => m.type() === 'error' && console.error('page:', m.text()));
 page.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });
-await page.goto(`file://${HERE}/index.html?v=${v}&g=${games ? 1 : 0}`);
+await page.goto(`file://${HERE}/index.html?v=${v}&g=${games ? 1 : 0}&s=${short ? 1 : 0}`);
 await page.evaluate(() => window.ready);
 const { DUR, FPS } = await page.evaluate(() => ({ DUR: window.DUR, FPS: window.FPS }));
 const frame = async t => {

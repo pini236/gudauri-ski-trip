@@ -63,6 +63,20 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 .end .chips{position:absolute;left:0;top:1190px;width:1080px;display:flex;justify-content:center;gap:22px}
 .end .chips s{text-decoration:none;font:700 46px/1 P;padding:24px 36px 28px;border-radius:999px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.34)}
 .end .st{position:absolute;left:290px;top:1400px;width:500px;font:700 46px/1 P;padding:30px 0 34px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 20px 50px rgba(4,8,24,.45)}
+
+/* V-D, the straight ad: one continuous shot from the mountain into the phone, callouts cropped from the real screens */
+.lsh{position:absolute;left:0;top:860px;width:1080px;height:1060px;background:linear-gradient(180deg,transparent 0,rgba(9,16,38,.62) 34%,rgba(9,16,38,.90) 100%)}
+.tsh{position:absolute;left:0;top:0;width:1080px;height:700px;background:linear-gradient(180deg,rgba(9,16,38,.72) 0,rgba(9,16,38,.50) 380px,transparent 700px)}
+.lock{position:absolute;left:0;top:96px;width:1080px;display:flex;justify-content:center;align-items:center;gap:22px;direction:rtl}
+.lock img{width:104px;height:104px;border-radius:24px;box-shadow:0 12px 30px rgba(4,8,24,.45)}
+.lock b{font:400 120px/1 K;text-shadow:0 4px 24px rgba(4,8,24,.55)}
+.scr .cl{position:absolute;left:0;top:0;width:720px;height:1564px;pointer-events:none}
+.scr .cl i{position:absolute;border-radius:50%}
+.co{position:absolute;left:0;top:0;border-radius:30px;overflow:hidden;background:#F7F9FC;transform-origin:50% 50%;
+  box-shadow:0 34px 70px rgba(4,8,24,.50),0 8px 20px rgba(4,8,24,.35),0 0 0 2px rgba(255,255,255,.65) inset}
+.co img{position:absolute;left:0;top:0;width:100%;height:100%}
+.end .nt{position:absolute;left:0;top:1332px;width:1080px;font:400 44px/1.25 P;color:#E6ECF7}
+.end .ft{position:absolute;left:0;top:1600px;width:1080px;font:700 50px/1.2 P;color:var(--amber)}
 </style>
 <div id="stage"><div id="bg"></div><canvas id="s1" width="1080" height="1920"></canvas><div id="scenes"></div><canvas id="s2" width="1080" height="1920"></canvas><div id="vig"></div></div>
 <script src="assets/plates.js"></script>
@@ -85,7 +99,7 @@ function phone(root,shot,shot2){
   el(s,'img').src='assets/s-'+shot+'.jpg';
   const b=shot2?el(s,'img'):null; if(b){b.src='assets/s-'+shot2+'.jpg';b.style.opacity=0}
   const g=el(s,'div','gl');
-  return {set(o,op=1){p.style.opacity=op;p.style.transform=`translate3d(${o.x-376}px,${o.y-798}px,0) rotateZ(${o.rz}deg) rotateY(${o.ry}deg) rotateX(${o.rx}deg) scale(${o.s})`},
+  return {scr:s,gl:g,set(o,op=1){p.style.opacity=op;p.style.transform=`translate3d(${o.x-376}px,${o.y-798}px,0) rotateZ(${o.rz}deg) rotateY(${o.ry}deg) rotateX(${o.rx}deg) scale(${o.s})`},
     glare(u){g.style.transform=`translateX(${u*460}%)`}, swap(u){if(b)b.style.opacity=u}};
 }
 function caption(root,o,top){
@@ -156,13 +170,74 @@ function title(o){return{dur:o.dur,bg:o.bg,blur:o.blur||0,plate:o.plate,build(ro
 function endcard(o){return{dur:o.dur||5.2,bg:o.bg,blur:.6,plate:o.plate,build(root){
   const e=el(root,'div','end');el(e,'div','sh');
   const ic=el(e,'img');ic.src='assets/icon.png';
-  const h=el(e,'h1',null,'גודי'),p=el(e,'p',null,o.line),ch=el(e,'div','chips',o.chips.map(c=>`<s>${c}</s>`).join('')),st=el(e,'div','st',o.pill);
+  const h=el(e,'h1',null,'גודי'),p=el(e,'p',null,o.line),ch=el(e,'div','chips',o.chips.map(c=>`<s>${c}</s>`).join('')),st=el(e,'div','st',o.pill),nt=o.note?el(e,'div','nt',o.note):null,ft=o.foot?el(e,'div','ft',o.foot):null;if(o.pillW){st.style.width=o.pillW+'px';st.style.left=(540-o.pillW/2)+'px'}if(o.note)st.style.top='1440px';
   return lt=>{e.firstChild.style.opacity=seg(lt,0,.8);
     const a=seg(lt,.15,.85,E.back);ic.style.opacity=clamp(a*2.5);ic.style.transform=`scale(${.5+.5*a}) rotate(${(1-a)*-10}deg)`;
     const b=seg(lt,.4,1.1,E.expo);h.style.opacity=clamp(b*2);h.style.transform=`translateY(${(1-b)*90}px) scale(${1+.025*lt/this.dur})`;
     const c=seg(lt,.75,1.35);p.style.opacity=c;p.style.transform=`translateY(${(1-c)*30}px)`;
     [...ch.children].forEach((s,i)=>pop(s,seg(lt,1.15+i*.14,1.6+i*.14,E.back)));
-    const d=seg(lt,1.8,2.35,E.back);pop(st,d);
+    const d=seg(lt,1.8,2.35,E.back);pop(st,d);if(nt){const n=seg(lt,1.5,2);nt.style.opacity=n;nt.style.transform=`translateY(${(1-n)*20}px)`}if(ft){const f=seg(lt,2.3,2.8);ft.style.opacity=f;ft.style.transform=`translateY(${(1-f)*20}px)`}
+  }}}}
+
+
+// ---- V-D scenes ----
+const flat=(u,v,sc,X=540,Y=960)=>({x:X-(u-.5)*PW*sc,y:Y-(v-.5)*PHH*sc,s:sc,rx:0,ry:0,rz:0});
+const RD={x:540,y:1200,s:.9,rx:6,ry:-12,rz:1.6};
+function exitPose(m,x,dir){m.x-=x*1150*dir;m.y-=x*260;m.rz-=x*13*dir;m.ry+=x*30*dir}
+// one shot: the app's own mountain render full bleed, a 2D push into the runs, then the pull back shows it is the phone, and the real run card slides up
+function world(o){return{dur:o.hero+o.mtn+o.card,bg:'morning',blur:1,build(root){
+  const D=this.dur,t1=o.hero,t2=o.hero+o.mtn,ph=phone(root,'13-shellrun'),sc=ph.scr,base=sc.firstChild;
+  base.src='assets/st-morning.jpg';                                   // the same render the run screen is drawn on (checked in prep)
+  const cl=el(sc,'div','cl');sc.insertBefore(cl,ph.gl);
+  const blobs=[[-420,260,620,300,'rgba(16,28,70,.20)',46],[-900,700,760,340,'rgba(16,28,70,.16)',34],[-300,1080,560,260,'rgba(16,28,70,.14)',40],[-700,420,520,520,'rgba(255,236,200,.16)',58]]
+    .map(b=>{const i=el(cl,'i');i.style.cssText=`left:${b[0]}px;top:${b[1]}px;width:${b[2]}px;height:${b[3]}px;background:radial-gradient(closest-side,${b[4]},transparent)`;return[i,b[5]]});
+  const mk=(clip)=>{const d=el(sc,'div');d.style.cssText='position:absolute;left:0;top:0;width:720px;height:1564px;clip-path:'+clip;el(d,'img').src='assets/s-13-shellrun.jpg';sc.insertBefore(d,ph.gl);return d};
+  const top=mk('inset(0 0 55% 0)'),card=mk('inset(727px 44px 135px 44px round 41px)'),full=mk('none');
+  const lsh=el(root,'div','lsh'),tsh=el(root,'div','tsh');
+  const lock=el(root,'div','lock','<img src="assets/icon.png"><b>גודי</b>');
+  const c1=caption(root,o.c1,o.c1.top||1150),c2=caption(root,o.c2,o.c2.top||1190),c3=o.c3?caption(root,o.c3,96):null;
+  const Z0=flat(.5,.45,1.62),Z1=flat(.5,.45,1.72),Z2=flat(.47,.475,2.12);
+  return lt=>{
+    const p=seg(lt,t2-.1,t2+1.05,E.io),x=seg(lt,D-.42,D,E.in);
+    let m=lt<t1?mix(Z0,Z1,lt/t1):mix(Z1,Z2,seg(lt,t1,t2+.2,E.io));
+    if(p>0){m=mix(m,RD,p);const d=clamp((lt-t2-1)/(D-t2-1));m.s*=1+.045*d;m.y-=14*d;m.ry+=Math.sin(lt*.8)*1.2*p;m.rx+=Math.cos(lt*.6)*.5*p}
+    exitPose(m,x,1);ph.set(m,1-seg(lt,D-.14,D));
+    blobs.forEach(([i,v],k)=>i.style.transform=`translateX(${lt*v+k*90}px)`);cl.style.opacity=1-seg(lt,t2-.5,t2+.1);
+    top.style.opacity=seg(lt,t2+.15,t2+.6);
+    const cs=seg(lt,t2+.7,t2+1.45,E.expo);card.style.transform=`translateY(${(1-cs)*850}px)`;
+    full.style.opacity=seg(lt,t2+1.45,t2+1.75);ph.glare(seg(lt,t2+1.1,t2+2.2,E.io));
+    lsh.style.opacity=1-seg(lt,t2-.25,t2+.2);tsh.style.opacity=seg(lt,t2+.5,t2+1.1)*(1-x);
+    const lo=seg(lt,t1-.5,t1-.15,E.in);lock.style.opacity=1-lo;lock.style.transform=`translateY(${-30*lo}px)`;
+    c1(9,seg(lt,t1-.4,t1-.05,E.in));
+    c2(lt-t1-.05,seg(lt,t2-.45,t2-.1,E.in));if(lt<t1-.05)c2(-1,1);
+    if(c3)c3(lt-t2-.75,clamp(x*1.9));
+  }}}}
+// a real screen in the phone; optional callouts are untouched crops of the same screen, magnified in front of it
+function featD(o){return{dur:o.dur,bg:o.bg,blur:1,build(root){
+  const D=this.dur,dir=o.dir||1,ph=phone(root,o.shot,o.shot2),tsh=el(root,'div','tsh');
+  const R=o.rest||RD,push=o.f?focus(o.f.u,o.f.v,o.f.s,540,o.f.Y||1290):R;
+  const cos=(o.co||[]).map(c=>{const d=el(root,'div','co');d.style.width=c.w+'px';d.style.height=c.h+'px';if(c.r)d.style.borderRadius=c.r+'px';el(d,'img').src='assets/'+c.src;return[d,c]});
+  const cap=caption(root,o,96);
+  return lt=>{
+    const a=seg(lt,0,.7,E.expo),p=seg(lt,o.pushAt||1.1,(o.pushAt||1.1)+1.3,E.io),x=seg(lt,D-.42,D,E.in),d=clamp(lt/D);
+    const m=mix(R,push,p);m.y+=(1-a)*1500;m.x+=(1-a)*260*dir;m.ry+=(1-a)*-34*dir;m.rz+=(1-a)*9*dir;
+    m.s*=1+.035*d;m.ry+=Math.sin(lt*.8)*1.2;m.rx+=Math.cos(lt*.6)*.5;exitPose(m,x,dir);
+    ph.set(m,1-seg(lt,D-.14,D));ph.glare(seg(lt,.3,1.5,E.io));if(o.shot2)ph.swap(seg(lt,o.swapAt,o.swapAt+.4,E.io));
+    cos.forEach(([e,c],k)=>{const u=seg(lt,c.at,c.at+.4,E.back),fl=Math.sin(lt*1.1+k)*5;
+      e.style.opacity=clamp(u*3)*(1-seg(lt,D-.36,D-.1));
+      e.style.transform=`translate(${c.x-c.w/2-x*900*dir}px,${c.y-c.h/2+(1-u)*70+fl-x*120}px) rotate(${(c.rz||0)+(1-u)*-3}deg) scale(${.6+.4*u+.02*d})`});
+    tsh.style.opacity=a*(1-x);cap(lt-.42,clamp(x*1.9));
+  }}}}
+// the menu beat: real tiles cut from the menu screen (the ski pass tile shows a price, so the full screen is not used)
+function tiles(o){return{dur:o.dur,bg:o.bg,blur:1,build(root){
+  const D=this.dur,tsh=el(root,'div','tsh'),g=el(root,'div');g.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;transform-style:preserve-3d;transform-origin:540px 1150px';
+  const it=o.items.map(c=>{const d=el(g,'div','co');d.style.width=c.w+'px';d.style.height=c.h+'px';d.style.borderRadius=(c.r||34)+'px';el(d,'img').src='assets/'+c.src;return[d,c]});
+  const cap=caption(root,o,96);
+  return lt=>{const x=seg(lt,D-.42,D,E.in),d=clamp(lt/D);
+    g.style.transform=`rotateY(${-9+7*d}deg) rotateX(${5-2*d}deg) scale(${.97+.05*d}) translateY(${-140*x}px)`;g.style.opacity=1-x;
+    it.forEach(([e,c],k)=>{const u=seg(lt,c.at,c.at+.55,E.back);e.style.opacity=clamp(u*3);
+      e.style.transform=`translate3d(${c.x-c.w/2+(1-u)*c.dx}px,${c.y-c.h/2+(1-u)*160+Math.sin(lt*1.2+k*1.7)*6}px,${(1-u)*-260}px) rotate(${(c.rz||0)*(.4+.6*u)+(1-u)*c.dx*.03}deg)`});
+    tsh.style.opacity=seg(lt,0,.5)*(1-x);cap(lt-.42,clamp(x*1.9));
   }}}}
 
 // ---- the cuts (captions: Hebrew, to be approved by Pini; see README) ----
@@ -203,8 +278,28 @@ function cutC(){const C=(clock,label,f,bg,ti,sub,dir,size)=>feature({...f,clock,
   if(G)s.push(C('21:00','ערב עם החבר\'ה',F.yaniv,'night',['יניב ואליאס'],'משחקים באפליקציה, גם בלי קליטה',1));
   s.push(END('night'));return s}
 
+
+// V-D "the straight ad" (V-D-DIRECT-AD.md). &s=1 is the short cut. No ski pass screen (prices), no lift status anywhere.
+function cutD(){const S=Q.get('s')==='1';
+  const W=[{src:'d-w1.jpg',y:1440},{src:'d-w2.jpg',y:1634},{src:'d-w3.jpg',y:1828}].map((c,i)=>({...c,x:540,w:984,h:180,at:-.05+i*.1}));   // the cards cover the sheet under them (its lifts tab and wind estimate are not part of this beat)
+  const s=[world({hero:S?1.9:2.7,mtn:S?2.2:2.9,card:S?1.5:3.8,
+      c1:{title:['נוסעים לסקי','בגודאורי?'],size:214,sub:'הנה מה שיהיה לכם ביד'},
+      c2:{title:['ההר'],size:330,sub:'כל המסלולים והרכבלים, בתמונה או בתלת־ממד'},
+      c3:S?null:{title:['המסלול'],size:230,sub:'פרופיל גובה, שיפוע, אורך וירידה לכל מסלול'}}),
+    featD({shot:'15-shellweather',bg:'noon',dir:-1,dur:S?2.5:3.7,rest:{x:540,y:1590,s:1.25,rx:4,ry:7,rz:-1},co:W,
+      title:['מזג אוויר'],size:230,sub:'לפי גובה, מהכפר ועד הפסגות, עם הרוח ברכס'}),
+    featD({shot:'12-record',bg:'after',dir:1,dur:S?2.5:3.8,f:{u:.5,v:.58,s:.95,Y:1335},pushAt:.9,
+      title:['היום שלך'],size:230,sub:'מקליטים, והאפליקציה מזהה רכבלים וירידות'})];
+  if(!S)s.push(tiles({bg:'sunset',dur:3.4,title:['הכול במקום אחד'],size:190,sub:'הטיול, הקבוצה, האוכל והימים שלך',items:[
+      {src:'d-trip.jpg',x:540,y:770,w:980,h:270,at:.25,dx:0,rz:-1.2},{src:'d-group.jpg',x:793,y:1104,w:476,h:309,at:.45,dx:300,rz:1.6},
+      {src:'d-days.jpg',x:287,y:1104,w:476,h:309,at:.6,dx:-300,rz:-1.4},{src:'d-food.jpg',x:540,y:1462,w:476,h:309,at:.78,dx:0,rz:1}]}));
+  if(G)s.push(featD({shot:'08-games',shot2:'16-yaniv-table',swapAt:2.0,bg:'night',dir:-1,dur:3.9,f:{u:.5,v:.42,s:1.0,Y:1300},
+      title:['ובערב'],size:230,sub:'יניב ואליאס עם החבר\'ה'}));
+  s.push(endcard({bg:G?'night':'blue',plate:'P7',dur:S?3.6:4.8,line:'מפת הסקי של גודאורי',chips:['חינם','בעברית'],
+    note:'המפה והמסלולים עובדים גם בלי קליטה',pill:'ב־Google Play וב־App Store',pillW:640,foot:'הקישור בהודעה'}));return s}
+
 // ---- timeline, backdrop, snow ----
-const SC=(V==='b'?cutB:V==='c'?cutC:cutA)(), OV=V==='b'?.3:.42;
+const SC=(V==='b'?cutB:V==='c'?cutC:V==='d'?cutD:cutA)(), OV=V==='b'?.3:.42;
 let T=0;SC.forEach((s,i)=>{const hard=s.dur<2&&i>0&&SC[i-1].dur<2||SC[i-1]&&SC[i-1].hold;s.at=i?T-(hard?0:OV):0;T=s.at+s.dur});
 window.DUR=T;window.FPS=30;
 const bgw=document.getElementById('bg'),scw=document.getElementById('scenes');

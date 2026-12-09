@@ -1,6 +1,6 @@
 # Promo video, version 1 from the real screens (9.12.2026)
 
-Brief: `docs/handoff/2026-12-09-promo-video/BRIEF.md`. One HTML template draws every cut frame by frame; Playwright screenshots the frames and `ffmpeg` encodes them. **Nothing here is posted anywhere; Pini approves every caption first.** The rendered videos are not in the repo (public repo): they are in the draft GitHub release `promo-video-draft`.
+Brief: `docs/handoff/2026-12-09-promo-video/BRIEF.md`. One HTML template draws every cut frame by frame; Playwright screenshots the frames and `ffmpeg` encodes them. **Nothing here is posted anywhere; Pini approves every caption first.** The rendered videos are not in the repo (public repo): V-D is on a private claude.ai artifact page (link below); the six earlier cuts were sent as files in the first builder session.
 
 ## The cuts
 
@@ -68,6 +68,37 @@ Changes from the draft, each because the real screen must back the words:
 ## Plates from Pini's generator (optional, arrive later)
 
 Put the files in `design/promo-video/plates/` named `P1-a.mp4` ... (`P1`, `P4`, `P5`, `P7` are used as backgrounds; `S1`, `S2` stills work the same way) and run `prep.py` again: it cuts them to 1080x1920 frames and the template picks them up (`plate:` on a scene; with no file the painted mountain stays). **Not built yet:** the green-screen phone shots (`P2`, `P3`) need the real footage to track the screen corners, and the `P6` snow wipe (screen blend); both are a short job once the files exist.
+
+## V-D, the straight ad (added 9.12.2026 by the second builder session; the first post)
+
+Cuts: `gudi-promo-d.mp4` (23.4 s), `gudi-promo-d-short.mp4` (12.9 s), `gudi-promo-d-games.mp4` (26.9 s); each under 11 MB, poster = first frame. Private review page (videos, captions, plates): https://claude.ai/artifact/A59CSYLhFBWcEPoY8x69Gi. Nothing is posted; Pini approves every caption.
+
+How it is built (scenes `world`, `featD`, `tiles` in `index.html`, cut `cutD`):
+
+- **One continuous shot for beats 1 to 3.** The app's clean morning render (`stage-morning.png`) fills the frame, a 2D push goes into the runs, then the camera pulls back and the picture is the phone's screen; the top bar fades in and the real run card slides up. The run screen `13-shellrun` is drawn on that same render (mean pixel difference 1.7 in the picture area, checked in `pack.py`), so the last frame is the untouched screenshot.
+- **Weather:** the three altitude rows are untouched crops of `15-shellweather`, magnified in front of the phone; they cover the sheet under them, so the `רכבלים` tab and the wind-closure estimate never show as content.
+- **Menu:** four untouched tile crops of `10-menu` (trip, group, my days, food). The full menu screen is not used: the ski pass tile shows a price; the lifts tile shows a dated countdown.
+- **Not used at all:** `02-today` (its top pill reads like lift status), `11-skipass` (prices), `14-shelllifts`.
+- Level 1 life inside the mountain picture is procedural (snow, cloud shadows, a light patch); it fades out before any UI appears. No people, no dots.
+
+Captions of V-D (changes from `V-D-DIRECT-AD.md`: the opening question is the headline; `כרטיס הסקי` left the menu caption with its tile; the record caption is shorter):
+
+| Beat | Headline | Caption |
+|---|---|---|
+| 1 | `נוסעים לסקי בגודאורי?` | `הנה מה שיהיה לכם ביד` |
+| 2 | `ההר` | `כל המסלולים והרכבלים, בתמונה או בתלת־ממד` |
+| 3 | `המסלול` | `פרופיל גובה, שיפוע, אורך וירידה לכל מסלול` |
+| 4 | `מזג אוויר` | `לפי גובה, מהכפר ועד הפסגות, עם הרוח ברכס` |
+| 5 | `היום שלך` | `מקליטים, והאפליקציה מזהה רכבלים וירידות` |
+| 6 | `הכול במקום אחד` | `הטיול, הקבוצה, האוכל והימים שלך` |
+| games | `ובערב` | `יניב ואליאס עם החבר'ה` |
+| end | `גודי` | `מפת הסקי של גודאורי` / `חינם` · `בעברית` / `המפה והמסלולים עובדים גם בלי קליטה` / `ב־Google Play וב־App Store` / `הקישור בהודעה` |
+
+Plates for Pini's image-to-video tool: `python3 design/promo-video/pack.py <shots dir> <stage dir> <out dir>` writes, per picture, `-full.png` (the real screen), `-picture-only.png` (the clean 9:16 region the video shows full bleed, the file to animate), `-mask.png` (white where the picture shows on the real screen) and `-plate-prompt.txt`. `A1-mountain-day` feeds beats 1 to 3, `A2-mountain-night` the end card. Compositing the returned loops is not built yet (put the loop in the `world` base layer at the plate's region; the real UI layers already sit on top).
+
+Render: `node design/promo-video/render.mjs d`, `d short`, `d games`.
+
+Open: sound, a playback check inside WhatsApp and Telegram, the plate compositing, the Opus design review (when Pini asks).
 
 ## Build
 

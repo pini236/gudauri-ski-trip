@@ -15,6 +15,9 @@ OUT = os.path.join(HERE, 'assets')
 os.makedirs(OUT, exist_ok=True)
 SHOTS = ['13-shellrun', '02-today', '15-shellweather', '10-menu', '11-skipass', '12-record',
          '09-night', '08-games', '16-yaniv-table', '17-yaniv-reveal']   # the brief's list; never 14-shelllifts
+CROPS = {'15-shellweather': {'w1': (50, 1650, 1270, 1868), 'w2': (50, 1876, 1270, 2098), 'w3': (50, 2104, 1270, 2326)},
+         '10-menu': {'trip': (68, 1106, 1251, 1432), 'group': (676, 1464, 1251, 1837), 'days': (676, 1869, 1251, 2242),
+                     'food': (676, 2274, 1251, 2646)}}   # never the ski pass tile (a price) or the lifts tile
 STAGES = ['dawn', 'morning', 'noon', 'after', 'sunset', 'blue', 'night']
 
 def main(shots, stage):
@@ -27,6 +30,12 @@ def main(shots, stage):
         im = im.crop((0, 150, 1206, 2622)).resize((1296, 2657), Image.LANCZOS)   # the status bar is cut off
         im.save(os.path.join(OUT, 'bg-%s.jpg' % n), quality=90)
         Image.blend(im.filter(ImageFilter.GaussianBlur(20)), ink, .34).save(os.path.join(OUT, 'bgb-%s.jpg' % n), quality=86)
+    # V-D: the full-resolution morning render (the run screen is drawn on it) and untouched crops of real UI rows and tiles
+    Image.open(os.path.join(stage, 'stage-morning.png')).convert('RGB').save(os.path.join(OUT, 'st-morning.jpg'), quality=92)
+    for shot, crops in CROPS.items():
+        im = Image.open(os.path.join(shots, '1320x2868', shot + '-he.png')).convert('RGB')
+        for name, box in crops.items():
+            im.crop(box).save(os.path.join(OUT, 'd-%s.jpg' % name), quality=94)
     icon = os.path.join(HERE, '..', '..', 'app', 'ios', 'Gudi', 'Assets.xcassets', 'AppIcon.appiconset', 'icon-1024.png')
     Image.open(icon).convert('RGB').resize((512, 512), Image.LANCZOS).save(os.path.join(OUT, 'icon.png'))
     plates = {}
