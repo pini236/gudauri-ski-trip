@@ -202,15 +202,21 @@ final class LiveMetal {
     /// All the GPU memory this model holds, in one call (A-037).
     func free() { vb = nil; ib = nil; shadowB = nil; ringVB = nil; ringIB = nil; ringShadowB = nil; ringCount = 0; bandBox = nil; tex.removeAll(); indexCount = 0 }
 
-    func draw(_ view: MTKView, _ frame: LiveFrameU, ring showRing: Bool) {
-        guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer() else { return }
+    /// Where a frame's command buffer reports a GPU error (I-67); called on the main queue with the error's code.
+    var onGPUError: (@Sendable (Int) -> Void)?
+
+    /// False when no frame went to the screen (no drawable or no command buffer): the caller asks again (I-67).
+    @discardableResult
+    func draw(_ view: MTKView, _ frame: LiveFrameU, ring showRing: Bool) -> Bool {
+        guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer() else { return false }
+        if let report = onGPUError { Self.watch(cb, report) }
         pass.colorAttachments[0].clearColor = MTLClearColorMake(Double(frame.hor.x), Double(frame.hor.y), Double(frame.hor.z), 1)
         // until the textures, the shadows and the light are in, the plain sky colour (a frame or two): one encoder, ended
         guard ready, let vb, let ib, let sb = shadowB,
               let relief = tex["relief"], let cover = tex["cover"], let tile = tex["tile"], let horizon = tex["horizon"], let cirrus = tex["cirrus"],
               let e = cb.makeRenderCommandEncoder(descriptor: pass) else {
             if let e = cb.makeRenderCommandEncoder(descriptor: pass) { e.endEncoding() }
-            cb.present(drawable); cb.commit(); return
+            cb.present(drawable); cb.commit(); return true
         }
         var f = frame
         e.setRenderPipelineState(skyPipe)
@@ -240,6 +246,16 @@ final class LiveMetal {
         e.endEncoding()
         cb.present(drawable)
         cb.commit()
+        return true
+    }
+
+    /// The command buffer's end is called by Metal on its own thread: built here, not in the main actor (`qa/system-boundaries.md`).
+    nonisolated static func watch(_ cb: MTLCommandBuffer, _ report: @escaping @Sendable (Int) -> Void) {
+        cb.addCompletedHandler { b in
+            guard b.status == .error else { return }
+            let code = (b.error as NSError?)?.code ?? -1
+            DispatchQueue.main.async { report(code) }
+        }
     }
 }
 
@@ -284,7 +300,52 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     var onTapAt: ((CGPoint) -> Void)?
     var onMoment: ((Double, Double, Double) -> Void)?
 
-    private init(metal: LiveMetal) { self.metal = metal; super.init() }
+    /// Frames in a row that found no drawable, GPU errors in a row (I-67).
+    private var misses = 0, gpuErrors = 0, lastGPUError = Date.distantPast
+    /// Called when the GPU keeps failing: the shell builds the live stage again (I-67).
+    var onLost: (() -> Void)?
+    private var watchers: [NSObjectProtocol] = []
+
+    private init(metal: LiveMetal) {
+        self.metal = metal
+        super.init()
+        metal.onGPUError = Self.reporter(self)
+        watchers = Self.observe(self)
+    }
+
+    /// Built outside the main actor: Metal calls it from its own thread (it hops to the main queue before this runs).
+    nonisolated private static func reporter(_ m: LiveStageModel) -> @Sendable (Int) -> Void {
+        { [weak m] code in MainActor.assumeIsolated { m?.gpuFailed(code) } }
+    }
+
+    /// After a memory warning and on coming back to the front the layer can have lost its picture: draw again (I-67).
+    /// Built outside the main actor (`qa/system-boundaries.md`); the centre calls on the main queue.
+    nonisolated private static func observe(_ m: LiveStageModel) -> [NSObjectProtocol] {
+        let c = NotificationCenter.default
+        // the system's names, spelled out: UIApplication's own constants belong to the main actor
+        let memory = Notification.Name("UIApplicationDidReceiveMemoryWarningNotification")
+        let front = Notification.Name("UIApplicationWillEnterForegroundNotification")
+        let again: @Sendable (Notification) -> Void = { [weak m] n in
+            let warn = n.name == memory
+            MainActor.assumeIsolated {
+                if warn { CrashReporting.breadcrumb("stage", "live: memory warning") }
+                m?.redraw()
+            }
+        }
+        return [c.addObserver(forName: memory, object: nil, queue: .main, using: again),
+                c.addObserver(forName: front, object: nil, queue: .main, using: again)]
+    }
+
+    /// A frame the GPU failed (I-67): noted for the crash reports (the error code only), drawn again; after three in a row
+    /// the shell rebuilds the stage (a new view, queue and resources).
+    private func gpuFailed(_ code: Int) {
+        // errors arrive after their frame: "in a row" means within two seconds of the one before
+        gpuErrors = Date().timeIntervalSince(lastGPUError) < 2 ? gpuErrors + 1 : 1
+        lastGPUError = Date()
+        CrashReporting.breadcrumb("stage", "live: gpu error \(code), \(gpuErrors) in a row")
+        if gpuErrors >= 3 { gpuErrors = 0; onLost?(); return }
+        redraw()
+    }
     /// nil where Metal is not there (the picture is then the only stage, condition 5).
     static func make() -> LiveStageModel? { LiveMetal().map { LiveStageModel(metal: $0) } }
 
@@ -366,7 +427,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         }
     }
 
-    func release() { anim?.cancel(); metal.free(); view = nil; terrain = nil; ring = nil; scene = nil; light = nil; drawn = false }
+    func release() { anim?.cancel(); watchers.forEach { NotificationCenter.default.removeObserver($0) }; watchers = []; onLost = nil; metal.free(); view = nil; terrain = nil; ring = nil; scene = nil; light = nil; drawn = false }
 
     func redraw() { view?.setNeedsDisplay(); rev &+= 1 }
 
@@ -412,6 +473,23 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     var fov: Double { Double(data?.fovDeg ?? Float(Orbit.fov)) }
     private func clampDist() { cam.dist = min(max(cam.dist, Double(LiveCamera.minDist)), Double(LiveCamera.maxDist)) }
 
+    /// I-67, I-68: every gesture step ends here. Android's camera keeps its target inside the model (`Camera.kt`); this one did
+    /// not, and `Moves.hold` near the horizon (the ray almost level, 40 times the distance allowed) can carry the target tens of
+    /// kilometres in one step. Far out there is nothing to see or hold, a pan moves metres a point and the zoom stops at its
+    /// limit, so the mountain never comes back; very far, the sky's float maths breaks and the frame goes black. So: a camera
+    /// that is not finite goes back to the step before (or the front view), one step moves the target at most one distance,
+    /// and the target stays on the model.
+    private func settle(from before: Orbit) {
+        func ok(_ o: Orbit) -> Bool { o.tx.isFinite && o.ty.isFinite && o.tz.isFinite && o.dist.isFinite && o.yaw.isFinite && o.pitch.isFinite }
+        if !ok(cam) { cam = ok(before) ? before : front }
+        clampDist()
+        guard let t = terrain else { return }
+        let dx = cam.tx - before.tx, dz = cam.tz - before.tz, step = hypot(dx, dz), most = max(before.dist, Double(LiveCamera.minDist))
+        if step.isFinite, step > most { cam.tx = before.tx + dx * most / step; cam.tz = before.tz + dz * most / step }
+        let x = min(max(cam.tx, t.x0), t.x1), z = min(max(cam.tz, t.y0), t.y1)
+        if x != cam.tx || z != cam.tz || !cam.ty.isFinite { cam.tx = x; cam.tz = z; cam.ty = t.elev(x, z) }
+    }
+
     func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
         guard let t = terrain else { return nil }
         return Lens(cam, w: size.width, h: size.height, fov: fov).project(x, t.elev(x, y) + up, y).map { CGPoint(x: $0.x, y: $0.y) }
@@ -438,8 +516,9 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         // the pinch and the turn carry the move, the drag only keeps its place
         if twoFingers { return }
         guard let a = lastDrag, terrain != nil else { return }
+        let before = cam
         cam = Moves.pan(cam, w: size.width, h: size.height, from: a.x, a.y, to: p.x, p.y, ground: ground, fov: fov)
-        clampDist(); redraw(); wake?()
+        settle(from: before); redraw(); wake?()
     }
     func endDrag() { lastDrag = nil }
     /// A pinch or a turn is on (I-55): the drag ignores what the second finger does to its point.
@@ -452,8 +531,14 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         pinching = true
         let f = magnification / max(lastMag, 0.01); lastMag = magnification
         guard terrain != nil, f.isFinite, f > 0 else { return }
-        cam = Moves.zoom(cam, w: size.width, h: size.height, at: p.x, p.y, factor: f, ground: ground, fov: fov)
-        clampDist(); redraw(); wake?()
+        // I-68: the zoom held the point under the fingers at a distance past this stage's limits (`Moves` allows 250 to 32,000 m),
+        // then the distance was cut back and the target stayed moved: at the far limit every pinch out slid the mountain away
+        // to the model's edge. The factor is cut to the limits first; at a limit the pinch does nothing.
+        let k = min(max(f, cam.dist / Double(LiveCamera.maxDist)), cam.dist / Double(LiveCamera.minDist))
+        guard k.isFinite, abs(k - 1) > 1e-9 else { return }
+        let before = cam
+        cam = Moves.zoom(cam, w: size.width, h: size.height, at: p.x, p.y, factor: k, ground: ground, fov: fov)
+        settle(from: before); redraw(); wake?()
     }
     func endPinch() { lastMag = 1; pinching = false; fingersChanged() }
     func rotate(_ radians: Double, at p: CGPoint) {
@@ -461,9 +546,10 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         anim?.cancel()
         turning2 = true
         let d = radians - lastRot; lastRot = radians
-        guard terrain != nil else { return }
+        guard terrain != nil, d.isFinite else { return }
+        let before = cam
         cam = Moves.rotate(cam, w: size.width, h: size.height, at: p.x, p.y, angle: d, ground: ground, fov: fov)
-        redraw(); wake?()
+        settle(from: before); redraw(); wake?()
     }
     func endRotate() { lastRot = 0; turning2 = false; fingersChanged() }
 
@@ -684,6 +770,10 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
 extension LiveStageModel: @preconcurrency MTKViewDelegate {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { redraw() }
     func draw(in view: MTKView) {
+        // a camera that is not finite draws a black frame and holds every gesture (I-67): back to the front view
+        if !(cam.tx.isFinite && cam.ty.isFinite && cam.tz.isFinite && cam.dist.isFinite && cam.yaw.isFinite && cam.pitch.isFinite) {
+            anim?.cancel(); cam = front
+        }
         guard let f = frame(view) else { onNote?("no frame yet (light or terrain)"); return }
         var past = false
         if let t = terrain {
@@ -692,7 +782,13 @@ extension LiveStageModel: @preconcurrency MTKViewDelegate {
             past = e.x < t.x0 || e.x > t.x1 || e.z < t.y0 || e.z > t.y1 || cam.dist > 7000
                 || (cam.pitch < 1.1 && min(e.x - t.x0, t.x1 - e.x, e.z - t.y0, t.y1 - e.z) < 2500)
         }
-        metal.draw(view, f, ring: past)
+        let shown = metal.draw(view, f, ring: past)
+        // I-67: no drawable (the layer had none free, or the app was coming back): ask again shortly, a few times, instead of
+        // leaving the last frame (or none) until the next touch
+        if shown { misses = 0 } else if misses < 20 {
+            misses += 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in self?.redraw() }
+        }
         drawn = metal.ready
         onNote?(drawn ? "drawn" : "drawn sky only")
     }

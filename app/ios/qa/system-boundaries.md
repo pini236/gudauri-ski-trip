@@ -17,6 +17,7 @@
 | צליל המשחקים (`AVAudioSourceNode`) | `Games/Common/Synth.swift` | שרשור הצליל בזמן אמת | תקין: `Synth` לא מבודד, והסגירה לא נוגעת במצב מבודד |
 | התראות (`UNUserNotificationCenterDelegate`) | `Meet/Reminders.swift`, `Delegate` | תור של המערכת | תקין: שיטות `async` במחלקה לא מבודדת, וחזרה ל-MainActor דרך `MainActor.run` |
 | מסך המפה ב-Metal (`MTKViewDelegate`) | `Map3D/Map3DEngine.swift` | הראשי (ה-`MTKView` מציירת על הראשי) | תקין: `@preconcurrency`, רץ על הראשי |
+| Live mountain: command buffer end, memory warning, back to front (I-67, 9.12.2026) | `Stage/LiveStage.swift`, `LiveMetal.watch`, `LiveStageModel.reporter`, `observe` | Metal's own thread (`addCompletedHandler`); the notification centre on `.main` | Built: `nonisolated static`; the Metal handler hops to the main queue with `DispatchQueue.main.async`, then `MainActor.assumeIsolated` |
 | שעון פריימים (`CADisplayLink`) | `Games/*` | הראשי (`add(to: .main)`) | תקין: `@objc selector`, לא סגירה |
 | `Task.detached` (חישובים כבדים) | כמה קבצים | מאגר השרשורים | תקין: הסגירה לא מבודדת ולא נוגעת במצב מבודד |
 | `Activity` (Live Activity) | `DayRec/DayLive.swift` | `async`, בתוך `Task` | תקין: אין סגירה שמועברת למערכת |

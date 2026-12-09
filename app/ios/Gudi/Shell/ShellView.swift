@@ -519,6 +519,8 @@ struct ShellView: View {
 
     private func bindStage() {
         guard let st = swapper.stage else { return }
+        // I-67: a live stage whose GPU keeps failing is built again
+        swapper.live?.onLost = { [weak swapper] in Task { @MainActor in await swapper?.rebuildLive() } }
         st.setShift(shell.shelf || shell.station != nil ? ShellView.raiseUnderSheet : 0)
         // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
         st.onPreTap = { [weak st] p in

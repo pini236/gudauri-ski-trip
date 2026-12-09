@@ -36,6 +36,19 @@ final class StageSwapper: ObservableObject {
         }
     }
 
+    /// The live stage again from nothing (I-67: the GPU kept failing): the old one frees everything, a new view, queue and
+    /// resources are built, and the camera goes back to where it was. Only one stage on the GPU at any moment, as `run`.
+    func rebuildLive() async {
+        guard kind == .live, !running, let old = live else { return }
+        running = true
+        defer { running = false }
+        let view = old.viewNow()
+        old.release(); live = nil; kind = nil
+        live = await makeLive()
+        kind = live != nil ? .live : nil
+        live?.backTo(view)
+    }
+
     private func run(_ want: StageSwap.Kind, reducedMotion: Bool) async {
         for step in StageSwap.plan(from: kind, to: want, reducedMotion: reducedMotion) {
             switch step {

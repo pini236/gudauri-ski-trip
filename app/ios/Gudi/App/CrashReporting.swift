@@ -37,6 +37,15 @@ enum CrashReporting {
         return v
     }
 
+    /// A short note kept with the next crash report (no identifying data; it passes `CrashScrub` like every breadcrumb).
+    /// Safe from any thread; nothing when the reports are off.
+    static func breadcrumb(_ category: String, _ message: String) {
+        guard SentrySDK.isEnabled else { return }
+        let b = Breadcrumb(level: .warning, category: category)
+        b.message = message
+        SentrySDK.addBreadcrumb(b)
+    }
+
     /// Called first in `GudiApp.init`, and again when the settings switch changes.
     static func apply(enabled: Bool = UserDefaults.standard.object(forKey: "telemetry.on") as? Bool ?? true) {
         guard !silent, let dsn else { return }
