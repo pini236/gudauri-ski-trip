@@ -4,6 +4,21 @@ Companion to `PLAN.md` (stages) and the manager's checklist there. This file is 
 
 State on 9.12.2026: Android `0.1.1303` (games) is published on Google Play (per Pini). iPhone 1.3.0 build 91 is Waiting for Review (per Pini). Posting waits for both stores to carry the games (the iPhone release is manual: Pini presses Release).
 
+**Live checklist (tick and status, updated by Pini and the manager): https://claude.ai/artifact/7b3jKivMug1ftgT441ZV1m** (44 items with how to verify each). This file holds the background and the decisions; the page holds the live status.
+
+## Pini's answers to the ten decisions (9.12.2026)
+
+1. Groups: groups Pini is already in; he asks each owner for permission to post; he knows some owners. He lists them (C1).
+2. Link address: stay with the current `vercel.app` address (closes STATUS K.5). New: Pini wants to block entry to the old-design site so it does not hurt users' experience. Not needed before the first post (the posted link `/app` goes to the stores); must be selective (store-required pages, `/app`, invite and account links, app link files, `/api` and data files must keep working), so architect review and a canvas demo first, after the post (checklist G4).
+3. Support address: no problem, keep the current one (closes K.8).
+4. The message: written later together (C4).
+5. The video: worked on together today (D1).
+6. Timing: Pini wants to post tomorrow, 10.12.2026. Apple may not have approved 1.3.0 by then; the message must not promise games on iPhone until the release. Recommendation: tomorrow's post is text and link only, the video follows in a second post (D6).
+7. Success: installs and usage; Pini wants an expert to define it: the PostHog analyst writes `SUCCESS.md` (B6).
+8. Bug documentation: a Monday board plus a session that documents and routes reports; blockers go to the manager at once, iPhone items to the iPhone fixes intake session (E1, E2).
+9. The name `אליאס` stays.
+10. Google Play: the release went out to 100%, so there is no rollout to halt; a serious bug means a fix release. Apple release is phased and can be paused.
+
 ## A. Gates before the first post (nothing goes out until all are ticked)
 
 - [ ] Apple approves 1.3.0; Pini presses Release (manual, phased). [Pini]
