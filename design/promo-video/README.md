@@ -2,7 +2,7 @@
 
 **Current state (9.12.2026, evening): Pini plans the videos directly with the builder session.** He approved the direct ad (V-D) for the first post and asked for an influencer-style recommendation cut (V-E) with a Hebrew narration from his own tool. The review page (private, owner only): https://claude.ai/artifact/RS74YVoNxVdKeSEY5TPs6o. Nothing is posted; Pini approves every caption.
 
-## V-D "the direct ad" and V-E "the recommendation" (`ad.html`)
+## V-D "the direct ad" and V-E "the recommendation", first try (`ad.html`)
 
 | File | Cut | Length | Size |
 |---|---|---|---|
@@ -23,6 +23,17 @@
 ### Plates from Pini's video tool (the picture only, never the UI)
 
 `prep2.py` writes the screens pack to `assets/pack/`: `A1-mountain-day/` (`picture-only.png`, the app's clean morning render aligned to screen 13, status bar strip replaced by mirrored sky; `mask.png`, white where the picture shows on screen 13; `mask-fullbleed.png`, white except the four name labels; `full.png`; `plate-prompt.txt`), `A2-mountain-night/` and `screens/` (the eight real Hebrew screens). Screens 15, 12, 10 and 09 show another view of the mountain under a veil and have no clean render, so they get no plate. A returned loop goes to `plates/A1-*.mp4`; `prep.py` cuts it to frames and `ad.html` plays it under the real labels and UI (ping-pong, so no loop seam). **Not tested with a real plate yet** (the frame cutter of `prep.py` crops to 1080x1920; a plate for `ad.html` must keep the 1320x2868 aspect: adjust when the first file arrives).
+
+## The recommendation reel (`reel.html`, cut `r`): replaces V-E
+
+Pini rejected V-E twice (9.12.2026): first the execution and the Hebrew, then script 2, which turned into a comma-chopped feature list after the opening. The reel is a separate template, and its script 3 is one person telling friends about an app they just found, in long flowing sentences, with no list of capabilities.
+
+- **Render:** `PW_CHROME=/opt/pw-browsers/chromium node design/promo-video/render.mjs r --blur 3` (`games` adds the evening sentence; `--blur N` renders N sub-frames per frame and mixes them for motion blur). Current draft: 42.7 s, 10.5 MB, silent, captions timed by an estimate of 16 characters a second.
+- **Look:** full bleed and dark; a hard cut with a small punch-in on every shot; shots are `pic` (the sharp mountain picture with a slow move), `phone` (the real screen in a phone), `det` (a close-up that is a plain crop of the real screen, nothing redrawn) and `brand`. Captions pop two or three words at a time and the spoken word turns yellow.
+- **Script and shots** are the `SCRIPT` array at the top of the file: one entry per narrated sentence (`say`), each with its shots and their share of the sentence (`f`). Narration timing comes from `assets/narration.js` exactly as for V-E (below).
+- **Claims kept:** the weather close-up shows only the three height rows (the tab row with the lifts label is cropped out); the menu close-up shows rows 2 and 3 only (no ski pass tile with its price); the offline sentence speaks of the map only.
+- **Plate slots** (optional clips from Pini's video tool): `P4` a real skier for the first two seconds, `A1` the day mountain, `A2` the night mountain. Not tested with a real file yet.
+- **Not checked:** playback inside WhatsApp and Telegram; the script read aloud (no Hebrew voice in the cloud).
 
 ## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
 

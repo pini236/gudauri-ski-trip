@@ -1,6 +1,6 @@
 // Promo video renderer: screenshots a template frame by frame and pipes the frames to ffmpeg.
-//   node design/promo-video/render.mjs <cut> [games] [--frames 0,3.5,12] [--audio file.mp3] [--check]
-// cuts: a, b, c (index.html: the chat, five questions, one day) and d, ds, e (ad.html: the direct ad, its short cut, the recommendation cut)
+//   node design/promo-video/render.mjs <cut> [games] [--frames 0,3.5,12] [--audio file.mp3] [--blur 3] [--check]
+// cuts: a, b, c (index.html: the chat, five questions, one day), d, ds, e (ad.html: the direct ad, its short cut, the first recommendation cut), r (reel.html: the recommendation reel)
 // --frames: stills only (seconds). --audio: a narration file instead of the silent track. --check: the real-pixels check of ad.html.
 // Output (not committed): design/promo-video/out/gudi-promo-<cut>[-games].mp4 and -poster.png (the exact first frame).
 import { chromium } from 'playwright';
@@ -14,7 +14,8 @@ const [v = 'd', ...rest] = process.argv.slice(2);
 const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
 const games = rest.includes('games'), check = rest.includes('--check');
 const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, audio = opt('--audio');
-const page0 = 'abc'.includes(v) ? 'index.html' : 'ad.html';
+const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : 'ad.html';
+const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
 const name = `gudi-promo-${v}${games ? '-games' : ''}`;
 mkdirSync(OUT, { recursive: true });
 
@@ -41,15 +42,16 @@ if (check) {       // each screen, settled, flat at its real size: compare.py th
 } else {
   await frame(0);
   await page.screenshot({ path: join(OUT, `${name}-poster.png`) });
-  const n = Math.round(DUR * FPS), cap = Math.min(6000, Math.floor(12e6 * 8 / DUR / 1000 * 0.93) - 140); // kbit/s for a 12 MB file
+  const n = Math.round(DUR * FPS) * blur, cap = Math.min(6000, Math.floor(12e6 * 8 / DUR / 1000 * 0.93) - 140); // kbit/s for a 12 MB file
   const snd = audio ? ['-i', audio] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
-  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', ...snd,
+  const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * blur), '-c:v', 'mjpeg', '-i', '-', ...snd,
+    ...(blur > 1 ? ['-vf', `tmix=frames=${blur},fps=${FPS}:start_time=${((blur - 1) / (FPS * blur)).toFixed(5)}`] : []),
     '-t', DUR.toFixed(3), '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-crf', '18',
     '-maxrate', `${cap}k`, '-bufsize', `${cap * 2}k`, '-g', '60', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
     '-c:a', 'aac', '-b:a', audio ? '128k' : '32k', '-movflags', '+faststart', join(OUT, `${name}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise(r => ff.on('close', r));
   for (let i = 0; i < n; i++) {
-    await frame(i / FPS);
+    await frame(i / FPS / blur);
     const buf = await page.screenshot({ type: 'jpeg', quality: 95 });
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
   }
