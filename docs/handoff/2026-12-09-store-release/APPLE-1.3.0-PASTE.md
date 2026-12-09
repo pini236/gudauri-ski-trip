@@ -1,11 +1,11 @@
 # iPhone 1.3.0: everything to paste in App Store Connect (9.12.2026)
 
 For Pini. Nothing here is typed or sent by anyone but Pini. Built from `docs/handoff/2026-12-06-promo-launch/STORE-NOTES.md`, `docs/handoff/2026-12-03-ios-1-2-0-submission/PASTE.md`, `docs/PARITY.md` (sections 26 to 29) and `docs/GROWTH.md`.
-**Not checked against the 1.3.0 build on a device** (nothing here was tried on a phone). Every line says only what the build was made to do; if a game misbehaves on your phone, delete its line. Placeholders filled in by the manager: `BUILD`.
+**Not checked against the 1.3.0 build on a device** (nothing here was tried on a phone). Every line says only what the build was made to do; if a game misbehaves on your phone, delete its line. Build: 90 (TestFlight, uploaded 9.12.2026 by `ios-release.yml` run 48213248137).
 
 ## 0. Before you start
 
-1. **Version.** Create `1.3.0` with the `+` next to the iOS versions. Build: **BUILD** (TestFlight, version 1.3.0). 1.2.1 (build 89) may still be in review: see `CHECKLIST-PINI.md`, step 1.
+1. **Version.** Create `1.3.0` with the `+` next to the iOS versions. Build: **90** (TestFlight, version 1.3.0). 1.2.1 (build 89) may still be in review: see `CHECKLIST-PINI.md`, step 1.
 2. **Review group:** same as 1.2.0 and 1.2.1: approval off, dates in January 2027, one example meetup, at least two members. Its code replaces `XXXXXX` in the notes (from the Notes of version 1.1, App Review Information).
 3. Release: **Manually release this version**, phased release **on**, sign-in required **off**.
 

@@ -1,6 +1,6 @@
 # Checklist for Pini: games release (9.12.2026)
 
-Placeholders the manager fills in: `BUILD` (iPhone build number), `AAB_VERSION` (Android store file version). The paste texts are in `APPLE-1.3.0-PASTE.md` and `PLAY-RELEASE-PASTE.md`; the step page (one copy button per text) follows the same order.
+Filled in: iPhone build **90** (TestFlight, version 1.3.0), Android store file **0.1.1303**. The paste texts are in `APPLE-1.3.0-PASTE.md` and `PLAY-RELEASE-PASTE.md`; the step page (one copy button per text) follows the same order.
 
 ## Choice before anything: 1.2.1 or 1.3.0
 
@@ -10,7 +10,7 @@ Placeholders the manager fills in: `BUILD` (iPhone build number), `AAB_VERSION` 
 
 1. Decide the choice above.
 2. App Store Connect, the app, `+` next to iOS: new version `1.3.0`.
-3. Build: choose `BUILD` (TestFlight, version 1.3.0). If it is not listed, Apple is still processing it.
+3. Build: choose build `90` (TestFlight, version 1.3.0). If it is not listed, Apple is still processing it.
 4. What's New: paste he, en, ru (section 1 of the Apple file).
 5. Description: replace the games line in he, en, ru (section 2). Promotional text: unchanged.
 6. Screenshots: ten per language, in the order in section 5. Upload the 1320x2868 files.
@@ -30,4 +30,4 @@ Placeholders the manager fills in: `BUILD` (iPhone build number), `AAB_VERSION` 
 
 ## Before pressing submit, ask the manager
 
-The full runs were green on the same build, and what was not checked on a device (the games, haptics, sound).
+Full runs: iPhone `ios.yml shots=all` run 48198618251 green on `74c53287`, TestFlight build 90 from `7df75444` (docs-only difference); Android `android-qa` run 48198621482 green on the same code. Not checked on a device: the games, haptics, sound, the light status bar on game screens.
