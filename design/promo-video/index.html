@@ -184,7 +184,7 @@ function cutA(){const Qs=[q('o','כמה קר שם למעלה?'),q('t','איזה 
   if(G)s.push(feature({...F.games,...Qs[4],bg:'night',dir:1,title:['בערב: יניב ואליאס'],sub:'משחקים באפליקציה, גם בלי קליטה'}));
   s.push(END(G?'night':'blue'));return s}
 function cutB(){const B=(n,qq,f,ti,sub,bg)=>feature({...f,big:1,n,q:qq,kick:qq,title:[ti],size:ti.length>20?112:136,sub,bg,dur:3.9,capY:150});
-  const s=[title({dur:2.3,bg:'noon',blur:1,still:1,title:['5 שאלות','על גודאורי'],size:230,sub:'תשובה אחת',capY:560}),
+  const s=[title({dur:2.3,bg:'blue',blur:1,still:1,title:['5 שאלות','על גודאורי'],size:230,sub:'תשובה אחת',capY:560}),
     B(1,'כמה קר למעלה?',F.weather,'מזג אוויר לפי גובה',null,'noon'),
     B(2,'איזה מסלול מתאים לי?',F.run,'קושי, שיפוע ואורך',null,'noon')];
   s.push(G?B(3,'איפה אוכלים?',F.menu,'25 מקומות, בכפר ועל ההר',null,'after'):B(3,'כמה עולה סקיפס?',F.pass,'מחשבון כרטיס סקי',null,'after'));
