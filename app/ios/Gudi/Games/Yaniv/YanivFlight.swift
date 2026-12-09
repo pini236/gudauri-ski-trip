@@ -108,7 +108,7 @@ struct YanivFlightLayer: View {
         let spot: YanivTableGeo.Spot
         if let i = cur.firstIndex(of: c), i < sp.cur.count { spot = sp.cur[i] }
         else if let i = prev.firstIndex(of: c), i < sp.prev.count { spot = sp.prev[i] }
-        else { spot = .init(x: L.pileX, y: L.pileY, r: 0, s: YanivTableGeo.curS) }
+        else { spot = YanivTableGeo.fan(1, L.pileX, L.pileY, YanivTableGeo.curS)[0] }
         return End(p: CGPoint(x: box.minX + spot.x, y: box.minY + spot.y), w: YanivTableGeo.cardW * spot.s, r: spot.r)
     }
 
