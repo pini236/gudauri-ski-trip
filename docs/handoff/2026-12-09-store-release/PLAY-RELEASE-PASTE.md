@@ -1,6 +1,6 @@
 # Google Play: release notes and declarations for the games release (9.12.2026)
 
-For Pini. Nothing is sent by anyone but Pini. The store file is `ski-store.aab`, version **AAB_VERSION**, from release `android-store` (the manager fills in the version). Not tried on a phone: the games are unverified on a device.
+For Pini. Nothing is sent by anyone but Pini. The store file is `ski-store.aab`, version **0.1.1303**, from release `android-store`. Not tried on a phone: the games are unverified on a device.
 
 ## 1. What is live now, and what changed since
 
@@ -53,4 +53,4 @@ Feature graphic and icon: unchanged.
 
 ## 6. Release
 
-Production track, **100 percent** rollout (Pini's rule, `docs/PLAY.md`, 26.11.2026), after the console's review. Not tried on a phone, and `android-qa` redesign5 is red on the known film-memory issue (the manager reports it).
+Production track, **100 percent** rollout (Pini's rule, `docs/PLAY.md`, 26.11.2026), after the console's review. Not tried on a phone. The full `android-qa` run on the final `main` was green (the film-memory item 30 did not show up in that run, but is not solved).

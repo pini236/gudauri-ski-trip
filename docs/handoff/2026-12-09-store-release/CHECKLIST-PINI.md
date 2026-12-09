@@ -21,7 +21,7 @@ Placeholders the manager fills in: `BUILD` (iPhone build number), `AAB_VERSION` 
 
 ## Android (Google Play Console)
 
-1. Download `ski-store.aab` from release `android-store` (version `AAB_VERSION`).
+1. Download `ski-store.aab` from release `android-store` (version `0.1.1303`).
 2. Production, Create new release, upload the file.
 3. Release notes: paste he, en, ru (Play file, section 2).
 4. Store listing, phone screenshots: replace with the new set (5 to 8).
