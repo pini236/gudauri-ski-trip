@@ -410,7 +410,18 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     private var front = Orbit.start
     /// The field of view the Metal frame is drawn with; the overlay, the framing and the gestures must use the same one.
     var fov: Double { Double(data?.fovDeg ?? Float(Orbit.fov)) }
-    private func clampDist() { cam.dist = min(max(cam.dist, Double(LiveCamera.minDist)), Double(LiveCamera.maxDist)) }
+    /// I-68, I-67: keeps the camera's target inside the model's box (a pan used to carry it past the edge, where the ground is the
+    /// edge's and nothing is in view, so the gestures had nothing to hold and the screen stayed empty) and brings a camera a gesture
+    /// made NaN or infinite back to the front view.
+    private func clampDist() {
+        cam.dist = min(max(cam.dist, Double(LiveCamera.minDist)), Double(LiveCamera.maxDist))
+        guard cam.tx.isFinite, cam.tz.isFinite, cam.dist.isFinite, cam.yaw.isFinite, cam.pitch.isFinite else { cam = front; return }
+        if let t = terrain {
+            let m = 0.04 * min(t.x1 - t.x0, t.y1 - t.y0)
+            let nx = min(max(cam.tx, t.x0 + m), t.x1 - m), nz = min(max(cam.tz, t.y0 + m), t.y1 - m)
+            if nx != cam.tx || nz != cam.tz { cam.tx = nx; cam.tz = nz; cam.ty = t.elev(nx, nz) }
+        }
+    }
 
     func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
         guard let t = terrain else { return nil }
@@ -463,7 +474,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         let d = radians - lastRot; lastRot = radians
         guard terrain != nil else { return }
         cam = Moves.rotate(cam, w: size.width, h: size.height, at: p.x, p.y, angle: d, ground: ground, fov: fov)
-        redraw(); wake?()
+        clampDist(); redraw(); wake?()
     }
     func endRotate() { lastRot = 0; turning2 = false; fingersChanged() }
 
