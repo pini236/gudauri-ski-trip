@@ -374,6 +374,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **Pini: Android `1303 (0.1.1303)`, the games release, is published on Google Play (per Pini; not checked in the console).** The promo launch now waits only for Apple's review of iPhone 1.3.0 build 91 (Waiting for Review); the Play listing images are still the 2.10 set.
 - 9.12.2026: **Pini asked for a PostHog usage analyst session: `session_017QrNw7AXznqgp2nf7ADshx` (Sonnet, medium, standing role).** It takes the "Launch" dashboard from the manager's checklist and a pre-launch baseline (`docs/handoff/2026-12-09-posthog-analyst/BASELINE.md`); no deploys, no code.
 - 9.12.2026: **Pini submitted iPhone 1.3.0 build 91 to Apple: status Waiting for Review (per Pini; not checked from the repo).** Guided live: What's New, description line (Russian game names fixed to the app's), reviewer notes, 1.2.1 seen Ready for Distribution, Apple age-ratings banner read (not blocking, deadline 15.1.2027).
   Open: en and ru screenshots still show the old games page, build 91 not tried on a device, release only after Pini's phone check.

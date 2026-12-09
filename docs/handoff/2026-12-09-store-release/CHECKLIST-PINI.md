@@ -1,6 +1,6 @@
 # Checklist for Pini: games release (9.12.2026)
 
-**Status 9.12.2026 (per Pini): iPhone 1.3.0 build 91 submitted, Waiting for Review; 1.2.1 is already Ready for Distribution, so the choice below is closed. Google Play 0.1.1303 submitted earlier. Still to do: English and Russian games screenshots, age-rating answers before 15.1.2027, a phone check of build 91 before pressing Release.**
+**Status 9.12.2026 (per Pini): iPhone 1.3.0 build 91 submitted, Waiting for Review; 1.2.1 is already Ready for Distribution, so the choice below is closed. Google Play 0.1.1303 is published (per Pini, 9.12.2026). Still to do: English and Russian games screenshots, age-rating answers before 15.1.2027, a phone check of build 91 before pressing Release.**
 
 Filled in: iPhone build **91** (TestFlight, version 1.3.0), Android store file **0.1.1303**. The paste texts are in `APPLE-1.3.0-PASTE.md` and `PLAY-RELEASE-PASTE.md`; the step page (one copy button per text) follows the same order.
 
