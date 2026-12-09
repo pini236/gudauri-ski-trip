@@ -223,6 +223,8 @@ private struct YanivPlayView: View {
     let dismiss: () -> Void
     @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var calm
+    /// Where the bots' fans and the table centre are on the screen, for the cards in the air (I-60, I-64).
+    @State private var frames: [String: CGRect] = [:]
 
     /// Every card that changes place moves (G-7): the hand and the pile share one namespace, and any change of them animates.
     private var moveKey: [String] {
@@ -239,6 +241,8 @@ private struct YanivPlayView: View {
                 } else { YanivBoard(m: m) }
             }
             .frame(maxWidth: 480).frame(maxWidth: .infinity)
+            .onPreferenceChange(YanivFlightFrames.self) { frames = $0 }
+            if m.setup.mode == .bots && !m.flights.isEmpty { YanivFlightLayer(m: m, frames: frames) }
             if m.stage == .reveal { YanivRevealView(m: m) }
             if m.stage == .over { YanivOverView(m: m, dismiss: dismiss) }
         }
@@ -280,11 +284,16 @@ private struct YanivPlayView: View {
 
     private func opponent(_ s: Int) -> some View {
         let p = m.game.players[s], thinking = m.botSeat == s
+        // a card flying into this fan is not in it until it lands
+        let shown = max(0, min(p.hand.count - m.flyingTo(s), 7))
+        let acting = m.flights.contains { $0.seat == s }
         return VStack(spacing: 3) {
             HStack(spacing: -14) {
-                ForEach(0..<min(p.hand.count, 7), id: \.self) { _ in YanivCard(code: nil, width: 22) }
+                ForEach(0..<shown, id: \.self) { _ in YanivCard(code: nil, width: 22) }
             }
             .frame(height: 32).opacity(p.out ? 0.3 : 1)
+            .frame(maxWidth: .infinity)
+            .yanivFlightFrame("seat\(s)")
             HStack(spacing: 3) {
                 SeatShape(seat: s).fill(p.out ? YanivStyle.grey : YanivStyle.seatColors[s % 6]).frame(width: 9, height: 9)
                 Text(S.yanivCardsN(n: String(p.hand.count))).font(YanivStyle.rubik(11, 600)).foregroundStyle(YanivStyle.cream.opacity(0.8)).lineLimit(1)
@@ -292,22 +301,8 @@ private struct YanivPlayView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 8).fill(m.cue?.seat == s ? YanivStyle.amber.opacity(0.45) : (thinking ? YanivStyle.amber.opacity(0.18) : .clear)))
-        // I-60, I-64: what this bot just did, on its own seat: the card it threw (a back) or took (the face from the pile, a back
-        // from the deck) rides down from its fan for a moment, so who played and what they took reads at once
-        .overlay(alignment: .bottom) {
-            if let c = m.cue, c.seat == s {
-                VStack(spacing: 2) {
-                    YanivCard(code: c.card, width: 30)
-                    Text(c.thrown ? S.yanivThrow : (c.card == nil ? S.yanivTakeDeck : "")).font(YanivStyle.rubik(10, 700)).foregroundStyle(YanivStyle.cream).lineLimit(1).minimumScaleFactor(0.6)
-                }
-                .offset(y: 46)
-                .transition(.scale(scale: 0.4, anchor: .top).combined(with: .opacity))
-                .id(c.id)
-                .allowsHitTesting(false)
-            }
-        }
-        .animation(calm ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: m.cue)
+        // the bot that thinks breathes amber on its seat (MOTION.md); the one whose card is in the air holds it a touch stronger
+        .background(RoundedRectangle(cornerRadius: 8).fill(acting ? YanivStyle.amber.opacity(0.3) : (thinking ? YanivStyle.amber.opacity(0.18) : .clear)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(m.name(s)), \(S.yanivCardsN(n: String(p.hand.count)))")
     }
@@ -318,9 +313,9 @@ private struct YanivPlayView: View {
     /// one lands), the dashed frame round the pile and where my lifted cards will land, drawn under the cards. No deck count.
     private var piles: some View {
         let G = YanivTableGeo.self
-        let vk = G.squeeze(190)
-        let width = G.deckW + G.gap + G.pileW + 24, height = max(G.pileH, G.deckH) + G.prevUp * vk + 18
-        let deckX = G.deckW / 2 + 4, pileX = G.deckW + G.gap + G.pileW / 2 + 4, pileY = height / 2 + G.prevUp * vk / 2 - 4
+        let L = YanivPileLayout()
+        let vk = L.vk, width = L.width, height = L.height, deckX = L.deckX, pileX = L.pileX, pileY = L.pileY
+        let flying = m.flyingToPile
         let prev = m.game.prev?.cards ?? [], cur = m.game.cur?.cards ?? []
         let spots = G.pileSpots(prev: prev.count, cur: cur.count, pileX: pileX, pileY: pileY, vk: vk)
         let lifted = m.game.turn == 0 && m.game.phase == .throwing ? m.selected.count : 0
@@ -361,12 +356,22 @@ private struct YanivPlayView: View {
                     .onTapGesture { if e.1 && take.contains(c) { m.takeTable(c) } }
                     .accessibilityAddTraits(e.1 && take.contains(c) ? .isButton : [])
                     .matchedGeometryEffect(id: c, in: ns)
+                    .opacity(flying.contains(c) ? 0 : 1)
                     .rotationEffect(.degrees(sp.r))
                     .position(x: sp.x, y: sp.y - (e.1 && take.contains(c) ? 5 : 0))
                     .zIndex((e.1 ? 130 : 140) + Double(i))
             }
+            // a throw lands: six specks of paper dust rise from under it (MOTION.md; Android `DUST`; not for the throw already
+            // there on opening; after a bot's card has flown in)
+            YanivBurst(trigger: cur.isEmpty ? nil : cur.joined(separator: ","),
+                       at: CGPoint(x: spots.cur.isEmpty ? pileX : spots.cur.map(\.x).reduce(0, +) / Double(spots.cur.count),
+                                   y: spots.cur.isEmpty ? pileY : spots.cur.map(\.y).reduce(0, +) / Double(spots.cur.count)),
+                       specs: [(.dust, CGPoint(x: 0, y: 40))], delay: flying.isEmpty ? 0.2 : 0.3, off: calm)
+                .frame(width: width, height: height)
+                .zIndex(150)
         }
         .frame(width: width, height: height)
+        .yanivFlightFrame("piles")
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(S.yanivTable)
@@ -385,10 +390,13 @@ private struct YanivPlayView: View {
         let cards = m.game.players.first?.hand ?? []
         let w: CGFloat = YanivTableGeo.cardW * (cards.count <= 5 ? 0.86 : (cards.count == 6 ? 0.76 : 0.66))
         let myTurn = m.game.turn == 0
+        let dealing = m.flyingToHand
         return VStack(spacing: 6) {
             HStack(spacing: 4) {
                 ForEach(cards, id: \.self) { c in
                     Button { m.toggle(c) } label: { YanivCard(code: c, width: w, selected: m.selected.contains(c), dim: !myTurn) }.buttonStyle(.plain)
+                        .yanivFlightFrame("hand-\(c)")
+                        .opacity(dealing.contains(c) ? 0 : 1)
                         .matchedGeometryEffect(id: c, in: ns)
                 }
             }
@@ -478,8 +486,8 @@ private struct YanivRevealView: View {
     @State private var assafScale = 2.5
     @State private var shake = 0.0
     @State private var swingStart: Date?
-    @State private var flown = false
-    @State private var flying = false
+    /// The Assaf stamp and the caller's sum on the screen, for the ink and the flying `+30` (global points).
+    @State private var frames: [String: CGRect] = [:]
 
     var body: some View {
         let lang = Strings.shared.lang
@@ -509,6 +517,8 @@ private struct YanivRevealView: View {
                 .frame(maxWidth: 480).padding(.horizontal, 14).padding(.vertical, 16).frame(maxWidth: .infinity)
             }
         }
+        .overlay { hitLayer(r) }
+        .onPreferenceChange(YanivFlightFrames.self) { frames = $0 }
         .offset(x: shake > 0 ? 11 * shake * sin(shake * 40) : 0)
         .opacity(fade)
         .onAppear {
@@ -521,9 +531,40 @@ private struct YanivRevealView: View {
             swingStart = .now
             shake = 1
             withAnimation(.linear(duration: 0.34)) { shake = 0 }
-            flying = true
-            withAnimation(.easeOut(duration: 0.44).delay(0.52)) { flown = true }
         }
+    }
+
+    /// Assaf's hit (MOTION.md +240 and +1,060; Android `RevealLayer`): 40 lines and 46 drops of red ink burst from the stamp, and
+    /// a red `+30` leaves the stamp 520 ms later and flies on a small arc to the caller's measured sum (440 ms, out), shrinking
+    /// from 1.25 to 0.9 and turning straight, gone when the sum has counted it in. Nothing of it with Reduce Motion.
+    private func hitLayer(_ r: Yaniv.Reveal?) -> some View {
+        GeometryReader { g in
+            let o = g.frame(in: .global).origin
+            let stamp = frames["stamp"].map { CGPoint(x: $0.midX - o.x, y: $0.midY - o.y) } ?? CGPoint(x: g.size.width / 2, y: 120)
+            ZStack(alignment: .topLeading) {
+                YanivBurst(trigger: swingStart.map { "\($0.timeIntervalSince1970)" }, at: stamp,
+                           specs: [(.assafLines, CGPoint(x: 0, y: -4)), (.assafInk, CGPoint(x: 0, y: 2))], off: calm)
+                    .frame(width: g.size.width, height: g.size.height)
+                if let hit = swingStart, let r, let pen = penalty(r), pen > 0, m.revTicks < 6, let b = frames["sum"] {
+                    let lang = Strings.shared.lang
+                    TimelineView(.animation) { tl in
+                        let k = YanivFlightPath.out(min(1, max(0, (tl.date.timeIntervalSince(hit) - 0.52) / 0.44)))
+                        let to = CGPoint(x: b.midX - o.x, y: b.midY - o.y)
+                        Text("+\(pen)").font(YanivStyle.shout(22, lang)).foregroundStyle(YanivStyle.cream).lineLimit(1)
+                            .padding(.horizontal, 8).padding(.vertical, 2)
+                            .background(RoundedRectangle(cornerRadius: 8).fill(YanivStyle.red))
+                            .scaleEffect(1.25 - 0.35 * k)
+                            .rotationEffect(.degrees(6 * (1 - k)))
+                            .opacity(k > 0 ? 1 : 0)
+                            .position(x: stamp.x + (to.x - stamp.x) * k, y: stamp.y + (to.y - stamp.y) * k - 46 * sin(k * .pi))
+                    }
+                }
+            }
+            .frame(width: g.size.width, height: g.size.height, alignment: .topLeading)
+        }
+        .environment(\.layoutDirection, .leftToRight)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     /// The lamp over the table: a warm pool low in the middle, hanging from a point far above the screen; after Assaf it swings on
@@ -559,13 +600,7 @@ private struct YanivRevealView: View {
                     Text(S.yanivUAssaf).font(YanivStyle.shout(56, lang)).foregroundStyle(YanivStyle.cream)
                         .padding(.horizontal, 26).padding(.vertical, 8)
                         .background(RoundedRectangle(cornerRadius: 12).fill(YanivStyle.red)).rotationEffect(.degrees(5))
-                        .overlay(alignment: .bottom) {
-                            // the red +30 leaves the stamp for the caller's sum
-                            if let pen = penalty(r), pen > 0, flying, !calm {
-                                Text("+\(pen)").font(YanivStyle.rubik(22, 900)).foregroundStyle(YanivStyle.red)
-                                    .offset(y: flown ? 150 : 20).opacity(flown ? 0 : 1)
-                            }
-                        }
+                        .yanivFlightFrame("stamp")
                     if let c = r.catchers.first { who(c, fill: YanivStyle.red, text: YanivStyle.cream) }
                 }
                 .scaleEffect(assafScale)
@@ -612,6 +647,7 @@ private struct YanivRevealView: View {
             }
             Spacer(minLength: 0)
             Text("\(sum)").font(YanivStyle.rubik(18, 800)).foregroundStyle(sumC).opacity(dim).monospacedDigit()
+                .modifier(YanivSumMark(on: isCaller))
         }
         .padding(.horizontal, 8).padding(.vertical, 7)
         .background(RoundedRectangle(cornerRadius: 12).fill(caught ? YanivStyle.revealRowCaught : YanivStyle.revealRow))
@@ -619,6 +655,14 @@ private struct YanivRevealView: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(m.name(s)), \(sum)")
+    }
+}
+
+/// Marks the caller's sum on the reveal as the `+30`'s landing place.
+private struct YanivSumMark: ViewModifier {
+    let on: Bool
+    @ViewBuilder func body(content: Content) -> some View {
+        if on { content.yanivFlightFrame("sum") } else { content }
     }
 }
 

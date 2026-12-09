@@ -45,6 +45,26 @@ extension YanivModel {
             game.phase = .gameover; game.winner = 2
             settled = end.map(Double.init)
             stage = .over
+        case "flight":
+            // a bot's throw in the air (I-60): seat 1 threw its first card, held 90 ms after it left the fan
+            stage = .playing
+            let c = game.players[1].hand.removeFirst()
+            game.cur = Yaniv.Group(kind: .single, cards: [c], by: 1)
+            game.turn = 1; game.phase = .take
+            line = S.yanivTurnOf(name: name(1))
+            flights = [Flight(seat: 1, kind: .botThrow, cards: [c], start: now.addingTimeInterval(-0.09))]
+        case "take":
+            // a bot's take from the pile held face up on its seat (I-64): seat 1 threw, then took the open card
+            stage = .playing
+            let c = game.players[1].hand.removeFirst()
+            let thrown = Yaniv.Group(kind: .single, cards: [c], by: 1)
+            let before = game.prev?.cards ?? []
+            if let t = before.first {
+                game.players[1].hand.append(t)
+                game.prev = thrown; game.cur = nil; game.turn = 2; game.phase = .throwing
+                line = S.yanivTurnOf(name: name(2))
+                flights = [Flight(seat: 1, kind: .takePile, cards: [t], start: now.addingTimeInterval(-0.42), prevBefore: before, curBefore: [c])]
+            }
         default: // "table": mid-hand, my turn, one card chosen
             stage = .playing
             line = S.yanivYourTurn
