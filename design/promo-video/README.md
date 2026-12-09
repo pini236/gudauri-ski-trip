@@ -1,0 +1,85 @@
+# Promo video, version 1 from the real screens (9.12.2026)
+
+Brief: `docs/handoff/2026-12-09-promo-video/BRIEF.md`. One HTML template draws every cut frame by frame; Playwright screenshots the frames and `ffmpeg` encodes them. **Nothing here is posted anywhere; Pini approves every caption first.** The rendered videos are not in the repo (public repo): they are in the draft GitHub release `promo-video-draft`.
+
+## The cuts
+
+| File | Variation | Length | Games shot |
+|---|---|---|---|
+| `gudi-promo-a.mp4` | V-A, the group chat | 33.5 s | no |
+| `gudi-promo-a-games.mp4` | V-A | 39.3 s | yes (games page, then the Yaniv table) |
+| `gudi-promo-b.mp4` | V-B, five questions | 25.2 s | no (question 3 is the ski pass) |
+| `gudi-promo-b-games.mp4` | V-B | 25.2 s | yes (question 5 is the evening; the ski pass is out) |
+| `gudi-promo-c.mp4` | V-C, one day on the mountain | 32 s | no |
+| `gudi-promo-c-games.mp4` | V-C | 37.6 s | yes (21:00, Yaniv table and reveal) |
+
+Each has `-poster.png`, the exact first frame (the WhatsApp preview). MP4: H.264 High, 1080x1920, 30 fps, a silent AAC track (so Telegram treats it as a video and not as a looping GIF), `+faststart`, bitrate capped for 12 MB.
+
+## What is real and what is drawn
+
+- **Real:** every phone screen is an untouched iPhone Hebrew store shot (run `48198718428`): `15-shellweather`, `13-shellrun`, `10-menu`, `12-record`, `11-skipass`, `08-games`, `16-yaniv-table`, `17-yaniv-reveal`. The only motion on a screen is a camera move of the whole phone (enter, push-in, a slow tilt down) and a dissolve between two real screens. `14-shelllifts` is never used; no live lift status anywhere.
+- **Real:** the background is the app's own painted mountain at seven hours of the day (the clean `stage-*.png` renders of `ios.yml` run `46879840659`, the same source as the approved share image, `design/round41/`), sharp or blurred.
+- **Drawn:** the group chat (generic bubbles, made-up names עומר, תמר, איתי, מאיה; no messenger logo or interface copy), the captions, the snow, the phone frame, the question panels, the end card (the app icon, `גודי`, the line of the approved share image).
+- Fonts: Karantina and IBM Plex Sans Hebrew from `app/ios/Gudi/Resources/Fonts/`. Accent: the app's purple `#6A3ED3`, sampled from the screens.
+
+## Captions (Hebrew, for Pini to approve; changes from `SCRIPT-DRAFT.md` and why)
+
+| Cut | Question or clock | Caption |
+|---|---|---|
+| V-A open | headline `שבוע לפני גודאורי`; chat: `כמה קר שם למעלה?`, `איזה מסלול לא יהרוג אותי?`, `איפה אוכלים שם?`, `איך נדע כמה גלשנו כל יום?`; reply `יש לזה אפליקציה.` | |
+| V-A | `כמה קר שם למעלה?` | `מזג אוויר לפי גובה` / `מהכפר ועד הפסגה` |
+| V-A | `איזה מסלול לא יהרוג אותי?` | `קושי, שיפוע ופרופיל גובה` / `לכל מסלול על ההר` |
+| V-A | `איפה אוכלים שם?` | `הטיול, הקבוצה, האוכל וכרטיס הסקי` / `הכול במקום אחד` |
+| V-A | `איך נדע כמה גלשנו כל יום?` | `מקליטים את היום, והטלפון בכיס` / `האפליקציה מזהה לבד רכבלים וירידות` |
+| V-A games | `ומה עושים בערב?` | `בערב: יניב ואליאס` / `משחקים באפליקציה, גם בלי קליטה` |
+| V-B | title `5 שאלות על גודאורי` / `תשובה אחת` | |
+| V-B | `כמה קר למעלה?` | `מזג אוויר לפי גובה` |
+| V-B | `איזה מסלול מתאים לי?` | `קושי, שיפוע ואורך` |
+| V-B (no games) | `כמה עולה סקיפס?` | `מחשבון כרטיס סקי` |
+| V-B | `איפה אוכלים?` | `25 מקומות, בכפר ועל ההר` |
+| V-B | `כמה גלשתי היום?` | `מקליטים, והטלפון בכיס` |
+| V-B games | `ומה עושים בערב?` | `יניב ואליאס` |
+| V-C | `06:30` `בוקר בגודאורי` | `יום אחד על ההר` |
+| V-C | `07:30` `בודקים מזג אוויר` | `לפי גובה, עד הפסגה` |
+| V-C | `09:00` `בוחרים מסלול` | `קושי, שיפוע ופרופיל גובה` |
+| V-C | `09:15` `מתחילים להקליט` | `הטלפון בכיס` / `האפליקציה מזהה לבד רכבלים וירידות` |
+| V-C | `13:00` `הפסקת צהריים` | `25 מקומות לאכול` / `בכפר ועל ההר` |
+| V-C | `16:00` to `21:00` (the mountain turns to night) | `יום גלישה מלא` |
+| V-C games | `21:00` `ערב עם החבר'ה` | `יניב ואליאס` / `משחקים באפליקציה, גם בלי קליטה` |
+| End card (all) | | `גודי` / `האפליקציה לגולשים בגודאורי` / `בעברית` · `חינם` · `גם בלי קליטה` / `לאייפון ולאנדרואיד` |
+
+Changes from the draft, each because the real screen must back the words:
+
+1. `מה מזג האוויר ביום שלישי?` became `כמה קר שם למעלה?`: the screen shows the mountain now, by altitude, not a forecast for a named day.
+2. `איזה מסלול אדום לא יהרוג אותי?` lost the word `אדום`: the run on the screen (Soliko 1) is blue and easy.
+3. `מי יודע איך מגיעים לרכבל?` is out (no screen answers it without lift status); `איך נדע כמה גלשנו כל יום?` leads into the recording instead.
+4. `כל מסלול צבוע לפי תלילות, עם פרופיל גובה` became `קושי, שיפוע ופרופיל גובה` (shorter, and all three are on the card).
+5. `יניב מול בוטים, או אליאס עם החבר'ה` became `יניב ואליאס` (short; no number of games in the caption, because the menu screen of the same store set still says five).
+6. The end line uses the wording of the approved share image (`האפליקציה לגולשים בגודאורי`), with the three facts as chips.
+
+## Open points for Pini and the manager
+
+- **The ski pass screen shows real prices** (MTA list of 15.11.2026). It is only in `gudi-promo-b.mp4`; the caption names no price. If any price on screen is unwanted, use the games cut of V-B or swap the question (one line in `cutB`).
+- **V-C has no day summary or "story of the day" screen:** the allowed new-shell list has none. V-C is the day as a timeline (weather, run, recording, food, night); the real day film needs a capture of the new-shell day screens (round 2).
+- The sample numbers on the screens (for example -21° at Sadzele, 390 for four days) are the store shots' data; no caption repeats them as a claim.
+- Chat names are generic; the Yaniv screens show the app's own bot names.
+- Not done: sound (silent track only), real screen recordings, the plates (below). Playback was checked with `ffprobe` only, not inside WhatsApp or Telegram (checklist item of the launch list).
+
+## Plates from Pini's generator (optional, arrive later)
+
+Put the files in `design/promo-video/plates/` named `P1-a.mp4` ... (`P1`, `P4`, `P5`, `P7` are used as backgrounds; `S1`, `S2` stills work the same way) and run `prep.py` again: it cuts them to 1080x1920 frames and the template picks them up (`plate:` on a scene; with no file the painted mountain stays). **Not built yet:** the green-screen phone shots (`P2`, `P3`) need the real footage to track the screen corners, and the `P6` snow wipe (screen blend); both are a short job once the files exist.
+
+## Build
+
+```
+# once: the real renders (not committed)
+gh api repos/pini236/gudauri-ski-trip/actions/artifacts/16237033941/zip > shots.zip      # ios-store-shots, run 48198718428
+gh api repos/pini236/gudauri-ski-trip/actions/artifacts/15609693510/zip > qa.zip         # ios-screenshots, run 46879840659 (stage-*.png)
+python3 design/promo-video/prep.py <unzipped shots dir> <dir with stage-*.png>            # writes design/promo-video/assets/
+# render (PW_CHROME=/opt/pw-browsers/chromium in the cloud environment)
+node design/promo-video/render.mjs a            # V-A; b, c likewise
+node design/promo-video/render.mjs a games      # the cut with the games shot
+node design/promo-video/render.mjs a --frames 0,7,14   # stills only, to check a change
+```
+
+Files: `index.html` (the template: scenes `chat`, `feature`, `title`, `endcard`; the cuts `cutA`, `cutB`, `cutC` hold every caption), `render.mjs`, `prep.py`. `assets/`, `out/` and `plates/` are ignored by git.

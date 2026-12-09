@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>Gudi promo video template</title>
+<!-- One template for every cut. ?v=a|b|c picks the variation, &g=1 adds the games shot.
+     Deterministic: seek(t) draws the frame at t seconds; render.mjs screenshots it frame by frame.
+     Screens are real app renders only (assets/ is built by prep.py and is not committed). -->
+<style>
+@font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
+@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
+@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
+:root{--ink:#13233A;--deep:#0B1530;--snow:#EEF2F5;--acc:#6A3ED3;--amber:#F4B942;--blue:#1F5FC4;--red:#D1342B;--green:#198549;--orange:#C77A12}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;direction:rtl;font-family:P;color:#fff}
+#bg,.bgl,.sc,canvas,#vig{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#bg{transform-origin:50% 35%}
+.bgl img{position:absolute;left:-108px;top:-210px;width:1296px;height:2657px}
+.bgl .pl{left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.sc{perspective:2400px;perspective-origin:540px 960px;display:none}
+#vig{background:radial-gradient(ellipse 900px 1300px at 50% 52%,transparent 55%,rgba(6,10,26,.42) 100%);pointer-events:none}
+.shade{position:absolute;left:0;top:0;width:1080px;height:1000px;background:linear-gradient(180deg,rgba(9,16,38,.97) 0,rgba(9,16,38,.95) 560px,transparent 760px)}
+/* phone: a plain dark device frame around the real screenshot */
+.ph{position:absolute;left:0;top:0;width:752px;height:1596px;border-radius:108px;padding:16px;transform-origin:50% 50%;
+  background:linear-gradient(140deg,#5a6070 0,#15181f 9%,#0a0c11 50%,#15181f 91%,#474c5a 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.10) inset,0 70px 120px rgba(4,8,24,.55),0 18px 40px rgba(4,8,24,.45)}
+.ph .scr{position:relative;width:720px;height:1564px;border-radius:92px;overflow:hidden;background:#000}
+.ph .scr img{position:absolute;left:0;top:0;width:720px;height:1564px}
+.ph .gl{position:absolute;left:-60%;top:0;width:60%;height:100%;background:linear-gradient(105deg,transparent 0,rgba(255,255,255,.20) 50%,transparent 100%)}
+/* captions */
+.cap{position:absolute;left:40px;width:1000px;text-align:center}
+.cap .kick{font:700 46px/1.25 P;color:var(--amber);margin-bottom:6px}
+.cap .ln{overflow:hidden;padding:.06em 0 .02em}
+.cap .ln b{display:block;font:400 136px/1.0 K;letter-spacing:.5px;text-shadow:0 4px 30px rgba(4,8,24,.55)}
+.cap .sub{font:700 46px/1.3 P;margin-top:14px;color:#E6ECF7;text-shadow:0 2px 18px rgba(4,8,24,.7)}
+.clock{position:absolute;left:0;top:84px;width:1080px;text-align:center;direction:ltr;font:400 168px/1 K;letter-spacing:4px;text-shadow:0 4px 30px rgba(4,8,24,.5)}
+.clock small{display:block;direction:rtl;font:700 44px/1.2 P;color:var(--amber);letter-spacing:0;margin-top:2px}
+/* the drawn chat (generic look, made-up names) */
+.bub{position:relative;max-width:720px;padding:20px 30px 22px;border-radius:36px 10px 36px 36px;background:#fff;color:var(--ink);
+  box-shadow:0 6px 18px rgba(19,35,58,.12);transform-origin:100% 0;align-self:flex-start}
+.bub i{display:block;font:700 30px/1.2 P;font-style:normal;margin-bottom:4px}
+.bub span{font:400 48px/1.28 P}
+.bub.me{background:var(--acc);color:#fff;border-radius:10px 36px 36px 36px;align-self:flex-end;transform-origin:0 0}
+.bub.top{position:absolute;right:64px;top:84px;box-shadow:0 16px 44px rgba(4,8,24,.45)}
+.chat{position:absolute;left:70px;top:400px;width:940px;height:1160px;border-radius:60px;background:#E9EEF4;overflow:hidden;
+  box-shadow:0 70px 130px rgba(4,8,24,.55),0 0 0 2px rgba(255,255,255,.5) inset;transform-origin:50% 40%}
+.chat .hd{height:156px;background:#fff;display:flex;align-items:center;gap:26px;padding:0 40px;border-bottom:2px solid #D8E0EA;color:var(--ink)}
+.chat .av{width:96px;height:96px;border-radius:50%;background:linear-gradient(160deg,#5B9BFF,#1F5FC4);display:grid;place-items:center}
+.chat .hd b{display:block;font:700 44px/1.15 P}
+.chat .hd em{display:block;font:400 32px/1.2 P;font-style:normal;color:#5A6A80}
+.chat .bd{display:flex;flex-direction:column;gap:26px;padding:40px 36px}
+.head{position:absolute;left:0;top:118px;width:1080px;text-align:center;font:400 168px/1 K;text-shadow:0 4px 30px rgba(4,8,24,.55)}
+/* the big question panel of the rapid-fire cut */
+.pan{position:absolute;left:0;top:0;width:1080px;height:1920px;background:linear-gradient(170deg,#101F44,#0A1430);display:grid;place-items:center;text-align:center}
+.pan u{position:absolute;left:0;top:250px;width:1080px;text-decoration:none;font:400 1100px/1 K;color:rgba(106,62,211,.34)}
+.pan b{position:relative;font:400 210px/1.0 K;padding:0 60px}
+/* end card */
+.end{position:absolute;left:0;top:0;width:1080px;height:1920px;text-align:center}
+.end .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,16,38,.25),rgba(9,16,38,.62) 45%,rgba(9,16,38,.80))}
+.end img{position:absolute;left:390px;top:330px;width:300px;height:300px;border-radius:68px;box-shadow:0 40px 90px rgba(4,8,24,.6)}
+.end h1{position:absolute;left:0;top:660px;width:1080px;font:400 380px/1 K;text-shadow:0 6px 40px rgba(4,8,24,.6)}
+.end p{position:absolute;left:0;top:1050px;width:1080px;font:700 60px/1.2 P}
+.end .chips{position:absolute;left:0;top:1190px;width:1080px;display:flex;justify-content:center;gap:22px}
+.end .chips s{text-decoration:none;font:700 46px/1 P;padding:24px 36px 28px;border-radius:999px;background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 2px rgba(255,255,255,.34)}
+.end .st{position:absolute;left:290px;top:1400px;width:500px;font:700 46px/1 P;padding:30px 0 34px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 20px 50px rgba(4,8,24,.45)}
+</style>
+<div id="stage"><div id="bg"></div><canvas id="s1" width="1080" height="1920"></canvas><div id="scenes"></div><canvas id="s2" width="1080" height="1920"></canvas><div id="vig"></div></div>
+<script src="assets/plates.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search), V=Q.get('v')||'a', G=Q.get('g')==='1', PL=window.PLATES||{};
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,u)=>a+(b-a)*u;
+const E={out:u=>1-Math.pow(1-u,4),io:u=>u<.5?8*u*u*u*u:1-Math.pow(-2*u+2,4)/2,expo:u=>u>=1?1:1-Math.pow(2,-10*u),in:u=>u*u*u,
+  back:u=>1+2.2*Math.pow(u-1,3)+1.2*Math.pow(u-1,2)};
+const seg=(t,a,b,e=E.out)=>e(clamp((t-a)/(b-a)));
+const el=(p,tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;p.appendChild(e);return e};
+const mix=(a,b,u)=>{const o={};for(const k in a)o[k]=lerp(a[k],b[k],u);return o};
+const PW=720,PHH=1564;
+// put the screen point (u,v) of the phone at the stage point (X,Y) at scale s: an honest push-in, the screen itself is never altered
+const focus=(u,v,s,X,Y)=>({x:X-(u-.5)*PW*s,y:Y-(v-.5)*PHH*s,s,rx:2.5,ry:-4,rz:.5});
+const REST={x:540,y:1250,s:.8,rx:8,ry:-15,rz:2.2};
+
+function phone(root,shot,shot2){
+  const p=el(root,'div','ph'),s=el(p,'div','scr');
+  el(s,'img').src='assets/s-'+shot+'.jpg';
+  const b=shot2?el(s,'img'):null; if(b){b.src='assets/s-'+shot2+'.jpg';b.style.opacity=0}
+  const g=el(s,'div','gl');
+  return {set(o,op=1){p.style.opacity=op;p.style.transform=`translate3d(${o.x-376}px,${o.y-798}px,0) rotateZ(${o.rz}deg) rotateY(${o.ry}deg) rotateX(${o.rx}deg) scale(${o.s})`},
+    glare(u){g.style.transform=`translateX(${u*460}%)`}, swap(u){if(b)b.style.opacity=u}};
+}
+function caption(root,o,top){
+  const c=el(root,'div','cap');c.style.top=top+'px';
+  const k=o.kick?el(c,'div','kick',o.kick):null;
+  const ls=o.title.map(t=>el(el(c,'div','ln'),'b',null,t));
+  if(o.size)ls.forEach(l=>l.style.fontSize=o.size+'px');
+  const s=o.sub?el(c,'div','sub',o.sub):null;
+  return (lt,out)=>{ // lt: seconds since the caption starts; out: 0..1 exit
+    ls.forEach((l,i)=>l.style.transform=`translateY(${(1-seg(lt,i*.12,.55+i*.12,E.expo))*108}%)`);
+    if(k){const a=seg(lt,-.1,.35);k.style.opacity=a;k.style.transform=`translateY(${(1-a)*20}px)`}
+    if(s){const a=seg(lt,.3,.8);s.style.opacity=a;s.style.transform=`translateY(${(1-a)*24}px)`}
+    c.style.opacity=1-out;c.style.transform=`translateY(${-50*out}px)`;
+  };
+}
+const bubHTML=(who,col,text)=>(who?`<i style="color:${col}">${who}</i>`:'')+`<span>${text}</span>`;
+const pop=(e,u)=>{e.style.opacity=clamp(u*3);e.style.transform=`translateY(${(1-u)*34}px) scale(${.55+.45*u})`};
+
+// ---- scenes: {dur,bg,blur,build(root)->update(lt)} ----
+function chat(o){return{dur:o.dur,bg:o.bg,blur:1,plate:o.plate,build(root){
+  const h=el(root,'div','head',o.head), c=el(root,'div','chat'), hd=el(c,'div','hd');
+  el(hd,'div','av','<svg width="58" height="58" viewBox="0 0 58 58"><path d="M4 46 21 16l9 14 6-8 18 24z" fill="#fff"/></svg>');
+  const tx=el(hd,'div',null,`<b>${o.name}</b><em></em>`), em=tx.querySelector('em'), bd=el(c,'div','bd');
+  const bs=o.msgs.map(m=>{const b=el(bd,'div','bub'+(m.me?' me':''),bubHTML(m.who,m.col,m.text));return b});
+  return lt=>{const D=this.dur,x=seg(lt,D-.5,D,E.in);
+    let typing='';
+    o.msgs.forEach((m,i)=>{const u=m.at<=0?1:seg(lt,m.at,m.at+.42,E.back);bs[i].style.visibility=lt>=m.at?'visible':'hidden';pop(bs[i],u);
+      if(lt<m.at&&lt>=m.at-.8&&m.typing)typing=m.typing});
+    em.textContent=typing||o.members;
+    c.style.transform=`translateY(${-1500*x}px) rotateX(${4+Math.sin(lt*.7)*.8}deg) rotateY(${-5+lt*.9}deg) rotateZ(${-7*x}deg) scale(${1+.02*lt/D-.12*x})`;
+    c.style.opacity=1-seg(lt,D-.18,D);h.style.opacity=1-x;h.style.transform=`translateY(${-60*x}px)`;
+  }}}}
+function feature(o){return{dur:o.dur||6.2,bg:o.bg,blur:1,build(root){
+  const D=this.dur,big=!!o.big,t0=big?.95:0;
+  const ph=phone(root,o.shot,o.shot2),capY=o.capY||(o.q&&!big?286:o.clock?400:150),
+    sh=capY+o.title.length*(o.size||136)*1.06+(o.sub?78:0)+(o.kick?64:0)+26;
+  el(root,'div','shade').style.background=`linear-gradient(180deg,rgba(9,16,38,.97) 0,rgba(9,16,38,.96) ${sh}px,rgba(9,16,38,.5) ${sh+90}px,transparent ${sh+210}px)`;
+  const q=o.q&&!big?el(root,'div','bub top',bubHTML(o.who,o.col,o.q)):null;
+  const ck=o.clock?el(root,'div','clock',o.clock+`<small>${o.label}</small>`):null;
+  const cap=caption(root,o,capY);
+  const pan=big?el(root,'div','pan',`<u>${o.n}</u><b>${o.q}</b>`):null;
+  const push=focus(o.f.u,o.f.v,o.f.s,540,o.f.Y||1250), dir=o.dir||1;
+  return lt=>{
+    const a=seg(lt,t0,t0+.75,E.expo), p=big?1:seg(lt,o.pushAt||1.7,(o.pushAt||1.7)+1.4,E.io), x=seg(lt,D-.42,D,E.in);
+    const m=mix(REST,push,p), d=clamp((lt-t0)/(D-t0));
+    if(big){m.s*=1.10-.10*a;m.y+=(1-a)*120}else{m.y+=(1-a)*1500;m.x+=(1-a)*260*dir;m.ry+=(1-a)*-34*dir;m.rz+=(1-a)*9*dir}
+    m.s*=1+.035*d;m.ry+=Math.sin(lt*.8)*1.3*(1-.5*p);m.rx+=Math.cos(lt*.6)*.6;
+    if(o.pan)m.y-=o.pan*PHH*m.s*seg(lt,(o.pushAt||1.7)+1.6,D-.3,E.io);   // a slow tilt down the real screen
+    m.x-=x*1150*dir;m.y-=x*260;m.rz-=x*13*dir;m.ry+=x*30*dir;
+    ph.set(m,big?1:1-seg(lt,D-.14,D));ph.glare(seg(lt,t0+.3,t0+1.5,E.io));
+    if(o.shot2)ph.swap(seg(lt,o.swapAt,o.swapAt+.4,E.io));
+    if(q){pop(q,seg(lt,.05,.5,E.back));if(x)q.style.opacity=1-x}
+    if(ck){const u=seg(lt,.05,.6,E.expo);ck.style.opacity=u*(1-x);ck.style.transform=`translateY(${(1-u)*-40-50*x}px)`}
+    cap(lt-t0-.4,x);
+    if(pan){const i=seg(lt,0,.28,E.expo),o2=seg(lt,.95,1.3,E.io);pan.style.transform=`translateY(${(i-1)*100+o2*100}%)`;
+      pan.lastChild.style.transform=`scale(${1.12-.12*seg(lt,.05,.6,E.expo)})`}
+  }}}}
+function title(o){return{dur:o.dur,bg:o.bg,blur:o.blur||0,plate:o.plate,build(root){
+  const D=this.dur;if(o.shade)el(root,'div','shade').style.opacity=o.shade;
+  const ck=o.clock?el(root,'div','clock'):null, cap=o.title?caption(root,o,o.capY||330):null;
+  if(ck&&o.label)ck.innerHTML='<span></span><small>'+o.label+'</small>';
+  const sp=ck?(ck.firstChild||ck):null;
+  return lt=>{const x=o.hold?0:seg(lt,D-.45,D,E.in);
+    if(ck){const mn=Math.round(lerp(o.clock[0],o.clock[1],E.io(clamp(lt/D))));(sp.nodeType===1?sp:ck).textContent=String(mn/60|0).padStart(2,'0')+':'+String(mn%60).padStart(2,'0');
+      ck.style.opacity=1-x}
+    if(cap)cap(o.still?9:lt-.2,x);
+  }}}}
+function endcard(o){return{dur:o.dur||5.2,bg:o.bg,blur:.6,plate:o.plate,build(root){
+  const e=el(root,'div','end');el(e,'div','sh');
+  const ic=el(e,'img');ic.src='assets/icon.png';
+  const h=el(e,'h1',null,'גודי'),p=el(e,'p',null,o.line),ch=el(e,'div','chips',o.chips.map(c=>`<s>${c}</s>`).join('')),st=el(e,'div','st',o.pill);
+  return lt=>{e.firstChild.style.opacity=seg(lt,0,.8);
+    const a=seg(lt,.15,.85,E.back);ic.style.opacity=clamp(a*2.5);ic.style.transform=`scale(${.5+.5*a}) rotate(${(1-a)*-10}deg)`;
+    const b=seg(lt,.4,1.1,E.expo);h.style.opacity=clamp(b*2);h.style.transform=`translateY(${(1-b)*90}px) scale(${1+.025*lt/this.dur})`;
+    const c=seg(lt,.75,1.35);p.style.opacity=c;p.style.transform=`translateY(${(1-c)*30}px)`;
+    [...ch.children].forEach((s,i)=>pop(s,seg(lt,1.15+i*.14,1.6+i*.14,E.back)));
+    const d=seg(lt,1.8,2.35,E.back);pop(st,d);
+  }}}}
+
+// ---- the cuts (captions: Hebrew, to be approved by Pini; see README) ----
+const NM={o:['עומר','#1F5FC4'],t:['תמר','#D1342B'],i:['איתי','#198549'],m:['מאיה','#C77A12']};
+const F={weather:{shot:'15-shellweather',f:{u:.5,v:.69,s:1.2}},run:{shot:'13-shellrun',f:{u:.5,v:.67,s:1.18}},
+  menu:{shot:'10-menu',f:{u:.5,v:.6,s:1.16},pan:.12},record:{shot:'12-record',f:{u:.5,v:.69,s:1.16}},
+  pass:{shot:'11-skipass',f:{u:.5,v:.42,s:1.1},pan:.1},games:{shot:'08-games',shot2:'16-yaniv-table',swapAt:3.1,f:{u:.5,v:.4,s:1.14}},
+  yaniv:{shot:'16-yaniv-table',shot2:'17-yaniv-reveal',swapAt:2.9,f:{u:.5,v:.5,s:1.02}}};
+const END=bg=>endcard({bg,plate:'P7',line:'האפליקציה לגולשים בגודאורי',chips:['בעברית','חינם','גם בלי קליטה'],pill:'לאייפון ולאנדרואיד'});
+const q=(k,text)=>({who:NM[k][0],col:NM[k][1],q:text});
+function cutA(){const Qs=[q('o','כמה קר שם למעלה?'),q('t','איזה מסלול לא יהרוג אותי?'),q('i','איפה אוכלים שם?'),q('m','איך נדע כמה גלשנו כל יום?'),q('t','ומה עושים בערב?')];
+  const s=[chat({dur:5.6,bg:'dawn',plate:'P1',head:'שבוע לפני גודאורי',name:'גודאורי · החבר\'ה',members:'עומר, תמר, איתי, מאיה, את/ה',
+    msgs:[{...Qs[0],text:Qs[0].q,at:0},{...Qs[1],text:Qs[1].q,at:0},{...Qs[2],text:Qs[2].q,at:1.1,typing:'איתי מקליד…'},
+      {...Qs[3],text:Qs[3].q,at:2.3,typing:'מאיה מקלידה…'},{me:1,text:'יש לזה אפליקציה.',at:3.7}]}),
+    feature({...F.weather,...Qs[0],bg:'morning',dir:1,title:['מזג אוויר לפי גובה'],sub:'מהכפר ועד הפסגה'}),
+    feature({...F.run,...Qs[1],bg:'noon',dir:-1,title:['קושי, שיפוע ופרופיל גובה'],size:118,sub:'לכל מסלול על ההר'}),
+    feature({...F.menu,...Qs[2],bg:'after',dir:1,title:['הטיול, הקבוצה, האוכל','וכרטיס הסקי'],size:112,sub:'הכול במקום אחד'}),
+    feature({...F.record,...Qs[3],bg:'sunset',dir:-1,title:['מקליטים את היום,','והטלפון בכיס'],size:122,sub:'האפליקציה מזהה לבד רכבלים וירידות'})];
+  if(G)s.push(feature({...F.games,...Qs[4],bg:'night',dir:1,title:['בערב: יניב ואליאס'],sub:'משחקים באפליקציה, גם בלי קליטה'}));
+  s.push(END(G?'night':'blue'));return s}
+function cutB(){const B=(n,qq,f,ti,sub,bg)=>feature({...f,big:1,n,q:qq,kick:qq,title:[ti],size:ti.length>20?112:136,sub,bg,dur:3.9,capY:150});
+  const s=[title({dur:2.3,bg:'noon',blur:1,still:1,title:['5 שאלות','על גודאורי'],size:230,sub:'תשובה אחת',capY:560}),
+    B(1,'כמה קר למעלה?',F.weather,'מזג אוויר לפי גובה',null,'noon'),
+    B(2,'איזה מסלול מתאים לי?',F.run,'קושי, שיפוע ואורך',null,'noon')];
+  s.push(G?B(3,'איפה אוכלים?',F.menu,'25 מקומות, בכפר ועל ההר',null,'after'):B(3,'כמה עולה סקיפס?',F.pass,'מחשבון כרטיס סקי',null,'after'));
+  s.push(G?B(4,'כמה גלשתי היום?',F.record,'מקליטים, והטלפון בכיס',null,'sunset'):B(4,'איפה אוכלים?',F.menu,'25 מקומות, בכפר ועל ההר',null,'after'));
+  s.push(G?B(5,'ומה עושים בערב?',F.yaniv,'יניב ואליאס',null,'night'):B(5,'כמה גלשתי היום?',F.record,'מקליטים, והטלפון בכיס',null,'sunset'));
+  s.push(END(G?'night':'blue'));return s}
+function cutC(){const C=(clock,label,f,bg,ti,sub,dir,size)=>feature({...f,clock,label,bg,title:ti,sub,dir,size,dur:5.4,capY:400,pushAt:1.5});
+  const s=[title({dur:3.8,bg:'dawn',plate:'P1',clock:[390,420],label:'בוקר בגודאורי',title:['יום אחד על ההר'],size:190,capY:420,still:1,shade:.6}),
+    C('07:30','בודקים מזג אוויר',F.weather,'morning',['לפי גובה, עד הפסגה'],null,1),
+    C('09:00','בוחרים מסלול',F.run,'noon',['קושי, שיפוע ופרופיל גובה'],null,-1,116),
+    C('09:15','מתחילים להקליט',F.record,'noon',['הטלפון בכיס'],'האפליקציה מזהה לבד רכבלים וירידות',1),
+    C('13:00','הפסקת צהריים',F.menu,'after',['25 מקומות לאכול'],'בכפר ועל ההר',-1),
+    title({dur:1.5,bg:'sunset',plate:'P4',clock:[960,1050],label:'יום גלישה מלא',hold:1,shade:.45}),
+    title({dur:1.5,bg:'blue',clock:[1050,1140],label:'יום גלישה מלא',hold:1,shade:.45}),
+    title({dur:G?1.5:1.9,bg:'night',plate:'P5',clock:[1140,1260],label:'יום גלישה מלא',shade:.45})];
+  if(G)s.push(C('21:00','ערב עם החבר\'ה',F.yaniv,'night',['יניב ואליאס'],'משחקים באפליקציה, גם בלי קליטה',1));
+  s.push(END('night'));return s}
+
+// ---- timeline, backdrop, snow ----
+const SC=(V==='b'?cutB:V==='c'?cutC:cutA)(), OV=V==='b'?.3:.42;
+let T=0;SC.forEach((s,i)=>{const hard=s.dur<2&&i>0&&SC[i-1].dur<2||SC[i-1]&&SC[i-1].hold;s.at=i?T-(hard?0:OV):0;T=s.at+s.dur});
+window.DUR=T;window.FPS=30;
+const bgw=document.getElementById('bg'),scw=document.getElementById('scenes');
+SC.forEach(s=>{const l=el(bgw,'div','bgl');s.bgl=l;l.style.display='none';
+  el(l,'img').src='assets/bg-'+s.bg+'.jpg';const b=el(l,'img');b.src='assets/bgb-'+s.bg+'.jpg';b.style.opacity=s.blur;
+  if(s.plate&&PL[s.plate]){s.pimg=el(l,'img','pl');if(s.blur)s.pimg.style.filter='blur(14px) brightness(.62)'}
+  s.root=el(scw,'div','sc');s.upd=s.build(s.root)});
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(7),FL=[...Array(86)].map((_,i)=>({x:R()*1080,y:R()*1960,r:i<74?1.6+R()*3.2:12+R()*20,v:i<74?60+R()*90:190+R()*160,w:R()*6.28,k:.4+R()}));
+const c1=document.getElementById('s1').getContext('2d'),c2=document.getElementById('s2').getContext('2d');
+function snow(t){c1.clearRect(0,0,1080,1920);c2.clearRect(0,0,1080,1920);
+  FL.forEach((f,i)=>{const near=i>=74,c=near?c2:c1,y=(f.y+f.v*t)%1980-30,x=(f.x+Math.sin(f.w+t*f.k)*(near?60:26)+t*(near?34:12)+1080)%1140-30;
+    if(near){const g=c.createRadialGradient(x,y,0,x,y,f.r);g.addColorStop(0,'rgba(255,255,255,.30)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g}
+    else c.fillStyle=`rgba(255,255,255,${.35+.4*f.k/1.4})`;
+    c.beginPath();c.arc(x,y,f.r,0,6.3);c.fill()})}
+window.seek=t=>{t=Math.min(t,T-1e-4);let cur=0;SC.forEach((s,i)=>{if(s.at<=t)cur=i});
+  SC.forEach((s,i)=>{const lt=t-s.at,on=lt>=0&&lt<s.dur;s.root.style.display=on?'block':'none';if(on)s.upd(lt);
+    const vis=i===cur||i===cur-1;s.bgl.style.display=vis?'block':'none';
+    if(vis){s.bgl.style.opacity=i===cur&&i?seg(t,s.at,s.at+(s.dur<2?1.1:.95),E.io):1;
+      if(s.pimg){const n=PL[s.plate],f=1+Math.min(n-1,Math.max(0,Math.floor(lt*30)));s.pimg.src=`assets/plates/${s.plate}/${String(f).padStart(5,'0')}.jpg`}}});
+  bgw.style.transform=`scale(${1.05+.09*t/T}) translateY(${-24*t/T}px)`;snow(t)};
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>document.fonts.load('400 100px K','גודי 5')).then(()=>seek(0));
+</script>
+</html>
