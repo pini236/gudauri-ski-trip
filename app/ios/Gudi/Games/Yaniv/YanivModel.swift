@@ -37,11 +37,20 @@ final class YanivModel {
     struct Turning { var run: YanivWheels.Run; var start: Date }
     var settled: [Double] = []
     var turning: [Int: Turning] = [:]
-    /// What a bot just did, shown on its seat for a moment (I-60, I-64): `card` is the face when it took from the pile, nil for a
-    /// card back (the deck or a throw), `thrown` marks a throw.
-    struct Cue: Equatable { var seat: Int; var card: String?; var thrown: Bool; var id = UUID() }
-    var cue: Cue?
-    @ObservationIgnored private var cueTask: Task<Void, Never>?
+    /// A bot's cards in the air (I-60, I-64; MOTION.md; Android `CardStage`): a throw from its fan to the pile, a take from the deck
+    /// or the pile to its fan. `prevBefore` and `curBefore` are the pile as it lay before a take, so the screen finds where the
+    /// taken card was. While a throw flies its cards are hidden on the pile; while a take flies the fan shows one card fewer.
+    struct Flight: Identifiable, Equatable {
+        let id = UUID()
+        var seat: Int
+        var kind: YanivFlightPath.Kind
+        var cards: [String]
+        var start: Date
+        var prevBefore: [String] = []
+        var curBefore: [String] = []
+    }
+    var flights: [Flight] = []
+    @ObservationIgnored private var flightTasks: [UUID: Task<Void, Never>] = [:]
     var botSeat: Int?                               // the bot that is thinking
     // the reveal, card by card (MOTION.md; Android `RevealLayer`): rows shown, cards of the last row, stamps (1 the call, 2 Assaf),
     // and the six ticks of Assaf's +30 on the caller's sum. Everything shown at once in calm, Reduce Motion and the screenshots.
@@ -115,6 +124,7 @@ final class YanivModel {
     }
 
     private func dealRound() {
+        landAll()
         try? game.deal(Yaniv.shuffle(Yaniv.fullDeck()) { rng.double() })
         stage = .playing; selected = []; reveal = nil; scoreDone = false
         for i in mem.indices { mem[i].plan = nil }
@@ -148,12 +158,19 @@ final class YanivModel {
     /// One action of whoever's turn it is; the events make the sounds and the hand-over.
     private func run(_ a: Yaniv.Action) {
         let me = game.turn
+        let prevB = game.prev?.cards ?? [], curB = game.cur?.cards ?? []
         guard let ev = try? game.apply(a, reshuffle: { Yaniv.shuffle($0) { self.rng.double() } }) else { return }
         for e in ev {
             switch e {
-            case .thrown: samples.play("card-lay", 0.95); if me == 0 { GameHaptics.click(0.5) } else { showCue(me, nil, true) }
-            case .draw: samples.play("card-take", 0.8); if me == 0 { GameHaptics.thud(0.6) } else { showCue(me, nil, false) } // HAPTICS.md: I take a card, thump
-            case .pick(_, let c): samples.play("card-take", 0.8); if me == 0 { GameHaptics.thud(0.6) } else { showCue(me, c, false) }
+            case .thrown(_, _, let cards):
+                samples.play("card-lay", 0.95)
+                if me == 0 { GameHaptics.click(0.5) } else { fly(Flight(seat: me, kind: .botThrow, cards: cards, start: .now)) }
+            case .draw(_, let c):
+                samples.play("card-take", 0.8) // HAPTICS.md: I take a card, thump
+                if me == 0 { GameHaptics.thud(0.6) } else { fly(Flight(seat: me, kind: .takeDeck, cards: [c], start: .now)) }
+            case .pick(_, let c):
+                samples.play("card-take", 0.8)
+                if me == 0 { GameHaptics.thud(0.6) } else { fly(Flight(seat: me, kind: .takePile, cards: [c], start: .now, prevBefore: prevB, curBefore: curB)) }
             case .slapped: samples.play("pad-soft", 1); samples.play("card-lay", 1, 0.9); if me == 0 { GameHaptics.double() }
             case .reveal(let r): begin(r); return
             default: break
@@ -165,15 +182,29 @@ final class YanivModel {
         driveBots()
     }
 
-    private func showCue(_ seat: Int, _ card: String?, _ thrown: Bool) {
-        guard !still else { return }
-        cue = Cue(seat: seat, card: card, thrown: thrown)
-        cueTask?.cancel()
-        cueTask = Task { @MainActor [self] in
-            try? await Task.sleep(for: .milliseconds(1100))
-            if !Task.isCancelled { cue = nil }
+    /// Puts a bot's cards in the air, and takes them out when they have landed.
+    private func fly(_ f: Flight) {
+        flights.append(f)
+        let id = f.id, ms = YanivFlightPath.duration(f.kind, calm: still)
+        flightTasks[id] = Task { @MainActor [self] in
+            try? await Task.sleep(for: .milliseconds(Int(ms) + 16))
+            if Task.isCancelled { return }
+            flights.removeAll { $0.id == id }
+            flightTasks[id] = nil
         }
     }
+
+    /// Every card lands at once (a new round, leaving, the reveal).
+    func landAll() {
+        for t in flightTasks.values { t.cancel() }
+        flightTasks = [:]
+        if !flights.isEmpty { flights = [] }
+    }
+
+    /// The cards of a bot's throw still in the air (hidden on the pile until they land).
+    var flyingToPile: Set<String> { Set(flights.filter { $0.kind == .botThrow }.flatMap(\.cards)) }
+    /// How many cards are still flying into a seat's fan.
+    func flyingTo(_ seat: Int) -> Int { flights.filter { $0.seat == seat && $0.kind != .botThrow }.count }
 
     private func startSlapWindow() {
         slapUntil = Date().addingTimeInterval(2.5)
@@ -208,7 +239,7 @@ final class YanivModel {
     // MARK: the call and the score
 
     private func begin(_ r: Yaniv.Reveal) {
-        botTask?.cancel(); slapTask?.cancel(); botSeat = nil; slapUntil = nil
+        botTask?.cancel(); slapTask?.cancel(); botSeat = nil; slapUntil = nil; landAll()
         reveal = r; stage = .reveal; roundsPlayed += 1; scoreDone = false
         Telemetry.shared.event("game_round", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats,
                                              "round": roundsPlayed, "called": r.assaf ? "assaf" : "yaniv"])
@@ -335,7 +366,7 @@ final class YanivModel {
     }
 
     func leave() {
-        botTask?.cancel(); scoreTask?.cancel(); slapTask?.cancel()
+        botTask?.cancel(); scoreTask?.cancel(); slapTask?.cancel(); landAll()
         if let s = started, stage != .over, stage != .setup {
             Telemetry.shared.event("game_end", ["game": "yaniv", "mode": setup.mode == .bots ? "bots" : "real_cards", "seats": setup.seats,
                                                "rounds": roundsPlayed, "result": "left", "seconds": Int(Date.now.timeIntervalSince(s)), "completed": false])

@@ -223,6 +223,8 @@ private struct YanivPlayView: View {
     let dismiss: () -> Void
     @Namespace private var ns
     @Environment(\.accessibilityReduceMotion) private var calm
+    /// Where the bots' fans and the table centre are on the screen, for the cards in the air (I-60, I-64).
+    @State private var frames: [String: CGRect] = [:]
 
     /// Every card that changes place moves (G-7): the hand and the pile share one namespace, and any change of them animates.
     private var moveKey: [String] {
@@ -239,6 +241,8 @@ private struct YanivPlayView: View {
                 } else { YanivBoard(m: m) }
             }
             .frame(maxWidth: 480).frame(maxWidth: .infinity)
+            .onPreferenceChange(YanivFlightFrames.self) { frames = $0 }
+            if m.setup.mode == .bots && !m.flights.isEmpty { YanivFlightLayer(m: m, frames: frames) }
             if m.stage == .reveal { YanivRevealView(m: m) }
             if m.stage == .over { YanivOverView(m: m, dismiss: dismiss) }
         }
@@ -280,11 +284,16 @@ private struct YanivPlayView: View {
 
     private func opponent(_ s: Int) -> some View {
         let p = m.game.players[s], thinking = m.botSeat == s
+        // a card flying into this fan is not in it until it lands
+        let shown = max(0, min(p.hand.count - m.flyingTo(s), 7))
+        let acting = m.flights.contains { $0.seat == s }
         return VStack(spacing: 3) {
             HStack(spacing: -14) {
-                ForEach(0..<min(p.hand.count, 7), id: \.self) { _ in YanivCard(code: nil, width: 22) }
+                ForEach(0..<shown, id: \.self) { _ in YanivCard(code: nil, width: 22) }
             }
             .frame(height: 32).opacity(p.out ? 0.3 : 1)
+            .frame(maxWidth: .infinity)
+            .yanivFlightFrame("seat\(s)")
             HStack(spacing: 3) {
                 SeatShape(seat: s).fill(p.out ? YanivStyle.grey : YanivStyle.seatColors[s % 6]).frame(width: 9, height: 9)
                 Text(S.yanivCardsN(n: String(p.hand.count))).font(YanivStyle.rubik(11, 600)).foregroundStyle(YanivStyle.cream.opacity(0.8)).lineLimit(1)
@@ -292,22 +301,8 @@ private struct YanivPlayView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 8).fill(m.cue?.seat == s ? YanivStyle.amber.opacity(0.45) : (thinking ? YanivStyle.amber.opacity(0.18) : .clear)))
-        // I-60, I-64: what this bot just did, on its own seat: the card it threw (a back) or took (the face from the pile, a back
-        // from the deck) rides down from its fan for a moment, so who played and what they took reads at once
-        .overlay(alignment: .bottom) {
-            if let c = m.cue, c.seat == s {
-                VStack(spacing: 2) {
-                    YanivCard(code: c.card, width: 30)
-                    Text(c.thrown ? S.yanivThrow : (c.card == nil ? S.yanivTakeDeck : "")).font(YanivStyle.rubik(10, 700)).foregroundStyle(YanivStyle.cream).lineLimit(1).minimumScaleFactor(0.6)
-                }
-                .offset(y: 46)
-                .transition(.scale(scale: 0.4, anchor: .top).combined(with: .opacity))
-                .id(c.id)
-                .allowsHitTesting(false)
-            }
-        }
-        .animation(calm ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: m.cue)
+        // the bot that thinks breathes amber on its seat (MOTION.md); the one whose card is in the air holds it a touch stronger
+        .background(RoundedRectangle(cornerRadius: 8).fill(acting ? YanivStyle.amber.opacity(0.3) : (thinking ? YanivStyle.amber.opacity(0.18) : .clear)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(m.name(s)), \(S.yanivCardsN(n: String(p.hand.count)))")
     }
@@ -318,9 +313,9 @@ private struct YanivPlayView: View {
     /// one lands), the dashed frame round the pile and where my lifted cards will land, drawn under the cards. No deck count.
     private var piles: some View {
         let G = YanivTableGeo.self
-        let vk = G.squeeze(190)
-        let width = G.deckW + G.gap + G.pileW + 24, height = max(G.pileH, G.deckH) + G.prevUp * vk + 18
-        let deckX = G.deckW / 2 + 4, pileX = G.deckW + G.gap + G.pileW / 2 + 4, pileY = height / 2 + G.prevUp * vk / 2 - 4
+        let L = YanivPileLayout()
+        let vk = L.vk, width = L.width, height = L.height, deckX = L.deckX, pileX = L.pileX, pileY = L.pileY
+        let flying = m.flyingToPile
         let prev = m.game.prev?.cards ?? [], cur = m.game.cur?.cards ?? []
         let spots = G.pileSpots(prev: prev.count, cur: cur.count, pileX: pileX, pileY: pileY, vk: vk)
         let lifted = m.game.turn == 0 && m.game.phase == .throwing ? m.selected.count : 0
@@ -361,12 +356,14 @@ private struct YanivPlayView: View {
                     .onTapGesture { if e.1 && take.contains(c) { m.takeTable(c) } }
                     .accessibilityAddTraits(e.1 && take.contains(c) ? .isButton : [])
                     .matchedGeometryEffect(id: c, in: ns)
+                    .opacity(flying.contains(c) ? 0 : 1)
                     .rotationEffect(.degrees(sp.r))
                     .position(x: sp.x, y: sp.y - (e.1 && take.contains(c) ? 5 : 0))
                     .zIndex((e.1 ? 130 : 140) + Double(i))
             }
         }
         .frame(width: width, height: height)
+        .yanivFlightFrame("piles")
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(S.yanivTable)
