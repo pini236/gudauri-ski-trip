@@ -28,6 +28,8 @@ struct ExplainScreen: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        // the forehead round is drawn rotated: the system bar would run across it (design review IE3)
+        .statusBarHidden(m.phase == .round && m.forehead)
         .onDisappear { m.closeScreen() }
         .onChange(of: scene) { _, s in if s != .active { m.setPaused(true) } }
         .onChange(of: m.toast) { _, t in
@@ -94,6 +96,8 @@ struct ExplainScreen: View {
                 }
             }
             .padding(16)
+            // clear of the cloth's bottom hem (design review IE6)
+            .padding(.bottom, 24)
         }
     }
 
@@ -292,8 +296,9 @@ struct ExplainScreen: View {
                     // skip one part, correct two (Android weights 1 and 2)
                     let third = (g.size.width - 32 - 10) / 3
                     HStack(spacing: 10) {
-                        BlockButton(title: S.gameExplainSkip, fill: ExplainInk.muted, onFace: ExplainInk.paper) { m.mark(.skip) }.frame(width: third)
-                        BlockButton(title: S.gameExplainCorrect, fill: tc, onFace: ExplainInk.ink) { m.mark(.ok) }.frame(width: third * 2)
+                        // labels read across the table (design review IE3)
+                        BlockButton(title: S.gameExplainSkip, fill: ExplainInk.muted, onFace: ExplainInk.paper, size: 24) { m.mark(.skip) }.frame(width: third)
+                        BlockButton(title: S.gameExplainCorrect, fill: tc, onFace: ExplainInk.ink, size: 30) { m.mark(.ok) }.frame(width: third * 2)
                     }
                 } else {
                     HStack(spacing: 10) {
@@ -339,7 +344,9 @@ struct ExplainScreen: View {
                 }
             }
             .paperCard()
-            BlockButton(title: S.gameExplainNobody, fill: ExplainInk.ink, onFace: ExplainInk.paper) { act(nil) }
+            // the dark control fill with its hairline, as `חזרה למשחקים` (design review IE5; Android E-N4)
+            BlockButton(title: S.gameExplainNobody, fill: GK.veil, onFace: ExplainInk.cream) { act(nil) }
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(GK.hair, lineWidth: 1).allowsHitTesting(false))
         }
     }
 

@@ -51,10 +51,10 @@
 15-shellweather-en en day 1 shell:weather
 15-shellweather-he he day 1 shell:weather
 15-shellweather-ru ru day 1 shell:weather
-# WAIT art: shot only after the manager says the Yaniv card art is final (do not run before):
-# 16-yaniv-table-en en day 0 game:yaniv_table
-# 16-yaniv-table-he he night 0 game:yaniv_table
-# 16-yaniv-table-ru ru day 0 game:yaniv_table
-# 17-yaniv-reveal-en en day 0 game:yaniv_reveal
-# 17-yaniv-reveal-he he night 0 game:yaniv_reveal
-# 17-yaniv-reveal-ru ru day 0 game:yaniv_reveal
+# Yaniv scenes (art is final: the drawn court figures ship):
+16-yaniv-table-en en day 0 game:yaniv_table
+16-yaniv-table-he he night 0 game:yaniv_table
+16-yaniv-table-ru ru day 0 game:yaniv_table
+17-yaniv-reveal-en en day 0 game:yaniv_reveal
+17-yaniv-reveal-he he night 0 game:yaniv_reveal
+17-yaniv-reveal-ru ru day 0 game:yaniv_reveal

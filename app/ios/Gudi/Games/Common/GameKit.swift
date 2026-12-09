@@ -261,11 +261,16 @@ struct BlockButton: View {
     let title: String
     let fill: Color
     let onFace: Color
+    var size: CGFloat = 18
     let action: () -> Void
+
+    init(title: String, fill: Color, onFace: Color, size: CGFloat = 18, action: @escaping () -> Void) {
+        self.title = title; self.fill = fill; self.onFace = onFace; self.size = size; self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
-            Text(title).font(YanivStyle.rubik(18, 800)).foregroundStyle(onFace).multilineTextAlignment(.center).lineLimit(2)
+            Text(title).font(YanivStyle.rubik(size, 800)).foregroundStyle(onFace).multilineTextAlignment(.center).lineLimit(2)
                 .padding(.horizontal, 20).frame(maxWidth: .infinity, minHeight: 56)
         }
         .buttonStyle(EdgeBlockStyle(fill: fill, edge: fill == YanivStyle.cream ? GK.edge : YanivStyle.night.opacity(0.45), radius: 14, depth: 4))

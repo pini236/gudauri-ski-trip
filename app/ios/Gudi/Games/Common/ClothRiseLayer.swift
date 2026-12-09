@@ -11,6 +11,21 @@ final class GameChrome {
     var forceDark = false
 }
 
+/// The light status bar for a game screen however it was opened (design review IC1): a game pushed without the cloth rise (a
+/// link, the screenshots' `game:yaniv` and `game:explain` routes) raises the flag itself while it is on screen; under the rise the
+/// flag stays with `ClothRiseLayer`, which raises it only when the rise has finished, so the games page never flashes dark.
+private struct GameChromeFlag: ViewModifier {
+    @Environment(\.gameExit) private var underRise
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if underRise == nil { GameChrome.shared.forceDark = true } }
+            .onDisappear { if underRise == nil { GameChrome.shared.forceDark = false } }
+    }
+}
+extension View {
+    func gameChrome() -> some View { modifier(GameChromeFlag()) }
+}
+
 /// How a game leaves when it was opened by the cloth rise: the game's own back controls call this instead of `dismiss`, so they
 /// leave the same way they came (Android `ClothRiseHost`'s `back`). Nil when the game was pushed (a link, the screenshots).
 struct GameExit: Sendable {
