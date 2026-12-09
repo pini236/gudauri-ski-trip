@@ -4,7 +4,9 @@ Companion to `PLAN.md` (stages) and the manager's checklist there. This file is 
 
 State on 9.12.2026: Android `0.1.1303` (games) is published on Google Play (per Pini). iPhone 1.3.0 build 91 is Waiting for Review (per Pini). Posting waits for both stores to carry the games (the iPhone release is manual: Pini presses Release).
 
-**Live checklist (tick and status, updated by Pini and the manager): https://claude.ai/artifact/7b3jKivMug1ftgT441ZV1m** (44 items with how to verify each). This file holds the background and the decisions; the page holds the live status.
+**Live checklist (tick and status, updated by Pini and the manager): https://claude.ai/artifact/7b3jKivMug1ftgT441ZV1m** (53 items with how to verify each). This file holds the background and the decisions; the page holds the live status.
+
+**Added 9.12.2026 after Pini asked "did we forget anything" (checklist items A10, A11, B10, C6, C7, C8, D7, D8, F6):** the apps are available for download in Israel in both stores; a clean-phone install test from the link as a brand-new user; in-app share links lead to `/app` (check only; a code change only in the next version); ready answers to common questions in the groups (free, unofficial, needs internet, who made it, privacy); an introduction and disclaimer line in the post; a plan for posts after the first (link, video, games after the iPhone release, a reminder before 10.1); images for the post as the fallback if the video is not ready; a playback check of the video in WhatsApp and Telegram; a morning run on the post day.
 
 ## Pini's answers to the ten decisions (9.12.2026)
 
