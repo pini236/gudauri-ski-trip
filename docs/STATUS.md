@@ -371,6 +371,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **Android `1303 (0.1.1303)` (games release) submitted to Google Play review by Pini, per Pini; not checked in the console.** Hebrew release notes his own text (tag `iw-IL`, not `he-IL`: fixed in the store texts), store images not replaced yet (candidates in the step page), iPhone 1.3.0 build 90 still waits for Pini.
 - 9.12.2026: **Release night done: TestFlight 1.3.0 build 90, `ski-store.aab` 0.1.1303, store texts and a Hebrew step page ready; nothing submitted to any store, nothing tried on a device.** Store images: iPhone 17 candidates per language; Play 11 Hebrew shots, no clean games-page shot (the store part times out on the emulator after the day scene, the known film-memory item 30). Open for Pini: 1.2.1 wait or cancel, the illustrator line, the picks.
 - 9.12.2026: **iPhone 1.3.0 build 90 uploaded to TestFlight from `main` `7df75444` (`ios-release.yml` run 48213248137 green, not submitted to Apple, not tried on a device); the full `ios.yml shots=all` run 48198618251 was green on `74c53287`, only docs differ.**
   Android store file stays `0.1.1303` (built from `122043c6`, same Android inputs as `74c53287`; full `android-qa` run 48198621482 green). Texts and the Hebrew step page merged; store images still running.
