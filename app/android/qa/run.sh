@@ -2635,7 +2635,7 @@ store() {
   sleep 4; sshot story
   [ "$(md5sum < "$OUT/store/store-8-day.png")" != "$(md5sum < "$OUT/store/store-9-story.png")" ] || fail "store: the story shot equals the day shot (the story screen is not up)"
   mark; qa "--es qa.redesign story:off"; sleep 1
-  mark; qa "--es qa.tab home"; sleep 2
+  mark; qa "--es qa.tab home"; sleep 4
   rd_hour() { mark; qa "--es qa.redesign 'hour:$1'"; waitlog "redesign live hour" 10; rd_drawn; sleep 1.5; sshot "$2"; }
   rd_hour 13.0 mountain
   mark; qa "--es qa.redesign 'pick:Tatra 2'"; waitlog "redesign live framed Tatra 2" 20; sleep 2; rd_drawn; sshot run
@@ -2649,6 +2649,7 @@ store() {
   mark; qa "--es qa.redesign trip"; waitlog "redesign trip open pass" 10 || fail "store: the trip pass did not open"; rd_settled; rd_drawn; sshot trip
   mark; qa "--es qa.redesign trip:off"; sleep 1
   # the games page and the Yaniv table and reveal (8.12.2026 relaunch set): shot last, the games open their own screens
+  qa "--es qa.redesign close"; sleep 2
   qa "--es qa.mode night --es qa.tab games"; sleep 3; sshot games
   qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv thrown"; sleep 6; sshot yaniv
   qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv reveal"; sleep 9; sshot reveal
