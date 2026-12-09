@@ -57,3 +57,9 @@ Pini wants the screens to stay "screenshots", and his own image and video tool t
 4. **Automatic check, required:** for every frame, outside the mask the pixels must equal the real screenshot (report the maximum difference); inside the mask, check by eye that no run, lift line or building moved. If a plate fails, use the still with the Level 1 motion instead.
 5. **Tiny skiers:** allowed only on the mountain picture as atmosphere (three to five, tiny, no dots, no names, no trails). Never on the run card, weather, recording or menu shots, and no caption may speak about seeing people (the app does not show people on the map).
 6. The first cut does not wait for the plates: build V-D with Level 1 motion, make the plate slots work, and swap the plates in when they arrive.
+
+## Update 4 (9.12.2026, after the builder's first report)
+
+- A GitHub release cannot be created from a session (HTTP 403), so every place in this brief that says "draft release `promo-video-draft`" means instead **one private claude.ai artifact page** (owner-only link) that holds the videos, posters and the `screens-pack` files. The source stays on `claude/promo-video`.
+- The first report arrived with V-A (33.5 s) before Update 2 was read. V-A stays as a draft. **V-D is still the first cut Pini wants to see; V-B, V-C and the games cuts wait for his word.**
+- Price rule: no screen that shows prices (the ski pass screen with real prices stays out of every cut); swap it for another screen.
