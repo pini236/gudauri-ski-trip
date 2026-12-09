@@ -95,3 +95,4 @@
 | I-62 | 9.12 | "הקלפים שבערימה נעלמים אחרי שאני בוחר קלף מהערימה שעליה מניחים" | Yaniv: after taking a card from the discard pile, the remaining pile cards disappear. | bug | no | NEW | this session (round 3) | build 90 |
 | I-63 | 9.12 | "בכללי תעשה שהחוויה תהיה טובה ודומה לאנדרואיד" | General: the Yaniv experience on iPhone should be good and equal to Android (umbrella over I-59 to I-64). | parity | no | NEW | this session (round 3) | build 90 |
 | I-64 | 9.12 | "לא רואים שהקלף הולך למתחרה שבחר אותו, בין אם הוא לקח מהחפיסה ובין מהערימה" | Yaniv: the card a bot takes (from deck or pile) is not seen flying to that bot. | parity (motion) | no | NEW | this session (round 3) | build 90 |
+| I-65 | 9.12 | "אי אפשר לצאת ממשחק פעיל, זה חשוב מאוד" | An active game cannot be exited on iPhone (build 90); must always be possible to leave (X, back, swipe), saving the game as Android does. Pini: very important. | bug (high) | no | NEW | this session (round 3) | build 90 |
