@@ -45,7 +45,21 @@ S2 SIGN. The same blank blue snowy signpost as P7, golden hour, shallow depth of
 
 ## Which plates each variation uses
 
+- V-D (the straight ad): P1 as the opening, P7 as the end card.
 - V-A (the group chat): P2 or P3 for the phone shot, P1 as the opening, P7 as the end.
 - V-B (five questions, five seconds): P6 as the transitions, P3 for one beat.
 - V-C (my day on the mountain): P1, P4, P5, P7.
 - All three work without the plates; the plates only make them richer.
+
+## Animating the screens (added 9.12.2026; image to video on the PICTURE of a screen, never on the UI)
+
+Use these on the `picture-only.png` plates from `screens-pack`, not on whole screens (generators warp small Hebrew text and move lines). The camera must stay locked: the zoom is done afterwards in the video editor.
+
+```
+MOUNTAIN. Animate this image as a cinemagraph. The camera is completely locked: no zoom, no pan, no rotation, no change of perspective. Keep every ridge, painted run, lift line, building and shadow exactly where it is and exactly as it looks. Add only gentle ambient motion: a few thin clouds drifting slowly, a light drift of snowflakes in the air, soft shifting sunlight and moving cloud shadows on the snow, and three to five very small skiers carving slowly down the open slopes. Do not add text, dots, labels, trails or any new objects. 5 seconds, same aspect ratio as the input image, highest quality, a seamless loop if possible.
+```
+```
+NIGHT VILLAGE. Animate this image as a cinemagraph. The camera is completely locked: no zoom, no pan, no change of perspective. Keep every building, road, lamp and lit window exactly where it is. Add only gentle ambient motion: soft falling snow, windows glowing with a barely visible flicker, a slow drift of haze, a faint twinkle on the lamps. Do not add text, people or any new objects. 5 seconds, same aspect ratio as the input image, highest quality, a seamless loop if possible.
+```
+
+Judge the result by freezing the first and last frame and comparing them to the input: if a run, a lift line or a roof moved, ask again with "keep everything except the clouds and the snow perfectly still". Return the file as `A1-mountain-a.mp4` and so on, with the tool and model name.

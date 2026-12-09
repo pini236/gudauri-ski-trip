@@ -4,6 +4,7 @@ Pini (9.12.2026): "start with the first version from the real screens; I want se
 
 ## What to deliver (all from one template, so variations are cheap)
 
+0. **V-D "the straight ad"** (about 20 s, plus a 10 to 12 s short cut): **build this first**, the plain "here is the app and what it does" version, no chat and no story. Full spec in `V-D-DIRECT-AD.md` (added 9.12.2026 at Pini's request; it replaces "V-A without games" as the first cut to report).
 1. **V-A "the group chat"** (about 40 s): the drawn group chat with four questions, each answered by a real screen; ends with the end card. Concept A of `VIDEO-IDEAS.md`, with the payoff of C.
 2. **V-B "five questions, five seconds"** (about 25 s): rapid fire, a question and its answer every second or two, dry captions.
 3. **V-C "my day on the mountain"** (about 30 s): the recording card, the day, the story of the day; the cinematic one.
@@ -37,3 +38,28 @@ Pini will run prompts on his own image and video generator (file `GENERATOR-PROM
 - First report as soon as ONE cut (V-A without games) exists: the draft release link, in at most ten lines, so Pini can react while you continue with the rest. Then the full set.
 - Register in `docs/STATUS.md` (one log line, three lines at most), commit the source to the branch `claude/promo-video` and merge to `main` (docs and source only, so the iPhone same-code gate is not affected). Report to the manager session `session_01SJ69hvPgsv988fpVSzFq8z` only at those two points or when stuck.
 - Timing: Pini wants to post on 10.12.2026 if the video is ready and approved by noon (Israel time); otherwise the video goes in a second post. A first cut tonight is the target.
+
+## Update 2 (9.12.2026, Pini approved V-D for the first post)
+
+1. **Build only V-D now** (the 20 s cut and the 10 to 12 s short cut, with and without the games beat). Stop after it, report, and wait: Pini wants to see it before V-A, V-B and V-C start. Keep the template general so those come cheap afterwards.
+2. **Animate the real screens, honestly.** The rule is: the last frame of every screen must equal the real screen, and nothing may appear that the app does not show. Allowed: camera moves and parallax between the phone, the background and the type; real UI elements (cards, tiles, the elevation profile, the weather rows) cropped from the real shot and revealed in sequence (slide, fade, a light sweep); a slow zoom into the part the caption talks about; the phone itself tilting and floating; snow particles in front of and behind the phone. Not allowed: changing numbers or text, counting up values, drawing routes or lines the shot does not contain, any live lift status, any top-speed number.
+3. **Build the template so a real screen recording can replace a still** inside the same phone frame without changing the timing (Pini's next step is real recordings from the apps; the Android CI already records the emulator, `app/android/qa/run.sh` `recstart` and `recstop`; iPhone has no video capture yet).
+4. **Screens pack for Pini:** put the eight real Hebrew screens you use (PNG, 1320x2868, nothing else from the 231 MB artifact) into the draft release `promo-video-draft` as `screens-pack`, and send me the link in your first message. Pini will try them in his own image-to-video tool.
+5. The first message to the manager is the V-D cut (draft release link, at most ten lines). Everything else in this brief stands.
+
+## Update 3 (9.12.2026, Pini: NOT screen recordings; AI-animated parts inside the screenshots)
+
+Pini wants the screens to stay "screenshots", and his own image and video tool to animate parts inside the picture (clouds, light, snow, tiny skiers on the mountain), then a zoom into one run. The real-recordings idea is dropped. Method (so the app UI stays real and the mountain geometry does not drift):
+
+1. **Picture plates, not whole screens, go to the AI tool.** From each screen that shows the mountain or the village (the mountain with runs, the run scene `13`, the night scene `09`, `02` if it shows the mountain), cut the picture area without any UI card or text into `picture-only.png` and make `mask.png` (white where the picture shows, black where UI sits on top). Keep the original `full.png` too. Put all of it, per screen, in `screens-pack` in the draft release, with a `plate-prompt.txt` per picture (see the generic prompt in `GENERATOR-PROMPTS.md`, section "Animating the screens", adapt it to what is really in the picture). Send the link in your first message.
+2. **The tool returns a short locked-camera loop** (5 s, same aspect as the plate). You composite it into the screen: AI motion inside the mask, the real UI pixels pasted on top, unchanged.
+3. **The zoom into a run is a plain 2D camera move on the real pixels** (with the tool's upscale if it helps), never a generated push-in, so the runs and lifts do not warp. The zoom target must be the real run the caption talks about.
+4. **Automatic check, required:** for every frame, outside the mask the pixels must equal the real screenshot (report the maximum difference); inside the mask, check by eye that no run, lift line or building moved. If a plate fails, use the still with the Level 1 motion instead.
+5. **Tiny skiers:** allowed only on the mountain picture as atmosphere (three to five, tiny, no dots, no names, no trails). Never on the run card, weather, recording or menu shots, and no caption may speak about seeing people (the app does not show people on the map).
+6. The first cut does not wait for the plates: build V-D with Level 1 motion, make the plate slots work, and swap the plates in when they arrive.
+
+## Update 4 (9.12.2026, after the builder's first report)
+
+- A GitHub release cannot be created from a session (HTTP 403), so every place in this brief that says "draft release `promo-video-draft`" means instead **one private claude.ai artifact page** (owner-only link) that holds the videos, posters and the `screens-pack` files. The source stays on `claude/promo-video`.
+- The first report arrived with V-A (33.5 s) before Update 2 was read. V-A stays as a draft. **V-D is still the first cut Pini wants to see; V-B, V-C and the games cuts wait for his word.**
+- Price rule: no screen that shows prices (the ski pass screen with real prices stays out of every cut); swap it for another screen.
