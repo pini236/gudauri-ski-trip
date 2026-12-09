@@ -373,6 +373,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **All iPhone round 3 work merged to `main` `e87b91af`: round 3 fixes (I-59 to I-66), the camera and drawable fix (I-67, I-68), the Yaniv bot card flights and motion (I-60, I-64); `iOS` branch runs green, nothing tried on a device. Full `ios.yml shots=all` dispatched on `e87b91af` (run 48264031005) as the same-code gate for the next TestFlight build.**
+  Not done: the Yaniv saved-game card (E3), IY3, IE4, AX2 header chip, the refused-entry haptic. Pini verifies on the next TestFlight build, not on build 90.
 - 9.12.2026: **iPhone black 3D mountain and edge-stuck map (I-67, I-68) fixed on `claude/ios-3d-black` (not merged, not on a device): one cause, the live stage never kept the camera target on the model (Android does), so a pan near the horizon or a pinch-out at the far limit threw it off; far out the sky pass draws black.**
   Clamp and step cap after every gesture, pinch cut to the limits, drawable retry, GPU-error breadcrumb and stage rebuild, redraw on memory warning. Report `docs/handoff/2026-12-09-ios-3d-black/REPORT.md`.
 - 9.12.2026: **iPhone round 3 reported: I-59 to I-66 fixed on `claude/ios-fixes-round3` (tap pile to throw, one pile list, games audio session `.playback`, exit and back buttons under the cloth rise), `iOS` run 48258812796 running on `8e51133d`; bot card flight (I-60, I-64) waits for the merge, then an Opus port of the Android motion; the black 3D mountain and the edge stuck map (I-67, I-68) went to an Opus builder (`session_017QrNw8Hxm8Neaqx3ykR6Vg`).**
