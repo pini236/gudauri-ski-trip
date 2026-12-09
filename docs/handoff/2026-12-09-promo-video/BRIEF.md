@@ -4,6 +4,7 @@ Pini (9.12.2026): "start with the first version from the real screens; I want se
 
 ## What to deliver (all from one template, so variations are cheap)
 
+0. **V-D "the straight ad"** (about 20 s, plus a 10 to 12 s short cut): **build this first**, the plain "here is the app and what it does" version, no chat and no story. Full spec in `V-D-DIRECT-AD.md` (added 9.12.2026 at Pini's request; it replaces "V-A without games" as the first cut to report).
 1. **V-A "the group chat"** (about 40 s): the drawn group chat with four questions, each answered by a real screen; ends with the end card. Concept A of `VIDEO-IDEAS.md`, with the payoff of C.
 2. **V-B "five questions, five seconds"** (about 25 s): rapid fire, a question and its answer every second or two, dry captions.
 3. **V-C "my day on the mountain"** (about 30 s): the recording card, the day, the story of the day; the cinematic one.

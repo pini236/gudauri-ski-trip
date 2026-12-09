@@ -45,6 +45,7 @@ S2 SIGN. The same blank blue snowy signpost as P7, golden hour, shallow depth of
 
 ## Which plates each variation uses
 
+- V-D (the straight ad): P1 as the opening, P7 as the end card.
 - V-A (the group chat): P2 or P3 for the phone shot, P1 as the opening, P7 as the end.
 - V-B (five questions, five seconds): P6 as the transitions, P3 for one beat.
 - V-C (my day on the mountain): P1, P4, P5, P7.
