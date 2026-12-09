@@ -32,8 +32,8 @@ Pini rejected V-E twice (9.12.2026): first the execution and the Hebrew, then sc
 - **Look:** full bleed and dark; a hard cut with a small punch-in on every shot; shots are `pic` (the sharp mountain picture with a slow move), `phone` (the real screen in a phone), `det` (a close-up that is a plain crop of the real screen, nothing redrawn) and `brand`. Captions pop two or three words at a time and the spoken word turns yellow.
 - **Script and shots** are the `SCRIPT` array at the top of the file: one entry per narrated sentence (`say`), each with its shots and their share of the sentence (`f`). Narration timing comes from `assets/narration.js` exactly as for V-E (below).
 - **Claims kept:** the weather close-up shows only the three height rows (the tab row with the lifts label is cropped out); the menu close-up shows rows 2 and 3 only (no ski pass tile with its price); the offline sentence speaks of the map only.
-- **Plate slots** (optional clips from Pini's video tool): `P4` a real skier for the first two seconds, `A1` the day mountain, `A2` the night mountain. Not tested with a real file yet.
-- **Not checked:** playback inside WhatsApp and Telegram; the script read aloud (no Hebrew voice in the cloud).
+- **With Pini's files (9.12.2026, late):** `python3 design/promo-video/prep3.py --hook … --pocket … --dusk … --narration … --music …` cuts his three clips into frames (`clip` shots: the skier, the phone into the pocket, the mountain that turns to dusk), writes the measured narration times (`assets/narration.js`, a start and end per clause; captions follow them) and mixes voice and music into `assets/reel-mix.m4a`; then `render.mjs r --blur 3 --audio design/promo-video/assets/reel-mix.m4a`. Result: 41.9 s, 11.1 MB, with sound. The times in `prep3.py` belong to that one recording. No speech recogniser is reachable from the cloud, so word times inside a clause are spread by letter count.
+- **Not checked:** playback inside WhatsApp and Telegram; the sound itself (nobody in the cloud can listen: levels are set by measurement only).
 
 ## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
 
