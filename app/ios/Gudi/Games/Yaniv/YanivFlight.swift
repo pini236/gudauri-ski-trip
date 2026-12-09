@@ -64,7 +64,7 @@ struct YanivFlightLayer: View {
 
     private func card(_ c: String, _ f: YanivModel.Flight, _ a: End, _ b: End, _ now: Date, _ origin: CGPoint) -> some View {
         let ms = max(0, now.timeIntervalSince(f.start) * 1000)
-        let pose = YanivFlightPath.pose(f.kind, ms: ms, calm: m.still)
+        let pose = YanivFlightPath.pose(f.kind, ms: ms, calm: m.still, delay: f.delay, flipAt: f.flipAt)
         let x = a.p.x + (b.p.x - a.p.x) * pose.move - origin.x
         let y = a.p.y + (b.p.y - a.p.y) * pose.move - origin.y
         let w = a.w + (b.w - a.w) * pose.scale
@@ -88,6 +88,12 @@ struct YanivFlightLayer: View {
         return End(p: CGPoint(x: s.midX + t * 9, y: s.midY), w: fanW, r: t * 5)
     }
 
+    /// One of my cards in the hand row, where the hand lays it.
+    private func hand(_ c: String) -> End? {
+        guard let h = frames["hand-\(c)"] else { return nil }
+        return End(p: CGPoint(x: h.midX, y: h.midY), w: h.width, r: 0)
+    }
+
     private func deck() -> End? {
         guard let box = frames["piles"] else { return nil }
         let L = YanivPileLayout()
@@ -108,16 +114,20 @@ struct YanivFlightLayer: View {
 
     private func from(_ f: YanivModel.Flight, _ i: Int) -> End? {
         switch f.kind {
-        case .botThrow: seat(f, i)
-        case .takeDeck: deck()
-        case .takePile: pile(f.cards[i], prev: f.prevBefore, cur: f.curBefore)
+        case .botThrow: return seat(f, i)
+        case .takeDeck, .deal: return deck()
+        case .takePile: return pile(f.cards[i], prev: f.prevBefore, cur: f.curBefore)
         }
     }
 
     private func to(_ f: YanivModel.Flight, _ i: Int) -> End? {
         switch f.kind {
-        case .botThrow: pile(f.cards[i], prev: m.game.prev?.cards ?? [], cur: m.game.cur?.cards ?? [])
-        case .takeDeck, .takePile: seat(f, i)
+        case .botThrow: return pile(f.cards[i], prev: m.game.prev?.cards ?? [], cur: m.game.cur?.cards ?? [])
+        case .takeDeck, .takePile: return seat(f, i)
+        case .deal:
+            if f.seat < 0 { return pile(f.cards[i], prev: m.game.prev?.cards ?? [], cur: m.game.cur?.cards ?? []) }
+            if f.seat == 0 { return hand(f.cards[i]) }
+            return seat(f, i)
         }
     }
 }

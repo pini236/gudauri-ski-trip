@@ -48,7 +48,13 @@ final class YanivModel {
         var start: Date
         var prevBefore: [String] = []
         var curBefore: [String] = []
+        /// The deal (one flight a card): when it leaves the deck and, for mine, when it turns up (ms from `start`); seat -1 is
+        /// the open card on the pile.
+        var delay: Double = 0
+        var flipAt: Double = -1
     }
+    /// The bots wait for the deal to land before the first move.
+    @ObservationIgnored private var dealEnds: Date?
     var flights: [Flight] = []
     @ObservationIgnored private var flightTasks: [UUID: Task<Void, Never>] = [:]
     var botSeat: Int?                               // the bot that is thinking
@@ -130,6 +136,7 @@ final class YanivModel {
         for i in mem.indices { mem[i].plan = nil }
         line = game.turn == 0 ? S.yanivYourTurn : S.yanivTurnOf(name: name(game.turn))
         samples.play("deck-riffle", 0.8)
+        flyDeal()
         driveBots()
     }
 
@@ -176,7 +183,8 @@ final class YanivModel {
             default: break
             }
         }
-        if game.phase == .slap && game.turn == 0 { startSlapWindow() }
+        if game.phase == .slap && game.turn == 0 { startSlapWindow(); GameHaptics.tick(0.5) } // the slapdown window opens: tick
+        else if me != 0 && game.turn == 0 { GameHaptics.soft() } // my turn begins: soft
         line = game.turn == 0 ? (game.phase == .take ? S.yanivTakeWhich : S.yanivYourTurn) : S.yanivTurnOf(name: name(game.turn))
         persist()
         driveBots()
@@ -185,7 +193,7 @@ final class YanivModel {
     /// Puts a bot's cards in the air, and takes them out when they have landed.
     private func fly(_ f: Flight) {
         flights.append(f)
-        let id = f.id, ms = YanivFlightPath.duration(f.kind, calm: still)
+        let id = f.id, ms = YanivFlightPath.duration(f.kind, calm: still, delay: f.delay, flipAt: f.flipAt)
         flightTasks[id] = Task { @MainActor [self] in
             try? await Task.sleep(for: .milliseconds(Int(ms) + 16))
             if Task.isCancelled { return }
@@ -202,9 +210,35 @@ final class YanivModel {
     }
 
     /// The cards of a bot's throw still in the air (hidden on the pile until they land).
-    var flyingToPile: Set<String> { Set(flights.filter { $0.kind == .botThrow }.flatMap(\.cards)) }
+    var flyingToPile: Set<String> { Set(flights.filter { $0.kind == .botThrow || ($0.kind == .deal && $0.seat < 0) }.flatMap(\.cards)) }
     /// How many cards are still flying into a seat's fan.
-    func flyingTo(_ seat: Int) -> Int { flights.filter { $0.seat == seat && $0.kind != .botThrow }.count }
+    func flyingTo(_ seat: Int) -> Int { flights.filter { $0.seat == seat && $0.kind != .botThrow }.reduce(0) { $0 + $1.cards.count } }
+    /// My cards still being dealt (hidden in my hand until they have turned up there).
+    var flyingToHand: Set<String> { Set(flights.filter { $0.kind == .deal && $0.seat == 0 }.flatMap(\.cards)) }
+
+    /// The deal (MOTION.md; Android `tableSpots` cues): round the table from the starter, 48 ms a card, face down; then my cards
+    /// turn up left to right, 55 ms apart, and the open card lands face up on the pile. The bots wait until it is over.
+    private func flyDeal() {
+        dealEnds = nil
+        guard !still else { return }
+        let n = game.players.count
+        var order: [Int] = [], p = game.starter
+        repeat { if !game.players[p].out { order.append(p) }; p = (p + 1) % n } while p != game.starter
+        var counts: [Int: Int] = [:]
+        for q in order { counts[q] = game.players[q].hand.count }
+        let mine = game.players[0].out ? 0 : game.players[0].hand.count
+        let cues = YanivFlightPath.dealCues(order: order, counts: counts, mine: mine)
+        let now = Date.now
+        for q in order {
+            for (r, c) in game.players[q].hand.enumerated() {
+                fly(Flight(seat: q, kind: .deal, cards: [c], start: now, delay: cues.delays[q]?[safe: r] ?? 0,
+                           flipAt: q == 0 ? cues.flips[safe: r] ?? -1 : -1))
+            }
+        }
+        let open = cues.flips.first ?? cues.end - YanivFlightPath.dealMs
+        for c in game.prev?.cards ?? [] { fly(Flight(seat: -1, kind: .deal, cards: [c], start: now, delay: open, flipAt: open)) }
+        dealEnds = now.addingTimeInterval((max(cues.end, open + YanivFlightPath.dealMs)) / 1000)
+    }
 
     private func startSlapWindow() {
         slapUntil = Date().addingTimeInterval(2.5)
@@ -221,6 +255,7 @@ final class YanivModel {
         botTask?.cancel(); botSeat = nil
         guard setup.mode == .bots, stage == .playing, game.turn != 0 else { return }
         botTask = Task { @MainActor [self] in
+            if let e = dealEnds, e > .now { try? await Task.sleep(for: .milliseconds(Int(e.timeIntervalSinceNow * 1000))) }
             while !Task.isCancelled, stage == .playing, game.turn != 0, game.phase != .reveal, game.phase != .gameover {
                 let p = game.turn, persona = YanivBots.persona(p - 1)
                 botSeat = p
@@ -256,7 +291,7 @@ final class YanivModel {
         scoreTask = Task { @MainActor [self] in
             if !still && !r.hands.isEmpty {
                 // the stamp first, then each hand one row at a time, the caller first, each card turning up in turn
-                revStamp = 1; samples.play("brass", 0.8); samples.play("pad-soft", 0.9); GameHaptics.click(0.7)
+                revStamp = 1; samples.play("brass", 0.8); samples.play("pad-soft", 0.9); GameHaptics.rise() // HAPTICS.md: Yaniv called, rise
                 try? await Task.sleep(for: .milliseconds(420))
                 for (i, s) in r.order.enumerated() {
                     if Task.isCancelled { return }
@@ -269,9 +304,13 @@ final class YanivModel {
                 }
                 revCards = Int.max
                 if r.assaf {
-                    revStamp = 2; samples.play("pad-heavy", 1); samples.play("brass", 1, 0.8); synth.tone(0, 128, 40, 0.8, 0.6); GameHaptics.thud()
+                    // the held breath (MOTION.md +0): 240 ms of nothing on the fatal number, one soft beat
+                    GameHaptics.soft()
+                    try? await Task.sleep(for: .milliseconds(240))
+                    if Task.isCancelled { return }
+                    revStamp = 2; samples.play("pad-heavy", 1); samples.play("brass", 1, 0.8); synth.tone(0, 128, 40, 0.8, 0.6); GameHaptics.slam()
                     try? await Task.sleep(for: .milliseconds(520 + 440))
-                    for v in 1...6 { revTicks = v; try? await Task.sleep(for: .milliseconds(60)) }
+                    for v in 1...6 { revTicks = v; if v == 6 { GameHaptics.thud(0.8) }; try? await Task.sleep(for: .milliseconds(60)) } // the 30 lands: thump
                 }
                 revShown = Int.max
             }
@@ -285,7 +324,7 @@ final class YanivModel {
                     try? await Task.sleep(for: .milliseconds(still ? 50 : 500))
                     await turn(p, from: l.from, to: l.to, style: .backward)
                 }
-                if r.out.contains(p) { samples.play("pad-heavy", 0.7, 0.85); synth.tone(0, 196, 82, 0.7, 0.3); if p == 0 { GameHaptics.thud() } }
+                if r.out.contains(p) { samples.play("pad-heavy", 0.7, 0.85); synth.tone(0, 196, 82, 0.7, 0.3); if p == 0 { GameHaptics.slam() } } // I pass the limit: slam
             }
             finishScore(r)
         }
@@ -356,6 +395,7 @@ final class YanivModel {
 
     private func finish() {
         stage = .over; clearSaved()
+        if setup.mode == .bots && iWon && !qaApplied { GameHaptics.rise() } // I win: rise with the stamp
         // the result stays on the phone (never sent, never measured): a finished game, and a win only when the engine's own winner is me
         if !qaApplied { GameRecords.updateYaniv { $0.finished(againstPhone: setup.mode == .bots, humanWon: game.winner == 0) } }
         let result = setup.mode == .bots ? (iWon ? "won" : "lost") : "finished"
@@ -426,4 +466,8 @@ final class YanivModel {
         if game.phase == .slap { try? game.apply(.noSlap) }          // a slapdown window does not wait while the app is away
         driveBots()
     }
+}
+
+private extension Array {
+    subscript(safe i: Int) -> Element? { indices.contains(i) ? self[i] : nil }
 }

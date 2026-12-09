@@ -6,9 +6,11 @@ import Foundation
 /// - a take from the deck: a back from the deck into the fan, 240 ms;
 /// - a take from the pile: to the seat face up at the pile's size (300 ms), held 240 ms so everyone sees which card, then turned
 ///   down and shrunk into the fan (200 ms).
+/// - the deal: each card from the deck to its seat face down, 250 ms, the cards 48 ms apart round the table from the starter; my
+///   cards turn up after the last one lands, 55 ms apart (`delay` and `flipAt` are that card's, from `dealCues`).
 /// With Reduce Motion every flight is a 200 ms fade in at its destination.
 public enum YanivFlightPath {
-    public enum Kind: Equatable, Sendable { case botThrow, takeDeck, takePile }
+    public enum Kind: Equatable, Sendable { case botThrow, takeDeck, takePile, deal }
 
     /// `move` 0 at the source, 1 at the destination; `scale` 0 the source's size, 1 the destination's; `face` 1 face up, 0 a back
     /// (the turn shows the front past one half); `alpha` the opacity.
@@ -16,12 +18,13 @@ public enum YanivFlightPath {
         public var move: Double, scale: Double, face: Double, alpha: Double
     }
 
-    public static let travel = 300.0, deckTravel = 240.0, hold = 240.0, settle = 200.0, flipMs = 260.0, calmMs = 200.0
+    public static let dealMs = 250.0, dealGap = 48.0, flipGap = 55.0, travel = 300.0, deckTravel = 240.0, hold = 240.0, settle = 200.0, flipMs = 260.0, calmMs = 200.0
 
     /// The whole flight in milliseconds.
-    public static func duration(_ k: Kind, calm: Bool) -> Double {
+    public static func duration(_ k: Kind, calm: Bool, delay: Double = 0, flipAt: Double = -1) -> Double {
         if calm { return calmMs }
         switch k {
+        case .deal: return max(delay + dealMs, flipAt >= 0 ? flipAt + dealMs : 0)
         case .botThrow: return travel
         case .takeDeck: return deckTravel
         case .takePile: return travel + hold + settle
@@ -49,11 +52,15 @@ public enum YanivFlightPath {
     private static func clamp(_ v: Double) -> Double { min(1, max(0, v)) }
 
     /// The pose `ms` milliseconds after the flight began.
-    public static func pose(_ k: Kind, ms: Double, calm: Bool) -> Pose {
+    public static func pose(_ k: Kind, ms: Double, calm: Bool, delay: Double = 0, flipAt: Double = -1) -> Pose {
         if calm {
-            return Pose(move: 1, scale: 1, face: k == .botThrow ? 1 : 0, alpha: clamp(ms / calmMs))
+            return Pose(move: 1, scale: 1, face: k == .botThrow || (k == .deal && flipAt >= 0) ? 1 : 0, alpha: clamp(ms / calmMs))
         }
         switch k {
+        case .deal:
+            if ms < delay { return Pose(move: 0, scale: 0, face: 0, alpha: 0) }
+            let m = out(clamp((ms - delay) / dealMs))
+            return Pose(move: m, scale: m, face: flipAt >= 0 ? out(clamp((ms - flipAt) / dealMs)) : 0, alpha: 1)
         case .botThrow:
             let m = out(clamp(ms / travel))
             return Pose(move: m, scale: m, face: out(clamp(ms / flipMs)), alpha: 1)
@@ -65,6 +72,24 @@ public enum YanivFlightPath {
             let s = out(clamp((ms - travel - hold) / settle))
             return Pose(move: m, scale: s, face: 1 - s, alpha: 1)
         }
+    }
+
+    /// The deal's timing (Android `tableSpots` cues): for each seat in `order` (round the table from the starter, the seats still in),
+    /// row by row, a card leaves every 48 ms; my cards (seat 0, `mine` of them) turn up after the last one lands, 55 ms apart.
+    /// Returns per seat the start of each of its cards, and the turn-up times of mine; `end` is when the deal is over.
+    public static func dealCues(order: [Int], counts: [Int: Int], mine: Int) -> (delays: [Int: [Double]], flips: [Double], end: Double) {
+        var delays: [Int: [Double]] = [:]
+        var k = 0
+        let rows = counts.values.max() ?? 0
+        for r in 0..<rows {
+            for q in order where r < (counts[q] ?? 0) {
+                delays[q, default: []].append(Double(k) * dealGap)
+                k += 1
+            }
+        }
+        let after = Double(k) * dealGap + dealMs
+        let flips = (0..<mine).map { after + Double($0) * flipGap }
+        return (delays, flips, mine > 0 ? after + Double(mine - 1) * flipGap + dealMs : after)
     }
 
     /// The turn about the card's upright axis for a face value (Android `CardLayer`): 0 degrees when fully up or down, the edge on.

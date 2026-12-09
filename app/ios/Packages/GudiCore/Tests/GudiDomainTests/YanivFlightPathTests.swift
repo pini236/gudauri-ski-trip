@@ -46,4 +46,20 @@ final class YanivFlightPathTests: XCTestCase {
         XCTAssertEqual(YanivFlightPath.turnDegrees(0), 0)
         XCTAssertEqual(YanivFlightPath.turnDegrees(0.25), -45)
     }
+
+    func testDealCues() {
+        // three seats from seat 1: 1, 2, 0, five cards each; 15 cards 48 ms apart, mine turn up after the last lands
+        let c = YanivFlightPath.dealCues(order: [1, 2, 0], counts: [0: 5, 1: 5, 2: 5], mine: 5)
+        XCTAssertEqual(c.delays[1]?.first, 0)
+        XCTAssertEqual(c.delays[2]?.first, 48)
+        XCTAssertEqual(c.delays[0]?.first, 96)
+        XCTAssertEqual(c.delays[0]?.last, 14 * 48)
+        XCTAssertEqual(c.flips, [970, 1025, 1080, 1135, 1190])
+        XCTAssertEqual(c.end, 1440)
+        let before = YanivFlightPath.pose(.deal, ms: 50, calm: false, delay: 96, flipAt: 970)
+        XCTAssertEqual(before.alpha, 0)
+        let landed = YanivFlightPath.pose(.deal, ms: 900, calm: false, delay: 96, flipAt: 970)
+        XCTAssertEqual(landed.move, 1); XCTAssertEqual(landed.face, 0)
+        XCTAssertEqual(YanivFlightPath.duration(.deal, calm: false, delay: 96, flipAt: 970), 1220)
+    }
 }

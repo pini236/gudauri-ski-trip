@@ -372,6 +372,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **iPhone Yaniv motion port on `claude/ios-yaniv-motion` (Opus, not merged, not on a device): bot card flights replace the round 3 seat cue (I-60, I-64: throw to the pile 300 ms, take from deck 240 ms, take from the pile shown face up 240 ms), the timed deal, paper dust, Assaf ink and the `+30` to the sum, haptics soft, rise and slam.**
+  Timing in `YanivFlightPath` with tests; qa scenes `yaniv_flight`, `yaniv_take`; the saved-game card (E3) not done (waits for the manager).
 - 9.12.2026: **iPhone round 3 merged to `main` (I-59 to I-66, plus an early I-68 camera clamp in `LiveStage.swift`; `iOS` runs 48258812796 on `8e51133d` and 48259650673 on `acde327a` green, not on a device): the black 3D mountain and the edge stuck map (I-67, I-68) are with an Opus builder (`session_017QrNw8Hxm8Neaqx3ykR6Vg`, `claude/ios-3d-black`); the bot card flight (I-60, I-64) waits for an Opus port builder (`docs/handoff/2026-12-09-ios-yaniv-motion/BRIEF.md`).**
 - 9.12.2026: **iPhone round 3 (`claude/ios-fixes-round3` `8e51133d`, not merged, not on a device, `iOS` run pending): Yaniv tap-on-pile throw (no button), one pile list (pile vanished after a take), games audio session `.playback` (silent switch muted them), a seat cue when a bot throws or takes, exit button no longer under the status bar in the cloth rise (I-59 to I-65).**
   Left: a real flying-card motion for bots (I-60, I-64 are a cue only: the manager decides if design is needed).
