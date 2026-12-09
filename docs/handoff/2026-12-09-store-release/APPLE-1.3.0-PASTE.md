@@ -58,9 +58,9 @@ Replace the line "Five snow games ..." with these, per language. Everything else
 ```
 **ru** (unread)
 ```
-• Шесть игр: Янив (карты, против ботов или с настоящей колодой), Спуск друзей, Лыжная школа, Свежий снег, Слияние снежков и Бой снежками. Результаты остаются на телефоне.
+• Шесть игр: Янив (карты, против ботов или с настоящей колодой), «Спуск компании», «Горнолыжная школа», «Свежий снег», «Слияние снежков» и «Снежная битва». Результаты остаются на телефоне.
 ```
-Check the Russian game names against the in-app names before pasting (the keys are in `i18n/strings.json`); the English and Hebrew lines use the names in the 1.2.0 description.
+The Russian game names were checked against the 1.2.0 description and `i18n/strings.json` (9.12.2026).
 
 Promotional text: **unchanged** (the story did not change; the games are one line of the description).
 
