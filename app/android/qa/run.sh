@@ -2608,7 +2608,7 @@ store() {
   mkdir -p "$OUT/store"
   local k=0
   # the sample day and its story are shot first (the app slows down after many scenes), the names keep the list order
-  sshot() { case "$1" in mountain) k=1;; run) k=2;; sunset) k=3;; night) k=4;; morning) k=5;; lifts) k=6;; trip) k=7;; day) k=8;; story) k=9;; *) k=0;; esac
+  sshot() { case "$1" in mountain) k=1;; run) k=2;; sunset) k=3;; night) k=4;; morning) k=5;; lifts) k=6;; trip) k=7;; day) k=8;; story) k=9;; games) k=10;; yaniv) k=11;; reveal) k=12;; *) k=0;; esac
     adb exec-out screencap -p > "$(printf "%s/store/store-%d-%s.png" "$OUT" "$k" "$1")" || fail "store shot $1"; }
   adb shell wm size 1080x1920
   local W=1080 H=1920
@@ -2648,6 +2648,10 @@ store() {
   mark; qa "--es qa.trip '$TRIP_HE'"; waitlog "trip set" 20
   mark; qa "--es qa.redesign trip"; waitlog "redesign trip open pass" 10 || fail "store: the trip pass did not open"; rd_settled; rd_drawn; sshot trip
   mark; qa "--es qa.redesign trip:off"; sleep 1
+  # the games page and the Yaniv table and reveal (8.12.2026 relaunch set): shot last, the games open their own screens
+  qa "--es qa.mode night --es qa.tab games"; sleep 3; sshot games
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv thrown"; sleep 6; sshot yaniv
+  qa "--es qa.mode night --es qa.tab games/yaniv"; sleep 2; qa "--es qa.yaniv reveal"; sleep 9; sshot reveal
   adb shell am broadcast -a com.android.systemui.demo -e command exit > /dev/null
   adb shell wm size reset
 }
