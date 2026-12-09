@@ -292,7 +292,22 @@ private struct YanivPlayView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 8).fill(thinking ? YanivStyle.amber.opacity(0.18) : .clear))
+        .background(RoundedRectangle(cornerRadius: 8).fill(m.cue?.seat == s ? YanivStyle.amber.opacity(0.45) : (thinking ? YanivStyle.amber.opacity(0.18) : .clear)))
+        // I-60, I-64: what this bot just did, on its own seat: the card it threw (a back) or took (the face from the pile, a back
+        // from the deck) rides down from its fan for a moment, so who played and what they took reads at once
+        .overlay(alignment: .bottom) {
+            if let c = m.cue, c.seat == s {
+                VStack(spacing: 2) {
+                    YanivCard(code: c.card, width: 30)
+                    Text(c.thrown ? S.yanivThrow : (c.card == nil ? S.yanivTakeDeck : "")).font(YanivStyle.rubik(10, 700)).foregroundStyle(YanivStyle.cream).lineLimit(1).minimumScaleFactor(0.6)
+                }
+                .offset(y: 46)
+                .transition(.scale(scale: 0.4, anchor: .top).combined(with: .opacity))
+                .id(c.id)
+                .allowsHitTesting(false)
+            }
+        }
+        .animation(calm ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: m.cue)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(m.name(s)), \(S.yanivCardsN(n: String(p.hand.count)))")
     }
@@ -325,25 +340,30 @@ private struct YanivPlayView: View {
             .buttonStyle(.plain).disabled(!(m.game.turn == 0 && m.game.phase == .take))
             .accessibilityLabel(S.yanivTakeDeck)
             .position(x: deckX, y: pileY)
-            ForEach(Array(prev.enumerated()), id: \.element) { i, c in
-                let sp = spots.prev[i]
-                // a tap, not a disabled button: a disabled button greys the face (seen on the first shots)
-                YanivCard(code: c, width: G.cardW * sp.s, glow: take.contains(c))
+            // I-65/I-62: the throw place, a tap target over the pile (Android's `tryThrow` on the pile): a lifted legal group lands
+            // with one tap on the pile, no button. Under the cards, so a take still reaches them.
+            if m.canThrow {
+                Color.clear
+                    .frame(width: G.pileW + 40, height: height)
                     .contentShape(Rectangle())
-                    .onTapGesture { if take.contains(c) { m.takeTable(c) } }
-                    .accessibilityAddTraits(take.contains(c) ? .isButton : [])
-                    .matchedGeometryEffect(id: c, in: ns)
-                    .rotationEffect(.degrees(sp.r))
-                    .position(x: sp.x, y: sp.y - (take.contains(c) ? 5 : 0))
-                    .zIndex(130 + Double(i))
+                    .onTapGesture { m.throwSelected() }
+                    .accessibilityLabel(S.yanivThrow).accessibilityAddTraits(.isButton)
+                    .position(x: pileX, y: height / 2)
+                    .zIndex(100)
             }
-            ForEach(Array(cur.enumerated()), id: \.element) { i, c in
-                let sp = spots.cur[i]
-                YanivCard(code: c, width: G.cardW * sp.s)
+            // I-62: one list for the whole pile (the previous throw and the one on top), so a card keeps its identity when the
+            // throw on top becomes the previous one; two lists with one namespace id made the pile vanish after a take.
+            ForEach(Array((prev.map { ($0, true) } + cur.map { ($0, false) }).enumerated()), id: \.element.0) { i, e in
+                let c = e.0
+                let sp = e.1 ? spots.prev[i] : spots.cur[i - prev.count]
+                YanivCard(code: c, width: G.cardW * sp.s, glow: e.1 && take.contains(c))
+                    .contentShape(Rectangle())
+                    .onTapGesture { if e.1 && take.contains(c) { m.takeTable(c) } }
+                    .accessibilityAddTraits(e.1 && take.contains(c) ? .isButton : [])
                     .matchedGeometryEffect(id: c, in: ns)
                     .rotationEffect(.degrees(sp.r))
-                    .position(x: sp.x, y: sp.y)
-                    .zIndex(140 + Double(i))
+                    .position(x: sp.x, y: sp.y - (e.1 && take.contains(c) ? 5 : 0))
+                    .zIndex((e.1 ? 130 : 140) + Double(i))
             }
         }
         .frame(width: width, height: height)
@@ -381,7 +401,6 @@ private struct YanivPlayView: View {
     private var actions: some View {
         HStack(spacing: 10) {
             if m.canCall { smallButton(S.yanivUYaniv, fill: YanivStyle.cream, text: YanivStyle.ink) { m.call() } }
-            smallButton(S.yanivThrow, fill: YanivStyle.red, text: YanivStyle.cream, enabled: m.canThrow) { m.throwSelected() }
         }
         .padding(.horizontal, 16)
     }

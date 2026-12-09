@@ -56,11 +56,21 @@ struct ClothRiseLayer: View {
     @State private var risen = false
 
     var body: some View {
+        // I-65: the rise ignores the safe area to fill the screen, which also zeroed the game's own insets, so its top bar (the
+        // exit button) sat under the status bar and the Dynamic Island. The real insets are read outside and given back to the game.
+        GeometryReader { outer in
+            let ins = outer.safeAreaInsets
+            rise(EdgeInsets(top: ins.top, leading: ins.leading, bottom: ins.bottom, trailing: ins.trailing))
+        }
+    }
+
+    private func rise(_ ins: EdgeInsets) -> some View {
         GeometryReader { g in
             let origin = g.frame(in: .global).origin
             let from = ClothRise.Box(x: tile.minX - origin.x, y: tile.minY - origin.y, w: tile.width, h: tile.height)
             let to = ClothRise.Box(x: 0, y: 0, w: g.size.width, h: g.size.height)
             GameScreen(id: GamesRules.route(game))
+                .safeAreaPadding(ins)
                 .frame(width: g.size.width, height: g.size.height)
                 .environment(\.gameExit, GameExit(run: { leave() }))
                 .modifier(ClothCut(t: t, from: from, to: to, calm: calm, art: game == "yaniv" ? .yaniv : .alias))

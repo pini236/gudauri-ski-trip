@@ -15,6 +15,7 @@ final class YanivSamples {
     private var players: [String: [AVAudioPlayer]] = [:]
 
     init() {
+        GameAudio.activate()
         for u in Bundle.main.urls(forResourcesWithExtension: "m4a", subdirectory: nil) ?? [] where u.lastPathComponent.hasPrefix("yaniv-") {
             urls[String(u.deletingPathExtension().lastPathComponent.dropFirst("yaniv-".count))] = u
         }
