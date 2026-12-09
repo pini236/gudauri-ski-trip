@@ -1,5 +1,7 @@
 # Promo launch plan (Pini, 6.12.2026)
 
+**9.12.2026: the full to-do and to-discuss list for the launch is `LAUNCH-LIST.md` in this folder (gates before the first post, decisions for Pini, work by owner, after the post, later).**
+
 **Goal:** post the app link and a promo video in dedicated WhatsApp and Telegram groups of Gudauri skiers, and measure per group how many opened the link, on which platform, clicked a store button, and installed. **Order:** stores first, then measurement and video in parallel, then the kit, then posting (Pini posts; nobody else posts anywhere).
 
 ## Order and parallel tracks (Pini, 8.12.2026: "finish the games, then a store version, then start the launch in the groups; do not forget what the launch needs")
