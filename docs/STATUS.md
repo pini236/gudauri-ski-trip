@@ -376,6 +376,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **Two video sessions built V-D in parallel: the first builder (`session_017QrNw7DkEkQtEFKL3PoFxZ`) had not stopped and holds the row; the second (`session_017QrNwA2ZrvgLDqE9YoV1gx`) built its own take (23.4 s, short 12.9 s, games 26.9 s) on the private page https://claude.ai/artifact/A59CSYLhFBWcEPoY8x69Gi.**
+  The second take is NOT merged: source on branch `claude/promo-video-d` (conflicts with `render.mjs` and STATUS on `main`). Pini chooses which session continues; the second session stops until then.
 - 9.12.2026: **Promo video: the direct ad V-D built (22.3 s, a 12 s short cut, a games cut) and an influencer-style recommendation cut V-E (Pini asked; silent draft, narration script and voice instructions for his tool); review page https://claude.ai/artifact/RS74YVoNxVdKeSEY5TPs6o (private), nothing posted.**
   Real screens only: each real sheet rises over the previous screen; the settled screens equal the real screenshots (max difference 0, `render.mjs --check`). Screens pack for Pini's video tool in `prep2.py` (the clean mountain picture, masks, prompts); details `design/promo-video/README.md`.
 - 9.12.2026: **The first video builder stopped at its token line with six cuts rendered (V-A, V-B, V-C, each with and without games; V-D, the straight ad Pini chose for the first post, was not built because the redirect arrived late); a second Fable session took over (`session_017QrNwA2ZrvgLDqE9YoV1gx`), Pini plans with it directly, and it builds V-D first.**
