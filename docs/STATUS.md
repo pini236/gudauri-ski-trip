@@ -373,6 +373,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 9.12.2026: **iPhone 1.3.0 build 91 uploaded to TestFlight from `main` `504a32d1` (Pini asked; `ios-release.yml` run 48281177286 green, symbols uploaded, upload step success; the full `ios.yml shots=all` run 48264031005 green on `e87b91af`, only docs differ); not submitted to Apple, not tried on a device.**
+  Carries round 3 (I-59 to I-66), the camera and drawable fix (I-67, I-68) and the Yaniv bot card flights and motion (I-60, I-64). Pini verifies on his phone; ledger rows stay FIXED-BRANCH until he does.
 - 9.12.2026: **All iPhone round 3 work merged to `main` `e87b91af`: round 3 fixes (I-59 to I-66), the camera and drawable fix (I-67, I-68), the Yaniv bot card flights and motion (I-60, I-64); `iOS` branch runs green, nothing tried on a device. Full `ios.yml shots=all` dispatched on `e87b91af` (run 48264031005) as the same-code gate for the next TestFlight build.**
   Not done: the Yaniv saved-game card (E3), IY3, IE4, AX2 header chip, the refused-entry haptic. Pini verifies on the next TestFlight build, not on build 90.
 - 9.12.2026: **iPhone black 3D mountain and edge-stuck map (I-67, I-68) fixed on `claude/ios-3d-black` (not merged, not on a device): one cause, the live stage never kept the camera target on the model (Android does), so a pan near the horizon or a pinch-out at the far limit threw it off; far out the sky pass draws black.**
