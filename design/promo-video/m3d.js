@@ -44,15 +44,20 @@ function fields(sun) {
     N[i * 4] = (-gx * k * .5 + .5) * 255; N[i * 4 + 1] = (k * .5 + .5) * 255; N[i * 4 + 2] = (-gy * k * .5 + .5) * 255;
     N[i * 4 + 3] = clamp(1 - (blur[i] - hi[i]) / 110) * 255;
   }
-  // sun shadow with a soft edge: march from every point toward the sun over the model
-  const S = new Uint8Array(MX * MY), hl = Math.hypot(sun.x, sun.z), dx = sun.x / hl, dz = sun.z / hl, tn = sun.y / hl, cm = SX / KM;
+  const S = sun ? shadow(hi, sun) : null;
+  return { N, S, hi };
+}
+
+// sun shadow with a soft edge: march from every point toward the sun over the model
+function shadow(hi, sun) {
+  const cs = SX / KT, S = new Uint8Array(MX * MY), hl = Math.hypot(sun.x, sun.z), dx = sun.x / hl, dz = sun.z / hl, tn = sun.y / hl, cm = SX / KM;
   for (let r = 0; r < MY; r++) for (let c = 0; c < MX; c++) {
     const h0 = hi[r * 2 * TX + c * 2] + 2; let lit = 1;
     for (let k = 1; k < 240; k++) { const st = k * 1.5, cc = c + dx * st, rr = r + dz * st; if (cc < 0 || rr < 0 || cc > MX - 1 || rr > MY - 1) break;
       const hh = hi[Math.round(rr * 2) * TX + Math.round(cc * 2)], ray = h0 + st * cm * tn, m = (ray - hh) / (st * cm); if (m < .06) { lit = Math.min(lit, m / .06); if (lit <= 0) { lit = 0; break; } } if (ray > 3400) break; }
     S[r * MX + c] = lit * 255;
   }
-  return { N, S, hi };
+  return S;
 }
 
 const SKIES = {
@@ -60,6 +65,18 @@ const SKIES = {
   gold: { sun: [-.80, .20, .56], sunCol: [1.25, .78, .42], sky: [.20, .25, .52], zen: [.10, .18, .50], hor: [.98, .70, .52], fog: [.86, .66, .60], fogD: 1.8e-5, exp: 1.0 },
   night: { sun: [-.5, .5, .7], sunCol: [.16, .21, .38], sky: [.04, .07, .18], zen: [.004, .012, .05], hor: [.05, .09, .22], fog: [.03, .06, .15], fogD: 1.8e-5, exp: 1.2 },
 };
+// a whole day for the time-lapse cut: light by the hour (January, the sun low all day: east in the morning, south at noon, west at dusk)
+const DAYK = [
+  { h: 8.2, sun: [.94, .03, .34], sunCol: [.04, .05, .09], sky: [.07, .11, .27], zen: [.015, .04, .17], hor: [.34, .30, .44], fog: [.15, .19, .36], fogD: 1.8e-5, exp: 1.2, night: .6 },
+  { h: 8.8, sun: [.92, .085, .38], sunCol: [1.45, .60, .30], sky: [.10, .16, .40], zen: [.03, .09, .34], hor: [.98, .62, .48], fog: [.50, .46, .62], fogD: 1.7e-5, exp: 1.05, night: .12 },
+  { h: 9.4, sun: [.86, .19, .47], sunCol: [1.24, .88, .62], sky: [.14, .22, .50], zen: [.02, .12, .46], hor: [.62, .64, .86], fog: [.52, .62, .88], fogD: 1.6e-5, exp: 1.0, night: 0 },
+  { h: 10, sun: [.80, .30, .52], sunCol: [1.16, 1.02, .84], sky: [.15, .25, .56], zen: [.02, .13, .50], hor: [.36, .60, .97], fog: [.50, .69, .97], fogD: 1.5e-5, exp: 1.0, night: 0 },
+  { h: 13, sun: [.06, .46, .89], sunCol: [1.14, 1.08, .98], sky: [.15, .26, .58], zen: [.02, .14, .52], hor: [.40, .64, .98], fog: [.54, .72, .98], fogD: 1.4e-5, exp: 1.0, night: 0 },
+  { h: 15.5, sun: [-.58, .33, .74], sunCol: [1.20, .98, .76], sky: [.16, .25, .55], zen: [.04, .14, .50], hor: [.62, .64, .84], fog: [.62, .68, .86], fogD: 1.5e-5, exp: 1.0, night: 0 },
+  { h: 17, sun: [-.80, .20, .56], sunCol: [1.25, .78, .42], sky: [.20, .25, .52], zen: [.10, .18, .50], hor: [.98, .70, .52], fog: [.86, .66, .60], fogD: 1.8e-5, exp: 1.0, night: 0 },
+  { h: 17.9, sun: [-.92, .06, .39], sunCol: [.95, .38, .26], sky: [.13, .14, .34], zen: [.05, .07, .28], hor: [.86, .44, .40], fog: [.46, .34, .46], fogD: 1.8e-5, exp: 1.05, night: .3 },
+  { h: 19.2, sun: [-.5, .5, .7], sunCol: [.16, .21, .38], sky: [.04, .07, .18], zen: [.004, .012, .05], hor: [.05, .09, .22], fog: [.03, .06, .15], fogD: 1.8e-5, exp: 1.2, night: 1 },
+];
 const RUNCOL = { blue: '#1E6FE8', red: '#E63328', black: '#14181F', green: '#27A64B' };
 
 function create(o) {
@@ -68,7 +85,7 @@ function create(o) {
   renderer.setPixelRatio(o.ratio || 2); renderer.setSize(W, Hh, false);
   const cvs = renderer.domElement; cvs.style.cssText = `display:block;width:${W}px;height:${Hh}px`;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, W / Hh, 30, 120000);
-  const F = fields(sun);
+  const F = fields(sun); let skyU = null;
   const tN = new T.DataTexture(F.N, TX, TY, T.RGBAFormat); tN.magFilter = tN.minFilter = T.LinearFilter; tN.needsUpdate = true;
   const tS = new T.DataTexture(F.S, MX, MY, T.LuminanceFormat); tS.magFilter = tS.minFilter = T.LinearFilter; tS.needsUpdate = true;
   const R = rng(3), nb = new Uint8Array(256 * 256 * 4); for (let i = 0; i < nb.length; i++) nb[i] = R() * 255;
@@ -80,18 +97,18 @@ function create(o) {
   const idx = new Uint32Array((MX - 1) * (MY - 1) * 6); let k = 0;
   for (let r = 0; r < MY - 1; r++) for (let c = 0; c < MX - 1; c++) { const a = r * MX + c, b = a + 1, e = a + MX, f = e + 1; idx[k++] = a; idx[k++] = e; idx[k++] = b; idx[k++] = b; idx[k++] = e; idx[k++] = f; }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(new T.BufferAttribute(idx, 1));
-  const U = { tN: { value: tN }, tS: { value: tS }, tZ: { value: tZ }, sun: { value: sun }, sunCol: { value: new T.Vector3(...sky.sunCol) }, skyCol: { value: new T.Vector3(...sky.sky) },
+  const U = { tN: { value: tN }, tS: { value: tS }, tS2: { value: tS }, sMix: { value: 0 }, snowDir: { value: sun.clone() }, tZ: { value: tZ }, sun: { value: sun }, sunCol: { value: new T.Vector3(...sky.sunCol) }, skyCol: { value: new T.Vector3(...sky.sky) },
     fogCol: { value: new T.Vector3(...sky.fog) }, fogD: { value: sky.fogD }, expo: { value: sky.exp }, eye: { value: new T.Vector3() } };
   const FOG = `vec3 haze(vec3 col,vec3 w){float d=distance(w,eye);float f=1.-exp(-d*fogD*exp(-max(w.y-2000.,0.)/2600.));return mix(col,fogCol,clamp(f,0.,1.));}
     vec3 tone(vec3 c){c*=expo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}`;
   const terrain = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: U,
     vertexShader: `varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: `precision highp float;uniform sampler2D tN,tS,tZ;uniform vec3 sun,sunCol,skyCol,fogCol,eye;uniform float fogD,expo;varying vec2 vUv;varying vec3 vW;${FOG}
-      void main(){vec4 n4=texture2D(tN,vUv);vec3 n=normalize(n4.xyz*2.-1.);float ao=n4.a,sh=texture2D(tS,vUv).r;
+    fragmentShader: `precision highp float;uniform sampler2D tN,tS,tS2,tZ;uniform vec3 sun,snowDir,sunCol,skyCol,fogCol,eye;uniform float fogD,expo,sMix;varying vec2 vUv;varying vec3 vW;${FOG}
+      void main(){vec4 n4=texture2D(tN,vUv);vec3 n=normalize(n4.xyz*2.-1.);float ao=n4.a,sh=mix(texture2D(tS,vUv).r,texture2D(tS2,vUv).r,sMix);
         float z1=texture2D(tZ,vW.xz/900.).r,z2=texture2D(tZ,vW.xz/170.).g,z3=texture2D(tZ,vW.xz/37.).b;
         float slope=1.-n.y;
         float rock=smoothstep(.13,.27,slope+(z1-.5)*.14+(z2-.5)*.10);                 // bare rock only where the ground is steep
-        rock*=smoothstep(.0,.25,dot(n,normalize(vec3(sun.x,0.,sun.z)))*.5+.62);          // lee and shaded faces hold more snow
+        rock*=smoothstep(.0,.25,dot(n,normalize(vec3(snowDir.x,0.,snowDir.z)))*.5+.62);          // lee and shaded faces hold more snow
         vec3 snow=vec3(.93,.955,1.)*(.965+.07*z3);
         vec3 rk=mix(vec3(.16,.13,.11),vec3(.40,.31,.24),z2)*(.7+.6*z3);
         vec3 alb=mix(snow,rk,rock);
@@ -106,7 +123,7 @@ function create(o) {
 
   // sky: gradient, sun glow, thin high cloud, far ranges on the horizon
   const skyMesh = new T.Mesh(new T.SphereGeometry(100000, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
-    uniforms: { sun: U.sun, zen: { value: new T.Vector3(...sky.zen) }, hor: { value: new T.Vector3(...sky.hor) }, fogCol: U.fogCol, sunCol: U.sunCol, tZ: U.tZ, expo: U.expo, night: { value: o.hour === 'night' ? 1 : 0 } },
+    uniforms: (skyU = { sun: U.sun, zen: { value: new T.Vector3(...sky.zen) }, hor: { value: new T.Vector3(...sky.hor) }, fogCol: U.fogCol, sunCol: U.sunCol, tZ: U.tZ, expo: U.expo, night: { value: o.hour === 'night' ? 1 : 0 } }),
     vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
     fragmentShader: `precision highp float;uniform vec3 sun,zen,hor,fogCol,sunCol;uniform sampler2D tZ;uniform float expo,night;varying vec3 vD;
       vec3 tone(vec3 c){c*=expo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
@@ -176,16 +193,18 @@ function create(o) {
     const runPart = (key, order) => { let p; if (order) p = runTrack(key, order).pts; else { const P = D.pistes.find(q => q.key === key), sg2 = P.segs.filter(s => !s.area).sort((a, b) => b.g.length - a.g.length)[0];
         p = dense(sg2.g, 12).map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]); if (p[0][1] < p[p.length - 1][1]) p.reverse(); } return { p, n: p.map(q => nrm(q[0], q[2])) }; };
     const link = (a, b) => { const p = dense([[a[0], a[2]], [b[0], b[2]]], 15).map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]); return { p, n: p.map(q => nrm(q[0], q[2])) }; };
-    let P = [], N = [], first = 0;
-    (o.trace || [{ lift: 'Soliko' }, { run: 'Soliko 1' }]).forEach((sp, i) => { const part = sp.lift ? liftPart(sp.lift) : runPart(sp.run, sp.segs);
+    let P = [], N = [], first = 0; const parts = [];
+    (o.trace || [{ lift: 'Soliko' }, { run: 'Soliko 1' }]).forEach((sp, i) => { const i0 = Math.max(0, P.length - 1), part = sp.lift ? liftPart(sp.lift) : runPart(sp.run, sp.segs);
       if (P.length) { const a = P[P.length - 1], b = part.p[0]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { const l = link(a, b); P = P.concat(l.p); N = N.concat(l.n); } }
+      parts.push({ kind: sp.lift ? 'lift' : 'run', name: sp.lift || sp.run, i0: i ? i0 : 0, j0: P.length, j1: P.length + part.p.length - 1 });
       P = P.concat(part.p); N = N.concat(part.n); if (i === 0) first = track(part.p).len; if (sp.run && !runPts) runPts = track(part.p); });
-    trace = ribbon(P, N, lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len; }
+    trace = ribbon(P, N, lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len;
+    trPts.parts = parts.map(q => ({ kind: q.kind, name: q.name, a: trPts.cum[q.i0] / trPts.len, s: trPts.cum[q.j0] / trPts.len, b: trPts.cum[q.j1] / trPts.len })); }
   // peak names, as page elements over the picture
   const labels = document.createElement('div'); labels.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;overflow:hidden`;
   const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${p.ele.toLocaleString('en-US')} מ'</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
 
-  const v3 = new T.Vector3();
+  const v3 = new T.Vector3(), LIFT0 = new T.Color('#1c212b'), LIFT1 = new T.Color('#FFE45A');
   function render(c, op) {
     op = op || {};
     const ty = elev(c.tx, c.tz) + (c.ty || 0), ce = Math.cos(c.el), d = c.dist;
@@ -195,14 +214,25 @@ function create(o) {
     U.eye.value.copy(cam.position); lineU.tanF.value = 2 * Math.tan(cam.fov * Math.PI / 360); lineU.res.value = Hh;
     const rv = op.reveal == null ? 1 : op.reveal, lo = op.lines == null ? 1 : op.lines;
     runs.forEach(r => { const off = (tmax - r.top) / (tmax - tmin) * .45, u = clamp((rv - off) / .55), sel = op.sel && r.p.key === op.sel, dim = op.sel && !sel ? mix(1, .28, op.selK == null ? 1 : op.selK) : 1;
-      [r.cas, r.core].forEach((m, i) => { m.material.uniforms.reveal.value = u; m.material.uniforms.opacity.value = lo * dim; m.material.uniforms.uPx.value = (i ? 4.6 : 7.4) * (r.p.kind === 'ski-way' ? .6 : 1) * (sel ? mix(1, 1.9, op.selK == null ? 1 : op.selK) : 1) * (o.lineK || 1) * (op.lineK || 1); m.visible = u > 0 && lo > 0; }); });
-    const lv = clamp((rv - .1) / .5); lifts.forEach(m => { m.material.uniforms.reveal.value = lv; m.material.uniforms.opacity.value = lo * (op.sel ? .5 : 1); m.material.uniforms.uPx.value = (m.renderOrder === 4 ? 3.6 : 1.9) * (o.lineK || 1) * (op.lineK || 1); m.visible = lv > 0 && lo > 0; });
+      [r.cas, r.core].forEach((m, i) => { m.material.uniforms.lit.value = op.lit == null ? 1 : op.lit; m.material.uniforms.reveal.value = u; m.material.uniforms.opacity.value = lo * dim; m.material.uniforms.uPx.value = (i ? 4.6 : 7.4) * (r.p.kind === 'ski-way' ? .6 : 1) * (sel ? mix(1, 1.9, op.selK == null ? 1 : op.selK) : 1) * (o.lineK || 1) * (op.lineK || 1); m.visible = u > 0 && lo > 0; }); });
+    const lv = clamp((rv - .1) / .5); const lg = op.liftGlow || 0; lifts.forEach(m => { m.material.uniforms.reveal.value = lv; m.material.uniforms.opacity.value = lo * (op.sel ? .5 : 1) * (op.liftA == null ? 1 : op.liftA); m.material.uniforms.lit.value = m.renderOrder === 4 ? (op.lit == null ? 1 : op.lit) : 1; if (m.renderOrder === 5) m.material.uniforms.color.value.copy(LIFT0).lerp(LIFT1, lg); m.material.uniforms.uPx.value = (m.renderOrder === 4 ? 3.6 : 1.9) * (1 + lg * (m.renderOrder === 4 ? .9 : 1.6)) * (o.lineK || 1) * (op.lineK || 1); m.visible = lv > 0 && lo > 0; });
     stations.material.uniforms.opacity.value = lo * clamp((rv - .55) / .2) * (op.sel ? .5 : 1); stations.material.uniforms.size.value = 20 * (o.ratio || 2) / 2 * (o.lineK || 1);
-    if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; }
+    if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; trace.material.uniforms.uPx.value = 7.5 * (op.traceK || 1); }
     renderer.render(scene, cam);
     const la = op.labels == null ? 1 : op.labels;
     LB.forEach(l => { v3.copy(l.v).project(cam); const on = v3.z < 1 && la > 0; l.e.style.display = on ? 'block' : 'none'; if (on) { l.e.style.transform = `translate(${(v3.x * .5 + .5) * W}px,${(-v3.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; l.e.style.opacity = la; } });
   }
+  // light by the hour (create({day:true})): the colours between the keys of DAYK, and the sun shadow cross-faded between maps made
+  // every half hour or so along the sun's path
+  let dayMaps = null;
+  const keyAt = h => { let i = 0; while (i < DAYK.length - 2 && h > DAYK[i + 1].h) i++; const a = DAYK[i], b = DAYK[i + 1], u = clamp((h - a.h) / (b.h - a.h)); return { a, b, u }; };
+  const sunAt = h => { const { a, b, u } = keyAt(h); return new T.Vector3(mix(a.sun[0], b.sun[0], u), mix(a.sun[1], b.sun[1], u), mix(a.sun[2], b.sun[2], u)).normalize(); };
+  if (o.day) { const hs = []; DAYK.forEach((k, i) => { hs.push(k.h); if (i < DAYK.length - 1) { const nn = Math.round((DAYK[i + 1].h - k.h) / .5); for (let j = 1; j < nn; j++) hs.push(k.h + (DAYK[i + 1].h - k.h) * j / nn); } });
+    dayMaps = hs.map(h => { const t = new T.DataTexture(shadow(F.hi, sunAt(h)), MX, MY, T.LuminanceFormat); t.magFilter = t.minFilter = T.LinearFilter; t.needsUpdate = true; return { h, t }; }); }
+  function light(h) { if (!dayMaps) return; const { a, b, u } = keyAt(h), v = (k, f) => f.set(mix(a[k][0], b[k][0], u), mix(a[k][1], b[k][1], u), mix(a[k][2], b[k][2], u));
+    U.sun.value.copy(sunAt(h)); v('sunCol', U.sunCol.value); v('sky', U.skyCol.value); v('fog', U.fogCol.value); v('zen', skyU.zen.value); v('hor', skyU.hor.value);
+    U.fogD.value = mix(a.fogD, b.fogD, u); U.expo.value = mix(a.exp, b.exp, u); skyU.night.value = mix(a.night, b.night, u);
+    let i = 0; while (i < dayMaps.length - 2 && h > dayMaps[i + 1].h) i++; U.tS.value = dayMaps[i].t; U.tS2.value = dayMaps[i + 1].t; U.sMix.value = clamp((h - dayMaps[i].h) / (dayMaps[i + 1].h - dayMaps[i].h)); }
   // screen position of a world point after the last render: [x, y, in front of the camera]
   function project(x, y, z) { v3.set(x, y, z).project(cam); return [(v3.x * .5 + .5) * W, (-v3.y * .5 + .5) * Hh, v3.z < 1]; }
   // a run as one line from its top: the listed segments joined in order (each turned to continue the one before)
@@ -211,7 +241,7 @@ function create(o) {
     if (pts[0][1] < pts[pts.length - 1][1]) pts.reverse(); return track(pts); }
   const food = (D.food || []).map(q => [q[0], elev(q[0], q[1]) + 6, q[1]]);
   const liftTops = D.lifts.filter(l => l.name && l.kind !== 'magic_carpet' && l.kind !== 'drag_lift').map(l => { const q = l.g[l.g.length - 1]; return { name: l.name, top: [q[0], elev(q[0], q[1]) + 16, q[1]] }; });
-  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack, lifts: liftTops };
+  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack, lifts: liftTops, light };
 }
 window.M3D = { create, elev };
 })();

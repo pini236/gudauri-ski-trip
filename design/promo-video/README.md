@@ -61,6 +61,25 @@ Pini (10.12.2026) rewrote two sentences of the recommendation script himself and
 - **Narration (11.12.2026):** Pini's recording is 53.7 s; `python3 design/promo-video/prep5.py --narration … --music …` writes its measured clause times into `assets/narration.js` (key `y`) and mixes `assets/y-mix.m4a`. A `|` in the text marks a spoken pause that has no comma. The match of pauses to clauses is by position and length only (nobody in the cloud can listen); it assumes Pini recorded the text as sent.
 - **Render:** `node design/promo-video/render.mjs y --blur 2 --audio design/promo-video/assets/y-mix.m4a`: 54.3 s.
 
+## A ski day on two viral sounds (`day.html`, cut `n`): Pini's idea, 10.12.2026
+
+A whole day in 30.3 s, cut to the sound: the quiet part of "Run" is the wait before the lifts open (10:00, Pini's fact), the shout
+is 10:00, its drop is the morning; the calm elevator sound is the lunch stop; the elevator's own drop is the afternoon, to 17:00.
+One clock runs through it. Script and the measured hit times: `scripts/README.md`, section 7 (mix 4a, Pini's pick).
+
+- **The day's route** joins real lifts and runs (`DAY` in `day.html`): Soliko, Kudebi, Kudebi 1, Kudebi, Kudebi 3 and 2, Kudebi
+  (lunch at the top), Kudebi 1 and Sadzele 3 to the Sadzele lift, the summit, Sadzele 3, Snow Park, Goodaura 1 to the village.
+  Short gaps between an end and the next start are crossed on the snow. **The numbers (5 runs, 10.8 km, 1,944 m of descent, 5 lifts)
+  are measured from that drawn route**, not invented; the fall tag and the 30-minute stop are illustration.
+- **Light by the hour** (`m3d.js`, `create({day:true})`, `light(h)`): colour keys from before sunrise to night, and sun shadows
+  made every half hour along the sun's path and cross-faded, so the shadows move through the day.
+- **Camera:** lifts are watched from the valley looking up, runs from behind their start looking down their length (a tracking
+  camera with a fixed direction per shot: following the heading spun too fast), a cut on the hit between them, a small push and
+  shake on every hit.
+- **Sound rights:** both sounds are commercial recordings. Planned exports: one with the sound (WhatsApp, Telegram, if Pini decides
+  so) and a silent one to which the sound is added inside TikTok or Instagram.
+- Render: `node render.mjs n --blur 2 --audio assets/n-mix.m4a` (the mix is not committed). `--ratio 1` gives fast stills.
+
 ## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
 
 Before any use: V-B without games shows the ski pass screen with prices (must be swapped), and the end chip was changed to `המפה עובדת בלי קליטה`.
