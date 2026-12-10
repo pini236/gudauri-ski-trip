@@ -1,0 +1,183 @@
+# Promo video scripts: the full record
+
+Written 10.12.2026 at Pini's request: every script and idea from the video work, who
+raised it, and where it stands. Hebrew lines are the product text; nothing here is
+posted. The builds are described in `../README.md`; this file is the words.
+
+Status words: **chosen** (Pini picked it), **built**, **draft**, **rejected** (by Pini),
+**idea** (not written out), **waits** (written, waits for Pini).
+
+| # | Script | Raised by | Status | Where |
+|---|---|---|---|---|
+| 1 | The recommendation, Pini's longer text (cut `y`) | Pini (rewrote sentences 5 and 6) | **chosen**, built with his narration of 11.12 | section 1 |
+| 2 | The recommendation, script 3 (cuts `r`, `x`) | builder, after two rejections | built; Pini liked it most, then rewrote it into 1 | section 2 |
+| 3 | The group asks, Gudi answers (cut `q`) | builder | built silent; Pini loved the direction, disliked the narration text; versions A and B wait | section 3 |
+| 4 | The direct ad V-D | manager spec | built (22 s, short 12 s); two takes exist, Pini has not picked | section 4 |
+| 5 | V-A, V-B, V-C (first drafts) | first plan with Pini | built in the old screenshot look, on hold | section 5 |
+| 6 | V-E and script 2 | builder | **rejected** (execution and Hebrew; then "a feature list") | `../ad.html`, `CUTS.e` |
+| 7 | One day on the mountain | builder | full script **waits** for three decisions | section 6 |
+| 8 | The viral "Run" sound day | **Pini** | idea agreed in direction; waits for his two sound files | section 7 |
+| 9 | The same four (characters) | builder, on Pini's ask for characters | full script **waits**; Pini makes the characters | `four-types.md` |
+| 10 | Seven smaller ideas, and two from the launch file | builder | ideas | section 8 |
+
+Pini's standing asks for all of them: spectacular execution; native Israeli Hebrew that
+does not read as generic AI text; the app is shown as `Gudi` in English; `רכבל` is
+said rakh-BAL; narration not too fast; music that feels good.
+
+## 1. The recommendation, Pini's text (cut `y`, 54.3 s): chosen
+
+Pini's exact wording (he refused changes: lift status, weather per station, works
+without reception, games, breaks and falls all stay).
+
+1. אם גם אתם טסים השנה לסקי בגודאורי, הנה האפליקציה שאתם חייבים להכיר.
+2. קוראים לה גודי. היא בעברית, והיא בחינם.
+3. אני פתחתי אותה ולא האמנתי שיש דבר כזה. כל ההר של גודאורי נמצא אצלכם בטלפון, עם כל המסלולים וכל הרכבלים, אז אין יותר מצב שאתם עומדים למעלה ולא יודעים לאן לרדת.
+4. עוד לפני שנכנסים למסלול כבר רואים כמה הוא תלול, ככה שאף אחד לא נתקע באמצע ירידה שגדולה עליו.
+5. והדבר שהכי אהבתי זה שאפשר להקליט את הגלישה שלכם, פשוט מכניסים את הטלפון לכיס, גולשים, והיא רושמת לכם את כל מה שעשיתם, כל מסלול שגלשתם, כל רכבל שעליתם, וכל הפסקה שלקחתם עם סיכום יומי מלא גם אם באמצע נפלתם.
+6. ויש שם עוד מלא דברים, כמו מזג האוויר בכל תחנה בהר, מצב הרכבלים, איפה אוכלים, קביעת מפגש עם חברים ואפילו משחקים.. האפליקציה עובדת גם בלי קליטה.
+7. באמת, אל תטוסו בלי זה. הקישור כאן למטה, ותשלחו למי שטס איתכם.
+
+Picture: his hook clip, the 3D mountain through a phone window, dive into the
+mountain, the run profile, the record button, his pocket clip, the day drawn on the
+mountain row by row, the summary with the fall tag, then weather tags, lift marks,
+food pins, the meetup, the games phones, the no-reception pill, the end brand.
+
+## 2. The recommendation, script 3 (cuts `r` and `x`, 41.9 s)
+
+Sentences 1 to 4 and 7 as above, and:
+
+5. והדבר שהכי אהבתי זה ששמים את הטלפון בכיס ופשוט גולשים, והיא רושמת לכם את כל היום, כל רכבל שעליתם וכל ירידה שעשיתם.
+6. ויש שם עוד מלא דברים, כמו מזג האוויר למעלה בפסגה ואיפה אוכלים, והמפה עובדת גם כשאין קליטה על ההר.
+- Games cut only: ובערב, כשכולם כבר גמורים, יש בה גם יניב ואליאס.
+
+## 3. The group asks, Gudi answers (cut `q`, 30.2 s)
+
+Chat (group `גולשים בגודאורי`, Pini's group photo):
+רועי: חברים, יש למישהו מפה נורמלית של ההר? / שירה: המסלולים האדומים שם קשים? אני רק שנה שנייה על סקי /
+גיא: כמה קר למעלה? להביא עוד שכבה? / עמית: ואיפה אוכלים שם?? / reply: רגע, יש לי את זה ב־Gudi /
+end: וואו, איך לא הכרתי את זה · הורדתי · תעבירו קישור
+
+Narration as built (Pini: not natural enough):
+
+1. בכל קבוצה של סקי בגודאורי זה אותו סיפור. שבוע לפני הטיסה מתחילות השאלות.
+2. אז השנה אני עונה לכולם בשנייה, כי יש לי את גודי.
+3. מפה של ההר? כל המסלולים וכל הרכבלים, הכל שם.
+4. אם המסלול קשה? לוחצים עליו ורואים כמה הוא תלול עוד לפני שנכנסים.
+5. כמה קר למעלה? יש מזג אוויר לכל גובה, מהכפר ועד הפסגה.
+6. איפה אוכלים? גם זה שם.
+7. והכי אהבתי שהיא רושמת לי את כל היום. שמים את הטלפון בכיס וזהו.
+8. היא בחינם ובעברית. הקישור כאן למטה, תעבירו לקבוצה שלכם.
+
+Version A, free speech (builder's pick; waits):
+
+1. כל שנה אותו סרט. שבוע לפני הטיסה לגודאורי, והקבוצה מתפוצצת משאלות.
+2. אז השנה אני פשוט פותח את גודי, ועונה לכולם.
+3. מפה של ההר? יש. כל המסלולים, כל הרכבלים.
+4. האדום הזה קשה? לוחצים עליו ורואים כמה הוא תלול, עוד לפני שעולים.
+5. כמה קר למעלה? רואים לפי גובה, מהכפר ועד הפסגה.
+6. איפה אוכלים? גם יש.
+7. ומה שהכי קנה אותי, היא מקליטה לך את כל היום. טלפון בכיס, וזהו.
+8. בחינם, בעברית. הקישור פה למטה, תעבירו לקבוצה שלכם.
+
+Version B, calmer (waits):
+
+1. מי שטס לסקי בגודאורי מכיר את זה. שבוע לפני הטיסה, הקבוצה מתמלאת שאלות.
+2. השנה יש לי תשובה לכולם. קוראים לה גודי.
+3. מפה של ההר? כל המסלולים וכל הרכבלים, אצלך בטלפון.
+4. המסלול קשה? לוחצים עליו ורואים כמה הוא תלול לפני שעולים.
+5. כמה קר למעלה? מזג אוויר לפי גובה, מהכפר ועד הפסגה.
+6. איפה אוכלים? גם את זה יש.
+7. והחלק שאני הכי אוהב: היא מקליטה את כל היום שלך. שמים את הטלפון בכיס, וזהו.
+8. היא בחינם ובעברית. הקישור למטה, תעבירו לקבוצה.
+
+## 4. The direct ad V-D (22.3 s, captions only)
+
+| Headline | Caption |
+|---|---|
+| גודאורי | נוסעים לסקי בגודאורי? הנה מה שיהיה לכם ביד |
+| ההר | כל המסלולים והרכבלים על ההר, בתמונה או בתלת־ממד |
+| המסלול | פרופיל גובה, שיפוע, אורך וירידה לכל מסלול |
+| מזג אוויר | לפי גובה, מהכפר ועד הפסגות, עם הרוח ברכס |
+| היום שלך | מקליטים את היום, והאפליקציה מזהה את הרכבלים והמסלולים |
+| הכל במקום אחד | הטיול, הקבוצה, האוכל וכרטיס הסקי |
+| ובערב (games cut) | יניב, אליאס ועוד משחקים |
+
+Spec: `docs/handoff/2026-12-09-promo-video/V-D-DIRECT-AD.md`. A second take by another
+session is on branch `claude/promo-video-d`.
+
+## 5. V-A, V-B, V-C (first drafts, old look, on hold)
+
+- **V-A, the group chat (33.5 s):** headline `שבוע לפני גודאורי`, four questions in a chat, the reply `יש לזה אפליקציה.`, each question answered by a screen.
+- **V-B, five questions (25.2 s):** `5 שאלות על גודאורי` / `תשובה אחת`, rapid fire.
+- **V-C, one day on the mountain (33 s):** a clock from `06:30` to `21:00` over the screens.
+
+All captions: `../README.md`, section "Captions".
+
+## 6. One day on the mountain (20 s, no narration): waits for three decisions
+
+A whole ski day passes in twenty seconds, from sunrise to night; a small clock on top
+runs from morning to evening and the light on the mountain changes with it.
+
+| Seconds | Picture | Caption |
+|---|---|---|
+| 0.0 to 1.8 | the mountain before sunrise, first light on the peaks; clock 07:40 | בוקר בגודאורי |
+| 1.8 to 3.4 | the record button rises, is pressed once, shrinks to a red dot by the clock | לוחצים פעם אחת |
+| 3.4 to 5.5 | dive to the village; the yellow line climbs with the first lift, tag `רכבל Soliko`; clock 09:10 | הטלפון בכיס |
+| 5.5 to 8.0 | the line descends, the camera chases it low; tag `מסלול Kudebi 1`; three counters start | none |
+| 8.0 to 10.0 | another lift and run, cut on the beat; a jump, a shake, the tag `פה נפלת` | none |
+| 10.0 to 11.5 | a cafe pin lands, the clock jumps 25 minutes, tag `הפסקה`; noon light | none |
+| 11.5 to 14.0 | golden light, last run to the village, pull out to the whole day's line; clock 16:20 | והיא רושמת הכל |
+| 14.0 to 17.0 | night, stars, the line glows; the summary card rises and counts | כל היום שלך, בערב |
+| 17.0 to 20.0 | end brand on the night mountain, `בחינם`, `בעברית`, the link arrow | הקישור למטה |
+
+Short cut 10 s: sunrise 1, press 1, the day at speed 5, night and summary 2, end 1.
+Open with Pini: the captions; illustrative numbers or a real day from January; keep
+the fall gag. New to build: the continuous light change, the clock, tags that stick to
+the line, counters, the low chase camera.
+
+## 7. The viral "Run" sound day: Pini's idea (10.12.2026), 18 to 22 s
+
+Pini: build on the viral sound AWOLNATION "Run". On the minute the lifts open the
+movement starts, lifts and runs on the beat; then a rest, a lunch stop, with a calm
+viral sound with a ticking clock; when the stop ends "Run" jumps back in. A clock
+accompanies the whole video.
+
+Builder's structure (it is script 6 with the sound setting the pace):
+
+1. **Tension (2 to 3 s):** blue pre-dawn mountain, lifts still, a big clock 08:59:57, 58, 59; the quiet part of the sound.
+2. **The shout:** the clock flips to 09:00 on the hit, every lift lights at once, the camera is thrown forward.
+3. **The run (5 to 6 s):** a cut on every beat, lift, run, lift, run; the yellow line shoots over the mountain, low chase camera, a small shake on each drum hit, the clock races, counters jump on the beats.
+4. **The stop (3 to 4 s):** hard cut to calm; the clock ticks slowly at 12:30, steam over a khachapuri, the food pin lands softly, the dot rests; small caption `הפסקה, 25 דקות`.
+5. **Run again (4 to 5 s):** 13:00, everything bursts again, bigger; golden light; the day's lines pile up.
+6. **End (3 s):** a hard stop on the last hit; the summary card slams in; `Gudi רשמה את הכול`.
+
+Optional: one or two shots of the four characters (Guy with the khachapuri, Amit in the snow).
+
+Open: (a) music rights: a commercial song; inside TikTok or Instagram the sound is added
+from the app's own library on a personal account, a file with the song baked in is not
+licensed; plan two exports, a silent one for those apps and one with the sound for
+WhatsApp and Telegram if Pini decides so. (b) Pini sends both sound files; the builder
+cannot hear, it measures the hits. (c) the light change is the heavy new part.
+
+## 8. Ideas not written out
+
+From the launch ideas file (`docs/handoff/2026-12-06-promo-launch/VIDEO-IDEAS.md`):
+`הכל בעברית` (foreign signs against the Hebrew app; needs Pini's facts) and
+`עוד X ימים` (the countdown to the flight).
+
+Builder's seven, with the 3D mountain:
+
+1. Short clips of 8 to 12 s, one per feature, cut from cut `y` (nearly free).
+2. One day on the mountain in the new look (now section 6).
+3. `ככה נראה גודאורי`: a clean flight over the mountain with run and peak names.
+4. `איזה מסלול מתאים לי?`: green, red and black side by side with their profiles.
+5. `נפגשים למעלה`: the meetup.
+6. `ובערב`: the games only.
+7. After the January trip: Pini's real recorded day with the real numbers.
+
+Also: each of the four types in `four-types.md` as its own 8 s status clip.
+
+## Order the builder recommended (10.12.2026)
+
+Finish cut `y`; then the "Run" day (short, most shareable); then the same four (depends
+on Pini's characters).
