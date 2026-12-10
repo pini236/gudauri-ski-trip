@@ -184,6 +184,18 @@ First timeline from this file alone (the elevator file still to come):
 | 11.85 to 19.2 | run 2, the whole drop, golden light | 7.05 to 14.4 |
 | 19.2 to 21.5 | hard stop, summary card, end brand | the tail |
 
+**The elevator file (received 10.12.2026, 21.9 s, not committed; measured, not listened to):**
+0 to 3.4 s an opening with some bass and a sparse passage; 3.85 to 11.2 s the calm part,
+very quiet, no bass, a regular tick every 0.24 s, with a small rise from 10.5 s;
+the drop at 11.46 s, heavy bass, about 125 BPM (bars of 1.92 s), to 21.0 s. "Run" is
+about 140 BPM, so the two drops do not share a tempo.
+
+**Two sound-only mixes made for Pini's ear (`out/run/`, not committed):**
+`mix-1-back-to-run.mp3` (19.9 s): tension, shout, run 1, elevator calm 4 s (file 7.42 to
+11.44, raised 9 dB), the shout again in place of the elevator drop, the whole "Run" drop.
+`mix-2-elevator-drop.mp3` (21.9 s): the same up to the stop, then the elevator's own drop.
+The picture is built on the one Pini picks.
+
 The drop in this file is 7.4 s, so run 1 reuses its first two bars; a longer cut of the
 song would let the two fast parts differ.
 
