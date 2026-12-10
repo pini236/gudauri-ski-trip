@@ -165,10 +165,13 @@ function create(o) {
   stations.renderOrder = 6; stations.frustumCulled = false; scene.add(stations);
 
   // the day's trace for the recording shot: up the Soliko lift, down Soliko 1
-  let trace = null; { const L = D.lifts.find(l => l.name === 'Soliko'), P = D.pistes.find(p => p.key === 'Soliko 1');
+  // a polyline with its running length, to place a marker a share of the way along it
+  function track(pts) { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2])); return { pts, cum, len: cum[cum.length - 1] }; }
+  function along(tr, u) { const d = clamp(u) * tr.len; let i = 1; while (i < tr.cum.length - 1 && tr.cum[i] < d) i++; const a = tr.pts[i - 1], b = tr.pts[i], k = (d - tr.cum[i - 1]) / Math.max(1e-6, tr.cum[i] - tr.cum[i - 1]); return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)]; }
+  let trace = null, trPts = null, runPts = null; { const L = D.lifts.find(l => l.name === 'Soliko'), P = D.pistes.find(p => p.key === 'Soliko 1');
     if (L && P) { const lg = dense(L.g, 30), ya = elev(lg[0][0], lg[0][1]) + 14, yb = elev(lg[lg.length - 1][0], lg[lg.length - 1][1]) + 14; let pts = lg.map((q, i) => [q[0], Math.max(elev(q[0], q[1]) + 14, mix(ya, yb, i / (lg.length - 1))), q[1]]), ns = lg.map(() => [0, 1, 0]);
       const sg2 = P.segs.filter(s => !s.area).sort((a, b) => b.g.length - a.g.length)[0], rg = dense(sg2.g, 12); let rp = rg.map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]), rn = rg.map(q => nrm(q[0], q[1])); if (rp[0][1] < rp[rp.length - 1][1]) { rp.reverse(); rn.reverse(); }
-      trace = ribbon(pts.concat(rp), ns.concat(rn), lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; } }
+      trace = ribbon(pts.concat(rp), ns.concat(rn), lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(pts.concat(rp)); trPts.split = track(pts).len / trPts.len; runPts = track(rp); } }
   // peak names, as page elements over the picture
   const labels = document.createElement('div'); labels.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;overflow:hidden`;
   const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${p.ele.toLocaleString('en-US')} מ'</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
@@ -191,7 +194,14 @@ function create(o) {
     const la = op.labels == null ? 1 : op.labels;
     LB.forEach(l => { v3.copy(l.v).project(cam); const on = v3.z < 1 && la > 0; l.e.style.display = on ? 'block' : 'none'; if (on) { l.e.style.transform = `translate(${(v3.x * .5 + .5) * W}px,${(-v3.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; l.e.style.opacity = la; } });
   }
-  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes };
+  // screen position of a world point after the last render: [x, y, in front of the camera]
+  function project(x, y, z) { v3.set(x, y, z).project(cam); return [(v3.x * .5 + .5) * W, (-v3.y * .5 + .5) * Hh, v3.z < 1]; }
+  // a run as one line from its top: the listed segments joined in order (each turned to continue the one before)
+  function runTrack(key, order) { const P = D.pistes.find(p => p.key === key); let pts = [];
+    order.forEach(i => { const g = dense(P.segs[i].g, 12).map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]); if (pts.length) { const l = pts[pts.length - 1]; if (Math.hypot(g[0][0] - l[0], g[0][2] - l[2]) > Math.hypot(g[g.length - 1][0] - l[0], g[g.length - 1][2] - l[2])) g.reverse(); } pts = pts.concat(g); });
+    if (pts[0][1] < pts[pts.length - 1][1]) pts.reverse(); return track(pts); }
+  const food = (D.food || []).map(q => [q[0], elev(q[0], q[1]) + 6, q[1]]);
+  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack };
 }
 window.M3D = { create, elev };
 })();

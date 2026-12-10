@@ -3,7 +3,7 @@
 
   python3 design/promo-video/prep4.py        ->  design/promo-video/assets/m3d-data.js
 
-Geometry comes only from site/data/terrain.json and site/data/runs-and-lifts.json (the accuracy rules: nothing is invented).
+Geometry comes only from site/data/terrain.json, site/data/runs-and-lifts.json and site/data/places.json (the accuracy rules: nothing is invented).
 """
 import json, math, os
 
@@ -21,6 +21,10 @@ out = {
                 'segs': [{'area': bool(s.get('area')), 'g': [P(q) for q in s['g']]} for s in p['segs']]} for p in r['pistes']],
     'lifts': [{'name': l.get('name'), 'kind': l['kind'], 'g': [P(q) for q in l['g']]} for l in r['lifts']],
 }
+# food and coffee places (site/data/places.json, from the open map), only those inside the elevation model: pins in the food shot
+pl = json.load(open(os.path.join(SITE, 'places.json')))
+d = out['dem']
+out['food'] = [q for q in (P(p['ll']) for p in pl['places'] if p['kind'] in ('food', 'cafe')) if d['x0'] < q[0] < d['x1'] and d['y0'] < q[1] < d['y1']]
 os.makedirs(os.path.join(HERE, 'assets'), exist_ok=True)
 with open(os.path.join(HERE, 'assets', 'm3d-data.js'), 'w') as fh:
     fh.write('window.M3D_DATA=' + json.dumps(out, separators=(',', ':')) + ';\n')

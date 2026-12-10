@@ -38,7 +38,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 .chat{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(900px 700px at 80% 20%,#16275a 0,rgba(22,39,90,0) 70%),radial-gradient(900px 900px at 10% 75%,#1a1f52 0,rgba(26,31,82,0) 70%),#0B1530}
 .chat .hd{position:absolute;left:0;top:0;width:1080px;height:232px;background:#101C40;box-shadow:0 8px 30px rgba(2,6,20,.5);z-index:3;display:flex;align-items:flex-end;gap:26px;padding:0 44px 30px}
 .chat .hd .av{width:104px;height:104px;border-radius:50%;background:linear-gradient(160deg,#7FB2FF,#2A5FD0);display:grid;place-items:center;flex:none}
-.chat .hd .av svg{width:66px;height:66px}
+.chat .hd .av{overflow:hidden}.chat .hd .av img{width:104px;height:104px;object-fit:cover;display:block}
 .chat .hd b{display:block;font:800 60px/1.15 R}.chat .hd i{display:block;font:400 38px/1.2 R;font-style:normal;color:#9FB2DA}
 .chat .ls{position:absolute;left:0;top:268px;width:1080px;display:flex;flex-direction:column;gap:26px;padding:0 30px;transform-origin:50% 0}
 .msg{display:flex;align-items:flex-end;gap:18px;align-self:flex-end;max-width:990px;transform-origin:0 100%}
@@ -65,6 +65,46 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 .wui .nat .isl{position:absolute;left:478px;top:42px;width:364px;height:108px;border-radius:54px;background:#000}
 .card{position:absolute;left:0;top:0;overflow:hidden;box-shadow:0 60px 120px rgba(2,6,20,.55),0 18px 40px rgba(2,6,20,.4);transform-origin:50% 50%}
 .card img{position:absolute;max-width:none}
+/* the answers: drawn components in the app's light look, each with its own motion (v=q). Numbers and shapes come from the same data as the app */
+.wg{position:absolute;left:48px;width:984px;border-radius:64px;background:linear-gradient(180deg,#fff 0,#EEF3FF 100%);color:#0B1530;padding:38px 44px;transform-origin:50% 100%;overflow:hidden;
+  box-shadow:0 70px 130px rgba(2,6,20,.55),0 20px 44px rgba(2,6,20,.38),inset 0 0 0 3px rgba(255,255,255,.95)}
+.wg .num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;display:inline-block}
+.wg h4{font:800 52px/1.1 R;display:flex;align-items:center;gap:18px;height:66px;position:relative;z-index:1}
+.wg h4 em{font:700 34px/1 R;font-style:normal;color:#fff;padding:11px 22px 13px;border-radius:999px}
+.wg h4 svg{width:60px;height:60px;flex:none}
+.wg.run{height:612px}.wg.run .ch{position:relative;width:896px;height:300px;margin-top:28px;direction:ltr}
+.wg.run .ch svg{position:absolute;left:0;top:0;overflow:visible}
+.wg.run .tip{position:absolute;left:0;top:0;font:800 40px/1 R;color:#fff;background:#0B1530;padding:10px 18px 12px;border-radius:18px;transform-origin:50% 100%;box-shadow:0 8px 18px rgba(11,21,48,.3)}
+.wg.run .zt,.wg.run .zb{position:absolute;font:600 32px/1 R;color:#5A6B8C}
+.wg.run .zt{right:20px;top:262px}.wg.run .zb{left:20px;top:262px}
+.wg .st{display:flex;margin-top:14px;position:relative;z-index:1}
+.wg .st div{flex:1;text-align:center;border-inline-start:3px solid #DCE4F3}.wg .st div:first-child{border:0}
+.wg .st b{display:block;font:800 92px/1 R}.wg .st i{display:block;font:500 34px/1.2 R;font-style:normal;color:#5A6B8C;margin-top:4px}
+.wg.wx{height:598px}.wg.wx .wxb{position:relative;margin-top:16px;z-index:1}
+.wg.wx .wxr{display:flex;align-items:center;height:132px;padding-inline-start:96px;border-top:3px solid #DCE4F3}.wg.wx .wxr:first-of-type{border-top:0}
+.wg.wx .wi{flex:1}.wg.wx .wi b{display:block;font:700 42px/1.1 R;white-space:nowrap}.wg.wx .wi span{font:500 34px/1.2 R;color:#5A6B8C}
+.wg.wx .ww{display:flex;align-items:center;gap:12px;font:500 34px/1 R;color:#5A6B8C;margin-inline-end:30px;white-space:nowrap}.wg.wx .ww svg{width:58px;height:40px}
+.wg.wx .wt{font:800 104px/1 R;width:250px;text-align:left}
+.wg.wx .rail{position:absolute;right:22px;top:66px;width:12px;height:264px;border-radius:6px;background:linear-gradient(180deg,#2447C9 0,#8FC4FF 100%)}
+.wg.wx .rail s{position:absolute;left:-9px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 7px #2F6BE0;margin-top:-15px}
+.wg.wx .rail b{position:absolute;left:-19px;width:50px;height:50px;border-radius:50%;background:#FFD84A;box-shadow:0 0 0 8px rgba(255,216,74,.35),0 6px 14px rgba(11,21,48,.35);margin-top:-25px}
+.wg.wx .wf{display:flex;align-items:center;gap:14px;font:600 36px/1 R;color:#2F6BE0;margin-top:14px;position:relative;z-index:1}.wg.wx .wf svg{width:44px;height:44px}
+.wg .fl{position:absolute;left:0;top:0;width:984px;height:100%;pointer-events:none}.wg .fl i{position:absolute;left:0;top:0;border-radius:50%;background:#C4D6F6}
+.wg.fd{height:212px;left:128px;width:824px;display:flex;align-items:center;gap:34px;border-radius:999px;padding:0 44px}
+.wg.fd .ic{width:132px;height:132px;border-radius:50%;background:linear-gradient(160deg,#8B5CF6,#5B2FC4);display:grid;place-items:center;flex:none;box-shadow:0 10px 22px rgba(91,47,196,.4)}.wg.fd .ic svg{width:78px;height:78px}
+.wg.fd b{display:block;font:800 62px/1.1 R}.wg.fd i{display:block;font:500 42px/1.25 R;font-style:normal;color:#42506B}.wg.fd i .num{font-weight:800;color:#5B2FC4;min-width:1.2em;text-align:center}
+.wg.rc{height:430px}.wg.rc h4 .rd{width:34px;height:34px;border-radius:50%;background:#E5383B;flex:none}.wg.rc h4 .rt{margin-inline-start:auto;font:800 60px/1 R}
+.wg.rc .rr{display:flex;align-items:center;gap:26px;height:128px;margin-top:12px;position:relative;z-index:1}
+.wg.rc .ar{width:92px;height:92px;border-radius:28px;display:grid;place-items:center;flex:none}.wg.rc .ar svg{width:56px;height:56px}
+.wg.rc .rr>div{flex:1}.wg.rc .rr b{display:block;font:700 46px/1.1 R}
+.wg.rc .bar{height:16px;border-radius:8px;background:#DCE4F3;margin-top:16px;overflow:hidden;direction:ltr}.wg.rc .bar i{display:block;height:16px;border-radius:8px;width:0}
+.wg.rc .ok{width:66px;height:66px;border-radius:50%;background:#19A463;display:grid;place-items:center;flex:none}.wg.rc .ok svg{width:40px;height:40px}
+.mks{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:0}
+.mk{position:absolute;left:0;top:0;width:0;height:0}
+.mk.dot i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 9px var(--c),0 6px 16px rgba(2,6,20,.5)}
+.mk.dot u{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 6px var(--c)}
+.mk.pin i{position:absolute;left:-27px;top:-70px;width:54px;height:54px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(160deg,#9B6CFF,#5B2FC4);box-shadow:0 0 0 4px #fff,0 10px 16px rgba(2,6,20,.45)}
+.mk.pin i::after{content:"";position:absolute;left:17px;top:17px;width:20px;height:20px;border-radius:50%;background:#fff}
 #cap{pointer-events:none}
 .cg{position:absolute;left:30px;top:1318px;width:1020px;height:300px;display:none;place-items:center;text-align:center;transform-origin:50% 50%}
 .cg span{display:inline-block;margin:0 .13em;font:900 116px/1.12 R;-webkit-text-stroke:20px var(--ink);paint-order:stroke fill;text-shadow:0 10px 0 rgba(11,21,48,.55);transform-origin:50% 60%}
@@ -127,17 +167,17 @@ const SCRIPT_Q=[
    {f:.52,kind:'chat',nosnow:1,pre:['רועי','שירה','גיא','עמית'],msgs:[{me:1,text:'רגע, יש לי את זה בגודי',u:.1,tm:'21:09'}]},
    {f:.48,kind:'brand',hour:'blue'}]},
  {say:'מפה של ההר? כל המסלולים וכל הרכבלים, הכל שם.',shots:[{f:1,kind:'take',span:5,
-   cams:[{s:2,u:0,tx:60,tz:2900,az:-.34,el:.41,dist:11400},{s:2,u:.55,tx:150,tz:2600,az:-.06,el:.35,dist:8800},{s:2,u:1,tx:230,tz:2350,az:.22,el:.30,dist:7300},
-     {s:3,u:.45,tx:-170,tz:3230,az:-.40,el:.33,dist:4500},{s:3,u:1,tx:-240,tz:3340,az:-.62,el:.34,dist:4300},
-     {s:4,u:.35,tx:700,tz:1100,az:.34,el:.30,dist:5400},{s:4,u:1,tx:700,tz:900,az:-.46,el:.37,dist:4700},
-     {s:5,u:.6,tx:-120,tz:3250,az:-.12,el:.56,dist:5300},{s:5,u:1,tx:-140,tz:3260,az:-.02,el:.54,dist:5400},
-     {s:6,u:.5,tx:-140,tz:3300,az:.12,el:.52,dist:6000},{s:6,u:1,tx:60,tz:2900,az:-.24,el:.41,dist:10400}],
-   sel:[[3,.05],[3,1.0]],trace:[[6,.12],[6,.85]],
+   cams:[{s:2,u:0,tx:60,tz:2900,az:-.34,el:.41,dist:11400,sh:.13},{s:2,u:.55,tx:150,tz:2600,az:-.06,el:.35,dist:8800,sh:.13},{s:2,u:1,tx:330,tz:2200,az:.16,el:.32,dist:6600,sh:.16},
+     {s:3,u:.35,tx:560,tz:1800,az:.62,el:.40,dist:5500,sh:.225},{s:3,u:1,tx:560,tz:1800,az:.86,el:.38,dist:5200,sh:.225},
+     {s:4,u:.4,tx:700,tz:1100,az:.44,el:.33,dist:5200,sh:.2},{s:4,u:1,tx:700,tz:950,az:.12,el:.34,dist:5000,sh:.2},
+     {s:5,u:.5,tx:-260,tz:4250,az:-.06,el:.60,dist:4300,sh:.12},{s:5,u:1.3,tx:-260,tz:4200,az:.04,el:.58,dist:4500,sh:.12},
+     {s:6,u:.5,tx:-140,tz:3300,az:.14,el:.52,dist:6000,sh:.2},{s:6,u:1,tx:60,tz:2900,az:-.24,el:.41,dist:10400,sh:.13}],
+   selKey:'Kudebi 1',sel:[[3,.05],[3,1.0]],trace:[[6,.14],[6,.86]],
    items:[{ask:'רועי',text:'יש למישהו מפה נורמלית של ההר?',s:2,u:[.0,1]},
-     {ask:'שירה',text:'המסלולים האדומים שם קשים?',s:3,u:[0,1]},{card:'13-shellrun',crop:[70,1690,1176,528],w:960,r:44,s:3,u:[.36,1]},
-     {ask:'גיא',text:'כמה קר למעלה?',s:4,u:[0,1]},{card:'15-shellweather',crop:[24,1660,1271,670],w:960,r:44,s:4,u:[.2,1]},
-     {ask:'עמית',text:'ואיפה אוכלים שם??',s:5,u:[0,1]},{card:'10-menu',crop:FOOD,w:800,r:40,s:5,u:[.15,1]},
-     {card:'12-record',crop:[24,1397,1271,1040],w:660,r:58,s:6,u:[.3,.97]}]}]},
+     {ask:'שירה',text:'המסלולים האדומים שם קשים?',s:3,u:[0,1]},{wg:'run',run:'Kudebi 1',segs:[3,1,2],s:3,u:[.26,1]},
+     {ask:'גיא',text:'כמה קר למעלה?',s:4,u:[0,1]},{wg:'wx',s:4,u:[.12,1]},
+     {ask:'עמית',text:'ואיפה אוכלים שם??',s:5,u:[0,1]},{wg:'food',s:5,u:[.1,1.28]},
+     {wg:'rec',s:6,u:[.22,.97]}]}]},
  {say:'אם המסלול קשה? לוחצים עליו ורואים כמה הוא תלול עוד לפני שנכנסים.',shots:[]},
  {say:'כמה קר למעלה? יש מזג אוויר לכל גובה, מהכפר ועד הפסגה.',shots:[]},
  {say:'איפה אוכלים? גם זה שם.',shots:[]},
@@ -170,10 +210,64 @@ function bubble(p,m){const w=WHO[m.who]||[],e=el(p,'div','msg'+(m.me?' me':''));
   if(!m.me){const a=el(e,'div','a',w[1]);a.style.background=w[0]}return e}
 let M3=null;const getM=()=>M3||(M3=window.M3D.create({w:1080,h:1920,hour:'morning',ratio:+(Q.get('ratio')||2)}));
 function camAt(K,t){let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],u=clamp((t-b.t)/(c.t-b.t)),o={};
-  ['tx','tz','az','el','dist'].forEach(k=>{const m1=(c[k]-a[k])/Math.max(.01,c.t-a.t)*(c.t-b.t)*(i>0?1:0),m2=(d[k]-b[k])/Math.max(.01,d.t-b.t)*(c.t-b.t)*(i<K.length-2?1:0),u2=u*u,u3=u2*u;
+  ['tx','tz','az','el','dist','sh'].forEach(k=>{const m1=(c[k]-a[k])/Math.max(.01,c.t-a.t)*(c.t-b.t)*(i>0?1:0),m2=(d[k]-b[k])/Math.max(.01,d.t-b.t)*(c.t-b.t)*(i<K.length-2?1:0),u2=u*u,u3=u2*u;
     o[k]=(2*u3-3*u2+1)*b[k]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*c[k]+(u3-u2)*m2});return o}
+const NUM=(v,d=0)=>v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+// the answers (see .wg in the styles). Each returns {e, top, upd(lt, life, ctx)}; mk holds its markers on the mountain
+const WG={
+  run(k,mk,M,it){const tr=M.runTrack(it.run,it.segs),pts=tr.pts,hc=[0];for(let i=1;i<pts.length;i++)hc.push(hc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][2]-pts[i-1][2]));
+    const HL=hc[hc.length-1],zAt=d=>{let i=1;while(i<hc.length-1&&hc[i]<d)i++;return lerp(pts[i-1][1],pts[i][1],clamp((d-hc[i-1])/Math.max(1e-6,hc[i]-hc[i-1])))},N=140,P=[];
+    for(let i=0;i<=N;i++){const d=HL*i/N,a=Math.max(0,d-50),b=Math.min(HL,d+50);P.push({u:i/N,z:zAt(d),sl:Math.atan(Math.max(0,zAt(a)-zAt(b))/(b-a))*180/Math.PI})}
+    const z1=P[0].z,z0=Math.min(...P.map(p=>p.z)),smax=Math.max(...P.map(p=>p.sl)),thr=smax*.74,X=u=>876-u*856,Y=z=>64+(1-(z-z0)/(z1-z0))*150,
+      d=q=>q.map((p,i)=>(i?'L':'M')+X(p.u).toFixed(1)+' '+Y(p.z).toFixed(1)).join(''),line=d(P),area=line+`L${X(1)} 250L${X(0)} 250Z`,rng=[];
+    let s0=-1;P.forEach((p,i)=>{const st=p.sl>=thr;if(st&&s0<0)s0=i;if((!st||i===N)&&s0>=0){if(i-s0>2)rng.push([s0,i]);s0=-1}});
+    const e=el(k,'div','wg run',`<h4><b class="num">${it.run}</b><em style="background:#E5383B">מסלול אדום</em></h4>
+      <div class="ch"><svg viewBox="0 0 896 250" width="896" height="250"><defs><linearGradient id="wgg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FC57A" stop-opacity=".6"/><stop offset="1" stop-color="#2FC57A" stop-opacity=".05"/></linearGradient>
+        <linearGradient id="wga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F59E0B" stop-opacity=".85"/><stop offset="1" stop-color="#F59E0B" stop-opacity=".12"/></linearGradient>
+        <clipPath id="wca"><path d="${area}"/></clipPath><clipPath id="wrv"><rect x="896" y="-80" width="0" height="340"/></clipPath></defs>
+        <path d="M20 74H876M20 133H876M20 192H876" stroke="#DCE4F3" stroke-width="3"/><path d="M20 250H876" stroke="#B9C6DE" stroke-width="3"/>
+        <g clip-path="url(#wrv)"><path d="${area}" fill="url(#wgg)"/><g clip-path="url(#wca)">${rng.map(([a,b])=>`<rect x="${X(P[b].u)}" y="0" width="${X(P[a].u)-X(P[b].u)}" height="250" fill="url(#wga)"/>`).join('')}</g>
+          <path d="${line}" fill="none" stroke="#19A463" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>${rng.map(([a,b])=>`<path d="${d(P.slice(a,b+1))}" fill="none" stroke="#F08C00" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>
+        <g class="pm"><path d="M0 0V250" stroke="#0B1530" stroke-width="3" stroke-dasharray="6 8"/><circle r="18" fill="#fff" stroke="#0B1530" stroke-width="8"/></g></svg>
+        <div class="tip num"></div><span class="zt num">${NUM(Math.round(z1))} מ'</span><span class="zb num">${NUM(Math.round(z0))} מ'</span></div>
+      <div class="st"><div><b class="num">0</b><i>ק"מ אורך</i></div><div><b class="num">0</b><i>מ' ירידה</i></div><div><b class="num" style="color:#E07B00">0°</b><i>הקטע הכי תלול</i></div></div>`);
+    const rv=e.querySelector('#wrv rect'),pm=e.querySelector('.pm'),ln=pm.firstChild,tip=e.querySelector('.tip'),st=e.querySelectorAll('.st b'),m=el(mk,'div','mk dot','<u></u><i></i>');m.style.setProperty('--c','#E5383B');
+    return {e,top:1262-612,upd(lt,life){const r=seg(lt,.3,1.15,E.io),w=876*r+20;rv.setAttribute('x',896-w);rv.setAttribute('width',w);
+      const u=seg(lt,1.0,life-.45,E.io),j=u*N,a=P[Math.floor(j)],b=P[Math.min(N,Math.floor(j)+1)],f=j-Math.floor(j),x=X(u),y=Y(lerp(a.z,b.z,f)),sl=lerp(a.sl,b.sl,f),on=seg(lt,.9,1.1),hot=clamp((sl-thr*.9)/(thr*.2));
+      pm.setAttribute('transform',`translate(${x} ${y})`);pm.style.opacity=on;ln.setAttribute('d',`M0 22V${250-y}`);
+      tip.textContent=Math.round(sl)+'°';tip.style.opacity=on;tip.style.background=hot>.5?'#E07B00':'#0B1530';tip.style.transform=`translate(${clamp(x-52,0,792)}px,${y-96}px) scale(${.9+.1*on+.22*hot})`;
+      const c=[seg(lt,.35,1.2),seg(lt,.5,1.35),seg(lt,.65,1.5)];st[0].textContent=NUM(tr.len/1000*c[0],1);st[1].textContent=NUM(Math.round((z1-z0)*c[1]));st[2].textContent=Math.round(smax*c[2])+'°';
+      st[2].style.transform=`scale(${1+.16*hot})`;
+      const w3=M.along(tr,u),q=M.project(w3[0],w3[1]+8,w3[2]),pu=(lt*1.4)%1;m.style.display=q[2]?'block':'none';m.style.transform=`translate(${q[0]}px,${q[1]}px)`;m.style.opacity=seg(lt,.5,.9);
+      m.firstChild.style.transform=`scale(${1+2.2*pu})`;m.firstChild.style.opacity=1-pu}}},
+  wx(k,mk,M,it){const R=[['Sadzele','3,240',21,'#2447C9'],['Goodaura','2,710',17,'#2F6BE0','העליונה · '],['הכפר','2,170',14,'#3D8FEA']];
+    const e=el(k,'div','wg wx',`<div class="fl"></div><h4><svg viewBox="0 0 64 64" fill="none" stroke="#2F6BE0" stroke-width="6" stroke-linecap="round"><path d="M26 38V12a6 6 0 0 1 12 0v26a12 12 0 1 1-12 0z"/><path d="M32 46V24"/></svg>מזג אוויר לפי גובה</h4>
+      <div class="wxb">${R.map(r=>`<div class="wxr"><div class="wi"><b>${r[0]}</b><span>${r[4]||''}<span class="num">${r[1]} מ'</span></span></div><div class="ww"><span><span class="num">4</span> קמ"ש</span><svg viewBox="0 0 58 40" fill="none" stroke="#7B8DB0" stroke-width="5" stroke-linecap="round"><path d="M2 9H56"/><path d="M2 20H56"/><path d="M2 31H56"/></svg></div><div class="wt num" style="color:${r[3]}">0°</div></div>`).join('')}
+        <div class="rail"><s style="top:0"></s><s style="top:132px"></s><s style="top:264px"></s><b></b></div></div>
+      <div class="wf"><svg viewBox="0 0 44 44" fill="none" stroke="#2F6BE0" stroke-width="4" stroke-linecap="round"><path d="M22 4v36M6.4 13l31.2 18M6.4 31 37.6 13M22 12l-5-5M22 12l5-5M22 32l-5 5M22 32l5 5"/></svg><span><span class="num">3</span> ס"מ שלג חדש</span></div>`);
+    const rows=[...e.querySelectorAll('.wxr')],tt=rows.map(r=>r.querySelector('.wt')),wd=rows.map(r=>[...r.querySelectorAll('.ww path')]),dot=e.querySelector('.rail b'),fl=e.querySelector('.fl'),F=[];
+    for(let i=0;i<22;i++){const f=el(fl,'i'),sz=6+((i*7)%9);f.style.width=f.style.height=sz+'px';F.push({f,x:(i*211)%960,y:(i*137)%598,v:50+((i*53)%70),ph:i*1.7})}
+    return {e,top:1262-598,upd(lt){rows.forEach((r,j)=>{const t0=.35+(2-j)*.5,a=seg(lt,t0,t0+.45,E.out);r.style.opacity=a;r.style.transform=`translateX(${(1-a)*90}px)`;
+        tt[j].textContent='−'+Math.round(R[j][2]*seg(lt,t0,t0+.6,E.out))+'°';tt[j].style.transform=`scale(${1+.25*Math.sin(Math.PI*clamp((lt-t0)/.5))})`;tt[j].style.transformOrigin='0 60%';
+        wd[j].forEach((p,n)=>{p.setAttribute('stroke-dasharray','20 14');p.setAttribute('stroke-dashoffset',lt*(70+j*-12+n*14))})});
+      dot.style.top=lerp(264,0,seg(lt,.35,1.5,E.io))+'px';
+      F.forEach(o=>{o.f.style.transform=`translate(${o.x+Math.sin(lt*1.3+o.ph)*16}px,${(o.y+lt*o.v)%598}px)`;o.f.style.opacity=.75})}}},
+  food(k,mk,M,it){const e=el(k,'div','wg fd','<div class="ic"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8v15a7.5 7.5 0 0 0 15 0V8M24.500 8v48M46 8c-6.500 4-9 12-9 23h9zM46 8v48"/></svg></div><div><b>אוכל ושתייה</b><i><span class="num">0</span> מקומות, בכפר ועל ההר</i></div>');
+    const n=e.querySelector('.num'),pins=M.food.slice().sort((a,b)=>b[2]-a[2]).map(w=>({w,m:el(mk,'div','mk pin','<i></i>')}));
+    return {e,top:1034,upd(lt,life){n.textContent=Math.round(25*seg(lt,.15,1.0,E.out));
+      pins.forEach((p,j)=>{const t0=.12+j*.03,a=seg(lt,t0,t0+.4,E.back),o=1-seg(lt,life-.35,life-.05),q=M.project(p.w[0],p.w[1],p.w[2]);p.m.style.display=q[2]&&lt>=t0?'block':'none';
+        p.m.style.transform=`translate(${q[0]}px,${q[1]-(1-Math.min(1,a))*160}px) scale(${a*o})`;p.m.style.zIndex=Math.round(q[1])})}}},
+  rec(k,mk,M,it){const AR=(d,c)=>`<span class="ar" style="background:${c}"><svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`,OK='<span class="ok"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l8 8 15-17"/></svg></span>';
+    const e=el(k,'div','wg rc',`<h4><span class="rd"></span>מקליט את היום<span class="num rt">00:00</span></h4>
+      <div class="rr">${AR('M28 46V10M12 26l16-16 16 16','#5A6B8C')}<div><b>עלייה ברכבל <span class="num">Soliko</span></b><div class="bar"><i style="background:#5A6B8C"></i></div></div>${OK}</div>
+      <div class="rr">${AR('M28 10v36M12 30l16 16 16-16','#2F6BE0')}<div><b>ירידה במסלול <span class="num">Soliko 1</span></b><div class="bar"><i style="background:#2F6BE0"></i></div></div>${OK}</div>`);
+    const rd=e.querySelector('.rd'),rt=e.querySelector('.rt'),rr=[...e.querySelectorAll('.rr')],bars=rr.map(r=>r.querySelector('.bar i')),oks=rr.map(r=>r.querySelector('.ok')),m=el(mk,'div','mk dot','<u></u><i></i>');m.style.setProperty('--c','#FFC61A');
+    return {e,top:1262-430,upd(lt,life,cx){const tr=cx.tr,sp=M.trace.split,p=[clamp(tr/sp),clamp((tr-sp)/(1-sp))],sec=Math.round(tr*17*60),pu=(lt*1.4)%1;
+      rd.style.opacity=.35+.65*Math.abs(Math.sin(lt*4.2));rt.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
+      rr.forEach((r,j)=>{const a=j?seg(tr,sp-.02,sp+.04):1;r.style.opacity=.2+.8*a;bars[j].style.width=p[j]*100+'%';const d=seg(p[j],.97,1,E.back);oks[j].style.transform=`scale(${d})`});
+      const w3=M.along(M.trace,tr),q=M.project(w3[0],w3[1]+10,w3[2]);m.style.display=q[2]&&tr>0&&tr<1?'block':'none';m.style.transform=`translate(${q[0]}px,${q[1]}px)`;m.firstChild.style.transform=`scale(${1+2.2*pu})`;m.firstChild.style.opacity=1-pu}}}};
 const BUILD={
-  chat(L,h){const c=el(L,'div','chat'),hd=el(c,'div','hd','<div class="av"><svg viewBox="0 0 64 64"><path d="M4 52 24 16l10 16 6-9 20 29z" fill="#fff"/><path d="M24 16l-6 11 6-3 5 4 5-4z" fill="#BFD6FF"/></svg></div><div><b>גודאורי ינואר</b><i></i></div>'),sub=hd.querySelector('i'),ls=el(c,'div','ls');
+  chat(L,h){const c=el(L,'div','chat'),hd=el(c,'div','hd','<div class="av"><img src="assets/group.jpg"></div><div><b>גולשים בגודאורי</b><i></i></div>'),sub=hd.querySelector('i'),ls=el(c,'div','ls');
     (h.pre||[]).forEach(w=>bubble(ls,SCRIPT_Q[0].shots[0].msgs.find(m=>m.who===w)));
     const ms=h.msgs.map(m=>({m,e:bubble(ls,m)})),ar=h.go?(c.insertAdjacentHTML('beforeend',ARROW),c.lastChild):null;
     return lt=>{let typing='';ms.forEach(x=>{const t0=x.m.u*h.dur,on=lt>=t0;x.e.style.display=on?'flex':'none';if(on){const a=seg(lt,t0,t0+.3,E.back);x.e.style.transform=`scale(${.5+.5*a}) translateY(${(1-a)*40}px)`;x.e.style.opacity=clamp(a*3)}
@@ -185,19 +279,20 @@ const BUILD={
     const win=el(k,'div','win'),ui=el(k,'div','wui'),nat=el(ui,'div','nat');
     [['inset(1324px 74px 225px 70px round 88px)'],['inset(210px 36px 2502px 219px round 78px)'],['circle(78px at 114px 288px)']].forEach(c=>{const im=el(nat,'img');im.src='assets/scr-13-shellrun.png';im.style.clipPath=c[0]});el(nat,'div','isl');
     const K=h.cams.map(c=>Object.assign({},c,{t:ST(c.s,c.u)}));
+    const mks=el(k,'div','mks');
     const its=h.items.map(it=>{const o={it,t0:ST(it.s,it.u[0]),t1:ST(it.s,it.u[1])};
       if(it.ask){o.e=bubble(k,{who:it.ask,text:it.text});o.e.classList.add('ask')}
-      else{const [cx,cy,cw,ch]=it.crop,q=it.w/cw;o.e=el(k,'div','card');o.h=ch*q;o.e.style.cssText+=`width:${it.w}px;height:${o.h}px;border-radius:${it.r}px`;
-        const im=el(o.e,'img');im.src=`assets/scr-${it.card}.png`;im.style.cssText=`left:${-cx*q}px;top:${-cy*q}px;width:${1320*q}px;height:${2868*q}px`}return o});
+      else{o.mk=el(mks,'div','mks');o.w=WG[it.wg](k,o.mk,M,it);o.e=o.w.e;o.e.style.top=o.w.top+'px'}return o});
     const T0=h.at,T1=h.at+1.15,T2=h.at+2.25;                       // the phone appears, holds, then we fall into its screen
     return lt=>{const t=h.at+lt,selK=seg(t,ST(...h.sel[0]),ST(...h.sel[0])+.5,E.io)*(1-seg(t,ST(...h.sel[1])-.4,ST(...h.sel[1]),E.io)),inPhone=1-seg(t,T1,T1+.5,E.io);
-      M.render(camAt(K,t),{sel:'Soliko 1',selK:selK,shiftY:.13*(1-inPhone),trace:seg(t,ST(...h.trace[0]),ST(...h.trace[1]),E.lin),labels:1});
+      const cm=camAt(K,t),tr=seg(t,ST(...h.trace[0]),ST(...h.trace[1]),E.lin);M.render(cm,{sel:h.selKey,selK:selK,shiftY:cm.sh*(1-inPhone),reveal:seg(t,T0+.15,T0+1.9,E.lin),trace:tr,labels:1});
       const a=seg(t,T0,T0+.5,E.back),b=seg(t,T1,T2,E.io),kk=(.5+.30*a)+1.2*b,w=720*kk,hh=1564*kk,x=540-w/2,y=lerp(1040,960,b)-hh/2+(1-a)*900;
       win.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;box-shadow:0 0 0 ${16*kk}px #0b0d12,0 0 0 ${18*kk+1}px rgba(255,255,255,.2),0 0 0 4000px #0B1530;display:${b<1?'block':'none'}`;
       ui.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;opacity:${1-seg(t,T1+.05,T1+.55)};display:${b<.6?'block':'none'}`;nat.style.transform=`scale(${w/1320})`;
-      its.forEach(o=>{const i=seg(t,o.t0,o.t0+.42,E.back),u=seg(t,o.t1-.28,o.t1,E.in),on=t>=o.t0&&t<o.t1;o.e.style.display=on?(o.it.ask?'flex':'block'):'none';if(!on)return;
-        if(o.it.ask){o.e.style.transform=`scale(${(.5+.5*i)*(1-.25*u)}) translateY(${(1-i)*-60}px)`;o.e.style.opacity=clamp(i*3)*(1-u)}
-        else{const top=Math.max(430,1262-o.h);o.e.style.transform=`translate3d(${540-o.it.w/2}px,${top+(1-i)*1100+u*1300+Math.sin(t*1.2)*5}px,0) rotateZ(${(1-i)*-4+u*5}deg) scale(${.96+.04*i})`}})}},
+      its.forEach(o=>{const on=t>=o.t0&&t<o.t1,u=seg(t,o.t1-.3,o.t1,E.in);o.e.style.display=on?(o.it.ask||o.it.wg==='food'?'flex':'block'):'none';if(o.mk)o.mk.style.display=on?'block':'none';if(!on)return;
+        if(o.it.ask){const i=seg(t,o.t0,o.t0+.42,E.back);o.e.style.transform=`scale(${(.5+.5*i)*(1-.2*u)}) translateY(${(1-i)*-60}px)`;o.e.style.opacity=clamp(i*3)*(1-u)}
+        else{const lt=t-o.t0,i=seg(lt,0,.55,E.back);o.e.style.transform=`translate3d(0,${(1-i)*760-u*70+Math.sin(t*1.2)*4}px,0) rotateX(${(1-i)*34}deg) scale(${(.88+.12*i)*(1-.1*u)})`;o.e.style.opacity=clamp(i*2.5)*(1-u);
+          o.w.upd(lt,o.t1-o.t0,{tr})}})}},
   clip(L,h){const b=el(L,'div','bg'),i=el(b,'img','pl'),n=PL[h.clip],t=h.ttl?el(L,'div','ttl',h.ttl):null,o=h.o||[50,50];i.style.transformOrigin=`${o[0]}% ${o[1]}%`;
     return lt=>{const k=clamp(Math.round((h.from+lt*(h.rate||1))*30)+1,1,n);i.src=`assets/plates/${h.clip}/${String(k).padStart(5,'0')}.jpg`;
       i.style.transform=`scale(${lerp(h.z[0],h.z[1],clamp(lt/h.dur))})`;
