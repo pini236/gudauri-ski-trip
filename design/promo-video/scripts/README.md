@@ -196,6 +196,14 @@ about 140 BPM, so the two drops do not share a tempo.
 `mix-2-elevator-drop.mp3` (21.9 s): the same up to the stop, then the elevator's own drop.
 The picture is built on the one Pini picks.
 
+**Pini's choice (10.12.2026):** mix 2 (the elevator's own drop after the stop), but the
+"Run" part was too short: he wants a longer video with the whole "Run" sound in.
+`mix-3-full-run-then-elevator.mp3` (28.9 s): the whole "Run" file 0 to 14.45 (quiet part
+6.4 s, shout, the full drop 7.4 s), elevator calm 4 s, the elevator drop 10.5 s.
+Video plan on it: 0 to 6.4 tension before the lifts open; 7.05 the clock flips to 09:00;
+7.05 to 14.45 run 1; 14.45 to 18.5 the stop; 18.5 to about 26 run 2 in golden light;
+the summary card on the last bars, end brand to 28.9.
+
 The drop in this file is 7.4 s, so run 1 reuses its first two bars; a longer cut of the
 song would let the two fast parts differ.
 
