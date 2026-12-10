@@ -151,6 +151,42 @@ Builder's structure (it is script 6 with the sound setting the pace):
 5. **Run again (4 to 5 s):** 13:00, everything bursts again, bigger; golden light; the day's lines pile up.
 6. **End (3 s):** a hard stop on the last hit; the summary card slams in; `Gudi רשמה את הכול`.
 
+**The stop sound (Pini, 10.12.2026):** the viral "elevator, wait for the drop" sound (calm
+elevator music that viewers expect to break into a heavy drop). Pini asked whether the
+second fast part should ride the elevator sound's own drop or go back to "Run".
+Builder's recommendation: elevator music only during the stop, cut one second before
+its drop, and the "Run" shout lands where that drop was expected (funnier, one identity
+for the video, and the second part uses the heavier stretch of "Run"). The elevator drop
+wins only if Pini's ear says it is stronger. Agreed next step: when both files are in,
+two sound-only mixes (back to "Run"; on into the elevator drop) for Pini to choose by
+ear before any picture is built.
+
+**The "Run" file (received 10.12.2026, 15.15 s, not committed; measured, not listened to):**
+
+| Seconds in the file | What the measurement shows |
+|---|---|
+| 0.00 to 6.35 | the quiet part, steady level, pulse about 140 BPM (a beat every 0.429 s); onsets at 0.93, 1.81, 2.67, 3.54, 4.41, 5.29, 6.15 |
+| 6.40 to 6.60 | silence |
+| 6.64 to 6.80 | one short sound (most likely the shouted word) |
+| 6.84 to 7.02 | silence |
+| 7.04 to 14.4 | the drop, loud and steady, about 17 beats (four bars of 1.714 s and a little) |
+| 14.4 to 15.15 | the tail fades out |
+
+First timeline from this file alone (the elevator file still to come):
+
+| Video seconds | Part | From the file |
+|---|---|---|
+| 0.0 to 3.5 | tension, the clock at 08:59:57 | 3.1 to 6.6 |
+| 3.5 to 3.95 | the shout, a breath of silence; the clock flips to 09:00 on the hit | 6.6 to 7.05 |
+| 3.95 to 7.4 | run 1, two bars, a cut on every beat | 7.05 to 10.5 |
+| 7.4 to 11.4 | the stop, elevator sound, slow clock | the second file |
+| 11.4 to 11.85 | the shout again | 6.6 to 7.05 |
+| 11.85 to 19.2 | run 2, the whole drop, golden light | 7.05 to 14.4 |
+| 19.2 to 21.5 | hard stop, summary card, end brand | the tail |
+
+The drop in this file is 7.4 s, so run 1 reuses its first two bars; a longer cut of the
+song would let the two fast parts differ.
+
 Optional: one or two shots of the four characters (Guy with the khachapuri, Amit in the snow).
 
 Open: (a) music rights: a commercial song; inside TikTok or Instagram the sound is added
