@@ -122,14 +122,14 @@ const hitAt=t=>{let b=-9,w=1;if(t>=B1(0)&&t<STOP){b=B1(Math.floor((t-B1(0))/.428
 const WIDE={tx:60,tz:2500,az:.06,el:.31,dist:9000,sh:-.05};
 const angMix=(a,b,u)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*u};
 function camAt(t,u){
-  if(t<SHOUT){const k=E.sm(seg(t,0,SHOUT)),p=TICK.reduce((q,x)=>q+(t>=x?.02*E.out(seg(t,x,x+.25)):0),0);return{tx:lerp(160,WIDE.tx,k),tz:WIDE.tz,az:lerp(-.16,.02,k),el:lerp(.26,.31,k),dist:lerp(10800,8800,k)*(1-p),sh:-.07}}
+  if(t<SHOUT){const k=E.sm(seg(t,0,SHOUT)),p=TICK.reduce((q,x)=>q+(t>=x?.02*E.out(seg(t,x,x+.25)):0),0);return{tx:lerp(160,WIDE.tx,k),tz:WIDE.tz,az:lerp(-.34,.02,k),el:lerp(.24,.31,k),dist:lerp(10800,8800,k)*(1-p),sh:-.07}}
   const s0=STEPS[0],h0=M.along(TR,s0.a);
   if(t<HIT){const k=E.in(seg(t,SHOUT,HIT));return{tx:lerp(WIDE.tx,h0[0],k),tz:lerp(WIDE.tz,h0[2],k),az:lerp(.02,s0.az-.1,k),el:lerp(.31,s0.el,k),dist:lerp(8800,s0.dist*1.05,k),sh:lerp(-.07,s0.sh,k)}}
-  if(t>=STOP&&t<DROP){const k=seg(t,STOP,DROP),s=STEPS[5],h=M.along(TR,s.b);return{tx:h[0],tz:h[2],az:s.az+.06+lerp(0,.30,k),el:lerp(s.el,.17,E.sm(k)),dist:lerp(s.dist*.96,3100,E.sm(k)),sh:s.sh}}
-  if(t>=SUM){const k=E.sm(seg(t,SUM,DUR));return{tx:WIDE.tx,tz:WIDE.tz,az:WIDE.az+lerp(0,.14,k),el:WIDE.el,dist:WIDE.dist*lerp(1,.94,k),sh:WIDE.sh}}
+  if(t>=STOP&&t<DROP){const k=seg(t,STOP,DROP),s=STEPS[5],h=M.along(TR,s.b);return{tx:h[0],tz:h[2],az:s.az+.14+lerp(0,.42,k),el:lerp(s.el,.17,E.sm(k)),dist:lerp(s.dist*.96,3100,E.sm(k)),sh:s.sh}}
+  if(t>=SUM){const k=E.sm(seg(t,SUM,DUR));return{tx:WIDE.tx,tz:WIDE.tz,az:WIDE.az+lerp(0,.34,k),el:WIDE.el,dist:WIDE.dist*lerp(1,.9,k),sh:WIDE.sh}}
   const s=stepAt(t),k=prog(s,t),h=M.along(TR,u),life=seg(t,s.t0,s.t1);
-  if(s.cam==='up'){const m=M.along(TR,lerp(s.a,s.b,.5));return{tx:lerp(m[0],h[0],.72),tz:lerp(m[2],h[2],.72),az:s.az+lerp(-.1,.06,life),el:s.el,dist:s.dist*lerp(1.05,.96,life),sh:s.sh}}
-  const m=M.along(TR,lerp(s.a,s.b,.5)),c={tx:lerp(m[0],h[0],.8),tz:lerp(m[2],h[2],.8),az:s.az+lerp(.1,-.08,life),el:s.el,dist:s.dist*lerp(1.05,.93,life),sh:s.sh,roll:.035*Math.sin(life*6.3)};
+  if(s.cam==='up'){const m=M.along(TR,lerp(s.a,s.b,.5));return{tx:lerp(m[0],h[0],.72),tz:lerp(m[2],h[2],.72),az:s.az+lerp(-.2,.14,life),el:s.el,dist:s.dist*lerp(1.08,.93,life),sh:s.sh}}
+  const m=M.along(TR,lerp(s.a,s.b,.5)),c={tx:lerp(m[0],h[0],.8),tz:lerp(m[2],h[2],.8),az:s.az+lerp(.2,-.16,life),el:s.el,dist:s.dist*lerp(1.08,.9,life),sh:s.sh,roll:.035*Math.sin(life*6.3)};
   if(s.cam==='last'){const w=E.io(seg(t,B2(9),B2(11.6)));return{tx:lerp(c.tx,WIDE.tx,w),tz:lerp(c.tz,WIDE.tz,w),az:angMix(c.az,WIDE.az,w),el:lerp(c.el,WIDE.el,w),dist:lerp(c.dist,WIDE.dist,w),sh:lerp(c.sh,WIDE.sh,w),roll:c.roll*(1-w)}}
   return c}
 
