@@ -376,6 +376,9 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 10.12.2026: **Pini: the Hebrew Google Play name `Gudi: מפת אתר הסקי בגודאורי` does not match a search for `גודי` and should read as a ski app; texts and steps for a listing-only change are in `docs/handoff/2026-12-10-play-name-change/PASTE.md` (recommended name `גודי: אפליקציית הסקי בגודאורי`, 29/30; "של גודאורי" is 31 and reads as official).**
+  Pini edits and sends it for review himself, no build; also updates the games line from five to seven. Not applied yet; the iPhone name changes only with a new version.
+- 10.12.2026: **`/app` measurement checked live with test visits: Android (4), iPhone (1) and a Mac browser (1) all arrived, source names correct; events show up in PostHog after up to about 3 minutes; the Launch dashboard excludes `test*`, `first` and `second`, and will take a start date from the real first post.**
 - 10.12.2026: **Pini approved and I deployed `main` `cfdc6e5e` to production (deployment `dpl_hLMjbvt8tVajyMj9tPGUMuyqNytQ`): the `/app` link page with the measurement build (`app_link_view`, `app_download`, per-group source `?s=`) is now going live; the last `site/` change on `main` is `3d33d6c5` (tests green 8.12).**
   Verification and a test visit per platform come next; the Apple `pt` token is still empty (the page leaves it out).
 - 10.12.2026: **Pini: both Google and Apple have published the version we last submitted (iPhone 1.3.0 build 91 with the games, Android 0.1.1303), per Pini; not checked in the consoles.** The games can now be named in the post for both platforms; ledger rows stay IN-BUILD until Pini checks on a phone.
