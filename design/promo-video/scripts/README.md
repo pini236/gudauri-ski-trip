@@ -204,6 +204,12 @@ Video plan on it: 0 to 6.4 tension before the lifts open; 7.05 the clock flips t
 7.05 to 14.45 run 1; 14.45 to 18.5 the stop; 18.5 to about 26 run 2 in golden light;
 the summary card on the last bars, end brand to 28.9.
 
+Pini on mix 3: better, but the passage between the two sounds must be smoother. Two
+tries (10.12.2026): `mix-4a-soft-tail.mp3` (the song's own tail rings out to 15.15 while
+the elevator fades in from 14.3 over 1.1 s) and `mix-4b-echo-tail.mp3` (the last beat of
+the drop echoes in tempo, 428 ms steps, darkened, under the elevator fading in). Both
+29.3 s; the elevator drop lands at about 18.9 s.
+
 The drop in this file is 7.4 s, so run 1 reuses its first two bars; a longer cut of the
 song would let the two fast parts differ.
 
