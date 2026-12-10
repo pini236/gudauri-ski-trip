@@ -1,6 +1,6 @@
 // Promo video renderer: screenshots a template frame by frame and pipes the frames to ffmpeg.
 //   node design/promo-video/render.mjs <cut> [games] [--frames 0,3.5,12] [--audio file.mp3] [--blur 3] [--check]
-// cuts: a, b, c (index.html: the chat, five questions, one day), d, ds, e (ad.html: the direct ad, its short cut, the first recommendation cut), r (reel.html: the recommendation reel)
+// cuts: a, b, c (index.html: the chat, five questions, one day), d, ds, e (ad.html: the direct ad, its short cut, the first recommendation cut), r (reel.html: the recommendation reel), q (the group chat with the 3D mountain), x (the recommendation narration with the 3D mountain)
 // --frames: stills only (seconds). --audio: a narration file instead of the silent track. --check: the real-pixels check of ad.html.
 // Output (not committed): design/promo-video/out/gudi-promo-<cut>[-games].mp4 and -poster.png (the exact first frame).
 import { chromium } from 'playwright';
@@ -14,7 +14,7 @@ const [v = 'd', ...rest] = process.argv.slice(2);
 const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
 const games = rest.includes('games'), check = rest.includes('--check');
 const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, audio = opt('--audio');
-const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : v === 'q' ? 'reel.html' : 'ad.html';
+const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : 'qx'.includes(v) ? 'reel.html' : 'ad.html';
 const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
 const name = `gudi-promo-${v}${games ? '-games' : ''}`;
 mkdirSync(OUT, { recursive: true });

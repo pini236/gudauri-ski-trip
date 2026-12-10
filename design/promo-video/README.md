@@ -48,6 +48,10 @@ Pini (10.12.2026): the reel came out well but would not make people install; the
 - **Claims kept:** as in the reel (no lifts tab, no prices, no ski pass tile, no real names, no chat app logos).
 - **Open:** Pini's word on the script and his narration; sounds chosen by ear by Pini (cue list given to him in chat); not checked in WhatsApp or Telegram.
 
+## The recommendation narration with the 3D mountain (`reel.html?v=x`, cut `x`)
+
+Pini (10.12.2026): he liked the recommendation reel's script and narration best and asked for a version that joins them with the execution of the group chat cut. `SCRIPT_X` reuses the reel's sentences and the measured narration times (`assets/narration.js`, key `n`), so all its times are seconds of that one recording: the skier clip and the phone window, the brand card, the dive and one take over the mountain (the lines thicken on "all the runs and all the lifts"), the red run's component, Pini's pocket clip, then a second take with the recording, the weather, the food pins and a small "no reception, the map keeps working" component, and the reel's end card. Render: `node design/promo-video/render.mjs x --blur 2 --audio design/promo-video/assets/reel-mix.m4a` (the same mix as the reel).
+
 ## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
 
 Before any use: V-B without games shows the ski pass screen with prices (must be swapped), and the end chip was changed to `המפה עובדת בלי קליטה`.

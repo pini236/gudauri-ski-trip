@@ -186,8 +186,8 @@ function create(o) {
     U.eye.value.copy(cam.position); lineU.tanF.value = 2 * Math.tan(cam.fov * Math.PI / 360); lineU.res.value = Hh;
     const rv = op.reveal == null ? 1 : op.reveal, lo = op.lines == null ? 1 : op.lines;
     runs.forEach(r => { const off = (tmax - r.top) / (tmax - tmin) * .45, u = clamp((rv - off) / .55), sel = op.sel && r.p.key === op.sel, dim = op.sel && !sel ? mix(1, .28, op.selK == null ? 1 : op.selK) : 1;
-      [r.cas, r.core].forEach((m, i) => { m.material.uniforms.reveal.value = u; m.material.uniforms.opacity.value = lo * dim; m.material.uniforms.uPx.value = (i ? 4.6 : 7.4) * (r.p.kind === 'ski-way' ? .6 : 1) * (sel ? mix(1, 1.9, op.selK == null ? 1 : op.selK) : 1) * (o.lineK || 1); m.visible = u > 0 && lo > 0; }); });
-    const lv = clamp((rv - .1) / .5); lifts.forEach(m => { m.material.uniforms.reveal.value = lv; m.material.uniforms.opacity.value = lo * (op.sel ? .5 : 1); m.material.uniforms.uPx.value = (m.renderOrder === 4 ? 3.6 : 1.9) * (o.lineK || 1); m.visible = lv > 0 && lo > 0; });
+      [r.cas, r.core].forEach((m, i) => { m.material.uniforms.reveal.value = u; m.material.uniforms.opacity.value = lo * dim; m.material.uniforms.uPx.value = (i ? 4.6 : 7.4) * (r.p.kind === 'ski-way' ? .6 : 1) * (sel ? mix(1, 1.9, op.selK == null ? 1 : op.selK) : 1) * (o.lineK || 1) * (op.lineK || 1); m.visible = u > 0 && lo > 0; }); });
+    const lv = clamp((rv - .1) / .5); lifts.forEach(m => { m.material.uniforms.reveal.value = lv; m.material.uniforms.opacity.value = lo * (op.sel ? .5 : 1); m.material.uniforms.uPx.value = (m.renderOrder === 4 ? 3.6 : 1.9) * (o.lineK || 1) * (op.lineK || 1); m.visible = lv > 0 && lo > 0; });
     stations.material.uniforms.opacity.value = lo * clamp((rv - .55) / .2) * (op.sel ? .5 : 1); stations.material.uniforms.size.value = 20 * (o.ratio || 2) / 2 * (o.lineK || 1);
     if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; }
     renderer.render(scene, cam);
