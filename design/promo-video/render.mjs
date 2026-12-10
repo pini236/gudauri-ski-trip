@@ -14,7 +14,7 @@ const [v = 'd', ...rest] = process.argv.slice(2);
 const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
 const games = rest.includes('games'), check = rest.includes('--check');
 const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, audio = opt('--audio');
-const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : 'qx'.includes(v) ? 'reel.html' : 'ad.html';
+const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : 'qxy'.includes(v) ? 'reel.html' : 'ad.html';
 const range = opt('--range') ? opt('--range').split(',').map(Number) : null;   // --range a,b: only these seconds, to <name>-part.mp4 (near lossless, no sound), for patching a finished render
 const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
 const name = `gudi-promo-${v}${games ? '-games' : ''}`;

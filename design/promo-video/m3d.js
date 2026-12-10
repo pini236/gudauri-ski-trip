@@ -168,10 +168,19 @@ function create(o) {
   // a polyline with its running length, to place a marker a share of the way along it
   function track(pts) { const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2])); return { pts, cum, len: cum[cum.length - 1] }; }
   function along(tr, u) { const d = clamp(u) * tr.len; let i = 1; while (i < tr.cum.length - 1 && tr.cum[i] < d) i++; const a = tr.pts[i - 1], b = tr.pts[i], k = (d - tr.cum[i - 1]) / Math.max(1e-6, tr.cum[i] - tr.cum[i - 1]); return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)]; }
-  let trace = null, trPts = null, runPts = null; { const L = D.lifts.find(l => l.name === 'Soliko'), P = D.pistes.find(p => p.key === 'Soliko 1');
-    if (L && P) { const lg = dense(L.g, 30), ya = elev(lg[0][0], lg[0][1]) + 14, yb = elev(lg[lg.length - 1][0], lg[lg.length - 1][1]) + 14; let pts = lg.map((q, i) => [q[0], Math.max(elev(q[0], q[1]) + 14, mix(ya, yb, i / (lg.length - 1))), q[1]]), ns = lg.map(() => [0, 1, 0]);
-      const sg2 = P.segs.filter(s => !s.area).sort((a, b) => b.g.length - a.g.length)[0], rg = dense(sg2.g, 12); let rp = rg.map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]), rn = rg.map(q => nrm(q[0], q[1])); if (rp[0][1] < rp[rp.length - 1][1]) { rp.reverse(); rn.reverse(); }
-      trace = ribbon(pts.concat(rp), ns.concat(rn), lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(pts.concat(rp)); trPts.split = track(pts).len / trPts.len; runPts = track(rp); } }
+  // the recorded day: lifts and runs joined into one line (o.trace; by default one lift up and one run down). Gaps between an end and
+  // the next start are crossed on the snow, as a recording would show them
+  let trace = null, trPts = null, runPts = null; {
+    const liftPart = name => { const L = D.lifts.find(l => l.name === name), lg = dense(L.g, 30), ya = elev(lg[0][0], lg[0][1]) + 14, yb = elev(lg[lg.length - 1][0], lg[lg.length - 1][1]) + 14;
+      return { p: lg.map((q, i) => [q[0], Math.max(elev(q[0], q[1]) + 14, mix(ya, yb, i / (lg.length - 1))), q[1]]), n: lg.map(() => [0, 1, 0]) }; };
+    const runPart = (key, order) => { let p; if (order) p = runTrack(key, order).pts; else { const P = D.pistes.find(q => q.key === key), sg2 = P.segs.filter(s => !s.area).sort((a, b) => b.g.length - a.g.length)[0];
+        p = dense(sg2.g, 12).map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]); if (p[0][1] < p[p.length - 1][1]) p.reverse(); } return { p, n: p.map(q => nrm(q[0], q[2])) }; };
+    const link = (a, b) => { const p = dense([[a[0], a[2]], [b[0], b[2]]], 15).map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]); return { p, n: p.map(q => nrm(q[0], q[2])) }; };
+    let P = [], N = [], first = 0;
+    (o.trace || [{ lift: 'Soliko' }, { run: 'Soliko 1' }]).forEach((sp, i) => { const part = sp.lift ? liftPart(sp.lift) : runPart(sp.run, sp.segs);
+      if (P.length) { const a = P[P.length - 1], b = part.p[0]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { const l = link(a, b); P = P.concat(l.p); N = N.concat(l.n); } }
+      P = P.concat(part.p); N = N.concat(part.n); if (i === 0) first = track(part.p).len; if (sp.run && !runPts) runPts = track(part.p); });
+    trace = ribbon(P, N, lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len; }
   // peak names, as page elements over the picture
   const labels = document.createElement('div'); labels.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;overflow:hidden`;
   const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${p.ele.toLocaleString('en-US')} מ'</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
@@ -201,7 +210,8 @@ function create(o) {
     order.forEach(i => { const g = dense(P.segs[i].g, 12).map(q => [q[0], elev(q[0], q[1]) + 3, q[1]]); if (pts.length) { const l = pts[pts.length - 1]; if (Math.hypot(g[0][0] - l[0], g[0][2] - l[2]) > Math.hypot(g[g.length - 1][0] - l[0], g[g.length - 1][2] - l[2])) g.reverse(); } pts = pts.concat(g); });
     if (pts[0][1] < pts[pts.length - 1][1]) pts.reverse(); return track(pts); }
   const food = (D.food || []).map(q => [q[0], elev(q[0], q[1]) + 6, q[1]]);
-  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack };
+  const liftTops = D.lifts.filter(l => l.name && l.kind !== 'magic_carpet' && l.kind !== 'drag_lift').map(l => { const q = l.g[l.g.length - 1]; return { name: l.name, top: [q[0], elev(q[0], q[1]) + 16, q[1]] }; });
+  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack, lifts: liftTops };
 }
 window.M3D = { create, elev };
 })();

@@ -99,6 +99,22 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 .wg.rc .rr>div{flex:1}.wg.rc .rr b{display:block;font:700 46px/1.1 R}
 .wg.rc .bar{height:16px;border-radius:8px;background:#DCE4F3;margin-top:16px;overflow:hidden;direction:ltr}.wg.rc .bar i{display:block;height:16px;border-radius:8px;width:0}
 .wg.rc .ok{width:66px;height:66px;border-radius:50%;background:#19A463;display:grid;place-items:center;flex:none}.wg.rc .ok svg{width:40px;height:40px}
+.wg.dy{height:476px}.wg.dy .rr{height:108px;margin-top:10px}.wg.dy .rr small{display:block;font:500 34px/1.25 R;color:#5A6B8C}.wg.dy .rr b{font:700 44px/1.1 R}
+.wg.sm{height:520px}.wg.sm .ch{position:relative;width:896px;height:140px;margin-top:26px;direction:ltr}.wg.sm .st{margin-top:22px}.wg.sm .st b{font:800 78px/1 R}.wg.sm .st i{font-size:30px}
+.wg.sm .fall{position:absolute;left:0;top:0;display:flex;align-items:center;gap:12px;direction:rtl;white-space:nowrap;background:#0B1530;color:#fff;border-radius:999px;padding:12px 26px 14px 20px;font:800 40px/1 R;box-shadow:0 10px 22px rgba(11,21,48,.35);transform-origin:50% 100%}
+.wg.sm .fall i{width:40px;height:40px;background:#FFD84A;clip-path:polygon(50% 0,62% 34%,98% 35%,69% 57%,79% 91%,50% 71%,21% 91%,31% 57%,2% 35%,38% 34%)}
+.wg.sm .fall::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-12px;border:12px solid transparent;border-top:16px solid #0B1530;border-bottom:0}
+.wg.fd.rb .bt{position:relative;width:150px;height:150px;border-radius:50%;background:linear-gradient(160deg,#8B5CF6,#5B2FC4);display:grid;place-items:center;flex:none;box-shadow:0 12px 26px rgba(91,47,196,.45)}
+.wg.fd.rb{height:236px}.wg.fd.rb .bt i{width:64px;height:64px;border-radius:50%;background:#fff;display:block}.wg.fd.rb .bt u{position:absolute;left:0;top:0;width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 8px #8B5CF6;opacity:0}
+.mk.tag i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #2447C9}
+.mk.tag b{position:absolute;left:0;top:0;font:800 58px/1 R;color:#fff;padding:10px 22px 13px;border-radius:24px;box-shadow:0 0 0 4px #fff,0 12px 22px rgba(2,6,20,.45);transform-origin:50% 100%;white-space:nowrap;direction:ltr;unicode-bidi:isolate}
+.mk.ls i{position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 5px #fff,0 8px 16px rgba(2,6,20,.45)}.mk.ls i svg{width:34px;height:34px}
+.mk.meet i{position:absolute;left:-45px;top:-112px;width:90px;height:90px;border-radius:50% 50% 50% 0;background:linear-gradient(160deg,#FFC24A,#E07B00);box-shadow:0 0 0 6px #fff,0 14px 22px rgba(2,6,20,.5)}
+.mk.meet i::after{content:"";position:absolute;left:29px;top:29px;width:32px;height:32px;border-radius:50%;background:#fff}
+.mk.meet u{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;box-shadow:0 0 0 6px #FFB020}
+.mk.meet s{position:absolute;left:-39px;top:-39px;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:800 40px/1 R;color:#0B1530;box-shadow:0 0 0 5px #fff,0 8px 16px rgba(2,6,20,.45)}
+.mk.pin.cupp i{background:linear-gradient(160deg,#FFC24A,#E07B00)}
+.mks .ph{box-shadow:0 0 0 2px rgba(255,255,255,.12) inset,0 60px 110px rgba(2,6,20,.6),0 20px 44px rgba(2,6,20,.5)}
 .mks{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;z-index:0}
 .mk{position:absolute;left:0;top:0;width:0;height:0}
 .mk.dot i{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 0 0 9px var(--c),0 6px 16px rgba(2,6,20,.5)}
@@ -121,7 +137,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 <script src="assets/narration.js" onerror="0"></script>
 <script>
 'use strict';
-const Q=new URLSearchParams(location.search),V=['q','x'].includes(Q.get('v'))?Q.get('v'):'r',G=Q.get('g')==='1',PL=window.PLATES||{},NARR=window.NARR&&window.NARR[V==='q'?'q':G?'g':'n'];
+const Q=new URLSearchParams(location.search),V=['q','x','y'].includes(Q.get('v'))?Q.get('v'):'r',G=Q.get('g')==='1',PL=window.PLATES||{},NARR=window.NARR&&window.NARR[V==='q'?'q':V==='y'?'y':G?'g':'n'];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
 const E={out:u=>1-Math.pow(1-u,4),io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,expo:u=>u>=1?1:1-Math.pow(2,-10*u),in:u=>u*u*u,back:u=>1+2.6*Math.pow(u-1,3)+1.6*Math.pow(u-1,2),lin:u=>u};
 const seg=(t,a,b,e=E.out)=>e(clamp((t-a)/(b-a)));
@@ -206,14 +222,51 @@ const SCRIPT_X=[
     items:[{wg:'rec',t:[25.55,29.25]},{wg:'wx',k:1.7,t:[30.5,32.3]},{wg:'food',t:[32.35,33.75]},{wg:'sig',t:[33.75,35.62]}]}]},
  {say:SR[5].say,shots:[]},
  SR[6]];
-const SCRIPT=V==='q'?SCRIPT_Q:V==='x'?SCRIPT_X:SCRIPT_R;
-const CPS=16,GAP=.22;let T=0;const SH=[];
+// ---- v=y: Pini's longer text (10.12.2026). Every time is tied to a spoken word (at(sentence, 'words', offset)), so the picture follows
+// whatever recording arrives: only the clause times in assets/narration.js (key y) change. Until then the timing is an estimate.
+const at=(s,w,d)=>({s,w,d:d||0}),DAY=[{lift:'Soliko'},{lift:'Kudebi'},{run:'Kudebi 1',segs:[3,1,2]},{run:'Soliko 1'}],WIDE={tx:0,tz:2900,el:.34,sh:.12};
+const SCRIPT_Y=[
+ {say:SR[0].say,shots:[Object.assign({},SR[0].shots[0],{ew:'הנה',u:0}),
+   {f:.5,kind:'take',nosnow:1,win:[at(0,'הנה'),99,99],rev:[at(0,'הנה',.25),at(0,'הנה',1.8)],items:[],
+    cams:[{t:at(0,'הנה'),tx:60,tz:2900,az:-.55,el:.41,dist:11400,sh:0},{t:at(1,'קוראים',.3),tx:60,tz:2900,az:-.3,el:.41,dist:11000,sh:0}]}]},
+ {say:SR[1].say,shots:[{f:1,kind:'brand',hour:'blue',chips:['בעברית','בחינם'],chipAt:[.42,.72],chipW:[at(1,'בעברית'),at(1,'בחינם')]}]},
+ {say:SR[2].say,shots:[{f:1,kind:'take',win:[0,at(2,'כל ההר',-.05),at(2,'כל ההר',1.15)],rev:[0,.01],pulse:[at(2,'עם כל'),at(2,'אז אין')],selKey:'Kudebi 1',sel:[at(3,'עוד',-.1),at(4,'והדבר',-.2)],
+    cams:[{t:at(2,'אני'),tx:60,tz:2900,az:-.34,el:.41,dist:11400,sh:.13},{t:at(2,'כל ההר',1.15),tx:150,tz:2600,az:-.08,el:.36,dist:9000,sh:.13},{t:at(2,'אז אין',-.2),tx:330,tz:2200,az:.16,el:.32,dist:6600,sh:.13},
+      {t:at(2,'ולא יודעים',.3),tx:780,tz:1560,az:.46,el:.27,dist:3300,sh:.1},{t:at(3,'כבר',-.2),tx:560,tz:1800,az:.62,el:.40,dist:5500,sh:.225},{t:at(4,'והדבר',-.1),tx:560,tz:1800,az:.88,el:.38,dist:5200,sh:.225},
+      {t:at(4,'פשוט'),tx:-200,tz:3600,az:.56,el:.52,dist:5200,sh:.14}],
+    items:[Object.assign({t:[at(3,'עוד',.1),at(4,'והדבר',-.15)]},RUNW),{wg:'recbtn',t:[at(4,'והדבר',.3),at(4,'פשוט',-.02)],press:at(4,'להקליט')}]}]},
+ {say:SR[3].say,shots:[]},
+ {say:'והדבר שהכי אהבתי זה שאפשר להקליט את הגלישה שלכם, פשוט מכניסים את הטלפון לכיס, גולשים, והיא רושמת לכם את כל מה שעשיתם, כל מסלול שגלשתם, כל רכבל שעליתם, וכל הפסקה שלקחתם עם סיכום יומי מלא גם אם באמצע נפלתם.',keep:'פשוט',shots:[
+   Object.assign({},SR[4].shots[0],{ew:'גולשים',u:0}),Object.assign({},SR[4].shots[1],{ew:'והיא',u:0}),
+   {f:1,kind:'take',win:0,rev:[0,.01],trace:[at(4,'והיא',.1),at(4,'עם סיכום',.7)],
+    cams:[{t:at(4,'והיא'),tx:300,tz:2500,az:.24,el:.52,dist:10000,sh:.26},{t:at(4,'עם סיכום'),tx:300,tz:2500,az:.06,el:.50,dist:9800,sh:.26},
+      Object.assign({t:at(5,'כמו'),az:-.1,dist:11000},WIDE),Object.assign({t:at(5,'קביעת'),az:.1,dist:10600},WIDE),Object.assign({t:at(5,'האפליקציה'),az:.22,dist:10800},WIDE),
+      {t:at(6,'באמת'),tx:60,tz:2900,az:.36,el:.41,dist:10800,sh:.13}],
+    items:[{wg:'day',t:[at(4,'והיא',.05),at(4,'עם סיכום',-.04)],rows:[at(4,'כל מסלול'),at(4,'כל רכבל'),at(4,'וכל הפסקה')]},
+      {wg:'sum',t:[at(4,'עם סיכום'),at(5,'כמו',-.06)],fall:at(4,'גם אם',.2)},
+      {wg:'wxp',fast:1,t:[at(5,'כמו'),at(5,'מצב',-.03)]},{wg:'lifts',fast:1,t:[at(5,'מצב'),at(5,'איפה',-.03)]},{wg:'food',fast:1,t:[at(5,'איפה'),at(5,'קביעת',-.03)]},
+      {wg:'meet',fast:1,t:[at(5,'קביעת'),at(5,'ואפילו',-.03)]},{wg:'games',fast:1,t:[at(5,'ואפילו'),at(5,'האפליקציה',-.03)]},
+      {wg:'sig',sub:'האפליקציה עובדת',t:[at(5,'האפליקציה'),at(6,'באמת',-.12)]}]}]},
+ {say:'ויש שם עוד מלא דברים, כמו מזג האוויר בכל תחנה בהר, מצב הרכבלים, איפה אוכלים, קביעת מפגש עם חברים ואפילו משחקים.. האפליקציה עובדת גם בלי קליטה.',shots:[]},
+ SR[6]];
+const SCRIPT=V==='q'?SCRIPT_Q:V==='x'?SCRIPT_X:V==='y'?SCRIPT_Y:SCRIPT_R;
+const CPS=V==='y'?15:16,GAP=.22;let T=0;const SH=[];
 const NT=i=>{const n=NARR&&NARR[i];return n?(n.t||n):null};       // a narration entry is [start,end] or {t:[start,end],c:[clauses]}
-SCRIPT.forEach((s,i)=>{const n=NT(i);s.t0=n?n[0]:T+.1;s.t1=n?n[1]:s.t0+s.say.length/CPS;s.c=NARR&&NARR[i]&&NARR[i].c;
-  const next=NT(i+1)?NT(i+1)[0]-.06:s.t1+GAP+(s.tail||0),a=T;T=i<SCRIPT.length-1?next:(window.NARR&&window.NARR.dur&&n?window.NARR.dur:s.t1+(s.tail||0)+GAP);
+const PLAIN=w=>w.replace(/[.,:?]/g,'');
+// when each word is said: spread by letters inside the sentence, or inside each measured clause when the narration has clause times
+function words(s){const ws=s.say.split(' '),tot=ws.reduce((a,w)=>a+w.length+1,0),CL=[];let c=0,ci=0,cc=0;
+  if(s.c){let k=0,n=0;ws.forEach((w,j)=>{n+=w.length+1;if(/[?:,.]$/.test(w)||j===ws.length-1){CL.push({n,c:s.c[Math.min(k,s.c.length-1)]});k++;n=0}})}
+  return ws.map(w=>{let t0=lerp(s.t0,s.t1,c/tot);if(s.c){const q=CL[ci];t0=lerp(q.c[0],q.c[1],cc/q.n);cc+=w.length+1;if(cc>=q.n){ci++;cc=0}}c+=w.length+1;return {w,t0}})}
+SCRIPT.forEach((s,i)=>{const n=NT(i);s.t0=n?n[0]:T+.1;s.t1=n?n[1]:s.t0+s.say.length/CPS;s.c=NARR&&NARR[i]&&NARR[i].c;s.W=words(s)});
+const AT=(si,ph,d=0)=>{const W=SCRIPT[si].W,k=ph.split(' ').length;for(let j=0;j<=W.length-k;j++)if(W.slice(j,j+k).map(x=>PLAIN(x.w)).join(' ').startsWith(ph))return W[j].t0+d;throw new Error('no words "'+ph+'" in sentence '+si)};
+SCRIPT.forEach((s,i)=>{const n=NT(i),next=NT(i+1)?NT(i+1)[0]-.06:(SCRIPT[i+1]?SCRIPT[i+1].t0-.1:0),a=T;
+  if(!n&&SCRIPT[i+1]&&!NT(i+1)){const d=s.t1+GAP+(s.tail||0)-SCRIPT[i+1].t0+.1;for(let j=i+1;j<SCRIPT.length;j++){const z=SCRIPT[j];z.t0+=d;z.t1+=d;z.W.forEach(x=>x.t0+=d)}}
+  T=i<SCRIPT.length-1?(NT(i+1)?next:s.t1+GAP+(s.tail||0)):(window.NARR&&window.NARR.dur&&n?window.NARR.dur:s.t1+(s.tail||0)+GAP);
   s.a=a;s.b=T;if(!s.shots.length){SH[SH.length-1].dur+=T-a;return}
-  let c=a;s.shots.forEach((h,k)=>{h.at=c;h.dur=k===s.shots.length-1?T-c:(n&&h.u?h.u-c:(T-a)*h.f);c+=h.dur;SH.push(h)})});
+  let c=a;if(s.keep){c=AT(i,s.keep)-.04;SH[SH.length-1].dur+=c-a}
+  s.shots.forEach((h,k)=>{h.at=c;h.dur=k===s.shots.length-1?T-c:h.ew?AT(i,h.ew)-.04-c:(n&&h.u?h.u-c:(T-a)*h.f);c+=h.dur;SH.push(h)})});
 const ST=(si,u)=>lerp(SCRIPT[si].a,SCRIPT[si].b,u);
+const TT=a=>typeof a==='number'?a:Array.isArray(a)?ST(a[0],a[1]):AT(a.s,a.w,a.d);     // a time: seconds, [sentence, share] or at(sentence, words, offset)
 window.DUR=NARR&&window.NARR.dur?Math.max(T,window.NARR.dur):T;window.FPS=30;window.SCRIPT_TEXT=SCRIPT.map(s=>s.say);
 
 // ---- shots ----
@@ -229,7 +282,7 @@ function bubble(p,m){const w=WHO[m.who]||[],e=el(p,'div','msg'+(m.me?' me':''));
   const b=el(e,'div','b',m.link?`<div class="lk"><img src="assets/icon.png"><div><b>Gudi</b><i>מפת הסקי של גודאורי</i><i>בחינם · בעברית</i></div></div><small>${m.tm||''}</small>`
     :(m.me?'':`<u style="color:${w[0]}">${m.who}</u>`)+`<p>${m.text}</p>`+(m.tm?`<small>${m.tm}</small>`:''));
   if(!m.me){const a=el(e,'div','a',w[1]);a.style.background=w[0]}return e}
-let M3=null;const getM=()=>M3||(M3=window.M3D.create({w:1080,h:1920,hour:'morning',ratio:+(Q.get('ratio')||2)}));
+let M3=null;const getM=()=>M3||(M3=window.M3D.create({w:1080,h:1920,hour:'morning',ratio:+(Q.get('ratio')||2),trace:V==='y'?DAY:null}));
 function camAt(K,t){let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],u=clamp((t-b.t)/(c.t-b.t)),o={};
   ['tx','tz','az','el','dist','sh'].forEach(k=>{const m1=(c[k]-a[k])/Math.max(.01,c.t-a.t)*(c.t-b.t)*(i>0?1:0),m2=(d[k]-b[k])/Math.max(.01,d.t-b.t)*(c.t-b.t)*(i<K.length-2?1:0),u2=u*u,u3=u2*u;
     o[k]=(2*u3-3*u2+1)*b[k]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*c[k]+(u3-u2)*m2});return o}
@@ -275,8 +328,8 @@ const WG={
       F.forEach(o=>{o.f.style.transform=`translate(${o.x+Math.sin(lt*1.3+o.ph)*16}px,${(o.y+lt*o.v)%598}px)`;o.f.style.opacity=.75})}}},
   food(k,mk,M,it){const e=el(k,'div','wg fd','<div class="ic"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8v15a7.5 7.5 0 0 0 15 0V8M24.500 8v48M46 8c-6.500 4-9 12-9 23h9zM46 8v48"/></svg></div><div><b>אוכל ושתייה</b><i><span class="num">0</span> מקומות, בכפר ועל ההר</i></div>');
     const n=e.querySelector('.num'),pins=M.food.slice().sort((a,b)=>b[2]-a[2]).map(w=>({w,m:el(mk,'div','mk pin','<i></i>')}));
-    return {e,top:1034,upd(lt,life){n.textContent=Math.round(25*seg(lt,.15,1.0,E.out));
-      pins.forEach((p,j)=>{const t0=.12+j*.03,a=seg(lt,t0,t0+.4,E.back),o=1-seg(lt,life-.35,life-.05),q=M.project(p.w[0],p.w[1],p.w[2]);p.m.style.display=q[2]&&lt>=t0?'block':'none';
+    return {e,top:1034,flex:1,upd(lt,life){n.textContent=Math.round(25*seg(lt,.1,Math.min(1,life*.6),E.out));
+      pins.forEach((p,j)=>{const t0=.08+j*.02,a=seg(lt,t0,t0+.4,E.back),o=1-seg(lt,life-.35,life-.05),q=M.project(p.w[0],p.w[1],p.w[2]);p.m.style.display=q[2]&&lt>=t0?'block':'none';
         p.m.style.transform=`translate(${q[0]}px,${q[1]-(1-Math.min(1,a))*160}px) scale(${a*o})`;p.m.style.zIndex=Math.round(q[1])})}}},
   rec(k,mk,M,it){const AR=(d,c)=>`<span class="ar" style="background:${c}"><svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span>`,OK='<span class="ok"><svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l8 8 15-17"/></svg></span>';
     const e=el(k,'div','wg rc',`<h4><span class="rd"></span>מקליט את היום<span class="num rt">00:00</span></h4>
@@ -287,9 +340,63 @@ const WG={
       rd.style.opacity=.35+.65*Math.abs(Math.sin(lt*4.2));rt.textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');
       rr.forEach((r,j)=>{const a=j?seg(tr,sp-.02,sp+.04):1;r.style.opacity=.2+.8*a;bars[j].style.width=p[j]*100+'%';const d=seg(p[j],.97,1,E.back);oks[j].style.transform=`scale(${d})`});
       const w3=M.along(M.trace,tr),q=M.project(w3[0],w3[1]+10,w3[2]);m.style.display=q[2]&&tr>0&&tr<1?'block':'none';m.style.transform=`translate(${q[0]}px,${q[1]}px)`;m.firstChild.style.transform=`scale(${1+2.2*pu})`;m.firstChild.style.opacity=1-pu}}}};
+const IC={th:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M26 38V12a6 6 0 0 1 12 0v26a12 12 0 1 1-12 0z"/><path d="M32 46V26"/></svg>',
+  cab:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15 58 7M32 11v10"/><rect x="14" y="21" width="36" height="30" rx="8"/><path d="M14 35h36M26 21v14M38 21v14"/></svg>',
+  pin:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 58S12 38 12 24a20 20 0 0 1 40 0c0 14-20 34-20 34z"/><circle cx="32" cy="24" r="7"/></svg>',
+  cards:'<svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"><rect x="11" y="15" width="25" height="37" rx="5" transform="rotate(-12 23 33)"/><rect x="29" y="12" width="25" height="37" rx="5" transform="rotate(10 41 30)" fill="#fff" fill-opacity=".25"/></svg>',
+  cup:'<svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22h28v12a12 12 0 0 1-12 12h-4a12 12 0 0 1-12-12z"/><path d="M38 25h4a6 6 0 0 1 0 12h-4M19 8v6M29 8v6"/></svg>',
+  up:'<svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 46V10M12 26l16-16 16 16"/></svg>',
+  dn:'<svg viewBox="0 0 56 56" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M28 10v36M12 30l16 16 16-16"/></svg>',
+  ok:'<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l8 8 15-17"/></svg>',
+  no:'<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M11 11l18 18M29 11 11 29"/></svg>'};
+const pill=(k,ic,bg,title,sub)=>el(k,'div','wg fd',`<div class="ic" style="background:${bg}">${ic}</div><div><b>${title}</b><i>${sub}</i></div>`);
+const place=(M,m,w,dy)=>{const q=M.project(w[0],w[1],w[2]);m.style.display=q[2]?'block':'none';m.style.transform=`translate(${q[0]}px,${q[1]+(dy||0)}px)`;return q};
+// weather at each height: a tag on the mountain at the three places the app reports
+WG.wxp=(k,mk,M,it)=>{const e=pill(k,IC.th,'linear-gradient(160deg,#4C8DF6,#2447C9)','מזג אוויר','בכל תחנה בהר'),P=[[-230,4325,14,'#3D8FEA'],[-59.7,1961.6,17,'#2F6BE0'],[673.6,113,21,'#2447C9']]
+    .map(p=>({w:[p[0],M.elev(p[0],p[1])+20,p[1]],v:p[2],m:el(mk,'div','mk tag',`<i></i><b class="num" style="background:${p[3]}">0°</b>`)}));
+  return {e,top:1034,flex:1,upd(lt){P.forEach((p,j)=>{const t0=.06+j*.16,a=seg(lt,t0,t0+.34,E.back);place(M,p.m,p.w);p.m.lastChild.style.transform=`translate(-50%,-128%) scale(${a})`;p.m.firstChild.style.opacity=clamp(a*2);
+    p.m.lastChild.textContent='−'+Math.round(p.v*seg(lt,t0,t0+.45,E.out))+'°'})}}};
+// lift status: a mark on every lift's top station
+WG.lifts=(k,mk,M,it)=>{const e=pill(k,IC.cab,'linear-gradient(160deg,#34C77B,#12804B)','מצב הרכבלים','מי פתוח ומי סגור'),L=M.lifts.slice().sort((a,b)=>b.top[2]-a.top[2]).map(l=>{const shut=l.name==='Sadzele';
+    return {w:l.top,m:el(mk,'div','mk ls',`<i style="background:${shut?'#E5383B':'#19A463'}">${shut?IC.no:IC.ok}</i>`)}});
+  return {e,top:1034,flex:1,upd(lt){L.forEach((l,j)=>{const t0=.05+j*.045,a=seg(lt,t0,t0+.3,E.back);place(M,l.m,l.w);l.m.firstChild.style.transform=`scale(${a})`})}}};
+// a meetup: a pin on the Soliko top station and three friends arriving
+WG.meet=(k,mk,M,it)=>{const e=pill(k,IC.pin,'linear-gradient(160deg,#FFB020,#E07B00)','מפגש עם חברים','<span class="num">13:00</span> · כולם רואים איפה'),w=M.lifts.find(l=>l.name==='Soliko').top,
+    m=el(mk,'div','mk meet','<u></u><i></i>'+['#FFD84A,ר,-120,-150','#7FD1FF,ש,130,-170','#FF9E7A,ג,10,-250'].map(a=>{const [c,n,x,y]=a.split(',');return `<s style="background:${c}" data-x="${x}" data-y="${y}">${n}</s>`}).join('')),av=[...m.querySelectorAll('s')];
+  return {e,top:1034,flex:1,upd(lt){place(M,m,w);const a=seg(lt,.04,.4,E.back),pu=(lt*1.3)%1;m.children[1].style.transform=`rotate(-45deg) scale(${a})`;m.firstChild.style.transform=`scale(${1+2.4*pu})`;m.firstChild.style.opacity=(1-pu)*clamp(a);
+    av.forEach((s,j)=>{const t0=.22+j*.14,b=seg(lt,t0,t0+.4,E.back);s.style.transform=`translate(${s.dataset.x*(.38+.62*(1-Math.min(1,b)))*1}px,${s.dataset.y*(.5+.5*(1-Math.min(1,b)))-40}px) scale(${b})`})}}};
+// the games: the two real screens of Yaniv, as small phones
+WG.games=(k,mk,M,it)=>{const e=pill(k,IC.cards,'linear-gradient(160deg,#F0567A,#B3214A)','משחקים','לערב, עם כל הקבוצה'),P=[['16-yaniv-table',330,640,-8],['17-yaniv-reveal',740,610,7]].map(p=>{const d=el(mk,'div','ph');el(d,'img').src=`assets/scr-${p[0]}.png`;return {d,p}});
+  return {e,top:1034,flex:1,upd(lt){P.forEach(({d,p},j)=>{const a=seg(lt,.04+j*.12,.46+j*.12,E.back);d.style.transform=`translate3d(${p[1]-376}px,${p[2]-798+(1-a)*500}px,0) rotate(${p[3]+(1-a)*14}deg) scale(${.4*(.6+.4*a)})`;d.style.opacity=clamp(a*3)})}}};
+// the start of a recording: one press
+WG.recbtn=(k,mk,M,it)=>{const e=el(k,'div','wg fd rb','<div class="bt"><u></u><i></i></div><div><b>מקליטים את היום</b><i>לחיצה אחת, והטלפון לכיס</i></div>'),bt=e.querySelector('.bt'),ring=bt.firstChild,dot=bt.lastChild,T=e.querySelector('b');
+  return {e,top:1010,flex:1,upd(lt,life,cx){const p=cx.t-TT(it.press),d=seg(p,0,.12)*(1-seg(p,.12,.34,E.back)),on=p>=.12;bt.style.transform=`scale(${1-.16*d})`;ring.style.transform=`scale(${1+1.5*seg(p,.1,.7)})`;ring.style.opacity=p>.1?1-seg(p,.1,.7):0;
+    dot.style.borderRadius=on?'14px':'50%';dot.style.background=on?'#E5383B':'#fff';dot.style.transform=`scale(${on?.62+.06*Math.sin(p*9):1})`;T.textContent=on?'מקליט…':'מקליטים את היום'}}};
+// the day as it is recorded: each row lands on its word
+WG.day=(k,mk,M,it)=>{const up=Math.round(M.elev(1024.5,1443)-M.elev(72.9,2265.7)),R=[['#E5383B',IC.dn,'מסלול <span class="num">Kudebi 1</span>','<span class="num">2.0</span> ק"מ · <span class="num">326</span> מ\' ירידה'],['#5A6B8C',IC.up,'רכבל <span class="num">Kudebi</span>',`עלייה של <span class="num">${up}</span> מ'`],['#F59E0B',IC.cup,'הפסקה','<span class="num">25</span> דקות']];
+  const e=el(k,'div','wg rc dy',`<h4><span class="rd"></span>מקליט את היום<span class="num rt">09:10</span></h4>${R.map(r=>`<div class="rr"><span class="ar" style="background:${r[0]}">${r[1]}</span><div><b>${r[2]}</b><small>${r[3]}</small></div><span class="ok">${IC.ok}</span></div>`).join('')}`);
+  const rd=e.querySelector('.rd'),rt=e.querySelector('.rt'),rr=[...e.querySelectorAll('.rr')],oks=rr.map(r=>r.querySelector('.ok')),T=it.rows.map(TT),m=el(mk,'div','mk dot','<u></u><i></i>'),cup=el(mk,'div','mk pin cupp',`<i></i>`),cw=[1024,M.elev(1024,1457)+10,1457];m.style.setProperty('--c','#FFC61A');
+  return {e,top:1262-476,upd(lt,life,cx){const pu=(lt*1.4)%1,mins=550+Math.round(cx.tr*380);rd.style.opacity=.35+.65*Math.abs(Math.sin(lt*4.2));rt.textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+    rr.forEach((r,j)=>{const a=seg(cx.t,T[j]-.05,T[j]+.3,E.back);r.style.opacity=clamp(a*2.5);r.style.transform=`translateX(${(1-Math.min(1,a))*120}px) scale(${.9+.1*a})`;oks[j].style.transform=`scale(${seg(cx.t,T[j]+.28,T[j]+.55,E.back)})`});
+    const w3=M.along(M.trace,cx.tr);place(M,m,[w3[0],w3[1]+10,w3[2]]);if(!(cx.tr>0&&cx.tr<1))m.style.display='none';m.firstChild.style.transform=`scale(${1+2.2*pu})`;m.firstChild.style.opacity=1-pu;
+    const c=seg(cx.t,T[2],T[2]+.4,E.back);place(M,cup,cw,-(1-Math.min(1,c))*140);cup.firstChild.style.transform=`rotate(-45deg) scale(${c})`}}};
+// the day's summary: the height line of the whole day, four numbers, and where you fell
+WG.sum=(k,mk,M,it)=>{let pts=[],x=20,y=118;const rnd=n=>((Math.sin(n*127.1)*43758.5453)%1+1)%1;for(let c=0;c<6;c++){const hi=24+rnd(c)*50,wl=52+rnd(c+9)*14,wr=64+rnd(c+5)*22;pts.push([x,y]);x+=wl;pts.push([x,hi]);for(let j=1;j<=4;j++)pts.push([x+wr*j/4,hi+(y-hi)*(j/4)+(j<4?(rnd(c*7+j)-.5)*14:0)]);x+=wr}pts.push([x,y]);
+  const sx=856/(x-20),d=pts.map((p,i)=>(i?'L':'M')+(20+(p[0]-20)*sx).toFixed(1)+' '+p[1].toFixed(1)).join(''),FX=20+(pts[22][0]-20)*sx,FY=pts[22][1];
+  const e=el(k,'div','wg sm',`<h4>סיכום היום<span class="num rt" style="margin-inline-start:auto;font:700 40px/1 R;color:#5A6B8C">09:10 – 15:30</span></h4>
+    <div class="ch"><svg viewBox="0 0 896 140" width="896" height="140"><defs><linearGradient id="smg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC61A" stop-opacity=".55"/><stop offset="1" stop-color="#FFC61A" stop-opacity=".04"/></linearGradient><clipPath id="smc"><rect x="0" y="-20" width="0" height="180"/></clipPath></defs>
+      <path d="M20 128H876" stroke="#DCE4F3" stroke-width="3"/><g clip-path="url(#smc)"><path d="${d}L876 128L20 128Z" fill="url(#smg)"/><path d="${d}" fill="none" stroke="#F2A900" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+      <div class="fall"><i></i><b>פה נפלת</b></div></div>
+    <div class="st"><div><b class="num">0</b><i>ירידות</i></div><div><b class="num">0</b><i>ק"מ</i></div><div><b class="num">0</b><i>מ' ירידה</i></div><div><b class="num">0</b><i>שעות על ההר</i></div></div>`);
+  const cr=e.querySelector('#smc rect'),st=e.querySelectorAll('.st b'),fl=e.querySelector('.fall'),TF=TT(it.fall);fl.style.left=FX+'px';fl.style.top=FY+'px';
+  return {e,top:1262-520,upd(lt,life,cx){cr.setAttribute('width',896*seg(lt,.15,1.05,E.io));const c=j=>seg(lt,.25+j*.1,1.0+j*.1);
+    st[0].textContent=Math.round(6*c(0));st[1].textContent=NUM(24.3*c(1),1);st[2].textContent=NUM(Math.round(3120*c(2)));const h=340*c(3);st[3].textContent=Math.floor(h/60)+':'+String(Math.floor(h%60)).padStart(2,'0');
+    const p=cx.t-TF,a=seg(p,0,.4,E.back);fl.style.opacity=clamp(a*3);fl.style.transform=`translate(-50%,${-112-(1-Math.min(1,a))*120}px) rotate(${(1-a)*-18+Math.sin(p*18)*6*Math.exp(-p*5)}deg) scale(${a})`;
+    if(p>0)e.style.transform+=` translateX(${Math.sin(p*46)*16*Math.exp(-p*7)}px) rotate(${Math.sin(p*38)*1.1*Math.exp(-p*7)}deg)`}}};
 WG.sig=(k,mk,M,it)=>{const e=el(k,'div','wg fd','<div class="ic" style="background:linear-gradient(160deg,#27407F,#0B1530);box-shadow:0 10px 22px rgba(11,21,48,.4)"><svg viewBox="0 0 64 64" fill="none" stroke-linecap="round"><g stroke="#fff" stroke-width="7"><path d="M12 50v-6"/><path d="M25 50V36"/><path d="M38 50V26"/><path d="M51 50V14"/></g><path d="M8 10 56 56" stroke="#FF5A5F" stroke-width="7" stroke-dasharray="67" stroke-dashoffset="67"/></svg></div><div><b>אין קליטה?</b><i>המפה ממשיכה לעבוד</i></div><span class="ok" style="width:84px;height:84px;border-radius:50%;background:#19A463;display:grid;place-items:center;flex:none;margin-inline-start:auto"><svg viewBox="0 0 40 40" width="50" height="50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l8 8 15-17"/></svg></span>');
   const bars=[...e.querySelectorAll('g path')],sl=e.querySelector('svg>path'),sub=e.querySelector('i'),ok=e.querySelector('.ok');
-  return {e,top:1034,upd(lt){bars.forEach((b,j)=>{b.style.opacity=1-.72*seg(lt,.2+(3-j)*.1,.32+(3-j)*.1)});sl.setAttribute('stroke-dashoffset',67*(1-seg(lt,.55,.75)));
+  if(it.sub)sub.textContent=it.sub;
+  return {e,top:1034,flex:1,upd(lt){bars.forEach((b,j)=>{b.style.opacity=1-.72*seg(lt,.2+(3-j)*.1,.32+(3-j)*.1)});sl.setAttribute('stroke-dashoffset',67*(1-seg(lt,.55,.75)));
     const a=seg(lt,.75,1.1,E.back);sub.style.opacity=clamp(a*2);sub.style.transform=`translateY(${(1-Math.min(1,a))*20}px)`;ok.style.transform=`scale(${a})`}}};
 const BUILD={
   chat(L,h){const c=el(L,'div','chat'),hd=el(c,'div','hd','<div class="av"><img src="assets/group.jpg"></div><div><b>גולשים בגודאורי</b><i></i></div>'),sub=hd.querySelector('i'),ls=el(c,'div','ls');
@@ -303,23 +410,23 @@ const BUILD={
   take(L,h){const M=getM(),k=el(L,'div','take'),hold=el(k,'div','m3hold');hold.appendChild(M.canvas);hold.appendChild(M.labels);
     const win=el(k,'div','win'),ui=el(k,'div','wui'),nat=el(ui,'div','nat');
     [['inset(1324px 74px 225px 70px round 88px)'],['inset(210px 36px 2502px 219px round 78px)'],['circle(78px at 114px 288px)']].forEach(c=>{const im=el(nat,'img');im.src='assets/scr-13-shellrun.png';im.style.clipPath=c[0]});el(nat,'div','isl');
-    const TT=a=>typeof a==='number'?a:ST(a[0],a[1]),K=h.cams.map(c=>Object.assign({},c,{t:c.t!=null?c.t:ST(c.s,c.u)}));
+    const K=h.cams.map(c=>Object.assign({},c,{t:c.t!=null?TT(c.t):ST(c.s,c.u)}));
     const mks=el(k,'div','mks');
-    const its=h.items.map(it=>{const o={it,t0:it.t?it.t[0]:ST(it.s,it.u[0]),t1:it.t?it.t[1]:ST(it.s,it.u[1])};
+    const its=h.items.map(it=>{const o={it,t0:it.t?TT(it.t[0]):ST(it.s,it.u[0]),t1:it.t?TT(it.t[1]):ST(it.s,it.u[1])};
       if(it.ask){o.e=bubble(k,{who:it.ask,text:it.text});o.e.classList.add('ask')}
       else{o.mk=el(mks,'div','mks');o.w=WG[it.wg](k,o.mk,M,it);o.e=o.w.e;o.e.style.top=o.w.top+'px'}return o});
-    const W=h.win===0?[-9,-8,-7]:h.win||[h.at,h.at+1.15,h.at+2.25],T0=W[0],T1=W[1],T2=W[2],RV=h.rev||[T0+.15,T0+1.9];   // the phone appears, holds, then we fall into its screen
+    const W=h.win===0?[-9,-8,-7]:h.win?h.win.map(TT):[h.at,h.at+1.15,h.at+2.25],T0=W[0],T1=W[1],T2=W[2],RV=h.rev?h.rev.map(TT):[T0+.15,T0+1.9],PU=h.pulse&&h.pulse.map(TT);   // the phone appears, holds, then we fall into its screen
     return lt=>{const t=h.at+lt,selK=h.sel?seg(t,TT(h.sel[0]),TT(h.sel[0])+.5,E.io)*(1-seg(t,TT(h.sel[1])-.4,TT(h.sel[1]),E.io)):0,inPhone=1-seg(t,T1,T1+.5,E.io);
       if(M.canvas.parentNode!==hold){hold.appendChild(M.canvas);hold.appendChild(M.labels)}
-      const cm=camAt(K,t),tr=h.trace?seg(t,TT(h.trace[0]),TT(h.trace[1]),E.lin):0,pu=h.pulse?Math.sin(Math.PI*clamp((t-h.pulse[0])/(h.pulse[1]-h.pulse[0]))):0;
+      const cm=camAt(K,t),tr=h.trace?seg(t,TT(h.trace[0]),TT(h.trace[1]),E.lin):0,pu=PU?Math.sin(Math.PI*clamp((t-PU[0])/(PU[1]-PU[0]))):0;
       M.render(cm,{sel:h.sel?h.selKey:null,selK:selK,shiftY:cm.sh*(1-inPhone),reveal:seg(t,RV[0],RV[1],E.lin),lineK:1+.7*pu,trace:tr,labels:1});
       const a=seg(t,T0,T0+.5,E.back),b=seg(t,T1,T2,E.io),kk=(.5+.30*a)+1.2*b,w=720*kk,hh=1564*kk,x=540-w/2,y=lerp(1040,960,b)-hh/2+(1-a)*900;
       win.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;box-shadow:0 0 0 ${16*kk}px #0b0d12,0 0 0 ${18*kk+1}px rgba(255,255,255,.2),0 0 0 4000px #0B1530;display:${b<1?'block':'none'}`;
       ui.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;opacity:${1-seg(t,T1+.05,T1+.55)};display:${b<.6?'block':'none'}`;nat.style.transform=`scale(${w/1320})`;
-      its.forEach(o=>{const on=t>=o.t0&&t<o.t1,u=seg(t,o.t1-.3,o.t1,E.in);o.e.style.display=on?(o.it.ask||o.it.wg==='food'||o.it.wg==='sig'?'flex':'block'):'none';if(o.mk)o.mk.style.display=on?'block':'none';if(!on)return;
+      its.forEach(o=>{const on=t>=o.t0&&t<o.t1,u=seg(t,o.t1-(o.it.fast?.18:.3),o.t1,E.in);o.e.style.display=on?(o.it.ask||o.w.flex?'flex':'block'):'none';if(o.mk)o.mk.style.display=on?'block':'none';if(!on)return;
         if(o.it.ask){const i=seg(t,o.t0,o.t0+.42,E.back);o.e.style.transform=`scale(${(.5+.5*i)*(1-.2*u)}) translateY(${(1-i)*-60}px)`;o.e.style.opacity=clamp(i*3)*(1-u)}
-        else{const lt=t-o.t0,i=seg(lt,0,.5,E.back);o.e.style.transform=`translate3d(0,${(1-i)*760-u*70+Math.sin(t*1.2)*4}px,0) rotateX(${(1-i)*34}deg) scale(${(.88+.12*i)*(1-.1*u)})`;o.e.style.opacity=clamp(i*2.5)*(1-u);
-          o.w.upd(lt*(o.it.k||1),(o.t1-o.t0)*(o.it.k||1),{tr})}})}},
+        else{const lt=t-o.t0,i=seg(lt,0,o.it.fast?.36:.5,E.back);o.e.style.transform=`translate3d(0,${(1-i)*760-u*70+Math.sin(t*1.2)*4}px,0) rotateX(${(1-i)*34}deg) scale(${(.88+.12*i)*(1-.1*u)})`;o.e.style.opacity=clamp(i*2.5)*(1-u);
+          o.w.upd(lt*(o.it.k||1),(o.t1-o.t0)*(o.it.k||1),{tr,t})}})}},
   clip(L,h){const b=el(L,'div','bg'),i=el(b,'img','pl'),n=PL[h.clip],t=h.ttl?el(L,'div','ttl',h.ttl):null,o=h.o||[50,50];i.style.transformOrigin=`${o[0]}% ${o[1]}%`;
     return lt=>{const k=clamp(Math.round((h.from+lt*(h.rate||1))*30)+1,1,n);i.src=`assets/plates/${h.clip}/${String(k).padStart(5,'0')}.jpg`;
       i.style.transform=`scale(${lerp(h.z[0],h.z[1],clamp(lt/h.dur))})`;
@@ -340,16 +447,14 @@ const BUILD={
     return lt=>{bg(lt,1.12+.05*lt/h.dur);const a=seg(lt,.02,.42,E.back),c=seg(lt,.12,.55,E.expo);
       ic.style.transform=`scale(${.4+.6*a}) rotate(${(1-a)*-14}deg)`;ic.style.opacity=clamp(a*3);
       h1.style.transform=`translateY(${(1-c)*120}px) scale(${1+.03*lt/h.dur})`;h1.style.opacity=clamp(c*2.5);
-      if(row)[...row.children].forEach((s,i)=>{const c0=NARR&&h.chipT?h.chipT[i]-h.at:h.dur*h.chipAt[i],u=seg(lt,c0,c0+.3,E.back);s.style.transform=`scale(${.3+.7*u}) rotate(${(i?3:-3)*(1)}deg)`;s.style.opacity=clamp(u*3)});
+      if(row)[...row.children].forEach((s,i)=>{const c0=h.chipW?TT(h.chipW[i])-h.at:NARR&&h.chipT?h.chipT[i]-h.at:h.dur*h.chipAt[i],u=seg(lt,c0,c0+.3,E.back);s.style.transform=`scale(${.3+.7*u}) rotate(${(i?3:-3)*(1)}deg)`;s.style.opacity=clamp(u*3)});
       if(go){const u=seg(lt,.3,.7,E.back);ar.firstChild.style.transform=`translateY(${Math.abs(Math.sin(lt*5.2))*46}px)`;ar.style.opacity=clamp(u*3)}}}};
 SH.forEach(h=>{if(h.kind==='clip'&&!PL[h.clip])Object.assign(h,{kind:'pic',nosnow:0},h.alt);h.L=el(root,'div','sh');h.upd=BUILD[h.kind](h.L,h)});
 
 // ---- captions: groups of up to three words, the spoken word in yellow ----
 const cap=document.getElementById('cap'),GR=[];
-SCRIPT.forEach(s=>{const ws=s.say.split(' '),tot=ws.reduce((a,w)=>a+w.length+1,0);let c=0,g=[],len=0;const push=()=>{if(g.length){GR.push(g);g=[];len=0}};
-  const CL=[];if(s.c){let k=0,n=0;ws.forEach((w,j)=>{n+=w.length+1;if(/[?:,.]$/.test(w)||j===ws.length-1){CL.push({n,c:s.c[Math.min(k,s.c.length-1)]});k++;n=0}})}
-  let ci=0,cc=0;
-  ws.forEach(w=>{let t0=lerp(s.t0,s.t1,c/tot);if(s.c){const q=CL[ci];t0=lerp(q.c[0],q.c[1],cc/q.n);cc+=w.length+1;if(cc>=q.n){ci++;cc=0}}c+=w.length+1;if(g.length>=3||len+w.length>13||(g.length>=2&&w[0]==='ו'&&w.length>2))push();g.push({w:w.replace(/[.,:]/g,''),t0});len+=w.length+1;if(/[?:,.]$/.test(w))push()});push();
+SCRIPT.forEach(s=>{let g=[],len=0;const push=()=>{if(g.length){GR.push(g);g=[];len=0}};
+  s.W.forEach(({w,t0})=>{if(g.length>=3||len+w.length>13||(g.length>=2&&w[0]==='ו'&&w.length>2))push();g.push({w:w.replace(/[.,:]/g,''),t0});len+=w.length+1;if(/[?:,.]$/.test(w))push()});push();
   GR[GR.length-1].end=s.tail?99:s.t1+.25});
 GR.forEach((g,i)=>{g.t0=g[0].t0;g.t1=g.end||GR[i+1][0].t0;g.e=el(cap,'div','cg');const inner=el(g.e,'div');g.forEach(x=>x.sp=el(inner,'span',null,x.w.replace(/גודי/,'Gudi')));
   const n=g.reduce((a,x)=>a+x.w.length+1,0);if(n>12)g.forEach(x=>x.sp.style.fontSize=(n>15?90:102)+'px')});
