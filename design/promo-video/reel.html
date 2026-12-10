@@ -236,7 +236,7 @@ const SCRIPT_Y=[
       {t:at(4,'פשוט'),tx:-200,tz:3600,az:.56,el:.52,dist:5200,sh:.14}],
     items:[Object.assign({t:[at(3,'עוד',.1),at(4,'והדבר',-.15)]},RUNW),{wg:'recbtn',t:[at(4,'והדבר',.3),at(4,'פשוט',-.02)],press:at(4,'להקליט')}]}]},
  {say:SR[3].say,shots:[]},
- {say:'והדבר שהכי אהבתי זה שאפשר להקליט את הגלישה שלכם, פשוט מכניסים את הטלפון לכיס, גולשים, והיא רושמת לכם את כל מה שעשיתם, כל מסלול שגלשתם, כל רכבל שעליתם, וכל הפסקה שלקחתם עם סיכום יומי מלא גם אם באמצע נפלתם.',keep:'פשוט',shots:[
+ {say:'והדבר שהכי אהבתי| זה שאפשר להקליט את הגלישה שלכם, פשוט מכניסים את הטלפון לכיס, גולשים, והיא רושמת לכם| את כל מה שעשיתם, כל מסלול שגלשתם, כל רכבל שעליתם, וכל הפסקה שלקחתם| עם סיכום יומי מלא| גם אם באמצע נפלתם.',keep:'פשוט',shots:[
    Object.assign({},SR[4].shots[0],{ew:'גולשים',u:0}),Object.assign({},SR[4].shots[1],{ew:'והיא',u:0}),
    {f:1,kind:'take',win:0,rev:[0,.01],trace:[at(4,'והיא',.1),at(4,'עם סיכום',.7)],
     cams:[{t:at(4,'והיא'),tx:300,tz:2500,az:.24,el:.52,dist:10000,sh:.26},{t:at(4,'עם סיכום'),tx:300,tz:2500,az:.06,el:.50,dist:9800,sh:.26},
@@ -251,23 +251,23 @@ const SCRIPT_Y=[
  SR[6]];
 const SCRIPT=V==='q'?SCRIPT_Q:V==='x'?SCRIPT_X:V==='y'?SCRIPT_Y:SCRIPT_R;
 const CPS=V==='y'?15:16,GAP=.22;let T=0;const SH=[];
-const NT=i=>{const n=NARR&&NARR[i];return n?(n.t||n):null};       // a narration entry is [start,end] or {t:[start,end],c:[clauses]}
-const PLAIN=w=>w.replace(/[.,:?]/g,'');
+const ND=window.NARR&&(V==='y'?window.NARR.dur_y:window.NARR.dur),NT=i=>{const n=NARR&&NARR[i];return n?(n.t||n):null};       // a narration entry is [start,end] or {t:[start,end],c:[clauses]}
+const PLAIN=w=>w.replace(/[.,:?|]/g,'');      // '|' in a text marks a spoken pause that has no comma
 // when each word is said: spread by letters inside the sentence, or inside each measured clause when the narration has clause times
 function words(s){const ws=s.say.split(' '),tot=ws.reduce((a,w)=>a+w.length+1,0),CL=[];let c=0,ci=0,cc=0;
-  if(s.c){let k=0,n=0;ws.forEach((w,j)=>{n+=w.length+1;if(/[?:,.]$/.test(w)||j===ws.length-1){CL.push({n,c:s.c[Math.min(k,s.c.length-1)]});k++;n=0}})}
+  if(s.c){let k=0,n=0;ws.forEach((w,j)=>{n+=w.length+1;if(/[?:,.|]$/.test(w)||j===ws.length-1){CL.push({n,c:s.c[Math.min(k,s.c.length-1)]});k++;n=0}})}
   return ws.map(w=>{let t0=lerp(s.t0,s.t1,c/tot);if(s.c){const q=CL[ci];t0=lerp(q.c[0],q.c[1],cc/q.n);cc+=w.length+1;if(cc>=q.n){ci++;cc=0}}c+=w.length+1;return {w,t0}})}
 SCRIPT.forEach((s,i)=>{const n=NT(i);s.t0=n?n[0]:T+.1;s.t1=n?n[1]:s.t0+s.say.length/CPS;s.c=NARR&&NARR[i]&&NARR[i].c;s.W=words(s)});
 const AT=(si,ph,d=0)=>{const W=SCRIPT[si].W,k=ph.split(' ').length;for(let j=0;j<=W.length-k;j++)if(W.slice(j,j+k).map(x=>PLAIN(x.w)).join(' ').startsWith(ph))return W[j].t0+d;throw new Error('no words "'+ph+'" in sentence '+si)};
 SCRIPT.forEach((s,i)=>{const n=NT(i),next=NT(i+1)?NT(i+1)[0]-.06:(SCRIPT[i+1]?SCRIPT[i+1].t0-.1:0),a=T;
   if(!n&&SCRIPT[i+1]&&!NT(i+1)){const d=s.t1+GAP+(s.tail||0)-SCRIPT[i+1].t0+.1;for(let j=i+1;j<SCRIPT.length;j++){const z=SCRIPT[j];z.t0+=d;z.t1+=d;z.W.forEach(x=>x.t0+=d)}}
-  T=i<SCRIPT.length-1?(NT(i+1)?next:s.t1+GAP+(s.tail||0)):(window.NARR&&window.NARR.dur&&n?window.NARR.dur:s.t1+(s.tail||0)+GAP);
+  T=i<SCRIPT.length-1?(NT(i+1)?next:s.t1+GAP+(s.tail||0)):(ND&&n?ND:s.t1+(s.tail||0)+GAP);
   s.a=a;s.b=T;if(!s.shots.length){SH[SH.length-1].dur+=T-a;return}
   let c=a;if(s.keep){c=AT(i,s.keep)-.04;SH[SH.length-1].dur+=c-a}
   s.shots.forEach((h,k)=>{h.at=c;h.dur=k===s.shots.length-1?T-c:h.ew?AT(i,h.ew)-.04-c:(n&&h.u?h.u-c:(T-a)*h.f);c+=h.dur;SH.push(h)})});
 const ST=(si,u)=>lerp(SCRIPT[si].a,SCRIPT[si].b,u);
 const TT=a=>typeof a==='number'?a:Array.isArray(a)?ST(a[0],a[1]):AT(a.s,a.w,a.d);     // a time: seconds, [sentence, share] or at(sentence, words, offset)
-window.DUR=NARR&&window.NARR.dur?Math.max(T,window.NARR.dur):T;window.FPS=30;window.SCRIPT_TEXT=SCRIPT.map(s=>s.say);
+window.DUR=NARR&&ND?Math.max(T,ND):T;window.FPS=30;window.SCRIPT_TEXT=SCRIPT.map(s=>s.say);
 
 // ---- shots ----
 const root=document.getElementById('shots');
@@ -377,6 +377,7 @@ WG.day=(k,mk,M,it)=>{const up=Math.round(M.elev(1024.5,1443)-M.elev(72.9,2265.7)
   const e=el(k,'div','wg rc dy',`<h4><span class="rd"></span>מקליט את היום<span class="num rt">09:10</span></h4>${R.map(r=>`<div class="rr"><span class="ar" style="background:${r[0]}">${r[1]}</span><div><b>${r[2]}</b><small>${r[3]}</small></div><span class="ok">${IC.ok}</span></div>`).join('')}`);
   const rd=e.querySelector('.rd'),rt=e.querySelector('.rt'),rr=[...e.querySelectorAll('.rr')],oks=rr.map(r=>r.querySelector('.ok')),T=it.rows.map(TT),m=el(mk,'div','mk dot','<u></u><i></i>'),cup=el(mk,'div','mk pin cupp',`<i></i>`),cw=[1024,M.elev(1024,1457)+10,1457];m.style.setProperty('--c','#FFC61A');
   return {e,top:1262-476,upd(lt,life,cx){const pu=(lt*1.4)%1,mins=550+Math.round(cx.tr*380);rd.style.opacity=.35+.65*Math.abs(Math.sin(lt*4.2));rt.textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
+    const hh=142+T.reduce((q,x)=>q+118*seg(cx.t,x-.12,x+.22,E.io),0);e.style.height=hh+'px';e.style.top=(1262-hh)+'px';      // the card grows a row at a time, its foot stays put
     rr.forEach((r,j)=>{const a=seg(cx.t,T[j]-.05,T[j]+.3,E.back);r.style.opacity=clamp(a*2.5);r.style.transform=`translateX(${(1-Math.min(1,a))*120}px) scale(${.9+.1*a})`;oks[j].style.transform=`scale(${seg(cx.t,T[j]+.28,T[j]+.55,E.back)})`});
     const w3=M.along(M.trace,cx.tr);place(M,m,[w3[0],w3[1]+10,w3[2]]);if(!(cx.tr>0&&cx.tr<1))m.style.display='none';m.firstChild.style.transform=`scale(${1+2.2*pu})`;m.firstChild.style.opacity=1-pu;
     const c=seg(cx.t,T[2],T[2]+.4,E.back);place(M,cup,cw,-(1-Math.min(1,c))*140);cup.firstChild.style.transform=`rotate(-45deg) scale(${c})`}}};
@@ -454,7 +455,7 @@ SH.forEach(h=>{if(h.kind==='clip'&&!PL[h.clip])Object.assign(h,{kind:'pic',nosno
 // ---- captions: groups of up to three words, the spoken word in yellow ----
 const cap=document.getElementById('cap'),GR=[];
 SCRIPT.forEach(s=>{let g=[],len=0;const push=()=>{if(g.length){GR.push(g);g=[];len=0}};
-  s.W.forEach(({w,t0})=>{if(g.length>=3||len+w.length>13||(g.length>=2&&w[0]==='ו'&&w.length>2))push();g.push({w:w.replace(/[.,:]/g,''),t0});len+=w.length+1;if(/[?:,.]$/.test(w))push()});push();
+  s.W.forEach(({w,t0})=>{if(g.length>=3||len+w.length>13||(g.length>=2&&w[0]==='ו'&&w.length>2))push();g.push({w:w.replace(/[.,:|]/g,''),t0});len+=w.length+1;if(/[?:,.|]$/.test(w))push()});push();
   GR[GR.length-1].end=s.tail?99:s.t1+.25});
 GR.forEach((g,i)=>{g.t0=g[0].t0;g.t1=g.end||GR[i+1][0].t0;g.e=el(cap,'div','cg');const inner=el(g.e,'div');g.forEach(x=>x.sp=el(inner,'span',null,x.w.replace(/גודי/,'Gudi')));
   const n=g.reduce((a,x)=>a+x.w.length+1,0);if(n>12)g.forEach(x=>x.sp.style.fontSize=(n>15?90:102)+'px')});
