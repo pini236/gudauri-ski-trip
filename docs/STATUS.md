@@ -376,6 +376,9 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 10.12.2026: **Pini approved and I deployed `main` `cfdc6e5e` to production (deployment `dpl_hLMjbvt8tVajyMj9tPGUMuyqNytQ`): the `/app` link page with the measurement build (`app_link_view`, `app_download`, per-group source `?s=`) is now going live; the last `site/` change on `main` is `3d33d6c5` (tests green 8.12).**
+  Verification and a test visit per platform come next; the Apple `pt` token is still empty (the page leaves it out).
+- 10.12.2026: **Pini: both Google and Apple have published the version we last submitted (iPhone 1.3.0 build 91 with the games, Android 0.1.1303), per Pini; not checked in the consoles.** The games can now be named in the post for both platforms; ledger rows stay IN-BUILD until Pini checks on a phone.
 - 9.12.2026: **Promo video: Pini rejected the recommendation cut twice (execution and Hebrew; then script 2 read as a feature list), so it was rebuilt as a reel (`design/promo-video/reel.html`) with script 3, one flowing telling by a person who just found the app; 42.7 s silent draft on the review page, nothing posted.**
   Waits for Pini's word on the script, then his narration file; details `design/promo-video/README.md`.
 - 9.12.2026: **Two video sessions built V-D in parallel: the first builder (`session_017QrNw7DkEkQtEFKL3PoFxZ`) had not stopped and holds the row; the second (`session_017QrNwA2ZrvgLDqE9YoV1gx`) built its own take (23.4 s, short 12.9 s, games 26.9 s) on the private page https://claude.ai/artifact/A59CSYLhFBWcEPoY8x69Gi.**
