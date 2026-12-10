@@ -14,12 +14,13 @@ const [v = 'd', ...rest] = process.argv.slice(2);
 const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
 const games = rest.includes('games'), check = rest.includes('--check');
 const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, audio = opt('--audio');
-const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : 'ad.html';
+const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : v === 'q' ? 'reel.html' : 'ad.html';
 const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
 const name = `gudi-promo-${v}${games ? '-games' : ''}`;
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
+const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];   // the 3D shots draw with WebGL in software
+const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME, args: GL } : { args: GL });
 const page = await browser.newPage({ viewport: check ? { width: 1320, height: 2868 } : { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 page.on('console', m => m.type() === 'error' && !m.text().includes('narration.js') && console.error('page:', m.text()));
 page.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });

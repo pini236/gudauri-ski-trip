@@ -35,6 +35,17 @@ Pini rejected V-E twice (9.12.2026): first the execution and the Hebrew, then sc
 - **With Pini's files (9.12.2026, late):** `python3 design/promo-video/prep3.py --hook … --pocket … --dusk … --narration … --music …` cuts his three clips into frames (`clip` shots: the skier, the phone into the pocket, the mountain that turns to dusk), writes the measured narration times (`assets/narration.js`, a start and end per clause; captions follow them) and mixes voice and music into `assets/reel-mix.m4a`; then `render.mjs r --blur 3 --audio design/promo-video/assets/reel-mix.m4a`. Result: 41.9 s, 11.1 MB, with sound. The times in `prep3.py` belong to that one recording. No speech recogniser is reachable from the cloud, so word times inside a clause are spread by letter count.
 - **Not checked:** playback inside WhatsApp and Telegram; the sound itself (nobody in the cloud can listen: levels are set by measurement only).
 
+## The group chat with the friend who knows (`reel.html?v=q`, cut `q`)
+
+Pini (10.12.2026): the reel came out well but would not make people install; the first group-chat idea was the right direction, with better execution, authentic Israeli Hebrew, the influencer voice, flowing motion and a mountain that really turns and zooms (a render, not a zoom on a picture). He also said beauty comes before accuracy in the video: the app is where accuracy lives.
+
+- **Story:** a group chat a week before the flight (four questions, own chat look, invented names), one member answers "wait, I have this in Gudi", the phone shows the real screen over a live 3D mountain, the camera dives in and flies one continuous take over the mountain while each question is answered by the real card from the app (run profile, weather by height, food, the recording sheet); the chat comes back with the reactions and the link card.
+- **The 3D mountain (`m3d.js`, data from `prep4.py`):** three.js r128 from `site/js/vendor/`, the project's elevation model (40 m, smoothed to a 20 m mesh), runs and lifts from `site/data/runs-and-lifts.json` as ribbons in the slope, sun shadows, snow and rock by slope, sky dome, peak labels. It is a film look, brighter and richer than the app's own 3D; lines come only from the data (nothing invented). `python3 design/promo-video/prep4.py` writes `assets/m3d-data.js`; `m3d-test.html` (cut `m`) is a full-frame test page.
+- **Render:** `node design/promo-video/render.mjs q --blur 2 --audio <file>`; Chromium runs WebGL in software (the `GL` launch arguments in `render.mjs`), about 2 s a frame.
+- **Script:** the `SCRIPT_Q` array (chat messages, narration sentences, camera keyframes `cams`, question bubbles and cards `items`). Narration timing is an estimate until Pini records it; then clause times go into `assets/narration.js` under key `q`, as for the reel.
+- **Claims kept:** as in the reel (no lifts tab, no prices, no ski pass tile, no real names, no chat app logos).
+- **Open:** Pini's word on the script and his narration; sounds chosen by ear by Pini (cue list given to him in chat); not checked in WhatsApp or Telegram.
+
 ## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
 
 Before any use: V-B without games shows the ski pass screen with prices (must be swapped), and the end chip was changed to `המפה עובדת בלי קליטה`.
@@ -121,4 +132,4 @@ node design/promo-video/render.mjs a games      # the cut with the games shot
 node design/promo-video/render.mjs a --frames 0,7,14   # stills only, to check a change
 ```
 
-Files: `index.html` (the template: scenes `chat`, `feature`, `title`, `endcard`; the cuts `cutA`, `cutB`, `cutC` hold every caption), `render.mjs`, `prep.py`. `assets/`, `out/` and `plates/` are ignored by git.
+Files: `reel.html` (the reel and the group chat cut), `m3d.js` and `prep4.py` (the 3D mountain), `prep3.py` (Pini's clips, narration times, the mix), `index.html` (the template: scenes `chat`, `feature`, `title`, `endcard`; the cuts `cutA`, `cutB`, `cutC` hold every caption), `render.mjs`, `prep.py`. `assets/`, `out/` and `plates/` are ignored by git.

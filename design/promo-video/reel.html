@@ -7,6 +7,8 @@
      the real screenshot, enlarged; nothing is redrawn. Backgrounds are the app's own mountain picture (or a plate from Pini's tool).
      Timing follows the narration: assets/narration.js (measured sentence times) when it exists, else an estimate. -->
 <style>
+@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
+@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
 @font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
 @font-face{font-family:R;font-weight:300 900;src:url(../../app/ios/Gudi/Resources/Fonts/rubik.ttf)}
 :root{--ink:#0B1530;--hi:#FFD84A;--blue:#1F5FC4}
@@ -32,6 +34,37 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 .brand .row s{text-decoration:none;font:800 64px/1 R;padding:26px 46px 30px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 18px 40px rgba(2,6,20,.45)}
 .brand .go{position:absolute;left:0;top:1050px;width:1080px;font:800 84px/1.1 R;text-shadow:0 6px 30px rgba(2,6,20,.6)}
 .brand svg{position:absolute;left:455px;top:1650px;width:170px;height:170px}
+/* the group chat (our own look: no messenger's logo, colours or interface is copied) */
+.chat{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(900px 700px at 80% 20%,#16275a 0,rgba(22,39,90,0) 70%),radial-gradient(900px 900px at 10% 75%,#1a1f52 0,rgba(26,31,82,0) 70%),#0B1530}
+.chat .hd{position:absolute;left:0;top:0;width:1080px;height:232px;background:#101C40;box-shadow:0 8px 30px rgba(2,6,20,.5);z-index:3;display:flex;align-items:flex-end;gap:26px;padding:0 44px 30px}
+.chat .hd .av{width:104px;height:104px;border-radius:50%;background:linear-gradient(160deg,#7FB2FF,#2A5FD0);display:grid;place-items:center;flex:none}
+.chat .hd .av svg{width:66px;height:66px}
+.chat .hd b{display:block;font:800 60px/1.15 R}.chat .hd i{display:block;font:400 38px/1.2 R;font-style:normal;color:#9FB2DA}
+.chat .ls{position:absolute;left:0;top:268px;width:1080px;display:flex;flex-direction:column;gap:26px;padding:0 30px;transform-origin:50% 0}
+.msg{display:flex;align-items:flex-end;gap:18px;align-self:flex-end;max-width:990px;transform-origin:0 100%}
+.msg.me{align-self:flex-start;transform-origin:100% 100%}
+.msg .a{width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-items:center;font:800 48px/1 R;color:#0B1530}
+.msg .b{background:#1B2A55;border-radius:44px 44px 44px 12px;padding:24px 36px 26px;box-shadow:0 10px 26px rgba(2,6,20,.35)}
+.msg.me .b{background:#6A3ED3;border-radius:44px 44px 12px 44px}
+.msg .b u{display:block;text-decoration:none;font:700 40px/1.2 R;margin-bottom:4px}
+.msg .b p{font:500 62px/1.24 R}
+.msg .b small{display:block;font:400 30px/1 R;color:rgba(255,255,255,.55);margin-top:8px;text-align:left}
+.msg .lk{display:flex;align-items:center;gap:26px;background:#fff;color:#0B1530;border-radius:26px;padding:20px 26px;margin-top:6px}
+.msg .lk img{width:170px;height:170px;border-radius:38px}.msg .lk b{display:block;font:400 124px/.9 K}.msg .lk i{display:block;font:500 42px/1.2 R;font-style:normal;color:#42506B}
+.ask{position:absolute;left:36px;top:150px;z-index:5}
+.chat svg.go,.take svg.go{position:absolute;left:455px;top:1650px;width:170px;height:170px}
+/* the long take over the 3D mountain */
+.take{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.m3hold{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.m3d-lbl{position:absolute;left:0;top:0;font-family:P;color:#13233A;text-align:center;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 14px #fff,0 0 2px #fff;direction:ltr}
+.m3d-lbl b{display:block;font-size:31px;font-weight:700;line-height:1.1}.m3d-lbl i{display:block;font-style:normal;font-size:26px;direction:rtl}
+.win{position:absolute;left:0;top:0;pointer-events:none}
+.wui{position:absolute;left:0;top:0;overflow:hidden;pointer-events:none}
+.wui .nat{position:absolute;left:0;top:0;width:1320px;height:2868px;transform-origin:0 0}
+.wui .nat img{position:absolute;left:0;top:0;width:1320px;height:2868px;max-width:none}
+.wui .nat .isl{position:absolute;left:478px;top:42px;width:364px;height:108px;border-radius:54px;background:#000}
+.card{position:absolute;left:0;top:0;overflow:hidden;box-shadow:0 60px 120px rgba(2,6,20,.55),0 18px 40px rgba(2,6,20,.4);transform-origin:50% 50%}
+.card img{position:absolute;max-width:none}
 #cap{pointer-events:none}
 .cg{position:absolute;left:30px;top:1318px;width:1020px;height:300px;display:none;place-items:center;text-align:center;transform-origin:50% 50%}
 .cg span{display:inline-block;margin:0 .13em;font:900 116px/1.12 R;-webkit-text-stroke:20px var(--ink);paint-order:stroke fill;text-shadow:0 10px 0 rgba(11,21,48,.55);transform-origin:50% 60%}
@@ -41,11 +74,14 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 #bug img{width:60px;height:60px;border-radius:14px}
 </style>
 <div id="stage"><div id="shots"></div><div id="grad"></div><canvas id="sn" width="1080" height="1920"></canvas><div id="bug"><div><span>גודי</span><img src="assets/icon.png"></div></div><div id="cap"></div></div>
+<script src="../../site/js/vendor/three-r128.min.js"></script>
+<script src="assets/m3d-data.js" onerror="0"></script>
+<script src="m3d.js"></script>
 <script src="assets/plates.js"></script>
 <script src="assets/narration.js" onerror="0"></script>
 <script>
 'use strict';
-const Q=new URLSearchParams(location.search),G=Q.get('g')==='1',PL=window.PLATES||{},NARR=window.NARR&&window.NARR[G?'g':'n'];
+const Q=new URLSearchParams(location.search),V=Q.get('v')==='q'?'q':'r',G=Q.get('g')==='1',PL=window.PLATES||{},NARR=window.NARR&&window.NARR[V==='q'?'q':G?'g':'n'];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u;
 const E={out:u=>1-Math.pow(1-u,4),io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,expo:u=>u>=1?1:1-Math.pow(2,-10*u),in:u=>u*u*u,back:u=>1+2.6*Math.pow(u-1,3)+1.6*Math.pow(u-1,2),lin:u=>u};
 const seg=(t,a,b,e=E.out)=>e(clamp((t-a)/(b-a)));
@@ -56,7 +92,7 @@ const el=(p,tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.classNa
 // f = share of the sentence when the timing is estimated; u = the shot's end in seconds of the measured narration (assets/narration.js)
 // clip shots play Pini's own clips (assets/plates/<clip>/, see prep3.py); without the clip the shot falls back to `alt`
 const FOOD=[672,2236,608,388];
-const SCRIPT=[
+const SCRIPT_R=[
  {say:'אם גם אתם טסים השנה לסקי בגודאורי, הנה האפליקציה שאתם חייבים להכיר.',shots:[
    {f:.5,u:2.2,kind:'clip',clip:'hook',from:.8,z:[1.02,1.1],ttl:'טסים לסקי<br>בגודאורי?',nosnow:1,alt:{hour:'morning',z:[1.02,1.2],fx:.5,fy:.34}},
    {f:.5,kind:'phone',hour:'morning',shot:'13-shellrun'}]},
@@ -81,12 +117,43 @@ const SCRIPT=[
    {f:.34,kind:'clip',clip:'dusk',from:2.6,z:[1.0,1.1],o:[50,36],alt:{hour:'night',z:[1.3,1.06],fx:.5,fy:.34}}]},
  ...(G?[{say:'ובערב, כשכולם כבר גמורים, יש בה גם יניב ואליאס.',shots:[{f:.45,kind:'phone',hour:'night',shot:'08-games',pose:[540,1000,1.0]},{f:.55,kind:'phone',hour:'night',shot:'16-yaniv-table',pose:[540,1000,1.0]}]}]:[]),
  {say:'באמת, אל תטוסו בלי זה. הקישור כאן למטה, ותשלחו למי שטס איתכם.',tail:1.2,shots:[{f:1,kind:'brand',hour:'night',chips:['בעברית','בחינם'],chipAt:[.08,.14],go:1}]}];
+// ---- v=q: the group asks, the friend who has the app answers. A chat, then one long take over the real 3D mountain (m3d.js) ----
+const WHO={'רועי':['#FFD84A','ר','מקליד'],'שירה':['#7FD1FF','ש','מקלידה'],'גיא':['#FF9E7A','ג','מקליד'],'עמית':['#9BE28A','ע','מקליד']};
+const SCRIPT_Q=[
+ {say:'בכל קבוצה של סקי בגודאורי זה אותו סיפור. שבוע לפני הטיסה מתחילות השאלות.',shots:[{f:1,kind:'chat',nosnow:1,msgs:[
+   {who:'רועי',text:'חברים, יש למישהו מפה נורמלית של ההר?',u:.04,tm:'21:07'},{who:'שירה',text:'המסלולים האדומים שם קשים? אני רק שנה שנייה על סקי',u:.30,tm:'21:07'},
+   {who:'גיא',text:'כמה קר למעלה? להביא עוד שכבה?',u:.56,tm:'21:08'},{who:'עמית',text:'ואיפה אוכלים שם??',u:.78,tm:'21:08'}]}]},
+ {say:'אז השנה אני עונה לכולם בשנייה, כי יש לי את גודי.',shots:[
+   {f:.52,kind:'chat',nosnow:1,pre:['רועי','שירה','גיא','עמית'],msgs:[{me:1,text:'רגע, יש לי את זה בגודי',u:.1,tm:'21:09'}]},
+   {f:.48,kind:'brand',hour:'blue'}]},
+ {say:'מפה של ההר? כל המסלולים וכל הרכבלים, הכל שם.',shots:[{f:1,kind:'take',span:5,
+   cams:[{s:2,u:0,tx:60,tz:2900,az:-.34,el:.41,dist:11400},{s:2,u:.55,tx:150,tz:2600,az:-.06,el:.35,dist:8800},{s:2,u:1,tx:230,tz:2350,az:.22,el:.30,dist:7300},
+     {s:3,u:.45,tx:-170,tz:3230,az:-.40,el:.33,dist:4500},{s:3,u:1,tx:-240,tz:3340,az:-.62,el:.34,dist:4300},
+     {s:4,u:.35,tx:700,tz:1100,az:.34,el:.30,dist:5400},{s:4,u:1,tx:700,tz:900,az:-.46,el:.37,dist:4700},
+     {s:5,u:.6,tx:-120,tz:3250,az:-.12,el:.56,dist:5300},{s:5,u:1,tx:-140,tz:3260,az:-.02,el:.54,dist:5400},
+     {s:6,u:.5,tx:-140,tz:3300,az:.12,el:.52,dist:6000},{s:6,u:1,tx:60,tz:2900,az:-.24,el:.41,dist:10400}],
+   sel:[[3,.05],[3,1.0]],trace:[[6,.12],[6,.85]],
+   items:[{ask:'רועי',text:'יש למישהו מפה נורמלית של ההר?',s:2,u:[.0,1]},
+     {ask:'שירה',text:'המסלולים האדומים שם קשים?',s:3,u:[0,1]},{card:'13-shellrun',crop:[70,1690,1176,528],w:960,r:44,s:3,u:[.36,1]},
+     {ask:'גיא',text:'כמה קר למעלה?',s:4,u:[0,1]},{card:'15-shellweather',crop:[24,1660,1271,670],w:960,r:44,s:4,u:[.2,1]},
+     {ask:'עמית',text:'ואיפה אוכלים שם??',s:5,u:[0,1]},{card:'10-menu',crop:FOOD,w:800,r:40,s:5,u:[.15,1]},
+     {card:'12-record',crop:[24,1397,1271,1040],w:660,r:58,s:6,u:[.3,.97]}]}]},
+ {say:'אם המסלול קשה? לוחצים עליו ורואים כמה הוא תלול עוד לפני שנכנסים.',shots:[]},
+ {say:'כמה קר למעלה? יש מזג אוויר לכל גובה, מהכפר ועד הפסגה.',shots:[]},
+ {say:'איפה אוכלים? גם זה שם.',shots:[]},
+ {say:'והכי אהבתי שהיא רושמת לי את כל היום. שמים את הטלפון בכיס וזהו.',shots:[]},
+ {say:'היא בחינם ובעברית. הקישור כאן למטה, תעבירו לקבוצה שלכם.',tail:1.4,shots:[{f:1,kind:'chat',nosnow:1,go:1,title:1,msgs:[
+   {who:'שירה',text:'וואו, איך לא הכרתי את זה',u:.03,tm:'21:11'},{who:'גיא',text:'הורדתי',u:.16,tm:'21:11'},{who:'רועי',text:'תעבירו קישור',u:.28,tm:'21:12'},
+   {me:1,link:1,u:.42,tm:'21:12'}]}]}];
+const SCRIPT=V==='q'?SCRIPT_Q:SCRIPT_R;
 const CPS=16,GAP=.22;let T=0;const SH=[];
 const NT=i=>{const n=NARR&&NARR[i];return n?(n.t||n):null};       // a narration entry is [start,end] or {t:[start,end],c:[clauses]}
 SCRIPT.forEach((s,i)=>{const n=NT(i);s.t0=n?n[0]:T+.1;s.t1=n?n[1]:s.t0+s.say.length/CPS;s.c=NARR&&NARR[i]&&NARR[i].c;
   const next=NT(i+1)?NT(i+1)[0]-.06:s.t1+GAP+(s.tail||0),a=T;T=i<SCRIPT.length-1?next:(window.NARR&&window.NARR.dur&&n?window.NARR.dur:s.t1+(s.tail||0)+GAP);
+  s.a=a;s.b=T;if(!s.shots.length){SH[SH.length-1].dur+=T-a;return}
   let c=a;s.shots.forEach((h,k)=>{h.at=c;h.dur=k===s.shots.length-1?T-c:(n&&h.u?h.u-c:(T-a)*h.f);c+=h.dur;SH.push(h)})});
-window.DUR=window.NARR&&window.NARR.dur?Math.max(T,window.NARR.dur):T;window.FPS=30;window.SCRIPT_TEXT=SCRIPT.map(s=>s.say);
+const ST=(si,u)=>lerp(SCRIPT[si].a,SCRIPT[si].b,u);
+window.DUR=NARR&&window.NARR.dur?Math.max(T,window.NARR.dur):T;window.FPS=30;window.SCRIPT_TEXT=SCRIPT.map(s=>s.say);
 
 // ---- shots ----
 const root=document.getElementById('shots');
@@ -96,7 +163,41 @@ function backdrop(L,h,sharp){const b=el(L,'div','bg'),i=el(b,'img');i.src=sharp?
     i.style.width=w+'px';i.style.height=hh+'px';i.style.transform=`translate(${x}px,${y}px)`;
     if(pl){const n=PL[h.plate],k=Math.floor(lt*30)%(2*n-2),f=1+(k<n?k:2*n-2-k);pl.src=`assets/plates/${h.plate}/${String(f).padStart(5,'0')}.jpg`;
       pl.style.transform=`scale(${1+.06*clamp(lt/h.dur)})`}}}
+const ARROW='<svg class="go" viewBox="0 0 100 100"><path d="M50 8v70M20 52l30 32 30-32" fill="none" stroke="#FFD84A" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function bubble(p,m){const w=WHO[m.who]||[],e=el(p,'div','msg'+(m.me?' me':''));
+  const b=el(e,'div','b',m.link?`<div class="lk"><img src="assets/icon.png"><div><b>גודי</b><i>מפת הסקי של גודאורי</i><i>בחינם · בעברית</i></div></div><small>${m.tm||''}</small>`
+    :(m.me?'':`<u style="color:${w[0]}">${m.who}</u>`)+`<p>${m.text}</p>`+(m.tm?`<small>${m.tm}</small>`:''));
+  if(!m.me){const a=el(e,'div','a',w[1]);a.style.background=w[0]}return e}
+let M3=null;const getM=()=>M3||(M3=window.M3D.create({w:1080,h:1920,hour:'morning',ratio:+(Q.get('ratio')||2)}));
+function camAt(K,t){let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],u=clamp((t-b.t)/(c.t-b.t)),o={};
+  ['tx','tz','az','el','dist'].forEach(k=>{const m1=(c[k]-a[k])/Math.max(.01,c.t-a.t)*(c.t-b.t)*(i>0?1:0),m2=(d[k]-b[k])/Math.max(.01,d.t-b.t)*(c.t-b.t)*(i<K.length-2?1:0),u2=u*u,u3=u2*u;
+    o[k]=(2*u3-3*u2+1)*b[k]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*c[k]+(u3-u2)*m2});return o}
 const BUILD={
+  chat(L,h){const c=el(L,'div','chat'),hd=el(c,'div','hd','<div class="av"><svg viewBox="0 0 64 64"><path d="M4 52 24 16l10 16 6-9 20 29z" fill="#fff"/><path d="M24 16l-6 11 6-3 5 4 5-4z" fill="#BFD6FF"/></svg></div><div><b>גודאורי ינואר</b><i></i></div>'),sub=hd.querySelector('i'),ls=el(c,'div','ls');
+    (h.pre||[]).forEach(w=>bubble(ls,SCRIPT_Q[0].shots[0].msgs.find(m=>m.who===w)));
+    const ms=h.msgs.map(m=>({m,e:bubble(ls,m)})),ar=h.go?(c.insertAdjacentHTML('beforeend',ARROW),c.lastChild):null;
+    return lt=>{let typing='';ms.forEach(x=>{const t0=x.m.u*h.dur,on=lt>=t0;x.e.style.display=on?'flex':'none';if(on){const a=seg(lt,t0,t0+.3,E.back);x.e.style.transform=`scale(${.5+.5*a}) translateY(${(1-a)*40}px)`;x.e.style.opacity=clamp(a*3)}
+        else if(!x.m.me&&lt>=t0-.55)typing=x.m.who+' '+WHO[x.m.who][2]+'…'});
+      sub.textContent=typing||'רועי, שירה, גיא, עמית ועוד 31';sub.style.color=typing?'#7FE0A8':'#9FB2DA';
+      const over=ls.offsetHeight-1010;ls.style.transform=`translateY(${over>0?-over:0}px)`;
+      if(ar){const u=seg(lt,h.dur*.5,h.dur*.5+.4,E.back);ar.style.transform=`translateY(${Math.abs(Math.sin(lt*5.2))*46}px)`;ar.style.opacity=clamp(u*3)}}},
+  take(L,h){const M=getM(),k=el(L,'div','take'),hold=el(k,'div','m3hold');hold.appendChild(M.canvas);hold.appendChild(M.labels);
+    const win=el(k,'div','win'),ui=el(k,'div','wui'),nat=el(ui,'div','nat');
+    [['inset(1324px 74px 225px 70px round 88px)'],['inset(210px 36px 2502px 219px round 78px)'],['circle(78px at 114px 288px)']].forEach(c=>{const im=el(nat,'img');im.src='assets/scr-13-shellrun.png';im.style.clipPath=c[0]});el(nat,'div','isl');
+    const K=h.cams.map(c=>Object.assign({},c,{t:ST(c.s,c.u)}));
+    const its=h.items.map(it=>{const o={it,t0:ST(it.s,it.u[0]),t1:ST(it.s,it.u[1])};
+      if(it.ask){o.e=bubble(k,{who:it.ask,text:it.text});o.e.classList.add('ask')}
+      else{const [cx,cy,cw,ch]=it.crop,q=it.w/cw;o.e=el(k,'div','card');o.h=ch*q;o.e.style.cssText+=`width:${it.w}px;height:${o.h}px;border-radius:${it.r}px`;
+        const im=el(o.e,'img');im.src=`assets/scr-${it.card}.png`;im.style.cssText=`left:${-cx*q}px;top:${-cy*q}px;width:${1320*q}px;height:${2868*q}px`}return o});
+    const T0=h.at,T1=h.at+1.15,T2=h.at+2.25;                       // the phone appears, holds, then we fall into its screen
+    return lt=>{const t=h.at+lt,selK=seg(t,ST(...h.sel[0]),ST(...h.sel[0])+.5,E.io)*(1-seg(t,ST(...h.sel[1])-.4,ST(...h.sel[1]),E.io)),inPhone=1-seg(t,T1,T1+.5,E.io);
+      M.render(camAt(K,t),{sel:'Soliko 1',selK:selK,shiftY:.13*(1-inPhone),trace:seg(t,ST(...h.trace[0]),ST(...h.trace[1]),E.lin),labels:1});
+      const a=seg(t,T0,T0+.5,E.back),b=seg(t,T1,T2,E.io),kk=(.5+.30*a)+1.2*b,w=720*kk,hh=1564*kk,x=540-w/2,y=lerp(1040,960,b)-hh/2+(1-a)*900;
+      win.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;box-shadow:0 0 0 ${16*kk}px #0b0d12,0 0 0 ${18*kk+1}px rgba(255,255,255,.2),0 0 0 4000px #0B1530;display:${b<1?'block':'none'}`;
+      ui.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;opacity:${1-seg(t,T1+.05,T1+.55)};display:${b<.6?'block':'none'}`;nat.style.transform=`scale(${w/1320})`;
+      its.forEach(o=>{const i=seg(t,o.t0,o.t0+.42,E.back),u=seg(t,o.t1-.28,o.t1,E.in),on=t>=o.t0&&t<o.t1;o.e.style.display=on?(o.it.ask?'flex':'block'):'none';if(!on)return;
+        if(o.it.ask){o.e.style.transform=`scale(${(.5+.5*i)*(1-.25*u)}) translateY(${(1-i)*-60}px)`;o.e.style.opacity=clamp(i*3)*(1-u)}
+        else{const top=Math.max(430,1262-o.h);o.e.style.transform=`translate3d(${540-o.it.w/2}px,${top+(1-i)*1100+u*1300+Math.sin(t*1.2)*5}px,0) rotateZ(${(1-i)*-4+u*5}deg) scale(${.96+.04*i})`}})}},
   clip(L,h){const b=el(L,'div','bg'),i=el(b,'img','pl'),n=PL[h.clip],t=h.ttl?el(L,'div','ttl',h.ttl):null,o=h.o||[50,50];i.style.transformOrigin=`${o[0]}% ${o[1]}%`;
     return lt=>{const k=clamp(Math.round((h.from+lt*(h.rate||1))*30)+1,1,n);i.src=`assets/plates/${h.clip}/${String(k).padStart(5,'0')}.jpg`;
       i.style.transform=`scale(${lerp(h.z[0],h.z[1],clamp(lt/h.dur))})`;
@@ -146,7 +247,7 @@ const bug=document.getElementById('bug');
 window.seek=t=>{t=Math.min(t,window.DUR-1e-4);
   SH.forEach((h,i)=>{const lt=t-h.at,on=lt>=0&&(lt<h.dur||i===SH.length-1);h.L.style.display=on?'block':'none';if(!on)return;h.upd(lt);
     h.L.style.transform=i?`scale(${1.07-.07*seg(lt,0,.24,E.expo)})`:'none'});       // a small punch-in on every cut
-  sn.style.opacity=SH.some(h=>h.nosnow&&t>=h.at&&t<h.at+h.dur)?0:1;bug.style.opacity=seg(t,SH[2].at,SH[2].at+.3)*(1-seg(t,SH[SH.length-1].at-.01,SH[SH.length-1].at));captions(t);snow(t)};
+  sn.style.opacity=SH.some(h=>h.nosnow&&t>=h.at&&t<h.at+h.dur)?0:1;bug.style.display=V==='q'?'none':'flex';bug.style.opacity=seg(t,SH[2].at,SH[2].at+.3)*(1-seg(t,SH[SH.length-1].at-.01,SH[SH.length-1].at));captions(t);snow(t)};
 window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))])
   .then(()=>Promise.all([document.fonts.load('900 100px R','גודי'),document.fonts.load('400 100px K','גודי')])).then(()=>seek(0));
 </script>
