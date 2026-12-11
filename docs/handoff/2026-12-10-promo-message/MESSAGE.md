@@ -39,3 +39,24 @@ Link per group: `https://gudauri-ski-trip.vercel.app/app?s=<group>`, the name in
 
 לא רשמי, אין קשר לאתר הסקי.
 ```
+
+## WhatsApp version (11.12.2026): Pini's wording after his edits, with WhatsApp formatting and emoji; first group link `gulshim-gudauri` (group `גולשים בגודאורי`)
+
+```
+היי חברים, בניתי *אפליקציית סקי ייעודית לגודאורי* ⛷️, יש בה:
+
+🗺️ *מפה מלאה של אתר הסקי בתלת־ממד*, עם פרטי המסלולים והרכבלים, כולל אורך, שיפוע ורמת קושי לכל מסלול
+🚠 *מצב פעילות הרכבלים*
+🌤️ *מזג אוויר* בכל אחת מהתחנות בהר
+🎬 *הקלטת יום גלישה*, עם סיכום של היום וסרטון לשיתוף
+👥 *יצירת קבוצה* עם החברים וקביעת נקודות מפגש בתחנות הרכבל
+🎮 ואפילו *משחקים*
+
+הכול *חינם*, בעברית, וזמין באנדרואיד ובאייפון 📱. אשמח לשמוע מה עובד ומה לא.
+
+https://gudauri-ski-trip.vercel.app/app?s=gulshim-gudauri
+
+_לא רשמי, אין קשר לאתר הסקי._
+```
+
+WhatsApp: `*bold*`, `_italic_`, no spaces inside the marks. With a video attached the text is its caption and WhatsApp shows no link preview card, the link is still clickable; send the link as its own message if a preview card is wanted.
