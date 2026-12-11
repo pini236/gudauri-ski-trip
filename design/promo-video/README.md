@@ -80,10 +80,15 @@ One clock runs through it. Script, the measured hit times and the mixes: `script
   (`solve`): the camera stands on the low side of the line, the whole line must lie inside the safe part of the screen, and a view
   is kept only if no fold of the ground hides the line (rays against the elevation model). Inside a shot the camera barely moves;
   between shots it is thrown (0.13 s each side of the hit). A small push and shake on every hit.
-- **Who is on the line (Pini, 11.12: not a dot; then: not the yellow disc with an icon):** a drawn skier seen from the front
-  (yellow jacket, navy helmet, goggles), leaning from side to side once a beat, with powder thrown to the outer side of each turn
-  (`drawSpray`, soft puffs born where the skier was a moment ago); on a lift the same skier sits on a chair that hangs from the
-  cable. At the fall the skier spins and a burst of snow goes up.
+- **Who is on the line (Pini, 11.12: not a dot; not a yellow disc with an icon; then: a flat drawn figure was out of proportion
+  with the run and the mountain, it must adapt to the mountain, the topography and what it is doing):** a small 3D skier built in
+  `m3d.js` (`create({figure:true})`, state passed as `render(c,{figure})`). Its size is in metres, seen in true perspective and held
+  between 78 and 145 px; it stands on the slope under it (terrain normal), faces the way the line goes, crouches lower and carves
+  deeper the steeper the line is (one turn a beat, weaving to both sides of the line, plus a lean into real bends of the run), is lit
+  by the hour's sun and sky and goes dark in the shade, and throws a soft shadow away from the sun. On a lift the same skier sits on
+  a chair that hangs from the cable; at the fall it tumbles in the air over its shadow. It is drawn in a second pass with its own
+  depth (skis never sink; the chair can hang under a cable 14 m up), so a ridge in front does not hide it. Powder (`drawSpray`,
+  2D puffs) is thrown to the outer side of each turn, more on steep snow.
 - **Sound rights:** both sounds are commercial recordings. Planned exports: one with the sound (WhatsApp, Telegram, if Pini decides
   so) and a silent one to which the sound is added inside TikTok or Instagram.
 - Render: `./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (four ranges at once, joined by one final encode; Pini asked for the

@@ -201,6 +201,75 @@ function create(o) {
       P = P.concat(part.p); N = N.concat(part.n); if (i === 0) first = track(part.p).len; if (sp.run && !runPts) runPts = track(part.p); });
     trace = ribbon(P, N, lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len;
     trPts.parts = parts.map(q => ({ kind: q.kind, name: q.name, a: trPts.cum[q.i0] / trPts.len, s: trPts.cum[q.j0] / trPts.len, b: trPts.cum[q.j1] / trPts.len })); }
+
+  // ---- the skier: a small 3D figure that lives on the mountain (o.figure) ----
+  // It is drawn in a second pass with its own depth, so skis never sink into the snow and the chair can hang under a cable that is
+  // only a few metres up. Its size is in metres (seen in true perspective, held inside a readable range on screen), it stands on the
+  // slope it is on, is lit by the same sun and sky as the snow, and throws a soft shadow away from the sun.
+  let figApi = null;
+  if (o.figure) {
+    const fs = new T.Scene(), root = new T.Group(), body = new T.Group(), chair = new T.Group(); fs.add(root); root.add(body); root.add(chair); root.visible = false;
+    const FU = { sh: { value: 1 } }, Y = new T.Vector3(0, 1, 0);
+    const mat = hex => new T.ShaderMaterial({ uniforms: { col: { value: new T.Color(hex) }, sh: FU.sh, sun: U.sun, sunCol: U.sunCol, skyCol: U.skyCol, fogCol: U.fogCol, fogD: U.fogD, expo: U.expo, eye: U.eye },
+      vertexShader: `varying vec3 vN,vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`,
+      fragmentShader: `precision highp float;uniform vec3 col,sun,sunCol,skyCol,fogCol,eye;uniform float fogD,expo,sh;varying vec3 vN,vW;${FOG}
+        void main(){vec3 n=normalize(vN);float dd=clamp(dot(n,sun),0.,1.);
+          vec3 lit=sunCol*(dd*.92+.08)*sh+skyCol*(.6+.4*n.y)+(sunCol*sh*.24+skyCol*.3)*(.5-.5*n.y);           // sun, sky, and the light the snow throws back up
+          vec3 v=normalize(eye-vW);float rim=pow(1.-max(dot(n,v),0.),2.5);
+          gl_FragColor=vec4(tone(haze(col*col*lit*.62+skyCol*rim*.1,vW)),1.);}` });
+    const MJ = mat('#FFD23A'), MP = mat('#1B2A5C'), MD = mat('#0B1530'), MS = mat('#F0C09A'), MG = mat('#FF6A3D'), MC = mat('#39415A');
+    const CYL = new T.CylinderGeometry(1, 1, 1, 12), SPH = new T.SphereGeometry(1, 14, 10), BOX = new T.BoxGeometry(1, 1, 1);
+    const bones = [], balls = [];
+    const bone = (a, b, r, m, par) => { const me = new T.Mesh(CYL, m); (par || body).add(me); bones.push({ me, a, b, r }); };
+    const ball = (j, r, m, par) => { const me = new T.Mesh(SPH, m); me.scale.setScalar(r); (par || body).add(me); balls.push({ me, j }); };
+    for (const sd of ['L', 'R']) { bone('an' + sd, 'kn' + sd, .058, MP); bone('kn' + sd, 'hp' + sd, .074, MP); bone('sh' + sd, 'el' + sd, .054, MJ); bone('el' + sd, 'ha' + sd, .047, MJ); bone('ha' + sd, 'tp' + sd, .014, MD);
+      ball('kn' + sd, .06, MP); ball('hp' + sd, .08, MP); ball('sh' + sd, .088, MJ); ball('el' + sd, .052, MJ); ball('ha' + sd, .06, MD); }
+    bone('hpL', 'hpR', .08, MP); bone('hpC', 'ch', .135, MJ); bone('shL', 'shR', .088, MJ); ball('hpC', .13, MJ); ball('ch', .135, MJ); ball('hd', .118, MD); ball('fc', .074, MS);
+    const gog = new T.Mesh(BOX, MG); gog.scale.set(.18, .062, .06); body.add(gog);
+    const skis = ['L', 'R'].map(sd => { const g = new T.Group(), sk = new T.Mesh(BOX, MD), tip = new T.Mesh(BOX, MJ), boot = new T.Mesh(BOX, MP);
+      sk.scale.set(.09, .022, 1.02); sk.position.set(0, -.045, .1); tip.scale.set(.092, .024, .14); tip.position.set(0, -.03, .66); tip.rotation.x = -.35; boot.scale.set(.105, .1, .2); boot.position.set(0, 0, .02); g.add(sk, tip, boot); body.add(g); return { g, j: 'an' + sd }; });
+    // the chair: seat, back, bar, and a hanger up to the grip on the cable (the grip is the origin of the chair group)
+    { const part = (sx, sy, sz, x, y, z) => { const me = new T.Mesh(BOX, MC); me.scale.set(sx, sy, sz); me.position.set(x, y, z); chair.add(me); return me; };
+      part(.66, .035, .3, 0, -1.02, .02); part(.66, .3, .035, 0, -.86, -.14); part(.035, .035, .4, -.33, -.8, .04); part(.035, .035, .4, .33, -.8, .04); part(.7, .03, .03, 0, -.8, .24);
+      part(.045, .5, .045, 0, -.46, -.14); const arm = part(.045, .3, .045, 0, -.12, -.07); arm.rotation.x = .5; part(.16, .07, .1, 0, 0, 0); }
+    // three poses, in units of the skier's height (x to the side, y up, z the way the skis point)
+    const side = (x, y, z) => ({ L: [x, y, z], R: [-x, y, z] }), P3 = (ank, kn, hp, ch, hd, sh, el, ha, tp) => ({ an: side(...ank), kn: side(...kn), hp: side(...hp), ch, hd, sh: side(...sh), el: side(...el), ha: side(...ha), tp: side(...tp) });
+    const POSE = { up: P3([.11, .06, 0], [.12, .3, .07], [.09, .52, -.02], [0, .82, .06], [0, .95, .09], [.19, .78, .05], [.27, .62, .1], [.26, .5, .26], [.34, .06, -.3]),
+      tuck: P3([.12, .06, 0], [.14, .27, .2], [.1, .4, -.13], [0, .63, .2], [0, .74, .31], [.2, .61, .17], [.3, .49, .3], [.27, .42, .47], [.4, .1, -.22]),
+      sit: P3([.1, -1.3, .3], [.1, -.97, .27], [.09, -.95, 0], [0, -.62, -.03], [0, -.49, -.01], [.19, -.66, -.03], [.25, -.82, .05], [.15, -.9, .2], [.17, -1.3, .34]) };
+    const J = {}, va = new T.Vector3(), vb = new T.Vector3(), vx = new T.Vector3(), vy = new T.Vector3(), vz = new T.Vector3(), m4 = new T.Matrix4();
+    function pose(A, B, k) { const put = (n, a, b) => { (J[n] = J[n] || new T.Vector3()).set(mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)); };
+      for (const n of ['an', 'kn', 'hp', 'sh', 'el', 'ha', 'tp']) for (const sd of ['L', 'R']) put(n + sd, A[n][sd], B[n][sd]); put('ch', A.ch, B.ch); put('hd', A.hd, B.hd);
+      (J.hpC = J.hpC || new T.Vector3()).copy(J.hpL).add(J.hpR).multiplyScalar(.5); (J.fc = J.fc || new T.Vector3()).copy(J.hd).add(va.set(0, -.062, .07));
+      bones.forEach(q => { const a = J[q.a], b = J[q.b]; vb.copy(b).sub(a); const len = vb.length(); q.me.position.copy(a).add(b).multiplyScalar(.5); q.me.quaternion.setFromUnitVectors(Y, vb.normalize()); q.me.scale.set(q.r, len, q.r); });
+      balls.forEach(q => q.me.position.copy(J[q.j])); gog.position.copy(J.hd).add(va.set(0, .012, .098)); skis.forEach(q => q.g.position.copy(J[q.j])); }
+    // the shadow on the snow
+    const shU = { a: { value: 0 } }, shadowM = new T.Mesh(new T.CircleGeometry(1, 28), new T.ShaderMaterial({ uniforms: shU, transparent: true, depthTest: false, depthWrite: false, side: T.DoubleSide,
+      vertexShader: `varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `precision highp float;uniform float a;varying vec2 q;void main(){float r=dot(q,q);gl_FragColor=vec4(.04,.07,.2,a*pow(max(1.-r,0.),1.3));}` }));
+    shadowM.renderOrder = -1; shadowM.matrixAutoUpdate = false; fs.add(shadowM);
+    const shadeAt = (x, z) => { const c = clamp(Math.round((x - X0) / (SX / KM)), 0, MX - 1), r = clamp(Math.round((z - Y0) / (SY / KM)), 0, MY - 1), i = r * MX + c; return mix(U.tS.value.image.data[i], U.tS2.value.image.data[i], U.sMix.value) / 255; };
+    const info = { on: false, px: 0, top: [0, 0], side: [1, 0] };
+    // st: {mode:'ski'|'chair', p:[x,y,z] where it is, f:[x,y,z] the way it goes, crouch 0..1, bank, yaw, off (sideways, in heights), tumble (turns), hop, sway, size (m), night}
+    function set(st) { root.visible = !!st; shadowM.visible = false; info.on = !!st; if (!st) return;
+      const p = st.p, d = Math.hypot(cam.position.x - p[0], cam.position.y - p[1], cam.position.z - p[2]), pxm = Hh / (2 * Math.tan(cam.fov * Math.PI / 360) * d);
+      const px = clamp((st.size || 85) * pxm, st.pxMin || 78, st.pxMax || 145) * (st.k || 1), Hm = px / pxm, ski = st.mode !== 'chair';
+      body.visible = true; chair.visible = !ski; root.position.set(p[0], p[1], p[2]); root.scale.setScalar(Hm);
+      if (ski) { const n = nrm(p[0], p[2]); vy.set(n[0], n[1], n[2]).lerp(Y, .25).normalize(); vz.set(st.f[0], st.f[1], st.f[2]); vz.addScaledVector(vy, -vz.dot(vy)).normalize(); vx.crossVectors(vy, vz);
+        root.quaternion.setFromRotationMatrix(m4.makeBasis(vx, vy, vz)); pose(POSE.up, POSE.tuck, clamp(st.crouch || 0));
+        body.rotation.set(0, 0, 0); body.position.set((st.off || 0), (st.hop || 0), 0); body.rotation.order = 'YZX'; body.rotation.y = st.yaw || 0; body.rotation.z = st.bank || 0;
+        if (st.tumble) { body.position.y += .45; body.rotation.x = st.tumble * 6.2832; }
+        // shadow: an ellipse on the slope, pulled away from the sun, gone in the shade and at night
+        const sun = U.sun.value, sh = shadeAt(p[0], p[2]); FU.sh.value = mix(.25, 1, sh); va.copy(sun).addScaledVector(vy, -sun.dot(vy)); const alt = Math.max(.12, sun.dot(vy)), len = clamp(Math.sqrt(1 - alt * alt) / alt * .55, .1, 1.5);
+        if (va.lengthSq() > 1e-6) { va.normalize().negate(); vb.crossVectors(vy, va); m4.makeBasis(vb.multiplyScalar(.3 * Hm), va.clone().multiplyScalar((.3 + len * .5) * Hm), vy);
+          m4.setPosition(p[0] + va.x * len * .45 * Hm + vx.x * (st.off || 0) * Hm, p[1] + 1 + va.y * len * .45 * Hm, p[2] + va.z * len * .45 * Hm + vx.z * (st.off || 0) * Hm); shadowM.matrix.copy(m4); shadowM.visible = true; shU.a.value = .5 * sh * (1 - (st.night || 0)); } }
+      else { vz.set(st.f[0], 0, st.f[2]).normalize(); vx.crossVectors(Y, vz); root.quaternion.setFromRotationMatrix(m4.makeBasis(vx, Y, vz)); pose(POSE.sit, POSE.sit, 0);
+        body.position.set(0, 0, 0); body.rotation.set(0, 0, 0); root.rotateZ(st.sway || 0); root.rotateX(st.swing || 0); FU.sh.value = mix(.25, 1, shadeAt(p[0], p[2])); }
+      root.updateMatrixWorld(true);
+      const pr = (v, loc) => { va.copy(v); if (loc) va.applyMatrix4(body.matrixWorld); va.project(cam); return [(va.x * .5 + .5) * W, (-va.y * .5 + .5) * Hh]; };
+      const o0 = pr(vb.set(0, .5, 0), 1), o1 = pr(vb.set(.5, .5, 0), 1), sl = Math.hypot(o1[0] - o0[0], o1[1] - o0[1]) || 1;
+      info.px = px; info.top = pr(ski ? vb.set(0, 1.08, .1) : vb.set(0, .1, 0), 1); info.mid = o0; info.side = [(o1[0] - o0[0]) / sl, (o1[1] - o0[1]) / sl]; info.foot = pr(vb.set(0, ski ? 0 : -1.3, 0), 1); }
+    figApi = { set, info, scene: fs };
+  }
   // peak names, as page elements over the picture
   const labels = document.createElement('div'); labels.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;overflow:hidden`;
   const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${p.ele.toLocaleString('en-US')} מ'</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
@@ -212,6 +281,7 @@ function create(o) {
     cam.fov = c.fov || 32; cam.aspect = W / Hh; cam.position.set(c.tx + d * Math.sin(c.az) * ce, ty + d * Math.sin(c.el), c.tz + d * Math.cos(c.az) * ce);
     const g = elev(cam.position.x, cam.position.z) + 40; if (cam.position.y < g) cam.position.y = g;
     cam.lookAt(c.tx, ty, c.tz); if (c.roll) cam.rotateZ(c.roll); if (op.shiftY) cam.setViewOffset(W, Hh, 0, op.shiftY * Hh, W, Hh); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    if (figApi) figApi.set(op.figure || null);
     U.uT.value = op.uT || 0; U.cloudK.value = op.cloudK || 0;
     U.eye.value.copy(cam.position); lineU.tanF.value = 2 * Math.tan(cam.fov * Math.PI / 360); lineU.res.value = Hh;
     const rv = op.reveal == null ? 1 : op.reveal, lo = op.lines == null ? 1 : op.lines;
@@ -221,6 +291,7 @@ function create(o) {
     stations.material.uniforms.opacity.value = lo * clamp((rv - .55) / .2) * (op.sel ? .5 : 1); stations.material.uniforms.size.value = 20 * (o.ratio || 2) / 2 * (o.lineK || 1);
     if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; trace.material.uniforms.uPx.value = 7.5 * (op.traceK || 1); trace.material.uniforms.hot.value = op.hot || 0; trace.material.uniforms.tail.value = op.tail || .015; }
     renderer.render(scene, cam);
+    if (figApi && figApi.info.on) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(figApi.scene, cam); renderer.autoClear = true; }
     const la = op.labels == null ? 1 : op.labels;
     LB.forEach(l => { v3.copy(l.v).project(cam); const on = v3.z < 1 && la > 0; l.e.style.display = on ? 'block' : 'none'; if (on) { l.e.style.transform = `translate(${(v3.x * .5 + .5) * W}px,${(-v3.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; l.e.style.opacity = la; } });
   }
@@ -243,7 +314,7 @@ function create(o) {
     if (pts[0][1] < pts[pts.length - 1][1]) pts.reverse(); return track(pts); }
   const food = (D.food || []).map(q => [q[0], elev(q[0], q[1]) + 6, q[1]]);
   const liftTops = D.lifts.filter(l => l.name && l.kind !== 'magic_carpet' && l.kind !== 'drag_lift').map(l => { const q = l.g[l.g.length - 1]; return { name: l.name, top: [q[0], elev(q[0], q[1]) + 16, q[1]] }; });
-  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack, lifts: liftTops, light };
+  return { canvas: cvs, labels, render, elev, cam, runs: D.pistes, project, food, trace: trPts, run: runPts, along, runTrack, lifts: liftTops, light, figure: figApi };
 }
 window.M3D = { create, elev };
 })();

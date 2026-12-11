@@ -223,6 +223,9 @@ song would let the two fast parts differ.
   and lifts, and more of the moving shadows, clouds and snow (see `../README.md`, cut `n`).
 - Not a dot on the line, and then not a yellow disc with an icon either: a drawn skier
   with powder behind, and the same skier on a chair on the lifts.
+- The flat drawn skier was out of proportion with the run and the mountain; it must be
+  adaptive to the mountain, the topography and its state, or else back to the first yellow
+  dot: rebuilt as a small 3D skier on the mountain itself (see `../README.md`, cut `n`).
 - Render in parallel parts so the wait is shorter, as long as quality is not hurt.
 
 **The longer elevator file, measured:** the drop starts at 11.46 s in the file, 125 BPM
