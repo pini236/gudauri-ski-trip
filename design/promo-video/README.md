@@ -92,8 +92,15 @@ One clock runs through it. Script, the measured hit times and the mixes: `script
 - **Graphics in the app's new design language (Pini asked, 11.12, whether the old one was used by mistake: it was).** The first
   builds drew the clock, counters and cards in Karantina (the old site's headline font) with a yellow and navy outline look. Now:
   Heebo, big light numbers, floating glass surfaces with a hairline, full pills, ink `#0E2233`, the purple `#6B3FD4` as the one
-  accent (values from `RedesignTokens.day` and `GudiType` in `app/ios`). The day's line stays gold (`#F6C445`), as the app draws
-  the day. **Cut `y` and the other `reel.html` cuts still have the old caption look** (yellow highlighted words); not changed.
+  accent (values from `RedesignTokens.day` and `GudiType` in `app/ios`). **Cut `y` and the other `reel.html` cuts still have the
+  old caption look** (yellow highlighted words); Pini asked to move cut `y` too, after the cut `n` render.
+- **The day's line is a trail of light (Pini, 11.12: the gold line was not good enough, in colour and in execution).**
+  `m3d.js`, `create({trail:true})`, `trailMat`: one wide ribbon whose cross-section is drawn in the shader (a soft glow, a
+  saturated body with a darker edge, a white core); the colour runs from violet in the morning to pink in the evening along the
+  day; pulses of light flow toward the head; the head is wider and whiter; the line behind the skier cools (thinner, less glow)
+  and the whole day lights up again at the lunch stop and in the last wide view (`fresh`). The centre line is rounded by two
+  rounds of corner cutting, each new point keeping its share of the original length, so the line still ends under the skier.
+  Lifts light up in light purple at 10:00.
 - **Sound rights:** both sounds are commercial recordings. Planned exports: one with the sound (WhatsApp, Telegram, if Pini decides
   so) and a silent one to which the sound is added inside TikTok or Instagram.
 - Render: `./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (four ranges at once, joined by one final encode; Pini asked for the

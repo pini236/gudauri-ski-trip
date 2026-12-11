@@ -142,11 +142,11 @@ function create(o) {
   const lineU = { res: { value: Hh }, tanF: { value: 1 }, eye: U.eye, fogCol: U.fogCol, fogD: U.fogD, expo: U.expo };
   function nrm(x, y) { const e = 12, gx = (elev(x + e, y) - elev(x - e, y)) / (2 * e), gy = (elev(x, y + e) - elev(x, y - e)) / (2 * e), k = 1 / Math.hypot(gx, 1, gy); return [-gx * k, k, -gy * k]; }
   function dense(g, step) { const out = []; for (let i = 0; i < g.length - 1; i++) { const a = g[i], b = g[i + 1], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let j = 0; j < n; j++) out.push([mix(a[0], b[0], j / n), mix(a[1], b[1], j / n)]); } out.push(g[g.length - 1]); return out; }
-  function ribbon(pts3, nrms, mat) {     // pts3: [[x,y,z]], centre line; two vertices a point
+  function ribbon(pts3, nrms, mat, lens) {     // pts3: [[x,y,z]], centre line; two vertices a point; lens: each point's share of the length, if not its own
     const n = pts3.length, P = new Float32Array(n * 6), Dd = new Float32Array(n * 6), Nn = new Float32Array(n * 6), Sd = new Float32Array(n * 2), L = new Float32Array(n * 2), ix = []; let len = 0; const cum = [0];
     for (let i = 1; i < n; i++) { len += Math.hypot(pts3[i][0] - pts3[i - 1][0], pts3[i][1] - pts3[i - 1][1], pts3[i][2] - pts3[i - 1][2]); cum.push(len); }
     for (let i = 0; i < n; i++) { const a = pts3[Math.max(0, i - 1)], b = pts3[Math.min(n - 1, i + 1)], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], dl = Math.hypot(...d) || 1;
-      for (let s = 0; s < 2; s++) { const j = i * 2 + s; P.set(pts3[i], j * 3); Dd.set([d[0] / dl, d[1] / dl, d[2] / dl], j * 3); Nn.set(nrms ? nrms[i] : [0, 1, 0], j * 3); Sd[j] = s ? 1 : -1; L[j] = cum[i] / (len || 1); }
+      for (let s = 0; s < 2; s++) { const j = i * 2 + s; P.set(pts3[i], j * 3); Dd.set([d[0] / dl, d[1] / dl, d[2] / dl], j * 3); Nn.set(nrms ? nrms[i] : [0, 1, 0], j * 3); Sd[j] = s ? 1 : -1; L[j] = lens ? lens[i] : cum[i] / (len || 1); }
       if (i < n - 1) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('aDir', new T.BufferAttribute(Dd, 3)); g.setAttribute('aNrm', new T.BufferAttribute(Nn, 3)); g.setAttribute('aSide', new T.BufferAttribute(Sd, 1)); g.setAttribute('aLen', new T.BufferAttribute(L, 1)); g.setIndex(ix);
     const m = new T.Mesh(g, mat); m.frustumCulled = false; scene.add(m); return m;
@@ -160,6 +160,36 @@ function create(o) {
       fragmentShader: `precision highp float;uniform vec3 color,fogCol,eye;uniform float reveal,opacity,fogD,expo,lit;varying float vL,vH;varying vec3 vW;${FOG}
         void main(){if(vL>reveal)discard;vec3 c=color*color*lit;float d=distance(vW,eye);float f=1.-exp(-d*fogD*.5);c=mix(c,fogCol,clamp(f,0.,1.));c=mix(c,vec3(1.,.96,.72),vH*.8);gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),opacity);}` });
   }
+  // The day's line as a trail of light (o.trail): one wide ribbon whose cross-section is drawn in the shader: a soft coloured glow, a
+  // saturated body with a darker edge, a white-hot core. The colour runs from the morning's violet to the evening's pink along the
+  // day, pulses of light flow toward the head, the head is wider and whiter, and the line behind cools (thinner, less glow) so that
+  // earlier laps do not shout over the lap being skied; `fresh` lights the whole day again for the last wide view.
+  function trailMat(order) {
+    return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6 - order, polygonOffsetUnits: -6 - order,
+      uniforms: Object.assign({ uW: { value: 9 }, uPx: { value: 6.5 }, uLift: { value: 6 }, reveal: { value: 1 }, opacity: { value: 1 }, hot: { value: 0 }, tail: { value: .015 }, len: { value: 1 }, time: { value: 0 }, fresh: { value: 0 },
+        c0: { value: new T.Color('#5A32D8') }, c1: { value: new T.Color('#9B3DE8') }, c2: { value: new T.Color('#E83E9C') } }, lineU),
+      vertexShader: `attribute vec3 aDir,aNrm;attribute float aSide,aLen;uniform float uW,uPx,uLift,res,tanF,reveal,hot,tail,len,fresh;varying float vL,vS,vHead,vCool;varying vec3 vW;
+        void main(){vec3 side=normalize(cross(aNrm,aDir));vec4 mv=viewMatrix*vec4(position,1.);float d=-mv.z;float w=max(uW,uPx*d*tanF/res);
+          float age=(reveal-aLen)*len;vHead=hot*(1.-smoothstep(0.,tail*len,age))*step(aLen,reveal+.0005);vCool=smoothstep(350.,2600.,age)*(1.-fresh);
+          w*=3.4*(1.+.4*vHead)*mix(1.,.64,vCool);
+          vec3 p=position+side*aSide*w+aNrm*(uLift+w*.1);vL=aLen;vS=aSide;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+      fragmentShader: `precision highp float;uniform vec3 c0,c1,c2,fogCol,eye;uniform float reveal,opacity,fogD,len,time;varying float vL,vS,vHead,vCool;varying vec3 vW;
+        void main(){if(vL>reveal)discard;float s=abs(vS);
+          vec3 col=mix(mix(c0,c1,smoothstep(0.,.55,vL)),c2,smoothstep(.5,1.,vL));
+          float ph=fract(vL*len/300.-time*1.35),pulse=smoothstep(0.,.1,ph)*(1.-smoothstep(.1,.45,ph));
+          float body=1.-smoothstep(.27,.33,s),core=1.-smoothstep(.05+.05*vHead,.12+.07*vHead,s),glow=exp(-s*s*6.)*(1.-smoothstep(.8,1.,s));
+          vec3 bc=col*mix(.74,1.06,1.-smoothstep(.1,.31,s));bc=mix(bc,vec3(1.,.9,1.),.3*pulse+.25*vHead);
+          vec3 c=mix(bc,mix(vec3(1.,.9,.98),vec3(1.),.4+.6*vHead),core*(.7+.3*pulse));
+          vec3 gc=mix(col,vec3(1.),.12);
+          float ga=glow*mix(.55,.2,vCool)*(1.+.7*vHead+.5*pulse);
+          float a=max(body*mix(1.,.86,vCool),ga);c=mix(gc,c,body);
+          float f=1.-exp(-distance(vW,eye)*fogD*.5);c=mix(c,fogCol,clamp(f,0.,1.)*.55);
+          gl_FragColor=vec4(c,clamp(a,0.,1.)*opacity);}` });
+  }
+  // a rounder centre line for the trail (two rounds of corner cutting); every new point keeps its share of the original length
+  function rounded(P, N, L, rounds) { for (let r = 0; r < rounds; r++) { const p2 = [P[0]], n2 = [N[0]], l2 = [L[0]];
+      for (let i = 0; i < P.length - 1; i++) for (const k of [.25, .75]) { p2.push([mix(P[i][0], P[i + 1][0], k), mix(P[i][1], P[i + 1][1], k), mix(P[i][2], P[i + 1][2], k)]); n2.push(k < .5 ? N[i] : N[i + 1]); l2.push(mix(L[i], L[i + 1], k)); }
+      p2.push(P[P.length - 1]); n2.push(N[N.length - 1]); l2.push(L[L.length - 1]); P = p2; N = n2; L = l2; } return { P, N, L }; }
   const runs = [];
   D.pistes.forEach(p => p.segs.forEach(s => {
     const g = dense(s.area ? s.g.concat([s.g[0]]) : s.g, 12), pts = g.map(q => [q[0], elev(q[0], q[1]), q[1]]), ns = g.map(q => nrm(q[0], q[1]));
@@ -199,7 +229,10 @@ function create(o) {
       if (P.length) { const a = P[P.length - 1], b = part.p[0]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { const l = link(a, b); P = P.concat(l.p); N = N.concat(l.n); } }
       parts.push({ kind: sp.lift ? 'lift' : 'run', name: sp.lift || sp.run, i0: i ? i0 : 0, j0: P.length, j1: P.length + part.p.length - 1 });
       P = P.concat(part.p); N = N.concat(part.n); if (i === 0) first = track(part.p).len; if (sp.run && !runPts) runPts = track(part.p); });
-    trace = ribbon(P, N, lineMat(o.traceCol || '#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len;
+    trPts = track(P); trPts.split = first / trPts.len;
+    if (o.trail) { const sm = rounded(P, N, trPts.cum.map(c => c / trPts.len), 2); trace = ribbon(sm.P, sm.N, trailMat(5), sm.L); trace.material.uniforms.len.value = trPts.len; }
+    else trace = ribbon(P, N, lineMat(o.traceCol || '#FFD23A', 10, 7.5, 5, 6));
+    trace.renderOrder = 8;
     trPts.parts = parts.map(q => ({ kind: q.kind, name: q.name, a: trPts.cum[q.i0] / trPts.len, s: trPts.cum[q.j0] / trPts.len, b: trPts.cum[q.j1] / trPts.len })); }
 
   // ---- the skier: a small 3D figure that lives on the mountain (o.figure) ----
@@ -274,7 +307,7 @@ function create(o) {
   const labels = document.createElement('div'); labels.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;overflow:hidden`;
   const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${p.ele.toLocaleString('en-US')} מ'</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
 
-  const v3 = new T.Vector3(), LIFT0 = new T.Color('#1c212b'), LIFT1 = new T.Color('#FFE45A');
+  const v3 = new T.Vector3(), LIFT0 = new T.Color('#1c212b'), LIFT1 = new T.Color(o.liftGlow || '#FFE45A');
   function render(c, op) {
     op = op || {};
     const ty = elev(c.tx, c.tz) + (c.ty || 0), ce = Math.cos(c.el), d = c.dist;
@@ -289,7 +322,8 @@ function create(o) {
       [r.cas, r.core].forEach((m, i) => { m.material.uniforms.lit.value = op.lit == null ? 1 : op.lit; m.material.uniforms.reveal.value = u; m.material.uniforms.opacity.value = lo * dim; m.material.uniforms.uPx.value = (i ? 4.6 : 7.4) * (r.p.kind === 'ski-way' ? .6 : 1) * (sel ? mix(1, 1.9, op.selK == null ? 1 : op.selK) : 1) * (o.lineK || 1) * (op.lineK || 1); m.visible = u > 0 && lo > 0; }); });
     const lv = clamp((rv - .1) / .5); const lg = op.liftGlow || 0; lifts.forEach(m => { m.material.uniforms.reveal.value = lv; m.material.uniforms.opacity.value = lo * (op.sel ? .5 : 1) * (op.liftA == null ? 1 : op.liftA); m.material.uniforms.lit.value = m.renderOrder === 4 ? (op.lit == null ? 1 : op.lit) : 1; if (m.renderOrder === 5) m.material.uniforms.color.value.copy(LIFT0).lerp(LIFT1, lg); m.material.uniforms.uPx.value = (m.renderOrder === 4 ? 3.6 : 1.9) * (1 + lg * (m.renderOrder === 4 ? .9 : 1.6)) * (o.lineK || 1) * (op.lineK || 1); m.visible = lv > 0 && lo > 0; });
     stations.material.uniforms.opacity.value = lo * clamp((rv - .55) / .2) * (op.sel ? .5 : 1); stations.material.uniforms.size.value = 20 * (o.ratio || 2) / 2 * (o.lineK || 1);
-    if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; trace.material.uniforms.uPx.value = 7.5 * (op.traceK || 1); trace.material.uniforms.hot.value = op.hot || 0; trace.material.uniforms.tail.value = op.tail || .015; }
+    if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; trace.material.uniforms.uPx.value = (o.trail ? 6.5 : 7.5) * (op.traceK || 1); trace.material.uniforms.hot.value = op.hot || 0; trace.material.uniforms.tail.value = op.tail || .015;
+      if (o.trail) { trace.material.uniforms.time.value = op.time || 0; trace.material.uniforms.fresh.value = op.fresh || 0; } }
     renderer.render(scene, cam);
     if (figApi && figApi.info.on) { renderer.autoClear = false; renderer.clearDepth(); renderer.render(figApi.scene, cam); renderer.autoClear = true; }
     const la = op.labels == null ? 1 : op.labels;

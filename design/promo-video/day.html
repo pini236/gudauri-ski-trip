@@ -10,7 +10,7 @@
 <style>
 @font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
 /* The app's new design language (RedesignTokens.day, GudiType): Heebo, big light numbers, floating glass surfaces with a hairline,
-   full pills, ink #0E2233, the alpenglow purple as the one accent. The day's line stays gold, as the app draws the day. */
+   full pills, ink #0E2233, the alpenglow purple as the one accent. The day's line is a trail of light, violet to pink (m3d.js, trail). */
 :root{--ink:#0E2233;--ink2:#40556A;--line:rgba(14,34,51,.14);--surf:rgba(247,250,253,.9);--acc:#6B3FD4;--red:#E5352B}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
@@ -82,7 +82,7 @@ window.DUR=DUR;window.FPS=30;
 // ---- the day: real lifts and runs, joined (m3d.js crosses the short gaps on the snow) ----
 const DAY=[{lift:'Soliko'},{lift:'Kudebi'},{run:'Kudebi 1',segs:[3,1,2]},{lift:'Kudebi'},{run:'Kudebi 3',segs:[0]},{run:'Kudebi 2',segs:[0]},{lift:'Kudebi'},
   {run:'Kudebi 1',segs:[3]},{run:'Sadzele 3',segs:[0]},{lift:'Sadzele'},{run:'Sadzele 3',segs:[2,1,0]},{lift:'Sadzele'},{run:'Sadzele 1',segs:[0]},{run:'Snow Park',segs:[0]},{run:'Goodaura 1',segs:[0]}];
-const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true,traceCol:'#F6C445'}),TR=M.trace,PT=TR.parts;
+const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true,trail:true,liftGlow:'#A77BFF'}),TR=M.trace,PT=TR.parts;
 const RC={blue:'#1E6FE8',red:'#E5352B',black:'#14181F',green:'#198549'},runCol=n=>RC[(M.runs.find(r=>r.key===n)||{}).color]||'#888';
 // what the head is doing over the video: each step draws parts p[0]..p[1] between two hits
 const STEPS=[
@@ -213,8 +213,8 @@ window.seek=t=>{t=clamp(t,0,DUR-1e-4);
     if(run){const wv=weave(t),f0=tanAt(Math.max(0,u-70/TR.len),30),f1=tanAt(Math.min(1,u+70/TR.len),30),bend=clamp(wrapA(hdg(f1)-hdg(f0))*.7,-.32,.32),fk=t>=tfl&&t<tfl+.6?seg(t,tfl,tfl+.6):0;
       FIG={mode:'ski',p:[hp[0],M.elev(hp[0],hp[2])+.6,hp[2]],f,crouch:fk?1:.15+.55*wv.st+.22*Math.abs(wv.sn),bank:wv.sn*.5*wv.amp-bend,yaw:wv.cs*.36*wv.amp,off:wv.off,tumble:fk?E.out(fk)*2:0,hop:fk?Math.sin(Math.PI*fk)*.5:0,k:1+.06*hit,night:nightK}}
     else FIG={mode:'chair',p:hp,f,sway:Math.sin(t*2.3)*.06,swing:Math.sin(t*1.7+1)*.04-.05,k:1+.06*hit}}
-  M.render(c,{reveal:1,shiftY:c.sh,lit:lerp(1,.42,nightK),uT:hr*3200,cloudK:lerp(.6,.2,nightK),sel:selK>0?cur.name:null,selK,hot:t>=HIT&&t<SUM&&cur&&cur.kind==='run'?.45:0,tail:260/TR.len,labels:t<SHOUT?seg(t,1.2,2.4):t>=SUM?(1-nightK*.7)*seg(t,SUM,SUM+.4):0,
-    liftA:t<HIT?.5:1,liftGlow:t<HIT?0:Math.max(1-E.out(seg(t,HIT,HIT+1.5)),0)*1,trace:t<HIT?0:Math.max(u,.0005),traceK:1+.5*hit+(wide?.25:0)+nightK*.4,lineK:1+(t>=HIT?.35*Math.max(0,1-seg(t,HIT,HIT+1.2)):0),figure:FIG});
+  M.render(c,{reveal:1,shiftY:c.sh,lit:lerp(1,.42,nightK),uT:hr*3200,cloudK:lerp(.6,.2,nightK),sel:selK>0?cur.name:null,selK,hot:t>=HIT&&t<SUM?1:0,tail:320/TR.len,time:t,fresh:wide+(t>=STOP&&t<DROP?E.sm(seg(t,STOP,STOP+.8))*(1-seg(t,DROP-.3,DROP)):0),labels:t<SHOUT?seg(t,1.2,2.4):t>=SUM?(1-nightK*.7)*seg(t,SUM,SUM+.4):0,
+    liftA:t<HIT?.5:1,liftGlow:t<HIT?0:Math.max(1-E.out(seg(t,HIT,HIT+1.5)),0)*1,trace:t<HIT?0:Math.max(u,.0005),traceK:1+.22*hit+(wide?.15:0)+nightK*.3,lineK:1+(t>=HIT?.35*Math.max(0,1-seg(t,HIT,HIT+1.2)):0),figure:FIG});
   world.style.transform=`translate(${sx}px,${sy}px) scale(${1+.012*shk})`;
   {const fl=(x,d,k)=>t>=x?k*(1-E.out(seg(t,x,x+d))):0;flash.style.opacity=Math.max(fl(HIT,.45,.75),fl(DROP,.4,.4),fl(SUM,.35,.45),fl(FIN,.5,.5))}
   // the head of the line and what it is on
