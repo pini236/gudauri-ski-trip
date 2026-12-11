@@ -92,8 +92,9 @@ One clock runs through it. Script, the measured hit times and the mixes: `script
 - **Graphics in the app's new design language (Pini asked, 11.12, whether the old one was used by mistake: it was).** The first
   builds drew the clock, counters and cards in Karantina (the old site's headline font) with a yellow and navy outline look. Now:
   Heebo, big light numbers, floating glass surfaces with a hairline, full pills, ink `#0E2233`, the purple `#6B3FD4` as the one
-  accent (values from `RedesignTokens.day` and `GudiType` in `app/ios`). **Cut `y` and the other `reel.html` cuts still have the
-  old caption look** (yellow highlighted words); Pini asked to move cut `y` too, after the cut `n` render.
+  accent (values from `RedesignTokens.day` and `GudiType` in `app/ios`). **Cut `y` was moved too (Pini asked):** overrides under `#stage.nl` in `reel.html`
+  (white Heebo captions with the key words on a purple pill, light cards with light numbers, glass pills, the light trail instead of
+  the yellow line); rendered 11.12 (54.3 s, 11.3 MB). The other `reel.html` cuts (`r`, `x`, `q`) keep the old caption look.
 - **The day's line is a trail of light (Pini, 11.12: the gold line was not good enough, in colour and in execution).**
   `m3d.js`, `create({trail:true})`, `trailMat`: one wide ribbon whose cross-section is drawn in the shader (a soft glow, a
   saturated body with a darker edge, a white core); the colour runs from violet in the morning to pink in the evening along the
