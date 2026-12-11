@@ -213,6 +213,35 @@ the drop echoes in tempo, 428 ms steps, darkened, under the elevator fading in).
 The drop in this file is 7.4 s, so run 1 reuses its first two bars; a longer cut of the
 song would let the two fast parts differ.
 
+**Pini chose mix 4a** (11.12.2026) and gave the lift hours: Gudauri lifts run 10:00 to
+17:00. The first cut on it (30.3 s) was built; his notes on it, in order:
+
+- "The sound switches off from 0:28 and ends badly": the elevator file he had sent ended
+  before the end card. Two endings were tried (a last hit that rings out; a long fade);
+  he then sent a longer elevator file instead (42.4 s, the same recording from its start).
+- The skiing was not always visible: fixed views per run, sharp moves only between runs
+  and lifts, and more of the moving shadows, clouds and snow (see `../README.md`, cut `n`).
+- Not a dot on the line, and then not a yellow disc with an icon either: a drawn skier
+  with powder behind, and the same skier on a chair on the lifts.
+- Render in parallel parts so the wait is shorter, as long as quality is not hurt.
+
+**The longer elevator file, measured:** the drop starts at 11.46 s in the file, 125 BPM
+(beat 0.48 s, bar 1.92 s) and runs sixteen bars to 42.2 s, where the file is cut to
+silence just before the next downbeat. Phrases are four bars: bars 0 to 3 are lighter,
+the cymbals come in at bar 4, bars 8 and 12 open with an accent. Natural places to stop
+are therefore after bar 8 (file 26.82) or bar 12 (34.50), or the file's own end.
+
+**Mix 5 (`out/run/mix-5-long-elevator.mp3`, 36.6 s, the builder's pick):** as 4a up to
+the elevator drop (18.86 s in the mix), then eight bars of the drop, and the downbeat of
+the ninth bar as a last hit at 34.22 s that echoes in tempo and fades to 36.6 s.
+Timeline: 18.86 to 28.46 the afternoon (a second Sadzele loop with the black Sadzele 1
+was added, so the day is 6 descents, 13.3 km, 2,416 m), 28.46 the summary card, 32.30
+the end card, 34.22 the last hit.
+
+**The second half of the drop (bars 8 to 16, 15 s) is kept for an evening cut** (Pini's
+idea, 11.12: going out to a bar, a Yaniv game in the app; "it can also be another
+video"): not built, waits for his word.
+
 Optional: one or two shots of the four characters (Guy with the khachapuri, Amit in the snow).
 
 Open: (a) music rights: a commercial song; inside TikTok or Instagram the sound is added

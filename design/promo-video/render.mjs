@@ -15,7 +15,7 @@ const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null
 const games = rest.includes('games'), check = rest.includes('--check');
 const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, audio = opt('--audio');
 const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : v === 'n' ? 'day.html' : 'qxy'.includes(v) ? 'reel.html' : 'ad.html';
-const range = opt('--range') ? opt('--range').split(',').map(Number) : null;   // --range a,b: only these seconds, to <name>-part.mp4 (near lossless, no sound), for patching a finished render
+const range = opt('--range') ? opt('--range').split(',').map(Number) : null;   // --range a,b: only these seconds, to <name>-part.mp4 (near lossless, no sound), for patching a finished render; --part k names it <name>-part<k>.mp4 (render-par.sh runs several ranges at once)
 const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
 const name = `gudi-promo-${v}${games ? '-games' : ''}`;
 mkdirSync(OUT, { recursive: true });
@@ -44,7 +44,7 @@ if (check) {       // each screen, settled, flat at its real size: compare.py th
 } else {
   await frame(0);
   if (!range) await page.screenshot({ path: join(OUT, `${name}-poster.png`) });
-  const i0 = range ? Math.round(range[0] * FPS) * blur : 0, n = (range ? Math.round(range[1] * FPS) : Math.round(DUR * FPS)) * blur, outName = range ? `${name}-part` : name, cap = Math.min(6000, Math.floor(12e6 * 8 / DUR / 1000 * 0.93) - 140); // kbit/s for a 12 MB file
+  const i0 = range ? Math.round(range[0] * FPS) * blur : 0, n = (range ? Math.round(range[1] * FPS) : Math.round(DUR * FPS)) * blur, outName = range ? `${name}-part${opt('--part') || ''}` : name, cap = Math.min(6000, Math.floor(12e6 * 8 / DUR / 1000 * 0.93) - 140); // kbit/s for a 12 MB file
   const snd = audio ? ['-i', audio] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * blur), '-c:v', 'mjpeg', '-i', '-', ...snd,
     ...(blur > 1 ? ['-vf', `tmix=frames=${blur},fps=${FPS}:start_time=${((blur - 1) / (FPS * blur)).toFixed(5)}`] : []),
