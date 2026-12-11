@@ -62,6 +62,16 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
 #brand .row{position:absolute;left:0;top:1290px;width:1080px;display:flex;justify-content:center;gap:26px}
 #brand .row s{text-decoration:none;font:700 58px/1 H;padding:24px 46px 30px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 0 0 2.5px var(--line),0 18px 40px rgba(6,11,22,.4)}
 #brand svg{position:absolute;left:455px;top:1630px;width:170px;height:170px}
+/* the TikTok layout (?tt=1): TikTok covers the bottom (name, caption, sound) and the right edge (buttons), so the counters sit higher and
+   narrower, the top row drops a little under its tabs, and the end card names the store search instead of pointing down at a link */
+#stage.tt #clock{top:150px}#stage.tt #sub{top:456px}#stage.tt #big{top:468px}
+#stage.tt #cnt{left:40px;top:1316px;width:860px;gap:16px}
+#stage.tt #cnt div{border-radius:44px;padding:8px 8px 20px}#stage.tt #cnt b{font-size:88px}#stage.tt #cnt i{font-size:32px}
+#stage.tt #sum{top:470px}
+#stage.tt #brand img{top:250px}#stage.tt #brand h1{top:560px}#stage.tt #brand p{top:965px}#stage.tt #brand .row{top:1165px}#stage.tt #brand svg{display:none}
+#brand .cta{position:absolute;left:0;top:1312px;width:1080px;display:none}#stage.tt #brand .cta{display:block}
+#brand .cta s{display:inline-block;text-decoration:none;font:700 60px/1 H;color:#fff;background:var(--acc);padding:28px 56px 36px;border-radius:999px;box-shadow:0 22px 54px rgba(107,63,212,.55)}
+#brand .cta bdi{font-weight:900}
 </style>
 <div id="stage"><div id="world"></div><div id="vig"></div><div id="flash"></div><div id="ui"></div></div>
 <script src="../../site/js/vendor/three-r128.min.js"></script>
@@ -69,7 +79,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
 <script src="m3d.js"></script>
 <script>
 'use strict';
-const Q=new URLSearchParams(location.search);
+const Q=new URLSearchParams(location.search),TT=Q.get('tt')==='1';if(TT)document.getElementById('stage').classList.add('tt');
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,seg=(t,a,b)=>clamp((t-a)/(b-a));
 const E={io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,out:u=>1-Math.pow(1-u,3),in:u=>u*u*u,sm:u=>u*u*(3-2*u),back:u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}};
 const el=(p,tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;p.appendChild(e);return e};
@@ -120,7 +130,7 @@ const PC=new THREE.PerspectiveCamera(32,1080/1920,30,120000),V3=new THREE.Vector
 function judge(c,P){const ty=M.elev(c.tx,c.tz),ce=Math.cos(c.el);PC.position.set(c.tx+c.dist*Math.sin(c.az)*ce,ty+c.dist*Math.sin(c.el),c.tz+c.dist*Math.cos(c.az)*ce);
   const g=M.elev(PC.position.x,PC.position.z)+40;if(PC.position.y<g)PC.position.y=g;PC.lookAt(c.tx,ty,c.tz);PC.setViewOffset(1080,1920,0,c.sh*1920,1080,1920);PC.updateProjectionMatrix();PC.updateMatrixWorld();
   const C=PC.position;let vis=0,inb=true,y0=1e9,y1=-1e9;
-  for(const p of P){V3.set(p[0],p[1]+6,p[2]).project(PC);const x=(V3.x*.5+.5)*1080,y=(-V3.y*.5+.5)*1920;if(V3.z>=1||x<130||x>950||y<520||y>1470)inb=false;y0=Math.min(y0,y);y1=Math.max(y1,y);
+  for(const p of P){V3.set(p[0],p[1]+6,p[2]).project(PC);const x=(V3.x*.5+.5)*1080,y=(-V3.y*.5+.5)*1920;if(V3.z>=1||x<130||x>(TT?900:950)||y<(TT?560:520)||y>(TT?1270:1470))inb=false;y0=Math.min(y0,y);y1=Math.max(y1,y);
     let ok=1;for(let k=1;k<40;k++){const f=k/40;if(M.elev(lerp(C.x,p[0],f),lerp(C.z,p[2],f))>lerp(C.y,p[1]+6,f)+3){ok=0;break}}vis+=ok}
   return{vis:vis/P.length,inb,h:y1-y0}}
 function solve(s){const P=[];for(let i=0;i<=48;i++)P.push(M.along(TR,lerp(s.a,s.b,i/48)));
@@ -186,7 +196,7 @@ const sub=el(ui,'div');sub.id='sub';const subS=el(sub,'s','glass');
 const big=el(ui,'div');big.id='big';
 const cnt=el(ui,'div');cnt.id='cnt';const CN=[['ירידות'],['ק"מ'],['מ\' ירידה']].map(q=>{const d=el(cnt,'div','glass'),b=el(d,'b');el(d,'i',null,q[0]);return b});
 const sum=el(ui,'div');sum.id='sum';
-const brand=el(ui,'div');brand.id='brand';brand.innerHTML='<img src="assets/icon.png"><h1>Gudi</h1><p>רושמת לך את כל היום על ההר</p><div class="row"><s>בעברית</s><s>בחינם</s></div><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#6B3FD4"/><path d="M85 44v74M52 88l33 33 33-33" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const brand=el(ui,'div');brand.id='brand';brand.innerHTML='<img src="assets/icon.png"><h1>Gudi</h1><p>רושמת לך את כל היום על ההר</p><div class="row"><s>בעברית</s><s>בחינם</s></div><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#6B3FD4"/><path d="M85 44v74M52 88l33 33 33-33" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cta"><s>חפשו <bdi>Gudi</bdi> בחנות האפליקציות</s></div>';
 // the summary: the height of the day against the clock, drawn from the same route
 {const W=872,Hh=300,xs=h=>(h-10)/7*W,ys=y=>Hh-18-(y-2100)/(3260-2100)*(Hh-36);let d='',pts=[];
   for(let t=HIT;t<=SUM+1e-6;t+=.03){const y=M.along(TR,traceAt(t))[1];pts.push([xs(hourAt(t)),ys(y)])}
@@ -250,7 +260,7 @@ window.seek=t=>{t=clamp(t,0,DUR-1e-4);
     clr.setAttribute('width',872*g);S3[0].textContent=Math.round(S.runs*g);S3[1].textContent=(S.km*g).toFixed(1);S3[2].textContent=NUM(S.drop*g)}}
   {const on=t>=END-.05;brand.style.display=on?'block':'none';if(on){const q=(a,b)=>E.back(seg(t,END+a,END+b)),im=brand.children[0],h1=brand.children[1],p=brand.children[2],row=brand.children[3],ar=brand.children[4];
     const fp=t>=FIN?1+.16*(1-E.out(seg(t,FIN,FIN+.6))):1;im.style.transform=`scale(${q(0,.35)*fp})`;h1.style.transform=`scale(${(.4+.6*q(.08,.45))*fp})`;h1.style.opacity=seg(t,END+.08,END+.25);p.style.opacity=seg(t,END+.5,END+.8);p.style.transform=`translateY(${40*(1-E.out(seg(t,END+.5,END+.9)))}px)`;
-    [...row.children].forEach((e,i)=>{e.style.transform=`scale(${q(.9+i*.18,1.2+i*.18)})`});ar.style.opacity=seg(t,END+1.5,END+1.8);ar.style.transform=`translateY(${Math.sin((t-END)*5)*14}px)`}}
+    [...row.children].forEach((e,i)=>{e.style.transform=`scale(${q(.9+i*.18,1.2+i*.18)})`});ar.style.opacity=seg(t,END+1.5,END+1.8);brand.children[5].firstChild.style.transform=`scale(${q(1.3,1.65)*fp})`;ar.style.transform=`translateY(${Math.sin((t-END)*5)*14}px)`}}
   document.getElementById('vig').style.opacity=t>=END-.2?lerp(1,1.6,seg(t,END-.2,END+.6)):1;
 };
 window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>seek(0));
