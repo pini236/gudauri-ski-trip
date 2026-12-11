@@ -106,6 +106,10 @@ One clock runs through it. Script, the measured hit times and the mixes: `script
   so) and a silent one to which the sound is added inside TikTok or Instagram.
 - Render: `./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (four ranges at once, joined by one final encode; Pini asked for the
   shorter wait; the mix is not committed). `node render.mjs n --ratio 1 --frames 9.3,20` gives fast stills.
+- **WhatsApp export (11.12.2026):** WhatsApp recompresses every video sent from the gallery (its HD switch only raises the ceiling to
+  720p), and its own downscale of the 1080x1920 file smeared the thin lines and the text. A 720x1280 export from the same parts
+  (`scale=720:1280:flags=lanczos`, crf 17, maxrate 2600k for cut n and 1950k for cut y, under 14 MB), sent with HD on, worked for Pini
+  (his word, on his phone; which of the two cuts he sent is not recorded). Files `out/gudi-promo-<cut>-whatsapp.mp4`, not committed.
 - **TikTok layout, cut `nt` (`day.html?tt=1`, 11.12.2026):** Pini opened a TikTok account and posted cut n; its counters sat under
   TikTok's name and caption, and the end arrow pointed at a link a new account cannot have (a URL in the bio text is not clickable;
   the clickable "Website" field needs about 1,000 followers on a personal account, per third-party guides, not TikTok's own text).
