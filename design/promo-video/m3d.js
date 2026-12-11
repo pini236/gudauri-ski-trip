@@ -97,13 +97,13 @@ function create(o) {
   const idx = new Uint32Array((MX - 1) * (MY - 1) * 6); let k = 0;
   for (let r = 0; r < MY - 1; r++) for (let c = 0; c < MX - 1; c++) { const a = r * MX + c, b = a + 1, e = a + MX, f = e + 1; idx[k++] = a; idx[k++] = e; idx[k++] = b; idx[k++] = b; idx[k++] = e; idx[k++] = f; }
   const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setIndex(new T.BufferAttribute(idx, 1));
-  const U = { tN: { value: tN }, tS: { value: tS }, tS2: { value: tS }, sMix: { value: 0 }, snowDir: { value: sun.clone() }, tZ: { value: tZ }, sun: { value: sun }, sunCol: { value: new T.Vector3(...sky.sunCol) }, skyCol: { value: new T.Vector3(...sky.sky) },
+  const U = { tN: { value: tN }, tS: { value: tS }, tS2: { value: tS }, sMix: { value: 0 }, snowDir: { value: sun.clone() }, uT: { value: 0 }, cloudK: { value: 0 }, tZ: { value: tZ }, sun: { value: sun }, sunCol: { value: new T.Vector3(...sky.sunCol) }, skyCol: { value: new T.Vector3(...sky.sky) },
     fogCol: { value: new T.Vector3(...sky.fog) }, fogD: { value: sky.fogD }, expo: { value: sky.exp }, eye: { value: new T.Vector3() } };
   const FOG = `vec3 haze(vec3 col,vec3 w){float d=distance(w,eye);float f=1.-exp(-d*fogD*exp(-max(w.y-2000.,0.)/2600.));return mix(col,fogCol,clamp(f,0.,1.));}
     vec3 tone(vec3 c){c*=expo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}`;
   const terrain = new T.Mesh(geo, new T.ShaderMaterial({ uniforms: U,
     vertexShader: `varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vW=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: `precision highp float;uniform sampler2D tN,tS,tS2,tZ;uniform vec3 sun,snowDir,sunCol,skyCol,fogCol,eye;uniform float fogD,expo,sMix;varying vec2 vUv;varying vec3 vW;${FOG}
+    fragmentShader: `precision highp float;uniform sampler2D tN,tS,tS2,tZ;uniform vec3 sun,snowDir,sunCol,skyCol,fogCol,eye;uniform float fogD,expo,sMix,uT,cloudK;varying vec2 vUv;varying vec3 vW;${FOG}
       void main(){vec4 n4=texture2D(tN,vUv);vec3 n=normalize(n4.xyz*2.-1.);float ao=n4.a,sh=mix(texture2D(tS,vUv).r,texture2D(tS2,vUv).r,sMix);
         float z1=texture2D(tZ,vW.xz/900.).r,z2=texture2D(tZ,vW.xz/170.).g,z3=texture2D(tZ,vW.xz/37.).b;
         float slope=1.-n.y;
@@ -113,6 +113,7 @@ function create(o) {
         vec3 rk=mix(vec3(.16,.13,.11),vec3(.40,.31,.24),z2)*(.7+.6*z3);
         vec3 alb=mix(snow,rk,rock);
         float nd=dot(n,sun),dif=clamp(nd*.9+.1,0.,1.);
+        vec2 wq=vW.xz-vec2(1.,.35)*uT;float cl=texture2D(tZ,wq/230000.).r*.62+texture2D(tZ,wq/90000.+.37).g*.38;sh*=mix(1.,smoothstep(.41,.60,cl),cloudK);   // cloud shadows that travel with the weather clock
         float dd=clamp(nd,0.,1.);vec3 lit=sunCol*(dd*.92+.08*dif)*sh+skyCol*(.25+.75*ao)*(.5+.5*n.y)+sunCol*.06*(1.-n.y);
         vec3 v=normalize(eye-vW);float gl=pow(max(dot(reflect(-sun,n),v),0.),90.)*step(.86,z3)*(1.-rock)*sh;   // a few sparkles on sunlit snow
         float rim=pow(1.-max(dot(n,v),0.),3.)*.10;
@@ -123,13 +124,13 @@ function create(o) {
 
   // sky: gradient, sun glow, thin high cloud, far ranges on the horizon
   const skyMesh = new T.Mesh(new T.SphereGeometry(100000, 48, 24), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false,
-    uniforms: (skyU = { sun: U.sun, zen: { value: new T.Vector3(...sky.zen) }, hor: { value: new T.Vector3(...sky.hor) }, fogCol: U.fogCol, sunCol: U.sunCol, tZ: U.tZ, expo: U.expo, night: { value: o.hour === 'night' ? 1 : 0 } }),
+    uniforms: (skyU = { sun: U.sun, zen: { value: new T.Vector3(...sky.zen) }, hor: { value: new T.Vector3(...sky.hor) }, fogCol: U.fogCol, sunCol: U.sunCol, tZ: U.tZ, expo: U.expo, uT: U.uT, night: { value: o.hour === 'night' ? 1 : 0 } }),
     vertexShader: `varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}`,
-    fragmentShader: `precision highp float;uniform vec3 sun,zen,hor,fogCol,sunCol;uniform sampler2D tZ;uniform float expo,night;varying vec3 vD;
+    fragmentShader: `precision highp float;uniform vec3 sun,zen,hor,fogCol,sunCol;uniform sampler2D tZ;uniform float expo,night,uT;varying vec3 vD;
       vec3 tone(vec3 c){c*=expo;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
       void main(){vec3 d=normalize(vD);float e=d.y;vec3 col=mix(hor,zen,pow(clamp(e*3.4,0.,1.),.75));
         float s=max(dot(d,sun),0.);col+=sunCol*(pow(s,700.)*6.+pow(s,24.)*.22+pow(s,4.)*.08)*(1.-night*.6);
-        vec2 cu=d.xz/max(e,.04);float c1=texture2D(tZ,cu*.035+vec2(.2,.1)).r*.6+texture2D(tZ,cu*.09).g*.4;col=mix(col,vec3(1.,.99,.98)*(1.-night*.8),smoothstep(.56,.84,c1)*.34*smoothstep(.02,.25,e));
+        vec2 cu=d.xz/max(e,.04)+vec2(1.,.35)*uT*.0018;float c1=texture2D(tZ,cu*.035+vec2(.2,.1)).r*.6+texture2D(tZ,cu*.09).g*.4;col=mix(col,vec3(1.,.99,.98)*(1.-night*.8),smoothstep(.56,.84,c1)*.34*smoothstep(.02,.25,e));
         float st=step(.9965,texture2D(tZ,d.xz*3.1/(abs(e)+.35)).a)*night*smoothstep(.05,.3,e);col+=vec3(st)*1.4;
         float a=atan(d.x,-d.z);float r1=.010+.050*texture2D(tZ,vec2(a*.07,.3)).r+.016*texture2D(tZ,vec2(a*.22,.6)).g;float r2=.002+.034*texture2D(tZ,vec2(a*.11+.4,.8)).b+.012*texture2D(tZ,vec2(a*.33,.1)).r;
         col=mix(col,mix(fogCol,vec3(.93,.96,1.)*mix(1.,.25,night),.18),smoothstep(r1+.003,r1-.003,e)*.75);col=mix(col,mix(fogCol,vec3(.9,.94,1.)*mix(1.,.25,night),.34),smoothstep(r2+.002,r2-.002,e)*.9);
@@ -152,12 +153,12 @@ function create(o) {
   }
   function lineMat(color, w, px, order, lift) {
     return new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6 - order, polygonOffsetUnits: -6 - order,
-      uniforms: Object.assign({ color: { value: new T.Color(color) }, uW: { value: w }, uPx: { value: px }, uLift: { value: lift || 4 }, reveal: { value: 1 }, opacity: { value: 1 }, lit: { value: 1 } }, lineU),
-      vertexShader: `attribute vec3 aDir,aNrm;attribute float aSide,aLen;uniform float uW,uPx,uLift,res,tanF;varying float vL;varying vec3 vW;
-        void main(){vec3 side=normalize(cross(aNrm,aDir));vec4 mv=viewMatrix*vec4(position,1.);float d=-mv.z;float w=max(uW,uPx*d*tanF/res);
+      uniforms: Object.assign({ color: { value: new T.Color(color) }, uW: { value: w }, uPx: { value: px }, uLift: { value: lift || 4 }, reveal: { value: 1 }, opacity: { value: 1 }, lit: { value: 1 }, hot: { value: 0 }, tail: { value: .015 } }, lineU),
+      vertexShader: `attribute vec3 aDir,aNrm;attribute float aSide,aLen;uniform float uW,uPx,uLift,res,tanF,reveal,hot,tail;varying float vL,vH;varying vec3 vW;
+        void main(){vec3 side=normalize(cross(aNrm,aDir));vec4 mv=viewMatrix*vec4(position,1.);float d=-mv.z;float w=max(uW,uPx*d*tanF/res);vH=hot*smoothstep(reveal-tail,reveal,aLen)*step(aLen,reveal+.0005);w*=1.+1.2*vH;
           vec3 p=position+side*aSide*w+aNrm*(uLift+w*.35);vL=aLen;vW=p;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
-      fragmentShader: `precision highp float;uniform vec3 color,fogCol,eye;uniform float reveal,opacity,fogD,expo,lit;varying float vL;varying vec3 vW;${FOG}
-        void main(){if(vL>reveal)discard;vec3 c=color*color*lit;float d=distance(vW,eye);float f=1.-exp(-d*fogD*.5);c=mix(c,fogCol,clamp(f,0.,1.));gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),opacity);}` });
+      fragmentShader: `precision highp float;uniform vec3 color,fogCol,eye;uniform float reveal,opacity,fogD,expo,lit;varying float vL,vH;varying vec3 vW;${FOG}
+        void main(){if(vL>reveal)discard;vec3 c=color*color*lit;float d=distance(vW,eye);float f=1.-exp(-d*fogD*.5);c=mix(c,fogCol,clamp(f,0.,1.));c=mix(c,vec3(1.,.96,.72),vH*.8);gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2)),opacity);}` });
   }
   const runs = [];
   D.pistes.forEach(p => p.segs.forEach(s => {
@@ -211,13 +212,14 @@ function create(o) {
     cam.fov = c.fov || 32; cam.aspect = W / Hh; cam.position.set(c.tx + d * Math.sin(c.az) * ce, ty + d * Math.sin(c.el), c.tz + d * Math.cos(c.az) * ce);
     const g = elev(cam.position.x, cam.position.z) + 40; if (cam.position.y < g) cam.position.y = g;
     cam.lookAt(c.tx, ty, c.tz); if (c.roll) cam.rotateZ(c.roll); if (op.shiftY) cam.setViewOffset(W, Hh, 0, op.shiftY * Hh, W, Hh); else cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    U.uT.value = op.uT || 0; U.cloudK.value = op.cloudK || 0;
     U.eye.value.copy(cam.position); lineU.tanF.value = 2 * Math.tan(cam.fov * Math.PI / 360); lineU.res.value = Hh;
     const rv = op.reveal == null ? 1 : op.reveal, lo = op.lines == null ? 1 : op.lines;
     runs.forEach(r => { const off = (tmax - r.top) / (tmax - tmin) * .45, u = clamp((rv - off) / .55), sel = op.sel && r.p.key === op.sel, dim = op.sel && !sel ? mix(1, .28, op.selK == null ? 1 : op.selK) : 1;
       [r.cas, r.core].forEach((m, i) => { m.material.uniforms.lit.value = op.lit == null ? 1 : op.lit; m.material.uniforms.reveal.value = u; m.material.uniforms.opacity.value = lo * dim; m.material.uniforms.uPx.value = (i ? 4.6 : 7.4) * (r.p.kind === 'ski-way' ? .6 : 1) * (sel ? mix(1, 1.9, op.selK == null ? 1 : op.selK) : 1) * (o.lineK || 1) * (op.lineK || 1); m.visible = u > 0 && lo > 0; }); });
     const lv = clamp((rv - .1) / .5); const lg = op.liftGlow || 0; lifts.forEach(m => { m.material.uniforms.reveal.value = lv; m.material.uniforms.opacity.value = lo * (op.sel ? .5 : 1) * (op.liftA == null ? 1 : op.liftA); m.material.uniforms.lit.value = m.renderOrder === 4 ? (op.lit == null ? 1 : op.lit) : 1; if (m.renderOrder === 5) m.material.uniforms.color.value.copy(LIFT0).lerp(LIFT1, lg); m.material.uniforms.uPx.value = (m.renderOrder === 4 ? 3.6 : 1.9) * (1 + lg * (m.renderOrder === 4 ? .9 : 1.6)) * (o.lineK || 1) * (op.lineK || 1); m.visible = lv > 0 && lo > 0; });
     stations.material.uniforms.opacity.value = lo * clamp((rv - .55) / .2) * (op.sel ? .5 : 1); stations.material.uniforms.size.value = 20 * (o.ratio || 2) / 2 * (o.lineK || 1);
-    if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; trace.material.uniforms.uPx.value = 7.5 * (op.traceK || 1); }
+    if (trace) { const tr = op.trace || 0; trace.visible = tr > 0; trace.material.uniforms.reveal.value = tr; trace.material.uniforms.uPx.value = 7.5 * (op.traceK || 1); trace.material.uniforms.hot.value = op.hot || 0; trace.material.uniforms.tail.value = op.tail || .015; }
     renderer.render(scene, cam);
     const la = op.labels == null ? 1 : op.labels;
     LB.forEach(l => { v3.copy(l.v).project(cam); const on = v3.z < 1 && la > 0; l.e.style.display = on ? 'block' : 'none'; if (on) { l.e.style.transform = `translate(${(v3.x * .5 + .5) * W}px,${(-v3.y * .5 + .5) * Hh}px) translate(-50%,-100%)`; l.e.style.opacity = la; } });
