@@ -450,7 +450,8 @@ const BUILD={
         else{const lt=t-o.t0,i=seg(lt,0,o.it.fast?.36:.5,E.back);o.e.style.transform=`translate3d(0,${(1-i)*760-u*70+Math.sin(t*1.2)*4}px,0) rotateX(${(1-i)*34}deg) scale(${(.88+.12*i)*(1-.1*u)})`;o.e.style.opacity=clamp(i*2.5)*(1-u);
           o.w.upd(lt*(o.it.k||1),(o.t1-o.t0)*(o.it.k||1),{tr,t})}})}},
   clip(L,h){const b=el(L,'div','bg'),i=el(b,'img','pl'),n=PL[h.clip],t=h.ttl?el(L,'div','ttl',h.ttl):null,o=h.o||[50,50];i.style.transformOrigin=`${o[0]}% ${o[1]}%`;
-    return lt=>{const k=clamp(Math.round((h.from+lt*(h.rate||1))*30)+1,1,n);i.src=`assets/plates/${h.clip}/${String(k).padStart(5,'0')}.jpg`;
+    return lt=>{const q=Math.floor((h.at+lt)*30+1e-4)/30-h.at,k=clamp(Math.round((h.from+q*(h.rate||1))*30)+1,1,n);   // the clip steps once per output frame: with --blur the sub-frames used to land on two clip frames and blend into a ghost
+      i.src=`assets/plates/${h.clip}/${String(k).padStart(5,'0')}.jpg`;
       i.style.transform=`scale(${lerp(h.z[0],h.z[1],clamp(lt/h.dur))})`;
       if(t){const o=seg(lt,h.dur-.28,h.dur-.02,E.in);t.style.transform=`rotate(-3deg) scale(${1+.03*lt/h.dur+.5*o}) translateY(${-o*300}px)`;t.style.opacity=1-o}}},
   pic(L,h){const bg=backdrop(L,h,1),t=h.ttl?el(L,'div','ttl',h.ttl):null;

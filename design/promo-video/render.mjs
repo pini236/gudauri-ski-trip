@@ -47,7 +47,8 @@ if (check) {       // each screen, settled, flat at its real size: compare.py th
   const i0 = range ? Math.round(range[0] * FPS) * blur : 0, n = (range ? Math.round(range[1] * FPS) : Math.round(DUR * FPS)) * blur, outName = range ? `${name}-part${opt('--part') || ''}` : name, cap = Math.min(6000, Math.floor(12e6 * 8 / DUR / 1000 * 0.93) - 140); // kbit/s for a 12 MB file
   const snd = audio ? ['-i', audio] : ['-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo'];
   const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS * blur), '-c:v', 'mjpeg', '-i', '-', ...snd,
-    ...(blur > 1 ? ['-vf', `tmix=frames=${blur},fps=${FPS}:start_time=${((blur - 1) / (FPS * blur)).toFixed(5)}`] : []),
+    // the last sub-frame of every group carries the mix; `select` keeps exactly one per frame (the `fps` filter used here before dropped the last frame of every run)
+    ...(blur > 1 ? ['-vf', `tmix=frames=${blur},select='eq(mod(n\\,${blur})\\,${blur - 1})',setpts=N/(${FPS}*TB)`, '-r', String(FPS)] : []),
     '-t', (range ? range[1] - range[0] : DUR).toFixed(3), '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p', '-preset', 'slow', '-crf', range ? '8' : '18',
     ...(range ? [] : ['-maxrate', `${cap}k`, '-bufsize', `${cap * 2}k`]), '-g', '60', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709',
     '-c:a', 'aac', '-b:a', audio ? '128k' : '32k', '-movflags', '+faststart', join(OUT, `${outName}.mp4`)], { stdio: ['pipe', 'inherit', 'inherit'] });
