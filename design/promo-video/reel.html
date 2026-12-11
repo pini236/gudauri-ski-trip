@@ -11,6 +11,7 @@
 @font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
 @font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
 @font-face{font-family:R;font-weight:300 900;src:url(../../app/ios/Gudi/Resources/Fonts/rubik.ttf)}
+@font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
 :root{--ink:#0B1530;--hi:#FFD84A;--blue:#1F5FC4}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
@@ -128,6 +129,26 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
 #bug{height:auto;top:64px;display:flex;justify-content:center}
 #bug div{display:flex;align-items:center;gap:16px;font:800 40px/1 R;padding:10px 26px 10px 12px;border-radius:999px;background:rgba(11,21,48,.55);box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
 #bug img{width:60px;height:60px;border-radius:14px}
+/* The app's new design language for cut y (#stage.nl; Pini, 11.12.2026): Heebo, light big numbers, glass surfaces with a hairline, ink
+   #0E2233, the purple #6B3FD4 as the one accent (RedesignTokens.day, GudiType). The other cuts keep their look until Pini asks. */
+#stage.nl{font-family:H}
+#stage.nl *{font-family:H}
+#stage.nl .cg span{font:800 106px/1.22 H;-webkit-text-stroke:0;color:#fff;text-shadow:0 4px 26px rgba(6,11,22,.8),0 2px 5px rgba(6,11,22,.6);padding:0 .16em .05em;margin:.05em .03em;border-radius:34px}
+#stage.nl .cg span.on{color:#fff;background:#6B3FD4;text-shadow:none;box-shadow:0 14px 36px rgba(107,63,212,.5)}
+#stage.nl .ttl{font:900 190px/1.05 H;-webkit-text-stroke:0;text-shadow:0 8px 40px rgba(6,11,22,.7)}
+#stage.nl .brand h1{font:900 330px/1.1 H;letter-spacing:-8px;top:650px}
+#stage.nl .brand .row s{font:700 58px/1 H;background:rgba(247,250,253,.9);color:#0E2233;box-shadow:0 0 0 2.5px rgba(14,34,51,.14),0 18px 40px rgba(6,11,22,.4)}
+#stage.nl .brand .go{font:700 76px/1.15 H}
+#stage.nl .m3d-lbl{color:#0E2233}
+#stage.nl .wg{background:#F7FAFD;color:#0E2233;box-shadow:0 60px 120px rgba(6,11,22,.5),0 18px 40px rgba(6,11,22,.32),inset 0 0 0 2.5px rgba(14,34,51,.1)}
+#stage.nl .wg h4{font-weight:700}
+#stage.nl .wg .st b,#stage.nl .wg.sm .st b{font-weight:300;letter-spacing:-1px}
+#stage.nl .wg .st i,#stage.nl .wg.dy .rr small{color:#40556A}
+#stage.nl .wg.rc h4 .rt{font-weight:300;font-size:72px}
+#stage.nl .wg.rc h4 .rd{background:#E5352B}
+#stage.nl .wg.sm .fall{background:#0E2233}#stage.nl .wg.sm .fall::after{border-top-color:#0E2233}#stage.nl .wg.sm .fall i{background:#B79CFF}
+#stage.nl .mk.dot i{box-shadow:0 0 0 9px #6B3FD4,0 6px 16px rgba(6,11,22,.5)}#stage.nl .mk.dot u{box-shadow:0 0 0 6px #6B3FD4}
+#stage.nl #bug div{background:rgba(247,250,253,.9);color:#0E2233;font-weight:700;box-shadow:0 0 0 2.5px rgba(14,34,51,.14),0 10px 26px rgba(6,11,22,.28)}
 </style>
 <div id="stage"><div id="shots"></div><div id="grad"></div><canvas id="sn" width="1080" height="1920"></canvas><div id="bug"><div><span>Gudi</span><img src="assets/icon.png"></div></div><div id="cap"></div></div>
 <script src="../../site/js/vendor/three-r128.min.js"></script>
@@ -277,12 +298,12 @@ function backdrop(L,h,sharp){const b=el(L,'div','bg'),i=el(b,'img');i.src=sharp?
     i.style.width=w+'px';i.style.height=hh+'px';i.style.transform=`translate(${x}px,${y}px)`;
     if(pl){const n=PL[h.plate],k=Math.floor(lt*30)%(2*n-2),f=1+(k<n?k:2*n-2-k);pl.src=`assets/plates/${h.plate}/${String(f).padStart(5,'0')}.jpg`;
       pl.style.transform=`scale(${1+.06*clamp(lt/h.dur)})`}}}
-const ARROW='<svg class="go" viewBox="0 0 100 100"><path d="M50 8v70M20 52l30 32 30-32" fill="none" stroke="#FFD84A" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ARROW='<svg class="go" viewBox="0 0 100 100"><path d="M50 8v70M20 52l30 32 30-32" fill="none" stroke="'+(V==='y'?'#B79CFF':'#FFD84A')+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function bubble(p,m){const w=WHO[m.who]||[],e=el(p,'div','msg'+(m.me?' me':''));
   const b=el(e,'div','b',m.link?`<div class="lk"><img src="assets/icon.png"><div><b>Gudi</b><i>מפת הסקי של גודאורי</i><i>בחינם · בעברית</i></div></div><small>${m.tm||''}</small>`
     :(m.me?'':`<u style="color:${w[0]}">${m.who}</u>`)+`<p>${m.text}</p>`+(m.tm?`<small>${m.tm}</small>`:''));
   if(!m.me){const a=el(e,'div','a',w[1]);a.style.background=w[0]}return e}
-let M3=null;const getM=()=>M3||(M3=window.M3D.create({w:1080,h:1920,hour:'morning',ratio:+(Q.get('ratio')||2),trace:V==='y'?DAY:null}));
+let M3=null;const getM=()=>M3||(M3=window.M3D.create({w:1080,h:1920,hour:'morning',ratio:+(Q.get('ratio')||2),trace:V==='y'?DAY:null,trail:V==='y'}));if(V==='y')document.getElementById('stage').classList.add('nl');
 function camAt(K,t){let i=0;while(i<K.length-2&&t>K[i+1].t)i++;const a=K[Math.max(0,i-1)],b=K[i],c=K[i+1],d=K[Math.min(K.length-1,i+2)],u=clamp((t-b.t)/(c.t-b.t)),o={};
   ['tx','tz','az','el','dist','sh'].forEach(k=>{const m1=(c[k]-a[k])/Math.max(.01,c.t-a.t)*(c.t-b.t)*(i>0?1:0),m2=(d[k]-b[k])/Math.max(.01,d.t-b.t)*(c.t-b.t)*(i<K.length-2?1:0),u2=u*u,u3=u2*u;
     o[k]=(2*u3-3*u2+1)*b[k]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*c[k]+(u3-u2)*m2});return o}
@@ -420,7 +441,7 @@ const BUILD={
     return lt=>{const t=h.at+lt,selK=h.sel?seg(t,TT(h.sel[0]),TT(h.sel[0])+.5,E.io)*(1-seg(t,TT(h.sel[1])-.4,TT(h.sel[1]),E.io)):0,inPhone=1-seg(t,T1,T1+.5,E.io);
       if(M.canvas.parentNode!==hold){hold.appendChild(M.canvas);hold.appendChild(M.labels)}
       const cm=camAt(K,t),tr=h.trace?seg(t,TT(h.trace[0]),TT(h.trace[1]),E.lin):0,pu=PU?Math.sin(Math.PI*clamp((t-PU[0])/(PU[1]-PU[0]))):0;
-      M.render(cm,{sel:h.sel?h.selKey:null,selK:selK,shiftY:cm.sh*(1-inPhone),reveal:seg(t,RV[0],RV[1],E.lin),lineK:1+.7*pu,trace:tr,labels:1});
+      M.render(cm,{sel:h.sel?h.selKey:null,selK:selK,shiftY:cm.sh*(1-inPhone),reveal:seg(t,RV[0],RV[1],E.lin),lineK:1+.7*pu,trace:tr,labels:1,time:t,hot:V==='y'?1:0,tail:V==='y'&&M.trace?320/M.trace.len:.015});
       const a=seg(t,T0,T0+.5,E.back),b=seg(t,T1,T2,E.io),kk=(.5+.30*a)+1.2*b,w=720*kk,hh=1564*kk,x=540-w/2,y=lerp(1040,960,b)-hh/2+(1-a)*900;
       win.style.cssText=`position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;box-shadow:0 0 0 ${16*kk}px #0b0d12,0 0 0 ${18*kk+1}px rgba(255,255,255,.2),0 0 0 4000px #0B1530;display:${b<1?'block':'none'}`;
       ui.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${hh}px;border-radius:${92*kk}px;opacity:${1-seg(t,T1+.05,T1+.55)};display:${b<.6?'block':'none'}`;nat.style.transform=`scale(${w/1320})`;
@@ -444,7 +465,7 @@ const BUILD={
       d.style.transform=`translate3d(${540-h.w/2}px,${top+(1-a)*900+Math.sin(lt*1.3)*6}px,0) rotateZ(${((1-a)*-5+1.2-1.6*u)*fl}deg) rotateY(${(-9+7*u)*fl}deg) rotateX(${(6-3*u)*fl}deg) scale(${s})`}},
   brand(L,h){const bg=backdrop(L,h,0),b=el(L,'div','brand'),ic=el(b,'img');ic.src='assets/icon.png';const h1=el(b,'h1',null,'Gudi');
     const row=h.chips?el(b,'div','row',h.chips.map(c=>`<s>${c}</s>`).join('')):null,go=h.go;
-    const ar=h.go?el(b,'div',null,'<svg viewBox="0 0 100 100"><path d="M50 8v70M20 52l30 32 30-32" fill="none" stroke="#FFD84A" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>'):null;
+    const ar=h.go?el(b,'div',null,'<svg viewBox="0 0 100 100"><path d="M50 8v70M20 52l30 32 30-32" fill="none" stroke="'+(V==='y'?'#B79CFF':'#FFD84A')+'" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>'):null;
     return lt=>{bg(lt,1.12+.05*lt/h.dur);const a=seg(lt,.02,.42,E.back),c=seg(lt,.12,.55,E.expo);
       ic.style.transform=`scale(${.4+.6*a}) rotate(${(1-a)*-14}deg)`;ic.style.opacity=clamp(a*3);
       h1.style.transform=`translateY(${(1-c)*120}px) scale(${1+.03*lt/h.dur})`;h1.style.opacity=clamp(c*2.5);
