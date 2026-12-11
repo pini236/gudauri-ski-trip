@@ -376,6 +376,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 11.12.2026: **Pini uploaded the promo video to a new TikTok account and cannot place a clickable link; a TikTok link session opened (`session_017QrNw6tB161217DC2zG4tC`, Sonnet, medium, brief `docs/handoff/2026-12-11-tiktok-link/BRIEF.md`) that checks TikTok's current rules for a new account in Israel and walks him through it; the link is `/app?s=tiktok` (counted apart from the groups).**
+  Docs only; Pini does every action in his own account, nothing is posted or spent by a session. Monday item "טיקטוק: קישור לחיץ לאפליקציה".
 - 10.12.2026: **Pini: the Hebrew Google Play name `Gudi: מפת אתר הסקי בגודאורי` does not match a search for `גודי` and should read as a ski app; texts and steps for a listing-only change are in `docs/handoff/2026-12-10-play-name-change/PASTE.md` (recommended name `גודי: אפליקציית הסקי בגודאורי`, 29/30; "של גודאורי" is 31 and reads as official).**
   Pini edits and sends it for review himself, no build; also updates the games line from five to seven. Not applied yet; the iPhone name changes only with a new version.
 - 10.12.2026: **`/app` measurement checked live with test visits: Android (4), iPhone (1) and a Mac browser (1) all arrived, source names correct; events show up in PostHog after up to about 3 minutes; the Launch dashboard excludes `test*`, `first` and `second`, and will take a start date from the real first post.**
