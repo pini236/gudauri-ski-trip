@@ -199,7 +199,7 @@ function create(o) {
       if (P.length) { const a = P[P.length - 1], b = part.p[0]; if (Math.hypot(a[0] - b[0], a[2] - b[2]) > 25) { const l = link(a, b); P = P.concat(l.p); N = N.concat(l.n); } }
       parts.push({ kind: sp.lift ? 'lift' : 'run', name: sp.lift || sp.run, i0: i ? i0 : 0, j0: P.length, j1: P.length + part.p.length - 1 });
       P = P.concat(part.p); N = N.concat(part.n); if (i === 0) first = track(part.p).len; if (sp.run && !runPts) runPts = track(part.p); });
-    trace = ribbon(P, N, lineMat('#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len;
+    trace = ribbon(P, N, lineMat(o.traceCol || '#FFD23A', 10, 7.5, 5, 6)); trace.renderOrder = 8; trPts = track(P); trPts.split = first / trPts.len;
     trPts.parts = parts.map(q => ({ kind: q.kind, name: q.name, a: trPts.cum[q.i0] / trPts.len, s: trPts.cum[q.j0] / trPts.len, b: trPts.cum[q.j1] / trPts.len })); }
 
   // ---- the skier: a small 3D figure that lives on the mountain (o.figure) ----

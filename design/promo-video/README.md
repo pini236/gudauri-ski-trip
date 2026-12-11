@@ -89,6 +89,11 @@ One clock runs through it. Script, the measured hit times and the mixes: `script
   a chair that hangs from the cable; at the fall it tumbles in the air over its shadow. It is drawn in a second pass with its own
   depth (skis never sink; the chair can hang under a cable 14 m up), so a ridge in front does not hide it. Powder (`drawSpray`,
   2D puffs) is thrown to the outer side of each turn, more on steep snow.
+- **Graphics in the app's new design language (Pini asked, 11.12, whether the old one was used by mistake: it was).** The first
+  builds drew the clock, counters and cards in Karantina (the old site's headline font) with a yellow and navy outline look. Now:
+  Heebo, big light numbers, floating glass surfaces with a hairline, full pills, ink `#0E2233`, the purple `#6B3FD4` as the one
+  accent (values from `RedesignTokens.day` and `GudiType` in `app/ios`). The day's line stays gold (`#F6C445`), as the app draws
+  the day. **Cut `y` and the other `reel.html` cuts still have the old caption look** (yellow highlighted words); not changed.
 - **Sound rights:** both sounds are commercial recordings. Planned exports: one with the sound (WhatsApp, Telegram, if Pini decides
   so) and a silent one to which the sound is added inside TikTok or Instagram.
 - Render: `./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (four ranges at once, joined by one final encode; Pini asked for the

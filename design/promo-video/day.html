@@ -8,57 +8,59 @@
      joins real lifts and runs, and the numbers on the summary are measured from that drawn route. Times of the hits: measured from the
      sound files (scripts/README.md, section 7), mix 4a. ?ratio=1 for quick stills. -->
 <style>
-@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
-@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
-@font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
-@font-face{font-family:R;font-weight:300 900;src:url(../../app/ios/Gudi/Resources/Fonts/rubik.ttf)}
-:root{--ink:#0B1530;--hi:#FFD23A}
+@font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
+/* The app's new design language (RedesignTokens.day, GudiType): Heebo, big light numbers, floating glass surfaces with a hairline,
+   full pills, ink #0E2233, the alpenglow purple as the one accent. The day's line stays gold, as the app draws the day. */
+:root{--ink:#0E2233;--ink2:#40556A;--line:rgba(14,34,51,.14);--surf:rgba(247,250,253,.9);--acc:#6B3FD4;--red:#E5352B}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:1920px;overflow:hidden;background:#0B1530}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
 #stage,#world,#ui,#flash,#vig{position:absolute;left:0;top:0;width:1080px;height:1920px}
-#stage{overflow:hidden;direction:rtl;font-family:R;color:#fff}
+#stage{overflow:hidden;direction:rtl;font-family:H;color:#fff}
 #world{transform-origin:540px 960px}
-#vig{background:linear-gradient(180deg,rgba(8,14,34,.55) 0,rgba(8,14,34,0) 24%,rgba(8,14,34,0) 66%,rgba(8,14,34,.6) 100%)}
+#vig{background:linear-gradient(180deg,rgba(10,19,34,.42) 0,rgba(10,19,34,0) 22%,rgba(10,19,34,0) 68%,rgba(10,19,34,.5) 100%)}
 #flash{background:#fff;opacity:0}
-.m3d-lbl{position:absolute;left:0;top:0;font-family:P;color:#13233A;text-align:center;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 14px #fff,0 0 2px #fff;direction:ltr}
+.glass{background:var(--surf);box-shadow:0 0 0 2.5px var(--line),0 18px 44px rgba(6,11,22,.26)}
+.m3d-lbl{position:absolute;left:0;top:0;font-family:H;color:var(--ink);text-align:center;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 14px #fff,0 0 2px #fff;direction:ltr}
 .m3d-lbl b{display:block;font-size:31px;font-weight:700;line-height:1.1}.m3d-lbl i{display:block;font-style:normal;font-size:26px;direction:rtl}
 /* the clock */
-#clock{position:absolute;left:0;top:118px;width:1080px;height:260px;direction:ltr;display:flex;justify-content:center;align-items:flex-start;transform-origin:540px 130px}
-#clock b{display:block;width:118px;text-align:center;font:400 290px/.9 K;color:#fff;-webkit-text-stroke:20px var(--ink);paint-order:stroke fill}
-#clock b.c{width:62px}
-#clock b.s{width:70px;font-size:170px;margin-top:92px;-webkit-text-stroke-width:14px;color:var(--hi)}
-#clock b.s.c{width:40px}
-#sub{position:absolute;left:0;top:398px;width:1080px;text-align:center}
-#sub s{display:inline-block;text-decoration:none;font:700 52px/1 R;padding:18px 34px 22px;border-radius:999px;background:rgba(11,21,48,.78);box-shadow:0 10px 30px rgba(2,6,20,.4)}
-#sub s i{display:inline-block;width:24px;height:24px;border-radius:50%;background:#FF3B30;margin-left:16px;vertical-align:middle;position:relative;top:-3px}
-#big{position:absolute;left:0;top:400px;width:1080px;text-align:center;font:400 220px/.95 K;color:var(--hi);-webkit-text-stroke:24px var(--ink);paint-order:stroke fill;transform-origin:540px 120px}
+#clock{position:absolute;left:0;top:112px;width:1080px;direction:ltr;display:flex;justify-content:center;transform-origin:540px 150px}
+#clock .pn{display:flex;align-items:flex-start;padding:0 56px 10px;border-radius:88px}
+#clock b{display:block;width:126px;text-align:center;font:300 236px/1.12 H;color:var(--ink)}
+#clock b.c{width:58px;position:relative;top:-14px}
+#clock b.s{width:76px;font-size:132px;font-weight:400;margin-top:98px;color:var(--acc)}
+#clock b.s.c{width:36px;top:-8px}
+#sub{position:absolute;left:0;top:418px;width:1080px;text-align:center}
+#sub s{display:inline-block;text-decoration:none;font:600 46px/1 H;color:var(--ink);padding:18px 38px 22px;border-radius:999px}
+#sub s i{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--red);margin-left:16px;vertical-align:middle;position:relative;top:-3px}
+#big{position:absolute;left:0;top:430px;width:1080px;text-align:center;transform-origin:540px 110px}
+#big span{display:inline-block;font:800 150px/1 H;color:#fff;background:var(--acc);padding:22px 80px 40px;border-radius:999px;box-shadow:0 26px 60px rgba(107,63,212,.5)}
 /* things that stick to the mountain */
-.pill{position:absolute;left:0;top:0;white-space:nowrap;font:700 44px/1 R;padding:14px 26px 18px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 10px 28px rgba(2,6,20,.45);direction:rtl;transform-origin:50% 100%}
+.pill{position:absolute;left:0;top:0;white-space:nowrap;font:700 42px/1 H;padding:15px 28px 19px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 0 0 2.5px var(--line),0 10px 28px rgba(6,11,22,.3);direction:rtl;transform-origin:50% 100%}
 .pill i{display:inline-block;width:26px;height:26px;border-radius:50%;margin-left:14px;vertical-align:middle;position:relative;top:-2px}
-.pill bdi{font-family:P;font-weight:700}
-.pill.fall{background:var(--hi);font-size:50px}
-.pill.brk{background:var(--ink);color:#fff;font-size:50px;padding:18px 32px 22px}
-.pill.brk b{color:var(--hi);margin-right:12px}
+.pill bdi{font-family:H;font-weight:700}
+.pill.fall{background:var(--ink);color:#fff;font-size:46px;box-shadow:0 10px 28px rgba(6,11,22,.4)}
+.pill.brk{font-size:48px;padding:18px 34px 22px}
+.pill.brk b{color:var(--acc);margin-right:14px;font-weight:800}
 #pin{position:absolute;left:-60px;top:-150px;width:120px;height:150px;transform-origin:50% 100%}
 /* counters */
-#cnt{position:absolute;left:40px;top:1610px;width:1000px;display:flex;gap:20px;direction:rtl;transform-origin:540px 100px}
-#cnt div{flex:1;background:rgba(11,21,48,.82);border-radius:40px;padding:22px 10px 26px;text-align:center;box-shadow:0 14px 34px rgba(2,6,20,.45)}
-#cnt b{display:block;font:400 150px/.9 K;direction:ltr}#cnt i{display:block;font:600 40px/1.1 R;font-style:normal;color:#B9C6E6;margin-top:4px}
+#cnt{position:absolute;left:40px;top:1616px;width:1000px;display:flex;gap:20px;direction:rtl;transform-origin:540px 100px}
+#cnt div{flex:1;border-radius:52px;padding:14px 10px 28px;text-align:center}
+#cnt b{display:block;font:300 108px/1.22 H;letter-spacing:-2px;color:var(--ink);direction:ltr}#cnt i{display:block;font:600 38px/1.1 H;font-style:normal;color:var(--ink2)}
 /* the summary card */
-#sum{position:absolute;left:50px;top:560px;width:980px;background:#fff;color:var(--ink);border-radius:64px;padding:50px 54px 54px;box-shadow:0 60px 120px rgba(2,6,20,.6);transform-origin:50% 60%}
-#sum h2{font:400 150px/.9 K}#sum h3{font:600 46px/1.2 R;color:#5A6885;margin-top:6px;direction:rtl}
+#sum{position:absolute;left:50px;top:560px;width:980px;background:#F7FAFD;color:var(--ink);border-radius:76px;padding:50px 54px 54px;box-shadow:0 60px 120px rgba(6,11,22,.55);transform-origin:50% 60%}
+#sum h2{font:800 86px/1.05 H}#sum h3{font:500 42px/1.25 H;color:var(--ink2);margin-top:8px;direction:rtl}
 #sum svg{display:block;width:872px;height:300px;margin:34px 0 26px}
-#sum .st{display:flex;gap:18px}#sum .st div{flex:1;background:#EEF3FB;border-radius:36px;padding:22px 6px 26px;text-align:center}
-#sum .st b{display:block;font:400 138px/.9 K;direction:ltr}#sum .st i{display:block;font:600 38px/1.1 R;font-style:normal;color:#5A6885;margin-top:4px}
-#sum .ft{margin-top:26px;display:flex;justify-content:space-between;align-items:center;font:700 46px/1 R}
-#sum .ft s{text-decoration:none;background:var(--hi);border-radius:999px;padding:14px 28px 18px}
+#sum .st{display:flex;gap:18px}#sum .st div{flex:1;box-shadow:inset 0 0 0 3px var(--line);border-radius:40px;padding:10px 6px 26px;text-align:center}
+#sum .st b{display:block;font:300 108px/1.2 H;letter-spacing:-2px;direction:ltr}#sum .st i{display:block;font:600 36px/1.1 H;font-style:normal;color:var(--ink2)}
+#sum .ft{margin-top:28px;display:flex;justify-content:space-between;align-items:center;font:600 42px/1 H}
+#sum .ft s{text-decoration:none;background:rgba(107,63,212,.12);color:var(--acc);border-radius:999px;padding:14px 30px 18px}
 /* the end */
 #brand{position:absolute;left:0;top:0;width:1080px;height:1920px;text-align:center}
-#brand img{position:absolute;left:390px;top:330px;width:300px;height:300px;border-radius:70px;box-shadow:0 40px 90px rgba(2,6,20,.6)}
-#brand h1{position:absolute;left:0;top:650px;width:1080px;font:400 420px/1 K;text-shadow:0 10px 50px rgba(2,6,20,.6);direction:ltr}
-#brand p{position:absolute;left:0;top:1075px;width:1080px;font:800 80px/1.15 R;text-shadow:0 6px 30px rgba(2,6,20,.7)}
-#brand .row{position:absolute;left:0;top:1300px;width:1080px;display:flex;justify-content:center;gap:26px}
-#brand .row s{text-decoration:none;font:800 62px/1 R;padding:24px 44px 28px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 18px 40px rgba(2,6,20,.45)}
+#brand img{position:absolute;left:390px;top:350px;width:300px;height:300px;border-radius:70px;box-shadow:0 40px 90px rgba(6,11,22,.6)}
+#brand h1{position:absolute;left:0;top:660px;width:1080px;font:900 330px/1.1 H;letter-spacing:-8px;text-shadow:0 10px 50px rgba(6,11,22,.6);direction:ltr}
+#brand p{position:absolute;left:0;top:1070px;width:1080px;font:700 72px/1.2 H;text-shadow:0 6px 30px rgba(6,11,22,.7)}
+#brand .row{position:absolute;left:0;top:1290px;width:1080px;display:flex;justify-content:center;gap:26px}
+#brand .row s{text-decoration:none;font:700 58px/1 H;padding:24px 46px 30px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 0 0 2.5px var(--line),0 18px 40px rgba(6,11,22,.4)}
 #brand svg{position:absolute;left:455px;top:1630px;width:170px;height:170px}
 </style>
 <div id="stage"><div id="world"></div><div id="vig"></div><div id="flash"></div><div id="ui"></div></div>
@@ -80,8 +82,8 @@ window.DUR=DUR;window.FPS=30;
 // ---- the day: real lifts and runs, joined (m3d.js crosses the short gaps on the snow) ----
 const DAY=[{lift:'Soliko'},{lift:'Kudebi'},{run:'Kudebi 1',segs:[3,1,2]},{lift:'Kudebi'},{run:'Kudebi 3',segs:[0]},{run:'Kudebi 2',segs:[0]},{lift:'Kudebi'},
   {run:'Kudebi 1',segs:[3]},{run:'Sadzele 3',segs:[0]},{lift:'Sadzele'},{run:'Sadzele 3',segs:[2,1,0]},{lift:'Sadzele'},{run:'Sadzele 1',segs:[0]},{run:'Snow Park',segs:[0]},{run:'Goodaura 1',segs:[0]}];
-const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true}),TR=M.trace,PT=TR.parts;
-const RC={blue:'#1E6FE8',red:'#E63328',black:'#14181F',green:'#27A64B'},runCol=n=>RC[(M.runs.find(r=>r.key===n)||{}).color]||'#888';
+const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true,traceCol:'#F6C445'}),TR=M.trace,PT=TR.parts;
+const RC={blue:'#1E6FE8',red:'#E5352B',black:'#14181F',green:'#198549'},runCol=n=>RC[(M.runs.find(r=>r.key===n)||{}).color]||'#888';
 // what the head is doing over the video: each step draws parts p[0]..p[1] between two hits
 const STEPS=[
   {t0:HIT,t1:B1(3),p:[0,0]},{t0:B1(3),t1:B1(5),p:[1,1]},{t0:B1(5),t1:B1(9),p:[2,2],fall:.56},{t0:B1(9),t1:B1(11),p:[3,3]},{t0:B1(11),t1:B1(14),p:[4,5]},{t0:B1(14),t1:STOP,p:[6,6]},
@@ -178,22 +180,22 @@ function drawSpray(t,k,sd){FX.clearRect(0,0,1080,1920);const N=120,L=.46,tf=wind
     puff(q[0]+Math.cos(an)*d,q[1]-Math.abs(Math.sin(an))*d*.9-20*k+f*f*60*k,(8+rnd(i,1.7)*14)*(.6+1.5*f)*k,Math.pow(1-f,1.2))}}
   FX.globalAlpha=1}
 const tag=el(mk,'div','pill'),fall=el(mk,'div','pill fall','פה נפלת'),brk=el(mk,'div','pill brk');
-const pin=el(mk,'div');pin.id='pin';pin.innerHTML='<svg viewBox="0 0 120 150"><path d="M60 146C60 146 12 92 12 54a48 48 0 0 1 96 0c0 38-48 92-48 92z" fill="#0B1530" stroke="#fff" stroke-width="8"/><g stroke="#FFD23A" stroke-width="7" stroke-linecap="round" fill="none"><path d="M45 30v18a8 8 0 0 0 16 0V30M53 30v50M74 30c-8 6-8 22 0 26v24"/></g></svg>';
-const clock=el(ui,'div');clock.id='clock';const CD=[0,1,2,3,4,5,6,7].map(i=>el(clock,'b',i===2||i===5?'c':''));CD[5].classList.add('s');CD[6].className='s';CD[7].className='s';CD[2].textContent=':';CD[5].textContent=':';
-const sub=el(ui,'div');sub.id='sub';const subS=el(sub,'s');
+const pin=el(mk,'div');pin.id='pin';pin.innerHTML='<svg viewBox="0 0 120 150"><path d="M60 146C60 146 12 92 12 54a48 48 0 0 1 96 0c0 38-48 92-48 92z" fill="#6B3FD4" stroke="#fff" stroke-width="8"/><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M45 30v18a8 8 0 0 0 16 0V30M53 30v50M74 30c-8 6-8 22 0 26v24"/></g></svg>';
+const clock=el(ui,'div');clock.id='clock';const cpn=el(clock,'div','pn glass'),CD=[0,1,2,3,4,5,6,7].map(i=>el(cpn,'b',i===2||i===5?'c':''));CD[5].className='s c';CD[6].className='s';CD[7].className='s';CD[2].textContent=':';CD[5].textContent=':';
+const sub=el(ui,'div');sub.id='sub';const subS=el(sub,'s','glass');
 const big=el(ui,'div');big.id='big';
-const cnt=el(ui,'div');cnt.id='cnt';const CN=[['ירידות'],['ק"מ'],['מ\' ירידה']].map(q=>{const d=el(cnt,'div'),b=el(d,'b');el(d,'i',null,q[0]);return b});
+const cnt=el(ui,'div');cnt.id='cnt';const CN=[['ירידות'],['ק"מ'],['מ\' ירידה']].map(q=>{const d=el(cnt,'div','glass'),b=el(d,'b');el(d,'i',null,q[0]);return b});
 const sum=el(ui,'div');sum.id='sum';
-const brand=el(ui,'div');brand.id='brand';brand.innerHTML='<img src="assets/icon.png"><h1>Gudi</h1><p>רושמת לך את כל היום על ההר</p><div class="row"><s>בעברית</s><s>בחינם</s></div><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#FFD23A"/><path d="M85 44v74M52 88l33 33 33-33" fill="none" stroke="#0B1530" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const brand=el(ui,'div');brand.id='brand';brand.innerHTML='<img src="assets/icon.png"><h1>Gudi</h1><p>רושמת לך את כל היום על ההר</p><div class="row"><s>בעברית</s><s>בחינם</s></div><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#6B3FD4"/><path d="M85 44v74M52 88l33 33 33-33" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // the summary: the height of the day against the clock, drawn from the same route
 {const W=872,Hh=300,xs=h=>(h-10)/7*W,ys=y=>Hh-18-(y-2100)/(3260-2100)*(Hh-36);let d='',pts=[];
   for(let t=HIT;t<=SUM+1e-6;t+=.03){const y=M.along(TR,traceAt(t))[1];pts.push([xs(hourAt(t)),ys(y)])}
   d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
   const S=window.DAYSTATS;
   sum.innerHTML=`<h2>סיכום היום</h2><h3>10:00 עד 17:00 · ${S.lifts} רכבלים · הפסקה אחת</h3>
-  <svg viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD23A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD23A" stop-opacity="0"/></linearGradient><clipPath id="cl"><rect id="clr" x="0" y="0" width="0" height="${Hh}"/></clipPath></defs>
-  <g stroke="#DCE4F2" stroke-width="3">${[0,1,2,3].map(i=>`<path d="M0 ${18+i*(Hh-36)/3}H${W}"/>`).join('')}</g>
-  <g clip-path="url(#cl)"><path d="${d}L${W} ${Hh}L0 ${Hh}Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#0B1530" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+  <svg viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3FD4" stop-opacity=".34"/><stop offset="1" stop-color="#6B3FD4" stop-opacity="0"/></linearGradient><clipPath id="cl"><rect id="clr" x="0" y="0" width="0" height="${Hh}"/></clipPath></defs>
+  <g stroke="rgba(14,34,51,.14)" stroke-width="3">${[0,1,2,3].map(i=>`<path d="M0 ${18+i*(Hh-36)/3}H${W}"/>`).join('')}</g>
+  <g clip-path="url(#cl)"><path d="${d}L${W} ${Hh}L0 ${Hh}Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#6B3FD4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
   <div class="st"><div><b id="s0"></b><i>ירידות</i></div><div><b id="s1"></b><i>ק"מ</i></div><div><b id="s2"></b><i>מ' ירידה</i></div></div>
   <div class="ft"><span>שיא הגובה: 3,237 מ'</span><s>ונפילה אחת</s></div>`}
 const clr=document.getElementById('clr'),S3=[0,1,2].map(i=>document.getElementById('s'+i));
@@ -234,11 +236,11 @@ window.seek=t=>{t=clamp(t,0,DUR-1e-4);
     const tk=t>=STOP&&t<DROP?Math.exp(-((t-ETICK(0))%.2405+(t<ETICK(0)?9:0))*14)*.35:0,pop=t>=HIT?1-E.out(seg(t,HIT,HIT+.5)):0;
     const out=t>=SUM?1-E.in(seg(t,SUM,SUM+.25)):1,inn=E.out(seg(t,.1,.7));
     clock.style.opacity=out*inn;clock.style.transform=`translateY(${-40*(1-inn)}px) scale(${(1+.06*hit+.05*tk+.5*pop)*(.9+.1*inn)})`;
-    CD.slice(0,5).forEach(e=>e.style.color=pop>.02?'#FFD23A':'#fff')}
+    CD.slice(0,5).forEach(e=>e.style.color=pop>.02?'#6B3FD4':'')}
   // the line under the clock
   {let txt='',op=0;if(t<HIT){txt='הרכבלים נפתחים ב־10:00';op=E.out(seg(t,.5,1.1))*(1-seg(t,SHOUT,SHOUT+.2))}else if(t<SUM){txt='<i></i>מקליט';op=seg(t,HIT+.9,HIT+1.2)}
     subS.innerHTML=txt;sub.style.opacity=op;sub.style.display=op>0?'block':'none'}
-  {const a=seg(t,HIT,HIT+.16),o=1-seg(t,HIT+1.0,HIT+1.3),on=t>=HIT&&t<HIT+1.3;big.style.display=on?'block':'none';if(on){big.textContent='נפתחו!';big.style.opacity=o;big.style.transform=`scale(${lerp(2.2,1,E.out(a))+.05*hit}) rotate(-4deg)`}}
+  {const a=seg(t,HIT,HIT+.16),o=1-seg(t,HIT+1.0,HIT+1.3),on=t>=HIT&&t<HIT+1.3;big.style.display=on?'block':'none';if(on){big.innerHTML='<span>נפתחו!</span>';big.style.opacity=o;big.style.transform=`scale(${lerp(2.2,1,E.out(a))+.05*hit}) rotate(-4deg)`}}
   // counters
   {const on=t>=HIT+.6&&t<SUM+.2;cnt.style.display=on?'flex':'none';if(on){const done=STEPS.filter(q=>q.run&&t>=q.t1-.02).length,k=E.back(seg(t,HIT+.6,HIT+1.0)),out=1-E.in(seg(t,SUM-.05,SUM+.2));
     CN[0].textContent=done;CN[1].textContent=(atU(KM,u)/1000).toFixed(1);CN[2].textContent=NUM(atU(DR,u));cnt.style.opacity=out;cnt.style.transform=`translateY(${(1-k)*160+(1-out)*200}px) scale(${1+.02*hit})`}}
