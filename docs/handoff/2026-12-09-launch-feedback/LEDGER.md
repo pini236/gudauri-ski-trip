@@ -20,3 +20,4 @@ iPhone-only reports are also routed to the iPhone ledger (`docs/handoff/2026-12-
 
 | Id | Date | Group | Platform | Version | What was reported | Steps | Severity | Owner area | Routed | Status | Board item |
 |---|---|---|---|---|---|---|---|---|---|---|---|
+| L-1 | 12.12 | WhatsApp group (first) | unknown | unknown | "Amazing! Only thing: when you open Food and drink in the village, the map is stuck and cannot be moved, so places get cut off" (Hebrew, paraphrased, via manager) | Open the menu, Food and drink, village tab (tab not confirmed) | normal | unknown (Android or iPhone) | not routed: waiting for platform, version and tab; repo check: movable food screen is in main on both apps, the village tab is a fixed painted picture by design | triaged | https://pinizolberg-company.monday.com/boards/5109775979/pulses/3433132673 |
