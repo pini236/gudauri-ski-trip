@@ -1,80 +1,144 @@
-// Tests for the MTA lift status parser (supabase/functions/api/mta_status.ts), against the facts file
-// tools/fixtures/mta-status-gudauri-2026-06-08.json. No database: deno test -A tests/mta_status.test.ts
+// Tests for the MTA lift status parser (supabase/functions/api/mta_status.ts), against the trimmed copy of the new MTA
+// resort page data, tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json (12.12.2026, out of season: all CLOSED).
+// No database: deno test -A tests/mta_status.test.ts
 //
-// The page itself was not kept (only facts), so the test pages are BUILT from those facts in the structure the facts
-// file describes (flat objects inside self.__next_f.push). They prove the parser and the mapping; they do not prove
-// the real markup, which is checked on the live page in December.
+// The page itself was not kept (675 KB), so the test pages are BUILT from the fixture's assets in the structure the page
+// has (flat objects inside self.__next_f.push). They prove the parser and the mapping; "OPEN" and the other statuses are
+// synthetic (the page's own status keys, never seen in data), checked on the first open day.
 
-import { buildStatus, extractLifts, isClosed, MTA_GAPS, MTA_TO_OURS } from "../supabase/functions/api/mta_status.ts";
+import { buildStatus, extractPage, isClosed, isOpen, MTA_LIFT_GAPS, MTA_LIFT_TO_OURS } from "../supabase/functions/api/mta_status.ts";
 
-const fx = JSON.parse(Deno.readTextFileSync(new URL("../../tools/fixtures/mta-status-gudauri-2026-06-08.json", import.meta.url)));
+const fx = JSON.parse(Deno.readTextFileSync(new URL("../../tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json", import.meta.url)));
 const site = JSON.parse(Deno.readTextFileSync(new URL("../../site/data/runs-and-lifts.json", import.meta.url)));
 const NOW = new Date("2027-01-12T07:05:00Z");
+
+// our piste name (lower case) -> key, as the server will build it from site/data/runs-and-lifts.json
+const trailKeys: Record<string, string> = {};
+for (const p of site.pistes) trailKeys[String(p.name).toLowerCase()] = p.key;
 
 function eq(a: unknown, e: unknown, what: string) {
   if (JSON.stringify(a) !== JSON.stringify(e)) throw new Error(`${what}: expected ${JSON.stringify(e)}, got ${JSON.stringify(a)}`);
 }
 
-// A page in the described structure: the lift objects split over several push calls, once in a nested list.
-function page(lifts: unknown[]): string {
-  const body = `{"children":["$","div",null,{"lifts":${JSON.stringify(lifts)}}]}`;
+type Asset = Record<string, unknown>;
+const assets = (): Asset[] => fx.assets.map((a: Asset) => ({ ...a }));
+
+// A page in the page's structure: the data split over several push calls, once in a nested list.
+function page(list: Asset[], generatedAt: string | null = fx.generatedAt): string {
+  const g = generatedAt ? `,"generatedAt":${JSON.stringify(generatedAt)}` : "";
+  const body = `{"children":["$","div",null,{"operationalInventory":{"state":"ready","assets":${JSON.stringify(list)}${g}}}]}`;
   const half = Math.floor(body.length / 2);
   const push = (s: string) => `<script>self.__next_f.push([1,${JSON.stringify(s)}])</script>`;
   return `<html><body>${push(body.slice(0, half))}${push(body.slice(half))}</body></html>`;
 }
+const setStatus = (list: Asset[], name: string, status: string, reason?: string) => {
+  for (const a of list) if (String(a.name).toLowerCase() === name) { a.effectiveStatus = status; if (reason) a.reason = reason; }
+  return list;
+};
 
-Deno.test("both zones: every mapped lift is closed, names are ours, pistes empty", () => {
-  const { status, unknown } = buildStatus({ gudauri: page(fx.zones.gudauri.lifts), kobi: page(fx.zones.kobi.lifts) }, NOW);
-  eq(status!.updated, "2027-01-12T07:05:00.000Z", "updated is the fetch time");
-  eq(status!.pistes, {}, "no trail status on the page");
-  eq(Object.keys(status!.lifts).sort(), [...Object.values(MTA_TO_OURS.gudauri), ...Object.values(MTA_TO_OURS.kobi)].sort(), "lifts");
-  for (const v of Object.values(status!.lifts)) eq(v, { open: false }, "closed, no reason guessed");
-  eq(unknown.map((u) => u.split("/")[1]).sort(), [...MTA_GAPS].sort(), "left out are exactly the gap list");
+Deno.test("the real out-of-season data: every mapped lift and trail is closed, names are ours", () => {
+  const { status, unknown } = buildStatus(page(assets()), trailKeys, NOW);
+  eq(status!.updated, "2026-12-12T18:31:20.847Z", "updated is the page's generatedAt");
+  eq(Object.keys(status!.lifts).sort(), [...new Set(Object.values(MTA_LIFT_TO_OURS))].sort(), "lifts");
+  for (const v of Object.values(status!.lifts)) eq(v, { open: false }, "closed, planned reason not passed on");
+  for (const v of Object.values(status!.pistes)) eq(v, { open: false }, "trail closed");
+  if (Object.keys(status!.pistes).length < 20) throw new Error("trails were not mapped");
+  for (const k of Object.keys(status!.pistes)) if (!site.pistes.some((p: { key: string }) => p.key === k)) throw new Error(`unknown piste key ${k}`);
+  // the left out: the gap lifts, the trails with no match of ours, and nothing else
+  const left = unknown.filter((u) => u.startsWith("lift/")).map((u) => u.slice(5)).sort();
+  eq(left, [...MTA_LIFT_GAPS].sort(), "left out lifts are exactly the gap list");
 });
 
-Deno.test("the mapping: our lift exists, and length agrees with ours", () => {
-  const ours = new Map<string, { len: number; dur?: number }>(site.lifts.filter((l: { name: string }) => l.name).map((l: { name: string }) => [l.name, l]));
-  for (const zone of ["gudauri", "kobi"] as const) {
-    const byName = new Map(fx.zones[zone].lifts.map((l: { name: string }) => [l.name, l]));
-    for (const [mta, name] of Object.entries(MTA_TO_OURS[zone])) {
-      const m = byName.get(mta) as { length: number; time: number } | undefined;
-      const o = ours.get(name);
-      if (!m) throw new Error(`${mta} is not on the MTA page (${zone})`);
-      if (!o) throw new Error(`${name} is not a lift in site/data/runs-and-lifts.json`);
-      if (Math.abs(m.length - o.len) / o.len > 0.12) throw new Error(`${mta} -> ${name}: length ${m.length} vs ${o.len}`);
-      // travel time is not compared: MTA's and ours differ for known reasons (Kikilo 7 vs 5, see research/lifts.md)
-    }
+Deno.test("the lift mapping: the page's catalogue has the lift and the length agrees with ours", () => {
+  // MTA asset name -> the start of the name in the page's own catalogue (spelling differs there)
+  const cat: Record<string, string> = {
+    "pirveli": "Pirveli", "soliko": "Soliko", "goodaura": "Gudaura", "new goodaura": "Akhali gudaura", "kikilo": "Kikilo",
+    "kudebi": "Akhali kudebi", "snow park": "Snou parki", "shino": "Shino", "zuma": "Zuma", "sadzele": "Sadzele",
+    "firni": "Firni", "truso": "Truso", "kobi": "Kobi",
+  };
+  const ours = new Map<string, { len: number }>(site.lifts.filter((l: { name: string }) => l.name).map((l: { name: string }) => [l.name, l]));
+  for (const [mta, name] of Object.entries(MTA_LIFT_TO_OURS)) {
+    const c = fx.catalogLifts.find((l: { name: string }) => l.name.startsWith(cat[mta]));
+    const o = ours.get(name);
+    if (!c) throw new Error(`${mta} is not in the page's catalogue`);
+    if (!o) throw new Error(`${name} is not a lift in site/data/runs-and-lifts.json`);
+    const len = parseFloat(c.length);
+    if (Math.abs(len - o.len) / o.len > 0.12) throw new Error(`${mta} -> ${name}: length ${len} vs ${o.len}`);
+    if (!fx.assets.some((a: Asset) => a.type === "lift" && String(a.name).toLowerCase() === mta)) throw new Error(`${mta} is not a lift asset`);
   }
 });
 
-Deno.test("every lift on the MTA page is mapped or on the gap list", () => {
-  for (const zone of ["gudauri", "kobi"] as const) {
-    for (const l of fx.zones[zone].lifts) {
-      if (!(l.name in MTA_TO_OURS[zone]) && !MTA_GAPS.includes(l.name)) throw new Error(`${zone}/${l.name} has no mapping and is not in the gaps`);
-    }
+Deno.test("every lift asset on the page is mapped or on the gap list", () => {
+  for (const a of fx.assets) {
+    if (a.type !== "lift") continue;
+    const k = String(a.name).toLowerCase();
+    if (!(k in MTA_LIFT_TO_OURS) && !MTA_LIFT_GAPS.includes(k)) throw new Error(`lift ${a.name} has no mapping and is not in the gaps`);
   }
+});
+
+Deno.test("OPEN is open, a weather reason is passed on, the planned reason is not", () => {
+  const list = setStatus(setStatus(assets(), "kudebi", "OPEN"), "sadzele", "CLOSED", "WEATHER");
+  setStatus(list, "pirveli", "OPEN"); // lift Pirveli and trail Pirveli share the name
+  const { status } = buildStatus(page(list), trailKeys, NOW);
+  eq(status!.lifts["Kudebi"], { open: true }, "open lift");
+  eq(status!.lifts["Sadzele"], { open: false, reason: "weather" }, "closed for weather");
+  eq(status!.lifts["Soliko"], { open: false }, "planned closing says nothing");
+  eq(status!.pistes["Pirveli"], { open: true }, "trail by our key");
 });
 
 Deno.test("an unseen status is not guessed: left out, never open or closed", () => {
-  const lifts = [{ ...fx.zones.gudauri.lifts[0], status: 3 }, { ...fx.zones.gudauri.lifts[1], status: "On" }, fx.zones.gudauri.lifts[2]];
-  const { status, unknown } = buildStatus({ gudauri: page(lifts) }, NOW);
-  eq(Object.keys(status!.lifts), ["Goodaura"], "only the one with a seen status");
-  eq(unknown.length, 2, "two reported");
-  eq([isClosed(1), isClosed(2), isClosed(0), isClosed(true), isClosed(undefined)], [true, true, false, false, false], "isClosed");
+  let list = setStatus(assets(), "kudebi", "DISRUPTED");
+  list = setStatus(list, "sadzele", "PENDING_CONFIRMATION");
+  list = setStatus(list, "zuma", "UNKNOWN");
+  list = setStatus(list, "shino", "open"); // wrong case is not the page's key
+  const { status, unknown } = buildStatus(page(list), trailKeys, NOW);
+  for (const n of ["Kudebi", "Sadzele", "Zuma", "Shino"]) if (n in status!.lifts) throw new Error(`${n} should be left out`);
+  for (const n of ["kudebi", "sadzele", "zuma", "shino"]) if (!unknown.includes(`lift/${n}: status not open or closed`)) throw new Error(`${n} not reported`);
+  eq([isClosed("CLOSED"), isClosed("OPEN"), isClosed(1), isClosed(undefined)], [true, false, false, false], "isClosed");
+  eq([isOpen("OPEN"), isOpen("DISRUPTED"), isOpen("open"), isOpen(undefined)], [true, false, false, false], "isOpen");
+});
+
+Deno.test("two assets with one name must agree (the two KOBI gondolas)", () => {
+  const list = assets();
+  const kobi = list.filter((a) => String(a.name).toLowerCase() === "kobi" && a.type === "lift");
+  eq(kobi.length, 2, "the fixture has two KOBI lifts");
+  kobi[0].effectiveStatus = "OPEN";
+  const { status, unknown } = buildStatus(page(list), trailKeys, NOW);
+  if ("Kobi" in status!.lifts) throw new Error("a disagreement must leave Kobi out");
+  if (!unknown.includes("lift/kobi: status not open or closed")) throw new Error("not reported");
+  kobi[1].effectiveStatus = "OPEN";
+  eq(buildStatus(page(list), trailKeys, NOW).status!.lifts["Kobi"], { open: true }, "agree: open");
+});
+
+Deno.test("Ski Way is never mapped, and duplicate trail names that disagree are left out", () => {
+  const list = assets();
+  const kud = list.filter((a) => a.type === "trail" && a.name === "Kudebi 1");
+  eq(kud.length, 2, "two Kudebi 1 trails");
+  kud[0].effectiveStatus = "OPEN";
+  const { status, unknown } = buildStatus(page(list), trailKeys, NOW);
+  if ("Kudebi 1" in status!.pistes) throw new Error("disagreeing duplicate must be left out");
+  if (!unknown.includes("trail/kudebi 1: status not open or closed")) throw new Error("not reported");
+  if (unknown.some((u) => u.startsWith("trail/ski way"))) throw new Error("Ski Way is skipped silently");
+});
+
+Deno.test("updated: the page's time, or the fetch time when it is missing or in the future", () => {
+  eq(buildStatus(page(assets(), null), trailKeys, NOW).status!.updated, NOW.toISOString(), "missing");
+  eq(buildStatus(page(assets(), "2027-01-13T00:00:00Z"), trailKeys, NOW).status!.updated, NOW.toISOString(), "future");
+  eq(buildStatus(page(assets(), "nonsense"), trailKeys, NOW).status!.updated, NOW.toISOString(), "unparseable");
 });
 
 Deno.test("an unknown structure gives no answer", () => {
-  for (const html of ["", "<html>500 Internal Server Error</html>", "<script>self.__next_f.push([1,\"hello\"])</script>", page([]), page([{ name: "Pirveli" }])]) {
-    eq(extractLifts(html), null, "extract: " + html.slice(0, 30));
-    eq(buildStatus({ gudauri: html }, NOW).status, null, "build");
+  for (const html of ["", "<html>500 Internal Server Error</html>", "<script>self.__next_f.push([1,\"hello\"])</script>", page([]), page([{ name: "Pirveli", effectiveStatus: "CLOSED" }]), page([{ assetId: "x", name: "Pirveli", type: "other", effectiveStatus: "CLOSED" }])]) {
+    eq(extractPage(html), null, "extract: " + html.slice(0, 30));
+    eq(buildStatus(html, trailKeys, NOW).status, null, "build");
   }
-  eq(buildStatus({}, NOW).status, null, "no pages");
-  eq(buildStatus({ gudauri: "<script>self.__next_f.push([1,\"{broken\"])</script><script>self.__next_f.push([1,\"x]\"])" }, NOW).status, null, "broken");
+  eq(buildStatus(undefined, trailKeys, NOW).status, null, "no page");
+  eq(buildStatus("<script>self.__next_f.push([1,\"{broken\"])</script><script>self.__next_f.push([1,\"x]\"])", trailKeys, NOW).status, null, "broken");
+  // a page whose assets are all unmapped gives nothing, not an empty answer
+  eq(buildStatus(page([{ assetId: "a", name: "Mystery", type: "lift", effectiveStatus: "CLOSED" }]), trailKeys, NOW).status, null, "all unmapped");
 });
 
-Deno.test("values as strings with spaces (Shino's bottom) and repeated objects", () => {
-  const shino = { ...fx.zones.gudauri.lifts.find((l: { name: string }) => l.name === "Shino"), bottom: " 2187" };
-  const got = extractLifts(page([shino, shino]))!;
-  eq(got.length, 1, "deduplicated by id");
-  eq(got[0].bottom, 2187, "trimmed number");
+Deno.test("repeated objects are deduplicated by asset id", () => {
+  const one = assets().find((a) => a.name === "SHINO")!;
+  eq(extractPage(page([one, one]))!.assets.length, 1, "deduplicated");
 });

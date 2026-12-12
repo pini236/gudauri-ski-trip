@@ -220,13 +220,13 @@ commit;
 
 ## מצב הרכבלים: חיבור בדצמבר (S-20)
 
-**מוכן ומכובה:** `functions/api/mta_status.ts` (`extractLifts`, `buildStatus`, טבלת `MTA_TO_OURS`) ו-`tests/mta_status.test.ts`. `fetch_status` ב-`actions.ts` עדיין מחזיר 501, ו-`/api/status` מחזיר 404 עד שיש נתון. **רק מה שנצפה:** המצבים 1 ו-2 הם "סגור"; כל ערך אחר נשמט (לא פתוח ולא סגור), כי לא ראינו איך נראה רכבל פתוח.
+**מוכן ומכובה (עודכן 12.12.2026, `docs/handoff/2026-12-12-lift-status-source/REPORT.md`):** המקור הוא דף האתר החדש של MTA, `https://mta.ski/en/resorts/gudauri-kobi` (גודאורי וקובי בדף אחד, נגיש מהענן; הדף הישן `status.mta.ski` לא נגיש ולא בשימוש). `functions/api/mta_status.ts` (`extractPage`, `buildStatus`, `MTA_LIFT_TO_OURS`) קורא את `operationalInventory.assets[]` (רכבלים ומסלולים: `name`, `effectiveStatus`, `reason`) ואת `generatedAt` (הערך של `updated`). בדיקות: `tests/mta_status.test.ts` מול `tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json`. `fetch_status` ב-`actions.ts` עדיין מחזיר 501, ו-`/api/status` מחזיר 404 עד שיש נתון. **רק מה שנצפה:** `CLOSED` הוא סגור (נצפה, 12.12.2026, הכול סגור); `OPEN` הוא פתוח לפי טבלת הטקסטים של הדף עצמו אבל לא נצפה בנתונים; כל ערך אחר (`DISRUPTED`, `PENDING_CONFIRMATION`, `UNKNOWN`) נשמט, לא פתוח ולא סגור. שני נכסים באותו שם חייבים להסכים, אחרת השם נשמט (למשל שני רכבלי `KOBI`). `Ski Way` לא ממופה.
 
 **כשהעונה פתוחה, בסדר הזה (פריסה וסודות רק באישור פיני):**
-1. **לתפוס דף ביום פעיל:** שני העמודים, `https://status.mta.ski/en/gudauri/gudauri` ו-`https://status.mta.ski/en/gudauri/kobi`, בשעות שרכבל אחד לפחות פתוח. לשמור עובדות בלבד (שם, סוג, מצב, גבהים) ב-`tools/fixtures/` כמו הקובץ מ-8.6.2026.
-2. **לעדכן את המנתח לפי מה שנצפה:** איזה ערך `status` מופיע לרכבל פתוח; להוסיף אותו ל-`isClosed` ולצד ה"פתוח" (`open: true`), עם בדיקה מהקובץ האמיתי. אם ב-HTML יש שורת עדכון או סיבת סגירה (רוח), לקרוא אותה ל-`updated` ול-`reason`; בלעדיה `updated` הוא זמן ההבאה.
-3. **טבלת ההתאמה:** לבדוק ש-`unknown` ריק. שישה רכבלים בדף בלי התאמה (`MTA_GAPS`: Alpina, Baby, Bombora, Khalicha 1 עד 3): לבדוק מול הנתונים אם שני המסועים הבלתי מוסברים שלנו הם הם. בלי מקור לא מוסיפים התאמה.
-4. **לחבר ל-`fetch_status`:** כמו `fetchWeather`: הבאת שני העמודים (`AbortSignal.timeout`, כל עמוד בנפרד, כשל באחד לא פוסל את השני), `buildStatus`, ו-`insert ... on conflict` ל-`private.lift_status_cache`. `null` או כשל משאירים את התשובה הקודמת (502 `fetch_failed`), כמו במזג האוויר. בדיקת שרת עם דף מדומה, ו-`npm test` ירוק.
+1. **לתפוס את הדף ביום פעיל:** `https://mta.ski/en/resorts/gudauri-kobi`, בשעות שרכבל אחד לפחות פתוח. לשמור את אובייקטי `assets` ו-`generatedAt` בלבד ב-`tools/fixtures/`, כמו הקובץ מ-12.12.2026.
+2. **לאשר את הערכים:** ש-`OPEN` הוא באמת הערך של רכבל פתוח (ומה `PENDING_CONFIRMATION` ו-`DISRUPTED`), ולהוסיף בדיקה מהקובץ האמיתי; לבדוק ש-`lastVerifiedAt` מתעדכן ביום.
+3. **טבלת ההתאמה:** רכבלים בדף בלי התאמה (`MTA_LIFT_GAPS`: Alpina, Bombora, n1, No Name, Beginners Ski Area), ולנו Khada בלי נכס בדף. בלי מקור לא מוסיפים התאמה.
+4. **לחבר ל-`fetch_status`:** כמו `fetchWeather`: הבאת הדף (`AbortSignal.timeout`), `buildStatus` (עם טבלת שם מסלול למפתח מ-`runs-and-lifts.json`), ו-`insert ... on conflict` ל-`private.lift_status_cache`. `null` או כשל משאירים את התשובה הקודמת (502 `fetch_failed`), כמו במזג האוויר. בדיקת שרת עם דף מדומה, ו-`npm test` ירוק.
 5. **פריסה (באישור פיני):** הפונקציה `api`, ואז משימה ב-`pg_cron` לפי המשימה של מזג האוויר (הסוד מ-Vault), כל 10 דקות בשעות הרכבלים (בגודאורי UTC+4, כלומר 04:00 עד 13:00 UTC), והרצה ידנית ראשונה.
 6. **האתר והלקוחות:** הפניה `/api/status` ב-`site/vercel.json` (סשן האתר; היום רק `/api/weather` מופנה). הלקוחות כבר קוראים את הכתובת.
 7. **התרעה:** `updated` ישן ביותר מ-30 דקות בשעות הרכבלים (`docs/OPERATIONS.md`).

@@ -378,6 +378,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Lift status source chosen (S-20): the new MTA resort page `mta.ski/en/resorts/gudauri-kobi` (reachable, 21 lifts and 41 trails with `effectiveStatus`, `reason`, `generatedAt`); the old `status.mta.ski` page is unreachable and dropped. Parser, fixture and tests rewritten on `claude/lift-status-source` (off, not wired, not deployed, not merged).**
+  Only `OPEN` and `CLOSED` are read; an open lift was never seen, so it is confirmed on the first open day. Report `docs/handoff/2026-12-12-lift-status-source/REPORT.md`.
 - 12.12.2026: **Second post: Pini posted in the SNOW.ORG.IL Telegram community (about 17:40Z to 17:49Z); no `tg-*` source has appeared, while plain-link `share` started at 17:40:53Z (4 views, 4 store clicks by 17:42Z), so the post may have used the untagged link (asked Pini which link he pasted).**
   If untagged, its traffic cannot be separated from other `share` visits except by time; suggested tag for the next posts and for editing the message: `tg-snoworgil`. Owner approval for the post is not recorded.
 - 12.12.2026: **First real promo post: Pini posted the approved message in the main WhatsApp group at about 17:17Z (19:17 Israel); the link in the post carries the source `golshim-gudauri` (with o, not the `gulshim-gudauri` the manager created), and by 17:24Z PostHog showed 11 link views (6 Android, 5 iPhone) and 12 store clicks.**
