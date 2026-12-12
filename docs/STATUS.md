@@ -378,6 +378,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Second post: Pini posted in the SNOW.ORG.IL Telegram community (about 17:40Z to 17:49Z); no `tg-*` source has appeared, while plain-link `share` started at 17:40:53Z (4 views, 4 store clicks by 17:42Z), so the post may have used the untagged link (asked Pini which link he pasted).**
+  If untagged, its traffic cannot be separated from other `share` visits except by time; suggested tag for the next posts and for editing the message: `tg-snoworgil`. Owner approval for the post is not recorded.
 - 12.12.2026: **First real promo post: Pini posted the approved message in the main WhatsApp group at about 17:17Z (19:17 Israel); the link in the post carries the source `golshim-gudauri` (with o, not the `gulshim-gudauri` the manager created), and by 17:24Z PostHog showed 11 link views (6 Android, 5 iPhone) and 12 store clicks.**
   The Launch dashboard (1195488) starts at 12.12 17:00Z and counts the source as typed; the next check is the 24 h mark, 13.12 about 17:20Z. Nothing else posted yet.
 - 12.12.2026: **Social team S2 round 2 (Opus) wrote `docs/handoff/2026-12-12-social-team/VIRAL2.md`: five Hebrew hooks per cut (A, B, C), second-by-second shot scripts from existing pictures only, captions and hashtags, A first; specs only, nothing built.**
