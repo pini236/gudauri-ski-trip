@@ -378,6 +378,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Social team S2 round 2 (Opus) wrote `docs/handoff/2026-12-12-social-team/VIRAL2.md`: five Hebrew hooks per cut (A, B, C), second-by-second shot scripts from existing pictures only, captions and hashtags, A first; specs only, nothing built.**
+  Sound rules now read on TikTok's own pages: personal accounts can pick Commercial Sounds, disclosure (`Your brand`) is required on every post; no TikTok end card says the link is below.
 - 12.12.2026: **Social team S1 round 2 (Opus) wrote `docs/handoff/2026-12-12-social-team/STRATEGY2.md`: store search first (Play search `גודי` does not show the app, `גודאורי` 4th; the 10.12 name change is not live), TikTok at minimum effort with a stop rule, owner messages per place, updated plan; advice only.**
   Telegram and Facebook sizes not re-checked (hosts blocked); the main group's platform and size are a question for Pini; TikTok disclosure is required (TikTok ads help, Sep 2025).
 - 12.12.2026: **Pini asked for stronger models: social team round 2 runs on Opus (S1 `session_017QrNw9BAW4ePUCDEvqf5ik` writes `STRATEGY2.md`, S2 `session_017QrNw7aUQzrsULwnq5tK1Y` writes `VIRAL2.md`; task list in `PLAN.md`, "Round 2"); the Sonnet round 1 sessions are archived, the operator stays Sonnet.**
