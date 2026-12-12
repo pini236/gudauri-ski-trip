@@ -378,6 +378,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Social team S1 (strategist) wrote `docs/handoff/2026-12-12-social-team/STRATEGY.md`: 12 places ranked, audience, TikTok, post anatomy with the one-tap path per platform, two-week plan (13 to 26 Dec); advice only, nothing posted.**
+  TikTok has no clickable link until 1,000 followers, so groups come first and TikTok is awareness; most Facebook groups are unverified and need Pini's search.
 - 12.12.2026: **Social team S2 (viral creative) wrote `docs/handoff/2026-12-12-social-team/VIRAL.md`: formats and hooks, sound rules and how to find sounds in TikTok, three re-cut specs (A question 15 s, B four things 22 s, C "I built this" 28 s); specs only, no file made, waits for Pini's approval.**
   TikTok's own help pages could not be read (host blocked), so rules come from search summaries and must be checked in the app; no current ski sound was found, none invented.
 - 12.12.2026: **Pini asked for a social team: three Sonnet sessions opened (strategist S1, viral creative S2, operator S3), plan and rules in `docs/handoff/2026-12-12-social-team/PLAN.md`.**
