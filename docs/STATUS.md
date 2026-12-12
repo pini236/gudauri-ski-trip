@@ -378,6 +378,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Social team S2 (viral creative) wrote `docs/handoff/2026-12-12-social-team/VIRAL.md`: formats and hooks, sound rules and how to find sounds in TikTok, three re-cut specs (A question 15 s, B four things 22 s, C "I built this" 28 s); specs only, no file made, waits for Pini's approval.**
+  TikTok's own help pages could not be read (host blocked), so rules come from search summaries and must be checked in the app; no current ski sound was found, none invented.
 - 12.12.2026: **Pini asked for a social team: three Sonnet sessions opened (strategist S1, viral creative S2, operator S3), plan and rules in `docs/handoff/2026-12-12-social-team/PLAN.md`.**
   They advise and prepare only: Pini operates every account and posts, nothing is spent or posted by a session, sounds are added by Pini inside TikTok, the link problem stays with the TikTok link session.
 - 11.12.2026: **Pini uploaded the promo video to a new TikTok account and cannot place a clickable link; a TikTok link session opened (`session_017QrNw6tB161217DC2zG4tC`, Sonnet, medium, brief `docs/handoff/2026-12-11-tiktok-link/BRIEF.md`) that checks TikTok's current rules for a new account in Israel and walks him through it; the link is `/app?s=tiktok` (counted apart from the groups).**
