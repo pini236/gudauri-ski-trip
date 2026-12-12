@@ -275,3 +275,14 @@ Also: each of the four types in `four-types.md` as its own 8 s status clip.
 
 Finish cut `y`; then the "Run" day (short, most shareable); then the same four (depends
 on Pini's characters).
+
+## 9. New TikTok content ideas, no day footage (12.12.2026, waiting for Pini's pick)
+
+Pini on cut `p` ("09:59"): it is the day video again; he wants new content and the viral sounds found for him. Offered (sound facts are
+search summaries of trend lists dated 5 to 11.12.2026, pages not opened; Commercial Sounds status of every sound is unknown, the
+Creative Center list needs a login):
+
+1. **Yaniv evening, "Assaf" on the shout** (the app's real Yaniv table and reveal): sound "Gonna Make You Sweat (Everybody Dance Now)".
+2. **"What I bought for the ski trip"** on the card-swipe sound trend; last item is the app, free.
+3. **Locked in at the top of the black run** (a first-person descent of Sadzele 1, slope numbers): sound "Huss Huss Huss".
+4. **"Guess the run"** (first-person flight down a run, the answer at the end, comment bait): a Commercial Sounds track.
