@@ -36,3 +36,20 @@ Answer in `VIRAL.md` and, only after Pini approves a spec, deliver files:
 
 ## Role S3: operator
 Dormant until it gets written instructions (from Pini, or from S1 and S2 through the manager). Then it prepares, never posts: per-place links and source names, Hebrew caption and post variants from the approved message, a posting tracker (date, place, source name, status; in the live checklist artifact or a repo doc, whichever is simpler), requests to the analyst for dashboard changes (through the manager), Monday items, reminders, and a copy-paste pack for Pini per post. If an instruction would break a rule above, it says so and does not do it.
+
+## Round 2 (Opus), 12.12.2026
+Pini asked for stronger models. S1 and S2 round 1 (Sonnet) are in `STRATEGY.md` and `VIRAL.md`; S1 and S2 round 2 run on Opus (medium effort) and **start from those files**: keep what holds, fix and deepen the rest, do not rewrite from scratch. S3 stays Sonnet (mechanical, dormant) unless Pini changes it. Same rules as above (Pini posts everything; nothing posted or spent by a session).
+
+**S1 round 2 (strategist), output `STRATEGY2.md`:**
+1. Verify the places with primary pages: real names, platform, size and promotion rules of each group or community; mark every figure verified or not, with the date and the source. Fix the main group: "גולשים בגודאורי" platform and size are unknown to the manager, ask Pini rather than guess (the 1,800 figure belongs to the Telegram group `סקי וסנובורד בטלגרם`).
+2. A sharper TikTok verdict: is a new account with no link worth Pini's time next to groups, Instagram and YouTube? What is the smallest effort that still gives reach?
+3. **Store search (ASO):** Hebrew searches that should find the app (`גודי`, `גודאורי`, `אפליקציית סקי`, `סקי בגאורגיה`), what the Google Play and App Store listings rank on, and what to change in the name, short description and keywords (the Play name change is in `docs/handoff/2026-12-10-play-name-change/PASTE.md`).
+4. Per place, the exact one-tap path and the first message to the owner or admin (Hebrew, short, honest, from a private person who built the app).
+5. Update the two-week plan from the verified list.
+
+**S2 round 2 (viral creative), output `VIRAL2.md`:**
+1. Native Hebrew hook lines and on-screen text for the three cuts (A the question, B four things, C I built this); five hook variants each, short, not poetic, no claims outside the list.
+2. Shot-by-shot scripts per cut (second by second: picture from `design/promo-video/`, text, pace), ready for a re-cut builder.
+3. Sound guidance re-checked against TikTok's current pages (`ads.tiktok.com` may be readable now); what Pini does in the app, step by step, in Hebrew.
+4. Which cut first, and a caption and 3 to 5 Hebrew hashtags per cut.
+5. No files built until Pini approves a spec.
