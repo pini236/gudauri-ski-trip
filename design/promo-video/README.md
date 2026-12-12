@@ -32,8 +32,119 @@ Pini rejected V-E twice (9.12.2026): first the execution and the Hebrew, then sc
 - **Look:** full bleed and dark; a hard cut with a small punch-in on every shot; shots are `pic` (the sharp mountain picture with a slow move), `phone` (the real screen in a phone), `det` (a close-up that is a plain crop of the real screen, nothing redrawn) and `brand`. Captions pop two or three words at a time and the spoken word turns yellow.
 - **Script and shots** are the `SCRIPT` array at the top of the file: one entry per narrated sentence (`say`), each with its shots and their share of the sentence (`f`). Narration timing comes from `assets/narration.js` exactly as for V-E (below).
 - **Claims kept:** the weather close-up shows only the three height rows (the tab row with the lifts label is cropped out); the menu close-up shows rows 2 and 3 only (no ski pass tile with its price); the offline sentence speaks of the map only.
-- **Plate slots** (optional clips from Pini's video tool): `P4` a real skier for the first two seconds, `A1` the day mountain, `A2` the night mountain. Not tested with a real file yet.
-- **Not checked:** playback inside WhatsApp and Telegram; the script read aloud (no Hebrew voice in the cloud).
+- **With Pini's files (9.12.2026, late):** `python3 design/promo-video/prep3.py --hook … --pocket … --dusk … --narration … --music …` cuts his three clips into frames (`clip` shots: the skier, the phone into the pocket, the mountain that turns to dusk), writes the measured narration times (`assets/narration.js`, a start and end per clause; captions follow them) and mixes voice and music into `assets/reel-mix.m4a`; then `render.mjs r --blur 3 --audio design/promo-video/assets/reel-mix.m4a`. Result: 41.9 s, 11.1 MB, with sound. The times in `prep3.py` belong to that one recording. No speech recogniser is reachable from the cloud, so word times inside a clause are spread by letter count.
+- **Not checked:** playback inside WhatsApp and Telegram; the sound itself (nobody in the cloud can listen: levels are set by measurement only).
+
+## The group chat with the friend who knows (`reel.html?v=q`, cut `q`)
+
+Pini (10.12.2026): the reel came out well but would not make people install; the first group-chat idea was the right direction, with better execution, authentic Israeli Hebrew, the influencer voice, flowing motion and a mountain that really turns and zooms (a render, not a zoom on a picture). He also said beauty comes before accuracy in the video: the app is where accuracy lives.
+
+- **Story:** a group chat a week before the flight (four questions, own chat look, invented names), one member answers "wait, I have this in Gudi", the phone shows the real screen over a live 3D mountain, the camera dives in and flies one continuous take over the mountain while each question is answered by a drawn, animated component in the app's light look; the chat comes back with the reactions and the link card.
+- **The 3D mountain (`m3d.js`, data from `prep4.py`):** three.js r128 from `site/js/vendor/`, the project's elevation model (40 m, smoothed to a 20 m mesh), runs and lifts from `site/data/runs-and-lifts.json` as ribbons in the slope, sun shadows, snow and rock by slope, sky dome, peak labels. It is a film look, brighter and richer than the app's own 3D; lines come only from the data (nothing invented). `python3 design/promo-video/prep4.py` writes `assets/m3d-data.js`; `m3d-test.html` (cut `m`) is a full-frame test page.
+- **The answers (`WG` in `reel.html`), after Pini's word that cropped screenshots looked cut out (10.12.2026):** `run` (the profile of the red run Kudebi 1 computed from the elevation model, drawn on from the top, with a marker that travels the profile and the same marker on the run on the mountain; the camera looks across the run so the mountain and the profile read the same way), `wx` (temperature at three heights, the values from the app's screen of that day, revealed from the village up), `food` (the count from the app's tile, and pins at the real places of `site/data/places.json`), `rec` (the recording: the lift and the run are ticked as the yellow trace passes them). They are illustrations of the app's screens, not copies; the window stage before the dive still shows the real screenshot.
+- **Chat header:** the group name is Pini's (`גולשים בגודאורי`) and the picture is his (`assets/group.jpg`, not committed).
+- **Render:** `node design/promo-video/render.mjs q --blur 2 --audio <file>`; Chromium runs WebGL in software (the `GL` launch arguments in `render.mjs`), about 2 s a frame.
+- **Script:** the `SCRIPT_Q` array (chat messages, narration sentences, camera keyframes `cams`, question bubbles and cards `items`). Narration timing is an estimate until Pini records it; then clause times go into `assets/narration.js` under key `q`, as for the reel.
+- **Claims kept:** as in the reel (no lifts tab, no prices, no ski pass tile, no real names, no chat app logos).
+- **Open:** Pini's word on the script and his narration; sounds chosen by ear by Pini (cue list given to him in chat); not checked in WhatsApp or Telegram.
+
+## The recommendation narration with the 3D mountain (`reel.html?v=x`, cut `x`)
+
+Pini (10.12.2026): he liked the recommendation reel's script and narration best and asked for a version that joins them with the execution of the group chat cut. `SCRIPT_X` reuses the reel's sentences and the measured narration times (`assets/narration.js`, key `n`), so all its times are seconds of that one recording: the skier clip and the phone window, the brand card, the dive and one take over the mountain (the lines thicken on "all the runs and all the lifts"), the red run's component, Pini's pocket clip, then a second take with the recording, the weather, the food pins and a small "no reception, the map keeps working" component, and the reel's end card. Render: `node design/promo-video/render.mjs x --blur 2 --audio design/promo-video/assets/reel-mix.m4a` (the same mix as the reel).
+
+## Pini's longer text over the 3D mountain (`reel.html?v=y`, cut `y`)
+
+Pini (10.12.2026) rewrote two sentences of the recommendation script himself and asked for the video to follow, with the execution raised: the recording sentence now lists every run, every lift, every break, a full daily summary and "even if you fell"; the list sentence names weather at every station, lift status, food, meetups with friends and games, and ends "the app works without reception". **The wording is Pini's decision** (he was told that live lift status is not in the store builds, that only the map works offline, and that weather is by three heights; he kept his text), so the earlier claims rules do not apply to this cut's narration.
+
+- **Word-tied timing:** every cut, camera key and component in `SCRIPT_Y` is placed with `at(sentence, 'words', offset)`, the moment those words are spoken. Word times come from `words()` (spread by letters inside each measured clause, or inside the sentence while the timing is an estimate), so when the narration arrives only its clause times go into `assets/narration.js` under key `y`. A shot may end on a word (`ew`), and a sentence may keep the previous shot for its first words (`keep`).
+- **New components:** `recbtn` (one press starts the recording), `day` (run, lift and break rows land on their words while a full day is traced on the mountain: Soliko and Kudebi up, Kudebi 1 and Soliko 1 down; the break pin stands at the real cafe on the Kudebi top), `sum` (the day's height line, four numbers and a "you fell here" tag; the numbers are an illustration), then a row of pills with marks on the mountain: `wxp` (temperature tags at the three heights the app reports), `lifts` (a mark on every lift's top station; illustration only), `food`, `meet`, `games` (the two real Yaniv screens as small phones) and `sig`.
+- **Narration (11.12.2026):** Pini's recording is 53.7 s; `python3 design/promo-video/prep5.py --narration … --music …` writes its measured clause times into `assets/narration.js` (key `y`) and mixes `assets/y-mix.m4a`. A `|` in the text marks a spoken pause that has no comma. The match of pauses to clauses is by position and length only (nobody in the cloud can listen); it assumes Pini recorded the text as sent.
+- **Render:** `node design/promo-video/render.mjs y --blur 2 --audio design/promo-video/assets/y-mix.m4a`: 54.3 s.
+
+## 09:59 in Gudauri (`pov.html`, cut `p`): a TikTok content video, 12.12.2026
+
+Not an ad: the moment before the lifts open, as a POV. The clock counts **real seconds** 09:59:57, 58, 59 over the skier who waits at
+the bottom of the first lift; the drop of the sound is 10:00 (`נפתחו!`, the lifts light up); the whole day of `day.html` (same route,
+skier, trail, measured numbers; no lunch stop) is cut on the beat: lifts one beat, runs two, the last run a bar that pulls back to the
+whole day; the summary card lands on beat 20 with the app's mark and, a beat later, the store line; the last two beats are 09:59 again
+(`ומחר שוב`) on the first frame's view, so the loop joins. The app shows only as the thing that records (the red dot, the counters, the card).
+
+- **Sound:** exported silent; Pini adds the sound inside TikTok. Two numbers tie the picture to it: `drop` (seconds from the start of
+  the sound to its drop) and `bpm` (tempo after the drop). Default `drop=3&bpm=128`: 15.19 s (3 s + 26 beats).
+  Other sound: `GQ='drop=2.4&bpm=140' ./render-par.sh p <seconds> 4 2` (the length is printed by `node render.mjs p --frames 0`).
+- **Which sound (checked 12.12.2026, TikTok's own pages):** a business account sees only the Commercial Music Library; Promote takes
+  only an original sound or a commercial one; a personal account that promotes a business with general-library music risks
+  infringement. So the default is a build-and-drop track from Commercial Sounds, 125 to 140 BPM. Trend lists (search summaries only,
+  the sites were blocked): `Huss Huss Huss` rising ("locked in" clips, fits the wait), `Can I Ride` at its peak (a dance, no
+  wait-then-drop). No ski-specific sound trend was found. Nobody measured a drop time: Pini reads it in the app, or sends the file.
+- **Layout:** always the TikTok one (`tt`): nothing under the caption or the buttons; the card is narrowed to stay left of the buttons.
+- **Languages:** `GLANG=en|ru|ka` as for `day.html`; the new lines (`pov`, `again`) were not read by a native Russian or Georgian speaker.
+- Assets (not committed): `python3 prep4.py` (the mountain), `assets/icon.png` (512 px, from the iOS app icon).
+- Not checked: the video against any real sound (nobody in the cloud can listen); playback inside TikTok.
+
+## A ski day on two viral sounds (`day.html`, cut `n`): Pini's idea, 10.12.2026
+
+A whole day in 36.6 s, cut to the sound: the quiet part of "Run" is the wait before the lifts open (10:00 to 17:00, Pini's fact),
+the shout is 10:00, its drop is the morning; the calm elevator sound is the lunch stop; eight bars of the elevator's own drop are
+the afternoon (five bars), the summary card (two bars) and the end card (one bar), and a last hit rings out under the end card.
+One clock runs through it. Script, the measured hit times and the mixes: `scripts/README.md`, section 7 (mix 5).
+
+- **The day's route** joins real lifts and runs (`DAY` in `day.html`): Soliko, Kudebi, Kudebi 1, Kudebi, Kudebi 3 and 2, Kudebi
+  (lunch at the top), Kudebi 1 and Sadzele 3 to the Sadzele lift, the summit, Sadzele 3, the Sadzele lift again, Sadzele 1 (black),
+  Snow Park, Goodaura 1 to the village. Short gaps between an end and the next start are crossed on the snow. **The numbers
+  (6 descents, 13.3 km, 2,416 m of descent, 6 lifts) are measured from that drawn route**, not invented; the fall tag and the
+  30-minute stop are illustration.
+- **Light by the hour** (`m3d.js`, `create({day:true})`, `light(h)`): colour keys from before sunrise to night, and sun shadows
+  made every half hour along the sun's path and cross-faded, so the shadows move through the day. Cloud shadows cross the snow
+  and the sky clouds drift (`uT`, `cloudK`); a snow layer over the picture falls slowly in the quiet parts and streaks in the fast ones.
+- **Camera (Pini, 11.12: the skiing was not always visible):** every lift and every run gets its own view, found by search
+  (`solve`): the camera stands on the low side of the line, the whole line must lie inside the safe part of the screen, and a view
+  is kept only if no fold of the ground hides the line (rays against the elevation model). Inside a shot the camera barely moves;
+  between shots it is thrown (0.13 s each side of the hit). A small push and shake on every hit.
+- **Who is on the line (Pini, 11.12: not a dot; not a yellow disc with an icon; then: a flat drawn figure was out of proportion
+  with the run and the mountain, it must adapt to the mountain, the topography and what it is doing):** a small 3D skier built in
+  `m3d.js` (`create({figure:true})`, state passed as `render(c,{figure})`). Its size is in metres, seen in true perspective and held
+  between 78 and 145 px; it stands on the slope under it (terrain normal), faces the way the line goes, crouches lower and carves
+  deeper the steeper the line is (one turn a beat, weaving to both sides of the line, plus a lean into real bends of the run), is lit
+  by the hour's sun and sky and goes dark in the shade, and throws a soft shadow away from the sun. On a lift the same skier sits on
+  a chair that hangs from the cable; at the fall it tumbles in the air over its shadow. It is drawn in a second pass with its own
+  depth (skis never sink; the chair can hang under a cable 14 m up), so a ridge in front does not hide it. Powder (`drawSpray`,
+  2D puffs) is thrown to the outer side of each turn, more on steep snow.
+- **Graphics in the app's new design language (Pini asked, 11.12, whether the old one was used by mistake: it was).** The first
+  builds drew the clock, counters and cards in Karantina (the old site's headline font) with a yellow and navy outline look. Now:
+  Heebo, big light numbers, floating glass surfaces with a hairline, full pills, ink `#0E2233`, the purple `#6B3FD4` as the one
+  accent (values from `RedesignTokens.day` and `GudiType` in `app/ios`). **Cut `y` was moved too (Pini asked):** overrides under `#stage.nl` in `reel.html`
+  (white Heebo captions with the key words on a purple pill, light cards with light numbers, glass pills, the light trail instead of
+  the yellow line); rendered 11.12 (54.3 s, 11.3 MB). The other `reel.html` cuts (`r`, `x`, `q`) keep the old caption look.
+- **The day's line is a trail of light (Pini, 11.12: the gold line was not good enough, in colour and in execution).**
+  `m3d.js`, `create({trail:true})`, `trailMat`: one wide ribbon whose cross-section is drawn in the shader (a soft glow, a
+  saturated body with a darker edge, a white core); the colour runs from violet in the morning to pink in the evening along the
+  day; pulses of light flow toward the head; the head is wider and whiter; the line behind the skier cools (thinner, less glow)
+  and the whole day lights up again at the lunch stop and in the last wide view (`fresh`). The centre line is rounded by two
+  rounds of corner cutting, each new point keeping its share of the original length, so the line still ends under the skier.
+  Lifts light up in light purple at 10:00.
+- **Sound rights:** both sounds are commercial recordings. Planned exports: one with the sound (WhatsApp, Telegram, if Pini decides
+  so) and a silent one to which the sound is added inside TikTok or Instagram.
+- Render: `./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (four ranges at once, joined by one final encode; Pini asked for the
+  shorter wait; the mix is not committed). `node render.mjs n --ratio 1 --frames 9.3,20` gives fast stills.
+- **Other languages (12.12.2026, Pini asked: English and Russian speakers who fly to Gudauri, and Georgian locals):**
+  `day.html?lang=en|ru|ka`, rendered with `GLANG=en ./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (files `gudi-promo-n-<lang>.mp4`).
+  The words are the `TX` table at the top of the script; the terms are the app's own from `i18n/strings.json` (`app.rec_now`,
+  `app.lift_label`, `app.day_sum_descents`, `app.day_sum_drop`, `app.search_step_summary`), the rest (the opening line, "Open!", the
+  fall tag, the lunch break, the end line and chips) were written here and **were not read by a native Russian or Georgian speaker**.
+  Layout turns left to right; type as `GudiType`: Heebo for Latin, Roboto for Cyrillic (the Android system face; OFL, from
+  `npm pack @fontsource-variable/roboto`, file `roboto-cyrillic-wght-normal.woff2` copied to `assets/roboto-cyrillic.woff2`, not
+  committed), Noto Sans Georgian for Georgian. Run and lift names stay in Latin letters, as on the mountain. The sound is the same mix.
+- **WhatsApp export (11.12.2026):** WhatsApp recompresses every video sent from the gallery (its HD switch only raises the ceiling to
+  720p), and its own downscale of the 1080x1920 file smeared the thin lines and the text. A 720x1280 export from the same parts
+  (`scale=720:1280:flags=lanczos`, crf 17, maxrate 2600k for cut n and 1950k for cut y, under 14 MB), sent with HD on, worked for Pini
+  (his word, on his phone; which of the two cuts he sent is not recorded). Files `out/gudi-promo-<cut>-whatsapp.mp4`, not committed.
+- **TikTok layout, cut `nt` (`day.html?tt=1`, 11.12.2026):** Pini opened a TikTok account and posted cut n; its counters sat under
+  TikTok's name and caption, and the end arrow pointed at a link a new account cannot have (a URL in the bio text is not clickable;
+  the clickable "Website" field needs about 1,000 followers on a personal account, per third-party guides, not TikTok's own text).
+  `nt` moves the counters up and left (y 1316 to about 1470, x 40 to 900), drops the clock row 38 px, keeps the searched cameras'
+  action above y 1270, and replaces the end arrow with a pill "חפשו Gudi בחנות האפליקציות". Same timeline and sound as `n`.
+  Render: `./render-par.sh nt 36.6 4 2 assets/n-mix-5.m4a`. Not checked: that a store search for "Gudi" finds the app first.
 
 ## Earlier drafts, on hold until Pini asks (`index.html`): V-A, V-B, V-C
 
@@ -121,4 +232,4 @@ node design/promo-video/render.mjs a games      # the cut with the games shot
 node design/promo-video/render.mjs a --frames 0,7,14   # stills only, to check a change
 ```
 
-Files: `index.html` (the template: scenes `chat`, `feature`, `title`, `endcard`; the cuts `cutA`, `cutB`, `cutC` hold every caption), `render.mjs`, `prep.py`. `assets/`, `out/` and `plates/` are ignored by git.
+Files: `reel.html` (the reel and the group chat cut), `m3d.js` and `prep4.py` (the 3D mountain), `prep3.py` (Pini's clips, narration times, the mix), `index.html` (the template: scenes `chat`, `feature`, `title`, `endcard`; the cuts `cutA`, `cutB`, `cutC` hold every caption), `render.mjs`, `prep.py`. `assets/`, `out/` and `plates/` are ignored by git.

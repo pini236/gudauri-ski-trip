@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>Gudi content video: 09:59 in Gudauri (cut p)</title>
+<!-- A TikTok content video, not an ad (12.12.2026): the moment every skier knows, the last seconds before the lifts open. The clock
+     counts real seconds to 10:00, the drop of the sound is 10:00, then the whole day is cut on the beat, the day's summary card lands,
+     and the last half bar is 09:59 again, so the loop joins. Built from day.html (same mountain, route, skier, trail and measured
+     numbers; no lunch stop). The video is exported silent and the sound is added inside TikTok: ?drop=<seconds from the start of the
+     sound to its drop>&bpm=<tempo of the drop> retime everything. Always in the TikTok layout. ?ratio=1 for quick stills. -->
+<style>
+@font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
+/* the other languages (?lang=en|ru|ka), as GudiType: Heebo for Latin, the system face for Cyrillic (Roboto, as on Android; OFL, from the
+   npm package @fontsource-variable/roboto, copied to assets/), Noto Sans Georgian for Georgian */
+@font-face{font-family:H;font-weight:100 900;src:url(assets/roboto-cyrillic.woff2);unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/noto_sans_georgian.ttf);unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+/* The app's new design language (RedesignTokens.day, GudiType): Heebo, big light numbers, floating glass surfaces with a hairline,
+   full pills, ink #0E2233, the alpenglow purple as the one accent. The day's line is a trail of light, violet to pink (m3d.js, trail). */
+:root{--ink:#0E2233;--ink2:#40556A;--line:rgba(14,34,51,.14);--surf:rgba(247,250,253,.9);--acc:#6B3FD4;--red:#E5352B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
+#stage,#world,#ui,#flash,#vig{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#stage{overflow:hidden;direction:rtl;font-family:H;color:#fff}
+#world{transform-origin:540px 960px}
+#vig{background:linear-gradient(180deg,rgba(10,19,34,.42) 0,rgba(10,19,34,0) 22%,rgba(10,19,34,0) 68%,rgba(10,19,34,.5) 100%)}
+#flash{background:#fff;opacity:0}
+.glass{background:var(--surf);box-shadow:0 0 0 2.5px var(--line),0 18px 44px rgba(6,11,22,.26)}
+.m3d-lbl{position:absolute;left:0;top:0;font-family:H;color:var(--ink);text-align:center;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 14px #fff,0 0 2px #fff;direction:ltr}
+.m3d-lbl b{display:block;font-size:31px;font-weight:700;line-height:1.1}.m3d-lbl i{display:block;font-style:normal;font-size:26px;direction:rtl}
+/* the clock */
+#clock{position:absolute;left:0;top:112px;width:1080px;direction:ltr;display:flex;justify-content:center;transform-origin:540px 150px}
+#clock .pn{display:flex;align-items:flex-start;padding:0 56px 10px;border-radius:88px}
+#clock b{display:block;width:126px;text-align:center;font:300 236px/1.12 H;color:var(--ink)}
+#clock b.c{width:58px;position:relative;top:-14px}
+#clock b.s{width:76px;font-size:132px;font-weight:400;margin-top:98px;color:var(--acc)}
+#clock b.s.c{width:36px;top:-8px}
+#sub{position:absolute;left:0;top:418px;width:1080px;text-align:center}
+#sub s{display:inline-block;text-decoration:none;font:600 46px/1 H;color:var(--ink);padding:18px 38px 22px;border-radius:999px}
+#sub s i{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--red);margin-left:16px;vertical-align:middle;position:relative;top:-3px}
+#big{position:absolute;left:0;top:430px;width:1080px;text-align:center;transform-origin:540px 110px}
+#big span{display:inline-block;font:800 150px/1 H;color:#fff;background:var(--acc);padding:22px 80px 40px;border-radius:999px;box-shadow:0 26px 60px rgba(107,63,212,.5)}
+/* things that stick to the mountain */
+.pill{position:absolute;left:0;top:0;white-space:nowrap;font:700 42px/1 H;padding:15px 28px 19px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 0 0 2.5px var(--line),0 10px 28px rgba(6,11,22,.3);direction:rtl;transform-origin:50% 100%}
+.pill i{display:inline-block;width:26px;height:26px;border-radius:50%;margin-left:14px;vertical-align:middle;position:relative;top:-2px}
+.pill bdi{font-family:H;font-weight:700}
+.pill.fall{background:var(--ink);color:#fff;font-size:46px;box-shadow:0 10px 28px rgba(6,11,22,.4)}
+.pill.brk{font-size:48px;padding:18px 34px 22px}
+.pill.brk b{color:var(--acc);margin-right:14px;font-weight:800}
+#pin{position:absolute;left:-60px;top:-150px;width:120px;height:150px;transform-origin:50% 100%}
+/* counters */
+#cnt{position:absolute;left:40px;top:1616px;width:1000px;display:flex;gap:20px;direction:rtl;transform-origin:540px 100px}
+#cnt div{flex:1;border-radius:52px;padding:14px 10px 28px;text-align:center}
+#cnt b{display:block;font:300 108px/1.22 H;letter-spacing:-2px;color:var(--ink);direction:ltr}#cnt i{display:block;font:600 38px/1.1 H;font-style:normal;color:var(--ink2)}
+/* the summary card */
+#sum{position:absolute;left:50px;top:560px;width:980px;background:#F7FAFD;color:var(--ink);border-radius:76px;padding:50px 54px 54px;box-shadow:0 60px 120px rgba(6,11,22,.55);transform-origin:50% 60%}
+#sum h2{font:800 86px/1.05 H}#sum h3{font:500 42px/1.25 H;color:var(--ink2);margin-top:8px;direction:rtl}
+#sum svg{display:block;width:872px;height:300px;margin:34px 0 26px}
+#sum .st{display:flex;gap:18px}#sum .st div{flex:1;box-shadow:inset 0 0 0 3px var(--line);border-radius:40px;padding:10px 6px 26px;text-align:center}
+#sum .st b{display:block;font:300 108px/1.2 H;letter-spacing:-2px;direction:ltr}#sum .st i{display:block;font:600 36px/1.1 H;font-style:normal;color:var(--ink2)}
+#sum .ft{margin-top:28px;display:flex;justify-content:space-between;align-items:center;font:600 42px/1 H}
+#sum .ft s{text-decoration:none;background:rgba(107,63,212,.12);color:var(--acc);border-radius:999px;padding:14px 30px 18px}
+/* the end */
+#brand{position:absolute;left:0;top:0;width:1080px;height:1920px;text-align:center}
+#brand img{position:absolute;left:390px;top:350px;width:300px;height:300px;border-radius:70px;box-shadow:0 40px 90px rgba(6,11,22,.6)}
+#brand h1{position:absolute;left:0;top:660px;width:1080px;font:900 330px/1.1 H;letter-spacing:-8px;text-shadow:0 10px 50px rgba(6,11,22,.6);direction:ltr}
+#brand p{position:absolute;left:0;top:1070px;width:1080px;font:700 72px/1.2 H;text-shadow:0 6px 30px rgba(6,11,22,.7)}
+#brand .row{position:absolute;left:0;top:1290px;width:1080px;display:flex;justify-content:center;gap:26px}
+#brand .row s{text-decoration:none;font:700 58px/1 H;padding:24px 46px 30px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 0 0 2.5px var(--line),0 18px 40px rgba(6,11,22,.4)}
+#brand svg{position:absolute;left:455px;top:1630px;width:170px;height:170px}
+/* the TikTok layout (?tt=1): TikTok covers the bottom (name, caption, sound) and the right edge (buttons), so the counters sit higher and
+   narrower, the top row drops a little under its tabs, and the end card names the store search instead of pointing down at a link */
+#stage.tt #clock{top:150px}#stage.tt #sub{top:456px}#stage.tt #big{top:468px}
+#stage.tt #cnt{left:40px;top:1316px;width:860px;gap:16px}
+#stage.tt #cnt div{border-radius:44px;padding:8px 8px 20px}#stage.tt #cnt b{font-size:88px}#stage.tt #cnt i{font-size:32px}
+#stage.tt #sum{top:470px}
+#stage.tt #brand img{top:250px}#stage.tt #brand h1{top:560px}#stage.tt #brand p{top:965px}#stage.tt #brand .row{top:1165px}#stage.tt #brand svg{display:none}
+#brand .cta{position:absolute;left:0;top:1312px;width:1080px;display:none}#stage.tt #brand .cta{display:block}
+#brand .cta s{display:inline-block;text-decoration:none;font:700 60px/1 H;color:#fff;background:var(--acc);padding:28px 56px 36px;border-radius:999px;box-shadow:0 22px 54px rgba(107,63,212,.55)}
+#brand .cta bdi{font-weight:900}
+/* left-to-right languages */
+#stage.ltr,#stage.ltr #cnt,#stage.ltr .pill,#stage.ltr #sum h3,#stage.ltr .m3d-lbl i{direction:ltr}
+#stage.ltr #sub s i{margin-left:0;margin-right:16px}#stage.ltr .pill i{margin-left:0;margin-right:14px}
+#stage.ltr .pill.brk b{margin-right:0;margin-left:14px}
+#brand p{padding:0 70px;text-wrap:balance}
+#stage.ka #cnt i{font-size:34px}#stage.ka #sum .st i{font-size:33px}#stage.ka #sum .ft{font-size:35px;white-space:nowrap}#stage.ka #sum h3{font-size:38px}
+#stage.ka #brand p{font-size:64px}#stage.ru #brand p{font-size:66px}#stage.ru #sum h3{font-size:39px}
+/* cut p: the summary card stays clear of TikTok's buttons, carries the app's mark, and the store line sits under it */
+#stage.tt #sum{left:-20px}
+#sum .mk{position:absolute;left:54px;top:52px;display:flex;align-items:center;gap:16px;direction:ltr;font:900 64px/1 H;letter-spacing:-1px}
+#sum .mk img{width:84px;height:84px;border-radius:20px}
+#stage.ltr #sum .mk{left:auto;right:54px}
+#cta{position:absolute;left:0;top:1376px;width:940px;text-align:center;transform-origin:470px 60px}
+#cta s{display:inline-block;text-decoration:none;font:700 50px/1 H;color:#fff;background:var(--acc);padding:24px 44px 30px;border-radius:999px;box-shadow:0 22px 54px rgba(107,63,212,.55);white-space:nowrap}
+#cta bdi{font-weight:900}
+#stage.ru #cta s,#stage.ka #cta s{font-size:42px}
+</style>
+<div id="stage"><div id="world"></div><div id="vig"></div><div id="flash"></div><div id="ui"></div></div>
+<script src="../../site/js/vendor/three-r128.min.js"></script>
+<script src="assets/m3d-data.js"></script>
+<script src="m3d.js"></script>
+<script>
+'use strict';
+const Q=new URLSearchParams(location.search),TT=true;if(TT)document.getElementById('stage').classList.add('tt');
+// the words, per language; the terms are the app's own (i18n/strings.json: app.rec_now, app.lift_label, app.day_sum_descents, app.day_sum_drop, app.search_step_summary)
+const LANG=['en','ru','ka'].includes(Q.get('lang'))?Q.get('lang'):'he',TX={
+  he:{pov:'POV: מחכים שהרכבל ייפתח',again:'ומחר שוב',open:'הרכבלים נפתחים ב־10:00',big:'נפתחו!',rec:'מקליט',lift:n=>`רכבל <bdi>${n}</bdi>`,fall:'פה נפלת',brk:'הפסקת צהריים',min:"דק'",c:['ירידות','ק"מ',"מ' ירידה"],sum:'סיכום היום',
+    line:l=>`10:00 עד 17:00 · ${l} רכבלים`,top:"שיא הגובה: 3,237 מ'",onefall:'ונפילה אחת',tag:'רושמת לך את כל היום על ההר',chips:['בעברית','בחינם'],cta:'חפשו <bdi>Gudi</bdi> בחנות האפליקציות',unit:"מ'"},
+  en:{pov:'POV: waiting for the first lift',again:'Same again tomorrow',open:'Lifts open at 10:00',big:'Open!',rec:'Recording',lift:n=>`${n} lift`,fall:'You fell here',brk:'Lunch break',min:'min',c:['descents','km','m vertical'],sum:'Day summary',
+    line:l=>`10:00 to 17:00 · ${l} lifts`,top:'Highest point: 3,237 m',onefall:'and one fall',tag:'Records your whole day on the mountain',chips:['In English','Free'],cta:'Search Gudi in your app store',unit:'m'},
+  ru:{pov:'POV: ждём первый подъёмник',again:'И завтра снова',open:'Подъёмники открываются в 10:00',big:'Открыты!',rec:'Запись',lift:n=>`Подъёмник ${n}`,fall:'Здесь вы упали',brk:'Обед',min:'мин',c:['спусков','км','м перепада'],sum:'Итоги дня',
+    line:l=>`10:00–17:00 · ${l} подъёмников`,top:'Высшая точка: 3\u202F237 м',onefall:'и одно падение',tag:'Записывает весь ваш день на горе',chips:['На русском','Бесплатно'],cta:'Найдите Gudi в магазине приложений',unit:'м'},
+  ka:{pov:'POV: ველოდებით პირველ საბაგიროს',again:'ხვალ ისევ',open:'საბაგიროები იხსნება 10:00-ზე',big:'გაიხსნა!',rec:'ჩაწერა',lift:n=>`საბაგირო ${n}`,fall:'აქ წაიქეცით',brk:'სადილის შესვენება',min:'წთ',c:['დაშვება','კმ','მ დაშვება'],sum:'დღის შეჯამება',
+    line:l=>`10:00–17:00 · ${l} საბაგირო`,top:'მაქს. სიმაღლე: 3,237 მ',onefall:'და ერთი დაცემა',tag:'იწერს თქვენს მთელ დღეს მთაზე',chips:['ქართულად','უფასოდ'],cta:'მოძებნეთ Gudi აპების მაღაზიაში',unit:'მ'}}[LANG];
+if(LANG!=='he'){document.getElementById('stage').classList.add('ltr',LANG);document.documentElement.lang=LANG;document.documentElement.dir='ltr'}
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,seg=(t,a,b)=>clamp((t-a)/(b-a));
+const E={io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,out:u=>1-Math.pow(1-u,3),in:u=>u*u*u,sm:u=>u*u*(3-2*u),back:u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}};
+const el=(p,tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;p.appendChild(e);return e};
+const NUM=n=>{const x=Math.round(n).toLocaleString('en-US');return LANG==='ru'?x.replace(/,/g,'\u202F'):x};
+
+
+// ---- the sound: added inside TikTok, so only two numbers tie the picture to it ----
+// drop: seconds from the start of the sound to its drop (the clock counts real seconds down to it); bpm: the tempo after the drop.
+const LEAD=+(Q.get('drop')||3),BEAT=60/+(Q.get('bpm')||128),HIT=LEAD,B=i=>HIT+i*BEAT,SUM=B(20),CTA=B(21),TAIL=B(24),DUR=B(26),LW0=B(18.2),LW1=B(19.8);
+window.DUR=DUR;window.FPS=30;
+
+// ---- the day: real lifts and runs, joined (m3d.js crosses the short gaps on the snow) ----
+const DAY=[{lift:'Soliko'},{lift:'Kudebi'},{run:'Kudebi 1',segs:[3,1,2]},{lift:'Kudebi'},{run:'Kudebi 3',segs:[0]},{run:'Kudebi 2',segs:[0]},{lift:'Kudebi'},
+  {run:'Kudebi 1',segs:[3]},{run:'Sadzele 3',segs:[0]},{lift:'Sadzele'},{run:'Sadzele 3',segs:[2,1,0]},{lift:'Sadzele'},{run:'Sadzele 1',segs:[0]},{run:'Snow Park',segs:[0]},{run:'Goodaura 1',segs:[0]}];
+const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true,trail:true,liftGlow:'#A77BFF',unit:TX.unit,fmt:NUM}),TR=M.trace,PT=TR.parts;
+const RC={blue:'#1E6FE8',red:'#E5352B',black:'#14181F',green:'#198549'},runCol=n=>RC[(M.runs.find(r=>r.key===n)||{}).color]||'#888';
+// what the head is doing over the video: each step draws parts p[0]..p[1] between two beats (lifts one beat, runs two, the last run a bar)
+const STEPS=[[0,2,0,1],[2,4,2,2,.56],[4,5,3,3],[5,7,4,5],[7,8,6,6],[8,10,7,8],[10,11,9,9],[11,13,10,10],[13,14,11,11],[14,16,12,12],[16,20,13,14]].map(q=>({t0:B(q[0]),t1:B(q[1]),p:[q[2],q[3]],fall:q[4]}));
+STEPS[STEPS.length-1].last=1;
+STEPS.forEach((s,i)=>{s.i=i;s.a=PT[s.p[0]].a;s.b=PT[s.p[1]].b;s.run=PT[s.p[1]].kind==='run'});
+const stepAt=t=>{let s=null;for(const q of STEPS)if(t>=q.t0)s=q;return s};
+const prog=(s,t)=>{const u=seg(t,s.t0,s.t1);return lerp(u,E.sm(u),.55)};
+const traceAt=t=>{const s=stepAt(t);return s?lerp(s.a,s.b,prog(s,t)):0};
+// measured from the drawn route: metres skied and metres descended up to a share of the line
+const KM=[0],DR=[0];{let inRun=i=>{const u=TR.cum[i]/TR.len;return PT.some(p=>p.kind==='run'&&u>p.a&&u<=p.b+1e-9)};
+  for(let i=1;i<TR.pts.length;i++){const r=inRun(i);KM.push(KM[i-1]+(r?TR.cum[i]-TR.cum[i-1]:0));DR.push(DR[i-1]+(r?Math.max(0,TR.pts[i-1][1]-TR.pts[i][1]):0))}}
+const atU=(A,u)=>{const d=clamp(u)*TR.len;let i=1;while(i<TR.cum.length-1&&TR.cum[i]<d)i++;const k=(d-TR.cum[i-1])/Math.max(1e-6,TR.cum[i]-TR.cum[i-1]);return lerp(A[i-1],A[i],k)};
+const RUNS=STEPS.filter(s=>s.run).length;
+window.DAYSTATS={runs:RUNS,km:KM[KM.length-1]/1000,drop:DR[DR.length-1],lifts:PT.filter(p=>p.kind==='lift').length};
+
+// ---- the clock and the light ----
+const hourAt=t=>t<HIT||t>=TAIL?9.98:t<SUM?lerp(10,17,seg(t,HIT+.2,SUM-.3)):lerp(17,17.8,seg(t,SUM,TAIL));
+function clockText(t){
+  if(t>=TAIL)return['09','59',null];
+  if(t<HIT)return['09','59',String(60-Math.ceil(HIT-t-1e-6))];
+  const mm=Math.round(Math.min(17,hourAt(t))*60);return[String(Math.floor(mm/60)).padStart(2,'0'),String(mm%60).padStart(2,'0'),null]}
+// how hard the picture is hit at a moment (0..1): every second of the wait, every beat after the drop
+const hitAt=t=>{let b,w=1;if(t<HIT){b=HIT-Math.ceil(HIT-t-1e-6);w=.7}else b=B(Math.floor((t-HIT)/BEAT+1e-6));return w*Math.exp(-(t-b)*9)};
+
+// ---- the camera ----
+// Every lift and every run gets its own view, found by search: the camera stands on the low side of the line and looks up the slope, so
+// the whole line lies on the screen from top to bottom, and the view is kept only if no fold of the ground hides the line (a ray from
+// the camera to each point is checked against the elevation model). Inside a shot the camera barely moves; between shots it is thrown.
+const WIDE={tx:60,tz:2500,az:.06,el:.31,dist:9000,sh:-.05};
+const angMix=(a,b,u)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*u};
+const camMix=(a,b,u)=>({tx:lerp(a.tx,b.tx,u),tz:lerp(a.tz,b.tz,u),az:angMix(a.az,b.az,u),el:lerp(a.el,b.el,u),dist:lerp(a.dist,b.dist,u),sh:lerp(a.sh,b.sh,u)});
+const PC=new THREE.PerspectiveCamera(32,1080/1920,30,120000),V3=new THREE.Vector3();
+function judge(c,P){const ty=M.elev(c.tx,c.tz),ce=Math.cos(c.el);PC.position.set(c.tx+c.dist*Math.sin(c.az)*ce,ty+c.dist*Math.sin(c.el),c.tz+c.dist*Math.cos(c.az)*ce);
+  const g=M.elev(PC.position.x,PC.position.z)+40;if(PC.position.y<g)PC.position.y=g;PC.lookAt(c.tx,ty,c.tz);PC.setViewOffset(1080,1920,0,c.sh*1920,1080,1920);PC.updateProjectionMatrix();PC.updateMatrixWorld();
+  const C=PC.position;let vis=0,inb=true,y0=1e9,y1=-1e9;
+  for(const p of P){V3.set(p[0],p[1]+6,p[2]).project(PC);const x=(V3.x*.5+.5)*1080,y=(-V3.y*.5+.5)*1920;if(V3.z>=1||x<130||x>(TT?900:950)||y<(TT?560:520)||y>(TT?1270:1470))inb=false;y0=Math.min(y0,y);y1=Math.max(y1,y);
+    let ok=1;for(let k=1;k<40;k++){const f=k/40;if(M.elev(lerp(C.x,p[0],f),lerp(C.z,p[2],f))>lerp(C.y,p[1]+6,f)+3){ok=0;break}}vis+=ok}
+  return{vis:vis/P.length,inb,h:y1-y0}}
+function solve(s){const P=[];for(let i=0;i<=48;i++)P.push(M.along(TR,lerp(s.a,s.b,i/48)));
+  const top=P.reduce((a,b)=>b[1]>a[1]?b:a),bot=P.reduce((a,b)=>b[1]<a[1]?b:a),tx=P.reduce((q,p)=>q+p[0],0)/P.length,tz=P.reduce((q,p)=>q+p[2],0)/P.length,az0=Math.atan2(bot[0]-top[0],bot[2]-top[2]);let best=null;
+  for(const off of [-.9,-.7,-.5,-.3,-.15,0,.15,.3,.5,.7,.9])for(const el of [.28,.36,.44,.54]){let dist=1500,j=null;
+    for(let n=0;n<26;n++){j=judge({tx,tz,az:az0+off,el,dist,sh:-.02},P);if(j.inb)break;dist*=1.09}
+    if(!j.inb)continue;const score=j.vis*100-dist/380-Math.abs(off)*3+j.h/90-(el-.28)*12;if(!best||score>best.score)best={tx,tz,az:az0+off,el,dist,sh:-.02,score,vis:j.vis}}
+  return best}
+STEPS.forEach(s=>{s.c=solve(s)});window.CAMS=STEPS.map(s=>({i:s.i,vis:+s.c.vis.toFixed(2),az:+s.c.az.toFixed(2),el:s.c.el,dist:Math.round(s.c.dist)}));
+const stepCam=(s,t)=>{const life=seg(t,s.t0,s.t1),h=M.along(TR,lerp(s.a,s.b,prog(s,t)));return{tx:lerp(s.c.tx,h[0],.1),tz:lerp(s.c.tz,h[2],.1),az:s.c.az+lerp(.05,-.05,life),el:s.c.el,dist:s.c.dist*lerp(1.08,.99,life),sh:s.c.sh}};
+const WHIP=.13;
+// the wait: the view of the first lift from below, a slow push toward the skier who stands at its bottom station
+const waitCam=t=>{const k=E.sm(seg(t,0,HIT)),c=STEPS[0].c;return{tx:c.tx,tz:c.tz,az:c.az+lerp(.16,.05,k),el:c.el,dist:c.dist*lerp(1.3,1.08,k),sh:c.sh}};
+function camAt(t,u){
+  if(t<HIT)return waitCam(t);
+  if(t>=TAIL)return waitCam(0);
+  if(t>=SUM){const k=E.sm(seg(t,SUM,TAIL));return{tx:WIDE.tx,tz:WIDE.tz,az:WIDE.az+lerp(0,.3,k),el:WIDE.el,dist:WIDE.dist*lerp(1,.92,k),sh:WIDE.sh}}
+  const s=stepAt(t),n=STEPS[s.i+1],pv=STEPS[s.i-1];let c=stepCam(s,t);
+  if(s.last)c=camMix(c,WIDE,E.io(seg(t,LW0,LW1)));
+  if(n&&t>s.t1-WHIP)c=camMix(c,stepCam(n,n.t0),E.io(seg(t,s.t1-WHIP,s.t1+WHIP)));          // thrown to the next view, fastest on the beat
+  else if(pv&&t<s.t0+WHIP)c=camMix(stepCam(pv,pv.t1),c,E.io(seg(t,s.t0-WHIP,s.t0+WHIP)));
+  return c}
+
+// ---- the page ----
+const world=document.getElementById('world'),ui=document.getElementById('ui'),flash=document.getElementById('flash');
+world.appendChild(M.canvas);world.appendChild(M.labels);
+const snow=document.createElement('canvas');snow.width=1080;snow.height=1920;snow.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none';document.getElementById('stage').insertBefore(snow,document.getElementById('vig'));
+const SG=snow.getContext('2d'),FL=[...Array(150)].map((_,i)=>{const r=n=>((Math.sin((i+1)*n)*43758.5453)%1+1)%1;return{x:r(12.9898)*1300,y:r(78.233)*2100,z:.35+r(37.719)*.65,ph:r(9.17)*6.28}});
+// how fast the air moves: slow flakes in the quiet parts, streaks in the fast ones
+const SPD=[[0,.22],[HIT,3.4],[SUM,.3],[TAIL,.22]];
+const airAt=t=>{let d=0,v=SPD[0][1];SPD.forEach((q,i)=>{const b=i+1<SPD.length?SPD[i+1][0]:1e9;if(t>q[0]){d+=(Math.min(t,b)-q[0])*q[1];v=q[1]}});return[d,v]};
+function drawSnow(t){const[d,v]=airAt(t);SG.clearRect(0,0,1080,1920);SG.lineCap='round';SG.strokeStyle='#fff';
+  for(const f of FL){const sp=f.z*f.z,x=((f.x+d*310*sp+Math.sin(t*1.3+f.ph)*18*f.z)%1300+1300)%1300-110,y=((f.y+d*420*sp)%2100+2100)%2100-90,L=Math.max(0,v-.5)*26*sp;
+    SG.globalAlpha=(.22+.5*f.z)*(L>4?.75:1);SG.lineWidth=(2.8+6.4*sp)*(L>4?.7:1);SG.beginPath();SG.moveTo(x,y);SG.lineTo(x-L*.6,y-L*.8-.01);SG.stroke()}}
+const mk=el(world,'div');mk.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';
+// who is on the line: a 3D skier that m3d.js draws on the mountain itself (see there). Here: what it is doing at a moment.
+const tanAt=(u,span)=>{const a=M.along(TR,Math.max(0,u-span/TR.len)),b=M.along(TR,Math.min(1,u+span/TR.len));return[b[0]-a[0],b[1]-a[1],b[2]-a[2]]};
+const hdg=f=>Math.atan2(f[0],f[2]),wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
+// how steep the line is under the skier (0 flat .. 1 steep), and how the skier weaves: deeper and lower on steep snow, upright on the flat
+const steepAt=u=>{const f=tanAt(u,45);return clamp(-f[1]/(Math.hypot(f[0],f[2])||1)/.34)};
+const weave=t=>{const u=traceAt(t),st=steepAt(u),amp=.3+.7*st,ph=Math.PI*beatPh(t);return{u,st,amp,sn:Math.sin(ph),cs:Math.cos(ph),off:Math.sin(ph)*.22*amp}};
+// the snow the skis throw: every puff is born where the skier was a moment ago, on the outer side of the turn, and rises and fades
+const fx=document.createElement('canvas');fx.width=1080;fx.height=1920;fx.style.cssText='position:absolute;left:0;top:0;width:1080px;height:1920px';world.insertBefore(fx,mk);const FX=fx.getContext('2d');
+const rnd=(i,n)=>((Math.sin((i+1)*n)*43758.5453)%1+1)%1;function beatPh(t){return(t-HIT)/BEAT}
+const partAt=u=>{for(const p of PT)if(u>=p.a-1e-9&&u<=p.b+1e-9)return p;return PT[PT.length-1]};
+const skiing=t=>t>=HIT&&t<SUM&&partAt(traceAt(t)).kind==='run';
+const PUF=[['255,255,255',1],['84,116,176',.5]].map(([c,al])=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${c},${al})`);gr.addColorStop(.45,`rgba(${c},${al*.62})`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);return cv});
+function drawSpray(t,k,sd){FX.clearRect(0,0,1080,1920);const N=120,L=.46,tf=window.TFALL||-9,px=k*150;
+  const puff=(x,y,r,al)=>{r*=1.9;FX.globalAlpha=al*.5;FX.drawImage(PUF[1],x-r+r*.16,y-r+r*.34,2*r,2*r);FX.globalAlpha=al;FX.drawImage(PUF[0],x-r,y-r,2*r,2*r)};
+  for(let i=0;i<N;i++){const a=((t/L+i/N)%1)*L,tb=t-a;if(!skiing(tb))continue;const w=M.along(TR,traceAt(tb)),q=M.project(w[0],w[1],w[2]);if(!q[2])continue;
+    const f=a/L,wv=weave(tb),out=(wv.sn>=0?1:-1)*(.3+.7*Math.abs(wv.sn))*(.4+.6*wv.st),bx=q[0]+sd[0]*wv.off*px,by=q[1]+sd[1]*wv.off*px,dr=(22+rnd(i,3.1)*120)*Math.sqrt(f)*k*out;
+    puff(bx+sd[0]*dr+(rnd(i,5.7)-.5)*22*k,by+sd[1]*dr-(12+rnd(i,7.3)*86)*Math.sqrt(f)*k+f*f*30*k,(6+rnd(i,2.3)*10)*(.6+2.2*f)*k*(.55+.45*wv.st),Math.pow(1-f,1.3)*.95*seg(f,.04,.22))}
+  // the fall: a burst of snow
+  if(t>=tf&&t<tf+.8){const f=(t-tf)/.8,w=M.along(TR,traceAt(tf)),q=M.project(w[0],w[1],w[2]);if(q[2])for(let i=0;i<34;i++){const an=rnd(i,4.4)*6.2832,d=(40+rnd(i,6.1)*150)*E.out(f)*k;
+    puff(q[0]+Math.cos(an)*d,q[1]-Math.abs(Math.sin(an))*d*.9-20*k+f*f*60*k,(8+rnd(i,1.7)*14)*(.6+1.5*f)*k,Math.pow(1-f,1.2))}}
+  FX.globalAlpha=1}
+const tag=el(mk,'div','pill'),fall=el(mk,'div','pill fall',TX.fall);
+const clock=el(ui,'div');clock.id='clock';const cpn=el(clock,'div','pn glass'),CD=[0,1,2,3,4,5,6,7].map(i=>el(cpn,'b',i===2||i===5?'c':''));CD[5].className='s c';CD[6].className='s';CD[7].className='s';CD[2].textContent=':';CD[5].textContent=':';
+const sub=el(ui,'div');sub.id='sub';const subS=el(sub,'s','glass');
+const big=el(ui,'div');big.id='big';
+const cnt=el(ui,'div');cnt.id='cnt';const CN=TX.c.map(x=>[x]).map(q=>{const d=el(cnt,'div','glass'),b=el(d,'b');el(d,'i',null,q[0]);return b});
+const sum=el(ui,'div');sum.id='sum';
+const cta=el(ui,'div');cta.id='cta';cta.innerHTML='<s>'+TX.cta+'</s>';
+// the summary: the height of the day against the clock, drawn from the same route
+{const W=872,Hh=300,xs=h=>(h-10)/7*W,ys=y=>Hh-18-(y-2100)/(3260-2100)*(Hh-36);let d='',pts=[];
+  for(let t=HIT;t<=SUM+1e-6;t+=.03){const y=M.along(TR,traceAt(t))[1];pts.push([xs(hourAt(t)),ys(y)])}
+  d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const S=window.DAYSTATS;
+  sum.innerHTML=`<div class="mk"><img src="assets/icon.png"><span>Gudi</span></div><h2>${TX.sum}</h2><h3>${TX.line(S.lifts)}</h3>
+  <svg viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3FD4" stop-opacity=".34"/><stop offset="1" stop-color="#6B3FD4" stop-opacity="0"/></linearGradient><clipPath id="cl"><rect id="clr" x="0" y="0" width="0" height="${Hh}"/></clipPath></defs>
+  <g stroke="rgba(14,34,51,.14)" stroke-width="3">${[0,1,2,3].map(i=>`<path d="M0 ${18+i*(Hh-36)/3}H${W}"/>`).join('')}</g>
+  <g clip-path="url(#cl)"><path d="${d}L${W} ${Hh}L0 ${Hh}Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#6B3FD4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+  <div class="st"><div><b id="s0"></b><i>${TX.c[0]}</i></div><div><b id="s1"></b><i>${TX.c[1]}</i></div><div><b id="s2"></b><i>${TX.c[2]}</i></div></div>
+  <div class="ft"><span>${TX.top}</span><s>${TX.onefall}</s></div>`}
+const clr=document.getElementById('clr'),S3=[0,1,2].map(i=>document.getElementById('s'+i));
+const place=(e,p,dx=0,dy=0,sc=1,op=1)=>{const on=p[2]&&op>0&&p[0]>-200&&p[0]<1280&&p[1]>-200&&p[1]<2120;e.style.display=on?'block':'none';if(on){e.style.transform=`translate(${p[0]+dx}px,${p[1]+dy}px) translate(-50%,-100%) scale(${sc})`;e.style.opacity=op}};
+
+const BASE=M.along(TR,0);
+window.seek=t=>{t=clamp(t,0,DUR-1e-4);
+  const pre=t<HIT||t>=TAIL,u=pre?0:traceAt(t),hr=hourAt(t),c=camAt(t,u),hp=M.along(TR,u),s=pre?null:stepAt(t),hit=hitAt(t),nightK=clamp((hr-17.2)/1.4);
+  const moving=t>=HIT&&t<SUM,wide=t>=SUM&&t<TAIL?1:s&&s.last?E.io(seg(t,LW0,LW1)):0;
+  const cur=s?PT.slice(s.p[0],s.p[1]+1).filter(p=>u>=p.a-1e-6).pop()||PT[s.p[0]]:null,selK=moving&&cur&&cur.kind==='run'?.62*(1-wide)*seg(t,s.t0,s.t0+.15):0;
+  // every beat: a small push and a shake that dies fast
+  const zf=1-.022*hit*(moving?1:.6);c.dist*=zf;const shk=moving?hit:0,sx=Math.sin(t*91)*7*shk,sy=Math.cos(t*77)*10*shk;
+  M.light(hr);drawSnow(t);
+  const run=cur&&cur.kind==='run',tfl=window.TFALL||-9;let FIG=null;
+  if(pre)FIG={mode:'ski',p:[BASE[0],M.elev(BASE[0],BASE[2])+.6,BASE[2]],f:tanAt(.002,45),crouch:.1+.1*hit,bank:0,yaw:0,off:0,tumble:0,hop:0,k:1+.05*hit,night:0};
+  else if(moving){const f=tanAt(u,45);
+    if(run){const wv=weave(t),f0=tanAt(Math.max(0,u-70/TR.len),30),f1=tanAt(Math.min(1,u+70/TR.len),30),bend=clamp(wrapA(hdg(f1)-hdg(f0))*.7,-.32,.32),fk=t>=tfl&&t<tfl+.6?seg(t,tfl,tfl+.6):0;
+      FIG={mode:'ski',p:[hp[0],M.elev(hp[0],hp[2])+.6,hp[2]],f,crouch:fk?1:.15+.55*wv.st+.22*Math.abs(wv.sn),bank:wv.sn*.5*wv.amp-bend,yaw:wv.cs*.36*wv.amp,off:wv.off,tumble:fk?E.out(fk)*2:0,hop:fk?Math.sin(Math.PI*fk)*.5:0,k:1+.06*hit,night:nightK}}
+    else FIG={mode:'chair',p:hp,f,sway:Math.sin(t*2.3)*.06,swing:Math.sin(t*1.7+1)*.04-.05,k:1+.06*hit}}
+  M.render(c,{reveal:1,shiftY:c.sh,lit:lerp(1,.42,nightK),uT:hr*3200,cloudK:lerp(.6,.2,nightK),sel:selK>0?cur.name:null,selK,hot:moving?1:0,tail:320/TR.len,time:t,fresh:wide,labels:pre?1:t>=SUM?(1-nightK*.7)*seg(t,SUM,SUM+.4):0,
+    liftA:pre?.5:1,liftGlow:pre?0:Math.max(1-E.out(seg(t,HIT,HIT+1.5)),0),trace:pre?0:Math.max(u,.0005),traceK:1+.22*hit+(wide?.15:0)+nightK*.3,lineK:1+(t>=HIT&&!pre?.35*Math.max(0,1-seg(t,HIT,HIT+1.2)):0),figure:FIG});
+  world.style.transform=`translate(${sx}px,${sy}px) scale(${1+.012*shk})`;
+  {const fl=(x,d,k)=>t>=x?k*(1-E.out(seg(t,x,x+d))):0;flash.style.opacity=Math.max(fl(HIT,.45,.75),fl(SUM,.35,.45),fl(TAIL,.3,.6))}
+  // the head of the line and what it is on
+  const sp=M.project(hp[0],hp[1],hp[2]),FI=M.figure.info;drawSpray(t,FI.on?FI.px/150:.4,FI.on?FI.side:[1,0]);
+  if(s&&moving&&!wide){const life=seg(t,s.t0,s.t1),inn=E.back(seg(t,s.t0+.04,s.t0+.2));
+    tag.innerHTML=cur.kind==='lift'?TX.lift(cur.name):`<i style="background:${runCol(cur.name)}"></i><bdi>${cur.name}</bdi>`;place(tag,FI.on?[FI.top[0],FI.top[1],sp[2]]:sp,0,-14,.6+.4*inn,(s.fall&&t>=(window.TFALL||99)-.05?0:1)*inn*(1-seg(life,.93,1))*(t<HIT+1.25?seg(t,HIT+1.0,HIT+1.25):1))}else tag.style.display='none';
+  // the fall, on the red run of the morning
+  {const fs=STEPS[1],fu=lerp(fs.a,fs.b,fs.fall);let tf=fs.t0;for(let x=fs.t0;x<fs.t1;x+=.005)if(traceAt(x)>=fu){tf=x;break}
+    const fp=M.along(TR,fu),q=M.project(fp[0],fp[1],fp[2]),on=t>=tf&&t<fs.t1;window.TFALL=tf;if(on&&q[2]){const k=E.back(seg(t,tf,tf+.2));fall.style.display='block';const Lf=q[0]>420;fall.style.transformOrigin=Lf?'100% 50%':'0 50%';fall.style.transform=`translate(${q[0]+(Lf?-70:70)}px,${q[1]-70}px) translate(${Lf?-100:0}%,-50%) rotate(-5deg) scale(${.5+.5*k})`}else fall.style.display='none';
+    if(on){const w=Math.exp(-(t-tf)*7);world.style.transform=`translate(${sx+Math.sin(t*120)*26*w}px,${sy+Math.cos(t*97)*18*w}px) rotate(${Math.sin(t*60)*1.2*w}deg) scale(${1+.012*shk+.03*w})`}}
+  // the clock
+  {const ct=clockText(t);[0,1,3,4].forEach((i,j)=>CD[i].textContent=(ct[0]+ct[1])[j]);const sec=!!ct[2];CD[5].style.display=CD[6].style.display=CD[7].style.display=sec?'block':'none';if(sec){CD[6].textContent=ct[2][0];CD[7].textContent=ct[2][1]}
+    const pop=t>=HIT&&t<TAIL?1-E.out(seg(t,HIT,HIT+.5)):0,out=t>=SUM&&t<TAIL?1-E.in(seg(t,SUM,SUM+.25)):1;
+    clock.style.opacity=out;clock.style.transform=`scale(${1+.06*hit+.5*pop})`;
+    CD.slice(0,5).forEach(e=>e.style.color=pop>.02?'#6B3FD4':'')}
+  // the line under the clock
+  {let txt='',op=0;if(t<HIT){txt=TX.pov;op=1}else if(t<SUM){txt='<i></i>'+TX.rec;op=seg(t,HIT+.9,HIT+1.2)}else if(t>=TAIL){txt=TX.again;op=1}
+    subS.innerHTML=txt;sub.style.opacity=op;sub.style.display=op>0?'block':'none';sub.style.transform=t>=TAIL?`scale(${.7+.3*E.back(seg(t,TAIL,TAIL+.25))})`:''}
+  {const a=seg(t,HIT,HIT+.16),o=1-seg(t,HIT+1.0,HIT+1.3),on=t>=HIT&&t<HIT+1.3;big.style.display=on?'block':'none';if(on){big.innerHTML='<span>'+TX.big+'</span>';big.style.opacity=o;big.style.transform=`scale(${lerp(2.2,1,E.out(a))+.05*hit}) rotate(-4deg)`}}
+  // counters
+  {const on=t>=HIT+.6&&t<SUM+.2;cnt.style.display=on?'flex':'none';if(on){const done=STEPS.filter(q=>q.run&&t>=q.t1-.02).length,k=E.back(seg(t,HIT+.6,HIT+1.0)),out=1-E.in(seg(t,SUM-.05,SUM+.2));
+    CN[0].textContent=done;CN[1].textContent=(atU(KM,u)/1000).toFixed(1);CN[2].textContent=NUM(atU(DR,u));cnt.style.opacity=out;cnt.style.transform=`translateY(${(1-k)*160+(1-out)*200}px) scale(${1+.02*hit})`}}
+  // the summary card, with the app's mark, and the store line under it
+  {const on=t>=SUM-.02&&t<TAIL;sum.style.display=on?'block':'none';cta.style.display=on&&t>=CTA?'block':'none';if(on){const k=E.back(seg(t,SUM,SUM+.32)),g=E.out(seg(t,SUM+.15,SUM+1.1)),S=window.DAYSTATS;
+    sum.style.opacity=seg(t,SUM-.02,SUM+.08);sum.style.transform=`translateY(${(1-k)*900}px) scale(${.89*(.8+.2*k+.02*hit)}) rotate(${(1-k)*5}deg)`;
+    clr.setAttribute('width',872*g);S3[0].textContent=Math.round(S.runs*g);S3[1].textContent=(S.km*g).toFixed(1);S3[2].textContent=NUM(S.drop*g);
+    cta.style.transform=`scale(${E.back(seg(t,CTA,CTA+.3))+.03*hit})`}}
+};
+window.ready=Promise.all([document.fonts.ready,...[...document.images].map(i=>i.decode().catch(()=>0))]).then(()=>seek(0));
+</script>
+</html>

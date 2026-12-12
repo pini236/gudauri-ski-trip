@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>Gudi promo: 3D mountain test</title>
+<style>
+@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
+@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+.m3d-lbl{position:absolute;left:0;top:0;font-family:P;color:#13233A;text-align:center;white-space:nowrap;text-shadow:0 0 6px #fff,0 0 12px #fff,0 0 2px #fff;direction:ltr}
+.m3d-lbl b{display:block;font-size:30px;font-weight:700;line-height:1.1}.m3d-lbl i{display:block;font-style:normal;font-size:25px;direction:rtl}
+</style>
+<div id="stage"></div>
+<script src="../../site/js/vendor/three-r128.min.js"></script>
+<script src="assets/m3d-data.js"></script>
+<script src="m3d.js"></script>
+<script>
+const Q=new URLSearchParams(location.search);
+const t0=performance.now(),m=M3D.create({w:1080,h:1920,hour:Q.get('hour')||'morning',ratio:+(Q.get('ratio')||2)});window.BUILD_MS=performance.now()-t0;
+const st=document.getElementById('stage');st.appendChild(m.canvas);st.appendChild(m.labels);
+const io=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,lerp=(a,b,u)=>a+(b-a)*u;
+window.DUR=8;window.FPS=30;
+window.seek=t=>{const u=io(Math.min(1,t/7.5));
+  m.render({tx:lerp(100,750,u),tz:lerp(2300,1100,u),az:lerp(-.75,.45,u),el:lerp(.42,.24,u),dist:lerp(12500,6200,u),fov:30},{reveal:Math.min(1,t/3.2)})};
+window.ready=document.fonts.ready.then(()=>seek(0));
+</script>
+</html>
