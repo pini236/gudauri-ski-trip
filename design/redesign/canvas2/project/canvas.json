@@ -1,0 +1,69 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T11:04:52Z"
+ },
+ "title": "Gudi: עיצוב, מהאייפון והלאה",
+ "launch": {
+  "view": "canvas",
+  "page": "ixfb"
+ },
+ "pages": [
+  {
+   "id": "ixfb",
+   "name": "אייפון: גיליון לפני העונה (3.12)"
+  }
+ ],
+ "boards": {
+  "IX00-Exits.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 760,
+   "title": "גיליון לפני העונה (IX00)",
+   "page": "ixfb"
+  },
+  "IX1.dc.html": {
+   "x": 0,
+   "y": 920,
+   "w": 393,
+   "h": 852,
+   "title": "גיליון לפני העונה · היום באייפון (IX1)",
+   "page": "ixfb"
+  },
+  "IX2.dc.html": {
+   "x": 473,
+   "y": 920,
+   "w": 393,
+   "h": 852,
+   "title": "גיליון לפני העונה · ההצעה, ביום (IX2)",
+   "page": "ixfb"
+  },
+  "IX3.dc.html": {
+   "x": 946,
+   "y": 920,
+   "w": 393,
+   "h": 852,
+   "title": "גיליון לפני העונה · ההצעה, בלילה (IX3)",
+   "page": "ixfb"
+  },
+  "IX4.dc.html": {
+   "x": 1419,
+   "y": 920,
+   "w": 393,
+   "h": 852,
+   "title": "גיליון לפני העונה · בלי טיול (IX4)",
+   "page": "ixfb"
+  }
+ },
+ "order": [
+  "IX00-Exits.dc.html",
+  "IX1.dc.html",
+  "IX2.dc.html",
+  "IX3.dc.html",
+  "IX4.dc.html"
+ ],
+ "notes": {},
+ "designSystems": []
+}

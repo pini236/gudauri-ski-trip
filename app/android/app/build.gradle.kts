@@ -81,6 +81,9 @@ android {
         }
     }
 
+    // the coroutines library's debug-probes blob (DebugProbesKt.bin) is a development leftover the Play Console flags as download size
+    packaging { resources { excludes += "DebugProbesKt.bin" } }
+
     buildFeatures { compose = true; resValues = true; buildConfig = true }
     testOptions { unitTests.all { it.systemProperty("site.data", File(repoRoot, "site/data").absolutePath) } }
     sourceSets["main"].assets.directories.add(layout.buildDirectory.dir("generated/siteAssets").get().asFile.path)

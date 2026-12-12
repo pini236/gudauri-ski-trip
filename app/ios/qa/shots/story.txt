@@ -1,0 +1,18 @@
+# Part I9: the story page, the player and the share sheet (the dayrec build only: `-f variant=dayrec -f shots=story`).
+# They open the example day through the real story flow.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+st-page-he-day he day 0 story:page
+st-page-en-night en night 0 story:page
+st-page-ru-day ru day 0 story:page
+st-page-ka-night ka night 0 story:page
+st-page-ax2-en-day en day 0 story:page+text=ax2
+st-player-he-day he day 0 story:player
+st-player-en-night en night 0 story:player
+st-player-2-ru-day ru day 0 story:player-2
+st-player-ax2-he-day he day 0 story:player+text=ax2
+st-finale-he-day he day 0 story:finale
+st-share-photo-he-day he day 0 story:share-photo
+st-share-photo-en-night en night 0 story:share-photo
+st-share-photo-ru-day ru day 0 story:share-photo
+st-share-video-he-night he night 0 story:share-video
+st-share-video-ax2-en-day en day 0 story:share-video+text=ax2

@@ -1,0 +1,4 @@
+# Android fix: Back exits the app from two screens (branch claude/android-back-exit)
+
+Item I-3 (bug, from the iPhone audit `docs/handoff/2026-12-03-ios-feedback/audit-back-close.md`, Android section): the run card (`LiveRunFull.kt`) and the season sheet (`LiveSeason.kt`) have no `BackHandler` and no visible close, so system Back exits the app. Fix: Back closes the card or sheet and returns to the mountain, like the other shell layers (find how they do it). No look change.
+Rules: read `CLAUDE.md` and `app/android/CLAUDE.md`; branch only, never push to `main`; do not edit `.github/workflows/`; CI read only the failing step; the film-memory session works in `redesign/` film scenes: keep your diff to these two files plus a test if cheap. Do not edit the ledger or STATUS. Report to the intake session `session_017QrNw8mQWfB26HS1F2HSfK` in at most ten lines (branch, SHA, CI). Then stop.

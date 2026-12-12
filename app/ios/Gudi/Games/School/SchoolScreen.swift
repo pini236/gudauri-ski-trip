@@ -122,7 +122,9 @@ struct SchoolScreen: View {
         .onAppear {
             if m == nil {
                 m = SchoolModel(still: still, lang: ski.type.lang)
+                #if DEBUG
                 if UserDefaults.standard.string(forKey: "qaRoute") == "game:school" { Bests.openAllLessons() }
+                #endif
             }
             m?.synth.start()
         }

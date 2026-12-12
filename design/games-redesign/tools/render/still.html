@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Heebo;src:url(../../../../app/android/app/src/main/res/font/heebo.ttf);font-weight:100 900}
+html,body{margin:0;background:#111}canvas{display:block}
+</style>
+<canvas id="c"></canvas>
+<script src="data.js"></script><script src="select.js"></script><script src="engine.js"></script>
+<script>
+// renderScene(cfg): build a level, let the bot ski it to a moment, draw one frame. cfg.until is the body of a function of (w).
+window.renderScene=async function(cfg){
+  await document.fonts.load('700 20px Heebo');
+  const E=GEngine, W=cfg.W||390, H=cfg.H||844, D=cfg.dpr||2, cv=document.getElementById('c'); cv.width=W*D; cv.height=H*D; cv.style.width=W+'px'; cv.style.height=H+'px';
+  const c=cv.getContext('2d'); c.setTransform(D,0,0,D,0,0);
+  const w=E.build(cfg.lv||0,cfg.me); const rs=Math.random; let seed=cfg.seed||7; Math.random=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  if(cfg.pre) new Function('w','E',cfg.pre)(w,E);
+  const until=cfg.until?new Function('w',cfg.until):()=>true, dt=1/60; let n=0;
+  while(!until(w)&&n<60*200){ E.bot(w,dt,cfg.skill); E.step(w,dt); if(cfg.each) new Function('w','E',cfg.each)(w,E); n++; if(n%2===0){ const o=Object.assign({dir:cfg.dir},cfg.view||{}); /* keep the zoom filter moving */ w.zoom=w.zoom||0; } if(n%3===0) E.draw(c,W,H,w,Object.assign({dir:cfg.dir},cfg.view||{})); }
+  if(cfg.post) new Function('w','E',cfg.post)(w,E);
+  for(let i=0;i<(cfg.settle||0);i++){ E.step(w,dt); }
+  c.clearRect(0,0,W,H); E.draw(c,W,H,w,Object.assign({dir:cfg.dir},cfg.view||{}));
+  Math.random=rs; window.W_=w;
+  return {t:+w.t.toFixed(1),x:Math.round(w.P.x),s:+w.P.s.toFixed(1),crew:w.crew.length,score:w.score,stats:w.stats,state:w.state,alt:Math.round(w.realH(w.P.x)),len:w.RL};
+};
+
+// renderSelect(cfg): the run-select screen's picture. The app's painted mountain for the chosen run's hour, the five runs on it, the chosen one lit.
+window.renderSelect=async function(cfg){
+  const W=390,H=844,D=2,cv=document.getElementById('c'); cv.width=W*D; cv.height=H*D; cv.style.width=W+'px'; cv.style.height=H+'px'; const c=cv.getContext('2d'); c.setTransform(D,0,0,D,0,0);
+  const im=new Image(); im.src='../../../redesign/assets/pk-hero-'+cfg.pic+'.jpg'; await im.decode(); const dy=cfg.dy==null?-104:cfg.dy, night=cfg.pic==='night'||cfg.pic==='blue';
+  c.fillStyle=night?'#0A1322':'#DCE6F2'; c.fillRect(0,0,W,H); c.drawImage(im,0,dy,W,H); { const g=c.createLinearGradient(0,dy+H-70,0,dy+H); g.addColorStop(0,night?'rgba(10,19,34,0)':'rgba(220,230,242,0)'); g.addColorStop(1,night?'#0A1322':'#DCE6F2'); c.fillStyle=g; c.fillRect(0,dy+H-70,W,71); }
+  c.fillStyle=night?'rgba(6,11,22,.34)':'rgba(10,22,44,.20)'; c.fillRect(0,0,W,H);
+  const COL=night?{green:'#4FD893',blue:'#6CB4FF',red:'#FF776A',black:'#EEF2F6'}:{green:'#178A4A',blue:'#1B6FDB',red:'#D8362C',black:'#14171B'};
+  c.save(); c.translate(0,dy); c.lineCap='round'; c.lineJoin='round';
+  const stroke=(key,w,col,al)=>{ c.globalAlpha=al; c.strokeStyle=col; c.lineWidth=w; for(const d of GSEL.runs[key].d) c.stroke(new Path2D(d)); c.globalAlpha=1; };
+  const keys=Object.keys(GSEL.runs), open=cfg.open==null?keys.length:cfg.open;
+  keys.forEach((k,i)=>{ if(k===cfg.sel) return; const R=GSEL.runs[k], lock=i>=open; stroke(k,4.2,night?'#081020':'#fff',lock?.35:.8); stroke(k,2.3,lock?(night?'#8FA0B8':'#7A8898'):COL[R.color],lock?.6:.95); });
+  const R=GSEL.runs[cfg.sel]; stroke(cfg.sel,18,'#fff',night?.16:.3); stroke(cfg.sel,10,'#fff',night?.3:.55); stroke(cfg.sel,6,night?'#081020':'#fff',1); stroke(cfg.sel,3.6,COL[R.color],1);
+  // the start bead of every run: its stars, or a lock
+  keys.forEach((k,i)=>{ const r=GSEL.runs[k], sel=k===cfg.sel, lock=i>=open, [x,y]=r.top, rad=sel?13:10; c.fillStyle='rgba(8,16,32,.28)'; c.beginPath(); c.arc(x,y+1.5,rad+1,0,7); c.fill(); c.fillStyle=lock?(night?'#3A4760':'#C9D3DF'):COL[r.color]; c.beginPath(); c.arc(x,y,rad,0,7); c.fill(); c.lineWidth=2.4; c.strokeStyle='#fff'; c.stroke();
+    c.fillStyle=(r.color==='black'&&night&&!lock)?'#0A1322':'#fff'; c.font=`800 ${sel?13:11}px Heebo`; c.textAlign='center'; c.textBaseline='middle'; if(lock){ c.strokeStyle=night?'#AEB9CC':'#5B6B7B'; c.lineWidth=1.6; c.beginPath(); c.arc(x,y-1.5,3,Math.PI,0); c.stroke(); c.fillStyle=night?'#AEB9CC':'#5B6B7B'; c.fillRect(x-4,y-1.5,8,6); } else c.fillText(String(i+1),x,y+.5); });
+  c.restore(); return {ok:1};
+};
+// renderCast(cfg): the six skiers, their poses, the dog and the khachapuri, on plain snow.
+window.renderCast=async function(cfg){
+  const E=GEngine,W=cfg.W||1200,H=cfg.H||470,D=2,cv=document.getElementById('c'); cv.width=W*D; cv.height=H*D; cv.style.width=W+'px'; cv.style.height=H+'px'; const c=cv.getContext('2d'); c.setTransform(D,0,0,D,0,0);
+  const night=cfg.night; let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,night?'#0E1830':'#3F7FD6'); g.addColorStop(.62,night?'#1A2848':'#BBD5F4'); g.addColorStop(.62,night?'#243658':'#FFFFFF'); g.addColorStop(1,night?'#1A2848':'#DCE8F6'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  const sc=cfg.sc||44, put=(X,Y,fn)=>{ c.save(); c.translate(X,Y); c.scale(sc,-sc); fn(); c.restore(); };
+  const t=.35, tint=night?.3:0;
+  const GY=H*(cfg.gy||.72); if(cfg.mode==='six'){ for(let i=0;i<6;i++) put(W*(i+.5)/6,GY,()=>E.skier(c,0,0,0,0,i,{wave:i===cfg.you?null:.2+i*.31,scarf:i===cfg.you?t:null,speed:16,tint,you:i===cfg.you})); }
+  else { const f=cfg.fi==null?5:cfg.fi, P=[[{crouch:0,scarf:t,speed:18},0,0],[{crouch:1,scarf:t,speed:26},0,0],[{crouch:.1,scarf:t,speed:20,squash:1},-.22,.75],[{crouch:1,scarf:t,speed:20},3.0,2.6],[{crouch:.6,scarf:t,speed:14,squash:-1},0,0],[{cheer:.4,scarf:t,speed:5},0,0]];
+    P.forEach((q,i)=>put(W*(i+.5)/9,GY,()=>E.skier(c,0,q[2],q[1],q[1],f,Object.assign({tint},q[0]))));
+    put(W*6.5/9,GY,()=>E.skier(c,0,0,0,0,f,{ghost:1})); put(W*7.35/9,GY,()=>E.dog(c,0,0,0,null)); put(W*8.3/9,GY,()=>E.dog(c,0,0,0,.33)); put(W*7.35/9,GY-sc*2.2,()=>{ c.scale(1.4,1.4); E.khach(c,0,0,night); }); }
+  return {ok:1};
+};
+</script>

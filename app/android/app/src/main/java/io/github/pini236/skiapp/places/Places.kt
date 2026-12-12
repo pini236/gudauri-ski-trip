@@ -10,7 +10,7 @@ import org.json.JSONObject
  * there is no information, never "there is nothing here". A kind this app does not know is ignored, a file with a higher
  * `schema` is not used, and nothing here says when anything is open.
  */
-class Place(val id: String, val kind: String, val name: String?, val lat: Double, val lon: Double, val seasonal: Boolean, val slope: Boolean)
+class Place(val id: String, val kind: String, val name: String?, val lat: Double, val lon: Double, val seasonal: Boolean, val slope: Boolean, val liftId: String = "")
 
 /** A place near a station, and how far, in metres. */
 class Near(val place: Place, val d: Int)
@@ -26,7 +26,7 @@ class Station(
 /** [liftId]: the lift's OSM id as the data writes it; [bottom]: the lift's lower end (otherwise its top). */
 class StationEnd(val liftId: String, val bottom: Boolean)
 
-class Places private constructor(val stations: List<Station>, private val byId: Map<String, Place>, val places: List<Place>) {
+class Places private constructor(val stations: List<Station>, private val byId: Map<String, Place>, val places: List<Place>, val attribution: String = "") {
     /** The station at one end of a lift, or null for a lift that is on none (the unnamed conveyor and the like). */
     fun stationOf(liftId: String, bottom: Boolean): Station? =
         stations.firstOrNull { s -> s.ends.any { it.liftId == liftId && it.bottom == bottom } }
@@ -55,7 +55,7 @@ class Places private constructor(val stations: List<Station>, private val byId: 
             val ps = o.getJSONArray("places").objs().map { p ->
                 val ll = p.getJSONArray("ll")
                 Place(p.getString("id"), p.optString("kind"), p.optString("name").takeIf { it.isNotBlank() && !p.isNull("name") },
-                    ll.getDouble(0), ll.getDouble(1), p.optBoolean("seasonal", false), p.optBoolean("slope", false))
+                    ll.getDouble(0), ll.getDouble(1), p.optBoolean("seasonal", false), p.optBoolean("slope", false), p.opt("liftId")?.takeIf { it != org.json.JSONObject.NULL }?.toString().orEmpty())
             }
             val ss = o.getJSONArray("stations").objs().map { s ->
                 val ll = s.getJSONArray("ll")
@@ -63,7 +63,7 @@ class Places private constructor(val stations: List<Station>, private val byId: 
                     s.getJSONArray("ends").objs().map { StationEnd(it.get("liftId").toString(), it.getString("end") == "bottom") },
                     s.optString("info"), s.optJSONArray("places")?.objs()?.map { it.getString("p") to it.optInt("d") }.orEmpty())
             }
-            Places(ss, ps.associateBy { it.id }, ps)
+            Places(ss, ps.associateBy { it.id }, ps, o.optString("attribution"))
         }.getOrNull()
 
         /** Whether resorts.json lists the feature for a resort. */

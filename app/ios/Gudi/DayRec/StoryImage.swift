@@ -3,7 +3,6 @@ import UIKit
 import GudiData
 import GudiDomain
 
-#if DAYREC
 /// The day's line, thinned for drawing: projected metres (as the map's runs), and the speed of each point in km/h.
 /// Android's `Track` (`dayrec/ui/DayView.kt`).
 struct DayTrack: Sendable {
@@ -115,4 +114,3 @@ struct StoryImageView: View {
         return r.uiImage
     }
 }
-#endif

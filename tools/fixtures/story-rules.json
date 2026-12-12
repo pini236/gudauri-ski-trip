@@ -1,0 +1,492 @@
+{
+ "note": "Day story page, player and share sheet pure rules (canvas DS1-DS5, DV4-DV8). Read by StoryRulesTest/ShareCardSizeTest (Android) and StoryRulesTests (iOS).",
+ "tol": 0.0001,
+ "hidden": [
+  "fall",
+  "offpiste"
+ ],
+ "moment_ms": 6000,
+ "glide_ms": 300,
+ "keys": [
+  "first_color",
+  "fall",
+  "steepest",
+  "fastest",
+  "longest_descent",
+  "offpiste",
+  "queue"
+ ],
+ "fill": [
+  {
+   "story": [
+    0,
+    2,
+    3
+   ],
+   "wordless": [],
+   "cards": [
+    0,
+    2,
+    3
+   ],
+   "more": [
+    4,
+    6
+   ]
+  },
+  {
+   "story": [
+    0,
+    1,
+    2
+   ],
+   "wordless": [],
+   "cards": [
+    0,
+    3,
+    2
+   ],
+   "more": [
+    4,
+    6
+   ]
+  },
+  {
+   "story": [
+    0,
+    2
+   ],
+   "wordless": [
+    2
+   ],
+   "cards": [
+    0,
+    3
+   ],
+   "more": [
+    4,
+    6
+   ]
+  },
+  {
+   "keys": [
+    "steepest",
+    "fall"
+   ],
+   "story": [
+    0,
+    1
+   ],
+   "wordless": [],
+   "cards": [
+    0
+   ],
+   "more": []
+  },
+  {
+   "story": [
+    0
+   ],
+   "wordless": [
+    6
+   ],
+   "cards": [
+    0
+   ],
+   "more": [
+    2,
+    3,
+    4
+   ]
+  },
+  {
+   "story": [
+    0,
+    9
+   ],
+   "wordless": [],
+   "cards": [
+    0
+   ],
+   "more": [
+    2,
+    3,
+    4,
+    6
+   ]
+  }
+ ],
+ "tap_back": [
+  {
+   "x": 10,
+   "width": 100,
+   "rtl": false,
+   "expect": true
+  },
+  {
+   "x": 90,
+   "width": 100,
+   "rtl": false,
+   "expect": false
+  },
+  {
+   "x": 90,
+   "width": 100,
+   "rtl": true,
+   "expect": true
+  },
+  {
+   "x": 10,
+   "width": 100,
+   "rtl": true,
+   "expect": false
+  },
+  {
+   "x": 50,
+   "width": 100,
+   "rtl": false,
+   "expect": false
+  },
+  {
+   "x": 50,
+   "width": 100,
+   "rtl": true,
+   "expect": true
+  }
+ ],
+ "next": [
+  {
+   "i": 0,
+   "count": 3,
+   "expect": 1
+  },
+  {
+   "i": 2,
+   "count": 3,
+   "expect": null
+  },
+  {
+   "i": 0,
+   "count": 1,
+   "expect": null
+  }
+ ],
+ "prev": [
+  {
+   "i": 0,
+   "expect": 0
+  },
+  {
+   "i": 2,
+   "expect": 1
+  }
+ ],
+ "segment_fill": [
+  {
+   "seg": 0,
+   "cur": 2,
+   "frac": 0.3,
+   "expect": 1
+  },
+  {
+   "seg": 2,
+   "cur": 2,
+   "frac": 0.3,
+   "expect": 0.3
+  },
+  {
+   "seg": 3,
+   "cur": 2,
+   "frac": 0.3,
+   "expect": 0
+  },
+  {
+   "seg": 2,
+   "cur": 2,
+   "frac": 7,
+   "expect": 1
+  },
+  {
+   "seg": 2,
+   "cur": 2,
+   "frac": -1,
+   "expect": 0
+  }
+ ],
+ "button": [
+  {
+   "kind": "save",
+   "pressed": "save",
+   "saved": false,
+   "fail": null,
+   "expect": "busy"
+  },
+  {
+   "kind": "share",
+   "pressed": "save",
+   "saved": true,
+   "fail": null,
+   "expect": "idle"
+  },
+  {
+   "kind": "save",
+   "pressed": null,
+   "saved": true,
+   "fail": null,
+   "expect": "saved"
+  },
+  {
+   "kind": "share",
+   "pressed": null,
+   "saved": false,
+   "fail": "share",
+   "expect": "failed"
+  },
+  {
+   "kind": "share",
+   "pressed": null,
+   "saved": false,
+   "fail": "save",
+   "expect": "idle"
+  },
+  {
+   "kind": "share",
+   "pressed": null,
+   "saved": true,
+   "fail": null,
+   "expect": "idle"
+  }
+ ],
+ "button_fill": [
+  {
+   "video": false,
+   "progress": null,
+   "expect": 1
+  },
+  {
+   "video": true,
+   "progress": null,
+   "expect": 0
+  },
+  {
+   "video": true,
+   "progress": 0.64,
+   "expect": 0.64
+  },
+  {
+   "video": true,
+   "progress": 3,
+   "expect": 1
+  }
+ ],
+ "ease": [
+  {
+   "f": 0,
+   "expect": 0
+  },
+  {
+   "f": 1,
+   "expect": 1
+  },
+  {
+   "f": 3,
+   "expect": 1
+  },
+  {
+   "f": -1,
+   "expect": 0
+  },
+  {
+   "f": 0.5,
+   "expect": 0.9375
+  }
+ ],
+ "lerp": [
+  {
+   "a": 10,
+   "b": 20,
+   "f": 0.25,
+   "expect": 12.5
+  }
+ ],
+ "pin": [
+  {
+   "key": "steepest",
+   "deg": 28,
+   "kmh": null,
+   "expect": "28°"
+  },
+  {
+   "key": "fastest",
+   "deg": null,
+   "kmh": 68,
+   "expect": "68"
+  },
+  {
+   "key": "queue",
+   "deg": 28,
+   "kmh": 68,
+   "expect": null
+  },
+  {
+   "key": "steepest",
+   "deg": null,
+   "kmh": null,
+   "expect": null
+  },
+  {
+   "key": "steepest",
+   "deg": 0,
+   "kmh": null,
+   "expect": null
+  },
+  {
+   "key": "fastest",
+   "deg": null,
+   "kmh": 0,
+   "expect": null
+  }
+ ],
+ "solo": [
+  {
+   "cards": 1,
+   "expect": true
+  },
+  {
+   "cards": 0,
+   "expect": false
+  },
+  {
+   "cards": 3,
+   "expect": false
+  }
+ ],
+ "clock": [
+  {
+   "ms": 25000,
+   "expect": "0:25"
+  },
+  {
+   "ms": -5,
+   "expect": "0:00"
+  },
+  {
+   "ms": 60000,
+   "expect": "1:00"
+  },
+  {
+   "ms": 499,
+   "expect": "0:00"
+  },
+  {
+   "ms": 500,
+   "expect": "0:01"
+  },
+  {
+   "ms": 125000,
+   "expect": "2:05"
+  }
+ ],
+ "clock_pair": [
+  {
+   "pos": 25000,
+   "total": 60000,
+   "expect": "0:25 / 1:00"
+  }
+ ],
+ "video_frac": [
+  {
+   "pos": 30000,
+   "total": 60000,
+   "expect": 0.5
+  },
+  {
+   "pos": 10,
+   "total": 0,
+   "expect": 0
+  },
+  {
+   "pos": 90000,
+   "total": 60000,
+   "expect": 1
+  }
+ ],
+ "press": [
+  {
+   "kind": "save",
+   "pressed": null,
+   "queued": null,
+   "expect": "run"
+  },
+  {
+   "kind": "share",
+   "pressed": "save",
+   "queued": null,
+   "expect": "queue"
+  },
+  {
+   "kind": "save",
+   "pressed": "save",
+   "queued": null,
+   "expect": "ignore"
+  },
+  {
+   "kind": "share",
+   "pressed": "save",
+   "queued": "share",
+   "expect": "ignore"
+  }
+ ],
+ "toggle": [
+  {
+   "state": "playing",
+   "expect": "paused"
+  },
+  {
+   "state": "paused",
+   "expect": "playing"
+  },
+  {
+   "state": "ended",
+   "expect": "playing"
+  }
+ ],
+ "card_size": [
+  {
+   "max_w": 300,
+   "max_h": 400,
+   "video": false,
+   "expect": [
+    300,
+    375
+   ]
+  },
+  {
+   "max_w": 300,
+   "max_h": 400,
+   "video": true,
+   "expect": [
+    225,
+    400
+   ]
+  },
+  {
+   "max_w": 300,
+   "max_h": 900,
+   "video": true,
+   "expect": [
+    300,
+    533.3333
+   ]
+  },
+  {
+   "max_w": 300,
+   "max_h": -5,
+   "video": true,
+   "expect": [
+    0,
+    0
+   ]
+  }
+ ]
+}

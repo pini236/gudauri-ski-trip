@@ -1,0 +1,27 @@
+# Yaniv rules and fixtures check: dependency-free Node script, read only.
+# Never run it with --write in CI: yaniv-games.json is written only by the engine.
+name: yaniv
+
+on:
+  push:
+    paths: ['tools/yaniv/**', 'tools/fixtures/yaniv-*.json', '.github/workflows/yaniv.yml']
+  pull_request:
+    paths: ['tools/yaniv/**', 'tools/fixtures/yaniv-*.json', '.github/workflows/yaniv.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yaniv-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  yaniv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: node tools/yaniv/test.js

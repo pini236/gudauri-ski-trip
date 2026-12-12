@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>פלטפורמות והעברה לבונים</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./g.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="wb" style="height: 1500px">
+  <h1>מה שונה בין Compose ו־SwiftUI, ומה זול</h1>
+  <p class="sub">שום דבר כאן לא דורש ספרייה חדשה או שינוי בחוזה. העמוד נשאר מבנה אחד בשלוש פלטפורמות, והעבודה החדשה היא האריחים והמסכים של המשחקים.</p>
+  <table class="tbl">
+    <tr><th style="width: 190px">נושא</th><th>Android (Compose)</th><th>iPhone (SwiftUI)</th></tr>
+    <tr><td><b>הרשת</b><br>כרטיס אחרון ועוד רשת של שני טורים</td><td><code>LiveGames.kt</code> ו־<code>GamesRules</code>. הרשת קיימת. האריח הרחב הוא פריט שתופס את כל השורה. זול.</td><td><code>GamesScreen.swift</code> ו־<code>GamesRules</code>. הרשת קיימת. האריח הרחב הוא שורה אחת מחוץ לרשת. זול.</td></tr>
+    <tr><td><b>תמונת האריח</b><br>ציור וקטורי אחד לכל משחק</td><td>לייצא מהציור (SVG) לוקטור או לתמונה מוכנה בשלוש רזולוציות. הטקסט (<b>יניב</b>, <b>פרה על הכביש</b>) מומר למסלולים, בלי גופן. תמונה מוכנה היא הכי זולה.</td><td>אותו קובץ SVG כנכס בקטלוג, או תמונה מוכנה. הטקסט במסלולים.</td></tr>
+    <tr><td><b>חותמת &quot;חדש&quot;</b></td><td>תמונה לכל שפה (עברית, אנגלית, רוסית, גאורגית). אין צורך בגופן Suez One באפליקציית העמוד.</td><td>אותו דבר, נכס בקטלוג.</td></tr>
+    <tr><td><b>סטטוס ו&quot;המשחק האחרון&quot;</b></td><td>נשמר בטלפון בלבד, ליד <code>games_page.last_played</code>: מזהה משחק, &quot;באמצע&quot; (כן/לא) והתוצאה האחרונה. שני מזהים חדשים: <code>yaniv</code>, <code>alias</code>.</td><td>אותו מבנה.</td></tr>
+    <tr><td><b>הסתרת אליאס בשפות אחרות</b></td><td>אותו מנגנון של תכונות שמוסתרות בעולם שאינו גודאורי: בדיקה לפי השפה, והאריח לא קיים. הרשת נבנית מרשימה, ולכן שישה משחקים הם רק רשימה קצרה יותר.</td><td>אותו דבר.</td></tr>
+    <tr><td><b>מסך הפתיחה של המשחק</b></td><td>מסך מלא על הבד, שנבנה פעם אחת לכל פלטפורמה כחלק מהמשחק. המעבר מהאריח: הבד עולה על העמוד.</td><td>אותו דבר.</td></tr>
+    <tr><td><b>טקסט גדול</b></td><td>הכלל הקיים: עמודה אחת מגודל 1.3. האריח הופך לשורה.</td><td>הכלל הקיים של גדלי הנגישות. האריח הופך לשורה.</td></tr>
+    <tr><td><b>לחיצה</b></td><td>האריח מתכווץ ל־98 אחוז. בלי אפקט ריפל מחוץ לצורה.</td><td>סגנון כפתור שמקטין ל־98 אחוז.</td></tr>
+  </table>
+
+  <h2>מה צריך לעדכן אחרי האישור</h2>
+  <div class="cols">
+    <div class="card">
+      <h3>שורות ב־<code>docs/PARITY.md</code>, סעיף 28</h3>
+      <ul>
+        <li>השורה הקיימת: &quot;the other four&quot; נהיית &quot;the other games: six (five in en, ru, ka)&quot;, וסדר ברירת המחדל בלי היסטוריה: כרטיס איחוד כדורי שלג, ואז יניב ואליאס.</li>
+        <li>שורה חדשה: אריחי יניב ואליאס, שלוש צורות (רשת, כרטיס אחרון, שורה), סטטוס, וחותמת &quot;חדש&quot;. Android ו־iPhone: פער.</li>
+        <li>שורה חדשה: אליאס מוסתר בשפות שאינן עברית, והאריח הרחב כשהרשת אי־זוגית.</li>
+        <li>סעיף 27 (יניב): שורה למסך הפתיחה עם מתג מצב וזכירת המצב. אליאס עוד בלי סעיף משלו: סעיף חדש, כשיש בונים.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>הנחיות לבונים שמשתנות</h3>
+      <ul>
+        <li><code>design/handoff/2026-11-26-redesign-ux-pass/part-6-games.md</code>: &quot;הארבעה האחרים&quot; נהיים &quot;האחרים&quot;, הסדר ברירת המחדל, האריח הרחב, האריחים החדשים ושני המצבים הריקים.</li>
+        <li><code>docs/handoff/2026-12-03-games-yaniv-design/</code>: במסך ההגדרות &quot;קלפים אמיתיים, אנחנו סופרים&quot; עובר למתג מצב בראש המסך. חוקי השולחן עוברים לפקד שבפינה.</li>
+        <li><code>docs/handoff/2026-12-03-games-explain-design/</code>: יוצאים שורת &quot;איך השעון נראה&quot; ושני השעונים האחרים; ועמוד &quot;הערב&quot; לא נבנה (החלטה 98).</li>
+        <li>לוחות GA1 ו־GA2 במחברת העיצוב: מוחלפים בלוחות P1 ו־P2 כאן.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

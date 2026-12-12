@@ -10,7 +10,7 @@ import GudiDomain
 /// Other parts use it through these, and nothing else:
 /// - `GroupService.shared.submitBest(game:score:)`: a game's high score to the group tables (Q9, the contract's "השיאים").
 /// - `GroupService.shared.addMeetup(groupId:station:at:)` and `myGroups()`: the meeting point saves a meetup (Q8).
-/// - `GroupService.route(for:)`: an invite link (`/j/<token>`, `/join/<code>`) as a route, for the root's onOpenURL.
+/// - `GroupService.inviteCode(for:)`: an invite link (`/j/<token>`, `/join/<code>`) as its code, for the root's onOpenURL.
 /// - `tripSaved(_:)`: called by AppModel after "your trip" is saved, so a group shows it.
 @MainActor
 final class GroupService {
@@ -70,6 +70,9 @@ final class GroupService {
 
     func myGroups() async -> [GroupSummary] { (try? await api.myGroups()) ?? [] }
 
+    /// The group tile's "n friends": the members of a group, nil when the answer is not there (the tile then shows the name).
+    func memberCount(_ id: String) async -> Int? { (try? await api.group(id))?.members.count }
+
     func addMeetup(groupId: String, station: String, at: Date) async throws {
         try await api.addMeetup(groupId, station: station, at: at)
         Telemetry.shared.event("meetup_create", ["reminder": true])
@@ -85,9 +88,14 @@ final class GroupService {
         return v
     }()
 
+    /// All my groups' meetups as the mountain's flags take them (the phone's copy only, no new call).
+    private(set) var flagMeetups: [String: [MeetFlags.In]] = [:]
+    var flagInputs: [MeetFlags.In] { flagMeetups.values.flatMap { $0 } }
+
     /// One group's meetups as the reminders take them: the station's name, the group, the time in Gudauri, the card.
     func meetupsSeen(_ group: TripGroup, runs: RunsAndLifts?) {
         guard !fake else { return }
+        flagMeetups[group.id] = group.meetups.map { MeetFlags.In(id: $0.id, group: group.id, station: $0.station, at: $0.at) }
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(secondsFromGMT: 4 * 3600)!
         reminderItems[group.id] = group.meetups.compactMap { m in
@@ -101,11 +109,22 @@ final class GroupService {
         armReminders()
     }
 
+    /// The route that opens the meeting-point screen on a meetup (its station, day and time in Gudauri), as the reminders open it.
+    static func meetPath(station: String, at: Date) -> String? {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(secondsFromGMT: 4 * 3600)!
+        let c = cal.dateComponents([.year, .month, .day, .hour, .minute], from: at)
+        guard let y = c.year, let mo = c.month, let d = c.day, let h = c.hour, let mi = c.minute,
+              let day = Day(y, mo, d), let t = ClockTime(h, mi) else { return nil }
+        return Meet.path(station, t, day)
+    }
+
     /// After the list of my groups is known: groups I am no longer in lose their reminders, the others are read again.
     func refreshReminders(_ groups: [GroupSummary], runs: RunsAndLifts?) async {
         guard !fake else { return }
         let ids = Set(groups.map(\.id))
         reminderItems = reminderItems.filter { ids.contains($0.key) }
+        flagMeetups = flagMeetups.filter { ids.contains($0.key) }
         armReminders()
         for g in groups { if let full = try? await api.group(g.id) { meetupsSeen(full, runs: runs) } }
     }
@@ -113,8 +132,12 @@ final class GroupService {
     /// Signed out or the account deleted: no reminders are left.
     func forgetReminders() {
         reminderItems = [:]
+        flagMeetups = [:]
         armReminders()
     }
+
+    /// The meetups that would remind now, for the question before the phone's own (U01).
+    func dueReminderIds() -> [String] { Reminders.dueIds(reminderItems.values.flatMap { $0 }) }
 
     /// A meetup's reminder turned on or off: the scheduled ones follow.
     func remindersChanged() { if !fake { armReminders() } }
@@ -132,13 +155,14 @@ final class GroupService {
         return top ? S.meetWhereTopStation(lifts: n) : S.meetWhereBottomStation(lifts: n)
     }
 
-    /// An invite link of the site that opens here (A-31): `/j/<token>` or `/join/<code>`, also `#join/<code>`.
-    static func route(for url: URL) -> Route? {
+    /// An invite link of the site that opens here (A-31): `/j/<token>` or `/join/<code>`, also `#join/<code>`: the code or token,
+    /// which the shell opens as the invitation sheet.
+    static func inviteCode(for url: URL) -> String? {
         let s = url.absoluteString
-        if let code = InviteCode.fromLink(s) { return .groups(.join(code)) }
+        if let code = InviteCode.fromLink(s) { return code }
         if let f = url.fragment, f.hasPrefix("join/") {
             let c = InviteCode.clean(String(f.dropFirst(5)))
-            if InviteCode.isCode(c) { return .groups(.join(c)) }
+            if InviteCode.isCode(c) { return c }
         }
         return nil
     }

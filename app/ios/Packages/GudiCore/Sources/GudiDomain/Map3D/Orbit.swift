@@ -151,22 +151,22 @@ public enum Moves {
     public static let maxPitch = 1.5
 
     /// Moves the camera sideways until the snow point `a` is under (px, py) again; a few rounds settle the height too.
-    static func hold(_ s0: Orbit, _ w: Double, _ h: Double, _ a: SIMD3<Double>, _ px: Double, _ py: Double, _ ground: (Double, Double) -> Double) -> Orbit {
+    static func hold(_ s0: Orbit, _ w: Double, _ h: Double, _ a: SIMD3<Double>, _ px: Double, _ py: Double, _ ground: (Double, Double) -> Double, _ fov: Double = Orbit.fov) -> Orbit {
         var st = s0; st.ty = ground(s0.tx, s0.tz)
         for _ in 0..<5 {
-            guard let b = Lens(st, w: w, h: h).ground(px, py, y: a.y, maxDist: st.dist * 40) else { return st }
+            guard let b = Lens(st, w: w, h: h, fov: fov).ground(px, py, y: a.y, maxDist: st.dist * 40) else { return st }
             st.tx += a.x - b.x; st.tz += a.z - b.z; st.ty = ground(st.tx, st.tz)
         }
         return st
     }
 
     /// One finger (or the middle of two) moved from (x0, y0) to (x1, y1): the snow under it moves with it.
-    public static func pan(_ s: Orbit, w: Double, h: Double, from x0: Double, _ y0: Double, to x1: Double, _ y1: Double, ground: (Double, Double) -> Double) -> Orbit {
-        if let a = Lens(s, w: w, h: h).hit(x0, y0, ground), hypot(a.x - s.tx, a.z - s.tz) < s.dist * 3 {
-            return hold(s, w, h, a, x1, y1, ground)
+    public static func pan(_ s: Orbit, w: Double, h: Double, from x0: Double, _ y0: Double, to x1: Double, _ y1: Double, ground: (Double, Double) -> Double, fov: Double = Orbit.fov) -> Orbit {
+        if let a = Lens(s, w: w, h: h, fov: fov).hit(x0, y0, ground), hypot(a.x - s.tx, a.z - s.tz) < s.dist * 3 {
+            return hold(s, w, h, a, x1, y1, ground, fov)
         }
         // on the sky, or the snow too far away to hold: move at the speed of the ground at the centre
-        let k = 2 * s.dist * tan(20 * .pi / 180) / h
+        let k = 2 * s.dist * tan(fov / 2 * .pi / 180) / h
         let tiltK = 1 / max(sin(s.pitch), 0.35)
         let dx = x1 - x0, dy = y1 - y0
         let rx = cos(s.yaw), rz = -sin(s.yaw), fx = -sin(s.yaw), fz = -cos(s.yaw)
@@ -178,20 +178,20 @@ public enum Moves {
     }
 
     /// Zoom by `factor` (more than 1 is closer) towards (fx, fy): the snow there stays where it is on the screen.
-    public static func zoom(_ s: Orbit, w: Double, h: Double, at fx: Double, _ fy: Double, factor: Double, ground: (Double, Double) -> Double) -> Orbit {
+    public static func zoom(_ s: Orbit, w: Double, h: Double, at fx: Double, _ fy: Double, factor: Double, ground: (Double, Double) -> Double, fov: Double = Orbit.fov) -> Orbit {
         var next = s; next.dist = min(max(s.dist / factor, minDist), maxDist)
-        guard let a = Lens(s, w: w, h: h).hit(fx, fy, ground) else { next.ty = ground(next.tx, next.tz); return next }
-        return hold(next, w, h, a, fx, fy, ground)
+        guard let a = Lens(s, w: w, h: h, fov: fov).hit(fx, fy, ground) else { next.ty = ground(next.tx, next.tz); return next }
+        return hold(next, w, h, a, fx, fy, ground, fov)
     }
 
     /// Turn the map by `angle` radians on the screen (positive clockwise, as the fingers turn, y down) around (fx, fy).
-    public static func rotate(_ s: Orbit, w: Double, h: Double, at fx: Double, _ fy: Double, angle: Double, ground: (Double, Double) -> Double) -> Orbit {
-        let g = Lens(s, w: w, h: h).hit(fx, fy, ground) ?? SIMD3(s.tx, s.ty, s.tz)
+    public static func rotate(_ s: Orbit, w: Double, h: Double, at fx: Double, _ fy: Double, angle: Double, ground: (Double, Double) -> Double, fov: Double = Orbit.fov) -> Orbit {
+        let g = Lens(s, w: w, h: h, fov: fov).hit(fx, fy, ground) ?? SIMD3(s.tx, s.ty, s.tz)
         let ox = s.tx - g.x, oz = s.tz - g.z
         let c = cos(angle), sn = sin(angle)
         var t = s
         t.tx = g.x + ox * c + oz * sn; t.tz = g.z - ox * sn + oz * c; t.yaw = s.yaw + angle
-        return hold(t, w, h, g, fx, fy, ground)
+        return hold(t, w, h, g, fx, fy, ground, fov)
     }
 
     /// Two fingers up or down together: tilt towards the horizon (up) or down to the map from above (down).
@@ -228,11 +228,11 @@ public enum Framing {
     }
 
     /// A whole area (any set of points) at a fixed heading and tilt: the map's first view (the site's fitMain).
-    public static func fitArea(_ points: [SIMD3<Double>], w: Double, h: Double, ground: (Double, Double) -> Double, yaw: Double = Orbit.start.yaw, pitch: Double = Orbit.start.pitch, box: Box) -> Orbit {
-        fit(points, w: w, h: h, ground: ground, pitch: pitch, yaw: yaw, box: box)
+    public static func fitArea(_ points: [SIMD3<Double>], w: Double, h: Double, ground: (Double, Double) -> Double, yaw: Double = Orbit.start.yaw, pitch: Double = Orbit.start.pitch, box: Box, fov: Double = Orbit.fov) -> Orbit {
+        fit(points, w: w, h: h, ground: ground, pitch: pitch, yaw: yaw, box: box, fov: fov)
     }
 
-    static func fit(_ path: [SIMD3<Double>], w: Double, h: Double, ground: (Double, Double) -> Double, pitch: Double, yaw fixed: Double?, box: Box) -> Orbit {
+    static func fit(_ path: [SIMD3<Double>], w: Double, h: Double, ground: (Double, Double) -> Double, pitch: Double, yaw fixed: Double?, box: Box, fov: Double = Orbit.fov) -> Orbit {
         let n = path.count
         guard n >= 2 else {
             let p = path.first ?? SIMD3(0, 0, 0)
@@ -250,23 +250,23 @@ public enum Framing {
             for _ in 0..<28 {
                 let mid = (lo * hi).squareRoot()
                 var t = s; t.dist = mid
-                if fits(t, path, stride, w, h, box) { hi = mid } else { lo = mid }
+                if fits(t, path, stride, w, h, box, fov) { hi = mid } else { lo = mid }
             }
             s.dist = hi
-            guard let b = bounds(s, path, stride: stride, w: w, h: h) else { return s }
+            guard let b = bounds(s, path, stride: stride, w: w, h: h, fov: fov) else { return s }
             let bx = (b.minX + b.maxX) / 2, by = (b.minY + b.maxY) / 2
             let mx = (box.left + box.right) / 2 * w, my = (box.top + box.bottom) / 2 * h
-            s = Moves.pan(s, w: w, h: h, from: bx, by, to: mx, my, ground: ground)
+            s = Moves.pan(s, w: w, h: h, from: bx, by, to: mx, my, ground: ground, fov: fov)
         }
         // the last centring can push an edge a point or two out: back off a little until it fits
         var k = 0
-        while k < 20, s.dist < Moves.maxDist, !fits(s, path, stride, w, h, box) { s.dist *= 1.015; k += 1 }
+        while k < 20, s.dist < Moves.maxDist, !fits(s, path, stride, w, h, box, fov) { s.dist *= 1.015; k += 1 }
         return s
     }
 
     /// The line's box on the screen, or nil if part of it is behind the camera.
-    public static func bounds(_ s: Orbit, _ path: [SIMD3<Double>], stride: Int, w: Double, h: Double) -> (minX: Double, maxX: Double, minY: Double, maxY: Double)? {
-        let lens = Lens(s, w: w, h: h)
+    public static func bounds(_ s: Orbit, _ path: [SIMD3<Double>], stride: Int, w: Double, h: Double, fov: Double = Orbit.fov) -> (minX: Double, maxX: Double, minY: Double, maxY: Double)? {
+        let lens = Lens(s, w: w, h: h, fov: fov)
         var b = (minX: Double.infinity, maxX: -Double.infinity, minY: Double.infinity, maxY: -Double.infinity)
         var i = 0
         let n = path.count
@@ -278,8 +278,8 @@ public enum Framing {
         return b
     }
 
-    static func fits(_ s: Orbit, _ path: [SIMD3<Double>], _ stride: Int, _ w: Double, _ h: Double, _ box: Box) -> Bool {
-        guard let b = bounds(s, path, stride: stride, w: w, h: h) else { return false }
+    static func fits(_ s: Orbit, _ path: [SIMD3<Double>], _ stride: Int, _ w: Double, _ h: Double, _ box: Box, _ fov: Double = Orbit.fov) -> Bool {
+        guard let b = bounds(s, path, stride: stride, w: w, h: h, fov: fov) else { return false }
         return b.minX >= box.left * w && b.maxX <= box.right * w && b.minY >= box.top * h && b.maxY <= box.bottom * h
     }
 }

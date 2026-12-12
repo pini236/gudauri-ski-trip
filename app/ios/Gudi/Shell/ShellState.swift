@@ -1,0 +1,85 @@
+import SwiftUI
+import GudiDomain
+
+/// What the shell remembers while it is on the screen: the menu, the hints, the far card. The hint progress is kept on the
+/// phone only (`UserDefaults`), nothing is measured (A-102).
+@MainActor
+@Observable
+final class ShellState {
+    var menuOpen = false
+    /// The far card's place while it shows (from "where am I" found outside the model).
+    var far: FarSeen?
+    /// A moment of the live model ("live for a moment", Z05): why it is up (`kobi`, `food`, `film`), nil when the user's own choice
+    /// decides. The entry views of later parts (the run card's film, the food map) set it and clear it when the moment ends.
+    var temp: String?
+    /// One sheet at a time over the mountain (the menu is `menuOpen`; it closes before any of these opens).
+    var sheet: ShellSheet?
+    /// The floating layers of the runs part (I4): the shelf, a chosen run's card, a station's low sheet. Only one is up.
+    var shelf = false
+    /// The food screen (I7) is up: the top pill, the switch, the Kobi tag and the dock are gone, the live model runs for the whole screen.
+    var food = false
+    var run: String?
+    var runFull = false
+    /// The view before the shelf or a station's sheet opened, so closing without a pick flies back to it (Android's `layerFrom`).
+    @ObservationIgnored var layerFrom: Any?
+    /// The film over a run (the live camera follows the dot; the card owns the strip).
+    let film = ShellFilm()
+    /// The shelf's opening flight (A-121): the clock and the button's and panel's rectangles.
+    let flight = ShellFlight()
+    /// QA only: the card opens riding at this fraction of the line.
+    var qaRide: Float?
+    var station: String?
+    /// The finish sheet of the ski day.
+    var finishSheet = false
+    /// The end of a day on the shell: the no-descent sheet (nothing saved) or the run-done card of a one-descent measurement.
+    var dayEnd: ShellDayEnd.End?
+    /// QA only: a made-up running day, so the shots show the recording pill without a recorder.
+    var recQA: Date?
+    /// QA only: a made-up meetup so the shots show a flag.
+    var flagQA: [MeetFlags.In] = []
+    /// Bumped by Settings' "show the hints again".
+    var again = 0
+
+    struct FarSeen: Equatable, Identifiable { let lat: Double, lon: Double; let at: Date; var id: Date { at } }
+
+    nonisolated static func next(_ key: String) -> Int { UserDefaults.standard.object(forKey: key) as? Int ?? 0 }
+    nonisolated static func setNext(_ key: String, _ n: Int) { UserDefaults.standard.set(n, forKey: key) }
+
+    /// Both sequences forgotten (Settings row, A-077); the shell restarts the mountain's after Settings closes.
+    nonisolated static func clearHints() {
+        UserDefaults.standard.removeObject(forKey: HintRules.mountainKey)
+        UserDefaults.standard.removeObject(forKey: HintRules.menuKey)
+        UserDefaults.standard.removeObject(forKey: "hint.stage_rotate")
+        NotificationCenter.default.post(name: .hintsAgain, object: nil)
+    }
+}
+
+extension Notification.Name { static let hintsAgain = Notification.Name("gudi.hintsAgain") }
+
+/// The sheets the shell opens from its buttons and tiles (I3 session 3): ski pass, the pre-season sheet, the trip pass, "me", the group
+/// (its page, or the gate with no group), an invitation and the invite page.
+enum ShellSheet: Hashable, Identifiable {
+    case skipass, season, trip, tripForm, newGroup, me, gate, lifts, settings, weather, about
+    case lift(String)
+    case group(String)
+    case invite(String)
+    case invitation(String)
+    var id: String {
+        switch self {
+        case .skipass: "skipass"
+        case .season: "season"
+        case .trip: "trip"
+        case .tripForm: "tripForm"
+        case .newGroup: "newGroup"
+        case .me: "me"
+        case .settings: "settings"
+        case .about: "about"
+        case .gate: "gate"
+        case .lifts, .weather: "now"
+        case .lift(let n): "lift:" + n
+        case .group(let g): "group:" + g
+        case .invite(let g): "invite:" + g
+        case .invitation(let c): "invitation:" + c
+        }
+    }
+}

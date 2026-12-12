@@ -63,6 +63,9 @@ object Bests {
     fun reset(context: Context) {
         val all = listOf(PREFS, LEVELS, SENT) + LEVEL_GAMES.map { STARS + it } + GAME_PREFS
         for (p in all) context.getSharedPreferences(p, Context.MODE_PRIVATE).edit().clear().apply()
+        // Yaniv and אליאס keep results, not a record: their counters go too (the saved games, the names and the choices stay)
+        io.github.pini236.skiapp.games.yaniv.ui.YanivStore(context).clearRecord()
+        io.github.pini236.skiapp.game.explain.ExplainStore(context).clearRecord()
     }
 
     fun all(context: Context): Map<String, Int> = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all.mapNotNull { (k, v) -> (v as? Int)?.let { k to it } }.toMap()

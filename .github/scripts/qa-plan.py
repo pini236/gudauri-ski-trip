@@ -7,9 +7,9 @@ usage: qa-plan.py <scenario> <ref name>
 Prints parts=<json list of groups> and final=<group> for $GITHUB_OUTPUT. A group is parts that share one emulator:
 the short ones are paired (each pays about two minutes to start an emulator), the others run alone.
 """
-import json, subprocess, sys
+import json, os, re, subprocess, sys
 
-ALL = "map,descent,games,school,snowball,home,group,meet,status,run,locate,weather,lang,phone,store,bigtext,redesign".split(",")
+ALL = "core,map,descent,games,school,snowball,home,group,meet,status,run,locate,weather,lang,phone,store,bigtext,redesign,redesign2,redesign3,redesign4,redesign5".split(",")
 SMOKE = "home"
 PAIRS = [("store", "lang"), ("status", "weather"), ("locate", "descent")]
 # a change in any of these runs everything
@@ -57,8 +57,11 @@ def groups(parts):
 
 scenario, ref = (sys.argv[1] or "all"), sys.argv[2]
 if scenario == "all" or (scenario == "auto" and ref == "main"):
-    # main always runs every part when it is not told which: its results are the release's
-    parts = [p for p in ALL if p != "redesign"]  # redesign (POC, preview build) only by hand or by its own files
+    # Pini, 25.11.2026: test only the app's core activity. main and "all" run the one small core part (target about 10
+    # minutes: it launches, the mountain draws, a run opens, a recording starts and stops, the village / me screen opens);
+    # every other part (run, bigtext, locate, descent, store, lang, games, the redesign parts, the rest) is by hand only,
+    # by naming it (workflow_dispatch). A text-only push does not start this workflow at all (its paths).
+    parts = ["core"]
 elif scenario == "auto":
     parts = auto()
 else:

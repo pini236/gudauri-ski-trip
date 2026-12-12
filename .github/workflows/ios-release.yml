@@ -9,17 +9,13 @@ name: iOS release
 # - Every action is pinned to a commit. No `curl | sh`: XcodeGen's hash is checked.
 # - The keychain is temporary and deleted at the end, also when the run fails.
 # - Without the secrets (before step 6 of docs/APPLE.md) the job ends green and does nothing.
+# MANUAL ONLY (manager, Pini's iPhone scope decision, 24.11.2026; docs/CI-AUDIT.md): an upload from a push used to fail with
+# error 90478 when the version was already approved. Since I11 (2.12.2026) there is one build, MARKETING_VERSION 1.2.0 in
+# app/ios/project.yml; it stays manual because only Pini decides when a build goes to TestFlight (the architect: TestFlight
+# only from CI, never submit for review).
 on:
-  push:
-    branches: [main]
-    paths: ['app/ios/**', 'site/data/**', 'site/games/descent/**', 'site/games/thumbs/**', 'site/js/relief.js', 'site/css/site.css', 'tools/fixtures/**', 'tools/build-ios-data.py', 'tools/build-ios-strings.py', 'i18n/strings.json', '.github/workflows/ios-release.yml', 'tools/check-ios-variant.sh', 'tools/check-ios-store-binary.sh', 'tools/check-ios-no-tests.sh']
   workflow_dispatch:
     inputs:
-      variant:
-        description: "plain = 1.0 (no background location). dayrec = 1.1 with surf-day recording; only on purpose, never from a push (ARCHITECTURE m-13)"
-        type: choice
-        options: [plain, dayrec]
-        default: plain
       archive_only:
         description: "true = sign and archive, run the gates, then stop: no export, nothing is uploaded to App Store Connect or TestFlight. Manual runs only; a push never sets it"
         type: boolean
@@ -39,8 +35,7 @@ env:
   XCODEGEN_SHA256: a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73
   BUNDLE_ID: io.github.pini236.skiapp
   TEAM_ID: ZX5CTJ88UA
-  # a push has no input, so it is always the plain 1.0 build
-  VARIANT: ${{ inputs.variant || 'plain' }}
+  # one build (I11, 2.12.2026): the ski day is part of the app, version from app/ios/project.yml
 
 jobs:
   testflight:
@@ -49,10 +44,34 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 45
     environment: ios-release
+    permissions:
+      contents: read
+      actions: read   # only to look up the full iOS run below
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
+          fetch-depth: 0   # the same-code check compares this commit with the commit the full run was made on
+      - name: Gate, a full green iOS run (shots=all) on this code (architect d696a6ae, 25.11.2026; same-code rule 2.12.2026)
+        # the push build runs only the build and the tests; before anything is archived for the store, the full by-hand run
+        # (manual ios.yml with shots=all, named so by its run-name) must have passed on this commit, or on an earlier commit
+        # (an ancestor) where only docs/, design/, research/ and Markdown differ (tools/check-ios-same-code.sh, an allow-list).
+        # The record names the run and both commits.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?event=workflow_dispatch&status=success&per_page=50" \
+            --jq '.workflow_runs[] | select(.head_branch=="main" and (.display_title|test("^iOS manual shots=all$"))) | "\(.id) \(.head_sha)"' > "$RUNNER_TEMP/full-runs.txt"
+          while read -r id t; do
+            if out=$(sh tools/check-ios-same-code.sh "$t" "$GITHUB_SHA" 2>&1); then
+              echo "$out"
+              echo "accepted: full ios.yml run $id (shots=all) on $t, release commit $GITHUB_SHA"
+              echo "RELEASE RECORD: full green ios.yml run $id (shots=all) on $t, release commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done < "$RUNNER_TEMP/full-runs.txt"
+          echo "::error::no full, green run of ios.yml (manual, shots=all) on commit $GITHUB_SHA or on an ancestor with the same code (only docs, design, research, Markdown differ): run it first (docs/OPERATIONS.md, release list)"
+          exit 1
       - name: Are the secrets there
         id: gate
         env:
@@ -89,12 +108,10 @@ jobs:
           python3 tools/build-ios-data.py
           python3 tools/build-ios-strings.py app/ios/Gudi/Resources/Data/strings.json app/ios/Gudi/Generated/S.swift
           cd app/ios
-          if [ "$VARIANT" = dayrec ]; then
-            test -f project-dayrec.yml || { echo "::error::project-dayrec.yml is missing"; exit 1; }
-            xcodegen generate --spec project-dayrec.yml
-          else
-            xcodegen generate
-          fi
+          xcodegen generate
+          # keep sentry-cocoa on the pinned version (app/ios/Package.resolved)
+          mkdir -p Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp Package.resolved Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
       - name: Temporary keychain, certificate and profile
         if: steps.gate.outputs.ready == 'true'
         env:
@@ -125,18 +142,16 @@ jobs:
           echo "PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
           echo "PROFILE_NAME=$PROFILE_NAME" >> "$GITHUB_ENV"
           rm -f "$RUNNER_TEMP/dist.p12" "$RUNNER_TEMP/profile.plist"
-          # the Live Activity extension's own profile (docs/APPLE.md 5.9): only the ski-day build (dayrec) installs it
-          if [ "$VARIANT" = dayrec ]; then
-            test -n "$PROFILE_LIVE" || { echo "::error::variant dayrec needs the secret IOS_PROFILE_LIVE_BASE64"; exit 1; }
-            printf '%s' "$PROFILE_LIVE" | base64 -d > "$RUNNER_TEMP/profile-live.mobileprovision"
-            security cms -D -i "$RUNNER_TEMP/profile-live.mobileprovision" > "$RUNNER_TEMP/profile-live.plist"
-            PROFILE_LIVE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile-live.plist")
-            PROFILE_LIVE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile-live.plist")
-            cp "$RUNNER_TEMP/profile-live.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_LIVE_UUID.mobileprovision"
-            echo "PROFILE_LIVE_UUID=$PROFILE_LIVE_UUID" >> "$GITHUB_ENV"
-            echo "PROFILE_LIVE_NAME=$PROFILE_LIVE_NAME" >> "$GITHUB_ENV"
-            rm -f "$RUNNER_TEMP/profile-live.plist"
-          fi
+          # the Live Activity extension's own profile (docs/APPLE.md 5.9): one build now, so it is always needed
+          test -n "$PROFILE_LIVE" || { echo "::error::the build needs the secret IOS_PROFILE_LIVE_BASE64"; exit 1; }
+          printf '%s' "$PROFILE_LIVE" | base64 -d > "$RUNNER_TEMP/profile-live.mobileprovision"
+          security cms -D -i "$RUNNER_TEMP/profile-live.mobileprovision" > "$RUNNER_TEMP/profile-live.plist"
+          PROFILE_LIVE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$RUNNER_TEMP/profile-live.plist")
+          PROFILE_LIVE_NAME=$(/usr/libexec/PlistBuddy -c 'Print :Name' "$RUNNER_TEMP/profile-live.plist")
+          cp "$RUNNER_TEMP/profile-live.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_LIVE_UUID.mobileprovision"
+          echo "PROFILE_LIVE_UUID=$PROFILE_LIVE_UUID" >> "$GITHUB_ENV"
+          echo "PROFILE_LIVE_NAME=$PROFILE_LIVE_NAME" >> "$GITHUB_ENV"
+          rm -f "$RUNNER_TEMP/profile-live.plist"
       - name: Archive, signed by hand
         if: steps.gate.outputs.ready == 'true'
         run: |
@@ -145,9 +160,8 @@ jobs:
           # (ios.yml's builds are never uploaded), so TestFlight never sees a repeat (docs/ARCHITECTURE.md, R-8).
           # manual signing is set in the app target's Release settings in project.yml (the architect's condition);
           # only the profile's name comes from here, as a build setting that nothing but that target reads
-          # the Live Activity extension's profile name (dayrec only; the plain build has no such target)
-          LIVE_ARG=""
-          [ "$VARIANT" = dayrec ] && LIVE_ARG="GUDI_PROFILE_LIVE=$PROFILE_LIVE_NAME"
+          # the Live Activity extension's profile name
+          LIVE_ARG="GUDI_PROFILE_LIVE=$PROFILE_LIVE_NAME"
           xcodebuild -project Gudi.xcodeproj -scheme Gudi -configuration Release \
             -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/Gudi.xcarchive" \
             GUDI_PROFILE="$PROFILE_NAME" ${LIVE_ARG:+"$LIVE_ARG"} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
@@ -156,11 +170,25 @@ jobs:
           tail -40 "$RUNNER_TEMP/archive.log"
           grep -E "error:" "$RUNNER_TEMP/archive.log" | sort -u | head -60 || true
           test "$RC" -eq 0
-      - name: Gate, the compiled app's Info.plist matches the variant
+      - name: Sentry, upload the debug symbols (fails the run before the TestFlight upload, so no build ships unsymbolicated)
         if: steps.gate.outputs.ready == 'true'
-        run: sh tools/check-ios-variant.sh "$RUNNER_TEMP/Gudi.xcarchive/Products/Applications/Gudi.app/Info.plist" "$VARIANT"
-      - name: Gate, the plain build has no ski-day code and no tester export
-        if: steps.gate.outputs.ready == 'true' && env.VARIANT == 'plain'
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_URL: https://de.sentry.io
+          SENTRY_ORG: piniz
+          SENTRY_PROJECT: gudi-ios
+        run: |
+          if [ -z "$SENTRY_AUTH_TOKEN" ]; then echo "::error::no SENTRY_AUTH_TOKEN: symbols not uploaded, the build would be unsymbolicated"; exit 1; fi
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o sentry-cli https://github.com/getsentry/sentry-cli/releases/download/2.58.6/sentry-cli-Darwin-universal
+          echo "728d5a8c48d3e94d0a3e644431dcaad19c28b126a00eb37930e67bd146905d96  sentry-cli" | shasum -a 256 -c -
+          chmod +x sentry-cli
+          ./sentry-cli debug-files upload Gudi.xcarchive/dSYMs || { echo "::error::Sentry debug symbol upload failed: the build would be unsymbolicated"; exit 1; }
+      - name: Gate, the compiled app is the release build (keys, version above 1.1)
+        if: steps.gate.outputs.ready == 'true'
+        run: sh tools/check-ios-variant.sh "$RUNNER_TEMP/Gudi.xcarchive/Products/Applications/Gudi.app/Info.plist"
+      - name: Gate, the build has no tester export
+        if: steps.gate.outputs.ready == 'true'
         run: sh tools/check-ios-store-binary.sh "$RUNNER_TEMP/Gudi.xcarchive/Products/Applications/Gudi.app/Gudi"
       - name: Gate, the archived app carries no test bundle
         if: steps.gate.outputs.ready == 'true'
@@ -175,7 +203,7 @@ jobs:
           umask 077
           printf '%s' "$KEY" | base64 -d > "$RUNNER_TEMP/AuthKey.p8"
           LIVE_ENTRY=""
-          [ "$VARIANT" = dayrec ] && LIVE_ENTRY="<key>${BUNDLE_ID}.live</key><string>${PROFILE_LIVE_NAME}</string>"
+          LIVE_ENTRY="<key>${BUNDLE_ID}.live</key><string>${PROFILE_LIVE_NAME}</string>"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

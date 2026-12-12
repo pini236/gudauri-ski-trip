@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>תנועה: מה זז, מתי וכמה זמן</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./g.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Suez+One&display=swap">
+<style>
+body{margin:0}
+a{color:#1A2A6C}a:hover{color:#0F1A49}
+</style>
+</helmet>
+<div class="wb" style="height: 980px; display: flex; flex-direction: column; gap: 20px">
+  <div><p class="k">תנועה</p><h1 style="font-size: 36px">נייר זז בקשת, חותמת רק נוחתת, והמפה לא זזה</h1></div>
+  <div class="box"><table class="tb"><thead><tr><th style="width: 200px">רגע</th><th style="width: auto">מה זז</th><th style="width: 210px">זמן</th></tr></thead><tbody><tr><td>מעבר בין מסכים</td><td>המנורה זזה למקום החדש. המפה עצמה לא זזה אף פעם</td><td>0.6 שניות</td></tr><tr><td>הקבוצה מגיעה</td><td>החדר מחשיך. החותמת של הקבוצה נוחתת מלמעלה: המסך רועד פעם אחת, דיו ניתז, והמנורה מתנדנדת על החוט</td><td>0.17 לנחיתה, 1.7 לנדנוד</td></tr><tr><td>3, 2, 1</td><td>כל ספרה נוחתת בתוך טבעת, נעצרת ונעלמת. אין קלף על השולחן עד הסוף, כדי שאף אחד לא יראה את המילה</td><td>0.65 לספרה</td></tr><tr><td>מילה חדשה</td><td>קלף נייר מחליק פנימה מהצד ונוחת בסיבוב קטן, קצת מעבר למקום ובחזרה</td><td>0.3</td></tr><tr><td>נכון</td><td>גל מהאצבע על המשטח. חותמת בדיו של הקבוצה נוחתת על הקלף. הקלף מתכווץ ועף לערימה. המילה הבאה כבר בדרך</td><td>0.12 לחותמת, 0.33 לקלף</td></tr><tr><td>רצף</td><td>הערימה גדלה קלף אחרי קלף, והמנורה מתחזקת. משלוש כתוב כמה ברצף</td><td>0.5 לאור</td></tr><tr><td>דלג</td><td>הקלף מחליק החוצה לצד השני. הערימה נעלמת והאור חוזר</td><td>0.3</td></tr><tr><td>חמש שניות אחרונות</td><td>לפי השעון: שערים, ניקובים או כדור שמתנפח. בכל שנייה השעון קופץ פעם אחת</td><td>0.24 לקפיצה</td></tr><tr><td>הזמן נגמר</td><td>המסך רועד, המנורה מתנדנדת, החדר מחשיך מעט, וכפתורי הקבוצות עולים מלמטה</td><td>0.46, ואז 0.34</td></tr><tr><td>הדרך</td><td>האסימון זז על הקו התפור, נקודה אחרי נקודה. בתחנה: דיו בצבע ענבר</td><td>0.3 ועוד 0.17 לנקודה</td></tr><tr><td>הפסגה</td><td>החדר מחשיך והחותמת של המנצחים נוחתת. אחריה קלף עם שלושה מספרים, ואז הכפתורים</td><td>0.17, ואז 0.34</td></tr><tr><td>המשימה למפסידים</td><td>קלף מתהפך בין המשימות, מאט ונעצר. ואז נחתם בחותמת של המפסידים</td><td>כ־4.5 שניות</td></tr></tbody></table></div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px">
+    <div class="box"><h2>מה לא זז</h2><p>משטח נכון, כפתור דלג והמונים עומדים במקום לאורך כל הסיבוב. האגודל לומד איפה הם. שום דבר לא מעכב את המילה הבאה.</p></div>
+    <div class="box"><h2>פחות תנועה</h2><p>כל מעבר הופך לעמעום קצר. אין רעד, אין נדנוד של המנורה, אין דיו. השעון ממשיך לנוע, כי הוא השעון.</p></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

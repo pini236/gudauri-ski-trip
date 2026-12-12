@@ -9,11 +9,10 @@ enum Route: Hashable {
     case games
     case game(String)
     case group
-    case about
     case trip
     /// The ski-pass prices (round 40): what the trip's ski days cost on a pass.
     case skipass
-    /// The ski day's screens (round 29, decision 76): recording, my days, one day. Only the `DAYREC` build ever shows them.
+    /// The ski day's screens (round 29, decision 76): recording, my days, one day.
     case record, days
     case day(Int64)
     /// The example day of My days (round 29, "דוגמה"): a whole day for a new skier and for the App Store reviewer.
@@ -21,6 +20,10 @@ enum Route: Hashable {
     /// The day again on the 3D map (round 29): a dot along your line, with the time and the speed.
     case replay(Int64)
     case replaySample
+    /// The day's story (I9: the page, the player and the share sheet) and the records page (I8c); the shell's entry views.
+    case story(Int64)
+    case storySample
+    case records
     /// The group's own screens: its page, joining, the account (Group/GroupRoute.swift)
     case groups(GroupRoute)
 
@@ -35,13 +38,14 @@ enum Route: Hashable {
         case "games": self = .games
         case "game": guard let arg else { return nil }; self = .game(arg)
         case "group": self = .group
-        case "about": self = .about
         case "trip": self = .trip
         case "skipass": self = .skipass
         case "record": self = .record
         case "days": self = .days
         case "daysample": self = .daySample
         case "replaysample": self = .replaySample
+        case "records": self = .records
+        case "storysample": self = .storySample
         case "grp": guard let r = arg.flatMap(GroupRoute.init(qa:)) else { return nil }; self = .groups(r)
         default: return nil
         }
@@ -56,11 +60,13 @@ final class AppModel {
     let runs: RunsAndLifts?
     /// The terrain model (site/data/terrain.json), parsed by the map when it first opens.
     let terrainURL: URL?
-    /// The ski day's recorder (decision 76): made only by a build with the `DAYREC` flag (1.1, project-dayrec.yml),
+    /// The ski day's recorder (decision 76): made when the resort has the ski day,
     /// whatever the site lists; nil in 1.0. No screen yet (round 29).
     let dayRecorder: DayRecorder?
     /// Food and services near the stations (round 31); nil where the site does not list the feature.
     let places: Places?
+    /// The painted village's frame (I7): which places the food screen calls the village. Packed by `tools/build-ios-data.py`.
+    let villageFrame: VillageFrame?
     /// The opening date (round 39) and the ski-pass prices (round 40), from the site's files; nil where there is none or the file is not one this app knows.
     let season: Season?
     let prices: Prices?
@@ -76,6 +82,8 @@ final class AppModel {
     var statusLoaded = false
     /// False while the app is in the background: the polling and the clock tick then wait (battery, ski day with the screen off).
     var isActive = true
+    /// An invite link's code or token that arrived (onOpenURL); the shell opens its invitation sheet and clears it.
+    var pendingInvite: String?
     /// The lift the trail map should frame and open when it next opens ("see on the trail map" from the meeting point);
     /// the map clears it once read.
     var mapLift: String?
@@ -99,17 +107,25 @@ final class AppModel {
             packaged: { name in Bundle.main.url(forResource: String(name.dropLast(5)), withExtension: "json", subdirectory: "Data").flatMap { try? Data(contentsOf: $0) } })
         runs = store.read("runs-and-lifts.json").flatMap { try? RunsAndLifts.decode($0) }
         // new data is read at the next launch, never swapped under the user's feet; nothing is fetched in the screenshots' runs
+        #if DEBUG
         if UserDefaults.standard.string(forKey: "qaRoute") == nil { Task.detached { await store.refresh() } }
+        #else
+        Task.detached { await store.refresh() }
+        #endif
         terrainURL = data("terrain")
         let names = runs.map { LiftStatus.names($0.mainLifts) } ?? []
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         // the screenshots' screen and switches, one launch argument: "map:Tatra_2+status=fresh+sheet=status"
-        let qa = (UserDefaults.standard.string(forKey: "qaRoute") ?? "").split(separator: "+").map(String.init)
+        // (DEBUG builds only; a Release build has no route, no flags and no switches)
+        var qa: [String] = []
         var flags: [String: String] = [:]
+        #if DEBUG
+        qa = (UserDefaults.standard.string(forKey: "qaRoute") ?? "").split(separator: "+").map(String.init)
         for f in qa.dropFirst() { let kv = f.split(separator: "=", maxSplits: 1).map(String.init); flags[kv[0]] = kv.count > 1 ? kv[1] : "1" }
         // a switch lives for one launch only: clear the last launch's
         for k in UserDefaults.standard.dictionaryRepresentation().keys where k.hasPrefix("qa.") { UserDefaults.standard.removeObject(forKey: k) }
         for (k, v) in flags where k != "status" && k != "sheet" { UserDefaults.standard.set(v, forKey: "qa." + k) }
+        #endif
         // the screenshots' own report (fresh, old, none), never the site's
         qaStatus = flags["status"]
         qaWeather = flags["weather"]
@@ -118,25 +134,24 @@ final class AppModel {
         // food and services near the stations (round 31): only where the site lists the feature, and only a file this app knows
         let resorts = store.read("resorts.json").flatMap { try? Resorts.decode($0) }
         places = resorts?.has(Places.feature) == true ? data("places").flatMap { try? Data(contentsOf: $0) }.flatMap(Places.parse) : nil
+        villageFrame = data("village-frame").flatMap { try? Data(contentsOf: $0) }.flatMap(VillageFrame.parse)
         season = Season.parse(resorts)
         seenOpen = flags["seenopen"].flatMap(Season.localDate) ?? Season.localDate(UserDefaults.standard.string(forKey: "season.seen_open"))
         prices = resorts?.has(Prices.feature) == true ? store.read("prices.json").flatMap(Prices.parse) : nil
-        #if DAYREC
         dayRecorder = resorts?.has("dayrec") == true || flags["dayrec"] != nil ? DayRecorder() : nil
-        #else
-        dayRecorder = nil
-        #endif
         forecast = qaWeather == "sample" ? WeatherSource.sample(now: qaNow.map { Int64($0.timeIntervalSince1970 * 1000) } ?? now) : qaWeather != nil ? nil : WeatherSource.cached()
         status = LiftStatus(names: names, report: qaStatus.map { StatusSource.qa($0, now: now) } ?? StatusSource.cached(), now: now)
         // the screenshots on GitHub only (a launch argument): a made-up trip, never the crew's flight
+        #if DEBUG
         trip = UserDefaults.standard.string(forKey: "qaTrip") == "1" ? Self.sample : Trip.from(json: UserDefaults.standard.data(forKey: "trip"))
+        #else
+        trip = Trip.from(json: UserDefaults.standard.data(forKey: "trip"))
+        #endif
         // and the screen to open at start, for the screenshots (app/ios/qa/shots)
         if let r = qa.first.flatMap(Route.init(qa:)) { path = [r] }
         statusSheet = flags["sheet"] == "status"
-        #if DAYREC
         // the simulator's end-to-end check: record a simulated route with no screen (simctl location)
         if flags["dayrec"] == "start" { dayRecorder?.start() }
-        #endif
     }
 
     /// A made-up trip for the screenshots (invented flight numbers, as Android's QA).
@@ -196,6 +211,7 @@ final class AppModel {
     }
 
     func go(_ r: Route) { path.append(r) }
+    func back() { if !path.isEmpty { path.removeLast() } }
 
     /// Reads the lift report while the app is open: every five minutes in season, at most once a day out of it (the
     /// site's and Android's rule); the status is also re-dated each minute, so a report goes stale on time.

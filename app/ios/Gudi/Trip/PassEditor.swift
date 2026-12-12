@@ -21,8 +21,11 @@ enum PassEdit: Hashable, Identifiable {
 /// the trip from the app and saves it back. With no trip only the dates make sense (the calendar).
 struct PassEditor: View {
     let edit: PassEdit
+    /// The new design's time sheet (the wheel in five-minute steps); false keeps the store build's own.
+    var live = false
     @Environment(AppModel.self) private var app
     @Environment(\.ski) private var ski
+    @Environment(\.dismiss) private var dismissEditor
 
     var body: some View {
         let trip = app.trip
@@ -34,11 +37,12 @@ struct PassEditor: View {
                 TripCalendarSheet(trip: trip) { o, r in
                     app.trip = trip?.withDates(o, r) ?? PassEdits.newTrip(out: o, ret: r, tlv: tlv, tbs: tbs)
                 }
+                .escapeAction { dismissEditor() }
                 .presentationDetents([.large])
             case .place(let from):
                 if let trip {
                     let o = trip.out
-                    TripPlaceSheet(title: from ? S.appTripPlaceFrom : S.appTripPlaceTo, current: from ? o.from : o.to,
+                    FormPlace(live: live, title: from ? S.appTripPlaceFrom : S.appTripPlaceTo, current: from ? o.from : o.to,
                                first: from ? ["TLV"] : ["TBS", "KUT", "BUS"]) { p in
                         app.trip = from ? trip.withPlaces(from: p, to: o.to) : trip.withPlaces(from: o.from, to: p)
                     }
@@ -46,22 +50,28 @@ struct PassEditor: View {
                 }
             case .flight(let ret):
                 if let trip {
-                    TripFlightSheet(current: (ret ? trip.ret : trip.out)?.flight ?? "") { f in
+                    FormFlightSheet(live: live, current: (ret ? trip.ret : trip.out)?.flight ?? "") { f in
                         app.trip = trip.withLeg(ret: ret) { $0.flight = f }
                     }
                     .presentationDetents([.height(240)])
                 }
             case .time(let ret, let departs):
                 if let trip, let leg = ret ? trip.ret : trip.out {
-                    TripTimeSheet(title: (ret ? S.appPassRet : S.appPassOut) + " · " + (departs ? S.ticketDeparts : S.ticketArrives),
-                              initial: departs ? leg.departs : (leg.arrives ?? leg.departs)) { t in
+                    let title = (ret ? S.appPassRet : S.appPassOut) + " · " + (departs ? S.ticketDeparts : S.ticketArrives)
+                    let initial = departs ? leg.departs : (leg.arrives ?? leg.departs)
+                    let save: (ClockTime) -> Void = { t in
                         app.trip = trip.withLeg(ret: ret) { if departs { $0.departs = t } else { $0.arrives = t } }
                     }
-                    .presentationDetents([.height(400)])
+                    if live {
+                        LiveTimeSheet(title: title, initial: initial, onPick: save).presentationDetents([.height(400)])
+                    } else {
+                        TripTimeSheet(title: title, initial: initial, onPick: save).presentationDetents([.height(400)])
+                    }
                 }
             }
         }
         .environment(\.ski, ski)
+        .gudiColors(night: ski.colors.dark)
         // a sheet is a new window: the app's direction goes with it
         .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
         .presentationBackground(ski.colors.snow)
@@ -220,5 +230,15 @@ struct TripCalendarSheet: View {
         f.locale = lang.locale
         f.dateFormat = "EEEE d MMMM"
         return f.string(from: d.date)
+    }
+}
+
+/// The flight number's sheet, in the old or the new look.
+struct FormFlightSheet: View {
+    let live: Bool
+    let current: String
+    let onSave: (String) -> Void
+    var body: some View {
+        if live { LiveFlightSheet(current: current, onSave: onSave) } else { TripFlightSheet(current: current, onSave: onSave) }
     }
 }

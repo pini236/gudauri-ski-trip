@@ -1,0 +1,108 @@
+# Part I3: the mountain-first shell (flag on in the QA build). Shell with the dock and the top pill, the menu sheet, the far card, a hint.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+shell-he-day he day 1 shell
+shell-he-night he night 1 shell
+shell-en-day en day 0 shell
+shell-menu-he-day he day 1 shell:menu
+shell-menu-en-night en night 0 shell:menu
+shell-menu-he-ax2 he day 1 shell:menu+text=ax2
+shell-far-he-day he day 0 shell:far
+shell-far-en-night en night 0 shell:far
+shell-hint-he-day he day 1 shell:hint+hint=hold
+shell-top-ru-day ru day 0 shell+weather=sample+status=fresh
+shell-top-ka-night ka night 0 shell+weather=sample+status=fresh
+shell-pre-he-day he day 0 shell+now=2026-12-01T10:00
+# I3 session 2: the compass (view moved), the live model chosen (switch on the cube), the live model for a moment (Kobi side)
+shell-away-he-day he day 0 shell:away
+shell-live-he-day he day 0 shell:live
+shell-temp-en-day en day 0 shell:temp
+shell-live-he-night he night 0 shell:live
+shell-ax2-he-day he day 1 shell+text=ax2
+# I3 session 3: the I4, I5 and I6 entry views placed in the shell
+shell-shelf-he-day he day 0 shell:shelf
+shell-run-he-day he day 0 shell:run
+shell-run-en-night en night 0 shell:run
+shell-me-he-day he day 0 shell:me
+shell-gate-he-day he day 0 shell:gate
+shell-skipass-he-day he day 1 shell:skipass
+shell-season-he-day he day 0 shell:season+now=2026-12-01T10:00
+shell-trip-en-day en day 1 shell:trip
+# I3 session 4: the lifts pages, the reminders question, the recording pill and the finish sheet
+shell-lifts-he-day he day 0 shell:lifts
+shell-lifts-en-night en night 0 shell:lifts
+shell-lift-ru-day ru day 0 shell:lift
+shell-lifts-he-ax2 he day 0 shell:lifts+text=ax2
+shell-ask-he-day he day 0 shell:ask
+shell-ask-en-night en night 0 shell:ask
+shell-rec-he-day he day 0 shell:rec
+shell-rec-en-night en night 0 shell:rec
+shell-finish-he-day he day 0 shell:finish
+shell-rec-he-ax2 he day 0 shell:rec+text=ax2
+# I3 session 5: the runs button with its window in the dock, a station's sheet and ring, a meetup flag
+shell-dock-he-day he day 0 shell
+shell-dock-en-night en night 0 shell
+shell-station-he-day he day 0 shell:station
+shell-station-ru-night ru night 0 shell:station
+shell-flag-he-day he day 0 shell:flag
+shell-flag-en-night en night 0 shell:flag
+shell-rotate-he-day he day 0 shell:rotate
+# I3 session 6: the film's live camera on a run's line (dot at 20 percent; `film2` at 70 percent)
+shell-film-he-day he day 0 shell:film
+shell-film-en-night en night 0 shell:film
+shell-film2-he-day he day 0 shell:film2
+shell-film2-ru-day ru day 0 shell:film2
+# I3g: the end of a day on the shell
+shell-noride-he-day he day 0 shell:noride
+shell-rundone-en-night en night 0 shell:rundone
+shell-rundone-he-day he day 0 shell:rundone
+shell-rundone-he-ax2 he day 0 shell:rundone+text=ax2
+# I3h: the top pill spans the width (lifts part leading, weather at the end)
+shell-pill-he-day he day 0 shell+weather=sample+status=fresh
+shell-pill-en-night en night 0 shell+weather=sample+status=fresh
+shell-pill-he-ax2 he day 0 shell+weather=sample+status=fresh+text=ax2
+# I3i: the shelf's opening flight held in the air (the button's surface travelling; `shelffly2` the cards rising)
+shell-shelffly-he-day he day 0 shell:shelffly
+shell-shelffly-en-night en night 0 shell:shelffly
+shell-shelffly2-he-day he day 0 shell:shelffly2
+# hint spotlight RTL fix: every step alone, he and en day (the spotlight must sit on its control in both)
+shell-hint-run-he-day he day 1 shell:hint:run+hint=hold
+shell-hint-run-en-day en day 1 shell:hint:run+hint=hold
+shell-hint-find-he-day he day 1 shell:hint:find+hint=hold
+shell-hint-find-en-day en day 1 shell:hint:find+hint=hold
+shell-hint-rec-he-day he day 1 shell:hint:rec+hint=hold
+shell-hint-rec-en-day en day 1 shell:hint:rec+hint=hold
+shell-hint-menu-he-day he day 1 shell:hint:menu+hint=hold
+shell-hint-menu-en-day en day 1 shell:hint:menu+hint=hold
+shell-hint-mode-he-day he day 1 shell:hint:mode+hint=hold
+shell-hint-mode-en-day en day 1 shell:hint:mode+hint=hold
+shell-hint-me-he-day he day 1 shell:hint:me+hint=hold
+shell-hint-me-en-day en day 1 shell:hint:me+hint=hold
+shell-season-trip-he-day he day 1 shell:season+now=2026-12-01T10:00
+shell-season-en-night en night 0 shell:season+now=2026-12-01T10:00
+shell-season-trip-en-night en night 1 shell:season+now=2026-12-01T10:00
+# Record start (I-32), the where-am-I sheet (I-23) and the recording page (I-37): he day, en night, AX2 where the text grows
+rec-search-he-day he day 1 shell:rec-search
+rec-search-en-night en night 0 shell:rec-search
+rec-start-he-day he day 1 shell:rec-start
+rec-start-en-night en night 0 shell:rec-start
+rec-start-he-ax2 he day 1 shell:rec-start+text=ax2
+rec-blocked-he-day he day 1 shell:rec-blocked
+rec-blocked-en-night en night 0 shell:rec-blocked
+rec-blocked-he-ax2 he day 1 shell:rec-blocked+text=ax2
+rec-cut-he-day he day 1 shell:rec-cut
+rec-cut-en-night en night 0 shell:rec-cut
+rec-cut-he-ax2 he day 1 shell:rec-cut+text=ax2
+rec-far-he-day he day 1 shell:rec-far
+rec-far-en-night en night 0 shell:rec-far
+rec-far-he-ax2 he day 1 shell:rec-far+text=ax2
+rec-where-he-day he day 1 shell:rec-where
+rec-where-en-night en night 0 shell:rec-where
+rec-where-he-ax2 he day 1 shell:rec-where+text=ax2
+rec-page-he-day he day 1 shell:rec-page
+rec-page-en-night en night 0 shell:rec-page
+rec-page-he-ax2 he day 1 shell:rec-page+text=ax2
+settings-he-day he day 0 shell:settings
+settings-en-night en night 0 shell:settings
+settings-en-ax2 en day 0 shell:settings+text=ax2
+shell-me-he-day he day 0 shell:me+group=two
+shell-me-guest-en-night en night 0 shell:me+group=member

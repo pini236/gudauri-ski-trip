@@ -1,0 +1,232 @@
+{
+ "note": "P.23 keep rule: a recording is kept only with a real descent (drop >= min_descent_drop_m of dayrec-params.json) with a reading inside the resort box. Read by KeepRulesTest (Android) and KeepRulesTests (iOS).",
+ "min_drop_m": 20,
+ "fresh_ms": 1800000,
+ "box": [
+  -1000,
+  -1000,
+  1000,
+  1000
+ ],
+ "t": [
+  0,
+  10,
+  20,
+  30
+ ],
+ "cases": [
+  {
+   "name": "real descent inside is kept",
+   "segs": [
+    {
+     "type": "descent",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 120
+    }
+   ],
+   "x": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": true,
+   "expect": true
+  },
+  {
+   "name": "flat walking descent is not kept",
+   "segs": [
+    {
+     "type": "descent",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 5
+    }
+   ],
+   "x": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": true,
+   "expect": false
+  },
+  {
+   "name": "exactly the minimum drop counts",
+   "segs": [
+    {
+     "type": "descent",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 20
+    }
+   ],
+   "x": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": true,
+   "expect": true
+  },
+  {
+   "name": "descent outside the resort is not kept",
+   "segs": [
+    {
+     "type": "descent",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 300
+    }
+   ],
+   "x": [
+    9000,
+    9000,
+    9000,
+    9000
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": true,
+   "expect": false
+  },
+  {
+   "name": "a part inside counts",
+   "segs": [
+    {
+     "type": "descent",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 60
+    }
+   ],
+   "x": [
+    9000,
+    9000,
+    5,
+    9000
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": true,
+   "expect": true
+  },
+  {
+   "name": "lifts and walks never count",
+   "segs": [
+    {
+     "type": "lift",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 500
+    },
+    {
+     "type": "walk",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 500
+    }
+   ],
+   "x": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": true,
+   "expect": false
+  },
+  {
+   "name": "no box means the place is not judged",
+   "segs": [
+    {
+     "type": "descent",
+     "t0": 0,
+     "t1": 30,
+     "drop_m": 50
+    }
+   ],
+   "x": [
+    9000,
+    9000,
+    9000,
+    9000
+   ],
+   "y": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "box": false,
+   "expect": true
+  }
+ ],
+ "fresh": [
+  {
+   "end": 1000000,
+   "now": 1060000,
+   "expect": true
+  },
+  {
+   "end": 1000000,
+   "now": 11800000,
+   "expect": false
+  },
+  {
+   "end": 1000000,
+   "now": 1000000,
+   "expect": true
+  },
+  {
+   "end": 1000000,
+   "now": 2800000,
+   "expect": true
+  },
+  {
+   "end": 1000000,
+   "now": 2800001,
+   "expect": false
+  },
+  {
+   "end": 1000000,
+   "now": 999999,
+   "expect": false
+  }
+ ]
+}

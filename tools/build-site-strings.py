@@ -32,6 +32,9 @@ def main():
         # the support page is static: tools/build-support.py writes its words into site/support.html
         if k.startswith("support."):
             continue
+        # Yaniv and the explaining game are in the apps only (decision 102, 8.12.2026): the site gets none of their words
+        if k.startswith(("yaniv.", "explain.", "game.explain.")):
+            continue
         # the field testers' export is a test build of the Android app only (docs/handoff/2026-10-31-tester-log-consent)
         if k.startswith(("tester.", "poc.")):
             continue

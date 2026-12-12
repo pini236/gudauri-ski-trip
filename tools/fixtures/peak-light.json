@@ -1,0 +1,236 @@
+{
+ "note": "The picture rule of the painted mountain (PeakLight.kt / PeakLight.swift): by the sun over Gudauri, not the clock. Sun altitude >= 1 degree: the nearest of the day pictures (night=false) by height and direction together (hypot of the altitude and azimuth differences); 1 down to -9 degrees: blue; lower: night. Mode day forces morning, mode night forces night. epochMs is 12 January 2027 (Gudauri, UTC+4) at `hour`; each client computes the sun itself. Lights are the packaged pictures' metadata (site/data/peak.json, front view).",
+ "lights": [
+  {
+   "name": "dawn",
+   "alt": 3.7,
+   "az": 124.3,
+   "night": false,
+   "hour": 9.0
+  },
+  {
+   "name": "morning",
+   "alt": 16.5,
+   "az": 142.9,
+   "night": false,
+   "hour": 10.6
+  },
+  {
+   "name": "noon",
+   "alt": 25.7,
+   "az": 177.4,
+   "night": false,
+   "hour": 13.0
+  },
+  {
+   "name": "after",
+   "alt": 15.4,
+   "az": 219.2,
+   "night": false,
+   "hour": 15.9
+  },
+  {
+   "name": "sunset",
+   "alt": 3.6,
+   "az": 235.8,
+   "night": false,
+   "hour": 17.35
+  },
+  {
+   "name": "blue",
+   "alt": -5.5,
+   "az": 245.3,
+   "night": true,
+   "hour": 18.3
+  },
+  {
+   "name": "night",
+   "alt": -45.5,
+   "az": 282.3,
+   "night": true,
+   "hour": 22.0
+  }
+ ],
+ "cases": [
+  {
+   "hour": 0,
+   "epochMs": 1799697600000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 3,
+   "epochMs": 1799708400000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 5,
+   "epochMs": 1799715600000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 6,
+   "epochMs": 1799719200000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 6.5,
+   "epochMs": 1799721000000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 7,
+   "epochMs": 1799722800000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 7.5,
+   "epochMs": 1799724600000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 8,
+   "epochMs": 1799726400000,
+   "mode": "auto",
+   "expect": "blue"
+  },
+  {
+   "hour": 9,
+   "epochMs": 1799730000000,
+   "mode": "auto",
+   "expect": "dawn"
+  },
+  {
+   "hour": 10.6,
+   "epochMs": 1799735760000,
+   "mode": "auto",
+   "expect": "morning"
+  },
+  {
+   "hour": 12,
+   "epochMs": 1799740800000,
+   "mode": "auto",
+   "expect": "noon"
+  },
+  {
+   "hour": 13,
+   "epochMs": 1799744400000,
+   "mode": "auto",
+   "expect": "noon"
+  },
+  {
+   "hour": 14,
+   "epochMs": 1799748000000,
+   "mode": "auto",
+   "expect": "noon"
+  },
+  {
+   "hour": 15.9,
+   "epochMs": 1799754840000,
+   "mode": "auto",
+   "expect": "after"
+  },
+  {
+   "hour": 16.5,
+   "epochMs": 1799757000000,
+   "mode": "auto",
+   "expect": "after"
+  },
+  {
+   "hour": 17,
+   "epochMs": 1799758800000,
+   "mode": "auto",
+   "expect": "sunset"
+  },
+  {
+   "hour": 17.35,
+   "epochMs": 1799760060000,
+   "mode": "auto",
+   "expect": "sunset"
+  },
+  {
+   "hour": 17.8,
+   "epochMs": 1799761680000,
+   "mode": "auto",
+   "expect": "blue"
+  },
+  {
+   "hour": 18,
+   "epochMs": 1799762400000,
+   "mode": "auto",
+   "expect": "blue"
+  },
+  {
+   "hour": 18.3,
+   "epochMs": 1799763480000,
+   "mode": "auto",
+   "expect": "blue"
+  },
+  {
+   "hour": 19,
+   "epochMs": 1799766000000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 20,
+   "epochMs": 1799769600000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 22,
+   "epochMs": 1799776800000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 23.5,
+   "epochMs": 1799782200000,
+   "mode": "auto",
+   "expect": "night"
+  },
+  {
+   "hour": 5,
+   "epochMs": 1799715600000,
+   "mode": "day",
+   "expect": "morning"
+  },
+  {
+   "hour": 13,
+   "epochMs": 1799744400000,
+   "mode": "day",
+   "expect": "morning"
+  },
+  {
+   "hour": 22,
+   "epochMs": 1799776800000,
+   "mode": "day",
+   "expect": "morning"
+  },
+  {
+   "hour": 5,
+   "epochMs": 1799715600000,
+   "mode": "night",
+   "expect": "night"
+  },
+  {
+   "hour": 13,
+   "epochMs": 1799744400000,
+   "mode": "night",
+   "expect": "night"
+  },
+  {
+   "hour": 22,
+   "epochMs": 1799776800000,
+   "mode": "night",
+   "expect": "night"
+  }
+ ]
+}

@@ -4,7 +4,7 @@
 set -u
 APP="$1"
 [ -d "$APP" ] || { echo "::error::no app bundle at $APP"; exit 1; }
-FOUND=$(find "$APP" -name '*.xctest' -o -name 'GudiAppTests*' -o -name 'XCTest*.framework' -o -name 'libXCTest*' 2>/dev/null)
+FOUND=$(find "$APP" -name '*.xctest' -o -name 'GudiAppTests*' -o -name 'GudiUITests*' -o -name 'XCTest*.framework' -o -name 'libXCTest*' 2>/dev/null)
 if [ -n "$FOUND" ]; then
   echo "$FOUND"
   echo "::error::the app bundle contains test code (GudiAppTests or an .xctest), it must never ship"

@@ -94,11 +94,13 @@
 | `meet_undo` | "החזרה" אחרי ביטול | |
 | `meet_share` | שיתוף נקודת מפגש | `method`: `whatsapp`, `image`, `copy` |
 | `meet_link_open` | פתיחה מקישור של נקודת מפגש | |
-| `game_start` | התחלת משחק | `game`: `descent`, `school`, `fresh`, `merge`, `snowball`; `level` (מסלול, שיעור או יריב, אם יש) |
-| `game_end` | סוף משחק, יציאה או הפסד | `game`; `level`; `score`; `seconds`; `completed`: true/false; `best`: true/false (שיא חדש). **`score` הוא הניקוד שהמשחק מציג** (בירידה: הנקודות, לא מספר הסלטות; בבית הספר לסקי: הכוכבים בשיעור). טבלת השיאים בקבוצה נבנית ממנו: בבית הספר לסקי סכום הכוכבים הטובים בכל שיעור, ובשאר המשחקים הניקוד הגבוה (2.10.2026) |
+| `game_start` | התחלת משחק | `game`: `descent`, `school`, `fresh`, `merge`, `snowball`; `level` (מסלול, שיעור או יריב, אם יש) (3.12.2026, Yaniv): `game` also `yaniv`; for `yaniv` add `mode`: `bots`, `real_cards`; `seats` (number); never names, cards or sums (8.12.2026, אליאס): `game` also `explain`; for `explain` add `mode`: `pass`, `forehead`; `teams` (number); never team names, words, packs' words or scores of a team |
+| `game_end` | סוף משחק, יציאה או הפסד | `game`; `level`; `score`; `seconds`; `completed`: true/false; `best`: true/false (שיא חדש). **`score` הוא הניקוד שהמשחק מציג** (בירידה: הנקודות, לא מספר הסלטות; בבית הספר לסקי: הכוכבים בשיעור). טבלת השיאים בקבוצה נבנית ממנו: בבית הספר לסקי סכום הכוכבים הטובים בכל שיעור, ובשאר המשחקים הניקוד הגבוה (2.10.2026) (3.12.2026, Yaniv): for `yaniv` also `mode`, `seats`, `rounds` (number played) and `result`: `won`, `lost` for `bots`; `finished`, `left` for `real_cards`; never names, cards or sums (8.12.2026, אליאס): for `explain` also `mode` (`pass`, `forehead`), `teams`, `rounds` (number played) and `result`: `finished`, `left`; never team names, words or a team's score |
+| `game_round` | (3.12.2026, new, Yaniv only) a Yaniv round ended | `game`: `yaniv`; `mode`; `seats`; `round` (number); `called`: `yaniv`, `assaf`. Never names, cards or sums. A client emits it only after this row exists |
 | `settings_change` | שינוי בהגדרות | `setting`: `sound`, `haptics`, `analytics`; `on`: true/false |
 | `best_reset` | איפוס השיאים | |
-| `app_download` | לחיצה על הורדה או על קישור לחנות | `store`: `play`, `appstore`, `apk`; `placement`: `home`, `about`, `banner` |
+| `app_download` | לחיצה על הורדה או על קישור לחנות | `store`: `play`, `appstore`, `apk`; `placement`: `home`, `about`, `banner`; **(6.12.2026, promo launch, `/app` only)** `link_source` (the lowercase `s` value, `[a-z0-9_-]`, max 40, default `share`), `trigger`: `redirect` (a phone sent on to its store) or `badge` (a click on a store badge) |
+| `app_link_view` | **(6.12.2026, new, `/app` only)** a visible view of the short link `/app?s=<group>` | `link_source` (as above); `platform_guess`: `android`, `ios`, `desktop`; `lang`. Sent by one `navigator.sendBeacon` from `site/js/app-link.js`, with no PostHog library and no stored id (a fresh random id per view, `$process_person_profile: false`), so the redirect never waits. Not sent when the analytics switch is off, in an `is_internal` browser, when the page is hidden, or for crawlers. The field is `link_source`, never `source` (`app_open.source` is an enum). A link names a group, never a person; the same value is the Play `utm_source` (with `utm_campaign=launch-2026`) and the Apple `ct` |
 | `provider_view` | הצגת נותן שירות (פעם אחת לכל מסך) | `provider` (מזהה מהקובץ); `category`; `placement` |
 | `provider_click` | לחיצה על נותן שירות | `provider`; `category`; `placement`; `channel`: `site`, `whatsapp`, `instagram`, `phone` |
 | `ad_view` | מודעה נראתה לפחות שנייה, חצי ממנה במסך | `ad` (מזהה מהקובץ); `placement` |
@@ -142,6 +144,8 @@
 | Plausible או Umami | ביקורים ואירועים, פרטיות גבוהה | Plausible בתשלום. Umami בחינם אם מארחים לבד |
 | Google Analytics 4 | הכל, בחינם | עוגיות, ולכן חובת הסכמה למשתמשים מאירופה. כבד ופחות פרטי |
 | טבלה משלנו ב-Supabase | שליטה מלאה | עבודה רבה, וחסרים לוחות מוכנים |
+
+**Sentry projects (I11b, 2.12.2026):** `gudi-web`, `gudi-android`, and `gudi-ios` (iPhone; created by Pini 2.12.2026 with IP storage prevention; the DSN is in `app/ios/project.yml`, an empty value would mean off). iPhone contract: `sendDefaultPii` off, no screenshot, view hierarchy, replay, tracing or profiling, no user; every event and breadcrumb scrubbed of coordinates and invite codes (`CrashScrub`); the settings switch closes the SDK.
 
 **מעקב שגיאות:** Sentry (שכבה חינמית, לאמת) באתר ובאפליקציה, לפני ההפצה, כדי לדעת על תקלות אצל משתמשים לפני שהם מתלוננים. בלי פרטים מזהים.
 

@@ -43,7 +43,6 @@ final class BoundaryTests: XCTestCase {
         } catch { XCTFail("expected the URL to be delivered: \(error)") }
     }
 
-    #if DAYREC
     func testAccelHandlerFromSideQueue() {
         let w = AccelWindow()
         nonisolated(unsafe) let h = DayRecorder.accelHandler(w)
@@ -57,5 +56,4 @@ final class BoundaryTests: XCTestCase {
         onSideQueue { h(nil) }
         RunLoop.main.run(until: Date().addingTimeInterval(0.3))
     }
-    #endif
 }

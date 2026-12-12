@@ -1,0 +1,153 @@
+<title>יניב: קלפים וגלגלים</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Suez+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a game table at night, hushed and exact
+   IDEA the printed card table: real cards and a real counter laid on the blue cloth, today's beside the proposal
+   PICTURE the cards themselves, drawn large, then the score strip as it sits on the phone
+   COLOUR cloth navy #1A2A6C ground, paper #FBF5E6, ink #1A1B25, red #E2472F, amber #FFC27A
+   TYPE Suez One headings + Rubik text
+   LAYOUT one column of bands: cards before/after, wheels before/after, the line under the numbers, three questions */
+:root{color-scheme:dark;--cloth:#1A2A6C;--deep:#0F1A49;--paper:#FBF5E6;--paper2:#EFE5CC;--ink:#1A1B25;--red:#E2472F;--amber:#FFC27A;--cream:#F7EFD9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cloth);color:var(--cream);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;direction:rtl}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font:400 clamp(34px,6vw,52px)/1.05 'Suez One',serif;margin:0 0 10px;letter-spacing:-.01em}
+h2{font:400 clamp(24px,4vw,32px)/1.1 'Suez One',serif;margin:0 0 6px}
+p{margin:0 0 12px;max-width:62ch;color:color-mix(in srgb,var(--cream) 86%,transparent)}
+.deep{background:var(--deep)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:16px}
+.side{background:rgba(247,239,217,.06);border:1px solid rgba(247,239,217,.14);border-radius:18px;padding:14px 14px 16px}
+.side.new{border-color:var(--amber);background:rgba(255,194,122,.07)}
+.lab{display:inline-block;font:800 14px Rubik;padding:3px 10px;border-radius:8px;background:rgba(247,239,217,.14);margin-bottom:10px}
+.new .lab{background:var(--amber);color:var(--ink)}
+.cards{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-start;direction:ltr}
+.cards svg{width:clamp(64px,13vw,104px);height:auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.4))}
+.strip{direction:rtl;display:flex;gap:6px;justify-content:space-between;background:var(--cloth);border-radius:14px;padding:12px 8px 10px}
+.seat{flex:1 1 0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.nm{display:flex;align-items:center;gap:5px;font:700 13px Rubik;white-space:nowrap;max-width:100%;overflow:hidden}
+.me{background:var(--cream);color:var(--ink);border-radius:7px;padding:1px 8px;font-weight:800}
+.sh{width:12px;height:12px;flex:none}
+.seat svg.win{width:100%;max-width:78px;height:auto}
+.chg{font:800 12px Rubik;color:var(--amber);height:16px}
+ol{margin:6px 0 0;padding-inline-start:22px;max-width:70ch}
+li{margin-bottom:10px}
+li b{color:var(--amber)}
+.note{font-size:14px;opacity:.75}
+@media(min-width:820px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+
+<div class="band">
+  <div class="wrap">
+    <h1>יניב: הקלפים וגלגלי הניקוד</h1>
+    <p>שורות G-2, G-4 ו-G-5 שלך. מימין מה שיש היום באנדרואיד, משמאל ההצעה. שום דבר מזה לא נבנה עדיין: מחכה למילה שלך.</p>
+  </div>
+</div>
+
+<div class="band deep">
+  <div class="wrap">
+    <h2>הקלפים</h2>
+    <p>קלף אמיתי: המספר והצורה בשתי פינות נגדיות (קוראים אותו גם הפוך), הצורות מסודרות כמו בחפיסה מודפסת, קלפי תמונה כחלון כפול עם האות במרכז, וגב אדום עם מסגרת לבנה ורשת עדינה.</p>
+    <div class="pair">
+      <div class="side"><span class="lab">היום</span><div class="cards" id="cOld"></div></div>
+      <div class="side new"><span class="lab">ההצעה</span><div class="cards" id="cNew"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="band">
+  <div class="wrap">
+    <h2>גלגלי הניקוד</h2>
+    <p>מונה אמיתי: כל ספרה על גלגל משלו, הספרות השכנות מציצות למעלה ולמטה ונעלמות בקימור, ובלי אפסים אפורים מקדימה: 47 הוא 47. החלון גדל בגלגל כשהניקוד עובר את 99. הקווים המקווקווים מתחת למספרים יורדים: כשמישהו בתוך 50 הנקודות האחרונות, החלון שלו אדום.</p>
+    <div class="pair">
+      <div class="side"><span class="lab">היום</span><div class="strip" id="wOld"></div></div>
+      <div class="side new"><span class="lab">ההצעה</span><div class="strip" id="wNew"></div></div>
+    </div>
+    <p class="note" style="margin-top:12px">הניקוד בדוגמה: 47, 133, 12, 168, 48, עד 200 (מצב הבדיקה הקבוע). המספר הצהוב מתחת לחלון הוא מה שקיבל בסיבוב האחרון, ונשאר 7 שניות אחרי החלוקה.</p>
+  </div>
+</div>
+
+<div class="band deep">
+  <div class="wrap">
+    <h2>מה צריך ממך</h2>
+    <ol>
+      <li><b>הקלפים:</b> לבנות את ההצעה? (ההמלצה: כן. האות במרכז קלפי התמונה היא עד שיהיה מאייר לדמויות.)</li>
+      <li><b>הגלגלים:</b> גלגל לכל ספרה ובלי אפסים מקדימה? (ההמלצה: כן.)</li>
+      <li><b>הקווים מתחת למספרים:</b> להוריד, וחלון אדום ב-50 האחרונות במקומם? (ההמלצה: כן.)</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+{
+const SU={S:'M12 2C9 6.5 3.5 9.5 3.5 14a4.2 4.2 0 0 0 7.3 2.8L9.5 21h5l-1.3-4.2A4.2 4.2 0 0 0 20.5 14C20.5 9.5 15 6.5 12 2z',H:'M12 21C7 16.5 2.5 13 2.5 8.2A4.7 4.7 0 0 1 12 6a4.7 4.7 0 0 1 9.5 2.2C21.5 13 17 16.5 12 21z',D:'M12 2l7.5 10L12 22 4.5 12z',C:'M12 2.5a4.3 4.3 0 0 0-3.6 6.7A4.3 4.3 0 1 0 10.6 16L9.5 21h5l-1.1-5a4.3 4.3 0 1 0 2.2-6.8A4.3 4.3 0 0 0 12 2.5z'};
+const COL={S:'#1A1B25',H:'#D63A2B',D:'#2456C9',C:'#17824F',X:'#B8770B'};
+const PAPER='#FBF5E6',INK='#1A1B25',RED='#E2472F',CREAM='#F7EFD9';
+const W=100,H=147;
+function pip(s,x,y,sz,flip,col){const k=sz/24;return `<path d="${SU[s]}" fill="${col||COL[s]}" transform="translate(${x-sz/2} ${y-sz/2}) ${flip?`rotate(180 ${sz/2} ${sz/2})`:''} scale(${k})"/>`;}
+function star(cx,cy,r,col){let d='';for(let i=0;i<16;i++){const a=-Math.PI/2+i*Math.PI/8,rr=i%2?r*.55:r;d+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1);}return `<path d="${d}Z" fill="${col}"/>`;}
+const rk=c=>c[0]==='T'?'10':c[0];
+function shell(inner){return `<svg viewBox="0 0 ${W} ${H}"><rect x="0" y="0" width="${W}" height="${H}" rx="11" fill="${PAPER}" stroke="#EFE5CC"/>${inner}</svg>`;}
+/* today: the Android drawing as it is (Cards.kt) */
+function oldFace(c){
+  const s=c[1],col=COL[s]||COL.X;let g=`<rect x="4.5" y="4.5" width="91" height="138" rx="8" fill="none" stroke="rgba(26,27,37,.14)" stroke-width=".8"/>`;
+  if(c[0]==='X') return shell(g+star(50,62,32,COL.X)+`<text x="50" y="132" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="40" fill="${COL.X}">0</text>`);
+  g+=`<text x="10" y="${c[0]==='T'?36:42}" font-family="Rubik" font-weight="800" font-size="${c[0]==='T'?32:40}" fill="${col}">${rk(c)}</text>`;
+  const court='JQK'.indexOf(c[0])+1;
+  if(court){for(let i=0;i<court;i++)g+=`<path d="M${50+i*13} ${20.6-9.5} l4.5 9.5 -4.5 9.5 -4.5 -9.5z" fill="${col}"/>`;
+    g+=`<rect x="8" y="56" width="84" height="79" rx="7" fill="${col}"/><rect x="13" y="61" width="74" height="69" rx="4" fill="none" stroke="rgba(251,245,230,.85)"/>`+pip(s,50,95,32,false,PAPER);}
+  else{g+=pip(s,22,62,18);g+=c[0]==='A'?pip(s,50,91,44):pip(s,64,107,42);}
+  return shell(g);
+}
+function oldBack(){let g=`<rect width="100" height="147" rx="12" fill="${RED}" stroke="${CREAM}"/><rect x="10" y="10" width="80" height="127" rx="5" fill="none" stroke="rgba(247,239,217,.85)" stroke-width="2.8"/><clipPath id="ob"><rect x="10" y="10" width="80" height="127"/></clipPath><g clip-path="url(#ob)" stroke="rgba(247,239,217,.3)" stroke-width="1.4">`;
+  for(let x=-137;x<=247;x+=20)g+=`<line x1="${x}" y1="10" x2="${x+147}" y2="157"/><line x1="${x}" y1="157" x2="${x+147}" y2="10"/>`;
+  g+=`</g><circle cx="50" cy="73.5" r="20" fill="${RED}"/>`+star(50,73.5,17,CREAM)+`<circle cx="50" cy="73.5" r="4" fill="${RED}"/>`;return `<svg viewBox="0 0 100 147">${g}</svg>`;}
+/* the proposal: corner indices at both ends, printed pip layouts, a two-way court panel, a finer back */
+const L=[[],[[50,.5]],[[50,0],[50,1]],[[50,0],[50,.5],[50,1]],[[30,0],[70,0],[30,1],[70,1]],[[30,0],[70,0],[50,.5],[30,1],[70,1]],[[30,0],[70,0],[30,.5],[70,.5],[30,1],[70,1]],[[30,0],[70,0],[50,.25],[30,.5],[70,.5],[30,1],[70,1]],[[30,0],[70,0],[50,.25],[30,.5],[70,.5],[50,.75],[30,1],[70,1]],[[30,0],[70,0],[30,1/3],[70,1/3],[50,.5],[30,2/3],[70,2/3],[30,1],[70,1]],[[30,0],[70,0],[50,1/6],[30,1/3],[70,1/3],[30,2/3],[70,2/3],[50,5/6],[30,1],[70,1]]];
+function idx(c,col,s){const t=rk(c),big=t==='10';return `<g><text x="13" y="29" text-anchor="middle" font-family="Rubik" font-weight="900" font-size="${big?24:30}" letter-spacing="${big?-2:0}" fill="${col}">${t}</text>${s?pip(s,13,42,14):''}</g>`;}
+function corners(c,col,s){const i=idx(c,col,s);return i+`<g transform="rotate(180 50 73.5)">${i}</g>`;}
+function newFace(c){
+  const s=c[1],col=COL[s]||COL.X;let g=`<rect x="3.5" y="3.5" width="93" height="140" rx="8.5" fill="none" stroke="rgba(26,27,37,.16)" stroke-width=".8"/>`;
+  if(c[0]==='X'){const j=`<text x="11" y="25" text-anchor="middle" font-family="Rubik" font-weight="900" font-size="22" fill="${COL.X}">0</text>`+star(11,36,6,COL.X);
+    return shell(g+j+`<g transform="rotate(180 50 73.5)">${j}</g><circle cx="50" cy="73.5" r="30" fill="none" stroke="${COL.X}" stroke-width="1.2" stroke-dasharray="2 3"/>`+star(50,73.5,25,COL.X)+`<circle cx="50" cy="73.5" r="7" fill="${PAPER}"/>`);}
+  g+=corners(c,col,s);
+  const court='JQK'.indexOf(c[0])+1;
+  if(court){const half=`<text x="50" y="66" text-anchor="middle" font-family="Suez One" font-size="40" fill="${col}">${c[0]}</text>`+pip(s,33,43,12)+pip(s,67,43,12)+
+      `<g fill="${col}">${Array.from({length:court},(_,i)=>`<circle cx="${50+(i-(court-1)/2)*8}" cy="30" r="2.4"/>`).join('')}</g>`;
+    g+=`<rect x="21" y="16" width="58" height="115" rx="4" fill="color-mix(in srgb,${col} 9%,${PAPER})" stroke="${col}" stroke-width="1.6"/><rect x="24.5" y="19.5" width="51" height="108" rx="2" fill="none" stroke="${col}" stroke-width=".7"/>`+
+      `<line x1="24.5" y1="73.5" x2="75.5" y2="73.5" stroke="${col}" stroke-width=".9"/>`+half+`<g transform="rotate(180 50 73.5)">${half}</g>`;}
+  else if(c[0]==='A'){g+=`<circle cx="50" cy="73.5" r="26" fill="none" stroke="${col}" stroke-width=".9"/>`+pip(s,50,73.5,36);}
+  else{const n=+rk(c);L[n].forEach(([x,f])=>{const y=30+f*87;g+=pip(s,x<50?x+6:x>50?x-6:x,y,n>8?14:16,f>.5);});}
+  return shell(g);
+}
+function newBack(){let g=`<rect width="100" height="147" rx="11" fill="${PAPER}"/><rect x="5" y="5" width="90" height="137" rx="7" fill="${RED}"/><rect x="9" y="9" width="82" height="129" rx="4" fill="none" stroke="${CREAM}" stroke-width="1.1"/><clipPath id="nb"><rect x="11.5" y="11.5" width="77" height="124" rx="2.5"/></clipPath><g clip-path="url(#nb)"><g stroke="rgba(247,239,217,.42)" stroke-width=".8">`;
+  for(let x=-140;x<=240;x+=7)g+=`<line x1="${x}" y1="0" x2="${x+147}" y2="147"/><line x1="${x}" y1="147" x2="${x+147}" y2="0"/>`;
+  g+=`</g></g><rect x="11.5" y="11.5" width="77" height="124" rx="2.5" fill="none" stroke="${CREAM}" stroke-width=".6"/>`;
+  [[18,18],[82,18],[18,129],[82,129]].forEach(([x,y])=>g+=`<circle cx="${x}" cy="${y}" r="4.2" fill="${RED}" stroke="${CREAM}" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="1.4" fill="${CREAM}"/>`);
+  g+=`<ellipse cx="50" cy="73.5" rx="22" ry="27" fill="${RED}" stroke="${CREAM}" stroke-width="1.1"/><ellipse cx="50" cy="73.5" rx="18.5" ry="23.5" fill="none" stroke="${CREAM}" stroke-width=".6"/>`+star(50,73.5,15,CREAM)+`<circle cx="50" cy="73.5" r="4" fill="${RED}"/>`;
+  return `<svg viewBox="0 0 100 147">${g}</svg>`;}
+const SHOW=['AS','7H','TD','4C','QH','KS','X1'];
+document.getElementById('cOld').innerHTML=SHOW.map(oldFace).join('')+oldBack();
+document.getElementById('cNew').innerHTML=SHOW.map(newFace).join('')+newBack();
+
+/* the strip: me first, five seats, limit 200 */
+const SEATS=[['אני',47,'#FF9A3D',0,''],['ברק',133,'#FF6B57',3,'+31'],['נעמה',12,'#62B5FF',4,'0'],['עידו',168,'#C9A8FF',4,'+22'],['שיר',48,'#55D694',5,'+9']];
+function shape(col,sides){if(!sides)return `<svg class="sh" viewBox="0 0 12 12"><circle cx="6" cy="6" r="5.4" fill="${col}"/></svg>`;let d='';const rot=sides===4?Math.PI/4:-Math.PI/2;for(let i=0;i<sides;i++){const a=rot+i*2*Math.PI/sides;d+=(i?'L':'M')+(6+6*Math.cos(a)).toFixed(2)+' '+(6+6*Math.sin(a)).toFixed(2);}return `<svg class="sh" viewBox="0 0 12 12"><path d="${d}Z" fill="${col}"/></svg>`;}
+function oldWin(v){const t=String(v).padStart(3,'0');let digs='';[...t].forEach((ch,i)=>{const pale=i<3-String(v).length;digs+=`<text x="${13+i*17}" y="33" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="29" fill="rgba(26,27,37,${pale?.2:1})">${ch}</text>`;});
+  return `<svg class="win" viewBox="0 0 78 44"><defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A4A2E" stop-opacity=".34"/><stop offset=".26" stop-color="#5A4A2E" stop-opacity="0"/><stop offset=".74" stop-color="#5A4A2E" stop-opacity="0"/><stop offset="1" stop-color="#5A4A2E" stop-opacity=".38"/></linearGradient></defs><rect x="0" y="0" width="78" height="44" rx="7" fill="${PAPER}" stroke="rgba(26,27,37,.45)"/><g transform="translate(2.5 0)">${digs}</g><rect width="78" height="44" rx="7" fill="url(#sh)"/></svg>`;}
+function oldLine(v){const f=Math.min(1,v/200);let h=`<svg viewBox="0 0 78 6" style="width:100%;max-width:78px"><rect width="78" height="4" y="1" fill="rgba(247,239,217,.2)"/><rect width="${78*f}" height="4" y="1" fill="${CREAM}"/>`;for(let x=58.5;x<78;x+=3)h+=`<line x1="${x}" y1="5" x2="${x+3}" y2="1" stroke="${INK}" stroke-width="1"/>`;return h+'</svg>';}
+function newWin(v,danger){const t=String(v),n=Math.max(2,t.length),dw=21,w=n*dw+10,ink=danger?RED:INK;let g='';
+  const digs=t.padStart(n,' ');
+  for(let i=0;i<n;i++){const x=5+i*dw,ch=digs[i];g+=`<rect x="${x+1}" y="5" width="${dw-2}" height="38" rx="2.5" fill="url(#cyl)"/>`;
+    if(ch!==' '){const d=+ch,up=(d+9)%10,dn=(d+1)%10;
+      g+=`<g transform="translate(${x+dw/2} 9) scale(1 .45)"><text x="0" y="0" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="27" fill="${ink}" opacity=".3">${up}</text></g>`;
+      g+=`<text x="${x+dw/2}" y="34" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="27" fill="${ink}">${d}</text>`;
+      g+=`<g transform="translate(${x+dw/2} 52) scale(1 .45)"><text x="0" y="0" text-anchor="middle" font-family="Rubik" font-weight="800" font-size="27" fill="${ink}" opacity=".3">${dn}</text></g>`;}}
+  return `<svg class="win" viewBox="0 0 ${w} 48" style="max-width:${w}px"><defs><linearGradient id="cyl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C7A55"/><stop offset=".22" stop-color="${PAPER}"/><stop offset=".5" stop-color="#FFFDF6"/><stop offset=".78" stop-color="${PAPER}"/><stop offset="1" stop-color="#8C7A55"/></linearGradient><clipPath id="cw${v}"><rect x="0" y="0" width="${w}" height="48" rx="7"/></clipPath></defs>
+    <rect x="0" y="1.5" width="${w}" height="48" rx="7" fill="rgba(5,8,24,.45)"/><rect x="0" y="0" width="${w}" height="48" rx="7" fill="${danger?RED:INK}"/><g clip-path="url(#cw${v})">${g}</g></svg>`;}
+document.getElementById('wOld').innerHTML=SEATS.map(([nm,v,col,sd,ch],i)=>`<div class="seat"><div class="nm${i?'':' me'}">${i?shape(col,sd):''}<span>${nm}</span></div>${oldWin(v)}${oldLine(v)}<div class="chg"></div></div>`).join('');
+document.getElementById('wNew').innerHTML=SEATS.map(([nm,v,col,sd,ch],i)=>`<div class="seat"><div class="nm${i?'':' me'}">${i?shape(col,sd):''}<span>${nm}</span></div>${newWin(v,v>150)}<div class="chg" dir="ltr">${ch}</div></div>`).join('');
+}
+</script>

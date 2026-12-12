@@ -1,0 +1,490 @@
+{
+ "note": "The top pill's states (TopPillModel.kt / TopPill.swift). A lifts case: status = null (none) or {fresh, total, open, wind}; opening = null or {kind: countdown|openingDay, days, progress, postponed}; lateOpen = whether a late open date is known; hour = local hour. Weather: now = null or {temp, gust, snow24}; hour is the hour of `at`.",
+ "firstLift": "09:00",
+ "eveningHour": 16,
+ "freshSnowCm": 5,
+ "gustsKmh": 50,
+ "longCaption": 16,
+ "bigTextFrom": 1.3,
+ "lifts": [
+  {
+   "name": "tp1 in season",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 11,
+    "wind": 0
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "live",
+    "open": 11,
+    "total": 14,
+    "windStopped": 0
+   }
+  },
+  {
+   "name": "tp2 wind only from the report reason",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 9,
+    "wind": 2
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "live",
+    "open": 9,
+    "total": 14,
+    "windStopped": 2
+   }
+  },
+  {
+   "name": "closed without a reason is not wind",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 9,
+    "wind": 0
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "live",
+    "windStopped": 0
+   }
+  },
+  {
+   "name": "tp3 all open",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 14,
+    "wind": 0
+   },
+   "hour": 10,
+   "expect": {
+    "kind": "allOpen"
+   }
+  },
+  {
+   "name": "tp4 closed in the evening says tomorrow",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 0,
+    "wind": 0
+   },
+   "hour": 18,
+   "expect": {
+    "kind": "closed",
+    "tomorrowAt": "09:00"
+   }
+  },
+  {
+   "name": "tp4 closed by day has no tomorrow",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 0,
+    "wind": 0
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "closed",
+    "tomorrowAt": null
+   }
+  },
+  {
+   "name": "tp5 stale report",
+   "status": {
+    "fresh": false,
+    "total": 14,
+    "open": 11,
+    "wind": 0
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "noData"
+   }
+  },
+  {
+   "name": "tp5 no report",
+   "status": null,
+   "hour": 11,
+   "expect": {
+    "kind": "noData"
+   }
+  },
+  {
+   "name": "a fresh report beats the count",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 5,
+    "wind": 0
+   },
+   "opening": {
+    "kind": "countdown",
+    "days": 20,
+    "progress": 0.4,
+    "postponed": false
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "live"
+   }
+  },
+  {
+   "name": "a stale report falls back to the count",
+   "status": {
+    "fresh": false,
+    "total": 14,
+    "open": 5,
+    "wind": 0
+   },
+   "opening": {
+    "kind": "countdown",
+    "days": 20,
+    "progress": 0.4,
+    "postponed": false
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "count"
+   }
+  },
+  {
+   "name": "tp6 count",
+   "status": null,
+   "opening": {
+    "kind": "countdown",
+    "days": 23,
+    "progress": 0.55,
+    "postponed": false
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "count",
+    "days": 23,
+    "progress": 0.55,
+    "postponed": false
+   }
+  },
+  {
+   "name": "tp6 opening day",
+   "status": null,
+   "opening": {
+    "kind": "openingDay",
+    "days": 0,
+    "progress": 1,
+    "postponed": false
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "today",
+    "progress": 1
+   }
+  },
+  {
+   "name": "tp6 late open",
+   "status": null,
+   "opening": null,
+   "lateOpen": true,
+   "hour": 11,
+   "expect": {
+    "kind": "late",
+    "progress": 1
+   }
+  },
+  {
+   "name": "tp6 postponed",
+   "status": null,
+   "opening": {
+    "kind": "countdown",
+    "days": 9,
+    "progress": 0.4,
+    "postponed": true
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "count",
+    "postponed": true
+   }
+  },
+  {
+   "name": "a count of 0 days shows 1",
+   "status": null,
+   "opening": {
+    "kind": "countdown",
+    "days": 0,
+    "progress": 0.4,
+    "postponed": false
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "count",
+    "days": 1
+   }
+  },
+  {
+   "name": "nothing known",
+   "status": null,
+   "opening": null,
+   "lateOpen": false,
+   "hour": 11,
+   "expect": {
+    "kind": "noData"
+   }
+  }
+ ],
+ "cond": [
+  {
+   "code": 45,
+   "gust": 10,
+   "night": false,
+   "expect": "fog"
+  },
+  {
+   "code": 61,
+   "gust": 10,
+   "night": false,
+   "expect": "rain"
+  },
+  {
+   "code": 75,
+   "gust": 10,
+   "night": false,
+   "expect": "snow"
+  },
+  {
+   "code": 3,
+   "gust": 10,
+   "night": false,
+   "expect": "cloud"
+  },
+  {
+   "code": null,
+   "gust": null,
+   "night": false,
+   "expect": "sun"
+  },
+  {
+   "code": 0,
+   "gust": 10,
+   "night": true,
+   "expect": "moon"
+  },
+  {
+   "code": 0,
+   "gust": 51,
+   "night": false,
+   "expect": "wind"
+  },
+  {
+   "code": 0,
+   "gust": 50,
+   "night": false,
+   "expect": "sun"
+  }
+ ],
+ "weather": [
+  {
+   "name": "sun and words",
+   "now": {
+    "temp": -7,
+    "gust": 20,
+    "snow24": 0
+   },
+   "code": 0,
+   "hour": 12,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "cond": "sun",
+    "line": "cond",
+    "temp": -7
+   }
+  },
+  {
+   "name": "moon at night",
+   "now": {
+    "temp": -14,
+    "gust": 20,
+    "snow24": 0
+   },
+   "code": 0,
+   "hour": 20,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "cond": "moon",
+    "night": true
+   }
+  },
+  {
+   "name": "gusts",
+   "now": {
+    "temp": -9,
+    "gust": 65,
+    "snow24": 0
+   },
+   "code": 3,
+   "hour": 12,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "cond": "wind",
+    "line": "gusts",
+    "n": 65
+   }
+  },
+  {
+   "name": "gusts at the limit are words",
+   "now": {
+    "temp": -7,
+    "gust": 50,
+    "snow24": 0
+   },
+   "code": 3,
+   "hour": 12,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "line": "cond"
+   }
+  },
+  {
+   "name": "fresh snow in the morning",
+   "now": {
+    "temp": -11,
+    "gust": 20,
+    "snow24": 18
+   },
+   "code": 73,
+   "hour": 8,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "line": "freshSnow",
+    "n": 18,
+    "cond": "snow"
+   }
+  },
+  {
+   "name": "fresh snow not at noon",
+   "now": {
+    "temp": -7,
+    "gust": 20,
+    "snow24": 18
+   },
+   "code": 3,
+   "hour": 12,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "line": "cond"
+   }
+  },
+  {
+   "name": "a little snow is no news",
+   "now": {
+    "temp": -7,
+    "gust": 20,
+    "snow24": 4
+   },
+   "code": 3,
+   "hour": 8,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": {
+    "line": "cond"
+   }
+  },
+  {
+   "name": "pre-season snow coming",
+   "now": {
+    "temp": -8,
+    "gust": 20,
+    "snow24": 0
+   },
+   "code": 3,
+   "hour": 12,
+   "preSeason": true,
+   "snowAhead": 20,
+   "expect": {
+    "line": "snowComing",
+    "n": 20,
+    "cond": "snow"
+   }
+  },
+  {
+   "name": "pre-season no snow ahead",
+   "now": {
+    "temp": -8,
+    "gust": 20,
+    "snow24": 0
+   },
+   "code": 3,
+   "hour": 12,
+   "preSeason": true,
+   "snowAhead": 0,
+   "expect": {
+    "line": "cond"
+   }
+  },
+  {
+   "name": "pre-season unknown snow ahead",
+   "now": {
+    "temp": -8,
+    "gust": 20,
+    "snow24": 0
+   },
+   "code": 3,
+   "hour": 12,
+   "preSeason": true,
+   "snowAhead": null,
+   "expect": {
+    "line": "cond"
+   }
+  },
+  {
+   "name": "no temperature, no part",
+   "now": {
+    "temp": null,
+    "gust": 1,
+    "snow24": 0
+   },
+   "code": 0,
+   "hour": 12,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": null
+  },
+  {
+   "name": "no forecast, no part",
+   "now": null,
+   "code": null,
+   "hour": 12,
+   "preSeason": false,
+   "snowAhead": null,
+   "expect": null
+  }
+ ],
+ "compact": [
+  {
+   "fontScale": 1.3,
+   "liftsKind": "live",
+   "expect": true
+  },
+  {
+   "fontScale": 1.0,
+   "liftsKind": "count",
+   "expect": true
+  },
+  {
+   "fontScale": 1.0,
+   "liftsKind": "live",
+   "expect": false
+  }
+ ]
+}

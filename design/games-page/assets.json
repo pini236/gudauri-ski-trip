@@ -1,0 +1,16 @@
+{
+ "note": "Uploads of the games page canvas (8.12.2026). Source files are in this repo; a re-upload is a new id: repoint the boards.",
+ "canvas": "https://claude.ai/artifact/YNE5drsF8igwHKjGpsR3Kv",
+ "map": {
+  "design/redesign/assets/mtn-south-dusk.jpg": "df8fe101d86e2177c476f6c7dfb63f4e",
+  "design/redesign/assets/mtn-south-night.jpg": "92d7e7ff48287e33d48bf04f664f9d26",
+  "site/games/thumbs/descent.webp": "6a8eacbc6fa68686a0d437b6c7aeb677",
+  "site/games/thumbs/fresh-snow.webp": "a8f054764fdd76ed974eaddf546221e1",
+  "site/games/thumbs/merge.webp": "6472994a2a2ada390bdf400c3437f77f",
+  "site/games/thumbs/school.webp": "45ed5177f0d0e86cfcc6caf47f8635aa",
+  "site/games/thumbs/snowball.webp": "f1805264860516deaad97696a3482978",
+  "PRIVATE, NOT IN THIS REPO: front art of the red box (867x860, sent by Pini); the repo is public": "f7ebbb0998c8defcba0c61367c176010",
+  "PRIVATE, NOT IN THIS REPO: angled box shot (436x500, too small, unused)": "b70d04eb5244a8b677a163e47ecd0c4f",
+  "PRIVATE, NOT IN THIS REPO: earlier shop photo (600x800), replaced; delete from the canvas when convenient": "9f018a580789a1e4fa99f1c9a98d8b31"
+ }
+}

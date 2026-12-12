@@ -384,6 +384,10 @@ final class Map3DEngine: NSObject {
             moving = moving || anim != nil
         }
         if fling.step(&cam, dt: dt) { moving = true }
+        // I-67, I-68: a camera that is not finite (min and max keep a NaN) draws black and holds every gesture: frame the mountain again
+        if !(cam.tx.isFinite && cam.ty.isFinite && cam.tz.isFinite && cam.dist.isFinite && cam.yaw.isFinite && cam.pitch.isFinite) {
+            cam = Orbit.start; anim = nil; fling = Fling(); fitMain(seconds: 0.6)
+        }
         if let s = scene {
             let t = s.terrain
             cam.tx = min(max(cam.tx, t.x0), t.x1); cam.tz = min(max(cam.tz, t.y0), t.y1)

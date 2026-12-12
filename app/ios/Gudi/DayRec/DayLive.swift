@@ -1,4 +1,3 @@
-#if DAYREC
 import Foundation
 @preconcurrency import ActivityKit
 import GudiDomain
@@ -42,4 +41,3 @@ final class DayLive {
         Task { await a?.end(nil, dismissalPolicy: .immediate) }
     }
 }
-#endif

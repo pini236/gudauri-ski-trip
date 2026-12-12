@@ -1,0 +1,16 @@
+# iPhone part I3 session 7 (I3g): the rest of the shell and ski-day screens (decision 91, big task 1)
+
+English only; the repo is attached. You are the shell owner for this session: `app/ios/Gudi/App/AppModel.swift`, `GudiApp.swift`, `Gudi/Shell/`, `Gudi/DayRec/` only for the entry wiring and the screens below, small additions in `Gudi/Stage/` and `Map3D/`, `app/ios/qa/shots/shell.txt`, `live.txt`, `dayrec*.txt`. Nobody else holds these areas now (the film dot, shelf and I3f are merged).
+
+Read first: `CLAUDE.md`, `app/ios/CLAUDE.md`, `app/ios/qa/system-boundaries.md`, `docs/STATUS.md`, `docs/handoff/2026-11-30-ios-parity/PLAN.md` (parts I3, I8) and the AUDIT rows named below (grep `docs/handoff/2026-11-30-ios-parity/AUDIT.md` for them), and the Android reference code (`LiveRide.kt`, `LiveMountain.kt`, `LivePeople.kt`, `LiveLifts.kt`, the DayMountain/EmptyEnd files).
+
+## What to build (in this order; commit after each; each part matches Android and the approved boards)
+1. **The run-done card** (I8 per-activity screens): when a descent ends, the live sheet shows the run-done card with the descent's numbers, then returns to the standing sheet; copy from `i18n/strings.json` via the generated `S.` keys (no new strings unless a key is missing: list them to the manager, do not invent text).
+2. **The end screen without descents (`NoDescentEnd`) and the no-descent save rule:** use the shared fixture rule `min_descent_drop_m` (find it under `tools/fixtures/`; both Android and the GudiCore test must read the same file). A day with no descent is not saved as a day; the end sheet is the one Android draws (`EmptyEnd`).
+3. **"+ meetup" entry from the station sheet** (Android: station sheet "נפגשים כאן" opens the meeting flow). Wire to the existing meeting views if they exist (`MeetFlags`, group sheet); if the flow itself is not built, say so and stop at the entry.
+4. **The compass hint** (the mode hint exists; the compass hint belongs with it) and **the Kobi line tap** (tapping the Kobi line opens Kobi, as on Android).
+5. **The shelf opening flight** (AUDIT A-143/A-144) if the stage supports the camera move; if not, say exactly what the stage cannot do (no stub that pretends).
+Not in this part: device, 30 fps and VoiceOver passes (say so in the report), I7 (food and places, waits for Pini), I10, I11.
+
+## Process
+Branch `claude/ios-i3g` from `main` (fetch first; never push to `main`). A branch push runs Linux GudiCore plus a compile-only Mac build: use them as your compiler (no Swift in the cloud). Before the manager merges, ONE manual run on the final head: `gh workflow run ios.yml --ref claude/ios-i3g -f variant=dayrec -f shots=<names>` with at most two shot files per run (shell, live, dayrec3...), look at the changed shots only, and keep a background `until` wait open while a run is pending (do not end your turn with a run pending). The Mac pool queues for 15+ minutes at times; a job "cancelled with no steps" is an infra flake: re-run failed jobs once. At about 60 percent of context commit and report at a clean point, in at most ten lines: what changed, run id and sha, what you saw, what is not done. Update `docs/STATUS.md` (your row and one log line of at most three lines) and `docs/handoff/2026-11-30-ios-parity/PLAN.md` units if a part is done.

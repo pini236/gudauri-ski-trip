@@ -44,7 +44,7 @@
    - ההמלצות לאבטחה ולביצועים: רק ממצא שלא ברשימת הצפויים למטה.
    - לוגים של 24 שעות: תשובות 4xx ו-5xx של הפונקציה (`function_edge_logs`), שגיאות ב-`postgres_logs`, וזמני הביצוע (חציון ו-95%).
 2. **המשימה היומית:** הריצה המתוזמנת האחרונה של `server-keepalive` הצליחה, ו-`beat_at` עדכני מ-36 שעות.
-3. **Vercel:** הפריסה האחרונה של `main` במצב `READY`; שגיאות בזמן ריצה ב-7 ימים; כמה פריסות ב-24 שעות (מול 100 ביום, ראו "פתוח"); ושהכתובות `/`, `/privacy`, `/account` ו-`/data/runs-and-lifts.json` עונות.
+3. **Vercel:** (פריסות ידניות בלבד מ-2.12.2026, ראו "Deploying the site"; אין פריסה אוטומטית לבדוק) הפריסה האחרונה של הייצור במצב `READY` והיא של ה-sha שביקש פיני; שגיאות בזמן ריצה ב-7 ימים; כמה פריסות ב-24 שעות (מול 100 ביום, ראו "פתוח"); ושהכתובות `/`, `/privacy`, `/account` ו-`/data/runs-and-lifts.json` עונות.
 4. **GitHub Actions:** כשלים בענף הראשי מאז הבדיקה הקודמת, לפי תהליך; כשל שחוזר באותו חלק מדווחים לראש האיכות ולסשן המנהל. שלוש הגרסאות הקבועות קיימות ומעודכנות.
 5. **Sentry:** בעיות חדשות שלא נפתרו, ומספר האירועים בחודש מול המכסה.
 6. **PostHog:** מספר האירועים מתחילת החודש מול המכסה.
@@ -72,6 +72,11 @@
 - **איך יודעים:** תשובות 5xx בלוג, או זמנים חריגים.
 - **קודם:** הגרסה הפרוסה (היום 6) מול הקוד בריפו; האם השגיאות התחילו אחרי פריסה; שורת הלוג של כל בקשה (פעולה, תוצאה, זמן). **הלוגים נשמרים יום אחד:** מעתיקים את מה שצריך ליומן כאן לפני שהוא נמחק, בלי מזהים ובלי שמות.
 - **החזרה לגרסה קודמת** של הפונקציה היא פריסה: רק באישור פיני, דרך סשן השרת.
+
+### נתוני מזג האוויר ישנים (`/api/weather`)
+- **איך יודעים:** `.github/workflows/weather-freshness.yml` (כל שעתיים) קורא את `/api/weather` הציבורי ונכשל, ופותח issue "Weather data on the server is stale", כש-`updated` חסר או ישן משלוש שעות. (עד 25.11.2026 ההתרעה לא הייתה קיימת בפועל: משימת `pg_cron` "מצליחה" גם כש-`fetch_weather` עונה 502, כי `pg_net` לא בודק, וכשל בהבאה משאיר את השורה הישנה.)
+- **מה בודקים:** `select status_code, content from net._http_response order by created desc limit 5` (גוף ה-502 כולל `reason`), ולוגי הפונקציה `api` (`fetch_weather`). 25.11.2026: `open-meteo answered 503` כל שעה מ-20.11.
+- **מה עושים:** הבאה ידנית היא כתיבה לשרת החי: רק באישור פיני. מפתח `OPEN_METEO_API_KEY` (סוד של הפונקציה, תוכנית בתשלום של Open-Meteo) מעביר ל-`customer-api.open-meteo.com`.
 
 ### המשימה היומית נכשלה או לא רצה
 - **איך יודעים:** ריצה אדומה; או `beat_at` ישן מ-36 שעות. סשן השרת מוסיף (4.10.2026) issue בגיטהאב כשהריצה נכשלת, ותשובה `stale: true` כשעברו יותר מ-36 שעות מהדופק הקודם.
@@ -112,13 +117,37 @@
 
 ## פתוח
 
-1. **Vercel: מגבלת 100 פריסות ביום.** טופל ב-7.10.2026 (ביומן למטה): דילוג כשהתיקייה `site/` לא השתנתה, ופריסה רק ל-`main` ול-`preview/**`. **נשאר לאמת:** שדחיפה לענף של סשן כבר לא יוצרת פריסה, ושדחיפה ל-`main` בלי שינוי ב-`site/` לא נבנית.
+1. **Vercel: מגבלת 100 פריסות ביום.** **נסגר ב-2.12.2026 (החלטה 93): אין עוד פריסה אוטומטית, רק ידנית.** היסטוריה: טופל ב-7.10.2026 (ביומן למטה): דילוג כשהתיקייה `site/` לא השתנתה, ופריסה רק ל-`main` ול-`preview/**`. **נשאר לאמת:** שדחיפה לענף של סשן כבר לא יוצרת פריסה, ושדחיפה ל-`main` בלי שינוי ב-`site/` לא נבנית.
 2. **אין גיבוי למסד הנתונים** (R-1, המלצה מ-1 בארכיטקטורה). **תהליך מוכן ומכובה (1.11.2026, `.github/workflows/server-backup.yml`, `server/README.md` "גיבוי")**; ממתין לפיני: סוד, מפתח ציבורי ושחזור ניסיון.
 3. **אין התרעה שלא תלויה בגיטהאב** על המשימה היומית (R-12). סשן השרת מוסיף issue בכשל ובדיקת 36 שעות. בודק חיצוני חינמי (בדיקת זמינות) דורש חשבון של פיני: המלצה, לא חובה.
 4. **אין התרעות מכסה** ב-Sentry וב-PostHog (`docs/ARCHITECTURE.md`, סעיף 6). בינתיים הבדיקה היומית.
 
+## The `/app` share link: a mandatory live service (decision 103, 8.12.2026; written in English per CLAUDE.md)
+
+`https://gudauri-ski-trip.vercel.app/app` (source `site/app.html`, `site/js/app-link.js`) is what Pini shares in WhatsApp and Telegram; it must always work and stay current, whatever happens to the rest of the site (decision 102).
+**Daily check (add to the daily list, item 9):** fetch it with `web_fetch_vercel_url` (this container cannot reach `vercel.app` directly) and confirm: status 200; the Google Play badge link (`id=io.github.pini236.skiapp`, with its `referrer`) and the App Store badge link (`id6825506333`, with `ct` once the measurement build is live) are present; `og:title`, `og:description` and `og:image` are present and `og-app.jpg` answers 200; both store pages still exist (a store link that returns 404 means the id changed or the app was removed from the store: tell the manager at once).
+**Automated:** a daily GitHub Actions job (DevOps, `app-link-check.yml`) does the same with `curl`, and goes red when any of it fails. A red run is read the same day.
+**When something is wrong:** a broken store link or a wrong page is fixed on `main` (the smallest change, `tests/applink.spec.ts` green) and goes live by the manual deploy below; the manager tells Pini the moment it is wrong and when it is fixed. **Never** move, rename or remove `/app` before a replacement already works and Pini has said so (`vercel.json` rewrites included).
+
+## Deploying the site (decision 93, 2.12.2026; written in English per CLAUDE.md)
+
+**There are no automatic deployments.** `git.deploymentEnabled` is `false` in `site/vercel.json`, so a push to any branch, `main` included, creates nothing. The live site changes only when Pini asks, and the manager session (or DevOps, if the manager hands it over) deploys it. Nobody deploys on their own initiative.
+
+1. **Before:** `main` has a green run for the change (CLAUDE.md, "Tests"). Note the full sha of `main` (`git rev-parse origin/main`).
+2. **Deploy:** the Vercel connection, `create_deployment`, `teamId` `team_qwrboMpOhKh3ImqejEGVl7ST`, `requestBody`:
+   `{"name":"gudauri-ski-trip","project":"gudauri-ski-trip","target":"production","gitSource":{"type":"github","org":"pini236","repo":"gudauri-ski-trip","ref":"main","sha":"<full sha>"}}`.
+   The CLI alternative (a machine with a Vercel login): `vercel deploy --prod` from the **repo root** (the project's Root Directory is `site`; running it inside `site/` doubles the path).
+3. **After:** `list_deployments` shows the deployment `READY` with that sha; fetch the live page with `web_fetch_vercel_url` (this container cannot reach `vercel.app` directly) and check what changed; then a log line in `docs/STATUS.md`.
+4. **Limit:** Hobby, 100 deployments a day, rolling; canceled and skipped ones count. A refused deployment says `Deployment rate limited`; wait, do not retry in a loop.
+5. **Rollback:** unchanged (Pini only, see "When something fails").
+6. **Back to automatic deployments:** set `"deploymentEnabled": { "**": false, "main": true, "preview/**": true }` in `site/vercel.json` (the value from 7.10.2026 to 2.12.2026).
+
+Verified on 2.12.2026: a manual production deployment of `main` (03797ff8) created through `create_deployment` while the Git integration was off.
+
 ## יומן
 
+- 8.12.2026: **PostHog dashboard "משתמשים אמיתיים" (1140113) showed "Couldn't load this tile" on Pini's phone; not the phone.** PostHog now rejects the `{filters}` placeholder in a SELECT that reads a saved view (`real_events`): "Cannot use 'filters' placeholder in a SELECT clause that does not select from the events ... table"; the tiles had worked since 22.11, only the two tiles without `{filters}` still loaded. Fix: the 14 affected insights now use `timestamp >= {filters.dateRange.from} AND timestamp <= {filters.dateRange.to}` (the dashboard range and a changed range both apply; 79 devices in 30 days, 29 in 7). **Rule for every new SQL insight on a saved view (the "Launch" dashboard too): never `{filters}`, use these two placeholders.** The older dashboard 990610 was unaffected. Details in the 8.12 log of `docs/STATUS.md`.
+- 2.12.2026: **Site deployments are manual only (decision 93).** 81 deployments in 24 hours (68 canceled, all from session pushes, `[skip ci]` included) ended in `Deployment rate limited` and held back the share-preview deploy; Pini cancelled the automatic push. `git.deploymentEnabled: false`; the first manual production deploy went through `create_deployment`. The Ignored Build Step idea (`claude/vercel-ignore-docs`) is dropped: canceled and skipped deployments count toward the limit anyway.
 - 6.11.2026: **תשתיות: `ios-release.yml` מתקין את פרופיל ה-Live Activity (סוד שביעי)** (באישור הארכיטקט). רק `variant=dayrec` קורא את `IOS_PROFILE_LIVE_BASE64` (נכשל בלעדיו), מתקין את הפרופיל, מוסיף ל-`ExportOptions` את `${BUNDLE_ID}.live` ומוחק בסוף; בנייה רגילה זהה. **נשאר:** יעד ההרחבה והחתימה הידנית שלו ב-`project-dayrec.yml` (סשן האייפון); אחריו ריצה אחת של `variant=dayrec` עד הארכיון בלי העלאה; לא להפעיל `dayrec` לפני שערי פיני (הצהרות, מזהה `.live`, הסוד).
 
 - 6.11.2026: **תשתיות: סרטון להצהרת השירות בחזית ושני שערי חנות** (באישור הארכיטקט, בלי סודות חדשים). הסצנה `dayrecvideo` ב-`android-qa.yml` (הפעלה ידנית בלבד, GPS מומצא) מקליטה מהאמולטור ומפרסמת את התוצר `dayrec-service-video` ל-30 יום; ריצה 221 ירוקה, 1.4MB, להורדה מדף הריצה ב-Actions. שער אנדרואיד (`tools/check-android-store.sh` ב-`android.yml`): נכשל אם `DAYREC_UI` לא כבוי בגרסת החנות או אם `TESTER_EXPORT`/`RAW_LOG_EXPORT` דולקים. שער אייפון (`tools/check-ios-store-binary.sh` ב-`ios-release.yml`, בנייה רגילה): נכשל על `TesterExport`, `RawLogExport`, `DayRecorder` או `allowsBackgroundLocationUpdates` בקובץ. **שמות מוסכמים:** אנדרואיד `TESTER_EXPORT` ו-`RAW_LOG_EXPORT`; אייפון `TesterExport` ו-`RawLogExport`. **נשאר:** בסרטון אין קטע 'מודדים ירידה' (אין נקודת כניסה לבדיקה); השער באנדרואיד ירוץ לראשונה בדחיפה ל-`main`.
@@ -146,3 +175,49 @@
 - **21.10.2026, `ios.yml` ו-`ios-release.yml` נסקרו וכתבו (DevOps, החלטה 66).** `ios.yml` (`macos-26`, Xcode 26.6, XcodeGen נעוץ עם sha256 שמכשיל על גיבוב ריק או שגוי): אפליקציה 4:19 דקות, לוגיקה 1:20. `ios-release.yml` (חתימה והעלאה ל-TestFlight, סביבה `ios-release` מוגבלת ל-`main`, נסקר ואושר בארבעה תנאים אצל הארכיטקט): ריצה 1 על `main` (22.10.2026, 3:55 דקות) הצליחה. **עלות:** דקות macOS חינמיות כל עוד הריפו ציבורי; אם הריפו יהפוך לפרטי, דקת macOS נספרת פי 10 מול Linux ותוכנית חינמית תיגמר מהר. **תוקף:** תעודת ההפצה והפרופיל פגים אחרי שנה (`docs/APPLE.md`, 4.2), ואז מחליפים ומעדכנים שלושה סודות בסביבה.
 - **22.10.2026, השיפורים של האמולטור מעל הגרסה של `main` (DevOps).** הענף הקודם (`claude/ops`, 6.10.2026) לא מוזג, כי סשן אחר מיזג בינתיים גרסה משלו (מטמון אמולטור נקי, תוצרים להרצה חוזרת, החלטה 70) והקובץ התנגש בשבעה מקומות. נשארו מהענף הקודם ונבנו מחדש מעליה: **ניסיון חוזר אחד לכשל תשתית** (`UNSTABLE`), **בחירה לפי קבצים** (`auto`) ו**איחוד שלושה זוגות של חלקים קצרים** (12 אמולטורים במקום 15). **לא נבנו מחדש:** בניית גרסת השחרור במקביל לבניית הניפוי (בגרסה של `main` שתיהן בעבודה אחת, 4.6 דקות במקום 2.2; הרווח כשתי דקות לריצה, והמחיר שכפול של עבודת האמולטור כולה), ופעולה מקומית משותפת (`qa-part`), כי בגרסה של `main` יש שלבי מטמון שלא כדאי לפצל. **ממצא שנשאר:** `phone` לבדו הוא החלק הארוך (8 עד 11.5 דקות, אצל סשן האנדרואיד).
 
+
+## האצת ריצת האמולטור (DevOps, 24.11.2026, לבקשת פיני דרך סשן המנהל)
+
+**מדידה (ריצה 382 בענף, 24.11.2026):** הבנייה 7.4 דקות; `redesign` 31.5 דקות (אמולטור 29.4); `redesign2` 22 דקות (אמולטור 20.6); הפרסום 1 דקה; סך הכל כ-40. הצוואר הוא `redesign`. הכנת האמולטור (התקנת SDK ושחזור התמונה השמורה) 1 עד 1.7 דקות לכל חלק. ריצה על `main` בלי חלקי `redesign` (ריצה 378) כ-22 דקות.
+
+| # | שינוי | חיסכון צפוי | מי | סקירת ארכיטקט |
+|---|---|---|---|---|
+| 1 | ניסיון חוזר לכל החלק רק כשהכשל הוא של האמולטור (ANR של חלון המערכת, adb שאיבד את המכשיר, התקנה), עם סימון UNSTABLE, ובלי כשל של האפליקציה ביומן; לא אחרי 20 דקות (`.github/scripts/qa-attempt.sh`, **בענף `ops-qa-speed`**) | מונע ריצה מחדש של 20 עד 40 דקות בכשל כזה | DevOps | כן (שינוי בתהליך הבדיקה) |
+| 2 | פיצול `redesign` לשלושה חלקים של עד 15 דקות (`redesign`, `redesign2`, `redesign3`): דורש שהמבצע יפצל את התסריט ב-`app/android/qa/run.sh`; אז תוספת שורה ל-`qa-plan.py` ולרשימת המותר, ותקרת 40 דקות לכולם | הריצה כולה מ-40 ל-כ-25 דקות | המבצע (run.sh), DevOps (צנרת) | לא |
+| 3 | הכנה לפני כל חלק: סגירת חלונות מערכת, המתנה לעומס נמוך, בדיקת מוכנות של המסך הראשון לפני הנגיעה הראשונה | פחות כשלים של "נגיעה ראשונה נבלעה" (הסיבה העיקרית לניסיונות חוזרים) | המבצע (run.sh; חלק כבר קיים: ההמתנה לעומס) | לא |
+| 4 | בענף רק החלקים שהקבצים שהשתנו נוגעים בהם (כבר קיים: `auto` ו-`qa-parts.tsv`); ריצה מלאה ב-`main`. **החלטה פתוחה:** חלקי `redesign` לא רצים ב-`main`/`all` (החלטה מ-24.11.2026) ועכשיו הם חלק מהחנות | `main`: 22 דקות אם נשארים מחוץ; כ-40 אם נכנסים | מנהל, ארכיטקט | כן |
+| 5 | מטמון של התקנת SDK (emulator ותמונת המערכת), במקום להתקין בכל חלק | 1 עד 1.7 דקות לכל חלק | DevOps | לא |
+| 6 | הרצה חוזרת של חלק שנכשל בלבד: כלי GitHub "Re-run failed jobs" כבר עושה זאת (הפרסום מורכב מהחלקים של אותה ריצה) | חלק אחד במקום הכל | מי שמפעיל | לא |
+
+**סקירת כל הצנרת (24.11.2026):** `docs/CI-AUDIT.md`: טבלה לכל workflow, ממצאים, יעד מספרי וסדר יישום.
+
+## גיבוי חזרה מהחנות לפני העיצוב (24.11.2026)
+
+- **הקומיט:** `de070d61d13e3f266980e060b7eda17a082f7eae`, האחרון של החנות לפני העיצוב החדש. אין תג (דחיפת תג מהסשן חסומה; הארכיטקט אישר SHA במקום תג, f70d9478).
+- **הוכחה:** `android-store-smoke`, ריצה 4, `mode=rollback`, `ref` זה, `version_code` 1000: חבילת חנות נבנתה, ו-`versionCode` שנבנה שווה לקלט. נחתם במפתח ניפוי; לא הועלה.
+- **חזרה בפועל:** הדרך היא revert ב-`main` דרך `android.yml` (מספר ריצה חדש הוא `versionCode` גבוה); לבנות מאותו SHA רק כשצריך, עם `versionCode` מעל מה שבחנות באותו רגע; בלי force-push ל-`main`.
+
+## רשימת שחרור: לפני כל העלאה לחנות (הארכיטקט, d696a6ae, 25.11.2026)
+
+הבדיקות בדחיפה מצומצמות לפעילות העיקרית (פיני, 25.11.2026); לכן לפני כל העלאה לחנות:
+1. **אנדרואיד (aab לגוגל פליי):** ריצה ידנית של כל חלקי `android-qa`, כולל `redesign*` ו-`storesmoke` (התקנה נקייה של בניית החנות, נחתמת במפתח ניפוי בלבד; משלים את `android-store-smoke` ואינו מחליף אותו) (`scenario` ברשימה, או לפי חלק), **ירוקה על אותו קומיט** שממנו נבנה ה-aab. חלק אדום חוסם עד תיקון או החלטה מפורשת של פיני.
+2. **אייפון (`ios-release`):** ריצה ידנית של `ios.yml` עם הצילומים (`workflow_dispatch`), ירוקה על אותו קומיט. `ios-release.yml` בודק זאת בעצמו לפני הארכיון ונכשל אחרת.
+3. עשן `android-store-smoke` ושער החנות כרגיל.
+4. **Site deployed? (architect, 2.12.2026, decision 93; English per CLAUDE.md):** the site is deployed by hand, so before any store upload or submission that depends on a site file (Kobi pictures by `rev`, `site/data` the apps download, peak data, `/privacy` and the App Privacy label) the manager deploys `main` to production and checks that the latest production deployment is `READY` and carries the sha with the change ("Deploying the site"). An app that expects a new `rev` from an old site falls back to live mode. CI site tests run on a local server and are not affected.
+5. **המלצה (לא תנאי):** ריצה מלאה אחת בשבוע, גם בלי שחרור, כדי לתפוס התדרדרות מוקדם.
+
+
+## iOS Mac runners: measurement of 1.12.2026 (DevOps, written in English per CLAUDE.md)
+
+Zero-cost question (standard macOS runners are free on this public repo; nothing is bought). Read-only measurement of the last 24 h of `ios.yml` (156 runs, 312 `macos-26` jobs). `ios.yml` is unchanged; Pini decides on 2.12.2026 after a night of runs.
+
+- **Queue wait** (job created to started), 133 app jobs that started: median 0.1 min, p75 0.1, p90 5.1, worst 10.1. Queue is not the main cost; 22 app jobs ended "cancelled", 16 of them never started (no steps).
+- **Run time:** push app job (compile only) median 4.0 min (max 20.8); manual run (simulator, shots, tests) median 21.0 min (max 47.2). The manual run length is the cost.
+- **macos-15 probe** (throwaway run 46764129162): started in 3 s while `macos-26` waited 7.5 min in the same minute, but its image has Xcode only up to 26.3 (iOS 26.0 to 26.2 runtimes), not the pinned `Xcode_26.6`. Possible only for a compile-only push check with an older SDK, and only if the architect accepts it.
+- **Duplicates:** 81 SHAs had a started app job; 38 of them had both a push run and a manual run (the push runs on those used 134 of 513 push Mac minutes; manual runs used 1,196 min in total).
+- Proposals: (a) fan-out of the manual run to three jobs, see `docs/handoff/2026-12-02-ios-fanout/PROPOSAL.md` (for the architect, no code on `main`); (b) optional `macos-15` compile-only push check; (c) builders do the manual run only and push UI branches with `[skip ci]`.
+
+## iOS simulator app for Pini's Mac (DevOps, 3.12.2026, written in English per CLAUDE.md)
+
+`.github/workflows/ios-simulator-app.yml`, manual dispatch only: builds the Release configuration for the iOS Simulator (arm64 and x86_64), runs the no-test-bundle check, zips `Gudi.app` and uploads it as the artifact `gudi-simulator` (7 days). No signing, no secrets, nothing sent to Apple; not a gate and not part of any release. The run summary prints the Xcode and SDK version, the minimum simulator runtime and a five-line how-to in Hebrew. Dispatch: `gh api -X POST repos/pini236/gudauri-ski-trip/actions/workflows/ios-simulator-app.yml/dispatches -f ref=main`.
+Note: any file outside docs, design, research and Markdown that changes after a `shots=all` run (this workflow file included) means the next release needs a new `shots=all` run (same-code gate).

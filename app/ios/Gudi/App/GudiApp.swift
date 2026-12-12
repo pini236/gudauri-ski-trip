@@ -11,6 +11,7 @@ struct GudiApp: App {
     @State private var opened = false
 
     init() {
+        CrashReporting.apply() // first: it must be up before anything that can crash
         if let url = Bundle.main.url(forResource: "strings", withExtension: "json", subdirectory: "Data"),
            let data = try? Data(contentsOf: url) {
             try? Strings.shared.load(data)
@@ -31,8 +32,8 @@ struct GudiApp: App {
                     // app_open's source: a link the app or the site shared (utm_medium=share), or any other link
                     Telemetry.shared.opened(by: Measure.source(of: url))
                     if MeetLink.parse(url: url.absoluteString)?.station != nil { Telemetry.shared.event("meet_link_open") }
-                    // an invitation (/j/<token>, /join/<code>, #join/<code>) opens the group's door; anything else the map or meeting point
-                    if let r = GroupService.route(for: url) { model.path = [r] } else { model.open(url) }
+                    // an invitation (/j/<token>, /join/<code>, #join/<code>) opens the shell's invitation sheet; anything else the map or meeting point
+                    if let code = GroupService.inviteCode(for: url) { model.path = []; model.pendingInvite = code } else { model.open(url) }
                 }
         }
             .onChange(of: phase) { _, p in
@@ -76,25 +77,7 @@ struct RootView: View {
             let _ = Telemetry.shared.set(lang: lang.rawValue, langSource: langRaw.isEmpty ? "auto" : "manual", theme: mode.rawValue)
             let ski = Ski(colors: SkiColors(p: frame.dark ? .night : .day), type: SkiType(lang: lang))
             NavigationStack(path: $model.path) {
-                HomeView(recording: model.dayRecorder != nil, frame: frame, mode: mode, trip: model.trip, now: LocalMoment.now(date), status: model.status, weather: model.weather(date),
-                         opening: model.opening(date), lateOpen: model.lateOpen(date), skipass: model.skipassEntry(date),
-                         onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
-                         onLang: { setLang($0, lang) }) { a in
-                    switch a {
-                    case .map: model.go(.map())
-                    case .meet: model.go(.meet())
-                    case .games: model.go(.games)
-                    case .group: model.go(.group)
-                    case .about: model.go(.about)
-                    case .trip: model.go(.trip)
-                    case .status: model.statusSheet = true; model.go(.map())
-                    case .privacy: openURL(Site.privacy(lang))
-                    case .record: model.go(.record)
-                    case .skipass: model.go(.skipass)
-                    }
-                }
-                // home is the sky, the boarding pass and the sign post, drawn at fixed sizes
-                .fixedType()
+                ShellView(model: model, date: date, lang: lang, mode: mode, onLang: { setLang($0, lang) }).gudiColors(night: frame.dark)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Route.self) { r in
                     Group {
@@ -102,20 +85,22 @@ struct RootView: View {
                         case .map(let run): MapScreen(run: run)
                         // the meeting point: a grid of day and hour blocks, signs and the meeting card, all at fixed sizes
                         case .meet(let station): MeetScreen(station: station).fixedType()
-                        // the games page (signs on a post) and the games themselves: art and play fields at fixed sizes
-                        case .games: GamesScreen().fixedType()
+                        // the games page follows Dynamic Type (one column at an accessibility size, the shared tile fixture; design
+                        // review IP3); the games themselves keep their art and play fields at fixed sizes
+                        case .games: GamesScreen()
                         case .game(let id): GameScreen(id: id).fixedType()
                         case .group: GroupScreen()
-                        case .about: aboutScreen(mode, lang)
-                        case .trip: TripFormScreen()
+                        case .trip: TripFormScreen(live: true)
                         case .skipass: SkipassScreen(prices: model.prices, tripDays: model.skiDays, today: model.seasonToday(date))
-                        case .record, .days, .day, .daySample, .replay, .replaySample: dayRecScreen(r)
+                        case .record, .days, .day, .daySample, .replay, .replaySample, .story, .storySample, .records: dayRecScreen(r)
                         case .groups(let g): GroupFlow(route: g)
                         }
                     }
                     .background(ski.colors.snow)
                 }
             }
+            // the DEBUG-only QA screens (the kit sheet, the picture stage): App/QARoutes.swift, one line per route
+            .overlay { QARoutes.overlay(snow: ski.colors.snow) }
             .onChange(of: model.path) { old, new in
                 if new.count > old.count, let r = new.last {
                     if r.isDayRec || r == .skipass { return }
@@ -128,26 +113,26 @@ struct RootView: View {
             .environment(model)
             .environment(\.ski, ski)
             .environment(\.layoutDirection, lang.rtl ? .rightToLeft : .leftToRight)
-            .preferredColorScheme(frame.dark ? .dark : .light)
-            // body text follows the phone's text size up to the largest before the accessibility sizes, where the
-            // layouts still hold; the screenshots can pin one (qa flag text=xxxl)
-            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .xxxLarge))
+            .preferredColorScheme(frame.dark || GameChrome.shared.forceDark ? .dark : .light)
+            // the app follows Dynamic Type up to AX2 (board IP5); the old screens draw their text at fixed sizes and
+            // the new parts scale (GudiText); the screenshots can pin one (qa flag text=xxxl)
+            .dynamicTypeSize(qaTextSize.map { $0...$0 } ?? (.xSmall ... .accessibility2))
         }
     }
 
     private var qaTextSize: DynamicTypeSize? {
+        #if DEBUG
         switch UserDefaults.standard.string(forKey: "qa.text") ?? "" {
         case "xxxl": .xxxLarge
+        case "ax2": .accessibility2
         case "ax3": .accessibility3
         // the screenshots run (it has a qaRoute) draws at the default size ("Large") unless a flag says otherwise, so the
         // shots do not depend on the simulator's own text size setting
         default: UserDefaults.standard.string(forKey: "qaRoute") != nil ? .large : nil
         }
-    }
-
-    private func aboutScreen(_ mode: DayNight.Mode, _ lang: Lang) -> some View {
-        AboutScreen(mode: mode, onMode: { modeRaw = mode.next.rawValue; Telemetry.shared.event("theme_set", ["mode": mode.next.rawValue]) },
-                    onLang: { setLang($0, lang) }, onResetBests: { Bests.reset() })
+        #else
+        return nil
+        #endif
     }
 
     private func setLang(_ l: Lang?, _ previous: Lang) {

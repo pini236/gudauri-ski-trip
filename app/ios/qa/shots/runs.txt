@@ -1,0 +1,29 @@
+# Part I4: runs. Shelf v2 (six chips), the runs button, the floating run card (low and full), the from-the-station sheet.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+runs-shelf-diff-he-day he day 0 runs:shelf:easy
+runs-shelf-easy-en-day en day 0 runs:shelf:easy
+runs-shelf-long-ru-day ru day 0 runs:shelf:long
+runs-shelf-sun-he-day he day 0 runs:shelf:sun
+runs-shelf-open-en-night en night 0 runs:shelf:open
+runs-shelf-snow-ka-night ka night 0 runs:shelf:snow
+runs-shelf-diff-he-ax2 he day 0 runs:shelf:easy+text=ax2
+runs-button-he-day he day 0 runs:button
+runs-button-en-night en night 0 runs:button
+runs-card-he-day he day 0 runs:card:Tatra_2
+runs-card-en-night en night 0 runs:card:Tatra_2
+runs-cardfull-he-day he day 0 runs:cardfull:Tatra_2
+runs-cardfull-ru-night ru night 0 runs:cardfull:Tatra_2
+runs-station-he-day he day 0 runs:station
+runs-station-en-day en day 0 runs:station
+# I4b: the open card with the conditions block and the foot row (he/en day, ru night, large text), the flight strip, the ru closed badge, the button's thumbs
+runs-card-ru-day ru day 0 runs:card:Tatra_2
+runs-cardfull-en-day en day 0 runs:cardfull:Tatra_2
+runs-cardfull-he-ax2 he day 0 runs:cardfull:Tatra_2+text=ax2
+runs-cardfull-ru-ax2 ru night 0 runs:cardfull:Tatra_2+text=ax2
+runs-ride-he-day he day 0 runs:ride:Tatra_2
+runs-ride-en-night en night 0 runs:ride:Tatra_2
+runs-shelf-open-ru-day ru day 0 runs:shelf:open
+runs-button-ru-day ru day 0 runs:button
+runs-shelf-closed-ru-night ru night 0 runs:shelf:closed
+# I3h: every card closed, so the first card carries the ru closed badge (R4)
+runs-shelf-closed-ru-day ru day 0 runs:shelf:closed

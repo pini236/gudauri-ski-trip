@@ -1,0 +1,28 @@
+# Part I8: the ski day screens (the dayrec build only: run with `-f variant=dayrec -f shots=dayrec`). Live screens by activity,
+# the run-done card, the recording pill, the record button states, the end without descents, my days and records.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+dr-standing-he-day he day 0 dayrec:standing
+dr-standing-en-night en night 0 dayrec:standing
+dr-standing-ru-day ru day 0 dayrec:standing
+dr-standing-ax2-en-day en day 0 dayrec:standing+text=ax2
+dr-walking-he-day he day 0 dayrec:walking
+dr-nearlift-he-day he day 0 dayrec:nearlift
+dr-nearlift-en-night en night 0 dayrec:nearlift
+dr-nearlift-noreport-ka-day ka day 0 dayrec:nearlift-noreport
+dr-break-he-night he night 0 dayrec:break
+dr-break-en-day en day 0 dayrec:break
+dr-descent-en-day en day 0 dayrec:descent
+dr-rundone-he-day he day 0 dayrec:rundone
+dr-rundone-en-night en night 0 dayrec:rundone
+dr-rundone-ax2-ru-day ru day 0 dayrec:rundone+text=ax2
+dr-dock-en-day en day 0 dayrec:dock
+dr-dockrec-he-night he night 0 dayrec:dock-rec
+dr-noride-he-day he day 0 dayrec:noride
+dr-noride-ru-night ru night 0 dayrec:noride
+dr-noride-old-en-day en day 0 dayrec:noride-old
+dr-myday-he-day he day 0 dayrec:myday
+dr-myday-en-night en night 0 dayrec:myday
+dr-myday-ax2-en-day en day 0 dayrec:myday+text=ax2
+dr-myday-empty-he-day he day 0 dayrec:myday-empty
+dr-records-en-day en day 0 dayrec:records
+dr-records-empty-he-night he night 0 dayrec:records-empty

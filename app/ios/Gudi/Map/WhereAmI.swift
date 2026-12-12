@@ -221,33 +221,50 @@ struct AskSheet: View {
     let onLater: () -> Void
     @Environment(\.ski) private var ski
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Rectangle().fill(ski.colors.glacier).frame(height: 6)
-            Text(S.locAskTitle).font(ski.type.display(34)).foregroundStyle(ski.colors.ink).padding(.vertical, 12)
-            bullet("iphone", Text(S.locAskStaysB).bold() + Text(" " + S.locAskStays))
-            bullet("map", Text(S.locAskMap))
-            bullet("mappin.and.ellipse", Text(S.locAskOffline))
-            HStack(spacing: 10) {
-                Button(action: onGo) {
-                    Text(S.locAskGo).font(ski.type.text(15, .bold)).foregroundStyle(ski.colors.p.dark ? ski.colors.ink : .white)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(ski.colors.accent)
-                }
-                Button(action: onLater) {
-                    Text(S.locAskLater).font(ski.type.text(15, .bold)).foregroundStyle(ski.colors.ink)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(ski.colors.paper).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
-                }
+        VStack(alignment: .leading, spacing: 12) {
+            Capsule().fill(ski.colors.redesignInk2.opacity(0.25)).frame(width: 38, height: 5)
+                .frame(maxWidth: .infinity).accessibilityHidden(true)
+            Text(S.locAskTitle)
+                .font(ski.type.display(30)).foregroundStyle(ski.colors.redesignInk)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 10) {
+                bullet("lock.fill", Text(S.locAskStaysB).bold() + Text(" " + S.locAskStays))
+                bullet("location.north", Text(S.appLocAskMountain))
+                bullet("location.slash", Text(S.locAskOffline))
             }
-            .buttonStyle(.plain).padding(.top, 4).padding(.bottom, 12)
-            Text(S.locAskAfterPhone).font(ski.type.text(12.5)).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
+            Button(action: onGo) {
+                Text(S.locAskGo).font(ski.type.text(16, .bold)).foregroundStyle(ski.colors.redesignOnAccent)
+                    .frame(maxWidth: .infinity).frame(height: 52)
+                    .background(ski.colors.redesignAccent, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(S.locAskAfterPhone)
+            Button(action: onLater) {
+                Text(S.locAskLater).font(ski.type.text(15, .bold)).foregroundStyle(ski.colors.redesignAccent)
+                    .frame(maxWidth: .infinity).frame(minHeight: 44)
+            }
+            .buttonStyle(.plain)
+            Text(S.locAskAfterPhone)
+                .font(ski.type.text(12.5)).foregroundStyle(ski.colors.redesignInk2)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 16).padding(.bottom, 20)
+        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 16)
+        .background(ski.colors.redesignSheet)
+        .accessibilityElement(children: .contain)
     }
 
     private func bullet(_ icon: String, _ text: Text) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon).font(.system(size: 18)).foregroundStyle(ski.colors.glacier).frame(width: 22).padding(.top, 2).accessibilityHidden(true)
-            text.font(ski.type.text(14.5)).foregroundStyle(ski.colors.ink).fixedSize(horizontal: false, vertical: true)
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: icon).font(.system(size: 17, weight: .medium)).foregroundStyle(ski.colors.redesignInk)
+                .frame(width: 36, height: 36)
+                .background(ski.colors.redesignIconSurface, in: Circle())
+                .accessibilityHidden(true)
+            text.font(ski.type.text(15)).foregroundStyle(ski.colors.redesignInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.bottom, 10)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
     }
 }

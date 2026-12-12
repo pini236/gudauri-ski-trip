@@ -12,17 +12,30 @@ options:
 packages:
   GudiCore:
     path: Packages/GudiCore
+  # crash reports (I11b): an exact version, the latest release older than two weeks (9.35.0, 16.11.2026); the revision
+  # is recorded in app/ios/Package.resolved
+  Sentry:
+    url: https://github.com/getsentry/sentry-cocoa
+    exactVersion: 9.35.0
 targets:
   Gudi:
     type: application
     platform: iOS
     sources:
       - path: Gudi
-        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts]
+        excludes: [Resources/Data, Resources/DayRec, Resources/Fonts, Resources/GameThumbs]
       - path: Gudi/Resources/Data
         type: folder
         buildPhase: resources
       - path: Gudi/Resources/Fonts
+        type: folder
+        buildPhase: resources
+      # the example day of My days (`tools/build-ios-data.py`)
+      - path: Gudi/Resources/DayRec
+        type: folder
+        buildPhase: resources
+      # I-52: the three game thumbnails of the menu's games tile (copies of `site/games/thumbs`, as Android's assets)
+      - path: Gudi/Resources/GameThumbs
         type: folder
         buildPhase: resources
     # the capabilities registered on the App ID (docs/APPLE.md, step 5): Sign in with Apple, and links from the site
@@ -37,6 +50,10 @@ targets:
         product: GudiData
       - package: GudiCore
         product: GudiDomain
+      - target: GudiLive
+        embed: true
+      - package: Sentry
+        product: Sentry
     info:
       path: Gudi/Info.plist
       properties:
@@ -45,13 +62,22 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         # HTTPS through the system only, so exempt (docs/APPLE.md, 5.5)
         ITSAppUsesNonExemptEncryption: false
+        # crash reports: the gudi-ios address (public by design); empty = off (CrashReporting.swift)
+        SentryDSN: $(SENTRY_DSN)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
+        # the ski day (decision 76): the recorder keeps running with the screen off, and asks for the precise location when it starts
+        UIBackgroundModes: [location]
+        NSLocationTemporaryUsageDescriptionDictionary:
+          DayRecording: "Recording your ski day needs your precise location: speeds and runs cannot be told from an approximate one. The track stays on this iPhone."
+        NSSupportsLiveActivities: true
         # the app's own four languages, so the system's own texts follow them (decision 47)
         CFBundleLocalizations: [en, he, ru, ka]
         # "where am I" (round 19, m-7): only while the map is open, never sent or kept
         NSLocationWhenInUseUsageDescription: "Shows where you are on the trail map. Your location stays on this iPhone: it is not sent, saved or measured."
+        # the share sheet of the day saves a picture or a video to Photos, add-only (I9; the text is app.perm_photos_add)
+        NSPhotoLibraryAddUsageDescription: "Saves the picture or video of your day to your photos. The app only adds: it does not read your photo library."
         # the app's fonts (FT1, decision 36), the same files as Android's res/font; licences in app/ios/licenses
         UIAppFonts:
           - Fonts/karantina_bold.ttf
@@ -60,13 +86,17 @@ targets:
           - Fonts/plex_sans.ttf
           - Fonts/oswald.ttf
           - Fonts/noto_sans_georgian.ttf
+          - Fonts/rubik.ttf
+          - Fonts/suez_one.ttf
+          - Fonts/heebo.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp
         # iPhone only (docs/APPLE.md, 5.6)
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "6.0"
-        MARKETING_VERSION: "1.0.1"
+        MARKETING_VERSION: "1.3.0"
+        SENTRY_DSN: "https://57bc9a0c0da6c7ce46ede7a5a65e5f67@o4512183732404224.ingest.de.sentry.io/4512530597609552"
         # never resets (R-8); CI passes the run number
         CURRENT_PROJECT_VERSION: "1"
         GENERATE_INFOPLIST_FILE: false
@@ -94,3 +124,50 @@ targets:
         GENERATE_INFOPLIST_FILE: true
         SWIFT_VERSION: "6.0"
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp.tests
+  # The accessibility audit of the QA screens (architect 88a531a7, 2.12.2026): an XCUITest bundle, report only. Built only by
+  # `xcodebuild test -scheme GudiUITests` in the manual ios.yml run; never in the app, never in an archive
+  # (tools/check-ios-no-tests.sh stays the gate). No package.
+  GudiUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GudiUITests
+    dependencies:
+      - target: Gudi
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: true
+        SWIFT_VERSION: "6.0"
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp.uitests
+        TEST_TARGET_NAME: Gudi
+  # The Live Activity extension (docs/APPLE.md 5.9): its own bundle id and profile (GUDI_PROFILE_LIVE, the name of the
+  # secret IOS_PROFILE_LIVE_BASE64's profile).
+  GudiLive:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: LiveActivity
+      - path: Gudi/DayRec/DayLiveAttributes.swift
+    info:
+      path: LiveActivity/Info.plist
+      properties:
+        CFBundleDisplayName: Gudi
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp.live
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "6.0"
+        MARKETING_VERSION: "1.3.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: false
+        SKIP_INSTALL: true
+      configs:
+        Release:
+          CODE_SIGN_STYLE: Manual
+          DEVELOPMENT_TEAM: ZX5CTJ88UA
+          CODE_SIGN_IDENTITY: Apple Distribution
+          PROVISIONING_PROFILE_SPECIFIER: $(GUDI_PROFILE_LIVE)

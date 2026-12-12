@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Who this phone is to the server (docs/USERS.md): a guest is an anonymous identity, made only when a guest first
 /// needs the server (joining a group); Apple and Google later, on the same identity. As Android's server/Auth.kt.

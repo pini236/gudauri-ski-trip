@@ -365,7 +365,13 @@ struct TripPlaceSheet: View {
         .padding(16)
         .background(c.snow)
         // as the site's sheet: the cursor in the search once the sheet is up
-        .onAppear { searching = UserDefaults.standard.string(forKey: "qaRoute") == nil }
+        .onAppear {
+            #if DEBUG
+            searching = UserDefaults.standard.string(forKey: "qaRoute") == nil
+            #else
+            searching = true
+            #endif
+        }
     }
 
     private func pick(_ place: String) {

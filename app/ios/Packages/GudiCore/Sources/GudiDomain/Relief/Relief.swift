@@ -48,8 +48,10 @@ public struct Relief: Sendable {
     /// Bilinear elevation in metres, clamped to the grid's edge (the site's elev(), Android's Terrain.elev).
     public func elev(_ x: Double, _ y: Double) -> Double {
         let sx = (x1 - x0) / Double(nx - 1), sy = (y1 - y0) / Double(ny - 1)
-        let c = min(max((x - x0) / sx, 0), Double(nx) - 1.0001)
-        let r = min(max((y - y0) / sy, 0), Double(ny) - 1.0001)
+        // a NaN or infinite point must not reach Int(): it traps (GUDI-IOS-2, I-56)
+        let fx = x.isFinite ? x : x0, fy = y.isFinite ? y : y0
+        let c = min(max((fx - x0) / sx, 0), Double(nx) - 1.0001)
+        let r = min(max((fy - y0) / sy, 0), Double(ny) - 1.0001)
         let c0 = Int(c), r0 = Int(r)
         let fc = c - Double(c0), fr = r - Double(r0)
         let i = r0 * nx + c0

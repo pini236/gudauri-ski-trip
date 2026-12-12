@@ -1,0 +1,16 @@
+# Android games: design review fixes (manager, 8.12.2026)
+
+Source: `design/redesign/review-games-android.md` (Opus design review, run 48036863213, every Yaniv and אליאס screen NO-GO against the boards). Pini (8.12.2026, decision 106): work that needs precision and beautiful design runs on strong models, so these are Fable builders, high effort. The bar is the canvas, not "close": open the boards and the stills next to your screen and match them (spacing, type, tilt, radius, colour, motion).
+
+Two fixers work in parallel on separate files, next to P2-A (`session_017QrNw9Sk87P4BzbLCV5WvX`, branch `claude/games-page2-android`: results, status rule, cloth rise, new-game buttons, light status bar C1 and the games route host in `MainActivity.kt`, tile pictures). Branch names: `claude/games-fix-yaniv-android` (Y-FIX-A) and `claude/games-fix-explain-android` (E-FIX-A), both from `main`. Merge `origin/claude/games-page2-android` into your branch before touching a shared file and again before you report; keep your edits to the other sessions' files to a few lines. If you need something from another session, send it a short message (ids in your prompt).
+
+## Y-FIX-A (Yaniv): files under `app/android/.../games/yaniv/`
+Findings Y1 to Y5, W1 to W10, R1, R2, and a qa state `scored` (a fixed mid-game score, for the shots; same pattern as the other qa hooks). Blockers first: W1 (the number wheels: one tight drum number per seat, the window as wide as three numerals, not three spread cells), then W2 (me first at the right end with the cream `אני` chip), W3, W5, W6, W7, W4 (court faces), R1 (the round table as the same wheels in a grid with place and the round's change). Do not change the rules engine or its tests.
+
+## E-FIX-A (אליאס): files under `app/android/.../game/explain/`
+Findings C2, C3, C4, A1 to A5, S1 to S4, K1 to K5 and the forehead screen (board E5) plus a qa state `forehead` (fixed word, no sound, no saved game, no measurement). Blockers first: K1 (no seconds number: the snowball's place on the slope is the clock, amber only in the last five seconds), K2 (one huge team-coloured `נכון`, a small `דלג −1` above), S1 (station and summit marks at the END of each row), then rebuild on the shared family components (cloth, stamp title, `ctl`, `seg`, `btnc`, chips; Rubik and Suez One) instead of the app's own styling: reuse what the Yaniv screens already use, move it to a shared place only if needed and tell Y-FIX-A. Remove the setup subtitle and match the E4 labels (A2, A3). Do not change the engine, the packs or the word lists. The name stays `אליאס`; the real box picture never enters the repo.
+
+## Both
+- No new strings without all four languages (אליאס: he and en); `python3 i18n/check.py`; no new measurement events; names and results never sent.
+- Check on the branch: the `android` run (read only the FAIL lines), then run `android-qa` part `gamesreview` by hand on the branch if you can (DevOps's scene list is in `app/android/qa/run.sh`; the games page scenes need `qa.redesign` first, DevOps is fixing that). Look only at the screens you changed.
+- Report to the manager session (`session_01SJ69hvPgsv988fpVSzFq8z`) at the end, at most 8 lines: branch, head SHA, run ids, findings fixed, findings left with the reason.

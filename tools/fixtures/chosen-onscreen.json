@@ -1,0 +1,62 @@
+{
+ "note": "Limits on what the chosen run draws over the model (ChosenRules): x0, y0, x1, y1 in px, screen w by h, pad. NaN and Infinity are written as the strings \"nan\" and \"inf\".",
+ "w": 1080,
+ "h": 2400,
+ "pad": 20,
+ "cases": [
+  {
+   "p": [
+    10,
+    10,
+    200,
+    300
+   ],
+   "expect": true
+  },
+  {
+   "p": [
+    -500,
+    1000,
+    1600,
+    1100
+   ],
+   "expect": true
+  },
+  {
+   "p": [
+    -900,
+    10,
+    -100,
+    300
+   ],
+   "expect": false
+  },
+  {
+   "p": [
+    10,
+    3000,
+    200,
+    9000000
+   ],
+   "expect": false
+  },
+  {
+   "p": [
+    "nan",
+    10,
+    200,
+    300
+   ],
+   "expect": false
+  },
+  {
+   "p": [
+    10,
+    10,
+    "inf",
+    300
+   ],
+   "expect": false
+  }
+ ]
+}

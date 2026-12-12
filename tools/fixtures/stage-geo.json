@@ -1,0 +1,18 @@
+{
+  "note": "The picture stage's geometry (app/ios Gudi/Stage, Android redesign/PeakGeo.kt): the fit, the free view, the pinch width. Both suites read this file.",
+  "picture": {"w": 390, "h": 844},
+  "fit": [
+    {"screen": [390, 844], "k": 1.0},
+    {"screen": [393, 852], "k": 1.0094786729857819},
+    {"screen": [430, 932], "k": 1.1042654028436019},
+    {"screen": [411, 914], "k": 1.0829383886255924},
+    {"screen": [375, 667], "k": 0.9615384615384616}
+  ],
+  "free": [
+    {"screen": [390, 844], "z": 1, "c": [195, 422], "place": [1.0, 0, 0]},
+    {"screen": [390, 844], "z": 2, "c": [0, 0], "place": [2.0, 0, 0]},
+    {"screen": [390, 844], "z": 2, "c": [390, 844], "place": [2.0, -390, -844]},
+    {"screen": [390, 844], "z": 2, "c": [100, 200], "place": [2.0, -5, 0]}
+  ],
+  "line_scale": [{"z": 1, "s": 1.0}, {"z": 2, "s": 0.7684}, {"z": 2.6, "s": 0.6955}]
+}

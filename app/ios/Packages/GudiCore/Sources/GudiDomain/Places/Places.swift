@@ -10,6 +10,8 @@ public struct Place: Sendable, Equatable {
     public let name: String?
     public let lat: Double, lon: Double
     public let seasonal: Bool, slope: Bool
+    /// The lift a slope place stands by (OSM id as text), when the data names one.
+    public let liftId: String?
 }
 
 /// A place near a station, and how far, in metres.
@@ -53,7 +55,8 @@ public struct Places: Sendable {
             guard let id = p["id"] as? String, let ll = p["ll"] as? [Double], ll.count == 2 else { return nil }
             let name = (p["name"] as? String).flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
             places.append(Place(id: id, kind: p["kind"] as? String ?? "", name: name, lat: ll[0], lon: ll[1],
-                                seasonal: p["seasonal"] as? Bool ?? false, slope: p["slope"] as? Bool ?? false))
+                                seasonal: p["seasonal"] as? Bool ?? false, slope: p["slope"] as? Bool ?? false,
+                                liftId: p["liftId"].map { "\($0)" }))
         }
         var stations: [PlaceStation] = []
         for s in ss {

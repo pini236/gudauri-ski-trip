@@ -1,0 +1,11 @@
+# Android: memory grows with every "flight over the run" and with the day drawn (found 30.11.2026)
+
+**Finding (DevOps, run 46439723502, branch `claude/prestore-mem2` = 155e2d19 + QA retry; artifact `android-qa-redesign2`, file `mem.txt`):** app native heap / total PSS in MB: start 51 / 232, before the films 232 / 403, after Tatra 2 311 / 469, after Kikilo 1 415 / 614, after Kobi 497 / 656, after the day drawn 649 / 1016 (swap 258), end 414 / 1235. So each film run adds about 80 to 105 MB of native heap and it is not given back; the day drawn adds about 150 MB. On the emulator software GL is counted as native, so GPU and heap cannot be split; both are far above the architect's budgets (32 MB live GPU, about 11 MB for two pictures). Effect in QA: the app answers slowly ("ride:600" after about 41 s instead of 10 s), so `redesign2` fails with "ride at 600", "ride closed", "film on Kikilo 1 did not close". Not caused by X7 (77bb3e66 behaves the same). Real phones may not show it, but the growth per film is real.
+
+## Task
+1. Find what the film scene (the flight over the run, `qa.redesign ride`) and the day-on-the-mountain scene keep after they close: textures, buffers, bitmaps, caches, listeners, coroutines. Read `docs/ARCHITECTURE.md` for the memory budgets first.
+2. Fix it so that memory returns near the level before the film after the film closes (target: within about 20 MB of native heap after a trim or GC) and several films in a row do not climb. No visual change, no change of the look or behaviour.
+3. Prove it with the same harness: take the memory sampling from `claude/prestore-mem2` (DevOps), run `redesign2` on your branch, and report the before and after numbers.
+
+## Rules
+Branch `claude/android-film-memory` from `main`; **never push to `main`** (the manager merges after a green run; no merge before Pini has uploaded 0.1.1141). Do not touch the Stage interface, the ring shaders or the `core` QA part. A change to a memory budget or to the Stage contract needs the architect (`session_01JUxNys6FzfkFTAFyHbYdCe`) first. Sonnet, medium effort. Report to the manager session `session_01SJ69hvPgsv988fpVSzFq8z` in at most ten lines: cause, fix, numbers before and after, run id and sha, what was not tested (nothing here is tested on a phone).

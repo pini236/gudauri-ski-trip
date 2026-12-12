@@ -1,6 +1,5 @@
 import SwiftUI
 
-#if DAYREC
 /// The ski day in one tap from the map (round 29): a dark bar with the red dot, over the mountain and above the keys,
 /// only when no run, lift or list is open. Android's `RecordButton`.
 struct RecordSign: View {
@@ -34,4 +33,3 @@ struct RecDot: View {
             .overlay(Circle().stroke(Color(rgb: 0xE5322D).opacity(0.53), lineWidth: 2))
     }
 }
-#endif

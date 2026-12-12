@@ -48,12 +48,16 @@ private const val OFL = "SIL Open Font License 1.1"
 private const val APACHE = "Apache License 2.0"
 
 /** The rows of the licenses page, in the board's order: the fonts, then the libraries. */
-internal val OPEN_LICENSES = listOf(
+internal val OPEN_LICENSES = listOfNotNull(
+    // the new design's text font (part 7 of the redesign)
+    OpenLicense("heebo", "Heebo", OFL, "OFL-Heebo.txt"),
     OpenLicense("karantina", "Karantina", OFL, "OFL-Karantina.txt"),
     OpenLicense("plex-hebrew", "IBM Plex Sans Hebrew", OFL, "OFL-IBMPlexSansHebrew.txt"),
     OpenLicense("plex", "IBM Plex Sans", OFL, "OFL-IBMPlexSans.txt"),
     OpenLicense("oswald", "Oswald", OFL, "OFL-Oswald.txt"),
     OpenLicense("noto-georgian", "Noto Sans Georgian", OFL, "OFL-NotoSansGeorgian.txt"),
+    OpenLicense("rubik", "Rubik (Yaniv)", OFL, "OFL-Rubik.txt"),
+    OpenLicense("suez-one", "Suez One (Yaniv)", OFL, "OFL-SuezOne.txt"),
     OpenLicense("androidx", "Jetpack Compose, AndroidX", APACHE, "Apache-2.0.txt"),
     OpenLicense("kotlin", "Kotlin, kotlinx", APACHE, "Apache-2.0.txt"),
     OpenLicense("okhttp", "OkHttp", APACHE, "Apache-2.0.txt"),

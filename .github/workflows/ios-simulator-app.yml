@@ -1,0 +1,96 @@
+name: iOS simulator app
+
+# The Release configuration of the iPhone app built for the iOS Simulator, as a zip for Pini's own Mac (DevOps, 3.12.2026, at the
+# manager's request: no free iPhone for TestFlight). Manual only. No signing, no secrets, nothing is sent to Apple or anywhere
+# else; it adds one artifact (kept 7 days) and changes no gate and no release workflow. Same build and project steps as
+# ios-release-shot.yml. Built for both Apple silicon and Intel simulators.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ios-simulator-app-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  XCODE_PREFIX: Xcode_26.6
+  XCODEGEN_VERSION: "2.44.1"
+  XCODEGEN_SHA256: a2e905fb68446e9bb4008cdfe2e13e3f176d0cbcca828b71770f8e53fca91b73
+
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          X=$(ls -d /Applications/${XCODE_PREFIX}.app)
+          sudo xcode-select -s "$X/Contents/Developer"
+          xcodebuild -version
+      - name: XcodeGen (pinned, checked)
+        run: |
+          curl -fsSL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          SUM=$(shasum -a 256 xcodegen.zip | cut -d' ' -f1)
+          [ -n "$XCODEGEN_SHA256" ] && [ "$SUM" = "$XCODEGEN_SHA256" ] || { echo "::error::xcodegen.zip sha256 mismatch"; exit 1; }
+          unzip -q xcodegen.zip -d "$RUNNER_TEMP/xg"
+          echo "$RUNNER_TEMP/xg/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Data from the site, and the project
+        run: |
+          python3 tools/build-ios-data.py
+          python3 tools/build-ios-strings.py app/ios/Gudi/Resources/Data/strings.json app/ios/Gudi/Generated/S.swift
+          cd app/ios && xcodegen generate
+          # keep sentry-cocoa on the pinned version (app/ios/Package.resolved)
+          mkdir -p Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm
+          cp Package.resolved Gudi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+      - name: Build the Release configuration for the simulator (arm64 and x86_64)
+        run: |
+          cd app/ios
+          xcodebuild -project Gudi.xcodeproj -scheme Gudi -configuration Release \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" PROVISIONING_PROFILE_SPECIFIER="" \
+            build > "$RUNNER_TEMP/build.log" 2>&1 || RC=$?
+          RC=${RC:-0}
+          tail -30 "$RUNNER_TEMP/build.log"
+          grep -E "error:" "$RUNNER_TEMP/build.log" | sort -u | head -40 || true
+          test "$RC" -eq 0
+      - name: Check the app, zip it
+        run: |
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Release-iphonesimulator/Gudi.app)
+          sh tools/check-ios-no-tests.sh "$APP"
+          PL="$APP/Info.plist"
+          echo "ARCHS=$(lipo -archs "$APP/Gudi")" >> "$GITHUB_ENV"
+          echo "MIN_OS=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$PL")" >> "$GITHUB_ENV"
+          echo "APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$PL")" >> "$GITHUB_ENV"
+          echo "APP_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PL")" >> "$GITHUB_ENV"
+          echo "SDK=$(xcrun --sdk iphonesimulator --show-sdk-version)" >> "$GITHUB_ENV"
+          echo "XCODE=$(xcodebuild -version | tr '\n' ' ')" >> "$GITHUB_ENV"
+          mkdir -p out
+          ditto -c -k --sequesterRsrc --keepParent "$APP" out/Gudi-simulator.zip
+          ls -l out
+      - name: Summary for Pini
+        run: |
+          {
+            echo "## Gudi $APP_VERSION (Release, simulator)"
+            echo ""
+            echo "Commit \`$GITHUB_SHA\`. Built with $XCODE, simulator SDK $SDK, architectures: $ARCHS."
+            echo "The simulator needs an iOS runtime of $MIN_OS or newer (Xcode, Settings, Components, iOS Simulator). The app is not signed and sends nothing to Apple."
+            echo ""
+            echo "### איך מפעילים (במק של פיני)"
+            echo "1. להוריד את התוצר \`gudi-simulator\` מתחתית דף הריצה הזה ולפתוח את ה-zip, ויוצא \`Gudi.app\`."
+            echo "2. לפתוח את Xcode, ובתפריט Xcode לבחור Open Developer Tool ואז Simulator, ולהפעיל iPhone חדש (iOS $MIN_OS ומעלה)."
+            echo "3. לגרור את \`Gudi.app\` אל חלון הסימולטור. אם הגרירה לא עובדת, בטרמינל: \`xcrun simctl install booted Gudi.app\`."
+            echo "4. מיקום: בסימולטור, Features, Location, Custom Location, ולהכניס 42.5 ו-44.5 (גודאורי)."
+            echo "5. שפה: בסימולטור, Settings, General, Language and Region, ולבחור עברית, אנגלית, רוסית או גאורגית."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: gudi-simulator
+          path: out/Gudi-simulator.zip
+          retention-days: 7
+          if-no-files-found: error

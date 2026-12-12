@@ -1,0 +1,79 @@
+{
+ "note": "The selection moment's numbers (K09, K11; Android redesign/PeakScreen.kt and PictureStage.kt). Read by the iPhone suite (StageMomentTests); `near` lists the runs that have a close-up in Android's peak-poc.json, and the rule `inside` (all points of the run's far lines, moved by from_hero, within the near frame with `slack` points) reproduces it from peak.json alone.",
+ "reveal_ms": 600,
+ "settle_ms": 200,
+ "moment_ms": 2000,
+ "close_delay_ms": 300,
+ "close_ms": 600,
+ "sheet_delay_ms": 900,
+ "again_ms": 200,
+ "reduced_ms": 200,
+ "veil": {
+  "alpha": 0.42,
+  "day": "#364E80",
+  "night": "#020612"
+ },
+ "corridor": {
+  "alpha_day": 0.502,
+  "alpha_night": 0.62,
+  "width_m": 250,
+  "blur_m": 56
+ },
+ "ghost": {
+  "named": 0.55,
+  "unnamed": 0.35
+ },
+ "lift_dim": 0.6,
+ "touch_ring": {
+  "disc_r": 14,
+  "disc_a": 0.55,
+  "ring_r": 26,
+  "ring_w": 2,
+  "ring_a": 0.9,
+  "ms": 300
+ },
+ "line": {
+  "near_case": 8.2,
+  "near_line": 5.2,
+  "far_case": 6.0,
+  "far_line": 3.6,
+  "night_halo": 14,
+  "night_halo_a": 0.2,
+  "bead_px": 10.5
+ },
+ "km_bead_m": 500,
+ "arrow_m": 240,
+ "near": {
+  "slack": 20,
+  "keys": [
+   "Baby",
+   "Goodaura 1",
+   "Goodaura 2",
+   "Shino",
+   "Soliko 1",
+   "Soliko 2",
+   "Sportuli 1",
+   "Sportuli 2",
+   "Tatra 1",
+   "Tatra 2",
+   "Zuma",
+   "u1234557981"
+  ]
+ },
+ "sign": {
+  "h": 24,
+  "pad": 8,
+  "radius": 6,
+  "stem": 12,
+  "outline": 1.5,
+  "edge": 8
+ },
+ "near_scale": {
+  "runs": 1.514,
+  "lifts": 1.598,
+  "s": 0.25,
+  "far_s": 0.128,
+  "sheet_pt": 236,
+  "bottom_fade_pt": 48
+ }
+}

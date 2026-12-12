@@ -1,0 +1,59 @@
+{
+  "note": "People rules (design/handoff/2026-11-23-redesign-people): the avatar colour index, the first letter, what 'me' opens, the group's opening tab, the table's places, the six circles and a pasted code. Read by PeopleRulesFixtureTest (Android) and PeopleRulesTests (iOS).",
+  "colors": ["#7A5AE0", "#1F7A7A", "#B34A33", "#3B6FB8", "#8A6420", "#5C7A3A", "#6A5A8C"],
+  "group_color": "#5A6A7A",
+  "color_index": [
+    {"id": "a", "index": 6},
+    {"id": "b", "index": 0},
+    {"id": "me", "index": 0},
+    {"id": "0b6c1d0e-4f1a-4bde-9c6e-2a5d7f3b1c90", "index": 1},
+    {"id": "u1", "index": 5},
+    {"id": "u2", "index": 6},
+    {"id": "", "index": 0}
+  ],
+  "initial": [
+    {"name": "נועה", "expect": "נ"},
+    {"name": " dana", "expect": "D"},
+    {"name": "Ольга", "expect": "О"},
+    {"name": "", "expect": "?"},
+    {"name": null, "expect": "?"}
+  ],
+  "me_kind": [
+    {"registered": true, "has_me": true, "groups": 0, "expect": "account"},
+    {"registered": false, "has_me": true, "groups": 1, "expect": "guest"},
+    {"registered": false, "has_me": true, "groups": 0, "expect": "nobody"},
+    {"registered": false, "has_me": false, "groups": 0, "expect": "nobody"}
+  ],
+  "opening_tab": [
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-09", "expect": "flights"},
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-10", "expect": "meetups"},
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-15", "expect": "meetups"},
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-16", "expect": "scores"},
+    {"start": null, "end": null, "today": "2027-01-09", "expect": "meetups"},
+    {"start": "2027-01-10", "end": null, "today": "2027-03-01", "expect": "meetups"}
+  ],
+  "sheet_top_pt": 254,
+  "upcoming": {
+    "note": "seconds from now; a meetup more than 3600 s past leaves the list, the soonest first",
+    "offsets": [60, -3601, -3600, 7200, -10],
+    "expect_kept_sorted": [-3600, -10, 60, 7200]
+  },
+  "places": [
+    {"bests": [3000, 2048, 2048, 900], "expect": [1, 2, 2, 4]},
+    {"bests": [5, 5, 5], "expect": [1, 1, 1]},
+    {"bests": [9, 8, 7], "expect": [1, 2, 3]},
+    {"bests": [], "expect": []}
+  ],
+  "circles": [
+    {"n": 0, "shown": 0, "more": 0},
+    {"n": 4, "shown": 4, "more": 0},
+    {"n": 6, "shown": 6, "more": 0},
+    {"n": 9, "shown": 6, "more": 3}
+  ],
+  "code_from": [
+    {"text": "https://gudauri-ski-trip.vercel.app/join/abcdef", "expect": "ABCDEF"},
+    {"text": "abc-def", "expect": "ABCDEF"},
+    {"text": "abcdeo", "expect": "ABCDE"},
+    {"text": "KZBQRM", "expect": "KZBQRM"}
+  ]
+}

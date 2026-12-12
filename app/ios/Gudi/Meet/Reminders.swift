@@ -13,7 +13,6 @@ import GudiDomain
 enum Reminders {
     private static let prefix = "meetup."
     private static let offKey = "remindersOff"
-    private static let askedKey = "remindersAskedMeetups"
 
     static func isOn(_ id: String) -> Bool { !off.contains(id) }
 
@@ -21,6 +20,11 @@ enum Reminders {
         var o = off
         if on { o.remove(id) } else { o.insert(id) }
         UserDefaults.standard.set(Array(o).sorted(), forKey: offKey)
+    }
+
+    /// The ids of the meetups that would remind now (on, and still ahead): the shell's question is asked for one of them.
+    static func dueIds(_ items: [MeetReminders.Item], now: Date = Date()) -> [String] {
+        MeetReminders.due(items, off: off, now: Int64(now.timeIntervalSince1970 * 1000)).map(\.id)
     }
 
     private static var off: Set<String> { Set(UserDefaults.standard.stringArray(forKey: offKey) ?? []) }
@@ -47,9 +51,8 @@ enum Reminders {
             center.removePendingNotificationRequests(withIdentifiers: stale)
             guard !made.isEmpty else { return }
             if await center.notificationSettings().authorizationStatus == .notDetermined {
-                guard !UserDefaults.standard.bool(forKey: askedKey) else { return }
-                UserDefaults.standard.set(true, forKey: askedKey)
-                _ = try? await center.requestAuthorization(options: [.alert, .sound])
+                // the shell asks with its own sheet first (U01), then the phone's question; nothing is scheduled until it is answered
+                return
             }
             for r in made { try? await center.add(r) }
         }

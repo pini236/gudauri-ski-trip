@@ -1,0 +1,153 @@
+{
+ "schema": 1,
+ "note": "The games page tile rule, shared by both apps (written by tools/explain/test.js --write). Same first-game rule as GamesRules.order in LiveGames.kt (the game played last, or merge with no history; the rest in the default order), with yaniv and alias added after merge; alias only in Hebrew. fontScale above 1.3 (iPhone: an accessibility size) is one column. An odd tail (the grid after the card) makes the last tile a full-width row. `חדש` stamp on yaniv and alias until each is played.",
+ "defaultOrder": [
+  "merge",
+  "yaniv",
+  "alias",
+  "descent",
+  "school",
+  "snowball",
+  "fresh"
+ ],
+ "cases": [
+  {
+   "lang": "he",
+   "last": null,
+   "played": [],
+   "fontScale": 1,
+   "expect": {
+    "count": 7,
+    "card": "merge",
+    "grid": [
+     "yaniv",
+     "alias",
+     "descent",
+     "school",
+     "snowball",
+     "fresh"
+    ],
+    "columns": 2,
+    "wideTail": null,
+    "newStamp": [
+     "yaniv",
+     "alias"
+    ]
+   }
+  },
+  {
+   "lang": "en",
+   "last": null,
+   "played": [],
+   "fontScale": 1,
+   "expect": {
+    "count": 6,
+    "card": "merge",
+    "grid": [
+     "yaniv",
+     "descent",
+     "school",
+     "snowball",
+     "fresh"
+    ],
+    "columns": 2,
+    "wideTail": "fresh",
+    "newStamp": [
+     "yaniv"
+    ]
+   }
+  },
+  {
+   "lang": "ru",
+   "last": "snowball",
+   "played": [
+    "yaniv",
+    "snowball"
+   ],
+   "fontScale": 1,
+   "expect": {
+    "count": 6,
+    "card": "snowball",
+    "grid": [
+     "merge",
+     "yaniv",
+     "descent",
+     "school",
+     "fresh"
+    ],
+    "columns": 2,
+    "wideTail": "fresh",
+    "newStamp": []
+   }
+  },
+  {
+   "lang": "ka",
+   "last": "yaniv",
+   "played": [
+    "yaniv"
+   ],
+   "fontScale": 1.3,
+   "expect": {
+    "count": 6,
+    "card": "yaniv",
+    "grid": [
+     "merge",
+     "descent",
+     "school",
+     "snowball",
+     "fresh"
+    ],
+    "columns": 2,
+    "wideTail": "fresh",
+    "newStamp": []
+   }
+  },
+  {
+   "lang": "he",
+   "last": "alias",
+   "played": [
+    "alias"
+   ],
+   "fontScale": 1.31,
+   "expect": {
+    "count": 7,
+    "card": "alias",
+    "grid": [
+     "merge",
+     "yaniv",
+     "descent",
+     "school",
+     "snowball",
+     "fresh"
+    ],
+    "columns": 1,
+    "wideTail": null,
+    "newStamp": [
+     "yaniv"
+    ]
+   }
+  },
+  {
+   "lang": "en",
+   "last": "alias",
+   "played": [],
+   "fontScale": 1.5,
+   "expect": {
+    "count": 6,
+    "card": "merge",
+    "grid": [
+     "yaniv",
+     "descent",
+     "school",
+     "snowball",
+     "fresh"
+    ],
+    "columns": 1,
+    "wideTail": null,
+    "newStamp": [
+     "yaniv"
+    ]
+   }
+  }
+ ]
+}

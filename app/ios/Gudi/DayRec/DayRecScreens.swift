@@ -2,18 +2,44 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-#if DAYREC
-/// The ski day's screens (round 29, decision 76), only in the build that has the recorder (`DAYREC`, 1.1): recording
+/// The ski day's screens (round 29, decision 76): recording
 /// ("Record"), the end of the day with its timeline, and my days. Android's dayrec/ui. Nothing here sends a reading.
 @ViewBuilder func dayRecScreen(_ r: Route) -> some View {
     switch r {
     case .record: RecordScreen()
-    case .days: DaysScreen()
-    case .day(let start): DayScreen(start: start)
-    case .daySample: DayScreen(start: 0, sample: true)
+    case .days: MyDaysScreen()
+    // I3 session 6: a day opens on the ridge page (I8c), its share on the story flow (I9), the records on their page; the old
+    // `DayScreen` stays in the file for the replay's sake
+    case .day(let start): DayRidgeRoute(start: start, sample: false)
+    case .daySample: DayRidgeRoute(start: 0, sample: true)
+    case .story(let start): StoryRoute(start: start, sample: false)
+    case .storySample: StoryRoute(start: 0, sample: true)
+    case .records: RecordsRoute()
     case .replay(let start): ReplayScreen(start: start)
     case .replaySample: ReplayScreen(start: 0, sample: true)
     default: EmptyView()
+    }
+}
+
+/// The shell's entry routes of the finished day parts (they need the model for the way back).
+private struct DayRidgeRoute: View {
+    let start: Int64, sample: Bool
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        DayRidgeLoader(start: start, sample: sample, onShare: { model.go(sample ? .storySample : .story(start)) }, onBack: { model.back() })
+    }
+}
+private struct StoryRoute: View {
+    let start: Int64, sample: Bool
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        StoryFlow(start: start, sample: sample, onSeeMountain: { model.go(sample ? .replaySample : .replay(start)) }, onBack: { model.back() })
+    }
+}
+private struct RecordsRoute: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        RecordsLoader(onOpenDay: { if let s = Int64($0) { model.go(.day(s)) } }, onRecord: { model.go(.record) }, onBack: { model.back() })
     }
 }
 
@@ -45,6 +71,18 @@ actor DayEngine {
         let r = a.final(day)
         if let d = try? JSONEncoder().encode(r) { try? d.write(to: file, options: .atomic) }
         return r
+    }
+
+    /// The live view of readings kept in memory (the recorder's last 20 minutes).
+    func live(points: [DayJournal.Point], header: DayJournal.Header) -> DayRec.Live? {
+        guard let a = ready(), !points.isEmpty else { return nil }
+        return a.live(DayJournal.Day(header: header, points: points, events: [], cut: false))
+    }
+
+    /// The day's four numbers so far, worked out from the whole open journal (the live sheets, I3 session 6); nothing is saved.
+    func totals(_ e: DayStore.Entry) -> LiveDayNumbers? {
+        guard let a = ready(), let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read), let st = a.final(day).stats else { return nil }
+        return LiveDayNumbers(descents: st.descents, dropM: st.dropM, distM: st.skiDistM, topKmh: st.maxKmh)
     }
 
     /// What the phone is doing now, from the last 20 minutes of the open journal.
@@ -90,8 +128,8 @@ private struct RecordScreen: View {
                     }
                     .padding(16).frame(maxWidth: 520)
                 }
-                .sheet(isPresented: .constant(rec.state == .asking)) {
-                    PermissionSheet { rec.ask() }.environment(\.ski, ski).presentationDetents([.medium])
+                .sheet(isPresented: Binding(get: { rec.state == .asking }, set: { if !$0 { rec.cancelAsk() } })) {
+                    PermissionSheet { rec.ask() }.escapeAction { rec.cancelAsk() }.environment(\.ski, ski).presentationDetents([.medium])
                 }
             }
         }
@@ -127,7 +165,7 @@ private struct RecordScreen: View {
             Text(DayRec.LiveNumbers.speedText(rec.liveSpeed)).font(ski.type.display(120)).monospacedDigit()
             Text(S.appRecUnit).font(ski.type.text(14)).foregroundStyle(c.muted)
             Text(whatNow()).font(ski.type.text(16, .bold)).multilineTextAlignment(.center)
-            if weak(rec) { Text(S.appRecGpsWeak).font(ski.type.text(14)).foregroundStyle(c.red) }
+            if weak(rec) { Text(S.appRecWeakTitle).font(ski.type.text(14)).foregroundStyle(c.red) }
             HStack(spacing: 10) {
                 Num(value: DayRec.LiveNumbers.maxKmh(live?.maxKmh ?? sofar?.stats?.maxKmh), label: S.appRecMax)
                 Num(value: String(sofar?.stats?.descents ?? 0), label: S.appRecRuns)
@@ -155,7 +193,7 @@ private struct RecordScreen: View {
             .buttonStyle(.borderedProminent).tint(c.ink)
             Button(S.appRecCutClose) { rec.dismissInterrupted() }
         case .idle, .asking, .full:
-            Text(S.appRecSoon).font(ski.type.text(14)).foregroundStyle(c.muted)
+            Text(S.appRecSignSub).font(ski.type.text(14)).foregroundStyle(c.muted)
             Picker("", selection: $oneDescent) {
                 Text(S.appRecAll).tag(false)
                 Text(S.appRecOne).tag(true)
@@ -292,8 +330,8 @@ private struct Num: View {
     @Environment(\.ski) private var ski
     var body: some View {
         VStack(spacing: 2) {
-            Text(value).font(ski.type.display(size)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
-            Text(label).font(ski.type.text(11)).foregroundStyle(ski.colors.muted).multilineTextAlignment(.center)
+            GudiNumber(value, size, weight: 400).foregroundStyle(ski.colors.ink)
+            GudiText(label, 11).foregroundStyle(ski.colors.muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -303,7 +341,7 @@ private struct Num: View {
 }
 
 /// Before the system's question: what is recorded and where it stays (Android's explaining sheet).
-private struct PermissionSheet: View {
+struct PermissionSheet: View {
     let go: () -> Void
     @Environment(\.ski) private var ski
     var body: some View {
@@ -328,7 +366,7 @@ extension DayStore {
 
 // MARK: my days
 
-private struct DaysScreen: View {
+struct DaysScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
     @State private var days: [DayStore.Entry] = []
@@ -451,6 +489,7 @@ private struct DayScreen: View {
     @State private var story: DayRec.Moments?
     @State private var track: DayTrack?
     @State private var failed = false
+    @State private var mapSource: (journal: URL, segments: [DayRec.Segment])?
 
     /// The name to show for a run key, as the map shows it (PARITY 17).
     private func runTitle(_ key: String) -> String {
@@ -468,34 +507,34 @@ private struct DayScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     if sample {
-                        Text(S.appDaySampleNote)
-                            .font(ski.type.text(14, .bold)).foregroundStyle(c.glacier)
+                        GudiText(S.appDaySampleNote, 14, 700).foregroundStyle(c.glacier)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(12).background(c.paper)
                     }
                     if let day {
                         let s = day.summary
+                        if let m = mapSource { DayMapCard(journal: m.journal, segments: m.segments) }
                         if let story { StoryCard(story: story, summary: s, sample: sample, track: track, name: runTitle) }
                         HStack(spacing: 10) {
                             Num(value: String(s.descents), label: S.appDaySumDescents)
                             Num(value: DayRec.LiveNumbers.metres(s.dropM), label: S.appDaySumDrop)
                             Num(value: DayRec.LiveNumbers.maxKmh(s.maxKmh), label: S.appDaySumMax)
                         }
-                        if let at = s.maxAt { Text(S.appDayTopAt(time: clock(at))).font(ski.type.text(14)).foregroundStyle(c.muted) }
+                        if let at = s.maxAt { GudiText(S.appDayTopAt(time: clock(at)), 14).foregroundStyle(c.muted) }
                         if day.chapters.isEmpty { Text(S.appDayEmpty).font(ski.type.text(16)) }
                         ForEach(Array(day.chapters.enumerated()), id: \.offset) { _, ch in
-                            Text(ch.afternoon ? S.appDayAfternoon : S.appDayMorning).font(ski.type.display(28)).padding(.top, 8)
+                            GudiText(ch.afternoon ? S.appDayAfternoon : S.appDayMorning, 28, 700).padding(.top, 8)
                             ForEach(Array(ch.items.enumerated()), id: \.offset) { _, it in row(it) }
                         }
                         if Map3DView.available {
                             Button { model.go(sample ? .replaySample : .replay(start)) } label: {
-                                Text(S.appDayReplay).font(ski.type.text(16, .bold)).foregroundStyle(c.ink)
+                                GudiText(S.appDayReplay, 16, 700).foregroundStyle(c.ink)
                                     .frame(maxWidth: .infinity, minHeight: 48)
                                     .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
                             }
                             .buttonStyle(.plain)
                         }
-                        Text(S.appDayNote).font(ski.type.text(12)).foregroundStyle(c.muted).padding(.top, 8)
+                        GudiText(S.appDayNote, 12).foregroundStyle(c.muted).padding(.top, 8)
                     } else if failed {
                         Text(S.appDayEmpty).font(ski.type.text(16))
                     } else {
@@ -510,6 +549,7 @@ private struct DayScreen: View {
             let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
             guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
             day = DayRec.DayModel.build(r, zone: tbilisi)
+            mapSource = (entry.url, r.segments)
             let trip = MomentsStore.tripKey(model.trip, start: entry.start, utcOffsetH: 4)
             story = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: trip)
             let url = entry.url
@@ -528,7 +568,3 @@ private struct DayScreen: View {
         }
     }
 }
-#else
-/// Plain (1.0) build: no ski day screens at all.
-@ViewBuilder func dayRecScreen(_ r: Route) -> some View { EmptyView() }
-#endif

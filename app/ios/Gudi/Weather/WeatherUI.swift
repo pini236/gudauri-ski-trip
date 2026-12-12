@@ -194,7 +194,7 @@ func dayLabel(_ d: Day) -> String {
     f.dateFormat = "EEE d MMM"; return f.string(from: date)
 }
 
-private func dayFromISO(_ s: String) -> Day? {
+func dayFromISO(_ s: String) -> Day? {
     let p = s.split(separator: "-").compactMap { Int($0) }
     return p.count == 3 ? Day(p[0], p[1], p[2]) : nil
 }

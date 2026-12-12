@@ -1,0 +1,139 @@
+{
+ "note": "The lenses (LensRules.kt / LensRules.swift): what a lens counts, in the sun, open, new snow by altitude and its classes, and one lens at a time.",
+ "counted": [
+  {
+   "named": true,
+   "kind": "run",
+   "expect": true
+  },
+  {
+   "named": true,
+   "kind": "beginner-area",
+   "expect": false
+  },
+  {
+   "named": true,
+   "kind": "ski-way",
+   "expect": false
+  },
+  {
+   "named": false,
+   "kind": "run",
+   "expect": false
+  }
+ ],
+ "sun": {
+  "shares": {
+   "Tatra 1": 0.9,
+   "Kobi": 0.5,
+   "Pirveli": 0.2
+  },
+  "counted": [
+   "Tatra 1",
+   "Kobi",
+   "Pirveli",
+   "Shino"
+  ],
+  "expect": [
+   2,
+   2
+  ]
+ },
+ "open": {
+  "states": {
+   "Tatra 1": true,
+   "Kudebi 1": false,
+   "Zuma": null
+  },
+  "expect": [
+   1,
+   1
+  ],
+  "unknownOf": null
+ },
+ "snowPoints": [
+  [
+   2170,
+   2.0
+  ],
+  [
+   2710,
+   8.0
+  ],
+  [
+   3240,
+   14.0
+  ]
+ ],
+ "snowAt": [
+  {
+   "alt": 2000,
+   "expect": 2.0
+  },
+  {
+   "alt": 2440,
+   "expect": 5.0
+  },
+  {
+   "alt": 3400,
+   "expect": 14.0
+  },
+  {
+   "alt": 2710,
+   "expect": 8.0
+  }
+ ],
+ "snowClass": [
+  {
+   "cm": 9.6,
+   "expect": 2
+  },
+  {
+   "cm": 0.5,
+   "expect": 1
+  },
+  {
+   "cm": 0.4,
+   "expect": 0
+  },
+  {
+   "cm": 9.4,
+   "expect": 1
+  },
+  {
+   "cm": 10,
+   "expect": 2
+  }
+ ],
+ "tap": [
+  {
+   "on": "sun",
+   "tapped": "sun",
+   "expect": null
+  },
+  {
+   "on": "sun",
+   "tapped": "open",
+   "expect": "open"
+  },
+  {
+   "on": null,
+   "tapped": "slope",
+   "expect": "slope"
+  }
+ ],
+ "ids": [
+  {
+   "id": "snow",
+   "expect": "snow"
+  },
+  {
+   "id": "wind",
+   "expect": null
+  },
+  {
+   "id": null,
+   "expect": null
+  }
+ ]
+}

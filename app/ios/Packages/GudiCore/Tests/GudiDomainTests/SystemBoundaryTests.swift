@@ -24,6 +24,9 @@ final class SystemBoundaryTests: XCTestCase {
         XCTAssertEqual(w.drain(), 0)
     }
 
+    // Apple runtimes only: on Linux the generated test discovery calls a @MainActor test from a nonisolated closure and does not
+    // compile. The same pattern is also run by the app tests on the Mac (GudiAppTests); the Mac job of ios.yml keeps this one.
+    #if canImport(Darwin)
     /// The pattern the app uses for every system callback: the closure is made in a nonisolated static function.
     @MainActor final class Owner {
         let window = AccelWindow()
@@ -40,4 +43,5 @@ final class SystemBoundaryTests: XCTestCase {
         wait(for: [done], timeout: 5)
         XCTAssertEqual(owner.window.drain(), 0)
     }
+    #endif
 }

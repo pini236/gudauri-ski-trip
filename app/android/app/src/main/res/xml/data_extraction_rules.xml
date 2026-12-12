@@ -5,11 +5,13 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="dayrec" />
+        <exclude domain="file" path="yaniv" />
         <exclude domain="sharedpref" path="." />
         <exclude domain="database" path="." />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="dayrec" />
+        <exclude domain="file" path="yaniv" />
         <exclude domain="sharedpref" path="." />
         <exclude domain="database" path="." />
     </device-transfer>

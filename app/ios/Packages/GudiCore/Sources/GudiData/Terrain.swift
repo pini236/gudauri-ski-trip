@@ -44,8 +44,10 @@ public struct Terrain {
 
     /// Bilinear elevation in metres, clamped to the grid's edge (the site's elev()).
     public func elev(_ x: Double, _ y: Double) -> Double {
-        let c = min(max((x - x0) / sx, 0), Double(nx) - 1.0001)
-        let r = min(max((y - y0) / sy, 0), Double(ny) - 1.0001)
+        // a NaN or infinite point (a camera that a gesture pushed out of range) must not reach Int(): it traps (GUDI-IOS-2, I-56)
+        let fx = x.isFinite ? x : x0, fy = y.isFinite ? y : y0
+        let c = min(max((fx - x0) / sx, 0), Double(nx) - 1.0001)
+        let r = min(max((fy - y0) / sy, 0), Double(ny) - 1.0001)
         let c0 = Int(c), r0 = Int(r), fc = c - Double(c0), fr = r - Double(r0)
         let i = r0 * nx + c0
         let a = Double(h[i]) * (1 - fc) + Double(h[i + 1]) * fc

@@ -1,0 +1,48 @@
+{
+ "note": "Seeds for the end-of-night ritual and the trip board (design stage, 3.12.2026). Hebrew only, written by the design session; Pini's ear decides. Forfeits: points and jokes only, nothing that looks like money, nothing humiliating, nothing physical or on the slope. The group edits the list on the phone. Titles: who holds each is computed on the phone from the two games; no data leaves the phone.",
+ "forfeits": [
+  "מכינים קפה לכולם מחר בבוקר",
+  "סוחבים למנצחים את המגלשיים עד הרכבל",
+  "נאום תודה למנצחים. דקה שלמה, בעמידה",
+  "שרים שיר שהמנצחים בוחרים",
+  "מדברים מחר עם המלצר רק בגאורגית ובידיים",
+  "צלמי הקבוצה מחר, כל היום",
+  "מעירים את כולם בבוקר, עם שיר",
+  "חיקוי של כל אחד מהשולחן, עשר שניות לכל אחד",
+  "בדיחת אבא. לא צחקו? עוד אחת",
+  "שוטפים את הכוסות של הערב",
+  "אחראים על המוזיקה מחר, מהרשימה של המנצחים",
+  "כותבים שיר הלל למנצחים ושולחים בקבוצה",
+  "הכובע הכי מצחיק בחדר, עד סוף הערב",
+  "מגישים את הנשנושים עד סוף הערב",
+  "לומדים שלוש מילים בגאורגית ומשתמשים בהן מחר",
+  "מרימים כוסית כמו טמאדה. דקה בלי לעצור",
+  "אחרונים בתור למקלחת מחר",
+  "מסדרים את המגפיים של כולם ליד הדלת",
+  "ריקוד הניצחון של המנצחים, בביצוע המפסידים",
+  "קוראים למנצחים ״אלופים״ עד מחר בערב",
+  "מספרים על הפדיחה הכי גדולה שלהם בסקי",
+  "תמונה חדשה לקבוצה: המנצחים מביימים, המפסידים מצטלמים",
+  "מכינים סנדוויצ׳ים לכולם להר",
+  "מקריאים את התפריט מחר בקול של קריין חדשות",
+  "מסכמים את היום מחר בערב, בחרוזים"
+ ],
+ "titles": [
+  {"id": "hunter", "name": "הצייד", "game": "yaniv", "by": "assafs_caught", "line": "הכי הרבה ״אסף!״"},
+  {"id": "caller", "name": "יניב? לא בדיוק", "game": "yaniv", "by": "assafs_suffered", "line": "קרא יניב וחטף הכי הרבה"},
+  {"id": "lander", "name": "נוחת על הקו", "game": "yaniv", "by": "exact_landings", "line": "הכי הרבה נחיתות מדויקות"},
+  {"id": "freefall", "name": "בנפילה חופשית", "game": "yaniv", "by": "longest_losing_streak", "line": "רצף ההפסדים הארוך של הטיול"},
+  {"id": "landlord", "name": "בעל הבית", "game": "yaniv", "by": "games_won", "line": "הכי הרבה משחקים"},
+  {"id": "mouth", "name": "הפה של השולחן", "game": "explain", "by": "best_streak", "line": "הרצף הארוך בסיבוב אחד"},
+  {"id": "dictionary", "name": "מילון מהלך", "game": "explain", "by": "words_guessed", "line": "הכי הרבה מילים בערב אחד"},
+  {"id": "skipper", "name": "דלג, דלג, דלג", "game": "explain", "by": "skips", "line": "הכי הרבה דילוגים בסיבוב"},
+  {"id": "thief", "name": "ברגע האחרון", "game": "explain", "by": "last_words_taken", "line": "הכי הרבה מילים אחרי הצופר"},
+  {"id": "coffee", "name": "מכין הקפה", "game": "both", "by": "forfeits", "line": "הכי הרבה משימות של מפסידים"},
+  {"id": "owl", "name": "אחרון ללכת לישון", "game": "both", "by": "latest_game_end", "line": "המשחק שנגמר הכי מאוחר"}
+ ],
+ "names": [
+  {"name": "תסביר", "why": "Fallback for the store name (the game is called אליאס in the screens; Pini, 3.12.2026; that name is a boxed game's mark and waits for the legal check). Says what to do in one word; how a table already asks for it ('בוא, תסביר'). Masculine imperative, as game names in Hebrew usually are."},
+  {"name": "נו כבר", "why": "What the team shouts at the explainer; gender-neutral; two short words that are fun to say across a table; reads well on a tile with the clock."},
+  {"name": "מה שמו", "why": "What everyone says when the word escapes them ('זה ה... מה שמו'); gender-neutral, dry, ours. Slightly less clear as an invitation to play."}
+ ]
+}

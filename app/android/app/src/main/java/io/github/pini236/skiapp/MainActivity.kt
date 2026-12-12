@@ -35,6 +35,7 @@ import java.time.ZoneId
 import java.time.LocalDateTime
 import java.time.Instant
 import androidx.core.view.WindowCompat
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -217,8 +218,17 @@ class MainActivity : ComponentActivity() {
     }
 
     /** "Record": the ski day starts at once, from anywhere (round 29); the screen only has to say what is in the way. */
-    private fun recordNow(single: Boolean) {
+    /** UX part 7 (NM2): a fresh reading far from the mountain held the start back; the sheet asks first. */
+    private var farRec by mutableStateOf<Triple<Double, Double, Boolean>?>(null)
+
+    private fun recordNow(single: Boolean, anyway: Boolean = false) {
         recSingle = single
+        if (!DayRec.recording) {
+            // far from the mountain the tap does not start; the sheet comes before the service (nothing else changes)
+            if (!anyway && io.github.pini236.skiapp.redesign.Redesign.dayUi() && DayRec.check(this) == null)
+                io.github.pini236.skiapp.redesign.FarRules.recentOutside(this)?.let { (lat, lon) -> farRec = Triple(lat, lon, single); return }
+            DayRec.farOk = anyway
+        }
         when (DayRec.start(this, run = single)) {
             DayRec.Start.Started, DayRec.Start.Already -> if (nav.top !is Route.Day) nav.push(Route.Day)
             DayRec.Start.NeedPermission -> recExplain = true
@@ -259,7 +269,7 @@ class MainActivity : ComponentActivity() {
     private val rawGroupApi: GroupApi by lazy {
         DevServer.create() ?: LiveGroupApi(server, PrefsSessionStore(this), tripSync, { Lang.current(resources).tag },
             ready = GoogleSignIn.WEB_CLIENT_ID.isNotEmpty(), saved = accountPrefs.getString("me", null),
-            keep = { v -> accountPrefs.edit().apply { if (v == null) remove("me") else putString("me", v) }.apply() }, sync = Sync.of(this, Bests.GAMES))
+            keep = { v -> accountPrefs.edit().apply { if (v == null) remove("me") else putString("me", v) }.apply(); if (v == null) getSharedPreferences("group_list_cache", MODE_PRIVATE).edit().clear().apply() }, sync = Sync.of(this, Bests.GAMES))
     }
     private val groupApi: GroupApi by lazy { MeasuredGroupApi(rawGroupApi, getSharedPreferences("join_via", MODE_PRIVATE)) }
     private var justJoined by mutableStateOf(false)
@@ -312,8 +322,16 @@ class MainActivity : ComponentActivity() {
         startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://${Route.SITE_HOST}/support?utm_source=app#$tag")))
     }
 
+    /** The window changed (a foldable opened, a split window): the lock is worked out again by its new width. */
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        io.github.pini236.skiapp.ui.Orientation.apply(this, newConfig)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // a phone upright, a tablet free (redesign part 8), before anything is drawn
+        io.github.pini236.skiapp.ui.Orientation.apply(this)
         ReplayController.enableQa(BuildConfig.DEBUG && intent?.getBooleanExtra("qa.replay", false) == true)
         nav = Nav(Route.Home, savedInstanceState?.getStringArrayList("nav"), ReplayController::beforeNavigation)
         Qa.init(this)
@@ -374,7 +392,7 @@ class MainActivity : ComponentActivity() {
             lang = lang.tag,
             langSource = if (manual) "manual" else "auto",
             theme = dnMode.name.lowercase(),
-            deviceClass = if (resources.configuration.smallestScreenWidthDp >= 600) "tablet" else "phone",
+            deviceClass = if (io.github.pini236.skiapp.ui.Orientation.isTablet(resources.configuration)) "tablet" else "phone",
             installChannel = InstallChannel.detect(this, Telemetry.qaRun(), BuildConfig.FLAVOR == "preview"),
         ))
         // Locale/rotation recreates the Activity in this process; keep common properties fresh without a fake open.
@@ -416,7 +434,10 @@ class MainActivity : ComponentActivity() {
     private fun handleOpen(i: Intent?) {
         i?.data?.let { uri ->
             i.data = null
-            val r = Route.fromSiteLink(uri.toString()) ?: return@let
+            // the old replay is gone from sight: its link opens the day itself (with its film, on the mountain)
+            val r = Route.fromSiteLink(uri.toString())?.let { if (it is Route.Replay) Route.DayOf(it.id) else it } ?: return@let
+            // the new design opens links on the mountain; the old screens only if the mountain does not take it
+            if (r != Route.Home && io.github.pini236.skiapp.redesign.Redesign.link(r)) { nav.toStart(); if (r is Route.Meet && r.station != null) Telemetry.event("meet_link_open"); return@let }
             nav.toStart(); if (r != Route.Home) nav.push(r)
             if (r is Route.Meet && r.station != null) Telemetry.event("meet_link_open")
             // a run's link: chosen on the map now if it is ready, or as soon as it is; run_open with via=link (P-D2)
@@ -425,9 +446,9 @@ class MainActivity : ComponentActivity() {
                 if (p != null) mapView.select(p, via = "link") else linkRun = r.run
             }
         }
-        val r = Route.parse(i?.getStringExtra(OPEN) ?: return) ?: return
+        val r = Route.parse(i?.getStringExtra(OPEN) ?: return)?.let { if (it is Route.Replay) Route.DayOf(it.id) else it } ?: return
         i.removeExtra(OPEN)
-        nav.toStart(); nav.push(r)
+        nav.toStart(); if (!io.github.pini236.skiapp.redesign.Redesign.link(r)) nav.push(r)
     }
 
     /**
@@ -635,12 +656,14 @@ class MainActivity : ComponentActivity() {
             "open" -> { for (n in 1..io.github.pini236.skiapp.game.RUNGS.size) io.github.pini236.skiapp.game.Bests.setLevel(this, "snowball", n, 1); Qa.log("snowball rungs open") }
             "win" -> io.github.pini236.skiapp.game.SnowballQa.win?.invoke()
         } }
+        i.getStringExtra("qa.yaniv")?.let { io.github.pini236.skiapp.games.yaniv.ui.YanivQa.ask = it; Qa.log("yaniv $it") }
+        i.getStringExtra("qa.explain")?.let { io.github.pini236.skiapp.game.explain.ExplainQa.ask = it; Qa.log("explain $it") }
         i.getStringExtra("qa.tab")?.let { t -> when (t) {
-            "map" -> nav.switchTo(Route.Map(nav.find<Route.Map>()?.run)); "games" -> nav.switchTo(Route.Games); "merge", "fresh", "school", "snowball", "descent" -> { nav.switchTo(Route.Games); nav.push(Route.Game(t)) }; "trip" -> nav.switchTo(Route.Trip)
+            "map" -> nav.switchTo(Route.Map(nav.find<Route.Map>()?.run)); "games" -> nav.switchTo(Route.Games); "merge", "fresh", "school", "snowball", "descent", "yaniv", "explain" -> { nav.switchTo(Route.Games); nav.push(Route.Game(t)) }; "trip" -> nav.switchTo(Route.Trip)
             "home" -> nav.toStart()
             else -> Route.parse(t)?.let { nav.toStart(); nav.push(it) } ?: Qa.log("bad tab $t")
         } }
-        i.getStringExtra("qa.stats")?.let { showStats = it != "off" }
+        i.getStringExtra("qa.stats")?.let { showStats = it != "off"; io.github.pini236.skiapp.redesign.KobiDiag.hidden = it == "off" }
         i.getStringExtra("qa.redesign")?.let { io.github.pini236.skiapp.redesign.Redesign.qa(it) }
         i.getStringExtra("qa.time")?.let { clockMs = Qa.gudauriTime(it); tick = nowMs() }
         i.getStringExtra("qa.status")?.let { pinStatus(it) }
@@ -659,6 +682,8 @@ class MainActivity : ComponentActivity() {
             "finish" -> inBackground { DayRec.store(this).unfinished()?.let { DayRec.finishCut(this, it) } ?: Qa.log("dayrec nothing cut") }
             // a recorded day pushed to the app's folder (the test values of the reference tool), analysed as the service does at the end of a day
             "replay" -> inBackground { replayDayQa() }
+            // the same day as one descent (the redesign's card when it ends, P04): the header says "run"
+            "replayrun" -> inBackground { replayDayQa(run = true) }
             "live" -> DayRec.live.let { Qa.log("dayrec live ${if (it == null) "none" else "act=${it.act} runs=${it.runs?.size ?: 0} falls=${it.falls.size} max=${it.maxKmh != null}"}") }
             "feature" -> Qa.log("dayrec feature ${DayFeature.enabled(siteData.read("resorts.json"))}")
             "report" -> DayRec.store(this).days().forEach { f ->
@@ -668,6 +693,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
             "wipe" -> DayRec.store(this).deleteAll()
+            // the two windows for their shots (X01, X02), without a real cut day or a revoked permission
+            "cut" -> cutDay = java.io.File(cacheDir, "qa-cut-day.jsonl")
+            "uncut" -> cutDay = null
+            else -> if (a.startsWith("blocked:")) recBlocked = a.removePrefix("blocked:").ifEmpty { null }
         } }
         i.getStringExtra("qa.remind")?.let { Reminders.armed(this).minByOrNull { it.at }?.let { r -> Reminders.show(this, r) } ?: Qa.log("no reminder armed") }
         i.getStringExtra("qa.sentry")?.let { Telemetry.testCrashReport(it); inBackground { Telemetry.flush(); Qa.log("telemetry ${if (Telemetry.hasKeys) "keys" else "no keys"}, flushed") } }
@@ -679,11 +708,13 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The emulator run's way to put a whole recorded day through the analysis: counts only, never a place (condition 1). */
-    private fun replayDayQa() {
+    private fun replayDayQa(run: Boolean = false) {
         val src = java.io.File(getExternalFilesDir(null), "replay.jsonl")
         if (!src.isFile) { Qa.log("dayrec replay none"); return }
         val dst = DayRec.store(this).newFile(System.currentTimeMillis())
-        src.copyTo(dst, true)
+        if (!run) src.copyTo(dst, true)
+        else src.bufferedReader().useLines { ls -> dst.bufferedWriter().use { w ->
+            ls.forEachIndexed { i, l -> w.write(if (i == 0) org.json.JSONObject(l).put("mode", "run").toString() else l); w.newLine() } } }
         Qa.log("dayrec replay id ${dst.name.removePrefix("day-").removeSuffix(".jsonl")}")
         val t0 = android.os.SystemClock.elapsedRealtime()
         val out = runCatching { DayAnalysis.ensure(this, dst) }.onFailure { Qa.log("dayrec replay failed: ${it.javaClass.simpleName} ${it.message}") }.getOrNull()
@@ -691,6 +722,7 @@ class MainActivity : ComponentActivity() {
         val st = r?.optJSONObject("stats")
         Qa.log("dayrec replay analysis=${r?.optInt("analysis", -1)} segments=${r?.optJSONArray("segments")?.length()} descents=${st?.optInt("descents", -1)} " +
             "lifts=${st?.optInt("lifts", -1)} moments=${DayStore.momentsOf(dst).isFile} falls=${r?.optJSONArray("falls")?.length()} max=${st?.optDouble("max_kmh")} ms=${android.os.SystemClock.elapsedRealtime() - t0}")
+        if (run && out != null) io.github.pini236.skiapp.redesign.Redesign.runDone(this, dst, "station", null)
     }
 
     private fun applyQaMap(i: Intent, sunDone: Boolean = false) {
@@ -742,8 +774,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The day and night switch (home, the invitation, settings): kept, measured, and the events after it carry the new mode. */
-    private fun nextMode() {
-        dnMode = dnMode.next(); haptics.tick(.4f)
+    private fun nextMode() = setMode(dnMode.next())
+
+    /** A display mode picked by name (the new settings, R13), kept and measured as the switch does. */
+    private fun setMode(m: DayNight.Mode) {
+        dnMode = m; haptics.tick(.4f)
         getSharedPreferences("daynight", MODE_PRIVATE).edit().putString("mode", dnMode.name).apply()
         Telemetry.event("theme_set", mapOf("mode" to dnMode.name.lowercase()))
         Telemetry.setTheme(dnMode.name.lowercase())
@@ -782,8 +817,8 @@ class MainActivity : ComponentActivity() {
             if ((top == Route.Home || top == Route.About) && groupApi.ready) { me = groupApi.me(); if (top == Route.Home) { firstGroup = runCatching { groupApi.firstGroup() }.getOrNull(); if (firstGroup != null) sendBests() } }
         }
         // the account on the pass and on the settings' ski pass (A-32)
-        val account = if (groupApi.ready) io.github.pini236.skiapp.home.Account(me, onManage = { nav.push(Route.Account) },
-            onSignIn = { nav.push(Route.Account) },
+        val account = if (groupApi.ready) io.github.pini236.skiapp.home.Account(me, onManage = { if (!io.github.pini236.skiapp.redesign.Redesign.people(false)) nav.push(Route.Account) },
+            onSignIn = { if (!io.github.pini236.skiapp.redesign.Redesign.people(true)) nav.push(Route.Account) },
             onSignOut = { lifecycleScope.launch { runCatching { groupApi.signOut() }; me = groupApi.me(); firstGroup = null; armReminders() } }) else null
         LaunchedEffect(paint) { mapView.setStatus(paint); if (paint !== StatusPaint.NONE) Qa.log("status on map: ${paint.closedLifts.size} lifts, ${paint.closedRuns.size} runs closed${if (paint.forMe) ", for me" else ""}") }
         // "opened since you checked": against the state the board showed last time, which is then kept
@@ -848,8 +883,10 @@ class MainActivity : ComponentActivity() {
         // the whole app goes dark at night, as the site does; the spike's map and game keep their day colours
         // the game keeps its day colours; the map follows the day and night switch, as on the site (A-11)
         val spike = top is Route.Game
-        // the merging game is a blue evening whatever the hour, and the snowball fight and the descent a blue sky: light icons over them
-        val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent")
+        // the merging game is a blue evening whatever the hour, and the snowball fight and the descent a blue sky; Yaniv and the explaining
+        // game sit on their dark printed cloth (review C1): light icons over all of them
+        val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent") ||
+            top == Route.Game("yaniv") || top == Route.Game("explain")
         val view = LocalView.current
         SideEffect { WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !evening && (spike || !frame.dark) }
         SkiTheme(dark = frame.dark) {
@@ -857,22 +894,34 @@ class MainActivity : ComponentActivity() {
               remember(forecast, tick) { io.github.pini236.skiapp.weather.WeatherNow(forecast, Instant.ofEpochMilli(tick)) },
               io.github.pini236.skiapp.places.LocalPlaces provides places) {
             Box(Modifier.fillMaxSize().background(if (spike) Palette.snow else Ski.colors.snow)) {
-                cutDay?.let { f -> io.github.pini236.skiapp.dayrec.ui.CutDayDialog(
-                    onResume = {
+                cutDay?.let { f ->
+                    val resume: () -> Unit = {
                         cutDay = null
                         val r = DayRec.start(this@MainActivity, resume = f)
                         if (r == DayRec.Start.Started || r == DayRec.Start.Already) { if (nav.top !is Route.Day) nav.push(Route.Day) } else record(false)
-                    },
-                    onClose = { cutDay = null; inBackground { DayRec.finishCut(this@MainActivity, f) } }) }
+                    }
+                    val close: () -> Unit = { cutDay = null; inBackground { DayRec.finishCut(this@MainActivity, f) } }
+                    // the new design's X01 over the mountain; otherwise today's
+                    if (!io.github.pini236.skiapp.redesign.Redesign.cutDay(frame.dark, resume, close))
+                        io.github.pini236.skiapp.dayrec.ui.CutDayDialog(onResume = resume, onClose = close)
+                }
                 recBlocked?.let { kind ->
-                    io.github.pini236.skiapp.dayrec.ui.BlockedSheet(kind,
-                        onSettings = {
-                            recBlocked = null
-                            val i = if (kind == "off") android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
-                            else android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))
-                            runCatching { startActivity(i) }
-                        },
-                        onDismiss = { recBlocked = null })
+                    val settings: () -> Unit = {
+                        recBlocked = null
+                        val i = if (kind == "off") android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+                        else android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.fromParts("package", packageName, null))
+                        runCatching { startActivity(i) }; Unit
+                    }
+                    val dismiss: () -> Unit = { recBlocked = null }
+                    // the new design's X02; otherwise today's
+                    if (!io.github.pini236.skiapp.redesign.Redesign.blocked(kind, frame.dark, settings, dismiss))
+                        io.github.pini236.skiapp.dayrec.ui.BlockedSheet(kind, onSettings = settings, onDismiss = dismiss)
+                }
+                farRec?.let { (lat, lon, single) ->
+                    io.github.pini236.skiapp.redesign.Redesign.far(frame.dark, lat, lon,
+                        onSample = { farRec = null; nav.push(Route.DayOf(io.github.pini236.skiapp.dayrec.SampleDay.ID)) },
+                        onAnyway = { farRec = null; recordNow(single, anyway = true) },
+                        onDismiss = { farRec = null })
                 }
                 if (recExplain) {
                     val ask = { requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), REC_PERMISSION) }
@@ -880,8 +929,12 @@ class MainActivity : ComponentActivity() {
                     if (!io.github.pini236.skiapp.redesign.Redesign.first(recSingle, haptics, onGo = { s -> recSingle = s; recExplain = false; ask() }, onDismiss = { recExplain = false }))
                         io.github.pini236.skiapp.dayrec.ui.PermissionSheet(onGo = { recExplain = false; ask() }, onDismiss = { recExplain = false })
                 }
+                // under the new mountain the old screens are not read aloud (the designer's condition before the store)
+                Box(Modifier.fillMaxSize().then(if (io.github.pini236.skiapp.redesign.Redesign.covering) Modifier.clearAndSetSemantics {} else Modifier)) {
                 when (top) {
-                    Route.Home -> HomeScreen(trip, frame, dnMode, LocalDateTime.ofInstant(Instant.ofEpochMilli(tick), ZoneId.systemDefault()), haptics, sounds, status = lstat, group = firstGroup,
+                    // the store and test builds have no old home: under the mountain only its sky (nothing to flash
+                    // before the mountain draws); the emulator's runs still drive the old screens there
+                    Route.Home -> if (!BuildConfig.DEBUG && io.github.pini236.skiapp.redesign.Redesign.on()) Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF9DB6D8))) else HomeScreen(trip, frame, dnMode, LocalDateTime.ofInstant(Instant.ofEpochMilli(tick), ZoneId.systemDefault()), haptics, sounds, status = lstat, group = firstGroup,
                         onLang = ::setLang,
                         onMode = ::nextMode,
                         record = dayUi,
@@ -966,11 +1019,29 @@ class MainActivity : ComponentActivity() {
                     Route.Account -> AccountScreen(groupApi, onBack = { nav.back() }, signInGoogle = ::signInGoogle,
                         onGroup = { id -> nav.push(Route.Group(id, GroupTab.FLIGHTS.key)) }) { nav.toStart(); armReminders() }
                     // the games page (13.6, the site's #games, GP2), and the games the app has
-                    Route.Games -> GamesScreen(appGames(), onOpen = { g -> haptics.tick(.4f); nav.push(Route.Game(g)) }) { nav.back() }
+                    Route.Games -> {
+                        // UX pass part 6: "משחקים" on the new mountain; the group's table only for a member
+                        var myGroups by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<List<io.github.pini236.skiapp.group.GroupSummary>>(emptyList()) }
+                        androidx.compose.runtime.LaunchedEffect(Unit) { if (groupApi.ready) myGroups = runCatching { groupApi.myGroups() }.getOrDefault(emptyList()) }
+                        val grp = myGroups.firstOrNull()
+                        if (!io.github.pini236.skiapp.redesign.Redesign.games(dnMode, haptics, onOpen = { g -> nav.push(Route.Game(if (g == "alias") "explain" else g)) }, tableName = grp?.name,
+                                onTable = grp?.let { gg -> { nav.push(Route.Group(gg.id, GroupTab.SCORES.key)) } }) {
+                                // back from the menu's games returns to the menu
+                                io.github.pini236.skiapp.redesign.Redesign.reopenMenu = io.github.pini236.skiapp.redesign.Redesign.gamesFromMenu
+                                io.github.pini236.skiapp.redesign.Redesign.gamesFromMenu = false
+                                nav.back() })
+                            GamesScreen(appGames(), onOpen = { g -> haptics.tick(.4f); nav.push(Route.Game(g)) }) { nav.back() }
+                    }
                     Route.Game("merge") -> MergeScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("fresh") -> FreshSnowScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("school") -> SchoolScreen(haptics, onBack = { nav.back() }) { sendBests() }
                     Route.Game("snowball") -> io.github.pini236.skiapp.game.SnowballScreen(haptics, onBack = { nav.back() }, onBest = { sendBests() })
+                    // the explaining game: Hebrew only (the games page lists it only then); the route guards itself too
+                    // Yaniv and אליאס: the game's cloth rises from its tile over the games page (board PL1), and back runs it down
+                    Route.Game("explain") -> io.github.pini236.skiapp.games.ClothRiseHost("alias", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtAlias(it) }) { back ->
+                        io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = back) }
+                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.ClothRiseHost("yaniv", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtYaniv(it) }) { back ->
+                        io.github.pini236.skiapp.games.yaniv.ui.YanivEntry(haptics, onBack = back) }
                     Route.Game("descent") -> io.github.pini236.skiapp.game.DescentScreen(profiles, haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     Route.About -> AboutScreen(BuildConfig.VERSION_NAME, onPrivacy = ::openPrivacy, onSupport = ::openSupport, account = account, mode = dnMode, onMode = ::nextMode,
                         lang = Lang.current(resources), onLang = ::setLang,
@@ -994,20 +1065,25 @@ class MainActivity : ComponentActivity() {
                             if (id != null) nav.replaceTop(Route.DayOf(id)) else nav.back()
                         }
                         // the test build's redesign (round 4) records on the mountain; the store build, today's screen
-                        if (!io.github.pini236.skiapp.redesign.Redesign.live(scene, dnMode, haptics, liftName, runName, ::switchRecording, onStop, onEnded) { nav.back() })
+                        val onMountain = io.github.pini236.skiapp.redesign.Redesign.live(scene, dnMode, haptics, liftName, runName, ::switchRecording, onStop, onEnded,
+                                liftState = { n -> lstat.isOpen(n)?.let { it to lstat.reason(n) } },
+                                onSample = { nav.replaceTop(Route.DayOf(io.github.pini236.skiapp.dayrec.SampleDay.ID)) }) { nav.back() }
+                        if (!onMountain)
                             io.github.pini236.skiapp.dayrec.ui.DayLiveScreen(liftName = liftName, runName = runName, runs = scene?.runs,
                                 onSwitch = ::switchRecording, onBack = { nav.back() }, onEnded = onEnded, onStop = onStop)
-                        // the test build's counter (frames, missed frames) and the recorder's pulse, over the live screen, for a screenshot
-                        if (showStats) StatsBar(false, Modifier.align(Alignment.BottomStart).padding(bottom = 100.dp))
+                        // the test build's counter (frames, missed frames) and the recorder's pulse, over today's live screen, for a
+                        // screenshot; not over the redesign's live screen, where it sat on "looking for satellites" (Pini, 25.11.2026).
+                        // The diagnostic log goes on as it is.
+                        if (showStats && !onMountain) StatsBar(false, Modifier.align(Alignment.BottomStart).padding(bottom = 100.dp))
                     }
                     Route.Skipass -> io.github.pini236.skiapp.skipass.SkipassScreen(prices, skipDays, seasonToday) { nav.back() }
-                    Route.Days -> if (!io.github.pini236.skiapp.redesign.Redesign.days(dnMode, haptics, onOpen = { id -> nav.push(Route.DayOf(id)) }, scene = scene) { nav.back() })
+                    Route.Days -> if (!io.github.pini236.skiapp.redesign.Redesign.days(dnMode, haptics, onOpen = { id -> nav.push(Route.DayOf(id)) }, scene = scene, onRecord = { record(false) }) { nav.back() })
                         io.github.pini236.skiapp.dayrec.ui.DaysScreen(onOpen = { id -> nav.push(Route.DayOf(id)) }) { nav.back() }
                     is Route.DayOf -> {
                         val sample = top.id == io.github.pini236.skiapp.dayrec.SampleDay.ID
                         val dayFile = if (sample) io.github.pini236.skiapp.dayrec.SampleDay.file(this@MainActivity) else DayRec.store(this@MainActivity).newFile(top.id.toLong())
                         // the test build's redesign (round 4) draws the day on the mountain; the store build, today's screen
-                        if (!io.github.pini236.skiapp.redesign.Redesign.day(dayFile, sample, scene, dnMode, haptics) { nav.back() })
+                        if (!io.github.pini236.skiapp.redesign.Redesign.day(dayFile, sample, scene, dnMode, haptics, onAgain = { nav.back(); record(true) }, onSample = { nav.push(Route.DayOf(io.github.pini236.skiapp.dayrec.SampleDay.ID)) }) { nav.back() })
                             io.github.pini236.skiapp.dayrec.ui.DayViewScreen(dayFile, scene?.runs, sample, onReplay = { nav.push(Route.Replay(top.id)) }) { nav.back() }
                     }
                     is Route.Replay -> io.github.pini236.skiapp.dayrec.ui.ReplayScreen(mapView,
@@ -1027,8 +1103,24 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                }
                 // the redesign POC (decisions 83, 84): in the test build the app opens on the new mountain; nothing in the store build
-                with(io.github.pini236.skiapp.redesign.Redesign) { Host(top == Route.Home, dnMode, haptics, scene) }
+                with(io.github.pini236.skiapp.redesign.Redesign) { Host(top == Route.Home, dnMode, haptics, scene, lstat,
+                    LiftStatus.inSeason(LocalDateTime.ofInstant(Instant.ofEpochMilli(tick), ZoneId.systemDefault()).monthValue), forMe, { forMe = it },
+                    io.github.pini236.skiapp.home.Around(
+                        io.github.pini236.skiapp.meet.MeetHere(meetPlan, trip, if (groupApi.ready) MeetSave(groupApi, null, after = ::armReminders) {} else null,
+                            if (rawGroupApi is LiveGroupApi) Sync.of(this@MainActivity, Bests.GAMES) else null),
+                        trip, { t -> keepTrip(t); Qa.log("trip saved") },
+                        account?.let { a -> io.github.pini236.skiapp.home.Passenger(a.me?.name ?: a.me?.let { "?" }) { if (a.me == null) a.onSignIn() else a.onManage() } },
+                        sounds, { nav.push(Route.Trip) }, prices, seasonToday,
+                        io.github.pini236.skiapp.season.OpeningView.of(season, seasonState, seasonToday),
+                        if (seasonState.kind == io.github.pini236.skiapp.season.Season.Kind.NO_INFO) season?.open else null,
+                        if (groupApi.ready) io.github.pini236.skiapp.home.People(groupApi, ::signInGoogle, ::openPrivacy, ::openSupport,
+                            onLicenses = { nav.push(Route.Licenses) }, onLang = ::setLang, mode = dnMode, onMode = ::setMode,
+                            onResetBests = { Bests.reset(this@MainActivity); Qa.log("bests reset") }, onGame = { g -> nav.push(Route.Game(g)) },
+                            onMeetups = ::armReminders, onTripForm = { nav.push(Route.Trip) }, onChanged = ::armReminders,
+                            version = BuildConfig.VERSION_NAME, onMyTrip = { t -> keepTrip(t) }, onDays = { nav.push(Route.Days) }, onTripFor = { g, u -> nav.push(Route.TripFor(g, u)) }) else null, videos = videos,
+                        onRecord = if (dayUi) ({ record(false) }) else null, onGames = { nav.switchTo(Route.Games) }, games = appGames().size)) }
             }
           }
         }

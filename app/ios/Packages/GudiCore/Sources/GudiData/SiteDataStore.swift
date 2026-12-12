@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// The site's data in the app (docs/APP-NATIVE.md, "Data"), like Android's SiteData: everything is packaged, so the app
 /// works with no signal from the first launch, and the file that changes during the season (runs and lifts) is refreshed

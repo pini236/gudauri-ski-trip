@@ -17,7 +17,7 @@ final class Synth: @unchecked Sendable {
 
     func start() {
         guard node == nil else { return }
-        try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        GameAudio.activate()
         let mixer = self.mixer
         let format = AVAudioFormat(standardFormatWithSampleRate: Synth.rate, channels: 1)!
         let n = AVAudioSourceNode(format: format) { _, _, frames, abl -> OSStatus in
@@ -197,5 +197,15 @@ final class Synth: @unchecked Sendable {
             lock.unlock()
             for i in 0..<n { out[i] = Float(tanh(Double(out[i]))) * 0.92 }
         }
+    }
+}
+
+/// The games' audio session (I-61): `.playback` so the games sound with the silent switch on, as they do on Android,
+/// mixed with the user's own music instead of stopping it. The settings' sound switch is the only mute.
+enum GameAudio {
+    static func activate() {
+        let s = AVAudioSession.sharedInstance()
+        try? s.setCategory(.playback, options: [.mixWithOthers])
+        try? s.setActive(true)
     }
 }

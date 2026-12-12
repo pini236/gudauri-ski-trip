@@ -368,7 +368,7 @@ cd ~ && rm -rf ~/ski-app-keys
 | `User Content`: `Other User Content` (טיולים, מפגשים, שיאים) | `App Functionality` | כן | לא |
 | `Identifiers`: `Device ID` (המזהה האקראי של ההתקנה) | `Analytics` | לא | לא |
 | `Usage Data`: `Product Interaction` | `Analytics` | לא | לא |
-| `Diagnostics`: `Crash Data` | `App Functionality`, `Analytics` | לא | לא (**רק כש-Sentry ייכנס לאייפון**; היום אין, סעיף 5.10 ד) |
+| `Diagnostics`: `Crash Data` | `App Functionality`, `Analytics` | לא | לא (**I11b, 2.12.2026: Sentry in the iPhone build; tick it with the release that carries it**, `PrivacyInfo.xcprivacy` already lists it) |
 | `Diagnostics`: `Performance Data` | `Analytics` | לא | לא (כנ"ל) |
 
 - **מעקב: אין.** אפל מגדירה מעקב כקישור לנתונים של אחרים לפרסום, או מסירה לסוחר נתונים. אין אצלנו.
@@ -560,7 +560,7 @@ How to test without snow:
 | `Gameplay Content` | **השיאים נשלחים לטבלת הקבוצה** (`submit_score`) | כן, מקושר (נוסף 31.10.2026, `412dc63`) | כן, מקושר, `App Functionality`. אפל מגדירה אותו "משחקים שמורים, התאמה בין שחקנים" |
 | `Device ID` | מזהה אקראי של ההתקנה ב-`UserDefaults`, לא קשור לחשבון | כן, לא מקושר, `Analytics` | כן, לא מקושר, `Analytics` |
 | `Product Interaction` | אירועי PostHog לפי החוזה, בלי `identify` ובלי פרופיל | כן, לא מקושר | כן, לא מקושר, `Analytics` |
-| `Crash Data`, `Performance Data` | **אין Sentry באייפון** (`Telemetry.swift`: "comes later") | אין | **לא לסמן.** זה ההבדל היחיד מהטבלה בסעיף 5.3, שנכתבה לפי האנדרואיד. כש-Sentry ייכנס: שורה במניפסט, בתווית ובמדיניות, באישור פיני |
+| `Crash Data`, `Performance Data` | **I11b (branch `claude/ios-i11b`, 2.12.2026): Sentry in the build, tracing off.** `Crash Data`: tick (not linked, no tracking, App Functionality and Analytics, as Android); `Performance Data`: do not tick (nothing is measured) | `Crash Data` in `PrivacyInfo.xcprivacy` | **Until the release that carries Sentry: do not tick.** זה ההבדל היחיד מהטבלה בסעיף 5.3, שנכתבה לפי האנדרואיד. כש-Sentry ייכנס: שורה במניפסט, בתווית ובמדיניות, באישור פיני |
 | `Precise Location`, `Coarse Location` | "איפה אני" לא שולח ולא שומר | אין | לא. **[יום הגלישה]** גם לא, לפי סעיף 5.9 |
 | `Contacts`, `Photos`, `Search History`, `Browsing History` | אין | אין | לא |
 

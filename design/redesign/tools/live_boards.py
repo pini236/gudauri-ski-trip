@@ -7,7 +7,7 @@ as assets; the urls are below. Writes the boards into design/redesign/canvas/pro
 """
 import json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '..', '..', '..'))
-PROJ = os.path.join(ROOT, 'design/redesign/canvas/project'); REF = 'design/handoff/2026-11-20-redesign-live/ref/'
+PROJ = os.path.join(ROOT, os.environ.get('GUDI_CANVAS', 'design/redesign/canvas2') + '/project'); REF = 'design/handoff/2026-11-20-redesign-live/ref/'
 IMG = {  # asset url in the canvas, and the file it came from
     'hero': ('/_blob/9cc4c24209724e2a7cefb753eeb992ee', 'design/redesign/assets/live-hero-after.jpg'),
     'dawn': ('/_blob/92fe4c7c19451474136c22943ff02600', REF + 'open-dawn.jpg'),

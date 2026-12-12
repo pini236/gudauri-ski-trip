@@ -1,0 +1,317 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-03T15:20:00Z"
+ },
+ "title": "Gudi: משחקים",
+ "launch": {
+  "view": "canvas",
+  "page": "sum"
+ },
+ "pages": [
+  {
+   "id": "sum",
+   "name": "הירידה: סיכום ושאלות"
+  },
+  {
+   "id": "flow",
+   "name": "הירידה: המסכים"
+  },
+  {
+   "id": "lang",
+   "name": "הירידה: שפות וטקסט גדול"
+  }
+ ],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 1240,
+   "title": "הירידה של החבר׳ה: המשחק החדש (סיכום ושאלות)",
+   "page": "sum"
+  },
+  "D01-Today.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 1280,
+   "h": 860,
+   "title": "המשחק של היום: מה עובד ומה לא",
+   "page": "sum"
+  },
+  "W1-Day.dc.html": {
+   "x": 0,
+   "y": 1360,
+   "w": 1280,
+   "h": 780,
+   "title": "שישה מסלולים, יום אחד: האור של כל מסלול",
+   "page": "sum"
+  },
+  "W2-Cast.dc.html": {
+   "x": 1360,
+   "y": 1360,
+   "w": 1280,
+   "h": 1180,
+   "title": "החבר׳ה, התנוחות והעולם",
+   "page": "sum"
+  },
+  "S01-Tile.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 300,
+   "title": "הכניסה: האריח בעמוד המשחקים",
+   "page": "flow"
+  },
+  "S02-First.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "פעם ראשונה: ישר לשלג, בלי תפריט",
+   "page": "flow"
+  },
+  "S03-Lip.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "הקפיצה הראשונה: להחזיק, לשחרר על הקו",
+   "page": "flow"
+  },
+  "S04-SelectFirst.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "בחירת מסלול: אחרי הירידה הראשונה",
+   "page": "flow"
+  },
+  "S05-Select.dc.html": {
+   "x": 1880,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "בחירת מסלול: הכל פתוח, עם רוח רפאים",
+   "page": "flow"
+  },
+  "S06-Me.dc.html": {
+   "x": 2350,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "המעיל והכובע שלי",
+   "page": "flow"
+  },
+  "P1-Play.dc.html": {
+   "x": 0,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "במשחק: המסך והמספרים",
+   "page": "flow"
+  },
+  "P2-Pop.dc.html": {
+   "x": 470,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "הקפיצה: הקו מתמלא כשמחזיקים",
+   "page": "flow"
+  },
+  "P3-Wave.dc.html": {
+   "x": 940,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "הגל: כל החבר׳ה חוזרים על הסלטה",
+   "page": "flow"
+  },
+  "P4-Storm.dc.html": {
+   "x": 1410,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Sadzele 1: הסערה מאחור",
+   "page": "flow"
+  },
+  "P5-White.dc.html": {
+   "x": 1880,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "בתוך הסערה: גולשים בלבן, לא נפסלים",
+   "page": "flow"
+  },
+  "P6-Night.dc.html": {
+   "x": 2350,
+   "y": 1184,
+   "w": 390,
+   "h": 844,
+   "title": "Pirveli בלילה: המסלול המואר",
+   "page": "flow"
+  },
+  "P7-Fall.dc.html": {
+   "x": 0,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "נפילה: חבר נשאר מאחור",
+   "page": "flow"
+  },
+  "P8-Back.dc.html": {
+   "x": 470,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "אחרי 6 שניות נקיות הוא חוזר לקו",
+   "page": "flow"
+  },
+  "P9-Pause.dc.html": {
+   "x": 940,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "הפסקה: צליל, רטט, יציאה",
+   "page": "flow"
+  },
+  "P10-Ghost.dc.html": {
+   "x": 1410,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "רוח הרפאים של השיא",
+   "page": "flow"
+  },
+  "F1-Result.dc.html": {
+   "x": 1880,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "סוף הירידה: כוכבים, ניקוד ושיא",
+   "page": "flow"
+  },
+  "F2-ResultNight.dc.html": {
+   "x": 2350,
+   "y": 2368,
+   "w": 390,
+   "h": 844,
+   "title": "סוף הירידה: מצב לילה, בלי שיא",
+   "page": "flow"
+  },
+  "E1-Loading.dc.html": {
+   "x": 0,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "טעינה (באתר): המסגרת נשארת",
+   "page": "flow"
+  },
+  "E2-NoSave.dc.html": {
+   "x": 470,
+   "y": 3552,
+   "w": 390,
+   "h": 844,
+   "title": "השיאים לא נשמרים (דפדפן פרטי)",
+   "page": "flow"
+  },
+  "L1-en-play.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "English: the world runs left to right",
+   "page": "lang"
+  },
+  "L2-ru-select.dc.html": {
+   "x": 470,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "Русский: выбор трассы",
+   "page": "lang"
+  },
+  "L3-ka-result.dc.html": {
+   "x": 940,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "ქართული: შედეგი",
+   "page": "lang"
+  },
+  "B1-big.dc.html": {
+   "x": 1410,
+   "y": 0,
+   "w": 390,
+   "h": 844,
+   "title": "טקסט גדול (150%): סוף הירידה",
+   "page": "lang"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "D01-Today.dc.html",
+  "W1-Day.dc.html",
+  "W2-Cast.dc.html",
+  "S01-Tile.dc.html",
+  "S02-First.dc.html",
+  "S03-Lip.dc.html",
+  "S04-SelectFirst.dc.html",
+  "S05-Select.dc.html",
+  "S06-Me.dc.html",
+  "P1-Play.dc.html",
+  "P2-Pop.dc.html",
+  "P3-Wave.dc.html",
+  "P4-Storm.dc.html",
+  "P5-White.dc.html",
+  "P6-Night.dc.html",
+  "P7-Fall.dc.html",
+  "P8-Back.dc.html",
+  "P9-Pause.dc.html",
+  "P10-Ghost.dc.html",
+  "F1-Result.dc.html",
+  "F2-ResultNight.dc.html",
+  "E1-Loading.dc.html",
+  "E2-NoSave.dc.html",
+  "L1-en-play.dc.html",
+  "L2-ru-select.dc.html",
+  "L3-ka-result.dc.html",
+  "B1-big.dc.html"
+ ],
+ "notes": {
+  "r1": {
+   "x": 0,
+   "y": -300,
+   "text": "כניסה והדקה הראשונה",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "flow"
+  },
+  "r2": {
+   "x": 0,
+   "y": 884,
+   "text": "במשחק",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "flow"
+  },
+  "r3": {
+   "x": 0,
+   "y": 2068,
+   "text": "נפילה, הפסקה וסוף הירידה",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "flow"
+  },
+  "r4": {
+   "x": 0,
+   "y": 3252,
+   "text": "טעינה ושגיאה",
+   "kind": "title1",
+   "maxW": 2740,
+   "page": "flow"
+  }
+ },
+ "designSystems": []
+}

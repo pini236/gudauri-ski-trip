@@ -1,0 +1,13 @@
+{
+ "note": "The live feed from the live analysis' changes (DayRec.Feed). Read by the iOS tests; Android may read it when it needs the same classification.",
+ "cases": [
+  {"events": [{"t": 0, "act": "stand"}, {"t": 1000, "act": "ski"}], "now": 5000, "near": false, "stage": "descent", "break_min": null},
+  {"events": [{"t": 0, "act": "ski"}, {"t": 5000, "act": "stand"}], "now": 15000, "near": true, "stage": "descent", "break_min": null},
+  {"events": [{"t": 0, "act": "ski"}, {"t": 5000, "act": "stand"}], "now": 30000, "near": true, "stage": "near_lift", "break_min": null},
+  {"events": [{"t": 0, "act": "ski"}, {"t": 5000, "act": "stand"}], "now": 30000, "near": false, "stage": "standing", "break_min": null},
+  {"events": [{"t": 0, "act": "lift"}, {"t": 5000, "act": "stand"}], "now": 20000, "near": false, "stage": "standing", "break_min": null},
+  {"events": [{"t": 0, "act": "lift"}, {"t": 5000, "act": "stand"}], "now": 305000, "near": true, "stage": "break", "break_min": 5},
+  {"events": [{"t": 0, "act": "stand"}, {"t": 5000, "act": "walk"}], "now": 9000, "near": false, "stage": "walking", "break_min": null},
+  {"events": [{"t": 0, "act": "stand"}, {"t": 5000, "act": "lift", "lift": "a"}], "now": 9000, "near": true, "stage": "lift", "break_min": null}
+ ]
+}

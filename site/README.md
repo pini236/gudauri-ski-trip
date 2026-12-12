@@ -13,6 +13,7 @@
 | `sitemap.xml` | **לא עורכים כאן:** נבנה בפקודה `python3 tools/build-sitemap.py` (כל שפה בכתובת משלה, `hreflang`; בדיקה ב-`tests/seo.spec.ts`) |
 | `support.html` | דף התמיכה (`/support`, סבב 33), באותה מעטפת של דף הפרטיות ועם `js/privacy.js`. **לא עורכים כאן:** נבנה מ-`support.*` ב-`i18n/strings.json` בפקודה `python3 tools/build-support.py` |
 | `og.jpg` | תמונת שיתוף (מקור ב-`../design/round27/og.py`, הפקודה `python3 design/round27/og.py --site`) |
+| `og-app.jpg` | The share image of `/app` only (round 41, Pini 2.12.2026): a copy of `../design/round41/shots/og-d6.jpg` (`node design/round41/build6.mjs`). Bump `?v=` in `app.html` when it changes. `app.html` also shows it to a desktop visitor, with the list of abilities (`applink.f_*`). |
 | `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | הסמל בלשונית ובמסך הבית: סמל האפליקציה (סבב 9, מס׳ 10), מאותו מקור (`../design/round9/export.py`, הפקודה `python3 design/round9/export.py --site`) |
 | `css/site.css` | כל העיצוב. הצבעים מוגדרים כמשתנים ב-`:root` |
 | `js/relief.js` | הספרייה `GudRelief`: טעינת מודל הגובה, חישובי גובה ושיפוע, תבליט דו-ממדי ותצוגה תלת-ממדית (three.js) |

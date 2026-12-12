@@ -15,8 +15,9 @@
 // answer and error code) is server/CONTRACT.md.
 
 import type postgres from "postgres";
-import { buildStatus, type Zone } from "./mta_status.ts";
-import { buildAnswer, openMeteoUrl, type Thresholds } from "./weather.ts";
+import { buildStatus } from "./mta_status.ts";
+import { TRAIL_KEYS } from "./trail_keys.ts";
+import { buildAnswer, fetchOpenMeteo, openMeteoUrl, type Thresholds } from "./weather.ts";
 
 type Sql = postgres.Sql;
 type Tx = postgres.TransactionSql;
@@ -817,30 +818,22 @@ async function fetchWeather(d: Deps): Promise<Result> {
     return { status: 200, body: { ok: true, updated: answer.updated } };
   } catch (e) {
     console.error(JSON.stringify({ action: "fetch_weather", error: String(e) }));
-    return { status: 502, body: { error: "fetch_failed" } };
+    // `reason` is new and additive: the cron response (net._http_response) now says why, not only "fetch_failed".
+    return { status: 502, body: { error: "fetch_failed", reason: String(e).slice(0, 300) } };
   }
 }
 
-const MTA_PAGES: Record<Zone, string> = {
-  gudauri: "https://status.mta.ski/en/gudauri/gudauri",
-  kobi: "https://status.mta.ski/en/gudauri/kobi",
-};
+// One page for Gudauri and Kobi (the new MTA resort page; the old status.mta.ski is not used, see
+// docs/handoff/2026-12-12-lift-status-source/REPORT.md).
+const MTA_PAGE = "https://mta.ski/en/resorts/gudauri-kobi";
 
-// Fetch both MTA pages and replace the stored answer (S-20). Only what was observed is stored: a lift the page marks
-// closed. Nothing readable, or a failed fetch of every page, leaves the previous answer and says 502.
+// Fetch the MTA page and replace the stored answer (S-20). Only what was observed is stored: OPEN and CLOSED. Nothing
+// readable, or a failed fetch, leaves the previous answer and says 502.
 async function fetchStatus(d: Deps): Promise<Result> {
   try {
-    const get = d.fetchText ?? defaultFetchText;
-    const pages: Partial<Record<Zone, string>> = {};
-    for (const zone of Object.keys(MTA_PAGES) as Zone[]) {
-      try {
-        pages[zone] = await get(MTA_PAGES[zone]);
-      } catch (e) {
-        console.error(JSON.stringify({ action: "fetch_status", zone, error: String(e) }));
-      }
-    }
+    const html = await (d.fetchText ?? defaultFetchText)(MTA_PAGE);
     const now = d.now?.() ?? new Date();
-    const { status, unknown } = buildStatus(pages, now);
+    const { status, unknown } = buildStatus(html, TRAIL_KEYS, now);
     if (unknown.length) console.error(JSON.stringify({ action: "fetch_status", unknown }));
     if (!status) throw new Error("nothing readable");
     await d.sql`
@@ -859,10 +852,8 @@ async function defaultFetchText(url: string): Promise<string> {
   return await r.text();
 }
 
-async function defaultFetchJson(url: string): Promise<unknown> {
-  const r = await fetch(url, { signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`open-meteo answered ${r.status}`);
-  return await r.json();
+function defaultFetchJson(url: string): Promise<unknown> {
+  return fetchOpenMeteo(url, fetch, undefined, Deno.env.get("OPEN_METEO_API_KEY") || undefined);
 }
 
 // The daily keepalive (decision 28): open to anyone, it only bumps a

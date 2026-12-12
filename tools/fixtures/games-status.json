@@ -1,0 +1,327 @@
+{
+ "schema": 1,
+ "note": "The tile status line of the seven games, one rule for both apps (8.12.2026, Pini: results kept and uniform). Record (phone only, never sent, never measured): yaniv {played, phonePlayed, phoneWins}; alias {played, lastRoundWords}. The five older games keep Bests. Priority: a saved game in progress (yaniv and alias only), then the game's result line, then app.games_fresh_meta. `best` means the existing best line of the older games. Stamp `חדש` ends at the first game_start of that game.",
+ "keys": {
+  "app.games_midgame": "משחק באמצע",
+  "app.games_yaniv_won": "ניצחת {0} מתוך {1}",
+  "app.games_yaniv_played": "משחקים: {0}",
+  "app.games_alias_words": "מילים בסיבוב האחרון: {0}",
+  "app.games_fresh_meta": "עוד לא שיחקת (the one never-played text on all seven tiles, design review 2 P2)",
+  "app.games_new": "חדש"
+ },
+ "cases": [
+  {
+   "game": "yaniv",
+   "inProgress": true,
+   "record": {
+    "played": 5,
+    "phonePlayed": 5,
+    "phoneWins": 3
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_midgame",
+    "args": []
+   },
+   "note": "a game in progress wins over any result"
+  },
+  {
+   "game": "yaniv",
+   "inProgress": false,
+   "record": {
+    "played": 5,
+    "phonePlayed": 5,
+    "phoneWins": 3
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_yaniv_won",
+    "args": [
+     3,
+     5
+    ]
+   },
+   "note": "against the phone: wins of games finished"
+  },
+  {
+   "game": "yaniv",
+   "inProgress": false,
+   "record": {
+    "played": 4,
+    "phonePlayed": 0,
+    "phoneWins": 0
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_yaniv_played",
+    "args": [
+     4
+    ]
+   },
+   "note": "real cards only: a count"
+  },
+  {
+   "game": "yaniv",
+   "inProgress": false,
+   "record": {
+    "played": 6,
+    "phonePlayed": 2,
+    "phoneWins": 0
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_yaniv_won",
+    "args": [
+     0,
+     2
+    ]
+   },
+   "note": "mixed: the phone games decide the line"
+  },
+  {
+   "game": "yaniv",
+   "inProgress": false,
+   "record": {
+    "played": 0,
+    "phonePlayed": 0,
+    "phoneWins": 0
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_fresh_meta",
+    "args": []
+   },
+   "note": "never finished a game"
+  },
+  {
+   "game": "alias",
+   "inProgress": true,
+   "record": {
+    "played": 2,
+    "lastRoundWords": 9
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_midgame",
+    "args": []
+   }
+  },
+  {
+   "game": "alias",
+   "inProgress": false,
+   "record": {
+    "played": 2,
+    "lastRoundWords": 9
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_alias_words",
+    "args": [
+     9
+    ]
+   },
+   "note": "words guessed right in the last finished round"
+  },
+  {
+   "game": "alias",
+   "inProgress": false,
+   "record": {
+    "played": 1,
+    "lastRoundWords": 0
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_alias_words",
+    "args": [
+     0
+    ]
+   },
+   "note": "zero is a result"
+  },
+  {
+   "game": "alias",
+   "inProgress": false,
+   "record": {
+    "played": 0,
+    "lastRoundWords": null
+   },
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_fresh_meta",
+    "args": []
+   }
+  },
+  {
+   "game": "merge",
+   "inProgress": false,
+   "record": {},
+   "hasBest": true,
+   "expect": {
+    "key": "best",
+    "args": []
+   },
+   "note": "the five older games keep their best line (Bests), unchanged"
+  },
+  {
+   "game": "fresh",
+   "inProgress": false,
+   "record": {},
+   "hasBest": false,
+   "expect": {
+    "key": "app.games_fresh_meta",
+    "args": []
+   },
+   "note": "never played"
+  }
+ ],
+ "stamp": [
+  {
+   "game": "yaniv",
+   "started": false,
+   "stamp": true
+  },
+  {
+   "game": "yaniv",
+   "started": true,
+   "stamp": false
+  },
+  {
+   "game": "alias",
+   "started": false,
+   "stamp": true
+  },
+  {
+   "game": "alias",
+   "started": true,
+   "stamp": false
+  },
+  {
+   "game": "merge",
+   "started": false,
+   "stamp": false
+  }
+ ],
+ "counting": {
+  "note": "How a record changes (architect, 8.12.2026): phoneWins comes from the Yaniv engine's own winner (ties as the engine rules them, tools/fixtures/yaniv-*.json), never a separate lowest-total check; a game the player left is not finished and changes nothing; real-cards games count only played. אליאס: lastRoundWords is the right-word count of the last finished round, a round the player quit changes nothing.",
+  "cases": [
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": true,
+    "engineWinner": "human",
+    "before": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 3,
+     "phonePlayed": 3,
+     "phoneWins": 2
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": true,
+    "engineWinner": "bot",
+    "before": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 3,
+     "phonePlayed": 3,
+     "phoneWins": 1
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": true,
+    "engineWinner": "bot",
+    "tie": true,
+    "note": "a tie goes to whoever the engine says; the human is not counted a winner unless the engine says so",
+    "before": {
+     "played": 0,
+     "phonePlayed": 0,
+     "phoneWins": 0
+    },
+    "after": {
+     "played": 1,
+     "phonePlayed": 1,
+     "phoneWins": 0
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "finish",
+    "vsPhone": false,
+    "before": {
+     "played": 1,
+     "phonePlayed": 1,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 2,
+     "phonePlayed": 1,
+     "phoneWins": 1
+    }
+   },
+   {
+    "game": "yaniv",
+    "event": "left",
+    "vsPhone": true,
+    "before": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    },
+    "after": {
+     "played": 2,
+     "phonePlayed": 2,
+     "phoneWins": 1
+    }
+   },
+   {
+    "game": "alias",
+    "event": "roundFinished",
+    "words": 7,
+    "before": {
+     "played": 0,
+     "lastRoundWords": null
+    },
+    "after": {
+     "played": 0,
+     "lastRoundWords": 7
+    },
+    "note": "played counts finished games, not rounds"
+   },
+   {
+    "game": "alias",
+    "event": "gameFinished",
+    "before": {
+     "played": 0,
+     "lastRoundWords": 7
+    },
+    "after": {
+     "played": 1,
+     "lastRoundWords": 7
+    }
+   },
+   {
+    "game": "alias",
+    "event": "quit",
+    "before": {
+     "played": 1,
+     "lastRoundWords": 7
+    },
+    "after": {
+     "played": 1,
+     "lastRoundWords": 7
+    }
+   }
+  ]
+ }
+}

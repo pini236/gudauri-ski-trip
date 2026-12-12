@@ -1,0 +1,10 @@
+# Part 6: system controls (board IP6)
+
+**Adapts:** UX part 2 (trip), people (gate with the code, sign-in), the 29.11 location sheet (`WhereAmI.swift`, the first iPhone example), U01-U03 (notifications), S02.
+
+- **Trip date:** a system sheet with `DatePicker(.graphical)`, title "תאריך ההלוך", "ביטול" and "שמירה" in the sheet's top bar, the week starting Sunday in Hebrew; range limited to the season. Replaces Android's own picker; the pass-shaped trip page behind stays as approved.
+- **Trip time:** a system sheet with `DatePicker(.wheel, displayedComponents: .hourAndMinute)`, `minuteInterval = 5`, 24 hours, the time of the airport's city (title "שעת ההמראה · שעון תל אביב").
+- **Invite code:** one hidden `TextField` (`.textContentType(.oneTimeCode)` off; `.keyboardType(.asciiCapable)`, `.textInputAutocapitalization(.characters)`, `.autocorrectionDisabled()`, return key "join"/"הצטרפות"); six boxes drawn over it with the caret on the next box; paste of a whole code fills all; a universal link `/j/<code>` fills it and does not show the keyboard. VoiceOver reads the one field ("קוד ההזמנה, 3 מתוך 6"). Wrong code: `.notification(.error)` and the boxes shake (reduced motion: no shake).
+- **Permissions:** always our pre-ask sheet first (approved look; location as `AskSheet` of 29.11, notifications as U01, Photos as the meetup share), and the system alert only after its main button. Location asks "While Using" (the recording asks for Always only through the existing `rec_perm` flow, unchanged). Never ask on launch.
+- **Refused:** the row/box says why and has "להגדרות" (`loc.denied_action_phone`), which opens `UIApplication.openSettingsURLString` (the app's own page). Precise location off: `loc.approx_*` with "מיקום מדויק" (temporary full accuracy request).
+- **Sign-in:** `SignInWithAppleButton` first (system style: black by day, white at night, 50 high, radius 12), then Google (when the iOS client exists, STATUS B.7; otherwise hidden), then "לא עכשיו, להמשיך כאורח" (`acct.later`).

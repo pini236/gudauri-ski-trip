@@ -2,7 +2,10 @@
 
 פיני: "אני רוצה להתחיל ביצירת כיווני עיצוב וחווית משתמש חדשים לגמרי, בלי שמירה על העיצוב הקיים והמבנה הקיים בכלל... כיוונים אחרים לגמרי."
 
-**הקנבס (Claude Design):** https://claude.ai/artifact/8NrAKy97KWRj3JWcxx41yQ
+**The canvas, new work (since 3.12.2026, Pini):** https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2 (repo copy `canvas2/project/`; every new board goes here).
+**The old canvas, archive (15.11 to 3.12.2026, nothing deleted; at the 512-file limit):** https://claude.ai/artifact/8NrAKy97KWRj3JWcxx41yQ (repo copy `canvas/project/`).
+The board tools write to `canvas2/` by default; to regenerate an archive board run them with `GUDI_CANVAS=design/redesign/canvas`. Importing `mtn_boards` writes the H* boards as a side effect: delete them from `canvas2/project/` after a run.
+Pictures: the tools name assets by their old-canvas id; after generating into `canvas2/`, run `python3 design/redesign/tools/canvas2_assets.py` (map in `canvas2/assets.json`; it fails on a picture not yet copied into the new canvas).
 **שום קוד לא שונה.** עיצוב בלבד, עד שפיני בוחר (כלל 7).
 
 ## מה מחייב ומה לא
@@ -14,7 +17,7 @@
 
 - `tools/maps.py`: המפות לכל הכיוונים, מ-`site/data/` בלבד (צפון למעלה, קנה מידה אחד; רק הסגנון משתנה). מדפיס גם את הנתונים שעל המסכים.
 - `assets/`: המפות (`map-<כיוון>-<all|run|day>-<day|night>.svg`), התבליט של האתר חתוך לאותו חלון (`relief-*.jpg`), ותרשים הגבהים של כיוון ד (`ladder-d-*.svg`). הועלו לקנבס כנכסים.
-- `canvas/project/`: המקור של כל לוח בקנבס (`canvas.json` והלוחות `*.dc.html`).
+- `canvas/project/`: the source of every board on the old canvas (archive). `canvas2/project/`: the new canvas (`canvas.json` and the `*.dc.html` boards).
 
 ## מה אמיתי ומה דוגמה במסכים
 
@@ -141,7 +144,7 @@ python3 design/redesign/tools/peak_boards.py
 - **עדשה מול מסלול נבחר:** שכבת צבע אחת בכל רגע. בחירת מסלול מכבה את העדשה, ועדשה חדשה מבטלת את הבחירה.
 - **"בשמש עכשיו" מול יום לבן או לילה:** אין שמש, ולכן העדשה אומרת "אין שמש עכשיו" ולא צובעת.
 - **המדף מול הסרגל התחתון:** אותו מקום במסך. המדף נפתח מ"לאן יורדים?" ומחליף את הסרגל כל עוד הוא פתוח.
-- **"לרדת בסרט" מול פרופיל הגובה והטיסה במורד:** הסרט מחליף את גרף הפרופיל. במודל החי הטיסה במורד היא אותה נקודה, עם מצלמה שעוקבת.
+- **"לרדת בסרט" מול פרופיל הגובה והטיסה במורד:** הסרט מחליף את גרף הפרופיל. במודל החי הטיסה במורד היא אותה נקודה, עם מצלמה שעוקבת. **המסירה לבנייה (24.11.2026):** `design/handoff/2026-11-23-redesign-on-mountain/README.md`, סעיף 14.
 - **"ציור היום" ו"ההר שלי":** אותו רעיון בשני טווחי זמן (יום, וכל הטיול). שניהם תלויים ביום הגלישה, ונשארים בטלפון.
 - **בוקר על ההר:** מצב של מסך הפתיחה לפי השעה, לא מסך נוסף.
 - **מודל חי מול השמיים והרכסים הרחוקים:** בתמונה הם באים מ"יישור" המבט; במודל חי צריך רקע נפרד. מזג האוויר (רוח ברכס, ים עננים) דורש מימוש משלו שם.
@@ -257,7 +260,7 @@ python3 design/redesign/tools/peak_boards.py
 - **המסירה:** `design/handoff/2026-11-23-redesign-people/README.md`, עם תמונות ייחוס ב-`ref/` (יום ולילה).
 - **המקור:** `tools/gap3_boards.py`.
 - **חדש בשפה:** כפתור "אני" בראש ההר (עיגול עם האות הראשונה של השם), ומאחוריו החשבון, ההגדרות, השפה והאודות. הקבוצה והמשחקים נשארים בכפר.
-- **אושר (פיני, 23.11.2026, החלטה 88),** עם הערה אחת שתוקנה: במסך הכניסה (`R08`) גיליון שעולה מעמעם את כל המסך באופן אחיד, כולל השורה העליונה (היה קו בקצה העמעום). תג השפה ב"אני": פירוש של המעצב שהאישור כולל אותו, כי הוצג ב-`R00` עם ההמלצה.
+- **אושר (פיני, 23.11.2026, החלטה 88),** עם הערה אחת שתוקנה: במסך הכניסה (`R08`) גיליון שעולה מעמעם את כל המסך באופן אחיד, כולל השורה העליונה (היה קו בקצה העמעום). תג השפה ב"אני": **אושר במפורש** (פיני, 23.11.2026, דרך סשן המנהל), ולא רק כפירוש של המעצב; בקנבס `R00` מסומן כך (גרסה 42).
 - **לא צויר:** הטופס של קבוצה חדשה, "אני כבר בקבוצה", אישור מחיקת החשבון ומסך הרישיונות (מתוארים במילים במסירה); לוחות ברוסית, בגאורגית ובאנדרואיד.
 
 ### בדיקת המעצב של סבב 4 באנדרואיד (23.11.2026): כללים שנקבעו
@@ -266,7 +269,7 @@ python3 design/redesign/tools/peak_boards.py
 
 - **הבורר "כל היום / ירידה אחת"** מוצג ב"מחפשים" (L02) וכשעומדים, ומוסתר בזמן ירידה ועל הרכבל (L03, "שקט בירידה"). המעבר בדעיכה, בלי קפיצת פריסה.
 - **זמן תמיד משמאל לימין:** הרכס של היום, הסמן והמחוון לא מתהפכים עם השפה, וטווח שעות נכתב "09:30–12:58" בכל שפה.
-- **מספר אחד, צורה אחת:** אותו נתון (למשל הירידה המצטברת) מאותו מקור ובאותו עיגול בכל מסך, תמיד עם מפריד אלפים.
+- **מספר אחד, צורה אחת:** אותו נתון (למשל הירידה המצטברת) מאותו מקור ובאותו עיגול בכל מסך, תמיד עם מפריד אלפים. **המהירות המרבית תמיד מספר שלם**, גם בשיאים ובכרטיס של "ירידה אחת" (תוקן 24.11.2026; המסירה של חלק 1 אמרה ספרה אחרי הנקודה).
 - **זמן עד ראש הרכבל (L04)** מחושב לפי המיקום על קו הרכבל: החלק שנשאר כפול `dur`. בלי מיקום אמין על הקו, או ברכבל בלי `dur`: השורה לא מוצגת.
 - **תמונת השיתוף (L11)** היא היום מצויר על ההר המצויר, כמו בגיליון היום; קווים בלי הר אינם התמונה שאושרה. הכותרת ב-Heebo מודגש.
 - **הפרקים בציר הזמן (L07):** בוקר עד 12:00, צהריים 12:00 עד 14:00, אחר הצהריים מ-14:00, לפי השעון של האתר. קטע שייך לפרק לפי שעת ההתחלה שלו, ופרק ריק לא מוצג. חל רק על המסך החדש; המסך של סבב 29 (שני פרקים, ב-13:00) לא משתנה עד שהשפה החדשה מחליפה אותו.
@@ -320,7 +323,7 @@ python3 design/redesign/tools/peak_boards.py
 
 **הסדר של מה שנשאר:** חלק 4, על ההר (ההחלטות 1 עד 8 ופריטים 10 עד 13); חלק 5, מה שמתואר במילים; חלק 6, הקצוות (פעם ראשונה, התראות, תקלות); חלק 7, שפות ופלטפורמות; חלק 8, טקסט גדול, טאבלט, סמל וצילומי חנות.
 
-### סבב ההשלמה, חלק 4: על ההר (23.11.2026, ממתין להערות של פיני)
+### סבב ההשלמה, חלק 4: על ההר (23.11.2026; אושר, פיני 23.11.2026)
 
 בקנבס (גרסה 33), עמוד "השלמה ד · על ההר", 11 לוחות (`S00` עד `S10`). המקור: `tools/gap4_boards.py`. המסירה:
 
@@ -340,7 +343,7 @@ python3 design/redesign/tools/peak_boards.py
 
 **ביושר:** מזג האוויר, הסיכון, מצב הרכבלים, המיקום והדיוק הם דוגמה ומסומנים; `S08` הוא פריים של המודל החי בלי מסלולים ושמות; לא נבדק בטלפון, ולא צוירו אנגלית ואנדרואיד לחלק הזה (רק כללים). 18 מחרוזות חדשות לסשן התוכן, והשאר קיימות.
 
-### סבב ההשלמה, חלק 5: מה שתואר רק במילים (23.11.2026, ממתין להערות של פיני)
+### סבב ההשלמה, חלק 5: מה שתואר רק במילים (23.11.2026; אושר, פיני 23.11.2026)
 
 בקנבס (גרסה 35), עמוד "השלמה ה · מה שתואר במילים", 11 לוחות (`T00` עד `T10`). המקור: `tools/gap5_boards.py`. המסירה:
 
@@ -357,7 +360,7 @@ python3 design/redesign/tools/peak_boards.py
 
 **מה נשאר (אז):** חלק 6, הקצוות; חלק 7, שפות ופלטפורמות; חלק 8, טקסט גדול, טאבלט, סמל וצילומי חנות.
 
-### סבב ההשלמה, חלק 6: הקצוות (23.11.2026, ממתין להערות של פיני)
+### סבב ההשלמה, חלק 6: הקצוות (23.11.2026; אושר, פיני 23.11.2026)
 
 בקנבס (גרסה 36), עמוד "השלמה ו · הקצוות", 14 לוחות (`U00` עד `U13`). המקור: `tools/gap6_boards.py`. המסירה:
 
@@ -370,11 +373,11 @@ python3 design/redesign/tools/peak_boards.py
 - **נכשל, וטוען:** `U09` שינוי שהשרת סירב לו (שורה אדומה אחת, עד שסוגרים); `U10` פעולה שנכשלה: ההודעה ליד הכפתור, ומה שהוקלד נשאר; `U11` טעינה: שורות בצורת התוכן, בלי גלגל מעל ההר.
 - **הסכמה להקלטת שימוש (אנדרואיד בלבד):** `U12` המתג בהגדרות עם הנוסח שאושר, כבוי; `U13` **הצעה חדשה:** תג "מוקלט" בבקתה ובמשחקים כשההקלטה פעילה.
 
-**ביושר:** רוב ההתנהגות והנוסחים קיימים באפליקציה של היום, ורק צוירו בשפה החדשה. חדש, ומחכה להערה של פיני: הגיליון שלפני שאלת ההתראות, "בלי קליטה" בגלולה, התג "מחכה לקליטה", שורות הטעינה והתג "מוקלט". 12 מחרוזות קצרות חדשות. החלון של המערכת ששואל על התראות לא מצויר. ההתראה לפני עצירה אוטומטית באייפון לא עוצבה (ממתינה להחלטה של פיני). לא נבדק בטלפון.
+**ביושר:** רוב ההתנהגות והנוסחים קיימים באפליקציה של היום, ורק צוירו בשפה החדשה. חדש, ואושר עם השאר (23.11.2026): הגיליון שלפני שאלת ההתראות, "בלי קליטה" בגלולה, התג "מחכה לקליטה", שורות הטעינה והתג "מוקלט". 12 מחרוזות קצרות חדשות. החלון של המערכת ששואל על התראות לא מצויר. ההתראה לפני עצירה אוטומטית באייפון לא מעוצבת ולא נבנית כרגע (פיני, 23.11.2026: רק אם קריטי). לא נבדק בטלפון.
 
 **מה נשאר (אז):** חלק 7, שפות ופלטפורמות; חלק 8, טקסט גדול, טאבלט, סמל וצילומי חנות.
 
-### סבב ההשלמה, חלק 7: שפות ופלטפורמות (23.11.2026, ממתין להערות של פיני)
+### סבב ההשלמה, חלק 7: שפות ופלטפורמות (23.11.2026; אושר, פיני 23.11.2026)
 
 בקנבס (גרסה 39), עמוד "השלמה ז · שפות ופלטפורמות", 17 לוחות (`V00` עד `V16`). המקור: `tools/gap7_boards.py`. המסירה:
 
@@ -392,7 +395,7 @@ python3 design/redesign/tools/peak_boards.py
 
 **מה נשאר (אז):** חלק 8. המשחקים אחרונים (פיני, 23.11.2026).
 
-### סבב ההשלמה, חלק 8: לכל אחד, ובכל מסך (23.11.2026, ממתין להערות של פיני)
+### סבב ההשלמה, חלק 8: לכל אחד, ובכל מסך (23.11.2026; אושר, פיני 23.11.2026)
 
 בקנבס (גרסה 40), עמוד "השלמה ח · לכל אחד, ובכל מסך", 8 לוחות (`W00` עד `W07`). המקור: `tools/gap8_boards.py`. המסירה:
 
@@ -411,3 +414,78 @@ python3 design/redesign/tools/peak_boards.py
 **מה נשאר:** המשחקים ("ערב בבקתה", סוף משחק, ההסכמה להקלטה והתג "מוקלט" נבנים אחרונים; המשחקים מבפנים לא עוצבו מחדש), כשפיני מבקש. ובדיקת המעצב של כל גרסה של המבצע (החלטה 86).
 
 **הקלטה בלי ירידות (נקבע 23.11.2026, בבדיקת ריצה 332):** במסך הסיום וב"הימים שלי" מוצגים התאריך והשעות, ומתחתם "בהקלטה הזו אין ירידות". בלי שלושת המספרים, בלי מקרא המהירות, בלי כותרת סיפור, ובלי "היום בדקה", "הסיפור" ו"שיתוף". ההר נשאר מאחור, בלי קווים. גיליון שעולה מעל מסך (שיתוף, כניסה) מעמעם את כל המסך באופן אחיד, `#0B1220` באטימות 0.72. **תיקון (ריצה 333):** העמעום לבדו לא מסתיר טקסט כהה על גלולה לבנה, ולכן גיליון שיש לו כותרת לא מצייר אותה מעל הגלולה של המסך שמתחת: הגלולה העליונה עצמה נושאת את כותרת הגיליון (חץ חזרה ואחריו הכותרת, 14/500), באטימות מלאה מעל העמעום, כמו בלוח `L11`.
+
+## מסירה: הכפר, המדף והעדשות (24.11.2026)
+
+ארבעת הלוחות של סבב 3 שעוד לא נמסרו עם ערכים (`K17`, `K06`, `K07`, `K08`), בלי לוחות חדשים:
+
+`design/handoff/2026-11-24-redesign-village-shelf-lenses/README.md`
+
+- **הכפר** הוא תמונה מצוירת בשבעה מפתחות אור, עם שכבת נתונים מעליה (`village.json`); במודל החי הוא ריק מקרוב, כי אין בו בניינים.
+- **המדף** בארבעה מיונים, בלי חיפוש בהקלדה. הקודם והבא בגיליון המסלול לפי המיון הדלוק.
+- **העדשות:** "בשמש עכשיו" כמו בלוח; "פתוח", "קל ← קשה" (לפי שיפוע) ו"שלג חדש" (לפי התחזית) בלי לוח, הכרעה של המעצב.
+- הכלי: `design/redesign/tools/village_export.py`.
+
+### First-run hints (26.11.2026; waiting for Pini)
+
+Canvas version 73, page "רמזים לפעם הראשונה", boards `HN00` to `HN10`. Source: `tools/hn_boards.py`. Handoff: `design/handoff/2026-11-26-redesign-hints/README.md`. One bubble with a point and a ring on the target; six hints on the mountain (run, shelf, record, village, picture/live, "אני"), at most two per opening, and one in the village sheet ("החבר׳ה"); reset in Settings. Also closes B8 (the countdown as a framed tile, the mountain free), B9 (every text on the mountain in a frame; "מחפש מיקום" in a pill) and B10 of `review-release.md`. Measured in the design tool only.
+
+### B9: text in a frame (26.11.2026; waiting for Pini)
+
+Canvas version 74, page "ב9 · טקסט במסגרת", boards `B900` to `B93`. Source: `tools/b9_boards.py`. Handoff: `design/handoff/2026-11-26-redesign-b9/README.md`. Complements the hints round: search title pill (`HN10`) and countdown tile (`HN1`) were already there; added: after 30 s the search pill grows into one frame with `app.search_hint`. The ski pass head stays (whole page over a veil). No new strings.
+
+### Buttons without words (B10), 26.11.2026
+
+Canvas version 75, page "כפתורים בלי מילים (ב10)", boards `BT00` to `BT4`. Source: `tools/b10_boards.py`. Handoff: `design/handoff/2026-11-26-redesign-b10/README.md`. The hints already name record, the switch and "אני"; for the rest (layers, "איפה אני", the compass, and any later column button) a long press shows the button's name in a small `ink` pill beside it. No permanent labels, no new strings. Waiting for Pini; not a release blocker.
+
+**Version 2 (26.11.2026, after Pini's notes; canvas 77, `HN00` to `HN12`):** a guided sequence instead of the quiet queue: six hints on the mountain at the first opening, two in the village sheet ("הטיול שלך", "החבר׳ה"); a tap anywhere moves on, the X inside a ring that drains over 8 s closes all, dots show the step, and a light dim with a hole marks the target. Longer texts that say what is there. Waiting for Pini.
+
+### UX pass after build 0.1.954 (26.11.2026; approved in full, Pini 27.11.2026)
+
+Canvas version 87, page "מעבר חוויית משתמש (26.11)", boards `UX00` (diagnosis, the rule, the ten items, five questions) and `MN1`-`MN6`, `TR1`-`TR4`, `SP1`-`SP2`, `FD1`-`FD3`, `GR1`-`GR4`, `GA1`-`GA2`, `NM1`-`NM3`. Source: `tools/ux_boards.py` (`--preview <dir> <assets dir>` writes plain pages for a local screenshot). Handoff, one file per part: `design/handoff/2026-11-26-redesign-ux-pass/`. A "תפריט" of live tiles replaces "the village as the menu" (changes decision 83; new decision in `docs/DECISIONS.md`); the village picture becomes the map of "אוכל ושתייה"; the pass stub is its own piece of paper; the ski pass is an object on a lanyard; the group and the games get names that say what they are; loading keeps the frame; far from the mountain the app shows distance and direction, never a dot. The repo copy of `canvas.json` lacks the pages another session added to the live canvas (`HR`, `HL`, `WX`); publish from the live index, as this tool was run.
+
+### The run picker in the bottom bar (27.11.2026; waiting for Pini)
+
+Canvas version 88, page "הסרגל: בחירת מסלול (27.11)", boards `DK00` to `DK6`. Source: `tools/dk_boards.py`. Handoff: `design/handoff/2026-11-27-redesign-dock-runs/README.md`. The search-like pill "לאן יורדים?" opens a list, so it should look like a button that opens a list: recommended A, "מסלולים" with four piste-colour dots, the count and an up chevron; B four colour buttons; C run cards peeking above the bar.
+
+### The shelf chips and the layers (27.11.2026; waiting for Pini)
+
+Canvas version 89, same page as `DK` (now "בוחרים מסלול: הכפתור, המדף והשכבות"), boards `SL00` to `SL8`. Source: `tools/sl_boards.py` (imports `dk_boards.py`). Handoff: `design/handoff/2026-11-27-redesign-shelf-layers/README.md`. One row of six chips in the shelf; every chip orders the cards and paints the mountain; a strip of one tick per run shows the order; the layers button leaves the column. `SL7`, `SL8`: the alternative that keeps the layers, with a legend bar in the bottom bar's slot.
+
+**Version 2 (27.11.2026, canvas 90, `SV00` to `SV6`, `tools/sv_boards.py`):** the chosen direction with more craft. The "מסלולים" button carries a micro strip of all runs that opens into the shelf's strip; the lit chip takes the colour of what it paints; the card's big number is the chip's answer; ranks are written on the mountain; `SV4` animates a chip change. Spec: the "Version 2" section of the shelf-layers handoff.
+
+### The ticket office (P.21) and the recording mode (P.16) (27.11.2026; waiting for Pini)
+
+Canvas version 98, page "כרטיס הסקי: הקופה, ומצב ההקלטה (27.11)" (`small2711`), boards `SM00`, `SK1`-`SK2`, `RM1`-`RM4`. Source `tools/sm_boards.py`; handoff `design/handoff/2026-11-27-redesign-small-items/`.
+
+### The top pill, P.25 (27.11.2026; waiting for Pini)
+
+Canvas version 97, page "הפס העליון: רכבלים ומזג אוויר (27.11)" (`toppill`), boards `TP00`, `TP1`-`TP7`: one pill, lifts in a filling ring and the weather, six states (in season, wind, fresh snow, evening, no live data, pre-season). Source `tools/tp_boards.py`; handoff `design/handoff/2026-11-27-redesign-top-pill/`.
+
+### My ski days and records, P.23 and P.24 (27.11.2026; waiting for Pini)
+
+Canvas version 96, new page "ימי הגלישה שלי והשיאים (27.11)" (`mydays`), boards `MY00`, `NS1`-`NS3` (a recording without a real descent is not saved; replaces `EM`), `MY1`-`MY3` (the days list), `RS1`-`RS3` (the records). Source `tools/md_boards.py`; handoff `design/handoff/2026-11-27-redesign-my-days/`.
+
+### The runs button, version 3 (27.11.2026; waiting for Pini)
+
+Canvas version 95, same page as `DK`/`SV`, boards `SW00`, `SW1`-`SW6`. Pini keeps the version 2 shelf; only the bar button changes. Recommended A: a 36 round mountain glyph, "מסלולים" and the count, the chevron; B four colour counts, C a live line from the last chip. Source `tools/sw_boards.py`; handoff `design/handoff/2026-11-27-redesign-shelf-layers/` section "Version 3: the button".
+
+### The runs button, version 4 (27.11.2026; waiting for Pini's pick)
+
+Canvas version 101, new page "כפתור המסלולים, גרסה 4 (27.11)" (`runbtn4`), boards `RN00` (summary), `RN01` (close-ups, day and night), `RN11`-`RN53` (per option: day, night with recording, the opening loop). Pini found the version 3 glyph cheap; five different buttons, nothing drawn: A the app's own mountain picture fading into the button, in the light of the hour (recommended); B the real contour lines of Kudebi; C type only with a four-colour pole; D the bar as the shelf's handle (tap or pull); E the one dark primary button. Source `tools/rn_boards.py` (imports `sw_boards`; `contours()` computes the lines from `site/data/terrain.json`); handoff `design/handoff/2026-11-27-redesign-run-button-v4/`. For a local preview, save the two hero pictures from the canvas assets into a folder named by their blob ids and pass it to `--preview`.
+
+### The run card (27.11.2026; waiting for Pini)
+
+Canvas version 92, page "כרטיס המסלול (27.11)", boards `RK00` to `RK5` (the code `RC` was already taken). Source: `tools/rc_boards.py`. Handoff: `design/handoff/2026-11-27-redesign-run-card/README.md`. A floating card with its neighbours peeking and the dots under it, the run's slope-coloured profile, "טיסה מעל המסלול", and a foot row that leads to the videos and the conditions.
+
+**For the next designer session:** the tools chain is `ux_boards.py` (root screen, menu, helpers), `dk_boards.py` (the bar; `preview()` for local screenshots), `sl_boards.py` (shelf data, `stage()` for a full-screen mountain), `sv_boards.py`, `rc_boards.py`. Run a tool against a copy of the **live** `project/canvas.json` (read it from the artifact first), publish the changed files with the index; class names `.d`, `.n`, `.me`, `.hn`, `.pr`, `.w`, `.k` are taken by older CSS. Check a board code is free before using it.
+
+### The day pages (27.11.2026; waiting for Pini)
+
+Canvas version 94, page "עמודי היום: המפה, הרכס, הסיפור והשיתוף (27.11)", boards `DP00`, `DM1`-`DM3` (the resort's runs in faint white behind the day), `DT1`-`DT5` (the ridge of the day as a visual timeline), `DS1`-`DS5` (the story: every moment tappable, a full-screen player, the share picture as the finale), `DV1`-`DV8` (the video plays in its card; the share sheet with progress in the button, saved and failed). Source: `tools/dp_boards.py` (imports `peak_b4`, `day4`; `--preview` writes plain pages). Handoff: `design/handoff/2026-11-27-redesign-day-pages/README.md`. Publishing to this typed canvas: `root` = a folder holding `project/`, `file_path` = its `project/canvas.json`, the boards in `files`; `index.html` belongs to the type and is refused.
+
+Canvas version 102, new page "מסך האוכל והמפגש (30.11)" (`foodmeet`), boards `FM00`, `FM1`-`FM10` (P.27: the food screen with a movable mountain; recommended A, a 214 peek sheet dragged up, the tab always live, back/compass/where-am-I only), `FM11`-`FM17` (P.28: recommended A, a "+ מפגש" pill on the group tile). Source `tools/fm_boards.py` (`--preview <dir> <assets dir>`); handoff `design/handoff/2026-11-30-redesign-food-map/`.
+
+### The iPhone adaptation (30.11.2026; waiting for Pini)
+
+Canvas version 103, new page "iPhone: התאמות (30.11)" (`iphone`), boards `IP00` (summary, six yes/no questions) and `IP1` to `IP9`, one board per topic with its iPhone frames (393 x 852) side by side and a day/night switch: sheets, back and gestures, haptics and names, lock screen and Dynamic Island, Dynamic Type, system controls, links, safe areas, the run profile in RTL. Only where the iPhone differs; the approved Android look is reused through the earlier tools (`rc_boards`, `rn_boards`, `tp_boards`, `ux_boards`, `b10_boards`). Source `tools/ip_boards.py` (`--preview <dir> <assets dir>`); handoff `design/handoff/2026-11-30-ios-adaptation/` (one `part-*.md` per topic). **The canvas holds at most 512 own files** (refused at publish beyond that): it has about 505 now, so a new round groups its drawings into a few files, or starts a second canvas.
