@@ -6,6 +6,7 @@
 // has (flat objects inside self.__next_f.push). They prove the parser and the mapping; "OPEN" and the other statuses are
 // synthetic (the page's own status keys, never seen in data), checked on the first open day.
 
+import { TRAIL_KEYS } from "../supabase/functions/api/trail_keys.ts";
 import { buildStatus, extractPage, isClosed, isOpen, MTA_LIFT_GAPS, MTA_LIFT_TO_OURS } from "../supabase/functions/api/mta_status.ts";
 
 const fx = JSON.parse(Deno.readTextFileSync(new URL("../../tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json", import.meta.url)));
@@ -14,7 +15,7 @@ const NOW = new Date("2027-01-12T07:05:00Z");
 
 // our piste name (lower case) -> key, as the server will build it from site/data/runs-and-lifts.json
 const trailKeys: Record<string, string> = {};
-for (const p of site.pistes) trailKeys[String(p.name).toLowerCase()] = p.key;
+for (const p of site.pistes) if (p.name) trailKeys[String(p.name).trim().toLowerCase()] = p.key;
 
 function eq(a: unknown, e: unknown, what: string) {
   if (JSON.stringify(a) !== JSON.stringify(e)) throw new Error(`${what}: expected ${JSON.stringify(e)}, got ${JSON.stringify(a)}`);
@@ -141,4 +142,8 @@ Deno.test("an unknown structure gives no answer", () => {
 Deno.test("repeated objects are deduplicated by asset id", () => {
   const one = assets().find((a) => a.name === "SHINO")!;
   eq(extractPage(page([one, one]))!.assets.length, 1, "deduplicated");
+});
+
+Deno.test("trail_keys.ts equals the site data (run tools/build-trail-keys.py when it fails)", () => {
+  eq(TRAIL_KEYS, trailKeys, "TRAIL_KEYS");
 });

@@ -379,6 +379,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Server: `fetch_status` wired to the new one-page MTA parser (branch `claude/server-s20`, off, not deployed, not merged): one fetch of `mta.ski/en/resorts/gudauri-kobi`, trail names mapped by the generated `trail_keys.ts` (`tools/build-trail-keys.py`, a test keeps it equal to the site data); 45 server tests pass locally.**
+  Live `api` v13 equals `main` at `121ae079` (no `mta_status.ts`); a deploy must send five files; the manager deploys and schedules after Pini approves the exact change.
 - 12.12.2026: **Pini wants the lift status job actually running as soon as the source is chosen, even if every lift reads closed. Already on the live server: `private.lift_status_cache` (empty), `pg_cron`, `pg_net`, and the weather job `fetch-weather-hourly` as the model; `api` is version 13 on Supabase.**
   Plan: the investigator (`session_017QrNw8Kjfg33rUeWYgtvMe`) picks the page and updates the parser, the server session (`session_014ke3f3CtfjLp4WS92ScS6L`, branch `claude/server-s20`) wires `fetch_status`; then the manager deploys the function, runs it once and adds the schedule, each step with Pini's word.
 - 12.12.2026: **Pini asked which MTA page the lift status should rely on: `status.mta.ski` (what the parser is written for) is unreachable from the cloud session, the new `mta.ski/en/resorts/gudauri-kobi` page lists 21 lifts and 41 trails (all "planned opening" today); investigator session `session_017QrNw8Kjfg33rUeWYgtvMe` (Sonnet) compares the two and adapts the parser, branch `claude/lift-status-source`, off and not deployed.**
