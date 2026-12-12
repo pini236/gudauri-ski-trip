@@ -1,5 +1,5 @@
-// MTA lift and trail status -> our /api/status answer. OFF AND NOT WIRED: `fetch_status` still says 501 (actions.ts),
-// nothing here is deployed, and nothing calls it yet.
+// MTA lift and trail status -> our /api/status answer. LIVE since 12.12.2026 (api v14): `fetch_status` in actions.ts
+// fetches the page and calls `buildStatus`; the pg_cron job `fetch-status-10min` runs it (see server/README.md).
 //
 // SOURCE (report: docs/handoff/2026-12-12-lift-status-source/REPORT.md): the resort page of the new MTA site,
 // https://mta.ski/en/resorts/gudauri-kobi (Gudauri and Kobi on ONE page). It is a server-rendered Next.js page; the data

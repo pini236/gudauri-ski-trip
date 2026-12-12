@@ -925,8 +925,8 @@ export async function handle(d: Deps, user: string | null, action: string, body:
   if (action === "keepalive") return await keepalive(d);
   // Public reads of a stored answer: no session, no body.
   if (action === "weather" || action === "status") return await readStored(d, action);
-  // The scheduled fetches: only with the secret (index.ts compares it). The lift status page of MTA has no parser
-  // yet (December, when the page works): the fetch says 501 and the stored answer stays empty, so reads are 404.
+  // The scheduled fetches: only with the secret (index.ts compares it). `fetch_status` reads the MTA resort page
+  // (mta_status.ts); a failed or unreadable fetch keeps the stored answer and says 502.
   if (action === "fetch_weather" || action === "fetch_status") {
     if (!meta.fetchAuthorized) return { status: 401, body: { error: "not_signed_in" } };
     return action === "fetch_weather" ? await fetchWeather(d) : await fetchStatus(d);

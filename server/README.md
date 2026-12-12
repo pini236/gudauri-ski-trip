@@ -220,14 +220,29 @@ commit;
 
 ## מצב הרכבלים: חיבור בדצמבר (S-20)
 
-**מוכן ומכובה (עודכן 12.12.2026, `docs/handoff/2026-12-12-lift-status-source/REPORT.md`):** המקור הוא דף האתר החדש של MTA, `https://mta.ski/en/resorts/gudauri-kobi` (גודאורי וקובי בדף אחד, נגיש מהענן; הדף הישן `status.mta.ski` לא נגיש ולא בשימוש). `functions/api/mta_status.ts` (`extractPage`, `buildStatus`, `MTA_LIFT_TO_OURS`) קורא את `operationalInventory.assets[]` (רכבלים ומסלולים: `name`, `effectiveStatus`, `reason`) ואת `generatedAt` (הערך של `updated`). בדיקות: `tests/mta_status.test.ts` מול `tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json`. `fetch_status` ב-`actions.ts` עדיין מחזיר 501, ו-`/api/status` מחזיר 404 עד שיש נתון. **רק מה שנצפה:** `CLOSED` הוא סגור (נצפה, 12.12.2026, הכול סגור); `OPEN` הוא פתוח לפי טבלת הטקסטים של הדף עצמו אבל לא נצפה בנתונים; כל ערך אחר (`DISRUPTED`, `PENDING_CONFIRMATION`, `UNKNOWN`) נשמט, לא פתוח ולא סגור. שני נכסים באותו שם חייבים להסכים, אחרת השם נשמט (למשל שני רכבלי `KOBI`). `Ski Way` לא ממופה.
+**Live (12.12.2026, deployed by the manager session with Pini's approval):** `api` v14 (from `main` `7e802cd4`, six files: `deno.json`, `index.ts`, `actions.ts`, `weather.ts`, `mta_status.ts`, `trail_keys.ts`). First manual run answered 200: 13 lifts and 24 trails, all closed. The job, exactly as it runs (jobid 2):
+
+```sql
+select cron.schedule('fetch-status-10min', '*/10 4-13 * 12,1-4 *', $$
+  select net.http_post(
+    url := 'https://vanuhuzuhnljvcoihvys.supabase.co/functions/v1/api/fetch_status',
+    headers := jsonb_build_object('content-type','application/json','x-fetch-secret',
+      (select decrypted_secret from vault.decrypted_secrets where name = 'fetch_secret')),
+    body := '{}'::jsonb,
+    timeout_milliseconds := 40000)
+$$);
+```
+
+Only December to April, 04:00 to 13:50 UTC. Off season the page says all closed, so do not run it then. **Rollback:** deploy `main` at `121ae079` (four files: `deno.json`, `index.ts`, `actions.ts`, `weather.ts`; v13 equals it) and `select cron.unschedule('fetch-status-10min')`; the stored row stays and ages out (clients treat a report older than 30 minutes as no information). **Alert rule (to build, DevOps):** `updated` older than 30 minutes between 04:00 and 13:50 UTC is the alert (`docs/OPERATIONS.md`).
+
+**פעיל מ-12.12.2026 (api v14; עודכן 12.12.2026, `docs/handoff/2026-12-12-lift-status-source/REPORT.md`):** המקור הוא דף האתר החדש של MTA, `https://mta.ski/en/resorts/gudauri-kobi` (גודאורי וקובי בדף אחד, נגיש מהענן; הדף הישן `status.mta.ski` לא נגיש ולא בשימוש). `functions/api/mta_status.ts` (`extractPage`, `buildStatus`, `MTA_LIFT_TO_OURS`) קורא את `operationalInventory.assets[]` (רכבלים ומסלולים: `name`, `effectiveStatus`, `reason`) ואת `generatedAt` (הערך של `updated`). בדיקות: `tests/mta_status.test.ts` מול `tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json`. `fetch_status` ב-`actions.ts` מחובר, ו-`/api/status` מחזיר את השורה השמורה (404 רק לפני ההבאה הראשונה). **רק מה שנצפה:** `CLOSED` הוא סגור (נצפה, 12.12.2026, הכול סגור); `OPEN` הוא פתוח לפי טבלת הטקסטים של הדף עצמו אבל לא נצפה בנתונים; כל ערך אחר (`DISRUPTED`, `PENDING_CONFIRMATION`, `UNKNOWN`) נשמט, לא פתוח ולא סגור. שני נכסים באותו שם חייבים להסכים, אחרת השם נשמט (למשל שני רכבלי `KOBI`). `Ski Way` לא ממופה.
 
 **כשהעונה פתוחה, בסדר הזה (פריסה וסודות רק באישור פיני):**
 1. **לתפוס את הדף ביום פעיל:** `https://mta.ski/en/resorts/gudauri-kobi`, בשעות שרכבל אחד לפחות פתוח. לשמור את אובייקטי `assets` ו-`generatedAt` בלבד ב-`tools/fixtures/`, כמו הקובץ מ-12.12.2026.
 2. **לאשר את הערכים:** ש-`OPEN` הוא באמת הערך של רכבל פתוח (ומה `PENDING_CONFIRMATION` ו-`DISRUPTED`), ולהוסיף בדיקה מהקובץ האמיתי; לבדוק ש-`lastVerifiedAt` מתעדכן ביום.
 3. **טבלת ההתאמה:** רכבלים בדף בלי התאמה (`MTA_LIFT_GAPS`: Alpina, Bombora, n1, No Name, Beginners Ski Area), ולנו Khada בלי נכס בדף. בלי מקור לא מוסיפים התאמה.
 4. **(בוצע בענף `claude/server-s20`, 12.12.2026) לחבר ל-`fetch_status`:** כמו `fetchWeather`: הבאת הדף (`AbortSignal.timeout`), `buildStatus` (עם טבלת שם מסלול למפתח מ-`runs-and-lifts.json`), ו-`insert ... on conflict` ל-`private.lift_status_cache`. `null` או כשל משאירים את התשובה הקודמת (502 `fetch_failed`), כמו במזג האוויר. בדיקת שרת עם דף מדומה, ו-`npm test` ירוק.
-5. **פריסה (באישור פיני):** הפונקציה `api`, ואז משימה ב-`pg_cron` לפי המשימה של מזג האוויר (הסוד מ-Vault), כל 10 דקות בשעות הרכבלים (בגודאורי UTC+4, כלומר 04:00 עד 13:00 UTC), והרצה ידנית ראשונה.
+5. **(בוצע 12.12.2026, ראו למעלה) פריסה:** הפונקציה `api`, ואז משימה ב-`pg_cron` לפי המשימה של מזג האוויר (הסוד מ-Vault), כל 10 דקות בשעות הרכבלים (בגודאורי UTC+4, כלומר 04:00 עד 13:00 UTC), והרצה ידנית ראשונה.
 
 ```sql
 select cron.schedule('fetch-status-10min', '*/10 4-13 * 12,1-4 *', $$
