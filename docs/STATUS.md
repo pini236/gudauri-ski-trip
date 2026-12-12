@@ -378,6 +378,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **First real promo post: Pini posted the approved message in the main WhatsApp group (source `gulshim-gudauri`) at about 17:20Z (19:20 Israel); the first count query showed 0 views (ingestion lag).**
+  The PostHog analyst was told the start time for the Launch dashboard (dashboard 1195488); the next check is at the 24 h mark, 13.12 about 17:20Z. Nothing else posted yet.
 - 12.12.2026: **Social team S2 round 2 (Opus) wrote `docs/handoff/2026-12-12-social-team/VIRAL2.md`: five Hebrew hooks per cut (A, B, C), second-by-second shot scripts from existing pictures only, captions and hashtags, A first; specs only, nothing built.**
   Sound rules now read on TikTok's own pages: personal accounts can pick Commercial Sounds, disclosure (`Your brand`) is required on every post; no TikTok end card says the link is below.
 - 12.12.2026: **Social team S1 round 2 (Opus) wrote `docs/handoff/2026-12-12-social-team/STRATEGY2.md`: store search first (Play search `גודי` does not show the app, `גודאורי` 4th; the 10.12 name change is not live), TikTok at minimum effort with a stop rule, owner messages per place, updated plan; advice only.**
