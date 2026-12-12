@@ -9,6 +9,10 @@
      sound files (scripts/README.md, section 7), mix 4a. ?ratio=1 for quick stills. -->
 <style>
 @font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
+/* the other languages (?lang=en|ru|ka), as GudiType: Heebo for Latin, the system face for Cyrillic (Roboto, as on Android; OFL, from the
+   npm package @fontsource-variable/roboto, copied to assets/), Noto Sans Georgian for Georgian */
+@font-face{font-family:H;font-weight:100 900;src:url(assets/roboto-cyrillic.woff2);unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/noto_sans_georgian.ttf);unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
 /* The app's new design language (RedesignTokens.day, GudiType): Heebo, big light numbers, floating glass surfaces with a hairline,
    full pills, ink #0E2233, the alpenglow purple as the one accent. The day's line is a trail of light, violet to pink (m3d.js, trail). */
 :root{--ink:#0E2233;--ink2:#40556A;--line:rgba(14,34,51,.14);--surf:rgba(247,250,253,.9);--acc:#6B3FD4;--red:#E5352B}
@@ -72,6 +76,13 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
 #brand .cta{position:absolute;left:0;top:1312px;width:1080px;display:none}#stage.tt #brand .cta{display:block}
 #brand .cta s{display:inline-block;text-decoration:none;font:700 60px/1 H;color:#fff;background:var(--acc);padding:28px 56px 36px;border-radius:999px;box-shadow:0 22px 54px rgba(107,63,212,.55)}
 #brand .cta bdi{font-weight:900}
+/* left-to-right languages */
+#stage.ltr,#stage.ltr #cnt,#stage.ltr .pill,#stage.ltr #sum h3,#stage.ltr .m3d-lbl i{direction:ltr}
+#stage.ltr #sub s i{margin-left:0;margin-right:16px}#stage.ltr .pill i{margin-left:0;margin-right:14px}
+#stage.ltr .pill.brk b{margin-right:0;margin-left:14px}
+#brand p{padding:0 70px;text-wrap:balance}
+#stage.ka #cnt i{font-size:34px}#stage.ka #sum .st i{font-size:33px}#stage.ka #sum .ft{font-size:35px;white-space:nowrap}#stage.ka #sum h3{font-size:38px}
+#stage.ka #brand p{font-size:64px}#stage.ru #brand p{font-size:66px}#stage.ru #sum h3{font-size:39px}
 </style>
 <div id="stage"><div id="world"></div><div id="vig"></div><div id="flash"></div><div id="ui"></div></div>
 <script src="../../site/js/vendor/three-r128.min.js"></script>
@@ -80,10 +91,21 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:#0A1322}
 <script>
 'use strict';
 const Q=new URLSearchParams(location.search),TT=Q.get('tt')==='1';if(TT)document.getElementById('stage').classList.add('tt');
+// the words, per language; the terms are the app's own (i18n/strings.json: app.rec_now, app.lift_label, app.day_sum_descents, app.day_sum_drop, app.search_step_summary)
+const LANG=['en','ru','ka'].includes(Q.get('lang'))?Q.get('lang'):'he',TX={
+  he:{open:'הרכבלים נפתחים ב־10:00',big:'נפתחו!',rec:'מקליט',lift:n=>`רכבל <bdi>${n}</bdi>`,fall:'פה נפלת',brk:'הפסקת צהריים',min:"דק'",c:['ירידות','ק"מ',"מ' ירידה"],sum:'סיכום היום',
+    line:l=>`10:00 עד 17:00 · ${l} רכבלים · הפסקה אחת`,top:"שיא הגובה: 3,237 מ'",onefall:'ונפילה אחת',tag:'רושמת לך את כל היום על ההר',chips:['בעברית','בחינם'],cta:'חפשו <bdi>Gudi</bdi> בחנות האפליקציות',unit:"מ'"},
+  en:{open:'Lifts open at 10:00',big:'Open!',rec:'Recording',lift:n=>`${n} lift`,fall:'You fell here',brk:'Lunch break',min:'min',c:['descents','km','m descent'],sum:'Day summary',
+    line:l=>`10:00 to 17:00 · ${l} lifts · one break`,top:'Highest point: 3,237 m',onefall:'and one fall',tag:'Records your whole day on the mountain',chips:['In English','Free'],cta:'Search Gudi in the app store',unit:'m'},
+  ru:{open:'Подъёмники открываются в 10:00',big:'Открыты!',rec:'Запись',lift:n=>`Подъёмник ${n}`,fall:'Здесь вы упали',brk:'Обед',min:'мин',c:['спусков','км','м спуска'],sum:'Итоги дня',
+    line:l=>`10:00–17:00 · ${l} подъёмников · один перерыв`,top:'Высшая точка: 3\u202F237 м',onefall:'и одно падение',tag:'Записывает весь ваш день на горе',chips:['На русском','Бесплатно'],cta:'Найдите Gudi в магазине приложений',unit:'м'},
+  ka:{open:'საბაგიროები იხსნება 10:00-ზე',big:'გაიხსნა!',rec:'ჩაწერა',lift:n=>`საბაგირო ${n}`,fall:'აქ წაიქეცით',brk:'სადილის შესვენება',min:'წთ',c:['დაშვება','კმ','მ დაშვება'],sum:'დღის შეჯამება',
+    line:l=>`10:00–17:00 · ${l} საბაგირო · ერთი შესვენება`,top:'მაქს. სიმაღლე: 3,237 მ',onefall:'და ერთი დაცემა',tag:'იწერს თქვენს მთელ დღეს მთაზე',chips:['ქართულად','უფასოდ'],cta:'მოძებნეთ Gudi აპების მაღაზიაში',unit:'მ'}}[LANG];
+if(LANG!=='he'){document.getElementById('stage').classList.add('ltr',LANG);document.documentElement.lang=LANG;document.documentElement.dir='ltr'}
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),lerp=(a,b,u)=>a+(b-a)*u,seg=(t,a,b)=>clamp((t-a)/(b-a));
 const E={io:u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,out:u=>1-Math.pow(1-u,3),in:u=>u*u*u,sm:u=>u*u*(3-2*u),back:u=>{const c=1.70158;return 1+(c+1)*Math.pow(u-1,3)+c*Math.pow(u-1,2)}};
 const el=(p,tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;p.appendChild(e);return e};
-const NUM=n=>Math.round(n).toLocaleString('en-US');
+const NUM=n=>{const x=Math.round(n).toLocaleString('en-US');return LANG==='ru'?x.replace(/,/g,'\u202F'):x};
 
 // ---- the sound (mix 4a): measured times, seconds ----
 const TICK=[4.41,5.29,6.15],SHOUT=6.64,HIT=7.05,B1=i=>7.07+i*.4286,STOP=14.44,ETICK=i=>14.37+i*.2405,DROP=18.86,B2=i=>DROP+i*.48,SUM=B2(20),END=B2(28),FIN=B2(32),DUR=36.6,LW0=B2(17.3),LW1=B2(19.7);
@@ -92,7 +114,7 @@ window.DUR=DUR;window.FPS=30;
 // ---- the day: real lifts and runs, joined (m3d.js crosses the short gaps on the snow) ----
 const DAY=[{lift:'Soliko'},{lift:'Kudebi'},{run:'Kudebi 1',segs:[3,1,2]},{lift:'Kudebi'},{run:'Kudebi 3',segs:[0]},{run:'Kudebi 2',segs:[0]},{lift:'Kudebi'},
   {run:'Kudebi 1',segs:[3]},{run:'Sadzele 3',segs:[0]},{lift:'Sadzele'},{run:'Sadzele 3',segs:[2,1,0]},{lift:'Sadzele'},{run:'Sadzele 1',segs:[0]},{run:'Snow Park',segs:[0]},{run:'Goodaura 1',segs:[0]}];
-const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true,trail:true,liftGlow:'#A77BFF'}),TR=M.trace,PT=TR.parts;
+const M=window.M3D.create({w:1080,h:1920,hour:'morning',day:true,ratio:+(Q.get('ratio')||2),trace:DAY,figure:true,trail:true,liftGlow:'#A77BFF',unit:TX.unit,fmt:NUM}),TR=M.trace,PT=TR.parts;
 const RC={blue:'#1E6FE8',red:'#E5352B',black:'#14181F',green:'#198549'},runCol=n=>RC[(M.runs.find(r=>r.key===n)||{}).color]||'#888';
 // what the head is doing over the video: each step draws parts p[0]..p[1] between two hits
 const STEPS=[
@@ -189,25 +211,25 @@ function drawSpray(t,k,sd){FX.clearRect(0,0,1080,1920);const N=120,L=.46,tf=wind
   if(t>=tf&&t<tf+.8){const f=(t-tf)/.8,w=M.along(TR,traceAt(tf)),q=M.project(w[0],w[1],w[2]);if(q[2])for(let i=0;i<34;i++){const an=rnd(i,4.4)*6.2832,d=(40+rnd(i,6.1)*150)*E.out(f)*k;
     puff(q[0]+Math.cos(an)*d,q[1]-Math.abs(Math.sin(an))*d*.9-20*k+f*f*60*k,(8+rnd(i,1.7)*14)*(.6+1.5*f)*k,Math.pow(1-f,1.2))}}
   FX.globalAlpha=1}
-const tag=el(mk,'div','pill'),fall=el(mk,'div','pill fall','פה נפלת'),brk=el(mk,'div','pill brk');
+const tag=el(mk,'div','pill'),fall=el(mk,'div','pill fall',TX.fall),brk=el(mk,'div','pill brk');
 const pin=el(mk,'div');pin.id='pin';pin.innerHTML='<svg viewBox="0 0 120 150"><path d="M60 146C60 146 12 92 12 54a48 48 0 0 1 96 0c0 38-48 92-48 92z" fill="#6B3FD4" stroke="#fff" stroke-width="8"/><g stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"><path d="M45 30v18a8 8 0 0 0 16 0V30M53 30v50M74 30c-8 6-8 22 0 26v24"/></g></svg>';
 const clock=el(ui,'div');clock.id='clock';const cpn=el(clock,'div','pn glass'),CD=[0,1,2,3,4,5,6,7].map(i=>el(cpn,'b',i===2||i===5?'c':''));CD[5].className='s c';CD[6].className='s';CD[7].className='s';CD[2].textContent=':';CD[5].textContent=':';
 const sub=el(ui,'div');sub.id='sub';const subS=el(sub,'s','glass');
 const big=el(ui,'div');big.id='big';
-const cnt=el(ui,'div');cnt.id='cnt';const CN=[['ירידות'],['ק"מ'],['מ\' ירידה']].map(q=>{const d=el(cnt,'div','glass'),b=el(d,'b');el(d,'i',null,q[0]);return b});
+const cnt=el(ui,'div');cnt.id='cnt';const CN=TX.c.map(x=>[x]).map(q=>{const d=el(cnt,'div','glass'),b=el(d,'b');el(d,'i',null,q[0]);return b});
 const sum=el(ui,'div');sum.id='sum';
-const brand=el(ui,'div');brand.id='brand';brand.innerHTML='<img src="assets/icon.png"><h1>Gudi</h1><p>רושמת לך את כל היום על ההר</p><div class="row"><s>בעברית</s><s>בחינם</s></div><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#6B3FD4"/><path d="M85 44v74M52 88l33 33 33-33" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cta"><s>חפשו <bdi>Gudi</bdi> בחנות האפליקציות</s></div>';
+const brand=el(ui,'div');brand.id='brand';brand.innerHTML='<img src="assets/icon.png"><h1>Gudi</h1><p>'+TX.tag+'</p><div class="row"><s>'+TX.chips[0]+'</s><s>'+TX.chips[1]+'</s></div><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="80" fill="#6B3FD4"/><path d="M85 44v74M52 88l33 33 33-33" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="cta"><s>'+TX.cta+'</s></div>';
 // the summary: the height of the day against the clock, drawn from the same route
 {const W=872,Hh=300,xs=h=>(h-10)/7*W,ys=y=>Hh-18-(y-2100)/(3260-2100)*(Hh-36);let d='',pts=[];
   for(let t=HIT;t<=SUM+1e-6;t+=.03){const y=M.along(TR,traceAt(t))[1];pts.push([xs(hourAt(t)),ys(y)])}
   d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
   const S=window.DAYSTATS;
-  sum.innerHTML=`<h2>סיכום היום</h2><h3>10:00 עד 17:00 · ${S.lifts} רכבלים · הפסקה אחת</h3>
+  sum.innerHTML=`<h2>${TX.sum}</h2><h3>${TX.line(S.lifts)}</h3>
   <svg viewBox="0 0 ${W} ${Hh}"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6B3FD4" stop-opacity=".34"/><stop offset="1" stop-color="#6B3FD4" stop-opacity="0"/></linearGradient><clipPath id="cl"><rect id="clr" x="0" y="0" width="0" height="${Hh}"/></clipPath></defs>
   <g stroke="rgba(14,34,51,.14)" stroke-width="3">${[0,1,2,3].map(i=>`<path d="M0 ${18+i*(Hh-36)/3}H${W}"/>`).join('')}</g>
   <g clip-path="url(#cl)"><path d="${d}L${W} ${Hh}L0 ${Hh}Z" fill="url(#g)"/><path d="${d}" fill="none" stroke="#6B3FD4" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
-  <div class="st"><div><b id="s0"></b><i>ירידות</i></div><div><b id="s1"></b><i>ק"מ</i></div><div><b id="s2"></b><i>מ' ירידה</i></div></div>
-  <div class="ft"><span>שיא הגובה: 3,237 מ'</span><s>ונפילה אחת</s></div>`}
+  <div class="st"><div><b id="s0"></b><i>${TX.c[0]}</i></div><div><b id="s1"></b><i>${TX.c[1]}</i></div><div><b id="s2"></b><i>${TX.c[2]}</i></div></div>
+  <div class="ft"><span>${TX.top}</span><s>${TX.onefall}</s></div>`}
 const clr=document.getElementById('clr'),S3=[0,1,2].map(i=>document.getElementById('s'+i));
 const place=(e,p,dx=0,dy=0,sc=1,op=1)=>{const on=p[2]&&op>0&&p[0]>-200&&p[0]<1280&&p[1]>-200&&p[1]<2120;e.style.display=on?'block':'none';if(on){e.style.transform=`translate(${p[0]+dx}px,${p[1]+dy}px) translate(-50%,-100%) scale(${sc})`;e.style.opacity=op}};
 
@@ -230,7 +252,7 @@ window.seek=t=>{t=clamp(t,0,DUR-1e-4);
   // the head of the line and what it is on
   const sp=M.project(hp[0],hp[1],hp[2]),FI=M.figure.info;drawSpray(t,FI.on?FI.px/150:.4,FI.on?FI.side:[1,0]);
   if(s&&moving&&!wide){const life=seg(t,s.t0,s.t1),inn=E.back(seg(t,s.t0+.06,s.t0+.28));
-    tag.innerHTML=cur.kind==='lift'?`רכבל <bdi>${cur.name}</bdi>`:`<i style="background:${runCol(cur.name)}"></i><bdi>${cur.name}</bdi>`;place(tag,FI.on?[FI.top[0],FI.top[1],sp[2]]:sp,0,-14,.6+.4*inn,(s.fall&&t>=(window.TFALL||99)-.05?0:1)*inn*(1-seg(life,.93,1))*(t<HIT+1.25?seg(t,HIT+1.0,HIT+1.25):1))}else tag.style.display='none';
+    tag.innerHTML=cur.kind==='lift'?TX.lift(cur.name):`<i style="background:${runCol(cur.name)}"></i><bdi>${cur.name}</bdi>`;place(tag,FI.on?[FI.top[0],FI.top[1],sp[2]]:sp,0,-14,.6+.4*inn,(s.fall&&t>=(window.TFALL||99)-.05?0:1)*inn*(1-seg(life,.93,1))*(t<HIT+1.25?seg(t,HIT+1.0,HIT+1.25):1))}else tag.style.display='none';
   // the fall, on the red run of the morning
   {const fs=STEPS[2],fu=lerp(fs.a,fs.b,fs.fall),ft=fs.t0+(fs.t1-fs.t0)*.5;let tf=fs.t0;for(let x=fs.t0;x<fs.t1;x+=.005)if(traceAt(x)>=fu){tf=x;break}
     const fp=M.along(TR,fu),q=M.project(fp[0],fp[1],fp[2]),on=t>=tf&&t<fs.t1;window.TFALL=tf;if(on&&q[2]){const k=E.back(seg(t,tf,tf+.2));fall.style.display='block';const L=q[0]>420;fall.style.transformOrigin=L?'100% 50%':'0 50%';fall.style.transform=`translate(${q[0]+(L?-70:70)}px,${q[1]-70}px) translate(${L?-100:0}%,-50%) rotate(-5deg) scale(${.5+.5*k})`}else fall.style.display='none';
@@ -239,7 +261,7 @@ window.seek=t=>{t=clamp(t,0,DUR-1e-4);
   {const on=t>=STOP-.25&&t<DROP+.12,top=M.along(TR,STEPS[5].b),q=M.project(top[0],top[1],top[2]);
     if(on){const k=E.back(seg(t,STOP-.2,STOP+.25)),out=1-E.in(seg(t,DROP-.05,DROP+.12)),mins=Math.round((hourAt(Math.min(t,DROP))-13)*60),ct=clockText(t);
       pin.style.display='block';pin.style.transform=`translate(${q[0]}px,${q[1]}px) translateY(${-420*(1-E.out(seg(t,STOP-.25,STOP+.2)))}px) scale(${k*out})`;
-      brk.innerHTML=`הפסקת צהריים<b>${Math.max(0,(+ct[1]))} דק'</b>`;place(brk,q,0,-176,(.6+.4*k)*out,seg(t,STOP+.15,STOP+.4)*out)}
+      brk.innerHTML=`${TX.brk}<b>${Math.max(0,(+ct[1]))} ${TX.min}</b>`;place(brk,q,0,-176,(.6+.4*k)*out,seg(t,STOP+.15,STOP+.4)*out)}
     else{pin.style.display='none';brk.style.display='none'}}
   // the clock
   {const ct=clockText(t),str=ct[0]+':'+ct[1]+(ct[2]?':'+ct[2]:'');[0,1,3,4].forEach((i,j)=>CD[i].textContent=(ct[0]+ct[1])[j]);const sec=!!ct[2];CD[5].style.display=CD[6].style.display=CD[7].style.display=sec?'block':'none';if(sec){CD[6].textContent=ct[2][0];CD[7].textContent=ct[2][1]}
@@ -248,9 +270,9 @@ window.seek=t=>{t=clamp(t,0,DUR-1e-4);
     clock.style.opacity=out*inn;clock.style.transform=`translateY(${-40*(1-inn)}px) scale(${(1+.06*hit+.05*tk+.5*pop)*(.9+.1*inn)})`;
     CD.slice(0,5).forEach(e=>e.style.color=pop>.02?'#6B3FD4':'')}
   // the line under the clock
-  {let txt='',op=0;if(t<HIT){txt='הרכבלים נפתחים ב־10:00';op=E.out(seg(t,.5,1.1))*(1-seg(t,SHOUT,SHOUT+.2))}else if(t<SUM){txt='<i></i>מקליט';op=seg(t,HIT+.9,HIT+1.2)}
+  {let txt='',op=0;if(t<HIT){txt=TX.open;op=E.out(seg(t,.5,1.1))*(1-seg(t,SHOUT,SHOUT+.2))}else if(t<SUM){txt='<i></i>'+TX.rec;op=seg(t,HIT+.9,HIT+1.2)}
     subS.innerHTML=txt;sub.style.opacity=op;sub.style.display=op>0?'block':'none'}
-  {const a=seg(t,HIT,HIT+.16),o=1-seg(t,HIT+1.0,HIT+1.3),on=t>=HIT&&t<HIT+1.3;big.style.display=on?'block':'none';if(on){big.innerHTML='<span>נפתחו!</span>';big.style.opacity=o;big.style.transform=`scale(${lerp(2.2,1,E.out(a))+.05*hit}) rotate(-4deg)`}}
+  {const a=seg(t,HIT,HIT+.16),o=1-seg(t,HIT+1.0,HIT+1.3),on=t>=HIT&&t<HIT+1.3;big.style.display=on?'block':'none';if(on){big.innerHTML='<span>'+TX.big+'</span>';big.style.opacity=o;big.style.transform=`scale(${lerp(2.2,1,E.out(a))+.05*hit}) rotate(-4deg)`}}
   // counters
   {const on=t>=HIT+.6&&t<SUM+.2;cnt.style.display=on?'flex':'none';if(on){const done=STEPS.filter(q=>q.run&&t>=q.t1-.02).length,k=E.back(seg(t,HIT+.6,HIT+1.0)),out=1-E.in(seg(t,SUM-.05,SUM+.2));
     CN[0].textContent=done;CN[1].textContent=(atU(KM,u)/1000).toFixed(1);CN[2].textContent=NUM(atU(DR,u));cnt.style.opacity=out;cnt.style.transform=`translateY(${(1-k)*160+(1-out)*200}px) scale(${1+.02*hit})`}}

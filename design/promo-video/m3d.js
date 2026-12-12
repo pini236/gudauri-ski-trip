@@ -305,7 +305,7 @@ function create(o) {
   }
   // peak names, as page elements over the picture
   const labels = document.createElement('div'); labels.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${Hh}px;pointer-events:none;overflow:hidden`;
-  const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${p.ele.toLocaleString('en-US')} מ'</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
+  const LB = D.peaks.filter(p => !p.pass && p.n !== 'Sadzele West').map(p => { const e = document.createElement('div'); e.className = 'm3d-lbl'; e.innerHTML = `<b>${p.n}</b><i>${(o.fmt || (n => n.toLocaleString('en-US')))(p.ele)} ${o.unit || "מ'"}</i>`; labels.appendChild(e); return { e, v: new T.Vector3(p.x, elev(p.x, p.y) + 60, p.y) }; });
 
   const v3 = new T.Vector3(), LIFT0 = new T.Color('#1c212b'), LIFT1 = new T.Color(o.liftGlow || '#FFE45A');
   function render(c, op) {

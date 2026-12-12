@@ -106,6 +106,14 @@ One clock runs through it. Script, the measured hit times and the mixes: `script
   so) and a silent one to which the sound is added inside TikTok or Instagram.
 - Render: `./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (four ranges at once, joined by one final encode; Pini asked for the
   shorter wait; the mix is not committed). `node render.mjs n --ratio 1 --frames 9.3,20` gives fast stills.
+- **Other languages (12.12.2026, Pini asked: English and Russian speakers who fly to Gudauri, and Georgian locals):**
+  `day.html?lang=en|ru|ka`, rendered with `GLANG=en ./render-par.sh n 36.6 4 2 assets/n-mix-5.m4a` (files `gudi-promo-n-<lang>.mp4`).
+  The words are the `TX` table at the top of the script; the terms are the app's own from `i18n/strings.json` (`app.rec_now`,
+  `app.lift_label`, `app.day_sum_descents`, `app.day_sum_drop`, `app.search_step_summary`), the rest (the opening line, "Open!", the
+  fall tag, the lunch break, the end line and chips) were written here and **were not read by a native Russian or Georgian speaker**.
+  Layout turns left to right; type as `GudiType`: Heebo for Latin, Roboto for Cyrillic (the Android system face; OFL, from
+  `npm pack @fontsource-variable/roboto`, file `roboto-cyrillic-wght-normal.woff2` copied to `assets/roboto-cyrillic.woff2`, not
+  committed), Noto Sans Georgian for Georgian. Run and lift names stay in Latin letters, as on the mountain. The sound is the same mix.
 - **WhatsApp export (11.12.2026):** WhatsApp recompresses every video sent from the gallery (its HD switch only raises the ceiling to
   720p), and its own downscale of the 1080x1920 file smeared the thin lines and the text. A 720x1280 export from the same parts
   (`scale=720:1280:flags=lanczos`, crf 17, maxrate 2600k for cut n and 1950k for cut y, under 14 MB), sent with HD on, worked for Pini

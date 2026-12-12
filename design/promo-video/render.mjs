@@ -17,7 +17,8 @@ const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, 
 const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : v === 'm' ? 'm3d-test.html' : v === 'n' || v === 'nt' ? 'day.html' : 'qxy'.includes(v) ? 'reel.html' : 'ad.html';
 const range = opt('--range') ? opt('--range').split(',').map(Number) : null;   // --range a,b: only these seconds, to <name>-part.mp4 (near lossless, no sound), for patching a finished render; --part k names it <name>-part<k>.mp4 (render-par.sh runs several ranges at once)
 const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
-const name = `gudi-promo-${v}${games ? '-games' : ''}`;
+const lang = opt('--lang') || process.env.GLANG || '';   // en, ru, ka: the day cut in another language (day.html?lang=)
+const name = `gudi-promo-${v}${games ? '-games' : ''}${lang ? '-' + lang : ''}`;
 mkdirSync(OUT, { recursive: true });
 
 const GL = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'];   // the 3D shots draw with WebGL in software
@@ -25,7 +26,7 @@ const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: 
 const page = await browser.newPage({ viewport: check ? { width: 1320, height: 2868 } : { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
 page.on('console', m => m.type() === 'error' && !m.text().includes('narration.js') && console.error('page:', m.text()));
 page.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });
-await page.goto(`file://${HERE}/${page0}?v=${v}&g=${games ? 1 : 0}${check ? '&flat=1' : ''}${opt('--ratio') ? '&ratio=' + opt('--ratio') : ''}${v === 'nt' ? '&tt=1' : ''}`);
+await page.goto(`file://${HERE}/${page0}?v=${v}&g=${games ? 1 : 0}${check ? '&flat=1' : ''}${opt('--ratio') ? '&ratio=' + opt('--ratio') : ''}${v === 'nt' ? '&tt=1' : ''}${lang ? '&lang=' + lang : ''}`);
 await page.evaluate(() => window.ready);
 const { DUR, FPS } = await page.evaluate(() => ({ DUR: window.DUR, FPS: window.FPS }));
 const frame = async t => {
