@@ -379,6 +379,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 12.12.2026: **Pini wants the lift status job actually running as soon as the source is chosen, even if every lift reads closed. Already on the live server: `private.lift_status_cache` (empty), `pg_cron`, `pg_net`, and the weather job `fetch-weather-hourly` as the model; `api` is version 13 on Supabase.**
+  Plan: the investigator (`session_017QrNw8Kjfg33rUeWYgtvMe`) picks the page and updates the parser, the server session (`session_014ke3f3CtfjLp4WS92ScS6L`, branch `claude/server-s20`) wires `fetch_status`; then the manager deploys the function, runs it once and adds the schedule, each step with Pini's word.
 - 12.12.2026: **Pini asked which MTA page the lift status should rely on: `status.mta.ski` (what the parser is written for) is unreachable from the cloud session, the new `mta.ski/en/resorts/gudauri-kobi` page lists 21 lifts and 41 trails (all "planned opening" today); investigator session `session_017QrNw8Kjfg33rUeWYgtvMe` (Sonnet) compares the two and adapts the parser, branch `claude/lift-status-source`, off and not deployed.**
   Where it lives: a server job (Supabase) reads the MTA page and stores the result; the apps and the site only read `/api/status`; the job is not wired yet (`fetch_status` answers 501 until December).
 - 12.12.2026: **Second post: Pini posted in the SNOW.ORG.IL Telegram community (about 17:40Z to 17:49Z); no `tg-*` source has appeared, while plain-link `share` started at 17:40:53Z (4 views, 4 store clicks by 17:42Z), so the post may have used the untagged link (asked Pini which link he pasted).**
