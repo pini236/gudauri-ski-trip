@@ -25,12 +25,29 @@ internal interface Stage {
     fun choose(key: String?)
     fun pickKey(key: String)
     fun moment(key: String, ms: Float)
+    /**
+     * A chosen lift (L-3, decision 109): the lift twin of [choose]. The lift is the only full-strength line (halo, casing,
+     * ink line, its two stations), every other run and lift quiet ([StageLift.QUIET]); null clears. Lifts are known by
+     * [StageLift.idOf]. Nothing is chosen and [onChoose] is not called: the lift's sheet is the caller's.
+     */
+    fun chooseLift(id: String?)
 
     // ---- the view
     fun home()
     fun backToFront()
     fun frameRunAbove(key: String, free: Float?)
     fun frameLift(ends: FloatArray, free: Float = .54f, log: String = "redesign live lift framed")
+    /**
+     * The whole line of the lift [id] in the screen's top [free] part, over its sheet. A lift the stage on the screen does
+     * not show well (beyond the ridge: Kobi, Truso) goes to the side or the live model that does, inside the move, as
+     * [pickKey] does for a run.
+     */
+    fun frameLift(id: String, free: Float = .54f)
+    /**
+     * Light and frame the run [key] wherever it is (the shelf's settle, L-2): between [top] and [bottom] of the screen
+     * (fractions), the mountain raised [shift] px. A run of the other side turns there first (the picture's slide, the
+     * live model's orbit through the east), or goes to the live model inside the move. Nothing is chosen.
+     */
     fun showRun(key: String, top: Float, bottom: Float, shift: Float)
     fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String)
     fun center(x: Float, y: Float, edge: Float)
@@ -129,13 +146,14 @@ internal class StageHost : Stage {
             s.onChoose = onChoose; s.onTap = onTap; s.onPreTap = onPreTap; s.wake = wake; s.onTapAt = onTapAt; s.onMoment = onMoment
             time?.let { s.setTime(it) }; s.setPal(pal)
             s.setLens(lens?.kind, lens?.night ?: false, lens?.runOpen, lens?.snow)
-            s.setFocus(focus); s.setShift(shift); s.setQuiet(quietA, quietRuns); s.choose(chosen)
+            s.setFocus(focus); s.setShift(shift); s.setQuiet(quietA, quietRuns); s.choose(chosen); s.chooseLift(chosenLift)
         }
 
     private class LensArgs(val kind: LensKind?, val night: Boolean, val runOpen: ((io.github.pini236.skiapp.data.Piste) -> Boolean?)?, val snow: List<Pair<Float, Double>>?)
     private var time: Long? = null; private var pal: PeakData.Pal? = null; private var lens: LensArgs? = null
     private var focus: LiveRenderer.Focus? = null; private var shift = 0f; private var quietA = 1f; private var quietRuns = 1f
     var chosen: String? = null; private set
+    var chosenLift: String? = null; private set
 
     override fun toScreen(x: Float, y: Float, up: Float) = impl?.toScreen(x, y, up)
     override fun screenTop(key: String) = impl?.screenTop(key)
@@ -150,10 +168,12 @@ internal class StageHost : Stage {
     override fun choose(key: String?) { chosen = key; impl?.choose(key) }
     override fun pickKey(key: String) { chosen = key; impl?.pickKey(key) }
     override fun moment(key: String, ms: Float) { chosen = key; impl?.moment(key, ms) }
+    override fun chooseLift(id: String?) { chosenLift = id; impl?.chooseLift(id) }
     override fun home() { impl?.home() }
     override fun backToFront() { impl?.backToFront() }
     override fun frameRunAbove(key: String, free: Float?) { impl?.frameRunAbove(key, free) }
     override fun frameLift(ends: FloatArray, free: Float, log: String) { impl?.frameLift(ends, free, log) }
+    override fun frameLift(id: String, free: Float) { impl?.frameLift(id, free) }
     override fun showRun(key: String, top: Float, bottom: Float, shift: Float) { impl?.showRun(key, top, bottom, shift) }
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) { impl?.showKeys(keys, top, bottom, shift, log) }
     override fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float) = impl?.framePoints(points, top, bottom, zoomFloor) ?: false
