@@ -26,6 +26,7 @@ class SiteDataTest {
         "resorts.json" -> resorts
         "places.json" -> places
         "prices.json" -> prices
+        "whats-new.json", "new-routes.json" -> File(site, name).readText()
         else -> error(name)
     }
 
@@ -79,7 +80,7 @@ class SiteDataTest {
         clock += SiteData.EVERY_MS
         calls.clear()
         assertTrue(d.refresh().values.all { it == SiteData.Outcome.UNCHANGED })
-        assertEquals(listOf("runs-and-lifts.json" to "\"a\"", "videos-seed.json" to "\"v\"", "resorts.json" to "\"r\"", "places.json" to "\"r\"", "prices.json" to "\"r\""), calls)
+        assertEquals(listOf("runs-and-lifts.json" to "\"a\"", "videos-seed.json" to "\"v\"", "resorts.json" to "\"r\"", "places.json" to "\"r\"", "prices.json" to "\"r\"", "whats-new.json" to "\"r\"", "new-routes.json" to "\"r\""), calls)
         // a new process reads the same state from disk
         assertEquals(newerRuns, data(site(emptyMap())).read("runs-and-lifts.json"))
     }
