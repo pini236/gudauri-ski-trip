@@ -19,6 +19,12 @@ Rules:
  4. `site/data/whats-new.json` (when present): schema 1, and an item may offer a map line only for a run
     that is in `pistes[]` with segments; every station it names exists.
  5. Every lift's `g` runs bottom to top (station `end: "top"` is the last point), checked against terrain.
+ 6. `site/data/new-routes.json` (decision 110) is the ONLY file where a line for a new 2026/27 run or lift
+    may live, and only as an approximate route: `approximate: true`, `confidence`, `mtaLenM` (MTA's number or
+    null), a source note, the rule 4 check result, `replacedBy` (null or the pistes[] key that replaced it).
+    Runs must pass rule 4 against terrain; no computed length is shipped (`lenM` is forbidden); a route
+    named like a piste must name it in `replacedBy`; the Snow Park T-bar is a tag on a lift (`onLift`), never
+    a second line. whats-new items may point at routes (`map: route`, `routes[]`).
 """
 import hashlib
 import json
@@ -31,15 +37,19 @@ sys.path.insert(0, str(ROOT / 'tools' / 'newruns'))
 
 RUNS = ROOT / 'site/data/runs-and-lifts.json'
 WHATS_NEW = ROOT / 'site/data/whats-new.json'
+NEW_ROUTES = ROOT / 'site/data/new-routes.json'
 BASELINE = ROOT / 'tools/fixtures/map-baseline.json'
 FIXTURE = ROOT / 'tools/fixtures/map-lines.json'
 
 COLORS = {'green', 'blue', 'red', 'black'}
 SEASON_RE = re.compile(r'^\d{4}-\d{2}$')
 MISSING_KEYS = {'name', 'color', 'new', 'from', 'to', 'near', 'len'}
-KINDS = {'run', 'lift', 'place', 'service', 'app'}
+KINDS = {'run', 'lift', 'place', 'service', 'app', 'night', 'snow', 'service-info'}
 SECS = {'runs', 'lifts', 'more'}
-MAPS = {'line', 'ends', 'pin', 'area', 'refs', 'none'}
+MAPS = {'line', 'ends', 'pin', 'area', 'refs', 'route', 'none'}
+CONF = {'low', 'medium', 'high'}
+ROUTE_KEYS = {'id', 'name', 'kind', 'color', 'approximate', 'confidence', 'mtaLenM', 'uncertaintyM', 'new', 'source',
+              'srcUrl', 'check', 'replacedBy', 'g', 'onLift', 'lit', 'snow'}
 LANGS = ('he', 'en', 'ru', 'ka')
 CLIMB_MAX = 10.0  # rule 4, the same limit as tools/newruns/checks.py
 # what counts as a real source in research.sources text (rule 1); MTA's picture never does
@@ -100,8 +110,9 @@ def has_coords(v):
 
 
 class Gate:
-    def __init__(self, runs, whats_new=None, baseline=None, terrain=None):
-        self.d, self.wn, self.base = runs, whats_new, baseline or {'pistes': {}}
+    def __init__(self, runs, whats_new=None, baseline=None, terrain=None, routes=None):
+        self.d, self.wn, self.base, self.nr = runs, whats_new, baseline or {'pistes': {}}, routes
+        self.routes = {r.get('id'): r for r in (routes or {}).get('routes', []) if isinstance(r, dict)}
         self.errors, self.notes = [], []
         self._terrain = terrain
         self.lifts = {l['id']: l for l in runs.get('lifts', [])}
@@ -223,8 +234,15 @@ class Gate:
             if mp not in MAPS:
                 self.err(f'{w}: map must be one of {sorted(MAPS)}')
             ref = it.get('ref')
+            if not isinstance(it.get('announced'), bool):
+                self.err(f'{w}: announced must be true or false (the mark counts only MTA-announced items)')
+            for r in it.get('routes') or []:
+                if r not in self.routes:
+                    self.err(f'{w}: route {r!r} not in new-routes.json')
+            if mp == 'route' and not it.get('routes'):
+                self.err(f'{w}: map route needs routes[]')
             if it.get('kind') == 'run':
-                if ref not in self.keys and ref not in self.missing:
+                if ref not in self.keys and ref not in self.missing and ref not in self.routes:
                     self.err(f'{w}: run {ref!r} is in neither pistes[] nor missing[]')
             elif ref is not None and ref not in self.keys and ref not in self.missing:
                 self.err(f'{w}: ref {ref!r} not found')
@@ -235,11 +253,11 @@ class Gate:
             if mp in ('pin', 'area') and 'near' not in it:
                 self.err(f'{w}: map {mp} needs near')
             if mp == 'refs':
+                if not it.get('refs'):
+                    self.err(f'{w}: map refs needs refs[]')
                 for r in it.get('refs') or []:
                     if r not in self.keys and r not in self.missing:
                         self.err(f'{w}: refs {r!r} not found')
-                if not it.get('refs'):
-                    self.err(f'{w}: map refs needs refs[]')
             for f in ('from', 'to', 'near'):
                 if f in it:
                     self.station(f'{w} {f}', it[f])
@@ -249,6 +267,70 @@ class Gate:
         url = (wn.get('mta') or {}).get('url', '')
         if not url.startswith('https://'):
             self.err('whats-new: mta.url must be an https link')
+
+    # rule 6 (decision 110)
+    def new_routes(self, r4=None):
+        nr = self.nr
+        if nr is None:
+            return
+        if nr.get('schema') != 1:
+            return self.err(f'new-routes: schema must be 1, got {nr.get("schema")!r}')
+        if not isinstance(nr.get('rev'), int):
+            self.err('new-routes: rev is a whole number, raised on every change')
+        names = {p.get('name') or p['key'] for p in self.d.get('pistes', [])} | self.keys
+        seen = set()
+        for r in nr.get('routes', []):
+            i = r.get('id')
+            w = f'new-routes {i}'
+            if not i or i in seen:
+                self.err(f'{w}: needs a unique id')
+            seen.add(i)
+            extra = set(r) - ROUTE_KEYS
+            if extra:
+                self.err(f'{w}: fields not allowed {sorted(extra)} (no computed length, drop or slope is shipped)')
+            if r.get('approximate') is not True:
+                self.err(f'{w}: approximate must be true')
+            if r.get('confidence') not in CONF:
+                self.err(f'{w}: confidence must be one of {sorted(CONF)}')
+            m = r.get('mtaLenM')
+            if not (m is None or (isinstance(m, int) and m > 0)):
+                self.err(f'{w}: mtaLenM is MTA\'s published metres or null')
+            if not str(r.get('source', '')).strip():
+                self.err(f'{w}: needs a source note')
+            if not str(r.get('srcUrl', '')).startswith('https://'):
+                self.err(f'{w}: srcUrl must be an https link')
+            if not isinstance(r.get('check'), dict):
+                self.err(f'{w}: needs the rule 4 check result')
+            rb = r.get('replacedBy')
+            if rb is not None and rb not in self.keys:
+                self.err(f'{w}: replacedBy {rb!r} is not in pistes[]')
+            if rb is None and r.get('name') in names:
+                self.err(f'{w}: a piste named {r.get("name")!r} has a line; set replacedBy or remove the route')
+            g = r.get('g')
+            if r.get('kind') == 'run':
+                if r.get('color') not in COLORS:
+                    self.err(f'{w}: a run needs a colour')
+                if 'onLift' in r:
+                    self.err(f'{w}: onLift is for lifts only')
+                if not (isinstance(g, list) and len(g) >= 2):
+                    self.err(f'{w}: a run route needs a line')
+                elif r4 is not None:
+                    res = r4({'key': r.get('name'), 'name': r.get('name'), 'segs': [{'g': g}]})
+                    if not res['ok']:
+                        bad = {k: v for k, v in res['checks'].items() if not v['ok']}
+                        self.err(f'{w}: fails rule 4: {json.dumps(sorted(bad))}')
+                    if r.get('check', {}).get('descends') is not True or r.get('check', {}).get('endsOk') is not True:
+                        self.err(f'{w}: the recorded rule 4 check must pass (descends, endsOk)')
+            elif r.get('kind') == 'lift':
+                if 'onLift' in r:
+                    if g is not None:
+                        self.err(f'{w}: a tag on an existing lift carries no line of its own')
+                    if r['onLift'] not in self.lifts:
+                        self.err(f'{w}: onLift {r["onLift"]} is not a lift')
+                elif not (isinstance(g, list) and len(g) >= 2):
+                    self.err(f'{w}: a lift route needs a line or onLift')
+            else:
+                self.err(f'{w}: kind must be run or lift')
 
     # rule 5
     def lift_direction(self):
@@ -272,6 +354,7 @@ class Gate:
         self.pistes(r4)
         self.missing_runs()
         self.whats_new()
+        self.new_routes(r4)
         if rule4:
             self.lift_direction()
         return not self.errors
@@ -282,6 +365,10 @@ def load():
     wn = json.loads(WHATS_NEW.read_text()) if WHATS_NEW.exists() else None
     base = json.loads(BASELINE.read_text()) if BASELINE.exists() else {'pistes': {}}
     return d, wn, base
+
+
+def load_routes():
+    return json.loads(NEW_ROUTES.read_text()) if NEW_ROUTES.exists() else None
 
 
 def write_baseline(d):
@@ -316,7 +403,7 @@ def main(argv):
         map_lines_fixture.write(FIXTURE)
         print(f'wrote {FIXTURE.relative_to(ROOT)}')
         return 0
-    g = Gate(d, wn, base)
+    g = Gate(d, wn, base, routes=load_routes())
     ok = g.run(rule4='--no-terrain' not in argv)
     for n in g.notes:
         print('note', n)
