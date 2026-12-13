@@ -33,21 +33,27 @@ WIN = {
     'south':   ([42.4935, 44.4960], .15),
     'foodall': ([42.4930, 44.4920], .047),
     'village': ([42.4698, 44.4898], .50),
+    # round 2: the Kobi side seen from the north (turned 180 degrees), and the village chip after a pan up the mountain
+    'kobin':   ([42.5235, 44.4940], .15),
+    'vilmid':  ([42.4698, 44.4898], .11),
 }
-OY = {'kudebi': 330, 'truso': 330, 'newg': 330, 'kobi': 300, 'tatra': 300, 'south': 330, 'foodall': 300, 'village': 300}
+ROT = {'kobin'}
+OY = {'kudebi': 330, 'truso': 330, 'newg': 330, 'kobi': 300, 'tatra': 300, 'south': 330, 'foodall': 300, 'village': 300, 'kobin': 330, 'vilmid': 470}
 
 def px(win, m):
-    (c, s) = WIN[win]; cx, cy = P(c)
-    return (round(W / 2 + (m[0] - cx) * s, 1), round(OY[win] + (m[1] - cy) * s, 1))
+    (c, s) = WIN[win]; cx, cy = P(c); k = -1 if win in ROT else 1
+    return (round(W / 2 + k * (m[0] - cx) * s, 1), round(OY[win] + k * (m[1] - cy) * s, 1))
 
-def reliefs():
+def reliefs(only=None):
     os.makedirs(ASSETS, exist_ok=True)
     hs = T['hill']['src']; im = Image.open(io.BytesIO(base64.b64decode(hs.split(',')[1]))).convert('L')
     fx = lambda x: (x - dm['x0']) / (dm['x1'] - dm['x0']) * im.width
     fy = lambda y: (y - dm['y0']) / (dm['y1'] - dm['y0']) * im.height
     for name, (c, s) in WIN.items():
-        cx, cy = P(c); mx0 = cx - W / 2 / s; my0 = cy - OY[name] / s
+        if only and name not in only: continue
+        cx, cy = P(c); mx0 = cx - W / 2 / s; my0 = cy - ((H - OY[name]) if name in ROT else OY[name]) / s
         cr = im.crop((fx(mx0), fy(my0), fx(mx0 + W / s), fy(my0 + H / s))).resize((W * 2, H * 2), Image.BICUBIC)
+        if name in ROT: cr = cr.rotate(180)
         if s > .3: cr = cr.filter(ImageFilter.GaussianBlur(3))
         cr = ImageOps.autocontrast(cr, cutoff=1)
         ImageOps.colorize(cr, '#B9C8D8', '#FFFFFF', mid='#E6EDF4').save(os.path.join(ASSETS, f'{name}-day.jpg'), quality=80)
@@ -264,6 +270,34 @@ def toppill(mode, text, rtl=True):
     return (f'<div style="position:absolute;top:52px;left:50%;transform:translateX(-50%);height:44px;padding:0 18px;border-radius:22px;background:{t["glass"]};'
             f'display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;white-space:nowrap;box-shadow:0 3px 10px rgba(8,18,36,.16)">{text}</div>')
 
+def compass(mode, label=None, turn=180, x=12, y=510, tap=False, op=1):
+    """the Kobi side compass (KB3): glass, left 12, top 510; the needle turned 180 (north is behind you); on arrival the
+    label "צד Kobi" (map.kobi_side) beside it for 3.5 s (pill 118 wide), then it folds to the 44 circle."""
+    t = TOK[mode]
+    ic = ICO['compass'].replace('<svg ', f'<svg style="transform:rotate({turn}deg)" ')
+    ring = f',0 0 0 10px {t["halo"]}' if tap else ''
+    lab = (f'<span style="font:700 14px Heebo,system-ui,sans-serif;white-space:nowrap;padding-inline-end:6px">{label}</span>' if label else '')
+    return (f'<button aria-label="צד Kobi. סיבוב חזרה למבט מדרום" dir="rtl" style="position:absolute;left:{x}px;top:{y}px;height:44px;min-width:44px;{"width:118px;" if label else "width:44px;"}'
+            f'border-radius:22px;border:0;background:{t["glass"]};color:{t["ink"]};display:flex;flex-direction:row-reverse;align-items:center;justify-content:{"space-between" if label else "center"};'
+            f'gap:4px;padding:0 {9 if label else 0}px;opacity:{op};box-shadow:0 3px 10px rgba(8,18,36,.18){ring}">{ic}{lab}</button>')
+
+def qdot(mode, x, y):
+    """a quiet place (outside the chosen chip): 10 px dot at 45 percent, white ring, no name, never clustered; still tappable (44 hit)."""
+    t = TOK[mode]
+    return (f'<span style="position:absolute;left:{x - 5}px;top:{y - 5}px;width:10px;height:10px;border-radius:50%;background:{t["acc"]};opacity:.45;'
+            f'box-shadow:0 0 0 1.5px {t["case"]}"></span>')
+
+def strip(mode, phones, caps):
+    """several phones side by side on one board, each with a caption (time in the move)."""
+    t = TOK[mode]
+    o = ['<div dir="rtl" style="display:flex;flex-direction:row;gap:48px;font-family:Heebo,system-ui,sans-serif;background:#F6F7F9;padding:0">']
+    for ph, cap in zip(phones, caps):
+        o.append(f'<div style="display:flex;flex-direction:column;gap:12px"><span style="height:44px;display:flex;align-items:center;font:700 20px Heebo,system-ui,sans-serif;color:#10161D">{cap}</span>{ph}</div>')
+    o.append('</div>'); return ''.join(o)
+
+def layer(url, dx=0, op=1):
+    return f'<img src="{url}" alt="" style="position:absolute;left:{dx}px;top:0;width:{W}px;height:{H}px;display:block;opacity:{op}"/>'
+
 # ---- boards ----
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;900&amp;display=swap" rel="stylesheet">'
 
@@ -300,6 +334,8 @@ return {{}};
 
 def boards():
     U = json.load(open(os.path.join(ASSETS, 'urls.json')))
+    for f in os.listdir(ASSETS):  # not uploaded yet: the local file (preview only)
+        if f.endswith('.jpg') and f not in U: U[f] = 'file://' + os.path.join(ASSETS, f)
     R = lambda win, mode: img(U[f'{win}-{mode}.jpg'])
     dkm = lambda m: f'{m / 1000:.1f} ק״מ'.replace('.0 ', ' ')
     pts = lambda n: lift_of(n)
@@ -339,43 +375,47 @@ def boards():
     i += note_en('Long name: one line, 15 px, the pill grows; never cut. Near the screen edge it slides along the line, 16 px from the edge.', 18, 380, 186)
     board('SF4.dc.html', 'Selected lift, English', phone(m, i, rtl=False), lang='en')
 
-    # SF5: today, run shelf: Kobi card centred, the map keeps Tatra 1 lit and does not fly
+    # ---- round 2 (Pini 13.12.2026): the Kobi card crosses to the Kobi side of the mountain ----
     cards = [('Tatra 1', 'blue', '3.2 ק״מ · כחול'), ('Kobi', 'blue', '2.9 ק״מ · כחול'), ('Soliko 1', 'blue', '2.8 ק״מ · כחול')]
+    def runflag(win, key, mode, frac=.45):
+        rs = runs_of(key)[0]; kp = max(rs[3], key=len); q = px(win, kp[int(len(kp) * frac)])
+        return flag(mode, q[0], q[1] - 4, key, run=rs[2])
+
+    # SF5: today, run shelf: Kobi card centred, the map keeps Tatra 1 lit and stays on the front
+    m = 'day'
     i = R('tatra', m) + mapsvg('tatra', m, ghost_run='Tatra 1')
     i += toppill(m, 'הארוכים')
     i += shelf(m, cards, 1)
-    i += note('היום: הכרטיס של Kobi באמצע, אבל המפה עדיין על Tatra 1 ולא טסה. השם Kobi מופיע מאוחר, בקצה.', 20, 300, 180)
+    i += note('היום: הכרטיס של Kobi באמצע, אבל המפה נשארת בחזית, על Tatra 1. Kobi בצד השני של ההר, ולא רואים אותו בכלל.', 20, 300, 180)
     board('SF5.dc.html', 'מדף המסלולים היום', phone(m, i))
 
-    # SF6: proposed: the card settles -> the run lights, the camera flies, the label is there with it
-    i = R('kobi', m) + mapsvg('kobi', m, sel_run='Kobi', quiet=True)
-    kr = runs_of('Kobi')[0][3]; kp = max(kr, key=len); mid = px('kobi', kp[len(kp) // 3])
-    i += flag(m, mid[0], mid[1] - 4, 'Kobi', run='blue')
-    i += toppill(m, 'הארוכים')
-    i += shelf(m, cards, 1)
-    i += note('הכרטיס נעצר באמצע: הקו נדלק והשם עליו מיד, והמצלמה טסה אליו (450 מ״ש). Kobi מעבר לרכס: המעבר לדגם החי קורה בתוך הטיסה, בלי הבהוב.', 232, 400, 146)
-    board('SF6.dc.html', 'מדף המסלולים, ההצעה', phone(m, i))
-
-    # SF7: proposed: the user pans away while the shelf stays on Kobi -> an edge chip points back
-    i = R('south', m) + mapsvg('south', m, sel_run='Kobi', quiet=True)
+    # SF6: the card settles on Kobi -> the view crosses to the Kobi side (three moments of one move)
     t = TOK[m]
-    i += (f'<button aria-label="חזרה אל Kobi" style="position:absolute;top:108px;left:50%;transform:translateX(-50%);height:44px;padding:0 16px 0 12px;border-radius:22px;border:0;'
-          f'background:{t["glass"]};color:{t["ink"]};display:flex;align-items:center;gap:6px;font:700 15px Heebo,system-ui,sans-serif;box-shadow:0 0 0 2px {RUNC["blue"]},0 4px 12px rgba(8,18,36,.2)">'
-          f'{ICO["arrowup"]}<span>Kobi</span></button>')
-    i += toppill(m, 'הארוכים')
-    i += shelf(m, cards, 1)
-    i += note('גררת את ההר: המסלול נשאר דלוק. כשהוא יוצא מהמסך, תג בקצה מצביע אליו; נגיעה מחזירה. החלקה לכרטיס אחר לוקחת שוב את המצלמה.', 196, 250, 180)
-    board('SF7.dc.html', 'גרירה ביד, המדף על כרטיס', phone(m, i))
+    a1 = R('south', m) + mapsvg('south', m) + toppill(m, 'הארוכים') + shelf(m, cards, 1)
+    a1 += note('הכרטיס של Kobi נעצר באמצע. Kobi מאחורי הרכס, אז המעבר לצד מתחיל מיד, בלי לחכות לנגיעה.', 196, 330, 176)
+    a2 = layer(U['south-day.jpg'], -18, .5) + f'<div style="position:absolute;inset:0;opacity:.5;transform:translateX(-18px)">{mapsvg("south", m)}</div>' + layer(U['kobin-day.jpg'], 40, .5)
+    a2 += f'<div style="position:absolute;inset:0;opacity:.5;transform:translateX(40px)">{mapsvg("kobin", m, sel_run="Kobi", quiet=True)}</div>'
+    a2 += toppill(m, 'הארוכים') + shelf(m, cards, 1) + compass(m, turn=90, op=.6)
+    a2 += note('המעבר שאושר לצד Kobi (450 מ״ש): החזית זזה 36 שמאלה ודוהה, הצד נכנס מימין. המצפן מופיע ומחוגו מסתובב חצי סיבוב. הגלולה והמדף לא זזים.', 196, 300, 176)
+    a3 = R('kobin', m) + mapsvg('kobin', m, sel_run='Kobi', quiet=True) + runflag('kobin', 'Kobi', m)
+    a3 += toppill(m, 'הארוכים') + shelf(m, cards, 1) + compass(m, label='צד Kobi')
+    a3 += note('בצד של Kobi: המסלול דלוק והשם עליו, המצלמה מראה את כולו. ליד המצפן "צד Kobi" ל-3.5 שניות, ואז הוא מתקפל לעיגול.', 206, 300, 172)
+    board('SF6.dc.html', 'המדף עובר לצד Kobi', strip(m, [phone(m, a1), phone(m, a2), phone(m, a3)],
+          ['0 מ״ש · הכרטיס נעצר', '220 מ״ש · עוברים לצד', '450 מ״ש · בצד של Kobi']), w=3 * W + 96, h=H + 56)
 
-    # SF8: night, while dragging between cards: the line follows the card nearest the centre, the camera waits
-    m = 'night'; i = R('kobi', m) + mapsvg('kobi', m, sel_run='Kobi', quiet=True)
-    mid = px('kobi', kp[len(kp) // 3])
-    i += flag(m, mid[0], mid[1] - 4, 'Kobi', run='blue')
-    i += toppill(m, 'הארוכים')
-    t = TOK[m]
-    i += shelf(m, cards, 1).replace(f'left:{W / 2 - 118}px', f'left:{W / 2 - 118 - 70}px')
-    i += note('בזמן הגרירה: הקו והשם עוברים לכרטיס הקרוב לאמצע (דעיכה 120 מ״ש). המצלמה מחכה עד שהכרטיס נעצר.', 196, 330, 176)
-    board('SF8.dc.html', 'גרירה בין כרטיסים, בלילה', phone(m, i))
+    # SF7: on the Kobi side, and the ways back
+    i = R('kobin', m) + mapsvg('kobin', m, sel_run='Kobi', quiet=True) + runflag('kobin', 'Kobi', m)
+    i += toppill(m, 'הארוכים') + shelf(m, cards, 1) + compass(m, tap=True)
+    i += note('נגיעה במצפן: חזרה לחזית באותה תנועה, הפוכה. Kobi נשאר בכרטיס; בחזית הקו שלו מציץ דלוק מעל הרכס, עם התג "צד Kobi" שמחזיר.', 70, 400, 190)
+    i += note('החלקה לכרטיס של מסלול מהחזית: החזרה לחזית קורה לבד כשהכרטיס נעצר. סגירת המדף: נשארים בצד, כמו היום.', 214, 250, 166)
+    board('SF7.dc.html', 'בצד של Kobi, והדרך חזרה', phone(m, i))
+
+    # SF8: night, swiped on to Soliko 1: the reverse move, the front again, the compass gone
+    m = 'night'
+    i = R('south', m) + mapsvg('south', m, sel_run='Soliko 1', quiet=True) + runflag('south', 'Soliko 1', m, .5)
+    i += toppill(m, 'הארוכים') + shelf(m, cards, 2)
+    i += note('החלקת ל-Soliko 1 ועצרת: הסיבוב חוזר לחזית, המצפן נעלם, Soliko 1 נדלק. בזמן גרירה עוברים מעל Kobi בלי לעבור צד: רק עצירה מסובבת את ההר.', 196, 120, 176)
+    board('SF8.dc.html', 'חזרה לחזית, בלילה', phone(m, i))
 
     # food
     F = food_items(); nv = sum(f['vil'] for f in F); nm = len(F) - nv
@@ -411,15 +451,45 @@ def boards():
     i += note('מפה אחת שזזה, עם כל המקומות. כשההר רחוק, מקומות צפופים מתאחדים לעיגול עם מספר; נגיעה בו מתקרבת.', 20, 470, 186)
     board('SF10.dc.html', 'מפת אוכל אחת, הכל', phone(m, i))
 
-    # SF11: zoomed into the village (chip "in the village"): the live village layer, names without collisions
+    # SF11: chip "in the village" (round 2): the camera starts framed on the village, the map stays free
     i = R('village', m) + buildings_svg('village', m) + mapsvg('village', m, quiet=True)
     for kind, x, y, n, name in group([(px('village', f['m']), f['name']) for f in F if f['vil']]):
         i += cluster(m, x, y, n) if kind == 'c' else pin(m, x, y, name=name)
     i += glassbtn(m, ICO['back'], 16, 52, 'חזרה') + glassbtn(m, ICO['compass'], 16, 52, 'צפון למעלה', 'end')
     chips = f'<div style="display:flex;gap:8px">{chip(m, f"הכל · {len(F)}")}{chip(m, f"בכפר · {nv}", True)}{chip(m, f"על ההר · {nm}")}</div>'
     i += sheet(m, 630, f'<span style="font-size:22px;font-weight:700">אוכל ושתייה</span>{chips}{foodrow(m, "Drunk Cherry", "בכפר", "120 מ׳")}')
-    i += note('"בכפר": המצלמה מתקרבת לכפר. במקום התמונה, שכבת הכפר החיה (כבישים ובניינים). שלושה וצפופים: עיגול עם מספר. שם רק כשיש לו מקום.', 20, 440, 186)
+    i += note('"בכפר": המצלמה מתחילה על הכפר, אבל המפה חופשית: גוררים, מקרבים, מסובבים, כמו ב"הכל". במקום התמונה, שכבת הכפר החיה.', 20, 440, 186)
     board('SF11.dc.html', 'מפת אוכל אחת, בכפר', phone(m, i))
+
+    # SF11B: the same chip after a pan up the mountain: the village in focus, the rest quiet (recommended)
+    i = R('vilmid', m) + mapsvg('vilmid', m, quiet=True)
+    for f in F:
+        if not f['vil']:
+            x, y = px('vilmid', f['m'])
+            if 8 < x < W - 8 and 96 < y < 616: i += qdot(m, x, y)
+    for kind, x, y, n, name in group([(px('vilmid', f['m']), f['name']) for f in F if f['vil']]):
+        i += cluster(m, x, y, n) if kind == 'c' else pin(m, x, y, name=name)
+    i += glassbtn(m, ICO['back'], 16, 52, 'חזרה') + glassbtn(m, ICO['compass'], 16, 52, 'צפון למעלה', 'end')
+    i += sheet(m, 630, f'<span style="font-size:22px;font-weight:700">אוכל ושתייה</span>{chips}{foodrow(m, "Drunk Cherry", "בכפר", "120 מ׳")}')
+    i += note('גררת למעלה, הצ׳יפ עדיין "בכפר": מקומות הכפר בפוקוס (סיכות, שמות, עיגולים עם מספר). מקומות ההר נקודות קטנות ושקטות, בלי שם; נגיעה בנקודה עדיין פותחת את הכרטיס שלה.', 196, 150, 180)
+    board('SF11B.dc.html', 'בכפר, אחרי גרירה: הכפר בפוקוס', phone(m, i))
+
+    # SF11C: alternative: a soft veil outside the village
+    vb = [px('vilmid', P(g)) for g in ([42.4600, 44.4790], [42.4735, 44.4960])]
+    x0, x1 = sorted([vb[0][0], vb[1][0]]); y0, y1 = sorted([vb[0][1], vb[1][1]])
+    i = R('vilmid', m) + mapsvg('vilmid', m, quiet=True)
+    for f in F:
+        x, y = px('vilmid', f['m'])
+        if not f['vil'] and 8 < x < W - 8 and 96 < y < 616: i += pin(m, x, y)
+    i += (f'<svg width="{W}" height="{H}" style="position:absolute;left:0;top:0" aria-hidden="true"><defs><mask id="vm"><rect width="{W}" height="{H}" fill="#fff"/>'
+          f'<rect x="{x0 - 14}" y="{y0 - 14}" width="{x1 - x0 + 28}" height="{y1 - y0 + 28}" rx="40" fill="#000"/></mask><filter id="vb"><feGaussianBlur stdDeviation="10"/></filter></defs>'
+          f'<rect width="{W}" height="{H}" fill="{TOK[m]["bg"]}" opacity=".78" mask="url(#vm)" filter="url(#vb)"/></svg>')
+    for kind, x, y, n, name in group([(px('vilmid', f['m']), f['name']) for f in F if f['vil']]):
+        i += cluster(m, x, y, n) if kind == 'c' else pin(m, x, y, name=name)
+    i += glassbtn(m, ICO['back'], 16, 52, 'חזרה') + glassbtn(m, ICO['compass'], 16, 52, 'צפון למעלה', 'end')
+    i += sheet(m, 630, f'<span style="font-size:22px;font-weight:700">אוכל ושתייה</span>{chips}{foodrow(m, "Drunk Cherry", "בכפר", "120 מ׳")}')
+    i += note('חלופה: מסך רך מחוץ לכפר. פחות טוב: מכסה את ההר עצמו (הרכבלים, המסלולים), וגבול הכפר צריך צורה שאין בנתונים.', 196, 150, 180)
+    board('SF11C.dc.html', 'חלופה: מסך מחוץ לכפר', phone(m, i))
 
     # SF12: night, a place chosen: pin grows with its name, the sheet becomes the card
     m = 'night'; t = TOK[m]
@@ -441,19 +511,22 @@ def boards():
     i += note('מקום נבחר: כמו היום (FM). הסיכה גדלה עם השם, השאר מתעמעמים, הגיליון הופך לכרטיס.', 196, 140, 170)
     board('SF12.dc.html', 'מקום נבחר, בלילה', phone(m, i))
 
-    # SF13: English, all
+    # SF13: English, chip "Mountain" (round 2: the same focus rule; the village places are quiet dots)
     m = 'day'
     i = R('foodall', m) + mapsvg('foodall', m, quiet=True)
-    i += cluster(m, cxv, cyv, nv)
+    for f in F:
+        x, y = px('foodall', f['m'])
+        if f['vil']: i += qdot(m, x, y)
     for f in F:
         if not f['vil']:
-            x, y = px('foodall', f['m']); i += pin(m, x, y)
+            x, y = px('foodall', f['m']); i += pin(m, x, y, name=f['name'] if f['name'] in ('Green and White', 'Khada Hut') else None)
     i += glassbtn(m, ICO['backltr'], 16, 52, 'Back') + glassbtn(m, ICO['compass'], 16, 52, 'North up', 'end')
-    chips = f'<div style="display:flex;gap:8px">{chip(m, f"All · {len(F)}", True)}{chip(m, f"Village · {nv}")}{chip(m, f"Mountain · {nm}")}</div>'
-    i += sheet(m, 630, f'<span style="font-size:22px;font-weight:700">Food and drink</span>{chips}{foodrow(m, "Drunk Cherry", "In the village", "120 m")}')
-    i += note_en('English: the three chips fit at 390 with the short labels (Village, Mountain); the long ones wrap the row, never scroll sideways.', 18, 150, 190)
+    chips = f'<div style="display:flex;gap:8px">{chip(m, f"All · {len(F)}")}{chip(m, f"Village · {nv}")}{chip(m, f"Mountain · {nm}", True)}</div>'
+    i += sheet(m, 630, f'<span style="font-size:22px;font-weight:700">Food and drink</span>{chips}{foodrow(m, "Green and White", "On the mountain", "2.4 km")}')
+    i += note_en('"Mountain": the mountain places in focus, the village ones quiet dots; the map stays free. English chips fit at 390 with the short labels.', 18, 150, 190)
     board('SF13.dc.html', 'One food map, English', phone(m, i, rtl=False), lang='en')
     print('food: village', nv, 'mountain', nm)
 
 if __name__ == '__main__':
-    {'reliefs': reliefs, 'boards': boards}[sys.argv[1]]()
+    if sys.argv[1] == 'reliefs': reliefs(sys.argv[2:] or None)
+    else: boards()
