@@ -67,6 +67,9 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
         return true
     }
 
+    /** on the GL thread, right after a frame is handed to the window */
+    protected open fun onFrameSwapped() {}
+
     private fun start() { if (renderer != null && thread == null && isAttachedToWindow) thread = GLThread().also { it.start() } }
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); start() }
@@ -143,7 +146,9 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                 if (fresh) { fresh = false; r.onSurfaceCreated(null, config); size = true }
                 if (size) r.onSurfaceChanged(null, w, h)
                 r.onDrawFrame(null)
-                if (!egl.eglSwapBuffers(display, win)) {
+                val swapped = egl.eglSwapBuffers(display, win)
+                if (swapped) onFrameSwapped()
+                if (!swapped) {
                     // the context went (EGL_CONTEXT_LOST) or the surface is bad: start both again on the next frame
                     val e = egl.eglGetError()
                     synchronized(lock) { dropSurface(); if (e == EGL11.EGL_CONTEXT_LOST) dropContext(); wanted++ }

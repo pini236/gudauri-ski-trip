@@ -89,7 +89,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      */
     override fun overlay(labels: List<PeakData.Label>): Overlay {
         ovLabels = labels
-        val cs = pose(); val sh = renderer.shiftPx
+        val sw = shown(); val cs = sw.s; val sh = sw.shift
         lastOv?.let { if (cs == lastOvAt && width == lastOvW && sh == lastOvShift) return it }
         return overlayNow(labels).also { lastOv = it; lastOvAt = cs; lastOvW = width; lastOvShift = sh }
     }
@@ -106,7 +106,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         }.also { marks = it }
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4); val v = FloatArray(4)
         if (width == 0) return Overlay(emptyList(), FloatArray(0))
-        OrbitCamera.mvp(pose(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
+        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
         fun on(x: Float, y: Float, z: Float): FloatArray? {
             v[0] = x; v[1] = y; v[2] = z; v[3] = 1f; Matrix.multiplyMV(o, 0, mvp, 0, v, 0)
             if (o[3] <= 0f) return null
@@ -135,7 +135,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         }
         if (top[1] < -1e8f || width == 0) return null
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4)
-        OrbitCamera.mvp(pose(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
+        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
         Matrix.multiplyMV(o, 0, mvp, 0, floatArrayOf(top[0], top[1], top[2], 1f), 0)
         if (o[3] <= 0f) return null
         return floatArrayOf((o[0] / o[3] * .5f + .5f) * width, (1 - (o[1] / o[3] * .5f + .5f)) * height)
@@ -168,7 +168,23 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (Looper.myLooper() == Looper.getMainLooper()) { renderer.clamp(); super.requestRender(); if (renderer.cameraMoving()) tick() }
         else { super.requestRender(); if (renderer.cameraMoving()) post { tick() } }
     }
-    private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); awaitDrawn(WAIT_MS); true }
+    private var shownAt = -100L; private var shownNow: LiveRenderer.Shown? = null
+    /**
+     * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, not the camera's.
+     * Once a frame on the UI thread: the camera stepped, this frame's model frame waited for briefly ([WAIT_MS]; a phone
+     * draws it in a few ms), then the last frame handed to the window is taken and kept for the rest of the frame. Where the
+     * model draws slower than the screen (the emulator's software GL), the marks stay on the mountain as it is shown.
+     */
+    private fun shown(): LiveRenderer.Shown {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            val now = AnimationUtils.currentAnimationTimeMillis()
+            if (now - shownAt >= 5 || now < shownAt) { shownAt = now; frameStep(); awaitDrawn(WAIT_MS); shownNow = renderer.shown }
+            shownNow?.let { return it }
+        } else renderer.shown?.let { return it }
+        return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
+    }
+    override fun onFrameSwapped() = renderer.swapped()
+    private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
     override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
 
@@ -687,7 +703,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         wake?.let { it(); return }
         if (onPreTap?.invoke(px, py) == true) return
         val mvp = FloatArray(16); val eye = FloatArray(3); val v = FloatArray(4); val o = FloatArray(4)
-        OrbitCamera.mvp(pose(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
+        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
         // the one tap of both stages (StagePick, the architect's condition 2): screen lines, and a point behind a ridge
         // never chosen (worked out only near the finger: the ridge test is the costly part)
         val r = StagePick.RADIUS_DP * density
@@ -969,9 +985,9 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
             }
         }
     }
-    private fun project(s: OrbitCamera.State, w: FloatArray): FloatArray? {
+    private fun project(s: OrbitCamera.State, w: FloatArray, sh: Float = renderer.shiftPx): FloatArray? {
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4)
-        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
+        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sh, height)
         Matrix.multiplyMV(o, 0, mvp, 0, floatArrayOf(w[0], w[1], w[2], 1f), 0)
         if (o[3] <= 0f) return null
         return floatArrayOf((o[0] / o[3] * .5f + .5f) * width, (1 - (o[1] / o[3] * .5f + .5f)) * height)
@@ -1189,7 +1205,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (!scene.terrain.contains(x, y)) null else screenAt(x, y, up)
 
     private fun screenAt(x: Float, y: Float, up: Float = 0f): FloatArray? =
-        if (width == 0) null else project(pose(), floatArrayOf(x, scene.terrain.elev(x, y) + up, y))
+        if (width == 0) null else shown().let { sw -> project(sw.s, floatArrayOf(x, scene.terrain.elev(x, y) + up, y), sw.shift) }
 
     /**
      * The emulator's touch on the live model (qa.redesign spot:<run>): a place on the screen where [key]'s line is drawn
@@ -1199,7 +1215,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override fun spotOf(key: String): FloatArray? {
         if (width == 0) return null
         val mvp = FloatArray(16); val eye = FloatArray(3); val v = FloatArray(4); val o = FloatArray(4)
-        OrbitCamera.mvp(pose(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
+        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
         fun on(x: Float, y: Float, z: Float): FloatArray? {
             v[0] = x; v[1] = y; v[2] = z; v[3] = 1f; Matrix.multiplyMV(o, 0, mvp, 0, v, 0)
             if (o[3] <= 0f) return null

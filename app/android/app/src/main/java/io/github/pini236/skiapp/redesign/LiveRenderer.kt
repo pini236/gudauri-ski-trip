@@ -634,7 +634,16 @@ class LiveRenderer(
     private fun hex(c: androidx.compose.ui.graphics.Color): FloatArray = floatArrayOf(c.red, c.green, c.blue)
     private fun u(p: Int, n: String) = glGetUniformLocation(p, n)
 
+    /** a frame's pose and raise (L-6, fix 2) */
+    class Shown(val s: OrbitCamera.State, val shift: Float)
+    private var drawing: Shown? = null
+    /** the pose of the last frame handed to the window: the marks over the model are placed with it (LiveView.shown) */
+    @Volatile var shown: Shown? = null
+    /** GL thread, once the frame is handed to the window */
+    fun swapped() { drawing?.let { shown = it } }
+
     override fun onDrawFrame(gl: GL10?) {
+        drawing = null
         val t0 = System.nanoTime()
         val dt = if (lastNs == 0L) 0.016f else ((t0 - lastNs) / 1e9f).coerceIn(0f, 0.1f)
         lastNs = t0
@@ -662,8 +671,9 @@ class LiveRenderer(
         if (fz != null && chosen != null) dim = (fz / 600f).coerceIn(0f, 1f)
         else if (dim != dimTarget) { dim += (dimTarget - dim) * (1f - Math.exp(-9.0 * dt).toFloat()); if (kotlin.math.abs(dim - dimTarget) < .01f) dim = dimTarget else moving = true }
 
-        val s = camera.state()
-        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, D.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, shiftPx, height)
+        val s = camera.state(); val sh = shiftPx
+        drawing = Shown(s, sh)
+        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, D.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, sh, height)
         val night = L.stars >= .25f
 
         glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
