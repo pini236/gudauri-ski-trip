@@ -199,6 +199,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // why the live model is up for a moment ("ride", "kobi"), and a run to pick once it is
     var temp by remember { mutableStateOf<String?>(null) }
     var tempPick by remember { mutableStateOf<String?>(null) }
+    // what the live model is asked once it is in, for a moment the picture cannot show (the shelf's run, a far lift; L-2, L-3)
+    var tempDo by remember { mutableStateOf<((Stage) -> Unit)?>(null) }
     val shows = StageRules.shows(liveChosen, temp != null, canLive)
     val contract by produceState<PeakContract?>(null) { value = withContext(Dispatchers.IO) { runCatching { PeakContract.load(context) }.onFailure { Redesign.fail("peak contract") }.getOrNull() } }
     val picture = remember(data, contract) {
@@ -216,6 +218,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // no live model here and the side's picture has not come: say so (app.kobi_side_wait)
             else if (picture?.faceFor(k) == PictureStage.Face.KOBI) { kobiWait = true; Qa.log("redesign stage kobi wait") }
         }
+        picture?.onNeedLiveDo = { kobi, then ->
+            if (canLive) { tempDo = then; temp = "kobi"; Qa.log("redesign stage temp kobi do") }
+            else if (kobi) { kobiWait = true; Qa.log("redesign stage kobi wait") }
+        }
         picture?.onRotateTry = { if (canLive && !Hints.seen(context, "stage_rotate")) { Hints.done(context, "stage_rotate"); rotateHint = true; Qa.log("redesign stage rotate hint") } }
     }
     // the swap: a snapshot of the leaving stage's last frame over the coming one, 450 ms (at once with reduced motion)
@@ -232,6 +238,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 }
                 view.impl = live
                 tempPick?.let { k -> tempPick = null; live?.pickKey(k) }
+                tempDo?.let { f -> tempDo = null; live?.let(f) }
                 // the picture's last frame stays over the model until the model has drawn (at most 3 s)
                 if (made) { var t = 0; while (live?.drawn == false && t < 3000) { delay(50); t += 50 } }
             } else {
@@ -383,8 +390,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         }
     }
     LaunchedEffect(time) { view.setTime(time) }
-    // a lift's panel open: the lift whole above it (Q03)
-    LaunchedEffect(liftSel) { liftSel?.let { l -> LiveLifts.ends(l, scene.terrain::elev)?.let { view.frameLift(it) } } }
+    // a lift's panel open: the lift chosen on the mountain and whole above it (Q03; L-3, decision 109); leaving (X, the sheet
+    // down, back, a run picked from it) lets it go
+    val liftId = liftSel?.takeIf { liftsOpen }?.let { StageLift.idOf(it) }
+    LaunchedEffect(liftId) { view.chooseLift(liftId); liftId?.let { view.frameLift(it) } }
     fun meetPick(s: io.github.pini236.skiapp.meet.Station, p: io.github.pini236.skiapp.meet.Preset? = null) {
         val (d, t) = LiveMeetRules.default(meetDays, java.time.Instant.ofEpochMilli(System.currentTimeMillis()))
         meet.sid = s.id; meet.preset = p; meet.day = d; meet.time = p?.let { io.github.pini236.skiapp.meet.Meet.parseTime(it.time) } ?: t
@@ -494,7 +503,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     var kobiSide by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { while (true) { val k = view.onKobiSide(); if (k != kobiSide) { kobiSide = k; Qa.log("redesign live kobi sign $k") }; delay(250) } }
     // the Kobi side's moment ends back on the front with nothing chosen (Z05: back to the picture, the same view)
-    LaunchedEffect(temp, kobiSide, chosen) { if (temp == "kobi" && !kobiSide && chosen == null) { delay(400); if (!view.onKobiSide() && view.chosen == null) temp = null } }
+    // (L-2, L-3: not while the shelf or a lift's sheet holds it: their turn to the side has only started; they end it when they close)
+    LaunchedEffect(temp, kobiSide, chosen, shelfOpen, liftSel) {
+        if (temp == "kobi" && !kobiSide && chosen == null && !shelfOpen && liftSel == null) { delay(400); if (!view.onKobiSide() && view.chosen == null) temp = null }
+    }
     LaunchedEffect(data, night) { data?.let { view.setPal(it.pal[if (night) "night" else "day"]) } }
 
     val bg = if (night) Color(0xD70F1828) else Color(0xDBFFFFFF)
@@ -734,6 +746,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 }
             }
         }
+        liftId?.let { LiftStations(view, scene, it, night) }
         if (liftsOpen && liftSel == null && nowTab == NowTab.WEATHER) TempTags(view, io.github.pini236.skiapp.weather.LocalWeather.current, night)
         AnimatedVisibility(liftsOpen, Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically(tween(250)) { it } + fadeIn(tween(150)), exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200))) {

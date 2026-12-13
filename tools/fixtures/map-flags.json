@@ -1,0 +1,1018 @@
+{
+ "schema": 1,
+ "note": "One placement rule for the lift name flag, the run tag and the edge chip (decision 109, architect condition 2), written by tools/maplabels/test.js --write from tools/maplabels/rules.js. Screen px, origin top left. Rule in words: tools/fixtures/README.md, \"Map labels\". Flag: above the anchor (stem 10); below when the pill top would be under topLimit or above leaves the model; never lower than sheetTop - 12 - h; slides keeping 16 from the sides; stem x on the anchor, held inside the pill between h/2 from each end; a station under the sheet anchors to the highest visible line vertex. Chip: when onScreen < 0.2 and the target is outside the free area; top edge at chipTop, bottom 12 over the sheet, sides 16; x and y rounded to 0.1, arrowDeg to 1 (0 right, 90 down).",
+ "tol": 0.1,
+ "flags": [
+  {
+   "name": "normal: above the top station, centred",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 300
+    },
+    "flag": {
+     "x": 120,
+     "y": 258,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 200,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "near the top (pill top 88, within 100): flips below",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 130
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "below",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 130
+    },
+    "flag": {
+     "x": 120,
+     "y": 140,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 200,
+     "y1": 130,
+     "y2": 140
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "pill top exactly 100: stays above",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 142
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 142
+    },
+    "flag": {
+     "x": 120,
+     "y": 100,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 200,
+     "y1": 132,
+     "y2": 142
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "above would leave the model: flips below",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 300
+   },
+   "aboveInModel": false,
+   "expect": {
+    "show": true,
+    "side": "below",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 300
+    },
+    "flag": {
+     "x": 120,
+     "y": 310,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 200,
+     "y1": 300,
+     "y2": 310
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "top station under the sheet: anchors to the highest visible point of the line",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 500
+   },
+   "aboveInModel": true,
+   "line": [
+    [
+     200,
+     500
+    ],
+    [
+     180,
+     420
+    ],
+    [
+     150,
+     330
+    ],
+    [
+     120,
+     250
+    ]
+   ],
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "line",
+    "anchor": {
+     "x": 120,
+     "y": 250
+    },
+    "flag": {
+     "x": 40,
+     "y": 208,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 120,
+     "y1": 240,
+     "y2": 250
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "whole line under the sheet: no flag",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 600
+   },
+   "aboveInModel": true,
+   "line": [
+    [
+     200,
+     600
+    ],
+    [
+     150,
+     480
+    ]
+   ],
+   "expect": {
+    "show": false
+   }
+  },
+  {
+   "name": "near the left side: slides, keeps 16, stem stays over the station",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 40,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 40,
+     "y": 300
+    },
+    "flag": {
+     "x": 16,
+     "y": 258,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 40,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": true,
+    "lifted": false
+   }
+  },
+  {
+   "name": "station closer to the side than the pill radius: stem stops at the pill end",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 20,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 20,
+     "y": 300
+    },
+    "flag": {
+     "x": 16,
+     "y": 258,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 32,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": true,
+    "lifted": false
+   }
+  },
+  {
+   "name": "near the right side: slides, keeps 16",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 350,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 350,
+     "y": 300
+    },
+    "flag": {
+     "x": 214,
+     "y": 258,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 350,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": true,
+    "lifted": false
+   }
+  },
+  {
+   "name": "long English name: the pill grows and stays centred",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 300,
+    "h": 32
+   },
+   "anchor": {
+    "x": 195,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 195,
+     "y": 300
+    },
+    "flag": {
+     "x": 45,
+     "y": 258,
+     "w": 300,
+     "h": 32
+    },
+    "stem": {
+     "x": 195,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "long English name near the left: slides",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 300,
+    "h": 32
+   },
+   "anchor": {
+    "x": 100,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 100,
+     "y": 300
+    },
+    "flag": {
+     "x": 16,
+     "y": 258,
+     "w": 300,
+     "h": 32
+    },
+    "stem": {
+     "x": 100,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": true,
+    "lifted": false
+   }
+  },
+  {
+   "name": "pill wider than the screen less the margins: starts at 16, never cut",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 380,
+    "h": 32
+   },
+   "anchor": {
+    "x": 195,
+    "y": 300
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 195,
+     "y": 300
+    },
+    "flag": {
+     "x": 16,
+     "y": 258,
+     "w": 380,
+     "h": 32
+    },
+    "stem": {
+     "x": 195,
+     "y1": 290,
+     "y2": 300
+    },
+    "slid": true,
+    "lifted": false
+   }
+  },
+  {
+   "name": "below would pass the sheet top minus 12: held at 408, stem hidden",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 420
+   },
+   "aboveInModel": false,
+   "expect": {
+    "show": true,
+    "side": "below",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 420
+    },
+    "flag": {
+     "x": 120,
+     "y": 408,
+     "w": 160,
+     "h": 32
+    },
+    "stem": null,
+    "slid": false,
+    "lifted": true
+   }
+  },
+  {
+   "name": "station just above the sheet, above fits",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 160,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 440
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 440
+    },
+    "flag": {
+     "x": 120,
+     "y": 398,
+     "w": 160,
+     "h": 32
+    },
+    "stem": {
+     "x": 200,
+     "y1": 430,
+     "y2": 440
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "near the top and near the right corner: below and slid",
+   "kind": "lift",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 452,
+   "flag": {
+    "w": 200,
+    "h": 32
+   },
+   "anchor": {
+    "x": 380,
+    "y": 110
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "below",
+    "anchored": "station",
+    "anchor": {
+     "x": 380,
+     "y": 110
+    },
+    "flag": {
+     "x": 174,
+     "y": 120,
+     "w": 200,
+     "h": 32
+    },
+    "stem": {
+     "x": 358,
+     "y1": 110,
+     "y2": 120
+    },
+    "slid": true,
+    "lifted": false
+   }
+  },
+  {
+   "name": "run tag: same rule over the shelf",
+   "kind": "run",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 574,
+   "flag": {
+    "w": 120,
+    "h": 32
+   },
+   "anchor": {
+    "x": 250,
+    "y": 200
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 250,
+     "y": 200
+    },
+    "flag": {
+     "x": 190,
+     "y": 158,
+     "w": 120,
+     "h": 32
+    },
+    "stem": {
+     "x": 250,
+     "y1": 190,
+     "y2": 200
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "run tag: run top just above the shelf",
+   "kind": "run",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 574,
+   "flag": {
+    "w": 120,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 560
+   },
+   "aboveInModel": true,
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "station",
+    "anchor": {
+     "x": 200,
+     "y": 560
+    },
+    "flag": {
+     "x": 140,
+     "y": 518,
+     "w": 120,
+     "h": 32
+    },
+    "stem": {
+     "x": 200,
+     "y1": 550,
+     "y2": 560
+    },
+    "slid": false,
+    "lifted": false
+   }
+  },
+  {
+   "name": "run tag: run top under the shelf, line rises into view",
+   "kind": "run",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "topLimit": 100,
+   "sheetTop": 574,
+   "flag": {
+    "w": 120,
+    "h": 32
+   },
+   "anchor": {
+    "x": 200,
+    "y": 640
+   },
+   "aboveInModel": true,
+   "line": [
+    [
+     200,
+     640
+    ],
+    [
+     230,
+     560
+    ],
+    [
+     260,
+     470
+    ]
+   ],
+   "expect": {
+    "show": true,
+    "side": "above",
+    "anchored": "line",
+    "anchor": {
+     "x": 260,
+     "y": 470
+    },
+    "flag": {
+     "x": 200,
+     "y": 428,
+     "w": 120,
+     "h": 32
+    },
+    "stem": {
+     "x": 260,
+     "y1": 460,
+     "y2": 470
+    },
+    "slid": false,
+    "lifted": false
+   }
+  }
+ ],
+ "chips": [
+  {
+   "name": "run above, 10 percent on screen: chip under the top pill",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.1,
+   "target": {
+    "x": 200,
+    "y": -150
+   },
+   "expect": {
+    "show": true,
+    "edge": "top",
+    "chip": {
+     "x": 125,
+     "y": 108,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": -90,
+    "clamped": false
+   }
+  },
+  {
+   "name": "exactly 20 percent on screen: no chip",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.2,
+   "target": {
+    "x": 200,
+    "y": -150
+   },
+   "expect": {
+    "show": false
+   }
+  },
+  {
+   "name": "19 percent: chip",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.19,
+   "target": {
+    "x": 200,
+    "y": -150
+   },
+   "expect": {
+    "show": true,
+    "edge": "top",
+    "chip": {
+     "x": 125,
+     "y": 108,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": -90,
+    "clamped": false
+   }
+  },
+  {
+   "name": "run below: chip 12 over the shelf",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.05,
+   "target": {
+    "x": 100,
+    "y": 900
+   },
+   "expect": {
+    "show": true,
+    "edge": "bottom",
+    "chip": {
+     "x": 25,
+     "y": 518,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": 90,
+    "clamped": false
+   }
+  },
+  {
+   "name": "run above and far right: clamped 16 from the side",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0,
+   "target": {
+    "x": 380,
+    "y": -50
+   },
+   "expect": {
+    "show": true,
+    "edge": "top",
+    "chip": {
+     "x": 224,
+     "y": 108,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": -66,
+    "clamped": true
+   }
+  },
+  {
+   "name": "run below and far left: clamped 16 from the side",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0,
+   "target": {
+    "x": -300,
+    "y": 1200
+   },
+   "expect": {
+    "show": true,
+    "edge": "bottom",
+    "chip": {
+     "x": 16,
+     "y": 518,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": 121,
+    "clamped": true
+   }
+  },
+  {
+   "name": "run off the left side at mid height",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.1,
+   "target": {
+    "x": -200,
+    "y": 300
+   },
+   "expect": {
+    "show": true,
+    "edge": "left",
+    "chip": {
+     "x": 16,
+     "y": 278,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": 180,
+    "clamped": false
+   }
+  },
+  {
+   "name": "run off the right side near the top: held at 108",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.1,
+   "target": {
+    "x": 600,
+    "y": 120
+   },
+   "expect": {
+    "show": true,
+    "edge": "right",
+    "chip": {
+     "x": 224,
+     "y": 108,
+     "w": 150,
+     "h": 44
+    },
+    "arrowDeg": -2,
+    "clamped": true
+   }
+  },
+  {
+   "name": "little on screen but its middle is in view: no chip",
+   "screen": {
+    "w": 390,
+    "h": 844
+   },
+   "chipTop": 108,
+   "sheetTop": 574,
+   "chip": {
+    "w": 150,
+    "h": 44
+   },
+   "onScreen": 0.05,
+   "target": {
+    "x": 200,
+    "y": 300
+   },
+   "expect": {
+    "show": false
+   }
+  }
+ ]
+}

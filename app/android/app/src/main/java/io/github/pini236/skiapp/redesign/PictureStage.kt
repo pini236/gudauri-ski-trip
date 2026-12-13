@@ -136,6 +136,9 @@ internal class PictureStage(private val context: Context, private val scene: Map
     private var lensLines by mutableStateOf<Map<String, LensStroke>?>(null)
     private var lensSeq = 0
 
+    // ---- the chosen lift (L-3): its index in the data's lifts, -1 none
+    private var liftOn by mutableStateOf(-1)
+
     // ---- the chosen run
     private var chosen by mutableStateOf<String?>(null)
     private var chosenAt = 0L
@@ -146,6 +149,11 @@ internal class PictureStage(private val context: Context, private val scene: Map
 
     /** a run that this picture cannot show well (the Kobi side, or no marking in the designer's layer): the live model takes it */
     var onNeedLive: ((String) -> Unit)? = null
+    /**
+     * Something other than a pick this picture cannot show (the shelf's run, a lift beyond the ridge): the live model takes
+     * the screen and is asked [then] once it is in (inside the move, condition 1); [kobi] when it is the Kobi side's.
+     */
+    var onNeedLiveDo: ((kobi: Boolean, then: (Stage) -> Unit) -> Unit)? = null
     /** a two-finger turn tried on the picture (Z03's hint) */
     var onRotateTry: (() -> Unit)? = null
 
@@ -289,6 +297,46 @@ internal class PictureStage(private val context: Context, private val scene: Map
         choose(key); onChoose?.invoke(key); frameKey(key, LiveLimits.CHOSEN_FREE, "redesign picture framed $key")
     }
 
+    override fun chooseLift(id: String?) { liftOn = StageLift.index(scene.runs.lifts, id); tick++ }
+
+    /** the lift [i]'s cable, projected on the face [cv]: picture points (x, y) and whether each is seen there */
+    private fun liftLine(cv: PeakContract.View, i: Int): PicLine? {
+        val l = scene.liftLines.getOrNull(i) ?: return null
+        val n = l.size / 3; if (n < 2) return null
+        val xy = FloatArray(n * 2); val ok = BooleanArray(n)
+        for (j in 0 until n) { val q = cv.project(l[j * 3].toDouble(), l[j * 3 + 2].toDouble(), l[j * 3 + 1].toDouble()); xy[j * 2] = q.x; xy[j * 2 + 1] = q.y; ok[j] = cv.visible(q) }
+        return PicLine("", xy, ok)
+    }
+    private fun seenShare(p: PicLine?): Float = p?.seen?.let { s -> if (s.isEmpty()) 0f else s.count { it }.toFloat() / s.size } ?: 0f
+
+    /** the face that shows more of the lift [i] (the front without a Kobi view, or on a tie) */
+    private fun liftFace(i: Int): Face =
+        if (kobiC == null) Face.FRONT else if (StageLift.kobiFace(seenShare(liftLine(kobiC, i)), seenShare(liftLine(front, i)))) Face.KOBI else Face.FRONT
+
+    /** whether this stage cannot show the lift [i]: its face's pictures or layer are not here, or that face shows less than half of it */
+    private fun liftNeedsLive(i: Int): Boolean {
+        val f = liftFace(i)
+        if (f == Face.KOBI && (!kobiReady || kobiSet?.usable() != true)) return true
+        return seenShare(liftLine(viewOf(f), i)) < .5f
+    }
+
+    override fun frameLift(id: String, free: Float) {
+        val i = StageLift.index(scene.runs.lifts, id); if (i < 0) return
+        val f = liftFace(i)
+        fun here() {
+            val p = liftLine(v, i) ?: return
+            var x0 = Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+            for (j in 0 until p.xy.size / 2) if (p.seen[j]) { x0 = min(x0, p.xy[j * 2]); x1 = max(x1, p.xy[j * 2]); y0 = min(y0, p.xy[j * 2 + 1]); y1 = max(y1, p.xy[j * 2 + 1]) }
+            frameBox(x0, y0, x1, y1, guard, free, 0f, "redesign picture lift framed $id")
+        }
+        val live = { Qa.log("redesign picture lift live $id"); onNeedLiveDo?.invoke(f == Face.KOBI) { it.frameLift(id, free) }; Unit }
+        when (StageLift.go(liftNeedsLive(i), f == side)) {
+            StageLift.Go.LIVE -> live()
+            StageLift.Go.TURN -> turn(f, null, after = { here() }, live = live)
+            StageLift.Go.FRAME -> here()
+        }
+    }
+
     override fun moment(key: String, ms: Float) {
         choose(key); frozen = ms; onChoose?.invoke(key)
         screenTop(key)?.let { onMoment?.invoke(it[0], it[1], ms) }
@@ -348,14 +396,20 @@ internal class PictureStage(private val context: Context, private val scene: Map
     /** from the Kobi side: the turn back to the front; on the front: the opening view */
     override fun backToFront() { if (side == Face.KOBI) turn(Face.FRONT, null) else home() }
     override fun frameRunAbove(key: String, free: Float?) = frameKey(key, free ?: LiveLimits.CHOSEN_FREE, "redesign picture framed above $key")
-    override fun frameLift(ends: FloatArray, free: Float, log: String) {
-        val a = v.project(ends[0].toDouble(), ends[1].toDouble(), scene.terrain.elev(ends[0], ends[1]).toDouble())
-        val b = v.project(ends[2].toDouble(), ends[3].toDouble(), scene.terrain.elev(ends[2], ends[3]).toDouble())
-        frameBox(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y), guard, free, 0f, log)
-    }
+    /**
+     * The shelf's settle (L-2, round 2): the run lit by the shelf's focus and framed here; a run of the other face turns
+     * to it first (the approved slide), and one this picture cannot show goes to the live model inside the move (the
+     * path of [pickKeyNow], without choosing it).
+     */
     override fun showRun(key: String, top: Float, bottom: Float, shift: Float) {
-        if (needsLive(key) || faceFor(key) != side) return
-        keysBox(setOf(key))?.let { b -> frameBox(b[0], b[1], b[2], b[3], top, bottom, shift, "redesign shelf framed $key") }
+        val here = { keysBox(setOf(key))?.let { b -> frameBox(b[0], b[1], b[2], b[3], top, bottom, shift, "redesign shelf framed $key") }; Unit }
+        val live = { Qa.log("redesign shelf live $key"); onNeedLiveDo?.invoke(faceFor(key) == Face.KOBI) { it.showRun(key, top, bottom, shift) }; Unit }
+        val f = faceFor(key)
+        when (StageLift.go(needsLive(key), f == side)) {
+            StageLift.Go.LIVE -> live()
+            StageLift.Go.TURN -> { Qa.log("redesign shelf side ${f.name.lowercase()} $key"); turn(f, null, after = here, live = live) }
+            StageLift.Go.FRAME -> here()
+        }
     }
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) {
         keysBox(keys)?.let { b -> frameBox(b[0], b[1], b[2], b[3], top, bottom, shift, log) }
@@ -524,13 +578,13 @@ internal class PictureStage(private val context: Context, private val scene: Map
     private var slideDir = -1f
 
     /** turns to [to] and then chooses [then]; if the picture of that face is not here the run goes to the live model for a moment */
-    private fun turn(to: Face, then: String?) {
-        if (to == side) { if (then != null) { choose(then); onChoose?.invoke(then) }; return }
+    private fun turn(to: Face, then: String?, after: (() -> Unit)? = null, live: (() -> Unit)? = null) {
+        if (to == side) { if (then != null) { choose(then); onChoose?.invoke(then) }; after?.invoke(); return }
         if (out != null) return
         val want = PeakLight.pick(d.lights, epoch, DayNight.Mode.AUTO)
         val key = keyFor(to, want.name)
         KobiDiag.noteIf(to == Face.KOBI, "kobi turn want=${want.name} key=$key have=${kobiSet?.have()}")
-        if (key == null) { if (then != null) onNeedLive?.invoke(then); return }
+        if (key == null) { if (then != null) onNeedLive?.invoke(then) else live?.invoke(); return }
         // the run that was chosen and does not belong to the face we go to is let go (its sheet closes), unless it is the one asked for
         val was = chosen
         if (was != null && was != then && faceFor(was) != to) { choose(null); onChoose?.invoke(null) }
@@ -543,15 +597,16 @@ internal class PictureStage(private val context: Context, private val scene: Map
             then?.let { choose(it); onChoose?.invoke(it) }
         }
         if (sc == null) { // not on the screen: the next Draw loads the picture of this face
-            side = to; z = 1f; cx = hero.w / 2; cy = hero.h / 2; then?.let { choose(it); onChoose?.invoke(it) }; return
+            side = to; z = 1f; cx = hero.w / 2; cy = hero.h / 2; then?.let { choose(it); onChoose?.invoke(it) }; after?.invoke(); return
         }
         sc.launch {
             if (images[key] == null) withContext(Dispatchers.IO) { decodeKey(key) }?.let { images[key] = it }
-            if (images[key] == null) { if (then != null) onNeedLive?.invoke(then); return@launch }
+            if (images[key] == null) { if (then != null) onNeedLive?.invoke(then) else live?.invoke(); return@launch }
             slide.snapTo(0f); arrive(); tick++
             slide.animateTo(1f, tween(if (reduced) 1 else 450, easing = FastOutSlowInEasing)) { tick++ }
             out = null; images.keys.retainAll(setOf(key)); tick++
             Qa.log("redesign picture turned ${to.name.lowercase()}")
+            after?.invoke()
         }
     }
 
@@ -649,6 +704,24 @@ internal class PictureStage(private val context: Context, private val scene: Map
         paintFace(side, curKey, prevKey, prev, fade.value, c0, pl, 1f, 0f, dm, chosen, z, measurer, unitM, nf)
         lensLines?.let { drawLens(it, pl) }
         focusOn?.let { f -> drawFocus(f, pl, (if (prev != null && fade.value < .5f) prev else c0)?.night == true) }
+        if (liftOn >= 0 && chosen == null) drawLift(liftOn, pl, (if (prev != null && fade.value < .5f) prev else c0)?.night == true)
+    }
+
+    /** the chosen lift (L-3) in the chosen-run look of the handoff's section 1: halo, casing, ink line, over the seen part of its cable */
+    private fun DrawScope.drawLift(i: Int, pl: Place, dark: Boolean) {
+        val p = liftLine(v, i) ?: return
+        val ink = Color(if (dark) StageLift.INK_NIGHT else StageLift.INK_DAY)
+        val cs = Color(if (dark) StageLift.CASE_NIGHT else StageLift.CASE_DAY)
+        val ac = Color(if (dark) StageLift.ACCENT_NIGHT else StageLift.ACCENT_DAY)
+        for (pass in 0..2) for (j in 0 until p.xy.size / 2 - 1) {
+            if (!p.seen[j] || !p.seen[j + 1]) continue
+            val a = pl.on(Offset(p.xy[j * 2], p.xy[j * 2 + 1])); val b = pl.on(Offset(p.xy[j * 2 + 2], p.xy[j * 2 + 3]))
+            when (pass) {
+                0 -> drawLine(ac, a, b, StageLift.HALO_DP * density, StrokeCap.Round, alpha = StageLift.HALO_A)
+                1 -> drawLine(cs, a, b, StageLift.CASE_DP * density, StrokeCap.Round)
+                else -> drawLine(ink, a, b, StageLift.LINE_DP * density, StrokeCap.Round)
+            }
+        }
     }
 
     /** one face: its picture (fading from [pk] while the light changes), its layer; [a] the whole face's opacity, [dx] its shift */
@@ -667,7 +740,8 @@ internal class PictureStage(private val context: Context, private val scene: Map
         // the designer's layer: with a run chosen, its moment (PeakScreen's); with a lens or the shelf's focus, the
         // runs as ghosts (their moment long past: no shade over the mountain) and the lit ones on top
         val ms = if (ch != null) chosenMs() else 2600f
-        layer(d, hv, pl, quietA * a, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom)
+        val lq = if (liftOn >= 0 && ch == null) StageLift.QUIET else 1f
+        layer(d, hv, pl, quietA * a * lq, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom)
     }
 
     private var kobiDrawAt = 0L
