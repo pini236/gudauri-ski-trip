@@ -405,6 +405,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Both round 2 designs merged to `main` (D1 new this season, `882dfd3f`; D2 useful places and live cameras, `2856fed2`; design only, canvas pages `new` and `svc`); a page for Pini with both is https://claude.ai/artifact/XZiAedtXbAVcqJMJvAJxHr.**
+  Waits for Pini (rule 7). D1 stopped at its token line: a fresh Fable session places the researcher's approximate routes (`claude/new-runs-approx`) into `wn2_boards.py` (Kobi 2, New Goodaura 3, the T-bars and the carpet still have no line); builders stay on hold.
 - 13.12.2026: **Pini approved approximate routes for all new runs and lifts, drawn by understanding MTA's map pictures (decision 110, a narrow exception to accuracy rules 1 and 2: own look, never traced, MTA images never stored, rule 4 still checked).**
   An Opus researcher computes the routes (`claude/new-runs-approx`); the two Fable designers (D1, D2) were told. Nothing is built or deployed.
 - 13.12.2026: **"New this season" round 2 on the canvas (page `new`, `WN00` to `WN17`, round 1 replaced), built only from the real app kit: the mark is a flag planted on the mountain, the tour is the run shelf (6 announced items), night skiing and snowmaking are shelf lenses, new runs are full run cards with an approximate route (beads) and a "profile at the opening" state.**
