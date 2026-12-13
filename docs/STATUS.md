@@ -385,6 +385,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **A1 (Android, `58ac5fb8`) and I1 (iPhone, `84b1bc27`) merged to `main`: `Stage.chooseLift`, `Stage.frameLift(id)` and `showRun` that lights and frames anywhere (Kobi side or hand-over to live inside the move) on both platforms; the iPhone `frameLift` is no longer empty. `android` and `iOS` green on the code commits, unit tests pass, not on a phone or a device, swap memory not measured.**
+  Next: A2/I2 (name flag, edge chip, compass label, a11y announcement) and A3/I3 (food map) wait for Pini's go on models; a full `ios.yml shots=all` is needed before any TestFlight.
 - 13.12.2026: **I1 done on `claude/launch-i1-stage-ios` (not merged, not on a device): iPhone `chooseLift(id)`, `frameLift(id:free:)` (live was empty) and `showRun` lighting and framing anywhere, the picture handing Kobi-side runs and far lifts to the live model; lift sheet and shelf call them.**
   `iOS` run 49122069890 green; old `frameLift(ends:)` removed; flag, edge chip and screen-reader line are I2.
 - 13.12.2026: **S0 merged to `main` `56a87b8c` (fast-forward; `android`, `iOS`, `tests` green on the branch; 124 local checks pass): shared fixtures `map-flags.json` and `food-clusters.json` with the reference rules in `tools/maplabels/`, four strings (ru and ka await the content check).**
