@@ -1,0 +1,77 @@
+package io.github.pini236.skiapp.services
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class ServicesTest {
+    private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
+    private val s = Services.parse(File(dir, "services.json").readText())!!
+
+    @Test fun readsTheSiteFile() {
+        assertTrue(s.items.size >= 50)
+        assertEquals(listOf("soliko", "goodaura", "vitamin", "kudebi"), s.cams.map { it.id })
+        assertTrue(s.cams.all { it.lift != null || it.place != null })
+        assertTrue(s.attribution.contains("OpenStreetMap"))
+        assertTrue(s.items.any { it.help })
+    }
+
+    @Test fun higherSchemaOrBrokenIsNotUsed() {
+        assertNull(Services.parse("""{"schema":2,"items":[]}"""))
+        assertNull(Services.parse("{"))
+        assertNull(Services.parse(null))
+    }
+
+    @Test fun unknownKindIsLeftOut() {
+        val p = Services.parse("""{"schema":1,"items":[{"id":"a","kind":"wc","ll":[42.47,44.49]},{"id":"b","kind":"spa","ll":[42.47,44.49]}]}""")!!
+        assertEquals(listOf("a"), p.items.map { it.id })
+        assertNull(p.items[0].name)
+        assertTrue(p.cams.isEmpty())
+    }
+
+    @Test fun chipsAndCounts() {
+        val chips = UsefulRules.chips(s.items)
+        assertEquals(UsefulChip.ALL, chips[0]); assertEquals(UsefulChip.HELP, chips[1])
+        assertEquals(s.items.size, UsefulRules.count(s.items, UsefulChip.ALL))
+        assertEquals(s.items.count { it.kind == "parking" || it.kind == "fuel" }, UsefulRules.count(s.items, UsefulChip.PARKING))
+        assertTrue(UsefulChip.HELP.has("pharmacy") && UsefulChip.HELP.has("police") && UsefulChip.HELP.has("rescue"))
+        assertFalse(UsefulChip.HELP.has("wc"))
+    }
+
+    @Test fun listByDistanceAndWithout() {
+        val me = s.items.first { it.kind == "wc" }
+        val l = UsefulRules.list(s.items, UsefulChip.WC, me.x, me.y)
+        assertEquals(me.id, l[0].id)
+        for (i in 1 until l.size) assertTrue(UsefulRules.dist(l[i - 1], me.x, me.y) <= UsefulRules.dist(l[i], me.x, me.y))
+        val all = UsefulRules.list(s.items, UsefulChip.ALL, null, null)
+        assertTrue(all.first().help)
+        assertEquals(me.id, UsefulRules.nearest(s.items, "wc", me.x, me.y)?.id)
+    }
+
+    @Test fun anotherOfTheKind() {
+        val a = s.items.first { it.kind == "atm" }
+        val b = UsefulRules.another(s.items, a)
+        if (b != null) { assertEquals("atm", b.kind); assertTrue(b.id != a.id) }
+        val one = s.items.filter { it.kind == "police" }
+        if (one.size == 1) assertNull(UsefulRules.another(s.items, one[0]))
+    }
+
+    @Test fun distanceText() {
+        assertEquals("350" to false, UsefulRules.distText(347f))
+        assertEquals("10" to false, UsefulRules.distText(6f))
+        assertEquals("1.0" to true, UsefulRules.distText(996f))
+        assertEquals("2.3" to true, UsefulRules.distText(2340f))
+    }
+
+    @Test fun hoursAndCams() {
+        assertTrue(UsefulRules.alwaysOpen("24/7")); assertFalse(UsefulRules.alwaysOpen("Mo-Fr 09:00-18:00")); assertFalse(UsefulRules.alwaysOpen(null))
+        assertEquals(0, UsefulRules.camsLive(CamsState.NoReading))
+        assertEquals(0, UsefulRules.camsLive(CamsState.NoneLive))
+        assertEquals(2, UsefulRules.camsLive(CamsState.SomeLive(setOf("soliko", "kudebi"))))
+        assertNotNull(s.cams.firstOrNull { it.id == "vitamin" }?.place)
+    }
+}

@@ -127,6 +127,12 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     var foodOpen by remember { mutableStateOf(false) }
     var foodFromMenu by remember { mutableStateOf(false) }
     var foodFocus by remember { mutableStateOf<String?>(null) } // a pin the food screen opens on ("tickets"), from the ski pass
+    // useful places (1) and the cameras mode (2) ride the food screen's state (canvas page svc): one gate for the mountain's chrome
+    var svcMode by remember { mutableStateOf(0) }
+    val svcData = io.github.pini236.skiapp.services.LocalServices.current
+    var usefulStart by remember { mutableStateOf<Pair<io.github.pini236.skiapp.services.UsefulChip, String?>>(io.github.pini236.skiapp.services.UsefulChip.ALL to null) }
+    // the cameras' state: no server reading exists, so always NoReading; QA alone shows the other two boards
+    var camsState by remember { mutableStateOf<io.github.pini236.skiapp.services.CamsState>(io.github.pini236.skiapp.services.CamsState.NoReading) }
     var lens by remember { mutableStateOf<LensKind?>(null) }
     // part 2 (Q01 to Q03): the lifts' sheet, and one lift in it
     var liftsOpen by remember { mutableStateOf(false) }
@@ -350,6 +356,24 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "village" -> { chosen = null; view.choose(null); villageOpen = true }
             c == "food" -> { chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; foodOpen = true; Qa.log("redesign food open") }
             c == "food:off" -> foodOpen = false
+            // useful places and the cameras (qa/run.sh): "useful[:chip|:card]", "cams[:none|:some]"
+            c == "useful" || c.startsWith("useful:") -> {
+                val a = c.removePrefix("useful").removePrefix(":")
+                val svc = svcData
+                usefulStart = when {
+                    a == "card" -> io.github.pini236.skiapp.services.UsefulChip.WC to svc?.items?.firstOrNull { it.kind == "wc" && it.lift != null }?.id
+                    else -> (io.github.pini236.skiapp.services.UsefulChip.values().firstOrNull { it.key == a } ?: io.github.pini236.skiapp.services.UsefulChip.ALL) to null
+                }
+                chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 1; foodOpen = true
+            }
+            c == "cams" || c.startsWith("cams:") -> {
+                camsState = when (c) {
+                    "cams:none" -> io.github.pini236.skiapp.services.CamsState.NoneLive
+                    "cams:some" -> io.github.pini236.skiapp.services.CamsState.SomeLive(setOf("goodaura", "vitamin"))
+                    else -> io.github.pini236.skiapp.services.CamsState.NoReading
+                }
+                chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 2; foodOpen = true
+            }
             c == "village:off" -> { view.fromVillage(); villageOpen = false; menuOpen = false }
             c.startsWith("lens:") -> LensKind.of(c.removePrefix("lens:"))?.let { lens = it }
             c.startsWith("station:") -> plan?.stations?.firstOrNull { s -> c.removePrefix("station:") in s.topOf }?.let { s -> chosen = null; view.choose(null); fromSt = s; Qa.log("redesign station ${s.id}") }
@@ -631,6 +655,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // "me" at the pill's end (section 1): the account, the settings, the language and about
             if (pp != null) MeButton(meNow, night) { haptics.tick(.3f); liftsOpen = false; liftSel = null; people.go(PLayer.Me) }
             }
+            // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
+            if (io.github.pini236.skiapp.services.LocalServices.current?.cams?.isNotEmpty() == true) CamsChip(false, camsState, pillK) {
+                haptics.tick(.3f); chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 2; foodOpen = true; Qa.log("redesign cams chip")
+            }
             // the live model's Kobi side is told by the compass with its label now (round 2, L-2), as the picture's
             AnimatedVisibility(false && kobiSide && riding == null && shows == StageRules.Shows.LIVE, enter = fadeIn(), exit = fadeOut()) {
                 val aria = stringResource(R.string.poc_peak_front_aria)
@@ -911,6 +939,12 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             val food = remember(places, scene) { foodItems(places, scene, null)?.size ?: 0 }
             val (lp, _) = LiftsPillText(status, inSeason)
             val boardG = LiveLifts.board(scene.runs).firstOrNull { it.name == "Goodaura" }
+            // the useful places tile's line: the nearest toilets from me, or what the screen has
+            val svcMenu = io.github.pini236.skiapp.services.LocalServices.current
+            val wFix = (where.where.state as? io.github.pini236.skiapp.map.WhereAmI.State.Fixed)?.takeIf { !where.away(it) }
+            val nearWc = if (svcMenu != null && wFix != null) io.github.pini236.skiapp.services.UsefulRules.nearest(svcMenu.items, "wc", wFix.x, wFix.y) else null
+            val usefulLine = if (nearWc != null && wFix != null) stringResource(R.string.app_menu_useful_near, stringResource(R.string.places_kind_wc), distString(kotlin.math.hypot(nearWc.x - wFix.x, nearWc.y - wFix.y)))
+                else stringResource(R.string.app_menu_useful_none)
             MenuSheet(scene, around, night, haptics, lp, status, Online.pillOffline(qaNet ?: online, status?.fresh == true, inSeason), meetNow0, food,
                 MenuActions(
                     onTrip = { menuOpen = false; tripEdit = null; tripOpen = true },
@@ -928,6 +962,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     onSettings = if (pp != null) ({ menuOpen = false; people.go(PLayer.Settings) }) else null,
                     onLanguage = if (pp != null) ({ menuOpen = false; people.go(PLayer.Language) }) else null,
                     onMeet = if (pp != null && plan != null) ({ menuOpen = false; meetOpen(true); meet.sid = null; meet.preset = null; Qa.log("redesign meet from menu") }) else null,
+                    onUseful = svcMenu?.let { { menuOpen = false; foodFromMenu = true; foodFocus = null; usefulStart = io.github.pini236.skiapp.services.UsefulChip.ALL to null; svcMode = 1; foodOpen = true } },
+                    usefulLine = usefulLine,
+                    onCams = svcMenu?.cams?.takeIf { it.isNotEmpty() }?.let { { menuOpen = false; foodFromMenu = true; foodFocus = null; svcMode = 2; foodOpen = true } },
+                    camsLine = svcMenu?.let { stringResource(R.string.app_menu_cams_sub, it.cams.size.toString()) },
                 ), onClose = { menuOpen = false; Qa.log("redesign menu closed") })
         }
         // K17: the village over the mountain, until "back to the mountain"
@@ -968,7 +1006,20 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             view.framePoints(r.points, r.top, r.bottom, r.floor); foodFrame = null
         }
         LaunchedEffect(foodOpen) { if (!foodOpen) { foodFrame = null; if (temp == "food") temp = null } }
-        if (foodOpen) FoodScreen(scene, data, mode, time, night, haptics, focus = foodFocus,
+        LaunchedEffect(foodOpen) { if (!foodOpen) svcMode = 0 }
+        // useful places and the cameras mode (canvas page svc): the food screen's camera and live-model plumbing
+        val svcToScreen: (Float, Float) -> Offset? = { x, y -> view.toScreen(x, y, 4f)?.let { Offset(it[0], it[1]) } }
+        val svcFrame: (FloatArray, Float, Float, Float) -> Unit = { p, t, b, f ->
+            if (!canLive) view.framePoints(p, t, b, f)
+            else if (shows == StageRules.Shows.LIVE && view.impl is LiveView && view.framePoints(p, t, b, f)) foodFrame = null
+            else { foodFrame = FoodFrameReq(p, t, b, f); temp = "food" }
+        }
+        val svcLive: (Boolean) -> Unit = { on -> if (on) { if (canLive) temp = "food" } else if (temp == "food") temp = null }
+        val svcBack = { foodOpen = false; if (foodFromMenu) menuOpen = true; Qa.log("redesign ${if (svcMode == 2) "cams" else "useful"} closed") }
+        if (foodOpen && svcMode == 1) UsefulScreen(night, haptics, svcToScreen, svcFrame, svcLive, canLive, where, { haptics.tick(.3f); locate() },
+            { view.northDeg() }, { haptics.tick(.3f); view.home() }, usefulStart.first, usefulStart.second, svcBack)
+        else if (foodOpen && svcMode == 2) CamsScreen(scene, data, night, haptics, camsState, svcToScreen, svcFrame, svcLive, canLive, null, svcBack)
+        else if (foodOpen) FoodScreen(scene, data, mode, time, night, haptics, focus = foodFocus,
             toScreen = { x, y -> view.toScreen(x, y, 4f)?.let { Offset(it[0], it[1]) } },
             frame = { p, t, b, f ->
                 if (!canLive) view.framePoints(p, t, b, f)
