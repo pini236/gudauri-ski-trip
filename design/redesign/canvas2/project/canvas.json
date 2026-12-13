@@ -7,12 +7,16 @@
  "title": "Gudi: עיצוב, מהאייפון והלאה",
  "launch": {
   "view": "canvas",
-  "page": "ixfb"
+  "page": "sel"
  },
  "pages": [
   {
    "id": "ixfb",
    "name": "אייפון: גיליון לפני העונה (3.12)"
+  },
+  {
+   "id": "sel",
+   "name": "בחירה על ההר ומפת אוכל אחת (13.12)"
   }
  ],
  "boards": {
@@ -55,6 +59,118 @@
    "h": 852,
    "title": "גיליון לפני העונה · בלי טיול (IX4)",
    "page": "ixfb"
+  },
+  "SF00.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1500,
+   "h": 1180,
+   "title": "סיכום, המלצות ושאלות (SF00)",
+   "page": "sel"
+  },
+  "SF1.dc.html": {
+   "x": 0,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "רכבל נבחר · היום (SF1)",
+   "page": "sel"
+  },
+  "SF2.dc.html": {
+   "x": 470,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "רכבל נבחר · ההצעה, ביום (SF2)",
+   "page": "sel"
+  },
+  "SF3.dc.html": {
+   "x": 940,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "רכבל רחוק · בלילה (SF3)",
+   "page": "sel"
+  },
+  "SF4.dc.html": {
+   "x": 1410,
+   "y": 1600,
+   "w": 390,
+   "h": 844,
+   "title": "Selected lift · English (SF4)",
+   "page": "sel"
+  },
+  "SF5.dc.html": {
+   "x": 0,
+   "y": 2790,
+   "w": 390,
+   "h": 844,
+   "title": "המדף · היום (SF5)",
+   "page": "sel"
+  },
+  "SF6.dc.html": {
+   "x": 470,
+   "y": 2790,
+   "w": 390,
+   "h": 844,
+   "title": "המדף · ההצעה (SF6)",
+   "page": "sel"
+  },
+  "SF7.dc.html": {
+   "x": 940,
+   "y": 2790,
+   "w": 390,
+   "h": 844,
+   "title": "גרירה ביד · תג בקצה (SF7)",
+   "page": "sel"
+  },
+  "SF8.dc.html": {
+   "x": 1410,
+   "y": 2790,
+   "w": 390,
+   "h": 844,
+   "title": "גרירה בין כרטיסים · בלילה (SF8)",
+   "page": "sel"
+  },
+  "SF9.dc.html": {
+   "x": 0,
+   "y": 3980,
+   "w": 390,
+   "h": 844,
+   "title": "אוכל בכפר · היום (SF9)",
+   "page": "sel"
+  },
+  "SF10.dc.html": {
+   "x": 470,
+   "y": 3980,
+   "w": 390,
+   "h": 844,
+   "title": "מפה אחת · הכל (SF10)",
+   "page": "sel"
+  },
+  "SF11.dc.html": {
+   "x": 940,
+   "y": 3980,
+   "w": 390,
+   "h": 844,
+   "title": "מפה אחת · בכפר (SF11)",
+   "page": "sel"
+  },
+  "SF12.dc.html": {
+   "x": 1410,
+   "y": 3980,
+   "w": 390,
+   "h": 844,
+   "title": "מקום נבחר · בלילה (SF12)",
+   "page": "sel"
+  },
+  "SF13.dc.html": {
+   "x": 1880,
+   "y": 3980,
+   "w": 390,
+   "h": 844,
+   "title": "One food map · English (SF13)",
+   "page": "sel"
   }
  },
  "order": [
@@ -62,8 +178,47 @@
   "IX1.dc.html",
   "IX2.dc.html",
   "IX3.dc.html",
-  "IX4.dc.html"
+  "IX4.dc.html",
+  "SF00.dc.html",
+  "SF1.dc.html",
+  "SF2.dc.html",
+  "SF3.dc.html",
+  "SF4.dc.html",
+  "SF5.dc.html",
+  "SF6.dc.html",
+  "SF7.dc.html",
+  "SF8.dc.html",
+  "SF9.dc.html",
+  "SF10.dc.html",
+  "SF11.dc.html",
+  "SF12.dc.html",
+  "SF13.dc.html"
  ],
- "notes": {},
+ "notes": {
+  "sel_t1": {
+   "x": 0,
+   "y": 1360,
+   "text": "1 · רכבל שנבחר (L-3)",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "sel"
+  },
+  "sel_t2": {
+   "x": 0,
+   "y": 2550,
+   "text": "2 · המדף עוקב אחרי הכרטיס (L-2)",
+   "kind": "title1",
+   "maxW": 1800,
+   "page": "sel"
+  },
+  "sel_t3": {
+   "x": 0,
+   "y": 3740,
+   "text": "3 · מפת אוכל אחת (L-1)",
+   "kind": "title1",
+   "maxW": 2270,
+   "page": "sel"
+  }
+ },
  "designSystems": []
 }
