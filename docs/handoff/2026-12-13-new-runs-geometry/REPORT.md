@@ -52,6 +52,7 @@ Sentinel-2 L2A (open licence, Copernicus) via Earth Search STAC and the `sentine
 - **Kobi corridor:** August pair: only blobs of 40 to 110 m (rock and scree); no line. October 2026: snow.
 - **New Goodaura, Snow Park, T-bars, carpet:** no line in the change mask; a T-bar or carpet is under one pixel wide and would not show anyway.
 - The September and October pairs are dominated by autumn browning and early snow (changes over hundreds of thousands of m²); not usable as a mask.
+- **Snow scene 2026-12-09** (cloud 4.4 %, snow 76 %, bands red, green, blue at 10 m, high-value stretch): Tatra corridor shows only terrain shading and the old tracks as faint dark lines; no groomed corridor stands out. Kobi side: one bright line, which lies on our existing `Kobi` piste under the gondola; no second or third line. Nothing to trace.
 - Why nothing shows (inference): a blue run on grass is mostly shaped along existing tracks and needs little cut; at 10 m a 30 m strip that was already bare looks the same as before.
 
 ### 6. MTA data downloads
