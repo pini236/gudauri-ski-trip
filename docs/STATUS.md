@@ -393,6 +393,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini asked to open the MTA map and find everything new this year; I opened it in a browser (the map filters by name) and compared MTA's live inventory with our data: four trails we lack (Tatra 3, Kobi 2, Kobi 3, New Goodaura 3), colours all equal, night lighting on New Goodaura 3 and Pirveli, snowmaking on seven trails, Khada gone, four drag lifts and four carpets against our one and two. Tatra 3 is the middle of the three Tatra lines, sharing its start and end with Tatra 1 and 2.**
+  Summary file `docs/handoff/2026-12-13-gudauri-updates-research/WHATS-NEW-ON-THE-MAP.md`; no line copied or stored, no data changed.
 - 13.12.2026: **Pini sent a second MTA map export (filtered, 41 objects: blue trails, snowmaking, one night corridor on the New Goodaura side); it confirms Tatra 3, Kobi 2, Kobi 3 and New Goodaura 3 as 2026/27 MTA objects but has no run names on the picture and no geometry, so nothing can be traced (rule 2). Noted in the addendum; the file is not in the repo.**
   Asked Pini to export once with only Tatra 3 and once with only Kobi 3 selected, to read each start and end.
 - 13.12.2026: **Pini sent an MTA map export (PDF, generated 13.12 23:46): the list of 111 map objects holds Tatra 3, Kobi 2, Kobi 3 and New Goodaura 3 as trails, no Khada lift, all Closed; the picture has no run names and no vector lines, so it gives no geometry (rule 2). Noted in the addendum; the file is not in the repo.**
