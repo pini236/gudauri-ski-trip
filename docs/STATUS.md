@@ -399,6 +399,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Useful places design merged to `main` (`5a878d17`, design only); Pini asked that the live cameras get a prominent place seen without searching, so the designer was asked for two or three bolder options (own menu tile, row at the top of the weather tab, a new-this-season item); a page for Pini with both designs is at https://claude.ai/artifact/XZiAedtXbAVcqJMJvAJxHr.**
+  Monday 3434310664. Waits for Pini on both pages (`new`, `svc`); builders stay on hold.
 - 13.12.2026: **Useful places design done (Opus), canvas page `svc` boards `SC00` to `SC9`, handoff `design/handoff/2026-12-13-services-layer/README.md`; waits for Pini, no code: a wide menu tile `מקומות שימושיים` opens the food map pattern with kind chips, a red help chip with a 112 dial row, the mountain clean at rest, one live cameras row linking to MTA.**
   Positions from OSM only (73 after merging, 13.12); three questions on `SC00`; data proposal `services.json` and a grouping fixture for the architect.
 - 13.12.2026: **Pini: services, ATMs and the like must be on the map in a dedicated place that does not clutter; asked if "cameras" meant MTA's live cameras (yes: four, Soliko, Goodaura, Vitamin Gudauri, MTA Kudebi, all offline today on `mta.ski/en/resorts/gudauri-kobi#webcams`). Opus designer opened (`session_017QrNw7HUU4pt4HjHRYBrpR`, brief `docs/handoff/2026-12-13-services-layer-design/BRIEF.md`, canvas page `svc`).**
