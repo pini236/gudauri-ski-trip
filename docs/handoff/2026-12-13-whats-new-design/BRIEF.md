@@ -41,3 +41,13 @@ We have **no real line** for any new run yet. A line on the map comes only from 
 ## Output and end
 
 Canvas page `new` with boards and a handoff README (states, strings table, motion, performance, data proposal, risks for the architect, and **three questions for Pini with a recommendation each**). Update `docs/STATUS.md` (a log line of at most three lines), commit on branch `claude/whats-new-design`, push; the manager merges and shows Pini. At the end send the manager at most ten lines and the canvas link. If you reach about 200K tokens, stop, push and say so. Everything in English except product text. No posting, no spending.
+
+## Addendum from Pini (13.12.2026, later)
+
+Pini: all the new runs and additions must be **fully marked on the map**; a note that they are new and **based on MTA's map, with a link to the map**, is welcome, but it **must not get in the way of the spectacular experience and of the feeling that we (the app) revealed the new things**.
+
+What this means for the design:
+- **Every new item is marked on the map**, not only listed: new runs, the two T-bars, the covered carpet, the night-lit run, the snowmaking runs. For each, show what we really know: name, colour, start and end markers where MTA gives them (Tatra 3 has both ends, from our own Tatra 1 and 2), a single pin near the right lift or a soft area (for example "Snowpark area") where only a zone is known. Still **no line, dashed chord or ribbon between the ends** until a real source exists (rule 1); the design of "line coming" and of the arrival of a real line is how the map feels complete before and after.
+- **Attribution and link:** one small, tasteful "based on MTA's map" line with a link to `https://mta.ski/en/resorts/gudauri-kobi/maps` (the official map page; no deep link exists). It lives in the item card and at the foot of the list, **never on the map surface and never repeated on every pin**. One tap opens the browser; design what happens (a quiet sheet, not a warning). Wording is plain and says where the facts come from; it does not claim an endorsement.
+- **Revealed by us:** the copy and motion can say that Gudi gathered everything new in one place; it must not claim "first" or "exclusive" (we cannot prove it) and must not imply anything is open or groomed before the live feed says so.
+- Show Pini the version with and without the attribution on the same board so he sees that it does not disturb the look.
