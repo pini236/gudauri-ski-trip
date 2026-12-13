@@ -408,6 +408,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Both round 3 designs merged to `main` (D2b places and cameras on the real app's parts, `2e45e1e5`; D1b "new this season" with the approximate routes placed and the chrome checked against the app's CI shots, `b4bb01ee`); design only, both sessions archived. Page for Pini updated (https://claude.ai/artifact/XZiAedtXbAVcqJMJvAJxHr, version 7).**
+  Waits for Pini on the canvas (rule 7): flag as the "new" mark, insurance wording, Kobi 3 and Kobi 2 shown with low confidence, cameras chip, pin colours. Found by D1b: the iPhone Hebrew menu sheet lays out left to right (ledger item).
 - 13.12.2026: **Useful places and live cameras round 3 (D2b, after Pini: "where did they get the snow above the signs from?"): canvas page `svc` rebuilt only from the shipped app, read in its code and its Android QA screenshots of 13.12: food-map round pins (ink, help red), the food screen sheet, chips and rows, the shelf chip for cameras, thumbnails like the run card videos, offline = grey dashed and an empty ring.**
   `SC10` and `SC1` are real screenshots with only the new chip and two tiles added; `SC7` sets six real screens beside the new boards. Handoff `design/handoff/2026-12-13-services-layer-2/README.md`, "Round 3"; no code, not on a phone.
 - 13.12.2026: **Approximate routes done and merged (research only): Tatra 3 2,714 m medium, New Goodaura 3 1,253 m medium, Snow Park T-bar on our old chair line medium, Kobi 2, Kobi 3, Tatra T-bar and the carpet low (Kobi 3 is 22 percent short of MTA's 3.0 km); our `Kobi` is MTA's `Kobi`, not Kobi 2.**
