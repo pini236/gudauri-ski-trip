@@ -15,9 +15,20 @@ import sf_boards as S
 from sf_boards import W, H, TOK, ICO, P, px, glassbtn, note, note_en, sheet, board, img, mapsvg, buildings_svg
 
 ASSETS = os.path.join(S.ROOT, 'design/redesign/assets/sc')
-PAGE, PAGE_NAME = 'svc', 'מקומות שימושיים במפה (13.12)'
+PAGE, PAGE_NAME = 'svc', 'מקומות שימושיים ומצלמות חיות (13.12)'
 S.WIN['scall'] = ([42.4668, 44.4862], .26); S.OY['scall'] = 300
 S.WIN['gtop'] = ([42.4915, 44.4965], .29); S.OY['gtop'] = 330
+S.WIN['cams'] = ([42.4840, 44.4975], .12); S.OY['cams'] = 330
+S.WIN['camsfit'] = ([42.4850, 44.4975], .085); S.OY['camsfit'] = 270
+# MTA's four live cameras (mta.ski/en/resorts/gudauri-kobi#webcams, 13.12.2026: all offline). MTA gives no position, so each
+# mark sits NEAR a real place of ours and the words never claim more than "near": (name, anchor [lat, lon], he, en).
+# Anchors: Soliko at the Soliko bottom station (its top is Vitamin's), Vitamin at Vitamin Cafe (OSM n4685037390, certainty A),
+# Goodaura and Kudebi at their top stations. The ends are a placement choice, checked against the first live picture.
+CAMS = [('Soliko', [42.470979, 44.487538], 'ליד הרכבל <bdi>Soliko</bdi>', 'Near the Soliko lift'),
+        ('Vitamin Gudauri', [42.49028, 44.498764], 'ליד <bdi>Vitamin Cafe</bdi>', 'Near Vitamin Cafe'),
+        ('Goodaura', [42.492531, 44.494212], 'ליד הרכבל <bdi>Goodaura</bdi>', 'Near the Goodaura lift'),
+        ('MTA Kudebi', [42.497037, 44.507485], 'ליד הרכבל <bdi>Kudebi</bdi>', 'Near the Kudebi lift')]
+LIVE = {'day': '#D7322B', 'night': '#FF5A4F'}
 SV = json.load(open(os.path.join(ASSETS, 'osm-services.json')))['items']
 STN = {s['id']: s for s in json.load(open(os.path.join(S.ROOT, 'site/data/places.json')))['stations']}
 F = "Heebo,system-ui,sans-serif"
@@ -27,7 +38,7 @@ OK = {'day': '#198549', 'night': '#46D08A'}
 
 
 def reliefs():
-    S.ASSETS = ASSETS; S.reliefs(['scall', 'gtop'])
+    S.ASSETS = ASSETS; S.reliefs(['scall', 'gtop', 'cams', 'camsfit'])
 
 
 # ---------------------------------------------------------------- kinds and chips
@@ -250,7 +261,8 @@ def menu_board(U, mode='day'):
     tiles = (tile(ICO['gondola'], 'כרטיס סקי', 'כרטיס יום · 120 ₾') + tile(GL['ppl'], 'הקבוצה שלי', 'נפגשים 13:00 · <bdi>Goodaura</bdi>')
              + tile(ICO['fork'], 'אוכל ושתייה', '26 מקומות, בכפר ועל ההר') + tile(GL['grid'], 'משחקים', '7 משחקים · גם בלי קליטה')
              + tile(GL['cal'], 'הימים שלי', '3 ימים · 41 ק״מ') + tile(ICO['chair'], 'רכבלים ומזג אוויר', '11 מתוך 14 פתוחים · <bdi>−7°</bdi>')
-             + tile(GL['wc'], 'מקומות שימושיים', 'הכי קרוב: שירותים · 140 מ׳', wide=True, hi=True, end=f'<span style="display:flex;padding-inline-start:6px">{kinds}</span>'))
+             + tile(GL['cam'], 'מצלמות חיות', '4 מצלמות · כרגע לא משדרות', hi=True)
+             + tile(GL['wc'], 'מקומות שימושיים', 'הכי קרוב: שירותים · 140 מ׳', hi=True))
     trip = (f'<div style="height:84px;border-radius:20px;background:{t["case"] if mode == "day" else "#16223A"};display:flex;align-items:center;justify-content:space-between;padding:0 18px;'
             f'box-shadow:0 2px 8px rgba(8,18,36,.08)"><span style="display:flex;flex-direction:column;gap:2px"><span style="font:700 12.5px {F};color:{t["ink2"]}">הטיול שלי</span>'
             f'<span style="font:700 22px {F};direction:ltr">TLV → TBS</span></span><span style="font:900 30px {F};color:{t["acc"]}">28</span></div>')
@@ -259,9 +271,55 @@ def menu_board(U, mode='day'):
             f'<span>חשבון</span><span>הגדרות</span><span>עברית</span></div>')
     i = relief(U, 'south', mode) + mapsvg('south', mode) + f'<div style="position:absolute;inset:0;background:rgba(40,62,110,.22)"></div>'
     i += sheet(mode, 150, body)
-    i += note('אריח חדש, ברוחב מלא, אחרון ברשימה. השורה החיה: הכי קרוב אליך מהסוג שבחרת לאחרונה (בפעם הראשונה, שירותים); בלי מיקום: "שירותים, כספומט, חניה ועזרה".', 196, 74, 180)
+    i += note('שני אריחים חדשים בשורה האחרונה: "מצלמות חיות" (פותח את המצלמות על ההר) ו"מקומות שימושיים" (השורה החיה: הכי קרוב אליך; בלי מיקום: "שירותים, כספומט, חניה ועזרה").', 196, 60, 180)
     return S.phone(mode, i)
 
+
+
+# ---------------------------------------------------------------- live cameras (first-class, Pini 13.12.2026)
+def cmark(mode, x, y, state='off', sel=False, name=None):
+    """a camera mark on the home mountain: 32 glass disc, ink camera glyph, accent ring; a small state dot at the top end
+    (off: grey; live: red with a soft pulse ring; unknown: none). Always beside its anchor (+16 px), never on it: "near"."""
+    t = TOK[mode]; r = 20 if sel else 16
+    dot = {'off': f'<i style="position:absolute;top:-2px;inset-inline-end:-2px;width:11px;height:11px;border-radius:6px;background:{t["ink2"]};box-shadow:0 0 0 2px {t["case"]}"></i>',
+           'live': f'<i style="position:absolute;top:-3px;inset-inline-end:-3px;width:12px;height:12px;border-radius:6px;background:{LIVE[mode]};box-shadow:0 0 0 2px {t["case"]},0 0 0 7px rgba(215,50,43,.25)"></i>',
+           None: ''}[state]
+    ring = f'box-shadow:0 0 0 2px {t["acc"]},0 0 0 9px {t["halo"]},0 3px 8px rgba(8,18,36,.3)' if sel else f'box-shadow:0 0 0 2px {t["acc"]},0 3px 8px rgba(8,18,36,.28)'
+    lab = (f'<span style="position:absolute;top:{2 * r + 4}px;left:50%;transform:translateX(-50%);white-space:nowrap;font:700 13px {F};color:{t["ink"]};'
+           f'text-shadow:0 0 3px {t["bg"]},0 0 3px {t["bg"]},0 0 6px {t["bg"]}"><bdi>{name}</bdi></span>') if name else ''
+    return (f'<div style="position:absolute;left:{x - r}px;top:{y - r}px;width:{2 * r}px;height:{2 * r}px">'
+            f'<span style="position:absolute;inset:0;border-radius:50%;background:{t["glass"]};color:{t["ink"]};display:flex;align-items:center;justify-content:center;{ring}">{GL["cam"]}</span>{dot}{lab}</div>')
+
+def cams_on_map(win, mode, states, sel=None):
+    o = []
+    for i, (nm, ll, he, en) in enumerate(CAMS):
+        x, y = px(win, P(ll)); x += 16; y -= 14
+        o.append(cmark(mode, x, y, states[i], sel == i, nm if sel == i else None))
+    return ''.join(o)
+
+def cstate(mode, state, L='he'):
+    t = TOK[mode]
+    txt = {'off': ('כרגע לא משדרת', 'Not live right now'), 'live': ('משדרת עכשיו', 'Live now'), None: ('באתר של MTA', "On MTA's site")}[state][0 if L == 'he' else 1]
+    c = {'off': t['ink2'], 'live': LIVE[mode], None: t['ink2']}[state]
+    dot = '' if state is None else f'<i style="width:9px;height:9px;border-radius:5px;background:{c}"></i>'
+    return f'<span style="display:inline-flex;align-items:center;gap:6px;font:600 14px {F};color:{t["ink2"]};white-space:nowrap">{dot}{txt}</span>'
+
+def camrow(mode, i, state):
+    t = TOK[mode]; nm, ll, he, en = CAMS[i]
+    return (f'<button style="display:flex;align-items:center;gap:12px;min-height:56px;width:100%;border:0;border-top:1px solid {t["line"]};background:none;padding:4px 0;text-align:start;color:{t["ink"]}">'
+            f'<span style="width:36px;height:36px;border-radius:18px;background:{t["glass"]};box-shadow:0 0 0 1.5px {t["acc"]};color:{t["ink"]};display:flex;align-items:center;justify-content:center;flex:none">{GL["cam"]}</span>'
+            f'<span style="flex:1;min-width:0;display:flex;flex-direction:column"><span style="font:600 17px {F}"><bdi>{nm}</bdi></span>'
+            f'<span style="font:400 13.5px {F};color:{t["ink2"]}">{he}</span></span>{cstate(mode, state)}</button>')
+
+def watch(mode, L='he'):
+    t = TOK[mode]
+    return (f'<a href="https://mta.ski/en/resorts/gudauri-kobi#webcams" style="height:48px;padding:0 20px;border-radius:24px;background:{t["acc"]};color:{t["onacc"]};'
+            f'font:700 16px {F};display:inline-flex;align-items:center;gap:8px;text-decoration:none;align-self:flex-start">{"צפייה באתר MTA" if L == "he" else "Watch on MTA"}{GL["ext"]}</a>')
+
+def home(U, win, mode, top='רכבלים נפתחים ב-<bdi>20.12</bdi>'):
+    import wn_boards as Wn
+    return (relief(U, win, mode) + mapsvg(win, mode) + S.toppill(mode, top)
+            + glassbtn(mode, ICO['compass'], 16, 52, 'צפון למעלה', 'end') + Wn.bar(mode))
 
 # ---------------------------------------------------------------- boards
 def boards():
@@ -277,7 +335,7 @@ def boards():
     built = []
 
     # SC1: the entry, one wide tile in the menu
-    B('SC1.dc.html', 'הכניסה: אריח בתפריט (SC1)', menu_board(U)); built.append(('SC1.dc.html', 'הכניסה · אריח בתפריט (SC1)'))
+    B('SC1.dc.html', 'הכניסה: שני אריחים בתפריט (SC1)', menu_board(U)); built.append(('SC1.dc.html', 'הכניסה · שני אריחים בתפריט (SC1)'))
 
     # SC2: opened, chip "All", the village framed; same-kind stacks, no clusters (not far)
     m = 'day'; win = 'scall'
@@ -373,8 +431,8 @@ def boards():
         i += sheet(mode, 300, f'<span style="font-size:22px;font-weight:700">רכבלים ומזג אוויר</span>{tabs}{wx}{cams}')
         phones.append(S.phone(mode, i))
     body = S.strip('day', phones, ['בלי מצב מ-MTA', 'כולן כבויות', 'חלק משדרות · בלילה'])
-    B('SC7.dc.html', 'מצלמות חיות: שורה אחת, קישור החוצה (SC7)', body, w=3 * W + 96, h=H + 56)
-    built.append(('SC7.dc.html', 'מצלמות חיות · שורה אחת, קישור החוצה (SC7)'))
+    B('SC7.dc.html', 'מצלמות · גם בלשונית מזג האוויר (SC7)', body, w=3 * W + 96, h=H + 56)
+    built.append(('SC7.dc.html', 'מצלמות · גם בלשונית מזג האוויר (SC7)'))
 
     # SC8: English, chip ATM, LTR
     m = 'day'; win = 'scall'; me_ll = (42.4712, 44.4927); mx, my = px(win, P(me_ll))
@@ -406,45 +464,102 @@ def boards():
     B('SC9.dc.html', 'חלופות שלא מומלצות (SC9)', S.strip(m, [S.phone(m, a), S.phone(m, b)], ['ב · צ׳יפים במסך האוכל', 'ג · שכבה על ההר']), w=2 * W + 48, h=H + 56)
     built.append(('SC9.dc.html', 'חלופות שלא מומלצות (SC9)'))
 
+    # ---- 4 · live cameras, first-class (Pini 13.12.2026) ----
+    import wn_boards as Wn
+    OFF = ['off'] * 4; SOME = ['off', 'live', 'live', 'off']
+    # SC10 (recommended A): four camera marks on the home mountain at rest, near their real places
+    m = 'day'; win = 'cams'
+    i = home(U, win, m) + cams_on_map(win, m, OFF)
+    i += note('ההצעה: ארבעה סימני מצלמה קטנים על ההר, תמיד, ליד המקום שהם שייכים אליו (לא במקום מדויק, אין לנו כזה). הנקודה האפורה: כרגע לא משדרת, לפי MTA. נגיעה פותחת את המצלמה.', 196, 560, 180)
+    B('SC10.dc.html', 'מצלמות על ההר במנוחה · מומלץ (SC10)', S.phone(m, i)); built.append(('SC10.dc.html', 'מצלמות על ההר במנוחה · מומלץ (SC10)'))
+
+    # SC11 (alternative B): no marks at rest; one chip in the top area; the marks appear only after the tap
+    t = TOK[m]
+    chipc = (f'<button style="position:absolute;top:108px;left:50%;transform:translateX(-50%);height:44px;padding:0 16px;border-radius:22px;border:0;background:{t["glass"]};color:{t["ink"]};'
+             f'display:flex;align-items:center;gap:8px;font:700 15px {F};box-shadow:0 0 0 2px {t["acc"]},0 3px 10px rgba(8,18,36,.16)">{GL["cam"]}מצלמות חיות · 4'
+             f'<i style="width:9px;height:9px;border-radius:5px;background:{t["ink2"]}"></i></button>')
+    i = home(U, win, m) + chipc
+    i += note('חלופה: בלי סימנים על ההר, רק כפתור אחד מתחת לגלולה העליונה. פחות על ההר, אבל לא רואים איפה המצלמות עד שנוגעים.', 196, 420, 176)
+    B('SC11.dc.html', 'חלופה · כפתור למעלה (SC11)', S.phone(m, i)); built.append(('SC11.dc.html', 'חלופה · כפתור למעלה (SC11)'))
+
+    # SC12: the cameras sheet: from the tile (all four), one chosen offline (day), one chosen live (night)
+    a = relief(U, 'camsfit', m) + mapsvg('camsfit', m, quiet=True) + cams_on_map('camsfit', m, OFF) + glassbtn(m, ICO['back'], 16, 52, 'חזרה')
+    a += sheet(m, 470, f'<span style="font:700 12.5px {F};color:{t["ink2"]}">4 מצלמות של <bdi>MTA</bdi></span><span style="font-size:24px;font-weight:700;margin-top:-8px">מצלמות חיות</span>'
+                       + ''.join(camrow(m, k, OFF[k]) for k in range(4)))
+    a += note('מהאריח בתפריט: ההר מראה את ארבעתן, והגיליון את הרשימה עם המצב של כל אחת. המצלמה מראה את ארבעתן מעל הגיליון.', 200, 300, 170)
+    k = 2; nm, ll, he, en = CAMS[k]
+    b = relief(U, win, m) + mapsvg(win, m, quiet=True) + cams_on_map(win, m, OFF, sel=k) + glassbtn(m, ICO['back'], 16, 52, 'חזרה')
+    b += sheet(m, 560, f'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:2px">'
+                       f'<span style="font:700 12.5px {F};color:{t["ink2"]}">מצלמה חיה</span><span style="font-size:26px;font-weight:700;line-height:1.1"><bdi>{nm}</bdi></span>'
+                       f'<span style="font-size:15px;color:{t["ink2"]}">{he}</span></div>{Wn.xb(m)}</div>{cstate(m, "off")}{watch(m)}')
+    b += note('מצלמה אחת: השם כמו אצל MTA, "ליד" ולא יותר, והמצב האמיתי. הכפתור פותח את העמוד של MTA בדפדפן; אין שידור בתוך האפליקציה.', 20, 330, 170)
+    mn = 'night'; tn = TOK[mn]
+    c = relief(U, win, mn) + mapsvg(win, mn, quiet=True) + cams_on_map(win, mn, SOME, sel=k) + glassbtn(mn, ICO['back'], 16, 52, 'חזרה')
+    c += sheet(mn, 560, f'<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;display:flex;flex-direction:column;gap:2px">'
+                        f'<span style="font:700 12.5px {F};color:{tn["ink2"]}">מצלמה חיה</span><span style="font-size:26px;font-weight:700;line-height:1.1"><bdi>{nm}</bdi></span>'
+                        f'<span style="font-size:15px;color:{tn["ink2"]}">{he}</span></div>{Wn.xb(mn)}</div>{cstate(mn, "live")}{watch(mn)}')
+    c += note('בעונה, כשהיא משדרת: נקודה אדומה על הסימן ובגיליון "משדרת עכשיו". המצב רק אם השרת קורא אותו מ-MTA; בלי זה, בלי נקודה.', 20, 330, 170)
+    B('SC12.dc.html', 'גיליון המצלמות (SC12)', S.strip(m, [S.phone(m, a), S.phone(m, b), S.phone(mn, c)], ['מהאריח · כולן', 'אחת · לא משדרת', 'אחת · משדרת · בלילה']), w=3 * W + 96, h=H + 56)
+    built.append(('SC12.dc.html', 'גיליון המצלמות (SC12)'))
+
+    # SC13: "new this season", section "more" gains the cameras row (agrees with design/handoff/2026-12-13-whats-new)
+    sec = Wn.LIST[2]
+    Wn.LIST[2] = ('ועוד', 3, sec[2] + [('ic', '<rect x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>', 'מצלמות חיות', '4 מצלמות של <bdi>MTA</bdi> על ההר')])
+    lb = Wn.listbody(m).replace('font:300 38px Heebo,system-ui,sans-serif;box-shadow:0 0 0 2px', 'font:300 38px Heebo,system-ui,sans-serif;box-shadow:0 0 0 2px', 1)
+    lb = lb.replace('">9</span>', '">10</span>', 1)
+    import re
+    head_, last = lb.rsplit('<button', 1)  # the cameras row: its status is the cameras' own, not open or closed
+    last = re.sub(r'<span style="display:inline-flex;align-items:center;gap:6px;font:600 13.5px[^>]*><i[^>]*></i>[^<]*</span>',
+                  f'<span style="display:inline-flex;align-items:center;gap:6px;font:600 13.5px {F};color:{t["ink2"]};white-space:nowrap"><i style="width:8px;height:8px;border-radius:4px;background:{t["ink2"]}"></i>לא משדרות</span>', last)
+    lb = head_ + '<button' + last
+    Wn.LIST[2] = sec
+    i = relief(U, 'south', m) + mapsvg('south', m) + Wn.dim(.34) + S.sheet(m, 96, lb)
+    i += note('ב"חדש העונה", בקטע "ועוד": שורת המצלמות. נגיעה פותחת את גיליון המצלמות על ההר. המספר בעיגול עולה ל-10.', 196, 20, 180)
+    B('SC13.dc.html', 'חדש העונה · שורת המצלמות (SC13)', S.phone(m, i)); built.append(('SC13.dc.html', 'חדש העונה · שורת המצלמות (SC13)'))
+
     # SC00: summary, recommendation, questions
     li_ = lambda x: f'<li style="margin:0 0 8px">{x}</li>'
     boxs = lambda h2, inner, bg='#fff': f'<div style="flex:1;min-width:0;background:{bg};border-radius:18px;padding:22px 26px;box-sizing:border-box"><h2 style="margin:0 0 10px;font:800 22px {F}">{h2}</h2>{inner}</div>'
     n = {c[0]: count(c[0]) for c in CHIPS}
     what = '<ul style="margin:0;padding-inline-start:20px;font:400 16px/1.55 ' + F + '">' + ''.join(li_(x) for x in [
-        '<b>מקום משלהם:</b> אריח רחב חדש בתפריט, "מקומות שימושיים", שפותח מפה שזזה, באותה תבנית של מפת האוכל (SC1, SC2).',
+        '<b>מקום משלהם:</b> אריח חדש בתפריט, "מקומות שימושיים", שפותח מפה שזזה, באותה תבנית של מפת האוכל (SC1, SC2).',
         f'<b>צ׳יפים לפי סוג:</b> הכל, עזרה, שירותים, כספומט, חניה, השכרה, קופות, לילדים, תצפיות. צ׳יפ מראה את הסוג שלו בפוקוס, והשאר נקודות שקטות; בראש הרשימה הכי קרוב אליך (SC3, SC8).',
         '<b>"הכל" לא מתמלא:</b> סיכות שהיו נוגעות מתאחדות, מאותו סוג לסיכה עם מספר, מסוגים שונים לגלולה עם הסמלים (SC2).',
         '<b>עזרה באדום, בלי קישוט:</b> שני בשורה, תמיד גלוי; בראשו חירום 112, נגיעה לחיוג (SC4).',
         '<b>ההר הראשי במנוחה בלי אף אחד מהם.</b> נבחר מרשימה: סיכה אחת עם דגל, כמו רכבל נבחר (SC6).',
-        '<b>מצלמות חיות:</b> שורה אחת שפותחת את האתר של MTA, עם המצב האמיתי או בלי מצב (SC7). <b>OpenStreetMap</b>: שורה קטנה אחת, רק במסך הזה.']) + '</ul>'
+        '<b>מצלמות חיות, בולטות:</b> ארבעה סימנים קטנים על ההר במנוחה, ליד המקום שלהם; אריח בתפריט; שורה ב"חדש העונה" ובמזג האוויר; גיליון עם המצב האמיתי וכפתור לאתר של MTA (SC10 עד SC13, SC7).',
+        '<b>OpenStreetMap</b>: שורה קטנה אחת, רק במסך המקומות.']) + '</ul>'
     qs = '<ol style="margin:0;padding-inline-start:22px;font:400 16px/1.55 ' + F + '">' + ''.join(li_(x) for x in [
         '<b>איפה זה גר:</b> אריח "מקומות שימושיים" בתפריט, או שורת צ׳יפים שנייה במסך האוכל (SC9)? <b>המלצה: האריח.</b> האוכל נשאר פשוט, וההר לא משתנה. השם לא "שירותים", כי בעברית זה בית שימוש.',
         '<b>עזרה:</b> צ׳יפ אדום שני בשורה, ובראשו "חירום · 112" לחיוג? <b>המלצה: כן.</b> במפה רק 3 עמדות הצלה שמופו; MTA מציין יותר, אבל המיקומים שלה מאיור מוגן, ולא נשתמש בהם.',
-        '<b>מצלמות:</b> שורה בלשונית מזג האוויר של "רכבלים ומזג אוויר", או בתחתית המסך הזה? <b>המלצה: מזג האוויר.</b> מצב "משדרות" רק אם השרת יקרא אותו מ-MTA; עד אז "4 מצלמות".']) + '</ol>'
+        '<b>מצלמות:</b> ארבעה סימנים קטנים על ההר תמיד (SC10), או רק כפתור אחד למעלה (SC11)? <b>המלצה: הסימנים.</b> הם רק ארבעה, ורואים מיד איפה כל אחת. בשתיהן גם אריח בתפריט ושורה ב"חדש העונה". נקודת "משדרת" רק אם השרת יקרא את המצב מ-MTA.']) + '</ol>'
     real = (f'<b>מה אמיתי בלוחות:</b> כל המיקומים מ-OpenStreetMap, משיכה של 13.12.2026: {len(SV)} מקומות אחרי איחוד כפולים '
             f'({n["wc"]} שירותים, {n["atm"]} כספומטים, {n["parking"]} חניה ודלק, {n["rental"]} השכרה, {n["help"]} עזרה, {n["kids"]} לילדים, {n["view"]} תצפיות, {n["tickets"]} קופות). '
             'מקום בלי שם נקרא לפי הסוג והתחנה הקרובה שלנו. מהמפה של MTA לא נלקח אף מיקום. המרחקים מנקודת "אני" לדוגמה. '
             'הלוחות במבט מלמעלה על התבליט של האתר; באפליקציה אותם כללים על הדגם החי, ועל התמונה כשאין דגם.')
     body = (f'<div dir="rtl" style="width:1500px;box-sizing:border-box;padding:48px 56px;background:#F6F7F9;color:#10161D;font-family:{F};display:flex;flex-direction:column;gap:26px">'
             f'<div><div style="font:700 15px {F};color:#6B3FD4">SC00 · 13.12.2026 · עיצוב בלבד, שום דבר לא נבנה</div>'
-            f'<h1 style="margin:4px 0 0;font:800 42px/1.1 {F}">שירותים, כספומטים, חניה ועזרה: במקום משלהם, לא על ההר</h1></div>'
+            f'<h1 style="margin:4px 0 0;font:800 40px/1.1 {F}">מקומות שימושיים במקום משלהם, ומצלמות חיות שרואים מיד</h1></div>'
             f'<div style="display:flex;gap:22px">{boxs("מה מוצע", what)}{boxs("שלוש שאלות לפיני", qs, "#EFE9FF")}</div>'
             f'<div style="background:#fff;border-radius:18px;padding:18px 26px;font:400 15px/1.6 {F}">{real}</div></div>')
-    B('SC00.dc.html', 'סיכום ושאלות (SC00)', body, 1500, 760)
+    B('SC00.dc.html', 'סיכום ושאלות (SC00)', body, 1500, 820)
     built.insert(0, ('SC00.dc.html', 'סיכום ושאלות (SC00)'))
     return built
 
 
-SIZE = {'SC00.dc.html': (1500, 760), 'SC6.dc.html': (2 * W + 48, H + 56), 'SC7.dc.html': (3 * W + 96, H + 56), 'SC9.dc.html': (2 * W + 48, H + 56)}
+SIZE = {'SC00.dc.html': (1500, 820), 'SC12.dc.html': (3 * W + 96, H + 56), 'SC6.dc.html': (2 * W + 48, H + 56), 'SC7.dc.html': (3 * W + 96, H + 56), 'SC9.dc.html': (2 * W + 48, H + 56)}
 
 def write_canvas(built, cj):
     """adds page svc and its boards to a copy of the LIVE canvas.json (read it from the artifact first)."""
     j = json.load(open(cj, encoding='utf8')); titles = dict(built)
     if not any(p['id'] == PAGE for p in j['pages']): j['pages'].append(dict(id=PAGE, name=PAGE_NAME))
+    for pg in j['pages']:
+        if pg['id'] == PAGE: pg['name'] = PAGE_NAME
     rows = [('svc_t0', None, ['SC00.dc.html']),
             ('svc_t1', '1 · הכניסה והמסך', ['SC1.dc.html', 'SC2.dc.html', 'SC3.dc.html', 'SC4.dc.html', 'SC5.dc.html', 'SC8.dc.html']),
-            ('svc_t2', '2 · ההר הראשי, והמצלמות החיות', ['SC6.dc.html', 'SC7.dc.html']),
-            ('svc_t3', '3 · חלופות', ['SC9.dc.html'])]
+            ('svc_t2', '2 · ההר הראשי במנוחה, ואחרי בחירה', ['SC6.dc.html']),
+            ('svc_t3', '3 · חלופות למקומות', ['SC9.dc.html']),
+            ('svc_t4', '4 · מצלמות חיות: רואים אותן מיד', ['SC10.dc.html', 'SC11.dc.html', 'SC13.dc.html', 'SC12.dc.html', 'SC7.dc.html'])]
     y = 0
     for nid, title, r in rows:
         if title:
@@ -455,7 +570,7 @@ def write_canvas(built, cj):
             if fn not in j['order']: j['order'].append(fn)
             x += w + 80; hmax = max(hmax, h)
         y += hmax + 200
-    j['notes']['tsvc'] = dict(kind='title1', maxW=2800, page=PAGE, x=0, y=-300, text='מקומות שימושיים: מקום משלהם, וההר נשאר נקי')
+    j['notes']['tsvc'] = dict(kind='title1', maxW=2800, page=PAGE, x=0, y=-300, text='מקומות שימושיים ומצלמות חיות')
     j['launch'] = dict(view='canvas', page=PAGE)
     open(cj, 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
 
