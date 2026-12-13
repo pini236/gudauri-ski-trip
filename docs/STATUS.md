@@ -235,6 +235,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 106 | Strong models (Fable to build, Opus to review) for work that needs precision and beautiful design |
 | 107 | Games launch scope: keep the vector אליאס picture, the word read after the launch, the descent redesign later |
 | 108 | Models for fixes: Opus for design and experience fixes, Fable only when Pini decides |
+| 109 | Launch feedback design approved: selected lift like a selected run, shelf crosses to the Kobi side, one movable food map with chips (All first) |
 
 ## Stages
 
@@ -381,6 +382,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini approved the launch feedback design (decision 109: all four questions as recommended: a selected lift looks like a selected run, the shelf crosses to the Kobi side, one movable food map with chips, "All" opens first); architect review of the shared Stage interface requested (`session_01JUxNys6FzfkFTAFyHbYdCe`) before any builder.**
+  Nothing built; builders start only after the architect's verdict. Monday items 3433125829, 3433133234, 3433132673.
 - 13.12.2026: **Designer round 2 (Opus) updated canvas page `sel` (version 7) after Pini's two answers: Kobi from the run shelf now crosses to the Kobi side with the already approved move (picture slide or live orbit, compass with "צד Kobi"), back by the compass or the next card (`SF5` to `SF8`); a food chip keeps the map free, its places in focus, the rest quiet tappable dots (`SF11B` recommended, veil `SF11C` rejected, `SF13` mountain).**
   Handoff README "Round 2"; no new strings, no code. Still open for Pini: the selected lift look and the opening chip.
 - 13.12.2026: **Pini looked at the selection and food map canvas: arriving at the Kobi run must move the view to that side of the mountain; the village chip must keep a movable map with the village in focus and the rest quiet. A round 2 designer (Opus, `session_017QrNw8gDDn2phi83HCnjiK`) updates the same page and handoff (`PINI-ROUND-2.md`); the lift look and the default chip are still open for Pini.**
