@@ -408,6 +408,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **"New this season" round 4 (D3, Opus) on the canvas (page `new`, version 17): an approximate run is a hollow line in its colour (casing 6.2, blue 4.8, core 2.0), a new lift a hollow cable with tower ticks and real stations, the "new" mark a four-point star centred on the line (anchor and merge rules), `WN20` sets them beside real iPhone and Android screenshots.**
+  Spec: `design/handoff/2026-12-13-whats-new-2/README.md`, "Round 4"; branch `claude/whats-new-design-4`; no code.
 - 13.12.2026: **Both round 3 designs merged to `main` (D2b places and cameras on the real app's parts, `2e45e1e5`; D1b "new this season" with the approximate routes placed and the chrome checked against the app's CI shots, `b4bb01ee`); design only, both sessions archived. Page for Pini updated (https://claude.ai/artifact/XZiAedtXbAVcqJMJvAJxHr, version 7).**
   Waits for Pini on the canvas (rule 7): flag as the "new" mark, insurance wording, Kobi 3 and Kobi 2 shown with low confidence, cameras chip, pin colours. Found by D1b: the iPhone Hebrew menu sheet lays out left to right (ledger item).
 - 13.12.2026: **Useful places and live cameras round 3 (D2b, after Pini: "where did they get the snow above the signs from?"): canvas page `svc` rebuilt only from the shipped app, read in its code and its Android QA screenshots of 13.12: food-map round pins (ink, help red), the food screen sheet, chips and rows, the shelf chip for cameras, thumbnails like the run card videos, offline = grey dashed and an empty ring.**
