@@ -48,7 +48,7 @@ KINDS = {'run', 'lift', 'place', 'service', 'app', 'night', 'snow', 'service-inf
 SECS = {'runs', 'lifts', 'more'}
 MAPS = {'line', 'ends', 'pin', 'area', 'refs', 'route', 'none'}
 CONF = {'low', 'medium', 'high'}
-ROUTE_KEYS = {'id', 'name', 'kind', 'color', 'approximate', 'confidence', 'mtaLenM', 'uncertaintyM', 'new', 'source',
+ROUTE_KEYS = {'id', 'key', 'name', 'kind', 'color', 'approximate', 'confidence', 'mtaLenM', 'uncertaintyM', 'new', 'source',
               'srcUrl', 'check', 'replacedBy', 'g', 'onLift', 'lit', 'snow'}
 LANGS = ('he', 'en', 'ru', 'ka')
 CLIMB_MAX = 10.0  # rule 4, the same limit as tools/newruns/checks.py
@@ -312,6 +312,8 @@ class Gate:
                     self.err(f'{w}: a run needs a colour')
                 if 'onLift' in r:
                     self.err(f'{w}: onLift is for lifts only')
+                if r.get('key') not in self.missing:
+                    self.err(f'{w}: a run route is keyed by its missing[] name (key {r.get("key")!r} not in missing[])')
                 if not (isinstance(g, list) and len(g) >= 2):
                     self.err(f'{w}: a run route needs a line')
                 elif r4 is not None:
@@ -322,6 +324,8 @@ class Gate:
                     if r.get('check', {}).get('descends') is not True or r.get('check', {}).get('endsOk') is not True:
                         self.err(f'{w}: the recorded rule 4 check must pass (descends, endsOk)')
             elif r.get('kind') == 'lift':
+                if 'key' in r:
+                    self.err(f'{w}: lifts are never in missing[]; no key')
                 if 'onLift' in r:
                     if g is not None:
                         self.err(f'{w}: a tag on an existing lift carries no line of its own')

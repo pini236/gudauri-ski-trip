@@ -41,8 +41,17 @@ object WhatsNew {
         fun sub(lang: String) = sub[lang] ?: sub["en"]
     }
 
+    /**
+     * What an approximate route may be used for (architect 14.12.2026, condition 4; shared cases in
+     * tools/fixtures/approx-routes-use.json). Every caller that would compute something from a line asks first.
+     */
+    private val ALLOWED = setOf("draw", "frame", "tap", "mark", "mta_length")
+    fun allows(use: String) = use in ALLOWED
+
     class Route(
         val id: String,
+        /** the missing[] run name for a run (architect), null for a lift */
+        val key: String?,
         val name: String,
         val kind: String,
         val color: String?,
@@ -98,7 +107,7 @@ object WhatsNew {
             val g = if (gA == null) emptyList() else List(gA.length()) { val p = gA.getJSONArray(it); doubleArrayOf(p.getDouble(0), p.getDouble(1)) }
             val id = r.getString("id")
             out[id] = Route(
-                id, r.getString("name"), r.getString("kind"), r.optString("color").takeIf { r.has("color") && !r.isNull("color") },
+                id, r.optString("key").ifEmpty { null }, r.getString("name"), r.getString("kind"), r.optString("color").takeIf { r.has("color") && !r.isNull("color") },
                 r.getString("confidence"), intOrNull(r, "mtaLenM"),
                 r.optString("replacedBy").takeIf { r.has("replacedBy") && !r.isNull("replacedBy") },
                 g, if (r.has("onLift") && !r.isNull("onLift")) r.getLong("onLift") else null,

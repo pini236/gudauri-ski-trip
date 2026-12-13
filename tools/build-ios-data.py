@@ -61,6 +61,9 @@ def peak_data(out):
     if peak.get("schema") != 1:
         raise SystemExit(f"peak.json: schema {peak.get('schema')}, this build reads 1")
     shutil.copyfile(SITE / "data/peak.json", out / "peak.json")
+    # new this season (WN, 14.12.2026; architect: on both refresh lists): the list and the approximate routes
+    for name in ("whats-new.json", "new-routes.json"):
+        shutil.copyfile(SITE / "data" / name, out / name)
     total = (SITE / "data/peak.json").stat().st_size
     base = out / "peak"
     for sub in ("img", "live"):

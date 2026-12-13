@@ -1,0 +1,86 @@
+{
+ "schema": 1,
+ "note": "Architect 14.12.2026 (docs/ARCHITECTURE.md e31cc0b0, condition 4): what an approximate route (site/data/new-routes.json, decision 110) may and may never be used for. Both apps test their gate function against every case. An approximate line is never measured, so nothing may be computed from it.",
+ "cases": [
+  {
+   "use": "draw",
+   "allowed": true,
+   "why": "drawn in its own approximate look on both stages"
+  },
+  {
+   "use": "frame",
+   "allowed": true,
+   "why": "the camera may frame its points when the item is selected"
+  },
+  {
+   "use": "tap",
+   "allowed": true,
+   "why": "a tap on the line opens its card"
+  },
+  {
+   "use": "mark",
+   "allowed": true,
+   "why": "the new mark sits on the line"
+  },
+  {
+   "use": "mta_length",
+   "allowed": true,
+   "why": "MTA's published length is shown, never ours"
+  },
+  {
+   "use": "dayrec",
+   "allowed": false,
+   "why": "ski-day run detection matches real lines only"
+  },
+  {
+   "use": "film",
+   "allowed": false,
+   "why": "no fly-over along an approximate line"
+  },
+  {
+   "use": "profile",
+   "allowed": false,
+   "why": "no elevation profile"
+  },
+  {
+   "use": "steepness",
+   "allowed": false,
+   "why": "no slope or steepest number"
+  },
+  {
+   "use": "rank",
+   "allowed": false,
+   "why": "not ranked among runs by any measure"
+  },
+  {
+   "use": "sort_length",
+   "allowed": false,
+   "why": "not sorted by a computed length"
+  },
+  {
+   "use": "sort_drop",
+   "allowed": false,
+   "why": "not sorted by a computed drop"
+  },
+  {
+   "use": "navigation",
+   "allowed": false,
+   "why": "never used to route or guide"
+  },
+  {
+   "use": "share_line",
+   "allowed": false,
+   "why": "no share image with the line"
+  },
+  {
+   "use": "length",
+   "allowed": false,
+   "why": "no length computed from the line"
+  },
+  {
+   "use": "drop",
+   "allowed": false,
+   "why": "no drop computed from the line"
+  }
+ ]
+}

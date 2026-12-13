@@ -215,6 +215,9 @@ class NewRoutes(unittest.TestCase):
         del next(x for x in r['routes'] if x['id'] == 'tatra-3')['check']
         self.assertTrue(has(run(routes=r), 'rule 4 check'))
 
+    def test_run_route_keyed_by_missing_name(self):
+        self.assertTrue(has(run(routes=self.nr(key='Tatra 9')), 'keyed by its missing[] name'))
+
     def test_no_computed_length(self):
         self.assertTrue(has(run(routes=self.nr(lenM=2714)), 'not allowed'))
 
