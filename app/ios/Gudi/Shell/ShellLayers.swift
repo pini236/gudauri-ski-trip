@@ -15,6 +15,8 @@ struct ShellRunLayer: View {
     var weather: WeatherNow? = nil
     var screenH: CGFloat = 844
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// L-2: the shelf's camera call waits for the cards to settle (no camera work per drag frame).
+    @State private var settle: Task<Void, Never>?
     @Environment(\.gudi) private var g
     @Environment(AppModel.self) private var model
 
@@ -65,10 +67,19 @@ struct ShellRunLayer: View {
 
     /// The shelf's middle card (L-2): the mountain lights and frames the run wherever it is (`showRun`: the other side turns, the picture
     /// hands a Kobi-side run to the live model), between the top pill and the shelf, without opening its card.
+    /// While dragging, the name pill follows the card nearest the middle at once (`shell.shelfMid`); the stage lights and flies only once
+    /// the middle card has stayed put for `settleMs` (the scroll position changes on every card passed).
     private func preview(_ key: String) {
+        shell.shelfMid = key
+        settle?.cancel()
         let ins = Self.shelfInsets(Double(screenH))
-        stage?.showRun(key, top: ins.top, bottom: ins.bottom, shift: 0)
+        settle = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(Self.settleMs))
+            guard !Task.isCancelled, shell.shelf, shell.shelfMid == key else { return }
+            stage?.showRun(key, top: ins.top, bottom: ins.bottom, shift: 0)
+        }
     }
+    static let settleMs = 160
 
     /// The free band a shelf's run is framed in: under the top pill (100) and over the shelf (its top at 574 of 844, design L-2).
     static func shelfInsets(_ screenH: Double) -> (top: Double, bottom: Double) { (LiftFocus.topInset, max(screenH, 400) * 270 / 844) }
