@@ -146,7 +146,7 @@ def status(mode, s, L='he'):
 
 def row(mode, lead, name, sub, st=None, extra='', L='he', first=False):
     t = TOK[mode]
-    return (f'<button style="display:flex;align-items:center;gap:12px;min-height:55px;width:100%;border:0;border-top:{0 if first else 1}px solid {t["line"]};background:none;padding:6px 0;text-align:start;color:{t["ink"]}">'
+    return (f'<button style="display:flex;align-items:center;gap:12px;min-height:52px;width:100%;border:0;border-top:{0 if first else 1}px solid {t["line"]};background:none;padding:6px 0;text-align:start;color:{t["ink"]}">'
             f'{lead}<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:1px"><span style="font:700 17px {F};display:flex;align-items:center;gap:8px"><bdi>{name}</bdi>{extra}</span>'
             f'<span style="font:400 13.5px {F};color:{t["ink2"]}">{sub}</span></span>{status(mode, st, L)}</button>')
 
@@ -201,7 +201,7 @@ LIST_EN = [
 ]
 
 
-def listbody(mode, L='he', st='closed', upto=99, hero=None, opened=()):
+def listbody(mode, L='he', st='closed', upto=99, hero=None, opened=(), foot=True):
     t = TOK[mode]; data = LIST if L == 'he' else LIST_EN
     title, subt = ('חדש העונה', 'גודאורי · 2026/27 · נפתחת ב-<bdi>20.12</bdi>') if L == 'he' else ('New this season', 'Gudauri · 2026/27 · opens <bdi>20.12</bdi>')
     if st == 'open': subt = 'גודאורי · 2026/27' if L == 'he' else 'Gudauri · 2026/27'
@@ -220,6 +220,7 @@ def listbody(mode, L='he', st='closed', upto=99, hero=None, opened=()):
             if r[0] != 'run' and (r[1] in (P_MOON, P_SNOW)): s = None
             o.append(row(mode, lead, r[2], r[3], s, L=L, first=i == 0)); k += 1
     o.append('</div>')
+    if foot and upto >= 99: o.append(f'<div style="display:flex;justify-content:center;padding:4px 0 10px">{mta(mode, L)}</div>')
     return ''.join(o)
 
 
@@ -231,7 +232,7 @@ def dim(op=.28):
     return f'<div style="position:absolute;inset:0;background:rgba(20,26,60,{op})"></div>'
 
 
-def card(mode, title, sub, facts, st='closed', L='he', line='coming', top=520, src=None, b=True, kind=None):
+def card(mode, title, sub, facts, st='closed', L='he', line='coming', top=520, src=None, b=True, kind=None, attr=True):
     """the detail card of one new thing."""
     t = TOK[mode]; he = L == 'he'
     stt = None if st is None else (('פתוח', 'סגור') if he else ('Open', 'Closed'))[0 if st == 'open' else 1]
@@ -241,9 +242,32 @@ def card(mode, title, sub, facts, st='closed', L='he', line='coming', top=520, s
     fr = ''.join(f'<div style="display:flex;gap:10px;min-height:30px;align-items:center;font:400 15px {F}"><span style="width:{64 if he else 56}px;flex:none;color:{t["ink2"]}">{a}</span><span dir="auto" style="font-weight:600">{v}</span></div>' for a, v in facts)
     ln = {'coming': coming(mode, 'הקו בדרך' if he else 'Line coming'), 'real': f'<span style="font:600 13px {F};color:{t["acc"]}">{"הקו על המפה" if he else "Line on the map"}</span>', None: ''}[line]
     foot = (f'<div style="display:flex;align-items:center;justify-content:space-between;gap:10px">{ln}'
-            f'<span style="font:400 12.5px {F};color:{t["ink2"]}">{src or ("לפי MTA · <bdi>9.12.2026</bdi>" if he else "Per MTA · <bdi>9.12.2026</bdi>")}</span></div>')
+            f'<span style="font:400 12.5px {F};color:{t["ink2"]}">{mta(mode, L) if attr else ""}</span></div>')
     bt = f'<div style="display:flex;gap:10px;padding-top:2px">{btn(mode, "שיתוף" if he else "Share", True, ico(P_SHARE, 18, 2.2))}</div>' if b else ''
     return S.sheet(mode, top, head + f'<div style="height:1px;background:{t["line"]}"></div><div>{fr}</div>' + foot + bt)
+
+
+P_EXT = '<path d="M14 5h5v5M19 5l-8 8M11 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-5"/>'
+MTA_URL = 'https://mta.ski/en/resorts/gudauri-kobi/maps'
+
+
+def mta(mode, L='he'):
+    """the one small attribution line: in the item card and at the foot of the list, never on the map."""
+    t = TOK[mode]
+    return (f'<a href="{MTA_URL}" style="display:inline-flex;align-items:center;gap:5px;min-height:44px;font:500 12.5px {F};color:{t["ink2"]};text-decoration:underline;'
+            f'text-decoration-color:{t["line"]};text-underline-offset:3px;white-space:nowrap">{"מבוסס על המפה של MTA" if L == "he" else "Based on MTA's map"}{ico(P_EXT, 13, 2)}</a>')
+
+
+def zone(mode, x, y, r=44):
+    """a soft area where only a zone is known (no edge, no route)."""
+    return svg(f'<defs><filter id="zb" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="14"/></filter></defs><circle cx="{x}" cy="{y}" r="{r}" fill="{TOK[mode]["acc"]}" opacity=".34" filter="url(#zb)"/>')
+
+
+def dot(mode, x, y, path):
+    """a small flag on a real run of ours: night lit or snowmaking."""
+    t = TOK[mode]
+    return (f'<span style="position:absolute;left:{x - 11}px;top:{y - 11}px;width:22px;height:22px;border-radius:11px;background:{t["glass"]};color:{t["ink"]};display:flex;align-items:center;justify-content:center;'
+            f'box-shadow:0 0 0 1.5px {t["acc"]},0 2px 6px rgba(8,18,36,.25)">{ico(path, 13, 2.2)}</span>')
 
 
 def note(text, x, y, w=170): return S.note(text, x, y, w)
@@ -316,7 +340,7 @@ def boards():
     a = mtn('south', m, quiet=False) + dim(.22) + S.sheet(m, 392, menu) + note('בתפריט: אריח רחב מעל האריחים, עם המספר. אחרי הכניסה הראשונה המספר נעלם והמסגרת הסגולה הופכת לקו רגיל.', 20, 240, 200)
     home = (f'<button style="position:absolute;left:16px;right:16px;bottom:96px;height:68px;border-radius:22px;border:0;background:{t["glass"]};box-shadow:0 0 0 2px {t["acc"]},0 8px 22px rgba(60,20,140,.25);'
             f'display:flex;align-items:center;gap:12px;padding:0 6px 0 16px;text-align:start;color:{t["ink"]}">{badge(m, size="m", glint=60)}'
-            f'<span style="flex:1;display:flex;flex-direction:column"><span style="font:800 17px {F}">חדש העונה בגודאורי</span><span style="font:400 13px {F};color:{t["ink2"]}">4 מסלולים · 3 רכבלים · גלישת לילה</span></span>{xb(m)}</button>')
+            f'<span style="flex:1;display:flex;flex-direction:column"><span style="font:800 17px {F}">חדש העונה בגודאורי</span><span style="font:400 13px {F};color:{t["ink2"]}">אספנו הכל: 4 מסלולים, 3 רכבלים, גלישת לילה</span></span>{xb(m)}</button>')
     b = mtn('south', m, quiet=False) + S.toppill(m, 'הרכבלים עולים ב-<bdi>20.12</bdi>') + nflag(m, *px('south', t1[0]), n=None) + home + bar(m)
     b += note('פעם אחת, על ההר: כרטיס מעל הכפתורים. נגיעה פותחת את הרשימה, X סוגר, ואחרי זה הוא לא חוזר. הסימנים הקטנים נשארים על ההר.', 190, 420, 180)
     ps = (f'<div style="display:flex;align-items:center;gap:14px"><span style="flex:none;width:76px;height:76px;border-radius:38px;border:5px solid {t["acc"]};box-sizing:border-box;display:flex;align-items:center;justify-content:center;font:300 30px {F}">7</span>'
@@ -366,7 +390,7 @@ def boards():
     i = mtn('kobin', m) + S.glassbtn(m, ICO['back'], 16, 52, 'חזרה') + nflag(m, KTOP[0], KTOP[1], n=2, sel=True, anchor='above' if KTOP[1] < 150 else 'below') + S.compass(m, label='צד Kobi', y=452)
     two = (row(m, runlead(m, 'blue'), 'Kobi 3', 'כחול · 3 ק״מ', 'closed', coming(m), first=True) + row(m, runlead(m, 'blue'), 'Kobi 2', 'כחול · 2.3 ק״מ', 'closed', coming(m)))
     i += S.sheet(m, 560, f'<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;font:800 24px {F}">חדש בצד Kobi</span>{xb(m)}</div>{two}'
-                         f'<span style="font:400 12.5px {F};color:{TOK[m]["ink2"]}">לפי MTA · <bdi>9.12.2026</bdi></span>')
+                         f'<span style="font:400 12.5px {F};color:{TOK[m]["ink2"]}">מבוסס על המפה של MTA</span>')
     i += note('Kobi 2 ו-3: הקצוות עוד לא ידועים, אז סיכה אחת עם מספר, בתחנה העליונה של הגונדולה. המעבר לצד Kobi והמצפן: כמו במדף (SF6, SF7).', 20, 250, 190)
     B('WN8.dc.html', 'Kobi 2 ו-3 · צד Kobi (WN8)', S.phone(m, i))
 
@@ -375,7 +399,7 @@ def boards():
     i = mtn('snowp', m) + S.glassbtn(m, ICO['back'], 16, 52, 'חזרה') + nflag(m, SPB[0], SPB[1], n=3, sel=True)
     lf = (row(m, iclead(m, P_DRAG), '2 מעליות גרירה', '1.4 ק״מ יחד', 'closed', first=True) + row(m, iclead(m, P_CARPET), 'מסוע מקורה', '200 מ׳', 'closed'))
     i += S.sheet(m, 548, f'<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;display:flex;align-items:center;gap:10px"><span style="font:800 24px {F}">אזור הסנופארק</span>{badge(m, size="m")}</span>{xb(m)}</div>{lf}'
-                         f'<span style="font:400 12.5px {F};color:{TOK[m]["ink2"]}">לפי MTA · <bdi>9.12.2026</bdi> · המיקום המדויק עוד לא פורסם</span>')
+                         f'<span style="font:400 12.5px {F};color:{TOK[m]["ink2"]}">המיקום המדויק עוד לא פורסם · מבוסס על המפה של MTA</span>')
     i += note('רכבלים חדשים: סיכה אחת באזור, בתחנה התחתונה של Snow Park. בלי קו, עד שיש מדידה. הכיסאות הישנים נשארים על המפה עד שפיני מאשר שפורקו.', 20, 250, 196)
     B('WN9.dc.html', 'רכבלים חדשים · בלילה (WN9)', S.phone(m, i))
 
@@ -444,6 +468,40 @@ def boards():
     i += note('רכבל שפורק: קו אפור מנוקד, תחנות ריקות, בלי צבע ובלי תנועה. לא מוצג עד שפיני מאשר שהרכבל באמת ירד (היום Khada ו-Snow Park נשארים כמו שהם).', 20, 380, 200)
     B('WN14.dc.html', 'רכבל שפורק · רק אחרי אישור (WN14)', S.phone(m, i))
 
+    # ---- WN15 (Pini's addendum): everything new is marked on the map, at rest
+    m = 'day'
+    so = lambda g: px('south', P(g))
+    T3a, T3b = px('south', t1[0]), px('south', t1[-1])
+    ngl = LIFT['New Goodaura']['g']; NG_S = so(ngl[0] if ngl[0][0] > ngl[-1][0] else ngl[-1])
+    spl = LIFT['Snow Park']['g']; SP_S = so(spl[0] if spl[0][0] < spl[-1][0] else spl[-1])
+    kol = LIFT['Kobi']['g']; KO_S = so(kol[0] if kol[0][0] < kol[-1][0] else kol[-1])
+    i = mtn('south', m, quiet=False) + zone(m, *SP_S) + ends(m, T3a, T3b, 'blue')
+    for k in ['Goodaura 1', 'Goodaura 2', 'Kikilo 2', 'New Goodaura', 'Soliko 1']:
+        sg_ = S.runs_of(k)[0][3][0]; i += dot(m, *px('south', sg_[len(sg_) // 2]), P_SNOW)
+    pv = S.runs_of('Pirveli')[0][3][0]; i += dot(m, *px('south', pv[len(pv) // 2]), P_MOON)
+    i += nflag(m, T3a[0], T3a[1], 'Tatra 3', 'blue', anchor='above') + nflag(m, SP_S[0], SP_S[1] - 4, 'אזור הסנופארק', n=3)
+    i += nflag(m, NG_S[0], NG_S[1], 'New Goodaura 3', 'blue', anchor='above') + nflag(m, KO_S[0], max(KO_S[1], 152), 'צד Kobi', n=2)
+    i += S.toppill(m, 'הרכבלים עולים ב-<bdi>20.12</bdi>') + bar(m)
+    i += note('הכל מסומן על ההר, גם בלי לפתוח את הרשימה: Tatra 3 בשני הקצוות, New Goodaura 3 בתחנה שלו, אזור רך לסנופארק, ו-Kobi 2 ו-3 בדגל שמעביר לצד Kobi. פתית וירח קטנים על מסלולים עם שלג מלאכותי ותאורת לילה (מקרוב).', 14, 610, 250)
+    kk = mtn('kobin', m, quiet=False) + nflag(m, KTOP[0], KTOP[1], n=2, anchor='above' if KTOP[1] < 150 else 'below') + S.compass(m, label='צד Kobi') + bar(m)
+    kk += note('בצד Kobi: סיכה אחת עם מספר, בתחנה העליונה של הגונדולה. נגיעה פותחת את שני המסלולים (WN8).', 20, 560, 200)
+    body, w, h = strip(m, [S.phone(m, i), S.phone(m, kk)], ['על ההר · הכל מסומן', 'צד Kobi'])
+    B('WN15.dc.html', 'הכל מסומן על ההר (WN15)', body, w, h)
+
+    # ---- WN16 (Pini's addendum): the MTA line, with and without, and what the link opens
+    cw = base() + ends(m, TT, TB, 'blue', beacon=True) + nflag(m, TT[0], TT[1], 'Tatra 3', 'blue', anchor='above')
+    c1 = cw + card(m, 'Tatra 3', 'מסלול כחול', facts_t3, top=500) + note('עם השורה: קטנה, בצבע המשני, בתחתית הכרטיס. לא על המפה ולא על הסיכות.', 20, 300, 170)
+    c2 = cw + card(m, 'Tatra 3', 'מסלול כחול', facts_t3, top=500, attr=False) + note('בלי השורה, להשוואה.', 20, 300, 150)
+    c3 = mtn('south', m) + dim(.34) + S.sheet(m, 118, listbody(m)) + note('ברשימה: פעם אחת, בתחתית.', 196, 60, 170)
+    tq = TOK[m]
+    ls = (f'<div style="display:flex;align-items:center;gap:10px"><span style="flex:1;display:flex;flex-direction:column;gap:2px"><span style="font:800 22px {F}">המפה הרשמית של MTA</span>'
+          f'<span dir="ltr" style="font:400 14px {F};color:{tq["ink2"]};text-align:right">mta.ski</span></span>{xb(m)}</div>'
+          f'<span style="font:400 15px/1.45 {F}">השמות, הצבעים, וההתחלה והסיום של המסלולים החדשים לקוחים ממנה.</span>'
+          f'<div style="display:flex;gap:10px">{btn(m, "פתיחה בדפדפן", True, ico(P_EXT, 18, 2.2))}</div>')
+    c4 = cw + card(m, 'Tatra 3', 'מסלול כחול', facts_t3, top=500) + dim(.3) + S.sheet(m, 610, ls) + note('נגיעה בשורה: גיליון שקט, לא אזהרה. כפתור אחד פותח את הדפדפן.', 20, 470, 180)
+    body, w, h = strip(m, [S.phone(m, c1), S.phone(m, c2), S.phone(m, c3), S.phone(m, c4)], ['הכרטיס · עם השורה', 'הכרטיס · בלי', 'הרשימה · בתחתית', 'נגיעה בשורה'])
+    B('WN16.dc.html', 'מבוסס על המפה של MTA: עם ובלי (WN16)', body, w, h)
+
     # ---- WN00: summary, options, questions
     li_ = lambda s: f'<li style="margin:0 0 8px">{s}</li>'
     boxs = lambda h2, inner, bg='#fff': f'<div style="flex:1;min-width:0;background:{bg};border-radius:18px;padding:22px 26px;box-sizing:border-box"><h2 style="margin:0 0 10px;font:800 22px {F}">{h2}</h2>{inner}</div>'
@@ -473,7 +531,7 @@ def write_canvas(sizes):
     cj = os.path.join(S.OUT, 'canvas.json'); j = json.load(open(cj, encoding='utf8'))
     if not any(p['id'] == PAGE for p in j['pages']): j['pages'].append(dict(id=PAGE, name=PAGE_NAME))
     rows = [['WN00.dc.html'], ['WN1.dc.html'], ['WN2.dc.html', 'WN3.dc.html'], ['WN4.dc.html', 'WN5.dc.html', 'WN7.dc.html', 'WN8.dc.html', 'WN9.dc.html', 'WN12.dc.html', 'WN14.dc.html', 'WN13.dc.html'],
-            ['WN6.dc.html', 'WN11.dc.html'], ['WN10.dc.html']]
+            ['WN6.dc.html', 'WN11.dc.html'], ['WN10.dc.html'], ['WN15.dc.html', 'WN16.dc.html']]
     y = 0
     for r in rows:
         x = 0
