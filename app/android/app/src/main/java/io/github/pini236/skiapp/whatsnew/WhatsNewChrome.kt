@@ -99,7 +99,9 @@ object WhatsNewChromeRules {
 object WhatsNewChrome {
     var beforeOpen by mutableStateOf(false)
 
-    @Volatile private var cached: WhatsNew.Data? = null
+    /** the last read, for a screen's first frame (never a file read on the main thread) */
+    @Volatile var cached: WhatsNew.Data? = null
+        private set
 
     /** whats-new.json and new-routes.json through the site data the app keeps (the downloaded copy, else the packaged one). */
     fun load(ctx: Context): WhatsNew.Data? = cached ?: runCatching {
@@ -122,7 +124,7 @@ object WhatsNewChrome {
 @Composable
 private fun rememberWnData(): WhatsNew.Data? {
     val ctx = LocalContext.current
-    val d by produceState(remember { WhatsNewChrome.load(ctx) }) {
+    val d by produceState(WhatsNewChrome.cached) {
         if (value == null) value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WhatsNewChrome.load(ctx) }
     }
     return d
