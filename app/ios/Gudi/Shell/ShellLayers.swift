@@ -63,11 +63,15 @@ struct ShellRunLayer: View {
         if let live = stage as? LiveStageModel { if live.chosen != key { live.choose(key) } } else { stage?.pickKey(key) }
     }
 
-    /// The shelf's middle card: the mountain shows the run without opening its card (on the live model `pickKey` would open the card
-    /// and close the shelf, so it frames and marks the run instead).
+    /// The shelf's middle card (L-2): the mountain lights and frames the run wherever it is (`showRun`: the other side turns, the picture
+    /// hands a Kobi-side run to the live model), between the top pill and the shelf, without opening its card.
     private func preview(_ key: String) {
-        if let live = stage as? LiveStageModel { live.choose(key) } else { stage?.pickKey(key) }
+        let ins = Self.shelfInsets(Double(screenH))
+        stage?.showRun(key, top: ins.top, bottom: ins.bottom, shift: 0)
     }
+
+    /// The free band a shelf's run is framed in: under the top pill (100) and over the shelf (its top at 574 of 844, design L-2).
+    static func shelfInsets(_ screenH: Double) -> (top: Double, bottom: Double) { (LiftFocus.topInset, max(screenH, 400) * 270 / 844) }
 
     /// The film needs the live model: from the picture it comes up for the film and the picture is back after (Z05, Android's `temp = "ride"`).
     private func startFilm(_ f: FilmLine, _ key: String) {

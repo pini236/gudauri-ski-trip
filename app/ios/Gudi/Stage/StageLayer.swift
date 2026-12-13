@@ -109,6 +109,11 @@ struct StageLayerInput {
     var marks: RunMarks?
     var closeUp = false
     var slope: [StagePalette.RGB]
+    // a chosen lift (L-3): its index in `lifts`, how far it is in, its stations (bottom, top) and one screen point in layer units
+    var lift: Int?
+    var liftOn = 0.0
+    var liftEnds: [CGPoint] = []
+    var px = 1.0
 }
 
 enum StageLayerDrawer {
@@ -124,7 +129,9 @@ enum StageLayerDrawer {
         let pal = i.pal
         let zr = d.zfRuns * i.wf, zl = d.zfLifts * i.wf
         let sh = i.night ? nil : d.shadow[i.light]
-        let normal = a * (1 - i.dm)
+        // L-3: with a chosen lift every run and lift goes quiet (`LiftFocus.quiet`), the lift is drawn last at full strength
+        let rest = i.lift == nil ? 1 : LiftFocus.rest(on: i.liftOn)
+        let normal = a * (1 - i.dm) * rest
         // 2. the small real things
         let bsh = d.bshadow[i.light]
         for op in d.details[i.night ? "night" : "day"] ?? [] {
@@ -177,7 +184,7 @@ enum StageLayerDrawer {
             }
         }
         // 4. the lifts (dimmed with a chosen run: no cabins, no cabin shadows)
-        let la = a * (1 - StageMoment.liftDim * i.dm)
+        let la = a * (1 - StageMoment.liftDim * i.dm) * rest
         for l in d.lifts {
             if let s = sh, normal > 0 {
                 var g = c; g.translateBy(x: s.x * 0.11, y: s.y * 0.11)
@@ -205,8 +212,29 @@ enum StageLayerDrawer {
                 c.stroke(rr, with: .color(color(pal.wire, la)), lineWidth: StagePalette.stationOutline * zl)
             }
         }
-        // 5. the chosen run
+        // 5. the chosen lift, then the chosen run
+        if let n = i.lift, d.lifts.indices.contains(n), i.liftOn > 0 { chosenLift(c, d.lifts[n], i: i, a: a * i.liftOn) }
         if let m = i.marks, i.lit > 0 { chosen(c, m, i: i, s: d.s, a: a * i.lit) }
+    }
+
+    /// The chosen lift (design section 1): halo 20, casing 9, line 4.5 in ink; a ring at the bottom station, the top one filled.
+    /// The widths are screen points (`px` turns them into the layer's units).
+    private nonisolated static func chosenLift(_ c: GraphicsContext, _ l: StageLift, i: StageLayerInput, a: Double) {
+        let px = i.px
+        let halo = i.night ? rgbHex(LiftFocus.haloNight) : rgbHex(LiftFocus.haloDay)
+        let haloA = i.night ? LiftFocus.haloNightAlpha : LiftFocus.haloDayAlpha
+        let cas = i.night ? rgbHex(LiftFocus.caseNight) : rgbHex(LiftFocus.caseDay)
+        let ink = i.night ? rgbHex(LiftFocus.inkNight) : rgbHex(LiftFocus.inkDay)
+        c.stroke(l.wire, with: .color(color(halo, haloA * a)), style: st(LiftFocus.haloWidth * px))
+        c.stroke(l.wire, with: .color(color(cas, a)), style: st(LiftFocus.caseWidth * px))
+        c.stroke(l.wire, with: .color(color(ink, a)), style: st(LiftFocus.lineWidth * px))
+        func circle(_ p: CGPoint, _ r: Double) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
+        let w = LiftFocus.stationStroke * px
+        if i.liftEnds.count == 2 {
+            let b = circle(i.liftEnds[0], LiftFocus.bottomRing * px), t = circle(i.liftEnds[1], LiftFocus.topDot * px)
+            c.fill(b, with: .color(color(cas, a))); c.stroke(b, with: .color(color(ink, a)), lineWidth: w)
+            c.fill(t, with: .color(color(ink, a))); c.stroke(t, with: .color(color(cas, a)), lineWidth: w)
+        }
     }
 
     /// The light running down the chosen run (0 to 600 ms), then its final marking (K11 a by day, c by night).

@@ -266,6 +266,10 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     @Published private(set) var rev = 0
     private(set) var scene: Scene3D?
     private(set) var chosen: String?
+    /// A chosen lift (L-3) and how far it is in (0...1).
+    private(set) var chosenLift: String?
+    private(set) var liftOn = 0.0
+    private var liftTask: Task<Void, Never>?
     /// The chosen run's light shown so far along it (0...1) and the veil's strength (0...1).
     private(set) var reveal = 1.0
     private(set) var dim = 0.0
@@ -498,14 +502,14 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         guard let l = scene?.longest(key), let m = l.count > 1 ? l[l.count / 2] : nil else { return nil }
         return Lens(cam, w: size.width, h: size.height, fov: fov).project(m.x, m.y, m.z).map { CGPoint(x: $0.x, y: $0.y) }
     }
-    func awayFromHome() -> Bool { chosen != nil || abs(cam.dist - front.dist) > 1 || abs(cam.tx - front.tx) > 1 || abs(cam.tz - front.tz) > 1 }
+    func awayFromHome() -> Bool { chosen != nil || chosenLift != nil || abs(cam.dist - front.dist) > 1 || abs(cam.tx - front.tx) > 1 || abs(cam.tz - front.tz) > 1 }
     /// Where north is on the screen, degrees clockwise from up (the compass's needle); north is up the map's y (Android's `LiveView.northDeg`).
     func northDeg() -> Double {
         guard let a = toScreen(x: cam.tx, y: cam.tz, up: 0), let b = toScreen(x: cam.tx, y: cam.tz - 400, up: 0) else { return 0 }
         return atan2(Double(b.x - a.x), Double(a.y - b.y)) * 180 / .pi
     }
     func pickKey(_ key: String) { onChoose?(key) }
-    func home() { chosen = nil; fly(to: front, ms: 600) }
+    func home() { chosen = nil; dropLift(); fly(to: front, ms: 600) }
 
     // gestures: the ground under the fingers stays under them (`Moves`)
     func drag(to p: CGPoint) {
@@ -669,26 +673,22 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
 
     /// A run chosen (A-036, A-043): the veil comes, the run's light runs down it in 600 ms and the camera frames the whole run
     /// (600 ms from 300 ms), from the side that shows at least half of it; another side first turns (1 s) and then the moment.
-    func choose(_ key: String?) {
+    func choose(_ key: String?) { choose(key, box: Framing.Box()) }
+
+    /// `choose` with the free band the run is framed in (`showRun` passes the shelf's insets).
+    private func choose(_ key: String?, box: Framing.Box) {
         chosen = key
-        guard let key, let s = scene, let line = s.longest(key), let d = data, terrain != nil else {
+        guard let key, let s = scene, let line = s.longest(key), terrain != nil else {
             let from = dim
             play(ms: 300) { [weak self] ms in self?.dim = from * (1 - Orbit.ease(ms / 300)); self?.reveal = 1 }
             return
         }
-        let pts = stride(from: 0, to: line.count, by: max(1, line.count / 40)).map { (x: Float(line[$0].x), z: Float(line[$0].z)) }
-        let box = (x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1)
-        let el: (Float, Float) -> Float = { [g = ground] x, z in Float(g(Double(x), Double(z))) }
-        func share(_ o: Orbit) -> Float { let e = o.eye(above: ground); return LiveCamera.seen(points: pts, eye: (Float(e.x), Float(e.y), Float(e.z)), elev: el, box: box) }
-        var kobi = front
-        if let t = terrain { let x = Double(LiveCamera.kobiTx), z = Double(LiveCamera.kobiTz); kobi = Orbit(tx: x, ty: t.elev(x, z), tz: z, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad) }
-        let side = LiveCamera.chooseSide(seenHere: share(cam), seenFront: share(front), seenKobi: share(kobi))
-        let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
+        dropLift()
         let shown = s.draped[key]?.flatMap { $0 } ?? line
-        let target = Framing.fitArea(shown.count > 1 ? shown : line, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: Framing.Box(), fov: fov)
         // a run whose frame came out non-finite must not become the camera: every later elev() would trap (GUDI-IOS-2, I-56)
-        guard target.tx.isFinite, target.tz.isFinite, target.dist.isFinite, target.yaw.isFinite, target.pitch.isFinite else { return }
-        let start = cam, turning = side != .keep
+        guard let framed = sideTarget(side: line, fit: shown.count > 1 ? shown : line, box: box) else { return }
+        let (target, turning) = framed
+        let start = cam
         let lead = turning ? Double(LiveCamera.turnSeconds) * 1000 : 0
         let veil = 1.0
         reveal = 0
@@ -703,6 +703,68 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
             } else { self.cam = Orbit.lerp(start, target, self.seg(ms, 300, 600)) }
         }
     }
+
+    /// The camera that frames `fit` in `box`, from the side that shows at least half of `side` (here, the front or the Kobi side);
+    /// `turning` when that is another side. nil when it cannot be framed or came out non-finite (GUDI-IOS-2, I-56).
+    private func sideTarget(side line: [P3], fit: [P3], box: Framing.Box) -> (Orbit, Bool)? {
+        guard let d = data, let t = terrain, line.count > 1 else { return nil }
+        let pts = stride(from: 0, to: line.count, by: max(1, line.count / 40)).map { (x: Float(line[$0].x), z: Float(line[$0].z)) }
+        let bx = (x0: d.x0, x1: d.x1, z0: d.z0, z1: d.z1)
+        let el: (Float, Float) -> Float = { [g = ground] x, z in Float(g(Double(x), Double(z))) }
+        func share(_ o: Orbit) -> Float { let e = o.eye(above: ground); return LiveCamera.seen(points: pts, eye: (Float(e.x), Float(e.y), Float(e.z)), elev: el, box: bx) }
+        let kx = Double(LiveCamera.kobiTx), kz = Double(LiveCamera.kobiTz)
+        let kobi = Orbit(tx: kx, ty: t.elev(kx, kz), tz: kz, dist: Double(LiveCamera.kobiDist), yaw: .pi, pitch: Double(LiveCamera.kobiPitchDeg) * Self.rad)
+        let side = LiveCamera.chooseSide(seenHere: share(cam), seenFront: share(front), seenKobi: share(kobi))
+        let yaw: Double = side == .keep ? cam.yaw : Double(LiveCamera.turnEndYaw(toKobi: side == .kobi, currentYaw: Float(cam.yaw)))
+        let target = Framing.fitArea(fit, w: size.width, h: size.height, ground: ground, yaw: yaw, pitch: Double(LiveCamera.framePitch), box: box, fov: fov)
+        guard target.tx.isFinite, target.tz.isFinite, target.dist.isFinite, target.yaw.isFinite, target.pitch.isFinite else { return nil }
+        return (target, side != .keep)
+    }
+
+    // MARK: a chosen lift (L-3, decision 109)
+
+    /// The lift (the data's id) is the only full-strength line, the rest quiet (`LiftFocus`); nil clears it in 200 ms. No camera move.
+    func chooseLift(_ id: String?) {
+        guard let id, let s = scene, s.runs.lifts.contains(where: { $0.id == id }) else { fadeLift(to: 0); return }
+        // a chosen run steps aside at once (the lift's framing is the next move, it would cut a fade short)
+        if chosen != nil { chosen = nil; dim = 0; reveal = 1 }
+        if chosenLift != id { liftOn = 0 }
+        chosenLift = id
+        fadeLift(to: 1)
+    }
+    private func fadeLift(to target: Double) {
+        liftTask?.cancel()
+        guard chosenLift != nil else { liftOn = 0; return }
+        let from = liftOn, ms = reduceMotion ? LiftFocus.reducedFadeMs : LiftFocus.fadeMs
+        if settleAtOnce { liftOn = target; if target == 0 { chosenLift = nil }; redraw(); return }
+        let t0 = Date()
+        liftTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                let t = min(Date().timeIntervalSince(t0) * 1000 / ms, 1)
+                self.liftOn = from + (target - from) * t
+                self.redraw()
+                if t >= 1 { break }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+            if !Task.isCancelled, target == 0 { self?.chosenLift = nil; self?.redraw() }
+        }
+    }
+    /// A run chosen: the lift goes at once.
+    private func dropLift() { liftTask?.cancel(); chosenLift = nil; liftOn = 0 }
+
+    /// The lift's whole cable framed between the top pill and the `free` share of the screen, from the side that shows it (Kobi and
+    /// Truso turn there first, about 1 s through the east, as a run does).
+    func frameLift(id: String, free: Double) {
+        guard let s = scene, let i = s.runs.lifts.firstIndex(where: { $0.id == id }), s.cables.indices.contains(i), s.cables[i].count > 1, size.height > 1 else { return }
+        let line = s.cables[i]
+        let box = Framing.Box(top: min(LiftFocus.topInset / Double(size.height), 0.4), bottom: min(max(free, 0.3), 0.95))
+        guard let framed = sideTarget(side: line, fit: line, box: box) else { return }
+        let (target, turning) = framed
+        if turning { fly(to: target, ms: Double(LiveCamera.turnSeconds) * 1000, lift: Double(LiveCamera.turnPitchLiftDeg) * Self.rad) }
+        else { fly(to: target, ms: 450) }
+    }
+
     /// The names the layers above draw (A-033 names, the four far peaks and the village), at their places on the screen now; one behind
     /// a ridge (the mountain more than 8 m above the line from the eye) is not visible.
     func overlay(labels: [StageLabel]) -> StageOverlay {
@@ -726,7 +788,11 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         }
         return out
     }
-    func showRun(_ key: String, top: Double, bottom: Double, shift: Double) { choose(key) }
+    /// L-2: lights and frames the run between `top` and `bottom` screen points (the shelf's insets), turning to its side when needed.
+    func showRun(_ key: String, top: Double, bottom: Double, shift: Double) {
+        guard size.height > 1, top + bottom < size.height - 40 else { choose(key); return }
+        choose(key, box: Framing.Box(top: max(top, 0) / Double(size.height), bottom: 1 - max(bottom, 0) / Double(size.height)))
+    }
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {}
     func frameLift(ends: [Double], free: Double) {}
     func center(x: Double, y: Double, edge: Double) {
@@ -856,6 +922,7 @@ extension LiveStageModel {
     }
 
     private func rgb(_ c: StagePalette.RGB, _ a: Double = 1) -> Color { Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: a) }
+    private func rgbHex(_ h: UInt32, _ a: Double = 1) -> Color { rgb(StagePalette.RGB(hex: h), a) }
 
     /// The lifts' cables with a station at each end, then the runs (a white case under the named ones; dotted when not named),
     /// and the chosen run in its own colour, thicker, its light running down it by `reveal`. Points behind the camera cut a line.
@@ -863,7 +930,9 @@ extension LiveStageModel {
         guard let sc = scene, let pal = pal, drawn else { return }
         // under the veil everything but the chosen run steps back (it was the shader's veil on Android, here the lines are drawn over it)
         var ctx = canvas
-        ctx.opacity = 1 - 0.55 * dim
+        // L-3: a chosen lift sets every other line at the quiet level (`LiftFocus`)
+        let rest = chosenLift == nil ? 1 : LiftFocus.rest(on: liftOn)
+        ctx.opacity = (1 - 0.55 * dim) * rest
         let night = !sunUp()
         let p = night ? pal.night : pal.day
         let lens = Lens(cam, w: Double(size.width), h: Double(size.height), fov: fov)
@@ -915,6 +984,25 @@ extension LiveStageModel {
                 ctx.stroke(pa, with: .color(rgb(col)), style: StrokeStyle(lineWidth: (m.named ? 2.7 : 1.5) * k, lineCap: .round, lineJoin: .round, dash: dashed ? [1 * k, 5 * k] : []))
             }
         }
+        // the chosen lift: halo 20, casing 9, line 4.5 in ink; a ring at the bottom station, the top one filled (design section 1)
+        if let id = chosenLift, liftOn > 0, let i = sc.runs.lifts.firstIndex(where: { $0.id == id }), sc.cables.indices.contains(i) {
+            var lc = canvas
+            lc.opacity = liftOn
+            let c = sc.cables[i], pa = path(c)
+            let halo = night ? rgbHex(LiftFocus.haloNight, LiftFocus.haloNightAlpha) : rgbHex(LiftFocus.haloDay, LiftFocus.haloDayAlpha)
+            let cas = rgbHex(night ? LiftFocus.caseNight : LiftFocus.caseDay), ink = rgbHex(night ? LiftFocus.inkNight : LiftFocus.inkDay)
+            let round = { (w: Double) in StrokeStyle(lineWidth: w, lineCap: .round, lineJoin: .round) }
+            lc.stroke(pa, with: .color(halo), style: round(LiftFocus.haloWidth))
+            lc.stroke(pa, with: .color(cas), style: round(LiftFocus.caseWidth))
+            lc.stroke(pa, with: .color(ink), style: round(LiftFocus.lineWidth))
+            if let e = LiftFocus.ends(c, elev: { $0.y }) {
+                for (q, r, fill, ring) in [(e.bottom, LiftFocus.bottomRing, cas, ink), (e.top, LiftFocus.topDot, ink, cas)] {
+                    guard !hidden(q.x, q.y, q.z), let sp = lens.project(q.x, q.y, q.z) else { continue }
+                    let dot = Path(ellipseIn: CGRect(x: sp.x - r, y: sp.y - r, width: 2 * r, height: 2 * r))
+                    lc.fill(dot, with: .color(fill)); lc.stroke(dot, with: .color(ring), lineWidth: LiftFocus.stationStroke)
+                }
+            }
+        }
         if let key = chosen, let m = meta[key], let lines = sc.draped[key] {
             var ctx = canvas
             for l in lines {
@@ -954,6 +1042,9 @@ struct LiveQAScreen: View {
             m.setSun(altDeg: k.name == "night" ? -45 : Double(k.alt), azDeg: Double(k.az))
             if UserDefaults.standard.string(forKey: "qa.kobi") != nil { m.toKobi() }
             if let r = UserDefaults.standard.string(forKey: "qa.run") { m.choose(r.replacingOccurrences(of: "_", with: " ")) }
+            // `+lift=<name>`: the chosen lift (L-3), framed above the sheet's share; Kobi and Truso turn to the Kobi side first
+            if let n = UserDefaults.standard.string(forKey: "qa.lift")?.replacingOccurrences(of: "_", with: " "),
+               let l = (app.runs?.lifts ?? []).first(where: { $0.name == n }) { m.chooseLift(l.id); m.frameLift(id: l.id, free: LiftFocus.free) }
         }
         .onDisappear { model?.release() }
     }

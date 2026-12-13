@@ -27,6 +27,11 @@ struct StageQAScreen: View {
             if let z = ud.string(forKey: "qa.z").flatMap(Double.init) { m.z = min(max(z, 1), StageGeo.zoomMax) }
             // `+run=<key>` holds the chosen run's moment at `+ms=` (2000 = settled), the same frames Android's qa.redesign "frame" takes
             if let r = ud.string(forKey: "qa.run") { m.moment(r.replacingOccurrences(of: "_", with: " "), ms: ud.string(forKey: "qa.ms").flatMap(Double.init) ?? StageMoment.momentMs) }
+            // `+lift=<name>` (underscores for spaces): the chosen lift's look (L-3), settled
+            m.liftData = app.runs?.lifts ?? []
+            if let n = ud.string(forKey: "qa.lift")?.replacingOccurrences(of: "_", with: " "), let l = m.liftData.first(where: { $0.name == n }) {
+                m.reduceMotion = true; m.chooseLift(l.id)
+            }
             model = m
         }
     }

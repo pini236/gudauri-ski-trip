@@ -20,3 +20,5 @@ stage-names-en en day 0 stage:morning
 stage-names-ru ru day 0 stage:sunset
 stage-names-ka ka day 0 stage:after
 stage-zoom-names he day 0 stage:noon+z=2
+stage-lift he day 0 stage:noon+lift=Sadzele
+stage-lift-night he night 0 stage:night+lift=Kudebi

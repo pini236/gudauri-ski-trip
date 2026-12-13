@@ -9,3 +9,6 @@ live-night en night 0 live:night
 live-noon-kobi he day 0 live:noon+kobi
 live-run he day 0 live:noon+run=Kudebi_1
 live-run-night he night 0 live:night+run=Kudebi_1
+live-lift he day 0 live:noon+lift=Sadzele
+live-lift-night he night 0 live:night+lift=Kudebi
+live-lift-far he day 0 live:noon+lift=Truso

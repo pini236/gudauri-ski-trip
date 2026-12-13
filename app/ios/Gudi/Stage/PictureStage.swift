@@ -98,6 +98,17 @@ final class PictureStageModel: MountainStage {
     /// Two fingers turned more than 15 degrees in one gesture (the picture cannot turn; Android's `onRotateTry`).
     var onRotateTry: (() -> Void)?
     var onMoment: ((Double, Double, Double) -> Void)?
+    /// The picture has no Kobi face (L-2, L-3): a run or a lift beyond the ridge is asked of the live model. The shell answers true when
+    /// it brings the live model up (and hands this over to it); false (no Metal) leaves the picture to do what it can.
+    var onNeedLive: ((StageHandOver) -> Bool)?
+    /// The data's lifts (set by the shell when the stage is made): a chosen lift's line and stations.
+    var liftData: [Lift] = []
+    // a chosen lift (L-3): its index in the view's lifts, its stations (bottom, top) in picture points, and how far it is in (0...1)
+    private(set) var chosenLift: String?
+    private var liftIndex: Int?
+    private var liftEnds: [CGPoint] = []
+    private(set) var liftOn = 0.0
+    private var liftTask: Task<Void, Never>?
 
     init?(contract: PeakContract, meta: [String: Piste], gondolas: Set<String> = [], mode: DayNight.Mode = .auto, forcedLight: String? = nil, now: Int64 = Int64(Date().timeIntervalSince1970 * 1000)) {
         guard let v = contract.view("front"), let pal = StagePalette.read(contract.pal) else { return nil }
@@ -255,8 +266,9 @@ final class PictureStageModel: MountainStage {
         fi.a = 1 - g.zoomIn; fi.night = night; fi.light = layerLight; fi.pw = pow(z, -0.38); fi.wf = g.wf
         fi.dm = chosen == nil ? 0 : g.frame.dim * g.leave; fi.lit = chosen == nil ? 0 : g.leave; fi.ms = ms
         fi.key = chosen; fi.marks = marksFar; fi.closeUp = g.near
+        fi.lift = liftIndex; fi.liftOn = liftOn; fi.liftEnds = liftEnds; fi.px = 1 / max(g.hero.k, 0.0001)
         var ni = fi
-        ni.a = g.zoomIn; ni.pw = 1; ni.wf = 1; ni.marks = marksNear; ni.closeUp = true
+        ni.a = g.zoomIn; ni.pw = 1; ni.wf = 1; ni.marks = marksNear; ni.closeUp = true; ni.lift = nil
         return StageFrame(far: farData, near: nearData, pictureW: pictureW, pictureH: pictureH,
                           nearW: Double(view.zoom?.width ?? 390), nearH: Double(view.zoom?.height ?? 560),
                           hero: g.hero, zoom: g.zoom, zoomIn: g.zoomIn, fade: fade, image: image, previous: previous,
@@ -371,6 +383,7 @@ final class PictureStageModel: MountainStage {
 
     /// Chooses a run with its moment; with `hold` the moment stands at that many ms (the QA shots).
     private func select(_ key: String, hold: Double? = nil) {
+        dropLift()
         let nearNow = isNear
         again = chosen != nil
         let m = marksOf(key)
@@ -425,6 +438,48 @@ final class PictureStageModel: MountainStage {
         onChoose?(key)
     }
     func pickKey(_ key: String) { select(key, hold: StageMoment.momentMs); frameChosen(key) }
+
+    func chooseLift(_ id: String?) {
+        guard let id, let l = liftData.first(where: { $0.id == id }) else { fadeLift(to: 0); return }
+        if LiftFocus.beyondRidge(lat: l.lat), onNeedLive?(.lift(id)) == true { fadeLift(to: 0); return }
+        // a chosen run steps aside at once (no flight home: the lift's framing follows)
+        if chosen != nil {
+            momentTask?.cancel()
+            chosen = nil; marksFar = nil; marksNear = nil; nearImage = nil; momentMs = 0; leave = 1; closeHeld = false; again = false
+        }
+        let fresh = chosenLift != id
+        chosenLift = id
+        liftIndex = view.lifts.firstIndex { $0.name == l.name }
+        liftEnds = []
+        if let el = elev, let e = LiftFocus.ends(l.line, elev: { el($0.x, $0.y) ?? 0 }) {
+            for q in [e.bottom, e.top] {
+                guard let z = el(q.x, q.y) else { liftEnds = []; break }
+                let s = view.project(x: q.x, y: q.y, z: z)
+                liftEnds.append(CGPoint(x: s.x, y: s.y))
+            }
+        }
+        if fresh { liftOn = 0 }
+        fadeLift(to: 1)
+    }
+    /// The chosen lift in or out (200 ms; 150 with reduced motion); out, it is forgotten at the end.
+    private func fadeLift(to target: Double) {
+        liftTask?.cancel()
+        guard chosenLift != nil else { liftOn = 0; return }
+        let from = liftOn, ms = reduceMotion ? LiftFocus.reducedFadeMs : LiftFocus.fadeMs
+        let t0 = Date()
+        liftTask = Task { [self] in
+            while !Task.isCancelled {
+                let t = min(Date().timeIntervalSince(t0) * 1000 / ms, 1)
+                liftOn = from + (target - from) * t
+                wake?()
+                if t >= 1 { break }
+                try? await Task.sleep(nanoseconds: 16_000_000)
+            }
+            if !Task.isCancelled, target == 0 { chosenLift = nil; liftIndex = nil; liftEnds = [] }
+        }
+    }
+    /// A run chosen: the lift goes at once.
+    private func dropLift() { liftTask?.cancel(); chosenLift = nil; liftIndex = nil; liftEnds = []; liftOn = 0 }
     func moment(_ key: String, ms: Double) { select(key, hold: ms) }
 
     func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
@@ -503,7 +558,13 @@ final class PictureStageModel: MountainStage {
         guard let b = bounds(of: [key]), size.height > 0 else { return }
         frameBox(b, top: 112, bottom: size.height * (1 - (free ?? 0.6)), shift: 0)
     }
-    func showRun(_ key: String, top: Double, bottom: Double, shift: Double) { showKeys([key], top: top, bottom: bottom, shift: shift) }
+    /// L-2: lights the run (its moment, no card) and frames it; a run beyond the ridge goes to the live model, inside the move.
+    func showRun(_ key: String, top: Double, bottom: Double, shift: Double) {
+        if let m = meta[key], LiftFocus.beyondRidge(lat: m.lat), onNeedLive?(.run(key)) == true { return }
+        // the moment stands at its end (as the shelf's `pickKey` did): no sound and no wait on every settle
+        select(key, hold: StageMoment.momentMs)
+        showKeys([key], top: top, bottom: bottom, shift: shift)
+    }
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {
         if let b = bounds(of: keys) { frameBox(b, top: top, bottom: bottom, shift: shift) }
     }
@@ -511,6 +572,19 @@ final class PictureStageModel: MountainStage {
         guard ends.count >= 4, let ea = elev?(ends[0], ends[1]), let eb = elev?(ends[2], ends[3]) else { return }
         let a = view.project(x: ends[0], y: ends[1], z: ea), b = view.project(x: ends[2], y: ends[3], z: eb)
         frameBox((min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y)), top: 0, bottom: size.height * free, shift: 0)
+    }
+    /// L-3: the lift's whole line (from the data, on the height model) between the top pill and the `free` share of the screen.
+    func frameLift(id: String, free: Double) {
+        guard let l = liftData.first(where: { $0.id == id }) else { return }
+        if LiftFocus.beyondRidge(lat: l.lat), onNeedLive?(.lift(id)) == true { return }
+        guard let el = elev, size.height > 0 else { return }
+        var b: (minX: Double, minY: Double, maxX: Double, maxY: Double)?
+        for q in l.line {
+            guard let z = el(q.x, q.y) else { return }
+            let s = view.project(x: q.x, y: q.y, z: z)
+            b = b.map { (min($0.minX, s.x), min($0.minY, s.y), max($0.maxX, s.x), max($0.maxY, s.y)) } ?? (s.x, s.y, s.x, s.y)
+        }
+        if let b { frameBox(b, top: LiftFocus.topInset, bottom: size.height * (1 - free), shift: 0) }
     }
     func center(x: Double, y: Double, edge: Double) {
         guard let e = elev?(x, y) else { return }

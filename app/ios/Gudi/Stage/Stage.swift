@@ -30,6 +30,9 @@ protocol MountainStage: AnyObject {
     func kobiTag() -> CGPoint?
     // choosing
     func choose(_ key: String?)
+    /// The lift twin of `choose` (L-3, decision 109): the lift `id` (the data's OSM id) is the only full-strength line, every other run
+    /// and lift goes quiet (`LiftFocus`); nil clears it (200 ms). It does not move the camera (`frameLift(id:free:)` does).
+    func chooseLift(_ id: String?)
     func pickKey(_ key: String)
     func moment(_ key: String, ms: Double)
     // the view
@@ -37,6 +40,11 @@ protocol MountainStage: AnyObject {
     func backToFront()
     func frameRunAbove(_ key: String, free: Double?)
     func frameLift(ends: [Double], free: Double)
+    /// The lift's whole line in the top `free` share of the screen, under the top pill (L-3). A lift beyond the ridge (Kobi, Truso)
+    /// is framed by the live model: the picture hands over to it inside the move (`PictureStageModel.onNeedLive`).
+    func frameLift(id: String, free: Double)
+    /// Lights and frames this run wherever it is (L-2): between `top` and `bottom` screen points; a run on the other side turns to
+    /// it (live), or the picture hands over to the live model (the Kobi side). It does not open the run's card (`onChoose` is not called).
     func showRun(_ key: String, top: Double, bottom: Double, shift: Double)
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double)
     func center(x: Double, y: Double, edge: Double)
@@ -67,6 +75,13 @@ protocol MountainStage: AnyObject {
     var wake: (() -> Void)? { get set }
     var onTapAt: ((CGPoint) -> Void)? { get set }
     var onMoment: ((Double, Double, Double) -> Void)? { get set }
+}
+
+/// What the picture asks the live model to do once it is up (the picture has no Kobi face): light and frame a run, or choose and
+/// frame a lift. The shell keeps it until the live stage is built and hands it over there.
+enum StageHandOver: Equatable {
+    case run(String)
+    case lift(String)
 }
 
 /// Members only the live model (I2b) or a later part (I2a-2, I3) can fill: empty here, and listed in the report.

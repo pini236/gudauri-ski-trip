@@ -29,6 +29,8 @@ final class ShellState {
     /// QA only: the card opens riding at this fraction of the line.
     var qaRide: Float?
     var station: String?
+    /// What the picture asked of the live model (a Kobi-side run from the shelf, a lift beyond the ridge), done when it is up (L-2, L-3).
+    var handOver: StageHandOver?
     /// The finish sheet of the ski day.
     var finishSheet = false
     /// The end of a day on the shell: the no-descent sheet (nothing saved) or the run-done card of a one-descent measurement.

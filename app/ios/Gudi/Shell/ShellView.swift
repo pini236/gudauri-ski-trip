@@ -399,7 +399,21 @@ struct ShellView: View {
             swapper.live?.setTime(Self.liveEpoch(m))
             Task { await loadHeroCrop() }
         }
-        .onChange(of: swapper.kind) { _, k in bindStage(); if k == .live, shell.temp == "kobi" { swapper.live?.toKobi() } }
+        .onChange(of: swapper.kind) { _, k in
+            bindStage()
+            if k == .live, shell.temp == "kobi" {
+                // L-2, L-3: the picture handed a run or a lift beyond the ridge over; the live model turns to it inside the move
+                if let h = shell.handOver { shell.handOver = nil; handOver(h) } else { swapper.live?.toKobi() }
+            }
+        }
+        // L-3: a lift's sheet chooses the lift on the mountain and frames its whole line above the sheet; leaving it clears it
+        .onChange(of: liftSheetId) { _, id in
+            if let id { swapper.stage?.chooseLift(id); swapper.stage?.frameLift(id: id, free: LiftFocus.free) }
+            else {
+                swapper.stage?.chooseLift(nil)
+                if case .lift = shell.handOver { shell.handOver = nil }
+            }
+        }
         // A-121: the opening flight runs on its own clock (the render that shows the shelf has the clock at 0, so every part has a start)
         .onChange(of: shell.shelf) { _, on in
             if on { shell.flight.open(reduce: reduceMotion) }
@@ -412,7 +426,13 @@ struct ShellView: View {
             else {
                 let b = shell.layerFrom; shell.layerFrom = nil
                 // I-7: closing with no pick clears the run the shelf was showing, then flies back to the view from before it opened
-                if shell.run == nil { swapper.stage?.choose(nil); if let b { swapper.stage?.backTo(b) } }
+                if shell.run == nil {
+                    swapper.stage?.choose(nil); if let b { swapper.stage?.backTo(b) }
+                    if case .run = shell.handOver { shell.handOver = nil }
+                    // a Kobi-side run handed to the live model, then a front card: closing goes home, and the picture comes back
+                    // (on the Kobi side it stays there, as KB3)
+                    if shell.temp == "kobi", swapper.kind == .live, swapper.stage?.onKobiSide() == false { swapper.stage?.home() }
+                }
             }
         }
         // S07 (Android): the full sheet takes the screen from 236 down, so the chosen run is framed above it; back to low, framed as at the choice
@@ -464,6 +484,27 @@ struct ShellView: View {
     }
 
     private struct StageKey: Hashable { let shows: StageSwap.Kind, ready: Bool }
+
+    /// The lift whose sheet is up (the data's id), nil otherwise.
+    private var liftSheetId: String? {
+        guard case .lift(let name) = shell.sheet else { return nil }
+        return model.runs?.lifts.first { $0.name == name }?.id
+    }
+
+    /// The live model is up for what the picture could not do: light and frame the run (if the shelf still shows it), or choose and
+    /// frame the lift (if its sheet is still up).
+    private func handOver(_ h: StageHandOver) {
+        guard let live = swapper.live else { return }
+        switch h {
+        case .run(let key):
+            guard shell.shelf || shell.run == key else { return }
+            let ins = ShellRunLayer.shelfInsets(Double(screen.height))
+            live.showRun(key, top: ins.top, bottom: ins.bottom, shift: 0)
+        case .lift(let id):
+            guard liftSheetId == id else { return }
+            live.chooseLift(id); live.frameLift(id: id, free: LiftFocus.free)
+        }
+    }
 
     /// The live model can run here (Metal); without it the picture is the only stage and the switch is not drawn.
     private var canLive: Bool { MTLCreateSystemDefaultDevice() != nil }
@@ -522,6 +563,13 @@ struct ShellView: View {
         // I-67: a live stage whose GPU keeps failing is built again
         swapper.live?.onLost = { [weak swapper] in Task { @MainActor in await swapper?.rebuildLive() } }
         st.setShift(shell.shelf || shell.station != nil ? ShellView.raiseUnderSheet : 0)
+        // L-2, L-3: the picture has no Kobi face: a Kobi-side run or a lift beyond the ridge brings the live model up for a moment
+        swapper.picture?.onNeedLive = { h in
+            guard canLive else { return false }
+            shell.handOver = h
+            if shell.temp == nil { shell.temp = "kobi" }
+            return true
+        }
         // a tap on an upper station with runs going down opens its low sheet, only on the bare mountain
         st.onPreTap = { [weak st] p in
             // a tap on the Kobi line itself (the band just under its tag) turns to the Kobi side like the tag does (A-047)
@@ -763,8 +811,10 @@ struct ShellView: View {
         // the stage is made later than this call and the choice can change meanwhile: read it when it is made (I-25)
         let mode: () -> DayNight.Mode = { DayNight.Mode(rawValue: UserDefaults.standard.string(forKey: "dayNight") ?? "") ?? .auto }
         let terrain = runsData?.terrain
+        let lifts = model.runs?.lifts ?? []
         swapper.makePicture = {
             let m = PictureStageModel(contract: c, meta: meta, mode: mode(), forcedLight: light)
+            m?.liftData = lifts
             // places on the screen (the dot, the station ring and tap, the flags) need the height model
             if let terrain { m?.setTerrain(terrain) }
             return m
