@@ -255,6 +255,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 107 | Games launch scope: keep the vector אליאס picture, the word read after the launch, the descent redesign later |
 | 108 | Models for fixes: Opus for design and experience fixes, Fable only when Pini decides |
 | 109 | Launch feedback design approved: selected lift like a selected run, shelf crosses to the Kobi side, one movable food map with chips (All first) |
+| 110 | Approximate routes for the new 2026/27 runs and lifts (exception to accuracy rules 1 and 2, own look, never traced, MTA images never stored) |
 
 ## Stages
 

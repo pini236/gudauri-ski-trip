@@ -114,6 +114,7 @@ No dependency on claude.ai. The map data and the videos are files in the repo, r
 4. **Every new line is checked** against the elevation model (`site/data/terrain.json`) and the lift positions:
    - descends continuously (accumulated counter-climb of up to about 10 m);
    - starts and ends near the right lifts or runs.
+   **Narrow exception (Pini, 13.12.2026, decision 110):** a new 2026/27 run or lift with no real source may be drawn as an *approximate route* in its own visibly different look: coarse geometry of ours, routed on the terrain model inside the corridor read from the official map's picture, checked by rule 4, never traced, and no image of the official map is stored. It is never presented as measured and is replaced when a real line arrives. Everything else in rules 1 and 2 is unchanged.
 5. **For every completion:** a confidence level (`high` / `medium` / `low`), a source and a rationale, in the data (the run's `research`). **They are no longer shown to the user in the panel** (Pini, 6.10.2026, decision 64, as part of round 20), but remain mandatory in the data, and rules 1 to 4 do not change: a line with no source does not enter the map.
 
 ## Design
