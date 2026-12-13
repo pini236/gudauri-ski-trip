@@ -143,10 +143,10 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
 
     // ---- one pose a frame (L-6, fix 2, 13.12.2026) ----
     // The marks over the model (food pins, station marks, names, flags) are Compose; the model is this view. Pini dragged the
-    // food map and they swam against each other: the model was a SurfaceView, shown on its own apart from the window's
-    // frame, and its camera moved on the GL thread (the fling, the moves) between the marks' read and the frame. Now the
-    // camera moves only here, on the UI thread, once a frame and before anything reads it ([pose]); the GL frame of that pose
-    // is asked for at once, and the window waits for it before it is drawn ([preDraw]), so one frame shows both.
+    // food map and they swam against each other: the model was a SurfaceView, shown apart from the window's frame, its
+    // camera moved on the GL thread, and the marks read the camera, not the frame on the screen. Now the model is a
+    // TextureView (part of the window's frame), the camera moves only on the UI thread once a frame ([frameStep]), and the
+    // marks are placed with the pose of the model's frame the window shows ([shown]).
     private var stepAt = -1L; private var wasMoving = false; private var ticking = false
     /** the camera as this frame shows it: on the UI thread its move and fling are advanced first (once a frame) */
     private fun pose(): OrbitCamera.State { frameStep(); return camera.state() }
@@ -168,22 +168,16 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (Looper.myLooper() == Looper.getMainLooper()) { renderer.clamp(); super.requestRender(); if (renderer.cameraMoving()) tick() }
         else { super.requestRender(); if (renderer.cameraMoving()) post { tick() } }
     }
-    private var shownAt = -100L; private var shownNow: LiveRenderer.Shown? = null
+    @Volatile private var shownNow: LiveRenderer.Shown? = null
     /**
-     * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, not the camera's.
-     * Once a frame on the UI thread: the camera stepped, this frame's model frame waited for briefly ([WAIT_MS]; a phone
-     * draws it in a few ms), then the last frame handed to the window is taken and kept for the rest of the frame. Where the
-     * model draws slower than the screen (the emulator's software GL), the marks stay on the mountain as it is shown.
+     * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, never the camera's.
+     * The TextureView takes a new frame of the model only once its "frame available" message has run on the UI thread
+     * (it is posted while the frame is handed over, inside eglSwapBuffers); [onFrameSwapped] posts the frame's pose right
+     * after it, on the same queue, so the marks change pose in the same window frame as the picture under them. They may
+     * lag the finger when the model draws slowly (the emulator's software GL), but never disagree with the mountain.
      */
-    private fun shown(): LiveRenderer.Shown {
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            val now = AnimationUtils.currentAnimationTimeMillis()
-            if (now - shownAt >= 5 || now < shownAt) { shownAt = now; frameStep(); awaitDrawn(WAIT_MS); shownNow = renderer.shown }
-            shownNow?.let { return it }
-        } else renderer.shown?.let { return it }
-        return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
-    }
-    override fun onFrameSwapped() = renderer.swapped()
+    private fun shown(): LiveRenderer.Shown = shownNow ?: LiveRenderer.Shown(camera.state(), renderer.shiftPx)
+    override fun onFrameSwapped() { renderer.swapped(); val sw = renderer.shown; post { shownNow = sw } }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
     override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
@@ -1259,8 +1253,6 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     private companion object {
         // the Kobi side (the handoff's section 10, the target on the ground): eye at -60, 4104, -8038
         const val KOBI_TX = -60f; const val KOBI_TZ = -2596.1f; const val KOBI_DIST = 5690.4f; const val KOBI_PITCH = 17.0
-        /** the longest the window waits for the model's frame of its pose (ms): a phone draws it in a few ms; the emulator's software GL needs more */
-        const val WAIT_MS = 40L
     }
 }
 
