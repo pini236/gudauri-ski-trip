@@ -7,7 +7,7 @@
  "title": "Gudi: עיצוב, מהאייפון והלאה",
  "launch": {
   "view": "canvas",
-  "page": "svc"
+  "page": "new"
  },
  "pages": [
   {
@@ -20,7 +20,7 @@
   },
   {
    "id": "new",
-   "name": "חדש העונה (13.12)"
+   "name": "חדש העונה, סבב 2 (13.12)"
   },
   {
    "id": "svc",
@@ -196,142 +196,6 @@
    "title": "חלופה · מסך רך מחוץ לכפר (SF11C)",
    "page": "sel"
   },
-  "WN00.dc.html": {
-   "x": 0,
-   "y": 0,
-   "w": 1500,
-   "h": 690,
-   "title": "חדש העונה: סיכום ושאלות (WN00)",
-   "page": "new"
-  },
-  "WN1.dc.html": {
-   "x": 0,
-   "y": 890,
-   "w": 1500,
-   "h": 900,
-   "title": "הסימן \"חדש\" (WN1)",
-   "page": "new"
-  },
-  "WN2.dc.html": {
-   "x": 0,
-   "y": 1990,
-   "w": 1266,
-   "h": 900,
-   "title": "שלוש כניסות (WN2)",
-   "page": "new"
-  },
-  "WN3.dc.html": {
-   "x": 1346,
-   "y": 1990,
-   "w": 1266,
-   "h": 900,
-   "title": "הרשימה, בפעם הראשונה (WN3)",
-   "page": "new"
-  },
-  "WN4.dc.html": {
-   "x": 0,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "New this season · later, night, English (WN4)",
-   "page": "new"
-  },
-  "WN5.dc.html": {
-   "x": 470,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "הרשימה אחרי הפתיחה (WN5)",
-   "page": "new"
-  },
-  "WN7.dc.html": {
-   "x": 940,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "Tatra 3 · הכרטיס (WN7)",
-   "page": "new"
-  },
-  "WN8.dc.html": {
-   "x": 1410,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "Kobi 2 ו-3 · צד Kobi (WN8)",
-   "page": "new"
-  },
-  "WN9.dc.html": {
-   "x": 1880,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "רכבלים חדשים · בלילה (WN9)",
-   "page": "new"
-  },
-  "WN12.dc.html": {
-   "x": 2350,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "במדף · חדש ופתוח, בלילה (WN12)",
-   "page": "new"
-  },
-  "WN14.dc.html": {
-   "x": 2820,
-   "y": 3090,
-   "w": 390,
-   "h": 844,
-   "title": "רכבל שפורק · רק אחרי אישור (WN14)",
-   "page": "new"
-  },
-  "WN13.dc.html": {
-   "x": 3290,
-   "y": 3090,
-   "w": 540,
-   "h": 675,
-   "title": "כרטיס לשיתוף (WN13)",
-   "page": "new"
-  },
-  "WN6.dc.html": {
-   "x": 0,
-   "y": 4134,
-   "w": 1266,
-   "h": 900,
-   "title": "מסלול חדש בלי קו: שלוש אפשרויות (WN6)",
-   "page": "new"
-  },
-  "WN11.dc.html": {
-   "x": 1346,
-   "y": 4134,
-   "w": 1266,
-   "h": 900,
-   "title": "הקו האמיתי מגיע (WN11)",
-   "page": "new"
-  },
-  "WN10.dc.html": {
-   "x": 0,
-   "y": 5234,
-   "w": 828,
-   "h": 900,
-   "title": "לילה ושלג מלאכותי (WN10)",
-   "page": "new"
-  },
-  "WN15.dc.html": {
-   "x": 0,
-   "y": 6334,
-   "w": 828,
-   "h": 900,
-   "title": "הכל מסומן על ההר (WN15)",
-   "page": "new"
-  },
-  "WN16.dc.html": {
-   "x": 908,
-   "y": 6334,
-   "w": 1704,
-   "h": 900,
-   "title": "מבוסס על המפה של MTA: עם ובלי (WN16)",
-   "page": "new"
-  },
   "SC00.dc.html": {
    "x": 0,
    "y": 0,
@@ -443,6 +307,150 @@
    "h": 900,
    "title": "גיליון המצלמות (SC12)",
    "page": "svc"
+  },
+  "WN00.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1500,
+   "h": 640,
+   "title": "חדש העונה, סבב 2: סיכום (WN00)",
+   "page": "new"
+  },
+  "WN1.dc.html": {
+   "x": 0,
+   "y": 820,
+   "w": 1180,
+   "h": 560,
+   "title": "הסימן: דגל, ושלוש רמות של קו (WN1)",
+   "page": "new"
+  },
+  "WN2.dc.html": {
+   "x": 0,
+   "y": 1560,
+   "w": 390,
+   "h": 844,
+   "title": "הגילוי: פעם אחת אחרי העדכון (WN2)",
+   "page": "new"
+  },
+  "WN3.dc.html": {
+   "x": 470,
+   "y": 1560,
+   "w": 390,
+   "h": 844,
+   "title": "הסיור: Tatra 3 במדף (WN3)",
+   "page": "new"
+  },
+  "WN4.dc.html": {
+   "x": 940,
+   "y": 1560,
+   "w": 390,
+   "h": 844,
+   "title": "הסיור: 3 רכבלים בסנופארק (WN4)",
+   "page": "new"
+  },
+  "WN5.dc.html": {
+   "x": 1410,
+   "y": 1560,
+   "w": 390,
+   "h": 844,
+   "title": "גלישת לילה: שכבה שבוחרים (WN5)",
+   "page": "new"
+  },
+  "WN6.dc.html": {
+   "x": 1880,
+   "y": 1560,
+   "w": 390,
+   "h": 844,
+   "title": "שלג מלאכותי: שכבה שבוחרים (WN6)",
+   "page": "new"
+  },
+  "WN7.dc.html": {
+   "x": 2350,
+   "y": 1560,
+   "w": 390,
+   "h": 844,
+   "title": "לפני שנוסעים, ומקום למצלמות (WN7)",
+   "page": "new"
+  },
+  "WN8.dc.html": {
+   "x": 0,
+   "y": 2584,
+   "w": 390,
+   "h": 844,
+   "title": "Tatra 3: כרטיס מסלול מלא (WN8)",
+   "page": "new"
+  },
+  "WN9.dc.html": {
+   "x": 470,
+   "y": 2584,
+   "w": 390,
+   "h": 844,
+   "title": "Tatra 3: הכרטיס פתוח (WN9)",
+   "page": "new"
+  },
+  "WN10.dc.html": {
+   "x": 940,
+   "y": 2584,
+   "w": 390,
+   "h": 844,
+   "title": "Tatra 3 בלילה (WN10)",
+   "page": "new"
+  },
+  "WN11.dc.html": {
+   "x": 1410,
+   "y": 2584,
+   "w": 390,
+   "h": 844,
+   "title": "צד Kobi: Kobi 3 ו-Kobi 2 (WN11)",
+   "page": "new"
+  },
+  "WN14.dc.html": {
+   "x": 1880,
+   "y": 2584,
+   "w": 390,
+   "h": 844,
+   "title": "הקו נמדד: מה משתנה (WN14)",
+   "page": "new"
+  },
+  "WN15.dc.html": {
+   "x": 2350,
+   "y": 2584,
+   "w": 390,
+   "h": 844,
+   "title": "שיתוף של מסלול חדש (WN15)",
+   "page": "new"
+  },
+  "WN12.dc.html": {
+   "x": 0,
+   "y": 3608,
+   "w": 390,
+   "h": 844,
+   "title": "ההר במנוחה: הכל מסומן, בלי עומס (WN12)",
+   "page": "new"
+  },
+  "WN13.dc.html": {
+   "x": 470,
+   "y": 3608,
+   "w": 390,
+   "h": 844,
+   "title": "הכניסה מהתפריט (WN13)",
+   "page": "new"
+  },
+  "WN16.dc.html": {
+   "x": 940,
+   "y": 3608,
+   "w": 390,
+   "h": 844,
+   "title": "English: the tour and the run card (WN16)",
+   "page": "new"
+  },
+  "WN17.dc.html": {
+   "x": 1410,
+   "y": 3608,
+   "w": 390,
+   "h": 844,
+   "title": "English: the shelf (WN17)",
+   "page": "new"
   }
  },
  "order": [
@@ -467,23 +475,6 @@
   "SF11C.dc.html",
   "SF12.dc.html",
   "SF13.dc.html",
-  "WN00.dc.html",
-  "WN1.dc.html",
-  "WN2.dc.html",
-  "WN3.dc.html",
-  "WN4.dc.html",
-  "WN5.dc.html",
-  "WN7.dc.html",
-  "WN8.dc.html",
-  "WN9.dc.html",
-  "WN12.dc.html",
-  "WN14.dc.html",
-  "WN13.dc.html",
-  "WN6.dc.html",
-  "WN11.dc.html",
-  "WN10.dc.html",
-  "WN15.dc.html",
-  "WN16.dc.html",
   "SC00.dc.html",
   "SC1.dc.html",
   "SC2.dc.html",
@@ -497,7 +488,25 @@
   "SC10.dc.html",
   "SC11.dc.html",
   "SC13.dc.html",
-  "SC12.dc.html"
+  "SC12.dc.html",
+  "WN00.dc.html",
+  "WN1.dc.html",
+  "WN2.dc.html",
+  "WN3.dc.html",
+  "WN4.dc.html",
+  "WN5.dc.html",
+  "WN6.dc.html",
+  "WN7.dc.html",
+  "WN8.dc.html",
+  "WN9.dc.html",
+  "WN10.dc.html",
+  "WN11.dc.html",
+  "WN14.dc.html",
+  "WN15.dc.html",
+  "WN12.dc.html",
+  "WN13.dc.html",
+  "WN16.dc.html",
+  "WN17.dc.html"
  ],
  "notes": {
   "sel_t1": {
@@ -530,7 +539,7 @@
    "page": "new",
    "x": 0,
    "y": -300,
-   "text": "חדש העונה: הסימן, הרשימה, וההר בלי קו מומצא"
+   "text": "חדש העונה, סבב 2: דגל על ההר, סיור במדף, ומסלולים חדשים ככרטיס מלא"
   },
   "svc_t1": {
    "x": 0,
