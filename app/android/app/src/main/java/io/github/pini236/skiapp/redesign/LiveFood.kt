@@ -164,7 +164,7 @@ private fun PinName(text: String, at: Offset, k: SheetInk) {
 
 /** A chip of the sheet's head (design `SF10`): 44 high, filled with the accent when on, else a 1.5 dp line. */
 @Composable
-private fun Chip(text: String, on: Boolean, k: SheetInk, onClick: () -> Unit) {
+private fun FoodChipPill(text: String, on: Boolean, k: SheetInk, onClick: () -> Unit) {
     Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).let { m -> if (on) m.background(k.acc) else m.border(1.5.dp, k.line, RoundedCornerShape(22.dp)) }
         .semantics { role = Role.Tab; selected = on }.clickable(onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
         Text(text, fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
@@ -398,9 +398,9 @@ internal fun FoodScreen(
                     // three chips, "All" first; the English row uses the short place labels so it never scrolls sideways, and wraps if still too wide
                     FlowRow(Modifier.padding(top = 8.dp, bottom = 4.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         fun pick(c: FoodChip, items: List<FoodItem>) { haptics.tick(.3f); chip = c; sel = null; frameItems(items.ifEmpty { all }, sheetDp, FoodMap.MANY_PLACES_M) }
-                        Chip(stringResource(R.string.app_food_all, counts[0].toString()), chip == FoodChip.ALL, k) { pick(FoodChip.ALL, all) }
-                        Chip(stringResource(R.string.app_food_chip_village_short, counts[1].toString()), chip == FoodChip.VILLAGE, k) { pick(FoodChip.VILLAGE, all.filter { it.inVillage }) }
-                        Chip(stringResource(R.string.app_food_chip_rest_short, counts[2].toString()), chip == FoodChip.MOUNTAIN, k) { pick(FoodChip.MOUNTAIN, all.filter { !it.inVillage }) }
+                        FoodChipPill(stringResource(R.string.app_food_all, counts[0].toString()), chip == FoodChip.ALL, k) { pick(FoodChip.ALL, all) }
+                        FoodChipPill(stringResource(R.string.app_food_chip_village_short, counts[1].toString()), chip == FoodChip.VILLAGE, k) { pick(FoodChip.VILLAGE, all.filter { it.inVillage }) }
+                        FoodChipPill(stringResource(R.string.app_food_chip_rest_short, counts[2].toString()), chip == FoodChip.MOUNTAIN, k) { pick(FoodChip.MOUNTAIN, all.filter { !it.inVillage }) }
                     }
                 }
             }
