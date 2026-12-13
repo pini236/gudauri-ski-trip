@@ -382,6 +382,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Architect: selection and the one food map GO with conditions, both platforms (`docs/ARCHITECTURE.md`): additive Stage calls (`chooseLift`, `frameLift(id)`, `showRun` lights and frames anywhere), one snapshot at the swap, two shared fixtures, no new events.**
+  Build plan and split S0, A1/I1, A2/I2, A3/I3 in `docs/handoff/2026-12-13-launch-feedback-build/PLAN.md`; no builder opened until Pini says go and picks the models.
 - 13.12.2026: **Architect: selection on the mountain and one food map: go with conditions, both platforms** (`docs/ARCHITECTURE.md`): Stage gets `chooseLift(id)` and `frameLift(id)`, `showRun` must light and frame anywhere (hand-over without a black frame),
   shared fixtures for flag placement and food clusters, picture fallback for the food map; builder split S0, A1 to A3, I1 to I3. No code changed.
 - 13.12.2026: **Pini approved the launch feedback design (decision 109: all four questions as recommended: a selected lift looks like a selected run, the shelf crosses to the Kobi side, one movable food map with chips, "All" opens first); architect review of the shared Stage interface requested (`session_01JUxNys6FzfkFTAFyHbYdCe`) before any builder.**
