@@ -411,6 +411,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **Architect: approximate routes, services and cameras: go with conditions** (`docs/ARCHITECTURE.md`): approximate lines only in `new-routes.json` (descent and ends must pass, never used for run detection, film, profile, sort or share),
+  OSM attribution for `services.json`, 112 opens the dialler only, cameras link-out only. No code changed.
 - 14.12.2026: **Pini approved every canvas design (pages `new` and `svc`) except the bead line of new runs, the dotted new lifts and the "new" flag and its place; asked for Android with everything by morning (map fixes, drag fix, new designs), then iPhone at once, all on Opus (Fable credits are gone). Opened: D3 designer, A-W and A-S Android builders; architect asked for a fast verdict on the approximate-route data, services data and the cameras chip.**
   Brief `docs/handoff/2026-12-14-new-and-services-build/BRIEF.md`; data merges wait for the verdict; nothing deployed or sent to a store.
 - 13.12.2026: **Both round 3 designs merged to `main` (D2b places and cameras on the real app's parts, `2e45e1e5`; D1b "new this season" with the approximate routes placed and the chrome checked against the app's CI shots, `b4bb01ee`); design only, both sessions archived. Page for Pini updated (https://claude.ai/artifact/XZiAedtXbAVcqJMJvAJxHr, version 7).**
