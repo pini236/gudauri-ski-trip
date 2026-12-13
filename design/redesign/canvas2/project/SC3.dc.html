@@ -496,135 +496,107 @@ body{margin:0}
 .H .far span{font-size:13px;color:var(--ink2)}
 .H .txb{height:44px;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:700;color:var(--acc)}
 
-.H{--case:#FFFFFF;--help:#C4261D;--onhelp:#FFFFFF;--helpt:rgba(196,38,29,.07);--snow:#FFFFFF;--snsh:rgba(60,95,165,.45);--lens:#0E2233}
-.H .night{--case:#0B1220;--help:#FF6B61;--onhelp:#2A0603;--helpt:rgba(255,107,97,.10);--snow:#FFFFFF;--snsh:rgba(10,20,50,.7);--lens:#060B16}
-/* the sign plate: a piste sign that carries a service */
-.H .pp{position:relative;width:34px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);border:1.5px solid var(--case);box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none}
-.H .pp.help{background:var(--help);color:var(--onhelp)}
-.H .pp.s{width:24px;height:22px;border-radius:6px}
-.H .pp.m{width:28px;height:26px;border-radius:7px}
-.H .pp.l{width:46px;height:40px;border-radius:11px;border-width:2px}
-.H .pp.xl{width:68px;height:60px;border-radius:16px;border-width:2.5px}
-.H .pp .sn{position:absolute;left:-2.5px;top:-5px;filter:drop-shadow(0 1px 0 var(--snsh));pointer-events:none}
-.H .pp.l .sn{top:-7px;left:-3px}.H .pp.xl .sn{top:-10px;left:-4px}
-.H .sn path,.H .scp path{fill:var(--snow)}
-/* on the mountain: the plate on its post, standing in the snow */
-.H .sg{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 3px 3px rgba(10,25,60,.30))}
-.H .sg>i{display:block;width:2.5px;height:9px;background:var(--ink);border-radius:0 0 2px 2px}
-.H .sg.help>i{background:var(--help)}
-.H .sg::after{content:'';display:block;width:14px;height:5px;border-radius:50%;background:rgba(20,45,100,.30);margin-top:-2.5px}
-.H .night .sg::after{background:rgba(0,0,0,.5)}
-.H .sg.sel{z-index:4}.H .sg.sel>i{height:13px;width:3px}
-.H .sg.sel .pp{box-shadow:0 0 0 3px var(--acc),0 0 0 10px rgba(107,63,212,.22)}
-.H .night .sg.sel .pp{box-shadow:0 0 0 3px var(--acc),0 0 0 10px rgba(183,156,255,.26)}
-.H .sg.dim{opacity:.38}
-.H .sg .nm{position:absolute;top:100%;margin-top:2px;white-space:nowrap;font-size:11.5px;font-weight:700;color:var(--ink);text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 7px var(--halo);direction:ltr}
-/* several places in one spot: one post, the plates stacked like a fingerpost */
-.H .sg.tt .pp{margin-top:-2px}.H .sg.tt .pp:first-child{margin-top:0}
-.H .sg.tt .pp:nth-child(1){transform:translateX(-4px)}.H .sg.tt .pp:nth-child(2){transform:translateX(4px)}
-.H .sg .ct{position:absolute;top:-9px;inset-inline-end:-15px;min-width:21px;height:21px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:var(--case);color:var(--ink);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1.5px var(--ink);direction:ltr}
-.H .qd{position:absolute;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);background:var(--ink);opacity:.5;box-shadow:0 0 0 1.5px var(--case)}
-/* the rail of kinds: the legend and the filter in one row */
-.H .kr{display:flex;gap:8px;margin:0 -16px;padding:8px 16px 2px;overflow:hidden}
-.H .kc{position:relative;flex:none;width:68px;height:86px;border-radius:18px;background:var(--tile);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-sizing:border-box}
-.H .kc b{font-size:12.5px;font-weight:700;line-height:1;white-space:nowrap}
-.H .kc small{font-size:11.5px;color:var(--ink2);line-height:1;font-variant-numeric:tabular-nums}
-.H .kc.on{background:var(--ink);color:var(--bg);border-color:transparent}
-.H .kc.on small{color:var(--bg);opacity:.72}
-.H .kc.on .pp{background:var(--bg);color:var(--ink);border-color:transparent}
-.H .kc.hp b{color:var(--help)}
-.H .kc.hp.on{background:var(--help);color:var(--onhelp)}.H .kc.hp.on b{color:var(--onhelp)}
-.H .kc.hp.on .pp{background:var(--onhelp);color:var(--help)}
-/* rows */
-.H .ur{display:flex;align-items:center;gap:12px;min-height:62px;text-align:start;width:100%}
-.H .ur+.ur{border-top:1px solid var(--line)}
-.H .ur .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.H .ur .c b{font-size:15.5px;font-weight:700;line-height:1.2}
-.H .ur .c span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.H .dm{display:flex;align-items:baseline;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
-.H .dm b{font-size:22px;font-weight:300;line-height:1;direction:ltr}
-.H .dm small{font-size:11.5px;color:var(--ink2)}
-.H .un{display:flex;align-items:center;gap:13px;height:86px;border-radius:22px;background:var(--tint);padding:0 16px;box-sizing:border-box;text-align:start;width:100%}
-.H .un .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.H .un .k{font-size:11.5px;font-weight:700;color:var(--acc)}
-.H .un .c b{font-size:17px;font-weight:700;line-height:1.2}
-.H .un .c span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.H .un .dm b{font-size:34px}
-.H .att{font-size:11.5px;color:var(--ink2);text-align:center}
-.H .oa{position:absolute;inset-inline-start:12px;height:24px;padding:0 9px;border-radius:12px;font-size:11px;color:var(--ink2);display:flex;align-items:center;direction:ltr}
-/* emergency */
-.H .sos{display:flex;align-items:center;gap:13px;height:80px;border-radius:22px;border:1.5px solid var(--help);background:var(--helpt);padding-inline:14px 12px;box-sizing:border-box}
-.H .sos .ph{width:44px;height:44px;border-radius:50%;background:var(--help);color:var(--onhelp);display:flex;align-items:center;justify-content:center;flex:none}
-.H .sos .c{flex:1;display:flex;flex-direction:column;gap:1px}
-.H .sos .c small{font-size:12.5px;font-weight:700;color:var(--help)}
-.H .sos .c b{font-size:36px;font-weight:300;line-height:1;direction:ltr;text-align:start;letter-spacing:.01em}
-.H [dir=rtl] .sos .c b{text-align:end}
-.H .sos .dial{height:48px;padding:0 24px;border-radius:24px;background:var(--help);color:var(--onhelp);font-size:16px;font-weight:700;flex:none}
-/* the place card */
-.H .pch{display:flex;align-items:flex-start;gap:14px}
-.H .pch .stk{position:relative;margin-top:-44px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 8px rgba(10,25,60,.28));flex:none}
-.H .pch .stk>i{display:block;width:4px;height:18px;background:var(--ink)}
-.H .pch .stk.help>i{background:var(--help)}
-.H .pch .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:2px}
-.H .pch .k{font-size:12.5px;font-weight:700;color:var(--ink2)}
-.H .pch .c b{font-size:23px;font-weight:700;line-height:1.15}
-.H .fx{display:flex;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
-.H .fx>div{flex:1;display:flex;flex-direction:column;gap:4px;padding-inline:14px;min-width:0}
-.H .fx>div+div{border-inline-start:1px solid var(--line)}
-.H .fx>div:first-child{padding-inline-start:2px}
-.H .fx b{font-size:30px;font-weight:300;line-height:1;white-space:nowrap;direction:ltr;text-align:start;display:flex;align-items:baseline;gap:4px}
-.H [dir=rtl] .fx b{flex-direction:row-reverse;justify-content:flex-end}
-.H .fx b small{font-size:13px;font-weight:400;color:var(--ink2)}
-.H .fx span{font-size:12px;color:var(--ink2);white-space:nowrap}
-.H .bt{display:flex;gap:8px}
-.H .bt .pri,.H .bt .sec{display:flex;align-items:center;justify-content:center;gap:8px}
-/* the lens: a camera, showing the piece of our mountain picture near it */
-.H .ln{position:relative;display:block;border-radius:50%;background:var(--lens);box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 6px 14px rgba(8,18,40,.38);flex:none}
-.H .ln .lim{position:absolute;inset:4px;border-radius:50%;overflow:hidden;background:#9FB6DA}
-.H .ln .lim img{position:absolute;left:0;top:0;width:390px;max-width:none}.H .ln .lim .lw{position:absolute;width:390px;height:844px;transform-origin:0 0}.H .ln .lim svg{position:absolute;left:0;top:0}
-.H .ln .lgs{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.62) 0,rgba(255,255,255,0) 30%),radial-gradient(circle at 74% 84%,rgba(150,190,255,.28) 0,rgba(150,190,255,0) 42%);box-shadow:inset 0 0 0 1.5px rgba(8,16,34,.55),inset 0 5px 12px rgba(0,10,30,.45)}
-.H .ln.off .lim .lw{filter:blur(3px) saturate(.35)}
-.H .ln.off .lgs{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.5) 0,rgba(255,255,255,0) 30%),rgba(214,226,244,.56)}
-.H .night .ln.off .lgs{background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.28) 0,rgba(255,255,255,0) 30%),rgba(12,20,38,.62)}
-.H .ln .tly{position:absolute;top:0;inset-inline-end:0;width:13px;height:13px;border-radius:50%;background:#E5352B;box-shadow:0 0 0 2.5px var(--case),0 0 0 6px rgba(229,53,43,.28)}
-.H .ln .scp{position:absolute;left:50%;top:-7px;transform:translateX(-50%);filter:drop-shadow(0 1px 0 var(--snsh))}
-.H .ln.sel{box-shadow:0 0 0 1.5px rgba(255,255,255,.9),0 0 0 4.5px var(--acc),0 8px 18px rgba(8,18,40,.4)}
-/* a camera on the mountain: a small dark lens with the camera glyph */
-.H .cmd{position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--lens);color:#FFFFFF;box-shadow:0 0 0 2px #FFFFFF,0 4px 10px rgba(8,18,40,.42)}
-.H .cmd::before{content:'';position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.34) 0,rgba(255,255,255,0) 34%)}
-.H .cmd.sel{box-shadow:0 0 0 2px #FFFFFF,0 0 0 5px var(--acc),0 6px 14px rgba(8,18,40,.45)}
-.H .cmd .tly{position:absolute;top:-2px;inset-inline-end:-2px;width:11px;height:11px;border-radius:50%;background:#E5352B;box-shadow:0 0 0 2px #FFFFFF}
-.H .cmd .scp{position:absolute;left:50%;top:-6px;transform:translateX(-50%);filter:drop-shadow(0 1px 0 var(--snsh))}
-.H .cmd.off{color:rgba(255,255,255,.62)}
-/* "about here": a soft "about here", the lens beside it, never a point */
-.H .cz{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed var(--acc);background:rgba(107,63,212,.13)}
-.H .night .cz{background:rgba(183,156,255,.16)}
-.H .cmk{position:absolute;transform:translate(-50%,-50%)}
-
-.H .lv{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px 0 9px;border-radius:13px;font-size:12.5px;font-weight:700;white-space:nowrap}
-.H .lv i{width:8px;height:8px;border-radius:50%;flex:none}
-.H .lv.on{background:rgba(229,53,43,.12);color:var(--help)}.H .lv.on i{background:#E5352B;box-shadow:0 0 0 3px rgba(229,53,43,.25)}
-.H .lv.off{background:var(--line);color:var(--ink2)}.H .lv.off i{background:var(--ink2);opacity:.6}
-.H .cl{display:flex;justify-content:space-between;padding:6px 2px 0}
-.H .cl button{display:flex;flex-direction:column;align-items:center;gap:8px;width:80px}
-.H .cl b{font-size:12.5px;font-weight:700;line-height:1.15;white-space:nowrap;direction:ltr}
-.H .cl button.o b{font-weight:500;color:var(--ink2)}
-.H .cch{position:absolute;top:106px;inset-inline-start:12px;height:36px;padding-inline:11px 14px;border-radius:18px;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:700}
-.H .cch::before{content:'';position:absolute;inset:-4px}
-.H .cch.on{background:var(--ink);color:var(--bg);border-color:transparent}
-.H .cch .rd{width:7px;height:7px;border-radius:50%;background:#E5352B;box-shadow:0 0 0 2.5px rgba(229,53,43,.25)}
-.H .usheet.v{overflow:visible}
-.H .xb2{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--line);margin-inline-start:auto}
-.H .scr[dir=ltr] .bk svg{transform:scaleX(-1)}
-.H .cp{position:absolute;top:52px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0}
-.H .te2{position:absolute;top:12px;inset-inline-end:12px;display:flex;align-items:center}
-.H .te2 .pp+.pp{margin-inline-start:-7px}
+.H{--surf:#F7FAFD;--case:#FFFFFF;--red:#E5352B;--onred:#FFFFFF;--pin:#0E2233;--onpin:#FFFFFF;--tint:rgba(107,63,212,.11);--tile:rgba(255,255,255,.74)}
+.H .night{--surf:#0F1828;--case:#FFFFFF;--red:#E5352B;--onred:#FFFFFF;--pin:#EAF1F8;--onpin:#0F1828;--tint:rgba(183,156,255,.17);--tile:#202737}
+.H .zrb{position:absolute;left:0;top:0;width:390px;height:844px}
+/* LiveSheet */
+.H .zsh{position:absolute;left:0;right:0;bottom:0;background:var(--surf);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 -4px 16px rgba(8,18,36,.16);padding:10px 18px 0;box-sizing:border-box;display:flex;flex-direction:column;gap:0;overflow:hidden}
+.H .zsh .zgb{width:38px;height:5px;border-radius:3px;background:var(--line);align-self:center;flex:none}
+.H .zsh .ztt{font-size:21px;font-weight:700;line-height:1.25;margin-top:8px}
+/* glass circles of the food screen: 44, surface, 1 dp line, shadow 8 */
+.H .zgc{position:absolute;width:44px;height:44px;border-radius:50%;background:var(--surf);border:1px solid var(--line);box-shadow:0 3px 9px rgba(8,18,36,.22);display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:var(--ink)}
+/* FoodChipPill */
+.H .zcr{display:flex;gap:8px;margin:8px -18px 4px;padding:0 18px;overflow:hidden;flex:none}
+.H .zfc{height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;white-space:nowrap;flex:none;box-sizing:border-box;color:var(--ink)}
+.H .zfc.zon{background:var(--acc);border-color:transparent;color:var(--onacc)}
+.H .zfc.zhp{color:var(--red)}.H .zfc.zhp.zon{background:var(--red);color:var(--onred)}
+/* PinDot, NameTag, ClusterDot, QuietDot */
+.H .zpd{position:absolute;width:26px;height:26px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #FFFFFF;box-sizing:border-box;display:flex;align-items:center;justify-content:center;background:var(--pin);color:var(--onpin);box-shadow:0 1px 4px rgba(8,18,36,.3)}
+.H .zpd.zhp{background:var(--red);color:var(--onred)}
+.H .zpd.zon{width:40px;height:40px;box-shadow:0 0 0 3px var(--acc),0 4px 10px rgba(8,18,36,.3);z-index:3}
+.H .zpd.zdim{opacity:.35}
+.H .znt{position:absolute;transform:translate(-50%,0);height:26px;padding:0 10px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12.5px;font-weight:700;display:flex;align-items:center;white-space:nowrap;z-index:4;direction:ltr}
+.H .zpn{position:absolute;transform:translate(-50%,0);font-size:12.5px;font-weight:700;color:var(--ink);white-space:nowrap;text-shadow:0 0 3px var(--halo),0 0 3px var(--halo),0 0 6px var(--halo);direction:ltr}
+.H .zcl{position:absolute;width:56px;height:56px;border-radius:50%;transform:translate(-50%,-50%);background:rgba(107,63,212,.30);display:flex;align-items:center;justify-content:center}
+.H .night .zcl{background:rgba(183,156,255,.30)}
+.H .zcl i{width:46px;height:46px;border-radius:50%;background:var(--surf);display:flex;align-items:center;justify-content:center;font-style:normal}
+.H .zcl b{width:40px;height:40px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.H .zqd{position:absolute;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:var(--surf);display:flex;align-items:center;justify-content:center}
+.H .zqd::after{content:'';width:10px;height:10px;border-radius:50%;background:var(--acc);opacity:.45}
+.H .zme{position:absolute;width:16px;height:16px;border-radius:50%;transform:translate(-50%,-50%);background:#2F7BFF;border:3px solid #fff;box-shadow:0 0 0 7px rgba(47,123,255,.25)}
+/* FoodRow, with the distance of the station's places list */
+.H .zfr{display:flex;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid var(--line);text-align:start;flex:none}
+.H .zfr .zci{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--pin);color:var(--onpin)}
+.H .zfr .zci.zhp{background:var(--red);color:var(--onred)}
+.H .zfr .zc{flex:1;min-width:0;display:flex;flex-direction:column}
+.H .zfr .zc b{font-size:15.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .zfr .zc span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .zfr .ze{font-size:13.5px;color:var(--ink2);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums}
+.H .zatt{font-size:11.5px;color:var(--ink2);padding-top:10px;flex:none}
+/* PlaceHead and its two buttons */
+.H .zph{display:flex;align-items:center;gap:12px;margin-top:8px;flex:none}
+.H .zph .zci{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;background:var(--pin);color:var(--onpin)}
+.H .zph .zci.zhp{background:var(--red);color:var(--onred)}
+.H .zph .zc{flex:1;min-width:0;display:flex;flex-direction:column}
+.H .zph .zc b{font-size:21px;font-weight:700;line-height:1.25}
+.H .zph .zc span{font-size:12.5px;color:var(--ink2)}
+.H .zx4{width:44px;height:44px;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.H .zb2{display:flex;gap:10px;margin-top:10px;flex:none}
+.H .zb2>*{flex:1;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:700;box-sizing:border-box}
+.H .zb2 .za{background:var(--acc);color:var(--onacc)}.H .zb2 .zo{border:1px solid var(--line);color:var(--ink)}
+.H .zb2 .zr{background:var(--red);color:var(--onred)}
+/* the lift panel's numbers */
+.H .zst{display:flex;gap:26px;margin-top:14px;flex:none}
+.H .zst div{display:flex;flex-direction:column;gap:0}
+.H .zst b{font-size:30px;font-weight:400;line-height:1.1;direction:ltr;text-align:start}
+.H [dir=rtl] .zst b{text-align:end}
+.H .zst span{font-size:12.5px;color:var(--ink2)}
+/* 112: a row of the list with the red circle and a red button */
+.H .zsos{display:flex;align-items:center;gap:12px;min-height:66px;border-bottom:1px solid var(--line);flex:none}
+.H .zsos .zci{width:36px;height:36px;border-radius:50%;background:var(--red);color:var(--onred);display:flex;align-items:center;justify-content:center;flex:none}
+.H .zsos .zc{flex:1;display:flex;flex-direction:column}
+.H .zsos .zc b{font-size:21px;font-weight:700;line-height:1.2;direction:ltr;text-align:start}
+.H [dir=rtl] .zsos .zc b{text-align:end}
+.H .zsos .zc span{font-size:12.5px;color:var(--ink2)}
+.H .zsos .zdl{height:46px;padding:0 22px;border-radius:23px;background:var(--red);color:var(--onred);font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;flex:none}
+/* LiveShelf.Chip on the mountain (the cameras chip) */
+.H .zmc{position:absolute;height:36px;padding:0 13px 0 12px;border-radius:18px;background:var(--surf);border:1px solid var(--line);box-shadow:0 3px 9px rgba(8,18,36,.2);display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--ink);box-sizing:border-box;white-space:nowrap}
+.H .zmc.zon{background:var(--ink);color:var(--bg);border-color:transparent;font-weight:700}
+.H .zmc .zlv{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--case)}
+/* cameras: the four in the sheet are thumbnails like the run card's videos */
+.H .zcv{display:flex;justify-content:space-between;margin-top:12px;flex:none}
+.H .zcv button{display:flex;flex-direction:column;align-items:center;gap:7px;width:80px}
+.H .zcv b{font-size:12.5px;font-weight:700;direction:ltr;white-space:nowrap}.H .zcv button.zo b{font-weight:500;color:var(--ink2)}
+.H .zth{position:relative;width:80px;height:60px;border-radius:12px;overflow:hidden;background:#9FB6DA;box-sizing:border-box}
+.H .zth .zin{position:absolute;width:390px;height:844px;transform-origin:0 0}
+.H .zth .zin img{position:absolute;left:0;top:0;width:390px}.H .zth .zin svg{position:absolute;left:0;top:0}
+.H .zth.zoff .zin{filter:grayscale(1);opacity:.38}
+.H .zth.zoff::after{content:'';position:absolute;inset:0;border-radius:12px;border:1.5px dashed var(--ink2)}
+.H .zth.zon::after{content:'';position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 3px var(--acc)}
+.H .zth .zrd{position:absolute;top:6px;inset-inline-start:6px;width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff;z-index:2}
+.H .zsd{display:inline-flex;align-items:center;gap:8px;font-size:15px;white-space:nowrap}
+.H .zsd i{width:10px;height:10px;border-radius:50%;box-sizing:border-box;flex:none}
+.H .zsd.zlv i{background:var(--red)}.H .zsd.zoff{color:var(--ink2)}.H .zsd.zoff i{border:1.5px solid var(--ink2)}
+.H .zpr{height:52px;border-radius:26px;background:var(--acc);color:var(--onacc);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;flex:none}
+.H .zpr.zo{background:none;border:1px solid var(--line);color:var(--ink);font-weight:500;font-size:15px}
+/* a camera on the map: the pin family with the camera glyph, inside a dashed "about here" ring */
+.H .zaz{position:absolute;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);border:1.5px dashed var(--acc);background:rgba(107,63,212,.10);box-sizing:border-box}
+.H .night .zaz{background:rgba(183,156,255,.14)}
+.H .zaz.zon{width:64px;height:64px}
+.H .zpd .zlr{position:absolute;top:-3px;inset-inline-end:-3px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #fff}
+.H .zpd.zon .zlr{top:-1px;inset-inline-end:-1px}
+/* menu tile (LiveMenu.Tile), placed over the real menu */
+.H .zmt{position:absolute;height:100px;border-radius:22px;background:var(--tile);border:1px solid var(--line);box-sizing:border-box;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.H .zmt .zti{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.H .zmt b{font-size:16px;font-weight:700;line-height:1.25;display:block}
+.H .zmt span{font-size:12.5px;color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .zmt .zte{position:absolute;top:12px;inset-inline-end:12px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink2)}
 </style>
 </helmet>
 <div class="H" style="width: 390px; height: 844px; position: relative; overflow: hidden">
 <div class="{{mode}}">
 <div class="scr" dir="rtl">
-<img class="pic d" alt="" src="/_blob/71a16232fbf55cf77d6235136221a8d7" style="left: 0; top: 0; width: 390px; height: 844px"><img class="pic n" alt="" src="/_blob/9cf6d0c017f41ac4b89f41e4d578ce7d" style="left: 0; top: 0; width: 390px; height: 844px"><div class="ov d" style="left: 0px; top: 0px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<img class="pic d" alt="" src="/_blob/71a16232fbf55cf77d6235136221a8d7" style="left: 0; top: 0px; width: 390px; height: 844px"><img class="pic n" alt="" src="/_blob/9cf6d0c017f41ac4b89f41e4d578ce7d" style="left: 0; top: 0px; width: 390px; height: 844px"><div style="position: absolute; left: 0; top: 0px"><div class="ov d" style="left: 0px; top: 0px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" fill="none" stroke-linejoin="round" stroke-linecap="round">
 <path d="M15.9 317.1 16.5 320.3 17.1 323.5 17.7 326.4 23.3 329.5 29.5 330.1 35.7 330.8 42 331.6 48.2 332.4 54 332.1 59.8 331.7 64.7 330.4 69.7 329.1 74.6 327.9 79.5 326.9 84.5 325.9 89.4 324.6 94.3 323 99.3 321.4 104.2 319.8 109.1 318.5 114 317.3 119 316.1 123.9 314.9 128.8 313.6 133.8 312.4" stroke="#FFFFFF" stroke-width="3.46" opacity=".5"/>
 <path d="M15.9 317.1 16.5 320.3 17.1 323.5 17.7 326.4 23.3 329.5 29.5 330.1 35.7 330.8 42 331.6 48.2 332.4 54 332.1 59.8 331.7 64.7 330.4 69.7 329.1 74.6 327.9 79.5 326.9 84.5 325.9 89.4 324.6 94.3 323 99.3 321.4 104.2 319.8 109.1 318.5 114 317.3 119 316.1 123.9 314.9 128.8 313.6 133.8 312.4" stroke="#56617A" stroke-width="2.36" opacity=".4"/>
 <path d="M102.4 662.8 106.4 660.4 110.4 657.9 114.4 655.4 120.9 653.7" stroke="#FFFFFF" stroke-width="3.46" opacity=".5"/>
@@ -2602,7 +2574,7 @@ body{margin:0}
 <path d="M338.3 256.6 340.2 253.3 342.1 250 344.1 246.7 346 243.3 348 239.7 349.9 236.2 351.9 232.6 353.8 229.1 355.7 225.6 357.7 222.2 359.6 218.9 361.6 215.5 363.5 212 365.5 208.6 367.4 205.1 369.4 201.6 371.3 198.2 373.2 194.9 375.2 191.8 377.1 188.6 379.1 185.3 381 181.8 383 178.2 384.9 174.7 386.8 171.3 388.8 168.1 390.7 164.7 392.7 161.3 394.6 157.7 396.6 154.1 398.5 150.3 400.4 146.6 402.4 142.9 404.3 139.3 406.3 135.8 408.2 132.3" stroke="#C9D5E2" stroke-width="2.34"/>
 <path d="M365.5 212.6L365.5 208.6m-3.7 0h7.5M392.7 165.3L392.7 161.3m-3.7 0h7.5" stroke="#C9D5E2" stroke-width="2.69"/>
 <rect x="330.3" y="250.8" width="15.9" height="11.7" rx="3.3" fill="#0A1120" stroke="#C9D5E2" stroke-width="2.80"/>
-</svg></div><span class="qd" style="left: 82px; top: 291px"></span><span class="qd" style="left: 338px; top: 288px"></span><span class="qd" style="left: 77px; top: 289px"></span><span class="qd" style="left: 163px; top: 309px"></span><span class="qd" style="left: 25px; top: 230px"></span><span class="qd" style="left: 299px; top: 347px"></span><span class="qd" style="left: 76px; top: 290px"></span><span class="qd" style="left: 55px; top: 336px"></span><span class="qd" style="left: 277px; top: 293px"></span><span class="qd" style="left: 329px; top: 323px"></span><span class="qd" style="left: 21px; top: 319px"></span><span class="qd" style="left: 364px; top: 296px"></span><span class="qd" style="left: 343px; top: 286px"></span><span class="qd" style="left: 355px; top: 287px"></span><span class="qd" style="left: 366px; top: 299px"></span><span class="qd" style="left: 367px; top: 307px"></span><span class="qd" style="left: 364px; top: 296px"></span><span class="qd" style="left: 322px; top: 293px"></span><span class="qd" style="left: 337px; top: 289px"></span><span class="qd" style="left: 165px; top: 281px"></span><span class="qd" style="left: 322px; top: 262px"></span><span class="qd" style="left: 158px; top: 337px"></span><span class="qd" style="left: 285px; top: 293px"></span><div class="sg   " style="left: 162px; top: 281px"><span class="pp m  "><svg class="sn" width="33" height="9" viewBox="0 0 33.0 9" aria-hidden="true"><path d="M0 4.1 C0 0.7 7.3 0 16.5 0 C25.7 0 33.0 0.7 33.0 4.1 Q27.5 8.8 22.0 4.1 Q16.5 6.6 11.0 4.1 Q5.5 8.8 0.0 4.1Z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><i></i></div><div class="sg   " style="left: 294px; top: 286px"><span class="pp m  "><svg class="sn" width="33" height="9" viewBox="0 0 33.0 9" aria-hidden="true"><path d="M0 4.1 C0 0.7 7.3 0 16.5 0 C25.7 0 33.0 0.7 33.0 4.1 Q27.5 8.8 22.0 4.1 Q16.5 6.6 11.0 4.1 Q5.5 8.8 0.0 4.1Z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><i></i></div><div class="sg   " style="left: 29px; top: 328px"><span class="pp m  "><svg class="sn" width="33" height="9" viewBox="0 0 33.0 9" aria-hidden="true"><path d="M0 4.1 C0 0.7 7.3 0 16.5 0 C25.7 0 33.0 0.7 33.0 4.1 Q27.5 8.8 22.0 4.1 Q16.5 6.6 11.0 4.1 Q5.5 8.8 0.0 4.1Z"/></svg><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><i></i></div><span class="you" style="left: 361px; top: 263px"></span><button class="bk glass" aria-label="חזרה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button class="cp glass" aria-label="צפון למעלה"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.500 8.500-2 5-5 2 2-5z"/></svg></button><span class="oa glass" style="top: 414px">© OpenStreetMap</span><div class="usheet glass " style="height: 396px; padding: 10px 16px 0; gap: 12px"><div class="grab"></div><span class="ttl">מקומות שימושיים</span><div class="kr" role="group"><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="1.800"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="1.800"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="1.800"/></svg></span><b>הכל</b><small>73</small></button><button class="kc  hp" aria-pressed="false"><span class="pp  help help"><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.400" stroke-linecap="round" aria-hidden="true"><path d="M12 4.500v15M4.500 12h15"/></svg></span><b>עזרה</b></button><button class="kc on " aria-pressed="true"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><b>שירותים</b><small>10</small></button><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.600"/><path d="M6 9.500v5M18 9.500v5"/></svg></span><b>כספומט</b><small>8</small></button><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="18.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="17" fill="currentColor">P</text></svg></span><b>חניה</b><small>15</small></button><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20 16 3M9 21 20 4M3.500 18.500l3 2M7.500 19.500l3 2"/></svg></span><b>השכרה</b><small>17</small></button><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2.400"/></svg></span><b>קופות</b><small>2</small></button><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2.400"/><path d="M12 8v7M7 11l5-2 5 2M9 21l3-6 3 6"/></svg></span><b>לילדים</b><small>5</small></button><button class="kc  " aria-pressed="false"><span class="pp   "><svg class="sn" width="39" height="10" viewBox="0 0 39.0 10" aria-hidden="true"><path d="M0 4.6 C0 0.8 8.6 0 19.5 0 C30.4 0 39.0 0.8 39.0 4.6 Q34.1 10.0 29.2 4.6 Q24.4 7.6 19.5 4.6 Q14.6 10.0 9.8 4.6 Q4.9 7.6 0.0 4.6Z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="15" r="4"/><circle cx="17" cy="15" r="4"/><path d="M11 15h2M5 11l2-6h3l1 6M19 11l-2-6h-3l-1 6"/></svg></span><b>תצפיות</b><small>9</small></button></div><button class="un"><span class="pp l  "><svg class="sn" width="51" height="12" viewBox="0 0 51.0 12" aria-hidden="true"><path d="M0 5.8 C0 1.0 11.2 0 25.5 0 C39.8 0 51.0 1.0 51.0 5.8 Q45.9 12.5 40.8 5.8 Q35.7 9.5 30.6 5.8 Q25.5 12.5 20.4 5.8 Q15.3 9.5 10.2 5.8 Q5.1 12.5 0.0 5.8Z"/></svg><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="c"><span class="k">הכי קרוב אליך</span><b>ליד <bdi>Goodaura</bdi></b><span>התחנה התחתונה · 140 מ׳ ממנה</span></span><span class="dm"><b>180</b><small>מ׳</small></span></button><div style="display: flex; flex-direction: column; margin-top: -6px"><button class="ur"><span class="pp   "><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="c"><b>ליד <bdi>Pirveli</bdi></b><span>התחנה העליונה</span></span><span class="dm"><b>470</b><small>מ׳</small></span></button><button class="ur"><span class="pp   "><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.2" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="c"><b>ליד <bdi>Pirveli</bdi></b><span>התחנה העליונה · 370 מ׳ ממנה</span></span><span class="dm"><b>800</b><small>מ׳</small></span></button></div></div>
+</svg></div></div><span class="zqd" style="left: 82px; top: 291px"></span><span class="zqd" style="left: 338px; top: 288px"></span><span class="zqd" style="left: 77px; top: 289px"></span><span class="zqd" style="left: 163px; top: 309px"></span><span class="zqd" style="left: 25px; top: 230px"></span><span class="zqd" style="left: 299px; top: 347px"></span><span class="zqd" style="left: 76px; top: 290px"></span><span class="zqd" style="left: 55px; top: 336px"></span><span class="zqd" style="left: 277px; top: 293px"></span><span class="zqd" style="left: 329px; top: 323px"></span><span class="zqd" style="left: 21px; top: 319px"></span><span class="zqd" style="left: 364px; top: 296px"></span><span class="zqd" style="left: 343px; top: 286px"></span><span class="zqd" style="left: 355px; top: 287px"></span><span class="zqd" style="left: 366px; top: 299px"></span><span class="zqd" style="left: 367px; top: 307px"></span><span class="zqd" style="left: 364px; top: 296px"></span><span class="zqd" style="left: 322px; top: 293px"></span><span class="zqd" style="left: 337px; top: 289px"></span><span class="zqd" style="left: 165px; top: 281px"></span><span class="zqd" style="left: 322px; top: 262px"></span><span class="zqd" style="left: 158px; top: 337px"></span><span class="zqd" style="left: 285px; top: 293px"></span><span class="zpd   " style="left: 162px; top: 281px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zpd   " style="left: 294px; top: 286px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zpd   " style="left: 29px; top: 328px"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zme" style="left: 361px; top: 263px"></span><button class="zgc" style="top: 19px; inset-inline-start: 12px" aria-label="חזרה"><span style="display: flex; "><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button><button class="zgc" style="top: 19px; inset-inline-end: 12px" aria-label="צפון למעלה"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500 15.300 12H8.700z" fill="#E5352B"/><path d="M12 21.500 8.700 12h6.600z" fill="currentColor"/></svg></button><button class="zgc" style="top: 388px; inset-inline-end: 12px" aria-label="איפה אני"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-8-8 18-2-8z"/></svg></button><div class="zsh" style="height: 400px"><span class="zgb"></span><span class="ztt">מקומות שימושיים</span><div class="zcr" role="tablist"><button class="zfc  " aria-pressed="false">הכל · 73</button><button class="zfc  zhp" aria-pressed="false"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.200" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>עזרה</button><button class="zfc zon " aria-pressed="true">שירותים · 10</button><button class="zfc  " aria-pressed="false">כספומט · 8</button><button class="zfc  " aria-pressed="false">חניה · 15</button><button class="zfc  " aria-pressed="false">השכרה · 17</button><button class="zfc  " aria-pressed="false">קופות · 2</button><button class="zfc  " aria-pressed="false">לילדים · 5</button><button class="zfc  " aria-pressed="false">תצפיות · 9</button></div><button class="zfr"><span class="zci "><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zc"><b>שירותים ליד <bdi>Goodaura</bdi></b><span>התחנה התחתונה · 140 מ׳ ממנה</span></span><span class="ze">180 מ׳</span></button><button class="zfr"><span class="zci "><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zc"><b>שירותים ליד <bdi>Pirveli</bdi></b><span>התחנה העליונה</span></span><span class="ze">470 מ׳</span></button><button class="zfr"><span class="zci "><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zc"><b>שירותים ליד <bdi>Pirveli</bdi></b><span>התחנה העליונה · 370 מ׳ ממנה</span></span><span class="ze">800 מ׳</span></button><button class="zfr"><span class="zci "><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="16.3" text-anchor="middle" font-family="Heebo,system-ui,sans-serif" font-weight="900" font-size="11.5" fill="currentColor">WC</text></svg></span><span class="zc"><b>שירותים ליד <bdi>Pirveli</bdi></b><span>התחנה התחתונה</span></span><span class="ze">1.3 ק״מ</span></button></div>
 </div>
 </div>
 </div>
