@@ -1,0 +1,863 @@
+{
+ "schema": 1,
+ "note": "The food map: clusters, plain pins, names and quiet dots (decision 109, architect condition 3), written by tools/maplabels/test.js --write from tools/maplabels/rules.js. Recomputed when the camera rests. Places outside the chip are quiet; in-focus places outside the view are off; the rest are taken nearest the centre first (ties by id); each seed takes every remaining place strictly closer than 30 px to it; 3 or more make a counted cluster at their mean; otherwise plain pins, and a single place is named unless its 78 x 30 box (centred on the pin) overlaps a name already placed. Lists keep that order; x and y rounded to 0.1.",
+ "tol": 0.1,
+ "cases": [
+  {
+   "name": "exactly three close pins: one counted cluster",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 110,
+     "y": 205,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 105,
+     "y": 215,
+     "area": "village"
+    },
+    {
+     "id": "d",
+     "x": 300,
+     "y": 300,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [
+     {
+      "ids": [
+       "c",
+       "b",
+       "a"
+      ],
+      "n": 3,
+      "x": 105,
+      "y": 206.7
+     }
+    ],
+    "plain": [
+     "d"
+    ],
+    "named": [
+     "d"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "exactly two close pins: plain dots, no names",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 115,
+     "y": 200,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 300,
+     "y": 300,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "c",
+     "b",
+     "a"
+    ],
+    "named": [
+     "c"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "exactly 30 px apart: not merged (strictly closer); a box edge at 30 does not collide",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 225,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 195,
+     "y": 250,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "a",
+     "b",
+     "c"
+    ],
+    "named": [
+     "a",
+     "c"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "29 px apart: merged",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 224,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 195,
+     "y": 251,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [
+     {
+      "ids": [
+       "a",
+       "b",
+       "c"
+      ],
+      "n": 3,
+      "x": 204.7,
+      "y": 270.3
+     }
+    ],
+    "plain": [],
+    "named": [],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "a chain 14 px apart: distance to the seed, not single linkage",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 209,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 223,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "d",
+     "x": 237,
+     "y": 280,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [
+     {
+      "ids": [
+       "a",
+       "b",
+       "c"
+      ],
+      "n": 3,
+      "x": 209,
+      "y": 280
+     }
+    ],
+    "plain": [
+     "d"
+    ],
+    "named": [
+     "d"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "a chain 25 px apart: pairs only",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 220,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 245,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "d",
+     "x": 270,
+     "y": 280,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "named": [],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "names in a row 50 px apart: every other name",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 245,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 295,
+     "y": 280,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "a",
+     "b",
+     "c"
+    ],
+    "named": [
+     "a",
+     "c"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "names one above the other 35 px apart: both",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 195,
+     "y": 315,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "a",
+     "b"
+    ],
+    "named": [
+     "a",
+     "b"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "nearest the centre is named first",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "p",
+     "x": 150,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "q",
+     "x": 210,
+     "y": 280,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "q",
+     "p"
+    ],
+    "named": [
+     "q"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "equal distance from the centre: id order",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "z",
+     "x": 165,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "y",
+     "x": 225,
+     "y": 280,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "y",
+     "z"
+    ],
+    "named": [
+     "y"
+    ],
+    "quiet": [],
+    "off": []
+   }
+  },
+  {
+   "name": "village chip: mountain places are quiet, never clustered or named",
+   "chip": "village",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "v1",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "v2",
+     "x": 300,
+     "y": 200,
+     "area": "village"
+    },
+    {
+     "id": "m1",
+     "x": 120,
+     "y": 380,
+     "area": "mountain"
+    },
+    {
+     "id": "m2",
+     "x": 125,
+     "y": 385,
+     "area": "mountain"
+    },
+    {
+     "id": "m3",
+     "x": 130,
+     "y": 378,
+     "area": "mountain"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "v1",
+     "v2"
+    ],
+    "named": [
+     "v1",
+     "v2"
+    ],
+    "quiet": [
+     "m1",
+     "m2",
+     "m3"
+    ],
+    "off": []
+   }
+  },
+  {
+   "name": "mountain chip leaves most places quiet",
+   "chip": "mountain",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "v1",
+     "x": 190,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "v2",
+     "x": 195,
+     "y": 282,
+     "area": "village"
+    },
+    {
+     "id": "v3",
+     "x": 200,
+     "y": 279,
+     "area": "village"
+    },
+    {
+     "id": "v4",
+     "x": 205,
+     "y": 285,
+     "area": "village"
+    },
+    {
+     "id": "v5",
+     "x": 150,
+     "y": 250,
+     "area": "village"
+    },
+    {
+     "id": "v6",
+     "x": 240,
+     "y": 300,
+     "area": "village"
+    },
+    {
+     "id": "v7",
+     "x": 260,
+     "y": 260,
+     "area": "village"
+    },
+    {
+     "id": "v8",
+     "x": 170,
+     "y": 320,
+     "area": "village"
+    },
+    {
+     "id": "m1",
+     "x": 80,
+     "y": 150,
+     "area": "mountain"
+    },
+    {
+     "id": "m2",
+     "x": 330,
+     "y": 420,
+     "area": "mountain"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "m1",
+     "m2"
+    ],
+    "named": [
+     "m1",
+     "m2"
+    ],
+    "quiet": [
+     "v1",
+     "v2",
+     "v3",
+     "v4",
+     "v5",
+     "v6",
+     "v7",
+     "v8"
+    ],
+    "off": []
+   }
+  },
+  {
+   "name": "a quiet place inside a group does not count toward the cluster",
+   "chip": "village",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "v1",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "v2",
+     "x": 205,
+     "y": 285,
+     "area": "village"
+    },
+    {
+     "id": "m1",
+     "x": 200,
+     "y": 275,
+     "area": "mountain"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "v1",
+     "v2"
+    ],
+    "named": [],
+    "quiet": [
+     "m1"
+    ],
+    "off": []
+   }
+  },
+  {
+   "name": "places outside the free area are off (drawn by the stage, not clustered or named)",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 200,
+     "y": 90,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 200,
+     "y": 500,
+     "area": "village"
+    },
+    {
+     "id": "d",
+     "x": -10,
+     "y": 300,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [],
+    "plain": [
+     "a"
+    ],
+    "named": [
+     "a"
+    ],
+    "quiet": [],
+    "off": [
+     "b",
+     "c",
+     "d"
+    ]
+   }
+  },
+  {
+   "name": "two clusters and a pair",
+   "chip": "all",
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "pins": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 150,
+     "area": "village"
+    },
+    {
+     "id": "b",
+     "x": 110,
+     "y": 155,
+     "area": "village"
+    },
+    {
+     "id": "c",
+     "x": 105,
+     "y": 165,
+     "area": "village"
+    },
+    {
+     "id": "d",
+     "x": 300,
+     "y": 400,
+     "area": "village"
+    },
+    {
+     "id": "e",
+     "x": 310,
+     "y": 395,
+     "area": "village"
+    },
+    {
+     "id": "f",
+     "x": 305,
+     "y": 410,
+     "area": "village"
+    },
+    {
+     "id": "g",
+     "x": 305,
+     "y": 405,
+     "area": "village"
+    },
+    {
+     "id": "h",
+     "x": 200,
+     "y": 300,
+     "area": "village"
+    },
+    {
+     "id": "i",
+     "x": 215,
+     "y": 300,
+     "area": "village"
+    }
+   ],
+   "expect": {
+    "clusters": [
+     {
+      "ids": [
+       "c",
+       "b",
+       "a"
+      ],
+      "n": 3,
+      "x": 105,
+      "y": 156.7
+     },
+     {
+      "ids": [
+       "d",
+       "e",
+       "g",
+       "f"
+      ],
+      "n": 4,
+      "x": 305,
+      "y": 402.5
+     }
+    ],
+    "plain": [
+     "h",
+     "i"
+    ],
+    "named": [],
+    "quiet": [],
+    "off": []
+   }
+  }
+ ]
+}

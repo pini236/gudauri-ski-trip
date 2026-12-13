@@ -623,6 +623,18 @@
     "ka"
    ]
   },
+  "app.map_back_to_a11y": {
+   "he": "חזרה אל {name}",
+   "en": "Back to {name}",
+   "ru": "Вернуться к {name}",
+   "ka": "დაბრუნება: {name}",
+   "where": "app/android, app/ios",
+   "note": "screen reader, the edge chip that flies back to the shelf run; {name} = run name. launch feedback L-1 to L-3 (decision 109, design/handoff/2026-12-13-selection-and-food-map/README.md)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.map_hint": {
    "he": "נגיעה במסלול בוחרת אותו. אצבע אחת מזיזה, שתיים מקרבות, מסובבות ומטות.",
    "en": "Tap a run to select it. One finger moves the map; two fingers zoom, turn and tilt.",
@@ -630,6 +642,18 @@
    "ka": "შეეხეთ ტრასას მის ასარჩევად. ერთი თითით რუკა გადაადგილდება, ორით — მასშტაბი, მობრუნება და დახრა.",
    "where": "app/android",
    "note": "gesture hint at the bottom of the 3D map",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.map_lift_selected_a11y": {
+   "he": "נבחר: {name}",
+   "en": "Selected: {name}",
+   "ru": "Выбрано: {name}",
+   "ka": "არჩეულია: {name}",
+   "where": "app/android, app/ios",
+   "note": "screen reader, on choosing a lift; {name} = the lift name from the data. launch feedback L-1 to L-3 (decision 109, design/handoff/2026-12-13-selection-and-food-map/README.md)",
    "check": [
     "ru",
     "ka"
@@ -25514,6 +25538,45 @@
    "ka": "მთაზე · {n}",
    "where": "app/android",
    "note": "UX pass 26-27.11.2026, approved",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.food_all": {
+   "he": "הכל · {n}",
+   "en": "All · {n}",
+   "ru": "Все · {n}",
+   "ka": "ყველა · {n}",
+   "where": "app/android, app/ios",
+   "note": "food map chip, first and default; {n} = number of places. launch feedback L-1 to L-3 (decision 109, design/handoff/2026-12-13-selection-and-food-map/README.md)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.food_cluster_a11y": {
+   "he": {
+    "one": "{n} מקום",
+    "two": "{n} מקומות",
+    "other": "{n} מקומות"
+   },
+   "en": {
+    "one": "{n} place",
+    "other": "{n} places"
+   },
+   "ru": {
+    "one": "{n} место",
+    "few": "{n} места",
+    "many": "{n} мест",
+    "other": "{n} места"
+   },
+   "ka": {
+    "one": "{n} ადგილი",
+    "other": "{n} ადგილი"
+   },
+   "where": "app/android, app/ios",
+   "note": "screen reader, a counted cluster on the food map (3 or more places). launch feedback L-1 to L-3 (decision 109, design/handoff/2026-12-13-selection-and-food-map/README.md)",
    "check": [
     "ru",
     "ka"
