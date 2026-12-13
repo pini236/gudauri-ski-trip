@@ -32,6 +32,8 @@ def build():
         c = r.get('checks') or {}
         out = {
             'id': r['id'], 'name': r['name'], 'kind': r['kind'], 'color': r.get('color'),
+            # architect 14.12.2026: a run's route is keyed by its missing[] name (lifts are never in missing[])
+            **({'key': r['name']} if r['kind'] == 'run' else {}),
             'approximate': True, 'confidence': r['confidence'], 'mtaLenM': r.get('mtaLenM'),
             'uncertaintyM': r.get('uncertaintyM'), 'new': '2026-27',
             'source': 'Approximate route (decision 110): our own line on our terrain model inside the corridor '

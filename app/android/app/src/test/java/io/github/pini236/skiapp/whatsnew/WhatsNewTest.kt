@@ -58,6 +58,26 @@ class WhatsNewTest {
         assertNull(WhatsNew.parseRoutes(site("new-routes.json").replaceFirst("\"approximate\": true", "\"approximate\": false")))
     }
 
+    @Test fun approximateUsesFollowTheSharedFixture() {
+        val cases = org.json.JSONObject(fixture()).getJSONArray("cases")
+        assertTrue(cases.length() >= 10)
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            assertEquals(c.getString("use"), c.getBoolean("allowed"), WhatsNew.allows(c.getString("use")))
+        }
+    }
+
+    private fun fixture(): String {
+        var d: File? = File("").absoluteFile
+        while (d != null && !File(d, "tools/fixtures/approx-routes-use.json").exists()) d = d.parentFile
+        return File(d!!, "tools/fixtures/approx-routes-use.json").readText()
+    }
+
+    @Test fun runRoutesAreKeyedByTheirMissingName() {
+        assertEquals("Tatra 3", data.route("tatra-3")!!.key)
+        assertNull(data.route("carpet-covered")!!.key)
+    }
+
     @Test fun kobiItemsSitOnTheKobiFace() {
         assertEquals("kobi", data.item("kobi-3")!!.side)
         assertEquals("tatra-3", data.itemForRoute("tatra-3")!!.id)
