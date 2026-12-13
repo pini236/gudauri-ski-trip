@@ -1,5 +1,5 @@
 {
- "note": "Old canvas asset id -> the same picture copied into the new canvas (3.12.2026). tools/canvas2_assets.py rewrites board files with it.",
+ "note": "Old canvas asset id -> the same picture copied into the new canvas (3.12.2026). tools/canvas2_assets.py rewrites board files with it. The six sc2 map pictures (13.12.2026, design/redesign/assets/sc2/) were uploaded to the new canvas directly: mapped to themselves.",
  "map": {
   "5221240478d63ac82c9c61ccb7497d6e": "30381298483d20702175bbb9eeb077e4",
   "b2127fcd841ba1e3a545cd20c07c5399": "4c0a6e35514181d4ed5c72077718de5c",
@@ -16,6 +16,12 @@
   "aa19ad835a67b136256b0377aafe6e3f": "78b12544b0b9f4c87c9015a75ba487e0",
   "dbe151f007919e249f8dec4aad390add": "fcd50e888e19de1e5e31f23101fc3621",
   "8dce825a4fe26a13b993798e4426902a": "a815e4fa2e35d418718d34ff25a420c9",
-  "175fe9595186b50e19b76776daaf337d": "0893ba44e895e4c0eefaa0f25d19ced2"
+  "175fe9595186b50e19b76776daaf337d": "0893ba44e895e4c0eefaa0f25d19ced2",
+  "7cba70f58f38043a7dcb8da7dd709f07": "7cba70f58f38043a7dcb8da7dd709f07",
+  "56cee240a15dd5fcfe9c684464736383": "56cee240a15dd5fcfe9c684464736383",
+  "71a16232fbf55cf77d6235136221a8d7": "71a16232fbf55cf77d6235136221a8d7",
+  "9cf6d0c017f41ac4b89f41e4d578ce7d": "9cf6d0c017f41ac4b89f41e4d578ce7d",
+  "76c2cabbafe3e616a5b0ab72ae656171": "76c2cabbafe3e616a5b0ab72ae656171",
+  "92fc3fae7016f8a4db27fbaf7260613f": "92fc3fae7016f8a4db27fbaf7260613f"
  }
 }
