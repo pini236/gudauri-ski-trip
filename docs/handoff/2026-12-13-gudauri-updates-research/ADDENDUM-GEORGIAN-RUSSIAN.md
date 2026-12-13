@@ -36,3 +36,11 @@ Pini sent `mta-gudauri-kobi-a4.pdf`, a PDF the MTA map page generated on 13.12.2
 - The legend now includes `Kids Park`, `Artificial Snowmaking` and `Night Skiing` layers; the picture shows two yellow highlighted corridors (probably night skiing; the legend of page 1 does not name them).
 - The picture is one JPEG (3499 x 2625) with icons over it; no run names are printed on it and no vector geometry is in the file. So it does not say where Tatra 3 or Kobi 3 run and gives nothing we may trace.
 - The export has a "selected features" mechanism (the object ids are in the file's metadata). An export with **only one trail selected** (Tatra 3, then Kobi 3) would highlight where it starts and ends on the picture; reading start and end is allowed by rule 2 and would help aim a GPS search. It gives no geometry.
+
+## Second MTA export sent by Pini (14.12.2026 00:30 Israel time, "I found something")
+
+`11482920-mta-gudauri-kobi-a4_1.pdf`, again MTA's own export, **not stored in the repo**. Generated with a filter: 41 selected objects, only the intermediate (blue) trails plus the snowmaking, night skiing, dangerous area and 112 icons. It confirms the export filters by layer and by selection.
+
+- Objects listed include `Tatra 1/2/3`, `Kobi`, `Kobi 2`, `Kobi 3`, `New Goodaura 1/2/3`, `Soliko`, `Sportuli`, `Firni`, `Goodaura`, `Kikilo` and a `Khada` trail, all `Closed`.
+- Picture: the blue network is drawn as thick lines on an unlabeled panoramic raster, about a dozen snowmaking icons near the middle and lower slopes, **one** yellow night corridor along the New Goodaura side next to the village, two 112 points, a few green blobs not in the legend. No run is named on the picture and no coordinates exist in the file, so it gives no geometry (accuracy rule 2) and nothing to trace.
+- Useful for us only as a reading aid: which blue trails exist in the 2026/27 inventory and where the night corridor is. Next ask: an export with only `Tatra 3` selected, then only `Kobi 3`, to read where each starts and ends.
