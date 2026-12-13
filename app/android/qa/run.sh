@@ -2042,6 +2042,9 @@ redesign3() {
   for i in 1 2 3; do adb exec-out screencap > "$dmd/move-quick$i.raw"; done; wait "$dmp"; sleep 1.5; adb exec-out screencap > "$dmd/rest2.raw"
   python3 "$(dirname "${BASH_SOURCE[0]}")/dragmark.py" "$dmd" > "$dmd/dragmark.txt" 2>&1 || true
   sed 's/^/food drag: /' "$dmd/dragmark.txt" | while read -r l; do note "$l"; done
+  dmx=$(sed -n 's/^dragmark max moving \([0-9.]*\) px.*/\1/p' "$dmd/dragmark.txt")
+  if [ -z "$dmx" ]; then fail "redesign: no drag reading (the marked squares were not on the screen)"
+  else awk -v v="$dmx" 'BEGIN { exit !(v + 0 > 1.5) }' && fail "redesign: the marks were $dmx px off the mountain during a drag (L-6)"; fi
   rm -f "$dmd"/*.raw
   mark; drag $((W / 2)) $((H - $(dp 190))) $((W / 2)) $((H - $(dp 440))) 300; sleep 1.5; shot redesign-food-half
   xy=$(where "~(מסעדה|בית קפה)"); if [ -n "$xy" ]; then mark; tap $xy; seen "redesign food framed 1" 40 || fail "redesign: a place did not frame"; rd_settled; shot redesign-food-place
