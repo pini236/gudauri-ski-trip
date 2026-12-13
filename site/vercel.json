@@ -4,7 +4,8 @@
     "deploymentEnabled": false
   },
   "rewrites": [
-    { "source": "/api/weather", "destination": "https://vanuhuzuhnljvcoihvys.supabase.co/functions/v1/api/weather" }
+    { "source": "/api/weather", "destination": "https://vanuhuzuhnljvcoihvys.supabase.co/functions/v1/api/weather" },
+    { "source": "/api/status", "destination": "https://vanuhuzuhnljvcoihvys.supabase.co/functions/v1/api/status" }
   ],
   "headers": [
     {
