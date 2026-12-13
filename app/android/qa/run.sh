@@ -2026,7 +2026,7 @@ redesign3() {
   # in the middle of the move and after (a pin's offset from a fixed picture feature must be the same in all three), and the
   # app's own check: each frame, where every pin was placed against the stage's pose when the frame is drawn (max in px)
   rd_settled; shot redesign-food-pan-before
-  mark; drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 3 / 10)) 1500 & sleep 0.8; shot redesign-food-pan-mid; wait
+  mark; drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 3 / 10)) 1500 & local panp=$!; sleep 0.8; shot redesign-food-pan-mid; wait "$panp" # only the swipe: a bare wait also waits for logcat
   if seen "redesign food drift max" 10; then
     dl=$(logline "redesign food drift max"); dv=$(echo "$dl" | sed -E 's/.*drift max ([0-9.]+) px.*/\1/'); note "food pan: $dl"
     awk -v v="$dv" 'BEGIN { exit !(v + 0 > 1.0) }' && fail "redesign: the food pins drifted $dv px from the picture while panning (L-6)"
@@ -2036,10 +2036,10 @@ redesign3() {
   # drags: raw shots taken during a slow and a quick swipe; the renderer's magenta square against the marks' cyan one at the
   # same model point (qa/dragmark.py). Over 1.5 px apart on any shot is the bug Pini saw (the marks swim against the mountain).
   local dmd="$OUT/dragmark"; rm -rf "$dmd"; mkdir -p "$dmd"; rd_settled; adb exec-out screencap > "$dmd/rest0.raw"
-  drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 36 / 100)) 3000 & sleep 0.3
-  for i in 1 2 3 4 5 6; do adb exec-out screencap > "$dmd/move-slow$i.raw"; done; wait; sleep 1.5; adb exec-out screencap > "$dmd/rest1.raw"
-  drag $((W / 3)) $((H * 36 / 100)) $((W * 2 / 3)) $((H * 3 / 10)) 900 & sleep 0.15
-  for i in 1 2 3; do adb exec-out screencap > "$dmd/move-quick$i.raw"; done; wait; sleep 1.5; adb exec-out screencap > "$dmd/rest2.raw"
+  drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 36 / 100)) 3000 & local dmp=$!; sleep 0.3
+  for i in 1 2 3 4 5 6; do adb exec-out screencap > "$dmd/move-slow$i.raw"; done; wait "$dmp"; sleep 1.5; adb exec-out screencap > "$dmd/rest1.raw"
+  drag $((W / 3)) $((H * 36 / 100)) $((W * 2 / 3)) $((H * 3 / 10)) 900 & dmp=$!; sleep 0.15
+  for i in 1 2 3; do adb exec-out screencap > "$dmd/move-quick$i.raw"; done; wait "$dmp"; sleep 1.5; adb exec-out screencap > "$dmd/rest2.raw"
   python3 "$(dirname "${BASH_SOURCE[0]}")/dragmark.py" "$dmd" > "$dmd/dragmark.txt" 2>&1 || true
   sed 's/^/food drag: /' "$dmd/dragmark.txt" | while read -r l; do note "$l"; done
   rm -f "$dmd"/*.raw
