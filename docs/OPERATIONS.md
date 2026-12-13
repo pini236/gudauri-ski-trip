@@ -138,6 +138,7 @@ Rule (not built yet): between 04:00 and 13:50 UTC, December to April, `updated` 
 **There are no automatic deployments.** `git.deploymentEnabled` is `false` in `site/vercel.json`, so a push to any branch, `main` included, creates nothing. The live site changes only when Pini asks, and the manager session (or DevOps, if the manager hands it over) deploys it. Nobody deploys on their own initiative.
 
 1. **Before:** `main` has a green run for the change (CLAUDE.md, "Tests"). Note the full sha of `main` (`git rev-parse origin/main`).
+   Then run the map-data gate on that sha: `python3 tools/check-map-data.py` must end with `0 errors` (no invented line can reach a phone through `site/data`; architect 13.12.2026). Never deploy on a red gate.
 2. **Deploy:** the Vercel connection, `create_deployment`, `teamId` `team_qwrboMpOhKh3ImqejEGVl7ST`, `requestBody`:
    `{"name":"gudauri-ski-trip","project":"gudauri-ski-trip","target":"production","gitSource":{"type":"github","org":"pini236","repo":"gudauri-ski-trip","ref":"main","sha":"<full sha>"}}`.
    The CLI alternative (a machine with a Vercel login): `vercel deploy --prod` from the **repo root** (the project's Root Directory is `site`; running it inside `site/` doubles the path).

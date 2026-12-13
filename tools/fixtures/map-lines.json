@@ -1,0 +1,607 @@
+{
+ "schema": 1,
+ "note": "Reference rules for what the map may draw for a what-is-new item, and the writer of tools/fixtures/map-lines.json. Rules in words: tools/fixtures/README.md, \"What is new\". Points are [lat, lon]. drawLine lists run keys whose real line may be drawn; frame is line, lines, points or none; mapJump false means the card opens without moving the camera; drawIn is the one-time line draw-in (only when the run key is not in drawn).",
+ "data": {
+  "lifts": [
+   {
+    "id": 1,
+    "name": "L1",
+    "g": [
+     [
+      42.47,
+      44.48
+     ],
+     [
+      42.48,
+      44.485
+     ],
+     [
+      42.49,
+      44.49
+     ]
+    ]
+   },
+   {
+    "id": 2,
+    "name": "L2",
+    "g": [
+     [
+      42.51,
+      44.492
+     ],
+     [
+      42.53,
+      44.493
+     ]
+    ]
+   }
+  ],
+  "pistes": [
+   {
+    "key": "a",
+    "color": "blue",
+    "segs": [
+     {
+      "id": 11
+     }
+    ]
+   },
+   {
+    "key": "b",
+    "color": "red",
+    "segs": [
+     {
+      "id": 12
+     }
+    ]
+   },
+   {
+    "key": "c",
+    "color": "blue",
+    "segs": [
+     {
+      "id": 13
+     }
+    ]
+   }
+  ],
+  "missing": [
+   {
+    "name": "x",
+    "color": "blue",
+    "new": "2026-27",
+    "from": {
+     "lift": 1,
+     "end": "top"
+    },
+    "to": {
+     "lift": 1,
+     "end": "bottom"
+    },
+    "len": 3000
+   },
+   {
+    "name": "y",
+    "color": "blue",
+    "new": "2026-27",
+    "near": {
+     "lift": 2,
+     "end": "top"
+    },
+    "len": 2000
+   },
+   {
+    "name": "z",
+    "color": "blue",
+    "near": {
+     "lift": 2,
+     "end": "top"
+    }
+   }
+  ]
+ },
+ "stations": [
+  {
+   "ref": {
+    "lift": 1,
+    "end": "top"
+   },
+   "expect": [
+    42.49,
+    44.49
+   ]
+  },
+  {
+   "ref": {
+    "lift": 1,
+    "end": "bottom"
+   },
+   "expect": [
+    42.47,
+    44.48
+   ]
+  },
+  {
+   "ref": {
+    "lift": 2,
+    "end": "top"
+   },
+   "expect": [
+    42.53,
+    44.493
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "item": {
+    "id": "i-ends",
+    "kind": "run",
+    "ref": "x",
+    "map": "ends",
+    "from": {
+     "lift": 1,
+     "end": "top"
+    },
+    "to": {
+     "lift": 1,
+     "end": "bottom"
+    }
+   },
+   "expect": {
+    "drawLine": [],
+    "frame": "points",
+    "points": [
+     [
+      42.49,
+      44.49
+     ],
+     [
+      42.47,
+      44.48
+     ]
+    ],
+    "marks": [
+     {
+      "at": [
+       42.49,
+       44.49
+      ],
+      "kind": "dot"
+     },
+     {
+      "at": [
+       42.47,
+       44.48
+      ],
+      "kind": "ring"
+     }
+    ],
+    "beacon": [
+     42.49,
+     44.49
+    ],
+    "face": null,
+    "drawIn": false,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-pin",
+    "kind": "run",
+    "ref": "y",
+    "map": "pin",
+    "near": {
+     "lift": 2,
+     "end": "top"
+    },
+    "face": "kobi"
+   },
+   "expect": {
+    "drawLine": [],
+    "frame": "points",
+    "points": [
+     [
+      42.53,
+      44.493
+     ]
+    ],
+    "marks": [
+     {
+      "at": [
+       42.53,
+       44.493
+      ],
+      "kind": "pin"
+     }
+    ],
+    "beacon": null,
+    "face": "kobi",
+    "drawIn": false,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-pin2",
+    "kind": "run",
+    "ref": "z",
+    "map": "pin",
+    "near": {
+     "lift": 2,
+     "end": "top"
+    },
+    "face": "kobi"
+   },
+   "expect": {
+    "drawLine": [],
+    "frame": "points",
+    "points": [
+     [
+      42.53,
+      44.493
+     ]
+    ],
+    "marks": [
+     {
+      "at": [
+       42.53,
+       44.493
+      ],
+      "kind": "pin"
+     }
+    ],
+    "beacon": null,
+    "face": "kobi",
+    "drawIn": false,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-area1",
+    "kind": "lift",
+    "ref": null,
+    "map": "area",
+    "area": "park",
+    "count": 2,
+    "near": {
+     "lift": 1,
+     "end": "bottom"
+    }
+   },
+   "expect": {
+    "drawLine": [],
+    "frame": "points",
+    "points": [
+     [
+      42.47,
+      44.48
+     ]
+    ],
+    "marks": [
+     {
+      "at": [
+       42.47,
+       44.48
+      ],
+      "kind": "area"
+     }
+    ],
+    "beacon": null,
+    "face": null,
+    "drawIn": false,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-area2",
+    "kind": "lift",
+    "ref": null,
+    "map": "area",
+    "area": "park",
+    "count": 1,
+    "near": {
+     "lift": 1,
+     "end": "bottom"
+    }
+   },
+   "expect": {
+    "drawLine": [],
+    "frame": "points",
+    "points": [
+     [
+      42.47,
+      44.48
+     ]
+    ],
+    "marks": [
+     {
+      "at": [
+       42.47,
+       44.48
+      ],
+      "kind": "area"
+     }
+    ],
+    "beacon": null,
+    "face": null,
+    "drawIn": false,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-refs",
+    "kind": "service",
+    "ref": null,
+    "map": "refs",
+    "refs": [
+     "a",
+     "y",
+     "c"
+    ]
+   },
+   "expect": {
+    "drawLine": [
+     "a",
+     "c"
+    ],
+    "frame": "lines",
+    "points": [],
+    "marks": [
+     {
+      "at": [
+       42.53,
+       44.493
+      ],
+      "kind": "pin",
+      "ref": "y"
+     }
+    ],
+    "beacon": null,
+    "face": null,
+    "drawIn": false,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-real",
+    "kind": "run",
+    "ref": "a",
+    "map": "line"
+   },
+   "expect": {
+    "drawLine": [
+     "a"
+    ],
+    "frame": "line",
+    "points": [],
+    "marks": [],
+    "beacon": null,
+    "face": null,
+    "drawIn": true,
+    "mapJump": true
+   }
+  },
+  {
+   "item": {
+    "id": "i-bad-line",
+    "kind": "run",
+    "ref": "z",
+    "map": "line",
+    "note": "wrong data: offers a line for a run with none; the gate rejects it, and an app that meets it anyway draws nothing"
+   },
+   "expect": {
+    "drawLine": [],
+    "frame": "none",
+    "points": [],
+    "marks": [],
+    "beacon": null,
+    "face": null,
+    "drawIn": false,
+    "mapJump": false
+   }
+  },
+  {
+   "item": {
+    "id": "i-stale",
+    "kind": "run",
+    "ref": "a",
+    "map": "ends",
+    "from": {
+     "lift": 1,
+     "end": "top"
+    },
+    "to": {
+     "lift": 1,
+     "end": "bottom"
+    },
+    "note": "the line arrived (a is in pistes[]) before the item was updated: the real line wins"
+   },
+   "expect": {
+    "drawLine": [
+     "a"
+    ],
+    "frame": "line",
+    "points": [],
+    "marks": [],
+    "beacon": null,
+    "face": null,
+    "drawIn": true,
+    "mapJump": true
+   }
+  }
+ ],
+ "arrival": [
+  {
+   "drawn": [],
+   "item": {
+    "id": "i-real",
+    "kind": "run",
+    "ref": "a",
+    "map": "line"
+   },
+   "expect": {
+    "drawLine": [
+     "a"
+    ],
+    "frame": "line",
+    "points": [],
+    "marks": [],
+    "beacon": null,
+    "face": null,
+    "drawIn": true,
+    "mapJump": true
+   }
+  },
+  {
+   "drawn": [
+    "a"
+   ],
+   "item": {
+    "id": "i-real",
+    "kind": "run",
+    "ref": "a",
+    "map": "line"
+   },
+   "expect": {
+    "drawLine": [
+     "a"
+    ],
+    "frame": "line",
+    "points": [],
+    "marks": [],
+    "beacon": null,
+    "face": null,
+    "drawIn": false,
+    "mapJump": true
+   }
+  }
+ ],
+ "flags": {
+  "items": [
+   "i-ends",
+   "i-pin",
+   "i-pin2",
+   "i-area1",
+   "i-area2"
+  ],
+  "expect": [
+   {
+    "at": [
+     42.49,
+     44.49
+    ],
+    "count": 1,
+    "ids": [
+     "i-ends"
+    ],
+    "area": null
+   },
+   {
+    "at": [
+     42.53,
+     44.493
+    ],
+    "count": 2,
+    "ids": [
+     "i-pin",
+     "i-pin2"
+    ],
+    "area": null
+   },
+   {
+    "at": [
+     42.47,
+     44.48
+    ],
+    "count": 3,
+    "ids": [
+     "i-area1",
+     "i-area2"
+    ],
+    "area": "park"
+   }
+  ]
+ },
+ "shelf": {
+  "runs": [
+   {
+    "key": "a",
+    "color": "blue",
+    "len": 1000,
+    "sunMin": 30,
+    "cm": 2
+   },
+   {
+    "key": "b",
+    "color": "red",
+    "len": 2500,
+    "sunMin": 90,
+    "cm": 14
+   },
+   {
+    "key": "c",
+    "color": "blue",
+    "len": 1800,
+    "sunMin": 60,
+    "cm": 0
+   },
+   {
+    "key": "x",
+    "color": "blue",
+    "len": 3000,
+    "geo": false
+   },
+   {
+    "key": "z",
+    "color": "blue",
+    "geo": false
+   },
+   {
+    "key": "g",
+    "color": "green",
+    "len": 500,
+    "geo": false
+   }
+  ],
+  "expect": {
+   "length": [
+    "x",
+    "b",
+    "c",
+    "a",
+    "g",
+    "z"
+   ],
+   "colour": [
+    "g",
+    "c",
+    "a",
+    "x",
+    "z",
+    "b"
+   ],
+   "sun": [
+    "b",
+    "c",
+    "a",
+    "x",
+    "z",
+    "g"
+   ],
+   "snow": [
+    "b",
+    "a",
+    "c",
+    "x",
+    "z",
+    "g"
+   ]
+  }
+ }
+}

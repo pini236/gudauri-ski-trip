@@ -1,0 +1,110 @@
+{
+ "note": "Written by tools/check-map-data.py --write-baseline on a reviewed commit, never by hand. A piste whose hash matches is grandfathered; \"known\" records a rule 4 miss of the joined line that predates the gate (architect 13.12.2026). A new or changed piste must pass rule 4.",
+ "pistes": {
+  "Soliko 1": {
+   "hash": "c78d710da3a301fe"
+  },
+  "Kudebi 3": {
+   "hash": "b468e445766d3115"
+  },
+  "Kudebi 1": {
+   "hash": "255c9e15a3b7a5f4"
+  },
+  "Kikilo 1": {
+   "hash": "6ed236bac7ebd55b"
+  },
+  "Snow Park": {
+   "hash": "6cc2734ea81a664c"
+  },
+  "Pirveli": {
+   "hash": "e314525b6b0efb56",
+   "known": "descends"
+  },
+  "Khada": {
+   "hash": "3d9dc102a2258f97"
+  },
+  "Goodaura 2": {
+   "hash": "55507806159b9cfa"
+  },
+  "Sportuli 1": {
+   "hash": "38f226f66ebccbb6"
+  },
+  "Sadzele 2": {
+   "hash": "8579c6273bbd3323"
+  },
+  "Sadzele 3": {
+   "hash": "960ae58c45662d70",
+   "known": "descends, start"
+  },
+  "Kikilo 2": {
+   "hash": "78eb7e21471f6444"
+  },
+  "Tatra 1": {
+   "hash": "453df2d95634b575"
+  },
+  "u473280432": {
+   "hash": "20af0021ee04373f"
+  },
+  "Zuma": {
+   "hash": "edf8615f12a9b73c"
+  },
+  "u668794712": {
+   "hash": "c3ff30b790123eb1"
+  },
+  "Goodaura 1": {
+   "hash": "f1c69bbd0b27c05d"
+  },
+  "Kobi": {
+   "hash": "253ca66e3ad673a2"
+  },
+  "New Goodaura": {
+   "hash": "6979341f74459dbf"
+  },
+  "u1217683225": {
+   "hash": "905c042c1de9106f"
+  },
+  "u1234557981": {
+   "hash": "2c1eddaee8bee6e5"
+  },
+  "Kudebi 2": {
+   "hash": "5821f805285c4ab4"
+  },
+  "u1259783829": {
+   "hash": "0451403c9ad7c50e"
+  },
+  "Sportuli 2": {
+   "hash": "ceaf3b7205bb772e"
+  },
+  "u1259783838": {
+   "hash": "928413b88a02404a"
+  },
+  "u1259783839": {
+   "hash": "147d6469b8dbe338"
+  },
+  "Sadzele 1": {
+   "hash": "dc9c983bbd4cb596",
+   "known": "descends"
+  },
+  "Baby": {
+   "hash": "80190209f00d5994"
+  },
+  "Bombora": {
+   "hash": "434ca4271196d9f6"
+  },
+  "Shino": {
+   "hash": "ed3d1d821ded4b2e"
+  },
+  "Firni 1": {
+   "hash": "8b6a722ee40c8925"
+  },
+  "Firni 2": {
+   "hash": "8325d9fd49f55564"
+  },
+  "Tatra 2": {
+   "hash": "0bc527dfb975feb0"
+  },
+  "Soliko 2": {
+   "hash": "7e633b5b556038dc"
+  }
+ }
+}
