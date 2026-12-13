@@ -74,8 +74,18 @@ struct FoodLayer: View {
         let sheetH = chosen != nil ? FoodMap.card : (drag ?? base)
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
-                if let layer, stage is LiveStageModel { villageLayer(layer, size: geo.size) }
-                marks(all, size: geo.size, sheetH: sheetH)
+                // L-6: on the live model the pins follow its every redraw in the same update as the model's draw and its own station
+                // marks (`LiveFollow`, the stage's `.id(model.rev)`); on the picture, a view of their own whose body reads the
+                // @Observable pose (`PoseFollow`), so they re-render with the picture's pan. The 16 ms poll (`tick`) only decides when
+                // the labels are counted again.
+                if let live = stage as? LiveStageModel {
+                    LiveFollow(live: live) {
+                        if let layer { villageLayer(layer, size: geo.size) }
+                        marks(all, size: geo.size, sheetH: sheetH)
+                    }
+                } else {
+                    PoseFollow { marks(all, size: geo.size, sheetH: sheetH) }
+                }
                 topButtons(geo)
                 if let locate { whereButton(locate, sheetH: sheetH) }
                 sheet(shown: shown, counts: counts, chosen: chosen, sheetH: sheetH, bottomInset: Self.insets.bottom)
@@ -149,6 +159,8 @@ struct FoodLayer: View {
     }
     /// New Gudauri, roughly (metres of the site's projection): only a reference for the view's signature.
     private static let villageX = Geo.x(lon: 44.48), villageY = Geo.y(lat: 42.461)
+    /// The pins' space: their `position` is a screen point in it, and a touch is read in it.
+    static let marksSpace = "foodMarks"
 
     private func freeView(_ size: CGSize) -> FoodLabels.Box {
         let sheetH = sel != nil ? FoodMap.card : base
@@ -162,7 +174,13 @@ struct FoodLayer: View {
             guard let p = st.toScreen(x: Geo.x(lon: f.place.lon), y: Geo.y(lat: f.place.lat), up: 0), p.x.isFinite, p.y.isFinite else { return nil }
             return FoodLabels.Pin(id: f.place.id, x: Double(p.x), y: Double(p.y), area: FoodChip.area(f.inVillage))
         }
-        return FoodLabels.place(pins, chip: chip.rawValue, centre: ((v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2), view: v)
+        // the scale at the village (its places' middle): clusters only when the view is really far (L-5)
+        let vil = all.filter(\.inVillage).isEmpty ? all : all.filter(\.inVillage)
+        let sc = vil.isEmpty ? Double.nan : FoodLabels.scale(x: vil.map { Double(Geo.x(lon: $0.place.lon)) }.reduce(0, +) / Double(vil.count),
+                                                              y: vil.map { Double(Geo.y(lat: $0.place.lat)) }.reduce(0, +) / Double(vil.count)) { x, y in
+            st.toScreen(x: x, y: y, up: 0).map { (Double($0.x), Double($0.y)) }
+        }
+        return FoodLabels.place(pins, chip: chip.rawValue, centre: ((v.x0 + v.x1) / 2, (v.y0 + v.y1) / 2), view: v, scale: sc)
     }
 
     // MARK: camera
@@ -293,6 +311,11 @@ struct FoodLayer: View {
         }
         // in focus but not grouped (off the free area at the last rest, or a new place in view during a move): a plain pin
         let plain = labels.plain + labels.off
+        // L-5: no clusters at the usual zoom, so pins can overlap; a touch on any pin takes the nearest pin shown (Android the same)
+        let shownPins = plain.filter { $0 != sel }.compactMap { id in pos[id].flatMap { on($0, 13) ? (id, $0) : nil } }
+        func nearest(_ t: CGPoint) -> String? {
+            shownPins.min { hypot($0.1.x - t.x, $0.1.y - t.y) < hypot($1.1.x - t.x, $1.1.y - t.y) }?.0
+        }
         let quiet = labels.quiet.filter { $0 != sel }
         let clusters = labels.clusters.compactMap { c -> ShownCluster? in
             let ps = c.ids.compactMap { pos[$0] }
@@ -307,7 +330,7 @@ struct FoodLayer: View {
             }
             ForEach(plain.filter { $0 != sel }, id: \.self) { id in
                 if let f = byId[id], let p = pos[id], on(p, 13) {
-                    Pin(item: f, on: false, named: named.contains(id)) { Fx.shared.tick(0.3); sel = id }.position(p)
+                    Pin(item: f, on: false, named: named.contains(id), tapAt: { Fx.shared.tick(0.3); sel = nearest($0) ?? id }) { Fx.shared.tick(0.3); sel = id }.position(p)
                 }
             }
             ForEach(clusters) { k in
@@ -316,6 +339,7 @@ struct FoodLayer: View {
             if let s = sel, let f = byId[s], let p = pos[s] { Pin(item: f, on: true, named: false) { }.position(p) }
         }
         .frame(width: size.width, height: size.height)
+        .coordinateSpace(.named(Self.marksSpace))
         // screen points run left to right whatever the language
         .environment(\.layoutDirection, .leftToRight)
     }
@@ -416,6 +440,24 @@ struct FoodLayer: View {
 
 // MARK: parts
 
+/// L-6: re-renders its content with every redraw of the live model (its published `rev`, bumped where the camera changes and the
+/// Metal view is asked to draw), so the pins are projected with the camera of that draw, not a frame later by the 16 ms poll.
+private struct LiveFollow<Content: View>: View {
+    @ObservedObject var live: LiveStageModel
+    @ViewBuilder let content: () -> Content
+    var body: some View {
+        let _ = live.rev
+        content()
+    }
+}
+
+/// L-6: the picture's pins in a body of their own: every read of the @Observable picture's pose in `content` (its `toScreen`) is
+/// tracked by this body, so a pan re-renders them in the same update as the picture.
+private struct PoseFollow<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+    var body: some View { content() }
+}
+
 private struct ShownCluster: Identifiable {
     let c: FoodLabels.Cluster, p: CGPoint
     var id: String { c.ids.joined(separator: ",") }
@@ -441,17 +483,19 @@ private struct Pin: View {
     let item: FoodItem
     let on: Bool
     var named = false
+    /// L-5: a touch's point in `FoodLayer.marksSpace`, so where pins overlap the screen takes the nearest; nil: the touch is this pin's
+    var tapAt: ((CGPoint) -> Void)? = nil
     let tap: () -> Void
     @Environment(\.gudi) private var g
     var body: some View {
         let d: CGFloat = on ? 40 : 26
-        Button(action: tap) {
-            Image(systemName: kindIcon(item.place.kind)).font(.system(size: on ? 18 : 12, weight: .bold)).foregroundStyle(.white)
-                .frame(width: d, height: d).background(Circle().fill(kindColor(item.place.kind)))
-                .overlay(Circle().stroke(.white, lineWidth: 2)).overlay(Circle().stroke(on ? g.acc : .clear, lineWidth: 3).padding(-3))
-                .frame(minWidth: 44, minHeight: 44).contentShape(Circle())
-        }
-        .buttonStyle(.plain)
+        Image(systemName: kindIcon(item.place.kind)).font(.system(size: on ? 18 : 12, weight: .bold)).foregroundStyle(.white)
+            .frame(width: d, height: d).background(Circle().fill(kindColor(item.place.kind)))
+            .overlay(Circle().stroke(.white, lineWidth: 2)).overlay(Circle().stroke(on ? g.acc : .clear, lineWidth: 3).padding(-3))
+            .frame(minWidth: 44, minHeight: 44).contentShape(Circle())
+            .gesture(SpatialTapGesture(coordinateSpace: .named(FoodLayer.marksSpace)).onEnded { v in
+                if let tapAt { tapAt(v.location) } else { tap() }
+            })
         .overlay(alignment: .top) {
             if on {
                 GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 12.5, 700).foregroundStyle(g.onInk).lineLimit(1).padding(.horizontal, 10).frame(height: 26)
@@ -466,8 +510,10 @@ private struct Pin: View {
                     .offset(y: 16).allowsHitTesting(false).accessibilityHidden(true)
             }
         }
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel(placeLabel(item.place))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { tap() }
     }
 }
 

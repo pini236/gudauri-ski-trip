@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -64,6 +65,8 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import kotlin.math.roundToInt
 import io.github.pini236.skiapp.data.Geo
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.home.DayNight
@@ -83,29 +86,48 @@ private val CAFE_COL = Color(0xFF7A4A2B)
 /** The ticket office's pin id: the village picture's pin (village.json `tickets`), not a place of places.json. */
 internal const val TICKETS = "tickets"
 
-/** A pin on a picture or the mountain: a 26 circle with a white border (40 and a 3 ring when chosen), an icon 14 (22) or a letter; [at] in screen px. */
+/**
+ * A pin on a picture or the mountain: a 26 circle with a white border (40 and a 3 ring when chosen), an icon 14 (22) or a letter;
+ * [at] in screen px, read when placed. It is touched in a 44 dp square round it (the architect's 44); a touch gives [onTapAt] the
+ * screen point, so where pins overlap the screen picks the nearest (L-5); the screen reader's action is [onTap] for this pin.
+ */
 @Composable
-private fun PinDot(col: Color, icon: ImageVector?, letter: String?, on: Boolean, k: SheetInk, haptics: Haptics, at: Offset, onTap: (() -> Unit)?) {
+private fun PinDot(col: Color, icon: ImageVector?, letter: String?, on: Boolean, k: SheetInk, haptics: Haptics, at: () -> Offset, onTap: (() -> Unit)?, onTapAt: ((Offset) -> Unit)? = null) {
     val dens = LocalDensity.current
     val d = if (on) 40.dp else 26.dp
-    val px = with(dens) { d.toPx() }
-    Box(Modifier.atScreen { IntOffset((at.x - px / 2).toInt(), (at.y - px / 2).toInt()) }.size(d)
-        .let { m -> if (on) m.border(3.dp, k.acc, CircleShape) else m }.clip(CircleShape).background(col).border(2.dp, Color.White, CircleShape)
-        .let { m -> if (onTap != null) m.semantics { role = Role.Button }.clickable { haptics.tick(.3f); onTap() } else m }, contentAlignment = Alignment.Center) {
-        if (icon != null) Icon(icon, null, Modifier.size(if (on) 22.dp else 14.dp), tint = Color.White)
-        else if (letter != null) Text(letter, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (on) 18.sp else 13.sp, color = Color.White)
+    val half = with(dens) { 22.dp.toPx() }
+    // the touch handler lives across recompositions (the pins recompose while the map moves); it reads the latest callbacks
+    val atNow by androidx.compose.runtime.rememberUpdatedState(at)
+    val self by androidx.compose.runtime.rememberUpdatedState(onTap)
+    val near by androidx.compose.runtime.rememberUpdatedState(onTapAt)
+    Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - half).roundToInt(), (o.y - half).roundToInt()) } }.size(44.dp)
+        .let { m ->
+            if (onTap == null) m
+            else m.semantics { role = Role.Button; onClick { haptics.tick(.3f); self?.invoke(); true } }
+                .pointerInput(Unit) {
+                    detectTapGestures { p ->
+                        haptics.tick(.3f)
+                        val o = atNow(); val nr = near
+                        if (nr != null && !o.x.isNaN()) nr(Offset(o.x - half + p.x, o.y - half + p.y)) else self?.invoke()
+                    }
+                }
+        }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(d).let { m -> if (on) m.border(3.dp, k.acc, CircleShape) else m }.clip(CircleShape).background(col).border(2.dp, Color.White, CircleShape), contentAlignment = Alignment.Center) {
+            if (icon != null) Icon(icon, null, Modifier.size(if (on) 22.dp else 14.dp), tint = Color.White)
+            else if (letter != null) Text(letter, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (on) 18.sp else 13.sp, color = Color.White)
+        }
     }
 }
 
-/** The chosen pin's name, 38 above it (height 26), centred on it and whole on the screen. */
+/** The chosen pin's name, 38 above it (height 26), centred on it and whole on the screen; [at] read when it is placed. */
 @Composable
-private fun NameTag(text: String, at: Offset, k: SheetInk, night: Boolean) {
+private fun NameTag(text: String, at: () -> Offset, k: SheetInk, night: Boolean) {
     val dens = LocalDensity.current
     var w by remember(text) { mutableStateOf(0) }
     val screenW = with(dens) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
-    val shift = PinRules.slide(at.x, w.toFloat(), screenW, with(dens) { 8.dp.toPx() })
-    val top = at.y - with(dens) { 38.dp.toPx() + 26.dp.toPx() }
-    Box(Modifier.atScreen { IntOffset((at.x - w / 2f + shift).toInt(), top.toInt()) }.onSizeChanged { w = it.width }
+    val edge = with(dens) { 8.dp.toPx() }
+    val up = with(dens) { 38.dp.toPx() + 26.dp.toPx() }
+    Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - w / 2f + PinRules.slide(o.x, w.toFloat(), screenW, edge)).roundToInt(), (o.y - up).roundToInt()) } }.onSizeChanged { w = it.width }
         .height(26.dp).clip(RoundedCornerShape(13.dp)).background(k.ink).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
         Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
     }
@@ -129,9 +151,9 @@ internal fun foodItems(places: io.github.pini236.skiapp.places.Places?, scene: M
 
 /** A quiet place (round 2, `SF11B`): a 10 dp dot, the accent at 45 percent with a 1.5 dp casing ring, in a 44 dp touch; never named. */
 @Composable
-private fun QuietDot(k: SheetInk, name: String, haptics: Haptics, at: Offset, onTap: () -> Unit) {
+private fun QuietDot(k: SheetInk, name: String, haptics: Haptics, at: () -> Offset, onTap: () -> Unit) {
     val px = with(LocalDensity.current) { 44.dp.toPx() }
-    Box(Modifier.atScreen { IntOffset((at.x - px / 2).toInt(), (at.y - px / 2).toInt()) }.size(44.dp)
+    Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - px / 2).roundToInt(), (o.y - px / 2).roundToInt()) } }.size(44.dp)
         .semantics { role = Role.Button; contentDescription = name }.clickable { haptics.tick(.3f); onTap() }, contentAlignment = Alignment.Center) {
         Box(Modifier.size(13.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)).padding(1.5.dp).clip(CircleShape).background(k.acc.copy(alpha = .45f)))
     }
@@ -139,10 +161,10 @@ private fun QuietDot(k: SheetInk, name: String, haptics: Haptics, at: Offset, on
 
 /** A counted cluster (design section 3): a 40 dp accent circle with a 3 dp casing ring and an 8 dp halo, the count inside. */
 @Composable
-private fun ClusterDot(k: SheetInk, n: Int, haptics: Haptics, at: Offset, onTap: () -> Unit) {
+private fun ClusterDot(k: SheetInk, n: Int, haptics: Haptics, at: () -> Offset, onTap: () -> Unit) {
     val px = with(LocalDensity.current) { 56.dp.toPx() }
     val label = pluralStringResource(R.plurals.app_food_cluster_a11y, n, n.toString())
-    Box(Modifier.atScreen { IntOffset((at.x - px / 2).toInt(), (at.y - px / 2).toInt()) }.size(56.dp).clip(CircleShape).background(k.acc.copy(alpha = .30f))
+    Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - px / 2).roundToInt(), (o.y - px / 2).roundToInt()) } }.size(56.dp).clip(CircleShape).background(k.acc.copy(alpha = .30f))
         .semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onTap() }, contentAlignment = Alignment.Center) {
         Box(Modifier.size(46.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)), contentAlignment = Alignment.Center) {
             Box(Modifier.size(40.dp).clip(CircleShape).background(k.acc), contentAlignment = Alignment.Center) {
@@ -154,10 +176,10 @@ private fun ClusterDot(k: SheetInk, n: Int, haptics: Haptics, at: Offset, onTap:
 
 /** A pin's name under it (design `SF11`): 12.5 bold ink with a halo, 4 dp below the 26 dp pin, centred; placed by [FoodLabels]. */
 @Composable
-private fun PinName(text: String, at: Offset, k: SheetInk) {
+private fun PinName(text: String, at: () -> Offset, k: SheetInk) {
     var w by remember(text) { mutableStateOf(0) }
     val dy = with(LocalDensity.current) { 17.dp.toPx() }
-    Text(text, Modifier.atScreen { IntOffset((at.x - w / 2f).toInt(), (at.y + dy).toInt()) }.onSizeChanged { w = it.width },
+    Text(text, Modifier.atScreen { at().let { o -> IntOffset((o.x - w / 2f).roundToInt(), (o.y + dy).roundToInt()) } }.onSizeChanged { w = it.width },
         fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, maxLines = 1,
         style = androidx.compose.ui.text.TextStyle(color = k.ink, shadow = androidx.compose.ui.graphics.Shadow(k.halo, Offset.Zero, 6f)))
 }
@@ -259,31 +281,61 @@ internal fun FoodScreen(
     // the one movable map runs on the live model in every chip, rendering only when something moves
     LaunchedEffect(canMove) { needLive(canMove) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { needLive(false) } }
-    // the pins follow the camera every frame (read in the frame the mountain moves in, only invalidating on a move); the
-    // labels (clusters, names, quiet) are counted again once the camera has rested 150 ms (architect condition 3)
+    // L-6 (13.12.2026): a pin's screen point is read when it is placed (the layout phase of the frame the picture is drawn in),
+    // from the stage's pose of that frame: one pose for the picture and every pin, no copy of it. Before, the point was taken
+    // in composition from [pinXY], which this loop fills after the frame's composition: the pins were placed a frame late,
+    // so they slid behind the picture and its station marks while the map moved. [pinXY] now only decides which pins show
+    // (and the labels, once the camera has rested 150 ms, architect condition 3); [moved] wakes the placement on the live
+    // model, whose pose is not snapshot state.
     val n = all.size + 1 // the ticket office last
     val pinXY = remember(all) { FloatArray(n * 2) { Float.NaN } }
-    var moved by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val mxy = remember(all, tickets) {
+        FloatArray(n * 2) { j -> val i = j / 2; if (i < all.size) (if (j % 2 == 0) Geo.x(all[i].place.lon) else Geo.y(all[i].place.lat)) else tickets?.get(j % 2) ?: Float.NaN }
+    }
+    val moved = remember { androidx.compose.runtime.mutableIntStateOf(0) }
     var rest by remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    LaunchedEffect(all, tickets) {
+    // QA only: where each pin was last placed, checked against the stage's pose when the frame is drawn (L-6 evidence)
+    val placed = remember(all) { FloatArray(n * 2) { Float.NaN } }
+    val drift = remember { floatArrayOf(0f) }
+    /** pin [i]'s screen point now: called in placement only */
+    fun live(i: Int): Offset {
+        moved.intValue
+        val x = mxy[i * 2]; val y = mxy[i * 2 + 1]
+        val o = (if (x.isNaN()) null else toScreen(x, y)) ?: Offset(Float.NaN, Float.NaN)
+        placed[i * 2] = o.x; placed[i * 2 + 1] = o.y
+        return o
+    }
+    LaunchedEffect(mxy) {
         var last = 0L; var dirty = true
         while (true) {
             val t = withFrameNanos { it }
             var ch = false
             for (i in 0 until n) {
-                val px: Float; val py: Float
-                if (i < all.size) { px = Geo.x(all[i].place.lon); py = Geo.y(all[i].place.lat) }
-                else { val tk = tickets; if (tk == null) { px = Float.NaN; py = Float.NaN } else { px = tk[0]; py = tk[1] } }
+                val px = mxy[i * 2]; val py = mxy[i * 2 + 1]
                 val o = if (px.isNaN()) null else toScreen(px, py)
                 val nx = o?.x ?: Float.NaN; val ny = o?.y ?: Float.NaN
                 if (!(nx == pinXY[i * 2] || (nx.isNaN() && pinXY[i * 2].isNaN())) || !(ny == pinXY[i * 2 + 1] || (ny.isNaN() && pinXY[i * 2 + 1].isNaN()))) { pinXY[i * 2] = nx; pinXY[i * 2 + 1] = ny; ch = true }
             }
-            if (ch) { moved++; last = t; dirty = true }
-            else if (dirty && t - last > 150_000_000L) { dirty = false; rest++ }
+            if (ch) { moved.intValue++; last = t; dirty = true }
+            else if (dirty && t - last > 150_000_000L) {
+                dirty = false; rest++
+                if (io.github.pini236.skiapp.qa.Qa.enabled) { io.github.pini236.skiapp.qa.Qa.log("redesign food drift max ${"%.1f".format(java.util.Locale.ROOT, drift[0])} px"); drift[0] = 0f }
+            }
         }
     }
     val compassNorth by produceState(0f, canMove) { while (canMove) { value = northDeg(); kotlinx.coroutines.delay(120) } }
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    val composed = BooleanArray(n) // the pins composed this time (QA's check skips the rest)
+    BoxWithConstraints(Modifier.fillMaxSize().then(if (!io.github.pini236.skiapp.qa.Qa.enabled) Modifier else Modifier.drawWithContent {
+        drawContent()
+        // after this frame's placement, in its draw: the pose the picture draws with now against where each pin was placed
+        moved.intValue
+        for (i in 0 until n) {
+            val px = placed[i * 2]; if (!composed[i] || px.isNaN() || mxy[i * 2].isNaN()) continue
+            val o = toScreen(mxy[i * 2], mxy[i * 2 + 1]) ?: continue
+            drift[0] = maxOf(drift[0], kotlin.math.hypot(o.x - px, o.y - placed[i * 2 + 1]))
+        }
+    })) {
+        composed.fill(false)
         val maxH = maxHeight.value
         val wPx = with(dens) { maxWidth.toPx() }
         val topLimit = with(dens) { FoodMap.TOP_DP.dp.toPx() }
@@ -316,7 +368,11 @@ internal fun FoodScreen(
             val pins = ArrayList<FoodLabels.Pin>(all.size)
             for ((i, f) in all.withIndex()) if (!pinXY[i * 2].isNaN()) pins += FoodLabels.Pin(f.place.id, pinXY[i * 2] / d, pinXY[i * 2 + 1] / d, FoodLabels.area(f.inVillage))
             val w = wPx / d; val y0 = topLimit / d; val y1 = (sheetTopPx - gapPx) / d
-            FoodLabels.food(pins, chip, w / 2f, (y0 + y1) / 2f, 0f, y0, w, y1)
+            // the scale at the village (its places' middle): clusters only when the view is really far (L-5)
+            val vil = all.filter { it.inVillage }.ifEmpty { all }
+            val sc = if (vil.isEmpty()) Float.NaN else FoodLabels.scaleAt(vil.sumOf { Geo.x(it.place.lon).toDouble() }.toFloat() / vil.size,
+                vil.sumOf { Geo.y(it.place.lat).toDouble() }.toFloat() / vil.size, d, toScreen)
+            FoodLabels.food(pins, chip, w / 2f, (y0 + y1) / 2f, 0f, y0, w, y1, sc)
         }
         val quiet = remember(labels) { labels.quiet.toHashSet() }
         val clustered = remember(labels) { labels.clusters.flatMap { it.ids }.toHashSet() }
@@ -324,26 +380,36 @@ internal fun FoodScreen(
         val index = remember(all) { all.withIndex().associate { (i, f) -> f.place.id to i } }
         LaunchedEffect(labels) { if (rest > 0) io.github.pini236.skiapp.qa.Qa.log("redesign food labels ${chip.key} clusters ${labels.clusters.size} named ${labels.named.size} quiet ${labels.quiet.size} off ${labels.off.size}") }
         // the map above the sheet takes its own gestures: no scrim, no cover; quiet dots first, so a pin in focus wins a touch on both
-        @Suppress("UNUSED_VARIABLE") val tick = moved
+        @Suppress("UNUSED_VARIABLE") val tick = moved.intValue
+        // L-5: no clusters at the usual zoom, so pins can overlap; a touch on any of them takes the nearest pin shown within 22 dp
+        val shownPins = ArrayList<Int>(n)
+        val reach = with(dens) { 22.dp.toPx() }
+        fun nearest(s: Offset) {
+            var best = -1; var bd = Float.MAX_VALUE
+            for (i in shownPins) { val o = live(i); if (o.x.isNaN()) continue; val dd = kotlin.math.hypot(o.x - s.x, o.y - s.y); if (dd < bd) { bd = dd; best = i } }
+            if (best < 0 || bd > reach * 1.5f) return
+            sel = if (best == all.size) TICKETS else all[best].place.id
+        }
         for ((i, f) in all.withIndex()) {
             val id = f.place.id
             if (id !in quiet || id == sel) continue
             val o = Offset(pinXY[i * 2], pinXY[i * 2 + 1])
             if (!FoodMap.pinShown(o.x, o.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
-            QuietDot(k, "⁦${f.place.name}⁩", haptics, o) { sel = id }
+            composed[i] = true; QuietDot(k, "⁦${f.place.name}⁩", haptics, { live(i) }) { sel = id }
         }
         if (!ticketSel && chip != FoodChip.MOUNTAIN) {
             val o = Offset(pinXY[all.size * 2], pinXY[all.size * 2 + 1])
-            if (FoodMap.pinShown(o.x, o.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) PinDot(k.ink, Icons.pin, null, false, k, haptics, o) { sel = TICKETS }
+            if (FoodMap.pinShown(o.x, o.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) { shownPins += all.size; PinDot(k.ink, Icons.pin, null, false, k, haptics, { live(all.size) }, { sel = TICKETS }, ::nearest) }
         }
         for ((i, f) in all.withIndex()) {
             val id = f.place.id; val on = id == sel
             if (!on && (id in quiet || id in clustered)) continue
             val o = Offset(pinXY[i * 2], pinXY[i * 2 + 1])
             if (!FoodMap.pinShown(o.x, o.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
-            PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, o) { sel = id }
-            if (on) NameTag("⁦${f.place.name}⁩", o, k, night)
-            else if (id in named && sel == null) PinName("⁦${f.place.name}⁩", o, k)
+            composed[i] = true; if (!on) shownPins += i
+            PinDot(kindColor(f.place.kind), kindIcon(f.place.kind), null, on, k, haptics, { live(i) }, { sel = id }, if (on) null else ::nearest)
+            if (on) NameTag("⁦${f.place.name}⁩", { live(i) }, k, night)
+            else if (id in named && sel == null) PinName("⁦${f.place.name}⁩", { live(i) }, k)
         }
         // the clusters follow their members every frame; a tap zooms to fit them
         for (c in labels.clusters) {
@@ -352,11 +418,16 @@ internal fun FoodScreen(
             if (m == 0) continue
             val o = Offset(sx / m, sy / m)
             if (!FoodMap.pinShown(o.x, o.y, wPx, topLimit, sheetTopPx, gapPx, pinR)) continue
-            ClusterDot(k, c.n, haptics, o) { frameItems(c.ids.mapNotNull { id -> index[id]?.let { all[it] } }, sheetDp, FoodMap.ONE_PLACE_M) }
+            val members = c.ids.mapNotNull { id -> index[id] }
+            ClusterDot(k, c.n, haptics, {
+                var ax = 0f; var ay = 0f; var am = 0
+                for (j in members) { val q = live(j); if (!q.x.isNaN()) { ax += q.x; ay += q.y; am++ } }
+                if (am == 0) o else Offset(ax / am, ay / am)
+            }) { frameItems(c.ids.mapNotNull { id -> index[id]?.let { all[it] } }, sheetDp, FoodMap.ONE_PLACE_M) }
         }
         if (ticketSel) {
             val o = Offset(pinXY[all.size * 2], pinXY[all.size * 2 + 1])
-            if (!o.x.isNaN()) { PinDot(k.ink, Icons.pin, null, true, k, haptics, o, null); NameTag(stringResource(R.string.app_vill_pin_tickets), o, k, night) }
+            if (!o.x.isNaN()) { PinDot(k.ink, Icons.pin, null, true, k, haptics, { live(all.size) }, null); NameTag(stringResource(R.string.app_vill_pin_tickets), { live(all.size) }, k, night) }
         }
         // back, at the top start corner; the compass at the top end corner (a tap turns north up)
         Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 8.dp).size(44.dp).shadow(8.dp, CircleShape, clip = false).clip(CircleShape)

@@ -56,6 +56,10 @@ public enum FoodOpening: Equatable, Sendable {
 /// rests, and the pins themselves follow every frame.
 public enum FoodLabels {
     public static let radius = 30.0, minCluster = 3, nameW = 78.0, nameH = 30.0
+    /// Clusters only when far (L-5, the fixture's `far`): the view's screen points a metre on the ground at the village (`scale(at:)`)
+    /// strictly under this. The opening framing is about 0.3 on the picture and 0.18 to 0.22 on the live model; the picture never goes
+    /// under 0.128 (its whole front), so only the live model pulled out past its front view clusters.
+    public static let far = 0.12
 
     public struct Pin: Sendable {
         public let id: String, x: Double, y: Double, area: String
@@ -74,12 +78,23 @@ public enum FoodLabels {
         public init(x0: Double, y0: Double, x1: Double, y1: Double) { self.x0 = x0; self.y0 = y0; self.x1 = x1; self.y1 = y1 }
     }
 
+    /// The view's scale at the ground point (`x` east, `y` south, metres) through `toScreen`: the larger of the screen lengths of 100 m
+    /// east and 100 m north, over 100 (screen points a metre); NaN when the point is not on the screen (never far).
+    public static func scale(x: Double, y: Double, toScreen: (Double, Double) -> (x: Double, y: Double)?) -> Double {
+        guard let a = toScreen(x, y) else { return .nan }
+        let e = toScreen(x + 100, y).map { hypot($0.x - a.x, $0.y - a.y) } ?? 0
+        let n = toScreen(x, y - 100).map { hypot($0.x - a.x, $0.y - a.y) } ?? 0
+        let l = max(e, n)
+        return l > 0 ? l / 100 : .nan
+    }
+
     /// `chip`: "all", "village" or "mountain". Places outside the chip are quiet; in-focus places outside `view` are off; the rest
     /// are taken nearest `centre` first (ties by id), each seed takes every remaining place strictly closer than 30 to it; three or
     /// more make a counted cluster at their mean, fewer are plain, and a single place is named unless its 78 x 30 box overlaps a
-    /// name already placed.
-    public static func place(_ pins: [Pin], chip: String, centre: (x: Double, y: Double), view v: Box) -> Result {
+    /// name already placed. Clusters only when `scale` (`scale(x:y:toScreen:)`) is under `far` (L-5); otherwise a group is plain pins.
+    public static func place(_ pins: [Pin], chip: String, centre: (x: Double, y: Double), view v: Box, scale: Double) -> Result {
         var r = Result()
+        let isFar = scale < far
         var focus: [Pin] = []
         for p in pins {
             if chip != FoodChip.all.rawValue && p.area != chip { r.quiet.append(p.id) }
@@ -98,7 +113,7 @@ public enum FoodLabels {
             let nearIds = Set(near.map(\.id))
             left.removeAll { nearIds.contains($0.id) }
             let g = [seed] + near
-            if g.count >= minCluster {
+            if isFar, g.count >= minCluster {
                 let sx = g.reduce(0) { $0 + $1.x }, sy = g.reduce(0) { $0 + $1.y }
                 r.clusters.append(Cluster(ids: g.map(\.id), n: g.count, x: r1(sx / Double(g.count)), y: r1(sy / Double(g.count))))
                 continue

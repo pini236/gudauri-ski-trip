@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -664,15 +665,11 @@ internal class PictureStage(private val context: Context, private val scene: Map
                 detectTransformGestures { centroid, pan, zoom, rot ->
                     turned += rot
                     if (!told && abs(turned) > 15f) { told = true; onRotateTry?.invoke() }
-                    if (out != null) return@detectTransformGestures
+                    if (out != null || w == 0f) return@detectTransformGestures
                     cam?.cancel()
-                    val p0 = place(); val before = p0.back(centroid)
-                    val kFit = PeakGeo.fit(w, h, hero)
-                    val nz = (z * zoom).coerceIn(1f, MAX_Z); val k = kFit * nz
-                    z = nz; cx = before.x - (centroid.x - w / 2) / k - pan.x / k; cy = before.y - (centroid.y - h / 2 + raise) / k - pan.y / k
                     // B1 (26.11.2026): at the fit the picture does not move at all (no pan up or down); it moves only once zoomed in
-                    if (nz <= 1.001f) { z = 1f; cx = hero.w / 2; cy = hero.h / 2 }
-                    settle()
+                    val (nz, nx, ny) = PeakGeo.gesture(w, h, hero, raise, z, Offset(cx, cy), centroid, pan, zoom, MAX_Z)
+                    z = nz; cx = nx; cy = ny
                 }
             }
             .pointerInput(Unit) {
@@ -731,7 +728,11 @@ internal class PictureStage(private val context: Context, private val scene: Map
         fun img(k: String?, al: Float) {
             val im = k?.let { images[it] } ?: run { if (f == Face.KOBI) kobiDrawLog("no image key=$k have=${images.keys}"); return }
             if (f == Face.KOBI) kobiDrawLog("draw key=$k ${im.width}x${im.height} at=${pl.x},${pl.y} k=${pl.k} dst=${(hv.w * pl.k).toInt()}x${(hv.h * pl.k).toInt()} alpha=${al * a} a=$a dx=$dx")
-            drawImage(im, dstOffset = IntOffset(pl.x.toInt(), pl.y.toInt()), dstSize = IntSize((hv.w * pl.k).toInt() + 1, (hv.h * pl.k).toInt() + 1), alpha = al * a, filterQuality = FilterQuality.High)
+            // L-6: one exact float transform, the same as the layer's and every mark's `pl.on` (no whole-pixel offset or rounded size)
+            val t = PeakGeo.imageTransform(pl, hv.w, hv.h, im.width, im.height)
+            withTransform({ translate(t[0], t[1]); scale(t[2], t[3], Offset.Zero) }) {
+                drawImage(im, dstOffset = IntOffset.Zero, dstSize = IntSize(im.width, im.height), alpha = al * a, filterQuality = FilterQuality.High)
+            }
         }
         if (p0 != null && pk != null && fv < 1f) img(pk, 1f)
         img(key, if (p0 != null && pk != null) fv else 1f)
