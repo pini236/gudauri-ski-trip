@@ -391,6 +391,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini approved allowing `api.openstreetmap.org` and `overpass-api.de` in the Default environment (for the Gudauri research); the OSM API answers, Overpass did not answer yet. A map read of the area (13.12, 1,583 ways) shows no Tatra 3, no Kobi 3 and no T-bars: only three ski ways edited since 29.9 (Sadzele 3 and the Sadzele and Kudebi chairs), and Khada and the old Snow Park chair are still in OSM.**
+  So the new runs cannot be added from OSM yet; they wait for an OSM way or a GPS track (accuracy rule 1).
 - 13.12.2026: **Gudauri 2026/27 research done and merged (docs only): MTA confirms the season opens 20.12, two new blue runs (Tatra 3, Kobi 3, 3 km each, no geometry source yet), Khada and the old Snow Park chair dismantled for two T-bars and a covered carpet, night lighting on New Goodaura, 7.5 km more snowmaking; prices unchanged since 15.11.**
   Missing from us: Georgia's mandatory tourist insurance (30,000 GEL, since 1.1.2026); our map still draws Khada and Snow Park as chairlifts. Nothing changed in data, site or apps; OSM hosts are blocked in the cloud (asked Pini).
 - 13.12.2026: **Pini tested the Android preview and sent a screenshot of the food map: clusters should appear only when really far out, and the food pins and lift station marks drift against the picture while panning; ledger rows L-5 and L-6, an Opus fix builder opened (`FIX1-BRIEF.md`, branch `claude/launch-fix1-food`).**
