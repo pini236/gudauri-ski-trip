@@ -64,6 +64,7 @@ jobs:
       - run: python3 tools/check-labels.py
       - run: python3 tools/check-season.py
       - run: python3 tools/check-skipass.py
+      - run: python3 tools/build-services.py --check && python3 tools/test_build_services.py
       - name: map-data gate (no invented line; architect 13.12.2026)
         run: |
           python3 tools/check-map-data.py

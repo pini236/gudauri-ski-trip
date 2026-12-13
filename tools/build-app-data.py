@@ -43,7 +43,7 @@ def main():
     out = Path(sys.argv[1]).resolve()
     (out / "data").mkdir(parents=True, exist_ok=True)
     (out / "audio").mkdir(parents=True, exist_ok=True)
-    for name in ("terrain.json", "runs-and-lifts.json", "videos-seed.json", "resorts.json", "places.json", "prices.json", "peak.json"):
+    for name in ("terrain.json", "runs-and-lifts.json", "videos-seed.json", "resorts.json", "places.json", "prices.json", "peak.json", "services.json"):
         shutil.copyfile(SITE / "data" / name, out / "data" / name)
     # the ski day's analysis numbers, the same file the reference tool and the iPhone read (decision 76, m-8 condition 4)
     shutil.copyfile(ROOT / "tools/fixtures/dayrec-params.json", out / "data/dayrec-params.json")
