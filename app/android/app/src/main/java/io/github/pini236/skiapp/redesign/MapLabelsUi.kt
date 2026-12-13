@@ -132,7 +132,14 @@ private fun LiftFlag(view: Stage, scene: MapScene, id: String, night: Boolean, s
     // (L-6: read in placement and draw, like the picture; the loop's value is a frame late)
     val tick = remember(id) { androidx.compose.runtime.mutableIntStateOf(0) }
     var at by remember(id, sheetDp) { mutableStateOf(place()) }
-    LaunchedEffect(id, sheetDp) { while (true) { withFrameNanos { }; at = place(); tick.intValue++ } }
+    LaunchedEffect(id, sheetDp) {
+        while (true) {
+            withFrameNanos { }; at = place(); tick.intValue++
+            // the flag's box for the "new" marks' rule
+            at?.let { g -> WnBlockers.set(WnBlockers.LIFT_FLAG, g.x * d, g.y * d, (g.x + pillW) * d, (g.y + 32f) * d) } ?: WnBlockers.clear(WnBlockers.LIFT_FLAG)
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(id) { onDispose { WnBlockers.clear(WnBlockers.LIFT_FLAG) } }
     val f = at ?: return
     fun now(): MapLabels.Flag { tick.intValue; return place() ?: f }
     val ink = Color(if (night) StageLift.INK_NIGHT else StageLift.INK_DAY)
@@ -211,7 +218,14 @@ private fun RunFlag(view: Stage, scene: MapScene, key: String, title: String, co
         return MapLabels.flag(wDp, MapLabels.TOP_LIMIT, sheetTopDp, pillW, 22f, top?.get(0) ?: 0f, top?.get(1) ?: sheetTopDp, seen(p))
     }
     var at by remember(key, sheetTopDp) { mutableStateOf(place()) }
-    LaunchedEffect(key, sheetTopDp) { while (true) { withFrameNanos { }; at = place() } }
+    LaunchedEffect(key, sheetTopDp) {
+        while (true) {
+            withFrameNanos { }; at = place()
+            // the name tag's box for the "new" marks' rule (none while it hides under the top pill)
+            at?.takeIf { it.y >= TOP_GUARD_DP - 22 }?.let { g -> WnBlockers.set(WnBlockers.RUN_FLAG, g.x * d, g.y * d, (g.x + pillW) * d, (g.y + 22f) * d) } ?: WnBlockers.clear(WnBlockers.RUN_FLAG)
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(key) { onDispose { WnBlockers.clear(WnBlockers.RUN_FLAG) } }
     val f = at ?: return
     // never over the pill at the top (the review of 24.11)
     if (f.y < TOP_GUARD_DP - 22) return

@@ -112,23 +112,29 @@ object WnRules {
     /**
      * Where the marks go (round 4, corrected): [cands] per mark line (in shelf order): the screen points at
      * [WhatsNewStyle.MARK_SLIDES] along the line (half its length first, then 5% steps alternating up to 25%), null where
-     * hidden or off the screen. A candidate within [station] px of a [stations] point (x, y pairs) is skipped; one at least
-     * [markGap] px from the marks already placed is preferred (a mark's own box plus the margin). With [selected] (an
-     * index) only that mark shows, as the capsule. Otherwise a mark closer than [merge] px to one already placed joins it
-     * (the first in shelf order stays). No free candidate: not drawn.
+     * hidden or off the screen. A candidate within [station] px of a [stations] point (x, y pairs) is skipped, and so is
+     * one whose mark box (half sizes [half], or [capHalfW] by [capHalfH] for the selected capsule) comes within [margin]
+     * px of a [boxes] box (left, top, right, bottom quads: peak names, the Kobi pill, the lift name flag, pins, name tags).
+     * With [selected] (an index) only that mark shows, as the capsule. Otherwise a mark closer than [merge] px to one
+     * already placed joins it (the first in shelf order stays). No free candidate: not drawn. ([markGap] is kept for the
+     * callers; the merge distance is what separates marks.)
      */
-    fun place(cands: List<List<FloatArray?>>, stations: FloatArray, station: Float, markGap: Float, merge: Float, selected: Int = -1): List<Mark> {
+    fun place(
+        cands: List<List<FloatArray?>>, stations: FloatArray, station: Float, markGap: Float, merge: Float, selected: Int = -1,
+        boxes: FloatArray = FloatArray(0), margin: Float = 0f, half: Float = 0f, capHalfW: Float = half, capHalfH: Float = half,
+    ): List<Mark> {
         fun freeOf(p: FloatArray, pts: FloatArray, r: Float): Boolean {
             for (i in 0 until pts.size / 2) if (hypot(p[0] - pts[i * 2], p[1] - pts[i * 2 + 1]) < r) return false
             return true
         }
+        fun clearOfBoxes(p: FloatArray, hw: Float, hh: Float): Boolean = clearOf(p[0], p[1], hw, hh, boxes, margin)
         if (selected >= 0) {
-            val p = cands.getOrNull(selected)?.firstOrNull { it != null && freeOf(it, stations, station) } ?: return emptyList()
+            val p = cands.getOrNull(selected)?.firstOrNull { it != null && freeOf(it, stations, station) && clearOfBoxes(it, capHalfW, capHalfH) } ?: return emptyList()
             return listOf(Mark(selected, p[0], p[1], true))
         }
         val out = ArrayList<Mark>()
         for ((i, list) in cands.withIndex()) {
-            val ok = list.filterNotNull().filter { freeOf(it, stations, station) }
+            val ok = list.filterNotNull().filter { freeOf(it, stations, station) && clearOfBoxes(it, half, half) }
             if (ok.isEmpty()) continue
             val placed = FloatArray(out.size * 2) { j -> if (j % 2 == 0) out[j / 2].x else out[j / 2].y }
             if (ok.none { freeOf(it, placed, merge) }) continue // merged into an earlier mark
@@ -136,5 +142,14 @@ object WnRules {
             out += Mark(i, p[0], p[1], false)
         }
         return out
+    }
+
+    /** Whether a mark centred at ([x], [y]) with half sizes [hw] by [hh] stays [margin] clear of every box (l, t, r, b quads). */
+    fun clearOf(x: Float, y: Float, hw: Float, hh: Float, boxes: FloatArray, margin: Float): Boolean {
+        for (i in 0 until boxes.size / 4) {
+            val l = boxes[i * 4]; val t = boxes[i * 4 + 1]; val r = boxes[i * 4 + 2]; val b = boxes[i * 4 + 3]
+            if (x + hw > l - margin && x - hw < r + margin && y + hh > t - margin && y - hh < b + margin) return false
+        }
+        return true
     }
 }

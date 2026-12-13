@@ -3,7 +3,6 @@ package io.github.pini236.skiapp.whatsnew
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -33,10 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
@@ -48,7 +44,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
@@ -145,7 +140,7 @@ internal fun WhatsNewMenuTile(k: SheetInk, bg: Color, tint: Color, haptics: Hapt
         .clickable { haptics.tick(.3f); Qa.log("redesign wn menu tile"); onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) { WnFlag(k.acc, 20.dp) }
+            Box(Modifier.size(36.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) { WnStar(k.acc, 20.dp) }
             Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.acc, maxLines = 1,
                 style = TextStyle(fontFeatureSettings = "tnum"))
         }
@@ -158,7 +153,7 @@ internal fun WhatsNewMenuTile(k: SheetInk, bg: Color, tint: Color, haptics: Hapt
 
 // ---------------------------------------------------------------------------------------------------------- WN19
 
-/** WN19: the third row of the pre-season sheet: the flag, the title and count, the numeral, a chevron; under it the before-you-go row. */
+/** WN19: the third row of the pre-season sheet: the star, the title and count, the numeral, a chevron; under it the before-you-go row. */
 @Composable
 internal fun WhatsNewSeasonTile(k: SheetInk, haptics: Haptics, onTap: () -> Unit) {
     val d = rememberWnData()
@@ -170,7 +165,7 @@ internal fun WhatsNewSeasonTile(k: SheetInk, haptics: Haptics, onTap: () -> Unit
         .semantics(mergeDescendants = true) { role = Role.Button }
         .clickable { haptics.tick(.3f); Qa.log("redesign wn season tile"); onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) { WnFlag(k.acc, 24.dp) }
+        Box(Modifier.size(44.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) { WnStar(k.acc, 24.dp) }
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.app_wn_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(pluralStringResource(R.plurals.app_wn_count, n, n.toString()), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
@@ -239,7 +234,7 @@ private fun WnDiscovery(d: WhatsNew.Data, k: SheetInk, haptics: Haptics, onTour:
             .shadow(10.dp, shape).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.heightIn(min = 40.dp)) {
-                WnMarkPin(k)
+                WnMarkCapsule(k.night, ring = false)
                 Text(stringResource(R.string.app_wn_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.acc, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
             }
@@ -276,7 +271,7 @@ private fun WnBefore(item: WhatsNew.Item?, dayPrice: Int?, k: SheetInk, haptics:
             Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_wn_before), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = k.ink, maxLines = 1)
-                WnMarkPin(k)
+                WnMarkCapsule(k.night, ring = false)
             }
             if (item?.opening != null) WnRow(Icons.calendar, stringResource(R.string.app_wn_opening), k)
             if (dayPrice != null) WnRow(Icons.ticket, stringResource(R.string.app_wn_day_price, java.text.NumberFormat.getIntegerInstance().format(dayPrice)), k)
@@ -302,30 +297,5 @@ private fun WnRow(icon: ImageVector, text: String, k: SheetInk, onTap: (() -> Un
         }
         Text(text, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (onTap != null) Icon(Icons.chevron, null, Modifier.size(18.dp), tint = k.ink2)
-    }
-}
-
-// --------------------------------------------------------------------------------------------------- the marks
-
-/**
- * The "new" mark as a plain round accent pin with its word.
- * TODO(WN): replace with the shared mark in whatsnew/WhatsNewStyle.kt once the manager unifies it (a designer is redoing it).
- */
-@Composable
-private fun WnMarkPin(k: SheetInk) {
-    Box(Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(13.dp)).background(k.acc).padding(horizontal = 10.dp, vertical = 3.dp), contentAlignment = Alignment.Center) {
-        Text(stringResource(R.string.app_wn_mark), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc, maxLines = 1)
-    }
-}
-
-/** A small planted flag (WN13, WN19 icon): a pole and a pennant. TODO(WN): take the flag from WhatsNewStyle.kt when unified. */
-@Composable
-private fun WnFlag(color: Color, size: Dp) {
-    Canvas(Modifier.size(size)) {
-        val w = this.size.width; val h = this.size.height
-        val x = w * .3f
-        drawLine(color, Offset(x, h * .12f), Offset(x, h * .9f), strokeWidth = w * .09f, cap = StrokeCap.Round)
-        val p = Path().apply { moveTo(x, h * .14f); lineTo(w * .86f, h * .3f); lineTo(x, h * .48f); close() }
-        drawPath(p, color)
     }
 }

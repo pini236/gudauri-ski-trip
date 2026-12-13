@@ -95,16 +95,7 @@ private fun ShapePanel(d: WhatsNew.Data, item: WhatsNew.Item, col: Color, night:
 
 /** The "new" chip: the accent capsule with the star and the word (the same family as the map's capsule). */
 @Composable
-internal fun WnMarkChip(night: Boolean) {
-    Row(Modifier.height(22.dp).clip(RoundedCornerShape(11.dp)).background(Color(S.accent(night))).padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        Canvas(Modifier.size(S.MARK_STAR.dp)) {
-            val r = size.width / 2; val i = r * .38f; val c = Offset(r, r)
-            drawPath(Path().apply { moveTo(c.x, 0f); lineTo(c.x + i, c.y - i); lineTo(2 * r, c.y); lineTo(c.x + i, c.y + i); lineTo(c.x, 2 * r); lineTo(c.x - i, c.y + i); lineTo(0f, c.y); lineTo(c.x - i, c.y - i); close() }, Color(S.onAccent(night)))
-        }
-        Text(stringResource(R.string.app_wn_mark), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = Color(S.onAccent(night)), maxLines = 1)
-    }
-}
+internal fun WnMarkChip(night: Boolean) = io.github.pini236.skiapp.whatsnew.WnMarkCapsule(night, ring = false)
 
 /**
  * A shelf card of a WN item (the real card: paper 232 by 172, radius 24, the shape panel 52 at the start): a run shows
@@ -300,11 +291,7 @@ internal fun WnShelfChip(label: String, on: Boolean, star: Boolean, k: SheetInk,
     Box(Modifier.height(44.dp).semantics { role = Role.Tab; contentDescription = a11y }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Row(Modifier.height(38.dp).clip(shape).background(fill).let { if (on) it else it.border(1.dp, k.line, shape) }.padding(start = 12.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (star) Canvas(Modifier.size(14.dp)) {
-                val r = size.width / 2; val i = r * .38f
-                drawPath(Path().apply { moveTo(r, 0f); lineTo(r + i, r - i); lineTo(2 * r, r); lineTo(r + i, r + i); lineTo(r, 2 * r); lineTo(r - i, r + i); lineTo(0f, r); lineTo(r - i, r - i); close() },
-                    if (on) text else Color(S.accent(k.night)))
-            }
+            if (star) io.github.pini236.skiapp.whatsnew.WnStar(if (on) text else Color(S.accent(k.night)), 14.dp)
             Text(label, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 13.5.sp, color = text, maxLines = 1)
         }
     }
