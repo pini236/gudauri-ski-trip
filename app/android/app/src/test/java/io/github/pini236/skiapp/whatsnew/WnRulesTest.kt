@@ -69,31 +69,43 @@ class WnRulesTest {
 
     private fun c(vararg p: Float?) = p.toList().chunked(2).map { (x, y) -> if (x == null || y == null) null else floatArrayOf(x, y) }
 
+    private fun place(c: List<List<FloatArray?>>, st: FloatArray = FloatArray(0), sel: Int = -1) =
+        WnRules.place(c, st, WhatsNewStyle.MARK_STATION, WhatsNewStyle.MARK_DISC + WhatsNewStyle.MARK_MARGIN, WhatsNewStyle.MARK_MERGE, sel)
+
     @Test fun markAtHalfWhenFree() {
-        val m = WnRules.place(listOf(c(100f, 100f, 110f, 100f)), FloatArray(0), 36f, 28f)
+        val m = place(listOf(c(100f, 100f, 110f, 100f)))
         assertEquals(1, m.size); assertEquals(100f, m[0].x); assertFalse(m[0].capsule)
     }
 
     @Test fun markSlidesAwayFromAStation() {
-        val m = WnRules.place(listOf(c(100f, 100f, 150f, 100f)), floatArrayOf(105f, 100f), 36f, 28f)
+        val m = place(listOf(c(100f, 100f, 150f, 100f)), floatArrayOf(105f, 100f))
         assertEquals(150f, m.single().x)
     }
 
-    @Test fun markHiddenEverywhereIsNotDrawn() =
-        assertTrue(WnRules.place(listOf(c(null, null, 100f, 100f)), floatArrayOf(100f, 110f), 36f, 28f).isEmpty())
+    @Test fun stationBlocksOnlyWithin14() = assertEquals(100f, place(listOf(c(100f, 100f)), floatArrayOf(116f, 100f)).single().x)
 
-    @Test fun closeMarksMergeFirstStays() {
-        val m = WnRules.place(listOf(c(100f, 100f), c(110f, 100f)), FloatArray(0), 36f, 28f)
-        assertEquals(listOf(0), m.map { it.route })
-    }
+    @Test fun markHiddenEverywhereIsNotDrawn() =
+        assertTrue(place(listOf(c(null, null, 100f, 100f)), floatArrayOf(100f, 110f)).isEmpty())
+
+    @Test fun closeMarksMergeFirstStays() = assertEquals(listOf(0), place(listOf(c(100f, 100f), c(140f, 100f))).map { it.route })
 
     @Test fun secondMarkSlidesBeforeMerging() {
-        val m = WnRules.place(listOf(c(100f, 100f), c(110f, 100f, 200f, 100f)), FloatArray(0), 36f, 28f)
+        val m = place(listOf(c(100f, 100f), c(110f, 100f, 200f, 100f)))
         assertEquals(listOf(0, 1), m.map { it.route }); assertEquals(200f, m[1].x)
     }
 
+    /** At rest (WN1, WN20): Tatra 3, the Tatra T-bar, the carpet with the Snow Park T-bar merged in, New Goodaura 3. */
+    @Test fun atRestFourMarks() {
+        // the mark lines: drawn routes in shelf order, then the tag lines (Snow Park T-bar on the old chair); dp = px here
+        val tatra3 = c(120f, 300f); val tbarTatra = c(220f, 360f)
+        val carpet = c(300f, 520f); val snowpark = c(330f, 500f)   // 36 apart: one mark
+        val ng3 = c(80f, 600f)
+        val m = place(listOf(tatra3, tbarTatra, carpet, snowpark, ng3))
+        assertEquals(listOf(0, 1, 2, 4), m.map { it.route })
+    }
+
     @Test fun selectedIsTheOnlyMarkAndACapsule() {
-        val m = WnRules.place(listOf(c(100f, 100f), c(300f, 100f)), FloatArray(0), 36f, 28f, selected = 1)
+        val m = place(listOf(c(100f, 100f), c(300f, 100f)), sel = 1)
         assertEquals(1, m.single().route); assertTrue(m.single().capsule)
     }
 }

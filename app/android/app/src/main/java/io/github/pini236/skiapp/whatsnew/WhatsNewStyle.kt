@@ -73,10 +73,12 @@ object WhatsNewStyle {
     const val MARK_CAPSULE_RING = 2f
     /** the zoom from which the capsule shows (not wired: the Stage tells no zoom) */
     const val MARK_NEAR_ZOOM = 1.6f
-    /** anchor: the slide away from a station, flag, pin, tag or another mark */
-    const val MARK_AVOID = 36f
-    /** far view: marks closer than this become one */
-    const val MARK_MERGE = 28f
+    /** anchor: a station blocks a mark within this (centre to centre) */
+    const val MARK_STATION = 14f
+    /** every other blocker (peak names, the Kobi pill, flags, pins, tags, other marks) keeps this margin round its own box */
+    const val MARK_MARGIN = 6f
+    /** far view: marks closer than this become one (the first in shelf order stays) */
+    const val MARK_MERGE = 44f
     /** the anchor's slide along the line: 5% steps, alternating, up to 25% from the middle */
     val MARK_SLIDES = floatArrayOf(.5f, .55f, .45f, .6f, .4f, .65f, .35f, .7f, .3f, .75f, .25f)
 

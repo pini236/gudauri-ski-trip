@@ -87,10 +87,28 @@ internal class WnLines(val d: WhatsNew.Data) {
 }
 
 /** Whether the stage on the screen draws this route now: the picture draws a face's routes on that face only; the live model all. */
-private fun shows(view: Stage, l: WnLine): Boolean {
+private fun shows(view: Stage, l: WnLine): Boolean = shows(view, l.kobi)
+private fun shows(view: Stage, kobi: Boolean): Boolean {
     val impl = (view as? StageHost)?.impl ?: view
     if (impl !is PictureStage) return true
-    return l.kobi == impl.onKobiSide()
+    return kobi == impl.onKobiSide()
+}
+
+/** A line a "new" mark sits on: a drawn route's, or the old lift line a tag route rides (the Snow Park T-bar). */
+private class MarkLine(val item: String, val name: String, val kobi: Boolean, val m: FloatArray, val station: Boolean)
+
+/** The mark lines: the drawn routes in shelf order (one per route), then the tag routes on their lift's line. */
+private fun markLines(lines: WnLines, scene: MapScene): List<MarkLine> {
+    val d = lines.d
+    val order = WnRules.NEW_ORDER.mapNotNull { d.item(it) } + d.items.filter { it.id !in WnRules.NEW_ORDER }
+    val drawn = order.flatMap { item -> item.routes.mapNotNull { rid -> lines.lines.firstOrNull { it.route.id == rid } }.map { MarkLine(it.item, it.route.name, it.kobi, it.m, it.isLift) } }
+    val tags = order.flatMap { item ->
+        WnRules.tags(d, item).mapNotNull { t ->
+            val lift = scene.runs.lifts.getOrNull(StageLift.index(scene.runs.lifts, t.onLift.toString())) ?: return@mapNotNull null
+            StageLift.bottomFirst(lift, scene.terrain::elev)?.let { MarkLine(item.id, t.name, false, it, true) }
+        }
+    }
+    return drawn + tags
 }
 
 /**
@@ -107,32 +125,33 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
     val guard = with(dens) { TOP_GUARD_DP.dp.toPx() }
     var marks by remember { mutableStateOf<List<WnRules.Mark>>(emptyList()) }
     val cx = (scene.terrain.x0 + scene.terrain.x1) / 2; val cy = (scene.terrain.y0 + scene.terrain.y1) / 2
+    val mls = remember(lines, scene) { markLines(lines, scene) }
     LaunchedEffect(lines, selected) {
-        var s0 = Float.NaN; var s1 = Float.NaN; var s2 = Float.NaN; var s3 = Float.NaN; var impl0: Any? = null; var k0 = false
+        var s0 = 0f; var s1 = 0f; var s2 = 0f; var s3 = 0f; var impl0: Any? = null; var k0 = false; var first = true
         val tmp = FloatArray(2)
         while (true) {
             withFrameNanos { }
             val a = view.toScreen(cx, cy); val b = view.toScreen(cx + 500f, cy + 500f)
             val impl = (view as? StageHost)?.impl; val k = view.onKobiSide()
-            val moved = a == null || b == null || a[0] != s0 || a[1] != s1 || b[0] != s2 || b[1] != s3 || impl !== impl0 || k != k0
+            val a0 = a?.get(0) ?: -1e9f; val a1 = a?.get(1) ?: -1e9f; val b0 = b?.get(0) ?: -1e9f; val b1 = b?.get(1) ?: -1e9f
+            val moved = first || a0 != s0 || a1 != s1 || b0 != s2 || b1 != s3 || impl !== impl0 || k != k0
             if (!moved) continue
-            s0 = a?.get(0) ?: Float.NaN; s1 = a?.get(1) ?: Float.NaN; s2 = b?.get(0) ?: Float.NaN; s3 = b?.get(1) ?: Float.NaN; impl0 = impl; k0 = k
+            first = false; s0 = a0; s1 = a1; s2 = b0; s3 = b1; impl0 = impl; k0 = k
             tick.intValue++
-            // the marks: candidates at the spec's slides along each line, stations as obstacles
-            val sel = lines.lines.indexOfFirst { it.item == selected }
+            // the marks (round 4, corrected): candidates at the spec's slides along each mark line, the stations as blockers
+            val sel = mls.indexOfFirst { it.item == selected }
             val obst = ArrayList<Float>()
-            val cands = lines.lines.map { l ->
-                if (!shows(view, l)) return@map emptyList<FloatArray?>()
-                if (l.isLift) for (e in intArrayOf(0, l.m.size / 2 - 1)) view.toScreen(l.m[e * 2], l.m[e * 2 + 1])?.let { obst += it[0]; obst += it[1] }
+            val cands = mls.map { l ->
+                if (!shows(view, l.kobi)) return@map emptyList<FloatArray?>()
+                if (l.station) for (e in intArrayOf(0, l.m.size / 2 - 1)) view.toScreen(l.m[e * 2], l.m[e * 2 + 1])?.let { obst += it[0]; obst += it[1] }
                 S.MARK_SLIDES.map { f ->
                     WnRules.along(l.m, f, tmp)
                     view.toScreen(tmp[0], tmp[1])?.takeIf { p -> p[1] > guard && p[0] > 0f && p[1] > 0f }
                 }
             }
-            // one mark per item (the first of its lines)
-            val firstOfItem = lines.lines.mapIndexed { i, l -> lines.lines.indexOfFirst { it.item == l.item } == i }
-            val c2 = cands.mapIndexed { i, c -> if (firstOfItem[i]) c else emptyList() }
-            if (WhatsNew.allows("mark")) marks = with(dens) { WnRules.place(c2, obst.toFloatArray(), S.MARK_AVOID.dp.toPx(), S.MARK_MERGE.dp.toPx(), if (sel >= 0) sel else -1) }
+            if (WhatsNew.allows("mark")) marks = with(dens) {
+                WnRules.place(cands, obst.toFloatArray(), S.MARK_STATION.dp.toPx(), (S.MARK_DISC + S.MARK_MARGIN).dp.toPx(), S.MARK_MERGE.dp.toPx(), sel)
+            }
         }
     }
     Canvas(Modifier.fillMaxSize()) {
@@ -161,7 +180,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
     // the "new" marks: a disc with the star far out; the selected one a capsule with the word
     val word = stringResource(R.string.app_wn_mark)
     for (m in marks) {
-        val l = lines.lines.getOrNull(m.route) ?: continue
+        val l = mls.getOrNull(m.route) ?: continue
         if (m.capsule) {
             val h = with(dens) { S.MARK_CAPSULE_H.dp.toPx() }
             Row(Modifier.atScreen { IntOffset((m.x - h).toInt(), (m.y - h / 2).toInt()) }.height(S.MARK_CAPSULE_H.dp)
@@ -174,7 +193,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
         } else {
             val r = with(dens) { (S.MARK_DISC / 2).dp.toPx() }
             Canvas(Modifier.atScreen { IntOffset((m.x - r).toInt(), (m.y - r).toInt()) }.size(S.MARK_DISC.dp)
-                .semantics { contentDescription = word + " · " + l.route.name }) {
+                .semantics { contentDescription = word + " · " + l.name }) {
                 drawCircle(Color(S.casing(night)), size.width / 2)
                 star(size.width / 2, size.height / 2, (S.MARK_STAR / 2).dp.toPx(), Color(S.accent(night)))
             }

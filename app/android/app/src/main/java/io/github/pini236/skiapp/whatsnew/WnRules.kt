@@ -110,28 +110,29 @@ object WnRules {
     class Mark(val route: Int, val x: Float, val y: Float, val capsule: Boolean)
 
     /**
-     * Where the marks go. [cands] per route (in shelf order): the screen points at [WhatsNewStyle.MARK_SLIDES] along the
-     * line (half its length first, then 5% steps alternating up to 25%), null where hidden or off the screen. A candidate
-     * within [avoid] px of an [obstacles] point (x, y pairs: stations, flags, pins, tags) is skipped; one free of the marks
-     * already placed is preferred. With [selected] (an index) only that mark shows, as the capsule. Otherwise, a mark
-     * closer than [merge] px to one already placed joins it (the first in shelf order stays). No free candidate: not drawn.
+     * Where the marks go (round 4, corrected): [cands] per mark line (in shelf order): the screen points at
+     * [WhatsNewStyle.MARK_SLIDES] along the line (half its length first, then 5% steps alternating up to 25%), null where
+     * hidden or off the screen. A candidate within [station] px of a [stations] point (x, y pairs) is skipped; one at least
+     * [markGap] px from the marks already placed is preferred (a mark's own box plus the margin). With [selected] (an
+     * index) only that mark shows, as the capsule. Otherwise a mark closer than [merge] px to one already placed joins it
+     * (the first in shelf order stays). No free candidate: not drawn.
      */
-    fun place(cands: List<List<FloatArray?>>, obstacles: FloatArray, avoid: Float, merge: Float, selected: Int = -1): List<Mark> {
+    fun place(cands: List<List<FloatArray?>>, stations: FloatArray, station: Float, markGap: Float, merge: Float, selected: Int = -1): List<Mark> {
         fun freeOf(p: FloatArray, pts: FloatArray, r: Float): Boolean {
             for (i in 0 until pts.size / 2) if (hypot(p[0] - pts[i * 2], p[1] - pts[i * 2 + 1]) < r) return false
             return true
         }
         if (selected >= 0) {
-            val p = cands.getOrNull(selected)?.firstOrNull { it != null && freeOf(it, obstacles, avoid) } ?: return emptyList()
+            val p = cands.getOrNull(selected)?.firstOrNull { it != null && freeOf(it, stations, station) } ?: return emptyList()
             return listOf(Mark(selected, p[0], p[1], true))
         }
         val out = ArrayList<Mark>()
         for ((i, list) in cands.withIndex()) {
-            val ok = list.filterNotNull().filter { freeOf(it, obstacles, avoid) }
+            val ok = list.filterNotNull().filter { freeOf(it, stations, station) }
             if (ok.isEmpty()) continue
             val placed = FloatArray(out.size * 2) { j -> if (j % 2 == 0) out[j / 2].x else out[j / 2].y }
-            val p = ok.firstOrNull { freeOf(it, placed, avoid) } ?: ok.first()
-            if (!freeOf(p, placed, merge)) continue // merged into an earlier mark
+            if (ok.none { freeOf(it, placed, merge) }) continue // merged into an earlier mark
+            val p = ok.firstOrNull { freeOf(it, placed, merge) } ?: continue
             out += Mark(i, p[0], p[1], false)
         }
         return out
