@@ -33,6 +33,7 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `explain-rules.json` | the explaining game (אליאס): round totals and skip rules, stations, end of game and tie rounds, stamp card boxes, snowball clock, deck with an injected generator (mulberry32), text-fit search (written by `tools/explain/test.js --write` from `tools/explain/explain.js`) | (the אליאס engines: `claude/explain-android`, `claude/explain-ios`) |
 | `games-page-tiles.json` | the games page: first game, grid, columns, wide tail, `חדש` stamps; seven tiles in Hebrew, six in other languages (same writer) | (the games page on both apps) |
 | `map-flags.json` | one placement rule for the lift name flag, the run tag and the edge chip (written by `tools/maplabels/test.js --write` from `tools/maplabels/rules.js`) | (the launch feedback builders A2, I2) |
+| `map-lines.json` | what is new: which run draws a line, how a no-line item is framed and marked, station points, the shelf with a run without geometry (written by `tools/check-map-data.py --write-fixture`) | (the what-is-new builders A-W, I-W) |
 | `food-clusters.json` | the food map: counted clusters, plain pins, names, quiet dots, off-view places (same writer) | (the launch feedback builders A3, I3) |
 
 ## Map labels (decision 109, launch feedback L-1 to L-3)
@@ -62,3 +63,22 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 
    Why 0.12 (L-5, Pini 13.12.2026: "no clustering unless you are really far away"): the food screen opens at about 0.3 px a metre on the picture (the village framed, zoom about 2.4 of the 0.128 fit) and about 0.18 to 0.22 on the live model (the village framed, or the front view); both stay at least 1.5 times over the line. The picture never goes under 0.128 (its whole front at the fit; the Kobi face 0.21), so it never clusters; the live model clusters only when pulled out past its front view toward its 10 km limit (about 0.11 at the village).
 4. Names: only a place that is alone (not in a pair), in the same order; named unless its 78 × 30 box centred on the pin overlaps a box already named (overlap is strict: centres exactly 78 apart in x or 30 in y do not collide). Clusters do not block names.
+
+## What is new (architect 13.12.2026, rows e16a9c16 and 2ae5fefb in `docs/ARCHITECTURE.md`)
+
+**The hard rule:** no file holds a line, a chord or any coordinates for a new run. A run without a real line is in `site/data/runs-and-lifts.json` `missing[]` and is never drawn and never given a map line; it is shown by points of our own lift stations, a beacon, a pin or a soft area. `tools/check-map-data.py` (run in `tests.yml` and by the manager before every manual deploy) fails the data otherwise.
+
+**`site/data/whats-new.json`** (refreshed like `runs-and-lifts.json`: ETag, at most every 6 h, packaged copy as fallback; a client skips the file when `schema` is higher than it knows):
+
+- Top: `schema` (1), `rev` (raise on every content change), `season` (`2026-27`), `opens` (`YYYY-MM-DD`; the header shows `app.new_sub_pre` until that day, then `app.new_sub`), `mta.url` (the MTA map, opened in the browser from the quiet sheet), `items[]` in list order.
+- Item: `id` (stable; the phone stores seen ids and drawn-in run keys by it), `kind` (`run`, `lift`, `place`, `service`, `app`), `sec` (`runs`, `lifts`, `more`: the list section), `ref` (a piste key in `pistes[]`, a run name in `missing[]`, or null), `new` (true: new at the resort; false: new on our map only, like Kobi 2), `text.{he,en,ru,ka}.{title,sub}` (the row; `text.check` lists languages waiting for the content check), `src` (`by`, `url`, `date` of the publication, `read`, `conf`, `note`: shown only as the MTA line, never as numbers).
+- Optional facts: `color`, `len` (MTA's metres, never computed), `count` (lifts in one row; the section count is the sum), `liftKind` (`drag_lift`, `magic_carpet`), `lit`, `snow`, `km`, `kmNew`, `placeKnown` (false: show `app.new_place_unknown`), `face` (`kobi`: choosing it crosses to the Kobi side with the approved move), `area` (`snowpark`).
+- `map` says what the map may do, and nothing else is allowed:
+  - `line`: `ref` is in `pistes[]` with `segs`; light and frame the real line (the normal run selection).
+  - `ends`: two points, `from` and `to`, each `{lift, end}`; frame both with `framePoints`, a filled dot at `from` (top), a ring at `to` (bottom), halos, the beacon on `from` while chosen.
+  - `pin`: one point, `near` `{lift, end}`; frame it; items with the same `near` share one counted flag (`חדש · 2`).
+  - `area`: a soft round glow (no edge) and one counted flag at `near`; items with the same `area` share it (count = sum of `count`).
+  - `refs`: `refs[]` lists piste keys and `missing[]` names; real lines among them light together, a `missing[]` one shows as its own pin or ends.
+- Station point: `end: "top"` is the **last** point of the lift's `g`, `"bottom"` the **first** (the gate checks this against `terrain.json` for every lift). `map-lines.json` holds the resolved points so both apps agree.
+- A `missing[]` run (runs only): `name`, `color`, optional `new` (`2026-27`), `from` and `to` or `near` (`{lift, end}`), `len` (MTA's). Nothing else, never coordinates. When a real line arrives the run moves to `pistes[]` (with a source) and its item's `map` becomes `line`; the draw-in plays once per run per phone.
+- On `pistes[]`: `snow: true` (snowmaking, static), night is the existing `lit`. Live status of a new run stays hidden until `/api/status` maps its name.
