@@ -385,6 +385,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **S0 merged to `main` `56a87b8c` (fast-forward; `android`, `iOS`, `tests` green on the branch; 124 local checks pass): shared fixtures `map-flags.json` and `food-clusters.json` with the reference rules in `tools/maplabels/`, four strings (ru and ka await the content check).**
+  A1 and I1 still running; A2/I2 and A3/I3 wait for them and for Pini's go on models.
 - 13.12.2026: **Launch feedback S0 on `claude/launch-s0-fixtures` (not merged): `tools/fixtures/map-flags.json` (18 flag and tag cases, 9 edge chip cases) and `food-clusters.json` (15 cases) from `tools/maplabels/rules.js` (124 checks pass), the rules in `tools/fixtures/README.md` "Map labels", four keys in `i18n/strings.json` (ru and ka for the content check).**
   Silent design points chosen: clusters by distance to the seed (nearest the centre first), names only for single places, stem held inside the pill; the English short chip labels are not added.
 - 13.12.2026: **Pini said go: three Opus builders opened for the launch feedback build, S0 shared fixtures and strings (`session_017QrNw6xoJZHR5fHP162sKd`), A1 Android stage calls (`session_017QrNw9U41bDMFjvXYtHLw1`), I1 iPhone stage calls (`session_017QrNw8MMA8NxohvqQSAhZa`); briefs in `docs/handoff/2026-12-13-launch-feedback-build/BRIEF.md`, branches only, the manager merges.**
