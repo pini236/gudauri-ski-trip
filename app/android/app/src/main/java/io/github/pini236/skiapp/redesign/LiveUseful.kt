@@ -220,7 +220,8 @@ internal fun UsefulScreen(
 ) {
     val context = LocalContext.current
     val svc = LocalServices.current
-    val all = svc?.items.orEmpty()
+    val stationPlaces = io.github.pini236.skiapp.places.LocalPlaces.current
+    val all = remember(svc, stationPlaces) { UsefulRules.withStationPlaces(svc?.items.orEmpty(), stationPlaces) }
     val k = remember(night) { SheetInk(night) }
     var chip by remember { mutableStateOf(startChip) }
     var sel by remember { mutableStateOf(startSel) }

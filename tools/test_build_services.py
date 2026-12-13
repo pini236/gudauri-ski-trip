@@ -45,7 +45,10 @@ eq(next(i for i in m if i["kind"] == "view")["also"], ["n5"], "views within 120 
 out = json.loads((ROOT / "site" / "data" / "services.json").read_text())
 eq(out["schema"], 1, "schema")
 eq(len(out["cams"]), 4, "four cameras")
-eq(all(set(c) >= {"id", "name", "ll"} and ("lift" in c or "place" in c) for c in out["cams"]), True, "every camera is tied to a place of ours")
+eq(all(set(c) >= {"id", "name"} and ("lift" in c or "placeId" in c) for c in out["cams"]), True, "every camera is tied to a place of ours")
+eq(any("ll" in c for c in out["cams"]), False, "no camera coordinates are stored (architect)")
+taken = {p["id"] for p in json.loads((ROOT / "site" / "data" / "places.json").read_text())["places"]}
+eq([i["id"] for i in out["items"] if ({i["id"]} | set(i.get("also", []))) & taken], [], "no place in both services.json and places.json (architect)")
 eq(all(i["kind"] in out["kinds"] for i in out["items"]), True, "kinds")
 eq(all(bs.BBOX[1] <= i["ll"][0] <= bs.BBOX[3] and bs.BBOX[0] <= i["ll"][1] <= bs.BBOX[2] for i in out["items"]), True, "inside the bbox")
 eq("OpenStreetMap" in out["attribution"], True, "ODbL attribution")

@@ -23,11 +23,14 @@ class Service(
     val help get() = kind in Services.HELP
 }
 
-/** One of MTA's cameras: [lift] and [end], or [place], tell what it is near ("about here", never a position). */
-class Cam(val id: String, val name: String, val lat: Double, val lon: Double, val lift: String?, val end: String?, val place: String?) {
-    val x get() = Geo.x(lon)
-    val y get() = Geo.y(lat)
-}
+/**
+ * One of MTA's cameras as the file has it: an anchor of ours, never a coordinate (architect, 14.12.2026): a lift's end ([lift],
+ * [end]) of runs-and-lifts.json, or a place id ([placeId], named [place]) of places.json.
+ */
+class CamAnchor(val id: String, val name: String, val lift: String?, val end: String?, val placeId: String?, val place: String?)
+
+/** A camera placed "about here" at its anchor (model metres, x east, y south): what the cameras mode draws. */
+class Cam(val id: String, val name: String, val x: Float, val y: Float, val lift: String?, val end: String?, val place: String?)
 
 /** What we know of the cameras' state. Only a server reading of MTA's page may say live; none exists yet (no `/api/status` field). */
 sealed class CamsState {
@@ -36,7 +39,7 @@ sealed class CamsState {
     class SomeLive(val live: Set<String>) : CamsState()
 }
 
-class Services private constructor(val items: List<Service>, val cams: List<Cam>, val camsUrl: String, val attribution: String, val fetched: String) {
+class Services private constructor(val items: List<Service>, val cams: List<CamAnchor>, val camsUrl: String, val attribution: String, val fetched: String) {
     companion object {
         val KINDS = listOf("wc", "atm", "parking", "fuel", "rental", "tickets", "kids", "view", "rescue", "pharmacy", "police")
         val HELP = setOf("rescue", "pharmacy", "police")
@@ -54,9 +57,8 @@ class Services private constructor(val items: List<Service>, val cams: List<Cam>
             }
             val c = o.optJSONArray("cams")
             val cams = if (c == null) emptyList() else (0 until c.length()).map { c.getJSONObject(it) }.map { m ->
-                val ll = m.getJSONArray("ll")
-                Cam(m.getString("id"), m.getString("name"), ll.getDouble(0), ll.getDouble(1), m.optStringOrNull("lift"), m.optStringOrNull("end"), m.optStringOrNull("place"))
-            }
+                CamAnchor(m.getString("id"), m.getString("name"), m.optStringOrNull("lift"), m.optStringOrNull("end"), m.optStringOrNull("placeId"), m.optStringOrNull("place"))
+            }.filter { it.lift != null || it.placeId != null }
             Services(items, cams, o.optString("camsUrl").ifBlank { CAMS_URL }, o.optString("attribution"), o.optString("fetched"))
         }.getOrNull()
 
@@ -103,6 +105,34 @@ object UsefulRules {
 
     /** OSM opening_hours: "24/7" is always open; anything else is shown as OSM writes it */
     fun alwaysOpen(hours: String?) = hours?.trim() == "24/7"
+
+    /**
+     * The cameras at their anchors: a lift's bottom or top end ([lifts] by name, its first or last point) or a place of places.json.
+     * A camera whose anchor is not found is left out (never guessed).
+     */
+    fun cams(anchors: List<CamAnchor>, lifts: List<io.github.pini236.skiapp.data.Lift>, places: io.github.pini236.skiapp.places.Places?): List<Cam> = anchors.mapNotNull { a ->
+        if (a.lift != null) {
+            val p = lifts.firstOrNull { it.name == a.lift }?.pts?.takeIf { it.size >= 4 } ?: return@mapNotNull null
+            val i = if (a.end == "top") p.size - 2 else 0
+            Cam(a.id, a.name, p[i], p[i + 1], a.lift, a.end, null)
+        } else {
+            val pl = places?.places?.firstOrNull { it.id == a.placeId } ?: return@mapNotNull null
+            Cam(a.id, a.name, Geo.x(pl.lon), Geo.y(pl.lat), null, null, pl.name ?: a.place)
+        }
+    }
+
+    /**
+     * The places screen's list: services.json and, from places.json, the station sheet's toilets and rescue posts (architect: no place
+     * sits in both files; those kinds stay there). An id already in [items] is not added twice.
+     */
+    fun withStationPlaces(items: List<Service>, places: io.github.pini236.skiapp.places.Places?): List<Service> {
+        places ?: return items
+        val have = items.mapTo(HashSet()) { it.id }
+        val more = places.places.filter { (it.kind == "wc" || it.kind == "aid") && it.id !in have }.map { p ->
+            Service(p.id, if (p.kind == "aid") "rescue" else "wc", p.name, p.lat, p.lon, null, null, null, null, null, null, null)
+        }
+        return items + more
+    }
 
     /** the cameras' line and button (boards SC11 to SC13): no reading, none live, some live */
     fun camsLive(state: CamsState): Int = (state as? CamsState.SomeLive)?.live?.size ?: 0

@@ -95,8 +95,12 @@ def stations(places):
 
 def build(cache, places):
     sts = stations(places)
+    # architect (14.12.2026): no place sits in both files; the station sheet's wc and aid stay in places.json, and the app
+    # shows them on the places screen from there
+    taken = {p["id"] for p in places["places"]}
     items = []
     for it in merge(cache["items"]):
+        if ({it["osm"]} | set(it.get("also", []))) & taken: continue
         tags = it.get("tags", {})
         o = {"id": it["osm"], "kind": it["kind"], "name": it.get("name"), "ll": [round(it["ll"][0], 6), round(it["ll"][1], 6)]}
         best = min(sts, key=lambda s: dist(s[1], it["ll"]))
@@ -110,17 +114,18 @@ def build(cache, places):
         if it.get("also"): o["also"] = it["also"]
         items.append(o)
     items.sort(key=lambda o: (KINDS.index(o["kind"]), o["id"]))
-    lifts = {l.get("name"): l for l in json.loads(LIFTS.read_text())["lifts"]}
+    # architect (14.12.2026): no camera coordinates are stored; each camera names an anchor of ours (a lift end of
+    # runs-and-lifts.json or a place id of places.json) and the app places it "about here"
+    lifts = {l.get("name") for l in json.loads(LIFTS.read_text())["lifts"]}
     pl = {p["id"]: p for p in places["places"]}
     cams = []
     for c in CAMS:
         if "lift" in c:
-            g = lifts[c["lift"]]["g"]
-            ll = g[0] if c["end"] == "bottom" else g[-1]
-            cams.append({"id": c["id"], "name": c["name"], "ll": ll, "lift": c["lift"], "end": c["end"]})
+            assert c["lift"] in lifts, c
+            cams.append({"id": c["id"], "name": c["name"], "lift": c["lift"], "end": c["end"]})
         else:
             p = pl[c["place"]]
-            cams.append({"id": c["id"], "name": c["name"], "ll": p["ll"], "place": p["name"], "placeId": p["id"]})
+            cams.append({"id": c["id"], "name": c["name"], "placeId": p["id"], "place": p["name"]})
     return {"schema": 1, "fetched": cache["fetched"], "attribution": ATTRIBUTION, "bbox": BBOX, "kinds": KINDS, "help": sorted(HELP),
             "items": items, "cams": cams, "camsUrl": CAMS_URL}
 

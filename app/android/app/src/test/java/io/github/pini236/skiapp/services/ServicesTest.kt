@@ -15,7 +15,7 @@ class ServicesTest {
     @Test fun readsTheSiteFile() {
         assertTrue(s.items.size >= 50)
         assertEquals(listOf("soliko", "goodaura", "vitamin", "kudebi"), s.cams.map { it.id })
-        assertTrue(s.cams.all { it.lift != null || it.place != null })
+        assertTrue(s.cams.all { it.lift != null || it.placeId != null })
         assertTrue(s.attribution.contains("OpenStreetMap"))
         assertTrue(s.items.any { it.help })
     }
@@ -58,6 +58,24 @@ class ServicesTest {
         if (b != null) { assertEquals("atm", b.kind); assertTrue(b.id != a.id) }
         val one = s.items.filter { it.kind == "police" }
         if (one.size == 1) assertNull(UsefulRules.another(s.items, one[0]))
+    }
+
+    @Test fun camsSitAtTheirAnchorsAndStationPlacesJoin() {
+        val runs = io.github.pini236.skiapp.data.Runs.parse(File(dir, "runs-and-lifts.json").readText())
+        val places = io.github.pini236.skiapp.places.Places.parse(File(dir, "places.json").readText())
+        val cams = UsefulRules.cams(s.cams, runs.lifts, places)
+        assertEquals(4, cams.size)
+        val soliko = runs.lifts.first { it.name == "Soliko" }.pts
+        val c = cams.first { it.id == "soliko" }
+        assertEquals(soliko[0], c.x, 0.01f); assertEquals(soliko[1], c.y, 0.01f)
+        val k = cams.first { it.id == "kudebi" }; val kp = runs.lifts.first { it.name == "Kudebi" }.pts
+        assertEquals(kp[kp.size - 2], k.x, 0.01f)
+        assertEquals("Vitamin Cafe", cams.first { it.id == "vitamin" }.place)
+        assertTrue(UsefulRules.cams(s.cams, emptyList(), null).isEmpty())
+        val all = UsefulRules.withStationPlaces(s.items, places)
+        assertTrue(all.any { it.kind == "rescue" })
+        assertEquals(all.size, all.map { it.id }.toSet().size)
+        assertEquals(s.items.size, UsefulRules.withStationPlaces(s.items, null).size)
     }
 
     @Test fun distanceText() {

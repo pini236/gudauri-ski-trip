@@ -120,7 +120,7 @@ private fun thumbs(context: android.content.Context, data: PeakData?, scene: Map
     val out = HashMap<String, ImageBitmap>()
     for (c in cams) {
         val z = scene.terrain.elev(c.x, c.y).toDouble()
-        val o = pr.project(c.lat, c.lon, z) ?: continue
+        val o = pr.project(Geo.lat(c.y), Geo.lon(c.x), z) ?: continue
         val w = (96f * k).roundToInt().coerceAtMost(bmp.width); val h = (72f * k).roundToInt().coerceAtMost(bmp.height)
         val x0 = (o.x * k - w / 2f).roundToInt().coerceIn(0, bmp.width - w); val y0 = (o.y * k - h / 2f).roundToInt().coerceIn(0, bmp.height - h)
         out[c.id] = android.graphics.Bitmap.createBitmap(bmp, x0, y0, w, h).asImageBitmap()
@@ -149,7 +149,8 @@ internal fun CamsScreen(
 ) {
     val context = LocalContext.current
     val svc = LocalServices.current
-    val cams = svc?.cams.orEmpty()
+    val stationPlaces = io.github.pini236.skiapp.places.LocalPlaces.current
+    val cams = remember(svc, scene, stationPlaces) { UsefulRules.cams(svc?.cams.orEmpty(), scene.runs.lifts, stationPlaces) }
     val url = svc?.camsUrl ?: Services.CAMS_URL
     val k = remember(night) { SheetInk(night) }
     var sel by remember { mutableStateOf(startSel ?: cams.firstOrNull()?.id) }
