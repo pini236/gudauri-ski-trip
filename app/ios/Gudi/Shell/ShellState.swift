@@ -29,6 +29,8 @@ final class ShellState {
     /// QA only: the card opens riding at this fraction of the line.
     var qaRide: Float?
     var station: String?
+    /// The shelf's middle card's run, at once while dragging (L-2): the name pill and the edge chip follow it; the camera waits for the settle.
+    var shelfMid: String?
     /// What the picture asked of the live model (a Kobi-side run from the shelf, a lift beyond the ridge), done when it is up (L-2, L-3).
     var handOver: StageHandOver?
     /// The finish sheet of the ski day.

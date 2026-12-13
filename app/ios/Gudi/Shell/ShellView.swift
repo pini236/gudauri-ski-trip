@@ -170,6 +170,8 @@ struct ShellView: View {
                     .padding(.horizontal, 8).padding(.bottom, 8)
                     .accessibilitySortPriority(3)
             }
+            // L-2, L-3: the chosen lift's name flag, the shelf's run name pill, the edge chip and the Kobi compass over the shelf
+            if let d = runsData { ShellMapLabels(data: d, shell: shell, stage: swapper.stage, screen: screen).accessibilitySortPriority(3) }
             // A-121: the button's own surface travels into the shelf's strip panel (nothing travels with reduced motion)
             if !reduceMotion, shell.shelf || shell.flight.ms > 0, shell.run == nil, shell.station == nil, !shell.menuOpen,
                let from = shell.flight.button, let to = shell.flight.panel {
