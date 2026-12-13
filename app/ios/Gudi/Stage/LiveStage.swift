@@ -794,7 +794,6 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         choose(key, box: Framing.Box(top: max(top, 0) / Double(size.height), bottom: 1 - max(bottom, 0) / Double(size.height)))
     }
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {}
-    func frameLift(ends: [Double], free: Double) {}
     func center(x: Double, y: Double, edge: Double) {
         guard let t = terrain else { return }
         var o = cam; o.tx = x; o.tz = y; o.ty = t.elev(x, y)

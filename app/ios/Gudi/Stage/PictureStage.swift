@@ -568,11 +568,6 @@ final class PictureStageModel: MountainStage {
     func showKeys(_ keys: Set<String>, top: Double, bottom: Double, shift: Double) {
         if let b = bounds(of: keys) { frameBox(b, top: top, bottom: bottom, shift: shift) }
     }
-    func frameLift(ends: [Double], free: Double) {
-        guard ends.count >= 4, let ea = elev?(ends[0], ends[1]), let eb = elev?(ends[2], ends[3]) else { return }
-        let a = view.project(x: ends[0], y: ends[1], z: ea), b = view.project(x: ends[2], y: ends[3], z: eb)
-        frameBox((min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y)), top: 0, bottom: size.height * free, shift: 0)
-    }
     /// L-3: the lift's whole line (from the data, on the height model) between the top pill and the `free` share of the screen.
     func frameLift(id: String, free: Double) {
         guard let l = liftData.first(where: { $0.id == id }) else { return }

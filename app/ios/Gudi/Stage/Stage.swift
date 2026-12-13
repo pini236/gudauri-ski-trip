@@ -39,7 +39,6 @@ protocol MountainStage: AnyObject {
     func home()
     func backToFront()
     func frameRunAbove(_ key: String, free: Double?)
-    func frameLift(ends: [Double], free: Double)
     /// The lift's whole line in the top `free` share of the screen, under the top pill (L-3). A lift beyond the ridge (Kobi, Truso)
     /// is framed by the live model: the picture hands over to it inside the move (`PictureStageModel.onNeedLive`).
     func frameLift(id: String, free: Double)
