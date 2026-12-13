@@ -360,6 +360,8 @@ class LiveRenderer(
      */
     class Focus(val lit: Set<String>, val core: Float, val case: Float, val liftsOn: Set<String>)
     @Volatile var focus: Focus? = null
+    /** The chosen lift (L-3), its index in the data's lifts (the order of [lifts]); -1 none. Drawn over everything, the rest quiet. */
+    @Volatile var chosenLift = -1
     /**
      * K08, a lens: each run drawn by its [LensLine] instead of its colour (a run with none is not drawn), the lifts dimmed.
      * [case] the lens's case colour (white by day, #081020 at night).
@@ -779,12 +781,15 @@ class LiveRenderer(
         if (dl == null && dayGpu != null) { dayGpu?.let { it.first.free(); it.second.free() }; dayGpu = null; dayGpuOf = null }
         // the day painted (board L06) has no runs on it; the day while it is recorded (L03) has them, quiet, under it
         val showRuns = dl == null || dl.withRuns
-        val quiet = (if (dl != null) .45f else 1f) * linesQuiet
+        // a chosen lift (L-3): every other line at the quiet level; not under a chosen run or the day painted
+        val liftOn = chosenLift.takeIf { it >= 0 && chosen == null && dl == null && it < lifts.size }
+        val quiet = (if (dl != null) .45f else 1f) * linesQuiet * (if (liftOn != null) StageLift.QUIET else 1f)
         val fo = focus.takeIf { chosen == null && dl == null }
         val ln = lens.takeIf { chosen == null && dl == null && fo == null }
         if (ln !== lensGpuOf) { lensGpu.values.forEach { it.free() }; lensGpu.clear(); lensGpuOf = ln }
         glUniform4f(uT, wire[0], wire[1], wire[2], 1f); glUniform1f(uW, 1.3f * density * zw); glUniform1f(uA, .85f * rest * quiet)
         if (showRuns) for ((i, g) in lifts.withIndex()) {
+            if (i == liftOn) continue
             if (fo != null) glUniform1f(uA, .85f * quiet * (if (liftNames.getOrNull(i) in fo.liftsOn) 1f else .3f))
             if (ln != null) glUniform1f(uA, .85f * .3f * quiet)
             g.draw()
@@ -850,6 +855,20 @@ class LiveRenderer(
             glUniform1f(uB, 0.0014f)
             glUniform4f(uT, 0f, 0f, 0f, 0f); glUniform1f(uW, 3f * density * zw); glUniform1f(uA, 1f); dg.first.draw()
             glUniform1f(uB, 0.0008f); glUniform1f(uR, 60000f)
+        }
+        // the chosen lift (section 1 of the handoff): a soft accent halo, the casing and the ink line, over the mountain
+        if (liftOn != null) {
+            val g = lifts[liftOn]
+            val ink = if (night) StageLift.INK_NIGHT else StageLift.INK_DAY
+            val cs = if (night) StageLift.CASE_NIGHT else StageLift.CASE_DAY
+            val ac = if (night) StageLift.ACCENT_NIGHT else StageLift.ACCENT_DAY
+            glDisable(GL_DEPTH_TEST); glUniform1f(uB, 0.0012f)
+            glUniform1f(uS, 1f); glUniform4f(uT, rgb(ac, 0), rgb(ac, 8), rgb(ac, 16), 1f)
+            glUniform1f(uW, StageLift.HALO_DP * density); glUniform1f(uA, StageLift.HALO_A * linesQuiet); g.draw(); glUniform1f(uS, 0f)
+            glUniform4f(uT, rgb(cs, 0), rgb(cs, 8), rgb(cs, 16), 1f); glUniform1f(uW, StageLift.CASE_DP * density); glUniform1f(uA, linesQuiet); g.draw()
+            glUniform4f(uT, rgb(ink, 0), rgb(ink, 8), rgb(ink, 16), 1f); glUniform1f(uW, StageLift.LINE_DP * density); g.draw()
+            glUniform1f(uA, 1f); glUniform1f(uB, 0.0008f)
+            glEnable(GL_DEPTH_TEST)
         }
         // the chosen run, as phase A: a white case and the line in the slope's colours, point by point; at night a warm
         // glow under it (the beads of K11). No glow by day (the designer, run 292)

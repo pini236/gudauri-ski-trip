@@ -690,10 +690,15 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
 
     /** The share of a run seen from [s]'s eye: the designer's numbers() in kobi_boards.py, point by point. */
     fun seen(key: String, s: OrbitCamera.State): Float {
-        val t = scene.terrain; val e = FloatArray(3); OrbitCamera.eye(s, e)
-        e[1] = maxOf(e[1], t.elev(e[0], e[2]) + 40f)
         val pts = ArrayList<Float>()
         for (l in scene.draped[key] ?: return 1f) for (i in 0 until l.size / 3) { pts += l[i * 3]; pts += l[i * 3 + 2] }
+        return seenXZ(pts, s)
+    }
+
+    /** The share of the points [pts] (x, z pairs, metres) seen from [s]'s eye; 1 for none. */
+    private fun seenXZ(pts: List<Float>, s: OrbitCamera.State): Float {
+        val t = scene.terrain; val e = FloatArray(3); OrbitCamera.eye(s, e)
+        e[1] = maxOf(e[1], t.elev(e[0], e[2]) + 40f)
         if (pts.isEmpty()) return 1f
         var vis = 0
         for (j in 0 until pts.size / 2) {
@@ -960,7 +965,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
         val lines = scene.draped[key] ?: return
         var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var z0 = Float.MAX_VALUE; var z1 = -Float.MAX_VALUE
         for (l in lines) for (i in 0 until l.size / 3) { x0 = minOf(x0, l[i * 3]); x1 = maxOf(x1, l[i * 3]); z0 = minOf(z0, l[i * 3 + 2]); z1 = maxOf(z1, l[i * 3 + 2]) }
-        frameLift(floatArrayOf(x0, z0, x1, z1), LiveLimits.CHOSEN_FREE, "redesign live framed $key")
+        frameEnds(floatArrayOf(x0, z0, x1, z1), LiveLimits.CHOSEN_FREE, "redesign live framed $key")
     }
 
     /**
@@ -1010,7 +1015,34 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
      * A lift framed whole over its panel (Q03, handoff section 14.6): the box of its two ends with a margin, fitted to
      * the screen's top [free] (the sheet takes the rest), the target lowered so the box sits in the middle of that part.
      */
-    override fun frameLift(ends: FloatArray, free: Float, log: String) = frameIn(ends, 0f, free, 0f, log)
+    private fun frameEnds(ends: FloatArray, free: Float, log: String = "redesign live lift framed") = frameIn(ends, 0f, free, 0f, log)
+
+    /** A chosen lift (L-3): drawn by the renderer over every other line, the rest quiet ([StageLift]). */
+    override fun chooseLift(id: String?) {
+        val i = StageLift.index(scene.runs.lifts, id)
+        if (renderer.chosenLift != i) { renderer.chosenLift = i; requestRender() }
+        Qa.log("redesign live lift chosen ${id ?: "none"}")
+    }
+
+    /**
+     * The lift [id] whole above its sheet: if at least half of its line shows from here, framed at once; if less (Kobi,
+     * Truso beyond the ridge), the wide view of the side that shows more of it first (the run's turn, [frame]).
+     */
+    override fun frameLift(id: String, free: Float) {
+        val l = scene.runs.lifts.getOrNull(StageLift.index(scene.runs.lifts, id)) ?: return
+        val box = StageLift.box(l.pts) ?: return
+        val log = "redesign live lift framed $id"
+        if (worker.isShutdown) { frameIn(box, 0f, free, 0f, log); return }
+        worker.execute {
+            val pts = l.pts.toList()
+            val here = seenXZ(pts, camera.state())
+            if (here >= .5f) { post { frameIn(box, 0f, free, 0f, log) }; return@execute }
+            val f = front(); val k = kobi()
+            val wide = if (seenXZ(pts, k) > seenXZ(pts, f)) k else f
+            Qa.log("redesign live lift side ${if (wide === k) "kobi" else "front"} $id")
+            post { turnTo(wide) { if (renderer.chosenLift == StageLift.index(scene.runs.lifts, id)) frameIn(box, 0f, free, 0f, log) } }
+        }
+    }
 
     /**
      * A box of the map (x0, z0, x1, z1) fitted to the screen's part from [top] to [bottom] (fractions of its height) and
@@ -1051,7 +1083,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
         val lines = scene.draped[key] ?: return
         var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var z0 = Float.MAX_VALUE; var z1 = -Float.MAX_VALUE
         for (l in lines) for (i in 0 until l.size / 3) { x0 = minOf(x0, l[i * 3]); x1 = maxOf(x1, l[i * 3]); z0 = minOf(z0, l[i * 3 + 2]); z1 = maxOf(z1, l[i * 3 + 2]) }
-        frameLift(floatArrayOf(x0, z0, x1, z1), free)
+        frameEnds(floatArrayOf(x0, z0, x1, z1), free)
         Qa.log("redesign live framed above $key")
     }
 
