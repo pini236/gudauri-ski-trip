@@ -448,7 +448,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                     alpha = e * (if (i == mid) 1f else .72f); if (!reduced) translationY = (1f - e) * 46.dp.toPx()
                 }
                 val click = { if (i == mid) { haptics.tick(.5f); onPick(key) } else scope.launch { list.animateScrollToItem(i) }; Unit }
-                if (WnRules.isWn(key)) { wn?.item(WnRules.itemId(key))?.let { WnShelfCard(wn, it, k, cardMod, click) }; return@itemsIndexed }
+                if (WnRules.isWn(key)) { wn?.let { d -> d.item(WnRules.itemId(key))?.let { WnShelfCard(d, it, k, cardMod, click) } }; return@itemsIndexed }
                 val ans = ShelfAnswers.answer(sort, r, rankOf[key] ?: 1, flat.size, sun?.get(key), runOpen?.invoke(key), snowOf?.get(key))
                 ShelfCard(scene, r, k, closed(key), sort, ans, cardMod, click)
             }
