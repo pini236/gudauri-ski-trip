@@ -1162,6 +1162,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             hintMids.mapNotNull { m -> view.toScreen(m[0], m[1])?.let { Offset(it[0], it[1]) } }
                 .filter { it.x in 0f..sz.width.toFloat() && it.y in 0f..sz.height.toFloat() }.minByOrNull { kotlin.math.hypot(it.x - c.x, it.y - c.y) }
         }
+        // WN2, WN7: the one-time discovery card after the update, and the before-you-go card
+        io.github.pini236.skiapp.whatsnew.WhatsNewOverlays(night, haptics, around?.prices, around?.today ?: java.time.LocalDate.now(io.github.pini236.skiapp.meet.Meet.GUDAURI),
+            mountainBare = bare && !where.asking && mtnDrawn && lens == null && riding == null)
         if (where.asking) WhereAsk(night, onGo = locateGo, onLater = { where.asking = false; Qa.log("redesign where ask later") })
         androidx.activity.compose.BackHandler(enabled = where.asking) { where.asking = false }
         // part 3 (R01 to R15) over everything of the mountain

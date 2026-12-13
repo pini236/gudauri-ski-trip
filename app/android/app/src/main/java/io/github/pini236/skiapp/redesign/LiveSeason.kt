@@ -147,6 +147,8 @@ internal fun BoxScope.LiveSeason(around: Around, night: Boolean, haptics: Haptic
             else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 tileA(Modifier.weight(1f).fillMaxHeight()); tileB(Modifier.weight(1f).fillMaxHeight())
             }
+            // WN19: the third row, "new this season" (the shelf on its lens), and the before-you-go card under it
+            io.github.pini236.skiapp.whatsnew.WhatsNewSeasonTile(k, haptics) { io.github.pini236.skiapp.whatsnew.WhatsNewChrome.openLens(); onClose() }
         }
     }
 }

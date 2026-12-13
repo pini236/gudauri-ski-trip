@@ -182,6 +182,8 @@ internal fun BoxScope.MenuSheet(
                 if (days > 0) pluralStringResource(R.plurals.app_menu_days_n, days, io.github.pini236.skiapp.dayrec.ui.LiveNumbers.km(daysInfo.second), days.toString()) else stringResource(R.string.app_menu_days_none), null, go)) }
             add(MTile(Icons.lift, stringResource(R.string.app_menu_lifts), liftsText, null, actions.onLifts))
         }
+        // WN13: "new this season", a wide tile above the grid; opens the shelf on its lens
+        io.github.pini236.skiapp.whatsnew.WhatsNewMenuTile(k, tile, tint, haptics) { io.github.pini236.skiapp.whatsnew.WhatsNewChrome.openLens(); onClose() }
         // from font scale 1.3 the grid is one column (part 1)
         tiles.chunked(if (bigText()) 1 else 2).forEach { row ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
