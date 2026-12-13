@@ -25543,6 +25543,30 @@
     "ka"
    ]
   },
+  "app.food_chip_village_short": {
+   "he": "בכפר · {n}",
+   "en": "Village · {n}",
+   "ru": "В деревне · {n}",
+   "ka": "სოფელში · {n}",
+   "where": "app/android",
+   "note": "food map chip on Android, the short form for 390 dp; only en differs from app.food_tab_village (the long English row scrolls sideways). launch feedback L-1 (decision 109)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.food_chip_rest_short": {
+   "he": "על ההר · {n}",
+   "en": "Mountain · {n}",
+   "ru": "На горе · {n}",
+   "ka": "მთაზე · {n}",
+   "where": "app/android",
+   "note": "food map chip on Android, the short form for 390 dp; only en differs from app.food_tab_rest. launch feedback L-1 (decision 109)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.food_all": {
    "he": "הכל · {n}",
    "en": "All · {n}",

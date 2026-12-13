@@ -2011,13 +2011,17 @@ redesign3() {
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
   else fail "redesign: the village did not open"; fi
-  # P.27: the food screen with a movable mountain: peek, the mountain tab (live, framed), a pan above the sheet, the sheet to half, a place chosen
+  # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
+  # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen
   mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"
-  seen "redesign food village drawn" 40 || fail "redesign: the food screen's village picture did not load"
-  sleep 2; shot redesign-food-peek
-  mark; tapText "~על ההר"; seen "redesign food framed" 40 || fail "redesign: the mountain tab did not frame its places"
+  seen "redesign food framed" 40 || fail "redesign: the food screen did not frame the village on open"
+  seen "redesign food labels" 20 || fail "redesign: the food map's labels were not counted"
+  rd_settled; shot redesign-food-peek
+  mark; tapText "~על ההר"; seen "redesign food framed" 40 || fail "redesign: the mountain chip did not frame its places"
   rd_settled; shot redesign-food-mountain
   mark; drag $((W / 2)) $((H * 3 / 10)) $((W / 4)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-panned
+  mark; tapText "~בכפר"; seen "redesign food framed" 40 || fail "redesign: the village chip did not frame its places"
+  rd_settled; drag $((W / 2)) $((H * 3 / 10)) $((W / 2)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-village-panned
   mark; drag $((W / 2)) $((H - $(dp 190))) $((W / 2)) $((H - $(dp 440))) 300; sleep 1.5; shot redesign-food-half
   xy=$(where "~(מסעדה|בית קפה)"); if [ -n "$xy" ]; then mark; tap $xy; seen "redesign food framed 1" 40 || fail "redesign: a place did not frame"; rd_settled; shot redesign-food-place
   else note "food: no row to choose"; fi
