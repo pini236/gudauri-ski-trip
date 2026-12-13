@@ -379,6 +379,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini asked for the one best idea, stunning and viral by its sound, now that he has AI video and sound tools: chosen "only blacks on his second trip" on the crash sound `Love Me`; shot list, prompts and what we render in `design/promo-video/scripts/only-blacks.md`. Plan only, nothing built or posted.**
+  The hit time is not measured (needs the sound file from Pini); Commercial Sounds status unknown.
 - 13.12.2026: **Viral ski sounds researched from TikTok's own public topic pages (read without a login by the new `tools/tiktok/discover-sounds.mjs`): `Love Me` (JMSN) is the live crash and fail sound (snowboard crash 2.9M plays, 16.11), the mountain's own sounds are a ski genre (up to 4.2M), the Grinch snowboarder returns every December (14M, 12.7M); no ski and Christmas trend of this month found.**
   Table `design/promo-video/scripts/SOUNDS-RESEARCH.md`. Pini rejected cut `p` (same as the day video) and keeps the skier-types ideas for later (`scripts/README.md`, section 9); nothing built or posted.
 - 12.12.2026: **TikTok content video "09:59 in Gudauri" built and rendered (`design/promo-video/pov.html`, cut `p`, 15.2 s, silent, TikTok layout): real seconds count to 10:00, the drop opens the lifts, the day is cut on the beat, summary card, loop back to 09:59. Not posted; Pini adds the sound inside TikTok.**
