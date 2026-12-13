@@ -34,6 +34,7 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `games-page-tiles.json` | the games page: first game, grid, columns, wide tail, `חדש` stamps; seven tiles in Hebrew, six in other languages (same writer) | (the games page on both apps) |
 | `map-flags.json` | one placement rule for the lift name flag, the run tag and the edge chip (written by `tools/maplabels/test.js --write` from `tools/maplabels/rules.js`) | (the launch feedback builders A2, I2) |
 | `map-lines.json` | what is new: which run draws a line, how a no-line item is framed and marked, station points, the shelf with a run without geometry (written by `tools/check-map-data.py --write-fixture`) | (the what-is-new builders A-W, I-W) |
+| `map-baseline.json` | the map-data gate's grandfathered pistes: key, geometry hash, and the known rule 4 misses (written only by `tools/check-map-data.py --write-baseline` on a reviewed commit) | `tools/test_check_map_data.py` |
 | `food-clusters.json` | the food map: counted clusters, plain pins, names, quiet dots, off-view places (same writer) | (the launch feedback builders A3, I3) |
 
 ## Map labels (decision 109, launch feedback L-1 to L-3)
@@ -65,6 +66,8 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 4. Names: only a place that is alone (not in a pair), in the same order; named unless its 78 × 30 box centred on the pin overlaps a box already named (overlap is strict: centres exactly 78 apart in x or 30 in y do not collide). Clusters do not block names.
 
 ## What is new (architect 13.12.2026, rows e16a9c16 and 2ae5fefb in `docs/ARCHITECTURE.md`)
+
+**DRAFT contract, no content in the repo yet:** `whats-new.json`, the new `missing[]` entries, `new`, `snow` and the `app.new_*` strings wait for Pini's approval of the design (rule 7) and the manager's GO. What exists now is the gate (`tools/check-map-data.py`, tests `tools/test_check_map_data.py`, baseline `map-baseline.json`) and the synthetic fixture `map-lines.json` (reference rules in `tools/map_lines_fixture.py`).
 
 **The hard rule:** no file holds a line, a chord or any coordinates for a new run. A run without a real line is in `site/data/runs-and-lifts.json` `missing[]` and is never drawn and never given a map line; it is shown by points of our own lift stations, a beacon, a pin or a soft area. `tools/check-map-data.py` (run in `tests.yml` and by the manager before every manual deploy) fails the data otherwise.
 

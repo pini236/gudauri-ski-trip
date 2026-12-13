@@ -5,9 +5,9 @@ name: tests
 
 on:
   push:
-    paths: ['site/**', 'tests/**', 'package.json', 'package-lock.json', 'playwright.config.ts', 'docs/PRIVACY.md', 'i18n/**', 'tools/check-site-i18n.py', 'tools/build-privacy.py', 'tools/build-support.py', 'tools/build-sitemap.py', 'tools/build-site-places.py', 'tools/build-labels.py', 'tools/check-labels.py', 'tools/fixtures/labels-build.json', 'tools/check-season.py', 'tools/check-skipass.py', 'tools/fixtures/season-countdown.json', 'tools/fixtures/skipass-calc.json', 'research/places/places.lean.json', 'tools/build-site-strings.py', 'tools/build-games.py', 'design/games/**', 'design/round4/game/**', '.github/workflows/tests.yml']
+    paths: ['site/**', 'tests/**', 'package.json', 'package-lock.json', 'playwright.config.ts', 'docs/PRIVACY.md', 'i18n/**', 'tools/check-site-i18n.py', 'tools/build-privacy.py', 'tools/build-support.py', 'tools/build-sitemap.py', 'tools/build-site-places.py', 'tools/build-labels.py', 'tools/check-labels.py', 'tools/fixtures/labels-build.json', 'tools/check-season.py', 'tools/check-skipass.py', 'tools/fixtures/season-countdown.json', 'tools/fixtures/skipass-calc.json', 'research/places/places.lean.json', 'tools/build-site-strings.py', 'tools/build-games.py', 'design/games/**', 'design/round4/game/**', 'tools/check-map-data.py', 'tools/test_check_map_data.py', 'tools/map_lines_fixture.py', 'tools/fixtures/map-baseline.json', 'tools/fixtures/map-lines.json', 'tools/newruns/checks.py', 'tools/newruns/geo.py', '.github/workflows/tests.yml']
   pull_request:
-    paths: ['site/**', 'tests/**', 'package.json', 'package-lock.json', 'playwright.config.ts', 'docs/PRIVACY.md', 'i18n/**', 'tools/check-site-i18n.py', 'tools/build-privacy.py', 'tools/build-support.py', 'tools/build-sitemap.py', 'tools/build-site-places.py', 'tools/build-labels.py', 'tools/check-labels.py', 'tools/fixtures/labels-build.json', 'tools/check-season.py', 'tools/check-skipass.py', 'tools/fixtures/season-countdown.json', 'tools/fixtures/skipass-calc.json', 'research/places/places.lean.json', 'tools/build-site-strings.py', 'tools/build-games.py', 'design/games/**', 'design/round4/game/**', '.github/workflows/tests.yml']
+    paths: ['site/**', 'tests/**', 'package.json', 'package-lock.json', 'playwright.config.ts', 'docs/PRIVACY.md', 'i18n/**', 'tools/check-site-i18n.py', 'tools/build-privacy.py', 'tools/build-support.py', 'tools/build-sitemap.py', 'tools/build-site-places.py', 'tools/build-labels.py', 'tools/check-labels.py', 'tools/fixtures/labels-build.json', 'tools/check-season.py', 'tools/check-skipass.py', 'tools/fixtures/season-countdown.json', 'tools/fixtures/skipass-calc.json', 'research/places/places.lean.json', 'tools/build-site-strings.py', 'tools/build-games.py', 'design/games/**', 'design/round4/game/**', 'tools/check-map-data.py', 'tools/test_check_map_data.py', 'tools/map_lines_fixture.py', 'tools/fixtures/map-baseline.json', 'tools/fixtures/map-lines.json', 'tools/newruns/checks.py', 'tools/newruns/geo.py', '.github/workflows/tests.yml']
   workflow_dispatch:
     inputs:
       project:
@@ -64,6 +64,10 @@ jobs:
       - run: python3 tools/check-labels.py
       - run: python3 tools/check-season.py
       - run: python3 tools/check-skipass.py
+      - name: map-data gate (no invented line; architect 13.12.2026)
+        run: |
+          python3 tools/check-map-data.py
+          python3 tools/test_check_map_data.py
       - name: built files match their sources
         run: |
           python3 tools/build-site-strings.py
