@@ -382,6 +382,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Architect: selection on the mountain and one food map: go with conditions, both platforms** (`docs/ARCHITECTURE.md`): Stage gets `chooseLift(id)` and `frameLift(id)`, `showRun` must light and frame anywhere (hand-over without a black frame),
+  shared fixtures for flag placement and food clusters, picture fallback for the food map; builder split S0, A1 to A3, I1 to I3. No code changed.
 - 13.12.2026: **Pini approved the launch feedback design (decision 109: all four questions as recommended: a selected lift looks like a selected run, the shelf crosses to the Kobi side, one movable food map with chips, "All" opens first); architect review of the shared Stage interface requested (`session_01JUxNys6FzfkFTAFyHbYdCe`) before any builder.**
   Nothing built; builders start only after the architect's verdict. Monday items 3433125829, 3433133234, 3433132673.
 - 13.12.2026: **Designer round 2 (Opus) updated canvas page `sel` (version 7) after Pini's two answers: Kobi from the run shelf now crosses to the Kobi side with the already approved move (picture slide or live orbit, compass with "צד Kobi"), back by the compass or the next card (`SF5` to `SF8`); a food chip keeps the map free, its places in focus, the rest quiet tappable dots (`SF11B` recommended, veil `SF11C` rejected, `SF13` mountain).**
