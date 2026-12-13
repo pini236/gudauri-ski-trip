@@ -393,6 +393,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini sent an MTA map export (PDF, generated 13.12 23:46): the list of 111 map objects holds Tatra 3, Kobi 2, Kobi 3 and New Goodaura 3 as trails, no Khada lift, all Closed; the picture has no run names and no vector lines, so it gives no geometry (rule 2). Noted in the addendum; the file is not in the repo.**
+  Idea for Pini: export the map with only Tatra 3 (then only Kobi 3) selected, to read where each starts and ends; still no geometry.
 - 13.12.2026: **Pini asked to search Georgian and Russian sites for the new runs: ten articles and the gudauri.com pages and maps read in full after Pini allowed 13 news hosts; every one repeats the same MTA and government announcement, none says where the runs are, and gudauri.com says the operator has not published their location (its maps come from OSM). Addendum `docs/handoff/2026-12-13-gudauri-updates-research/ADDENDUM-GEORGIAN-RUSSIAN.md`.**
   New: gudauri.com says Sadzele has not operated for several seasons (single source, to check) and that Snow Park is already a 620 m drag lift and Khada is off the operator's list. The honest ways to the geometry are a GPS recording after 20.12, imagery, or asking MTA directly.
 - 13.12.2026: **Pini decided: Khada and the old Snow Park chair stay on the map until we see for certain that they were removed (checks after the opening on 20.12: the MTA inventory, OSM, videos or photos); recorded in `docs/ROADMAP.md`. The Sentinel-2 search for the new runs continues on the geometry builder (first pass found no source in OSM, notes, changesets or public GPS traces).**

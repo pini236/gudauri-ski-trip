@@ -27,3 +27,12 @@ Every article repeats one announcement (Georgian government decree of 26.07.2026
 1. A GPS recording after the opening on 20.12 (Tatra 3 and Kobi 3 are the first targets).
 2. Open satellite imagery (the geometry builder is on it; open alpine slopes may show nothing).
 3. **Ask the operator directly.** Public contact on `mta.ski`: `info@mta.ski`, telephone `+995 597 772 219`. Pini (or a person he chooses) can ask for the names and locations of the new runs and lifts, or the 2026/27 piste map data. No session writes to MTA.
+
+## MTA map export sent by Pini (13.12.2026, evening)
+
+Pini sent `mta-gudauri-kobi-a4.pdf`, a PDF the MTA map page generated on 13.12.2026 23:46 (status updated 11.11.2026), 7 pages: page 1 the panoramic picture with icons, pages 2 to 7 a list of "Selected map objects (111)" with name and status. The file is MTA's protected illustration (accuracy rule 2) and is **not stored in the repo**; only names, colours and what the list says were read.
+
+- The list holds the new objects as map objects: trails `Tatra 3`, `Kobi 2`, `Kobi 3`, `New Goodaura 3`; lifts include `SNOW PARK`, `SADZELE`, `BOMBORA`, four `Beginners Ski Area`, two `No Name`, two `n1`, `TRUSO`; there is **no Khada lift** (a `Khada` trail only). Every status is `Closed` (4.11.2026, `TRUSO` 11.11.2026).
+- The legend now includes `Kids Park`, `Artificial Snowmaking` and `Night Skiing` layers; the picture shows two yellow highlighted corridors (probably night skiing; the legend of page 1 does not name them).
+- The picture is one JPEG (3499 x 2625) with icons over it; no run names are printed on it and no vector geometry is in the file. So it does not say where Tatra 3 or Kobi 3 run and gives nothing we may trace.
+- The export has a "selected features" mechanism (the object ids are in the file's metadata). An export with **only one trail selected** (Tatra 3, then Kobi 3) would highlight where it starts and ends on the picture; reading start and end is allowed by rule 2 and would help aim a GPS search. It gives no geometry.
