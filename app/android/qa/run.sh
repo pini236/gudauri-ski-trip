@@ -1474,6 +1474,26 @@ redesign() {
       rd_settled; shot redesign-shelf-back
     else fail "redesign: back from the shelf did not return the view"; fi
   else fail "redesign: the shelf did not open"; fi
+  # "new this season" (WN3 to WN9, WN18): the new lens (Tatra 3 first), Kobi 3 on the Kobi face, the night lens,
+  # the approximate run card of Tatra 3 and the new lifts' card; each opened through the chrome's hand-off (WhatsNewState)
+  mark; qa "--es qa.redesign wn:lens:new"
+  if waitlog "redesign wn lens new" 15; then
+    waitlog "redesign wn frame tatra-3" 10 || fail "redesign: the new lens did not frame Tatra 3"
+    rd_settled; shot redesign-wn-shelf-new
+    mark; qa "--es qa.redesign shelf:next"; waitlog "redesign wn frame kobi-3" 10 || fail "redesign: Kobi 3 was not framed"
+    sleep 3; rd_settled; shot redesign-wn-shelf-kobi3
+    mark; qa "--es qa.redesign shelf:wn:night"; waitlog "redesign shelf wn night" 10 || fail "redesign: the night lens did not open"
+    sleep 2; rd_settled; shot redesign-wn-shelf-night
+    mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign shelf closed" 10; sleep 2
+  else fail "redesign: the new lens did not open"; fi
+  mark; qa "--es qa.redesign wn:item:tatra-3"
+  if waitlog "redesign wn run card tatra-3" 15; then sleep 2; rd_settled; shot redesign-wn-card-tatra3
+    mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10 || fail "redesign: back did not close the approximate run card"
+  else fail "redesign: the approximate run card did not open"; fi
+  mark; qa "--es qa.redesign wn:item:tbars"
+  if waitlog "redesign wn lift card tbars" 15; then sleep 2; rd_settled; shot redesign-wn-card-tbars
+    mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10
+  else fail "redesign: the new lifts' card did not open"; fi
   # part 4b (K06): the runs from the top of Goodaura, and a pick from its sheet
   mark; qa "--es qa.redesign station:Goodaura"
   if waitlog "redesign station " 10; then rd_settled; shot redesign-station-goodaura

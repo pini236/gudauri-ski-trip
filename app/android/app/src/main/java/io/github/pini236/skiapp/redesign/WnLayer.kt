@@ -67,13 +67,14 @@ internal class WnLine(val route: WhatsNew.Route, val item: String, val kobi: Boo
 
 /** The routes the layer draws and the taps it answers (filled by the draw, read by a tap on the main thread). */
 internal class WnLines(val d: WhatsNew.Data) {
-    val lines: List<WnLine> = d.drawableRoutes().map { r ->
+    // the architect's gate (approx-routes-use.json): an approximate line is drawn, tapped, marked and framed, nothing else
+    val lines: List<WnLine> = d.drawableRoutes().filter { WhatsNew.allows("draw") }.map { r ->
         val item = d.itemForRoute(r.id)?.id ?: r.id
         WnLine(r, item, WnRules.onKobi(d, r.id), FloatArray(r.g.size * 2) { i -> val p = r.g[i / 2]; if (i % 2 == 0) Geo.x(p[1]) else Geo.y(p[0]) })
     }
     private val picks = lines.map { it.pick }
     /** the item id whose line is nearest the tap within the stage's tap radius, or null */
-    fun hit(x: Float, y: Float, radiusPx: Float): String? = StagePick.nearest(picks, x, y, radiusPx)?.let { WnRules.itemId(it) }
+    fun hit(x: Float, y: Float, radiusPx: Float): String? = if (!WhatsNew.allows("tap")) null else StagePick.nearest(picks, x, y, radiusPx)?.let { WnRules.itemId(it) }
 
     companion object {
         /** metres of an item's drawn routes, x, y pairs (the frame call's points) */
@@ -131,7 +132,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             // one mark per item (the first of its lines)
             val firstOfItem = lines.lines.mapIndexed { i, l -> lines.lines.indexOfFirst { it.item == l.item } == i }
             val c2 = cands.mapIndexed { i, c -> if (firstOfItem[i]) c else emptyList() }
-            marks = with(dens) { WnRules.place(c2, obst.toFloatArray(), S.MARK_AVOID.dp.toPx(), S.MARK_MERGE.dp.toPx(), if (sel >= 0) sel else -1) }
+            if (WhatsNew.allows("mark")) marks = with(dens) { WnRules.place(c2, obst.toFloatArray(), S.MARK_AVOID.dp.toPx(), S.MARK_MERGE.dp.toPx(), if (sel >= 0) sel else -1) }
         }
     }
     Canvas(Modifier.fillMaxSize()) {
@@ -276,7 +277,7 @@ internal object WnFrame {
             if (item.refs.isNotEmpty()) view.showKeys(item.refs.toSet(), top, bottom, shift, "redesign wn framed $itemId"); return
         }
         val pts = WnLines.points(d, itemId)
-        if (pts.size < 2) return
+        if (pts.size < 2 || !WhatsNew.allows("frame")) return
         if (!view.framePoints(pts, top, bottom, 400f)) scope.launch {
             view.backToFront(); delay(650)
             if (!view.framePoints(pts, top, bottom, 400f)) Qa.log("redesign wn frame failed $itemId")
