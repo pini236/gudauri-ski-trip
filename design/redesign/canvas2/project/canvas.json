@@ -7,7 +7,7 @@
  "title": "Gudi: עיצוב, מהאייפון והלאה",
  "launch": {
   "view": "canvas",
-  "page": "sel"
+  "page": "new"
  },
  "pages": [
   {
@@ -17,6 +17,10 @@
   {
    "id": "sel",
    "name": "בחירה על ההר ומפת אוכל אחת (13.12)"
+  },
+  {
+   "id": "new",
+   "name": "חדש העונה (13.12)"
   }
  ],
  "boards": {
@@ -187,6 +191,126 @@
    "h": 844,
    "title": "חלופה · מסך רך מחוץ לכפר (SF11C)",
    "page": "sel"
+  },
+  "WN00.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1500,
+   "h": 690,
+   "title": "חדש העונה: סיכום ושאלות (WN00)",
+   "page": "new"
+  },
+  "WN1.dc.html": {
+   "x": 0,
+   "y": 890,
+   "w": 1500,
+   "h": 900,
+   "title": "הסימן \"חדש\" (WN1)",
+   "page": "new"
+  },
+  "WN2.dc.html": {
+   "x": 0,
+   "y": 1990,
+   "w": 1266,
+   "h": 900,
+   "title": "שלוש כניסות (WN2)",
+   "page": "new"
+  },
+  "WN3.dc.html": {
+   "x": 1346,
+   "y": 1990,
+   "w": 1266,
+   "h": 900,
+   "title": "הרשימה, בפעם הראשונה (WN3)",
+   "page": "new"
+  },
+  "WN4.dc.html": {
+   "x": 0,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "New this season · later, night, English (WN4)",
+   "page": "new"
+  },
+  "WN5.dc.html": {
+   "x": 470,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "הרשימה אחרי הפתיחה (WN5)",
+   "page": "new"
+  },
+  "WN7.dc.html": {
+   "x": 940,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "Tatra 3 · הכרטיס (WN7)",
+   "page": "new"
+  },
+  "WN8.dc.html": {
+   "x": 1410,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "Kobi 2 ו-3 · צד Kobi (WN8)",
+   "page": "new"
+  },
+  "WN9.dc.html": {
+   "x": 1880,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "רכבלים חדשים · בלילה (WN9)",
+   "page": "new"
+  },
+  "WN12.dc.html": {
+   "x": 2350,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "במדף · חדש ופתוח, בלילה (WN12)",
+   "page": "new"
+  },
+  "WN14.dc.html": {
+   "x": 2820,
+   "y": 3090,
+   "w": 390,
+   "h": 844,
+   "title": "רכבל שפורק · רק אחרי אישור (WN14)",
+   "page": "new"
+  },
+  "WN13.dc.html": {
+   "x": 3290,
+   "y": 3090,
+   "w": 540,
+   "h": 675,
+   "title": "כרטיס לשיתוף (WN13)",
+   "page": "new"
+  },
+  "WN6.dc.html": {
+   "x": 0,
+   "y": 4134,
+   "w": 1266,
+   "h": 900,
+   "title": "מסלול חדש בלי קו: שלוש אפשרויות (WN6)",
+   "page": "new"
+  },
+  "WN11.dc.html": {
+   "x": 1346,
+   "y": 4134,
+   "w": 1266,
+   "h": 900,
+   "title": "הקו האמיתי מגיע (WN11)",
+   "page": "new"
+  },
+  "WN10.dc.html": {
+   "x": 0,
+   "y": 5234,
+   "w": 828,
+   "h": 900,
+   "title": "לילה ושלג מלאכותי (WN10)",
+   "page": "new"
   }
  },
  "order": [
@@ -210,7 +334,22 @@
   "SF11B.dc.html",
   "SF11C.dc.html",
   "SF12.dc.html",
-  "SF13.dc.html"
+  "SF13.dc.html",
+  "WN00.dc.html",
+  "WN1.dc.html",
+  "WN2.dc.html",
+  "WN3.dc.html",
+  "WN4.dc.html",
+  "WN5.dc.html",
+  "WN7.dc.html",
+  "WN8.dc.html",
+  "WN9.dc.html",
+  "WN12.dc.html",
+  "WN14.dc.html",
+  "WN13.dc.html",
+  "WN6.dc.html",
+  "WN11.dc.html",
+  "WN10.dc.html"
  ],
  "notes": {
   "sel_t1": {
@@ -236,6 +375,14 @@
    "kind": "title1",
    "maxW": 3210,
    "page": "sel"
+  },
+  "tnew": {
+   "kind": "title1",
+   "maxW": 2800,
+   "page": "new",
+   "x": 0,
+   "y": -300,
+   "text": "חדש העונה: הסימן, הרשימה, וההר בלי קו מומצא"
   }
  },
  "designSystems": []

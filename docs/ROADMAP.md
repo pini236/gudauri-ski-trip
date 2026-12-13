@@ -606,6 +606,7 @@
 | **ניהול הפרויקט במאנדיי** (רעיון של פיני, 1.10.2026) | פיני, 1.10.2026 | **בוצע** (החלטה 24 ב-`docs/STATUS.md`): לוח משימות והחלטות, והריפו נשאר מקור האמת |
 
 ### עיצוב
+- (13.12.2026, from the "new this season" design, `design/handoff/2026-12-13-whats-new/README.md`) After Pini approves the "new" mark: draw it into the store screenshots and the promo video (large size), draw the Russian and Georgian screens, and render the beacon on the live 3D model before a builder starts. Also: the live status feed must map the new run names (Tatra 3, Kobi 2, Kobi 3, New Goodaura 3) before a new item can show open or closed.
 | פריט | מקור | הערות |
 |---|---|---|
 | להפיק תצוגות מקדימות (PNG) לכל מסכי `F` ו-`R` | `design/README.md` | ל-`F1` עד `F7` אין |
