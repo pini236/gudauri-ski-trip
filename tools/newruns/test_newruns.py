@@ -64,6 +64,12 @@ class Geo(unittest.TestCase):
         self.assertTrue(c['descends']['ok'] and c['start']['ok'] and c['end']['ok'] and c['length']['ok'], c)
         self.assertEqual(c['new_share'], 0.0)
 
+    def test_importable_check(self):
+        import checks
+        g = [list(T.latlon(*p)) for p in max(R.piste('Tatra 2'), key=length)]
+        self.assertTrue(checks.check_latlon(g, 2649)['ok'])
+        self.assertFalse(checks.check_latlon(g[::-1])['ok'])
+
     def test_uphill_line_fails(self):
         t2 = max(R.piste('Tatra 2'), key=length)
         _, c = gc.check(T, R, t2[::-1])
