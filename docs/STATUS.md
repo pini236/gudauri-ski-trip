@@ -395,6 +395,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini: show the new runs now with a special "new" mark, based on MTA's map we found, no more arguments. Three Opus builders opened on the recommended design options (beacon, everywhere plus the one-time card, share card later): S0 data, strings and the data gate `session_017QrNw9epQsHXTSzh2rnscs`, Android `session_017QrNwARfvWcWkqJbVY4S4v`, iPhone `session_017QrNwAS1FoudZYmzLL4y26`; briefs `docs/handoff/2026-12-13-whats-new-build/`.**
+  The new runs are marked by their real ends, a beacon, pins and zones with the "based on MTA's map" line and link; no line is drawn without a real source (rules 1 and 2). Store upload targeted about 18.12; nothing deployed or sent to a store.
 - 13.12.2026: **New runs imagery check (round 3, Pini allowed two hosts): no public picture from after the 2026 works. Esri's newest release is from 1.10.2012 over the hub, the Tatra slope and the village and from 16.7.2024 over the Kobi side (Esri's metadata); Georgia's national orthophoto has no published date and shows the hub without today's gondola stations (older than about 2018). Its licence was not found. Nothing traced.**
   Left: a GPS recording after 20.12, MTA's answer, Sentinel-2 on a clear day after the opening. `docs/handoff/2026-12-13-new-runs-geometry-2/REPORT.md`, section 3.
 - 13.12.2026: **Architect: map-data gate and the what-is-new handoff: go for builders** (`docs/ARCHITECTURE.md`): rule 4 on joined segments, only for new or changed pistes (a reviewed geometry-hash baseline grandfathers the rest);
