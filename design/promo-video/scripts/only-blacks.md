@@ -71,3 +71,15 @@ Wide shot, same man in the orange jacket lies on his back in deep snow covered i
 - `Love Me` in TikTok's Commercial Sounds: not known (needs a look inside the app); matters for a business account and for Promote.
 - Hebrew texts are drafts for Pini.
 - The steep-section colouring in shot 6 must show what the app really shows; check the run card and slope colours before building.
+
+## Sound alternatives (13.12.2026, Pini: `Love Me` does not sound viral to him)
+
+He wants a sound people know at once, like Run and the elevator. From general knowledge, not from today's TikTok data; Commercial Sounds status not known for any.
+
+| Sound | Where it lands | Note |
+|---|---|---|
+| Run (AWOLNATION) | quiet build over shots 1 to 3 (7 s), the shout 6.64 s on the push-off, the drop 7.05 s on the snow explosion | already measured (`README.md` section 7), worked on his account; same sound as the day video |
+| Curb Your Enthusiasm theme (`Frolic`) with the "Directed by" card | enters on a freeze frame of shot 5 (thumb up in the snow), credits card in Hebrew, then the app | known to Israelis; needs the file to time the entry |
+| `Oh No` (Kreepa) | starts on a freeze as he tips over the edge, the fall runs slowed under the "no no no" | the classic fail sound, from 2021, may feel worn |
+
+Recommended: Run for the fall, cut to the Curb credits on the freeze (two sounds in one mix, as in the day video).
