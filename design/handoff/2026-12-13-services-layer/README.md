@@ -1,6 +1,6 @@
-# Handoff: useful places on the map (toilets, ATMs, parking, help) and the live cameras row
+# Handoff: useful places on the map (toilets, ATMs, parking, help) and MTA's live cameras
 
-Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page "מקומות שימושיים במפה (13.12)" (`svc`), boards `SC00` (summary, three questions) and `SC1` to `SC9`. Source: `design/redesign/tools/sc_boards.py` (built on `sf_boards.py`; reliefs in `design/redesign/assets/sc/`, canvas urls in `assets/sc/urls.json`). Brief: `docs/handoff/2026-12-13-services-layer-design/BRIEF.md`.
+Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2 (version 12), page "מקומות שימושיים ומצלמות חיות (13.12)" (`svc`), boards `SC00` (summary, three questions), `SC1` to `SC9` (useful places) and `SC10` to `SC13` with `SC7` (live cameras, round 2). Source: `design/redesign/tools/sc_boards.py` (built on `sf_boards.py`; reliefs in `design/redesign/assets/sc/`, canvas urls in `assets/sc/urls.json`). Brief: `docs/handoff/2026-12-13-services-layer-design/BRIEF.md`.
 
 **Waiting for Pini (rule 7). Nothing is built.** Drawn on real data: every position is from OpenStreetMap (`design/redesign/assets/sc/osm-services.json`, the OSM API map call of 13.12.2026, bbox 44.44,42.455,44.53,42.56, (c) OpenStreetMap contributors, ODbL). MTA's map gave no position (accuracy rule 2). Top view on the site's hillshade; in the app the same rules apply to the live 3D model and, as the fallback, the picture stage. Distances on the boards are from a sample "me" point. Not tried on a phone. Both apps get the same design.
 
@@ -10,7 +10,7 @@ Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page "מקומות ש�
 
 ## 1. Where it lives — `SC1` (recommended), `SC9` (alternatives)
 
-- **A wide tile in the menu, last in the grid, full width:** title `מקומות שימושיים` (not `שירותים`: in Hebrew that word reads as "toilets"), a live line, and four small kind discs at the end (toilets, ATM, parking, help). Live line: with a location, `הכי קרוב: {kind} · {dist}` for the kind last chosen (first time: toilets); without, `שירותים, כספומט, חניה ועזרה`. The tile opens the services screen.
+- **A tile in the menu, in a new last row beside the cameras tile (section 5):** title `מקומות שימושיים` (not `שירותים`: in Hebrew that word reads as "toilets") and a live line. Live line: with a location, `הכי קרוב: {kind} · {dist}` for the kind last chosen (first time: toilets); without, `שירותים, כספומט, חניה ועזרה`. The tile opens the services screen.
 - **Why it does not clutter:** the main mountain does not change; the food screen keeps its three chips; the new things live behind one tile that names them.
 - **Alternative B (`SC9`, not recommended):** a second chip row in the food screen (what next to where). Two filters on one map, and the food screen loses its simple shape.
 - **Alternative C (`SC9`, rejected):** a layers button on the main mountain that turns everything on. The mountain fills with symbols: what Pini asked not to do.
@@ -41,12 +41,18 @@ The food map pattern, unchanged where it can be (decision 109): one movable map 
 - **At rest: none of these.** No toilets, ATMs, parking or rescue posts on the main mountain, as today.
 - **Chosen from a list** (the station sheet's "near this station", or a future search): one pin with a **flag of the lift flag family** (decision 109): the 32 high ink pill with the kind glyph at its start and the kind or the name, 2 px casing ring, 10 px stem to the pin; same placement rule (`map-flags.json`). The camera uses the existing call (`framePoints` for the pin and its station, the `free .54` space above the sheet). Closing the sheet takes the pin and flag away (200 ms fade). Help kinds keep the red pin; the flag stays ink.
 
-## 5. Live cameras — `SC7`
+## 5. Live cameras: first-class (round 2, Pini 13.12.2026) — `SC10` (recommended), `SC11` (alternative), `SC12` the sheet, `SC13` the new-this-season row, `SC7` the weather tab
 
-- **One row, `מצלמות חיות`, in the weather tab of "רכבלים ומזג אוויר"** (recommended: it answers "what is it like up there"; question 3). Camera glyph disc, title, a status line, an external-link glyph at the end; under it the small line `באתר של MTA` with the glyph, in the style of the "based on MTA's map" line of the new-this-season design (`WN16`: 12.5 px, secondary ink, underlined in the line colour, 44 high target).
-- **A tap opens** `https://mta.ski/en/resorts/gudauri-kobi#webcams` in the browser (Android Custom Tab, iPhone `SFSafariViewController`, as the other outside links). No stream in the app, no picture, no embedding (MTA's permission would be needed).
-- **Honest status:** today MTA shows four cameras (Soliko, Goodaura, Vitamin Gudauri, MTA Kudebi), all "offline". Three states drawn: no status from us → `4 מצלמות`; all off → a grey dot and `כרגע לא משדרות`; some on → a green dot and `{on} מתוך {n} משדרות`. The status needs the server to read it from the same MTA page (data proposal, below); until then only the first state ships.
-- Alternative (not recommended): the same row at the foot of the services list. Cameras are about the weather, not about places.
+Pini: the cameras are an important discovery and must be seen without searching. MTA shows four on `https://mta.ski/en/resorts/gudauri-kobi#webcams` (Soliko, Goodaura, Vitamin Gudauri, MTA Kudebi; all four "offline" on 13.12.2026). We link out; no stream, picture or embedding in the app without MTA's permission.
+
+- **On the home mountain, at rest (`SC10`, recommended A):** four small camera marks: 32 glass disc, ink camera glyph, 2 px accent ring, a state dot at the top end (grey: not live; red with a soft ring: live; none: no status from us). Each mark sits **beside** a real place of ours (16 px off the anchor, never on it), because MTA gives no position: Soliko by the Soliko lift's bottom station (its top is Vitamin's), Vitamin Gudauri by Vitamin Cafe (OSM `n4685037390`, certainty A), Goodaura by the Goodaura top station, MTA Kudebi by the Kudebi top station. The words only ever say "near the lift" or "near Vitamin Cafe". The ends chosen are a placement choice, to be checked against the first live picture of each camera. No labels at rest; four marks, no clutter. They show on the live model and the picture stage (fixed anchors); on the Kobi face none.
+- **Alternative B (`SC11`):** no marks at rest; one glass chip under the top pill, `מצלמות חיות · 4` with the state dot. Less on the mountain, but you do not see where they are until you tap.
+- **In the menu (`SC1`):** a tile `מצלמות חיות` with the live line `4 מצלמות · כרגע לא משדרות` (or `{on} מתוך {n} משדרות`), in a new last row beside `מקומות שימושיים`.
+- **The cameras sheet (`SC12`):** from the tile or the new-this-season row: the camera fits all four marks above the sheet; the sheet lists the four (name as MTA writes it, the "near" line, the state). A tap on a mark or a row: that mark grows with its name, the sheet shows the kicker `מצלמה חיה`, the name, the near line, the state (`כרגע לא משדרת` / `משדרת עכשיו`) and one button `צפייה באתר MTA` with the external-link glyph (Custom Tab / `SFSafariViewController`). The X closes back to the mountain.
+- **In "new this season" (`SC13`):** section "more" (`app.new_sec_more`) gains the row `מצלמות חיות`, line `4 מצלמות של MTA על ההר`, status `לא משדרות` / `{on} משדרות`; the count in the circle goes from 9 to 10. A tap opens the cameras sheet. This keeps `design/handoff/2026-12-13-whats-new/README.md` and this design in agreement (that handoff needs the row and the count added when it is built).
+- **Also in the weather tab (`SC7`):** the same row, `מצלמות חיות`, opening the cameras sheet; three honest states drawn.
+- **Status:** live or not comes only from MTA, read by our server from the same page (data proposal); until then no dot and the line `4 מצלמות`. Never "live" without that reading.
+- Motion: the marks never move or pulse at rest (the live dot's ring is static); opening the sheet frames the marks (450 ms); reduced motion: a cut with a 150 ms fade.
 
 ## Motion and reduced motion
 
@@ -97,6 +103,16 @@ The food map pattern, unchanged where it can be (decision 109): one movable map 
 | `app.cams_off` | כרגע לא משדרות | Not live right now | Сейчас не транслируют | ახლა არ მაუწყებლობს |
 | `app.cams_some` | {on} מתוך {n} משדרות | {on} of {n} live | {on} из {n} в эфире | {on} / {n} ეთერშია |
 | `app.cams_at_mta` | באתר של MTA | On MTA's site | На сайте MTA | MTA-ს საიტზე |
+| `app.cam_kicker` | מצלמה חיה | Live camera | Веб-камера | ვებკამერა |
+| `app.cam_live` | משדרת עכשיו | Live now | В эфире | ახლა ეთერშია |
+| `app.cam_off` | כרגע לא משדרת | Not live right now | Сейчас не транслирует | ახლა არ მაუწყებლობს |
+| `app.cam_watch` | צפייה באתר MTA | Watch on MTA | Смотреть на сайте MTA | ნახვა MTA-ს საიტზე |
+| `app.cam_near_lift` | ליד הרכבל {lift} | Near the {lift} lift | Рядом с подъёмником {lift} | {lift} საბაგიროსთან |
+| `app.cam_near_place` | ליד {place} | Near {place} | Рядом с {place} | {place}-თან |
+| `app.cams_sheet_sub` | {n} מצלמות של MTA | {n} MTA cameras | {n} камеры MTA (plural forms) | MTA-ს {n} კამერა |
+| `app.new_cams_sub` | {n} מצלמות של MTA על ההר | {n} MTA cameras on the mountain | {n} камеры MTA на горе | MTA-ს {n} კამერა მთაზე |
+| `app.cams_off_all` | לא משדרות | Not live | Не в эфире | არ მაუწყებლობს |
+| `app.cam_mark_a11y` | מצלמה {name}, {state} | Camera {name}, {state} | Камера {name}, {state} | კამერა {name}, {state} |
 
 Existing, reused: `app.food_all` (`הכל · {n}`), `places.kind_wc`, `places.kind_aid`, `app.vill_pin_tickets`, `app.food_near_top`, `app.food_near_bottom`, `app.food_navigate`, `app.food_share`, `app.food_cluster_a11y`, `app.map_north_a11y`. `© OpenStreetMap` is not translated.
 
@@ -129,14 +145,14 @@ Existing, reused: `app.food_all` (`הכל · {n}`), `places.kind_wc`, `places.ki
 
 1. **Where it lives:** the tile `מקומות שימושיים` in the menu, or a second chip row in the food screen? **Recommended: the tile.** The food screen stays simple and the mountain does not change. The name avoids `שירותים`, which reads as toilets.
 2. **Help:** a red chip second in the row, with `חירום · 112` to dial at its head? **Recommended: yes.** Only the 3 rescue posts in OSM are shown; MTA lists more, but its positions come from a protected illustration.
-3. **Live cameras:** one row in the weather tab of "רכבלים ומזג אוויר", or at the foot of this screen? **Recommended: the weather tab.** "Live" status only if the server reads it from MTA; until then `4 מצלמות`.
+3. **Live cameras:** four small marks on the home mountain at rest, near their places (`SC10`), or only one chip in the top area (`SC11`)? **Recommended: the marks.** They are only four and show at once where each camera is. Either way also a menu tile, a row in "new this season" and in the weather tab. A "live" dot only once the server reads the state from MTA.
 
 ## Risks for the architect (rule 11: new data, a shared rule, both platforms)
 
 1. A new site data file and tool; overlap with `places.json` (`wc`, `aid`) and the station sheet.
 2. The grouping extension (spot pill, stack) changes a shared rule: fixture first, both platforms, deterministic (fixed box sizes, no text measuring).
 3. The 112 row: Android `ACTION_DIAL` (no permission), iPhone `tel:` (the system confirms); never a direct call.
-4. The cameras status is an optional `/api/status` contract change.
+4. The cameras status is an optional `/api/status` contract change. The four camera marks are a new small layer on the home mountain (both stages); anchors are static data (a `cams` list in `services.json` or in the app), with the MTA name, the anchor place id and the near wording.
 5. ODbL: the one attribution line on this screen; the About screen's credits already name OSM for the map (check that it still does).
 6. Measurement: no new events proposed; if the analyst wants one, a `services_view` with the chip id (no position) goes through the contract in `docs/GROWTH.md`.
 7. The live stage runs on this screen as on the food map; the picture stage is the fallback.
@@ -149,3 +165,5 @@ Existing, reused: `app.food_all` (`הכל · {n}`), `places.kind_wc`, `places.ki
 - A count on the help chip: a number there reads as a score.
 - MTA's rescue posts or toilets from its illustration: accuracy rule 2.
 - An embedded camera stream: needs MTA's permission and a player; one link does the job.
+- Cameras only as a row inside the services screen or the weather tab (round 1): Pini wants them seen without searching.
+- Camera marks at exact points: MTA gives no position; the marks stay beside a real place of ours.
