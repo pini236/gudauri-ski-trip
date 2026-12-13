@@ -2036,9 +2036,9 @@ redesign3() {
   # drags: raw shots taken during a slow and a quick swipe; the renderer's magenta square against the marks' cyan one at the
   # same model point (qa/dragmark.py). Over 1.5 px apart on any shot is the bug Pini saw (the marks swim against the mountain).
   local dmd="$OUT/dragmark"; rm -rf "$dmd"; mkdir -p "$dmd"; rd_settled; adb exec-out screencap > "$dmd/rest0.raw"
-  drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 36 / 100)) 3000 & local dmp=$!; sleep 0.3
+  drag $((W / 3)) $((H * 36 / 100)) $((W * 2 / 3)) $((H * 3 / 10)) 3000 & local dmp=$!; sleep 0.3
   for i in 1 2 3 4 5 6; do adb exec-out screencap > "$dmd/move-slow$i.raw"; done; wait "$dmp"; sleep 1.5; adb exec-out screencap > "$dmd/rest1.raw"
-  drag $((W / 3)) $((H * 36 / 100)) $((W * 2 / 3)) $((H * 3 / 10)) 900 & dmp=$!; sleep 0.15
+  drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 36 / 100)) 900 & dmp=$!; sleep 0.15
   for i in 1 2 3; do adb exec-out screencap > "$dmd/move-quick$i.raw"; done; wait "$dmp"; sleep 1.5; adb exec-out screencap > "$dmd/rest2.raw"
   python3 "$(dirname "${BASH_SOURCE[0]}")/dragmark.py" "$dmd" > "$dmd/dragmark.txt" 2>&1 || true
   sed 's/^/food drag: /' "$dmd/dragmark.txt" | while read -r l; do note "$l"; done
