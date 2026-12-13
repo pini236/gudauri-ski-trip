@@ -168,7 +168,7 @@ internal fun KobiCompass(visible: Boolean, night: Boolean, onBack: () -> Unit) {
         val needle = remember { androidx.compose.animation.core.Animatable(if (reduced) 180f else 0f) }
         var label by remember { mutableStateOf(true) }
         LaunchedEffect(Unit) { needle.animateTo(180f, tween(if (reduced) 1 else 450)) }
-        LaunchedEffect(Unit) { kotlinx.coroutines.delay(3500); label = false }
+        LaunchedEffect(Unit) { kotlinx.coroutines.delay(LabelTiming.KOBI_LABEL); label = false }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AnimatedVisibility(label, enter = fadeIn(tween(150)), exit = fadeOut(tween(250))) {
                 val shape = RoundedCornerShape(22.dp)

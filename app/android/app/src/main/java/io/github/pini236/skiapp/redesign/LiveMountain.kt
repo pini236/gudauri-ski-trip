@@ -113,6 +113,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // K07 (the shelf, "where to?"): open, and the run of its middle card
     var shelfOpen by remember { mutableStateOf(false) }
     var shelfMid by remember { mutableStateOf<ShelfRun?>(null) }
+    var shelfQuiet by remember { mutableStateOf(0L) }
     var shelfMode by remember { mutableStateOf<ShelfMode?>(null) }
     // K06 (from the station): the top station tapped, and the runs that go down from it
     var fromSt by remember { mutableStateOf<io.github.pini236.skiapp.meet.Station?>(null) }
@@ -130,6 +131,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // part 2 (Q01 to Q03): the lifts' sheet, and one lift in it
     var liftsOpen by remember { mutableStateOf(false) }
     var liftSel by remember { mutableStateOf<io.github.pini236.skiapp.data.Lift?>(null) }
+    // where the lift's sheet starts (px), for the name flag's "never under the sheet" (L-3)
+    var liftSheetTop by remember { mutableStateOf<Float?>(null) }
     // part 4 (S05): "the mountain now" opens on the lifts from the pill, on the weather from its temperature
     var nowTab by remember { mutableStateOf(NowTab.LIFTS) }
     // part 4 (S07): the run's sheet at its full height
@@ -628,7 +631,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // "me" at the pill's end (section 1): the account, the settings, the language and about
             if (pp != null) MeButton(meNow, night) { haptics.tick(.3f); liftsOpen = false; liftSel = null; people.go(PLayer.Me) }
             }
-            AnimatedVisibility(kobiSide && riding == null && shows == StageRules.Shows.LIVE, enter = fadeIn(), exit = fadeOut()) {
+            // the live model's Kobi side is told by the compass with its label now (round 2, L-2), as the picture's
+            AnimatedVisibility(false && kobiSide && riding == null && shows == StageRules.Shows.LIVE, enter = fadeIn(), exit = fadeOut()) {
                 val aria = stringResource(R.string.poc_peak_front_aria)
                 Pill(Modifier.semantics { contentDescription = aria }.clickable { haptics.tick(.3f); view.backToFront() }) {
                     Text(stringResource(R.string.map_kobi_side), Modifier.padding(horizontal = 16.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
@@ -746,14 +750,16 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 }
             }
         }
-        liftId?.let { LiftStations(view, scene, it, night) }
+        // L-3: the chosen lift's stations and name flag, fading with the sheet (MapLabelsUi.kt)
+        ChosenLift(view, scene, liftId, night, liftSheetTop)
         if (liftsOpen && liftSel == null && nowTab == NowTab.WEATHER) TempTags(view, io.github.pini236.skiapp.weather.LocalWeather.current, night)
         AnimatedVisibility(liftsOpen, Modifier.align(Alignment.BottomCenter),
             enter = slideInVertically(tween(250)) { it } + fadeIn(tween(150)), exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(200))) {
             val sk = remember(night) { SheetInk(night) }
             val sel = liftSel
             // the sheet follows the finger: down from a lift is the list, down from the list closes
-            Box(Modifier.pullSheet(onDown = { if (liftSel != null) liftSel = null else liftsOpen = false }, closes = sel == null)) {
+            Box(Modifier.pullSheet(onDown = { if (liftSel != null) liftSel = null else liftsOpen = false }, closes = sel == null)
+                .onGloballyPositioned { liftSheetTop = it.positionInRoot().y }) {
             if (sel != null) {
                 LaunchedEffect(sel) { io.github.pini236.skiapp.telemetry.Telemetry.event("lift_open", mapOf("lift" to sel.name)); Qa.log("redesign lift panel ${sel.name}") }
                 LiftPanel(sel, status, scene, sk, haptics, onRun = { key -> liftSel = null; liftsOpen = false; view.pickKey(key) },
@@ -856,17 +862,26 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             }
         }
         if (shelfOpen) {
+            // the flight to a card's run (on the settle, and from the edge chip): the chip keeps quiet while it flies
+            fun shelfShow(r: ShelfRun) {
+                shelfQuiet = System.currentTimeMillis() + LabelTiming.CHIP_FLIGHT + 150
+                view.showRun(r.key, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120)
+            }
             val shelfRuns = remember(scene) { ShelfData.runs(scene) }
             val wxShelf = io.github.pini236.skiapp.weather.LocalWeather.current.usable
             val shelfSnow = remember(wxShelf) { wxShelf?.points?.map { it.elevation.toFloat() to it.snow24 } }
             // drawn BEFORE the shelf so the cards hide them
             if (veilA > .5f) shelfMode?.ranks?.let { rk -> RankDiscs(view, scene, rk, shelfMid?.key, night) }
-            if (veilA > .5f) shelfMid?.let { r -> RunTag(view, scene, r.key, r.title, r.color, night, onLine = true) }
+            // L-2: the middle card's name pill (placed by the flag rule, crossfading card to card) and the edge chip after a hand pan
+            val shelfTopDp = scrHdp - 270f
+            if (veilA > .5f) ShelfRunPill(view, scene, shelfMid, night, shelfTopDp)
+            if (veilA > .5f) EdgeChip(view, scene, shelfMid, night, shelfTopDp, shelfQuiet) { r -> haptics.tick(.3f); Qa.log("redesign shelf edge chip back ${r.key}"); shelfShow(r) }
             Shelf(scene, view, shelfRuns, night, haptics,
                 open = { flat -> Shelf.start(flat, ShelfMemory.last, null, null) },
                 closed = { key -> scene.runs.pistes.firstOrNull { it.key == key }?.let { status?.runOpen(it) == false } ?: false },
                 // between the pill (100 down) and the shelf (270 up), the mountain raised 120 (K07)
-                onCenter = { shelfMid = it; view.showRun(it.key, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120) },
+                onCenter = { shelfMid = it },
+                onSettle = { shelfShow(it) },
                 onPick = { key -> ShelfMemory.last = key; shelfOpen = false; Qa.log("redesign shelf pick $key"); view.pickKey(key) },
                 onClose = { shelfOpen = false; Qa.log("redesign shelf closed") },
                 onPanel = { runsFlight.panel = it },
@@ -1080,6 +1095,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         }
         // part 4 (S03, S04, S08): the location's box under the pill, the map's buttons, and S02 before the phone asks
         val bare = chosen == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open
+        // the Kobi side's compass (KB3) on the picture's side and on the live model's (round 2, L-2); not during a film
+        val kobiCompass = riding == null && (kobiSide || (shows == StageRules.Shows.PICTURE && picture?.onKobi == true))
         val dens = androidx.compose.ui.platform.LocalDensity.current.density
         // K06 by itself: after a ride, near the lift's top station, when nothing else is open (once for each ride)
         val stAuto = remember { StationAuto() }
@@ -1110,7 +1127,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             photo = if (canLive && picture != null) !liveChosen else null,
             onPhoto = { p -> haptics.tick(.3f); temp = null; liveChosen = !p; StagePrefs.setLive(context, !p); rotateHint = false; Qa.log("redesign stage switch ${if (p) "photo" else "live"}") },
             // P.17: on the Kobi side of the picture the compass turns back to the front
-            kobiBack = shows == StageRules.Shows.PICTURE && picture?.onKobi == true, onKobiBack = { haptics.tick(.3f); view.backToFront() })
+            kobiBack = kobiCompass, onKobiBack = { haptics.tick(.3f); view.backToFront() })
         // P.17 (KB1): the tag "צד Kobi" on the ridge of the front picture
         if (bare && picture != null && shows == StageRules.Shows.PICTURE && !picture.onKobi && chosen == null && riding == null && mtnDrawn)
             KobiTag(picture, night) { haptics.tick(.3f); Qa.log("redesign kobi tag"); view.pickKey("Kobi") }
@@ -1119,7 +1136,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             Text("kobi: " + KobiDiag.line, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, maxLines = 2,
                 modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 112.dp, start = 8.dp, end = 8.dp)
                     .background(androidx.compose.ui.graphics.Color(0xB3000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
-        if (!bare) KobiCompassFloating(shows == StageRules.Shows.PICTURE && picture?.onKobi == true, night, if (run != null && pd != null) with(androidx.compose.ui.platform.LocalDensity.current) { (cardTopPx / density).toFloat() } else null) { haptics.tick(.3f); view.backToFront() }
+        if (!bare) KobiCompassFloating(kobiCompass, night, if (run != null && pd != null) with(androidx.compose.ui.platform.LocalDensity.current) { (cardTopPx / density).toFloat() } else null) { haptics.tick(.3f); view.backToFront() }
         if (kobiWait && shows == StageRules.Shows.PICTURE) KobiWait(night) { kobiWait = false }
         // Z03: a turn tried on the picture, once: the live model does it
         if (rotateHint && shows == StageRules.Shows.PICTURE) StageHint(night, onGo = { rotateHint = false; liveChosen = true; StagePrefs.setLive(context, true); Qa.log("redesign stage hint go") }, onOff = { rotateHint = false })

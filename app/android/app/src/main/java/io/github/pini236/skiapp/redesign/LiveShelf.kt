@@ -270,6 +270,7 @@ internal data class ShelfMode(val sort: ShelfSort, val lit: Set<String>, val lif
 internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, night: Boolean, haptics: Haptics, open: (List<Pair<String, ShelfGroup>>) -> Int,
                             closed: (String) -> Boolean, onCenter: (ShelfRun) -> Unit, onPick: (String) -> Unit, onClose: () -> Unit,
                             onPanel: (androidx.compose.ui.geometry.Rect) -> Unit = {},
+                            onSettle: (ShelfRun) -> Unit = {},
                             runOpen: ((String) -> Boolean?)? = null, snowCm: ((ShelfRun) -> Double?)? = null, openHint: String = "",
                             onMode: (ShelfMode) -> Unit = {}) {
     val context = LocalContext.current
@@ -312,6 +313,16 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         snapshotFlow { mid }.collect { i ->
             val key = flat.getOrNull(i)?.first ?: return@collect
             keep = key; byKey[key]?.let { onCenter(it) }; haptics.tick(.2f); Qa.log("redesign shelf center $key")
+        }
+    }
+    // the camera waits for the settle (L-2, section 2): [onCenter] follows the card nearest the middle while dragging (the
+    // line and its pill), [onSettle] once the row rests on a card (the flight); never per drag frame
+    val settleNow by androidx.compose.runtime.rememberUpdatedState(onSettle)
+    var settled by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(flat) {
+        snapshotFlow { if (list.isScrollInProgress) null else flat.getOrNull(mid)?.first }.collect { key ->
+            if (key == null || key == settled) return@collect
+            settled = key; byKey[key]?.let { settleNow(it) }; Qa.log("redesign shelf settle $key")
         }
     }
     // what the mountain paints: the chip's lens, or the middle card's group (by lift, by colour) or the six longest
