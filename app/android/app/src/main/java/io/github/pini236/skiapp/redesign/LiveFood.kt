@@ -77,6 +77,13 @@ import io.github.pini236.skiapp.ui.Icons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+/**
+ * QA only (L-6, fix 2): one model point (x, y as `Geo`, metres up) that the live renderer marks in magenta in its own frame
+ * and the food screen marks in cyan, 30 px to its right, placed as a pin is placed. The emulator shoots the screen while a
+ * real finger drags the map: the two squares' distance (less the 30 px) is the gap between the mountain and the marks.
+ */
+internal object QaDragMark { @Volatile var at: FloatArray? = null }
+
 /** a camera call waiting for the live model (LiveMountain) */
 internal class FoodFrameReq(val points: FloatArray, val top: Float, val bottom: Float, val floor: Float)
 
@@ -424,6 +431,17 @@ internal fun FoodScreen(
                 for (j in members) { val q = live(j); if (!q.x.isNaN()) { ax += q.x; ay += q.y; am++ } }
                 if (am == 0) o else Offset(ax / am, ay / am)
             }) { frameItems(c.ids.mapNotNull { id -> index[id]?.let { all[it] } }, sheetDp, FoodMap.ONE_PLACE_M) }
+        }
+        // QA only (fix 2): the cyan square of [QaDragMark], above every pin, read when placed like them
+        if (io.github.pini236.skiapp.qa.Qa.enabled && canMove) {
+            val vil = all.filter { it.inVillage }.ifEmpty { all }
+            if (vil.isNotEmpty()) {
+                val qx = vil.sumOf { Geo.x(it.place.lon).toDouble() }.toFloat() / vil.size
+                val qy = vil.sumOf { Geo.y(it.place.lat).toDouble() }.toFloat() / vil.size - 400f
+                androidx.compose.runtime.DisposableEffect(qx, qy) { QaDragMark.at = floatArrayOf(qx, qy, 4f); onDispose { QaDragMark.at = null } }
+                Box(Modifier.atScreen { moved.intValue; toScreen(qx, qy)?.let { IntOffset(kotlin.math.round(it.x + 30f).toInt() - 10, kotlin.math.round(it.y).toInt() - 10) } ?: IntOffset(-5000, -5000) }
+                    .size(with(dens) { 20.toDp() }).background(Color(0xFF00FFFF)))
+            }
         }
         if (ticketSel) {
             val o = Offset(pinXY[all.size * 2], pinXY[all.size * 2 + 1])

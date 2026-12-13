@@ -917,7 +917,23 @@ class LiveRenderer(
         val fh = frozenMs
         if (fh != null && chosenGpuOf?.first == chosen && heldDrawn != fh) { heldDrawn = fh; io.github.pini236.skiapp.qa.Qa.log("redesign live held ${fh.toInt()}") }
         if (fh == null) heldDrawn = null
+        qaMark(t)
         if (moving) requestRender()
+    }
+
+    private val qaClear = FloatArray(4); private val qaV = FloatArray(4); private val qaO = FloatArray(4)
+    /** QA only (L-6, fix 2): [QaDragMark]'s point as a 20 px magenta square in this frame, over everything */
+    private fun qaMark(t: io.github.pini236.skiapp.data.Terrain) {
+        if (!io.github.pini236.skiapp.qa.Qa.enabled) return
+        val q = QaDragMark.at ?: return
+        qaV[0] = q[0]; qaV[1] = t.elev(q[0], q[1]) + q[2]; qaV[2] = q[1]; qaV[3] = 1f
+        android.opengl.Matrix.multiplyMV(qaO, 0, mvp, 0, qaV, 0)
+        if (qaO[3] <= 0f) return
+        val sx = kotlin.math.round((qaO[0] / qaO[3] * .5f + .5f) * width).toInt(); val sy = kotlin.math.round((1 - (qaO[1] / qaO[3] * .5f + .5f)) * height).toInt()
+        glGetFloatv(GL_COLOR_CLEAR_VALUE, qaClear, 0)
+        glEnable(GL_SCISSOR_TEST); glScissor(sx - 10, height - sy - 10, 20, 20)
+        glClearColor(1f, 0f, 1f, 1f); glClear(GL_COLOR_BUFFER_BIT)
+        glDisable(GL_SCISSOR_TEST); glClearColor(qaClear[0], qaClear[1], qaClear[2], qaClear[3])
     }
 
     private var palCache: PeakData.Pal? = null
