@@ -1,4 +1,4 @@
-# Part I7: the food screen over a free live mountain, opened from the shell (`shell:food`; flags `half=1`, `sel=first`, `tab=0|1`).
+# Part I7: the food screen over a free live mountain, opened from the shell (`shell:food`; flags `half=1`, `sel=first`, `tab=0|1` = the chip village or mountain, none = all).
 #   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
 food-peek-he-day he day 1 shell:food+tab=1
 food-half-en-night en night 0 shell:food+half=1+tab=1
@@ -14,3 +14,11 @@ food-turned-he-day he day 1 shell:food+tab=1+turn=1
 food-north-he-day he day 1 shell:food+tab=1+turn=1+north=1
 food-sort-before-he-day he day 1 shell:food+half=1+tab=1
 food-sort-after-he-day he day 1 shell:food+half=1+tab=1+you=1
+# L-1 (decision 109): one movable map, chips all / village / mountain, quiet dots, clusters; `pan=1` drags the map after the chip framed it
+food-all-he-day he day 1 shell:food
+food-all-en-day en day 1 shell:food
+food-all-he-night he night 0 shell:food
+food-all-ax2-he-day he day 1 shell:food+text=ax2
+food-village-pan-he-day he day 1 shell:food+tab=0+pan=1
+food-mountain-en-day en day 1 shell:food+tab=1
+food-all-you-he-day he day 1 shell:food+you=1

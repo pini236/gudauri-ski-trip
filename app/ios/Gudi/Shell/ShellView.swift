@@ -740,7 +740,7 @@ struct ShellView: View {
                       needLive: foodNeedLive, onBack: { shell.food = false }, onNorth: { swapper.stage?.home() },
                       light: villageLight, you: foodYou,
                       locate: { where_?.toggle(); Fx.shared.tick() },
-                      qaTab: Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0, qaSel: foodQASel(d, places),
+                      qaChip: FoodChip.qa(UserDefaults.standard.string(forKey: "qa.tab")), qaSel: foodQASel(d, places),
                       qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
                 .accessibilitySortPriority(3)
         }
@@ -775,10 +775,10 @@ struct ShellView: View {
     /// QA: `sel=first` opens the food screen on its first place.
     private func foodQASel(_ d: RunsData, _ places: Places) -> String? {
         guard UserDefaults.standard.string(forKey: "qa.sel") == "first" else { return nil }
-        let tab = Int(UserDefaults.standard.string(forKey: "qa.tab") ?? "") ?? 0
+        let chip = FoodChip.qa(UserDefaults.standard.string(forKey: "qa.tab"))
         let all = FoodRules.items(places, liftName: { id in d.runs.lifts.first { $0.id == id }?.name },
                                   inVillage: { model.villageFrame?.contains(lat: $0.lat, lon: $0.lon) ?? false }, height: { _ in 0 })
-        return all.first { $0.inVillage == (tab == 0) }?.place.id
+        return all.first { chip.focuses(inVillage: $0.inVillage) }?.place.id
     }
 
     private var menuInfo: MenuSheet.Info {
