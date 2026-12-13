@@ -311,6 +311,22 @@
    "h": 900,
    "title": "לילה ושלג מלאכותי (WN10)",
    "page": "new"
+  },
+  "WN15.dc.html": {
+   "x": 0,
+   "y": 6334,
+   "w": 828,
+   "h": 900,
+   "title": "הכל מסומן על ההר (WN15)",
+   "page": "new"
+  },
+  "WN16.dc.html": {
+   "x": 908,
+   "y": 6334,
+   "w": 1704,
+   "h": 900,
+   "title": "מבוסס על המפה של MTA: עם ובלי (WN16)",
+   "page": "new"
   }
  },
  "order": [
@@ -349,7 +365,9 @@
   "WN13.dc.html",
   "WN6.dc.html",
   "WN11.dc.html",
-  "WN10.dc.html"
+  "WN10.dc.html",
+  "WN15.dc.html",
+  "WN16.dc.html"
  ],
  "notes": {
   "sel_t1": {

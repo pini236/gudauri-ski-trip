@@ -1,6 +1,6 @@
 # Handoff: "new this season" (the mark, the list, the mountain with no invented line)
 
-Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page "חדש העונה (13.12)" (`new`), boards `WN00` (summary and the three questions) and `WN1` to `WN14`. Source: `design/redesign/tools/wn_boards.py` (built on `sf_boards.py`; reliefs in `design/redesign/assets/wn/`). Brief: `docs/handoff/2026-12-13-whats-new-design/BRIEF.md`. Content sources: `docs/handoff/2026-12-13-gudauri-updates-research/WHATS-NEW-ON-THE-MAP.md` and `REPORT.md`.
+Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page "חדש העונה (13.12)" (`new`), boards `WN00` (summary and the three questions) and `WN1` to `WN16`. Source: `design/redesign/tools/wn_boards.py` (built on `sf_boards.py`; reliefs in `design/redesign/assets/wn/`). Brief: `docs/handoff/2026-12-13-whats-new-design/BRIEF.md`. Content sources: `docs/handoff/2026-12-13-gudauri-updates-research/WHATS-NEW-ON-THE-MAP.md` and `REPORT.md`.
 
 **Waiting for Pini (rule 7). Nothing is built.** Drawn in the design tool, top view on the site's hillshade with our real runs and lifts; not tried on a phone. In the apps the same rules apply to the live 3D model and the picture stage. Both apps get the same design; the site is out (decision 102).
 
@@ -49,6 +49,14 @@ Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page "חדש העונ�
 
 - Share: one image, 1080 x 1350 (drawn at half size), night relief, the large badge, four numbers (4 new blue runs, 3 new lifts in the Snowpark area, 12.5 km of snowmaking, opening 20.12), the app name and the `/app` link (the builder adds `?s=share-new`). No names, no personal data. **The wording is Pini's to approve.**
 - Retired (Khada, the old Snow Park chair): grey dotted line, hollow stations, the outline badge `פורק`, "1986 עד 2026" for Khada (MTA; no year is known for the Snow Park chair, so none is shown). **Not shown until Pini says the lifts are confirmed removed.**
+
+## Addendum (Pini, 13.12.2026, later): marked on the map, the MTA line, "revealed by us" (`WN15`, `WN16`)
+
+- **Everything new is marked on the mountain at rest (`WN15`),** not only in the list: Tatra 3 by its two ends and its flag; New Goodaura 3 by a flag at the chair's top; the new lifts by a soft area (a blurred glow with no edge, radius about 44) and a counted flag "חדש · 3 · אזור הסנופארק" at the Snow Park bottom station; Kobi 2 and 3 by a counted flag on the ridge that crosses to the Kobi side, and one counted pin there. Runs of ours with snowmaking or night lighting carry a 22 px disc (snowflake or moon) at mid-line, shown when zoomed in (hidden when two discs would touch). Still no line, chord or ribbon.
+- **The MTA line (`WN16`, with and without, side by side):** `מבוסס על המפה של MTA` with a small external-link glyph, 12.5 px, secondary ink, underlined in the line colour, a 44 high target. It sits at the foot of the item card and once at the foot of the list. Never on the map, never on a pin or a flag. It replaces the "per MTA, date" line of the first round.
+- **A tap on it** opens a quiet sheet (not a warning): title `המפה הרשמית של MTA`, `mta.ski`, one sentence saying what was taken from it (names, colours, start and end), one button `פתיחה בדפדפן` to `https://mta.ski/en/resorts/gudauri-kobi/maps`. No endorsement is claimed.
+- **Revealed by us:** the one-time card on the mountain says `אספנו הכל: 4 מסלולים, 3 רכבלים, גלישת לילה`; the first opening of the list is the event (section 2). No "first" or "exclusive" anywhere, and nothing reads open before the live feed says so.
+- New strings: `app.new_based_mta` (he `מבוסס על המפה של MTA`, en `Based on MTA's map`, ru `По карте MTA`, ka `MTA-ს რუკის მიხედვით`), `app.new_mta_title` (`המפה הרשמית של MTA` / `MTA's official map` / `Официальная карта MTA` / `MTA-ს ოფიციალური რუკა`), `app.new_mta_body` (`השמות, הצבעים, וההתחלה והסיום של המסלולים החדשים לקוחים ממנה.` / `The names, colours, start and end of the new runs come from it.` / ru and ka: content), `app.new_open_browser` (`פתיחה בדפדפן` / `Open in browser` / `Открыть в браузере` / `ბრაუზერში გახსნა`), `app.new_home_sub` (`אספנו הכל: {runs} מסלולים, {lifts} רכבלים, גלישת לילה` / `All in one place: {runs} runs, {lifts} lifts, night skiing` / ru and ka: content). `app.new_source` is dropped.
 
 ## Strings (proposed; ru and ka for the content check)
 
@@ -100,21 +108,12 @@ Existing keys reused: `status.lift_open`, `status.lift_closed`, `lift.kind_drag_
 
 Low-end fallback: drop the beacon rise and the halos (static beacon sprite), drop the cascade. No effect needs a new shader pass.
 
-## Data shape (a proposal for the architect, not a decision)
+## Data shape (the architect's answer, 13.12.2026, `docs/ARCHITECTURE.md`; replaces the first proposal)
 
-One small shared file, for example `site/data/season-news.json`, bundled with the apps and also fetched from the site so a real line or a confirmed removal can arrive without a store release (the architect decides whether remote data is allowed and how it is validated):
-
-```json
-{ "season": "2026-27", "opens": "2026-12-20", "items": [
-  { "id": "tatra-3", "type": "run", "name": "Tatra 3", "color": "blue", "since": "2026-27",
-    "certainty": "announced", "lenM": 3000, "ends": { "from": {"lift": "Goodaura", "at": "top"}, "to": {"lift": "Shino", "at": "bottom"} },
-    "lineStatus": "ends", "statusKey": "Tatra 3", "flags": [], "source": {"by": "MTA", "date": "2026-12-09"} },
-  { "id": "kobi-3", "type": "run", "near": {"lift": "Kobi", "at": "top"}, "lineStatus": "none", "side": "kobi" },
-  { "id": "drag-lifts", "type": "lift", "count": 2, "near": {"lift": "Snow Park", "at": "bottom"}, "lineStatus": "none" },
-  { "id": "khada", "type": "retired", "lift": "Khada", "years": [1986, 2026], "show": false } ] }
-```
-
-Minimum fields: `new` (being in the file), `since`, `certainty` (`announced`, `listed`; "open now" is never stored, it comes from the live feed through `statusKey`), `lineStatus` (`none` pin, `ends` two ends, `real` the run is in `runs-and-lifts.json` with a normal line), `ends` or `near` (always a station of an existing lift, never free coordinates), `flags` (`night`, `snowmaking`) per run, `source`. Per-phone state: seen items, the home card dismissed, lines already drawn in.
+- **The list** is a new file, `site/data/whats-new.json` (schema 1, `rev`, items with their text in four languages), refreshed by both apps on the path `runs-and-lifts.json` already uses (ETag, at most every 6 h, packaged copy as fallback), so the list can change without a store release.
+- **A run or a lift** carries `new: "2026-27"`. Certainty stays in `research`. **There is no `lineStatus` field:** a run without a real line sits in the existing `missing[]` (name, colour, `new`, from and to as lift stations), never with coordinates, and the app shows it as the "line coming" card and marks, with no map line. When a real line arrives the run moves into `pistes[]` and the draw-in of section 4 plays once.
+- **One store version first** carries the screen, the mark, the no-line card, the strings and the reader.
+- What the design needs from the data, in those terms: for a `missing[]` run, `from` and `to` (a lift and top or bottom) when both ends are known, or one `near` station; for an area item (the Snowpark lifts), one `near` station and a text; `night` and `snowmaking` flags per run; per phone: seen items, the home card dismissed, lines already drawn in.
 
 ## Risks for the architect (rule 11: both platforms, data contract)
 
