@@ -1,12 +1,12 @@
 # New runs geometry: report
 
-Builder session `session_017QrNw65Td9REHgsrb8UDUR`, branch `claude/new-runs-geometry`, 13.12.2026. Brief: `BRIEF.md`. **Result: no candidate has a real geometry source. No data was changed** (accuracy rule 1).
+Builder session `session_017QrNw65Td9REHgsrb8UDUR`, branch `claude/new-runs-geometry`, 13.12.2026. Brief: `BRIEF.md`. **Result: no candidate has a real geometry source, including open satellite imagery (allowed by the manager 13.12, round 2 below). No data was changed** (accuracy rule 1).
 
 ## Top lines
 
 | Candidate | Found? | Source checked | Confidence | Still missing |
 |---|---|---|---|---|
-| Tatra 3 | **not found** | OSM ways, history, changesets, notes; 176 public GPS traces | n/a | a GPS recording after 20.12 (or a satellite measurement, needs the manager's word) |
+| Tatra 3 | **not found** | OSM ways, history, changesets, notes; 176 public GPS traces | n/a | a GPS recording after 20.12; Sentinel-2 shows no new line (section 5) |
 | Kobi 3 | **not found** | same; no winter GPS point on the Kobi side lies away from the known lines | n/a | same |
 | New Goodaura 3 | **not found** | same; only the existing New Goodaura 1 and 2 ways | n/a | same; may be our `New Goodaura 2` (`u1234557981`) renamed, not provable |
 | Kobi 2 (run) | **not found** | OSM has two ways named `Kobi` (668794718, 1259783835), both already our `Kobi` piste | n/a | a recording of the second Kobi line |
@@ -42,6 +42,22 @@ Builder session `session_017QrNw65Td9REHgsrb8UDUR`, branch `claude/new-runs-geom
 - Wikimedia Commons geosearch (10 km around the hub, 329 files): newest relevant photos are the Kobi gondola set of 2019; nothing from 2026.
 - MTA map page (`mta.ski/en/resorts/gudauri-kobi/maps`): readable; it lists Tatra 3, Kobi 2 and Kobi 3 as trails (text). Its line drawings are the protected illustration (rule 2) and were not used.
 
+### 5. Open satellite imagery (round 2, allowed by the manager 13.12.2026)
+
+Sentinel-2 L2A (open licence, Copernicus) via Earth Search STAC and the `sentinel-cogs` bucket, tile 38TMN, 10 m bands, window `44.47,42.46,44.52,42.54`. No commercial basemap was used.
+
+- Scenes: summer pairs at the same season, 2025-08-31 vs 2026-08-23 and 2025-08-30 vs 2026-09-14 (cloud 0 to 0.9 %); autumn pair 2025-10-05 vs 2026-10-12. Snow covers the Kobi side from October 2026 and most of the area from November (snow 15 to 76 %), so later scenes cannot help.
+- Method: true-colour crops of the Tatra and Kobi corridors with every piste and lift in our data drawn on top, compared by eye; plus a change mask (NDVI drop over 0.12 and brightness rise, each minus the scene median) with connected parts listed by area and extent.
+- **Tatra corridor:** the network of bare tracks between the top hub and the Shino bottom is the same in 2025 and 2026; no new linear scar. The only linear change in the August pair (three parts, about 600 m together, around 42.4834 to 42.4887, 44.4964 to 44.4989) runs along the Soliko chair: consistent with the new Soliko snowmaking pipes (MTA 10.11.2026), not a new run.
+- **Kobi corridor:** August pair: only blobs of 40 to 110 m (rock and scree); no line. October 2026: snow.
+- **New Goodaura, Snow Park, T-bars, carpet:** no line in the change mask; a T-bar or carpet is under one pixel wide and would not show anyway.
+- The September and October pairs are dominated by autumn browning and early snow (changes over hundreds of thousands of m²); not usable as a mask.
+- Why nothing shows (inference): a blue run on grass is mostly shaped along existing tracks and needs little cut; at 10 m a 30 m strip that was already bare looks the same as before.
+
+### 6. MTA data downloads
+
+The MTA map page has no GPX, KML or GeoJSON link. Its only line geometry is SVG paths in the illustration's pixel space (`data-kind="trail"`): that is the protected map (rule 2), not data, and was not used.
+
 ## Dead ends and blocked hosts
 
 - `overpass-api.de`: the proxy tunnel closed mid-exchange (13.12.2026). Not needed: the OSM API gave the same ways plus history.
@@ -50,7 +66,7 @@ Builder session `session_017QrNw65Td9REHgsrb8UDUR`, branch `claude/new-runs-geom
 ## What can unblock it (for the manager and Pini)
 
 1. **A GPS recording after the opening (recommended, the clean path).** One skier riding Tatra 3 and Kobi 3 with any recording app gives a `low` line; two independent recordings `medium`; the same line in OSM `high`. Sources: a friend or tester in Gudauri from 20.12, the app's own day recorder (`dayrec`) testers, or a mapper adding the runs to OSM (worth re-running this check weekly from 20.12; the commands are in this report's method). Lines must still pass rule 4 before entering the map.
-2. **Satellite measurement (needs the manager's word, not started).** A run graded in 2026 may show on Sentinel-2 (10 m) images of September to November 2026 as a new bare strip on grass. Hosts needed: `earth-search.aws.element84.com` (STAC search) and `sentinel-cogs.s3.us-west-2.amazonaws.com` (images), or the Copernicus Data Space hosts. At 10 m a 30 to 40 m wide piste is three or four pixels: enough for a centreline at about `low` to `medium`, not for detail; snow after mid-November may hide it.
+2. **Satellite measurement: done 13.12 (section 5), nothing visible.** Original note: A run graded in 2026 may show on Sentinel-2 (10 m) images of September to November 2026 as a new bare strip on grass. Hosts needed: `earth-search.aws.element84.com` (STAC search) and `sentinel-cogs.s3.us-west-2.amazonaws.com` (images), or the Copernicus Data Space hosts. At 10 m a 30 to 40 m wide piste is three or four pixels: enough for a centreline at about `low` to `medium`, not for detail; snow after mid-November may hide it.
 3. **Khada and Snow Park chairs:** removal does not need new geometry. If Pini accepts MTA's word (news 18.9 and 9.12.2026, live inventory has no Khada), the data session can mark both `status: removed` or drop them, and recompute `fromLifts` (Kikilo 1 lists Khada today). Not done here: it is a product decision.
 
 ## For the apps

@@ -392,8 +392,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 13.12.2026: **New runs geometry: no real source for Tatra 3, Kobi 3, New Goodaura 3, Kobi 2, the T-bars or the carpet (OSM ways, history, notes, all 176 public GPS traces; newest trace 19.9.2026). No data changed (rule 1).**
-  Next: a GPS recording after the 20.12 opening, or a Sentinel-2 measurement with the manager's word (hosts listed); Khada and Snow Park removal is Pini's call. `docs/handoff/2026-12-13-new-runs-geometry/REPORT.md`.
+- 13.12.2026: **New runs geometry: no real source for Tatra 3, Kobi 3, New Goodaura 3, Kobi 2, the T-bars or the carpet (OSM ways, history, notes, all 176 public GPS traces, newest 19.9.2026; Sentinel-2 summer and autumn 2025 vs 2026: no new line). No data changed (rule 1).**
+  Next: a GPS recording after the 20.12 opening; Khada and Snow Park removal is Pini's call. `docs/handoff/2026-12-13-new-runs-geometry/REPORT.md`.
 - 13.12.2026: **Pini: finding the new runs is critical for the opening (20.12): an Opus builder opened to find real geometry for Tatra 3, Kobi 3, New Goodaura 3, Kobi 2, the T-bars and the carpet (`docs/handoff/2026-12-13-new-runs-geometry/BRIEF.md`).**
   OSM has none of them by name yet; the apps bundle `site/data` at build, so showing them needs a store version for both apps, the site needs a manual deploy.
 - 13.12.2026: **Fix 1 (L-5, L-6) merged to `main` `2c152db3` (`android` and `iOS` green on the branch, not on a phone): clusters only when far out; pins, lift stations and the name flag drawn on the same pose as the picture. The earlier full `ios.yml` run (on `c6c56ded`) was cancelled because the code changed; a new full run (49150724715) and `android` and `android-qa` runs started on `2c152db3`.**
