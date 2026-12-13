@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
+import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.data.Runs
 import io.github.pini236.skiapp.map.MapScene
 import io.github.pini236.skiapp.ui.Motion
