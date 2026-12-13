@@ -395,6 +395,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Architect: map-data gate and the what-is-new handoff: go for builders** (`docs/ARCHITECTURE.md`): rule 4 on joined segments, only for new or changed pistes (a reviewed geometry-hash baseline grandfathers the rest);
+  `missing[]` stays runs only, lifts and areas only in `whats-new.json`, night via `lit`, no `lineStatus`, no new Stage call (beacon in the shell layer). No code changed.
 - 13.12.2026: **Merged to `main` (`55191695`): the "new this season" design with round 2 (WN15 everything marked on the mountain, WN16 the "based on MTA's map" line with and without) and geometry round 2 (rule 4 checks as one importable module `tools/newruns/checks.py`; no data changed). Designer session archived; the researcher continues with the capture dates of the national aerial photo (hosts allowed).**
   Architect told: 9 of 53 segments fail the strict checks today, so the data gate must check joined pistes or only lines marked `new`. Nothing built in the apps yet; waits for Pini's answers on `WN00`.
 - 13.12.2026: **"New this season" design, round 2 (Pini's addendum and the architect's answer): boards `WN15` (everything new marked on the mountain at rest, still no line) and `WN16` (the small "based on MTA's map" line with and without, and the quiet sheet its tap opens); the handoff's data section now follows the architect (`whats-new.json`, `new: "2026-27"`, runs without a line in `missing[]`, no `lineStatus`).**
