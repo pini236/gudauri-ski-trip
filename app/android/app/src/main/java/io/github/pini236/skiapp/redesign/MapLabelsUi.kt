@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import kotlin.math.roundToInt
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -127,20 +128,25 @@ private fun LiftFlag(view: Stage, scene: MapScene, id: String, night: Boolean, s
         // a top station the stage does not see counts as under the sheet: the highest visible point of the line takes it
         return MapLabels.flag(wDp, MapLabels.TOP_LIMIT, sheetDp, pillW, 32f, top?.get(0) ?: 0f, top?.get(1) ?: sheetDp, seen(p))
     }
+    // whether it shows and its stem's side come from the frame loop; where it is, from the pose of the frame it is drawn in
+    // (L-6: read in placement and draw, like the picture; the loop's value is a frame late)
+    val tick = remember(id) { androidx.compose.runtime.mutableIntStateOf(0) }
     var at by remember(id, sheetDp) { mutableStateOf(place()) }
-    LaunchedEffect(id, sheetDp) { while (true) { withFrameNanos { }; at = place() } }
+    LaunchedEffect(id, sheetDp) { while (true) { withFrameNanos { }; at = place(); tick.intValue++ } }
     val f = at ?: return
+    fun now(): MapLabels.Flag { tick.intValue; return place() ?: f }
     val ink = Color(if (night) StageLift.INK_NIGHT else StageLift.INK_DAY)
     val cs = Color(if (night) StageLift.CASE_NIGHT else StageLift.CASE_DAY)
-    f.stem?.let { st ->
+    if (f.stem != null) {
         Canvas(Modifier.fillMaxSize()) {
+            val st = now().stem ?: return@Canvas
             val x = st[0] * d
             drawLine(cs, Offset(x, st[1] * d), Offset(x, st[2] * d), 4.dp.toPx(), StrokeCap.Round)
             drawLine(ink, Offset(x, st[1] * d), Offset(x, st[2] * d), 2.dp.toPx(), StrokeCap.Round)
         }
     }
     val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.atScreen { IntOffset((f.x * d).toInt(), (f.y * d).toInt()) }.height(32.dp).width(pillW.dp)
+    Row(Modifier.atScreen { now().let { g -> IntOffset((g.x * d).roundToInt(), (g.y * d).roundToInt()) } }.height(32.dp).width(pillW.dp)
         .clearAndSetSemantics { }.shadow(6.dp, shape, clip = false).clip(shape).background(ink).border(2.dp, cs, shape)
         .padding(start = 12.dp, end = 14.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

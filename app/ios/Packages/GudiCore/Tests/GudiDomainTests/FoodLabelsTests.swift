@@ -10,13 +10,14 @@ final class FoodLabelsTests: XCTestCase {
         let f = try RulesFixture.load("food-clusters.json")
         let tol = n(f["tol"])
         let cases = RulesFixture.objs(f["cases"])
-        XCTAssertGreaterThan(cases.count, 10)
+        XCTAssertGreaterThanOrEqual(cases.count, 21)
+        XCTAssertEqual(FoodLabels.far, n(f["far"]), accuracy: 1e-9)
         for c in cases {
             let name = c["name"] as! String
             let pins = RulesFixture.objs(c["pins"]).map { FoodLabels.Pin(id: $0["id"] as! String, x: n($0["x"]), y: n($0["y"]), area: $0["area"] as! String) }
             let ce = c["centre"] as! [String: Any], v = c["view"] as! [String: Any]
             let r = FoodLabels.place(pins, chip: c["chip"] as! String, centre: (n(ce["x"]), n(ce["y"])),
-                                     view: FoodLabels.Box(x0: n(v["x0"]), y0: n(v["y0"]), x1: n(v["x1"]), y1: n(v["y1"])))
+                                     view: FoodLabels.Box(x0: n(v["x0"]), y0: n(v["y0"]), x1: n(v["x1"]), y1: n(v["y1"])), scale: n(c["scale"]))
             let e = c["expect"] as! [String: Any]
             XCTAssertEqual(r.plain, e["plain"] as! [String], name)
             XCTAssertEqual(r.named, e["named"] as! [String], name)
@@ -48,6 +49,15 @@ final class FoodLabelsTests: XCTestCase {
         XCTAssertEqual(FoodChip.area(true), "village"); XCTAssertEqual(FoodChip.area(false), "mountain")
         XCTAssertEqual(FoodChip.qa(nil), .all); XCTAssertEqual(FoodChip.qa("0"), .village); XCTAssertEqual(FoodChip.qa("1"), .mountain)
         XCTAssertEqual(FoodChip.qa("all"), .all); XCTAssertEqual(FoodChip.qa("mountain"), .mountain)
+    }
+
+    func testScaleIsTheLargerOf100mEastAndNorth() {
+        // 0.25 points a metre east, 0.1 north (foreshortened)
+        XCTAssertEqual(FoodLabels.scale(x: 10, y: 20) { x, y in (x * 0.25, y * 0.1) }, 0.25, accuracy: 1e-9)
+        XCTAssertTrue(FoodLabels.scale(x: 0, y: 0) { _, _ in nil }.isNaN)
+        // NaN is never far: no clusters
+        let pins = [FoodLabels.Pin(id: "a", x: 1, y: 1, area: "village"), FoodLabels.Pin(id: "b", x: 2, y: 1, area: "village"), FoodLabels.Pin(id: "c", x: 1, y: 2, area: "village")]
+        XCTAssertTrue(FoodLabels.place(pins, chip: "all", centre: (0, 0), view: FoodLabels.Box(x0: 0, y0: 0, x1: 10, y1: 10), scale: .nan).clusters.isEmpty)
     }
 
     func testOpeningRule() {

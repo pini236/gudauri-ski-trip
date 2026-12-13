@@ -2022,6 +2022,16 @@ redesign3() {
   mark; drag $((W / 2)) $((H * 3 / 10)) $((W / 4)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-panned
   mark; tapText "~בכפר"; seen "redesign food framed" 40 || fail "redesign: the village chip did not frame its places"
   rd_settled; drag $((W / 2)) $((H * 3 / 10)) $((W / 2)) $((H * 4 / 10)) 400; sleep 2; shot redesign-food-village-panned
+  # L-6: the pins follow the pose the picture is drawn with in the same frame. A slow fixed pan (W/3 left, 1.5 s), shot before,
+  # in the middle of the move and after (a pin's offset from a fixed picture feature must be the same in all three), and the
+  # app's own check: each frame, where every pin was placed against the stage's pose when the frame is drawn (max in px)
+  rd_settled; shot redesign-food-pan-before
+  mark; drag $((W * 2 / 3)) $((H * 3 / 10)) $((W / 3)) $((H * 3 / 10)) 1500 & sleep 0.8; shot redesign-food-pan-mid; wait
+  if seen "redesign food drift max" 10; then
+    dl=$(logline "redesign food drift max"); dv=$(echo "$dl" | sed -E 's/.*drift max ([0-9.]+) px.*/\1/'); note "food pan: $dl"
+    awk -v v="$dv" 'BEGIN { exit !(v + 0 > 1.0) }' && fail "redesign: the food pins drifted $dv px from the picture while panning (L-6)"
+  else fail "redesign: no food drift reading after the pan"; fi
+  sleep 1; shot redesign-food-pan-after
   mark; drag $((W / 2)) $((H - $(dp 190))) $((W / 2)) $((H - $(dp 440))) 300; sleep 1.5; shot redesign-food-half
   xy=$(where "~(מסעדה|בית קפה)"); if [ -n "$xy" ]; then mark; tap $xy; seen "redesign food framed 1" 40 || fail "redesign: a place did not frame"; rd_settled; shot redesign-food-place
   else note "food: no row to choose"; fi

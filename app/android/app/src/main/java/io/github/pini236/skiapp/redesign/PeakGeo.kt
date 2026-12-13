@@ -46,6 +46,30 @@ object PeakGeo {
     fun centre(w: Float, h: Float, p: Place) = p.back(Offset(w / 2, h / 2))
 
     /**
+     * One step of a pinch or drag on the picture (L-6: pure, so the picture and every mark over it are checked on the same
+     * pose): the zoom [z] times [zoom] (1 to [maxZ]) and the centre moved so the picture's point under [centroid] follows it
+     * by [pan]; back to the fit when the zoom reaches 1; the centre then held where the picture covers the screen.
+     * Returns (z, cx, cy).
+     */
+    fun gesture(w: Float, h: Float, v: PeakData.View, raise: Float, z: Float, c: Offset, centroid: Offset, pan: Offset, zoom: Float, maxZ: Float): Triple<Float, Float, Float> {
+        val before = raised(free(w, h, v, z, c), v.h, w, h, raise).back(centroid)
+        val nz = (z * zoom).coerceIn(1f, maxZ); val k = fit(w, h, v) * nz
+        if (nz <= 1.001f) return Triple(1f, v.w / 2, v.h / 2).let { (zz, x, y) -> centre(w, h, free(w, h, v, zz, Offset(x, y))).let { Triple(zz, it.x, it.y) } }
+        val cx = before.x - (centroid.x - w / 2) / k - pan.x / k; val cy = before.y - (centroid.y - h / 2 + raise) / k - pan.y / k
+        val held = centre(w, h, free(w, h, v, nz, Offset(cx, cy)))
+        return Triple(nz, held.x, held.y)
+    }
+
+    /**
+     * How the picture's bitmap ([imgW] x [imgH] pixels, [picW] x [picH] picture points) is drawn in [pl]: translate (x, y), then
+     * scale (sx, sy). Exact, in floats: the same mapping as [Place.on], so a mark drawn at `pl.on(point)` sits on that point of
+     * the picture at every pan and zoom (L-6: the picture was drawn at a whole-pixel offset, truncated, and a size rounded up,
+     * so it stepped and stretched by up to a pixel or two against the marks while the map moved).
+     */
+    fun imageTransform(pl: Place, picW: Float, picH: Float, imgW: Int, imgH: Int): FloatArray =
+        floatArrayOf(pl.x, pl.y, picW * pl.k / imgW, picH * pl.k / imgH)
+
+    /**
      * The chosen-run key whose line passes closest to the screen point [s], in the projection [pl] drawn now, within
      * [maxPx] screen pixels; only runs that can be chosen ([runs], with a selection in the view).
      */

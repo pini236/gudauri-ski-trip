@@ -57,10 +57,12 @@
   }
 
   /* The food map. c: { pins: [{id, x, y, area: village|mountain}], chip: all|village|mountain, centre: {x, y},
-     view: {x0, y0, x1, y1} (the free map area) }. Constants: cluster radius 30 (strictly closer), 3 or more pins,
-     name box 78 x 30 centred on the pin point. */
+     view: {x0, y0, x1, y1} (the free map area), scale (screen px per metre on the ground at the village, measured over
+     100 m east and 100 m north, the larger) }. Constants: cluster radius 30 (strictly closer), 3 or more pins, clusters
+     only when far (scale strictly under FAR = 0.12 px a metre, L-5), name box 78 x 30 centred on the pin point. */
+  var FAR = 0.12;
   function food(c) {
-    var R = 30, MIN = 3, BW = 78, BH = 30, v = c.view;
+    var R = 30, MIN = 3, BW = 78, BH = 30, v = c.view, far = c.scale < FAR;
     var focus = [], quiet = [], off = [];
     c.pins.forEach(function (p) {
       if (c.chip !== 'all' && p.area !== c.chip) quiet.push(p.id);
@@ -75,7 +77,7 @@
       var near = left.filter(function (p) { return d(p, seed) < R; });
       left = left.filter(function (p) { return near.indexOf(p) < 0; });
       var g = [seed].concat(near);
-      if (g.length >= MIN) {
+      if (far && g.length >= MIN) {
         var sx = 0, sy = 0; g.forEach(function (p) { sx += p.x; sy += p.y; });
         clusters.push({ ids: g.map(function (p) { return p.id; }), n: g.length, x: r1(sx / g.length), y: r1(sy / g.length) });
         continue;
@@ -90,6 +92,6 @@
     return { clusters: clusters, plain: plain, named: named, quiet: quiet, off: off };
   }
 
-  var api = { flag: flag, chip: chip, food: food };
+  var api = { flag: flag, chip: chip, food: food, FAR: FAR };
   if (typeof module !== 'undefined') module.exports = api; else root.MapLabels = api;
 })(this);

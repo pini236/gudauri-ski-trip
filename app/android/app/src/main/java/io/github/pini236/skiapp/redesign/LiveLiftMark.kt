@@ -4,10 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,17 +25,16 @@ internal fun LiftStations(view: Stage, scene: MapScene, id: String, night: Boole
         scene.runs.lifts.getOrNull(StageLift.index(scene.runs.lifts, id))?.let { StageLift.bottomFirst(it, scene.terrain::elev) }
             ?.let { p -> val n = p.size / 2; floatArrayOf(p[0], p[1], p[(n - 1) * 2], p[(n - 1) * 2 + 1]) }
     } ?: return
-    var at by remember(id) { mutableStateOf<Pair<Offset?, Offset?>>(null to null) }
-    LaunchedEffect(id) {
-        while (true) {
-            withFrameNanos { }
-            at = view.toScreen(ends[0], ends[1])?.let { Offset(it[0], it[1]) } to view.toScreen(ends[2], ends[3])?.let { Offset(it[0], it[1]) }
-        }
-    }
+    // L-6: the stations are projected in the draw, with the pose the stage draws with in that frame (a value kept from the
+    // frame loop is a frame late); the loop only wakes the draw on the live model, whose pose is not snapshot state
+    val tick = remember(id) { androidx.compose.runtime.mutableIntStateOf(0) }
+    LaunchedEffect(id) { while (true) { withFrameNanos { }; tick.intValue++ } }
     val guard = with(LocalDensity.current) { TOP_GUARD_DP.dp.toPx() }
     val ink = Color(if (night) StageLift.INK_NIGHT else StageLift.INK_DAY)
     val cs = Color(if (night) StageLift.CASE_NIGHT else StageLift.CASE_DAY)
     Canvas(Modifier.fillMaxSize()) {
+        tick.intValue
+        val at = view.toScreen(ends[0], ends[1])?.let { Offset(it[0], it[1]) } to view.toScreen(ends[2], ends[3])?.let { Offset(it[0], it[1]) }
         val ring = StageLift.RING_DP.dp.toPx()
         at.first?.takeIf { it.y > guard }?.let { p ->
             val r = StageLift.BOTTOM_R_DP.dp.toPx()

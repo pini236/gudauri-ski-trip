@@ -66,7 +66,8 @@ ok(flags.length + chips.length >= 15, 'at least 15 flag and chip cases');
 /* ---- food ---- */
 var V = { x0: 0, y0: 108, x1: 390, y1: 452 }, CEN = { x: 195, y: 280 };
 function P(id, x, y, area) { return { id: id, x: x, y: y, area: area || 'village' }; }
-function F(name, chip, pins, hand) { return { name: name, chip: chip, centre: CEN, view: V, pins: pins, hand: hand }; }
+/* scale: px a metre on the ground at the village; the first cases are far (the whole-mountain overview, 0.08), as before L-5 */
+function F(name, chip, pins, hand, scale) { return { name: name, chip: chip, centre: CEN, view: V, scale: scale === undefined ? 0.08 : scale, pins: pins, hand: hand }; }
 var foods = [
   F('exactly three close pins: one counted cluster', 'all', [P('a', 100, 200), P('b', 110, 205), P('c', 105, 215), P('d', 300, 300)],
     { clusters: [{ ids: ['c', 'b', 'a'], n: 3, x: 105, y: 206.7 }], plain: ['d'], named: ['d'] }),
@@ -103,10 +104,26 @@ var foods = [
     { plain: ['a'], named: ['a'], off: ['b', 'c', 'd'] }),
   F('two clusters and a pair', 'all',
     [P('a', 100, 150), P('b', 110, 155), P('c', 105, 165), P('d', 300, 400), P('e', 310, 395), P('f', 305, 410), P('g', 305, 405), P('h', 200, 300), P('i', 215, 300)],
-    { clusters: [{ ids: ['c', 'b', 'a'], n: 3, x: 105, y: 156.7 }, { ids: ['d', 'e', 'g', 'f'], n: 4, x: 305, y: 402.5 }], plain: ['h', 'i'], named: [] })
+    { clusters: [{ ids: ['c', 'b', 'a'], n: 3, x: 105, y: 156.7 }, { ids: ['d', 'e', 'g', 'f'], n: 4, x: 305, y: 402.5 }], plain: ['h', 'i'], named: [] }),
+  /* L-5 (Pini, 13.12.2026): no clusters unless really far. Not far (scale 0.12 and up): a group of 3 or more is plain pins, unnamed */
+  F('not far (the opening, 0.2): three close pins stay plain pins, no names', 'all', [P('a', 100, 200), P('b', 110, 205), P('c', 105, 215), P('d', 300, 300)],
+    { clusters: [], plain: ['d', 'c', 'b', 'a'], named: ['d'] }, 0.2),
+  F('exactly at the threshold (0.12): not far, no cluster', 'all', [P('a', 195, 280), P('b', 224, 280), P('c', 195, 251)],
+    { clusters: [], plain: ['a', 'b', 'c'], named: [] }, 0.12),
+  F('just under the threshold (0.119): far, one cluster', 'all', [P('a', 195, 280), P('b', 224, 280), P('c', 195, 251)],
+    { clusters: [{ ids: ['a', 'b', 'c'], n: 3, x: 204.7, y: 270.3 }], plain: [], named: [] }, 0.119),
+  F('not far, close in (0.6): two groups and a pair are all plain pins', 'all',
+    [P('a', 100, 150), P('b', 110, 155), P('c', 105, 165), P('d', 300, 400), P('e', 310, 395), P('f', 305, 410), P('g', 305, 405), P('h', 200, 300), P('i', 215, 300)],
+    { clusters: [], plain: ['h', 'i', 'c', 'b', 'a', 'd', 'e', 'g', 'f'], named: [] }, 0.6),
+  F('not far, village chip: quiet places stay quiet, the village pins plain', 'village',
+    [P('v1', 195, 280), P('v2', 200, 284), P('v3', 205, 279), P('m1', 120, 380, 'mountain'), P('m2', 125, 385, 'mountain'), P('m3', 130, 378, 'mountain')],
+    { clusters: [], plain: ['v1', 'v2', 'v3'], named: [], quiet: ['m1', 'm2', 'm3'] }, 0.3),
+  F('not far, a far-off place outside the view is still off', 'all', [P('a', 195, 280), P('b', 200, 90)],
+    { clusters: [], plain: ['a'], named: ['a'], off: ['b'] }, 0.3)
 ];
+ok(R.FAR === 0.12, 'the far threshold is 0.12 px a metre');
 foods.forEach(function (c) { has(R.food(c), c.hand, 'food ' + c.name); });
-ok(foods.length >= 12, 'at least 12 food cases');
+ok(foods.length >= 21, 'at least 21 food cases');
 
 /* ---- write or compare ---- */
 function strip(c) { var o = {}; Object.keys(c).forEach(function (k) { if (k !== 'hand') o[k] = c[k]; }); return o; }
@@ -119,7 +136,8 @@ var flagsFile = {
 };
 var foodFile = {
   schema: 1,
-  note: 'The food map: clusters, plain pins, names and quiet dots (decision 109, architect condition 3), written by tools/maplabels/test.js --write from tools/maplabels/rules.js. Recomputed when the camera rests. Places outside the chip are quiet; in-focus places outside the view are off; the rest are taken nearest the centre first (ties by id); each seed takes every remaining place strictly closer than 30 px to it; 3 or more make a counted cluster at their mean; otherwise plain pins, and a single place is named unless its 78 x 30 box (centred on the pin) overlaps a name already placed. Lists keep that order; x and y rounded to 0.1.',
+  far: 0.12,
+  note: 'The food map: clusters, plain pins, names and quiet dots (decision 109, architect condition 3), written by tools/maplabels/test.js --write from tools/maplabels/rules.js. Recomputed when the camera rests. scale is the screen px a metre on the ground at the village (the larger of 100 m east and 100 m north); clusters only when far, scale strictly under FAR = 0.12 (L-5). Places outside the chip are quiet; in-focus places outside the view are off; the rest are taken nearest the centre first (ties by id); each seed takes every remaining place strictly closer than 30 px to it; when far, 3 or more make a counted cluster at their mean; otherwise plain pins, and a single place is named unless its 78 x 30 box (centred on the pin) overlaps a name already placed. Lists keep that order; x and y rounded to 0.1.',
   tol: 0.1,
   cases: foods.map(function (c) { var o = strip(c); o.expect = R.food(c); return o; })
 };

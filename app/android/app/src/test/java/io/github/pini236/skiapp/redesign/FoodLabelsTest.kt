@@ -16,7 +16,8 @@ class FoodLabelsTest {
     @Test fun everyCase() {
         val tol = fx.getDouble("tol").toFloat() + 1e-4f
         val cases = fx.getJSONArray("cases")
-        assertTrue(cases.length() >= 12)
+        assertTrue(cases.length() >= 21)
+        assertEquals(FoodLabels.FAR, fx.getDouble("far").toFloat(), 1e-6f)
         for (i in 0 until cases.length()) {
             val c = cases.getJSONObject(i); val e = c.getJSONObject("expect"); val n = c.getString("name")
             val pa = c.getJSONArray("pins")
@@ -24,7 +25,7 @@ class FoodLabelsTest {
             val chip = FoodChip.values().first { it.key == c.getString("chip") }
             val ce = c.getJSONObject("centre"); val v = c.getJSONObject("view")
             val o = FoodLabels.food(pins, chip, ce.getDouble("x").toFloat(), ce.getDouble("y").toFloat(),
-                v.getDouble("x0").toFloat(), v.getDouble("y0").toFloat(), v.getDouble("x1").toFloat(), v.getDouble("y1").toFloat())
+                v.getDouble("x0").toFloat(), v.getDouble("y0").toFloat(), v.getDouble("x1").toFloat(), v.getDouble("y1").toFloat(), c.getDouble("scale").toFloat())
             val ec = e.getJSONArray("clusters")
             assertEquals("$n clusters", ec.length(), o.clusters.size)
             for (j in 0 until ec.length()) {
@@ -48,6 +49,16 @@ class FoodLabelsTest {
         assertEquals(listOf(5, 3, 2), FoodLabels.counts(listOf(true, false, true, true, false)).toList())
         assertEquals("village", FoodLabels.area(true)); assertEquals("mountain", FoodLabels.area(false))
         assertEquals(FoodChip.ALL, FoodChip.values().first())
+    }
+
+    @Test fun scaleIsTheLargerOf100mEastAndNorth() {
+        // 0.25 px a metre east, 0.1 north (foreshortened), density 2: 100 m east is 50 px = 25 dp
+        val s = FoodLabels.scaleAt(10f, 20f, 2f) { x, y -> androidx.compose.ui.geometry.Offset(x * .5f, y * .2f) }
+        assertEquals(.25f, s, 1e-5f)
+        assertTrue(FoodLabels.scaleAt(0f, 0f, 1f) { _, _ -> null }.isNaN())
+        // NaN (nothing on the screen) is never far: no clusters
+        assertTrue(FoodLabels.food(listOf(FoodLabels.Pin("a", 1f, 1f, "village"), FoodLabels.Pin("b", 2f, 1f, "village"), FoodLabels.Pin("c", 1f, 2f, "village")),
+            FoodChip.ALL, 0f, 0f, 0f, 0f, 10f, 10f, Float.NaN).clusters.isEmpty())
     }
 
     @Test fun openingRules() {
