@@ -395,6 +395,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **New runs imagery check (round 3, Pini allowed two hosts): no public picture from after the 2026 works. Esri's newest release is from 1.10.2012 over the hub, the Tatra slope and the village and from 16.7.2024 over the Kobi side (Esri's metadata); Georgia's national orthophoto has no published date and shows the hub without today's gondola stations (older than about 2018). Its licence was not found. Nothing traced.**
+  Left: a GPS recording after 20.12, MTA's answer, Sentinel-2 on a clear day after the opening. `docs/handoff/2026-12-13-new-runs-geometry-2/REPORT.md`, section 3.
 - 13.12.2026: **Architect: map-data gate and the what-is-new handoff: go for builders** (`docs/ARCHITECTURE.md`): rule 4 on joined segments, only for new or changed pistes (a reviewed geometry-hash baseline grandfathers the rest);
   `missing[]` stays runs only, lifts and areas only in `whats-new.json`, night via `lit`, no `lineStatus`, no new Stage call (beacon in the shell layer). No code changed.
 - 13.12.2026: **Merged to `main` (`55191695`): the "new this season" design with round 2 (WN15 everything marked on the mountain, WN16 the "based on MTA's map" line with and without) and geometry round 2 (rule 4 checks as one importable module `tools/newruns/checks.py`; no data changed). Designer session archived; the researcher continues with the capture dates of the national aerial photo (hosts allowed).**

@@ -51,11 +51,24 @@ No chain of non-piste ways joins the hub to the Shino bottom other than the serv
 
 | Imagery | What I could establish | Reachable here | Licence note |
 |---|---|---|---|
-| **Georgia national orthophoto, NAPR** (`nt0.napr.gov.ge/NGCache`, layer `ORTHO_GEORGIA_4`) | An OSM mapper used it on 18.10.2026 to add a 2026 road at the hub, so it likely shows summer 2026 or late 2025. **The best lead.** Capture date not confirmed | no (`nt0.napr.gov.ge`, `maps.gov.ge`, `napr.gov.ge` blocked) | unknown; it is a custom layer, not in OSM's approved list. Needs a check before any use |
+| **Georgia national orthophoto, NAPR** (`nt0.napr.gov.ge/NGCache`, layer `ORTHO_GEORGIA_4`) | An OSM mapper used it on 18.10.2026 to add a 2026 road at the hub, so it likely shows summer 2026 or late 2025. **The best lead.** Capture date not confirmed | no (`nt0.napr.gov.ge`, `maps.gov.ge`, `napr.gov.ge` blocked) | not found (round 3 below); and the picture is old, so it does not matter now |
 | **Esri World Imagery (Wayback)** | 199 releases, newest 18.11.2026. By tile hash at zoom 16: the Tatra tile last changed in the release after 18.1.2024; the hub and Kobi tiles in the release after 25.9.2025. So Esri's picture of the Tatra slope is from before the 2026 works; the hub and Kobi may be from 2025 | tiles yes (`wayback.maptiles.arcgis.com`); capture dates no (`metadata.maptiles.arcgis.com` blocked) | Esri allows tracing into OSM; use in our own data is not covered by that permission |
 | **Bing aerial** | used by mappers in 2023 and 2025; date unknown | no (`dev.virtualearth.net`) | tracing allowed for OSM only |
 | **Mapbox, Maxar** | unknown | no (`api.mapbox.com`) | tracing for OSM only |
 | **Sentinel-2** (open, Copernicus) | newest scenes: 9.12.2026 clear (round 1 saw nothing), 11.12 and 13.12 cloudy (56 and 99 %) | yes | open; a measurement of ours is allowed |
+
+### Round 3 (13.12.2026 evening, after Pini allowed `nt0.napr.gov.ge` and `metadata.maptiles.arcgis.com`): **no image after the works exists in either source**
+
+| Imagery | Capture date | How it was read | After the 2026 works? |
+|---|---|---|---|
+| Esri World Imagery, newest release (18.11.2026): hub, Tatra slope, village | **1.10.2012** (WorldView-2, 0.5 m) | Esri's own metadata service, layer `World_Imagery_Metadata_2026_r11`, at `42.4925,44.4945`, `42.4850,44.4860`, `42.4580,44.4790` | no |
+| Esri World Imagery, newest release: Kobi side | **16.7.2024** (WorldView-3, 0.31 m) | same, at `42.5220,44.4935` | no (it is from before the track was mapped and two summers before the works) |
+| Georgia national orthophoto `ORTHO_GEORGIA_4` | **not published by the service** (no date header, no metadata in the tiles, the service root answers "Access Denied"; numbered layers 1 to 3, 5 and 6 return an empty tile). Dated by content, two 3 x 3 tile views at zoom 17 looked at and deleted: the hub shows a few small huts, no large gondola stations and no reservoir, so it is **older than about 2018** | viewing only; nothing measured or traced | no |
+
+- So the mapper who used the national orthophoto on 18.10.2026 added an old, unmapped road, not a 2026 one; it is not a lead for the new runs. Proposal points (1) and (2) below are closed.
+- **Licence of the NAPR layer:** not found. The tile host carries no terms; the agency's own pages (`napr.gov.ge`, `maps.gov.ge`) and the OSM wiki are not reachable from here. Treat it as not cleared for tracing, into OSM or into our data. Not verified.
+- Earlier tile-hash note corrected: the Tatra tile changed in a 2024 release, but Esri's metadata says the picture itself is from 2012 (a reprocessing, not a new picture).
+- What is left for imagery: Sentinel-2 on the first clear day after 20.12 (open, 10 m), or a new commercial capture that Esri or Bing publish later (re-run the metadata query on each new Wayback release; the watcher could do it).
 
 **Proposal (needs the manager's word):** (1) allow `nt0.napr.gov.ge` and `metadata.maptiles.arcgis.com` so the capture dates can be read; (2) if the national orthophoto is from summer 2026, the clean path is **OSM first**: a mapper (it can be Pini with his own OSM account) traces the new runs and lifts into OSM from it, under OSM's rules for that layer, and we then take them from OSM like every other run; tracing it straight into our data needs a licence check first; (3) re-read Sentinel-2 on the first clear day after 20.12: groomed corridors and lift tracks show on snow at 10 m as lines, and that is our own measurement on open data.
 
