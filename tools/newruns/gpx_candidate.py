@@ -29,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from geo import Terrain, Resort, dist, length, line_dist, profile, resample, seg_dist
+from checks import check, CLIMB_MAX, STATION_M, PISTE_M, LEN_TOL
 
 STAND_MPS = 1.0      # slower than this is standing
 RUN_MIN_MPS = 1.5    # a descent moves at least this fast on average
@@ -36,10 +37,6 @@ RUN_MAX_MPS = 35.0   # faster than this is a GPS jump
 GAP_S = 45           # a longer hole in the recording splits it
 PAUSE_S = 90         # a stop shorter than this inside a descent does not split it
 RISE_M = 12.0        # a rise larger than this ends the descent (a lift or a walk up)
-CLIMB_MAX = 10.0     # rule 4: accumulated counter-climb
-STATION_M = 200.0    # rule 4: an end within this of a lift station
-PISTE_M = 60.0       # rule 4: or within this of a run
-LEN_TOL = 0.15       # length against MTA's
 
 
 def parse_time(s):
@@ -175,24 +172,6 @@ def descents(T, seg):
                 d['xy'] = xy[i0:i1 + 1]
             good.append(d)
     return good
-
-
-def check(T, R, xy, expect_len=None):
-    pr = profile(T, xy)
-    s_st, e_st = R.near_stations(xy[0], STATION_M), R.near_stations(xy[-1], STATION_M)
-    s_pi, e_pi = R.near_pistes(xy[0], PISTE_M), R.near_pistes(xy[-1], PISTE_M)
-    c = {
-        'descends': {'ok': pr['climb'] <= CLIMB_MAX, 'counter_climb_m': pr['climb'], 'limit_m': CLIMB_MAX},
-        'start': {'ok': bool(s_st or s_pi), 'stations': [f'{n} {w} {d} m' for d, n, w in s_st[:4]],
-                  'runs': [f'{n} {d} m' for d, n in s_pi[:4]]},
-        'end': {'ok': bool(e_st or e_pi), 'stations': [f'{n} {w} {d} m' for d, n, w in e_st[:4]],
-                'runs': [f'{n} {d} m' for d, n in e_pi[:4]]},
-    }
-    if expect_len:
-        off = (pr['len'] - expect_len) / expect_len
-        c['length'] = {'ok': abs(off) <= LEN_TOL, 'len_m': pr['len'], 'expected_m': expect_len, 'off_pct': round(off * 100, 1)}
-    c['new_share'] = round(R.off_piste_share(xy), 2)  # share farther than 30 m from every run already in the data
-    return pr, c
 
 
 def preview(T, R, cands, path, title):
