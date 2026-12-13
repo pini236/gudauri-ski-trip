@@ -86,6 +86,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import io.github.pini236.skiapp.qa.Qa
+import io.github.pini236.skiapp.whatsnew.WnRules
 
 /**
  * Phase B, the first sketch: the mountain as a live model with the free camera of today's map, in the new look (the
@@ -115,6 +116,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     var shelfMid by remember { mutableStateOf<ShelfRun?>(null) }
     var shelfQuiet by remember { mutableStateOf(0L) }
     var shelfMode by remember { mutableStateOf<ShelfMode?>(null) }
+    // "new this season" (WN, decision 110): the shelf's WN lens and the open card of an approximate run or a new lift
+    var wnLens by remember { mutableStateOf<io.github.pini236.skiapp.whatsnew.WnLens?>(null) }
+    var wnCard by remember { mutableStateOf<String?>(null) }
     // K06 (from the station): the top station tapped, and the runs that go down from it
     var fromSt by remember { mutableStateOf<io.github.pini236.skiapp.meet.Station?>(null) }
     val stationRuns = remember(scene) { ShelfData.withLifts(scene) }
@@ -194,6 +198,20 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // Never both: the one that leaves frees its GPU or its pictures (condition 3).
     val view = remember { StageHost().also { v -> v.onChoose = { k -> if (MountainPick.allowed(foodOpen, shelfOpen)) { chosen = k; haptics.tick(.5f); Qa.log("redesign live chosen $k") } else if (k != null) Qa.log("redesign pick ignored $k") } } }
     var liveBroken by remember { mutableStateOf(false) }
+    val wnData = io.github.pini236.skiapp.whatsnew.WnStore.data
+    val wnLines = remember(wnData) { wnData?.let { WnLines(it) } }
+    /** open a WN item: a run or lift its card, night and snow their shelf lens, the rest the "new" lens */
+    fun wnOpen(id: String) {
+        val item = wnData?.item(id) ?: return
+        chosen = null; view.choose(null)
+        when (item.kind) {
+            io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.RUN, io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.LIFT -> { shelfOpen = false; wnCard = id }
+            io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.NIGHT; shelfOpen = true }
+            io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.SNOW; shelfOpen = true }
+            else -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.NEW; shelfOpen = true }
+        }
+        Qa.log("redesign wn open $id")
+    }
     val canLive = gles && !liveBroken
     // the emulator's parts were written for the live model: driven by them, it opens there unless one asks for the picture
     // (qa.redesign show:photo); a phone opens on the user's choice, the picture by default
@@ -819,6 +837,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LaunchedEffect(shelfShift) { view.setShift(shelfShift) }
         val veilA by androidx.compose.animation.core.animateFloatAsState(if (shelfOpen) 1f else 0f, tween(250), label = "veil")
         if (veilA > 0f) Box(Modifier.fillMaxSize().background((if (night) Color(0x5C020612) else Color(0x42283E6E)).copy(alpha = (if (night) .36f else .26f) * veilA)))
+        WnMountain(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, night, haptics, riding == null && !foodOpen && !villageOpen,
+            scrHdp, scope, open = { wnOpen(it) }, lens = { l -> chosen = null; view.choose(null); wnCard = null; wnLens = l; shelfOpen = true }, closeCard = { wnCard = null })
+        LaunchedEffect(shelfOpen) { if (!shelfOpen) wnLens = null }
         // back (or the close) from the shelf and from the station returns to the view before them, as the village does;
         // a pick frames its run instead (Pini, 0.1.867: back from the shelf left the camera low on the last card's run)
         var layerFrom by remember { mutableStateOf<Any?>(null) }
@@ -865,6 +886,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // the flight to a card's run (on the settle, and from the edge chip): the chip keeps quiet while it flies
             fun shelfShow(r: ShelfRun) {
                 shelfQuiet = System.currentTimeMillis() + LabelTiming.CHIP_FLIGHT + 150
+                if (WnRules.isWn(r.key)) { wnData?.let { WnFrame.show(view, it, WnRules.itemId(r.key), 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120, scope) }; return }
                 view.showRun(r.key, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120)
             }
             val shelfRuns = remember(scene) { ShelfData.runs(scene) }
@@ -882,15 +904,16 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 // between the pill (100 down) and the shelf (270 up), the mountain raised 120 (K07)
                 onCenter = { shelfMid = it },
                 onSettle = { shelfShow(it) },
-                onPick = { key -> ShelfMemory.last = key; shelfOpen = false; Qa.log("redesign shelf pick $key"); view.pickKey(key) },
+                onPick = { key -> if (WnRules.isWn(key)) wnOpen(WnRules.itemId(key)) else { ShelfMemory.last = key; shelfOpen = false; Qa.log("redesign shelf pick $key"); view.pickKey(key) } },
                 onClose = { shelfOpen = false; Qa.log("redesign shelf closed") },
+                wn = wnData, wnLens = wnLens, wnFirst = WnRules.newFirst(java.time.LocalDate.now().toString()), onWnLens = { wnLens = it },
                 onPanel = { runsFlight.panel = it },
                 runOpen = status?.takeIf { it.fresh }?.let { st -> { key: String -> scene.runs.pistes.firstOrNull { it.key == key }?.let { p -> st.runOpen(p) } } },
                 snowCm = shelfSnow?.let { pts -> { r: ShelfRun -> LensRules.snowAt(r.top.toFloat(), pts) } },
                 openHint = stringResource(R.string.status_board_hint, status?.open?.toString() ?: "0", LiveLifts.board(scene.runs).size.toString()),
                 onMode = { shelfMode = it })
         }
-        AnimatedVisibility(chosen == null && lens == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open, Modifier.fillMaxSize(),
+        AnimatedVisibility(chosen == null && wnCard == null && lens == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open, Modifier.fillMaxSize(),
             enter = fadeIn(tween(150)),
             exit = fadeOut(tween(140, easing = androidx.compose.animation.core.FastOutLinearInEasing)) +
                 androidx.compose.animation.slideOutVertically(tween(140, easing = androidx.compose.animation.core.FastOutLinearInEasing)) { runsSink }) {
@@ -1094,7 +1117,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             }
         }
         // part 4 (S03, S04, S08): the location's box under the pill, the map's buttons, and S02 before the phone asks
-        val bare = chosen == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open
+        val bare = chosen == null && wnCard == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open
         // the Kobi side's compass (KB3) on the picture's side and on the live model's (round 2, L-2); not during a film
         val kobiCompass = riding == null && (kobiSide || (shows == StageRules.Shows.PICTURE && picture?.onKobi == true))
         val dens = androidx.compose.ui.platform.LocalDensity.current.density
@@ -1109,9 +1132,11 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 fromSt = s; Qa.log("redesign station auto ${s.id}")
             }
         }
-        LaunchedEffect(bare, plan, foodOpen, shelfOpen) {
-            // a modal sheet swallows every tap before the stage picks or frames anything
-            view.onPreTap = if (!MountainPick.allowed(foodOpen, shelfOpen)) { _, _ -> true } else if (bare && plan != null) { x, y -> StationTap.at(view, plan, stationRuns, x, y, dens)?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false } else null
+        LaunchedEffect(bare, plan, foodOpen, shelfOpen, wnLines) {
+            // a modal sheet swallows every tap before the stage picks or frames anything; an approximate route's line opens its card
+            view.onPreTap = if (!MountainPick.allowed(foodOpen, shelfOpen)) { _, _ -> true } else if (bare && (plan != null || wnLines != null)) { x, y ->
+                (wnLines?.hit(x, y, StagePick.RADIUS_DP * dens)?.let { id -> haptics.tick(.4f); Qa.log("redesign wn tap $id"); wnOpen(id); true } ?: false) ||
+                    (plan != null && (StationTap.at(view, plan, stationRuns, x, y, dens)?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false)) } else null
         }
         if (bare) WhereBox(where, night, onRun = { k -> haptics.tick(.3f); view.pickKey(k) }, onAction = whereAction, below = false)
         // UX part 7 (NM1, NM3): far from the mountain, how far and which way, never a dot

@@ -558,6 +558,9 @@ class MainActivity : ComponentActivity() {
         runOnUiThread { this.profiles = profiles; liftNames = LiftStatus.names(runs.mainLifts) }
         val vids = runCatching { Video.parse(siteData.read("videos-seed.json")) }.getOrElse { Telemetry.handled(it); emptyList() }
         runOnUiThread { videos = vids }
+        // "new this season" (WN): the list and the approximate routes, read like every site file
+        val wn = runCatching { io.github.pini236.skiapp.whatsnew.WhatsNew.parse(siteData.read("whats-new.json"), runCatching { siteData.read("new-routes.json") }.getOrNull()) }.getOrNull()
+        runOnUiThread { io.github.pini236.skiapp.whatsnew.WnStore.data = wn }
         val plan = MeetPlan.build(runs, terrain)
         runOnUiThread { meetPlan = plan; armReminders() }
         val t1 = SystemClock.uptimeMillis()
