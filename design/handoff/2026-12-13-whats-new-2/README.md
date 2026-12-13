@@ -1,37 +1,74 @@
-# Handoff: "New this season", round 2 (D1, 13.12.2026)
+# Handoff: "New this season", round 3 (D1b, 13.12.2026)
 
-Design only, nothing built. Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `new`, boards `WN00` to `WN17` (round 1 boards replaced in place). Generator: `design/redesign/tools/wn2_boards.py` (round 1's `wn_boards.py` is superseded). Brief: `docs/handoff/2026-12-13-whats-new-design-2/BRIEF.md`. Waits for Pini on the canvas (rule 7).
+Design only, nothing built. Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `new`, boards `WN00` to `WN19` (round 2 replaced in place; `WN18`, `WN19` are new). Generator: `design/redesign/tools/wn3_boards.py` (it reuses the geometry helpers of `wn2_boards.py`; `wn_boards.py` and the round 2 screens are superseded). Brief: `docs/handoff/2026-12-13-whats-new-design-2/BRIEF.md`. Waits for Pini on the canvas (rule 7).
 
-## What changed from round 1
+## What round 3 did
 
-Every board is assembled from the approved kit of the real app (the painted mountain, the top pill, the run shelf with its tick strip and lens chips, the run card, the menu tiles), so no generic cards, no striped pill, no annotation boxes. The only new element is the flag.
+1. **Approximate routes placed (decision 110)** from `research/new-runs/approx/approx-routes.json`: Tatra 3, Kobi 3, Kobi 2, New Goodaura 3 as beads on a soft band (never a solid line); the Tatra T-bar and the covered carpet as a dotted cable with two open station rings (a new, honest variant of the lift look). The Snow Park T-bar uses the old chair's line, so **no second line** is drawn: only a tag on the existing line (`WN4`). Our `Kobi` stays MTA's `Kobi`; Kobi 2 is its own approximate line (`WN11`).
+2. **Run cards show only MTA's published length** (Tatra 3 and Kobi 3 3.0 km, Kobi 2 2.3 km; New Goodaura 3 has none, so "בפתיחה"). Descent and steepest say "בפתיחה"; the profile area says "הפרופיל יהיה זמין בפתיחת העונה" with one quiet line "תוואי משוער · לפי המפה של MTA". The fly-over button is the real button, dimmed, "· בפתיחת העונה". No number is computed from an approximate line anywhere (the round 2 drop and slope numbers are gone).
+3. **New lifts get a card** (`WN18`): the station-sheet look, the lift's approximate shape in the 52 pt panel at the start (as a shelf card), 600 m per MTA, "זמן עלייה ותחנות · יהיו זמינים בפתיחת העונה", the approximate-route row with the MTA link. In the tour (`WN4`) the two T-bars are one card with both shapes, the carpet its own card.
+4. **Gaps closed**: the Kobi picture layer is drawn and checked locally (`WN11`, the packaged Kobi picture); the menu tile's count numeral (`WN13`, a wide tile of the real tile kind with "6" at the end); the pre-season sheet tile (`WN19`); WN00 and this file no longer say the lines wait for Pini; ru and ka proposals below.
+5. **No snow anywhere**: the flag lost the snow it stood in.
 
-## The design
+## Fidelity: what was compared, what was corrected
 
-- **The mark (`WN1`): a flag planted on the mountain** (pole, pennant in the accent, the snow it stands in). On the mountain it marks a place; on a run with no number yet the piste sign plate carries it; in a row or chip it is the same small flag with the word. Entry (once): the flag drops, the pennant unfurls, the tag fades in. Reduced motion: no animation, the flags are simply there.
-- **Three levels of knowing a line (`WN1`)**: measured (the usual solid line), **approximate route** (beads, like planted course poles, on a soft band), ends only (a soft corridor and two open rings). An approximate route is never drawn as a continuous line and is always named `תוואי משוער` on its map tag and card foot.
-- **Discovery (`WN2`)**: once after the update the flags are planted one by one on the home mountain and one card rises: `חדש העונה 26/27`, three tiles, `סיור על ההר` and `אחר כך`. After that it is gone.
-- **The tour is the run shelf (`WN3`, `WN4`)**: a new lens `חדש העונה`, one stop per new thing; the mountain lights and flies to each stop as its card settles (the behaviour approved in decision 109). Count rule: only what MTA announced, **6** (Tatra 3, Kobi 3, the two T-bars as one stop, the covered carpet, night skiing, snowmaking). Kobi 2 and New Goodaura 3 follow as shorter ticks, "also on the map now", no flag in the count; the last tick is `לפני שנוסעים`.
-- **Night skiing (`WN5`)** and **snowmaking (`WN6`)** are lenses of their own in the shelf's chip row (and stops of the tour). Night: the mountain turns to its night picture and flies to the lit slope; lit runs are a line of warm lamps; hours state `השעות יפורסמו`. Snowmaking: a frosted band under the run line, one small gun badge per run (not gun positions), a flag on the runs with new guns (Soliko 1, Kikilo 2).
-- **New lifts (`WN4`)**: a soft zone with a flag over the Snowpark area and one tag; no line and no station is invented.
-- **Before you travel (`WN7`)**: opening date, prices unchanged, the entry insurance rule (text needs Pini), Fast Track, and one row for the live cameras (designed by D2 on page `svc`; only the slot is here), with the quiet MTA line at the foot.
-- **A new run is a full run (`WN8` to `WN10`, `WN11` Kobi side)**: name, flag plate, colour chip, from and to, share; length per MTA, drop and average slope (arithmetic from the two known ends); the profile area shows the two real end heights joined by beads and `הפרופיל יתעדכן בפתיחת העונה`; the film button waits (`בפתיחת העונה`); conditions work; open state says there are no videos yet and carries `לפי המפה של MTA`.
-- **At rest (`WN12`)**: thin beads for Tatra 3, a corridor for New Goodaura 3, three small flags; nothing else added. **Menu (`WN13`)**: one wide tile above the grid. **Line confirmed (`WN14`)**: beads join into the line, the profile fills in, `תוואי משוער` goes. **Share (`WN15`)**. **English (`WN16`, `WN17`)**.
+Sources of truth: the shipped code (iOS `Shell/TopPillView.swift`, `MeButton.swift`, `Dock.swift`, `StageControls.swift`, `MenuSheet.swift`, `Runs/RunsButton.swift`, `RunShelfView.swift`, `RunCardView.swift`, `GudiDomain/RedesignTokens.swift`; Android `redesign/TopPill.kt`, `GudiFont.kt`) and the CI screenshots of `ios.yml` run 49150724715 on `main` (`shell-he-day`, `shell-he-night`, `shell-shelf-he-day`, `shell-run-he-day`, `shell-menu-he-day`, `shell-menu-en-night`, `shell-season-he-day`, `shell-station-he-day`, `live-noon-kobi`) and the Android store scenes of `android-qa` (run 48185259981 artifact `android-qa-store`). Every board was rendered locally and put side by side with the real screenshot of the same screen.
 
-## The lines on the boards are mock (rule 1 is not lifted)
+| Element | Round 2 board (old kit) | Real app | Now |
+|---|---|---|---|
+| Top pill | one-line "פתיחה מתוכננת · לפי MTA" text, a purple letter avatar | me button (person icon, 52 glass circle) + pill: ring with days, "ימים לפתיחה" 15/700, "הרכבלים עולים ב-20 בדצמ׳" 12, divider, wind icon and temperature 17/700 | redrawn to the code |
+| Runs button | word, count and a tick strip, grey chevron disc | the mountain thumb at the end edge fading toward the word, "מסלולים" 17/700, count 13.5 ink2, a bare chevron | redrawn, the real packaged thumbs (`tools/assets/runs-thumbs/`) uploaded to the canvas |
+| Record and menu | record with a dark ring | record: red dot in a white disc with a hairline; menu: ink capsule 48, grid icon, "תפריט" 16/700 | redrawn |
+| Picture/live switch, locate | missing | at the left, a glass capsule with the picture (on, ink) and cube, locate below | added on the rest boards |
+| Peak names, Kobi side pill, New Gudauri | missing | on the picture stage at rest | added at the real positions; the Kobi pill carries a small flag |
+| Glass and tokens | `rgba(255,255,255,.86)` + blur | `surf` `rgba(247,250,253,.92)`, cards on `paper` `#FFFDF7`, `line` 14 %, no blur | real tokens, day and night |
+| Shelf head | glass, text tick strip | paper panel radius 22, head 15.5/700, "1 מתוך N" 13, capsule ticks (unselected 60 %, selected 4 taller) | redrawn |
+| Chips | icons, the selected one purple | text chips 36 high, radius 18, paper; selected ink with background-colour text; "פתוחים" dimmed before the season | redrawn; the three new chips follow the real ones, "חדש העונה" first during the season start, night and snowmaking after "בשמש עכשיו" |
+| Shelf card | glass card, flag plate | paper 232 x 172, shape panel 52 at the start (12 % tint), colour bar 6 x 20 + name 17/700, number 42/300 + unit, caption acc 12.5/700, foot 12 | redrawn |
+| Run card | invented "התנאים במסלול" box, flag plate, numbers from the ends | paper radius 28, a plate (or a 14 pt colour square when the run has no number), name 23/700, colour chip, "from ↓ to", share circle 44, profile 104, three stats 26/300, ride button 50, videos and conditions row | redrawn; a new run uses the real no-number square plus the "חדש" chip |
+| Menu | "no trip" state, tiles in another order, footer row | trip tile (boarding pass), tiles 128 high in the code order ski pass, group, games, my days, lifts, food | redrawn; "חדש העונה" is a wide tile of the same kind above the grid |
+| Pre-season sheet | not drawn | ring 84 with days, title and source line, two tiles (ski pass, flight) | drawn, the new tile as a third row (`WN19`) |
+| Map tags | glass tags | the selected run's tag is a run-colour plate with a white edge | run-colour plate; lifts an ink plate (the lift-flag family) |
+| Veil under shelf and card | `rgba(40,62,110,.24)` | `veil` `rgba(92,114,148,.44)`, night `rgba(6,11,22,.58)` | real veil; the picture moves to frame the chosen run (showRun) and never shows an empty band |
 
-Tatra 3 is the mean of our own Tatra 1 and Tatra 2 (MTA: shares both ends, runs between them). Kobi 3 is OSM way 1453864134, an unproven candidate. New Goodaura 3 has a corridor along its chair only; Kobi 2 has a flag at the Kobi top station only. Shipping the approximate routes needs Pini's explicit decision and a new architect review: the approved data shape has no "approximate" flag (proposal: `route: "approx"` on the run, with `research.conf` low and the source).
+**Found in the real app (not a design question, for the manager):** on iPhone the Hebrew menu sheet is laid out left to right (ski pass tile on the left, the trip text on the left and the plane on the right, tile text left aligned), the same as the English one (`shell-menu-he-day` vs `shell-menu-en-night`). The boards follow the code order in RTL.
 
-## New strings (he / en; ru and ka to be proposed by content)
+## Strings (new keys; he and en from the boards; ru and ka are proposals for the content check)
 
-`חדש העונה` / New this season · `6 חידושים` / 6 new · `סיור על ההר` / Tour the mountain · `אחר כך` / Later · `תוואי משוער` / approximate route · `מסלול כחול חדש` / New blue run · `הפרופיל יתעדכן בפתיחת העונה` / The profile comes with the opening · `בפתיחת העונה` / at the opening · `שיפוע ממוצע` / average slope · `אורך, לפי MTA` / long, per MTA · `גלישת לילה` / Night skiing · `מסלולים מוארים` / lit runs · `השעות יפורסמו` / Hours to be published · `שלג מלאכותי` / Snowmaking · `תותחי שלג חדשים העונה` / New snow guns this season · `לפני שנוסעים` / Before you travel · `ביטוח בכניסה לגאורגיה` / Entry insurance for Georgia · `לפי המפה של MTA` / Based on the map of MTA · `המסלול חדש, עוד אין ממנו סרטונים` / The run is new, no videos from it yet.
+| he | en | ru (proposal) | ka (proposal) |
+|---|---|---|---|
+| חדש העונה | New this season | Новое в сезоне | ახალი ამ სეზონში |
+| 6 חידושים | 6 new | 6 новинок | 6 სიახლე |
+| סיור על ההר | Tour the mountain | Обзор горы | მთის დათვალიერება |
+| אחר כך | Later | Позже | მოგვიანებით |
+| תוואי משוער | approximate route | примерный маршрут | სავარაუდო მარშრუტი |
+| מסלול כחול חדש | New blue run | Новая синяя трасса | ახალი ლურჯი ტრასა |
+| הפרופיל יהיה זמין בפתיחת העונה | The profile comes with the opening | Профиль появится к открытию | პროფილი გახსნისას გამოჩნდება |
+| בפתיחה | at opening | к открытию | გახსნისას |
+| בפתיחת העונה | at the opening | к открытию сезона | სეზონის გახსნისას |
+| ק״מ, לפי MTA | km, per MTA | км, по данным MTA | კმ, MTA-ს მიხედვით |
+| לפי המפה של MTA | Based on the map of MTA | По карте MTA | MTA-ს რუკის მიხედვით |
+| גלישת לילה | Night skiing | Ночное катание | ღამის სრიალი |
+| מואר בלילה | lit at night | освещена ночью | ღამით განათებულია |
+| השעות יפורסמו | Hours to be published | Часы объявят позже | საათები გამოქვეყნდება |
+| שלג מלאכותי | Snowmaking | Искусственный снег | ხელოვნური თოვლი |
+| תותחי שלג חדשים העונה | New snow guns this season | Новые снежные пушки | ახალი თოვლის ქვემეხები |
+| גם במפה עכשיו | Now on the map | Теперь на карте | ახლა რუკაზეა |
+| לפני שנוסעים | Before you travel | Перед поездкой | მგზავრობამდე |
+| ביטוח בכניסה לגאורגיה | Entry insurance for Georgia | Страховка для въезда в Грузию | დაზღვევა საქართველოში შესასვლელად |
+| מצלמות חיות | Live cameras | Веб-камеры | ვებკამერები |
+| המסלול חדש, עוד אין ממנו סרטונים | The run is new, no videos from it yet | Трасса новая, видео пока нет | ტრასა ახალია, ვიდეო ჯერ არ არის |
+| מעלית גרירה | T-bar | Бугельный подъёмник | ბუგელი |
+| מסוע מקורה | Covered carpet | Крытый траволатор | დახურული ტრავოლატორი |
+| זמן עלייה ותחנות · יהיו זמינים בפתיחת העונה | Ride time and stations · come with the opening | Время подъёма и станции · к открытию | აწევის დრო და სადგურები · გახსნისას |
 
 ## For the architect and the builders
 
-- Cost on the live model: beads are one dashed stroke per run (two passes), the band one wide stroke; flags are shell-layer views like the lift name flag; the night lens swaps to the night light the model already has. No per-frame work beyond the existing marks.
-- Accessibility: every flag has the word next to it or in its label; approximate routes are announced as such; touch targets 44; reduced motion honoured.
-- Risks: the approximate flag in the data (above); the insurance text; night hours unknown; T-bar and carpet positions unknown (zone only).
+- Data: the routes need the approximate flag the approved shape does not have (proposal from round 2 stands: `route: "approx"` on the run or lift, `research.conf` low or medium, the source, `uncertaintyM`). The builders must not show any length, drop, slope or profile derived from such a line; only `mtaLenM`.
+- Cost on the live model: beads are one dashed stroke per run (two passes), the band one wide stroke; the approximate lift a dotted stroke and two rings; flags are shell-layer views like the lift name flag. No per-frame work beyond the existing marks.
+- Accessibility: every flag has the word next to it or in its label; approximate routes are announced as such; touch targets 44; reduced motion honoured (the flags simply are there).
+- Risks: Kobi 3 is 22 % shorter than MTA's 3.0 km and both Kobi lines are low confidence (+-150 m); the insurance text needs Pini; night hours unknown; the Snow Park T-bar shares the old chair line until Pini removes the chair.
 
 ## Not done, honestly
 
-Checked by local render of every board except the Kobi side picture (`WN11`: the vector layer was checked, the photo layer only on the canvas). The menu tile's count numeral did not show in my render (`WN13`). The pre-season sheet tile and Russian and Georgian texts are not drawn. I stopped at the session token line.
+Checked by local render of every board body against the real screenshots (not inside the canvas viewer, not on a phone). Android screenshots of the menu and the shelf were not available in a recent artifact, so those were matched to the iPhone screens and the shared code tokens. The tick strip of the new lens has 9 wide capsules (that is what the real strip does with 9 items).
