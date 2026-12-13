@@ -7,7 +7,7 @@
  "title": "Gudi: עיצוב, מהאייפון והלאה",
  "launch": {
   "view": "canvas",
-  "page": "new"
+  "page": "svc"
  },
  "pages": [
   {
@@ -21,6 +21,10 @@
   {
    "id": "new",
    "name": "חדש העונה (13.12)"
+  },
+  {
+   "id": "svc",
+   "name": "מקומות שימושיים במפה (13.12)"
   }
  ],
  "boards": {
@@ -327,6 +331,86 @@
    "h": 900,
    "title": "מבוסס על המפה של MTA: עם ובלי (WN16)",
    "page": "new"
+  },
+  "SC00.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1500,
+   "h": 760,
+   "title": "סיכום ושאלות (SC00)",
+   "page": "svc"
+  },
+  "SC1.dc.html": {
+   "x": 0,
+   "y": 1200,
+   "w": 390,
+   "h": 844,
+   "title": "הכניסה · אריח בתפריט (SC1)",
+   "page": "svc"
+  },
+  "SC2.dc.html": {
+   "x": 470,
+   "y": 1200,
+   "w": 390,
+   "h": 844,
+   "title": "המסך · הכל, הכפר (SC2)",
+   "page": "svc"
+  },
+  "SC3.dc.html": {
+   "x": 940,
+   "y": 1200,
+   "w": 390,
+   "h": 844,
+   "title": "שירותים · על ההר (SC3)",
+   "page": "svc"
+  },
+  "SC4.dc.html": {
+   "x": 1410,
+   "y": 1200,
+   "w": 390,
+   "h": 844,
+   "title": "עזרה · בלילה (SC4)",
+   "page": "svc"
+  },
+  "SC5.dc.html": {
+   "x": 1880,
+   "y": 1200,
+   "w": 390,
+   "h": 844,
+   "title": "מקום נבחר, בלי שם · בלילה (SC5)",
+   "page": "svc"
+  },
+  "SC8.dc.html": {
+   "x": 2350,
+   "y": 1200,
+   "w": 390,
+   "h": 844,
+   "title": "Useful places · ATM, English (SC8)",
+   "page": "svc"
+  },
+  "SC6.dc.html": {
+   "x": 0,
+   "y": 2484,
+   "w": 828,
+   "h": 900,
+   "title": "ההר הראשי · במנוחה ואחרי בחירה (SC6)",
+   "page": "svc"
+  },
+  "SC7.dc.html": {
+   "x": 908,
+   "y": 2484,
+   "w": 1266,
+   "h": 900,
+   "title": "מצלמות חיות · שורה אחת, קישור החוצה (SC7)",
+   "page": "svc"
+  },
+  "SC9.dc.html": {
+   "x": 0,
+   "y": 3824,
+   "w": 828,
+   "h": 900,
+   "title": "חלופות שלא מומלצות (SC9)",
+   "page": "svc"
   }
  },
  "order": [
@@ -367,7 +451,17 @@
   "WN11.dc.html",
   "WN10.dc.html",
   "WN15.dc.html",
-  "WN16.dc.html"
+  "WN16.dc.html",
+  "SC00.dc.html",
+  "SC1.dc.html",
+  "SC2.dc.html",
+  "SC3.dc.html",
+  "SC4.dc.html",
+  "SC5.dc.html",
+  "SC8.dc.html",
+  "SC6.dc.html",
+  "SC7.dc.html",
+  "SC9.dc.html"
  ],
  "notes": {
   "sel_t1": {
@@ -401,6 +495,38 @@
    "x": 0,
    "y": -300,
    "text": "חדש העונה: הסימן, הרשימה, וההר בלי קו מומצא"
+  },
+  "svc_t1": {
+   "x": 0,
+   "y": 960,
+   "text": "1 · הכניסה והמסך",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "svc"
+  },
+  "svc_t2": {
+   "x": 0,
+   "y": 2244,
+   "text": "2 · ההר הראשי, והמצלמות החיות",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "svc"
+  },
+  "svc_t3": {
+   "x": 0,
+   "y": 3584,
+   "text": "3 · חלופות",
+   "kind": "title1",
+   "maxW": 3000,
+   "page": "svc"
+  },
+  "tsvc": {
+   "kind": "title1",
+   "maxW": 2800,
+   "page": "svc",
+   "x": 0,
+   "y": -300,
+   "text": "מקומות שימושיים: מקום משלהם, וההר נשאר נקי"
   }
  },
  "designSystems": []

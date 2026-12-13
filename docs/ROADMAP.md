@@ -644,6 +644,8 @@
 | תאורת ההר בתלת-ממד לפי השמש | `R7`, שלב שלישי | **בוצע.** לבדוק ביצועים בטלפון אמיתי |
 | ללמוד את סף הרוח לסגירת Kudebi ו-Sadzele מהשוואה למצב בעונה | `docs/FEATURES.md`, סעיף ג | בינואר |
 | שלג חדש, ראות ורוח בשכבת 700 hPa בשכבת מזג האוויר | `docs/FEATURES.md`, סעיף ג | חלק מהמפרט, לא לשכוח |
+| (13.12.2026, services design) Live cameras status ("2 of 4 live") read by the server from the MTA resort page into `/api/status`; optional contract change, architect first | `design/handoff/2026-12-13-services-layer/README.md`, data proposal | waits for Pini's answer on `SC00` |
+| (13.12.2026, services design) A removed rescue post in OSM must never drop silently from `services.json`: the build fails until a person confirms | same handoff, data proposal | with the services build |
 | להמיר את הסרטונים ל"הוסף סרטון" אם יהיה מסד נתונים | שלב 3 המקורי | הוסר בהקטנה |
 
 ## הוחלט לא לעשות (30.9.2026)
