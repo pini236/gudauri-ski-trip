@@ -36,7 +36,6 @@ internal interface Stage {
     fun home()
     fun backToFront()
     fun frameRunAbove(key: String, free: Float?)
-    fun frameLift(ends: FloatArray, free: Float = .54f, log: String = "redesign live lift framed")
     /**
      * The whole line of the lift [id] in the screen's top [free] part, over its sheet. A lift the stage on the screen does
      * not show well (beyond the ridge: Kobi, Truso) goes to the side or the live model that does, inside the move, as
@@ -172,7 +171,6 @@ internal class StageHost : Stage {
     override fun home() { impl?.home() }
     override fun backToFront() { impl?.backToFront() }
     override fun frameRunAbove(key: String, free: Float?) { impl?.frameRunAbove(key, free) }
-    override fun frameLift(ends: FloatArray, free: Float, log: String) { impl?.frameLift(ends, free, log) }
     override fun frameLift(id: String, free: Float) { impl?.frameLift(id, free) }
     override fun showRun(key: String, top: Float, bottom: Float, shift: Float) { impl?.showRun(key, top, bottom, shift) }
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) { impl?.showKeys(keys, top, bottom, shift, log) }

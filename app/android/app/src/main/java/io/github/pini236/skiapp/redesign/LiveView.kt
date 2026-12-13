@@ -965,7 +965,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
         val lines = scene.draped[key] ?: return
         var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var z0 = Float.MAX_VALUE; var z1 = -Float.MAX_VALUE
         for (l in lines) for (i in 0 until l.size / 3) { x0 = minOf(x0, l[i * 3]); x1 = maxOf(x1, l[i * 3]); z0 = minOf(z0, l[i * 3 + 2]); z1 = maxOf(z1, l[i * 3 + 2]) }
-        frameLift(floatArrayOf(x0, z0, x1, z1), LiveLimits.CHOSEN_FREE, "redesign live framed $key")
+        frameEnds(floatArrayOf(x0, z0, x1, z1), LiveLimits.CHOSEN_FREE, "redesign live framed $key")
     }
 
     /**
@@ -1015,7 +1015,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
      * A lift framed whole over its panel (Q03, handoff section 14.6): the box of its two ends with a margin, fitted to
      * the screen's top [free] (the sheet takes the rest), the target lowered so the box sits in the middle of that part.
      */
-    override fun frameLift(ends: FloatArray, free: Float, log: String) = frameIn(ends, 0f, free, 0f, log)
+    private fun frameEnds(ends: FloatArray, free: Float, log: String = "redesign live lift framed") = frameIn(ends, 0f, free, 0f, log)
 
     /** A chosen lift (L-3): drawn by the renderer over every other line, the rest quiet ([StageLift]). */
     override fun chooseLift(id: String?) {
@@ -1083,7 +1083,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
         val lines = scene.draped[key] ?: return
         var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var z0 = Float.MAX_VALUE; var z1 = -Float.MAX_VALUE
         for (l in lines) for (i in 0 until l.size / 3) { x0 = minOf(x0, l[i * 3]); x1 = maxOf(x1, l[i * 3]); z0 = minOf(z0, l[i * 3 + 2]); z1 = maxOf(z1, l[i * 3 + 2]) }
-        frameLift(floatArrayOf(x0, z0, x1, z1), free)
+        frameEnds(floatArrayOf(x0, z0, x1, z1), free)
         Qa.log("redesign live framed above $key")
     }
 

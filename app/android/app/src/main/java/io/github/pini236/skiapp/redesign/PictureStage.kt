@@ -396,11 +396,6 @@ internal class PictureStage(private val context: Context, private val scene: Map
     /** from the Kobi side: the turn back to the front; on the front: the opening view */
     override fun backToFront() { if (side == Face.KOBI) turn(Face.FRONT, null) else home() }
     override fun frameRunAbove(key: String, free: Float?) = frameKey(key, free ?: LiveLimits.CHOSEN_FREE, "redesign picture framed above $key")
-    override fun frameLift(ends: FloatArray, free: Float, log: String) {
-        val a = v.project(ends[0].toDouble(), ends[1].toDouble(), scene.terrain.elev(ends[0], ends[1]).toDouble())
-        val b = v.project(ends[2].toDouble(), ends[3].toDouble(), scene.terrain.elev(ends[2], ends[3]).toDouble())
-        frameBox(min(a.x, b.x), min(a.y, b.y), max(a.x, b.x), max(a.y, b.y), guard, free, 0f, log)
-    }
     /**
      * The shelf's settle (L-2, round 2): the run lit by the shelf's focus and framed here; a run of the other face turns
      * to it first (the approved slide), and one this picture cannot show goes to the live model inside the move (the
