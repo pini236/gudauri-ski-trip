@@ -393,6 +393,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 13.12.2026: **Pini decided: Khada and the old Snow Park chair stay on the map until we see for certain that they were removed (checks after the opening on 20.12: the MTA inventory, OSM, videos or photos); recorded in `docs/ROADMAP.md`. The Sentinel-2 search for the new runs continues on the geometry builder (first pass found no source in OSM, notes, changesets or public GPS traces).**
 - 13.12.2026: **Pini: the drag problem (L-6) is not fixed in preview 0.1.1324; he sent three screenshots taken during a drag. An Opus fix 2 builder opened (`FIX2-BRIEF.md`, branch `claude/launch-fix2-drag`): reproduce with real input events and per-frame measurement, first suspect a face transition (`dx`, opacity below 1) that runs during the pan while the marks use the unshifted pose.**
   Fix 1's test only measured at rest; the manager's measurement of the screenshots is in the brief. Not on a phone.
 - 13.12.2026: **Pini: finding the new runs is critical for the opening (20.12): an Opus builder opened to find real geometry for Tatra 3, Kobi 3, New Goodaura 3, Kobi 2, the T-bars and the carpet (`docs/handoff/2026-12-13-new-runs-geometry/BRIEF.md`).**
