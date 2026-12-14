@@ -167,8 +167,11 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                 val swapped = try {
                     var left = 50_000_000L
                     while (hold && left > 0) left = gateFree.awaitNanos(left)
-                    egl.eglSwapBuffers(display, win).also { if (it) onFrameSwapped() }
+                    // the window let the surface go (or paused) while this frame was drawn: it is not handed over
+                    if (synchronized(lock) { st !== winOf || paused }) null
+                    else egl.eglSwapBuffers(display, win).also { if (it) onFrameSwapped() }
                 } finally { gate.unlock() }
+                if (swapped == null) { synchronized(lock) { done = maxOf(done, target); lock.notifyAll() }; continue }
                 if (!swapped) {
                     // the context went (EGL_CONTEXT_LOST) or the surface is bad: start both again on the next frame
                     val e = egl.eglGetError()
