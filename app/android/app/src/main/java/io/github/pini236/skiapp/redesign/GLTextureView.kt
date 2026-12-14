@@ -99,7 +99,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
     override fun onAttachedToWindow() { super.onAttachedToWindow(); start() }
     override fun onDetachedFromWindow() {
         val t = synchronized(lock) { thread?.also { it.exit = true; lock.notifyAll() } }
-        t?.join(2000)
+        t?.join(4000)
         synchronized(lock) { thread = null }
         super.onDetachedFromWindow()
     }
