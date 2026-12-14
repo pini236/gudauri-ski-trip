@@ -76,6 +76,12 @@ internal class MenuActions(
     val onLanguage: (() -> Unit)?,
     /** P.28: a new meetup from the group tile; null for a guest or a user with no group's meetups to set */
     val onMeet: (() -> Unit)? = null,
+    /** useful places (canvas page svc): null when services.json is missing; [usefulLine] is the tile's live line */
+    val onUseful: (() -> Unit)? = null,
+    val usefulLine: String? = null,
+    /** MTA's live cameras: null when there are none */
+    val onCams: (() -> Unit)? = null,
+    val camsLine: String? = null,
 )
 
 /**
@@ -181,6 +187,9 @@ internal fun BoxScope.MenuSheet(
             actions.onDays?.let { go -> add(MTile(Icons.calendar, stringResource(R.string.app_days_title),
                 if (days > 0) pluralStringResource(R.plurals.app_menu_days_n, days, io.github.pini236.skiapp.dayrec.ui.LiveNumbers.km(daysInfo.second), days.toString()) else stringResource(R.string.app_menu_days_none), null, go)) }
             add(MTile(Icons.lift, stringResource(R.string.app_menu_lifts), liftsText, null, actions.onLifts))
+            // useful places and live cameras (SC1): one new row of two tiles
+            actions.onUseful?.let { go -> add(MTile(Icons.pin, stringResource(R.string.app_menu_useful), actions.usefulLine, null, go)) }
+            actions.onCams?.let { go -> add(MTile(UsefulGlyphs.camera, stringResource(R.string.app_cams_title), actions.camsLine, null, go)) }
         }
         // WN13: "new this season", a wide tile above the grid; opens the shelf on its lens
         io.github.pini236.skiapp.whatsnew.WhatsNewMenuTile(k, tile, tint, haptics) { io.github.pini236.skiapp.whatsnew.WhatsNewChrome.openLens(); onClose() }

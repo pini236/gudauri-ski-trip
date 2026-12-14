@@ -2031,6 +2031,23 @@ redesign3() {
     else fail "redesign: the cabin's row was not in the village"; fi
     mark; qa "--es qa.redesign village:off"; sleep 1
   else fail "redesign: the village did not open"; fi
+  # (before the food pan steps, so a stall there does not hide them)
+  # useful places and live cameras (canvas page svc, round 3): the menu's two tiles (SC1), the places screen on the food map's
+  # pattern: All (SC2), a kind (SC3), help with the 112 row (SC4), a place card (SC5); the cameras chip on the mountain (SC10) and
+  # the cameras mode in its three states: no reading (today, SC11), none live and some live (QA only, SC12, SC13)
+  mark; qa "--es qa.redesign menu"; sleep 1.5; shot redesign-svc-menu; qa "--es qa.redesign menu:off"; sleep 1
+  mark; qa "--es qa.redesign useful"; waitlog "redesign useful open" 10 || fail "redesign: the useful places screen did not open"
+  seen "redesign food framed" 40 || note "useful: no frame on open"; rd_settled; shot redesign-svc-all
+  mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign useful:wc"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-wc
+  mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign useful:help"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-help
+  [ -n "$(where '~112')" ] || fail "redesign: the help chip has no 112 row"
+  mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign useful:card"; seen "redesign food framed 1" 40 || note "useful: the card did not frame its place"; rd_settled; shot redesign-svc-card
+  mark; qa "--es qa.redesign food:off"; sleep 1; rd_settled; shot redesign-svc-chip
+  mark; qa "--es qa.redesign cams"; waitlog "redesign cams open" 10 || fail "redesign: the cameras mode did not open"
+  seen "redesign food framed 4" 40 || note "cams: the four cameras were not framed"; rd_settled; shot redesign-svc-cams
+  mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:none"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-none
+  mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:some"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-some
+  mark; qa "--es qa.redesign food:off"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen
   mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"

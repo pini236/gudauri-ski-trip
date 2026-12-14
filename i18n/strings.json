@@ -30506,6 +30506,546 @@
     "ru",
     "ka"
    ]
+  },
+  "app.menu_useful": {
+   "he": "מקומות שימושיים",
+   "en": "Useful places",
+   "ru": "Полезные места",
+   "ka": "სასარგებლო ადგილები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile title and the screen title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_useful_none": {
+   "he": "שירותים, כספומט, חניה ועזרה",
+   "en": "Toilets, ATMs, parking and help",
+   "ru": "Туалеты, банкоматы, парковка и помощь",
+   "ka": "ტუალეტები, ბანკომატები, პარკინგი და დახმარება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile line without a location",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_useful_near": {
+   "he": "{kind} · {dist} ממך",
+   "en": "{kind} · {dist} from you",
+   "ru": "{kind} · {dist} от вас",
+   "ka": "{kind} · {dist} თქვენგან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile line: the nearest toilets",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_cams_sub": {
+   "he": "{n} מצלמות של MTA",
+   "en": "{n} MTA cameras",
+   "ru": "Камеры MTA: {n}",
+   "ka": "MTA-ს {n} კამერა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile line; n is 4",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_n": {
+   "he": "{kind} · {n}",
+   "en": "{kind} · {n}",
+   "ru": "{kind} · {n}",
+   "ka": "{kind} · {n}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "a kind chip with its count",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_help": {
+   "he": "עזרה",
+   "en": "Help",
+   "ru": "Помощь",
+   "ka": "დახმარება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_wc": {
+   "he": "שירותים",
+   "en": "Toilets",
+   "ru": "Туалеты",
+   "ka": "ტუალეტები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_atm": {
+   "he": "כספומט",
+   "en": "ATM",
+   "ru": "Банкоматы",
+   "ka": "ბანკომატები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_parking": {
+   "he": "חניה",
+   "en": "Parking",
+   "ru": "Парковка",
+   "ka": "პარკინგი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_rental": {
+   "he": "השכרה",
+   "en": "Rental",
+   "ru": "Прокат",
+   "ka": "გაქირავება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_tickets": {
+   "he": "קופות",
+   "en": "Tickets",
+   "ru": "Кассы",
+   "ka": "სალაროები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_kids": {
+   "he": "לילדים",
+   "en": "Kids",
+   "ru": "Детям",
+   "ka": "ბავშვებისთვის",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_view": {
+   "he": "תצפיות",
+   "en": "Views",
+   "ru": "Виды",
+   "ka": "ხედები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_atm": {
+   "he": "כספומט",
+   "en": "ATM",
+   "ru": "Банкомат",
+   "ka": "ბანკომატი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_parking": {
+   "he": "חניה",
+   "en": "Parking",
+   "ru": "Парковка",
+   "ka": "პარკინგი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_fuel": {
+   "he": "תחנת דלק",
+   "en": "Fuel station",
+   "ru": "АЗС",
+   "ka": "ბენზინგასამართი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_rental": {
+   "he": "השכרת ציוד",
+   "en": "Ski rental",
+   "ru": "Прокат снаряжения",
+   "ka": "აღჭურვილობის გაქირავება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_tickets": {
+   "he": "קופה",
+   "en": "Ticket office",
+   "ru": "Касса",
+   "ka": "სალარო",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_kids": {
+   "he": "גן משחקים",
+   "en": "Playground",
+   "ru": "Детская площадка",
+   "ka": "საბავშვო მოედანი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_view": {
+   "he": "תצפית",
+   "en": "Viewpoint",
+   "ru": "Смотровая площадка",
+   "ka": "ხედის წერტილი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_pharmacy": {
+   "he": "בית מרקחת",
+   "en": "Pharmacy",
+   "ru": "Аптека",
+   "ka": "აფთიაქი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_police": {
+   "he": "משטרה",
+   "en": "Police",
+   "ru": "Полиция",
+   "ka": "პოლიცია",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_from_you": {
+   "he": "ממך",
+   "en": "from you",
+   "ru": "от вас",
+   "ka": "თქვენგან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "under the distance in the place card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_always_open": {
+   "he": "פתוח תמיד",
+   "en": "Always open",
+   "ru": "Открыто всегда",
+   "ka": "ყოველთვის ღიაა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "OSM opening_hours 24/7",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_hours": {
+   "he": "שעות",
+   "en": "Hours",
+   "ru": "Часы работы",
+   "ka": "საათები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "under OSM opening hours",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_entry": {
+   "he": "כניסה",
+   "en": "Entry",
+   "ru": "Вход",
+   "ka": "შესვლა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "under paid or free",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_paid": {
+   "he": "בתשלום",
+   "en": "Paid",
+   "ru": "Платно",
+   "ka": "ფასიანი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "OSM fee=yes",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_free": {
+   "he": "חינם",
+   "en": "Free",
+   "ru": "Бесплатно",
+   "ka": "უფასო",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "OSM fee=no",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_more_kind": {
+   "he": "עוד {kind} קרוב",
+   "en": "Another {kind} nearby",
+   "ru": "Ещё рядом: {kind}",
+   "ka": "კიდევ ახლოს: {kind}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the place card's next of the same kind",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_updated": {
+   "he": "עודכן {date}",
+   "en": "updated {date}",
+   "ru": "обновлено {date}",
+   "ka": "განახლდა {date}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "after © OpenStreetMap: the object's own edit date",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_112_sub": {
+   "he": "חירום, בכל גאורגיה",
+   "en": "Emergency, all of Georgia",
+   "ru": "Экстренная помощь, вся Грузия",
+   "ka": "გადაუდებელი დახმარება, მთელ საქართველოში",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the 112 row; never calls, opens the dialler",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_call": {
+   "he": "חיוג",
+   "en": "Call",
+   "ru": "Позвонить",
+   "ka": "დარეკვა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the 112 row button: opens the dialler",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_112_a11y": {
+   "he": "חיוג לחירום, 112",
+   "en": "Call emergency, 112",
+   "ru": "Позвонить в экстренную службу, 112",
+   "ka": "გადაუდებელ სამსახურში დარეკვა, 112",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_title": {
+   "he": "מצלמות חיות",
+   "en": "Live cameras",
+   "ru": "Веб-камеры",
+   "ka": "ვებკამერები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile, chip on the mountain, the mode's title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_sheet_sub": {
+   "he": "{n} מצלמות של MTA",
+   "en": "{n} MTA cameras",
+   "ru": "Камеры MTA: {n}",
+   "ka": "MTA-ს {n} კამერა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the mode's line when there is no reading of MTA",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_off": {
+   "he": "כרגע לא משדרות",
+   "en": "Not live right now",
+   "ru": "Сейчас не транслируют",
+   "ka": "ახლა არ მაუწყებლობს",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "none live (only from a server reading)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_live_n": {
+   "he": "{n} משדרות עכשיו",
+   "en": "{n} live now",
+   "ru": "В эфире: {n}",
+   "ka": "ეთერშია: {n}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "some live (only from a server reading)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_live": {
+   "he": "משדרת עכשיו",
+   "en": "Live now",
+   "ru": "В эфире",
+   "ka": "ახლა ეთერშია",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "one camera live",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_off": {
+   "he": "לא משדרת כרגע",
+   "en": "Not live right now",
+   "ru": "Сейчас не транслирует",
+   "ka": "ახლა არ მაუწყებლობს",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "one camera not live",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_watch": {
+   "he": "צפייה באתר MTA",
+   "en": "Watch on MTA",
+   "ru": "Смотреть на сайте MTA",
+   "ka": "ნახვა MTA-ს საიტზე",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "opens MTA's cameras page",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_page": {
+   "he": "לעמוד המצלמות של MTA",
+   "en": "MTA's cameras page",
+   "ru": "Страница камер MTA",
+   "ka": "MTA-ს კამერების გვერდი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the quiet button when none is live",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_near_lift": {
+   "he": "ליד הרכבל {lift}",
+   "en": "Near the {lift} lift",
+   "ru": "Рядом с подъёмником {lift}",
+   "ka": "{lift} საბაგიროსთან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "MTA gives no position: only ever 'near'",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_near_place": {
+   "he": "ליד {place}",
+   "en": "Near {place}",
+   "ru": "Рядом с {place}",
+   "ka": "{place}-თან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "MTA gives no position: only ever 'near'",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_about_here": {
+   "he": "בערך כאן",
+   "en": "About here",
+   "ru": "Примерно здесь",
+   "ka": "დაახლოებით აქ",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the dashed ring round a camera pin",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_mark_a11y": {
+   "he": "מצלמה {name}, {near}",
+   "en": "Camera {name}, {near}",
+   "ru": "Камера {name}, {near}",
+   "ka": "კამერა {name}, {near}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "screen reader: a camera pin or thumbnail",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

@@ -1,0 +1,1101 @@
+{
+ "note": "The OSM API map call of 13.12.2026 (bbox 44.44,42.455,44.53,42.56), kinds mapped and merged by tools/build-services.py --refresh; first written as the design input design/redesign/assets/sc/osm-services.json. Input of tools/build-services.py.",
+ "attribution": "(c) OpenStreetMap contributors, ODbL 1.0, https://www.openstreetmap.org/copyright",
+ "fetched": "2026-12-13",
+ "items": [
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.460997,
+    44.484113
+   ],
+   "osm": "n1063795197",
+   "v": 8,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "opening_hours": "24/7",
+    "operator": "საქართველოს ბანკი"
+   },
+   "also": [
+    "n1065728278"
+   ]
+  },
+  {
+   "kind": "rental",
+   "name": "Skirent.ge",
+   "ll": [
+    42.462967,
+    44.482423
+   ],
+   "osm": "n2153553594",
+   "v": 4,
+   "ts": "2020-05-21",
+   "tags": {
+    "amenity": "ski_rental",
+    "name": "Skirent.ge"
+   }
+  },
+  {
+   "kind": "kids",
+   "name": null,
+   "ll": [
+    42.461801,
+    44.483961
+   ],
+   "osm": "n2153553606",
+   "v": 1,
+   "ts": "2013-02-13",
+   "tags": {}
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.463173,
+    44.480669
+   ],
+   "osm": "n2153553616",
+   "v": 5,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "operator": "თიბისი ბანკი"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.461022,
+    44.484272
+   ],
+   "osm": "n2153562266",
+   "v": 2,
+   "ts": "2014-06-29",
+   "tags": {
+    "opening_hours": "09:00-12:00,16:00-21:00",
+    "shop": "sports"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.462841,
+    44.482602
+   ],
+   "osm": "n2155059217",
+   "v": 1,
+   "ts": "2013-02-14",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.462316,
+    44.481251
+   ],
+   "osm": "n2155065633",
+   "v": 8,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "operator": "თიბისი ბანკი"
+   },
+   "also": [
+    "n2155065634"
+   ]
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.461124,
+    44.484881
+   ],
+   "osm": "n2155077251",
+   "v": 1,
+   "ts": "2013-02-14",
+   "tags": {
+    "access": "customers",
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.464862,
+    44.483751
+   ],
+   "osm": "n2155077252",
+   "v": 1,
+   "ts": "2013-02-14",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.47053,
+    44.485196
+   ],
+   "osm": "n2155077254",
+   "v": 1,
+   "ts": "2013-02-14",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.461625,
+    44.485128
+   ],
+   "osm": "n2155270203",
+   "v": 1,
+   "ts": "2013-02-14",
+   "tags": {
+    "amenity": "toilets",
+    "fee": "no"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.469273,
+    44.483692
+   ],
+   "osm": "n2155270204",
+   "v": 2,
+   "ts": "2013-09-05",
+   "tags": {
+    "amenity": "toilets",
+    "fee": "no"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.470838,
+    44.487456
+   ],
+   "osm": "n2155270205",
+   "v": 2,
+   "ts": "2024-11-26",
+   "tags": {
+    "amenity": "toilets",
+    "fee": "no"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.47052,
+    44.491196
+   ],
+   "osm": "n2155270206",
+   "v": 3,
+   "ts": "2025-02-24",
+   "tags": {
+    "amenity": "toilets",
+    "fee": "yes"
+   }
+  },
+  {
+   "kind": "rescue",
+   "name": null,
+   "ll": [
+    42.490041,
+    44.499121
+   ],
+   "osm": "n2155270211",
+   "v": 3,
+   "ts": "2026-12-01",
+   "tags": {
+    "amenity": "rescue_station",
+    "emergency": "mountain_rescue"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.490169,
+    44.498996
+   ],
+   "osm": "n4685037391",
+   "v": 1,
+   "ts": "2017-02-14",
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.493012,
+    44.494883
+   ],
+   "osm": "n4685037393",
+   "v": 1,
+   "ts": "2017-02-14",
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.497938,
+    44.446275
+   ],
+   "osm": "n4805542622",
+   "v": 3,
+   "ts": "2023-05-11",
+   "tags": {}
+  },
+  {
+   "kind": "rental",
+   "name": "SnowGeographic",
+   "ll": [
+    42.47332,
+    44.482784
+   ],
+   "osm": "n5377572053",
+   "v": 1,
+   "ts": "2018-02-01",
+   "tags": {
+    "name": "SnowGeographic",
+    "opening_hours": "Mo-Su 09:00-21:00",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.493892,
+    44.452061
+   ],
+   "osm": "n5609029029",
+   "v": 4,
+   "ts": "2025-06-18",
+   "tags": {
+    "amenity": "toilets"
+   }
+  },
+  {
+   "kind": "view",
+   "name": "gudauri panorama",
+   "ll": [
+    42.493693,
+    44.452001
+   ],
+   "osm": "n5688994300",
+   "v": 1,
+   "ts": "2018-06-13",
+   "tags": {},
+   "also": [
+    "n6648486086"
+   ]
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.492268,
+    44.453118
+   ],
+   "osm": "n5689010934",
+   "v": 1,
+   "ts": "2018-06-13",
+   "tags": {},
+   "also": [
+    "n5689010935",
+    "n5689010936",
+    "n5689010937",
+    "n5689010938",
+    "n5689010939",
+    "n5689010940",
+    "n5689010941",
+    "n5689010942",
+    "n5689010943",
+    "n5689010944",
+    "n5689010945",
+    "n8911952911",
+    "n8911952912"
+   ]
+  },
+  {
+   "kind": "kids",
+   "name": null,
+   "ll": [
+    42.490911,
+    44.46283
+   ],
+   "osm": "n5901885986",
+   "v": 1,
+   "ts": "2018-09-12",
+   "tags": {}
+  },
+  {
+   "kind": "view",
+   "name": "Gudauri tandem paragliding",
+   "ll": [
+    42.491076,
+    44.462874
+   ],
+   "osm": "n6836337685",
+   "v": 1,
+   "ts": "2019-09-30",
+   "tags": {
+    "name": "Gudauri tandem paragliding",
+    "name:ru": "Полёт на пароплане"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.46971,
+    44.482783
+   ],
+   "osm": "n8620768497",
+   "v": 1,
+   "ts": "2021-04-12",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.462184,
+    44.481339
+   ],
+   "osm": "n8663542632",
+   "v": 4,
+   "ts": "2025-07-28",
+   "tags": {
+    "amenity": "toilets",
+    "fee": "yes"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.462414,
+    44.481254
+   ],
+   "osm": "n8663542672",
+   "v": 1,
+   "ts": "2021-04-24",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.462342,
+    44.481459
+   ],
+   "osm": "n8663542673",
+   "v": 2,
+   "ts": "2025-05-25",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.531495,
+    44.472548
+   ],
+   "osm": "n9373645480",
+   "v": 1,
+   "ts": "2021-12-28",
+   "tags": {}
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.531715,
+    44.472503
+   ],
+   "osm": "n9373645484",
+   "v": 2,
+   "ts": "2025-06-18",
+   "tags": {
+    "amenity": "toilets",
+    "fee": "yes"
+   }
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.47044,
+    44.492465
+   ],
+   "osm": "n10851652364",
+   "v": 5,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "opening_hours": "24/7",
+    "operator": "საქართველოს ბანკი"
+   }
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.464385,
+    44.483841
+   ],
+   "osm": "n10851652398",
+   "v": 5,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "opening_hours": "24/7",
+    "operator": "საქართველოს ბანკი"
+   }
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.470621,
+    44.485053
+   ],
+   "osm": "n10852002507",
+   "v": 5,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "opening_hours": "24/7",
+    "operator": "საქართველოს ბანკი"
+   }
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.556993,
+    44.510115
+   ],
+   "osm": "n10936777278",
+   "v": 7,
+   "ts": "2025-05-21",
+   "tags": {
+    "amenity": "atm",
+    "opening_hours": "24/7",
+    "operator": "საქართველოს ბანკი"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.469895,
+    44.487488
+   ],
+   "osm": "n11461545998",
+   "v": 3,
+   "ts": "2025-12-16",
+   "tags": {
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.473185,
+    44.482736
+   ],
+   "osm": "n11464740880",
+   "v": 1,
+   "ts": "2023-12-29",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.472624,
+    44.483576
+   ],
+   "osm": "n11464740887",
+   "v": 1,
+   "ts": "2023-12-29",
+   "tags": {}
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.468226,
+    44.491334
+   ],
+   "osm": "n12245764598",
+   "v": 3,
+   "ts": "2025-08-26",
+   "tags": {}
+  },
+  {
+   "kind": "police",
+   "name": null,
+   "ll": [
+    42.463585,
+    44.480314
+   ],
+   "osm": "n12370404031",
+   "v": 1,
+   "ts": "2024-11-24",
+   "tags": {
+    "amenity": "police"
+   }
+  },
+  {
+   "kind": "pharmacy",
+   "name": "36.6",
+   "ll": [
+    42.463354,
+    44.481529
+   ],
+   "osm": "n12370404037",
+   "v": 1,
+   "ts": "2024-11-24",
+   "tags": {
+    "amenity": "pharmacy",
+    "name": "36.6",
+    "name:ka": "36.6",
+    "name:ru": "36.6"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.470576,
+    44.485037
+   ],
+   "osm": "n12481314164",
+   "v": 2,
+   "ts": "2025-12-16",
+   "tags": {
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.468995,
+    44.484424
+   ],
+   "osm": "n12481314165",
+   "v": 2,
+   "ts": "2025-12-16",
+   "tags": {
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "fuel",
+   "name": null,
+   "ll": [
+    42.462755,
+    44.481615
+   ],
+   "osm": "n12864040320",
+   "v": 1,
+   "ts": "2025-05-26",
+   "tags": {
+    "amenity": "fuel"
+   }
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.496386,
+    44.482842
+   ],
+   "osm": "n13094661702",
+   "v": 1,
+   "ts": "2025-08-24",
+   "tags": {}
+  },
+  {
+   "kind": "view",
+   "name": null,
+   "ll": [
+    42.470364,
+    44.490727
+   ],
+   "osm": "n13097372692",
+   "v": 2,
+   "ts": "2026-06-15",
+   "tags": {}
+  },
+  {
+   "kind": "kids",
+   "name": null,
+   "ll": [
+    42.469096,
+    44.492187
+   ],
+   "osm": "n13098151299",
+   "v": 1,
+   "ts": "2025-08-26",
+   "tags": {}
+  },
+  {
+   "kind": "wc",
+   "name": null,
+   "ll": [
+    42.494474,
+    44.452718
+   ],
+   "osm": "n13149203803",
+   "v": 1,
+   "ts": "2025-09-17",
+   "tags": {
+    "amenity": "toilets",
+    "opening_hours": "24/7"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.469636,
+    44.483468
+   ],
+   "osm": "n13382159811",
+   "v": 1,
+   "ts": "2025-12-16",
+   "tags": {
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "pharmacy",
+   "name": "GPC",
+   "ll": [
+    42.470138,
+    44.49318
+   ],
+   "osm": "n13382159833",
+   "v": 3,
+   "ts": "2026-06-15",
+   "tags": {
+    "amenity": "pharmacy",
+    "name": "ჯპს",
+    "name:ka": "ჯპს"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": "Burusports",
+   "ll": [
+    42.470528,
+    44.492586
+   ],
+   "osm": "n13382159834",
+   "v": 2,
+   "ts": "2026-06-14",
+   "tags": {
+    "name": "ბურუსპორტი",
+    "name:ka": "ბურუსპორტი",
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": "Ski Gudauri",
+   "ll": [
+    42.470499,
+    44.492932
+   ],
+   "osm": "n13382159835",
+   "v": 1,
+   "ts": "2025-12-16",
+   "tags": {
+    "name": "Ski Gudauri",
+    "rental": "ski",
+    "shop": "rental"
+   },
+   "also": [
+    "n13382159836"
+   ]
+  },
+  {
+   "kind": "rental",
+   "name": "Adrenaline",
+   "ll": [
+    42.470124,
+    44.493728
+   ],
+   "osm": "n13382159838",
+   "v": 4,
+   "ts": "2026-06-15",
+   "tags": {
+    "name": "Adrenaline",
+    "rental": "ski",
+    "shop": "rental"
+   },
+   "also": [
+    "n13382159839",
+    "n13938347048"
+   ]
+  },
+  {
+   "kind": "rental",
+   "name": "Panda",
+   "ll": [
+    42.469977,
+    44.493244
+   ],
+   "osm": "n13936809521",
+   "v": 2,
+   "ts": "2026-06-15",
+   "tags": {
+    "name": "Panda",
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": "Burusports",
+   "ll": [
+    42.469697,
+    44.493267
+   ],
+   "osm": "n13936809523",
+   "v": 2,
+   "ts": "2026-06-15",
+   "tags": {
+    "name": "ბურუსპორტი",
+    "name:ka": "ბურუსპორტი",
+    "shop": "sports"
+   }
+  },
+  {
+   "kind": "atm",
+   "name": null,
+   "ll": [
+    42.470156,
+    44.493176
+   ],
+   "osm": "n13936809525",
+   "v": 2,
+   "ts": "2026-06-15",
+   "tags": {
+    "amenity": "atm"
+   },
+   "also": [
+    "n13936809526"
+   ]
+  },
+  {
+   "kind": "rental",
+   "name": "Aviator Ski",
+   "ll": [
+    42.470223,
+    44.491995
+   ],
+   "osm": "n13941722197",
+   "v": 2,
+   "ts": "2026-06-15",
+   "tags": {
+    "name": "Aviator Ski",
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": "Adrenaline",
+   "ll": [
+    42.47041,
+    44.492436
+   ],
+   "osm": "n13941722200",
+   "v": 3,
+   "ts": "2026-06-15",
+   "tags": {
+    "name": "Adrenaline",
+    "rental": "ski",
+    "shop": "rental"
+   }
+  },
+  {
+   "kind": "kids",
+   "name": null,
+   "ll": [
+    42.493061,
+    44.494588
+   ],
+   "osm": "n14080221870",
+   "v": 1,
+   "ts": "2026-08-08",
+   "tags": {}
+  },
+  {
+   "kind": "police",
+   "name": null,
+   "ll": [
+    42.55599,
+    44.499548
+   ],
+   "osm": "w169475215",
+   "v": 2,
+   "ts": "2025-06-18",
+   "tags": {
+    "amenity": "police"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.463421,
+    44.480478
+   ],
+   "osm": "w205359382",
+   "v": 4,
+   "ts": "2020-05-20",
+   "tags": {
+    "amenity": "ski_rental"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.461793,
+    44.482966
+   ],
+   "osm": "w205384529",
+   "v": 3,
+   "ts": "2020-05-20",
+   "tags": {
+    "amenity": "ski_rental"
+   }
+  },
+  {
+   "kind": "rental",
+   "name": null,
+   "ll": [
+    42.461727,
+    44.48516
+   ],
+   "osm": "w205384530",
+   "v": 3,
+   "ts": "2020-05-19",
+   "tags": {
+    "amenity": "ski_rental"
+   }
+  },
+  {
+   "kind": "tickets",
+   "name": "Ski Pass Office",
+   "ll": [
+    42.470827,
+    44.487546
+   ],
+   "osm": "w207052126",
+   "v": 3,
+   "ts": "2025-01-07",
+   "tags": {
+    "name": "Ski Pass Office",
+    "shop": "ticket"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.459433,
+    44.487483
+   ],
+   "osm": "w484399801",
+   "v": 1,
+   "ts": "2017-04-02",
+   "tags": {
+    "access": "private",
+    "amenity": "parking",
+    "capacity": "3",
+    "fee": "no"
+   }
+  },
+  {
+   "kind": "tickets",
+   "name": "Gondola Tickets",
+   "ll": [
+    42.471346,
+    44.492008
+   ],
+   "osm": "w542272940",
+   "v": 3,
+   "ts": "2026-08-08",
+   "tags": {
+    "name": "Gondola Tickets",
+    "shop": "ticket"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.493738,
+    44.452742
+   ],
+   "osm": "w597520267",
+   "v": 2,
+   "ts": "2021-12-27",
+   "tags": {
+    "amenity": "parking",
+    "fee": "yes"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.531884,
+    44.472457
+   ],
+   "osm": "w966684829",
+   "v": 2,
+   "ts": "2021-12-28",
+   "tags": {
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "fuel",
+   "name": "Wissol",
+   "ll": [
+    42.462428,
+    44.481311
+   ],
+   "osm": "w1196723874",
+   "v": 5,
+   "ts": "2024-11-24",
+   "tags": {
+    "amenity": "fuel",
+    "name": "ვისოლ",
+    "name:ka": "ვისოლ",
+    "opening_hours": "24/7",
+    "operator": "ვისოლ პეტროლიუმ ჯორჯია",
+    "shop": "yes"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.468954,
+    44.487342
+   ],
+   "osm": "w1234789804",
+   "v": 3,
+   "ts": "2025-12-16",
+   "tags": {
+    "amenity": "parking",
+    "fee": "no"
+   }
+  },
+  {
+   "kind": "kids",
+   "name": "New Gudauri Playground",
+   "ll": [
+    42.47031,
+    44.490953
+   ],
+   "osm": "w1424906098",
+   "v": 1,
+   "ts": "2025-08-26",
+   "tags": {
+    "name": "New Gudauri Playground"
+   }
+  },
+  {
+   "kind": "parking",
+   "name": null,
+   "ll": [
+    42.555391,
+    44.497753
+   ],
+   "osm": "w1485945768",
+   "v": 1,
+   "ts": "2026-03-06",
+   "tags": {
+    "access": "yes",
+    "amenity": "parking"
+   }
+  },
+  {
+   "kind": "rescue",
+   "name": null,
+   "ll": [
+    42.493142,
+    44.494295
+   ],
+   "osm": "n12483826807",
+   "v": 0,
+   "ts": "2026-08-08",
+   "tags": {
+    "amenity": "rescue_station"
+   }
+  },
+  {
+   "kind": "rescue",
+   "name": null,
+   "ll": [
+    42.497371,
+    44.5074
+   ],
+   "osm": "n12483826808",
+   "v": 0,
+   "ts": "2025-01-08",
+   "tags": {
+    "amenity": "rescue_station"
+   }
+  }
+ ]
+}
