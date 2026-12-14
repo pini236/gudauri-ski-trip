@@ -627,7 +627,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
     @Composable
     fun Draw(night: Boolean, modifier: Modifier = Modifier) {
         val sc = rememberCoroutineScope()
-        DisposableEffect(Unit) { scope = sc; Qa.log("redesign picture open"); onDispose { scope = null; cam?.cancel(); freePictures(); drawnOnce = false; Qa.log("redesign picture closed") } }
+        DisposableEffect(Unit) { scope = sc; Qa.log("redesign picture open"); onDispose { scope = null; settledCb = null; cam?.cancel(); freePictures(); drawnOnce = false; Qa.log("redesign picture closed") } }
         val measurer = rememberTextMeasurer()
         val unitM = stringResource(R.string.common_unit_m, "\u0000")
         val nf = remember { java.text.NumberFormat.getIntegerInstance() }

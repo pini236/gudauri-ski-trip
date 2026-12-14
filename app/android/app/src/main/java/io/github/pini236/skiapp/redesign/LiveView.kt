@@ -211,7 +211,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = handed }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
-    override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { settledCb = null; viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
 
     init {
         setEGLContextClientVersion(3)
