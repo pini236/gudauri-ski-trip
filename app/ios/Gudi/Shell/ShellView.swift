@@ -641,7 +641,8 @@ struct ShellView: View {
     }
 
     /// Something of the runs part is up (the shelf, a run's card, a station): the dock and the button column give way.
-    private var runLayerUp: Bool { runsData != nil && (shell.run != nil || shell.shelf || shell.station != nil) }
+    // a WN card (an approximate run or a new lift) is a run layer too: the dock and the map buttons give way to it
+    private var runLayerUp: Bool { runsData != nil && (shell.run != nil || shell.wnCard != nil || shell.shelf || shell.station != nil) }
 
     private func openShelf() {
         Fx.shared.tick(0.3)

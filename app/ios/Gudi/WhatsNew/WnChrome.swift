@@ -110,6 +110,8 @@ struct WnDiscoveryCard: View {
                     WnTile(icon: "moon.fill", value: "", label: S.appWnNight, sub: x.snowNewKm.map { S.appWnAndSnowKm(km: WnRules.km($0)) }, minHeight: 116)
                 }
             }
+            // the tiles take their content's height (the card floats over the mountain with nothing to bound it)
+            .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 Button { Fx.shared.tick(0.3); onTour() } label: {
                     HStack(spacing: 8) {
@@ -126,6 +128,7 @@ struct WnDiscoveryCard: View {
                     GudiText(S.appWnLater, 16, 500).foregroundStyle(g.ink).lineLimit(1)
                         .padding(.horizontal, 22).frame(minHeight: 50)
                         .overlay(Capsule().stroke(g.line, lineWidth: 1))
+                        .fixedSize()
                 }
                 .buttonStyle(.plain)
             }

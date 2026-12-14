@@ -172,7 +172,8 @@ struct WnItemCard: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 14)
         .frame(maxWidth: 520)
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(g.surf))
+        // solid like the run card (`RunCardView` fills with paper); the translucent surf let the map show through
+        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(g.paper))
         .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1))
         .shadow(color: .black.opacity(0.16), radius: 8, y: 3)
         .padding(.horizontal, 10).padding(.bottom, 10)
