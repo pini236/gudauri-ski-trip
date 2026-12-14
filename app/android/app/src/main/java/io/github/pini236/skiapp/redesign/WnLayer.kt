@@ -383,12 +383,13 @@ internal object WnFrame {
     const val TURN_WAIT_FRAMES = 150
     private var job: kotlinx.coroutines.Job? = null
 
-    /** a shelf card that is not a WN item came to the middle: a pending WN move must not land after it */
-    fun cancel() { job?.cancel(); job = null }
+    /** a shelf card that is not a WN item came to the middle: a pending WN move (and its settle) must not land after it */
+    fun cancel(view: Stage? = null) { job?.cancel(); job = null; view?.whenSettled(null) }
 
-    /** [onDone] is called once the camera move has been asked for (the tour's settle starts from it); main thread only */
-    fun show(view: Stage, d: WhatsNew.Data, itemId: String, top: Float, bottom: Float, shift: Float, scope: CoroutineScope, onDone: (() -> Unit)? = null) {
-        cancel()
+    /** [settled] is called once the camera has settled on the item ([Stage.whenSettled]; the tour's stop starts from it); main thread only */
+    fun show(view: Stage, d: WhatsNew.Data, itemId: String, top: Float, bottom: Float, shift: Float, scope: CoroutineScope, settled: (() -> Unit)? = null) {
+        cancel(view)
+        val onDone: (() -> Unit)? = settled?.let { cb -> { view.whenSettled(cb) } }
         val item = d.item(itemId) ?: return
         Qa.log("redesign wn frame $itemId")
         if (item.side == "kobi") { view.showRun(WnRules.KOBI_RUN, top, bottom, shift); onDone?.invoke(); return }
@@ -414,7 +415,7 @@ internal object WnFrame {
 
     /** the cover and the end (WN3, WN22): the whole front with every new line, the only turn back from the Kobi side */
     fun showCover(view: Stage, d: WhatsNew.Data, top: Float, bottom: Float, scope: CoroutineScope) {
-        cancel()
+        cancel(view)
         val pts = io.github.pini236.skiapp.whatsnew.WnTourRules.COVER_LINES.map { WnLines.points(d, it) }.fold(FloatArray(0)) { a, b -> a + b }
         if (pts.size < 2) return
         job = scope.launch {

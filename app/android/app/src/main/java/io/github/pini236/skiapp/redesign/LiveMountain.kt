@@ -948,7 +948,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                         else WnFrame.show(view, it, id, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120, scope) { io.github.pini236.skiapp.whatsnew.WnTour.arrived(r.key) } }
                     return
                 }
-                WnFrame.cancel()
+                WnFrame.cancel(view)
                 view.showRun(r.key, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120)
             }
             val shelfRuns = remember(scene) { ShelfData.runs(scene) }

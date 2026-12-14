@@ -21,7 +21,6 @@ object WnTourRules {
     /** the cover's cascade (the front's new lines, 0.12 s apart) */
     val COVER_LINES = listOf("tatra-3", "tbars", "carpet")
 
-    const val CAMERA_MS = 800L
     const val LINE_MS = 900
     const val LIFT_FADE_MS = 250
     const val COUNT_MS = 600
@@ -101,7 +100,7 @@ object WnTour {
         private set
     /** set by the discovery card's "tour the mountain": the lens plays at once */
     var autoStart = false
-    /** the shelf key the camera was last asked to show for (the stop's motion starts from it) */
+    /** the shelf key the camera last settled on (Stage.whenSettled; the stop's motion starts from it) */
     var arrivedKey by mutableStateOf<String?>(null)
         private set
     var arrivedSeq by mutableIntStateOf(0)

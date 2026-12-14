@@ -63,6 +63,13 @@ internal interface Stage {
      * for a place outside it or on its other face): the caller takes the live model for a moment (Z05) and asks again.
      */
     fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float): Boolean
+    /**
+     * The camera's settle (additive, 14.12.2026, the tour and C-1; the architect: never a timer): [then] is called once,
+     * on the main thread, when the camera move under way ends (a glide, a face turn and the glide after it); at once when
+     * nothing moves. One slot: a later call replaces it (the stale move is dropped), null clears it. The default calls at
+     * once, so a stage without moves (and every old caller, which never calls this) is unchanged.
+     */
+    fun whenSettled(then: (() -> Unit)?) { then?.invoke() }
     /** the view now, to come back to (opaque: each stage keeps its own kind) */
     fun viewNow(): Any
     fun backTo(s: Any, log: String)
@@ -187,6 +194,7 @@ internal class StageHost : Stage {
     override fun showRun(key: String, top: Float, bottom: Float, shift: Float) { impl?.showRun(key, top, bottom, shift) }
     override fun showKeys(keys: Set<String>, top: Float, bottom: Float, shift: Float, log: String) { impl?.showKeys(keys, top, bottom, shift, log) }
     override fun framePoints(points: FloatArray, top: Float, bottom: Float, zoomFloor: Float) = impl?.framePoints(points, top, bottom, zoomFloor) ?: false
+    override fun whenSettled(then: (() -> Unit)?) { val i = impl; if (i != null) i.whenSettled(then) else then?.invoke() }
     override fun center(x: Float, y: Float, edge: Float) { impl?.center(x, y, edge) }
     /** the view now, with the stage it belongs to: a view of the other stage is never given back */
     override fun viewNow(): Any = impl.let { s -> Pair(s, s?.viewNow()) }

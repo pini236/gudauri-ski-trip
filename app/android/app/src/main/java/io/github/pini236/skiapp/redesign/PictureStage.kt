@@ -362,17 +362,24 @@ internal class PictureStage(private val context: Context, private val scene: Map
 
     // ---- the view
 
+    // ---- the settle (Stage.whenSettled): one slot, fired when no glide and no turn runs
+    private var settledCb: (() -> Unit)? = null
+    private fun moving() = cam?.isActive == true || out != null
+    override fun whenSettled(then: (() -> Unit)?) { settledCb = then; if (then != null && !moving()) fireSettled() }
+    private fun fireSettled() { if (!moving()) settledCb?.let { settledCb = null; it() } }
+
     private fun glide(z1: Float, c1: Offset, log: String?) {
         val z0 = z; val c0 = Offset(cx, cy)
         val zt = z1.coerceIn(1f, MAX_Z)
         cam?.cancel()
         val sc = scope
-        if (sc == null || reduced) { z = zt; cx = c1.x; cy = c1.y; settle(); log?.let { Qa.log(it) }; Qa.log("redesign frame done"); return }
+        if (sc == null || reduced) { z = zt; cx = c1.x; cy = c1.y; settle(); log?.let { Qa.log(it) }; Qa.log("redesign frame done"); fireSettled(); return }
         cam = sc.launch {
             val a = Animatable(0f)
             a.animateTo(1f, tween(600, easing = EASE)) { z = z0 + (zt - z0) * value; cx = c0.x + (c1.x - c0.x) * value; cy = c0.y + (c1.y - c0.y) * value }
             settle(); Qa.log("redesign frame done")
         }
+        cam?.invokeOnCompletion { c -> if (c == null) sc.launch { fireSettled() } }
         log?.let { Qa.log(it) }
     }
     /** the centre held where the picture still covers the screen */
@@ -613,6 +620,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
             out = null; images.keys.retainAll(setOf(key)); tick++
             Qa.log("redesign picture turned ${to.name.lowercase()}")
             after?.invoke()
+            fireSettled()
         }
     }
 

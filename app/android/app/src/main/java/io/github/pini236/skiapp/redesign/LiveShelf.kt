@@ -391,7 +391,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         // a swipe on the shelf by hand pauses autoplay
         LaunchedEffect(Unit) { snapshotFlow { list.isScrollInProgress && !tourScroll }.collect { if (it) WnTour.pause("shelf") } }
         LaunchedEffect(mid) { WnTour.manual(mid) }
-        // one stop's motion, from the camera's arrival (WnFrame's onDone): line, count, star, hold, advance
+        // one stop's motion, from the camera's settle (Stage.whenSettled through WnFrame): line, count, star, hold, advance
         LaunchedEffect(WnTour.arrivedSeq) {
             val key = WnTour.arrivedKey ?: return@LaunchedEffect
             val i = flat.indexOfFirst { it.first == key }
@@ -401,7 +401,6 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             val ngLift = if (isNight) scene.runs.lifts.firstOrNull { it.name == item.refs.firstOrNull() }?.id?.toString() else null
             try {
                 if (WnTour.playing && WnTour.stop == i) {
-                    delay(WnTourRules.CAMERA_MS)
                     if (isNight) launch { androidx.compose.animation.core.animate(WnTour.veil.floatValue, 1f, animationSpec = tween(WnTourRules.VEIL_MS)) { v, _ -> WnTour.veil.floatValue = v } }
                     if (ngLift != null) { delay(300); view.chooseLift(ngLift) }
                     val d = WnTour.drawOf(id); val st = WnTour.starOf(id)
