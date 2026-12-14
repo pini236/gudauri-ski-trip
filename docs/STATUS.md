@@ -423,6 +423,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **A-W7 (Android tour parity, Opus) on `claude/whats-new-android-4`, not merged, not on a phone: route stops framed under the shelf's raise (cy was about 0.22, band middle about 0.36), Kobi 3 framed by its own route after the turn, snow ice rise and glint, night lamps, the gun's pop and spray, head counter and button at the end edge, every entry opens on the cover (asserted in `run.sh`), slower pace (line 1.2 s, hold 5 s).**
+  `android` 49405524058 green on `2e9c2a02`; emulator run 49405335635 (redesign, redesign3) on `4fb46857`, result in the report to the manager.
 - 14.12.2026: **Freeze runs on `055bab82`: `tests` and android-qa core green, `android` red only in the store bundle (Maven Central 429, rerun started), preview `0.1.1406` published for Pini; Pini asked that every fix go into both apps, so the iPhone picture framing fix (I-W4, `claude/whats-new-ios-4-frame` `821c931`, under test) waits, and two Opus builders opened for the gaps (A-W7 Android parity, I-W6 iPhone snow stop and cover).**
   One more integration and one new full `ios.yml shots=all` follow; the iPhone TestFlight build moves to about 03:00Z; nothing on a phone or device.
 - 14.12.2026: **Store day freeze: `main` `055bab82` carries the tour on both platforms (Android `e86927d` with android-qa redesign green; iPhone `7633eb6` and the Kobi stop fix `f37569d`); the full `ios.yml shots=all` run 49395927440 and the full `android-qa` 49395902938 started 21:22Z; the iPhone store build waits for the full run, then the TestFlight upload (Pini asked 14.12; he submits).**
