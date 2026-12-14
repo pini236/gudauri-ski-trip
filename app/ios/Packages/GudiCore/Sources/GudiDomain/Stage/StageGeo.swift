@@ -36,6 +36,56 @@ public enum StageGeo {
         return PicturePlace(k: b.k * s, x: b.x * s + w / 2 * (1 - s), y: b.y * s - raise)
     }
 
+    /// I-W4 (C-1 on the picture): the zoom and centre that put the picture box (`x0...x1`, `y0...y1`, picture points, padded 1.25)
+    /// in the middle of the band `top...bottom` (screen points) *after* the sheet's raise (`raised`), not before it. The raise
+    /// scales the picture about the top centre and lifts it, so framing for the un-raised picture left every item high and too big.
+    /// Solved by a few fixed-point steps (the raise's scale depends on where the picture's bottom edge lands); the centre is then the
+    /// clamped one, so the picture still covers the screen (an item on the picture's edge stays off centre). `zoomFloor` ≥ 1.
+    public static func frameRaised(x0: Double, y0: Double, x1: Double, y1: Double, w: Double, h: Double, pictureW: Double, pictureH: Double,
+                                   top: Double, bottom: Double, raise: Double, zoomFloor: Double = 1) -> (z: Double, cx: Double, cy: Double)? {
+        let avail = h - top - bottom
+        guard w > 0, h > 0, avail > 40 else { return nil }
+        let f = fit(w: w, h: h, pictureW: pictureW, pictureH: pictureH)
+        let bw = max(x1 - x0, 1) * 1.25, bh = max(y1 - y0, 1) * 1.25
+        let want = min(w / bw, avail / bh)            // the final screen points per picture point
+        let bx = (x0 + x1) / 2, by = (y0 + y1) / 2
+        let ty = top + avail / 2
+        // the centre for a zoom: raised screen y = s * (k * (by - cy) + h / 2) - raise, screen x = s * k * (bx - cx) + w / 2
+        func centreFor(_ z: Double) -> (x: Double, y: Double) {
+            var cy = by
+            for _ in 0..<8 {
+                let p = free(w: w, h: h, pictureW: pictureW, pictureH: pictureH, z: z, cx: bx, cy: cy)
+                let s = raised(p, pictureH: pictureH, w: w, h: h, raise: raise).k / p.k
+                cy = by - ((ty + raise) / s - h / 2) / (f * z)
+            }
+            return centre(w: w, h: h, free(w: w, h: h, pictureW: pictureW, pictureH: pictureH, z: z, cx: bx, cy: cy))
+        }
+        // the box on the screen for a zoom: centred (within 0.1 of the band) and inside it
+        func good(_ z: Double, _ c: (x: Double, y: Double)) -> Bool {
+            let r = raised(free(w: w, h: h, pictureW: pictureW, pictureH: pictureH, z: z, cx: c.x, cy: c.y), pictureH: pictureH, w: w, h: h, raise: raise)
+            let a = r.on(x0, y0), b = r.on(x1, y1)
+            return abs((a.y + b.y) / 2 - ty) <= 0.1 * avail && abs((a.x + b.x) / 2 - w / 2) <= 0.1 * w
+                && min(a.x, b.x) >= 0 && max(a.x, b.x) <= w && min(a.y, b.y) >= top && max(a.y, b.y) <= h - bottom
+        }
+        var z = min(max(want / f, max(1, zoomFloor)), zoomMax)
+        for _ in 0..<8 {
+            let c = centreFor(z)
+            let p = free(w: w, h: h, pictureW: pictureW, pictureH: pictureH, z: z, cx: c.x, cy: c.y)
+            let s = raised(p, pictureH: pictureH, w: w, h: h, raise: raise).k / p.k
+            z = min(max(want / (f * s), max(1, zoomFloor)), zoomMax)
+        }
+        let c = centreFor(z)
+        if good(z, c) { return (z, c.x, c.y) }
+        // near the picture's edge the centre is held (the picture covers the screen): a little closer lets the box reach the middle
+        var zz = z
+        while zz < zoomMax - 1e-9 {
+            zz = min(zz + 0.02, zoomMax)
+            let c2 = centreFor(zz)
+            if good(zz, c2) { return (zz, c2.x, c2.y) }
+        }
+        return (z, c.x, c.y)
+    }
+
     /// The picture's point at the middle of the screen in `p`.
     public static func centre(w: Double, h: Double, _ p: PicturePlace) -> (x: Double, y: Double) { p.back(w / 2, h / 2) }
 

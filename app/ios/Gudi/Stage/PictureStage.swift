@@ -528,9 +528,18 @@ final class PictureStageModel: MountainStage {
         guard size.width > 0, size.height > 0 else { return false }
         let avail = size.height - top - bottom
         guard avail > 40 else { return false }
+        let (z0, x0, y0) = (self.z, cx, cy)
+        // I-W4: under a raised sheet (the shelf, a station: 120 points) frame for the picture as it will be drawn, raised; the old
+        // way framed the un-raised picture and the raise then left the item high and too big (WN-FRAME dy -0.24 to -0.56)
+        if raiseTo > 0, let f = StageGeo.frameRaised(x0: b.minX, y0: b.minY, x1: b.maxX, y1: b.maxY, w: size.width, h: size.height,
+                                                    pictureW: pictureW, pictureH: pictureH, top: top - shift, bottom: bottom + shift,
+                                                    raise: raiseTo, zoomFloor: zoomFloor) {
+            z = f.z; cx = f.cx; cy = f.cy
+            glide(from: (z0, x0, y0), to: (f.z, f.cx, f.cy))
+            return true
+        }
         let bw = max(b.maxX - b.minX, 1) * 1.25, bh = max(b.maxY - b.minY, 1) * 1.25
         let kWant = min(size.width / bw, avail / bh)
-        let (z0, x0, y0) = (self.z, cx, cy)
         z = min(max(kWant / fit, max(1, zoomFloor)), StageGeo.zoomMax)
         let k = fit * z
         cx = (b.minX + b.maxX) / 2

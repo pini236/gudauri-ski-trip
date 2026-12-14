@@ -8,7 +8,8 @@ public enum WnFrameCheck {
     /// The box centre may sit this share of the band's width or height away from the band's middle.
     public static let centreSlack = 0.15
     /// The item must span at least this share of the band (in the band's tighter direction), unless the stage is at its closest.
-    public static let minSpan = 0.25
+    /// 0.12: a small item framed at the live model's 520 m floor (the 200 m carpet, Android .13) counts as framed (I-W4).
+    public static let minSpan = 0.12
     /// Points may stick out of the band by this many points (a line's end on the band's edge).
     public static let edgeSlack = 6.0
 
