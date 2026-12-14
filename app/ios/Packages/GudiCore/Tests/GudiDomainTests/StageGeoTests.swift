@@ -77,4 +77,28 @@ final class StageGeoTests: XCTestCase {
         XCTAssertEqual(p.y + 400 * p.k, 800, accuracy: 0.01)
         XCTAssertEqual(StageGeo.raised(b, pictureH: 400, w: 390, h: 800, raise: 0), b)
     }
+
+    /// I-W4: a box framed under the shelf's 120 point raise lands in the middle of the band on the raised picture (the tour's
+    /// T-bars and night lines were left high: dy -0.24 to -0.42 of the band).
+    func testFrameRaisedPutsTheBoxInTheBandMiddleAfterTheRaise() throws {
+        let (w, h, pw, ph) = (390.0, 844.0, 390.0, 844.0)
+        for box in [(150.0, 400.0, 250.0, 480.0), (190.0, 548.0, 257.0, 582.0), (80.0, 411.0, 315.0, 644.0)] {
+            let f = try XCTUnwrap(StageGeo.frameRaised(x0: box.0, y0: box.1, x1: box.2, y1: box.3, w: w, h: h, pictureW: pw, pictureH: ph,
+                                                       top: 100, bottom: 270, raise: 120))
+            let r = StageGeo.raised(StageGeo.free(w: w, h: h, pictureW: pw, pictureH: ph, z: f.z, cx: f.cx, cy: f.cy), pictureH: ph, w: w, h: h, raise: 120)
+            let a = r.on(box.0, box.1), b = r.on(box.2, box.3)
+            XCTAssertEqual((a.x + b.x) / 2, w / 2, accuracy: 0.15 * w, "\(box)")
+            XCTAssertEqual((a.y + b.y) / 2, 337, accuracy: 0.15 * 474, "\(box)")
+            XCTAssertGreaterThanOrEqual(min(a.y, b.y), 100 - 6, "\(box)")
+            XCTAssertLessThanOrEqual(max(a.y, b.y), 574 + 6, "\(box)")
+            XCTAssertLessThanOrEqual(f.z, StageGeo.zoomMax)
+        }
+    }
+    func testFrameRaisedWithoutARaiseIsTheOldFraming() throws {
+        let f = try XCTUnwrap(StageGeo.frameRaised(x0: 150, y0: 400, x1: 250, y1: 480, w: 390, h: 844, pictureW: 390, pictureH: 844,
+                                                   top: 100, bottom: 270, raise: 0))
+        let p = StageGeo.free(w: 390, h: 844, pictureW: 390, pictureH: 844, z: f.z, cx: f.cx, cy: f.cy)
+        XCTAssertEqual(p.on(200, 440).y, 337, accuracy: 0.5)
+        XCTAssertEqual(f.z, min(min(390 / 125.0, 474 / 100.0), StageGeo.zoomMax), accuracy: 1e-9)
+    }
 }
