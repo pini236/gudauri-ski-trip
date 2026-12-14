@@ -1,0 +1,46 @@
+package io.github.pini236.skiapp.whatsnew
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+class WnTourTest {
+    private fun site(name: String): String {
+        var d: File? = File("").absoluteFile
+        while (d != null && !File(d, "site/data/$name").exists()) d = d.parentFile
+        return File(d!!, "site/data/$name").readText()
+    }
+
+    private val data = WhatsNew.parse(site("whats-new.json"), site("new-routes.json"))!!
+
+    @Test fun sixStopsKobiLast() {
+        assertEquals(listOf("carpet", "tbars", "tatra-3", "night", "snow", "kobi-3"), WnTourRules.stops(data))
+        // the only turn to the Kobi face is the last stop (C-1 cannot happen in the played tour)
+        assertTrue(WnTourRules.stops(data).dropLast(1).none { data.item(it)!!.side == "kobi" })
+    }
+
+    @Test fun noAutoplayWithReducedMotionOrAScreenReader() {
+        assertTrue(WnTourRules.autoplay(false, false))
+        assertFalse(WnTourRules.autoplay(true, false)); assertFalse(WnTourRules.autoplay(false, true))
+    }
+
+    @Test fun storyBar() {
+        assertEquals(WnTourRules.Seg.COMING, WnTourRules.seg(0, 0, false))
+        assertEquals(WnTourRules.Seg.SEEN, WnTourRules.seg(1, 3, false))
+        assertEquals(WnTourRules.Seg.CURRENT, WnTourRules.seg(2, 3, false))
+        assertEquals(WnTourRules.Seg.COMING, WnTourRules.seg(3, 3, false))
+        assertEquals(WnTourRules.Seg.SEEN, WnTourRules.seg(5, 0, true))
+    }
+
+    @Test fun countUp() {
+        assertEquals("0.0", WnTourRules.count("3.0", 0f))
+        assertEquals("1.5", WnTourRules.count("3.0", .5f))
+        assertEquals("3.0", WnTourRules.count("3.0", 1f))
+        assertEquals("3.7", WnTourRules.count("7.5", .5f))
+        assertEquals("100", WnTourRules.count("200", .5f))
+        assertEquals("590", WnTourRules.count("600", .99f))
+        assertEquals("26/27", WnTourRules.count("26/27", .2f))
+    }
+}

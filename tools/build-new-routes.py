@@ -19,8 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / 'research/new-runs/approx/approx-routes.json'
 OUT = ROOT / 'site/data/new-routes.json'
 MTA_MAP = 'https://mta.ski/en/resorts/gudauri-kobi/maps'
-# per MTA's inventory flags (research REPORT, items 4 and 5): night lighting and snowmaking on the new run
-FLAGS = {'new-goodaura-3': {'lit': True, 'snow': True}}
+# Pini, 14.12.2026 (tour round 5): only the six MTA-announced items carry an approximate line. Kobi 2 was on the
+# 2025/26 MTA map and New Goodaura 3 is not proven new, so their research routes are never published.
+NOT_NEW = {'kobi-2', 'new-goodaura-3'}
 SNOW_PARK_CHAIR = 158744055  # our lift id of the old Snow Park chair (OSM way)
 
 
@@ -28,6 +29,8 @@ def build():
     src = json.loads(SRC.read_text(encoding='utf-8'))
     routes = []
     for r in src['routes']:
+        if r['id'] in NOT_NEW:
+            continue
         line = [[round(a, 6), round(b, 6)] for a, b in r['line']]
         c = r.get('checks') or {}
         out = {
@@ -46,9 +49,8 @@ def build():
             # Pini: the Snow Park T-bar is only a tag on the old Snow Park chair line, never a second line
             del out['g']
             out['onLift'] = SNOW_PARK_CHAIR
-        out.update(FLAGS.get(r['id'], {}))
         routes.append(out)
-    return {'schema': 1, 'rev': 1, 'season': '2026-27', 'generated': src.get('generated'),
+    return {'schema': 1, 'rev': 2, 'season': '2026-27', 'generated': src.get('generated'),
             'note': 'APPROXIMATE routes, not measured (decision 110). Show only in the approximate look; '
                     'never compute a length, drop, slope or profile from them; replaced when a real line arrives.',
             'mta': {'url': MTA_MAP}, 'routes': routes}

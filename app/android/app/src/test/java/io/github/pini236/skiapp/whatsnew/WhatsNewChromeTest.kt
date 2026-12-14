@@ -43,22 +43,6 @@ class WhatsNewChromeTest {
         assertFalse("no rev in the file", WhatsNewChromeRules.showDiscovery(0, 0, 6, true, true))
     }
 
-    @Test fun dayPriceIsD1AdultFromThePriceFile() {
-        val d1 = prices.passes.first { it.id == "d1" }.adult
-        assertEquals(d1, WhatsNewChromeRules.dayPrice(prices, LocalDate.of(2026, 12, 20)))
-    }
-
-    @Test fun noDayPriceWhenThePriceListIsPastOrMissing() {
-        assertNull(WhatsNewChromeRules.dayPrice(prices, prices.until.plusDays(1)))
-        assertNull(WhatsNewChromeRules.dayPrice(null, LocalDate.of(2026, 12, 20)))
-    }
-
-    @Test fun beforeYouGoItem() {
-        val b = WhatsNewChromeRules.before(data)
-        assertNotNull(b)
-        assertNotNull(b!!.opening)
-    }
-
     @Test fun theTileLineCountsRunsLiftsNightAndSnow() {
         val m = WhatsNewChromeRules.summary(data)
         assertEquals(2, m.runs); assertEquals(3, m.lifts); assertTrue(m.night); assertTrue(m.snow)

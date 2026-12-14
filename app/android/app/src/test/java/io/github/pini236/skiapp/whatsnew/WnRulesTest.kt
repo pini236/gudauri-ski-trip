@@ -18,28 +18,24 @@ class WnRulesTest {
     private val data = WhatsNew.parse(site("whats-new.json"), site("new-routes.json"))!!
     private val pistes = setOf("Pirveli", "Soliko 1", "Soliko 2", "Kikilo 1", "Kikilo 2", "Tatra 1")
 
-    @Test fun newLensOrder() = assertEquals(
-        listOf("tatra-3", "kobi-3", "tbars", "carpet", "night", "snow", "kobi-2", "new-goodaura-3").map { "wn:$it" },
+    @Test fun newLensIsTheTourInMountainOrder() = assertEquals(
+        listOf("cover", "carpet", "tbars", "tatra-3", "night", "snow", "kobi-3").map { "wn:$it" },
         WnRules.lensKeys(data, WnLens.NEW, pistes))
 
-    @Test fun newLensSkipsTheInfoCard() = assertFalse(WnRules.lensKeys(data, WnLens.NEW, pistes).contains("wn:before-you-go"))
-
-    @Test fun nightLensIsNewGoodaura3ThenPirveli() =
-        assertEquals(listOf("wn:new-goodaura-3", "Pirveli"), WnRules.lensKeys(data, WnLens.NIGHT, pistes))
-
-    @Test fun snowLensRefsThenRoutes() {
-        val k = WnRules.lensKeys(data, WnLens.SNOW, pistes)
-        assertEquals("wn:new-goodaura-3", k.last())
-        assertTrue(k.containsAll(listOf("Soliko 1", "Kikilo 2")))
+    @Test fun onlyTheSixAnnouncedItems() {
+        assertEquals(6, data.items.size); assertTrue(data.items.all { it.announced })
+        assertNull(data.item("kobi-2")); assertNull(data.item("new-goodaura-3")); assertNull(data.item("before-you-go"))
     }
 
-    @Test fun unknownRefIsSkipped() = assertEquals(listOf("wn:new-goodaura-3"), WnRules.lensKeys(data, WnLens.NIGHT, emptySet()))
+    @Test fun nightLensIsOnlyNewGoodaura() =
+        assertEquals(listOf("New Goodaura"), WnRules.lensKeys(data, WnLens.NIGHT, pistes + "New Goodaura"))
+
+    @Test fun snowLensIsTheFourRuns() =
+        assertEquals(listOf("Soliko 1", "Soliko 2", "Kikilo 1", "Kikilo 2"), WnRules.lensKeys(data, WnLens.SNOW, pistes))
 
     @Test fun runCardNumberIsMtaOnly() {
         assertEquals("3.0", WnRules.runNum(data, data.item("tatra-3")!!).text)
         assertEquals("3.0", WnRules.runNum(data, data.item("kobi-3")!!).text)
-        assertEquals("2.3", WnRules.runNum(data, data.item("kobi-2")!!).text)
-        assertNull(WnRules.runNum(data, data.item("new-goodaura-3")!!).text) // "at opening"
     }
 
     @Test fun liftCardNumbersAreMtaMetres() {
@@ -55,7 +51,7 @@ class WnRulesTest {
     }
 
     @Test fun kobiSide() {
-        assertTrue(WnRules.onKobi(data, "kobi-3")); assertTrue(WnRules.onKobi(data, "kobi-2")); assertFalse(WnRules.onKobi(data, "tatra-3"))
+        assertTrue(WnRules.onKobi(data, "kobi-3")); assertFalse(WnRules.onKobi(data, "tatra-3"))
     }
 
     @Test fun newChipFirstAtTheSeasonStart() {

@@ -61,6 +61,8 @@ import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.whatsnew.WhatsNew
 import io.github.pini236.skiapp.whatsnew.WhatsNewStyle as S
 import io.github.pini236.skiapp.whatsnew.WnRules
+import io.github.pini236.skiapp.whatsnew.WnTour
+import io.github.pini236.skiapp.whatsnew.WnTourRules
 
 /** The shapes of an item's drawn routes, fitted in [w] by [h] with margin [m] (each line start up) for the 52 panel. */
 private fun shapes(d: WhatsNew.Data, item: WhatsNew.Item, w: Float, h: Float, m: Float): List<FloatArray> {
@@ -100,50 +102,159 @@ private fun ShapePanel(d: WhatsNew.Data, item: WhatsNew.Item, col: Color, night:
 @Composable
 internal fun WnMarkChip(night: Boolean) = io.github.pini236.skiapp.whatsnew.WnMarkCapsule(night, ring = false)
 
+/** Latin inside a right-to-left line: a first-strong isolate, so "Snow Park" never flips the row */
+private fun iso(t: String) = "\u2068$t\u2069"
+
+/** One number row of a card: the number (light), its unit, and an optional bold name after it (the T-bars, the snow rows). */
+private class NumRow(val num: String, val unit: String, val name: String?)
+
 /**
- * A shelf card of a WN item (the real card: paper 232 by 172, radius 24, the shape panel 52 at the start): a run shows
- * MTA's km only (or "at opening"), "New blue run", "per MTA · approximate route"; a lift MTA's metres; night and snow
- * their published count. No number from the line.
+ * A shelf card of the tour (D4 round 5, "Cards: what each says"; the real card: paper 232 by 172, radius 24, the panel 52
+ * at the start, a 136 dp text column). The title is never the caption, units only km and m, no filler, nothing announced
+ * is called open, no ellipsis anywhere: the title steps down to 14 sp when 17 does not fit (fit rule 2), and the shelf
+ * uses the short titles of fit rule 3 (`app.wn_card_*`). [item] null is the cover (or, with [end], the end card).
+ * The number counts up while the tour plays this card ([WnTour.count]).
  */
 @Composable
-internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item, k: SheetInk, modifier: Modifier, onClick: () -> Unit) {
+internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, modifier: Modifier, end: Boolean = false, current: Boolean = false, onClick: () -> Unit) {
     val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language.let { if (it == "iw") "he" else it }
-    val col = itemColour(d, item, k.night)
-    val atOpening = stringResource(R.string.app_wn_at_opening)
-    val (num, unit, cap, foot) = when (item.kind) {
-        WhatsNew.Kind.RUN -> { val n = WnRules.runNum(d, item)
-            // WN3: the unit alone ("per MTA" is the line at the foot)
-            listOf(n.text ?: atOpening, if (n.text != null) stringResource(R.string.app_shelf_km_cap) else "", stringResource(R.string.app_wn_new_blue), stringResource(R.string.app_wn_per_mta_approx)) }
-        WhatsNew.Kind.LIFT -> { val n = WnRules.liftNum(d, item)
-            listOf(n.text ?: atOpening, if (n.text != null) stringResource(R.string.app_wn_m_mta) else "",
-                stringResource(if (item.id == "carpet") R.string.app_wn_carpet else R.string.app_wn_tbars), stringResource(R.string.app_wn_lift_later)) }
-        WhatsNew.Kind.NIGHT -> listOf((item.refs.size + item.routes.size).toString(), "", stringResource(R.string.app_wn_lit), item.sub(lang) ?: stringResource(R.string.app_wn_hours_tbd))
-        else -> listOf((item.refs.size + item.routes.size).toString(), "", stringResource(R.string.app_wn_snow_new), item.sub(lang) ?: "")
+    val acc = Color(S.accent(k.night))
+    val km = stringResource(R.string.app_shelf_km_cap); val m = stringResource(R.string.app_shelf_m_cap)
+    val building = stringResource(R.string.app_wn_building)
+    val summary = remember(d) { io.github.pini236.skiapp.whatsnew.WhatsNewChromeRules.summary(d) }
+    val runsW = androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_sum_runs, summary.runs, summary.runs.toString())
+    val liftsW = androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_sum_lifts, summary.lifts, summary.lifts.toString())
+    val title: String; val rows: List<NumRow>; val cap: String?; val capCol: Color; val foot: String?; val bar: Color
+    var facts: String? = null
+    when {
+        item == null -> { title = stringResource(R.string.app_wn_card_cover); rows = listOf(NumRow("26/27", "", null)); cap = "$runsW · $liftsW"; capCol = k.acc
+            foot = stringResource(R.string.app_wn_cover_foot); bar = k.acc }
+        item.kind == WhatsNew.Kind.RUN -> { title = item.title(lang); rows = listOfNotNull(WnRules.runNum(d, item).text?.let { NumRow(it, km, null) })
+            cap = stringResource(R.string.app_wn_new_blue); capCol = k.acc; foot = stringResource(R.string.app_wn_line_approx); bar = itemColour(d, item, k.night) }
+        item.kind == WhatsNew.Kind.LIFT -> {
+            val rs = item.routes.mapNotNull { d.route(it) }
+            title = stringResource(if (item.id == "carpet") R.string.app_wn_card_carpet else R.string.app_wn_card_tbars)
+            rows = if (rs.size > 1) rs.mapNotNull { r -> r.mtaLenM?.let { NumRow(it.toString(), m, WnRules.liftName(r)) } }
+                else listOfNotNull((rs.firstOrNull()?.mtaLenM ?: item.mtaLenM)?.let { NumRow(it.toString(), m, null) })
+            cap = building; capCol = k.acc; foot = stringResource(if (rs.size > 1) R.string.app_wn_lines_approx else R.string.app_wn_line_approx); bar = k.acc }
+        item.kind == WhatsNew.Kind.NIGHT -> { title = stringResource(R.string.app_wn_card_night); rows = emptyList(); facts = item.refs.firstOrNull()
+            cap = building; capCol = Color(0xFFB07A10); foot = null; bar = Color(0xFFB07A10) }
+        else -> { // snow: only the 7.5 km are new; the guns are never called new
+            title = stringResource(R.string.app_wn_card_snow)
+            val kmNew = item.extra["snowNewKm"]?.let { String.format(java.util.Locale.US, "%.1f", it) }
+            val guns = item.extra["guns"]?.toInt()
+            rows = listOfNotNull(kmNew?.let { NumRow(it, km, stringResource(R.string.app_wn_snow_new_w)) },
+                guns?.let { NumRow(it.toString(), androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_guns_unit, it), null) })
+            cap = null; capCol = k.acc
+            foot = stringResource(R.string.app_wn_snow_where, iso("Soliko"), iso("Kikilo")); bar = Color(0xFF2A8FD8) }
     }
-    val title = item.title(lang)
+    val countF = if (current && WnTour.playing) WnTour.count.floatValue else 1f
     val shape = RoundedCornerShape(24.dp)
-    Row(modifier.width(232.dp).height(172.dp).shadow(14.dp, shape, clip = false).clip(shape)
-        .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
-        .semantics(mergeDescendants = true) { contentDescription = "$title, $num $unit, $cap"; role = Role.Button }.clickable(onClick = onClick)
-        .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (item.kind == WhatsNew.Kind.RUN || item.kind == WhatsNew.Kind.LIFT) ShapePanel(d, item, col, k.night, Modifier.fillMaxHeight())
-        else Box(Modifier.width(52.dp).fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(k.acc.copy(alpha = .12f)))
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.height(20.dp).width(6.dp).clip(RoundedCornerShape(3.dp)).background(if (item.kind == WhatsNew.Kind.RUN) col else k.acc))
-                Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Content))
+    val a11y = listOfNotNull(item?.title(lang) ?: stringResource(R.string.app_wn_title), *rows.map { listOfNotNull(it.num, it.unit, it.name).joinToString(" ") }.toTypedArray(), facts, cap, foot).joinToString(", ")
+    Box(modifier.width(232.dp).height(172.dp)) {
+        Row(Modifier.fillMaxSize().shadow(14.dp, shape, clip = false).clip(shape)
+            .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
+            .semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CardPanel(d, item, k, end, Modifier.fillMaxHeight())
+            Column(Modifier.width(136.dp).fillMaxHeight()) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.height(20.dp).width(6.dp).clip(RoundedCornerShape(3.dp)).background(bar))
+                    FitTitle(title, k.ink)
+                }
+                Spacer(Modifier.height(4.dp))
+                if (facts != null) Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MoonIcon(Color(0xFFB07A10), k.surf.copy(alpha = 1f), 16.dp)
+                    Text(facts!!, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false,
+                        style = TextStyle(textDirection = TextDirection.Ltr))
+                }
+                for (r in rows) {
+                    val two = rows.size > 1
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(WnTourRules.count(r.num, countF), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = if (two) 26.sp else 42.sp, color = k.ink,
+                            maxLines = 1, softWrap = false, style = TextStyle(fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr))
+                        val tail = listOfNotNull(r.unit.ifEmpty { null }, r.name?.let { if (it.any { c -> c in 'A'..'z' }) iso(it) else it }).joinToString(" ")
+                        if (tail.isNotEmpty()) Text(tail, Modifier.padding(bottom = if (two) 4.dp else 7.dp), fontFamily = Gudi,
+                            fontWeight = if (r.name != null) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, color = if (r.name != null) k.ink else k.ink2, maxLines = 1, softWrap = false)
+                    }
+                }
+                if (cap != null) Text(cap, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = capCol, maxLines = 2)
+                Spacer(Modifier.weight(1f))
+                if (foot != null) Text(foot, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2)
             }
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(num, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = if (num.length > 6) 26.sp else 42.sp, color = k.ink, maxLines = 1,
-                    style = TextStyle(fontFeatureSettings = "tnum"))
-                if (unit.isNotEmpty()) Text(unit, Modifier.padding(bottom = 7.dp), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = k.ink2, maxLines = 1)
-            }
-            Text(cap, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.acc, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.weight(1f))
-            Text(foot, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
+        // fit rule 1: the star in the card's top corner over the panel, a 22 paper disc
+        Box(Modifier.padding(start = 8.dp, top = 6.dp).size(22.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, CircleShape),
+            contentAlignment = Alignment.Center) { io.github.pini236.skiapp.whatsnew.WnStar(acc, 13.dp) }
+    }
+}
+
+/** fit rule 2: 17 sp when it fits the 124 after the bar with 8 to spare, else 14; never an ellipsis */
+@Composable
+private fun FitTitle(title: String, ink: Color) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val size = remember(title, dens) {
+        val w = measurer.measure(title, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp), softWrap = false).size.width
+        if (w <= with(dens) { (124 - 8).dp.toPx() }) 17.sp else 14.sp
+    }
+    Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = size, color = ink, maxLines = 1, softWrap = false,
+        style = TextStyle(textDirection = TextDirection.Content))
+}
+
+/** the card's 52 panel: the route shape for runs and lifts, a play or replay disc for the cover, the moon for night, the gun for snow */
+@Composable
+private fun CardPanel(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, end: Boolean, modifier: Modifier) {
+    when {
+        item == null -> Column(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(k.acc), verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(14.dp)) {
+                    if (end) drawArc(k.acc, 40f, 290f, false, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
+                    else drawPath(Path().apply { moveTo(size.width * .2f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * .2f, size.height); close() }, k.acc)
+                }
+            }
+            Text(stringResource(if (end) R.string.app_wn_tour_again else R.string.app_wn_tour_play), Modifier.padding(top = 6.dp), fontFamily = Gudi,
+                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc, maxLines = 1, softWrap = false)
+        }
+        item.kind == WhatsNew.Kind.RUN || item.kind == WhatsNew.Kind.LIFT -> ShapePanel(d, item, itemColour(d, item, k.night), k.night, modifier)
+        item.kind == WhatsNew.Kind.NIGHT -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF0F1828)), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.width(40.dp).height(110.dp)) {
+                val lamp = Color(S.LAMP)
+                drawCircle(Color(0xFFF2E6C4), 9.dp.toPx(), Offset(size.width * .55f, 22.dp.toPx()))
+                drawCircle(Color(0xFF0F1828), 8.dp.toPx(), Offset(size.width * .55f + 5.dp.toPx(), 19.dp.toPx()))
+                for (i in 0 until 5) drawCircle(lamp, 2.dp.toPx(), Offset(size.width * (.3f + .1f * i), 52.dp.toPx() + i * 11.dp.toPx()))
+            }
+        }
+        else -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x332A8FD8)), contentAlignment = Alignment.Center) {
+            SnowGun(Color(0xFF2A8FD8), Modifier.width(40.dp).height(60.dp))
+        }
+    }
+}
+
+/** the drawn fan snow gun (tripod, barrel at 38 degrees, the app's 2.2 stroke) with a few spray dots; static */
+@Composable
+private fun SnowGun(col: Color, modifier: Modifier) {
+    Canvas(modifier) {
+        val w = 2.2.dp.toPx(); val st = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val hub = Offset(size.width * .42f, size.height * .58f)
+        drawLine(col, hub, Offset(size.width * .18f, size.height * .95f), w, StrokeCap.Round)
+        drawLine(col, hub, Offset(size.width * .66f, size.height * .95f), w, StrokeCap.Round)
+        drawLine(col, hub, Offset(size.width * .42f, size.height * .95f), w, StrokeCap.Round)
+        val a = Math.toRadians(-38.0); val len = size.width * .5f
+        val tip = Offset(hub.x + (kotlin.math.cos(a) * len).toFloat(), hub.y + (kotlin.math.sin(a) * len).toFloat())
+        drawLine(col, hub, tip, w * 2.4f, StrokeCap.Round)
+        drawCircle(col, size.width * .13f, hub, style = st)
+        for (i in 0 until 6) drawCircle(col.copy(alpha = .55f), 1.4.dp.toPx(), Offset(tip.x + (2 + i * 2.2f).dp.toPx(), tip.y - (3 + (i % 3) * 3f).dp.toPx() - i * 1.5f.dp.toPx()))
+    }
+}
+
+/** a crescent moon */
+@Composable
+private fun MoonIcon(col: Color, bg: Color, sz: androidx.compose.ui.unit.Dp) {
+    Canvas(Modifier.size(sz)) {
+        drawCircle(col, size.minDimension / 2)
+        drawCircle(bg, size.minDimension / 2.4f, Offset(size.width * .68f, size.height * .36f))
     }
 }
 
@@ -354,6 +465,67 @@ internal fun WnShelfChip(label: String, on: Boolean, star: Boolean, k: SheetInk,
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (star) io.github.pini236.skiapp.whatsnew.WnStar(if (on) text else Color(S.accent(k.night)), 14.dp)
             Text(label, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 13.5.sp, color = text, maxLines = 1)
+        }
+    }
+}
+
+/** the tour's easings (D4 round 5, "One stop: motion") */
+internal object WnEase {
+    val LINE = androidx.compose.animation.core.CubicBezierEasing(.22f, .61f, .36f, 1f)
+    val STAR = androidx.compose.animation.core.CubicBezierEasing(.34f, 1.56f, .64f, 1f)
+}
+
+/**
+ * The tour's head (C-8, WN21): a full-width story bar, one segment per stop (seen in its stop's colour, the current a 28%
+ * tint filling from the start edge over the hold, coming a 14% ink track), and one row under it: the title, the quiet
+ * "Kobi side" chip on that face, the counter "3 / 6" (isolated left to right) and a 36 ink button for play, pause or replay.
+ */
+@Composable
+internal fun WnTourHead(stops: List<String>, k: SheetInk, kobi: Boolean, haptics: Haptics, onButton: () -> Unit) {
+    val ph = WnTour.phase; val stop = WnTour.stop
+    val ended = ph == WnTour.Phase.END
+    val segCol = { id: String -> when (id) {
+        "tatra-3", "kobi-3" -> Color(S.runColour("blue", k.night)); "night" -> Color(S.LAMP); "snow" -> Color(S.SNOW_BLUE); else -> k.ink } }
+    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
+    Column(Modifier.fillMaxWidth().heightIn(min = 42.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(4.dp)) {
+            val n = stops.size.coerceAtLeast(1); val gap = 3.dp.toPx(); val w = (size.width - gap * (n - 1)) / n; val r = CornerRadius(2.dp.toPx())
+            for ((i, id) in stops.withIndex()) {
+                val x = if (rtl) size.width - (i + 1) * w - i * gap else i * (w + gap)
+                val c = segCol(id)
+                when (WnTourRules.seg(i, if (ph == WnTour.Phase.COVER) 0 else stop, ended)) {
+                    WnTourRules.Seg.SEEN -> drawRoundRect(c, Offset(x, 0f), Size(w, size.height), r)
+                    WnTourRules.Seg.CURRENT -> {
+                        drawRoundRect(c.copy(alpha = .28f), Offset(x, 0f), Size(w, size.height), r)
+                        val f = WnTour.hold.floatValue * w
+                        drawRoundRect(c, Offset(if (rtl) x + w - f else x, 0f), Size(f, size.height), r)
+                    }
+                    WnTourRules.Seg.COMING -> drawRoundRect(k.ink.copy(alpha = .14f), Offset(x, 0f), Size(w, size.height), r)
+                }
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.app_wn_title), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false)
+            if (kobi) Box(Modifier.height(24.dp).clip(RoundedCornerShape(12.dp)).background(k.ink.copy(alpha = .07f)).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.app_wn_tour_side, "\u2068Kobi\u2069"), fontFamily = Gudi, fontSize = 12.sp, color = k.ink, maxLines = 1, softWrap = false)
+            }
+            Spacer(Modifier.weight(1f))
+            if (stop in 1..stops.size && !ended && ph != WnTour.Phase.COVER) Text("\u2066" + stringResource(R.string.app_wn_tour_pos, stop.toString(), stops.size.toString()) + "\u2069",
+                fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = k.ink2, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+            val label = stringResource(when (ph) { WnTour.Phase.PLAYING -> R.string.app_wn_tour_pause; WnTour.Phase.END -> R.string.app_wn_tour_again; else -> R.string.app_wn_tour_play })
+            Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onButton() }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
+                    val on = if (k.night) Color(0xFF0F1828) else Color.White
+                    Canvas(Modifier.size(13.dp)) {
+                        when (ph) {
+                            WnTour.Phase.PLAYING -> { val bw = size.width * .32f
+                                drawRect(on, Offset(0f, 0f), Size(bw, size.height)); drawRect(on, Offset(size.width - bw, 0f), Size(bw, size.height)) }
+                            WnTour.Phase.END -> drawArc(on, 40f, 290f, false, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+                            else -> drawPath(Path().apply { moveTo(size.width * .15f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * .15f, size.height); close() }, on)
+                        }
+                    }
+                }
+            }
         }
     }
 }

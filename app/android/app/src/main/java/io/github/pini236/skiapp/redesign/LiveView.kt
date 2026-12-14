@@ -156,11 +156,20 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (now == stepAt) return
         val dt = if (!wasMoving || stepAt < 0) .016f else ((now - stepAt) / 1000f).coerceIn(0f, .1f)
         stepAt = now
-        if (!renderer.cameraMoving()) { wasMoving = false; return }
+        if (!renderer.cameraMoving()) { wasMoving = false; fireSettled(); return }
         wasMoving = renderer.stepCamera(dt)
+        if (!renderer.cameraMoving()) fireSettled()
         if (renderer.ready) super.requestRender()
         if (wasMoving || renderer.cameraMoving()) tick()
     }
+    // ---- the settle (Stage.whenSettled): one slot, fired on the UI thread once the camera's move and fling are over
+    private var settledCb: (() -> Unit)? = null
+    override fun whenSettled(then: (() -> Unit)?) {
+        settledCb = then
+        if (then == null) return
+        if (!renderer.cameraMoving()) post { fireSettled() } else tick()
+    }
+    private fun fireSettled() { if (!renderer.cameraMoving()) settledCb?.let { settledCb = null; it() } }
     private val tickCb = Choreographer.FrameCallback { ticking = false; frameStep(); if (renderer.cameraMoving()) tick() }
     private fun tick() { if (!ticking) { ticking = true; Choreographer.getInstance().postFrameCallback(tickCb) } }
     /** a frame asked for: on the UI thread the camera is kept over the model first, and a move under way ticks every frame */
@@ -202,7 +211,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = handed }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
-    override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { settledCb = null; viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
 
     init {
         setEGLContextClientVersion(3)

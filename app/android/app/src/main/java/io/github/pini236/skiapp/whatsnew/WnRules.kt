@@ -16,8 +16,8 @@ object WnRules {
     const val MTA_MAP_URL = "https://mta.ski/en/resorts/gudauri-kobi/maps"
     /** the Kobi run the Kobi-face items move to (showRun turns there, or hands over to the live model) */
     const val KOBI_RUN = "Kobi"
-    /** the six announced items first, then the two not announced (WN3) */
-    val NEW_ORDER = listOf("tatra-3", "kobi-3", "tbars", "carpet", "night", "snow", "kobi-2", "new-goodaura-3")
+    /** the tour's mountain order (round 5, WN25; Kobi 2, New Goodaura 3 and before-you-go are gone) */
+    val NEW_ORDER = WnTourRules.ORDER
     /** "new this season" is the shelf's first chip until this day (the season start); after it, after the snow chip */
     const val FIRST_UNTIL = "2027-02-01"
 
@@ -38,15 +38,11 @@ object WnRules {
 
     /**
      * The shelf keys of a lens, in order. [pistes] the keys of the named pistes (a ref that is not one is skipped).
-     * NEW: [NEW_ORDER], then any other run, lift, night or snow item. NIGHT and SNOW: the lit (snow) pistes, then the
-     * items of the lit (snow) approximate routes.
+     * NEW: the tour (round 5): the cover card, then the announced items in mountain order. NIGHT and SNOW: the lit (snow)
+     * pistes, then the items of the lit (snow) approximate routes.
      */
     fun lensKeys(d: WhatsNew.Data, lens: WnLens, pistes: Set<String>): List<String> = when (lens) {
-        WnLens.NEW -> {
-            val shown = d.items.filter { it.kind != WhatsNew.Kind.INFO }
-            val ordered = NEW_ORDER.mapNotNull { id -> shown.firstOrNull { it.id == id } } + shown.filter { it.id !in NEW_ORDER }
-            ordered.map { key(it.id) }
-        }
+        WnLens.NEW -> WnTourRules.keys(d)
         // WN5: the new lit route leads, then the lit pistes
         WnLens.NIGHT -> d.nightRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct() + d.nightRefs().filter { it in pistes }.distinct()
         WnLens.SNOW -> d.snowRefs().filter { it in pistes }.distinct() + d.snowRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct()

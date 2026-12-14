@@ -245,6 +245,22 @@ class NewRoutes(unittest.TestCase):
                             'not in new-routes.json'))
         self.assertTrue(has(run(None, wn(item(ref='tatra-3', map='route')), routes=ROUTES), 'needs routes[]'))
 
+    def test_only_announced_items_carry_a_line(self):
+        w = json.loads(gate.WHATS_NEW.read_text())
+        t3 = next(it for it in w['items'] if it['id'] == 'tatra-3')
+        t3['announced'] = False
+        g = run(None, w, routes=ROUTES)
+        self.assertTrue(has(g, 'only an MTA-announced item may carry'))
+        self.assertTrue(has(g, 'new-routes tatra-3: no MTA-announced item uses it'))
+
+    def test_removed_items_stay_out(self):
+        # Pini, 14.12.2026: Kobi 2 and New Goodaura 3 are not new; no line, no item, never marked new
+        w = json.loads(gate.WHATS_NEW.read_text())
+        ids = {it['id'] for it in w['items']}
+        self.assertFalse(ids & {'kobi-2', 'new-goodaura-3', 'before-you-go'})
+        self.assertFalse({r['id'] for r in ROUTES['routes']} & {'kobi-2', 'new-goodaura-3'})
+        self.assertFalse([m for m in RUNS['missing'] if m['name'] in ('Kobi 2', 'New Goodaura 3') and 'new' in m])
+
     def test_announced_is_required(self):
         it = item()
         del it['announced']

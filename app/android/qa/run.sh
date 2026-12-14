@@ -1912,16 +1912,52 @@ redesign() {
       rd_settled; shot redesign-shelf-back
     else fail "redesign: back from the shelf did not return the view"; fi
   else fail "redesign: the shelf did not open"; fi
-  # "new this season" (WN3 to WN9, WN18): the new lens (Tatra 3 first), Kobi 3 on the Kobi face, the night lens,
-  # the approximate run card of Tatra 3 and the new lifts' card; each opened through the chrome's hand-off (WhatsNewState)
+  # "new this season", the tour (D4 round 5): the cover, the six stops in mountain order (carpet, T-bars, Tatra 3, night,
+  # snow, Kobi 3), the end; then C-1: from Kobi 3 a quick real swipe back to a front item must bring the camera to the front
   mark; qa "--es qa.redesign wn:lens:new"
   if waitlog "redesign wn lens new" 15; then
-    waitlog "redesign wn frame tatra-3" 10 || fail "redesign: the new lens did not frame Tatra 3"
-    rd_settled; shot redesign-wn-shelf-new
-    mark; qa "--es qa.redesign shelf:next"; waitlog "redesign wn frame kobi-3" 10 || fail "redesign: Kobi 3 was not framed"
-    sleep 3; rd_settled; shot redesign-wn-shelf-kobi3
-    mark; qa "--es qa.redesign shelf:wn:night"; waitlog "redesign shelf wn night" 10 || fail "redesign: the night lens did not open"
-    sleep 2; rd_settled; shot redesign-wn-shelf-night
+    waitlog "redesign wn tour cover" 10 || fail "redesign: the tour's cover did not show"
+    sleep 2; rd_settled; shot redesign-wn-tour-cover
+    mark; qa "--es qa.redesign wn:tour:play:qa"; waitlog "redesign wn tour play" 10 || fail "redesign: the tour did not play"
+    local tn=0 st
+    for st in carpet tbars tatra-3 night snow kobi-3; do
+      tn=$((tn + 1)) # not n: shot numbers its pictures with the global n
+      if waitlog "redesign wn tour stop $tn $st" 40; then
+        # C-1 by numbers: the app samples the frame on the screen until the stop's item fills it (6 s at most); the shot
+        # comes after that, so it shows the same frame the numbers were read from
+        if waitlog "redesign wn pose $tn $st" 10; then
+          local pl; pl=$(logline "redesign wn pose $tn $st" | sed 's/.*wn pose //'); note "C-1 pose: $pl"
+          echo "$pl" | awk '{ for (i = 1; i < NF; i++) v[$i] = $(i + 1); bad = (v["span"] < 0.12) || (v["on"] < 0.5) || (v["cx"] < 0.05) || (v["cx"] > 0.95) || (v["cy"] < 0.06) || (v["cy"] > 0.70); exit bad }' \
+            || fail "redesign: the tour's stop $tn ($st) is not framed on its item ($pl)"
+        else fail "redesign: the tour's stop $tn ($st) logged no camera measure"; fi
+        shot redesign-wn-tour-$tn-$st
+      else fail "redesign: the tour's stop $tn ($st) did not play"; fi
+    done
+    if waitlog "redesign wn tour end" 40; then sleep 3; rd_settled; shot redesign-wn-tour-end
+    else fail "redesign: the tour did not end"; fi
+    # C-1: Kobi 3 by hand (the picture turns to the Kobi face), then one quick real fling along the shelf to a front item
+    # (the other way if the first lands on none): the measure must show that item on the front face, framed
+    mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10; sleep 2
+    local c1="" dir
+    # a fling on a slow emulator can land as a tap on the middle card (its run card opens): back, and the same way again
+    for dir in 1 1 2; do
+      mark
+      if [ "$dir" = 1 ]; then drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 250
+      else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 250; fi
+      sleep 1
+      if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn run card")" ]; then
+        note "C-1: the fling opened a run card (read as a tap); back and again"; mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10; sleep 2; continue
+      fi
+      seen "redesign wn pose" 12 || true
+      sleep 1; c1=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn pose" | tail -1 | tr -d '\r' | sed 's/.*wn pose //')
+      case "$c1" in ""|*" kobi-3 "*) c1="" ;; *) break ;; esac
+    done
+    sleep 1; shot redesign-wn-c1-after-swipe
+    if [ -n "$c1" ]; then
+      note "C-1 swipe pose: $c1"
+      echo "$c1" | awk '{ for (i = 1; i < NF; i++) v[$i] = $(i + 1); bad = (v["kobi"] != "false") || (v["span"] < 0.12) || (v["on"] < 0.5) || (v["cx"] < 0.05) || (v["cx"] > 0.95) || (v["cy"] < 0.06) || (v["cy"] > 0.70); exit bad }' \
+        || fail "redesign: C-1, after a quick swipe from Kobi 3 the front item is not framed ($c1)"
+    else fail "redesign: C-1, a quick swipe from Kobi 3 reached no front item"; fi
     mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign shelf closed" 10; sleep 2
   else fail "redesign: the new lens did not open"; fi
   mark; qa "--es qa.redesign wn:item:tatra-3"
@@ -2181,8 +2217,7 @@ PY
   # WN (new this season, design/handoff/2026-12-13-whats-new-2): the pre-season tile (WN19), the menu tile (WN13),
   # the before-you-go card (WN7) and the one-time discovery card (WN2), he by day and en by night
   mark; qa "--es qa.redesign season"; waitlog "redesign season shown" 10 && { rd_settled; shot redesign-wn-season; }
-  mark; qa "--es qa.redesign wn:before"; waitlog "redesign wn before shown" 10 || fail "redesign: the before-you-go card did not show"; rd_settled; shot redesign-wn-before
-  mark; qa "--es qa.redesign wn:before:off"; waitlog "redesign wn before closed" 10; qa "--es qa.redesign season:off"; sleep 1
+  mark; qa "--es qa.redesign season:off"; sleep 1
   mark; qa "--es qa.redesign menu"; waitlog "redesign menu open" 15 && { sleep 3; shot redesign-wn-menu; }
   mark; qa "--es qa.redesign menu:off"; sleep 1
   mark; qa "--es qa.redesign wn:discover"; waitlog "redesign wn discover shown qa" 10 || fail "redesign: the discovery card did not show"; rd_settled; shot redesign-wn-discover

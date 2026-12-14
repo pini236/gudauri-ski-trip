@@ -82,6 +82,8 @@ import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.map.MapScene
 import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.whatsnew.WnRules
+import io.github.pini236.skiapp.whatsnew.WnTour
+import io.github.pini236.skiapp.whatsnew.WnTourRules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.layout.onSizeChanged
@@ -286,8 +288,10 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     val byKey = remember(runs, wn, wnLang) {
         runs.associateBy { it.key } + (wn?.items.orEmpty().associate { i ->
             WnRules.key(i.id) to ShelfRun(WnRules.key(i.id), i.title(wnLang), i.routes.firstNotNullOfOrNull { wn?.route(it)?.color } ?: "blue", "wn", 0, 0, 0, null, null, null)
-        })
+        }) + (if (wn == null) emptyMap() else mapOf(WnRules.key(WnTourRules.COVER) to ShelfRun(WnRules.key(WnTourRules.COVER), "", "blue", "wn", 0, 0, 0, null, null, null)))
     }
+    val tourOn = wn != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW
+    val tourStops = remember(wn) { wn?.let { WnTourRules.stops(it) }.orEmpty() }
     val snowOf = remember(snowCm, runs) { snowCm?.let { f -> runs.associate { it.key to f(it) } } }
     val snowAny = snowOf != null && snowOf.values.any { (it ?: 0.0) >= 1.0 }
     // the sun down: "in the sun now" is off; no lift report: "open" is off; both fall back to by lift (the empty answers never grey the mountain)
@@ -338,13 +342,92 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     // what the mountain paints: the chip's lens, or the middle card's group (by lift, by colour) or the six longest
     val group = flat.getOrNull(mid)?.second
     val lens = when (sort) { ShelfSort.SNOW -> if (snowAny) LensKind.SNOW else null; else -> sort.lens }
-    LaunchedEffect(sort, group, flat, lens, wnKeys) {
-        if (wnKeys != null) onMode(ShelfMode(sort, wnKeys.filterNot { WnRules.isWn(it) }.toSet(), emptySet(), null, emptyList()))
+    LaunchedEffect(sort, group, flat, lens, wnKeys, if (wnKeys != null) mid else 0) {
+        if (wnKeys != null) {
+            // the tour's night and snow stops light their real runs (New Goodaura; Soliko and Kikilo)
+            val midItem = flat.getOrNull(mid)?.first?.takeIf { WnRules.isWn(it) }?.let { wn?.item(WnRules.itemId(it)) }
+            val refs = midItem?.takeIf { it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT || it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW }?.refs.orEmpty()
+            onMode(ShelfMode(sort, wnKeys.filterNot { WnRules.isWn(it) }.toSet() + refs, emptySet(), null, emptyList()))
+        }
         else onMode(ShelfMode(sort, Shelf.lit(sort, group, flat), setOfNotNull(group?.lift), lens, Shelf.ranks(sort, flat)))
     }
     LaunchedEffect(Unit) { Qa.log("redesign shelf open ${sort.id} ${flat.size}") }
     LaunchedEffect(notice) { if (notice != null) { delay(2000); notice = null } }
     androidx.activity.compose.BackHandler { onClose() }
+    // ---- the tour (D4 round 5): the cover's cascade, autoplay stop after stop, manual draw-in, stop on leaving
+    val a11yOn = remember { (context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true }
+    val autoOk = WnTourRules.autoplay(reduced, a11yOn)
+    var tourScroll by remember { mutableStateOf(false) }
+    if (tourOn) {
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            WnTour.reset()
+            onDispose { WnTour.reset(); view.chooseLift(null); Qa.log("redesign wn tour stopped") }
+        }
+        val life = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+        androidx.compose.runtime.DisposableEffect(life) {
+            val o = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) { WnTour.reset(); scope.launch { list.scrollToItem(0) } } }
+            life?.addObserver(o); onDispose { life?.removeObserver(o) }
+        }
+        LaunchedEffect(Unit) {
+            Qa.log("redesign wn tour cover")
+            if (autoOk) {
+                // the cover: the front's new lines draw in a cascade, 0.12 s apart, their stars after
+                for (id in WnTourRules.COVER_LINES) { WnTour.drawOf(id).floatValue = 0f; WnTour.starOf(id).floatValue = 0f }
+                for (id in WnTourRules.COVER_LINES) launch {
+                    val d = WnTour.drawOf(id); val st = WnTour.starOf(id)
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.LINE_MS, easing = WnEase.LINE)) { v, _ -> d.floatValue = v }
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.STAR_MS, easing = WnEase.STAR)) { v, _ -> st.floatValue = v }
+                }.also { delay(WnTourRules.CASCADE_MS) }
+            }
+            if (WnTour.autoStart) { WnTour.autoStart = false; if (autoOk) WnTour.play(0) }
+        }
+        // the tour asks for a card in the middle
+        LaunchedEffect(WnTour.goSeq) {
+            val i = WnTour.goTo
+            if (i < 0 || i >= flat.size) return@LaunchedEffect
+            tourScroll = true
+            try { if (reduced) list.scrollToItem(i) else list.animateScrollToItem(i) } finally { tourScroll = false }
+        }
+        // a swipe on the shelf by hand pauses autoplay
+        LaunchedEffect(Unit) { snapshotFlow { list.isScrollInProgress && !tourScroll }.collect { if (it) WnTour.pause("shelf") } }
+        LaunchedEffect(mid) { WnTour.manual(mid) }
+        // one stop's motion, from the camera's settle (Stage.whenSettled through WnFrame): line, count, star, hold, advance
+        LaunchedEffect(WnTour.arrivedSeq) {
+            val key = WnTour.arrivedKey ?: return@LaunchedEffect
+            val i = flat.indexOfFirst { it.first == key }
+            val id = WnRules.itemId(key)
+            val item = wn?.item(id) ?: return@LaunchedEffect
+            val isNight = item.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT
+            val ngLift = if (isNight) scene.runs.lifts.firstOrNull { it.name == item.refs.firstOrNull() }?.id?.toString() else null
+            try {
+                // the emulator's measure of the camera on this card, a tour stop or one swiped to (debug builds only; C-1 by a number)
+                if (Qa.enabled) context.resources.displayMetrics.let { dm ->
+                    val tour = WnTour.playing
+                    launch { qaWnPose(view, scene, wn!!, id, i, dm.widthPixels.toFloat(), dm.heightPixels.toFloat()) { WnTour.arrivedKey == key && (!tour || WnTour.stop == i) } }
+                }
+                if (WnTour.playing && WnTour.stop == i) {
+                    if (isNight) launch { androidx.compose.animation.core.animate(WnTour.veil.floatValue, 1f, animationSpec = tween(WnTourRules.VEIL_MS)) { v, _ -> WnTour.veil.floatValue = v } }
+                    if (ngLift != null) { delay(300); view.chooseLift(ngLift) }
+                    val d = WnTour.drawOf(id); val st = WnTour.starOf(id)
+                    d.floatValue = 0f; st.floatValue = 0f; WnTour.count.floatValue = 0f
+                    launch { androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.COUNT_MS, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.count.floatValue = v } }
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.LINE_MS, easing = WnEase.LINE)) { v, _ -> d.floatValue = v }
+                    haptics.tick(.3f)
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.STAR_MS, easing = WnEase.STAR)) { v, _ -> st.floatValue = v }
+                    Qa.log("redesign wn tour stop $i $id")
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.HOLD_MS * WnTour.qaHold, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.hold.floatValue = v }
+                    if (WnTour.playing && WnTour.stop == i) WnTour.advance(tourStops.size)
+                } else if (!WnTour.playing && !reduced) {
+                    val d = WnTour.drawOf(id); d.floatValue = 0f
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.MANUAL_LINE_MS, easing = WnEase.LINE)) { v, _ -> d.floatValue = v }
+                }
+            } finally {
+                // leaving the stop: the line whole, the veil and the chosen lift gone
+                WnTour.drawOf(id).floatValue = 1f; WnTour.starOf(id).floatValue = 1f
+                if (isNight) { WnTour.veil.floatValue = 0f; view.chooseLift(null) }
+            }
+        }
+    }
     // the emulator's switches (qa.redesign shelf:sort:<id>, shelf:next)
     LaunchedEffect(RedesignQa.seq) {
         val c = RedesignQa.cmd
@@ -356,6 +439,9 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         }
         if (c.startsWith("shelf:wn:")) { onWnLens(io.github.pini236.skiapp.whatsnew.WnLens.values().firstOrNull { it.name.equals(c.removePrefix("shelf:wn:"), true) }); Qa.log("redesign shelf wn ${c.removePrefix("shelf:wn:")}") }
         if (c == "shelf:next") list.animateScrollToItem((mid + 1).coerceAtMost(flat.size - 1))
+        if (c == "wn:tour:play") { WnTour.qaHold = 1; WnTour.play(mid) }
+        if (c == "wn:tour:play:qa") { WnTour.qaHold = 5; WnTour.play(mid) }
+        if (c == "wn:tour:pause") WnTour.pause("qa")
     }
     val screenW = LocalConfiguration.current.screenWidthDp.dp
     val density = LocalDensity.current
@@ -370,7 +456,6 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         val groupTitle: String? = when {
             // WN3, WN5: the new lens counts the announced items, the night lens its lit runs; the snow lens no count
             wnKeys != null && wn != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW -> pluralStringResource(R.plurals.app_wn_count, wn.announcedCount, wn.announcedCount.toString())
-            wnKeys != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NIGHT -> pluralStringResource(R.plurals.app_wn_lit_count, wnKeys.size, wnKeys.size.toString())
             g == null || wnKeys != null -> null
             g.lift != null -> pluralStringResource(R.plurals.app_shelf_group_lift, g.keys.size, g.lift, g.keys.size.toString())
             g.color != null -> pluralStringResource(R.plurals.app_shelf_group_color, g.keys.size, stringResource(when (g.color) {
@@ -388,6 +473,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().onGloballyPositioned { onPanel(it.boundsInWindow()) }
             .graphicsLayer { alpha = rise(270f, 200f) }.shadow(10.dp, shape, clip = false).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
             .padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 12.dp)) {
+            if (tourOn) WnTourHead(tourStops, k, view.onKobiSide(), haptics) { WnTour.toggle(mid) } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.animation.Crossfade(notice ?: (if (noSnow) stringResource(R.string.app_shelf_snow_none) else if (Shelf.groupTitleLeads(g)) (groupTitle ?: chipName) else chipName + (groupTitle?.let { " · $it" } ?: "")), animationSpec = tween(150), label = "strip-row") { t ->
                     Text(t, Modifier.fillMaxWidth(.78f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -401,6 +487,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             RunStrip(tickSpecs, runColour, mid, k, stringResource(R.string.app_shelf_tick_a11y, name, (mid + 1).toString(), flat.size.toString())) { i, tap ->
                 if (i != mid && i in flat.indices) { haptics.tick(.2f); scope.launch { if (tap) list.animateScrollToItem(i) else list.scrollToItem(i) } }
             }
+            }
         }
         androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         // the chips: the row scrolls and the lit chip is always fully in view
@@ -413,7 +500,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 ChipScroll.target(chipScroll.value, view0, chipScroll.maxValue + view0, l, w, rtl, 12)?.let { chipScroll.animateScrollTo(it) }
             }
         }
-        Row(Modifier.fillMaxWidth().graphicsLayer { val r = rise(140f, 330f); alpha = r; if (!reduced) translationY = (1f - r) * 14.dp.toPx() }
+        if (!(tourOn && WnTour.playing)) Row(Modifier.fillMaxWidth().graphicsLayer { val r = rise(140f, 330f); alpha = r; if (!reduced) translationY = (1f - r) * 14.dp.toPx() }
             .horizontalScroll(chipScroll).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val wnChip: @Composable (io.github.pini236.skiapp.whatsnew.WnLens) -> Unit = { l ->
                 val label = stringResource(wnLabel(l))
@@ -451,7 +538,13 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                     alpha = e * (if (i == mid) 1f else .72f); if (!reduced) translationY = (1f - e) * 46.dp.toPx()
                 }
                 val click = { if (i == mid) { haptics.tick(.5f); onPick(key) } else scope.launch { list.animateScrollToItem(i) }; Unit }
-                if (WnRules.isWn(key)) { wn?.let { d -> d.item(WnRules.itemId(key))?.let { WnShelfCard(d, it, k, cardMod, click) } }; return@itemsIndexed }
+                if (WnRules.isWn(key)) {
+                    wn?.let { d -> val id = WnRules.itemId(key); val it = d.item(id)
+                        // the cover's tap plays the tour (or replays it at the end)
+                        if (id == WnTourRules.COVER) WnShelfCard(d, null, k, cardMod, end = WnTour.phase == WnTour.Phase.END) { haptics.tick(.4f); if (i == mid) WnTour.play(0) else scope.launch { list.animateScrollToItem(i) } }
+                        else if (it != null) WnShelfCard(d, it, k, cardMod, current = i == mid, onClick = click) }
+                    return@itemsIndexed
+                }
                 val ans = ShelfAnswers.answer(sort, r, rankOf[key] ?: 1, flat.size, sun?.get(key), runOpen?.invoke(key), snowOf?.get(key))
                 ShelfCard(scene, r, k, closed(key), sort, ans, cardMod, click)
             }

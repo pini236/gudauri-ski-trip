@@ -30331,12 +30331,12 @@
    ]
   },
   "app.wn_night": {
-   "he": "גלישת לילה",
-   "en": "Night skiing",
-   "ru": "Ночное катание",
-   "ka": "ღამის სრიალი",
+   "he": "תאורת לילה",
+   "en": "Night lighting",
+   "ru": "Ночное освещение",
+   "ka": "ღამის განათება",
    "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): shelf lens chip and card title",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): the night lighting stop title (only the new New Goodaura lighting)",
    "check": [
     "ru",
     "ka"
@@ -30349,33 +30349,6 @@
    "ka": "ღამით განათებულია",
    "where": "app/android, app/ios",
    "note": "What is new (WN, 14.12.2026): caption on a lit run",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_lit_count": {
-   "he": {
-    "one": "מסלול מואר אחד",
-    "two": "{n} מסלולים מוארים",
-    "other": "{n} מסלולים מוארים"
-   },
-   "en": {
-    "one": "{n} lit run",
-    "other": "{n} lit runs"
-   },
-   "ru": {
-    "one": "{n} освещённая трасса",
-    "few": "{n} освещённые трассы",
-    "many": "{n} освещённых трасс",
-    "other": "{n} освещённых трасс"
-   },
-   "ka": {
-    "one": "{n} განათებული ტრასა",
-    "other": "{n} განათებული ტრასა"
-   },
-   "where": "app/android, app/ios",
-   "note": "What is new (WN5, 14.12.2026): the night lens header, after \"Night skiing ·\"",
    "check": [
     "ru",
     "ka"
@@ -30405,102 +30378,6 @@
     "ka"
    ]
   },
-  "app.wn_snow_new": {
-   "he": "תותחי שלג חדשים העונה",
-   "en": "New snow guns this season",
-   "ru": "Новые снежные пушки",
-   "ka": "ახალი თოვლის ქვემეხები",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): snowmaking card caption",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_now_on_map": {
-   "he": "גם במפה עכשיו",
-   "en": "Now on the map",
-   "ru": "Теперь на карте",
-   "ka": "ახლა რუკაზეა",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): caption of a run that is on MTA's map but was not announced (Kobi 2, New Goodaura 3)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_before": {
-   "he": "לפני שנוסעים",
-   "en": "Before you travel",
-   "ru": "Перед поездкой",
-   "ka": "მგზავრობამდე",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): before-you-go card title",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_insurance": {
-   "he": "ביטוח בכניסה לגאורגיה: 30,000 ₾, חובה",
-   "en": "Entry insurance for Georgia: 30,000 ₾, mandatory",
-   "ru": "Страховка для въезда в Грузию: 30 000 ₾, обязательна",
-   "ka": "დაზღვევა საქართველოში შესასვლელად: 30 000 ₾, სავალდებულო",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): before-you-go card row (approved wording on WN00)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_opening": {
-   "he": "הרכבלים עולים ב-20 בדצמבר",
-   "en": "Lifts open on 20 December",
-   "ru": "Подъёмники откроются 20 декабря",
-   "ka": "საბაგიროები 20 დეკემბერს გაიხსნება",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): before-you-go card row: the opening",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_day_price": {
-   "he": "יום סקי: {price} ₾",
-   "en": "Ski day: {price} ₾",
-   "ru": "Ски-день: {price} ₾",
-   "ka": "სათხილამურო დღე: {price} ₾",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): before-you-go row: one-day adult price from prices.json only",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_fast_track": {
-   "he": "Fast Track בסקיפס פרימיום",
-   "en": "Fast Track with the Premium Skipass",
-   "ru": "Fast Track с Premium Skipass",
-   "ka": "Fast Track Premium Skipass-ით",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): before-you-go row",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_cams": {
-   "he": "4 מצלמות של MTA",
-   "en": "4 MTA cameras",
-   "ru": "4 камеры MTA",
-   "ka": "MTA-ს 4 კამერა",
-   "where": "app/android, app/ios",
-   "note": "What is new (WN, 14.12.2026): before-you-go row; no live state until a server reading exists",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "app.wn_cams_title": {
    "he": "מצלמות חיות",
    "en": "Live cameras",
@@ -30520,102 +30397,6 @@
    "ka": "ტრასა ახალია, ვიდეო ჯერ არ არის",
    "where": "app/android, app/ios",
    "note": "What is new (WN, 14.12.2026): run card videos row of a new run",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_opening_label": {
-   "he": "פתיחת העונה",
-   "en": "Season opening",
-   "ru": "Открытие сезона",
-   "ka": "სეზონის გახსნა",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_opening_sub": {
-   "he": "{day} · לפי MTA",
-   "en": "{day} · per MTA",
-   "ru": "{day} · по данным MTA",
-   "ka": "{day} · MTA-ს მიხედვით",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_price_label": {
-   "he": "כרטיס יום",
-   "en": "Day pass",
-   "ru": "Ски-пасс на день",
-   "ka": "დღიური საშვი",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_price_sub": {
-   "he": "מבוגר",
-   "en": "Adult",
-   "ru": "Взрослый",
-   "ka": "ზრდასრული",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_ins_label": {
-   "he": "ביטוח בכניסה לגאורגיה",
-   "en": "Entry insurance, Georgia",
-   "ru": "Страховка для въезда в Грузию",
-   "ka": "შესვლის დაზღვევა, საქართველო",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_ins_sub": {
-   "he": "חובה מ-1.1.2026",
-   "en": "Mandatory since 1.1.2026",
-   "ru": "Обязательна с 1.1.2026",
-   "ka": "სავალდებულოა 1.1.2026-დან",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_ft_label": {
-   "he": "נתיב מהיר בתור לרכבלים",
-   "en": "Fast lane at the lifts",
-   "ru": "Быстрая очередь на подъёмники",
-   "ka": "სწრაფი რიგი საბაგიროებთან",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_b_ft_sub": {
-   "he": "Premium בלבד",
-   "en": "Premium only",
-   "ru": "Только Premium",
-   "ka": "მხოლოდ Premium",
-   "where": "app/android",
-   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
    "check": [
     "ru",
     "ka"
@@ -30682,24 +30463,24 @@
    ]
   },
   "app.wn_lift_ride_title": {
-   "he": "זמן עלייה ותחנות",
-   "en": "Ride time and stations",
-   "ru": "Время подъёма и станции",
-   "ka": "აწევის დრო და სადგურები",
+   "he": "בהקמה",
+   "en": "Being built",
+   "ru": "Строится",
+   "ka": "შენდება",
    "where": "app/android",
-   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "note": "What is new, tour (D4 round 5, 14.12.2026) (WN18): lift card row title; replaces ride time and stations",
    "check": [
     "ru",
     "ka"
    ]
   },
   "app.wn_lift_ride_sub": {
-   "he": "יהיו זמינים בפתיחת העונה",
-   "en": "Available at the season opening",
-   "ru": "Будут известны к открытию сезона",
-   "ka": "ხელმისაწვდომი იქნება სეზონის გახსნისას",
+   "he": "לפי MTA, הסיום מתוכנן לדצמבר",
+   "en": "Per MTA, completion planned for December",
+   "ru": "По MTA, завершение запланировано на декабрь",
+   "ka": "MTA-ს მიხედვით, დასრულება დეკემბერში იგეგმება",
    "where": "app/android",
-   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "note": "What is new, tour (D4 round 5, 14.12.2026) (WN18): lift card row sub",
    "check": [
     "ru",
     "ka"
@@ -30742,10 +30523,10 @@
    ]
   },
   "app.wn_snowpark_tag": {
-   "he": "מעלית גרירה חדשה בקו הזה",
-   "en": "New T-bar on this line",
-   "ru": "Новый бугель на этой линии",
-   "ka": "ახალი ბუგელი ამ ხაზზე",
+   "he": "מעלית גרירה בהקמה בקו הזה",
+   "en": "T-bar being built on this line",
+   "ru": "На этой линии строится бугель",
+   "ka": "ამ ხაზზე ბუგელი შენდება",
    "where": "app/android, app/ios",
    "note": "What is new (WN, 14.12.2026): tag on the old Snow Park chair line (Pini: never a second line)",
    "check": [
@@ -31305,78 +31086,6 @@
     "ka"
    ]
   },
-  "app.wn_tile_opening": {
-   "he": "פתיחת העונה",
-   "en": "Season opening",
-   "ru": "Открытие сезона",
-   "ka": "სეზონის გახსნა",
-   "where": "app/ios",
-   "note": "What is new (WN, 14.12.2026, iPhone): WN7 tile label under the opening date",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_tile_by_mta": {
-   "he": "לפי MTA",
-   "en": "per MTA",
-   "ru": "по данным MTA",
-   "ka": "MTA-ს მიხედვით",
-   "where": "app/ios",
-   "note": "What is new (WN, 14.12.2026, iPhone): WN7 tile second line: the source of the opening date",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_tile_day": {
-   "he": "כרטיס יום",
-   "en": "Day pass",
-   "ru": "Дневной ски-пасс",
-   "ka": "დღის საშვი",
-   "where": "app/ios",
-   "note": "What is new (WN, 14.12.2026, iPhone): WN7 tile label under the day price",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_tile_insurance": {
-   "he": "ביטוח בכניסה לגאורגיה",
-   "en": "Entry insurance for Georgia",
-   "ru": "Страховка для въезда в Грузию",
-   "ka": "საქართველოში შესვლის დაზღვევა",
-   "where": "app/ios",
-   "note": "What is new (WN, 14.12.2026, iPhone): WN7 tile label under the insurance sum",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_tile_mandatory": {
-   "he": "חובה מ-1.1.2026",
-   "en": "Mandatory since 1.1.2026",
-   "ru": "Обязательна с 1.1.2026",
-   "ka": "სავალდებულოა 1.1.2026-დან",
-   "where": "app/ios",
-   "note": "What is new (WN, 14.12.2026, iPhone): WN7 tile second line of the insurance",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.wn_tile_fast": {
-   "he": "בסקיפס פרימיום",
-   "en": "With the Premium Skipass",
-   "ru": "Со ски-пассом Premium",
-   "ka": "Premium სკიპასით",
-   "where": "app/ios",
-   "note": "What is new (WN, 14.12.2026, iPhone): WN7 tile label under \"Fast Track\"",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
   "app.wn_lifts_n": {
    "he": {
     "one": "רכבל אחד",
@@ -31411,6 +31120,225 @@
    "ka": "და {km} კმ ხელოვნური თოვლი",
    "where": "app/ios",
    "note": "What is new (WN, 14.12.2026, iPhone): WN2 discovery card, under \"Night skiing\": the new snowmaking km as MTA published",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_building": {
+   "he": "בהקמה, לפי MTA",
+   "en": "Being built, per MTA",
+   "ru": "Строится, по MTA",
+   "ka": "შენდება, MTA",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): caption of the T-bars, carpet and lighting; never say open",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour_play": {
+   "he": "סיור",
+   "en": "Tour",
+   "ru": "Обзор",
+   "ka": "ტური",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): play button and cover panel label",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour_pause": {
+   "he": "השהיה",
+   "en": "Pause",
+   "ru": "Пауза",
+   "ka": "პაუზა",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): pause button (screen-reader label)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour_again": {
+   "he": "שוב",
+   "en": "Again",
+   "ru": "Снова",
+   "ka": "კიდევ",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): replay button and end panel label",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour_pos": {
+   "he": "{n} / {total}",
+   "en": "{n} / {total}",
+   "ru": "{n} / {total}",
+   "ka": "{n} / {total}",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): stop counter in the head, isolated left to right",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour_side": {
+   "he": "צד {side}",
+   "en": "{side} side",
+   "ru": "Сторона {side}",
+   "ka": "{side}-ის მხარე",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): quiet chip in the head on the Kobi side",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_cover_foot": {
+   "he": "תאורת לילה ושלג מלאכותי",
+   "en": "Night lighting and snowmaking",
+   "ru": "Ночное освещение и оснежение",
+   "ka": "ღამის განათება და ხელოვნური თოვლი",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): cover and end card foot",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_line_approx": {
+   "he": "הקו במפה משוער",
+   "en": "Approximate line",
+   "ru": "Примерная линия",
+   "ka": "მიახლოებითი ხაზი",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): card foot for one approximate line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lines_approx": {
+   "he": "הקווים במפה משוערים",
+   "en": "Approximate lines",
+   "ru": "Примерные линии",
+   "ka": "მიახლოებითი ხაზები",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): card foot for the two T-bars",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snow_where": {
+   "he": "על {a} ו-{b}",
+   "en": "On {a} and {b}",
+   "ru": "На {a} и {b}",
+   "ka": "{a} და {b}",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): snow card foot, a and b are run names (Soliko, Kikilo)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snow_new_w": {
+   "he": "חדשים",
+   "en": "new",
+   "ru": "новых",
+   "ka": "ახალი",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): word after the 7.5 km on the snow card (only the km are new)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_guns_unit": {
+   "he": {
+    "one": "תותח שלג",
+    "two": "תותחי שלג",
+    "other": "תותחי שלג"
+   },
+   "en": {
+    "one": "snow gun",
+    "other": "snow guns"
+   },
+   "ru": {
+    "one": "снегопушка",
+    "few": "снегопушки",
+    "many": "снегопушек",
+    "other": "снегопушек"
+   },
+   "ka": {
+    "one": "ზარბაზანი",
+    "other": "ზარბაზანი"
+   },
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): unit after the gun count on the snow card; never with the word new",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_card_carpet": {
+   "he": "מסוע מקורה",
+   "en": "Covered carpet",
+   "ru": "Траволатор",
+   "ka": "ტრავოლატორი",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): short shelf-card title (fit rule 3); the full name stays in app.wn_carpet",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_card_tbars": {
+   "he": "מעליות גרירה",
+   "en": "T-bars",
+   "ru": "Бугели",
+   "ka": "ბუგელები",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): short shelf-card title (fit rule 3); the full name stays in app.wn_tbars",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_card_snow": {
+   "he": "שלג מלאכותי",
+   "en": "Snowmaking",
+   "ru": "Оснежение",
+   "ka": "დათოვლვა",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): short shelf-card title (fit rule 3); the full name stays in app.wn_snow",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_card_night": {
+   "he": "תאורת לילה",
+   "en": "Night lighting",
+   "ru": "Подсветка",
+   "ka": "ღამის განათება",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): short shelf-card title (fit rule 3); the full name stays in app.wn_night",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_card_cover": {
+   "he": "חדש העונה",
+   "en": "New this season",
+   "ru": "Новое в сезоне",
+   "ka": "ახალი სეზონი",
+   "where": "app/android, app/ios",
+   "note": "What is new, tour (D4 round 5, 14.12.2026): short cover-card title (fit rule 3); the full name stays in app.wn_title",
    "check": [
     "ru",
     "ka"
