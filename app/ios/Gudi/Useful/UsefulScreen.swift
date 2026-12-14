@@ -562,7 +562,7 @@ private struct UsefulCard: View {
     }
 
     var body: some View {
-        let sub = [s.name != nil ? usefulKindName(s.kind) : nil, usefulWhere(s).isEmpty ? nil : usefulWhere(s), s.operator.map { "\u{2066}\($0)\u{2069}" }]
+        let sub = [s.name != nil ? usefulKindName(s.kind) : nil, usefulWhere(s).isEmpty ? nil : usefulWhere(s), s.op.map { "\u{2066}\($0)\u{2069}" }]
             .compactMap { $0 }.joined(separator: " · ")
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {

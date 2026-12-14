@@ -243,7 +243,7 @@ struct CamsLayer: View {
     /// front picture (the app's own painting, never MTA's) around the camera's anchor, made once when the mode opens.
     private static func thumbs(_ cams: [Cam], night: Bool, terrainURL: URL?) async -> [String: CGImage] {
         guard let m = await PaintedMountain.load(night: night, terrainURL: terrainURL) else { return [:] }
-        return await Task.detached(priority: .userInitiated) { () -> [String: CGImage] in
+        return await Task.detached(priority: .userInitiated) { () -> Crops in
             let k = Double(m.image.width) / Double(m.view.width)
             var out: [String: CGImage] = [:]
             for c in cams {
@@ -252,7 +252,8 @@ struct CamsLayer: View {
                 let x0 = min(max(p.x * k - w / 2, 0), Double(m.image.width) - w), y0 = min(max(p.y * k - h / 2, 0), Double(m.image.height) - h)
                 if let crop = m.image.cropping(to: CGRect(x: x0, y: y0, width: w, height: h).integral) { out[c.id] = crop }
             }
-            return out
-        }.value
+            return Crops(images: out)
+        }.value.images
     }
+    private struct Crops: @unchecked Sendable { let images: [String: CGImage] }
 }

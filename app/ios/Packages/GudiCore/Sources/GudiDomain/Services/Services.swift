@@ -11,13 +11,13 @@ public struct Service: Sendable, Equatable {
     public let lat: Double, lon: Double
     /// the nearest station's lift and end ("top" / "bottom") within 600 m, and how far (m, rounded to 10)
     public let lift: String?, end: String?, nearM: Int?
-    /// only what OSM tags: opening_hours, fee, operator, and the object's own edit date
-    public let hours: String?, fee: Bool?, `operator`: String?, date: String?
+    /// only what OSM tags: opening_hours, fee, operator (`op`), and the object's own edit date
+    public let hours: String?, fee: Bool?, op: String?, date: String?
 
     public init(id: String, kind: String, name: String?, lat: Double, lon: Double, lift: String? = nil, end: String? = nil, nearM: Int? = nil,
-                hours: String? = nil, fee: Bool? = nil, operator: String? = nil, date: String? = nil) {
+                hours: String? = nil, fee: Bool? = nil, op: String? = nil, date: String? = nil) {
         self.id = id; self.kind = kind; self.name = name; self.lat = lat; self.lon = lon; self.lift = lift; self.end = end; self.nearM = nearM
-        self.hours = hours; self.fee = fee; self.operator = `operator`; self.date = date
+        self.hours = hours; self.fee = fee; self.op = op; self.date = date
     }
 
     /// Model metres (x east, y south), the site's projection.
@@ -74,7 +74,7 @@ public struct Services: Sendable {
             guard let id = s["id"] as? String, let ll = s["ll"] as? [Double], ll.count == 2 else { return nil }
             items.append(Service(id: id, kind: kind, name: str(s, "name"), lat: ll[0], lon: ll[1], lift: str(s, "lift"), end: str(s, "end"),
                                  nearM: (s["nearM"] as? NSNumber)?.intValue, hours: str(s, "hours"), fee: s["fee"] as? Bool,
-                                 operator: str(s, "operator"), date: str(s, "date")))
+                                 op: str(s, "operator"), date: str(s, "date")))
         }
         let cams = ((o["cams"] as? [[String: Any]]) ?? []).compactMap { m -> CamAnchor? in
             guard let id = m["id"] as? String, let name = m["name"] as? String else { return nil }
