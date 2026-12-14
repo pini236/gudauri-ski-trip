@@ -524,15 +524,17 @@ internal fun WnTourHead(stops: List<String>, k: SheetInk, kobi: Boolean, haptics
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.app_wn_title), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false)
+            // the title takes the free room (C-8, Pini on 0.1.1406): a title weighted with fill = false beside a weighted
+            // spacer kept half the room empty at the end edge, and the counter and button floated mid-panel
+            Text(stringResource(R.string.app_wn_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false)
             if (kobi) Box(Modifier.height(24.dp).clip(RoundedCornerShape(12.dp)).background(k.ink.copy(alpha = .07f)).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.app_wn_tour_side, "\u2068Kobi\u2069"), fontFamily = Gudi, fontSize = 12.sp, color = k.ink, maxLines = 1, softWrap = false)
             }
-            Spacer(Modifier.weight(1f))
             if (stop in 1..stops.size && !ended && ph != WnTour.Phase.COVER) Text("\u2066" + stringResource(R.string.app_wn_tour_pos, stop.toString(), stops.size.toString()) + "\u2069",
                 fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = k.ink2, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
             val label = stringResource(when (ph) { WnTour.Phase.PLAYING -> R.string.app_wn_tour_pause; WnTour.Phase.END -> R.string.app_wn_tour_again; else -> R.string.app_wn_tour_play })
-            Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onButton() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onButton() }, contentAlignment = Alignment.CenterEnd) {
+                // the 36 disc flush with the panel's inner padding at the end edge; the touch target stays 44
                 Box(Modifier.size(36.dp).clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
                     val on = if (k.night) Color(0xFF0F1828) else Color.White
                     Canvas(Modifier.size(13.dp)) {
