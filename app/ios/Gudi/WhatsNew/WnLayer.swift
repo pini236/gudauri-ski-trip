@@ -530,6 +530,10 @@ struct WnTag: View {
             }
             return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() })
         }
+        // I-W4: the picture draws a chosen run's close-up (its own zoom), which ignores the framing below: the shelf's first card left
+        // one chosen, so the carpet, the T-bars and the snow kept the cover's view (WN-FRAME identical at every zoom). Picture only.
+        await clearChosen(stage)
+        guard my == gen else { return false }
         // a front item seen from the Kobi side: turn back first, and wait for the turn itself
         if stage.onKobiSide() {
             stage.backToFront()
@@ -558,6 +562,8 @@ struct WnTag: View {
     static func show(points pts: [CGPoint], _ stage: MountainStage, top: Double, bottom: Double) async -> Bool {
         gen += 1
         let my = gen
+        await clearChosen(stage)
+        guard my == gen else { return false }
         if stage.onKobiSide() {
             stage.backToFront()
             guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
@@ -569,6 +575,14 @@ struct WnTag: View {
             _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage))
         }
         return await settle(stage, my)
+    }
+
+    /// The picture's chosen run steps aside first (its close-up would hide the framing), and the framing waits for its fade: the
+    /// fade ends by setting the view home, which would undo a framing started during it. Picture only; nothing when none is chosen.
+    private static func clearChosen(_ stage: MountainStage) async {
+        guard let p = stage as? PictureStageModel, p.chosen != nil else { return }
+        p.choose(nil)
+        try? await Task.sleep(for: .milliseconds(Int(StageMoment.reducedMs) + 60))
     }
 
     /// The live model's floor is metres (a box never tighter than 400 m a side); the picture reads `zoomFloor` as a zoom (its
