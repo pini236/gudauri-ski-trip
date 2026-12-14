@@ -19,7 +19,7 @@ Commands:
 Rules (accuracy rules 1 and 2): positions only from OSM, never from MTA's map, never added by hand. The cameras claim
 no position: each is tied to a real place of ours (a lift end or a cafe) and only ever said to be "near" it.
 """
-import json, math, sys, urllib.request, xml.etree.ElementTree as ET
+import json, math, re, sys, urllib.request, xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -39,11 +39,15 @@ MOVED_M = 25
 # MTA's four cameras (https://mta.ski/en/resorts/gudauri-kobi#webcams, read 13.12.2026). MTA gives no position: each is
 # tied to a real place of ours (design SC10 to SC13), a placement choice to check against the first live picture.
 CAMS = [
-    {"id": "soliko", "name": "Soliko", "lift": "Soliko", "end": "bottom"},
+    {"id": "soliko", "name": "Soliko", "lift": "Soliko", "end": "bottom",
+     "url": "https://www.youtube.com/watch?v=vBVWcSjPAZM", "source": "Vitamin Cafe"},
     {"id": "goodaura", "name": "Goodaura", "lift": "Goodaura", "end": "top"},
     {"id": "vitamin", "name": "Vitamin Gudauri", "place": "n4685037390"},
-    {"id": "kudebi", "name": "MTA Kudebi", "lift": "Kudebi", "end": "top"},
+    {"id": "kudebi", "name": "MTA Kudebi", "lift": "Kudebi", "end": "top",
+     "url": "https://www.youtube.com/watch?v=7uoyrER_QB4", "source": "Vitamin Cafe"},
 ]
+# Pini (14.12.2026): Soliko and Kudebi open a public YouTube live stream of the channel @Cafe_Vitamin_Gudauri (MTA's page
+# shows no video). Optional "url" and "source"; the apps open the url outside the app and never ask YouTube anything.
 CAMS_URL = "https://mta.ski/en/resorts/gudauri-kobi#webcams"
 
 
@@ -122,10 +126,14 @@ def build(cache, places):
     for c in CAMS:
         if "lift" in c:
             assert c["lift"] in lifts, c
-            cams.append({"id": c["id"], "name": c["name"], "lift": c["lift"], "end": c["end"]})
+            cam = {"id": c["id"], "name": c["name"], "lift": c["lift"], "end": c["end"]}
         else:
             p = pl[c["place"]]
-            cams.append({"id": c["id"], "name": c["name"], "placeId": p["id"], "place": p["name"]})
+            cam = {"id": c["id"], "name": c["name"], "placeId": p["id"], "place": p["name"]}
+        if c.get("url"):
+            assert re.fullmatch(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}", c["url"]), c
+            cam["url"] = c["url"]; cam["source"] = c["source"]
+        cams.append(cam)
     return {"schema": 1, "fetched": cache["fetched"], "attribution": ATTRIBUTION, "bbox": BBOX, "kinds": KINDS, "help": sorted(HELP),
             "items": items, "cams": cams, "camsUrl": CAMS_URL}
 

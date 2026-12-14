@@ -280,13 +280,18 @@ internal fun CamsScreen(
                 }
             }
             Box(Modifier.weight(1f))
-            // one button: watch on MTA (accent 52), or the outlined cameras page when none is live; MTA's page in a Custom Tab
-            val quiet = state is CamsState.NoneLive
+            // one button: watch on MTA (accent 52), or the outlined cameras page when none is live; MTA's page in the browser.
+            // A camera with its own stream (Pini, 14.12.2026: Soliko and Kudebi on YouTube) opens that url instead, labelled by its source.
+            val ownCam = chosen?.takeIf { it.url != null }
+            val own = ownCam?.url
+            val quiet = own == null && state is CamsState.NoneLive
             Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp))
                 .let { if (quiet) it.border(1.dp, k.line, RoundedCornerShape(26.dp)) else it.background(k.acc) }
-                .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign cams mta"); openMta(context, url) }, contentAlignment = Alignment.Center) {
+                .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log(if (own != null) "redesign cams own ${ownCam?.id}" else "redesign cams mta"); openMta(context, own ?: url) },
+                contentAlignment = Alignment.Center) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(if (quiet) R.string.app_cams_page else R.string.app_cam_watch), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp,
+                    Text(if (own != null) "\u2066${ownCam?.source ?: ownCam?.name}\u2069" else stringResource(if (quiet) R.string.app_cams_page else R.string.app_cam_watch),
+                        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp,
                         color = if (quiet) k.ink else k.onAcc)
                     Icon(Icons.out, null, Modifier.size(17.dp), tint = if (quiet) k.ink else k.onAcc)
                 }
@@ -295,7 +300,7 @@ internal fun CamsScreen(
     }
 }
 
-/** MTA's cameras page in the phone's browser (no stream, picture or embedding in the app without MTA's permission). */
+/** MTA's cameras page, or a camera's own public stream, in the phone's browser or app (no stream, picture or embedding inside our app). */
 private fun openMta(context: android.content.Context, url: String) {
     runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }

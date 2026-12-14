@@ -27,10 +27,13 @@ class Service(
  * One of MTA's cameras as the file has it: an anchor of ours, never a coordinate (architect, 14.12.2026): a lift's end ([lift],
  * [end]) of runs-and-lifts.json, or a place id ([placeId], named [place]) of places.json.
  */
-class CamAnchor(val id: String, val name: String, val lift: String?, val end: String?, val placeId: String?, val place: String?)
+class CamAnchor(val id: String, val name: String, val lift: String?, val end: String?, val placeId: String?, val place: String?,
+    /** optional (Pini, 14.12.2026): a public YouTube live stream opened outside the app, and who runs it (a proper name); else [Services.camsUrl] */
+    val url: String? = null, val source: String? = null)
 
 /** A camera placed "about here" at its anchor (model metres, x east, y south): what the cameras mode draws. */
-class Cam(val id: String, val name: String, val x: Float, val y: Float, val lift: String?, val end: String?, val place: String?)
+class Cam(val id: String, val name: String, val x: Float, val y: Float, val lift: String?, val end: String?, val place: String?,
+    val url: String? = null, val source: String? = null)
 
 /** What we know of the cameras' state. Only a server reading of MTA's page may say live; none exists yet (no `/api/status` field). */
 sealed class CamsState {
@@ -57,7 +60,8 @@ class Services private constructor(val items: List<Service>, val cams: List<CamA
             }
             val c = o.optJSONArray("cams")
             val cams = if (c == null) emptyList() else (0 until c.length()).map { c.getJSONObject(it) }.map { m ->
-                CamAnchor(m.getString("id"), m.getString("name"), m.optStringOrNull("lift"), m.optStringOrNull("end"), m.optStringOrNull("placeId"), m.optStringOrNull("place"))
+                CamAnchor(m.getString("id"), m.getString("name"), m.optStringOrNull("lift"), m.optStringOrNull("end"), m.optStringOrNull("placeId"), m.optStringOrNull("place"),
+                    m.optStringOrNull("url")?.takeIf { it.startsWith("https://") }, m.optStringOrNull("source"))
             }.filter { it.lift != null || it.placeId != null }
             Services(items, cams, o.optString("camsUrl").ifBlank { CAMS_URL }, o.optString("attribution"), o.optString("fetched"))
         }.getOrNull()
@@ -114,10 +118,10 @@ object UsefulRules {
         if (a.lift != null) {
             val p = lifts.firstOrNull { it.name == a.lift }?.pts?.takeIf { it.size >= 4 } ?: return@mapNotNull null
             val i = if (a.end == "top") p.size - 2 else 0
-            Cam(a.id, a.name, p[i], p[i + 1], a.lift, a.end, null)
+            Cam(a.id, a.name, p[i], p[i + 1], a.lift, a.end, null, a.url, a.source)
         } else {
             val pl = places?.places?.firstOrNull { it.id == a.placeId } ?: return@mapNotNull null
-            Cam(a.id, a.name, Geo.x(pl.lon), Geo.y(pl.lat), null, null, pl.name ?: a.place)
+            Cam(a.id, a.name, Geo.x(pl.lon), Geo.y(pl.lat), null, null, pl.name ?: a.place, a.url, a.source)
         }
     }
 

@@ -187,14 +187,17 @@ struct CamsLayer: View {
                 }
             }
             Spacer(minLength: 0)
-            // one button: watch on MTA (accent 52), or the outlined cameras page when none is live; MTA's page in the browser
-            Button { Fx.shared.tick(0.3); if let u = URL(string: url) { openURL(u) } } label: {
+            // one button: watch on MTA (accent 52), or the outlined cameras page when none is live; MTA's page in the browser.
+            // A camera with its own stream (Pini, 14.12.2026: Soliko and Kudebi on YouTube) opens that url instead, labelled by its source.
+            let own = chosen.flatMap { c in c.url.map { (url: $0, label: c.source ?? c.name) } }
+            let bq = own == nil && quiet
+            Button { Fx.shared.tick(0.3); if let u = URL(string: own?.url ?? url) { openURL(u) } } label: {
                 HStack(spacing: 8) {
-                    GudiText(quiet ? S.appCamsPage : S.appCamWatch, 15.5, 700)
+                    GudiText(own.map { "\u{2066}\($0.label)\u{2069}" } ?? (bq ? S.appCamsPage : S.appCamWatch), 15.5, 700)
                     Image(systemName: "arrow.up.forward.square").font(.system(size: 16, weight: .semibold))
                 }
-                .foregroundStyle(quiet ? g.ink : g.onAcc).frame(maxWidth: .infinity, minHeight: 52)
-                .background(Capsule().fill(quiet ? .clear : g.acc)).overlay(Capsule().stroke(quiet ? g.line : .clear, lineWidth: 1))
+                .foregroundStyle(bq ? g.ink : g.onAcc).frame(maxWidth: .infinity, minHeight: 52)
+                .background(Capsule().fill(bq ? .clear : g.acc)).overlay(Capsule().stroke(bq ? g.line : .clear, lineWidth: 1))
             }
             .buttonStyle(.plain).padding(.bottom, 12)
         }

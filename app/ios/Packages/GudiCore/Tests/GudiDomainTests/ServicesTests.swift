@@ -12,6 +12,9 @@ final class ServicesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(s.items.count, 50)
         XCTAssertEqual(s.cams.map(\.id), ["soliko", "goodaura", "vitamin", "kudebi"])
         XCTAssertTrue(s.cams.allSatisfy { $0.lift != nil || $0.placeId != nil })
+        XCTAssertEqual(s.cams.filter { $0.url != nil }.map(\.id), ["soliko", "kudebi"])
+        XCTAssertTrue(s.cams.filter { $0.url != nil }.allSatisfy {
+            $0.url!.range(of: #"^https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}$"#, options: .regularExpression) != nil && $0.source == "Vitamin Cafe" })
         XCTAssertTrue(s.attribution.contains("OpenStreetMap"))
         XCTAssertTrue(s.items.contains { $0.help })
         XCTAssertEqual(s.camsURL, "https://mta.ski/en/resorts/gudauri-kobi#webcams")
@@ -28,6 +31,14 @@ final class ServicesTests: XCTestCase {
         XCTAssertNil(p.items[0].name)
         XCTAssertTrue(p.cams.isEmpty)
         XCTAssertEqual(p.camsURL, Services.camsURL)
+    }
+
+    func testCamUrlIsOptionalAndOnlyHttps() throws {
+        let p = try XCTUnwrap(Services.parse(Data(#"{"schema":1,"items":[],"cams":[{"id":"a","name":"A","lift":"X","end":"top","url":"https://www.youtube.com/watch?v=vBVWcSjPAZM","source":"Vitamin Cafe"},{"id":"b","name":"B","lift":"X","end":"top"},{"id":"c","name":"C","lift":"X","end":"top","url":"http://example.com"}]}"#.utf8)))
+        XCTAssertEqual(p.cams[0].url, "https://www.youtube.com/watch?v=vBVWcSjPAZM")
+        XCTAssertEqual(p.cams[0].source, "Vitamin Cafe")
+        XCTAssertNil(p.cams[1].url)
+        XCTAssertNil(p.cams[2].url)
     }
 
     func testChipsAndCounts() throws {
@@ -71,6 +82,8 @@ final class ServicesTests: XCTestCase {
         let kp = try XCTUnwrap(runs.lifts.first { $0.name == "Kudebi" }).g
         XCTAssertEqual(try XCTUnwrap(cams.first { $0.id == "kudebi" }).x, Geo.x(lon: kp[kp.count - 1][1]), accuracy: 0.01)
         XCTAssertEqual(cams.first { $0.id == "vitamin" }?.place, "Vitamin Cafe")
+        XCTAssertEqual(c.url, "https://www.youtube.com/watch?v=vBVWcSjPAZM")
+        XCTAssertNil(cams.first { $0.id == "goodaura" }?.url)
         XCTAssertTrue(UsefulRules.cams(s.cams, lifts: [], places: nil).isEmpty)
         let all = UsefulRules.withStationPlaces(s.items, places)
         XCTAssertTrue(all.contains { $0.kind == "rescue" })
