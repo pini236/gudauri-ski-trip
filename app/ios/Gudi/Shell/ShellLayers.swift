@@ -144,6 +144,16 @@ struct ShellRunLayer: View {
         } else { st.chooseLift(nil) }
         let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift,
                                     stageNow: stageNow, handedOver: { shell.temp == "kobi" })
+        // I-W5: the live model came up and settled but its choice kept the front (at least half the run was seen from there): the Kobi
+        // stop still belongs on the Kobi face, so turn it (existing `toKobi`) and frame the run from there; the chip and compass follow
+        if ok, item.side == "kobi", let live = stageNow() as? LiveStageModel, !live.onKobiSide(), shell.wnTour.current == id || shell.shelfMid == WnRules.key(id) {
+            live.toKobi()
+            for _ in 0..<40 where !live.onKobiSide() { try? await Task.sleep(for: .milliseconds(50)) }
+            try? await Task.sleep(for: .milliseconds(1100))
+            live.showRun(WnRules.kobiRun, top: ins.top, bottom: ins.bottom, shift: 0)
+            try? await Task.sleep(for: .milliseconds(1000))
+            print("WN-KOBI turned to the Kobi face after the hand-over kept the front: kobiSide \(live.onKobiSide() ? 1 : 0)")
+        }
         let now = stageNow() ?? st
         shell.wnTour.kobi = now.onKobiSide()
         if ok { qaMeasure(now, wn, item: item, top: ins.top, bottom: ins.bottom) }
