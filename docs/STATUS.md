@@ -413,6 +413,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **iPhone TestFlight build 93 uploaded from `main` `5ca5e646` (Pini approved; the full `ios.yml shots=all` run 49317503620 green on `db68fa41`, only docs and design differ; `ios-release` run 49347417852, symbols uploaded, "Upload succeeded"; the first try 49343783073 was cancelled in the runner queue). Not submitted to Apple, not tried on a device.**
+  It carries closed-lift tags OFF, the useful places and cameras, the first "new this season" build; it does NOT carry the card fixes and the tour (in build, `claude/whats-new-ios-3`).
 - 14.12.2026: **Architect: "New this season" tour and card fixes: go with conditions** (`docs/ARCHITECTURE.md`): data removals inside the schema with `rev` bumps, Kobi 2 stays in `missing[]` without `new`, New Goodaura 3 leaves it;
   the tour waits for the stage's settle (one additive call allowed, signature to the architect), autoplay stops off-screen and never runs with Reduce Motion or a screen reader. No code changed.
 - 14.12.2026: **Pini: "do all the fixes now". D4 design merged to `main` (`bc1b357f`, canvas version 24: only the six MTA-announced items, tour that draws the mountain); two Opus builders opened for the tour, the card fixes C-1 to C-10 and the removals (Android owns the shared data and strings, iPhone merges them); brief `docs/handoff/2026-12-14-new-this-season-tour/BUILD-BRIEF.md`.**
