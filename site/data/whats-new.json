@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 1,
+ "rev": 2,
  "season": "2026-27",
  "mta": {
   "url": "https://mta.ski/en/resorts/gudauri-kobi/maps"
@@ -94,19 +94,19 @@
    "text": {
     "he": {
      "title": "מעליות גרירה",
-     "sub": "Tatra ו-Snow Park"
+     "sub": "בהקמה, לפי MTA"
     },
     "en": {
      "title": "T-bars",
-     "sub": "Tatra and Snow Park"
+     "sub": "Being built, per MTA"
     },
     "ru": {
      "title": "Бугельные подъёмники",
-     "sub": "Tatra и Snow Park"
+     "sub": "Строится, по MTA"
     },
     "ka": {
      "title": "ბუგელები",
-     "sub": "Tatra და Snow Park"
+     "sub": "შენდება, MTA"
     }
    }
   },
@@ -128,19 +128,19 @@
    "text": {
     "he": {
      "title": "מסוע מקורה",
-     "sub": "חדש באזור המתחילים"
+     "sub": "בהקמה, לפי MTA"
     },
     "en": {
      "title": "Covered carpet",
-     "sub": "New, beginner area"
+     "sub": "Being built, per MTA"
     },
     "ru": {
      "title": "Крытый траволатор",
-     "sub": "Новый, зона для новичков"
+     "sub": "Строится, по MTA"
     },
     "ka": {
      "title": "დახურული ტრავოლატორი",
-     "sub": "ახალი, დამწყებთა ზონა"
+     "sub": "შენდება, MTA"
     }
    }
   },
@@ -152,32 +152,28 @@
    "ref": null,
    "map": "refs",
    "refs": [
-    "Pirveli"
+    "New Goodaura"
    ],
-   "routes": [
-    "new-goodaura-3"
-   ],
-   "count": 2,
    "src": {
     "url": "https://mta.ski/en/news",
-    "note": "MTA: night lighting on the New Goodaura slope; MTA map flags New Goodaura 3 and Pirveli"
+    "note": "MTA: new night lighting on the New Goodaura slope, being installed (completion scheduled for December)"
    },
    "text": {
     "he": {
-     "title": "גלישת לילה",
-     "sub": "השעות יפורסמו"
+     "title": "תאורת לילה",
+     "sub": "בהקמה, לפי MTA"
     },
     "en": {
-     "title": "Night skiing",
-     "sub": "Hours to be published"
+     "title": "Night lighting",
+     "sub": "Being built, per MTA"
     },
     "ru": {
-     "title": "Ночное катание",
-     "sub": "Часы объявят позже"
+     "title": "Ночное освещение",
+     "sub": "Строится, по MTA"
     },
     "ka": {
-     "title": "ღამის სრიალი",
-     "sub": "საათები გამოქვეყნდება"
+     "title": "ღამის განათება",
+     "sub": "შენდება, MTA"
     }
    }
   },
@@ -194,9 +190,6 @@
     "Kikilo 1",
     "Kikilo 2"
    ],
-   "routes": [
-    "new-goodaura-3"
-   ],
    "snowKm": 12.5,
    "snowNewKm": 7.5,
    "guns": 75,
@@ -208,118 +201,19 @@
    "text": {
     "he": {
      "title": "שלג מלאכותי",
-     "sub": "תותחי שלג חדשים העונה"
+     "sub": "7.5 ק״מ חדשים"
     },
     "en": {
      "title": "Snowmaking",
-     "sub": "New snow guns this season"
+     "sub": "7.5 km new"
     },
     "ru": {
      "title": "Искусственный снег",
-     "sub": "Новые снежные пушки"
+     "sub": "7,5 км новых"
     },
     "ka": {
      "title": "ხელოვნური თოვლი",
-     "sub": "ახალი თოვლის ქვემეხები"
-    }
-   }
-  },
-  {
-   "id": "kobi-2",
-   "kind": "run",
-   "sec": "runs",
-   "announced": false,
-   "ref": "kobi-2",
-   "map": "route",
-   "routes": [
-    "kobi-2"
-   ],
-   "mtaLenM": 2345,
-   "side": "kobi",
-   "src": {
-    "url": "https://mta.ski/en/resorts/gudauri-kobi/maps",
-    "note": "MTA's map: Kobi 2 (blue)"
-   },
-   "text": {
-    "he": {
-     "title": "Kobi 2",
-     "sub": "גם במפה עכשיו"
-    },
-    "en": {
-     "title": "Kobi 2",
-     "sub": "Now on the map"
-    },
-    "ru": {
-     "title": "Kobi 2",
-     "sub": "Теперь на карте"
-    },
-    "ka": {
-     "title": "Kobi 2",
-     "sub": "ახლა რუკაზეა"
-    }
-   }
-  },
-  {
-   "id": "new-goodaura-3",
-   "kind": "run",
-   "sec": "runs",
-   "announced": false,
-   "ref": "new-goodaura-3",
-   "map": "route",
-   "routes": [
-    "new-goodaura-3"
-   ],
-   "mtaLenM": null,
-   "src": {
-    "url": "https://mta.ski/en/resorts/gudauri-kobi/maps",
-    "note": "MTA's map: New Goodaura 3 (blue, night lighting, snowmaking)"
-   },
-   "text": {
-    "he": {
-     "title": "New Goodaura 3",
-     "sub": "גם במפה עכשיו"
-    },
-    "en": {
-     "title": "New Goodaura 3",
-     "sub": "Now on the map"
-    },
-    "ru": {
-     "title": "New Goodaura 3",
-     "sub": "Теперь на карте"
-    },
-    "ka": {
-     "title": "New Goodaura 3",
-     "sub": "ახლა რუკაზეა"
-    }
-   }
-  },
-  {
-   "id": "before-you-go",
-   "kind": "service-info",
-   "sec": "more",
-   "announced": false,
-   "ref": null,
-   "map": "none",
-   "opening": "2026-12-20",
-   "insuranceGel": 30000,
-   "fastTrack": true,
-   "cams": 4,
-   "src": {
-    "url": "https://mta.ski/en/resorts/gudauri-kobi",
-    "note": "MTA: season opens 20.12.2026; Premium Skipass with Fast Track; Georgia: entry insurance 30,000 GEL, mandatory since 1.1.2026"
-   },
-   "text": {
-    "he": {
-     "title": "לפני שנוסעים"
-    },
-    "en": {
-     "title": "Before you travel"
-    },
-    "ru": {
-     "title": "Перед поездкой"
-    },
-    "ka": {
-     "title": "მგზავრობამდე"
+     "sub": "7.5 კმ ახალი"
     }
    }
   }
