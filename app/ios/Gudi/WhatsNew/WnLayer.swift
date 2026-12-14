@@ -256,8 +256,10 @@ struct WnRouteLayer: View {
             let xy = first.m.flatMap { [Float($0.x), Float($0.y)] }
             if let mid = WnRules.along(xy, 0.5), let p = scr((Double(mid.0), Double(mid.1))), Double(p.y) > top + 11 {
                 let sub = S.appWnApprox
-                f.tag = (p, first.route.name, sub, first.isLift ? WnStyle.wire(night) : WnStyle.runColour(first.route.color, night: night))
-                let s = tagSize(first.route.name, sub)
+                // the route's name is the data's Latin name (`T-bar (Tatra)`): isolated left to right, so Hebrew does not flip its brackets
+                let name = "\u{2066}" + first.route.name + "\u{2069}"
+                f.tag = (p, name, sub, first.isLift ? WnStyle.wire(night) : WnStyle.runColour(first.route.color, night: night))
+                let s = tagSize(name, sub)
                 let l = Float(p.x) + 26, t = Float(p.y) - 18
                 boxes += [l, t, l + Float(s.width), t + Float(s.height)]
             }
