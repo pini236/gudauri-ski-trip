@@ -95,6 +95,7 @@ struct MenuSheet: View {
 
     /// The number on the tile: only the MTA-announced items (WN00).
     var newCount: Int? = nil
+    var newSum = ""
 
     /// WN13: the menu's own tile, wide: the star on the accent disc, the title and "N new".
     private func newTile(_ n: Int, _ action: @escaping () -> Void) -> some View {
@@ -107,7 +108,7 @@ struct MenuSheet: View {
                 .frame(width: iconCircle, height: iconCircle)
                 VStack(alignment: .leading, spacing: 4) {
                     GudiText(S.appWnTitle, 16, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
-                    GudiText(S.appWnCount(count: n), 13, 400).foregroundStyle(g.ink2).lineLimit(2)
+                    GudiText(newSum, 13, 400).foregroundStyle(g.ink2).lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 WnCapsule(night: g.t.night, ring: false)
@@ -119,7 +120,7 @@ struct MenuSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(S.appWnTitle + ", " + S.appWnCount(count: n))
+        .accessibilityLabel(S.appWnTitle + ", " + newSum)
         .accessibilityAddTraits(.isButton)
     }
 

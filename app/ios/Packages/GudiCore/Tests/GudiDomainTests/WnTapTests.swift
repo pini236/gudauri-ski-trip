@@ -38,7 +38,7 @@ final class WnTapTests: XCTestCase {
     }
 }
 
-/// The discovery card (WN2) and the before-you-go card (WN7) read only what the data file publishes.
+/// The discovery card (WN2) reads only what the data file publishes (the before-you-go card is gone, round 5).
 final class WnChromeTests: XCTestCase {
     private func site(_ name: String) throws -> Data { try Data(contentsOf: Repo.root.appendingPathComponent("site/data/\(name)")) }
     private func data() throws -> WhatsNew.Data { try XCTUnwrap(WhatsNew.parse(try site("whats-new.json"), try site("new-routes.json"))) }
@@ -47,22 +47,10 @@ final class WnChromeTests: XCTestCase {
         let d = try WnRules.discovery(data())
         XCTAssertEqual(d.runs, ["Tatra 3", "Kobi 3"])
         XCTAssertEqual(d.lifts, 3)
-        XCTAssertEqual(d.liftItems, ["tbars", "carpet"])
+        XCTAssertEqual(d.liftItems, ["carpet", "tbars"]) // the tour's mountain order (round 5)
         XCTAssertTrue(d.night)
         XCTAssertEqual(d.snowNewKm, 7.5)
     }
-    func testBeforeYouGoValues() throws {
-        let b = try XCTUnwrap(WnRules.before(data()))
-        XCTAssertEqual(WnRules.dayMonth(b.opening), "20.12")
-        XCTAssertEqual(b.extra["insuranceGel"], 30000)
-        XCTAssertEqual(b.extra["fastTrack"], 1)
-        XCTAssertEqual(b.extra["cams"], 4)
-    }
     func testSeasonPill() throws { XCTAssertEqual(try data().seasonShort, "26/27") }
-    func testDayMonthRejectsOtherShapes() {
-        XCTAssertNil(WnRules.dayMonth("20.12.2026"))
-        XCTAssertNil(WnRules.dayMonth(nil))
-        XCTAssertEqual(WnRules.dayMonth("2027-01-05"), "5.1")
-    }
     func testKm() { XCTAssertEqual(WnRules.km(7.5), "7.5"); XCTAssertEqual(WnRules.km(12), "12") }
 }

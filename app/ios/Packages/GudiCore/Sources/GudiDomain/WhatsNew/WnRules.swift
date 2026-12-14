@@ -12,11 +12,10 @@ public enum WnRules {
     public static let prefix = "wn:"
     public static let mtaMapURL = "https://mta.ski/en/resorts/gudauri-kobi/maps"
     public static let camsURL = "https://mta.ski/en/resorts/gudauri-kobi#webcams"
-    public static let beforeID = "before-you-go"
     /// the Kobi run the Kobi-face items move to
     public static let kobiRun = "Kobi"
-    /// the six announced items first, then the two not announced (WN3)
-    public static let newOrder = ["tatra-3", "kobi-3", "tbars", "carpet", "night", "snow", "kobi-2", "new-goodaura-3"]
+    /// the six announced items in the tour's mountain order (round 5, WN25); nothing else is "new this season"
+    public static var newOrder: [String] { WnTour.order }
     /// "new this season" is the shelf's first chip until this day (ISO); after it, after the snow chip
     public static let firstUntil = "2027-02-01"
 
@@ -61,9 +60,8 @@ public enum WnRules {
         func distinct(_ a: [String]) -> [String] { var seen = Set<String>(); return a.filter { seen.insert($0).inserted } }
         switch lens {
         case .new:
-            let shown = d.items.filter { $0.kind != .info }
-            let ordered = newOrder.compactMap { id in shown.first { $0.id == id } } + shown.filter { !newOrder.contains($0.id) }
-            return ordered.map { key($0.id) }
+            // round 5: the cover card, then the six announced stops in mountain order; nothing unannounced
+            return WnTour.keys(d)
         case .night:
             // WN5: the new lit route leads, then the lit pistes
             return distinct(d.nightRoutes().compactMap { d.itemForRoute($0.id).map { key($0.id) } }) + distinct(d.nightRefs().filter { pistes.contains($0) })
@@ -121,18 +119,11 @@ public enum WnRules {
     }
 
     public static func discovery(_ d: WhatsNew.Data) -> Discovery {
-        let ann = newOrder.compactMap { id in d.announced.first { $0.id == id } } + d.announced.filter { !newOrder.contains($0.id) }
+        let ann = newOrder.compactMap { id in d.announced.first { $0.id == id } }
         let runs = ann.filter { $0.kind == .run }.map { it in it.routes.lazy.compactMap { d.route($0)?.name }.first ?? it.title("en") }
         let lifts = ann.filter { $0.kind == .lift }
         return Discovery(runs: runs, lifts: lifts.reduce(0) { $0 + max($1.routes.count, 1) }, liftItems: lifts.map(\.id),
                          night: ann.contains { $0.kind == .night }, snowNewKm: ann.first { $0.kind == .snow }?.extra["snowNewKm"])
-    }
-
-    /// "20.12" from "2026-12-20" (the before-you-go card's opening tile); nil for anything else.
-    public static func dayMonth(_ iso: String?) -> String? {
-        guard let p = iso?.split(separator: "-"), p.count == 3, p[0].count == 4, let m = Int(p[1]), let dd = Int(p[2]),
-              (1...12).contains(m), (1...31).contains(dd) else { return nil }
-        return "\(dd).\(m)"
     }
 
     /// A km figure as published: "7.5", "12", never more than one decimal.
@@ -140,7 +131,6 @@ public enum WnRules {
         v.rounded() == v ? String(Int(v)) : String(format: "%.1f", v)
     }
 
-    public static func before(_ d: WhatsNew.Data?) -> WhatsNew.Item? { d?.item(beforeID).flatMap { $0.kind == .info ? $0 : nil } }
 
     // ---- geometry helpers (screen points; the line itself is never measured for the user)
 

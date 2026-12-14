@@ -124,6 +124,9 @@ struct ShellView: View {
                 }
             }
             .environment(\.stageTopClear, pillBottomGlobal)
+            // round 5: any touch on the mountain pauses the "new this season" tour (the gesture is on only while it plays)
+            .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in shell.wnTour.pause() },
+                                 including: shell.wnTour.playing ? .all : .none)
             .accessibilityHidden(shell.menuOpen)
 
             // a veil under the menu sheet (day .22, night .36)
@@ -192,11 +195,19 @@ struct ShellView: View {
             if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, !shell.food, !shell.film.active {
                 WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
                              lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil,
-                             screenW: Double(screen.width), freeBottom: wnFreeBottom)
+                             screenW: Double(screen.width), freeBottom: wnFreeBottom,
+                             tour: shell.shelf && shell.wnLens == .new && shell.wnCard == nil ? shell.wnTour : nil)
                     .accessibilitySortPriority(2)
             }
             if let q = shell.qaTap {
                 Circle().stroke(Color.red, lineWidth: 2).frame(width: 18, height: 18).position(q)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
+            // qa only: the tour stop's framing by numbers (C-1), under the top pill, for the screenshot
+            if let f = shell.qaFrame {
+                Text(f).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
+                    .padding(3).background(Color.white.opacity(0.85))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.top, 102).padding(.leading, 4)
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
@@ -317,7 +328,7 @@ struct ShellView: View {
                       onFood: { shell.menuOpen = false; shell.svc = 0; shell.food = true },
                       onUseful: { shell.menuOpen = false; shell.svc = 1; shell.food = true },
                       onCams: { shell.menuOpen = false; shell.svc = 2; shell.food = true },
-                      newCount: WnRules.count(model.whatsNew))
+                      newCount: WnRules.count(model.whatsNew), newSum: wnSumLine(model.whatsNew))
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
                 .escapeAction { shell.menuOpen = false }
@@ -500,17 +511,8 @@ struct ShellView: View {
     // MARK: new this season, the chrome (WN2, WN7)
 
     @ViewBuilder private var wnChrome: some View {
-        if shell.wnBefore, let item = WnRules.before(model.whatsNew) {
-            ZStack(alignment: .bottom) {
-                g.veil.ignoresSafeArea().onTapGesture { shell.wnBefore = false }.accessibilityHidden(true)
-                WnBeforeCard(item: item, dayPrice: wnDayPrice, onClose: { shell.wnBefore = false })
-                    .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 { shell.wnBefore = false } })
-                    .escapeAction { shell.wnBefore = false }
-            }
-            .environment(\.dynamicTypeSize, dts)
-            .transition(.opacity.combined(with: .move(edge: .bottom)))
-        } else if shell.wnDiscover, let wn = model.whatsNew, wnBare || !wnAuto {
-            WnDiscoveryCard(d: wn, onTour: { shell.wnDiscover = false; shell.wnLens = .new; openShelf() },
+        if shell.wnDiscover, let wn = model.whatsNew, wnBare || !wnAuto {
+            WnDiscoveryCard(d: wn, onTour: { shell.wnDiscover = false; shell.wnTourAuto = true; shell.wnLens = .new; openShelf() },
                             onLater: { shell.wnDiscover = false })
                 .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 { shell.wnDiscover = false } })
                 .escapeAction { shell.wnDiscover = false }
@@ -522,7 +524,7 @@ struct ShellView: View {
     /// The mountain with nothing over it and nothing asking (Android's `mountainBare`): the discovery card waits for it.
     private var wnBare: Bool {
         runsData != nil && !runLayerUp && shell.wnCard == nil && !shell.menuOpen && !langSheet && shell.sheet == nil && !shell.food
-            && !shell.film.active && !isRecording && !shell.wnBefore
+            && !shell.film.active && !isRecording
     }
 
     /// The discovery card comes on its own only outside the screenshots (it would cover the other parts' pictures); `shell:wndiscover`
@@ -533,12 +535,6 @@ struct ShellView: View {
         #else
         return true
         #endif
-    }
-
-    /// The 1-day adult price while the resort's list is valid (Android's `WhatsNewChromeRules.dayPrice`).
-    private var wnDayPrice: Int? {
-        guard let p = model.prices, p.valid(model.seasonToday(date)) else { return nil }
-        return p.passes.first { $0.id == "d1" }?.adult
     }
 
     private static let wnSeenRev = "wn.seen_rev"
@@ -692,7 +688,7 @@ struct ShellView: View {
                WnRules.approxWins(approx: hit.d, run: st.runDistance(p), station: station.map { Double($0.d) }) {
                 Fx.shared.tick(0.4)
                 shell.wnCard = hit.item
-                WnFrame.show(st, wn, hit.item, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5)
+                WnFrame.start(st, wn, hit.item, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5)
                 return true
             }
             guard let name = station?.name else { return false }
@@ -1054,7 +1050,7 @@ struct ShellView: View {
             if QARoute.qa.arg.hasPrefix("wnlive") { try? await Task.sleep(for: .milliseconds(1500)) }
             let id = QARoute.qa.arg == "wnlift" ? "tbars" : QARoute.qa.arg == "wnlivekobi" ? "kobi-3" : "tatra-3"
             shell.wnCard = id
-            if let wn = model.whatsNew, let st = swapper.stage { WnFrame.show(st, wn, id, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5) }
+            if let wn = model.whatsNew, let st = swapper.stage { WnFrame.start(st, wn, id, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5) }
         // WN tap rule (decision 110): a tap in the band where Tatra 3's approximate line and a real run are both within reach.
         // `wntapreal`: the tap nearest the approximate line that the real run still wins (its card opens); `wntapnew`: the tap
         // nearest a real run that the approximate line wins (strictly nearer: the WN card opens). The ring marks the finger.
@@ -1082,12 +1078,33 @@ struct ShellView: View {
             guard let b = best else { break }
             shell.qaTap = b.p
             if let pic = st as? PictureStageModel { pic.tap(b.p) } else if let live = st as? LiveStageModel { live.tap(b.p) }
+        // round 5 tour: `wntour<1-6>` plays from that stop and holds on it, `wntourend` the end, `wntourkobi` Kobi 3 by hand (paused on
+        // the Kobi side: the compass above the head), `wnc1` the C-1 case (Kobi 3, then a quick swipe to the T-bars while the turn runs)
+        // I-W4: `wnlivetour<1-6>` and `wnlivetourkobi` are the same with the live model chosen (C-1 on the live camera, as Android's QA)
+        case let a0 where a0.hasPrefix("wntour") || a0 == "wnc1" || a0.hasPrefix("wnlivetour"):
+            let a = a0.hasPrefix("wnlivetour") ? "wntour" + a0.dropFirst("wnlivetour".count) : a0
+            for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.stage?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.wnLens = .new
+            shell.shelf = true
+            // the Kobi stop brings the live model up and turns it (about 2.5 s): it starts sooner so the 6 s shot sees it settled
+            try? await Task.sleep(for: .milliseconds(a == "wntourkobi" ? 1000 : 1800))
+            switch a {
+            case "wntourend": shell.wnTourGo = .init(stop: 7)
+            case "wntourkobi": shell.wnTourGo = .init(stop: 6)
+            case "wnc1":
+                shell.wnTourGo = .init(stop: 6)
+                try? await Task.sleep(for: .milliseconds(2600))
+                shell.wnTourGo = .init(stop: 2)
+                try? await Task.sleep(for: .milliseconds(450))
+                shell.wnTourGo = .init(stop: 1)
+                try? await Task.sleep(for: .milliseconds(150))
+                shell.wnTourGo = .init(stop: 2)
+            default:
+                if let n = Int(a.dropFirst("wntour".count)) { shell.wnTourGo = .init(stop: n, play: true, hold: true) }
+            }
         case "wndiscover":
             for _ in 0..<50 where runsData == nil || model.whatsNew == nil { try? await Task.sleep(for: .milliseconds(100)) }
             shell.wnDiscover = true
-        case "wnbefore":
-            for _ in 0..<50 where runsData == nil || model.whatsNew == nil { try? await Task.sleep(for: .milliseconds(100)) }
-            shell.wnBefore = true
         case "food":
             for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
             shell.food = true

@@ -15,6 +15,8 @@ struct ShellRunLayer: View {
     var weather: WeatherNow? = nil
     var screenH: CGFloat = 844
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.scenePhase) private var phase
     /// L-2: the shelf's camera call waits for the cards to settle (no camera work per drag frame).
     @State private var settle: Task<Void, Never>?
     @Environment(\.gudi) private var g
@@ -47,11 +49,19 @@ struct ShellRunLayer: View {
                 RunShelfView(data: data, snowCm: shelfSnow, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false; shell.wnLens = nil },
                              flightMs: shell.flight.ms,
                              wn: model.whatsNew, wnLens: shell.wnLens, onWnLens: { shell.wnLens = $0 },
-                             onWnCenter: wnPreview, onWnPick: openWn)
+                             onWnCenter: wnPreview, onWnPick: openWn,
+                             tour: shell.wnTour, onTourPlay: tourPlay, onTourPause: { shell.wnTour.pause() },
+                             kobiSide: (stageNow() ?? stage)?.onKobiSide() == true)
                     .allowsHitTesting(shell.shelf)
                     .escapeAction { shell.shelf = false }
             }
         }
+        // round 5: the tour starts on its cover when the "new" lens opens, and stops when the lens, the shelf or the app is left
+        .onChange(of: shell.wnLens, initial: true) { _, l in tourReset(open: l == .new && shell.shelf) }
+        .onChange(of: shell.shelf) { _, up in if !up { tourReset(open: false) } }
+        .onChange(of: shell.wnCard) { _, c in if c != nil { shell.wnTour.pause() } }
+        .onChange(of: phase) { _, p in if p != .active, shell.wnLens == .new { tourReset(open: shell.shelf) } }
+        .onChange(of: shell.wnTourGo) { _, go in if let go { shell.wnTourGo = nil; tourGo(go) } }
         .animation(.easeInOut(duration: 0.22), value: shell.run)
         .animation(.easeInOut(duration: 0.22), value: shell.wnCard)
         .animation(.easeInOut(duration: 0.22), value: shell.shelf)
@@ -92,14 +102,161 @@ struct ShellRunLayer: View {
     static func shelfInsets(_ screenH: Double) -> (top: Double, bottom: Double) { (LiftFocus.topInset, max(screenH, 400) * 270 / 844) }
 
     /// A WN item in the shelf's middle (WN3): the mountain frames it once the cards settle (`WnFrame.show`), its line lit and named.
+    /// In the tour the driver moves the camera itself; a card that comes to the middle by hand pauses the tour (manual mode) and draws
+    /// its line once the camera has settled (round 5).
     private func wnPreview(_ id: String) {
-        shell.shelfMid = WnRules.key(id)
+        let key = id == WnRules.itemId(WnTour.coverKey) ? WnTour.coverKey : WnRules.key(id)
+        shell.shelfMid = key
+        let t = shell.wnTour
+        if shell.wnLens == .new && (key == t.driving || Date() < t.scrolling) { return }
+        if shell.wnLens == .new {
+            t.pause()
+            t.manual = true
+            t.stop = key == WnTour.coverKey ? 0 : (t.ids.firstIndex(of: id).map { $0 + 1 } ?? 0)
+            t.t0 = nil
+            t.driving = key
+        }
         settle?.cancel()
         let ins = Self.shelfInsets(Double(screenH))
         settle = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(Self.settleMs))
-            guard !Task.isCancelled, shell.shelf, shell.shelfMid == WnRules.key(id), let wn = model.whatsNew, let st = stage else { return }
-            WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom)
+            guard !Task.isCancelled, shell.shelf, shell.shelfMid == key, let wn = model.whatsNew, let st = stageNow() ?? stage else { return }
+            let ok: Bool
+            if key == WnTour.coverKey { ok = await frameCover(st, wn) } else { ok = await frameStop(st, wn, id) }
+            if ok, shell.shelfMid == key, shell.wnLens == .new { t.t0 = Date() }
+        }
+    }
+
+    // MARK: the tour (round 5)
+
+    private var lines: WnLines? { model.whatsNew.map { WnLines($0, runs: data) } }
+
+    /// One stop's camera, awaited (the C-1 fix lives in `WnFrame.show`): night chooses the real New Goodaura lift, every other stop
+    /// clears a chosen lift.
+    private func frameStop(_ st: MountainStage, _ wn: WhatsNew.Data, _ id: String) async -> Bool {
+        let ins = Self.shelfInsets(Double(screenH))
+        guard let item = wn.item(id) else { return false }
+        var refs: [CGPoint] = []
+        var lift: String?
+        if item.kind == .night || item.kind == .snow, let l = lines {
+            refs = item.refs.flatMap { (l.refLines[$0] ?? []).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
+            if item.kind == .night { lift = l.nightLift }
+        } else { st.chooseLift(nil) }
+        let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift,
+                                    stageNow: stageNow, handedOver: { shell.temp == "kobi" })
+        let now = stageNow() ?? st
+        shell.wnTour.kobi = now.onKobiSide()
+        if ok { qaMeasure(now, wn, item: item, top: ins.top, bottom: ins.bottom) }
+        return ok
+    }
+
+    /// C-1 by numbers (QA builds only): where the stop's item sits on the settled frame, in the band it was framed into. The
+    /// readout is drawn for the screenshot and printed to the log (`WN-FRAME ...`).
+    private func qaMeasure(_ st: MountainStage, _ wn: WhatsNew.Data, item: WhatsNew.Item?, top: Double, bottom: Double) {
+        #if DEBUG
+        guard QARoute.qa.name == "shell" else { return }
+        var m: [(x: Double, y: Double)] = []
+        if let item {
+            if item.kind == .night || item.kind == .snow { m = item.refs.flatMap { (lines?.refLines[$0] ?? []).flatMap { $0 } } }
+            else { m = WnFrame.points(wn, item).map { (x: Double($0.x), y: Double($0.y)) } }
+        } else {
+            m = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }.map { (x: Double($0.x), y: Double($0.y)) }
+        }
+        let scr = m.compactMap { st.toScreen(x: $0.x, y: $0.y, up: 0) }.map { (x: Double($0.x), y: Double($0.y)) }
+        let kind = st is PictureStageModel ? "picture" : "live"
+        let atMax = st is PictureStageModel && st.zoomNow() >= StageGeo.zoomMax - 0.01
+        let r = WnFrameCheck.measure(scr, width: Double(UIScreen.main.bounds.width), top: top, bottom: Double(screenH) - bottom, atMaxZoom: atMax)
+        let line = WnFrameCheck.line(stop: shell.wnTour.stop, id: item?.id ?? "cover", stage: kind, r)
+            + String(format: " z %.2f", st.zoomNow()) + " kobiSide \(st.onKobiSide() ? 1 : 0) tourKobi \(shell.wnTour.kobi ? 1 : 0)"
+        print("WN-FRAME " + line)
+        shell.qaFrame = line
+        #endif
+    }
+
+    /// The cover and the end: the whole front with the new front lines (README "Order of the stops", stop 0 and end).
+    private func frameCover(_ st: MountainStage, _ wn: WhatsNew.Data) async -> Bool {
+        let ins = Self.shelfInsets(Double(screenH))
+        st.chooseLift(nil)
+        var pts = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }
+        if let l = lines { pts += l.tagLines.values.flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
+        let ok = await WnFrame.show(points: pts, st, top: ins.top, bottom: ins.bottom)
+        shell.wnTour.kobi = false
+        if ok { qaMeasure(stageNow() ?? st, wn, item: nil, top: ins.top, bottom: ins.bottom) }
+        return ok
+    }
+
+    /// QA scenes: a stop by hand (as a swipe brings it), or play from it, or the end.
+    private func tourGo(_ go: ShellState.WnTourGo) {
+        let t = shell.wnTour
+        guard let wn = model.whatsNew else { return }
+        t.hold = go.hold
+        if go.play { t.pause(); t.stop = go.stop; tourPlay(); return }
+        t.pause()
+        t.manual = go.stop >= 1 && go.stop <= t.n
+        t.stop = go.stop; t.t0 = nil; t.driving = t.key
+        Task { @MainActor in
+            guard let st = stageNow() ?? stage else { return }
+            if let id = t.current { guard await frameStop(st, wn, id) else { return } } else { _ = await frameCover(st, wn) }
+            t.t0 = Date()
+        }
+    }
+
+    /// Back to the cover: the lens opened (`open`), or the tour was left.
+    private func tourReset(open: Bool) {
+        let t = shell.wnTour
+        WnFrame.cancel()
+        guard open, let wn = model.whatsNew else { t.reset([], still: true); return }
+        t.reset(WnTour.stops(wn), still: reduceMotion || voiceOver)
+        let auto = shell.wnTourAuto
+        shell.wnTourAuto = false
+        Task { @MainActor in
+            guard let st = stageNow() ?? stage else { return }
+            _ = await frameCover(st, wn)
+            t.t0 = Date()
+            // opened from the discovery card's tour button: it plays at once (never with Reduce Motion or a screen reader)
+            if auto && !t.still { tourPlay() }
+        }
+    }
+
+    /// Play from the current stop (the cover or the end replays from stop 1). Each stop: the card to the middle, the camera, the settle,
+    /// the draw-in, the star, the count, the hold; then the next. Nothing autoplays with Reduce Motion or a screen reader.
+    private func tourPlay() {
+        let t = shell.wnTour
+        guard let wn = model.whatsNew, !t.ids.isEmpty else { return }
+        if t.still {
+            // no autoplay: the button steps to the next card, everything drawn whole
+            let next = t.atEnd ? 1 : t.stop + 1
+            t.stop = next; t.driving = t.key
+            if !t.atEnd, let st = stageNow() ?? stage, let id = t.current { Task { @MainActor in _ = await frameStop(st, wn, id) } }
+            return
+        }
+        t.task?.cancel()
+        t.playing = true
+        t.manual = false
+        let from = (t.stop == 0 || t.atEnd) ? 1 : t.stop
+        t.task = Task { @MainActor in
+            var i = from
+            while i <= t.n {
+                guard !Task.isCancelled, t.playing else { return }
+                t.stop = i; t.t0 = nil; t.driving = t.key
+                guard let st = stageNow() ?? stage else { return }
+                guard await frameStop(st, wn, t.ids[i - 1]), !Task.isCancelled, t.playing else { return }
+                t.t0 = Date()
+                var ticked = false
+                while true {
+                    try? await Task.sleep(for: .milliseconds(100))
+                    guard !Task.isCancelled, t.playing else { return }
+                    let e = t.elapsed(Date())
+                    if !ticked && e >= WnTour.starAt { Fx.shared.tick(0.3); ticked = true }
+                    if e >= WnTour.stopS && !t.hold { break }
+                }
+                i += 1
+            }
+            // the end: the only turn back, the whole front, the cover card again with replay
+            t.stop = t.n + 1; t.t0 = nil; t.driving = WnTour.coverKey
+            if let st = stageNow() ?? stage { _ = await frameCover(st, wn) }
+            t.playing = false
+            t.t0 = Date()
         }
     }
 
@@ -107,7 +264,7 @@ struct ShellRunLayer: View {
     private func openWn(_ id: String) {
         shell.shelf = false; shell.station = nil; shell.run = nil
         shell.wnCard = id
-        if let wn = model.whatsNew, let st = stage { WnFrame.show(st, wn, id, top: LiftFocus.topInset, bottom: Double(screenH) * 0.5) }
+        if let wn = model.whatsNew, let st = stage { WnFrame.start(st, wn, id, top: LiftFocus.topInset, bottom: Double(screenH) * 0.5) }
     }
 
     private func closeWn() {

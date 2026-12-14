@@ -36,6 +36,11 @@ struct RunShelfView: View {
     var onWnLens: (WnLens?) -> Void = { _ in }
     var onWnCenter: (String) -> Void = { _ in }
     var onWnPick: (String) -> Void = { _ in }
+    /// Round 5: the tour of the "new" lens (its clock and stop), play or pause or replay, and the Kobi side (the head's quiet chip).
+    var tour: WnTourState? = nil
+    var onTourPlay: () -> Void = {}
+    var onTourPause: () -> Void = {}
+    var kobiSide = false
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
@@ -74,9 +79,13 @@ struct RunShelfView: View {
             Spacer(minLength: 0)
             if let wn, let lens = wnLens {
                 let keys = wnKeys(wn, lens)
-                wnStrip(wn, lens, keys: keys)
-                Spacer().frame(height: 8)
-                chips
+                if lens == .new, let tour { WnTourHead(d: wn, tour: tour, kobiSide: kobiSide || tour.kobi, onPlay: onTourPlay, onPause: onTourPause) }
+                else { wnStrip(wn, lens, keys: keys) }
+                // round 5: the chip row is hidden while the tour plays (the mountain gains 56) and comes back on pause
+                if !(lens == .new && tour?.playing == true) {
+                    Spacer().frame(height: 8)
+                    chips
+                }
                 Spacer().frame(height: 10)
                 wnCards(wn, keys: keys)
             } else {
@@ -234,15 +243,17 @@ struct RunShelfView: View {
     // MARK: new this season (WN3 to WN7)
 
     private func wnKeys(_ d: WhatsNew.Data, _ lens: WnLens) -> [String] {
-        WnRules.lensKeys(d, lens, pistes: Set(data.byKey.keys)).filter { WnRules.isWn($0) ? d.item(WnRules.itemId($0)) != nil : data.byKey[$0] != nil }
+        WnRules.lensKeys(d, lens, pistes: Set(data.byKey.keys)).filter {
+            $0 == WnTour.coverKey || (WnRules.isWn($0) ? d.item(WnRules.itemId($0)) != nil : data.byKey[$0] != nil)
+        }
     }
 
     /// The panel's head for a WN lens: the lens title and its count (only MTA-announced items count, WN00).
     private func wnStrip(_ d: WhatsNew.Data, _ lens: WnLens, keys: [String]) -> some View {
         let head: String = {
             switch lens {
-            case .new: return S.appWnTitle + " · " + S.appWnCount(count: WnRules.count(d))
-            case .night: return S.appWnNight + " · " + S.appWnLitCount(count: keys.count)
+            case .new: return S.appWnTitle
+            case .night: return S.appWnNight
             case .snow: return S.appWnSnow
             }
         }()
@@ -270,8 +281,13 @@ struct RunShelfView: View {
                 ForEach(Array(keys.enumerated()), id: \.element) { i, k in
                     let isMid = k == (wnMid ?? keys.first)
                     Group {
-                        if WnRules.isWn(k), let item = d.item(WnRules.itemId(k)) {
-                            WnShelfCard(d: d, item: item) {
+                        if k == WnTour.coverKey {
+                            // the cover (and the end): a tap plays, or replays from stop 1
+                            WnShelfCard(d: d, item: nil, tour: tour) {
+                                if isMid { Fx.shared.tick(0.5); onTourPlay() } else { withAnimation(.easeOut(duration: 0.25)) { wnMid = k } }
+                            }
+                        } else if WnRules.isWn(k), let item = d.item(WnRules.itemId(k)) {
+                            WnShelfCard(d: d, item: item, tour: tour) {
                                 if isMid { Fx.shared.tick(0.5); if item.kind == .run || item.kind == .lift { onWnPick(item.id) } }
                                 else { withAnimation(.easeOut(duration: 0.25)) { wnMid = k } }
                             }
@@ -294,10 +310,17 @@ struct RunShelfView: View {
         .scrollPosition(id: $wnMid, anchor: .center)
         .onAppear { if wnMid == nil || !keys.contains(wnMid!) { wnMid = keys.first } }
         .onChange(of: wnLens) { _, _ in wnMid = keys.first }
+        // the tour moves the shelf: its stop's card comes to the middle with the shelf's own scroll (0.45 s)
+        .onChange(of: tour?.key) { _, k in
+            guard let k, wnLens == .new, keys.contains(k), wnMid != k else { return }
+            // the cards the scroll passes on its way are not a hand swipe
+            tour?.scrolling = Date().addingTimeInterval(0.7)
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) { wnMid = k }
+        }
         .onChange(of: wnMid) { _, k in
             guard let k else { return }
             Fx.shared.tick(0.2)
-            if WnRules.isWn(k) { onWnCenter(WnRules.itemId(k)) } else if let r = data.byKey[k] { onCenter(r) }
+            if k == WnTour.coverKey || WnRules.isWn(k) { onWnCenter(WnRules.itemId(k)) } else if let r = data.byKey[k] { onCenter(r) }
         }
     }
 
