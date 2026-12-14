@@ -1,0 +1,483 @@
+#!/usr/bin/env python3
+"""Round 5 of "new this season" (designer D4, 14.12.2026): the tour plays itself. Canvas page `new`.
+
+Pini (C-5): "the experience of going through the new things was not exciting enough". The tour keeps the shipped shelf
+(head, strip, 232 x 172 cards) and the round 4 looks (hollow line, hollow cable, star on the line), and adds:
+  1. Each stop draws its new thing onto the mountain after the camera settles: a run's hollow line top to bottom, a lift's
+     cable bottom to top with its towers and stations, the star pops onto the line, the card's number counts up.
+  2. The tour plays itself (the selected strip tick fills as the stop's time); a touch pauses it, a swipe goes manual.
+  3. Mountain order, not data order: carpet, T-bars, Tatra 3, New Goodaura 3, night, snow, then one turn to Kobi
+     (Kobi 3, Kobi 2), then the end (the whole front with every new line, and "before you go").
+  4. Night turns the mountain to its night palette and lights the two lit runs one by one; snowmaking runs spray frost.
+  5. Card texts rewritten so nothing is cut or repeated (C-2 to C-4): a word never sits in the number slot.
+Boards replaced in place: WN00, WN3 (cover), WN4 (lifts), WN5 (night), WN6 (snow), WN11 (Kobi), WN17 (English);
+new: WN21 (one stop, frame by frame), WN22 (the end), WN23 (every card, he), WN24 (every card, en), WN25 (the route).
+Everything else on the page (approved in rounds 3 and 4) is regenerated unchanged by wn3_boards.py's builders.
+The boards animate (CSS only, 6 s loop) and hold still under prefers-reduced-motion.
+
+Usage: python3 design/redesign/tools/wn5_boards.py [--preview <out dir> <dir with <asset id>.jpg>]"""
+import os, sys, json, math, io, contextlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+with contextlib.redirect_stdout(io.StringIO()):
+    import wn3_boards as B
+from wn3_boards import (P, W, VH, VK, PB, MB, pic, both, svg, HEX, LAMP, ICE, T0, si, flag, mflag, qtag, top, mount_at,
+                        along, anchor, T3, K3, K2, NG3, TBT, CPT, TBS20, I_MOON, I_GUN, I_PLAY, I_GOND, I_SHLD, I_TICKET,
+                        I_MTNS, I_CHEV, I_EXT, STAR)
+
+B.PAGE_NAME = 'חדש העונה, סבב 5: הסיור מצייר את ההר (14.12)'
+ICEB = '#2A8FD8'
+LOOP = 6.0   # seconds, one stop on the board
+
+# ------------------------------------------------------------------ motion (CSS only; the spec is in the handoff)
+CSS5 = """
+.H .d5 path{stroke-dasharray:1 1}
+.H .d5 .dw{animation:d5Draw 6s cubic-bezier(.22,.61,.36,1) var(--dl,0s) infinite both}
+@keyframes d5Draw{0%,14%{stroke-dashoffset:1}29%,100%{stroke-dashoffset:0}}
+.H .d5 .fi{animation:d5Fade 6s ease-out var(--dl,0s) infinite both}
+@keyframes d5Fade{0%,26%{opacity:0}31%,100%{opacity:1}}
+.H .qnm.pop{animation:d5Pop 6s cubic-bezier(.34,1.56,.64,1) var(--dl,0s) infinite both}
+@keyframes d5Pop{0%,28%{transform:translate(-50%,-50%) scale(0);opacity:0}31%{opacity:1}34%,100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.H .frost{stroke-dasharray:.06 .44;animation:d5Frost 2.8s linear infinite;filter:blur(1.6px)}
+@keyframes d5Frost{from{stroke-dashoffset:.5}to{stroke-dashoffset:0}}
+.H .lampon{animation:d5Lamp 6s ease-out var(--dl,0s) infinite both}
+@keyframes d5Lamp{0%,16%{opacity:0}24%,100%{opacity:1}}
+.H .nv{animation:d5Night 6s ease-in-out infinite both}
+@keyframes d5Night{0%,4%{opacity:0}14%,100%{opacity:1}}
+.H .cnt{position:relative;display:inline-block}
+.H .cnt i{font-style:normal;position:absolute;inset-inline-start:0;top:0;opacity:0}
+.H .cnt i.l{position:relative}
+.H .tk5{position:relative;overflow:hidden}
+.H .tk5 u{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--c);transform-origin:50% 100%;animation:d5Tick 6s linear infinite both}
+@keyframes d5Tick{0%,31%{transform:scaleY(0)}100%{transform:scaleY(1)}}
+.H .qstrip.s5{justify-content:center;gap:6px}.H .qstrip.s5 i{flex:none;width:12px}
+.H .pl5{width:36px;height:36px;border-radius:18px;background:var(--ink);color:var(--onink);display:flex;align-items:center;justify-content:center;flex:none}
+.H .qhead.t5{top:486px}
+.H .qcard .zbg.rows{flex-direction:column;align-items:stretch;gap:2px;margin-top:4px}
+.H .qcard .zbg.rows div{display:flex;align-items:baseline;gap:4px}
+.H .qcard .zbg.rows b{font-size:26px}.H .qcard .zbg.rows em{font-style:normal;margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--ink);direction:ltr}
+.H .qcard .zfx{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.H .qcard .zfx span{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
+.H .qcard .zft{white-space:normal}
+.H .qcard .zpn{width:52px;flex:none;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden}
+.H .qcard .zpn.go{background:var(--acc);color:var(--onacc);font-size:13px;font-weight:700}
+.H .qcard .zpn.go b{width:36px;height:36px;border-radius:18px;background:var(--onacc);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.H .qcard .zpn.nt{background:#0F1828;color:#FFD27A}
+.H .qcard .zpn.sn{background:color-mix(in srgb,#2A8FD8 14%,transparent);color:#2A8FD8}
+.H .qcard .zpn.bf{background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--acc)}
+.H .sb5{position:absolute;display:flex;flex-direction:column;gap:10px}
+.H .sb5 .ph{position:relative;width:234px;height:506px;border-radius:30px;overflow:hidden;box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(0,0,0,.12)}
+.H .sb5 .ph>div{position:absolute;left:0;top:0;width:390px;height:844px;transform:scale(.6);transform-origin:0 0}
+.H .sb5 h3{margin:0;font-size:15px;font-weight:700}.H .sb5 p{margin:0;font-size:13px;line-height:1.45;color:var(--ink2);max-width:234px}
+.H .tl5{position:absolute;height:34px;border-radius:17px;background:color-mix(in srgb,var(--ink) 6%,transparent);overflow:hidden}
+.H .tl5 i{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;border-inline-start:1px solid var(--line)}
+.H .rt5{position:absolute;width:30px;height:30px;border-radius:15px;background:var(--ink);color:var(--onink);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--case)}
+.H .rt5.k{background:var(--acc);color:var(--onacc)}
+.H .bg5{position:absolute;inset:0;background:#F2F5F9}.H .night .bg5{background:#0B1322}
+@media (prefers-reduced-motion:reduce){.H .d5 .dw,.H .d5 .fi,.H .qnm.pop,.H .frost,.H .lampon,.H .nv,.H .tk5 u{animation:none;stroke-dashoffset:0;opacity:1;transform:none}.H .qnm.pop{transform:translate(-50%,-50%)}}
+"""
+MB.CSS = MB.CSS + CSS5
+
+
+def dl(s): return f'--dl: {s:.2f}s'
+
+def hollow5(V, pts, mode, chosen=True, frac=None, delay=0.0, color='blue', op=1.0):
+    """the approximate run (round 4 widths) drawn in: pathLength 1, the dash revealed top to bottom"""
+    a, b, c = B.HW['chosen' if chosen else 'rest']
+    pal = P.PAL[mode]; col = pal[color]; cs = pal['case']; o = ''
+    cls = '' if frac is not None else ' class="dw"'
+    st = f' style="stroke-dashoffset: {1 - frac:.3f}"' if frac is not None else f' style="{dl(delay)}"'
+    for ch in W.chunks(V, pts):
+        d = P.pathd(ch)
+        o += (f'<path pathLength="1" d="{d}" stroke="{cs}" stroke-width="{a}" opacity="{.92 * op:.2f}" stroke-linecap="round" fill="none"{cls}{st}/>'
+              f'<path pathLength="1" d="{d}" stroke="{col}" stroke-width="{b}" opacity="{op}" stroke-linecap="round" fill="none"{cls}{st}/>'
+              f'<path pathLength="1" d="{d}" stroke="{cs}" stroke-width="{c}" opacity="{op}" stroke-linecap="round" fill="none"{cls}{st}/>')
+    return f'<g class="d5">{o}</g>'
+
+def alift5(V, pts, mode, frac=None, delay=0.0, carpet=None):
+    """the approximate lift drawn in: the cable from the bottom station up, then towers and stations fade in"""
+    carpet = (pts is CPT) if carpet is None else carpet
+    c = P.PAL[mode]; x, y, vis, z, q = P.project(V, pts, lift=11, step=10); o = ''
+    cls = '' if frac is not None else ' class="dw"'
+    st = f' style="stroke-dashoffset: {1 - frac:.3f}"' if frac is not None else f' style="{dl(delay)}"'
+    for ch in P.chunks(x, y, vis):
+        d = P.pathd(ch)
+        o += (f'<path pathLength="1" d="{d}" stroke="{c["wire"]}" stroke-width="3.4" stroke-linecap="round"{cls}{st}/>'
+              f'<path pathLength="1" d="{d}" stroke="{c["case"]}" stroke-width="1.3" stroke-linecap="round"{cls}{st}/>')
+    fo = '' if frac is None or frac >= 1 else ' opacity="0"'
+    fc = ' class="fi"' if frac is None else ''
+    fs = f' style="{dl(delay)}"' if frac is None else ''
+    xg, yg, visg, _, _ = P.project(V, pts, step=10); n = len(x); t = ''
+    if not carpet:
+        for k in range(1, 6):
+            i = int(round(k / 6 * (n - 1)))
+            if vis[i]: t += f'<path d="M{xg[i]:.1f} {yg[i]:.1f}L{x[i]:.1f} {y[i]:.1f}M{x[i] - 1.6:.1f} {y[i]:.1f}h3.2" stroke="{c["wire"]}" stroke-width="1.15" stroke-linecap="round"/>'
+    for i in (0, len(xg) - 1):
+        t += f'<rect x="{xg[i] - 3.4:.1f}" y="{yg[i] - 4.2:.1f}" width="6.8" height="5" rx="1.4" fill="{c["st"]}" stroke="{c["wire"]}" stroke-width="1.2"/>'
+    return f'<g class="d5">{o}<g{fc}{fs}{fo}>{t}</g></g>'
+
+def pop(x, y, cap=True, L='he', delay=0.0, still=None):
+    """the star landing on the line (round 4 mark), popping at the end of the draw; still True: shown, False: not yet"""
+    if still is False: return ''
+    s = mflag(x, y, cap=cap, L=L)
+    if still: return s
+    return s.replace('<span class="qnm', '<span class="qnm pop', 1).replace('style="left', f'style="{dl(delay)}; left', 1)
+
+def count(final, steps, delay=0.0):
+    """the card number counting up in the draw's time (15 % to 29 % of the loop): stacked values, one shown at a time"""
+    vals = list(steps) + [final]; n = len(vals); o = ''; css = ''
+    uid = 'c%x' % (abs(hash((final, tuple(steps), delay))) % 0xffffff)
+    for i, v in enumerate(vals):
+        a = 14 + i * (15 / n); b = 14 + (i + 1) * (15 / n)
+        if i == n - 1:
+            kf = f'0%,{a:.1f}%{{opacity:0}}{a + .1:.1f}%,100%{{opacity:1}}'
+        elif i == 0:
+            kf = f'0%,{b:.1f}%{{opacity:1}}{b + .1:.1f}%,100%{{opacity:0}}'
+        else:
+            kf = f'0%,{a:.1f}%{{opacity:0}}{a + .1:.1f}%,{b:.1f}%{{opacity:1}}{b + .1:.1f}%,100%{{opacity:0}}'
+        css += f'@keyframes {uid}{i}{{{kf}}}.H .{uid}{i}{{animation:{uid}{i} 6s linear {delay:.2f}s infinite both}}'
+        o += f'<i class="{uid}{i}{" l" if i == n - 1 else ""}">{v}</i>'
+    css += f'@media (prefers-reduced-motion:reduce){{.H [class^={uid}]{{animation:none;opacity:0}}.H .{uid}{n - 1}{{opacity:1}}}}'
+    return f'<style>{css}</style><span class="cnt">{o}</span>'
+
+# ------------------------------------------------------------------ strings (the handoff holds all four languages)
+T5 = {
+ 'he': dict(tour='חדש העונה', of='%d / %d', play='סיור', pause='השהיה', again='שוב',
+            km='ק״מ', m='מ׳', runs='מסלולים', newblue='מסלול כחול חדש', onmap='מסלול כחול, חדש במפה', approx='הקו במפה משוער',
+            approx2='הקווים במפה משוערים', season='26/27', cov_cap='4 מסלולים · 3 רכבלים', cov_ft='גלישת לילה ושלג מלאכותי',
+            tbars='מעליות גרירה', carpet='מסוע מקורה', beginners='באזור המתחילים', night='גלישת לילה', lit='מוארים בלילה',
+            lit_ft='<bdi>Pirveli</bdi> ו-<bdi>New Goodaura 3</bdi>', snow='שלג מלאכותי', snow_cap='חדשים העונה', snow_ft='על <bdi>Soliko</bdi> ו-<bdi>Kikilo</bdi>',
+            lit_w='מואר', snow_w='שלג מלאכותי', before='לפני שנוסעים', before_cap='הרכבלים עולים', before_ft='ביטוח חובה בכניסה לגאורגיה', dec='דצמ׳'),
+ 'en': dict(tour='New this season', of='%d / %d', play='Tour', pause='Pause', again='Again',
+            km='km', m='m', runs='runs', newblue='New blue run', onmap='New on the map', approx='Approximate line',
+            approx2='Approximate lines', season='26/27', cov_cap='4 runs · 3 lifts', cov_ft='Night skiing and snowmaking',
+            tbars='T-bars', carpet='Covered carpet', beginners='Beginner area', night='Night skiing', lit='Lit at night',
+            lit_ft='Pirveli and New Goodaura 3', snow='Snowmaking', snow_cap='New this season', snow_ft='On Soliko and Kikilo',
+            lit_w='Lit', snow_w='Snowmaking', before='Before you go', before_cap='Lifts open', before_ft='Entry insurance for Georgia', dec='Dec'),
+}
+
+# the stops in mountain order (the strip shows them; colours as the shipped strip: a run its colour, a lift ink)
+STOPS5 = [('cp', 'var(--ink)'), ('tb', 'var(--ink)'), ('t3', 'var(--plateB)'), ('ng', 'var(--plateB)'), ('night', LAMP), ('snow', ICEB),
+          ('k3', 'var(--plateB)'), ('k2', 'var(--plateB)'), ('before', 'var(--acc)')]
+NSTOP = len(STOPS5)
+
+def strip5(cur, fill=None):
+    """9 capsule ticks; the selected one taller and filling as its time runs (fill None: animated)"""
+    o = ''
+    for n, (k, c) in enumerate(STOPS5):
+        h = 30 if n == cur else 22
+        if n == cur:
+            inner = f'<u style="--c: {c}{"; animation: none; transform: scaleY(%.2f)" % fill if fill is not None else ""}"></u>'
+            o += f'<i class="tk5" style="height: {h + 4}px; background: color-mix(in srgb, {c} 30%, transparent)">{inner}</i>'
+        else:
+            o += f'<i style="height: {h}px; background: {c}; opacity: {.85 if n < cur else .35}"></i>'
+    return f'<div class="qstrip s5">{o}</div>'
+
+def head5(cur, L='he', playing=True, fill=None, cover=False):
+    T = T5[L]
+    btn = (si('<path d="M8 5.5v13M16 5.5v13" stroke-width="3"/>', 16, 3) if playing else si(I_PLAY, 16, 0).replace('fill="none"', 'fill="currentColor"'))
+    if cur >= NSTOP: btn = si('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/>', 18, 2.2)
+    lab = T['again'] if cur >= NSTOP else (T['pause'] if playing else T['play'])
+    pos = '' if cover else f'<span>{T["of"] % (min(cur, NSTOP - 1) + 1, NSTOP)}</span>'
+    return (f'<div class="qhead qp t5"><div class="zr1"><b>{T["tour"]}</b>{pos}<span class="pl5" role="button" aria-label="{lab}">{btn}</span></div>'
+            f'{strip5(-1 if cover else min(cur, NSTOP - 1), fill)}</div>')
+
+# ------------------------------------------------------------------ the cards (232 x 172; never a word in the number slot)
+def panel_shape(lines, col, lift=False, h=110):
+    return B.shapebox(B.minishape(lines, col, lift=lift, h=h), col)
+
+def card5(left, on, panel, name, bar, mid, cap='', foot='', capc=None, star=True):
+    fs = ' style="font-size: 14px"' if len(name) > 11 else ''
+    nm = f'<span class="znm"><i style="background: {bar}"></i><b dir="auto"{fs}>{name}</b>{flag(.75) if star else ""}</span>'
+    cc = f' style="color: {capc}"' if capc else ''
+    capx = f'<span class="zcp"{cc}>{cap}</span>' if cap else ''
+    ftx = f'<span class="zft">{foot}</span>' if foot else ''
+    return f'<div class="qcard qp" style="left: {left}px;{"" if on else " opacity: .72;"}">{panel}<span class="zmn">{nm}{mid}{capx}{ftx}</span></div>'
+
+def big(num, unit, anim=None):
+    n = count(num, anim) if anim else num
+    return f'<span class="zbg"><b>{n}</b><span>{unit}</span></span>'
+
+def night_panel():
+    dots = ''.join(f'<circle cx="{20 + 6 * math.sin(i * .9):.1f}" cy="{30 + i * 12}" r="2.2" fill="#FFD27A"/>' for i in range(6))
+    return (f'<span class="zpn nt">{si(I_MOON, 22, 1.8)}<svg width="40" height="60" viewBox="0 10 40 70" aria-hidden="true">'
+            f'<path d="M20 16 C26 30 14 42 22 56 S18 74 20 80" stroke="#FFD27A" stroke-width="10" opacity=".18" fill="none"/>{dots}</svg></span>')
+
+def snow_panel():
+    fl = '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>'
+    sp = ''.join(f'<circle cx="{14 + (i % 3) * 7 + (i // 3) % 2 * 3}" cy="{22 + (i // 3) * 9}" r="{1.6 - (i // 3) * .15:.2f}" fill="#2A8FD8" opacity="{1 - (i // 3) * .15:.2f}"/>' for i in range(15))
+    return f'<span class="zpn sn">{si(fl, 22, 1.8)}<svg width="40" height="60" viewBox="0 10 40 60" aria-hidden="true">{sp}</svg></span>'
+
+def stop_card5(k, left, on, L='he', anim=False):
+    T = T5[L]; BL = 'var(--plateB)'
+    a = (lambda st: st) if anim and on else (lambda st: None)
+    if k == 'cover':
+        pn = f'<span class="zpn go"><b>{si(I_PLAY, 18, 0).replace("fill=\"none\"", "fill=\"currentColor\"")}</b>{T["play"]}</span>'
+        return card5(left, on, pn, T['tour'], 'var(--acc)', big(T['season'], ''), T['cov_cap'], T['cov_ft'], star=True)
+    if k == 't3': return card5(left, on, panel_shape([T3], HEX['blue']), 'Tatra 3', BL, big('3.0', T['km'], a(['0.4', '1.1', '1.9', '2.6'])), T['newblue'], T['approx'])
+    if k == 'k3': return card5(left, on, panel_shape([K3], HEX['blue']), 'Kobi 3', BL, big('3.0', T['km'], a(['0.4', '1.1', '1.9', '2.6'])), T['newblue'], T['approx'])
+    if k == 'k2': return card5(left, on, panel_shape([K2], HEX['blue']), 'Kobi 2', BL, big('2.3', T['km'], a(['0.3', '0.9', '1.5', '2.0'])), T['onmap'], T['approx'])
+    if k == 'ng':
+        fx = (f'<span class="zfx"><span>{si(I_MOON, 18, 2).replace("currentColor", "#C68A12")}{T["lit_w"]}</span>'
+              f'<span>{si(I_GUN, 18, 2).replace("currentColor", ICEB)}{T["snow_w"]}</span></span>')
+        return card5(left, on, panel_shape([NG3], HEX['blue']), 'New Goodaura 3', BL, fx, T['newblue'], T['approx'])
+    if k == 'tb':
+        rows = (f'<span class="zbg rows"><div><b>{count("600", ["150", "300", "450"]) if anim and on else "600"}</b><span>{T["m"]}</span><em>Tatra</em></div>'
+                f'<div><b>{count("800", ["200", "400", "600"]) if anim and on else "800"}</b><span>{T["m"]}</span><em>Snow Park</em></div></span>')
+        return card5(left, on, panel_shape([TBT, B.TBS], 'var(--ink)', lift=True), T['tbars'], 'var(--ink)', rows, '', T['approx2'])
+    if k == 'cp': return card5(left, on, panel_shape([CPT], 'var(--ink)', lift=True, h=60), T['carpet'], 'var(--ink)', big('200', T['m'], a(['50', '100', '150'])), T['beginners'], T['approx'])
+    if k == 'night': return card5(left, on, night_panel(), T['night'], LAMP, big('2', T['runs'], a(['1'])), T['lit'], T['lit_ft'], capc='#B07A10')
+    if k == 'snow': return card5(left, on, snow_panel(), T['snow'], ICEB, big('7.5', T['km'], a(['1.9', '3.8', '5.6'])), T['snow_cap'], T['snow_ft'], capc='#1F7FC4')
+    if k == 'before':
+        pn = f'<span class="zpn bf">{si(I_SHLD, 24, 1.8)}</span>'
+        return card5(left, on, pn, T['before'], 'var(--acc)', big('20', T['dec']), T['before_cap'], T['before_ft'], star=False)
+
+ORDER = ['cover'] + [s[0] for s in STOPS5]
+
+def cards5(i, L='he', anim=True):
+    """the selected card in the middle, its neighbours at the edges (i indexes ORDER: 0 is the cover)"""
+    pos = ((i - 1, 330), (i, 79), (i + 1, -172)) if L == 'he' else ((i - 1, -172), (i, 79), (i + 1, 330))
+    return ''.join(stop_card5(ORDER[n], left, n == i, L, anim) or '' for n, left in pos if 0 <= n < len(ORDER))
+
+def shelf5(i, L='he', playing=True, fill=None, anim=True):
+    return head5(i - 1, L, playing, fill, cover=(i == 0)) + cards5(i, L, anim)
+
+# ------------------------------------------------------------------ the mountain at each stop
+def stop_mount(k, mode_fixed=None, frac=None, star=None, L='he'):
+    """the camera framed on the stop (the shipped framing: the thing in the free area above the shelf), its line drawn in"""
+    st = frac is None
+    if k == 't3':
+        xa, ya = along(VH, T3, .5)
+        ca = anchor(VH, T3, [(xa + 38, ya - 31, 52, 25)], labels=False) or (xa, ya, .5)
+        fn = lambda m: hollow5(VH, T3, m, frac=frac)
+        ex = lambda tr: qtag(tr(xa, ya)[0] + 38, tr(xa, ya)[1] - 6, 'Tatra 3', None) + pop(*tr(ca[0], ca[1]), L=L, still=star if not st else None)
+        return mount_at(VH, T3, fn, ex, cy=270)
+    if k == 'tb':
+        k_ = 1.3; (xb, yb), (xs, ys) = along(VH, TBT, .5), along(VH, TBS20, .5)
+        fn = lambda m: alift5(VH, TBT, m, frac=frac) + B.alift(VH, CPT, m, op=.45) + snowpark_tag(VH, m, frac)
+        ex = lambda tr: (qtag(tr(xb, yb)[0] - 40, tr(xb, yb)[1] + 62, 'Tatra T-bar', None, ink=True) + qtag(tr(xs, ys)[0] + 10, tr(xs, ys)[1] - 18, 'Snow Park T-bar', None, ink=True)
+                         + pop(*tr(xb, yb), L=L, still=star if not st else None) + pop(*tr(xs, ys), L=L, delay=.12, still=star if not st else None))
+        return mount_at(VH, TBT + CPT + B.resample(B.TBS, 10).tolist(), fn, ex, cy=250, s=1.3)
+    if k == 'k3':
+        xk, yk = along(VK, K3, .42); ck = anchor(VK, K3, [(xk - 44, yk - 29, 48, 25)], box=(8, 8, 1e4, 1e4)) or (xk, yk)
+        fn = lambda m: B.hollow(VK, K2, m, lit=False) + hollow5(VK, K3, m, frac=frac)
+        ex = lambda tr: qtag(tr(xk, yk)[0] - 44, tr(xk, yk)[1] - 4, 'Kobi 3', None) + pop(*tr(ck[0], ck[1]), L=L, still=star if not st else None)
+        return mount_at(VK, K3, fn, ex, cy=250, k=.8, kobi=True)
+
+def snowpark_tag(V, m, frac):
+    """the Snow Park T-bar runs on the old chair's line: no second line; the old line brightens as the T-bar draws"""
+    pts = B.TBS; c = P.PAL[m]; x, y, vis, z, q = P.project(V, pts, lift=11, step=10); o = ''
+    st = f' style="stroke-dashoffset: {1 - frac:.3f}"' if frac is not None else f' style="{dl(.12)}"'
+    cls = '' if frac is not None else ' class="dw"'
+    for ch in P.chunks(x, y, vis):
+        o += f'<path pathLength="1" d="{P.pathd(ch)}" stroke="{c["wire"]}" stroke-width="2.6" stroke-linecap="round"{cls}{st}/>'
+    return f'<g class="d5">{o}</g>'
+
+def night_stop(L='he'):
+    """night: the whole mountain under the night palette, the two lit runs lighting one after another (lamp dots)"""
+    R = P.run_path(VH, 'Pirveli'); xp, yp = P.at(R, R['cum'][-1] * .5)[:2]
+    Z = lambda x, y: (195 + (x - 165) * 1.75, 300 + (y - 630) * 1.75)
+    def lit(m):
+        o = ''
+        lamp = ('<path d="{d}" stroke="%s" stroke-width="18" opacity=".22" fill="none" class="lampon" style="--dl: 0s"/>'
+                '<path d="{d}" stroke="#FFF1CF" stroke-width="3" fill="none" class="lampon" style="--dl: 0s"/>'
+                '<path d="{d}" stroke="%s" stroke-width="7" stroke-dasharray="0.1 12" stroke-linecap="round" fill="none" class="lampon" style="--dl: 0s"/>' % (LAMP, LAMP))
+        o += W.runline(VH, 'Pirveli', m, lamp)
+        for ch in W.chunks(VH, NG3):
+            d = P.pathd(ch)
+            o += f'<path d="{d}" stroke="{LAMP}" stroke-width="18" opacity=".22" fill="none" class="lampon" style="--dl: .9s"/>'
+        o += B.hollow(VH, NG3, m, lit=True)
+        for ch in W.chunks(VH, NG3):
+            o += f'<path d="{P.pathd(ch)}" stroke="{LAMP}" stroke-width="7" stroke-dasharray="0.1 18" stroke-dashoffset="9" stroke-linecap="round" fill="none" class="lampon" style="--dl: .9s"/>'
+        return o
+    lay = lambda mode, lt: P.details(VH, mode, lt) + svg(VH, B.veil(mode, .5)) + P.runs_svg(VH, mode, 'ghost', glow=False) + P.lifts_svg(VH, mode, lt, dim=True) + svg(VH, lit(mode))
+    zm = ('<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 165px 630px; transform: translate(30px, -330px) scale(1.75)">%s</div>'
+          % (pic('hero', 'morning', 'night') + both(lay)))
+    (a, b), (c, d) = Z(xp, yp), Z(B.XN, B.YN)
+    ex = qtag(a + 40, b - 6, 'Pirveli', None, col=HEX['green']) + qtag(c - 50, d - 8, 'New Goodaura 3', None)
+    return zm + ex
+
+SNOWR = ['Soliko 1', 'Soliko 2', 'Kikilo 1', 'Kikilo 2']
+def snow_stop(L='he'):
+    """snowmaking: the four runs and New Goodaura 3 lit, frost running down each line (dots travelling with the fall line)"""
+    def lay_(m):
+        pal = P.PAL[m]; o = ''
+        haze = '#D8F1FF' if m == 'day' else ICE
+        for k in SNOWR:
+            col = pal[P.find(k)['color']]
+            o += W.runline(VH, k, m, '<path d="{d}" stroke="%s" stroke-width="13" opacity=".85" fill="none" style="filter: blur(3px)"/><path d="{d}" stroke="%s" stroke-width="5.2" fill="none"/><path d="{d}" stroke="%s" stroke-width="2.8" fill="none"/>'
+                           '<path pathLength="1" d="{d}" class="frost" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" fill="none"/>' % (haze, pal['case'], col))
+        for ch in W.chunks(VH, NG3):
+            o += f'<path d="{P.pathd(ch)}" stroke="{haze}" stroke-width="13" opacity=".85" fill="none" style="filter: blur(3px)"/>'
+        o += B.hollow(VH, NG3, m, lit=False)
+        for ch in W.chunks(VH, NG3):
+            o += f'<path pathLength="1" d="{P.pathd(ch)}" class="frost" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" fill="none"/>'
+        return o
+    ex = ''
+    for k, dx in (('Soliko 1', 34), ('Kikilo 2', 40)):
+        R = P.run_path(VH, k)
+        for f in (.5, .55, .45, .6, .4, .65, .35, .7):
+            x, y = P.at(R, R['cum'][-1] * f)[:2]
+            if y + T0 < 400 and 20 < x < 370: break
+        ex += qtag(x + dx + 20, y - 8, k, None, top0=T0, col=HEX[P.find(k)['color']])
+    return B.mount(lay_, ex)
+
+FRONT = [('t3', T3), ('tb', TBT), ('cp', CPT), ('ng', NG3), ('sn', TBS20)]
+def end_mount(L='he'):
+    """the cover and the end: the camera on the whole front, every new line above the shelf, drawn in a cascade
+    (120 ms apart), every star on its line (the round 4 merge rule: the Snow Park T-bar's mark merges into the carpet's)"""
+    def fn(mode):
+        return (hollow5(VH, T3, mode, chosen=False, delay=0) + hollow5(VH, NG3, mode, chosen=False, delay=.12)
+                + alift5(VH, TBT, mode, delay=.24) + alift5(VH, CPT, mode, delay=.36))
+    free = (-1e4, -1e4, 1e4, 1e4); placed = []
+    for k, pts in FRONT:
+        a_ = anchor(VH, pts, labels=False, box=free) or (*along(VH, pts, .5), .5)
+        if any(math.hypot(a_[0] - q[0], a_[1] - q[1]) < 44 for q in placed): continue
+        placed.append(a_)
+    ex = lambda tr: ''.join(pop(*tr(q[0], q[1]), cap=False, delay=.12 * n) for n, q in enumerate(placed))
+    return mount_at(VH, T3 + NG3 + TBT + CPT, fn, ex, cy=300)
+
+# ------------------------------------------------------------------ the boards
+def wn_cover(L='he'):
+    """stop 0, the cover: the lens opens on the whole front at rest, every new line draws itself in a cascade"""
+    return end_mount(L) + top(L) + shelf5(0, L, playing=False)
+
+def wn_stop(k, L='he'):
+    i = ORDER.index(k)
+    return stop_mount(k, L=L) + top(L) + shelf5(i, L)
+
+def wn_lifts5(): return wn_stop('tb')
+
+def wn_night5(): return night_stop() + top() + shelf5(ORDER.index('night'))
+
+def wn_snow5(): return snow_stop() + top() + shelf5(ORDER.index('snow'))
+
+def wn_kobi5():
+    kc = (f'<button class="qkobi qg" style="left: auto; top: 430px; inset-inline-start: 12px; transform: none" aria-label="צד Kobi">'
+          f'{si(I_MTNS, 18, 1.7)}<span>צד <bdi>Kobi</bdi></span></button>')
+    return stop_mount('k3') + top() + kc + shelf5(ORDER.index('k3'))
+
+def wn_end(L='he'):
+    return end_mount(L) + top(L) + head5(NSTOP, L, playing=False, fill=1) + cards5(len(ORDER) - 1, L, anim=False)
+
+def frame_phone(inner):
+    return f'<div class="ph"><div>{inner}</div></div>'
+
+def wn_storyboard():
+    """one stop frame by frame (Tatra 3): the camera settles, the line draws, the star lands, the stop holds and moves on"""
+    o = '<div class="bg5"></div>'
+    fr = [('0.0 שנ׳ · המצלמה מגיעה', 'המצלמה ממסגרת את Tatra 3 מעל המדף, בתנועה של 0.8 שנ׳. הקו עוד לא מצויר, והכרטיס כבר במרכז.', 0.0, False, 0.0, '0.0'),
+          ('0.8 שנ׳ · הקו נמשך', 'הקו נמשך מלמעלה למטה, 0.9 שנ׳, מהיר בהתחלה ורך בסוף. המספר בכרטיס עולה יחד איתו.', .55, False, 0.0, '1.9'),
+          ('1.7 שנ׳ · הכוכב נוחת', 'הכוכב קופץ על הקו, 0.22 שנ׳ עם קפיצה קלה, ורטט קצר אחד.', 1.0, True, 0.0, '3.0'),
+          ('1.9 עד 5.1 שנ׳ · עוצרים', 'המקף של התחנה בפס מתמלא במשך 3.2 שנ׳. נגיעה עוצרת, החלקה עוברת לידני. בסוף המדף עובר לבד לתחנה הבאה.', 1.0, True, .7, '3.0')]
+    for n, (h, p, frac, star, fill, num) in enumerate(fr):
+        x = 40 + (3 - n) * 284
+        inner = stop_mount('t3', frac=frac, star=star) + top() + head5(2, 'he', True, fill) + cards5(3, 'he', anim=False).replace('<b>3.0</b>', f'<b>{num}</b>')
+        o += f'<div class="sb5" style="left: {x}px; top: 40px">{frame_phone(inner)}<h3>{h}</h3><p>{p}</p></div>'
+    # the time line of one stop
+    segs = [(0, .8, 'מצלמה', 'var(--line)'), (.8, 1.7, 'קו', 'color-mix(in srgb, var(--plateB) 35%, transparent)'), (1.7, 1.9, '★', 'color-mix(in srgb, var(--acc) 40%, transparent)'), (1.9, 5.1, 'עצירה · הפס מתמלא', 'color-mix(in srgb, var(--ink) 8%, transparent)')]
+    tl = ''.join(f'<i style="inset-inline-start: {a / 5.1 * 100:.2f}%; width: {(b - a) / 5.1 * 100:.2f}%; background: {c}">{t}</i>' for a, b, t, c in segs)
+    o += f'<div class="tl5" style="left: 40px; right: 40px; top: 720px">{tl}</div>'
+    o += ('<div style="position: absolute; left: 40px; right: 40px; top: 768px; font-size: 13px; line-height: 1.5; color: var(--ink2)">'
+          'תחנה של רכבל: הכבל נמשך מהתחנה התחתונה למעלה, ואז העמודים והתחנות מופיעים. לילה: ההר עובר לצבעי הלילה בתוך 0.9 שנ׳, והמסלולים המוארים נדלקים אחד אחרי השני. '
+          'שלג מלאכותי: ברק של כפור רץ במורד המסלולים כל זמן שהתחנה פתוחה. עם הפחתת תנועה או קורא מסך: אין ניגון אוטומטי, הקווים מופיעים שלמים.</div>')
+    return o
+
+def wn_cards(L='he'):
+    """every card of the tour, in order, at the real size; the cut and filler texts of C-2 to C-4 are gone"""
+    o = '<div class="bg5"></div>'
+    for n, k in enumerate(ORDER):
+        r, c = divmod(n, 5)
+        x = 40 + ((4 - c) if L == 'he' else c) * 262; y = 60 + r * 230
+        o += f'<div style="position: absolute; left: {x}px; top: {y - 594}px; width: 232px; height: 800px">{stop_card5(k, 0, True, L, anim=False)}</div>'
+        o += f'<div style="position: absolute; left: {x}px; top: {y - 30}px; font-size: 13px; font-weight: 700; color: var(--ink2)">{n if n else ("כריכה" if L == "he" else "Cover")}</div>'
+    return o
+
+def wn_route():
+    """the order of the stops on the mountain: the front from the hub outward, one turn to Kobi, back to the whole front"""
+    o = B.s_rest()
+    R = P.run_path(VH, 'Soliko 1'); xs, ys = P.at(R, R['cum'][-1] * .5)[:2]
+    pts = [(B.XC, B.YC), (B.XB, B.YB), (B.X3, B.Y3), (B.XN, B.YN), (B.XN + 36, B.YN + 34), (xs, ys + T0)]
+    for n, (x, y) in enumerate(pts):
+        o += f'<span class="rt5" style="left: {x:.0f}px; top: {y:.0f}px">{n + 1}</span>'
+    path = 'M' + ' L'.join('%.0f %.0f' % p for p in pts) + ' L220 253'
+    o += f'<svg width="390" height="844" style="position: absolute; inset: 0" aria-hidden="true"><path d="{path}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 5" fill="none" opacity=".55"/></svg>'
+    o += '<span class="rt5 k" style="left: 252px; top: 236px">7</span><span class="rt5 k" style="left: 282px; top: 236px">8</span>'
+    o += top()
+    names = ['מסוע מקורה', 'מעליות גרירה', '<bdi>Tatra 3</bdi>', '<bdi>New Goodaura 3</bdi>', 'גלישת לילה', 'שלג מלאכותי', '<bdi>Kobi 3</bdi>', '<bdi>Kobi 2</bdi>', 'ההר כולו']
+    rows = ''.join(f'<span style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; min-height: 28px; white-space: nowrap"><span class="rt5{" k" if n in (6, 7) else ""}" style="position: static; transform: none; width: 24px; height: 24px; font-size: 12px; flex: none">{n + 1}</span>{t}</span>' for n, t in enumerate(names))
+    o += (f'<div class="qsheet qg" style="padding-bottom: 28px; gap: 6px"><span class="qgrab"></span><b style="font-size: 17px">הסדר על ההר</b>'
+          f'<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; column-gap: 8px">{rows}</div>'
+          f'<span style="font-size: 13px; color: var(--ink2)">פנייה אחת לצד <bdi>Kobi</bdi> (7, 8), וחזרה פעם אחת בסוף.</span></div>')
+    return o
+
+_B_PHONES = B.phones
+def phones():
+    base = _B_PHONES()
+    base.update({
+        'WN3.dc.html': ('הסיור, כריכה: כל החדש נמשך על ההר, ולחיצה על סיור (WN3)', wn_cover(), None),
+        'WN4.dc.html': ('תחנה 2: מעליות הגרירה נמשכות מלמטה למעלה (WN4)', wn_lifts5(), None),
+        'WN5.dc.html': ('תחנה 5: ההר עובר ללילה, המסלולים נדלקים (WN5)', wn_night5(), 'night'),
+        'WN6.dc.html': ('תחנה 6: כפור רץ במורד המסלולים (WN6)', wn_snow5(), None),
+        'WN11.dc.html': ('תחנה 7: פנייה אחת לצד Kobi, Kobi 3 נמשך (WN11)', wn_kobi5(), None),
+        'WN17.dc.html': ('English: a stop of the tour (WN17)', wn_stop('t3', 'en'), None, 'en'),
+        'WN21.dc.html': ('תחנה אחת, פריים אחרי פריים (WN21)', wn_storyboard(), None, 'he', 1180, 860),
+        'WN22.dc.html': ('הסוף: כל החדש על ההר, ולפני שנוסעים (WN22)', wn_end(), None),
+        'WN23.dc.html': ('כל הכרטיסים של הסיור (WN23)', wn_cards('he'), None, 'he', 1350, 560),
+        'WN24.dc.html': ('English: every card of the tour (WN24)', wn_cards('en'), None, 'en', 1350, 560),
+        'WN25.dc.html': ('הסדר של התחנות על ההר (WN25)', wn_route(), None),
+    })
+    return base
+
+def wn00():
+    li = lambda s: '<li style="margin: 0 0 7px">%s</li>' % s
+    col = lambda t, items: '<div style="flex: 1; min-width: 0"><h2 style="font-size: 19px; margin: 0 0 10px">%s</h2><ul style="margin: 0; padding-inline-start: 20px; font-size: 14.5px; line-height: 1.5">%s</ul></div>' % (t, ''.join(li(i) for i in items))
+    body = ('<div dir="rtl" style="padding: 36px 44px; font-family: Heebo, system-ui, sans-serif; color: #0E2233; background: #F2F5F9; height: 100%%; box-sizing: border-box">'
+            '<h1 style="font-size: 30px; margin: 0 0 6px">חדש העונה, סבב 5: הסיור מצייר את ההר</h1>'
+            '<p style="font-size: 15.5px; margin: 0 0 22px; max-width: 1150px">כל תחנה בסיור מציירת את החדש על ההר מול העיניים: המצלמה מגיעה, הקו נמשך, הכוכב נוחת, והמספר בכרטיס עולה. הסיור מתנגן לבד, תחנה אחרי תחנה, בסדר של ההר ולא בסדר של הרשימה. הלוחות זזים: אפשר לראות את התנועה בקנבס.</p>'
+            '<div style="display: flex; gap: 36px">%s%s%s</div></div>'
+            % (col('מה יש בעמוד', [
+                '<b>WN3</b> הכריכה: כל החדש נמשך על ההר, וכפתור סיור. <b>WN21</b> תחנה אחת, פריים אחרי פריים, עם הזמנים.',
+                '<b>WN4</b> מעליות הגרירה. <b>WN5</b> לילה. <b>WN6</b> שלג מלאכותי. <b>WN11</b> צד Kobi. <b>WN22</b> הסוף.',
+                '<b>WN23, WN24</b> כל הכרטיסים, בעברית ובאנגלית. <b>WN25</b> הסדר של התחנות על ההר. <b>WN17</b> תחנה באנגלית.',
+                'שאר הלוחות (הקו החלול, הכוכב, כרטיס מסלול, התפריט, לפני שנוסעים) כמו שאישרת.']),
+               col('מה השתנה', [
+                'הסיור מתנגן לבד: המקף של התחנה בפס מתמלא, ואז המדף עובר לבד. נגיעה עוצרת, החלקה עוברת לידני.',
+                'סדר של ההר: מסוע, מעליות גרירה, Tatra 3, New Goodaura 3, לילה, שלג, ורק אז פנייה אחת לצד Kobi. כך המצלמה לא קופצת הלוך ושוב.',
+                'לילה: ההר עובר לצבעי הלילה והמסלולים המוארים נדלקים. שלג מלאכותי: כפור רץ במורד המסלולים.',
+                'הכרטיסים: אין יותר מילה במקום של מספר, כותרת לא חוזרת, אין שורות מילוי, ושום דבר לא נחתך. בכותרת ״חדש העונה״ ו-״3 / 9״, בלי ״6 חידושים״.']),
+               col('שאלות לפיני', [
+                '<b>1.</b> לאשר שהסיור מתנגן לבד (5 שניות לתחנה), או רק החלקה ביד עם אותו ציור של הקו? (ההמלצה: מתנגן לבד)',
+                '<b>2.</b> לאשר את הסדר של ההר (WN25).',
+                '<b>3.</b> לאשר את הטקסטים של הכרטיסים (WN23).',
+                '<b>4.</b> בסיור יש 4 מסלולים חדשים (שניים שהוכרזו ושניים שהופיעו במפה של MTA). שהאריח בתפריט ובגיליון לפני העונה יגיד גם הוא 4 מסלולים, ולא 2? (ההמלצה: כן, אותו מספר בכל מקום)'])))
+    PB.wide('WN00.dc.html', 'חדש העונה, סבב 5: סיכום (WN00)', body, 1500, 640)
+
+def write_canvas(cj, sizes):
+    j = json.load(open(cj, encoding='utf8'))
+    for p in j['pages']:
+        if p['id'] == B.PAGE: p['name'] = B.PAGE_NAME
+    old = [f for f, b in j['boards'].items() if b.get('page') == B.PAGE]
+    for f in old: del j['boards'][f]
+    j['order'] = [f for f in j['order'] if f not in old]
+    rows = [['WN00'], ['WN3', 'WN21'], ['WN4', 'WN5', 'WN6', 'WN11', 'WN22', 'WN25'], ['WN23'], ['WN24', 'WN17'],
+            ['WN1', 'WN20'], ['WN2', 'WN7', 'WN8', 'WN9', 'WN10', 'WN14', 'WN15'], ['WN12', 'WN13', 'WN19', 'WN18', 'WN16']]
+    y = 0
+    for r in rows:
+        x = 0; hmax = 0
+        for c in r:
+            fn = c + '.dc.html'; title, w, h = sizes[fn]; j['boards'][fn] = dict(x=x, y=y, w=w, h=h, title=title, page=B.PAGE); j['order'].append(fn); x += w + 80; hmax = max(hmax, h)
+        y += hmax + 180
+    j['notes']['t' + B.PAGE] = dict(kind='title1', maxW=2800, page=B.PAGE, x=0, y=-300, text='חדש העונה, סבב 5: הסיור מצייר את ההר')
+    j['launch'] = dict(view='canvas', page=B.PAGE)
+    open(cj, 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
+
+B.phones = phones
+B.wn00 = wn00
+B.write_canvas = write_canvas
+
+if __name__ == '__main__':
+    # wn3's main titles WN00 by its own round 3 name; fix the title after it runs
+    B.main()
+    cj = os.path.join(B.PROJ, 'canvas.json'); j = json.load(open(cj, encoding='utf8'))
+    if 'WN00.dc.html' in j['boards']: j['boards']['WN00.dc.html']['title'] = 'חדש העונה, סבב 5: סיכום (WN00)'
+    open(cj, 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')

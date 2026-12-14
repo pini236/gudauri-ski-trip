@@ -1,0 +1,173 @@
+# Handoff: "New this season", round 5: the tour draws the mountain (D4, 14.12.2026)
+
+This round is design only. Nothing is built, deployed or posted. The boards are on the canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `new`. Brief: `docs/handoff/2026-12-14-new-this-season-tour/BRIEF.md`. Pini's feedback: `docs/handoff/2026-12-14-new-cards-feedback/LEDGER.md` (C-1 to C-5). Generator: `design/redesign/tools/wn5_boards.py`, which reuses the round 4 kit in `wn3_boards.py`. Nothing starts until Pini approves on the canvas (rule 7).
+
+## The idea
+
+The first chair of the season. Each stop of the tour draws its new thing onto the mountain while you watch:
+
+1. The camera arrives.
+2. The line draws itself.
+3. The star lands on it.
+4. The card's number counts up.
+
+The tour plays by itself, stop after stop, in the order you meet things on the mountain. What exists today is a list of cards over lines that are already drawn; that is what made it flat (C-5).
+
+The approved round 4 looks stay unchanged: the hollow line, the hollow cable with towers, the star on the line, the shelf, the cards, the run card and the before-you-go sheet.
+
+## Boards (page `new`)
+
+| Board | What |
+|---|---|
+| WN00 | Summary and four questions for Pini |
+| WN3 | Cover: the whole front above the shelf, every new line drawing in a cascade, the cover card with the play panel |
+| WN21 | One stop, frame by frame (Tatra 3), with the timeline |
+| WN4 | Stop 2: the T-bars draw bottom to top, two stars |
+| WN5 | Stop 5: night, with the lit runs lighting one after another |
+| WN6 | Stop 6: snowmaking, with a frost glint running down the lines |
+| WN11 | Stop 7: one turn to the Kobi side, Kobi 3 draws |
+| WN22 | End: back on the whole front, all lines lit, the before-you-go card, replay |
+| WN23, WN24 | Every card of the tour at real size, in Hebrew and English |
+| WN25 | The order of the stops on the mountain |
+| WN17 | One stop in English |
+
+Unchanged (approved): WN1, WN2, WN7 to WN10, WN12 to WN16, WN18 to WN20. The boards animate in a 6 s loop (CSS only) and hold still under reduced motion.
+
+## Order of the stops (mountain order, not data order)
+
+| # | Stop | Item id | Camera (existing Stage calls only) |
+|---|---|---|---|
+| 0 | Cover | none | `framePoints` (all front new points: Tatra 3, New Goodaura 3, Tatra T-bar, carpet) |
+| 1 | Covered carpet | `carpet` | `framePoints` (route points) |
+| 2 | T-bars | `tbars` | `framePoints` (Tatra T-bar points plus the old Snow Park chair line) |
+| 3 | Tatra 3 | `tatra-3` | `framePoints` |
+| 4 | New Goodaura 3 | `new-goodaura-3` | `framePoints` |
+| 5 | Night | `night` | `showKeys(refs)` plus the route points (needs C-1's turn fix only if the user came from Kobi) |
+| 6 | Snowmaking | `snow` | `showKeys(refs)` |
+| 7 | Kobi 3 | `kobi-3` | `showRun(KOBI_RUN)` (turns to the Kobi face), then the layer draws |
+| 8 | Kobi 2 | `kobi-2` | same face, `framePoints` on the Kobi stage |
+| 9 | Before you go, the end | `before-you-go` | `backToFront`, then `framePoints` of all front points (the only turn back, after the last stop) |
+
+- **Why this order:** the camera turns to the Kobi face once, and back once at the very end. The C-1 trigger (Kobi 3, then a fast swipe to a front item while the turn is still running) cannot happen in the played tour. The builder still fixes C-1 itself (wait for the turn, no fixed 650 ms) for manual swipes.
+- **The shelf order** is this list. It is built by `WnRules.lensKeys` for `WnLens.NEW`, which is a new order table in `WnRules` (Android) and `GudiDomain/WhatsNew` (iPhone). The data file does not change.
+- **No new Stage call.** The draw-in, the star, the night veil, the lamps and the frost are drawn by the shell layer (`WnRouteLayer` and its iPhone twin) through `toScreen`, as the round 4 marks are.
+
+## One stop: motion
+
+| Phase | Starts | Duration | Easing | What |
+|---|---|---|---|---|
+| Camera | 0 | the stage's own move (about 0.8 s) | the stage's | Wait for the stage's settle (the C-1 fix), never a fixed delay |
+| Line | settle | 0.9 s | `cubic-bezier(.22,.61,.36,1)` | A run draws from its start (top) to its end. A lift's cable draws from the bottom station up, then its towers and stations fade in (0.25 s). The trim is applied to all three strokes of the hollow look (casing, colour, core) together. |
+| Count | settle | 0.6 s | linear steps | The card's number counts from 0 to its value, a decimal in 0.1 steps, metres in round steps. It is skipped for a stop with no number. |
+| Star | settle + 0.9 s | 0.22 s | `cubic-bezier(.34,1.56,.64,1)` (scale 0 to 1, a small overshoot) | The round 4 capsule mark. Light haptic tick 0.3. Two items (the T-bars): the second star lands 0.12 s later. |
+| Hold | settle + 1.12 s | 3.2 s | linear | The selected strip tick fills from the bottom with the stop's colour |
+| Advance | end of hold | the shelf's own scroll (0.45 s) | the shelf's | The next card comes to the middle, and the next camera move starts |
+
+A full tour is nine stops of about 5 s each, plus the camera moves: about 55 s.
+
+**Cover (stop 0):** the lens opens on the cover card with the camera on the whole front. The new lines draw in a cascade, 0.12 s apart (Tatra 3, New Goodaura 3, Tatra T-bar, carpet), with the same 0.9 s draw; the stars pop in the same order (far-view disc). The tour waits for play, either on the cover card's panel or on the head button. Opened from the discovery card's "סיור על ההר" (WN2), it plays at once.
+
+**Night (stop 5):** after the camera settles, a night veil fades in over the stage under the WN layer (0.9 s, ease-in-out; the night `veil` token `rgba(6,11,22,.58)`). Then Pirveli lights (lamp halo, warm core, lamp dots, the approved WN5 look; 0.5 s fade), and New Goodaura 3 lights 0.9 s later. The veil fades out when the stop is left. The board shows the app's real night picture. The cheap build is the veil over the current light; the real night light would need a new Stage call, which needs the architect, so it is not proposed for this week.
+
+**Snow (stop 6):** the four snowmaking runs (`Soliko 1`, `Soliko 2`, `Kikilo 1`, `Kikilo 2`) and New Goodaura 3 get the approved ice haze. Along each one a soft white glint (9 dp wide, blur 1.6, two glints per line, which is a dash of 6 % of the line's length every 50 %) runs down the line every 2.8 s, linear, for as long as the stop is open. It is never a dash pattern: dashes are the app's closed-run look, and the first attempt at dots read as dashes on the white casing.
+
+**End (stop 9):** the camera goes back to the whole front with every new line drawn (rest widths), every star shown (far view, round 4 merge rule) and the before-you-go card in the middle. The head button becomes replay ("שוב", which restarts from stop 1). A tap on the card opens the approved before-you-go sheet (WN7).
+
+## States and rules
+
+- **Playing:** the head shows `חדש העונה`, the counter `3 / 9` and a 36 dp ink pause button. The chip row is hidden while the lens plays (it comes back on pause), so the mountain gains 56 dp.
+- **Paused:** any touch on the mountain or the shelf pauses, and the button shows play. The current stop stays drawn.
+- **Manual:** a swipe on the shelf pauses autoplay. Each card that comes to the middle draws its line in 0.5 s (same easing), with no count and no hold fill. Play resumes from the current card.
+- **Leaving the lens, opening a card, or the app going to the background** stops the tour. Coming back shows the cover again.
+- **Reduced motion, TalkBack, VoiceOver:** no autoplay. Lines are drawn whole, stars are shown, numbers are shown final, and there is no glint and no veil fade (the veil appears at once). Each card is announced as today (title, number with unit, caption).
+- **Counter:** stops only (`3 / 9`). The header no longer says `6 חידושים`. This removes the C-4 mismatch between `6 חידושים` and `8 מתוך 8`.
+- **Strip:** nine ticks, 12 dp wide, centred, 6 dp apart, in stop colours. A run is blue, a lift ink, night `LAMP`, snow `#2A8FD8`, the end the accent. Seen ticks are at 85 %, coming ones at 35 %. The current tick is 4 dp taller and fills.
+
+## Cards: what each says (C-2 to C-4 cannot happen)
+
+Rules:
+- A word never sits in the number slot.
+- The title is never repeated as the caption.
+- No filler lines: `השעות יפורסמו`, `זמן עלייה ותחנות · יהיו זמינים בפתיחת העונה`, `הפרופיל יהיה זמין` and `לפי MTA` on the shelf card are all gone. MTA as the source stays on the run card and the approximate sheet.
+- Units are only `ק״מ` and `מ׳`, so they always fit.
+- Latin names inside Hebrew are wrapped in bidi isolates (`⁨` and `⁩`, or `<bdi>`).
+- The text column is 136 dp. The caption fits on one line in every language, and the foot may take two lines. No ellipsis anywhere, ever.
+
+| Stop | Panel (52 dp) | Title | Number + unit | Caption (accent) | Foot |
+|---|---|---|---|---|---|
+| Cover | accent, a white disc with play, `סיור` | חדש העונה | `26/27` | `4 מסלולים · 3 רכבלים` | גלישת לילה ושלג מלאכותי |
+| Carpet | the hollow cable shape | מסוע מקורה | `200` מ׳ | באזור המתחילים | הקו במפה משוער |
+| T-bars | both cable shapes | מעליות גרירה | two rows: `600` מ׳ `Tatra`, `800` מ׳ `Snow Park` (26/300) | none | הקווים במפה משוערים |
+| Tatra 3 | the hollow run shape | Tatra 3 | `3.0` ק״מ | מסלול כחול חדש | הקו במפה משוער |
+| New Goodaura 3 | the hollow run shape | New Goodaura 3 (14 sp) | a facts column: moon `מואר`, snow gun `שלג מלאכותי` (16/700). MTA gives no length. | מסלול כחול חדש | הקו במפה משוער |
+| Night | night ink `#0F1828`, a moon and lamp dots on a little line | גלישת לילה | `2` מסלולים | מוארים בלילה (`#B07A10`) | `Pirveli` ו-`New Goodaura 3` |
+| Snow | ice tint, a snowflake and a spray of dots | שלג מלאכותי | `7.5` ק״מ | חדשים העונה (`#1F7FC4`) | על `Soliko` ו-`Kikilo` |
+| Kobi 3 | the hollow run shape | Kobi 3 | `3.0` ק״מ | מסלול כחול חדש | הקו במפה משוער |
+| Kobi 2 | the hollow run shape | Kobi 2 | `2.3` ק״מ | מסלול כחול, חדש במפה | הקו במפה משוער |
+| Before you go | accent tint, a shield | לפני שנוסעים (no star) | `20` and the short month (from the date formatter) | הרכבלים עולים | ביטוח חובה בכניסה לגאורגיה |
+
+- **Run count:** the cover says 4 runs because the tour shows four. The menu and pre-season tiles say 2 today (`wn_sum_runs` counts announced runs). Question 4 on WN00 asks Pini to make the tiles count the same 4. Until he answers, the tiles stay as approved.
+
+## Strings
+
+`he` and `en` are from the boards. `ru` and `ka` are proposals for the content check.
+
+The existing keys still used are `app.wn_title`, `app.wn_new_blue`, `app.wn_night`, `app.wn_snow`, `app.wn_tbars`, `app.wn_carpet`, `app.wn_before`, `app.wn_sum_runs`, `app.wn_sum_lifts` (joined with ` · `), `app.shelf_km_cap` and `app.shelf_m_cap`.
+
+| New key | he | en | ru | ka |
+|---|---|---|---|---|
+| `app.wn_tour_play` | סיור | Tour | Обзор | ტური |
+| `app.wn_tour_pause` | השהיה | Pause | Пауза | პაუზა |
+| `app.wn_tour_again` | שוב | Again | Ещё раз | თავიდან |
+| `app.wn_tour_pos` | {n} / {total} | {n} / {total} | {n} / {total} | {n} / {total} |
+| `app.wn_cover_foot` | גלישת לילה ושלג מלאכותי | Night skiing and snowmaking | Ночное катание и оснежение | ღამის სრიალი და ხელოვნური თოვლი |
+| `app.wn_line_approx` | הקו במפה משוער | Approximate line | Примерная линия | მიახლოებითი ხაზი |
+| `app.wn_lines_approx` | הקווים במפה משוערים | Approximate lines | Примерные линии | მიახლოებითი ხაზები |
+| `app.wn_new_on_map` | מסלול כחול, חדש במפה | New on the map | Новая на карте | ახალი რუკაზე |
+| `app.wn_beginners` | באזור המתחילים | Beginner area | Зона для новичков | დამწყებთა ზონა |
+| `app.wn_fact_lit` | מואר | Lit | Освещена | განათებული |
+| `app.wn_fact_snow` | שלג מלאכותי | Snowmaking | Оснежение | ხელოვნური თოვლი |
+| `app.wn_runs_unit` (plural) | מסלול / מסלולים | run / runs | трасса / трассы / трасс | ტრასა |
+| `app.wn_lit_night` | מוארים בלילה | Lit at night | С подсветкой | ღამით განათებული |
+| `app.wn_two_names` | {a} ו-{b} | {a} and {b} | {a} и {b} | {a} და {b} |
+| `app.wn_snow_where` | על {a} ו-{b} | On {a} and {b} | На {a} и {b} | {a} და {b} |
+| `app.wn_snow_new` (replaces the old text) | חדשים העונה | New this season | В этом сезоне | ამ სეზონში |
+| `app.wn_before_cap` | הרכבלים עולים | Lifts open | Старт сезона | სეზონის გახსნა |
+| `app.wn_before_foot` | ביטוח חובה בכניסה לגאורגיה | Entry insurance for Georgia | Страховка при въезде в Грузию | სავალდებულო დაზღვევა საქართველოში |
+
+Keys that leave the shelf cards (they stay only where they are still used elsewhere, the builder checks):
+
+- `app.wn_lift_later`
+- `app.wn_hours_tbd`
+- `app.wn_per_mta_approx`
+- `app.wn_at_opening`
+- `app.wn_m_mta`
+- `app.wn_lit`
+- the lens header plural `app.wn_count`
+
+The names in `{a}` and `{b}` come from the data (`refs` and route names), each wrapped in bidi isolates.
+
+## Cost for builders
+
+These are estimates, Opus, one builder per platform. Both rest on the C-1 to C-4 batch: the camera wait for the turn, and the card text fixes, which this spec replaces.
+
+- **B, the floor** (order, card rewrite, draw-in, star pop, count, night veil and lamps, snow glint, cover and end): about 1 day each on Android and iPhone.
+- **A, recommended, B plus autoplay** (timer, hold fill on the tick, pause on touch, manual mode, chips hidden while playing, the reduced-motion and screen-reader rules): about 0.5 day more each.
+- **Performance:** the draw-in is a path trim on paths the layer already builds (Compose `PathMeasure.getSegment`, SwiftUI `.trim`). The glint is one dash per line. Nothing allocates per frame, and nothing runs when the tour is paused or the lens is closed.
+
+**If the budget is tight, cut in this order:**
+1. The snow glint (keep the static haze).
+2. The night veil (keep the lamps).
+3. The count-up (show the final number).
+4. Autoplay (manual, still drawing).
+
+Never cut the draw-in, the order, or the card texts.
+
+## Not verified
+
+- Nothing ran in the app.
+- The boards were rendered in Chromium (Playwright) from the shipped kit (`wn3_boards.py`, checked in round 3 against `ios.yml` run 49150724715). They were compared by eye with the Android QA shots of `claude/android-integration` (artifact 16749893032: `54-redesign-wn-shelf-new`, `55-...-kobi3`, `56-...-night`; 16750818392: `54-redesign-wn-discover`).
+- The kit's top pill is the pre-season one. The QA shots show the lifts-open pill, because QA pins a status.
+- The night board uses the real night picture, while the build is a veil (above).
+- The Kobi stop uses the round 4 Kobi picture geometry only (the Kobi picture is not in the local preview).
+- Card widths were checked at Heebo in Chromium, not with the app's font metrics on a phone. The ru and ka widths are not checked.
