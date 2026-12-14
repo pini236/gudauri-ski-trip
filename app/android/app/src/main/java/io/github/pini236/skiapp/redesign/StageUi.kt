@@ -2,6 +2,9 @@ package io.github.pini236.skiapp.redesign
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.Handler
+import android.os.Looper
+import android.view.PixelCopy
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -55,6 +58,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlin.coroutines.resume
 
 /** The projection contract as the app packs it (site/data/peak.json, tools/build-app-data.py). */
 internal fun PeakContract.Companion.load(context: Context): PeakContract =
@@ -67,12 +72,12 @@ internal fun PeakContract.Companion.load(context: Context): PeakContract =
 internal object StageSnap {
     suspend fun of(v: LiveView): ImageBitmap? {
         if (v.width == 0 || v.height == 0 || !v.isAttachedToWindow) return null
-        // the model is a TextureView (L-6, fix 2): its frame as the window shows it, read on the UI thread
-        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main.immediate) {
-            if (!v.isAvailable) return@withContext null
-            val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
-            if (runCatching { v.getBitmap(b) }.getOrNull() != null) b.asImageBitmap() else { b.recycle(); null }
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        val ok = suspendCancellableCoroutine { c ->
+            runCatching { PixelCopy.request(v, b, { r -> if (c.isActive) c.resume(r == PixelCopy.SUCCESS) }, Handler(Looper.getMainLooper())) }
+                .onFailure { if (c.isActive) c.resume(false) }
         }
+        return if (ok) b.asImageBitmap() else { b.recycle(); null }
     }
 }
 

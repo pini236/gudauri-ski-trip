@@ -3,10 +3,6 @@ package io.github.pini236.skiapp.redesign
 import android.annotation.SuppressLint
 import android.content.Context
 import android.opengl.GLSurfaceView
-import android.os.Looper
-import android.view.Choreographer
-import android.view.ViewTreeObserver
-import android.view.animation.AnimationUtils
 import android.opengl.Matrix
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -39,7 +35,7 @@ import kotlin.math.tan
  * or tilt when they move up or down together; a double tap comes closer, a two-finger tap goes back.
  */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
-internal class LiveView(context: Context, private val scene: MapScene) : GLTextureView(context), Stage {
+internal class LiveView(context: Context, private val scene: MapScene) : GLSurfaceView(context), Stage {
     val camera = OrbitCamera()
     private val density = resources.displayMetrics.density
     private val renderer = LiveRenderer(scene, camera, density) { requestRender() }
@@ -89,7 +85,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      */
     override fun overlay(labels: List<PeakData.Label>): Overlay {
         ovLabels = labels
-        val sw = shown(); val cs = sw.s; val sh = sw.shift
+        val cs = camera.state(); val sh = renderer.shiftPx
         lastOv?.let { if (cs == lastOvAt && width == lastOvW && sh == lastOvShift) return it }
         return overlayNow(labels).also { lastOv = it; lastOvAt = cs; lastOvW = width; lastOvShift = sh }
     }
@@ -106,7 +102,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         }.also { marks = it }
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4); val v = FloatArray(4)
         if (width == 0) return Overlay(emptyList(), FloatArray(0))
-        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
+        OrbitCamera.mvp(camera.state(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
         fun on(x: Float, y: Float, z: Float): FloatArray? {
             v[0] = x; v[1] = y; v[2] = z; v[3] = 1f; Matrix.multiplyMV(o, 0, mvp, 0, v, 0)
             if (o[3] <= 0f) return null
@@ -135,81 +131,18 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         }
         if (top[1] < -1e8f || width == 0) return null
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4)
-        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
+        OrbitCamera.mvp(camera.state(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
         Matrix.multiplyMV(o, 0, mvp, 0, floatArrayOf(top[0], top[1], top[2], 1f), 0)
         if (o[3] <= 0f) return null
         return floatArrayOf((o[0] / o[3] * .5f + .5f) * width, (1 - (o[1] / o[3] * .5f + .5f)) * height)
     }
-
-    // ---- one pose a frame (L-6, fix 2, 13.12.2026) ----
-    // The marks over the model (food pins, station marks, names, flags) are Compose; the model is this view. Pini dragged the
-    // food map and they swam against each other: the model was a SurfaceView, shown apart from the window's frame, its
-    // camera moved on the GL thread, and the marks read the camera, not the frame on the screen. Now the model is a
-    // TextureView (part of the window's frame), the camera moves only on the UI thread once a frame ([frameStep]), and the
-    // marks are placed with the pose of the model's frame the window shows ([shown]).
-    private var stepAt = -1L; private var wasMoving = false; private var ticking = false
-    /** the camera as this frame shows it: on the UI thread its move and fling are advanced first (once a frame) */
-    private fun pose(): OrbitCamera.State { frameStep(); return camera.state() }
-    private fun frameStep() {
-        if (Looper.myLooper() != Looper.getMainLooper()) return
-        val now = AnimationUtils.currentAnimationTimeMillis() // the frame's time, the same all through one frame
-        if (now == stepAt) return
-        val dt = if (!wasMoving || stepAt < 0) .016f else ((now - stepAt) / 1000f).coerceIn(0f, .1f)
-        stepAt = now
-        if (!renderer.cameraMoving()) { wasMoving = false; return }
-        wasMoving = renderer.stepCamera(dt)
-        if (renderer.ready) super.requestRender()
-        if (wasMoving || renderer.cameraMoving()) tick()
-    }
-    private val tickCb = Choreographer.FrameCallback { ticking = false; frameStep(); if (renderer.cameraMoving()) tick() }
-    private fun tick() { if (!ticking) { ticking = true; Choreographer.getInstance().postFrameCallback(tickCb) } }
-    /** a frame asked for: on the UI thread the camera is kept over the model first, and a move under way ticks every frame */
-    override fun requestRender() {
-        if (Looper.myLooper() == Looper.getMainLooper()) { renderer.clamp(); super.requestRender(); if (renderer.cameraMoving()) tick() }
-        else { super.requestRender(); if (renderer.cameraMoving()) post { tick() } }
-    }
-    /** the newest frame handed to the window (GL thread) */
-    @Volatile private var handed: LiveRenderer.Shown? = null
-    /** UI thread: a "frame available" message has run since the TextureView last took a frame (it then takes the newest) */
-    private var pending = false
-    /** UI thread: the pose of the frame the TextureView shows, and the one it will take in this window frame */
-    private var latched: LiveRenderer.Shown? = null
-    private var snap: LiveRenderer.Shown? = null; private var snapAt = -100L
-    /**
-     * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, never the camera's.
-     * A TextureView takes the newest frame handed to it, in a window frame after its "frame available" message has run on
-     * the UI thread. So, once a window frame: no frame is handed over until this window frame is drawn ([holdSwaps]), and
-     * the marks take the newest handed frame's pose if a message ran since the last take, else the pose shown now. They
-     * may lag the finger when the model draws slowly (the emulator's software GL), but never disagree with the mountain.
-     */
-    private fun shown(): LiveRenderer.Shown {
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            val now = AnimationUtils.currentAnimationTimeMillis()
-            if (now - snapAt >= 4 || now < snapAt) {
-                snapAt = now; holdSwaps()
-                val h = handed
-                snap = if (pending) h else latched ?: h
-            }
-            snap?.let { return it }
-        } else (latched ?: handed)?.let { return it }
-        return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
-    }
-    override fun onFrameSwapped() { renderer.swapped(); handed = renderer.shown; post { pending = true } }
-    /**
-     * The TextureView took a frame for this window frame: always the newest handed one (no newer can be handed before this
-     * window frame is drawn). If the marks of this frame took another, the next frame places them on it.
-     */
-    override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = handed }
-    private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
-    override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
-    override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
 
     init {
         setEGLContextClientVersion(3)
         // the textures stay when the screen pauses: coming back shows the mountain at once, never a blank (handoff
         // 2026-11-21-redesign-around section 14.1); where the device cannot keep the context, onSurfaceCreated reloads
         preserveEGLContextOnPause = true
-        setEGLConfigChooser(object : GLSurfaceView.EGLConfigChooser {
+        setEGLConfigChooser(object : EGLConfigChooser {
             override fun chooseConfig(egl: EGL10, display: EGLDisplay): EGLConfig {
                 fun pick(attrs: IntArray): EGLConfig? {
                     val n = IntArray(1); val out = arrayOfNulls<EGLConfig>(1)
@@ -225,7 +158,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         // in the background the context goes, and with it the height model on the GPU; it comes back on resume
         preserveEGLContextOnPause = false
         setRenderer(renderer)
-        renderMode = GLSurfaceView.RENDERMODE_WHEN_DIRTY
+        renderMode = RENDERMODE_WHEN_DIRTY
         // the designer's values and textures (design/handoff/2026-11-20-redesign-live): small, so the values at once,
         // the textures off the GL thread, each checked against the designer's texels
         val d = data; renderer.data = d
@@ -595,10 +528,10 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     }
 
     /** The film's camera is over the snow (the emulator's check): its eye over the ground and the dot in sight. */
-    fun filmClear(x: Float, h: Float, y: Float): Boolean = clearFrom(pose(), x, h, y)
+    fun filmClear(x: Float, h: Float, y: Float): Boolean = clearFrom(camera.state(), x, h, y)
 
     /** The camera in words, for the emulator's log (distance, tilt, target). */
-    fun cameraWords(): String = pose().let { "cam ${it.dist.roundToInt()} ${"%.2f".format(it.pitch)} ${it.tx.roundToInt()},${it.tz.roundToInt()}" }
+    fun cameraWords(): String = camera.state().let { "cam ${it.dist.roundToInt()} ${"%.2f".format(it.pitch)} ${it.tx.roundToInt()},${it.tz.roundToInt()}" }
 
     /** Whether the film's camera would be over the snow at [x], [h], [y] facing [yaw] (the emulator's check of every run). */
     fun filmClearAt(x: Float, h: Float, y: Float, yaw: Float, free: Float): Boolean {
@@ -648,7 +581,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
             MotionEvent.ACTION_POINTER_UP -> {
                 if (e.pointerCount == 2 && two == Two.UNDECIDED && e.eventTime - twoDownT < 300) {
                     val mx = (e.getX(0) + e.getX(1)) / 2; val my = (e.getY(0) + e.getY(1)) / 2
-                    pose().let { s0 -> renderer.animate(LiveLimits.step(s0, Moves.zoom(s0, w, h, lx(mx), ly(my), 0.5f, snow)), 0.35f) }
+                    camera.state().let { s0 -> renderer.animate(LiveLimits.step(s0, Moves.zoom(s0, w, h, lx(mx), ly(my), 0.5f, snow)), 0.35f) }
                     two = Two.TRANSFORM
                 }
                 val rest = (0 until e.pointerCount).filter { it != e.actionIndex }
@@ -705,7 +638,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     private fun tap(x: Float, y: Float, t: Long, w: Float, h: Float) {
         if (t - lastTapT < doubleTapMs && hypot(x - tapX, y - tapY) < 48 * density) {
             removeCallbacks(pendingPick); lastTapT = 0L
-            pose().let { s0 -> renderer.animate(LiveLimits.step(s0, Moves.zoom(s0, w, h, lx(x), ly(y), 2.2f, snow)), 0.35f) }
+            camera.state().let { s0 -> renderer.animate(LiveLimits.step(s0, Moves.zoom(s0, w, h, lx(x), ly(y), 2.2f, snow)), 0.35f) }
             return
         }
         lastTapT = t; tapX = x; tapY = y
@@ -719,7 +652,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         wake?.let { it(); return }
         if (onPreTap?.invoke(px, py) == true) return
         val mvp = FloatArray(16); val eye = FloatArray(3); val v = FloatArray(4); val o = FloatArray(4)
-        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
+        OrbitCamera.mvp(camera.state(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
         // the one tap of both stages (StagePick, the architect's condition 2): screen lines, and a point behind a ridge
         // never chosen (worked out only near the finger: the ridge test is the costly part)
         val r = StagePick.RADIUS_DP * density
@@ -783,7 +716,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     }
 
     /** The camera's yaw folded into (-pi, pi]. */
-    private fun yawNow(): Float { val y = pose().yaw; return (atan2(sin(y), cos(y))) }
+    private fun yawNow(): Float { val y = camera.state().yaw; return (atan2(sin(y), cos(y))) }
     /** Whether the camera looks from the Kobi side: within 60 degrees of yaw 180 (the "Kobi side" sign shows). */
     override fun onKobiSide(): Boolean = abs(abs(yawNow()) - PI.toFloat()) <= Math.toRadians(60.0).toFloat()
 
@@ -795,7 +728,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     private fun frame(key: String) {
         if (worker.isShutdown) return
         worker.execute {
-            val here = seen(key, pose())
+            val here = seen(key, camera.state())
             if (here >= .5f) { post { postDelayed({ if (renderer.chosen == key) frameRun(key) }, 300) }; return@execute }
             val f = front(); val k = kobi()
             val sf = seen(key, f); val sk = seen(key, k)
@@ -817,7 +750,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override fun showRun(key: String, top: Float, bottom: Float, shift: Float) {
         if (worker.isShutdown) return
         worker.execute {
-            val here = seen(key, pose())
+            val here = seen(key, camera.state())
             val box = keysBox(setOf(key)) ?: return@execute
             if (here >= .5f) { post { frameIn(box, top, bottom, shift, "redesign shelf framed $key") }; return@execute }
             val f = front(); val k = kobi()
@@ -858,7 +791,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     fun showSide(key: String) {
         if (worker.isShutdown) return
         worker.execute {
-            if (seen(key, pose()) >= .5f) return@execute
+            if (seen(key, camera.state()) >= .5f) return@execute
             val f = front(); val k = kobi()
             val wide = if (seen(key, k) > seen(key, f)) k else f
             Qa.log("redesign shelf side ${if (wide === k) "kobi" else "front"} $key")
@@ -869,7 +802,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     private var beforeVillage: OrbitCamera.State? = null
 
     /** The view now, to come back to when a layer that moves the camera (the shelf, the station) closes. */
-    override fun viewNow(): OrbitCamera.State = pose().also { Qa.log("redesign layer from ${pose(it)}") }
+    override fun viewNow(): OrbitCamera.State = camera.state().also { Qa.log("redesign layer from ${pose(it)}") }
     private fun pose(e: OrbitCamera.State) = "dist ${"%.0f".format(e.dist)} pitch ${"%.1f".format(Math.toDegrees(e.pitch.toDouble()))} yaw ${"%.1f".format(Math.toDegrees(e.yaw.toDouble()))}"
 
     /** Back to [s] (the view before the shelf or the station), 500 ms, or at once with reduced motion; logs [log]. */
@@ -877,7 +810,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (s !is OrbitCamera.State) return
         renderer.stopAnim(); camera.stopFling()
         // the log with the view it ends at and the names' drift, for the emulator (qa/run.sh)
-        val done = { postDelayed({ Qa.log("$log ${pose(pose())} drift ${"%.0f".format(overlayDrift())}") }, 400) }
+        val done = { postDelayed({ Qa.log("$log ${pose(camera.state())} drift ${"%.0f".format(overlayDrift())}") }, 400) }
         if (Motion.reduced(context)) { camera.set(s); requestRender(); done() }
         else { renderer.animate(s, .5f) { post { done() } }; requestRender() }
     }
@@ -886,7 +819,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     fun qaFar() {
         renderer.stopAnim(); camera.stopFling()
         camera.set(front().copy(dist = LiveLimits.MAX_DIST)); requestRender()
-        Qa.log("redesign live far ${pose(pose())}")
+        Qa.log("redesign live far ${pose(camera.state())}")
     }
 
     /**
@@ -899,7 +832,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (onKobiSide() || Motion.reduced(context)) return false
         renderer.stopAnim(); camera.stopFling()
         val y0 = yawNow(); camera.update { it.copy(yaw = y0) }
-        beforeVillage = pose()
+        beforeVillage = camera.state()
         val r = { d: Float -> Math.toRadians(d.toDouble()).toFloat() }
         renderer.animate(OrbitCamera.State(pose[0], pose[1], pose[2], pose[3], r(pose[4]), r(pose[5])), .6f) { post { Qa.log("redesign village flown") } }
         requestRender(); return true
@@ -922,7 +855,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         val ty = if (to.yaw > 1f) (if (y0 < 0f) -PI.toFloat() else PI.toFloat()) else 0f
         // the end of the turn, logged with the view it ends at (the emulator photographs after it)
         val done = {
-            val e = pose()
+            val e = camera.state()
             Qa.log("redesign live turned tx ${"%.1f".format(e.tx)} tz ${"%.1f".format(e.tz)} dist ${"%.1f".format(e.dist)} yaw ${"%.1f".format(Math.toDegrees(e.yaw.toDouble()))} pitch ${"%.1f".format(Math.toDegrees(e.pitch.toDouble()))}")
             then?.invoke(); Unit
         }
@@ -943,7 +876,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override fun marks(): Marks? {
         val d = chosenDown ?: return null
         if (d.key != renderer.chosen || width == 0) return null
-        val cs = pose()
+        val cs = camera.state()
         lastMk?.let { if (it.key == d.key && cs == lastMkAt) return it }
         val t = scene.terrain
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4); val v = FloatArray(4)
@@ -977,7 +910,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override var onMoment: ((Float, Float, Float) -> Unit)? = null
     override fun moment(key: String, ms: Float) {
         renderer.stopAnim(); camera.stopFling()
-        val start = pose()
+        val start = camera.state()
         choose(key); renderer.frozenMs = ms; onChoose?.invoke(key)
         val l = onLineReady
         onLineReady = { k ->
@@ -1001,9 +934,9 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
             }
         }
     }
-    private fun project(s: OrbitCamera.State, w: FloatArray, sh: Float = renderer.shiftPx): FloatArray? {
+    private fun project(s: OrbitCamera.State, w: FloatArray): FloatArray? {
         val mvp = FloatArray(16); val eye = FloatArray(3); val o = FloatArray(4)
-        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sh, height)
+        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
         Matrix.multiplyMV(o, 0, mvp, 0, floatArrayOf(w[0], w[1], w[2], 1f), 0)
         if (o[3] <= 0f) return null
         return floatArrayOf((o[0] / o[3] * .5f + .5f) * width, (1 - (o[1] / o[3] * .5f + .5f)) * height)
@@ -1019,7 +952,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         val vf = Math.toRadians(data.camera.fovDeg / 2.0)
         val hf = atan(tan(vf) * width.toFloat() / height.coerceAtLeast(1))
         val dist = (r / tan(minOf(vf, hf)) * 1.15).toFloat().coerceIn(1400f, 9000f)
-        val s = pose()
+        val s = camera.state()
         return s.copy(tx = cx, ty = scene.terrain.elev(cx, cz), tz = cz, dist = dist)
     }
 
@@ -1102,7 +1035,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (worker.isShutdown) { frameIn(box, 0f, free, 0f, log); return }
         worker.execute {
             val pts = l.pts.toList()
-            val here = seenXZ(pts, pose())
+            val here = seenXZ(pts, camera.state())
             if (here >= .5f) { post { frameIn(box, 0f, free, 0f, log) }; return@execute }
             val f = front(); val k = kobi()
             val wide = if (seenXZ(pts, k) > seenXZ(pts, f)) k else f
@@ -1120,7 +1053,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         val pad = 260f
         val b = floatArrayOf(minOf(ends[0], ends[2]) - pad, minOf(ends[1], ends[3]) - pad, maxOf(ends[0], ends[2]) + pad, maxOf(ends[1], ends[3]) + pad)
         // looking down on it, never along the snow at the sky
-        val s0 = pose().let { it.copy(pitch = it.pitch.coerceAtLeast(LiveLimits.FRAME_PITCH)) }
+        val s0 = camera.state().let { it.copy(pitch = it.pitch.coerceAtLeast(LiveLimits.FRAME_PITCH)) }
         val fit = frameBox(b, s0)
         val vf = tan(Math.toRadians(data.camera.fovDeg / 2.0)).toFloat()
         // B3 (26.11.2026): only the height limit is shrunk to the screen's free part; on a phone (narrow) the width limit
@@ -1170,7 +1103,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      */
     fun follow(x: Float, y: Float, dist: Float = 2600f, min: Float = 120f) {
         if (!scene.terrain.contains(x, y)) return // never toward a point outside the model (UX part 7)
-        val s = pose()
+        val s = camera.state()
         if (hypot(s.tx - x, s.tz - y) < min && kotlin.math.abs(s.dist - dist) < 1f) return
         val to = front().copy(tx = x, ty = scene.terrain.elev(x, y), tz = y, dist = dist)
         if (Motion.reduced(context)) { camera.set(to); requestRender() } else renderer.animate(to, 0.8f)
@@ -1184,7 +1117,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (!scene.terrain.contains(x, y)) return // never toward a point outside the model (UX part 7)
         val p = toScreen(x, y)
         if (p != null && p[0] in edge..(width - edge) && p[1] in edge..(height - edge)) return
-        val to = pose().copy(tx = x, ty = scene.terrain.elev(x, y), tz = y)
+        val to = camera.state().copy(tx = x, ty = scene.terrain.elev(x, y), tz = y)
         renderer.stopAnim(); camera.stopFling()
         if (Motion.reduced(context)) { camera.set(to); requestRender() } else renderer.animate(to, 0.45f)
         Qa.log("redesign where centred")
@@ -1192,12 +1125,12 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
 
     /** The compass (part 4, section 6): the view is not the opening one (direction or tilt past 3 degrees, or distance). */
     override fun awayFromHome(): Boolean {
-        return WhereRules.away(pose(), front())
+        return WhereRules.away(camera.state(), front())
     }
 
     /** Where north is on the screen, degrees clockwise from up (the compass's needle). */
     override fun northDeg(): Float {
-        val c = pose()
+        val c = camera.state()
         val a = screenAt(c.tx, c.tz) ?: return 0f
         val b = screenAt(c.tx, c.tz - 400f) ?: return 0f // north is up the map's y (data/Geo.kt)
         return Math.toDegrees(atan2((b[0] - a[0]).toDouble(), (a[1] - b[1]).toDouble())).toFloat()
@@ -1221,7 +1154,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (!scene.terrain.contains(x, y)) null else screenAt(x, y, up)
 
     private fun screenAt(x: Float, y: Float, up: Float = 0f): FloatArray? =
-        if (width == 0) null else shown().let { sw -> project(sw.s, floatArrayOf(x, scene.terrain.elev(x, y) + up, y), sw.shift) }
+        if (width == 0) null else project(camera.state(), floatArrayOf(x, scene.terrain.elev(x, y) + up, y))
 
     /**
      * The emulator's touch on the live model (qa.redesign spot:<run>): a place on the screen where [key]'s line is drawn
@@ -1231,7 +1164,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     override fun spotOf(key: String): FloatArray? {
         if (width == 0) return null
         val mvp = FloatArray(16); val eye = FloatArray(3); val v = FloatArray(4); val o = FloatArray(4)
-        shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
+        OrbitCamera.mvp(camera.state(), width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, renderer.shiftPx, height)
         fun on(x: Float, y: Float, z: Float): FloatArray? {
             v[0] = x; v[1] = y; v[2] = z; v[3] = 1f; Matrix.multiplyMV(o, 0, mvp, 0, v, 0)
             if (o[3] <= 0f) return null
