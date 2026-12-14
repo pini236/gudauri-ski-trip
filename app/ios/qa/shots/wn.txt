@@ -34,3 +34,12 @@ wn-tour-4-ka-night ka night 0 shell:wntour4
 wn-tour-end-he-day he day 0 shell:wntourend
 wn-tour-kobi-he-day he day 0 shell:wntourkobi
 wn-c1-he-day he day 0 shell:wnc1
+# I-W4 (14.12.2026): the same stops with the live model chosen, each with its framing readout under the top pill (WN-FRAME: the
+# item's box centre and span in the band between the top pill and the shelf, OK or FAIL by `WnFrameCheck`); Kobi 3 paused on live.
+wn-livetour-1-he-day he day 0 shell:wnlivetour1
+wn-livetour-2-he-day he day 0 shell:wnlivetour2
+wn-livetour-3-he-day he day 0 shell:wnlivetour3
+wn-livetour-4-he-day he day 0 shell:wnlivetour4
+wn-livetour-5-he-day he day 0 shell:wnlivetour5
+wn-livetour-6-he-day he day 0 shell:wnlivetour6
+wn-livetour-kobi-he-day he day 0 shell:wnlivetourkobi

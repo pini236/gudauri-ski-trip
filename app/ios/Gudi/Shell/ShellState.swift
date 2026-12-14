@@ -47,6 +47,8 @@ final class ShellState {
     struct WnTourGo: Equatable { let stop: Int; var play = false; var hold = false }
     /// qa only (scenes `wntapreal`, `wntapnew`): where the scene's tap landed, drawn as a ring for the screenshot
     var qaTap: CGPoint?
+    /// qa only (the tour scenes): each settled stop's framing measured on the screen (`WnFrameCheck`), drawn for the screenshot
+    var qaFrame: String?
     /// What the picture asked of the live model (a Kobi-side run from the shelf, a lift beyond the ridge), done when it is up (L-2, L-3).
     var handOver: StageHandOver?
     /// The finish sheet of the ski day.

@@ -500,13 +500,33 @@ struct WnTag: View {
     /// pistes (night and snow) for the live model; `lift`: the lift to choose (the night stop's New Goodaura lift).
     @discardableResult
     static func show(_ stage: MountainStage, _ d: WhatsNew.Data, _ itemId: String, top: Double, bottom: Double,
-                     refs: [CGPoint] = [], lift: String? = nil) async -> Bool {
+                     refs: [CGPoint] = [], lift: String? = nil,
+                     stageNow: (() -> MountainStage?)? = nil, handedOver: () -> Bool = { false }) async -> Bool {
         gen += 1
         let my = gen
         guard let item = d.item(itemId) else { return false }
         if item.side == "kobi" {
             stage.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0)
-            return await settle(stage, my)
+            // I-W4: the picture has no Kobi face and hands the run to the live model (L-2). Waiting on the picture returned at once,
+            // before the live model was even up, so the tour read "not on the Kobi side" and its head never said so. Now: wait for the
+            // live model (its terrain loads), then for its own turn to the Kobi side to settle.
+            if stage is PictureStageModel, handedOver(), let now = stageNow {
+                let t0 = Date()
+                var live: LiveStageModel?
+                while Date().timeIntervalSince(t0) < 6 {
+                    guard my == gen else { return false }
+                    if let l = now() as? LiveStageModel, l.drawn { live = l; break }
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+                guard let live else { return my == gen }
+                // the hand-over turns it; if no move started within 400 ms, ask once more (the same existing call)
+                let v0 = String(describing: live.viewNow())
+                try? await Task.sleep(for: .milliseconds(400))
+                guard my == gen else { return false }
+                if !live.onKobiSide(), String(describing: live.viewNow()) == v0 { live.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0) }
+                return await settle(live, my, until: { live.onKobiSide() })
+            }
+            return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() })
         }
         // a front item seen from the Kobi side: turn back first, and wait for the turn itself
         if stage.onKobiSide() {
@@ -515,18 +535,18 @@ struct WnTag: View {
         }
         if item.kind == .night || item.kind == .snow {
             if stage is PictureStageModel, !item.refs.isEmpty { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
-            else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: 400) }
+            else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: floorFor(stage)) }
             stage.chooseLift(lift)
             return await settle(stage, my)
         }
         guard WhatsNew.allows("frame") else { return await settle(stage, my) }
         let pts = points(d, item)
         guard pts.count >= 2 else { return await settle(stage, my) }
-        if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400) {
+        if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage)) {
             // the stage cannot frame them from where it is: back to the front, wait for it, try once more
             stage.backToFront()
             guard await settle(stage, my) else { return false }
-            _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400)
+            _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage))
         }
         return await settle(stage, my)
     }
@@ -541,13 +561,17 @@ struct WnTag: View {
             guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
         }
         guard pts.count >= 2 else { return await settle(stage, my) }
-        if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400) {
+        if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage)) {
             stage.backToFront()
             guard await settle(stage, my) else { return false }
-            _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400)
+            _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage))
         }
         return await settle(stage, my)
     }
+
+    /// The live model's floor is metres (a box never tighter than 400 m a side); the picture reads `zoomFloor` as a zoom (its
+    /// `frameBox`), so 400 there pinned every framed stop and the cover to the picture's 2.6 limit (I-W4). Android's picture ignores it.
+    static func floorFor(_ stage: MountainStage) -> Double { stage is PictureStageModel ? 1 : 400 }
 
     /// The metres of an item's drawn routes (a tag on an old line is not one of them).
     static func points(_ d: WhatsNew.Data, _ item: WhatsNew.Item) -> [CGPoint] {

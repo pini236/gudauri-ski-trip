@@ -142,9 +142,35 @@ struct ShellRunLayer: View {
             refs = item.refs.flatMap { (l.refLines[$0] ?? []).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
             if item.kind == .night { lift = l.nightLift }
         } else { st.chooseLift(nil) }
-        let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift)
-        shell.wnTour.kobi = (stageNow() ?? st).onKobiSide()
+        let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift,
+                                    stageNow: stageNow, handedOver: { shell.temp == "kobi" })
+        let now = stageNow() ?? st
+        shell.wnTour.kobi = now.onKobiSide()
+        if ok { qaMeasure(now, wn, item: item, top: ins.top, bottom: ins.bottom) }
         return ok
+    }
+
+    /// C-1 by numbers (QA builds only): where the stop's item sits on the settled frame, in the band it was framed into. The
+    /// readout is drawn for the screenshot and printed to the log (`WN-FRAME ...`).
+    private func qaMeasure(_ st: MountainStage, _ wn: WhatsNew.Data, item: WhatsNew.Item?, top: Double, bottom: Double) {
+        #if DEBUG
+        guard QARoute.qa.name == "shell" else { return }
+        var m: [(x: Double, y: Double)] = []
+        if let item {
+            if item.kind == .night || item.kind == .snow { m = item.refs.flatMap { (lines?.refLines[$0] ?? []).flatMap { $0 } } }
+            else { m = WnFrame.points(wn, item).map { (x: Double($0.x), y: Double($0.y)) } }
+        } else {
+            m = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }.map { (x: Double($0.x), y: Double($0.y)) }
+        }
+        let scr = m.compactMap { st.toScreen(x: $0.x, y: $0.y, up: 0) }.map { (x: Double($0.x), y: Double($0.y)) }
+        let kind = st is PictureStageModel ? "picture" : "live"
+        let atMax = st is PictureStageModel && st.zoomNow() >= StageGeo.zoomMax - 0.01
+        let r = WnFrameCheck.measure(scr, width: Double(UIScreen.main.bounds.width), top: top, bottom: Double(screenH) - bottom, atMaxZoom: atMax)
+        let line = WnFrameCheck.line(stop: shell.wnTour.stop, id: item?.id ?? "cover", stage: kind, r)
+            + String(format: " z %.2f", st.zoomNow()) + " kobiSide \(st.onKobiSide() ? 1 : 0) tourKobi \(shell.wnTour.kobi ? 1 : 0)"
+        print("WN-FRAME " + line)
+        shell.qaFrame = line
+        #endif
     }
 
     /// The cover and the end: the whole front with the new front lines (README "Order of the stops", stop 0 and end).
@@ -155,6 +181,7 @@ struct ShellRunLayer: View {
         if let l = lines { pts += l.tagLines.values.flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
         let ok = await WnFrame.show(points: pts, st, top: ins.top, bottom: ins.bottom)
         shell.wnTour.kobi = false
+        if ok { qaMeasure(stageNow() ?? st, wn, item: nil, top: ins.top, bottom: ins.bottom) }
         return ok
     }
 

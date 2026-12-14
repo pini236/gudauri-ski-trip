@@ -203,6 +203,13 @@ struct ShellView: View {
                 Circle().stroke(Color.red, lineWidth: 2).frame(width: 18, height: 18).position(q)
                     .allowsHitTesting(false).accessibilityHidden(true)
             }
+            // qa only: the tour stop's framing by numbers (C-1), under the top pill, for the screenshot
+            if let f = shell.qaFrame {
+                Text(f).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
+                    .padding(3).background(Color.white.opacity(0.85))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.top, 102).padding(.leading, 4)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
             if let d = runsData, shell.run != nil || shell.wnCard != nil || shell.shelf || shell.flight.ms > 0 || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
@@ -1073,11 +1080,14 @@ struct ShellView: View {
             if let pic = st as? PictureStageModel { pic.tap(b.p) } else if let live = st as? LiveStageModel { live.tap(b.p) }
         // round 5 tour: `wntour<1-6>` plays from that stop and holds on it, `wntourend` the end, `wntourkobi` Kobi 3 by hand (paused on
         // the Kobi side: the compass above the head), `wnc1` the C-1 case (Kobi 3, then a quick swipe to the T-bars while the turn runs)
-        case let a where a.hasPrefix("wntour") || a == "wnc1":
-            for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+        // I-W4: `wnlivetour<1-6>` and `wnlivetourkobi` are the same with the live model chosen (C-1 on the live camera, as Android's QA)
+        case let a0 where a0.hasPrefix("wntour") || a0 == "wnc1" || a0.hasPrefix("wnlivetour"):
+            let a = a0.hasPrefix("wnlivetour") ? "wntour" + a0.dropFirst("wnlivetour".count) : a0
+            for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.stage?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             shell.wnLens = .new
             shell.shelf = true
-            try? await Task.sleep(for: .milliseconds(1800))
+            // the Kobi stop brings the live model up and turns it (about 2.5 s): it starts sooner so the 6 s shot sees it settled
+            try? await Task.sleep(for: .milliseconds(a == "wntourkobi" ? 1000 : 1800))
             switch a {
             case "wntourend": shell.wnTourGo = .init(stop: 7)
             case "wntourkobi": shell.wnTourGo = .init(stop: 6)
