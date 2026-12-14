@@ -96,6 +96,9 @@ import io.github.pini236.skiapp.whatsnew.WnRules
 /** the emulator asked for the picture (qa.redesign show:photo): kept for the process, as a remount would forget it */
 private var qaPhoto = false
 
+/** The closed lifts' tags on the mountain (Q01 of the completion round): off by Pini's word, 14.12.2026. */
+private const val CLOSED_LIFT_TAGS = false
+
 @Composable
 fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status: io.github.pini236.skiapp.status.LiftStatus?, inSeason: Boolean,
                  forMe: Boolean, onForMe: (Boolean) -> Unit, around: io.github.pini236.skiapp.home.Around?, onPainted: () -> Unit, onLeave: (() -> Unit)?,
@@ -721,9 +724,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LaunchedEffect(chosen) { if (chosen == null) { mk = null; return@LaunchedEffect }; while (true) { withFrameNanos { }; mk = view.marks(); mkMs = view.chosenMs() } }
         // the closed lifts' tags on the mountain (Q01): a red dot, the lift's name and "closed", 16 above its top station
         val boardLifts = remember(scene) { LiveLifts.board(scene.runs) }
-        // only while something is open: a closed lift is then the exception worth a tag; with every lift closed (before the opening, or
-        // early in the morning) the top pill says so and a tag on each lift only covers the mountain (Pini, 14.12.2026)
-        val closed = if (status?.fresh == true && status.anyOpen) boardLifts.filter { status.isOpen(it.name) == false } else emptyList()
+        // OFF (Pini, 14.12.2026: no lift signs on the mountain; with the live status every closed lift got one and they covered the map).
+        // The lifts list and the top pill still say what is closed.
+        val closed = if (CLOSED_LIFT_TAGS && status?.fresh == true) boardLifts.filter { status.isOpen(it.name) == false } else emptyList()
         var tags by remember { mutableStateOf<List<Pair<io.github.pini236.skiapp.data.Lift, Offset>>>(emptyList()) }
         val tagDp = androidx.compose.ui.platform.LocalDensity.current.density
         LaunchedEffect(closed.map { it.name }) {
