@@ -1939,11 +1939,16 @@ redesign() {
     # (the other way if the first lands on none): the measure must show that item on the front face, framed
     mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10; sleep 2
     local c1="" dir
-    for dir in 1 2; do
+    # a fling on a slow emulator can land as a tap on the middle card (its run card opens): back, and the same way again
+    for dir in 1 1 2; do
       mark
-      if [ "$dir" = 1 ]; then drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 120
-      else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 120; fi
-      sleep 1; seen "redesign wn pose" 12 || true
+      if [ "$dir" = 1 ]; then drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 250
+      else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 250; fi
+      sleep 1
+      if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn run card")" ]; then
+        note "C-1: the fling opened a run card (read as a tap); back and again"; mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10; sleep 2; continue
+      fi
+      seen "redesign wn pose" 12 || true
       sleep 1; c1=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn pose" | tail -1 | tr -d '\r' | sed 's/.*wn pose //')
       case "$c1" in ""|*" kobi-3 "*) c1="" ;; *) break ;; esac
     done
