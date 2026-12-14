@@ -97,7 +97,9 @@ internal object WnBlockers {
     const val KOBI = 0; const val LIFT_FLAG = 1; const val RUN_FLAG = 2; const val WN_TAG = 3; const val SNOWPARK_TAG = 4
     const val CLOSED = 5; const val CLOSED_N = 8
     const val NAMES = CLOSED + CLOSED_N; const val NAMES_N = 48
-    private const val N = NAMES + NAMES_N
+    /** the picture stage's own names (PeakScreen.labels), written by the face on the screen */
+    const val PIC_NAMES = NAMES + NAMES_N; const val PIC_NAMES_N = 32
+    private const val N = PIC_NAMES + PIC_NAMES_N
     private val box = FloatArray(N * 4)
     private val on = BooleanArray(N)
     /** changes whenever a box changes, so the marks are placed again without a camera move */
@@ -179,6 +181,8 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             withFrameNanos { }
             val a = view.toScreen(cx, cy); val b = view.toScreen(cx + 500f, cy + 500f)
             val impl = (view as? StageHost)?.impl; val k = view.onKobiSide()
+            // the picture's own names block only while the picture is the stage (its draw writes them, the live model does not)
+            if ((impl ?: view) !is PictureStage) WnBlockers.clear(WnBlockers.PIC_NAMES, WnBlockers.PIC_NAMES_N)
             val a0 = a?.get(0) ?: -1e9f; val a1 = a?.get(1) ?: -1e9f; val b0 = b?.get(0) ?: -1e9f; val b1 = b?.get(1) ?: -1e9f
             val nr = wnNear(view)
             val moved = first || a0 != s0 || a1 != s1 || b0 != s2 || b1 != s3 || impl !== impl0 || k != k0 || WnBlockers.seq != seq0 || nr != near0

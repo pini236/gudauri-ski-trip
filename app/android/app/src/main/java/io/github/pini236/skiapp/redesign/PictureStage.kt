@@ -745,7 +745,8 @@ internal class PictureStage(private val context: Context, private val scene: Map
         // runs as ghosts (their moment long past: no shade over the mountain) and the lit ones on top
         val ms = if (ch != null) chosenMs() else 2600f
         val lq = if (liftOn >= 0 && ch == null) StageLift.QUIET else 1f
-        layer(d, hv, pl, quietA * a * lq, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom)
+        layer(d, hv, pl, quietA * a * lq, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom,
+            blockNames = f == side)
     }
 
     private var kobiDrawAt = 0L
