@@ -29,6 +29,13 @@ struct RunShelfView: View {
     var onMode: (ShelfMode) -> Void = { _ in }
     /// A-121: the opening flight's clock in ms (`ShellFlight.ms`); nil keeps the plain fade-in.
     var flightMs: Double? = nil
+    /// New this season (WN3 to WN7): the list and the lens the shelf shows (nil: the ordinary sorts). The lens chips lead the chips
+    /// until the season start (`WnRules.newFirst`); a WN card's middle and pick go to `onWnCenter` and `onWnPick` (item ids).
+    var wn: WhatsNew.Data? = nil
+    var wnLens: WnLens? = nil
+    var onWnLens: (WnLens?) -> Void = { _ in }
+    var onWnCenter: (String) -> Void = { _ in }
+    var onWnPick: (String) -> Void = { _ in }
 
     @Environment(\.gudi) private var g
     @Environment(\.layoutDirection) private var dir
@@ -39,6 +46,7 @@ struct RunShelfView: View {
     @State private var keep: String?
     @State private var notice: String?
     @State private var appeared = false
+    @State private var wnMid: String?
 
     private var snowAny: Bool {
         guard let f = snowCm else { return false }
@@ -64,12 +72,21 @@ struct RunShelfView: View {
         let mid = min(midIndex, max(flat.count - 1, 0))
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            strip(flat: flat, mid: mid)
-            Spacer().frame(height: 8)
-            chips
-            Spacer().frame(height: 10)
-            cards(flat: flat)
-            sourceLine
+            if let wn, let lens = wnLens {
+                let keys = wnKeys(wn, lens)
+                wnStrip(wn, lens, keys: keys)
+                Spacer().frame(height: 8)
+                chips
+                Spacer().frame(height: 10)
+                wnCards(wn, keys: keys)
+            } else {
+                strip(flat: flat, mid: mid)
+                Spacer().frame(height: 8)
+                chips
+                Spacer().frame(height: 10)
+                cards(flat: flat)
+                sourceLine
+            }
         }
         .padding(.bottom, 22)
         .opacity(flightMs != nil || appeared ? 1 : 0)
@@ -169,21 +186,41 @@ struct RunShelfView: View {
 
     // MARK: chips
 
+    /// The WN lens chips (new, night, snow), lit when that lens shows.
+    @ViewBuilder private var wnChips: some View {
+        if wn != nil {
+            ForEach(WnLens.allCases, id: \.self) { l in
+                WnShelfChip(text: l == .new ? S.appWnTitle : l == .night ? S.appWnNight : S.appWnSnow, on: wnLens == l, star: l == .new) {
+                    Fx.shared.tick(0.3)
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { onWnLens(l) }
+                }.id("wn:" + l.rawValue)
+            }
+        }
+    }
+    private var wnFirst: Bool { WnRules.newFirst(Self.isoToday()) }
+    static func isoToday() -> String {
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"; f.timeZone = TimeZone(identifier: "Asia/Tbilisi")
+        return f.string(from: Date())
+    }
+
     private var chips: some View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
+                    if wnFirst { wnChips }
                     ForEach(ShelfSort.chips, id: \.self) { s in
                         let enabled: Bool = s == .sun ? sunShares != nil : (s == .open ? runOpen != nil : true)
-                        ShelfChip(text: sortLabel(s), on: sort == s, enabled: enabled, a11y: S.appShelfSortA11y(sort: sortLabel(s))) {
+                        ShelfChip(text: sortLabel(s), on: wnLens == nil && sort == s, enabled: enabled, a11y: S.appShelfSortA11y(sort: sortLabel(s))) {
                             if s == .sun && sunShares == nil { notice = S.appLensNoSun; return }
                             if s == .open && runOpen == nil { notice = openHint; return }
                             Fx.shared.tick(0.3)
+                            if wnLens != nil { onWnLens(nil) }
                             // I-8: the cards and ticks glide to their new places (Android animates the re-arrangement)
                             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.4)) { chosen = s }
                             UserDefaults.standard.set(s.rawValue, forKey: "shelf_sort")
                         }.id(s)
                     }
+                    if !wnFirst { wnChips }
                 }
                 .padding(.horizontal, 12)
             }
@@ -191,6 +228,76 @@ struct RunShelfView: View {
             .onChange(of: sort) { _, s in withAnimation { proxy.scrollTo(s, anchor: .center) } }
             // a saved choice opens with its chip whole in view (Android's ChipScroll.target), once the row has its size
             .task { try? await Task.sleep(for: .milliseconds(60)); proxy.scrollTo(sort, anchor: .center) }
+        }
+    }
+
+    // MARK: new this season (WN3 to WN7)
+
+    private func wnKeys(_ d: WhatsNew.Data, _ lens: WnLens) -> [String] {
+        WnRules.lensKeys(d, lens, pistes: Set(data.byKey.keys)).filter { WnRules.isWn($0) ? d.item(WnRules.itemId($0)) != nil : data.byKey[$0] != nil }
+    }
+
+    /// The panel's head for a WN lens: the lens title and its count (only MTA-announced items count, WN00).
+    private func wnStrip(_ d: WhatsNew.Data, _ lens: WnLens, keys: [String]) -> some View {
+        let head: String = {
+            switch lens {
+            case .new: return S.appWnTitle + " · " + S.appWnCount(count: WnRules.count(d))
+            case .night: return S.appWnNight + " · " + S.appWnLitCount(count: keys.count)
+            case .snow: return S.appWnSnow
+            }
+        }()
+        let mid = keys.firstIndex(of: wnMid ?? "") ?? 0
+        return HStack(alignment: .center, spacing: 8) {
+            if lens == .new { WnStarShape().fill(wnColor(WnStyle.accent(g.t.night))).frame(width: 14, height: 14) }
+            GudiText(head, 15.5, 700).foregroundStyle(g.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            GudiText(keys.isEmpty ? "" : S.appShelfPos(i: String(mid + 1), n: String(keys.count)), 13, 500).foregroundStyle(g.ink2).lineLimit(1)
+        }
+        .padding(.init(top: 11, leading: 14, bottom: 12, trailing: 14))
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper)
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+        }
+        .padding(.horizontal, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func wnCards(_ d: WhatsNew.Data, keys: [String]) -> some View {
+        let w = UIScreen.main.bounds.width
+        let side = max((w - 232) / 2, 12)
+        return ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: 19) {
+                ForEach(Array(keys.enumerated()), id: \.element) { i, k in
+                    let isMid = k == (wnMid ?? keys.first)
+                    Group {
+                        if WnRules.isWn(k), let item = d.item(WnRules.itemId(k)) {
+                            WnShelfCard(d: d, item: item) {
+                                if isMid { Fx.shared.tick(0.5); if item.kind == .run || item.kind == .lift { onWnPick(item.id) } }
+                                else { withAnimation(.easeOut(duration: 0.25)) { wnMid = k } }
+                            }
+                        } else if let r = data.byKey[k] {
+                            ShelfCard(data: data, r: r, closed: runOpen?(k) == false, sort: sort,
+                                      ans: ShelfAnswers.answer(sort, r, rank: i + 1, n: keys.count, sunShare: nil, open: runOpen?(k), snowCm: snowCm?(k))) {
+                                if isMid { Fx.shared.tick(0.5); onPick(k) } else { withAnimation(.easeOut(duration: 0.25)) { wnMid = k } }
+                            }
+                        }
+                    }
+                    .opacity(isMid ? 1 : 0.72)
+                    .id(k)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .frame(height: 28 + 172 * min(stripScale, 1.9))
+        .contentMargins(.horizontal, side, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned)
+        .scrollPosition(id: $wnMid, anchor: .center)
+        .onAppear { if wnMid == nil || !keys.contains(wnMid!) { wnMid = keys.first } }
+        .onChange(of: wnLens) { _, _ in wnMid = keys.first }
+        .onChange(of: wnMid) { _, k in
+            guard let k else { return }
+            Fx.shared.tick(0.2)
+            if WnRules.isWn(k) { onWnCenter(WnRules.itemId(k)) } else if let r = data.byKey[k] { onCenter(r) }
         }
     }
 

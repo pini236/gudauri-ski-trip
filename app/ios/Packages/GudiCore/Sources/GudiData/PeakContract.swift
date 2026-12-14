@@ -102,8 +102,11 @@ public struct PeakContract: Sendable {
         }
 
         /// The named run whose drawn line is nearest to the point (picture points), within `radius`; nil if none.
-        public func tap(x: Double, y: Double, radius: Double) -> String? {
-            StagePick.nearest(runs.filter(\.named).flatMap { r in r.lines.map { StagePick.Line(key: r.key, xy: $0, seen: nil) } },
+        public func tap(x: Double, y: Double, radius: Double) -> String? { tapHit(x: x, y: y, radius: radius)?.key }
+
+        /// `tap` with the distance (picture points) of the run it chooses.
+        public func tapHit(x: Double, y: Double, radius: Double) -> (key: String, d: Double)? {
+            StagePick.nearestHit(runs.filter(\.named).flatMap { r in r.lines.map { StagePick.Line(key: r.key, xy: $0, seen: nil) } },
                                   x: x, y: y, radius: radius)
         }
     }
@@ -231,6 +234,11 @@ public enum StagePick {
     /// The key of the line passing nearest the point within `radius` (strictly inside it); a segment with a hidden end
     /// is never chosen (behind a ridge or the eye), and a tie keeps the earlier line in the list.
     public static func nearest(_ lines: [Line], x px: Double, y py: Double, radius: Double) -> String? {
+        nearestHit(lines, x: px, y: py, radius: radius)?.key
+    }
+
+    /// `nearest` with the distance of the line it chooses (WN tap rule, `WnRules.approxWins`), or nil when none is within `radius`.
+    public static func nearestHit(_ lines: [Line], x px: Double, y py: Double, radius: Double) -> (key: String, d: Double)? {
         var best: String?, bd = radius
         for l in lines {
             let p = l.xy, n = p.count / 2
@@ -243,6 +251,6 @@ public enum StagePick {
                 if d < bd { bd = d; best = l.key }
             }
         }
-        return best
+        return best.map { ($0, bd) }
     }
 }

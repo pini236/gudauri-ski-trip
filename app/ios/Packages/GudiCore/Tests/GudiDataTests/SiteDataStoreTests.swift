@@ -35,6 +35,12 @@ final class SiteDataStoreTests: XCTestCase {
         XCTAssertFalse(SiteDataStore.valid("prices.json", Data("{\"schema\":2,\"x\":1}".utf8)))
         XCTAssertFalse(SiteDataStore.valid("prices.json", Data("[]".utf8)))
         XCTAssertFalse(SiteDataStore.valid("other.json", resorts), "an unknown file is never used")
+        let wn = try Data(contentsOf: root.appendingPathComponent("site/data/whats-new.json"))
+        let routes = try Data(contentsOf: root.appendingPathComponent("site/data/new-routes.json"))
+        XCTAssertTrue(SiteDataStore.valid("whats-new.json", wn))
+        XCTAssertTrue(SiteDataStore.valid("new-routes.json", routes))
+        XCTAssertFalse(SiteDataStore.valid("new-routes.json", wn))
+        XCTAssertFalse(SiteDataStore.valid("whats-new.json", resorts))
     }
 
     func testADownloadIsUsedAfterItPassesAndANotModifiedKeepsIt() async throws {
@@ -45,7 +51,7 @@ final class SiteDataStoreTests: XCTestCase {
         XCTAssertEqual(first.read(file), body)
         // the next ask carries the ETag and gets 304
         let seen = Box()
-        let second = store(dir, packaged: Data("old".utf8)) { _, etag in seen.etag = etag; return .init(code: 304, etag: nil, body: nil) }
+        let second = store(dir, packaged: Data("old".utf8)) { url, etag in if url.lastPathComponent == "runs-and-lifts.json" { seen.etag = etag }; return .init(code: 304, etag: nil, body: nil) }
         let r2 = await second.refresh(force: true)
         XCTAssertEqual(r2[file], .unchanged)
         XCTAssertEqual(seen.etag, "\"a\"")

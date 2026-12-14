@@ -34,6 +34,8 @@ struct MenuSheet: View {
     let onLang: () -> Void
     /// The pill on the group tile opens the meetup flow; nil leaves the pill off.
     var onMeet: (() -> Void)?
+    /// WN13: the wide "new this season" tile above the grid (hidden while nothing is announced) opens the shelf on its lens.
+    var onNew: (() -> Void)?
     /// I7: the food tile (shown with `info.showFood`) opens the food screen.
     var onFood: (() -> Void)?
     var onUseful: (() -> Void)?
@@ -60,6 +62,7 @@ struct MenuSheet: View {
         ScrollView {
             VStack(spacing: 12) {
                 tripTile
+                if let onNew, let wn = newCount, wn > 0 { newTile(wn, onNew) }
                 let cols = dts >= .accessibility1 || dts.isAccessibilitySize
                     ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 12), GridItem(.flexible())]
                 LazyVGrid(columns: cols, spacing: 12) {
@@ -88,6 +91,36 @@ struct MenuSheet: View {
         }
         }
         .accessibilityLabel(S.appDockMenu)
+    }
+
+    /// The number on the tile: only the MTA-announced items (WN00).
+    var newCount: Int? = nil
+
+    /// WN13: the menu's own tile, wide: the star on the accent disc, the title and "N new".
+    private func newTile(_ n: Int, _ action: @escaping () -> Void) -> some View {
+        Button { Fx.shared.tick(0.3); action() } label: {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(g.acc.opacity(0.12))
+                    WnStarShape().fill(wnColor(WnStyle.accent(g.t.night))).frame(width: 18, height: 18)
+                }
+                .frame(width: iconCircle, height: iconCircle)
+                VStack(alignment: .leading, spacing: 4) {
+                    GudiText(S.appWnTitle, 16, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    GudiText(S.appWnCount(count: n), 13, 400).foregroundStyle(g.ink2).lineLimit(2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                WnCapsule(night: g.t.night, ring: false)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.surf))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appWnTitle + ", " + S.appWnCount(count: n))
+        .accessibilityAddTraits(.isButton)
     }
 
     private var tripTile: some View {

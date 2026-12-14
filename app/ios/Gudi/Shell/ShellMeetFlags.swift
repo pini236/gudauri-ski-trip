@@ -65,9 +65,12 @@ struct ShellMeetFlagLayer: View {
     var body: some View {
         if let stage, !flags.isEmpty {
             TimelineView(.animation) { _ in
+                // WN round 4: a "new" mark keeps clear of the meeting pins (the flag and its 76 by 64 touch area)
+                let _ = WnBlockers.clear(prefix: "meet:")
                 ZStack {
                     ForEach(flags, id: \.id) { f in
                         if let m = ShellMeetFlags.place(f.station, data: data), let p = stage.toScreen(x: Double(m.x), y: Double(m.y), up: 4) {
+                            let _ = WnBlockers.set("meet:\(f.id)", MapLabels.Box(x: Double(p.x) - 12, y: Double(p.y) - 58, w: 76, h: 64))
                             MeetFlagView(time: ShellMeetFlags.hm(f.at)).position(p)
                             Button { onTap(f) } label: { Color.clear.frame(width: 76, height: 64) }
                                 .buttonStyle(.plain)
@@ -77,6 +80,7 @@ struct ShellMeetFlagLayer: View {
                     }
                 }
             }
+            .onDisappear { WnBlockers.clear(prefix: "meet:") }
         }
     }
 }

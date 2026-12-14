@@ -23,7 +23,11 @@ struct ShellRunLayer: View {
     var body: some View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            if let key = shell.run {
+            if let id = shell.wnCard, let wn = model.whatsNew, let item = wn.item(id) {
+                WnItemCard(d: wn, item: item, onClose: closeWn)
+                    .escapeAction { closeWn() }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            } else if let key = shell.run {
                 RunCardView(data: data, key: key, order: RunFacts.order(data.runs.pistes), videos: videos, full: $shell.runFull, topTemp: topTemp, weather: weather,
                             onPick: pick, onClose: closeRun,
                             onRideStart: { startFilm($0, key) }, onRideMove: { shell.film.moved($0) }, onRideEnd: { _ in endFilm(key) },
@@ -40,13 +44,16 @@ struct ShellRunLayer: View {
             } else if shell.shelf || shell.flight.ms > 0 {
                 // A-121: the shelf's parts enter with the opening flight (`ShellFlight`), so the layer itself has no transition;
                 // after a close it stays until the flight is back (the clock reaches 0)
-                RunShelfView(data: data, snowCm: shelfSnow, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false },
-                             flightMs: shell.flight.ms)
+                RunShelfView(data: data, snowCm: shelfSnow, onCenter: { preview($0.key) }, onPick: pick, onClose: { shell.shelf = false; shell.wnLens = nil },
+                             flightMs: shell.flight.ms,
+                             wn: model.whatsNew, wnLens: shell.wnLens, onWnLens: { shell.wnLens = $0 },
+                             onWnCenter: wnPreview, onWnPick: openWn)
                     .allowsHitTesting(shell.shelf)
                     .escapeAction { shell.shelf = false }
             }
         }
         .animation(.easeInOut(duration: 0.22), value: shell.run)
+        .animation(.easeInOut(duration: 0.22), value: shell.wnCard)
         .animation(.easeInOut(duration: 0.22), value: shell.shelf)
         .accessibilityElement(children: .contain)
     }
@@ -60,7 +67,7 @@ struct ShellRunLayer: View {
 
     /// A run chosen in the shelf, the card's neighbours or the station: the card shows it and the stage plays its moment.
     private func pick(_ key: String) {
-        shell.shelf = false; shell.station = nil
+        shell.shelf = false; shell.station = nil; shell.wnCard = nil
         shell.run = key
         if let live = stage as? LiveStageModel { if live.chosen != key { live.choose(key) } } else { stage?.pickKey(key) }
     }
@@ -83,6 +90,30 @@ struct ShellRunLayer: View {
 
     /// The free band a shelf's run is framed in: under the top pill (100) and over the shelf (its top at 574 of 844, design L-2).
     static func shelfInsets(_ screenH: Double) -> (top: Double, bottom: Double) { (LiftFocus.topInset, max(screenH, 400) * 270 / 844) }
+
+    /// A WN item in the shelf's middle (WN3): the mountain frames it once the cards settle (`WnFrame.show`), its line lit and named.
+    private func wnPreview(_ id: String) {
+        shell.shelfMid = WnRules.key(id)
+        settle?.cancel()
+        let ins = Self.shelfInsets(Double(screenH))
+        settle = Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(Self.settleMs))
+            guard !Task.isCancelled, shell.shelf, shell.shelfMid == WnRules.key(id), let wn = model.whatsNew, let st = stage else { return }
+            WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom)
+        }
+    }
+
+    /// A WN run or lift picked in the shelf: its card (WN8, WN18), framed above the card.
+    private func openWn(_ id: String) {
+        shell.shelf = false; shell.station = nil; shell.run = nil
+        shell.wnCard = id
+        if let wn = model.whatsNew, let st = stage { WnFrame.show(st, wn, id, top: LiftFocus.topInset, bottom: Double(screenH) * 0.5) }
+    }
+
+    private func closeWn() {
+        shell.wnCard = nil
+        stage?.choose(nil)
+    }
 
     /// The film needs the live model: from the picture it comes up for the film and the picture is back after (Z05, Android's `temp = "ride"`).
     private func startFilm(_ f: FilmLine, _ key: String) {

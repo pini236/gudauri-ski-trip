@@ -614,16 +614,7 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     func tap(_ p: CGPoint) {
         if filmHandler != nil { return }
         if onPreTap?(p) == true { return }
-        let lens = Lens(cam, w: size.width, h: size.height, fov: fov)
-        var best: (key: String, d: Double)?
-        for (key, lines) in scene?.draped ?? [:] {
-            for l in lines { for q in l {
-                guard let sp = lens.project(q.x, q.y, q.z) else { continue }
-                let d = hypot(sp.x - p.x, sp.y - p.y)
-                if d < 28, d < (best?.d ?? .infinity) { best = (key, d) }
-            } }
-        }
-        if let b = best { pickKey(b.key) } else { onTap?(p); onTapAt?(p); if chosen != nil { onChoose?(nil) } }
+        if let b = runHit(p) { pickKey(b.key) } else { onTap?(p); onTapAt?(p); if chosen != nil { onChoose?(nil) } }
     }
 
     // MARK: moves (all by `play`: one timeline, cancelled by any touch)
@@ -670,6 +661,23 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     func backToFront() { turn(toKobi: false) }
     func toKobi() { turn(toKobi: true) }
     func onKobiSide() -> Bool { LiveCamera.onKobiSide(yaw: Float(cam.yaw)) }
+    func zoomNow() -> Double { max(front.dist / max(cam.dist, 1), 0.05) }
+    func runDistance(_ p: CGPoint) -> Double? { runHit(p)?.d }
+
+    /// The run a tap at `p` chooses: the nearest drawn point within 28 points, and its distance.
+    private func runHit(_ p: CGPoint) -> (key: String, d: Double)? {
+        let lens = Lens(cam, w: size.width, h: size.height, fov: fov)
+        var best: (key: String, d: Double)?
+        for (key, lines) in scene?.draped ?? [:] {
+            for l in lines { for q in l {
+                guard let sp = lens.project(q.x, q.y, q.z) else { continue }
+                let d = hypot(sp.x - p.x, sp.y - p.y)
+                if d < 28, d < (best?.d ?? .infinity) { best = (key, d) }
+            } }
+        }
+        return best
+    }
+    func lineScale() -> Double { (min(max(9000 / max(cam.dist, 1), 0.8), 1.7)).squareRoot() }
 
     /// A run chosen (A-036, A-043): the veil comes, the run's light runs down it in 600 ms and the camera frames the whole run
     /// (600 ms from 300 ms), from the side that shows at least half of it; another side first turns (1 s) and then the moment.

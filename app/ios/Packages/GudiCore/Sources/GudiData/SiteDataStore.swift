@@ -26,7 +26,7 @@ public struct SiteDataStore: Sendable {
     public static let base = "https://gudauri-ski-trip.vercel.app/data/"
     public static let everySeconds: Double = 6 * 3600
     public static let maxBytes = 4 << 20
-    public static let files = ["runs-and-lifts.json", "resorts.json", "prices.json"]
+    public static let files = ["runs-and-lifts.json", "resorts.json", "prices.json", "whats-new.json", "new-routes.json"]
 
     private struct Entry: Codable { var etag: String?; var checked: Double }
     private struct Meta: Codable { var app: String; var files: [String: Entry] }
@@ -60,6 +60,11 @@ public struct SiteDataStore: Sendable {
             // the prices file: its structure is checked by the screen that reads it; here only "a non-empty object"
             guard let o = obj as? [String: Any] else { return false }
             return !o.isEmpty
+        // new this season (WN, 14.12.2026; architect: on both refresh lists): a file this version cannot read is not used
+        case "whats-new.json":
+            return WhatsNew.parse(data, nil) != nil
+        case "new-routes.json":
+            return WhatsNew.parseRoutes(data) != nil
         default: return false
         }
     }
