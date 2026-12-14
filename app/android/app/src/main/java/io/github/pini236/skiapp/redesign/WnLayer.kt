@@ -492,7 +492,7 @@ internal fun WnMountainLayer(
  * model's [Stage.toScreen] reads the pose of the frame on the screen, fix 2). Its points are the item's drawn routes, or
  * the lines of its refs (pistes, or a lift by name) for night and snow. Sampled every 200 ms until the item fills at
  * least [WN_POSE_SPAN] of the screen's width or 6 s pass, or the stop changes; then one line for the emulator:
- * `redesign wn pose <stop> <id> span <w share> cx <x share> cy <y share> on <points on screen share> zoom <z> after <ms>`.
+ * `redesign wn pose <card> <id> span <w share> cx <x share> cy <y share> on <points on screen share> zoom <z> kobi <face> after <ms>`.
  * Allocates (it runs once a stop, only in a debug build).
  */
 internal const val WN_POSE_SPAN = .12f
@@ -523,7 +523,7 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
         val span = if (on == 0) 0f else maxOf(x1 - x0, y1 - y0) / wPx
         val ms = System.currentTimeMillis() - t0
         line = "redesign wn pose $stop $itemId span ${"%.2f".format(span)} cx ${"%.2f".format(if (on == 0) -1f else sx / on / wPx)} " +
-            "cy ${"%.2f".format(if (on == 0) -1f else sy / on / hPx)} on ${"%.2f".format(on.toFloat() / n)} zoom ${"%.2f".format(view.zoomNow())} after $ms"
+            "cy ${"%.2f".format(if (on == 0) -1f else sy / on / hPx)} on ${"%.2f".format(on.toFloat() / n)} zoom ${"%.2f".format(view.zoomNow())} kobi ${view.onKobiSide()} after $ms"
         if ((span >= WN_POSE_SPAN && on * 2 >= n) || ms >= 6000 || !still()) break
         delay(200)
     }

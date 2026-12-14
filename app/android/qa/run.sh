@@ -1935,12 +1935,24 @@ redesign() {
     done
     if waitlog "redesign wn tour end" 15; then sleep 3; rd_settled; shot redesign-wn-tour-end
     else fail "redesign: the tour did not end"; fi
-    # C-1: Kobi 3 by hand (the picture turns to the Kobi face), then at once a quick swipe toward the front items
-    mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10
-    sleep 1; drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 120; drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 120
-    sleep 4; rd_settled; shot redesign-wn-c1-after-swipe
-    if [ -n "$(logline "redesign wn framed after turn")$(logline "redesign wn frame live")" ]; then note "C-1: a front item was framed after the turn back"
-    else note "C-1: no turn-back framing logged (check redesign-wn-c1-after-swipe)"; fi
+    # C-1: Kobi 3 by hand (the picture turns to the Kobi face), then one quick real fling along the shelf to a front item
+    # (the other way if the first lands on none): the measure must show that item on the front face, framed
+    mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10; sleep 2
+    local c1="" dir
+    for dir in 1 2; do
+      mark
+      if [ "$dir" = 1 ]; then drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 120
+      else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 120; fi
+      sleep 1; seen "redesign wn pose" 12 || true
+      sleep 1; c1=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn pose" | tail -1 | tr -d '\r' | sed 's/.*wn pose //')
+      case "$c1" in ""|*" kobi-3 "*) c1="" ;; *) break ;; esac
+    done
+    sleep 1; shot redesign-wn-c1-after-swipe
+    if [ -n "$c1" ]; then
+      note "C-1 swipe pose: $c1"
+      echo "$c1" | awk '{ for (i = 1; i < NF; i++) v[$i] = $(i + 1); bad = (v["kobi"] != "false") || (v["span"] < 0.12) || (v["on"] < 0.5) || (v["cx"] < 0.05) || (v["cx"] > 0.95) || (v["cy"] < 0.06) || (v["cy"] > 0.70); exit bad }' \
+        || fail "redesign: C-1, after a quick swipe from Kobi 3 the front item is not framed ($c1)"
+    else fail "redesign: C-1, a quick swipe from Kobi 3 reached no front item"; fi
     mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign shelf closed" 10; sleep 2
   else fail "redesign: the new lens did not open"; fi
   mark; qa "--es qa.redesign wn:item:tatra-3"

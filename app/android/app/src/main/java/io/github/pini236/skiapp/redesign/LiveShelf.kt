@@ -400,9 +400,12 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             val isNight = item.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT
             val ngLift = if (isNight) scene.runs.lifts.firstOrNull { it.name == item.refs.firstOrNull() }?.id?.toString() else null
             try {
+                // the emulator's measure of the camera on this card, a tour stop or one swiped to (debug builds only; C-1 by a number)
+                if (Qa.enabled) context.resources.displayMetrics.let { dm ->
+                    val tour = WnTour.playing
+                    launch { qaWnPose(view, scene, wn!!, id, i, dm.widthPixels.toFloat(), dm.heightPixels.toFloat()) { WnTour.arrivedKey == key && (!tour || WnTour.stop == i) } }
+                }
                 if (WnTour.playing && WnTour.stop == i) {
-                    // the emulator's measure of the camera on this stop (debug builds only; C-1: a number, not only a picture)
-                    if (Qa.enabled) context.resources.displayMetrics.let { dm -> launch { qaWnPose(view, scene, wn!!, id, i, dm.widthPixels.toFloat(), dm.heightPixels.toFloat()) { WnTour.stop == i } } }
                     if (isNight) launch { androidx.compose.animation.core.animate(WnTour.veil.floatValue, 1f, animationSpec = tween(WnTourRules.VEIL_MS)) { v, _ -> WnTour.veil.floatValue = v } }
                     if (ngLift != null) { delay(300); view.chooseLift(ngLift) }
                     val d = WnTour.drawOf(id); val st = WnTour.starOf(id)
