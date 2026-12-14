@@ -1,0 +1,258 @@
+import SwiftUI
+import GudiData
+import GudiDomain
+
+/// The cameras chip on the mountain (`SC10`): the shelf's chip (36 high, the surface and a 1 line; ink when on), the camera glyph and
+/// `מצלמות חיות`, a red dot when at least one is live (only from a server reading; none exists yet). A 44 touch.
+struct CamsChip: View {
+    let on: Bool
+    let state: CamsState
+    let night: Bool
+    let tap: () -> Void
+    @Environment(\.gudi) private var g
+    var body: some View {
+        let fg = on ? (night ? usefulNightInk : Color.white) : g.ink
+        Button(action: tap) {
+            HStack(spacing: 6) {
+                Image(systemName: "video.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(fg)
+                GudiText(S.appCamsTitle, 13, on ? 700 : 500).foregroundStyle(fg).lineLimit(1).fixedSize()
+                if UsefulRules.camsLive(state) > 0 { Circle().fill(usefulRed).frame(width: 8, height: 8) }
+            }
+            .padding(.horizontal, 12).frame(height: 36)
+            .background(Capsule().fill(on ? g.ink : g.surf)).overlay(Capsule().stroke(on ? .clear : g.line, lineWidth: 1))
+            .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
+            .frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(S.appCamsTitle).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+}
+
+/// The cameras mode (`SC11` to `SC13`; Android: `redesign/LiveCams.kt`): the food screen's pattern on the mountain. The chip turned ink at
+/// the top, four camera pins (the same pin family, the camera glyph) each inside a dashed accent ring "about here", the chosen one 40 with
+/// its name tag. The sheet: the title and its line, four thumbnails of our own mountain picture near each camera, the chosen one's name,
+/// near line and state, and one button to MTA's cameras page (no stream, picture or embedding in the app). States: no reading (no state
+/// shown; the only one today), none live (grey, dashed, the quiet button), some live (the record red dot and `משדרת עכשיו`).
+struct CamsLayer: View {
+    let cams: [Cam]
+    let url: String
+    var state: CamsState = .noReading
+    let stageNow: () -> MountainStage?
+    private var stage: MountainStage? { stageNow() }
+    var needLive: (Bool) -> Void = { _ in }
+    var terrainURL: URL?
+    var night = false
+    var qaSel: String?
+    var onBack: () -> Void
+
+    @Environment(\.gudi) private var g
+    @Environment(\.openURL) private var openURL
+    @State private var sel: String?
+    @State private var started = false
+    @State private var tick = 0
+    @State private var pics: [String: CGImage] = [:]
+
+    static let sheetH = 318.0
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+                if let live = stage as? LiveStageModel {
+                    UsefulLiveFollow(live: live) { marks(size: geo.size) }
+                } else {
+                    UsefulPoseFollow { marks(size: geo.size) }
+                }
+                VStack {
+                    HStack { CamsChip(on: true, state: state, night: night) { Fx.shared.tick(0.3); onBack() }; Spacer(minLength: 0) }
+                        .padding(.horizontal, 12).padding(.top, Self.insets.top + 8)
+                    Spacer(minLength: 0)
+                }
+                sheet
+            }
+            .onAppear {
+                guard !started else { return }
+                started = true; sel = qaSel ?? cams.first?.id
+                needLive(true)
+            }
+            .onDisappear { needLive(false) }
+            .task { await follow() }
+            .task { pics = await Self.thumbs(cams, night: night, terrainURL: terrainURL) }
+        }
+        .ignoresSafeArea()
+        .accessibilityElement(children: .contain)
+    }
+
+    private static var insets: UIEdgeInsets {
+        (UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.keyWindow)?.safeAreaInsets ?? .zero
+    }
+
+    /// Notices every move of the stage; frames the four cameras above the sheet once the stage can (and once more after the live
+    /// model's own opening move).
+    private func follow() async {
+        var lastRev = -1, lastSig: [Double] = []
+        var stageId: ObjectIdentifier?, stageSince = Date(), opened = false, again: Date?
+        while !Task.isCancelled {
+            let st = stage
+            let id = st.map { ObjectIdentifier($0) }
+            if id != stageId { stageId = id; stageSince = Date(); opened = false; again = nil }
+            let r = st?.rev ?? 0
+            let sig: [Double] = cams.first.flatMap { c in st?.toScreen(x: c.x, y: c.y, up: 0) }.map { [Double($0.x), Double($0.y)] } ?? []
+            if r != lastRev || sig != lastSig { lastRev = r; lastSig = sig; tick &+= 1 }
+            if !opened, let st, (st is LiveStageModel ? r > 0 : Date().timeIntervalSince(stageSince) > 0.8) {
+                opened = true; frameAll(); again = Date().addingTimeInterval(0.9)
+            }
+            if let t = again, Date() > t { again = nil; frameAll() }
+            try? await Task.sleep(for: .milliseconds(16))
+        }
+    }
+
+    private func frameAll() {
+        guard let stage, !cams.isEmpty else { return }
+        _ = stage.framePoints(cams.map { CGPoint(x: $0.x, y: $0.y) }, top: FoodMap.top + 50, bottom: Self.sheetH + 40, zoomFloor: FoodMap.manyPlacesM)
+    }
+
+    private func nearLine(_ c: Cam) -> String {
+        if let l = c.lift { return S.appCamNearLift(lift: l) }
+        if let p = c.place { return S.appCamNearPlace(place: "\u{2066}\(p)\u{2069}") }
+        return ""
+    }
+
+    private func marks(size: CGSize) -> some View {
+        let _ = tick
+        let st = stage
+        let sheetTop = size.height - Self.sheetH
+        let pts: [CamAt] = cams.compactMap { c in
+            guard let p = st?.toScreen(x: c.x, y: c.y, up: 0), p.x.isFinite, p.y.isFinite, p.y < sheetTop else { return nil }
+            return CamAt(c: c, p: p)
+        }
+        let live = state.live
+        return ZStack {
+            ForEach(pts) { a in
+                let c = a.c, p = a.p
+                // the dashed "about here" ring: MTA gives no position, so the pin never claims a point
+                Circle().fill(g.acc.opacity(0.10)).overlay(Circle().inset(by: 1).stroke(g.acc, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                    .frame(width: 68, height: 68).position(p).allowsHitTesting(false)
+                    .accessibilityLabel(S.appCamAboutHere)
+                UsefulPin(kind: "camera", on: c.id == sel, night: night, a11y: S.appCamMarkA11y(name: c.name, near: nearLine(c)),
+                          tag: c.name, live: live.contains(c.id)) { Fx.shared.tick(0.3); sel = c.id }
+                    .position(p)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .coordinateSpace(.named(UsefulLayer.marksSpace))
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private struct CamAt: Identifiable { let c: Cam, p: CGPoint; var id: String { c.id } }
+
+    private var sheet: some View {
+        let live = state.live
+        let chosen = cams.first { $0.id == sel }
+        let line: String
+        switch state {
+        case .noReading: line = S.appCamsSheetSub(n: String(cams.count))
+        case .noneLive: line = S.appCamsOff
+        case .someLive(let s): line = S.appCamsLiveN(n: String(s.count))
+        }
+        let quiet = state == .noneLive
+        return VStack(alignment: .leading, spacing: 0) {
+            Capsule().fill(g.line).frame(width: 38, height: 5).frame(maxWidth: .infinity).padding(.top, 10)
+            HStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
+                    GudiText(S.appCamsTitle, 21, 700).foregroundStyle(g.ink).accessibilityAddTraits(.isHeader)
+                    GudiText(line, 13, 400).foregroundStyle(live.isEmpty ? g.ink2 : usefulRed)
+                }
+                Spacer(minLength: 0)
+                Button { Fx.shared.tick(0.3); onBack() } label: {
+                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(S.appVillBack)
+            }
+            .padding(.top, 8)
+            // four thumbnails like the run card's videos (80 x 60, radius 12), the chosen with the 3 accent ring
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) { ForEach(cams) { c in thumb(c) } }
+            }
+            .padding(.top, 10)
+            if let c = chosen {
+                GudiText(c.name, 16, 700).foregroundStyle(g.ink).lineLimit(1).padding(.top, 10)
+                HStack(spacing: 6) {
+                    GudiText(nearLine(c), 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
+                    if state != .noReading {
+                        let on = live.contains(c.id)
+                        GudiText("·", 12.5, 400).foregroundStyle(g.ink2)
+                        if on { Circle().fill(usefulRed).frame(width: 8, height: 8) } else { Circle().stroke(g.ink2, lineWidth: 1.5).frame(width: 8, height: 8) }
+                        GudiText(on ? S.appCamLive : S.appCamOff, 12.5, 600).foregroundStyle(on ? usefulRed : g.ink2).lineLimit(1)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+            // one button: watch on MTA (accent 52), or the outlined cameras page when none is live; MTA's page in the browser
+            Button { Fx.shared.tick(0.3); if let u = URL(string: url) { openURL(u) } } label: {
+                HStack(spacing: 8) {
+                    GudiText(quiet ? S.appCamsPage : S.appCamWatch, 15.5, 700)
+                    Image(systemName: "arrow.up.forward.square").font(.system(size: 16, weight: .semibold))
+                }
+                .foregroundStyle(quiet ? g.ink : g.onAcc).frame(maxWidth: .infinity, minHeight: 52)
+                .background(Capsule().fill(quiet ? .clear : g.acc)).overlay(Capsule().stroke(quiet ? g.line : .clear, lineWidth: 1))
+            }
+            .buttonStyle(.plain).padding(.bottom, 12)
+        }
+        .padding(.horizontal, 18)
+        .padding(.bottom, Self.insets.bottom).frame(maxWidth: .infinity).frame(height: Self.sheetH, alignment: .top)
+        .background(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).fill(g.surf).ignoresSafeArea(edges: .bottom))
+        .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).stroke(g.line, lineWidth: 1))
+        .accessibilityElement(children: .contain)
+    }
+
+    private func thumb(_ c: Cam) -> some View {
+        let on = c.id == sel
+        let off: Bool = {
+            switch state { case .noReading: false; case .noneLive: true; case .someLive(let s): !s.contains(c.id) }
+        }()
+        let isLive = state.live.contains(c.id)
+        return Button { Fx.shared.tick(0.3); sel = c.id } label: {
+            VStack(spacing: 4) {
+                ZStack(alignment: .topTrailing) {
+                    Group {
+                        if let p = pics[c.id] {
+                            Image(decorative: p, scale: 1).resizable().scaledToFill().saturation(off ? 0 : 1).opacity(off ? 0.38 : 1)
+                        } else {
+                            Image(systemName: "video.fill").font(.system(size: 20)).foregroundStyle(g.ink2)
+                        }
+                    }
+                    .frame(width: 80, height: 60).background(g.line).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay {
+                        if off { RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(g.ink2, style: StrokeStyle(lineWidth: 1.5, dash: [5, 4])) }
+                    }
+                    if isLive { Circle().fill(usefulRed).frame(width: 9, height: 9).overlay(Circle().stroke(.white, lineWidth: 1.5)).padding(6) }
+                }
+                .padding(2)
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? g.acc : .clear, lineWidth: 3))
+                GudiText(c.name, 12, on ? 700 : 500).foregroundStyle(g.ink).lineLimit(1)
+            }
+            .frame(width: 84)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appCamMarkA11y(name: c.name, near: nearLine(c)))
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+
+    /// Our own mountain picture near each camera (`SC11`, Pini: "our mountain picture inside each camera thumbnail"): a crop of the
+    /// front picture (the app's own painting, never MTA's) around the camera's anchor, made once when the mode opens.
+    private static func thumbs(_ cams: [Cam], night: Bool, terrainURL: URL?) async -> [String: CGImage] {
+        guard let m = await PaintedMountain.load(night: night, terrainURL: terrainURL) else { return [:] }
+        return await Task.detached(priority: .userInitiated) { () -> [String: CGImage] in
+            let k = Double(m.image.width) / Double(m.view.width)
+            var out: [String: CGImage] = [:]
+            for c in cams {
+                let p = m.view.project(x: c.x, y: c.y, z: m.elev(c.x, c.y) ?? 2000)
+                let w = min(96 * k, Double(m.image.width)), h = min(72 * k, Double(m.image.height))
+                let x0 = min(max(p.x * k - w / 2, 0), Double(m.image.width) - w), y0 = min(max(p.y * k - h / 2, 0), Double(m.image.height) - h)
+                if let crop = m.image.cropping(to: CGRect(x: x0, y: y0, width: w, height: h).integral) { out[c.id] = crop }
+            }
+            return out
+        }.value
+    }
+}

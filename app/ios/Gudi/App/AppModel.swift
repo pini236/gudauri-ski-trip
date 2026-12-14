@@ -65,6 +65,8 @@ final class AppModel {
     let dayRecorder: DayRecorder?
     /// Food and services near the stations (round 31); nil where the site does not list the feature.
     let places: Places?
+    /// Useful places and MTA's live cameras (canvas page `svc`): `services.json`, from OSM; nil when the file is missing or not one this app knows.
+    let services: Services?
     /// The painted village's frame (I7): which places the food screen calls the village. Packed by `tools/build-ios-data.py`.
     let villageFrame: VillageFrame?
     /// The opening date (round 39) and the ski-pass prices (round 40), from the site's files; nil where there is none or the file is not one this app knows.
@@ -134,6 +136,7 @@ final class AppModel {
         // food and services near the stations (round 31): only where the site lists the feature, and only a file this app knows
         let resorts = store.read("resorts.json").flatMap { try? Resorts.decode($0) }
         places = resorts?.has(Places.feature) == true ? data("places").flatMap { try? Data(contentsOf: $0) }.flatMap(Places.parse) : nil
+        services = data("services").flatMap { try? Data(contentsOf: $0) }.flatMap(Services.parse)
         villageFrame = data("village-frame").flatMap { try? Data(contentsOf: $0) }.flatMap(VillageFrame.parse)
         season = Season.parse(resorts)
         seenOpen = flags["seenopen"].flatMap(Season.localDate) ?? Season.localDate(UserDefaults.standard.string(forKey: "season.seen_open"))

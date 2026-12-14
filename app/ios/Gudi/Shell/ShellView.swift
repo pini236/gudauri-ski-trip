@@ -126,6 +126,12 @@ struct ShellView: View {
                     .onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y }
                     .onChange(of: geo.frame(in: .global).maxY, initial: true) { _, y in pillBottomGlobal = y } })
                 }
+                // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
+                if !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil,
+                   let svc = model.services, !svc.cams.isEmpty {
+                    HStack { CamsChip(on: false, state: camsState, night: scheme == .dark) { Fx.shared.tick(0.3); shell.svc = 2; shell.food = true }; Spacer(minLength: 0) }
+                        .padding(.horizontal, 12).padding(.top, 4)
+                }
                 if let far = shell.far {
                     FarCard(seen: far) { shell.far = nil }
                         .padding(.horizontal, 12).padding(.top, 8)
@@ -277,7 +283,9 @@ struct ShellView: View {
                       onSettings: { shell.menuOpen = false; shell.sheet = .settings },
                       onLang: { langSheet = true },
                       onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
-                      onFood: { shell.menuOpen = false; shell.food = true })
+                      onFood: { shell.menuOpen = false; shell.svc = 0; shell.food = true },
+                      onUseful: { shell.menuOpen = false; shell.svc = 1; shell.food = true },
+                      onCams: { shell.menuOpen = false; shell.svc = 2; shell.food = true })
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
                 .escapeAction { shell.menuOpen = false }
@@ -735,7 +743,19 @@ struct ShellView: View {
 
     /// The food screen (I7) over the mountain; the live model is forced while it is up.
     @ViewBuilder private var foodOverlay: some View {
-        if shell.food, let d = runsData, let places = model.places {
+        if shell.food, shell.svc == 1, let svc = model.services {
+            UsefulLayer(items: UsefulRules.withStationPlaces(svc.items, model.places), fetched: svc.fetched, stageNow: { swapper.stage },
+                        needLive: foodNeedLive, onBack: { shell.food = false; shell.svc = 0 }, onNorth: { swapper.stage?.home() },
+                        night: villageLight.night, you: usefulYou, locate: { where_?.toggle(); Fx.shared.tick() },
+                        qaChip: UsefulChip.qa(UserDefaults.standard.string(forKey: "qa.chip")), qaSel: usefulQASel(svc),
+                        qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
+                .accessibilitySortPriority(3)
+        } else if shell.food, shell.svc == 2, let svc = model.services, let runs = model.runs {
+            CamsLayer(cams: UsefulRules.cams(svc.cams, lifts: runs.lifts, places: model.places), url: svc.camsURL, state: camsState,
+                      stageNow: { swapper.stage }, needLive: foodNeedLive, terrainURL: model.terrainURL, night: villageLight.night,
+                      qaSel: UserDefaults.standard.string(forKey: "qa.cam"), onBack: { shell.food = false; shell.svc = 0 })
+                .accessibilitySortPriority(3)
+        } else if shell.food, shell.svc == 0, let d = runsData, let places = model.places {
             FoodLayer(data: d, places: places, frame: model.villageFrame, stageNow: { swapper.stage },
                       needLive: foodNeedLive, onBack: { shell.food = false }, onNorth: { swapper.stage?.home() },
                       light: villageLight, you: foodYou,
@@ -759,6 +779,45 @@ struct ShellView: View {
     private var foodYou: CGPoint? {
         if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside { return CGPoint(x: x, y: y) }
         return nil
+    }
+
+    /// Me for the useful places (the food screen's), or (DEBUG shots only, `qa.you=1`) a made-up fix by the village hub.
+    private var usefulYou: CGPoint? {
+        if let y = foodYou { return y }
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "qa.you") == "1" { return CGPoint(x: Geo.x(lon: UsefulRules.hubLon) + 80, y: Geo.y(lat: UsefulRules.hubLat) + 60) }
+        #endif
+        return nil
+    }
+
+    /// The cameras' state: no server reading of MTA's page exists, so always "no reading"; the shots alone show the other two
+    /// (`cams=none`, `cams=some`).
+    private var camsState: CamsState {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "qa.cams") {
+        case "none": return .noneLive
+        case "some": return .someLive(["goodaura", "vitamin"])
+        default: break
+        }
+        #endif
+        return .noReading
+    }
+
+    /// QA: `card=1` opens the places screen on a toilet by a lift (a card with the station line), `card=help` on the first help place.
+    private func usefulQASel(_ svc: Services) -> String? {
+        switch UserDefaults.standard.string(forKey: "qa.card") {
+        case "1": return svc.items.first { $0.kind == "wc" && $0.lift != nil }?.id
+        case "help": return svc.items.first { $0.help }?.id
+        default: return nil
+        }
+    }
+
+    /// The useful places tile's line: the nearest toilets from me, or what the screen has.
+    private var usefulLine: String {
+        if let svc = model.services, let me = foodYou, let w = UsefulRules.nearest(svc.items, kind: "wc", x: Double(me.x), y: Double(me.y)) {
+            return S.appMenuUsefulNear(kind: S.placesKindWc, dist: usefulDist(UsefulRules.dist(w, x: Double(me.x), y: Double(me.y))))
+        }
+        return S.appMenuUsefulNone
     }
 
     private func foodNeedLive(_ on: Bool) {
@@ -794,7 +853,9 @@ struct ShellView: View {
         let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
         return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
                               showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name,
-                              showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup)
+                              showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup,
+                              showUseful: model.services != nil, usefulLine: usefulLine,
+                              showCams: !(model.services?.cams.isEmpty ?? true), camsLine: S.appMenuCamsSub(n: String(model.services?.cams.count ?? 0)))
     }
 
     // MARK: stage and QA
@@ -871,11 +932,15 @@ struct ShellView: View {
     private func qaStart() async {
         #if DEBUG
         // the food shots open at once: the screen shot is taken at a fixed time, and the live model it forces takes a while to come up
-        if QARoute.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
+        if !["food", "useful", "cams"].contains(QARoute.qa.arg) { try? await Task.sleep(for: .milliseconds(600)) }
         switch QARoute.qa.arg {
         case "menu": shell.menuOpen = true
         case "food":
             for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
+            shell.food = true
+        case "useful", "cams":
+            for _ in 0..<160 where runsData == nil { try? await Task.sleep(for: .milliseconds(50)) }
+            shell.svc = QARoute.qa.arg == "cams" ? 2 : 1
             shell.food = true
         case "far": shell.far = ShellState.FarSeen(lat: 32.0853, lon: 34.7818, at: Date())
         case "away":

@@ -20,6 +20,11 @@ struct MenuSheet: View {
         var showFood = false
         var foodLine = ""
         var showMeetPill = false
+        /// Useful places and MTA's live cameras (canvas page `svc`, `SC1`): one new row of two tiles.
+        var showUseful = false
+        var usefulLine = ""
+        var showCams = false
+        var camsLine = ""
     }
     let info: Info
     let onTrip: () -> Void
@@ -31,6 +36,8 @@ struct MenuSheet: View {
     var onMeet: (() -> Void)?
     /// I7: the food tile (shown with `info.showFood`) opens the food screen.
     var onFood: (() -> Void)?
+    var onUseful: (() -> Void)?
+    var onCams: (() -> Void)?
     enum Tile: String, CaseIterable { case skipass, group, games, days, lifts }
 
     @Environment(\.gudi) private var g
@@ -57,6 +64,8 @@ struct MenuSheet: View {
                 LazyVGrid(columns: cols, spacing: 12) {
                     ForEach(tiles, id: \.0) { t in tile(t.0, t.1, t.2, t.3) }
                     if info.showFood, let onFood { tileBody("fork.knife", S.appVillFood, info.foodLine) { onFood() } }
+                    if info.showUseful, let onUseful { tileBody("mappin.and.ellipse", S.appMenuUseful, info.usefulLine) { onUseful() } }
+                    if info.showCams, let onCams { tileBody("video", S.appCamsTitle, info.camsLine) { onCams() } }
                 }
                 let footer = dts.isAccessibilitySize
                     ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
