@@ -67,7 +67,7 @@ struct ShellRunLayer: View {
 
     /// A run chosen in the shelf, the card's neighbours or the station: the card shows it and the stage plays its moment.
     private func pick(_ key: String) {
-        shell.shelf = false; shell.station = nil
+        shell.shelf = false; shell.station = nil; shell.wnCard = nil
         shell.run = key
         if let live = stage as? LiveStageModel { if live.chosen != key { live.choose(key) } } else { stage?.pickKey(key) }
     }

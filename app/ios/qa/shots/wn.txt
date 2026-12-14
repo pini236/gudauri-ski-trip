@@ -15,3 +15,10 @@ wn-card-run-live-he-day he day 0 shell:wnliverun
 wn-menu-he-day he day 1 shell:menu
 wn-menu-en-night en night 0 shell:menu
 wn-season-he-day he day 0 shell:season
+wn-tap-real-he-day he day 0 shell:wntapreal
+wn-tap-new-he-day he day 0 shell:wntapnew
+wn-discover-he-day he day 0 shell:wndiscover
+wn-discover-en-night en night 0 shell:wndiscover
+wn-before-he-day he day 0 shell:wnbefore
+wn-before-he-night he night 0 shell:wnbefore
+wn-before-ru-day ru day 0 shell:wnbefore

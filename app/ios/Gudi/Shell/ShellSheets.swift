@@ -50,7 +50,8 @@ struct ShellSheetContent: View {
                 LiveSeasonSheet(open: o, opening: model.opening(date), late: model.lateOpen(date) != nil, trip: model.trip, prices: model.prices,
                                 today: model.seasonToday(date), onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass },
                                 newCount: WnRules.count(model.whatsNew),
-                                onNew: { shell.sheet = nil; shell.wnLens = .new; shell.run = nil; shell.station = nil; shell.shelf = true })
+                                onNew: { shell.sheet = nil; shell.wnLens = .new; shell.run = nil; shell.station = nil; shell.shelf = true },
+                                onBefore: WnRules.before(model.whatsNew) != nil ? { shell.sheet = nil; shell.wnBefore = true } : nil)
                     .background(GeometryReader { p in Color.clear.onChange(of: p.size.height, initial: true) { _, h in if h > 0 { seasonH = h } } })
                     .frame(maxHeight: .infinity, alignment: .top)
             }

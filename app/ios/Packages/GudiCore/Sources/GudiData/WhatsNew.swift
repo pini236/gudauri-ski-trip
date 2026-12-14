@@ -69,6 +69,15 @@ public enum WhatsNew {
         public let items: [Item]
         /// in the file's order
         public let routeList: [Route]
+        /// the season, "2026-27" (the discovery card's pill: "26/27")
+        public var season: String = ""
+
+        /// "26/27" from "2026-27"; nil when the file has no season of that shape
+        public var seasonShort: String? {
+            let p = season.split(separator: "-")
+            guard p.count == 2, p[0].count == 4, p[1].count == 2 else { return nil }
+            return "\(p[0].suffix(2))/\(p[1])"
+        }
 
         public func route(_ id: String) -> Route? { routeList.first { $0.id == id } }
         /// the number on the mark and the menu tile: only MTA-announced items (WN00)
@@ -146,14 +155,18 @@ public enum WhatsNew {
             for k in ["snowKm", "snowNewKm", "guns", "runs", "insuranceGel", "cams"] {
                 if let n = it[k] as? NSNumber { extra[k] = n.doubleValue }
             }
+            // a true/false field: only its own key is read as one (a JSON number must never pass as true)
+            if let b = it["fastTrack"] as? Bool { extra["fastTrack"] = b ? 1 : 0 }
             items.append(Item(id: id, kind: kind, sec: str(it, "sec") ?? "more", announced: announced, ref: str(it, "ref"),
                               map: str(it, "map") ?? "none", routes: it["routes"] as? [String] ?? [], refs: it["refs"] as? [String] ?? [],
                               mtaLenM: int(it, "mtaLenM"), side: str(it, "side"), count: int(it, "count"),
                               srcURL: (it["src"] as? [String: Any]).flatMap { $0["url"] as? String } ?? "",
                               titles: titles, subs: subs, extra: extra, opening: str(it, "opening")))
         }
-        return Data(rev: int(o, "rev") ?? 0, mtaURL: (o["mta"] as? [String: Any]).flatMap { $0["url"] as? String } ?? "",
-                    items: items, routeList: routes)
+        var data = Data(rev: int(o, "rev") ?? 0, mtaURL: (o["mta"] as? [String: Any]).flatMap { $0["url"] as? String } ?? "",
+                        items: items, routeList: routes)
+        data.season = str(o, "season") ?? ""
+        return data
     }
 
     /// MTA's length as the card shows it: "3.0" km; nil when MTA published none.

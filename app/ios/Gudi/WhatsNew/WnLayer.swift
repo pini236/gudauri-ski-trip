@@ -82,6 +82,22 @@ func wnColor(_ argb: UInt32, _ a: Double = 1) -> Color {
 /// The picture on iOS has no Kobi face: a Kobi route shows on the live model only.
 @MainActor private func shows(_ stage: MountainStage, kobi: Bool) -> Bool { !(stage is PictureStageModel) || kobi == stage.onKobiSide() }
 
+/// The approximate line nearest a tap at `p` (screen points) within `WnRules.tapRadius`: its item and distance, from the stage's
+/// pose now (the same `toScreen` the layer draws with). Only the lines the stage shows (no Kobi route on the picture); the caller
+/// lets it win only by `WnRules.approxWins`, so a real run or station at the same distance keeps the tap.
+@MainActor func wnTapHit(_ lines: WnLines, stage: MountainStage, at p: CGPoint) -> (item: String, d: Double)? {
+    guard WhatsNew.allows("tap") else { return nil }
+    let shown = lines.lines.filter { shows(stage, kobi: $0.kobi) }
+    let top = Double(LiftFocus.topInset)
+    let scr: [[(Double, Double)?]] = shown.map { l in
+        l.m.map { q -> (Double, Double)? in
+            guard let s = stage.toScreen(x: q.x, y: q.y, up: 0), s.x.isFinite, s.y.isFinite, Double(s.y) > top else { return nil }
+            return (Double(s.x), Double(s.y))
+        }
+    }
+    return WnRules.approxHit(scr, x: Double(p.x), y: Double(p.y)).map { (shown[$0.index].item, $0.d) }
+}
+
 // MARK: the layer
 
 struct WnRouteLayer: View {

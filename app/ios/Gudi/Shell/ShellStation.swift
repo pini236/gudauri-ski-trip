@@ -5,7 +5,11 @@ import GudiData
 /// least one run goes down from it. The lift's name stands for its station.
 enum ShellStationTap {
     @MainActor
-    static func at(_ p: CGPoint, data: RunsData, stage: MountainStage) -> String? {
+    static func at(_ p: CGPoint, data: RunsData, stage: MountainStage) -> String? { hit(p, data: data, stage: stage)?.name }
+
+    /// `at` with the station's distance from the tap (WN tap rule, `WnRules.approxWins`).
+    @MainActor
+    static func hit(_ p: CGPoint, data: RunsData, stage: MountainStage) -> (name: String, d: CGFloat)? {
         var best: (name: String, d: CGFloat)?
         for lift in data.runs.lifts {
             guard let top = data.top(of: lift), !data.fromStation(topOf: [lift.name]).isEmpty,
@@ -13,7 +17,7 @@ enum ShellStationTap {
             let d = hypot(s.x - p.x, s.y - p.y)
             if d <= 22, d < (best?.d ?? .infinity) { best = (lift.name, d) }
         }
-        return best?.name
+        return best
     }
 }
 

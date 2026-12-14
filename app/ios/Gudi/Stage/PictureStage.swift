@@ -483,6 +483,9 @@ final class PictureStageModel: MountainStage {
     func moment(_ key: String, ms: Double) { select(key, hold: ms) }
 
     func zoomNow() -> Double { z }
+    func runDistance(_ p: CGPoint) -> Double? {
+        StageGeo.pickDistance(view, radius: contract.radius, place: geometry().hero, sx: Double(p.x), sy: Double(p.y))
+    }
     // the layer draws each width times pinch^-0.38 inside the picture's scale (fit * z): on the screen z^0.62 of the fit's
     func lineScale() -> Double { pow(z, 0.62) }
 

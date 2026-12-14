@@ -59,4 +59,10 @@ public enum StageGeo {
         let p = place.back(sx, sy)
         return view.tap(x: p.x, y: p.y, radius: radius / place.k)
     }
+
+    /// The screen distance of the run `pick` would choose there, or nil (WN tap rule, `WnRules.approxWins`).
+    public static func pickDistance(_ view: PeakContract.View, radius: Double, place: PicturePlace, sx: Double, sy: Double) -> Double? {
+        let p = place.back(sx, sy)
+        return view.tapHit(x: p.x, y: p.y, radius: radius / place.k).map { $0.d * place.k }
+    }
 }

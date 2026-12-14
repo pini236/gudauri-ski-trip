@@ -189,6 +189,10 @@ struct ShellView: View {
                              screenW: Double(screen.width), freeBottom: wnFreeBottom)
                     .accessibilitySortPriority(2)
             }
+            if let q = shell.qaTap {
+                Circle().stroke(Color.red, lineWidth: 2).frame(width: 18, height: 18).position(q)
+                    .allowsHitTesting(false).accessibilityHidden(true)
+            }
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
             if let d = runsData, shell.run != nil || shell.wnCard != nil || shell.shelf || shell.flight.ms > 0 || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
@@ -315,6 +319,9 @@ struct ShellView: View {
                 .presentationBackgroundInteraction(.disabled)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
+        // new this season (WN2, WN7): the one-time discovery card over the quiet mountain, and the before-you-go card over a veil
+        .overlay(alignment: .bottom) { wnChrome }
+        .task(id: wnBare) { await wnDiscoverMaybe() }
         // the ski pass is not a sheet: the pass hangs over the live mountain and its own panel rises from the bottom (I-15)
         .overlay {
             if shell.sheet == .skipass {
@@ -456,7 +463,8 @@ struct ShellView: View {
             else {
                 let b = shell.layerFrom; shell.layerFrom = nil
                 // I-7: closing with no pick clears the run the shelf was showing, then flies back to the view from before it opened
-                if shell.run == nil {
+                // (a WN card picked in the shelf is a pick too: its own framing stays, and its card stays up)
+                if shell.run == nil && shell.wnCard == nil {
                     swapper.stage?.choose(nil); if let b { swapper.stage?.backTo(b) }
                     if case .run = shell.handOver { shell.handOver = nil }
                     // a Kobi-side run handed to the live model, then a front card: closing goes home, and the picture comes back
@@ -479,6 +487,65 @@ struct ShellView: View {
             }
         }
         .task { await qaStart() }
+    }
+
+    // MARK: new this season, the chrome (WN2, WN7)
+
+    @ViewBuilder private var wnChrome: some View {
+        if shell.wnBefore, let item = WnRules.before(model.whatsNew) {
+            ZStack(alignment: .bottom) {
+                g.veil.ignoresSafeArea().onTapGesture { shell.wnBefore = false }.accessibilityHidden(true)
+                WnBeforeCard(item: item, dayPrice: wnDayPrice, onClose: { shell.wnBefore = false })
+                    .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 { shell.wnBefore = false } })
+                    .escapeAction { shell.wnBefore = false }
+            }
+            .environment(\.dynamicTypeSize, dts)
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
+        } else if shell.wnDiscover, let wn = model.whatsNew, wnBare || !wnAuto {
+            WnDiscoveryCard(d: wn, onTour: { shell.wnDiscover = false; shell.wnLens = .new; openShelf() },
+                            onLater: { shell.wnDiscover = false })
+                .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 { shell.wnDiscover = false } })
+                .escapeAction { shell.wnDiscover = false }
+                .environment(\.dynamicTypeSize, dts)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+
+    /// The mountain with nothing over it and nothing asking (Android's `mountainBare`): the discovery card waits for it.
+    private var wnBare: Bool {
+        runsData != nil && !runLayerUp && shell.wnCard == nil && !shell.menuOpen && !langSheet && shell.sheet == nil && !shell.food
+            && !shell.film.active && !isRecording && !shell.wnBefore
+    }
+
+    /// The discovery card comes on its own only outside the screenshots (it would cover the other parts' pictures); `shell:wndiscover`
+    /// shows it on purpose.
+    private var wnAuto: Bool {
+        #if DEBUG
+        return QARoute.qa.name.isEmpty
+        #else
+        return true
+        #endif
+    }
+
+    /// The 1-day adult price while the resort's list is valid (Android's `WhatsNewChromeRules.dayPrice`).
+    private var wnDayPrice: Int? {
+        guard let p = model.prices, p.valid(model.seasonToday(date)) else { return nil }
+        return p.passes.first { $0.id == "d1" }?.adult
+    }
+
+    private static let wnSeenRev = "wn.seen_rev"
+
+    /// Once per phone per data revision, when something is announced, the mountain is bare and the first-run hints are over; the
+    /// mountain settles first (a sheet opened meanwhile cancels it: the task's id changes).
+    private func wnDiscoverMaybe() async {
+        guard wnAuto, wnBare, !shell.wnDiscover, let wn = model.whatsNew else { return }
+        let firstRunDone = ShellState.next(HintRules.mountainKey) == HintRules.finished
+        guard WnRules.showDiscovery(seenRev: UserDefaults.standard.integer(forKey: Self.wnSeenRev), rev: wn.rev, count: WnRules.count(wn),
+                                    mountainBare: true, firstRunDone: firstRunDone) else { return }
+        try? await Task.sleep(for: .milliseconds(1200))
+        guard !Task.isCancelled, wnBare else { return }
+        UserDefaults.standard.set(wn.rev, forKey: Self.wnSeenRev)
+        withAnimation(.easeOut(duration: 0.25)) { shell.wnDiscover = true }
     }
 
     // MARK: pieces
@@ -608,9 +675,20 @@ struct ShellView: View {
                 Fx.shared.tick(0.3); shell.temp = "kobi"
                 return true
             }
-            guard let st, let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil,
-                  let name = ShellStationTap.at(p, data: d, stage: st) else { return false }
+            guard let st, let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, shell.sheet == nil else { return false }
+            let station = ShellStationTap.hit(p, data: d, stage: st)
+            // WN (decision 110): an approximate line opens its card only when it is strictly nearer than the real run the stage would
+            // choose and the station (Tatra 3 runs between Tatra 1 and 2: the real runs must stay choosable)
+            if let wn = model.whatsNew, let hit = wnTapHit(WnLines(wn, runs: d), stage: st, at: p),
+               WnRules.approxWins(approx: hit.d, run: st.runDistance(p), station: station.map { Double($0.d) }) {
+                Fx.shared.tick(0.4)
+                shell.wnCard = hit.item
+                WnFrame.show(st, wn, hit.item, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5)
+                return true
+            }
+            guard let name = station?.name else { return false }
             Fx.shared.tick(0.4)
+            shell.wnCard = nil
             shell.station = name
             return true
         }
@@ -623,11 +701,12 @@ struct ShellView: View {
             Task { @MainActor in
                 guard runsData != nil else { return }
                 if let key {
-                    shell.shelf = false; shell.station = nil; shell.run = key
+                    shell.shelf = false; shell.station = nil; shell.wnCard = nil; shell.run = key
                     // I-16: a tap on the live mountain flies to the run and marks it, like Android (the picture stage did it already)
                     if let live = swapper.stage as? LiveStageModel, live.chosen != key { live.choose(key) }
                 } else {
                     if shell.run != nil { shell.run = nil; shell.runFull = false }
+                    shell.wnCard = nil
                     // I-30: a tap aside on the live mountain must also clear the stage's own choice, or the other runs stay dimmed
                     // (the live model has no onChoose call inside choose(nil), so this does not loop)
                     if let live = swapper.stage as? LiveStageModel, live.chosen != nil { live.choose(nil) }
@@ -914,6 +993,39 @@ struct ShellView: View {
             let id = QARoute.qa.arg == "wnlift" ? "tbars" : QARoute.qa.arg == "wnlivekobi" ? "kobi-3" : "tatra-3"
             shell.wnCard = id
             if let wn = model.whatsNew, let st = swapper.stage { WnFrame.show(st, wn, id, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5) }
+        // WN tap rule (decision 110): a tap in the band where Tatra 3's approximate line and a real run are both within reach.
+        // `wntapreal`: the tap nearest the approximate line that the real run still wins (its card opens); `wntapnew`: the tap
+        // nearest a real run that the approximate line wins (strictly nearer: the WN card opens). The ring marks the finger.
+        case "wntapreal", "wntapnew":
+            for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.picture?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
+            try? await Task.sleep(for: .milliseconds(600))
+            guard let d = runsData, let wn = model.whatsNew, let st = swapper.stage else { break }
+            let lines = WnLines(wn, runs: d)
+            guard let t3 = lines.lines.first(where: { $0.item == "tatra-3" }) else { break }
+            let xy = t3.m.flatMap { [Float($0.x), Float($0.y)] }
+            let wantNew = QARoute.qa.arg == "wntapnew"
+            var best: (p: CGPoint, a: Double, r: Double)?
+            for i in 6...14 {
+                guard let a = WnRules.along(xy, Float(i) / 20), let c = st.toScreen(x: Double(a.0), y: Double(a.1), up: 0) else { continue }
+                for dx in stride(from: -27.0, through: 27.0, by: 1.0) {
+                    let p = CGPoint(x: c.x + dx, y: c.y)
+                    guard let h = wnTapHit(lines, stage: st, at: p), h.item == "tatra-3", let r = st.runDistance(p) else { continue }
+                    let wins = WnRules.approxWins(approx: h.d, run: r, station: ShellStationTap.hit(p, data: d, stage: st).map { Double($0.d) })
+                    guard wins == wantNew else { continue }
+                    // the hardest case: real wins with the finger nearest the approximate line; new wins with a real run nearest
+                    let score = wantNew ? r : h.d
+                    if score < (best.map { wantNew ? $0.r : $0.a } ?? .infinity) { best = (p, h.d, r) }
+                }
+            }
+            guard let b = best else { break }
+            shell.qaTap = b.p
+            if let pic = st as? PictureStageModel { pic.tap(b.p) } else if let live = st as? LiveStageModel { live.tap(b.p) }
+        case "wndiscover":
+            for _ in 0..<50 where runsData == nil || model.whatsNew == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.wnDiscover = true
+        case "wnbefore":
+            for _ in 0..<50 where runsData == nil || model.whatsNew == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            shell.wnBefore = true
         case "food":
             for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
             shell.food = true

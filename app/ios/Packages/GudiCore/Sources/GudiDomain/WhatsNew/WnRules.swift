@@ -20,6 +20,35 @@ public enum WnRules {
     /// "new this season" is the shelf's first chip until this day (ISO); after it, after the snow chip
     public static let firstUntil = "2027-02-01"
 
+    /// A tap near an approximate line (decision 110, Android's `WnRules.approxWins`): the approximate line wins only when it is
+    /// strictly nearer the finger than the real run the stage would choose there and the lift station a tap would open; a tie
+    /// goes to the real one. Distances in screen points; nil where nothing is within the tap radius. Tatra 3 runs between Tatra 1
+    /// and 2, so any other order would leave a real run unselectable.
+    public static func approxWins(approx: Double?, run: Double?, station: Double?) -> Bool {
+        guard let a = approx else { return false }
+        return (run.map { a < $0 } ?? true) && (station.map { a < $0 } ?? true)
+    }
+
+    /// The tap radius of an approximate line, in screen points (the live stage's run radius).
+    public static let tapRadius: Double = 28
+
+    /// The approximate line nearest a tap within `radius`: its index in `lines` (screen x, y pairs, one list per route; nil
+    /// points are off the screen or hidden and break the line) and the distance, or nil.
+    public static func approxHit(_ lines: [[(Double, Double)?]], x: Double, y: Double, radius: Double = tapRadius) -> (index: Int, d: Double)? {
+        var best: (Int, Double)?
+        for (i, l) in lines.enumerated() {
+            guard l.count >= 2 else { continue }
+            for j in 0..<(l.count - 1) {
+                guard let a = l[j], let b = l[j + 1] else { continue }
+                let vx = b.0 - a.0, vy = b.1 - a.1
+                let t = min(max(((x - a.0) * vx + (y - a.1) * vy) / max(vx * vx + vy * vy, 1e-9), 0), 1)
+                let d = hypot(a.0 + t * vx - x, a.1 + t * vy - y)
+                if d < radius, d < (best?.1 ?? .infinity) { best = (i, d) }
+            }
+        }
+        return best.map { (index: $0.0, d: $0.1) }
+    }
+
     public static func isWn(_ key: String?) -> Bool { key?.hasPrefix(prefix) == true }
     public static func itemId(_ key: String) -> String { key.hasPrefix(prefix) ? String(key.dropFirst(prefix.count)) : key }
     public static func key(_ itemId: String) -> String { prefix + itemId }
@@ -78,6 +107,37 @@ public enum WnRules {
     /// bare and the first-run flow is over.
     public static func showDiscovery(seenRev: Int, rev: Int, count: Int, mountainBare: Bool, firstRunDone: Bool) -> Bool {
         rev > 0 && count > 0 && seenRev < rev && mountainBare && firstRunDone
+    }
+
+    /// What the discovery card's three tiles say (WN2), all from the announced items as published: the new runs' names (in
+    /// shelf order), how many new lifts (each route of an announced lift item is one lift: two T-bars and the carpet), whether night
+    /// skiing is announced, and MTA's new snowmaking km.
+    public struct Discovery: Equatable, Sendable {
+        public let runs: [String]
+        public let lifts: Int
+        public let liftItems: [String]
+        public let night: Bool
+        public let snowNewKm: Double?
+    }
+
+    public static func discovery(_ d: WhatsNew.Data) -> Discovery {
+        let ann = newOrder.compactMap { id in d.announced.first { $0.id == id } } + d.announced.filter { !newOrder.contains($0.id) }
+        let runs = ann.filter { $0.kind == .run }.map { it in it.routes.lazy.compactMap { d.route($0)?.name }.first ?? it.title("en") }
+        let lifts = ann.filter { $0.kind == .lift }
+        return Discovery(runs: runs, lifts: lifts.reduce(0) { $0 + max($1.routes.count, 1) }, liftItems: lifts.map(\.id),
+                         night: ann.contains { $0.kind == .night }, snowNewKm: ann.first { $0.kind == .snow }?.extra["snowNewKm"])
+    }
+
+    /// "20.12" from "2026-12-20" (the before-you-go card's opening tile); nil for anything else.
+    public static func dayMonth(_ iso: String?) -> String? {
+        guard let p = iso?.split(separator: "-"), p.count == 3, p[0].count == 4, let m = Int(p[1]), let dd = Int(p[2]),
+              (1...12).contains(m), (1...31).contains(dd) else { return nil }
+        return "\(dd).\(m)"
+    }
+
+    /// A km figure as published: "7.5", "12", never more than one decimal.
+    public static func km(_ v: Double) -> String {
+        v.rounded() == v ? String(Int(v)) : String(format: "%.1f", v)
     }
 
     public static func before(_ d: WhatsNew.Data?) -> WhatsNew.Item? { d?.item(beforeID).flatMap { $0.kind == .info ? $0 : nil } }

@@ -34,6 +34,11 @@ final class ShellState {
     /// New this season (WN): the shelf's lens (nil: the ordinary sorts) and the WN item whose card is up (an approximate run or a new lift).
     var wnLens: WnLens?
     var wnCard: String?
+    /// WN7: the before-you-go card is up (from the pre-season sheet); WN2: the one-time discovery card is up
+    var wnBefore = false
+    var wnDiscover = false
+    /// qa only (scenes `wntapreal`, `wntapnew`): where the scene's tap landed, drawn as a ring for the screenshot
+    var qaTap: CGPoint?
     /// What the picture asked of the live model (a Kobi-side run from the shelf, a lift beyond the ridge), done when it is up (L-2, L-3).
     var handOver: StageHandOver?
     /// The finish sheet of the ski day.
