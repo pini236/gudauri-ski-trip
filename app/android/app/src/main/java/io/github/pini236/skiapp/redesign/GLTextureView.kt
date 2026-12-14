@@ -36,6 +36,8 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
     private var st: SurfaceTexture? = null
     private var sw = 0; private var sh = 0
     private var paused = false
+    /** pauses asked for (under [lock]): each one lets the surface (and the context) go, even if a resume came first */
+    private var pauses = 0
     /** frames asked for, and the last of them drawn (under [lock]) */
     private var wanted = 0L; private var done = 0L
 
@@ -49,7 +51,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
     fun queueEvent(r: Runnable) { synchronized(lock) { (thread ?: return).events += r; lock.notifyAll() } }
     /** the GL thread lets the surface go on its own; the UI thread never waits for it (a slow frame would block the screen) */
     open fun onPause() {
-        synchronized(lock) { paused = true; lock.notifyAll() }
+        synchronized(lock) { paused = true; pauses++; lock.notifyAll() }
         // a frame waiting to be handed over is let go at once (its window frame may never come in the background)
         gate.lock(); try { hold = false; gateFree.signalAll() } finally { gate.unlock() }
     }
@@ -123,6 +125,8 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
         @Volatile var exit = false
         /** the size changed since the last frame (under [lock]) */
         var sized = false
+        /** the pauses this thread has acted on */
+        var seenPauses = 0
         /** a texture the view gave up while this thread still drew on it: released once the surface is let go */
         var releaseLater: SurfaceTexture? = null
         /** a window surface exists on this thread (read under [lock]) */
@@ -153,7 +157,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                     while (true) {
                         if (events.isNotEmpty()) { ev = events.removeAt(0); break }
                         if (exit) return
-                        if (paused) { dropSurface(); if (!preserveEGLContextOnPause) dropContext(); lock.notifyAll() }
+                        if (paused || pauses != seenPauses) { seenPauses = pauses; dropSurface(); if (!preserveEGLContextOnPause) dropContext(); lock.notifyAll() }
                         if (st == null && hasSurface) { dropSurface(); lock.notifyAll() }
                         if (!paused && st != null && sw > 0 && sh > 0 && done < wanted) {
                             draw = true; w = sw; h = sh; size = sized; sized = false; target = wanted; break
