@@ -41,7 +41,8 @@ the same point (30 px right) placed as a pin; `qa/dragmark.py` reads raw screen 
 | TextureView + wait only | 314.9 px | 0.0 | 127.4 px |
 | marks on the shown pose | 60.2 px (one frame ahead) | 0.0 | 0.0 |
 | + frame-available ordering | 111.6 px in 1 of 9 shots, 0.0 in 8 | 0.0 | 0.0 |
-| + hold the hand-over (final) | **0.0 px in 9 of 9** | 0.0 | 0.0 |
+| + hold the hand-over | 0.0 px in 9 of 9 (one log error going to the background) | 0.0 | 0.0 |
+| + pause waits for the GL thread, the take is the newest frame (final, `2742fe7`, run 49195344035, part green) | **0.0 px in 9 of 9** | 0.0 | 0.0 |
 
 The step now fails over 1.5 px. Not measured: a real phone, frame cost on a phone (the hold can delay a model frame by up to
 one window frame), the day film and the swaps between the picture and the live model on a phone.
