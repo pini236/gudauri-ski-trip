@@ -56,6 +56,7 @@ struct MenuSheet: View {
         return t
     }
     var body: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(spacing: 12) {
                 tripTile
@@ -74,10 +75,18 @@ struct MenuSheet: View {
                     foot("gearshape", S.aboutSettings, onSettings)
                     foot("globe", info.langName, onLang)
                 }
+                .id("menuEnd")
             }
             .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .onAppear {
+            #if DEBUG
+            // the shots only (`menuend=1`): the grid's last row, below the fold at the sheet's first height
+            if UserDefaults.standard.string(forKey: "qa.menuend") == "1" { reader.scrollTo("menuEnd", anchor: .bottom) }
+            #endif
+        }
+        }
         .accessibilityLabel(S.appDockMenu)
     }
 

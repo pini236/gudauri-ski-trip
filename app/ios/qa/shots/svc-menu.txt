@@ -1,0 +1,4 @@
+# Useful places and live cameras: the two menu tiles (`menuend=1` scrolls the menu to its last row; DEBUG only).
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+svc-menu-end-he-night he night 0 shell:menu+menuend=1
+svc-menu-end-en-day en day 1 shell:menu+menuend=1
