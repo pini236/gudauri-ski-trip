@@ -17,13 +17,17 @@ def local_date(s):
         return None
 
 
-def decide(now_utc, season, report_fresh, seen_open, tz):
-    if report_fresh:
-        return {'state': 'live', 'days': None, 'postponed': False}
+REPORTS = {'none': (False, False), 'fresh-open': (True, True), 'fresh-closed': (True, False), 'stale-open': (False, True)}
+
+
+def decide(now_utc, season, report_fresh, any_open, seen_open, tz):
+    """report_fresh: the lift report is fresh; any_open: some lift or piste in it has open: true (planned or pending is not open)."""
     opn = local_date(season.get('open')) if isinstance(season, dict) else None
+    today = now_utc.astimezone(ZoneInfo(tz)).date()
+    if report_fresh and (any_open or (opn is not None and today >= opn)):
+        return {'state': 'live', 'days': None, 'postponed': False}
     if opn is None:
         return {'state': 'none', 'days': None, 'postponed': False}
-    today = now_utc.astimezone(ZoneInfo(tz)).date()
     days = (opn - today).days
     if days > 0:
         seen = local_date(seen_open)
@@ -37,7 +41,10 @@ bad = 0
 fx = json.load(open(ROOT / 'tools/fixtures/season-countdown.json'))
 for c in fx['cases']:
     now = datetime.datetime.fromisoformat(c['now'].replace('Z', '+00:00'))
-    got = decide(now, c['season'], c['report'] == 'fresh', c.get('seen_open'), fx['tz'])
+    if c['report'] not in REPORTS:
+        print('FAIL %s: unknown report %r' % (c['name'], c['report'])); bad += 1; continue
+    fresh, any_open = REPORTS[c['report']]
+    got = decide(now, c.get('season'), fresh, any_open, c.get('seen_open'), fx['tz'])
     if got != c['expect']:
         print('FAIL %s\n got      %s\n expected %s' % (c['name'], got, c['expect'])); bad += 1
 resorts = json.load(open(ROOT / 'site/data/resorts.json'))

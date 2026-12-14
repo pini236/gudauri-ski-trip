@@ -78,7 +78,7 @@ import io.github.pini236.skiapp.ui.Motion
  * number, or pulling the sheet down, gives the usual mountain; the count comes back the next time the app opens.
  */
 internal object LiveSeasonRules {
-    /** Whether the mountain opens on the count: a date ahead or today, or one gone by with no report; never with a fresh report. */
+    /** Whether the mountain opens on the count: a date ahead or today, or one gone by with no report; never when the season is live (Season.decide). */
     fun shown(around: Around?): Boolean = around != null && (around.opening != null || around.lateOpen != null)
 }
 

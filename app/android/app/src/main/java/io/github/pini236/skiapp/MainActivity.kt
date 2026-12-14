@@ -849,7 +849,7 @@ class MainActivity : ComponentActivity() {
         val seasonSeen = remember { io.github.pini236.skiapp.season.SeasonSeen(this@MainActivity) }
         val seenOpen = remember { seasonSeen.open() } // what this phone saw before this launch: the move is told against it
         val seasonToday = Instant.ofEpochMilli(tick).atZone(season?.tz ?: io.github.pini236.skiapp.season.Season.DEFAULT_TZ).toLocalDate()
-        val seasonState = remember(season, seasonToday, lstat.fresh) { io.github.pini236.skiapp.season.Season.decide(season, seasonToday, lstat.fresh, seenOpen) }
+        val seasonState = remember(season, seasonToday, lstat.fresh, lstat.anyOpen) { io.github.pini236.skiapp.season.Season.decide(season, seasonToday, lstat.fresh, lstat.anyOpen, seenOpen) }
         LaunchedEffect(season, seasonState.kind) { if (season != null && seasonState.kind == io.github.pini236.skiapp.season.Season.Kind.COUNTDOWN) seasonSeen.remember(season.open) }
         val prices = remember {
             if (io.github.pini236.skiapp.skipass.Prices.enabled(resortsJson)) io.github.pini236.skiapp.skipass.Prices.parse(runCatching { siteData.read("prices.json") }.getOrNull()) else null

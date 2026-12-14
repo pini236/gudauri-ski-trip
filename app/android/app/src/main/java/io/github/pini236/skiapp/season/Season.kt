@@ -11,7 +11,9 @@ import java.time.ZoneId
  * The date is `season.open` in resorts.json: a LOCAL date in the resort's time zone (`tz`, Asia/Tbilisi), never read from
  * the phone's clock, so a phone on another zone counts the same days as the site. The rules, in order (the shared cases
  * are tools/fixtures/season-countdown.json, and the same file is tested by the site's checker and the iPhone):
- * a fresh lift report is the lift board; no readable date is no countdown; days before the date is the countdown, the
+ * a fresh lift report is the lift board only when some lift or piste has `open: true` or the resort's date is on or after
+ * the opening (architect, 14.12.2026: the status job runs all day and reads every lift closed before the season, which must
+ * not hide the countdown); a stale report never is; no readable date is no countdown; days before the date is the countdown, the
  * day itself is "opening day", and after it, with no report, "no information" (never "delayed").
  */
 class Season(val open: LocalDate, val announced: LocalDate?, val src: String?, val url: String?, val updated: LocalDate?, val tz: ZoneId) {
@@ -47,9 +49,12 @@ class Season(val open: LocalDate, val announced: LocalDate?, val src: String?, v
                 localDate(s.optString("updated").takeIf { !s.isNull("updated") }), zone)
         }
 
-        /** The rules above. [season] is null when the file has none or no readable date; [seenOpen] is the date this phone saw before. */
-        fun decide(season: Season?, today: LocalDate, fresh: Boolean, seenOpen: LocalDate?): State {
-            if (fresh) return State(Kind.LIVE, null, false)
+        /**
+         * The rules above. [season] is null when the file has none or no readable date; [fresh] is a fresh lift report and
+         * [anyOpen] whether some lift or piste in it has `open: true` ([LiftStatus.anyOpen]); [seenOpen] is the date this phone saw before.
+         */
+        fun decide(season: Season?, today: LocalDate, fresh: Boolean, anyOpen: Boolean, seenOpen: LocalDate?): State {
+            if (fresh && (anyOpen || (season != null && !today.isBefore(season.open)))) return State(Kind.LIVE, null, false)
             if (season == null) return State(Kind.NONE, null, false)
             val days = (season.open.toEpochDay() - today.toEpochDay()).toInt()
             return when {

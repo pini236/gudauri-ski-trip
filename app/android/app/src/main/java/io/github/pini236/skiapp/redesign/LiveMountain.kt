@@ -770,7 +770,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             } else LiftsSheet(boardLifts, status, scene, forMe, sk, haptics, onForMe = { v ->
                 onForMe(v); io.github.pini236.skiapp.telemetry.Telemetry.event("status_only_open", mapOf("on" to v)); Qa.log("redesign lifts for me $v")
             }, onLift = { l -> liftSel = l },
-                opening = around?.opening?.takeIf { status?.fresh != true && it.kind == io.github.pini236.skiapp.season.Season.Kind.COUNTDOWN }?.let { o ->
+                opening = around?.opening?.takeIf { it.kind == io.github.pini236.skiapp.season.Season.Kind.COUNTDOWN }?.let { o ->
                     stringResource(R.string.app_season_planned, io.github.pini236.skiapp.season.shortDate(o.open)) to pluralStringResource(R.plurals.app_season_pill, o.days, o.days.toString())
                 }, onOpening = { liftsOpen = false; seasonOn = true; Qa.log("redesign lifts opening row") },
                 head = { NowHead(nowTab, sk) { nowTab = it } },

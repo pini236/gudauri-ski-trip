@@ -30,6 +30,17 @@ class LiftStatusTest {
         assertEquals(5 * 60_000L, LiftStatus.EVERY_MS)
     }
 
+    /** The season rule (14.12.2026): only `open: true` on a lift or a piste counts, and only in a fresh report. */
+    @Test fun anyOpenForTheSeasonRule() {
+        val closed = """{"updated":"2027-01-12T08:00:00Z","lifts":{"Goodaura":{"open":false,"reason":"planned"}},"pistes":{"Tatra 2":{"open":false}}}"""
+        val pisteOnly = """{"updated":"2027-01-12T08:00:00Z","lifts":{"Goodaura":{"open":false}},"pistes":{"Tatra 2":{"open":true}}}"""
+        assertFalse(LiftStatus(listOf("Goodaura"), report(closed), t0).anyOpen)
+        assertTrue(LiftStatus(listOf("Goodaura"), report(pisteOnly), t0).anyOpen)
+        assertTrue(LiftStatus(listOf("Goodaura"), report(sample), t0).anyOpen)
+        assertFalse("a stale report is never open", LiftStatus(listOf("Goodaura"), report(sample), t0 + LiftStatus.STALE_MS).anyOpen)
+        assertFalse(LiftStatus(listOf("Goodaura"), null, t0).anyOpen)
+    }
+
     @Test fun aReportNeedsATimeAndLifts() {
         assertNull(Report.parse("""{"lifts":{}}"""))
         assertNull(Report.parse("""{"updated":"2027-01-12T08:00:00Z"}"""))

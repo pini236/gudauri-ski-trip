@@ -37,7 +37,7 @@ struct ShellSheetContent: View {
 
     /// Before the season: the planned opening as the first row of the lifts list.
     private var openingRow: (String, String)? {
-        guard !model.status.fresh, let o = model.opening(date), o.kind != .openingDay else { return nil }
+        guard let o = model.opening(date), o.kind != .openingDay else { return nil }
         return (S.appSeasonPlanned(date: shortDateText(o.open, ski.type.lang)), S.appSeasonPill(count: o.days))
     }
 
