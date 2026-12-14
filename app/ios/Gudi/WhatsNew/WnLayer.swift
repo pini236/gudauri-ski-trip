@@ -93,6 +93,10 @@ struct WnRouteLayer: View {
     let lit: Set<String>?
     /// the chosen route's tag shows (shelf or card up)
     let showTag: Bool
+    /// the free screen for the marks (round 4: never under the top pill, the dock, a sheet or the shelf): its width and the bottom
+    /// limit in points from the top
+    let screenW: Double
+    let freeBottom: Double
     @Environment(\.gudi) private var g
 
     /// one frame: the projected lines, the marks and the tag, all from the same pose
@@ -193,7 +197,8 @@ struct WnRouteLayer: View {
             }
             let xy = ml.m.flatMap { [Float($0.x), Float($0.y)] }
             cands.append(WnStyle.markSlides.map { fr -> (Float, Float)? in
-                guard let a = WnRules.along(xy, fr), let s = scr((Double(a.0), Double(a.1))), s.x > 0 else { return nil }
+                guard let a = WnRules.along(xy, fr), let s = scr((Double(a.0), Double(a.1))),
+                      Double(s.x) > 12, Double(s.x) < screenW - 12, Double(s.y) < freeBottom else { return nil }
                 return (Float(s.x), Float(s.y))
             })
         }

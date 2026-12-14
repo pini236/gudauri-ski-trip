@@ -29,6 +29,8 @@ struct WnShapePanel: View {
     let item: WhatsNew.Item
     let night: Bool
     var height: CGFloat = 110
+    /// the card's panel has its own height; the shelf card's fills the card
+    var fixed = false
     @Environment(\.gudi) private var g
 
     var body: some View {
@@ -56,6 +58,7 @@ struct WnShapePanel: View {
             .frame(width: 40, height: height)
         }
         .frame(width: 52)
+        .frame(maxHeight: fixed ? height : .infinity)
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }
@@ -233,7 +236,7 @@ struct WnItemCard: View {
     @ViewBuilder private var lift: some View {
         let n = WnRules.liftNum(d, item)
         HStack(alignment: .top, spacing: 12) {
-            WnShapePanel(d: d, item: item, night: g.t.night, height: 124)
+            WnShapePanel(d: d, item: item, night: g.t.night, height: 124, fixed: true)
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: 8) {
                     GudiText(item.id == "carpet" ? S.appWnCarpet : item.routes.count > 1 ? S.appWnTbars : S.appWnTbar, 13, 700).foregroundStyle(g.ink2)

@@ -43,6 +43,13 @@ struct ShellView: View {
         guard shell.shelf, let m = shell.shelfMid, WnRules.isWn(m) else { return nil }
         return WnRules.itemId(m)
     }
+    /// WN: where the free screen ends for the marks: above the shelf, a card or a station's sheet (half the screen), or the dock.
+    private var wnFreeBottom: Double {
+        let h = Double(screen.height)
+        if shell.shelf { return h - ShellRunLayer.shelfInsets(h).bottom }
+        if shell.wnCard != nil || shell.run != nil || shell.station != nil { return h * 0.5 }
+        return h - 110
+    }
     /// WN: while the shelf is up the routes of its lens are lit and the rest quiet (none lit outside a WN lens).
     private func wnLit(_ wn: WhatsNew.Data, _ d: RunsData) -> Set<String> {
         guard let l = shell.wnLens else { return [] }
@@ -177,7 +184,8 @@ struct ShellView: View {
             // new this season (WN, decision 110): the approximate routes, the "new" marks and the chosen route's tag, on both stages
             if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, !shell.food, !shell.film.active {
                 WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
-                             lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil)
+                             lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil,
+                             screenW: Double(screen.width), freeBottom: wnFreeBottom)
                     .accessibilitySortPriority(2)
             }
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
