@@ -1,0 +1,327 @@
+{
+ "schema": 1,
+ "rev": 1,
+ "season": "2026-27",
+ "mta": {
+  "url": "https://mta.ski/en/resorts/gudauri-kobi/maps"
+ },
+ "items": [
+  {
+   "id": "tatra-3",
+   "kind": "run",
+   "sec": "runs",
+   "announced": true,
+   "ref": "tatra-3",
+   "map": "route",
+   "routes": [
+    "tatra-3"
+   ],
+   "mtaLenM": 3000,
+   "src": {
+    "url": "https://mta.ski/en/news",
+    "note": "MTA: new blue run Tatra 3, 3 km"
+   },
+   "text": {
+    "he": {
+     "title": "Tatra 3",
+     "sub": "מסלול כחול חדש"
+    },
+    "en": {
+     "title": "Tatra 3",
+     "sub": "New blue run"
+    },
+    "ru": {
+     "title": "Tatra 3",
+     "sub": "Новая синяя трасса"
+    },
+    "ka": {
+     "title": "Tatra 3",
+     "sub": "ახალი ლურჯი ტრასა"
+    }
+   }
+  },
+  {
+   "id": "kobi-3",
+   "kind": "run",
+   "sec": "runs",
+   "announced": true,
+   "ref": "kobi-3",
+   "map": "route",
+   "routes": [
+    "kobi-3"
+   ],
+   "mtaLenM": 3000,
+   "side": "kobi",
+   "src": {
+    "url": "https://mta.ski/en/news",
+    "note": "MTA: new blue run Kobi 3, 3 km"
+   },
+   "text": {
+    "he": {
+     "title": "Kobi 3",
+     "sub": "מסלול כחול חדש"
+    },
+    "en": {
+     "title": "Kobi 3",
+     "sub": "New blue run"
+    },
+    "ru": {
+     "title": "Kobi 3",
+     "sub": "Новая синяя трасса"
+    },
+    "ka": {
+     "title": "Kobi 3",
+     "sub": "ახალი ლურჯი ტრასა"
+    }
+   }
+  },
+  {
+   "id": "tbars",
+   "kind": "lift",
+   "sec": "lifts",
+   "announced": true,
+   "ref": null,
+   "map": "route",
+   "routes": [
+    "tbar-tatra",
+    "tbar-snowpark"
+   ],
+   "count": 2,
+   "src": {
+    "url": "https://mta.ski/en/news",
+    "note": "MTA: two T-bars replace the Khada and Snow Park chairs (600 m and 800 m)"
+   },
+   "text": {
+    "he": {
+     "title": "מעליות גרירה",
+     "sub": "Tatra ו-Snow Park"
+    },
+    "en": {
+     "title": "T-bars",
+     "sub": "Tatra and Snow Park"
+    },
+    "ru": {
+     "title": "Бугельные подъёмники",
+     "sub": "Tatra и Snow Park"
+    },
+    "ka": {
+     "title": "ბუგელები",
+     "sub": "Tatra და Snow Park"
+    }
+   }
+  },
+  {
+   "id": "carpet",
+   "kind": "lift",
+   "sec": "lifts",
+   "announced": true,
+   "ref": null,
+   "map": "route",
+   "routes": [
+    "carpet-covered"
+   ],
+   "mtaLenM": 200,
+   "src": {
+    "url": "https://mta.ski/en/news",
+    "note": "MTA: a new covered carpet in the beginner area, 200 m"
+   },
+   "text": {
+    "he": {
+     "title": "מסוע מקורה",
+     "sub": "חדש באזור המתחילים"
+    },
+    "en": {
+     "title": "Covered carpet",
+     "sub": "New, beginner area"
+    },
+    "ru": {
+     "title": "Крытый траволатор",
+     "sub": "Новый, зона для новичков"
+    },
+    "ka": {
+     "title": "დახურული ტრავოლატორი",
+     "sub": "ახალი, დამწყებთა ზონა"
+    }
+   }
+  },
+  {
+   "id": "night",
+   "kind": "night",
+   "sec": "more",
+   "announced": true,
+   "ref": null,
+   "map": "refs",
+   "refs": [
+    "Pirveli"
+   ],
+   "routes": [
+    "new-goodaura-3"
+   ],
+   "count": 2,
+   "src": {
+    "url": "https://mta.ski/en/news",
+    "note": "MTA: night lighting on the New Goodaura slope; MTA map flags New Goodaura 3 and Pirveli"
+   },
+   "text": {
+    "he": {
+     "title": "גלישת לילה",
+     "sub": "השעות יפורסמו"
+    },
+    "en": {
+     "title": "Night skiing",
+     "sub": "Hours to be published"
+    },
+    "ru": {
+     "title": "Ночное катание",
+     "sub": "Часы объявят позже"
+    },
+    "ka": {
+     "title": "ღამის სრიალი",
+     "sub": "საათები გამოქვეყნდება"
+    }
+   }
+  },
+  {
+   "id": "snow",
+   "kind": "snow",
+   "sec": "more",
+   "announced": true,
+   "ref": null,
+   "map": "refs",
+   "refs": [
+    "Soliko 1",
+    "Soliko 2",
+    "Kikilo 1",
+    "Kikilo 2"
+   ],
+   "routes": [
+    "new-goodaura-3"
+   ],
+   "snowKm": 12.5,
+   "snowNewKm": 7.5,
+   "guns": 75,
+   "runs": 7,
+   "src": {
+    "url": "https://mta.ski/en/news",
+    "note": "MTA: 7.5 km new snowmaking on Soliko and Kikilo, 12.5 km total, 75 guns"
+   },
+   "text": {
+    "he": {
+     "title": "שלג מלאכותי",
+     "sub": "תותחי שלג חדשים העונה"
+    },
+    "en": {
+     "title": "Snowmaking",
+     "sub": "New snow guns this season"
+    },
+    "ru": {
+     "title": "Искусственный снег",
+     "sub": "Новые снежные пушки"
+    },
+    "ka": {
+     "title": "ხელოვნური თოვლი",
+     "sub": "ახალი თოვლის ქვემეხები"
+    }
+   }
+  },
+  {
+   "id": "kobi-2",
+   "kind": "run",
+   "sec": "runs",
+   "announced": false,
+   "ref": "kobi-2",
+   "map": "route",
+   "routes": [
+    "kobi-2"
+   ],
+   "mtaLenM": 2345,
+   "side": "kobi",
+   "src": {
+    "url": "https://mta.ski/en/resorts/gudauri-kobi/maps",
+    "note": "MTA's map: Kobi 2 (blue)"
+   },
+   "text": {
+    "he": {
+     "title": "Kobi 2",
+     "sub": "גם במפה עכשיו"
+    },
+    "en": {
+     "title": "Kobi 2",
+     "sub": "Now on the map"
+    },
+    "ru": {
+     "title": "Kobi 2",
+     "sub": "Теперь на карте"
+    },
+    "ka": {
+     "title": "Kobi 2",
+     "sub": "ახლა რუკაზეა"
+    }
+   }
+  },
+  {
+   "id": "new-goodaura-3",
+   "kind": "run",
+   "sec": "runs",
+   "announced": false,
+   "ref": "new-goodaura-3",
+   "map": "route",
+   "routes": [
+    "new-goodaura-3"
+   ],
+   "mtaLenM": null,
+   "src": {
+    "url": "https://mta.ski/en/resorts/gudauri-kobi/maps",
+    "note": "MTA's map: New Goodaura 3 (blue, night lighting, snowmaking)"
+   },
+   "text": {
+    "he": {
+     "title": "New Goodaura 3",
+     "sub": "גם במפה עכשיו"
+    },
+    "en": {
+     "title": "New Goodaura 3",
+     "sub": "Now on the map"
+    },
+    "ru": {
+     "title": "New Goodaura 3",
+     "sub": "Теперь на карте"
+    },
+    "ka": {
+     "title": "New Goodaura 3",
+     "sub": "ახლა რუკაზეა"
+    }
+   }
+  },
+  {
+   "id": "before-you-go",
+   "kind": "service-info",
+   "sec": "more",
+   "announced": false,
+   "ref": null,
+   "map": "none",
+   "opening": "2026-12-20",
+   "insuranceGel": 30000,
+   "fastTrack": true,
+   "cams": 4,
+   "src": {
+    "url": "https://mta.ski/en/resorts/gudauri-kobi",
+    "note": "MTA: season opens 20.12.2026; Premium Skipass with Fast Track; Georgia: entry insurance 30,000 GEL, mandatory since 1.1.2026"
+   },
+   "text": {
+    "he": {
+     "title": "לפני שנוסעים"
+    },
+    "en": {
+     "title": "Before you travel"
+    },
+    "ru": {
+     "title": "Перед поездкой"
+    },
+    "ka": {
+     "title": "მგზავრობამდე"
+    }
+   }
+  }
+ ]
+}

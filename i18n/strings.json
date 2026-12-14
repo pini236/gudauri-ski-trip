@@ -30032,6 +30032,480 @@
     "ru",
     "ka"
    ]
+  },
+  "app.wn_title": {
+   "he": "חדש העונה",
+   "en": "New this season",
+   "ru": "Новое в сезоне",
+   "ka": "ახალი ამ სეზონში",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): menu tile title, shelf lens chip and list title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_count": {
+   "he": {
+    "one": "חידוש אחד",
+    "two": "{n} חידושים",
+    "other": "{n} חידושים"
+   },
+   "en": {
+    "one": "{n} new",
+    "other": "{n} new"
+   },
+   "ru": {
+    "one": "{n} новинка",
+    "few": "{n} новинки",
+    "many": "{n} новинок",
+    "other": "{n} новинок"
+   },
+   "ka": {
+    "one": "{n} სიახლე",
+    "other": "{n} სიახლე"
+   },
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): count under the menu tile; only MTA-announced items",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_mark": {
+   "he": "חדש",
+   "en": "New",
+   "ru": "Новое",
+   "ka": "ახალი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): the small \"new\" mark next to a new run or lift",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour": {
+   "he": "סיור על ההר",
+   "en": "Tour the mountain",
+   "ru": "Обзор горы",
+   "ka": "მთის დათვალიერება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): discovery moment, main button: opens the new-this-season lens",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_later": {
+   "he": "אחר כך",
+   "en": "Later",
+   "ru": "Позже",
+   "ka": "მოგვიანებით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): discovery moment, second button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_approx": {
+   "he": "תוואי משוער",
+   "en": "approximate route",
+   "ru": "примерный маршрут",
+   "ka": "სავარაუდო მარშრუტი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): label of an approximate route (decision 110), on the map tag and cards",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_new_blue": {
+   "he": "מסלול כחול חדש",
+   "en": "New blue run",
+   "ru": "Новая синяя трасса",
+   "ka": "ახალი ლურჯი ტრასა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): caption on a new blue run card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_profile_later": {
+   "he": "הפרופיל יהיה זמין בפתיחת העונה",
+   "en": "The profile comes with the opening",
+   "ru": "Профиль появится к открытию",
+   "ka": "პროფილი გახსნისას გამოჩნდება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): run card profile area of an approximate run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_at_opening": {
+   "he": "בפתיחה",
+   "en": "at opening",
+   "ru": "к открытию",
+   "ka": "გახსნისას",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): stat value instead of a number (descent, steepest) on an approximate run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_at_season_opening": {
+   "he": "בפתיחת העונה",
+   "en": "at the opening",
+   "ru": "к открытию сезона",
+   "ka": "სეზონის გახსნისას",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): after the dimmed fly-over button: \"· בפתיחת העונה\"",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_km_mta": {
+   "he": "ק״מ, לפי MTA",
+   "en": "km, per MTA",
+   "ru": "км, по данным MTA",
+   "ka": "კმ, MTA-ს მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): unit after MTA's length on an approximate run card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_m_mta": {
+   "he": "מ׳, לפי MTA",
+   "en": "m, per MTA",
+   "ru": "м, по данным MTA",
+   "ka": "მ, MTA-ს მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): unit after MTA's length in metres (lifts)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_per_mta_approx": {
+   "he": "לפי MTA · תוואי משוער",
+   "en": "per MTA · approximate route",
+   "ru": "по данным MTA · примерный маршрут",
+   "ka": "MTA-ს მიხედვით · სავარაუდო მარშრუტი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): shelf card foot of an approximate run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_by_mta_map": {
+   "he": "לפי המפה של MTA",
+   "en": "Based on the map of MTA",
+   "ru": "По карте MTA",
+   "ka": "MTA-ს რუკის მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): the quiet line under an approximate route; opens its sheet",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sheet_body": {
+   "he": "קו משוער שציירנו בעצמנו על מודל ההר, לפי המפה של MTA. יוחלף בקו מדויק כשיהיה.",
+   "en": "An approximate line we drew on our own mountain model, from MTA's map. It is replaced by a measured line when one exists.",
+   "ru": "Примерная линия, которую мы провели на нашей модели горы по карте MTA. Её заменит точная линия, когда она появится.",
+   "ka": "სავარაუდო ხაზი, რომელიც ჩვენს მთის მოდელზე MTA-ს რუკის მიხედვით დავხაზეთ. ზუსტი ხაზი გამოჩენისთანავე ჩაანაცვლებს.",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): the quiet sheet of the \"based on MTA's map\" line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_open_mta_map": {
+   "he": "למפה של MTA",
+   "en": "Open MTA's map",
+   "ru": "Открыть карту MTA",
+   "ka": "MTA-ს რუკის გახსნა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): link button in the sheet; opens https://mta.ski/en/resorts/gudauri-kobi/maps",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_night": {
+   "he": "גלישת לילה",
+   "en": "Night skiing",
+   "ru": "Ночное катание",
+   "ka": "ღამის სრიალი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): shelf lens chip and card title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lit": {
+   "he": "מואר בלילה",
+   "en": "lit at night",
+   "ru": "освещена ночью",
+   "ka": "ღამით განათებულია",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): caption on a lit run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lit_count": {
+   "he": {
+    "one": "מסלול מואר אחד",
+    "two": "{n} מסלולים מוארים",
+    "other": "{n} מסלולים מוארים"
+   },
+   "en": {
+    "one": "{n} lit run",
+    "other": "{n} lit runs"
+   },
+   "ru": {
+    "one": "{n} освещённая трасса",
+    "few": "{n} освещённые трассы",
+    "many": "{n} освещённых трасс",
+    "other": "{n} освещённых трасс"
+   },
+   "ka": {
+    "one": "{n} განათებული ტრასა",
+    "other": "{n} განათებული ტრასა"
+   },
+   "where": "app/android, app/ios",
+   "note": "What is new (WN5, 14.12.2026): the night lens header, after \"Night skiing ·\"",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_hours_tbd": {
+   "he": "השעות יפורסמו",
+   "en": "Hours to be published",
+   "ru": "Часы объявят позже",
+   "ka": "საათები გამოქვეყნდება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): night skiing card foot",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snow": {
+   "he": "שלג מלאכותי",
+   "en": "Snowmaking",
+   "ru": "Искусственный снег",
+   "ka": "ხელოვნური თოვლი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): shelf lens chip and card title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snow_new": {
+   "he": "תותחי שלג חדשים העונה",
+   "en": "New snow guns this season",
+   "ru": "Новые снежные пушки",
+   "ka": "ახალი თოვლის ქვემეხები",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): snowmaking card caption",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_now_on_map": {
+   "he": "גם במפה עכשיו",
+   "en": "Now on the map",
+   "ru": "Теперь на карте",
+   "ka": "ახლა რუკაზეა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): caption of a run that is on MTA's map but was not announced (Kobi 2, New Goodaura 3)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_before": {
+   "he": "לפני שנוסעים",
+   "en": "Before you travel",
+   "ru": "Перед поездкой",
+   "ka": "მგზავრობამდე",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go card title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_insurance": {
+   "he": "ביטוח בכניסה לגאורגיה: 30,000 ₾, חובה",
+   "en": "Entry insurance for Georgia: 30,000 ₾, mandatory",
+   "ru": "Страховка для въезда в Грузию: 30 000 ₾, обязательна",
+   "ka": "დაზღვევა საქართველოში შესასვლელად: 30 000 ₾, სავალდებულო",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go card row (approved wording on WN00)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_opening": {
+   "he": "הרכבלים עולים ב-20 בדצמבר",
+   "en": "Lifts open on 20 December",
+   "ru": "Подъёмники откроются 20 декабря",
+   "ka": "საბაგიროები 20 დეკემბერს გაიხსნება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go card row: the opening",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_day_price": {
+   "he": "יום סקי: {price} ₾",
+   "en": "Ski day: {price} ₾",
+   "ru": "Ски-день: {price} ₾",
+   "ka": "სათხილამურო დღე: {price} ₾",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go row: one-day adult price from prices.json only",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_fast_track": {
+   "he": "Fast Track בסקיפס פרימיום",
+   "en": "Fast Track with the Premium Skipass",
+   "ru": "Fast Track с Premium Skipass",
+   "ka": "Fast Track Premium Skipass-ით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go row",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_cams": {
+   "he": "4 מצלמות של MTA",
+   "en": "4 MTA cameras",
+   "ru": "4 камеры MTA",
+   "ka": "MTA-ს 4 კამერა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go row; no live state until a server reading exists",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_cams_title": {
+   "he": "מצלמות חיות",
+   "en": "Live cameras",
+   "ru": "Веб-камеры",
+   "ka": "ვებკამერები",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): title (shared with the cameras mode)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_no_videos": {
+   "he": "המסלול חדש, עוד אין ממנו סרטונים",
+   "en": "The run is new, no videos from it yet",
+   "ru": "Трасса новая, видео пока нет",
+   "ka": "ტრასა ახალია, ვიდეო ჯერ არ არის",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): run card videos row of a new run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tbar": {
+   "he": "מעלית גרירה",
+   "en": "T-bar",
+   "ru": "Бугельный подъёмник",
+   "ka": "ბუგელი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): lift card kind",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tbars": {
+   "he": "מעליות גרירה",
+   "en": "T-bars",
+   "ru": "Бугельные подъёмники",
+   "ka": "ბუგელები",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): tour card title for the two T-bars",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_carpet": {
+   "he": "מסוע מקורה",
+   "en": "Covered carpet",
+   "ru": "Крытый траволатор",
+   "ka": "დახურული ტრავოლატორი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): lift card kind",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_later": {
+   "he": "זמן עלייה ותחנות · יהיו זמינים בפתיחת העונה",
+   "en": "Ride time and stations · come with the opening",
+   "ru": "Время подъёма и станции · к открытию",
+   "ka": "აწევის დრო და სადგურები · გახსნისას",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): new lift card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snowpark_tag": {
+   "he": "מעלית גרירה חדשה בקו הזה",
+   "en": "New T-bar on this line",
+   "ru": "Новый бугель на этой линии",
+   "ka": "ახალი ბუგელი ამ ხაზზე",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): tag on the old Snow Park chair line (Pini: never a second line)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_approx_a11y": {
+   "he": "{name}, תוואי משוער, לפי המפה של MTA",
+   "en": "{name}, approximate route, based on MTA's map",
+   "ru": "{name}, примерный маршрут, по карте MTA",
+   "ka": "{name}, სავარაუდო მარშრუტი, MTA-ს რუკის მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): screen reader label of an approximate route",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

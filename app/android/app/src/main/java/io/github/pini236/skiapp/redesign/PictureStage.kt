@@ -199,6 +199,9 @@ internal class PictureStage(private val context: Context, private val scene: Map
     }
     override fun awayFromHome(): Boolean = z > 1.03f || abs(cx - hero.w / 2) > 4f || abs(cy - hero.h / 2) > 4f
     override fun onKobiSide() = side == Face.KOBI
+    override fun zoomNow() = z
+    // the layer draws each width times pinch^-0.38 inside the picture's scale (kFit * z): on the screen, z^0.62 of the fit's
+    override fun lineScale() = z.pow(.62f)
     /** for the layers: the Kobi side is the face on the screen */
     val onKobi: Boolean get() = side == Face.KOBI
     /** the side can be shown now: its layer is parsed and at least one picture is here */
@@ -742,7 +745,8 @@ internal class PictureStage(private val context: Context, private val scene: Map
         // runs as ghosts (their moment long past: no shade over the mountain) and the lit ones on top
         val ms = if (ch != null) chosenMs() else 2600f
         val lq = if (liftOn >= 0 && ch == null) StageLift.QUIET else 1f
-        layer(d, hv, pl, quietA * a * lq, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom)
+        layer(d, hv, pl, quietA * a * lq, light, dark, zoom.pow(-.38f), ch, dm, 1f, ms, near = false, closeUp = false, measurer, unitM, nf, pinch = zoom,
+            blockNames = f == side)
     }
 
     private var kobiDrawAt = 0L

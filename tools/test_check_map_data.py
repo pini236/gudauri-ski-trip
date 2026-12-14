@@ -21,8 +21,11 @@ import map_lines_fixture as mlf
 RUNS, _, BASE = gate.load()
 
 
-def run(d=None, wn=None, base=None):
-    g = gate.Gate(d if d is not None else copy.deepcopy(RUNS), wn, base if base is not None else BASE)
+ROUTES = gate.load_routes()
+
+
+def run(d=None, wn=None, base=None, routes=None):
+    g = gate.Gate(d if d is not None else copy.deepcopy(RUNS), wn, base if base is not None else BASE, routes=routes)
     g.run()
     return g
 
@@ -36,7 +39,7 @@ def piste(d, key):
 
 
 def item(**kw):
-    it = {'id': 't', 'kind': 'run', 'sec': 'runs', 'ref': 'Tatra 1', 'map': 'line',
+    it = {'id': 't', 'kind': 'run', 'sec': 'runs', 'ref': 'Tatra 1', 'map': 'line', 'announced': True,
           'src': {'by': 'MTA', 'url': 'https://mta.ski/en/news/x'},
           'text': {l: {'title': 'T', 'sub': 's'} for l in gate.LANGS}}
     it.update(kw)
@@ -186,6 +189,75 @@ class WhatsNew(unittest.TestCase):
         bad = item()
         del bad['text']['ka']
         self.assertTrue(has(run(None, wn(bad)), 'text.ka.title'))
+
+
+class NewRoutes(unittest.TestCase):
+    """Rule 6 (decision 110): approximate lines live only in new-routes.json, with their fields."""
+
+    def nr(self, **kw):
+        r = copy.deepcopy(ROUTES)
+        t3 = next(x for x in r['routes'] if x['id'] == 'tatra-3')
+        t3.update(kw)
+        return r
+
+    def test_repo_routes_and_items_pass(self):
+        wn = json.loads(gate.WHATS_NEW.read_text())
+        g = run(None, wn, routes=ROUTES)
+        self.assertEqual(g.errors, [])
+        self.assertEqual(sum(1 for it in wn['items'] if it['announced']), 6)
+
+    def test_fields_required(self):
+        self.assertTrue(has(run(routes=self.nr(approximate=False)), 'approximate must be true'))
+        self.assertTrue(has(run(routes=self.nr(confidence='sure')), 'confidence'))
+        self.assertTrue(has(run(routes=self.nr(mtaLenM=2.7)), 'mtaLenM'))
+        self.assertTrue(has(run(routes=self.nr(source='')), 'source note'))
+        r = self.nr()
+        del next(x for x in r['routes'] if x['id'] == 'tatra-3')['check']
+        self.assertTrue(has(run(routes=r), 'rule 4 check'))
+
+    def test_run_route_keyed_by_missing_name(self):
+        self.assertTrue(has(run(routes=self.nr(key='Tatra 9')), 'keyed by its missing[] name'))
+
+    def test_no_computed_length(self):
+        self.assertTrue(has(run(routes=self.nr(lenM=2714)), 'not allowed'))
+
+    def test_invented_route_fails_rule4(self):
+        # a line climbing back up the mountain: reversed ends make it rise
+        t3 = next(x for x in ROUTES['routes'] if x['id'] == 'tatra-3')
+        g = [t3['g'][0], t3['g'][-1], t3['g'][0]]
+        self.assertTrue(has(run(routes=self.nr(g=g)), 'fails rule 4'))
+
+    def test_route_named_like_a_piste_needs_replaced_by(self):
+        self.assertTrue(has(run(routes=self.nr(name='Tatra 1')), 'set replacedBy'))
+        self.assertEqual([e for e in run(routes=self.nr(name='Tatra 1', replacedBy='Tatra 1')).errors
+                          if 'tatra-3' in e], [])
+        self.assertTrue(has(run(routes=self.nr(replacedBy='Nowhere')), 'not in pistes[]'))
+
+    def test_snow_park_tbar_is_a_tag_not_a_line(self):
+        r = copy.deepcopy(ROUTES)
+        sp = next(x for x in r['routes'] if x['id'] == 'tbar-snowpark')
+        self.assertNotIn('g', sp)
+        sp['g'] = [[42.49, 44.49], [42.5, 44.5]]
+        self.assertTrue(has(run(routes=r), 'no line of its own'))
+
+    def test_item_points_at_unknown_route(self):
+        self.assertTrue(has(run(None, wn(item(ref='tatra-3', map='route', routes=['nope'])), routes=ROUTES),
+                            'not in new-routes.json'))
+        self.assertTrue(has(run(None, wn(item(ref='tatra-3', map='route')), routes=ROUTES), 'needs routes[]'))
+
+    def test_announced_is_required(self):
+        it = item()
+        del it['announced']
+        self.assertTrue(has(run(None, wn(it)), 'announced'))
+
+    def test_new_run_line_still_forbidden_elsewhere(self):
+        # a new run with a line in runs-and-lifts.json and no real source still fails rule 1
+        d = copy.deepcopy(RUNS)
+        t3 = next(x for x in ROUTES['routes'] if x['id'] == 'tatra-3')
+        d['pistes'].append({'key': 'Tatra 3', 'name': 'Tatra 3', 'color': 'blue', 'segs': [{'id': 1, 'g': t3['g']}],
+                            'research': {'sources': ["MTA's map"]}})
+        self.assertTrue(has(run(d, routes=ROUTES), 'Tatra 3'))
+        self.assertTrue(has(run(None, wn(item(ref='Tatra 3', map='line', at=t3['g']))), 'coordinates'))
 
 
 class Lifts(unittest.TestCase):

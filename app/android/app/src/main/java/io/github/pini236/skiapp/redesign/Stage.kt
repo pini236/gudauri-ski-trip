@@ -20,6 +20,10 @@ internal interface Stage {
     fun northDeg(): Float
     fun awayFromHome(): Boolean
     fun onKobiSide(): Boolean
+    /** Read only (new this season, 14.12.2026): how far the view is zoomed in from its opening, 1 = the fit or the opening view, 2 = twice as close. */
+    fun zoomNow(): Float = 1f
+    /** Read only: the factor the stage widens its measured lines by now (picture: zoom^0.62, 1 at the fit; live: [LiveWidth]), so a layer drawn over it keeps their proportion. */
+    fun lineScale(): Float = 1f
 
     // ---- choosing
     fun choose(key: String?)
@@ -164,6 +168,8 @@ internal class StageHost : Stage {
     override fun northDeg() = impl?.northDeg() ?: 0f
     override fun awayFromHome() = impl?.awayFromHome() == true
     override fun onKobiSide() = impl?.onKobiSide() == true
+    override fun zoomNow() = impl?.zoomNow() ?: 1f
+    override fun lineScale() = impl?.lineScale() ?: 1f
     override fun choose(key: String?) { chosen = key; impl?.choose(key) }
     override fun pickKey(key: String) { chosen = key; impl?.pickKey(key) }
     override fun moment(key: String, ms: Float) { chosen = key; impl?.moment(key, ms) }
