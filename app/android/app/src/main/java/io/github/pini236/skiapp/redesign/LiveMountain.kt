@@ -944,8 +944,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 shelfQuiet = System.currentTimeMillis() + LabelTiming.CHIP_FLIGHT + 150
                 if (WnRules.isWn(r.key)) {
                     val id = WnRules.itemId(r.key)
-                    wnData?.let { if (id == io.github.pini236.skiapp.whatsnew.WnTourRules.COVER) WnFrame.showCover(view, it, 100f / scrHdp, 1f - 350f / scrHdp, scope)
-                        else WnFrame.show(view, it, id, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120, scope) { io.github.pini236.skiapp.whatsnew.WnTour.arrived(r.key) } }
+                    wnData?.let { if (id == io.github.pini236.skiapp.whatsnew.WnTourRules.COVER) WnFrame.showCover(view, it, 100f / scrHdp, 1f - 350f / scrHdp, scope, 120f / scrHdp)
+                        else WnFrame.show(view, it, id, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120, scope, 120f / scrHdp) { io.github.pini236.skiapp.whatsnew.WnTour.arrived(r.key) } }
                     return
                 }
                 WnFrame.cancel(view)

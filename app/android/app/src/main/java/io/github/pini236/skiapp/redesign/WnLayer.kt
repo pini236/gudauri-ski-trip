@@ -394,8 +394,11 @@ internal object WnFrame {
     fun cancel(view: Stage? = null) { job?.cancel(); job = null; view?.whenSettled(null) }
 
     /** [settled] is called once the camera has settled on the item ([Stage.whenSettled]; the tour's stop starts from it); main thread only */
-    fun show(view: Stage, d: WhatsNew.Data, itemId: String, top: Float, bottom: Float, shift: Float, scope: CoroutineScope, settled: (() -> Unit)? = null) {
+    fun show(view: Stage, d: WhatsNew.Data, itemId: String, top: Float, bottom: Float, shift: Float, scope: CoroutineScope, shiftFrac: Float = 0f, settled: (() -> Unit)? = null) {
         cancel(view)
+        // C-1 (A-W7): [Stage.framePoints] takes no raise, so the band is lowered by the raise here ([shiftFrac] of the
+        // screen, the same [shift] the runs get); without it every route stop sat the raise above the band's middle
+        val pTop = (top + shiftFrac).coerceAtMost(.9f); val pBottom = (bottom + shiftFrac).coerceAtMost(1f)
         val onDone: (() -> Unit)? = settled?.let { cb -> { view.whenSettled(cb) } }
         val item = d.item(itemId) ?: return
         Qa.log("redesign wn frame $itemId")
@@ -412,25 +415,25 @@ internal object WnFrame {
         // a long route (Tatra 3, 2.7 km) climbs away from the camera and its far end ran under the top row: a lower top edge
         var ex0 = Float.MAX_VALUE; var ex1 = -Float.MAX_VALUE; var ey0 = Float.MAX_VALUE; var ey1 = -Float.MAX_VALUE
         for (i in 0 until pts.size / 2) { ex0 = minOf(ex0, pts[i * 2]); ex1 = maxOf(ex1, pts[i * 2]); ey0 = minOf(ey0, pts[i * 2 + 1]); ey1 = maxOf(ey1, pts[i * 2 + 1]) }
-        val fTop = if (maxOf(ex1 - ex0, ey1 - ey0) > LONG_M) top + LONG_TOP else top
-        if (!view.onKobiSide() && view.framePoints(pts, fTop, bottom, 400f)) { onDone?.invoke(); return }
+        val fTop = if (maxOf(ex1 - ex0, ey1 - ey0) > LONG_M) pTop + LONG_TOP else pTop
+        if (!view.onKobiSide() && view.framePoints(pts, fTop, pBottom, 400f)) { onDone?.invoke(); return }
         job = scope.launch {
             val front = awaitFront(view)
-            if (front && view.framePoints(pts, fTop, bottom, 400f)) { Qa.log("redesign wn framed after turn $itemId"); onDone?.invoke(); return@launch }
+            if (front && view.framePoints(pts, fTop, pBottom, 400f)) { Qa.log("redesign wn framed after turn $itemId"); onDone?.invoke(); return@launch }
             // the front picture cannot hold these points (or the turn never came): the live model frames them
             val pic = (view as? StageHost)?.impl as? PictureStage ?: view as? PictureStage
-            if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(pts, fTop, bottom, 400f) }; onDone?.invoke() }
+            if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(pts, fTop, pBottom, 400f) }; onDone?.invoke() }
             else Qa.log("redesign wn frame failed $itemId")
         }
     }
 
     /** the cover and the end (WN3, WN22): the whole front with every new line, the only turn back from the Kobi side */
-    fun showCover(view: Stage, d: WhatsNew.Data, top: Float, bottom: Float, scope: CoroutineScope) {
+    fun showCover(view: Stage, d: WhatsNew.Data, top: Float, bottom: Float, scope: CoroutineScope, shiftFrac: Float = 0f) {
         cancel(view)
         val pts = io.github.pini236.skiapp.whatsnew.WnTourRules.COVER_LINES.map { WnLines.points(d, it) }.fold(FloatArray(0)) { a, b -> a + b }
         if (pts.size < 2) return
         job = scope.launch {
-            if (awaitFront(view) && view.framePoints(pts, top, bottom, 400f)) Qa.log("redesign wn frame cover")
+            if (awaitFront(view) && view.framePoints(pts, (top + shiftFrac).coerceAtMost(.9f), (bottom + shiftFrac).coerceAtMost(1f), 400f)) Qa.log("redesign wn frame cover")
         }
     }
 
