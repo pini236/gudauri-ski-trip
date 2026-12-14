@@ -846,6 +846,7 @@ body{margin:0}
 .H .nv{animation:d5Night 6s ease-in-out infinite both}
 @keyframes d5Night{0%,4%{opacity:0}14%,100%{opacity:1}}
 .H .cnt{position:relative;display:inline-block}
+.H .qcard .zbg .cnt{font-size:inherit;font-weight:inherit;color:inherit}
 .H .cnt i{font-style:normal;position:absolute;inset-inline-start:0;top:0;opacity:0}
 .H .cnt i.l{position:relative}
 .H .tk5{position:relative;overflow:hidden}
@@ -856,7 +857,7 @@ body{margin:0}
 .H .qhead.t5{top:486px}
 .H .qcard .zbg.rows{flex-direction:column;align-items:stretch;gap:2px;margin-top:4px}
 .H .qcard .zbg.rows div{display:flex;align-items:baseline;gap:4px}
-.H .qcard .zbg.rows b{font-size:26px}.H .qcard .zbg.rows em{font-style:normal;margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--ink);direction:ltr}
+.H .qcard .zbg.rows b{font-size:26px}.H .qcard .zbg.rows em.hb{font-family:inherit;direction:inherit;color:#1F7FC4}.H .qcard .zbg.rows em{font-style:normal;margin-inline-start:auto;font-size:13px;font-weight:700;color:var(--ink);direction:ltr}
 .H .qcard .zfx{margin-top:10px;display:flex;flex-direction:column;gap:6px}
 .H .qcard .zfx span{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
 .H .qcard .zft{white-space:normal}
@@ -876,6 +877,26 @@ body{margin:0}
 .H .rt5.k{background:var(--acc);color:var(--onacc)}
 .H .bg5{position:absolute;inset:0;background:#F2F5F9}.H .night .bg5{background:#0B1322}
 @media (prefers-reduced-motion:reduce){.H .d5 .dw,.H .d5 .fi,.H .qnm.pop,.H .frost,.H .lampon,.H .nv,.H .tk5 u{animation:none;stroke-dashoffset:0;opacity:1;transform:none}.H .qnm.pop{transform:translate(-50%,-50%)}}
+
+.H .qhead.t6{top:516px;padding:10px 12px 10px 16px;gap:10px}
+.H .qhead.t6 .zr1{gap:10px;min-height:36px}.H .qhead.t6 .zr1 b{flex:none;font-size:16px}
+.H .qhead.t6 .zsd{height:24px;border-radius:12px;padding:0 9px;display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.H .qhead.t6 .zps{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+.H .sg6{display:flex;gap:3px;height:4px}
+.H .sg6 i{flex:1;border-radius:2px;position:relative;overflow:hidden}
+.H .sg6 u{position:absolute;inset:0;background:var(--c);transform-origin:100% 50%;animation:d6Bar 6s linear infinite both}
+.H .scr[dir=ltr] .sg6 u{transform-origin:0 50%}
+@keyframes d6Bar{0%,31%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.H .cmp6{position:absolute;top:458px;inset-inline-end:12px;display:flex;align-items:center;gap:8px}
+.H .cmp6 .zc{width:48px;height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.H .cmp6 .zk{height:36px;border-radius:18px;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;font-weight:700;color:var(--ink)}
+.H .rise{stroke-dasharray:1 1;animation:d6Rise 6s cubic-bezier(.22,.61,.36,1) var(--dl,0s) infinite both}
+@keyframes d6Rise{0%,12%{stroke-dashoffset:-1}40%,100%{stroke-dashoffset:0}}
+.H .gun6{animation:d6Gun 6s cubic-bezier(.34,1.56,.64,1) infinite both;transform-origin:22px 104px}
+@keyframes d6Gun{0%,8%{transform:scale(0)}16%,100%{transform:scale(1)}}
+.H .spr6 circle{animation:d6Spray 1.4s ease-out var(--dl,0s) infinite both}
+@keyframes d6Spray{0%{transform:translate(0,0);opacity:0}15%{opacity:1}100%{transform:translate(var(--tx),var(--ty));opacity:0}}
+@media (prefers-reduced-motion:reduce){.H .sg6 u,.H .rise,.H .gun6,.H .spr6 circle{animation:none;transform:none;stroke-dashoffset:0;opacity:1}}
 </style>
 </helmet>
 <div class="H" style="width: 390px; height: 844px; position: relative; overflow: hidden">
