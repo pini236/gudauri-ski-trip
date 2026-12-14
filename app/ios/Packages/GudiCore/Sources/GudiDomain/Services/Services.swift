@@ -31,6 +31,8 @@ public struct Service: Sendable, Equatable {
 public struct CamAnchor: Sendable, Equatable {
     public let id: String, name: String
     public let lift: String?, end: String?, placeId: String?, place: String?
+    /// optional (Pini, 14.12.2026): a public YouTube live stream opened outside the app, and who runs it (a proper name); else `Services.camsURL`
+    public var url: String? = nil, source: String? = nil
 }
 
 /// A camera placed "about here" at its anchor (model metres): what the cameras mode draws.
@@ -38,6 +40,7 @@ public struct Cam: Sendable, Equatable, Identifiable {
     public let id: String, name: String
     public let x: Double, y: Double
     public let lift: String?, end: String?, place: String?
+    public var url: String? = nil, source: String? = nil
 }
 
 /// What we know of the cameras' state. Only a server reading of MTA's page may say live; none exists yet (no `/api/status` field).
@@ -53,6 +56,14 @@ public struct Services: Sendable {
     public static let kinds = ["wc", "atm", "parking", "fuel", "rental", "tickets", "kids", "view", "rescue", "pharmacy", "police"]
     public static let help: Set<String> = ["rescue", "pharmacy", "police"]
     public static let camsURL = "https://mta.ski/en/resorts/gudauri-kobi#webcams"
+    /// architect (14.12.2026): a camera's own url only as https on these hosts; any other is dropped and the camera opens `camsURL`
+    static let camHosts: Set<String> = ["www.youtube.com", "youtube.com", "youtu.be", "mta.ski"]
+    public static func camURL(_ u: String?) -> String? {
+        guard let u, let r = u.range(of: #"^https://([^/?#:@]+)([/?#].*)?$"#, options: .regularExpression), r.lowerBound == u.startIndex else { return nil }
+        let rest = u.dropFirst("https://".count)
+        let host = String(rest.prefix { !"/?#".contains($0) })
+        return camHosts.contains(host) ? u : nil
+    }
 
     public let items: [Service]
     public let cams: [CamAnchor]
@@ -78,7 +89,8 @@ public struct Services: Sendable {
         }
         let cams = ((o["cams"] as? [[String: Any]]) ?? []).compactMap { m -> CamAnchor? in
             guard let id = m["id"] as? String, let name = m["name"] as? String else { return nil }
-            let c = CamAnchor(id: id, name: name, lift: str(m, "lift"), end: str(m, "end"), placeId: str(m, "placeId"), place: str(m, "place"))
+            let c = CamAnchor(id: id, name: name, lift: str(m, "lift"), end: str(m, "end"), placeId: str(m, "placeId"), place: str(m, "place"),
+                              url: camURL(str(m, "url")), source: str(m, "source"))
             return c.lift != nil || c.placeId != nil ? c : nil
         }
         return Services(items: items, cams: cams, camsURL: str(o, "camsUrl") ?? camsURL, attribution: str(o, "attribution") ?? "", fetched: str(o, "fetched") ?? "")
@@ -162,10 +174,10 @@ public enum UsefulRules {
                 guard let l = lifts.first(where: { $0.name == ln }), l.g.count >= 2 else { return nil }
                 let p = a.end == "top" ? l.g[l.g.count - 1] : l.g[0]
                 guard p.count >= 2 else { return nil }
-                return Cam(id: a.id, name: a.name, x: Geo.x(lon: p[1]), y: Geo.y(lat: p[0]), lift: ln, end: a.end, place: nil)
+                return Cam(id: a.id, name: a.name, x: Geo.x(lon: p[1]), y: Geo.y(lat: p[0]), lift: ln, end: a.end, place: nil, url: a.url, source: a.source)
             }
             guard let pl = places?.places.first(where: { $0.id == a.placeId }) else { return nil }
-            return Cam(id: a.id, name: a.name, x: Geo.x(lon: pl.lon), y: Geo.y(lat: pl.lat), lift: nil, end: nil, place: pl.name ?? a.place)
+            return Cam(id: a.id, name: a.name, x: Geo.x(lon: pl.lon), y: Geo.y(lat: pl.lat), lift: nil, end: nil, place: pl.name ?? a.place, url: a.url, source: a.source)
         }
     }
 

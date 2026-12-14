@@ -16,6 +16,9 @@ class ServicesTest {
         assertTrue(s.items.size >= 50)
         assertEquals(listOf("soliko", "goodaura", "vitamin", "kudebi"), s.cams.map { it.id })
         assertTrue(s.cams.all { it.lift != null || it.placeId != null })
+        assertEquals(listOf("soliko", "kudebi"), s.cams.filter { it.url != null }.map { it.id })
+        assertTrue(s.cams.filter { it.url != null }.all { Regex("https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}").matches(it.url!!) && it.source == "Vitamin Cafe" })
+        assertTrue(s.camsUrl.startsWith("https://mta.ski/"))
         assertTrue(s.attribution.contains("OpenStreetMap"))
         assertTrue(s.items.any { it.help })
     }
@@ -31,6 +34,22 @@ class ServicesTest {
         assertEquals(listOf("a"), p.items.map { it.id })
         assertNull(p.items[0].name)
         assertTrue(p.cams.isEmpty())
+    }
+
+    @Test fun camUrlIsOptionalAndOnlyHttps() {
+        val p = Services.parse("""{"schema":1,"items":[],"cams":[{"id":"a","name":"A","lift":"X","end":"top","url":"https://www.youtube.com/watch?v=vBVWcSjPAZM","source":"Vitamin Cafe"},
+            {"id":"b","name":"B","lift":"X","end":"top"},{"id":"c","name":"C","lift":"X","end":"top","url":"http://example.com"}]}""")!!
+        assertEquals("https://www.youtube.com/watch?v=vBVWcSjPAZM", p.cams[0].url)
+        assertEquals("Vitamin Cafe", p.cams[0].source)
+        assertNull(p.cams[1].url)
+        assertNull(p.cams[2].url)
+        assertEquals("https://youtu.be/vBVWcSjPAZM", Services.camUrl("https://youtu.be/vBVWcSjPAZM"))
+        assertEquals("https://mta.ski/en/x", Services.camUrl("https://mta.ski/en/x"))
+        assertNull(Services.camUrl("https://evil.com/?https://www.youtube.com/"))
+        assertNull(Services.camUrl("https://www.youtube.com.evil.com/watch"))
+        assertNull(Services.camUrl("https://user@evil.com/"))
+        assertNull(Services.camUrl("http://www.youtube.com/watch?v=vBVWcSjPAZM"))
+        assertNull(Services.camUrl(null))
     }
 
     @Test fun chipsAndCounts() {
@@ -71,6 +90,8 @@ class ServicesTest {
         val k = cams.first { it.id == "kudebi" }; val kp = runs.lifts.first { it.name == "Kudebi" }.pts
         assertEquals(kp[kp.size - 2], k.x, 0.01f)
         assertEquals("Vitamin Cafe", cams.first { it.id == "vitamin" }.place)
+        assertEquals("https://www.youtube.com/watch?v=vBVWcSjPAZM", c.url)
+        assertNull(cams.first { it.id == "goodaura" }.url)
         assertTrue(UsefulRules.cams(s.cams, emptyList(), null).isEmpty())
         val all = UsefulRules.withStationPlaces(s.items, places)
         assertTrue(all.any { it.kind == "rescue" })

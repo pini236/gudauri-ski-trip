@@ -47,6 +47,11 @@ eq(out["schema"], 1, "schema")
 eq(len(out["cams"]), 4, "four cameras")
 eq(all(set(c) >= {"id", "name"} and ("lift" in c or "placeId" in c) for c in out["cams"]), True, "every camera is tied to a place of ours")
 eq(any("ll" in c for c in out["cams"]), False, "no camera coordinates are stored (architect)")
+import re
+eq(all(re.fullmatch(r"https://www\.youtube\.com/watch\?v=[A-Za-z0-9_-]{11}", c["url"]) and c.get("source") for c in out["cams"] if "url" in c), True,
+   "a camera url is a YouTube watch link with a source")
+eq(sorted(c["id"] for c in out["cams"] if "url" in c), ["kudebi", "soliko"], "Soliko and Kudebi have a live stream")
+eq(out["camsUrl"].startswith("https://mta.ski/"), True, "the others keep MTA's page")
 taken = {p["id"] for p in json.loads((ROOT / "site" / "data" / "places.json").read_text())["places"]}
 eq([i["id"] for i in out["items"] if ({i["id"]} | set(i.get("also", []))) & taken], [], "no place in both services.json and places.json (architect)")
 eq(all(i["kind"] in out["kinds"] for i in out["items"]), True, "kinds")
