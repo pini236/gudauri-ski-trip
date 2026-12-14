@@ -41,7 +41,7 @@ struct AboutPane: View {
                         }
                         box {
                             GudiText(S.appAboutDataTitle, 12.5, 700).foregroundStyle(c.ink2).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 12).padding(.bottom, 4)
-                            link(S.aboutCreditOsmLabel, S.aboutCreditOsmLink + " · ODbL", nil, "https://www.openstreetmap.org/copyright"); PeopleDivider()
+                            link(S.aboutCreditOsmLabel, "© " + S.aboutCreditOsmLink + " · ODbL", nil, "https://www.openstreetmap.org/copyright"); PeopleDivider()
                             link(S.aboutCreditTerrainLabel, S.aboutCreditTerrain, nil, nil); PeopleDivider()
                             link(S.aboutCreditWeatherLabel, "Open-Meteo · CC BY 4.0", nil, "https://open-meteo.com/"); PeopleDivider()
                             link(S.aboutCreditTearLabel, S.aboutCreditLicensed(link: S.aboutCreditTearLink, license: "CC BY 4.0"), nil, "https://freesound.org/people/everythingsounds/sounds/198233/"); PeopleDivider()

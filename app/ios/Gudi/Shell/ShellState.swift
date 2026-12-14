@@ -18,6 +18,8 @@ final class ShellState {
     var shelf = false
     /// The food screen (I7) is up: the top pill, the switch, the Kobi tag and the dock are gone, the live model runs for the whole screen.
     var food = false
+    /// Which screen rides the food screen's state (canvas page `svc`): 0 food, 1 useful places, 2 the cameras mode.
+    var svc = 0
     var run: String?
     var runFull = false
     /// The view before the shelf or a station's sheet opened, so closing without a pick flies back to it (Android's `layerFrom`).
