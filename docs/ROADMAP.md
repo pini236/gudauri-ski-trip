@@ -640,6 +640,8 @@
 | שלג חדש, ראות ורוח בשכבת 700 hPa בשכבת מזג האוויר | `docs/FEATURES.md`, סעיף ג | חלק מהמפרט, לא לשכוח |
 | להמיר את הסרטונים ל"הוסף סרטון" אם יהיה מסד נתונים | שלב 3 המקורי | הוסר בהקטנה |
 
+- (14.12.2026, fix 2 builder) **iPhone: the live model's marks may swim during a drag like Android's did (L-6).** `LiveMetalView` (MTKView) presents apart from the SwiftUI overlay's transaction and the overlay reads the current camera. Not reported by Pini, not measured. Fix if it shows: `presentsWithTransaction = true`, commit, `waitUntilScheduled()`, `drawable.present()`. Details: `docs/handoff/2026-12-13-launch-feedback-build/FIX2-REPORT.md`.
+
 ## הוחלט לא לעשות (30.9.2026)
 
 נשמרים כאן כדי שלא ילכו לאיבוד. כדי לחזור אליהם צריך החלטה חדשה של פיני.
