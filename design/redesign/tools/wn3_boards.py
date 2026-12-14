@@ -16,13 +16,18 @@ What changed from round 2 (wn2_boards.py, whose geometry helpers this reuses):
      opening. No number computed from an approximate line is shown anywhere.
   4. No snow under the flag (no snow on anything).
 
+Round 4 (D3, 13.12.2026, Pini approved everything but three things): the approximate run is a hollow line in its colour
+  (casing 6.2, colour 4.8, core 2.0; measured stays 4.6 and 2.7), the approximate lift a hollow cable (wire 2.8, core 1.1)
+  with the family's tower ticks and real stations, and the "new" mark a four-point star centred ON the line (anchor and
+  merge rules at anchor() and place_marks()). WN20 sets them beside real screenshots. Spec: the handoff's "Round 4".
+
 Usage: python3 design/redesign/tools/wn3_boards.py [--preview <out dir> <dir with <asset id>.jpg>]"""
 import os, sys, json, re, math, glob
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wn2_boards as W
 from wn2_boards import P, VH, VK, KB, PB, MB, SL, UX, pic, both, svg, HEX, EN, LAMP, ICE, T0, ic, PROJ, resample
-PAGE, PAGE_NAME = 'new', 'חדש העונה, סבב 3 (13.12)'
+PAGE, PAGE_NAME = 'new', 'חדש העונה, סבב 4 (13.12)'
 ROOT = P.ROOT
 
 # ------------------------------------------------------------------ the approximate routes (decision 110)
@@ -33,24 +38,87 @@ TBT, CPT, TBS = LN['tbar-tatra'], LN['carpet-covered'], LN['tbar-snowpark']
 km = lambda m: ('%.1f' % (m / 1000)) if m else None
 MTA_KM = {'Tatra 3': km(AP['tatra-3']['mtaLenM']), 'Kobi 3': km(AP['kobi-3']['mtaLenM']), 'Kobi 2': km(AP['kobi-2']['mtaLenM']), 'New Goodaura 3': None}
 
-def alift(V, pts, mode, op=1.0):
-    """an approximate lift: the cable dotted (never a solid wire) and two open station rings"""
+# Round 4 (D3): "approximate = hollow". A run: casing, its colour, then a core in the casing colour, on the same path
+# (PeakScreen.layer widths are casing 4.6, colour 2.7 for a measured run). A lift: the cable in the wire colour with a
+# core in the casing colour, the family's tower ticks and the real station rect. No dots, no dashes (the app's closed and
+# ski-way looks), no faint body (the app's ghost runs).
+HW = {'rest': (6.2, 4.8, 2.0), 'chosen': (8.0, 6.4, 2.6)}
+
+def hollow(V, pts, mode, color='blue', lit=False, chosen=None, op=1.0, **_):
+    """an approximate run: a hollow line in its difficulty colour (rest widths, or the chosen widths when lit)"""
+    a, b, c = HW['chosen' if (lit if chosen is None else chosen) else 'rest']
+    pal = P.PAL[mode]; col = pal[color]; cs = pal['case']; o = ''
+    for ch in W.chunks(V, pts):
+        d = P.pathd(ch)
+        o += (f'<path d="{d}" stroke="{cs}" stroke-width="{a}" opacity="{.92 * op:.2f}" stroke-linecap="round" fill="none"/>'
+              f'<path d="{d}" stroke="{col}" stroke-width="{b}" opacity="{op}" stroke-linecap="round" fill="none"/>'
+              f'<path d="{d}" stroke="{cs}" stroke-width="{c}" opacity="{op}" stroke-linecap="round" fill="none"/>')
+    return o
+
+def alift(V, pts, mode, op=1.0, carpet=None):
+    """an approximate lift: a hollow cable (wire 2.8, core 1.1), tower ticks every sixth (none on a carpet), real stations"""
+    carpet = (pts is CPT) if carpet is None else carpet
     c = P.PAL[mode]; x, y, vis, z, q = P.project(V, pts, lift=11, step=10); o = ''
     for ch in P.chunks(x, y, vis):
         d = P.pathd(ch)
-        o += f'<path d="{d}" stroke="{c["case"]}" stroke-width="4.2" stroke-dasharray="0.1 5.5" stroke-linecap="round" opacity="{op}"/>'
-        o += f'<path d="{d}" stroke="{c["wire"]}" stroke-width="2.4" stroke-dasharray="0.1 5.5" stroke-linecap="round" opacity="{op}"/>'
-    xg, yg, visg, _, _ = P.project(V, pts, step=10)
+        o += (f'<path d="{d}" stroke="{c["wire"]}" stroke-width="2.8" stroke-linecap="round" opacity="{op}"/>'
+              f'<path d="{d}" stroke="{c["case"]}" stroke-width="1.1" stroke-linecap="round" opacity="{op}"/>')
+    xg, yg, visg, _, _ = P.project(V, pts, step=10); n = len(x)
+    if not carpet:
+        for k in range(1, 6):
+            i = int(round(k / 6 * (n - 1)))
+            if not vis[i]: continue
+            o += (f'<path d="M{xg[i]:.1f} {yg[i]:.1f}L{x[i]:.1f} {y[i]:.1f}M{x[i] - 1.6:.1f} {y[i]:.1f}h3.2" stroke="{c["wire"]}" stroke-width="1.15" stroke-linecap="round" opacity="{op}"/>')
     for i in (0, len(xg) - 1):
-        o += f'<circle cx="{xg[i]:.1f}" cy="{yg[i]:.1f}" r="3.8" fill="{c["case"]}" stroke="{c["wire"]}" stroke-width="1.6" opacity="{op}"/>'
+        o += f'<rect x="{xg[i] - 3.4:.1f}" y="{yg[i] - 4.2:.1f}" width="6.8" height="5" rx="1.4" fill="{c["st"]}" stroke="{c["wire"]}" stroke-width="1.2" opacity="{op}"/>'
     return o
 
-def approx_runs(V, mode, keys=('t3', 'ng'), lit=True, w=4.4, gap=9.5):
+def approx_runs(V, mode, keys=('t3', 'ng'), lit=False, **_):
     m = {'t3': T3, 'k3': K3, 'k2': K2, 'ng': NG3}
-    return ''.join(W.beads(V, m[k], mode, lit=lit, w=w, gap=gap) for k in keys)
+    return ''.join(hollow(V, m[k], mode, lit=lit) for k in keys)
 
 def new_lifts(V, mode, op=1.0):
     return alift(V, TBT, mode, op) + alift(V, CPT, mode, op)
+
+# the "new" mark's anchor (round 4): centred ON the line; a run at half its length, a lift at the middle of its cable.
+# Blocked: hidden by the terrain, outside the free screen, within 14 of a lift station, or touching (6 margin) the box of
+# a peak name, the Kobi pill, a lift name flag, a pin or a tag. Then it slides along the same line by 5 percent steps,
+# alternating down and up, up to 25 percent; else no mark. Far view: a mark within 44 of one already placed merges into
+# it (shelf order decides). Selected: one capsule, the others hide.
+def _stations(V):
+    o = []
+    for l in P.LIFTS:
+        x, y, vis, _, _ = P.project(V, [l['pts'][0], l['pts'][-1]], step=100000)
+        o += [(float(x[i]), float(y[i])) for i in (0, len(x) - 1) if vis[i]]
+    return o
+STV = {}
+# the picture stage's own labels at rest (peaks(): centre x, centre y, half width, half height)
+LABELS = [(99, 183, 36, 18), (348, 171, 36, 18), (350, 308, 36, 18), (165, 679, 46, 10), (220, 253, 52, 20)]
+def _rd(px, py, r):
+    cx, cy, hw, hh = r; return math.hypot(max(abs(px - cx) - hw, 0), max(abs(py - cy) - hh, 0))
+def anchor(V, pts, rects=(), f0=.5, st_clear=14, r_clear=6, box=(8, 118, 382, 742), labels=True):
+    if id(V) not in STV: STV[id(V)] = _stations(V)
+    x, y, vis = W.proj(V, pts); n = len(x); rr = list(rects) + (LABELS if labels and V is VH else [])
+    for k in (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5):
+        f = f0 + .05 * k
+        if not 0 <= f <= 1: continue
+        i = int(round(f * (n - 1))); px, py = float(x[i]), float(y[i])
+        if not vis[i] or not (box[0] <= px <= box[2] and box[1] <= py <= box[3]): continue
+        if any(math.hypot(px - a, py - b) < st_clear for a, b in STV[id(V)]): continue
+        if any(_rd(px, py, r) < r_clear for r in rr): continue
+        return px, py, f
+    return None
+
+def place_marks(V, items, merge=44):
+    """items: (key, pts) in shelf order -> {key: (x, y, f) | ('merged', into) | None}"""
+    out = {}; placed = []
+    for k, pts in items:
+        a = anchor(V, pts)
+        if a is None: out[k] = None; continue
+        near = [q for q in placed if math.hypot(a[0] - q[1][0], a[1] - q[1][1]) < merge]
+        if near: out[k] = ('merged', near[0][0]); continue
+        out[k] = a; placed.append((k, a))
+    return out
 
 along = W.along
 
@@ -99,6 +167,11 @@ QCSS = """
 .H .qtag .zs{height:20px;border-radius:10px;background:var(--glass);border:1px solid var(--line);font-size:11.5px;font-weight:600;color:var(--ink2);padding:0 8px;display:flex;align-items:center;white-space:nowrap}
 .H .qtag .zp .zfl path{stroke:#fff}.H .qtag .zp .zfl .pn{fill:#fff}
 .H .qflag{position:absolute;transform:translate(-27%,-100%);pointer-events:none}
+.H{--case:#FFFFFF}.H .night{--case:#081020}
+.H .qnm{position:absolute;width:16px;height:16px;border-radius:8px;background:var(--case);box-shadow:0 0 0 1px var(--line);transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--acc)}
+.H .qnm svg path{fill:currentColor}
+.H .qnm.cap{width:auto;height:22px;border-radius:11px;padding:0 8px 0 7px;gap:3px;background:var(--acc);color:var(--onacc);box-shadow:0 0 0 2px var(--case);font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1}
+.H .zfl .pn{fill:var(--acc)}
 .H .qflag .pl{stroke:var(--ink)}.H .qflag .pn{fill:var(--acc);stroke:var(--halo);stroke-width:1.3;paint-order:stroke}
 .H .qnew{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 9px 0 7px;border-radius:11px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:12.5px;font-weight:700;white-space:nowrap;flex:none}
 .H .qnew .pl{stroke:var(--acc)}.H .qnew .pn{fill:var(--acc)}
@@ -230,14 +303,18 @@ I_FLAG = W.P_FLAG
 def si(p, s=20, w=1.8, fill='none'):
     return f'<svg width="{s}" height="{s}" viewBox="0 0 24 24" fill="{fill}" stroke="currentColor" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{p}</svg>'
 
+STAR = 'M6 .4 7.6 4.4 11.6 6 7.6 7.6 6 11.6 4.4 7.6 .4 6 4.4 4.4z'
 def flag(s=1.0, cls=''):
-    """the "new" mark: a pole and a pennant (no snow under it)"""
-    return (f'<svg class="zfl{cls}" width="{12 * s:.0f}" height="{21 * s:.0f}" viewBox="0 0 12 21" fill="none" aria-hidden="true">'
-            f'<path class="pl" d="M2.5 20V2" stroke-width="1.9" stroke-linecap="round"/><path class="pn" d="M3.4 2.2 11.6 5.5 3.4 8.9z" stroke-linejoin="round"/></svg>')
+    """the "new" glyph (round 4): a four-point star, unused elsewhere on the map (stations, beads and food dots are circles)"""
+    return (f'<svg class="zfl{cls}" width="{16 * s:.0f}" height="{16 * s:.0f}" viewBox="0 0 12 12" aria-hidden="true">'
+            f'<path class="pn" d="{STAR}"/></svg>')
 
-def mflag(x, y, s=1.25, an=None, top0=0):
-    a = f' an" style="left: {x:.0f}px; top: {y + top0:.0f}px; --d: {an}s' if an is not None else f'" style="left: {x:.0f}px; top: {y + top0:.0f}px'
-    return f'<span class="qflag{a}">{flag(s)}</span>'
+def mflag(x, y, s=1.0, an=None, top0=0, cap=False, L='he'):
+    """the "new" mark ON the line (round 4): far view a 16 disc in the casing colour with a 10 star in the accent;
+    near view and the selected item a 22 capsule, accent, the star and the word, a 2 casing ring. No stem: it cannot drift."""
+    st = f'left: {x:.1f}px; top: {y + top0:.1f}px'
+    if cap: return f'<span class="qnm cap" style="{st}"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="{STAR}"/></svg>{"New" if L == "en" else "חדש"}</span>'
+    return f'<span class="qnm" style="{st}"><svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="{STAR}"/></svg></span>'
 
 def qnew(t='חדש'):
     return f'<span class="qnew">{flag(.62)}{t}</span>'
@@ -295,7 +372,7 @@ def peaks(kobi_new=True, L='he'):
     o += f'<div class="qkobi qg" style="left: 220px; top: 253px" dir="{"rtl" if L == "he" else "ltr"}">{nb}{si(I_MTNS, 18, 1.7)}<span>{"צד" if L == "he" else ""} <bdi>Kobi</bdi>{"" if L == "he" else " side"}</span></div>'
     return o
 
-def qtag(x, y, name, sub=None, ink=False, top0=0, newmark=True, col=None):
+def qtag(x, y, name, sub=None, ink=False, top0=0, newmark=False, col=None):
     fl = flag(.7) if newmark else ''
     cs = f' style="background: {col}"' if col else ''
     return (f'<div class="qtag" style="left: {x:.0f}px; top: {y + top0:.0f}px"><span class="zp{" ink" if ink else ""}"{cs}>{fl}<bdi>{name}</bdi></span>'
@@ -328,15 +405,24 @@ def mount_at(V, pts, fn, extra='', cy=225, s=1.0, k=1, view='hero', kobi=False):
     return f'<div style="position: absolute; left: 0; top: 0; width: 390px; height: {V["H"]}px; transform-origin: 0 0; transform: translate({tx:.1f}px, {ty:.1f}px) scale({s})">{inner}</div>' + tags
 
 def rest_layer(mode):
-    return approx_runs(VH, mode, ('t3', 'ng'), lit=False, w=3.4, gap=8) + new_lifts(VH, mode)
+    return approx_runs(VH, mode, ('t3', 'ng')) + new_lifts(VH, mode)
 
-X3, Y3 = along(VH, T3, .3); XN, YN = along(VH, NG3, .45)
-XB, YB = along(VH, TBT, .5); XC, YC = along(VH, CPT, .5); XS, YS = along(VH, resample(TBS, 20).tolist(), .5)
+TBS20 = resample(TBS, 20).tolist()
+# the marks at rest (far view), in shelf order; printed by main() for the overlay check
+MK = place_marks(VH, [('t3', T3), ('tb', TBT), ('cp', CPT), ('ng', NG3), ('sn', TBS20)])
+def _xy(k, pts):
+    a = MK.get(k)
+    if a and a[0] != 'merged': return a[:2]
+    a = anchor(VH, pts); return a[:2] if a else along(VH, pts, .5)
+X3, Y3 = _xy('t3', T3); XN, YN = _xy('ng', NG3)
+XB, YB = _xy('tb', TBT); XC, YC = _xy('cp', CPT); XS, YS = _xy('sn', TBS20)
+def rest_marks():
+    return ''.join(mflag(*a[:2]) for a in MK.values() if a and a[0] != 'merged')
 
 def s_rest(L='he'):
     def lay(mode, lt): return svg(VH, rest_layer(mode))
     o = pic('hero', 'morning', 'night') + PB.base('hero', cabins=True) + both(lay)
-    o += mflag(X3, Y3 - 2) + mflag(XN, YN - 2) + mflag(XB, YB - 6)
+    o += rest_marks()
     return o + peaks(L=L)
 
 # ------------------------------------------------------------------ the shelf of what is new
@@ -368,10 +454,11 @@ def minishape(lines, color, w=40, h=110, bead=True, lift=False):
         q = np.asarray(l); xs = w / 2 + (q[:, 0] - e0) * s; ys = h / 2 - (q[:, 1] - n0) * s
         d = 'M' + ' '.join('%.1f %.1f' % p for p in zip(xs, ys))
         if lift:
-            o += f'<path d="{d}" stroke="{color}" stroke-width="2.6" stroke-dasharray="0.1 5" stroke-linecap="round"/>'
-            for i in (0, -1): o += f'<circle cx="{xs[i]:.1f}" cy="{ys[i]:.1f}" r="3" fill="var(--paper)" stroke="{color}" stroke-width="1.6"/>'
+            o += f'<path d="{d}" stroke="{color}" stroke-width="3" stroke-linecap="round"/><path d="{d}" stroke="var(--paper)" stroke-width="1.2" stroke-linecap="round"/>'
+            for i in (0, -1): o += f'<rect x="{xs[i] - 3.4:.1f}" y="{ys[i] - 2.5:.1f}" width="6.8" height="5" rx="1.4" fill="var(--paper)" stroke="{color}" stroke-width="1.4"/>'
         else:
-            o += f'<path d="{d}" stroke="{color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"{" stroke-dasharray=\"0.1 7\"" if bead else ""}/>'
+            o += f'<path d="{d}" stroke="{color}" stroke-width="{5 if bead else 4}" stroke-linecap="round" stroke-linejoin="round"/>'
+            if bead: o += f'<path d="{d}" stroke="var(--paper)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
             o += f'<circle cx="{xs[0]:.1f}" cy="{ys[0]:.1f}" r="2.6" fill="#fff" stroke="{color}" stroke-width="1.6"/>'
     return f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="none" aria-hidden="true">{o}</svg>'
 
@@ -434,9 +521,12 @@ def rcard(run='Tatra 3', L='he', state='peek', top_=330):
     return b + f'<div class="qdots" style="top: {top_ + 450}px" aria-hidden="true">' + ''.join('<i class="%s"></i>' % ('on' if i == 3 else '') for i in range(7)) + '</div>'
 
 def t3mount(tag=True, measured=False, L='he', cy=222):
-    fn = (lambda m: W.solid(VH, T3, m)) if measured else (lambda m: W.beads(VH, T3, m))
+    fn = (lambda m: W.solid(VH, T3, m)) if measured else (lambda m: hollow(VH, T3, m, lit=True))
     xa, ya = along(VH, T3, .5)
-    tg = (lambda tr: qtag(tr(xa, ya)[0] + 38, tr(xa, ya)[1] - 6, 'Tatra 3', None if measured else S[L]['approx'], newmark=not measured)) if tag else ''
+    tb = (xa + 38, ya - 6 - 25, 52, 25)
+    ca = anchor(VH, T3, [tb] if tag else [], labels=False) or (xa, ya, .5)
+    cap = (lambda tr: mflag(*tr(ca[0], ca[1]), cap=True, L=L)) if not measured else (lambda tr: '')
+    tg = (lambda tr: qtag(tr(xa, ya)[0] + 38, tr(xa, ya)[1] - 6, 'Tatra 3', None if measured else S[L]['approx']) + cap(tr)) if tag else cap
     return mount_at(VH, T3, fn, tg, cy=cy)
 
 # ------------------------------------------------------------------ the screens
@@ -450,7 +540,7 @@ def tile(icon, title, line, end='', cls=''):
 def wn_discover():
     def lay(mode, lt): return svg(VH, veil(mode, .6) + approx_runs(VH, mode, ('t3', 'ng')) + new_lifts(VH, mode))
     o = pic('hero', 'morning', 'night') + PB.base('hero', cabins=False) + both(lay)
-    o += mflag(X3, Y3 - 2, 1.5, an=.2) + mflag(XB, YB - 6, 1.5, an=1.0) + mflag(XN, YN - 2, 1.5, an=1.8)
+    o += rest_marks()
     o += peaks() + top()
     tiles = (tile(I_FLAG, '2 מסלולים', 'Tatra 3, Kobi 3') + tile(I_TBAR, '3 רכבלים', 'גרירה ומסוע') + tile(I_MOON, 'גלישת לילה', 'ו-7.5 ק״מ שלג מלאכותי'))
     sheet = (f'<div class="qsheet qg qup" style="padding-bottom: 34px"><span class="qgrab"></span>'
@@ -463,10 +553,16 @@ def wn_tour(i=0, L='he'):
     return t3mount(L=L, cy=300) + top(L) + shelf(i, L)
 
 def wn_lifts():
+    """the T-bars card is selected: a capsule on each T-bar line, out of the tags; the carpet's mark hides"""
     def fn(m): return alift(VH, TBT, m) + alift(VH, CPT, m)
+    k = 1.3; (xb, yb), (xc, yc), (xs, ys) = along(VH, TBT, .5), along(VH, CPT, .5), along(VH, TBS20, .5)
+    rects = [(xb - 40 / k, yb + 37 / k, 52 / k, 25 / k), (xc - 30 / k, yc - 31 / k, 50 / k, 13 / k), (xs + 62 / k, ys - 17 / k, 66 / k, 25 / k)]
+    free = (-1e4, -1e4, 1e4, 1e4)
+    cb = anchor(VH, TBT, rects, labels=False, box=free, r_clear=20 / k) or (xb, yb); cs_ = anchor(VH, TBS20, rects, labels=False, box=free, r_clear=20 / k) or (xs, ys)
     def ex(tr):
-        (b1, b2), (c1, c2), (s1, s2) = tr(XB, YB), tr(XC, YC), tr(XS, YS)
-        return qtag(b1 - 40, b2 + 62, 'Tatra T-bar', 'תוואי משוער', ink=True) + qtag(c1 - 30, c2 - 18, 'מסוע מקורה', None, ink=True) + qtag(s1 + 62, s2 + 8, 'Snow Park T-bar', 'על הקו של הרכבל', ink=True)
+        (b1, b2), (c1, c2), (s1, s2) = tr(xb, yb), tr(xc, yc), tr(xs, ys)
+        return (qtag(b1 - 40, b2 + 62, 'Tatra T-bar', 'תוואי משוער', ink=True) + qtag(c1 - 30, c2 - 18, 'מסוע מקורה', None, ink=True) + qtag(s1 + 62, s2 + 8, 'Snow Park T-bar', 'על הקו של הרכבל', ink=True)
+                + mflag(*tr(cb[0], cb[1]), cap=True) + mflag(*tr(cs_[0], cs_[1]), cap=True))
     pts = TBT + CPT + resample(TBS, 10).tolist()
     return mount_at(VH, pts, fn, ex, cy=250, s=1.3) + top() + shelf(2)
 
@@ -475,7 +571,7 @@ def night_layer(m):
             '<path d="{d}" stroke="%s" stroke-width="7" stroke-dasharray="0.1 12" stroke-linecap="round" fill="none"/>' % (LAMP, LAMP))
     o = W.runline(VH, 'Pirveli', m, lamp)
     for ch in W.chunks(VH, NG3): o += f'<path d="{P.pathd(ch)}" stroke="{LAMP}" stroke-width="18" opacity=".22" fill="none"/>'
-    return o + W.beads(VH, NG3, m, color='blue', lit=False, w=4.6, gap=9) + ''.join(
+    return o + hollow(VH, NG3, m, color='blue', lit=False, w=4.6, gap=9) + ''.join(
         f'<path d="{P.pathd(ch)}" stroke="{LAMP}" stroke-width="7" stroke-dasharray="0.1 18" stroke-dashoffset="9" stroke-linecap="round" fill="none"/>' for ch in W.chunks(VH, NG3))
 
 def wn_night():
@@ -484,7 +580,7 @@ def wn_night():
     lay = lambda mode, lt: P.details(VH, mode, lt) + svg(VH, veil(mode, .5)) + P.runs_svg(VH, mode, 'ghost', glow=False) + P.lifts_svg(VH, mode, lt, dim=True) + svg(VH, night_layer(mode))
     zm = '<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 165px 630px; transform: translate(30px, -330px) scale(1.75)">%s</div>' % (pic('hero') + both(lay))
     (a, b), (c, d) = Z(xp, yp), Z(XN, YN)
-    ex = qtag(a + 40, b - 6, 'Pirveli', None, newmark=False, col=HEX['green']) + qtag(c - 50, d - 8, 'New Goodaura 3', 'תוואי משוער')
+    ex = qtag(a + 40, b - 6, 'Pirveli', None, newmark=False, col=HEX['green']) + qtag(c - 50, d - 8, 'New Goodaura 3', 'תוואי משוער') + mflag(c, d, cap=True)
     st = strip(0, [('a', LAMP, 30, 0), ('b', LAMP, 30, 0)])
     sh1 = shapebox(minishape([NG3], LAMP), LAMP).replace('class="zsh"', 'class="zsh" ')
     c1 = card(79, True, minishape([NG3], '#C68A12'), LAMP, 'New Goodaura 3', BLUE, '', '', 'מואר בלילה · מסלול חדש במפה', 'השעות יפורסמו · תוואי משוער', capc='#B07A10')
@@ -500,12 +596,17 @@ def snow_layer(m):
         o += W.runline(VH, k, m, '<path d="{d}" stroke="%s" stroke-width="13" opacity=".85" fill="none" style="filter: blur(3px)"/><path d="{d}" stroke="%s" stroke-width="5.2" fill="none"/><path d="{d}" stroke="%s" stroke-width="2.8" fill="none"/>'
                        % ('#D8F1FF' if m == 'day' else ICE, pal['case'], c))
     for ch in W.chunks(VH, NG3): o += f'<path d="{P.pathd(ch)}" stroke="{"#D8F1FF" if m == "day" else ICE}" stroke-width="13" opacity=".85" fill="none" style="filter: blur(3px)"/>'
-    return o + W.beads(VH, NG3, m, lit=False, w=4, gap=9)
+    return o + hollow(VH, NG3, m, lit=False, w=4, gap=9)
 
 def wn_snow():
     ex = ''
     for k, dx in (('Soliko 1', 30), ('Kikilo 2', 40)):
-        R = P.run_path(VH, k); x, y = P.at(R, R['cum'][-1] * .4)[:2]; ex += mflag(x, y - 2, top0=T0) + qtag(x + dx, y - 8, k, None, top0=T0, newmark=False, col=HEX[P.find(k)['color']])
+        R = P.run_path(VH, k)
+        # the anchor rule on a run of the lens: half its length, sliding by 5 percent while the shelf (top 350) covers it
+        for f in (.5, .55, .45, .6, .4, .65, .35, .7, .3, .75, .25):
+            x, y = P.at(R, R['cum'][-1] * f)[:2]
+            if y + T0 < 340 and 20 < x < 370: break
+        ex += qtag(x + dx + 20, y - 8, k, None, top0=T0, newmark=False, col=HEX[P.find(k)['color']]) + mflag(x, y, top0=T0, cap=(k == 'Soliko 1'))
     for k in SNOWK[2:]:
         R = P.run_path(VH, k); x, y = P.at(R, R['cum'][-1] * .3)[:2]
         ex += ('<span class="qg" style="position: absolute; left: %.0fpx; top: %.0fpx; transform: translate(-50%%, -50%%); width: 24px; height: 24px; border-radius: 50%%; display: flex; align-items: center; justify-content: center; color: #2A8FD8">%s</span>'
@@ -533,8 +634,9 @@ def wn_know():
 def wn_kobi(night=False):
     mode = 'night' if night else 'day'
     xk, yk = along(VK, K3, .42); x2, y2 = along(VK, K2, .5)
-    tg = lambda tr: qtag(tr(xk, yk)[0] - 44, tr(xk, yk)[1] - 4, 'Kobi 3', 'תוואי משוער') + qtag(tr(x2, y2)[0] + 40, tr(x2, y2)[1] - 4, 'Kobi 2', None)
-    o = mount_at(VK, K3, lambda m: W.beads(VK, K2, m, lit=False, w=3.6, gap=8) + W.beads(VK, K3, m), tg, cy=250, k=.8, kobi=True)
+    ck = anchor(VK, K3, [(xk - 44, yk - 29, 48, 25), (x2 + 40, y2 - 17, 36, 13)], box=(8, 8, 1e4, 1e4)) or (xk, yk)
+    tg = lambda tr: qtag(tr(xk, yk)[0] - 44, tr(xk, yk)[1] - 4, 'Kobi 3', 'תוואי משוער') + qtag(tr(x2, y2)[0] + 40, tr(x2, y2)[1] - 4, 'Kobi 2', None) + mflag(*tr(ck[0], ck[1]), cap=True)
+    o = mount_at(VK, K3, lambda m: hollow(VK, K2, m, lit=False, w=3.6, gap=8) + hollow(VK, K3, m, lit=True), tg, cy=250, k=.8, kobi=True)
     kc = f'<button class="qkobi qg" style="left: auto; top: 568px; inset-inline-start: 12px; transform: none" aria-label="צד Kobi. סיבוב חזרה">{si(I_MTNS, 18, 1.7)}<span>צד <bdi>Kobi</bdi></span></button>'
     return o + top() + kc + rcard('Kobi 3', top_=350).replace('qdots" style="top: 800px', 'qdots" style="top: 806px')
 
@@ -566,7 +668,7 @@ def wn_season():
 def wn_liftcard():
     """a new lift has its own card, like the station sheet, with its approximate shape at the start"""
     def fn(m): return alift(VH, TBT, m) + alift(VH, CPT, m, op=.5)
-    ex = lambda tr: qtag(tr(XB, YB)[0] - 40, tr(XB, YB)[1] + 62, 'Tatra T-bar', 'תוואי משוער', ink=True)
+    ex = lambda tr: qtag(tr(XB, YB)[0] - 40, tr(XB, YB)[1] + 62, 'Tatra T-bar', 'תוואי משוער', ink=True) + mflag(*tr(XB, YB), cap=True)
     shp = shapebox(minishape([TBT], 'var(--ink)', lift=True, h=90), 'var(--ink)').replace('class="zsh"', 'class="zsh" style="width: 52px; height: 104px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--ink) 10%, transparent)"')
     card_ = (f'<div class="qsheet qp" style="left: 12px; right: 12px; bottom: 30px; border-radius: 28px; padding: 10px 16px 16px; gap: 10px"><span class="qgrab"></span>'
              f'<div style="display: flex; gap: 14px; align-items: center">{shp}<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">'
@@ -590,9 +692,9 @@ def wn_confirm():
     return o + A(rcard('Tatra 3')) + B(meas)
 
 def wn_share():
-    def lay(mode, lt): return svg(VH, W.beads(VH, T3, mode, w=5, gap=10))
+    def lay(mode, lt): return svg(VH, hollow(VH, T3, mode, lit=True))
     crop = ('<div style="position: absolute; left: %dpx; top: %dpx; width: 390px; height: 844px; transform: scale(1.5); transform-origin: %dpx %dpx">%s</div>'
-            % (150 - X3, 150 - Y3, X3, Y3, pic('hero', 'sunset', 'night') + both(lay) + mflag(X3, Y3 - 2, 1.3)))
+            % (150 - X3, 150 - Y3, X3, Y3, pic('hero', 'sunset', 'night') + both(lay) + mflag(X3, Y3, cap=True)))
     cardh = ('<div class="shc">%s<div class="cp"><span style="display: flex; align-items: center; gap: 8px; justify-content: flex-end; direction: ltr">'
              '<span class="qnew" style="background: rgba(255,255,255,.18); color: #fff">%s חדש</span><b>Tatra 3</b></span>'
              '<span>מסלול כחול חדש בגודאורי · 3 ק״מ, לפי MTA · עונת <bdi>26/27</bdi></span><span style="font-size: 12px; opacity: .75; display: flex; justify-content: space-between"><bdi>Gudi</bdi><span>תוואי משוער</span></span></div></div>'
@@ -600,26 +702,110 @@ def wn_share():
     btn = (f'<div style="position: absolute; left: 35px; right: 35px; top: 546px; display: flex; gap: 8px"><button class="qbtn">{si(I_SHARE, 19, 2)} שיתוף</button><button class="qbtn sec">סגירה</button></div>')
     return t3mount(tag=False) + '<div style="position: absolute; inset: 0; background: var(--veil)"></div>' + cardh + btn
 
+def measured(V, key, mode):
+    """a measured run as the app draws it at rest (PeakScreen.layer): casing 4.6 at .92, its colour 2.7"""
+    pal = P.PAL[mode]; col = pal[P.find(key)['color']]; o = ''
+    for ch in P.all_chunks(V, key):
+        d = P.pathd(ch); o += f'<path d="{d}" stroke="{pal["case"]}" stroke-width="4.6" opacity=".92"/><path d="{d}" stroke="{col}" stroke-width="2.7"/>'
+    return o
+
 def wn_mark():
     def cell(x, y, w, title, inner): return '<div class="qmk" style="left: %dpx; top: %dpx; width: %dpx"><h3>%s</h3><div class="rw">%s</div></div>' % (x, y, w, title, inner)
-    def mini(fn, w=250, h=150, cx=None, cy=None):
+    def mini(fn, w=250, h=150, cx=None, cy=None, k=1.6, extra=''):
         cx = X3 if cx is None else cx; cy = Y3 if cy is None else cy
-        return ('<div style="position: relative; width: %dpx; height: %dpx; border-radius: 22px; overflow: hidden; flex: none"><div style="position: absolute; left: %dpx; top: %dpx; width: 390px; height: 844px">%s</div></div>'
-                % (w, h, w / 2 - cx, h / 2 - cy, pic('hero') + both(lambda m, l: svg(VH, fn(m)))))
+        return ('<div style="position: relative; width: %dpx; height: %dpx; border-radius: 22px; overflow: hidden; flex: none"><div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; transform: translate(%.1fpx, %.1fpx) scale(%s)">%s</div>%s</div>'
+                % (w, h, w / 2 - cx * k, h / 2 - cy * k, k, pic('hero') + both(lambda m, l: svg(VH, fn(m, l))), extra))
+    lab = lambda t: '<span style="font-size: 13px">%s</span>' % t
+    col = lambda a, b: '<div style="display: flex; flex-direction: column; gap: 6px">%s%s</div>' % (a, b)
+    xt, yt = along(VH, T3, .62)
+    mk = lambda x, y, cap=False, k=1.6, cx=X3, cy=Y3, w=250, h=150: mflag(w / 2 + (x - cx) * k, h / 2 + (y - cy) * k, cap=cap)
     o = '<div style="position: absolute; inset: 0; background: var(--bg, #F2F5F9)"></div>'
-    o += cell(40, 36, 520, 'הסימן: דגל שננעץ בהר (בלי שלג)', ''.join('<span class="bx qg"><span class="qflag" style="position: static; transform: none; display: block">%s</span></span>' % flag(s) for s in (4, 2.4, 1.4, 1)))
-    o += cell(40, 196, 560, 'על כרטיס, על תג, בשבב', '<span class="bx qp" style="gap: 8px"><span style="width: 6px; height: 20px; border-radius: 3px; background: var(--plateB)"></span><b style="font-size: 17px" dir="ltr">Tatra 3</b>%s</span>%s'
-              '<span style="position: relative; width: 150px; height: 64px">%s</span><span class="qchip on">%s חדש העונה</span>'
-              % (flag(.75), qnew(), qtag(75, 60, 'Tatra 3', 'תוואי משוער'), flag(.62)))
-    o += cell(40, 316, 1100, 'שלוש רמות של ידיעה על קו', '<div style="display: flex; flex-direction: column; gap: 6px">%s<span style="font-size: 13px">מסלול מדוד</span></div><div style="display: flex; flex-direction: column; gap: 6px">%s<span style="font-size: 13px">מסלול, תוואי משוער</span></div><div style="display: flex; flex-direction: column; gap: 6px">%s<span style="font-size: 13px">רכבל, תוואי משוער</span></div>'
-              % (mini(lambda m: W.solid(VH, T3, m)), mini(lambda m: W.beads(VH, T3, m)), mini(lambda m: alift(VH, TBT, m) + alift(VH, CPT, m), cx=XB, cy=YB)))
-    o += cell(640, 36, 520, 'שבבים חדשים במדף (אחרי השבבים הקיימים)', ''.join('<span class="qchip%s">%s%s</span>' % (' on' if n == 0 else '', l, S['he']['chips'][n]) for n, l in ((0, flag(.62)), (6, si(I_MOON, 14, 2)), (7, si(I_GUN, 14, 2)))))
-    o += cell(640, 136, 520, 'English', '<span class="bx qp" style="gap: 8px"><span style="width: 6px; height: 20px; border-radius: 3px; background: var(--plateB)"></span><b style="font-size: 17px" dir="ltr">Kobi 3</b>%s</span>%s' % (flag(.75), qnew('New')))
+    o += cell(40, 36, 560, 'הסימן: כוכב על הקו עצמו, בלי מוט ובלי דגל',
+              '<span class="bx qg" style="position: relative; width: 70px; height: 56px">%s</span><span class="bx qg" style="position: relative; width: 110px; height: 56px">%s</span>'
+              '<span style="font-size: 12.5px; line-height: 1.45; max-width: 300px">רחוק: עיגול 16 עם כוכב. קרוב, או כשהפריט נבחר: ״חדש״. תמיד באמצע הקו (מסלול: חצי מהאורך; רכבל: אמצע הכבל). אם יש שם תחנה, דגל של רכבל, סיכה או תג, הוא זז לאורך הקו.</span>'
+              % (mflag(35, 28), mflag(55, 28, cap=True)))
+    o += cell(640, 36, 520, 'על כרטיס ובשבב', '<span class="bx qp" style="gap: 8px"><span style="width: 6px; height: 20px; border-radius: 3px; background: var(--plateB)"></span><b style="font-size: 17px" dir="ltr">Tatra 3</b>%s</span>'
+              '<span class="qchip on">%s חדש העונה</span>' % (qnew(), flag(.62)))
+    o += cell(40, 196, 1100, 'שתי רמות של קו: מדוד (כמו היום באפליקציה) ומשוער (קו חלול באותו צבע)',
+              col(mini(lambda m, l: measured(VH, 'Tatra 1', m) + measured(VH, 'Tatra 2', m), cx=xt, cy=yt), lab('מסלול מדוד: Tatra 1 ו-Tatra 2'))
+              + col(mini(lambda m, l: measured(VH, 'Tatra 1', m) + measured(VH, 'Tatra 2', m) + hollow(VH, T3, m), cx=xt, cy=yt, extra=mk(*along(VH, T3, .5), cx=xt, cy=yt)), lab('מסלול, תוואי משוער: Tatra 3 ביניהם'))
+              + col(mini(lambda m, l: P.lifts_svg(VH, m, 'morning' if m == 'day' else 'night'), cx=XB, cy=YB), lab('רכבל קיים'))
+              + col(mini(lambda m, l: P.lifts_svg(VH, m, 'morning' if m == 'day' else 'night') + new_lifts(VH, m), cx=XB, cy=YB, extra=mk(XB, YB, cx=XB, cy=YB)), lab('רכבל, תוואי משוער: מעלית הגרירה והמסוע')))
+    o += cell(40, 420, 1100, 'בלי עומס', '<span style="font-size: 13px; line-height: 1.5">כשההר כולו על המסך, שני סימנים במרחק פחות מ-44 נקודות הופכים לסימן אחד (הראשון לפי סדר המדף), והשאר במדף. כשבוחרים פריט במדף, הסימן שלו הופך ל״חדש״ על הקו, ושאר הסימנים נעלמים. הקו לא מנוקד ולא מקווקו: באפליקציה קו מקווקו הוא מסלול סגור, ונקודות הן דרך סקי.</span>')
     return o
+
+REAL = {'ios-day': 'bd0bad09ffdb2c12d86065b532519865', 'ios-night': '331ecddd63384d8b89829bb0246a1086',
+        'live-day': '8291f0c93e6724c30699ccd389ba7cb2', 'live-night': '36e41a202b0dd38fd4311b497503e110'}   # canvas asset ids
+REAL_FILES = {'ios-day': 'design/round41/src/p-shell-he-day.jpg', 'ios-night': 'design/round41/src/p-shell-he-night.jpg',
+              'live-day': 'design/redesign/assets/sc3/mtn-day.jpg', 'live-night': 'design/redesign/assets/sc3/mtn-night.jpg'}
+
+def line_dist(V, pts, x, y):
+    xs, ys, vis = W.proj(V, pts); xs = np.asarray(xs); ys = np.asarray(ys); best = 1e9
+    for i in range(len(xs) - 1):
+        ax, ay, bx, by = xs[i], ys[i], xs[i + 1], ys[i + 1]; dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy or 1e-9
+        t = max(0, min(1, ((x - ax) * dx + (y - ay) * dy) / L2)); best = min(best, math.hypot(ax + t * dx - x, ay + t * dy - y))
+    return best
+
+MARK_ITEMS = [('t3', 'Tatra 3', T3), ('tb', 'Tatra T-bar', TBT), ('cp', 'מסוע מקורה', CPT), ('ng', 'New Goodaura 3', NG3), ('sn', 'Snow Park T-bar', TBS20)]
+
+def mark_check():
+    rows = []
+    for k, name, pts in MARK_ITEMS:
+        a = MK.get(k)
+        if a is None: rows.append((name, 'אין מקום פנוי: לא מצויר', '')); continue
+        if a[0] == 'merged': rows.append((name, 'מתמזג עם %s (פחות מ-44)' % dict((q, n) for q, n, _ in MARK_ITEMS)[a[1]], '')); continue
+        rows.append((name, '%d%% מהאורך · x %.0f, y %.0f' % (round(a[2] * 100), a[0], a[1]), '%.1f' % line_dist(VH, pts, a[0], a[1])))
+    return rows
+
+def wn_compare():
+    def crop(inner, cx, cy, k, w=340, h=400):
+        return ('<div style="position: relative; width: %dpx; height: %dpx; border-radius: 20px; overflow: hidden; flex: none; background: #000">'
+                '<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; transform-origin: 0 0; transform: translate(%.1fpx, %.1fpx) scale(%s)">%s</div></div>'
+                % (w, h, w / 2 - cx * k, h / 2 - cy * k, k, inner))
+    real = lambda a, b, h=848: ('<img class="pic d" alt="" src="/_blob/%s" style="left: 0; top: 0; width: 390px; height: %dpx">'
+                                '<img class="pic n" alt="" src="/_blob/%s" style="left: 0; top: 0; width: 390px; height: %dpx">' % (REAL[a], h, REAL[b], h))
+    def fig(t, inner): return '<div style="display: flex; flex-direction: column; gap: 8px">%s<span style="font-size: 13.5px; line-height: 1.4; max-width: 340px">%s</span></div>' % (inner, t)
+    row = lambda title, items: ('<div style="display: flex; flex-direction: column; gap: 10px"><h3 style="margin: 0; font-size: 18px">%s</h3><div style="display: flex; gap: 22px; align-items: flex-start">%s</div></div>' % (title, ''.join(items)))
+    cx, cy, k = 140, 430, 1.25
+    # the live widths drawn at the screenshot's own scale (780 px shown at 390: 1 px = 1 dp), on an empty slope
+    def sw(mode):
+        pal = P.PAL[mode]; cs, bl, wi = pal['case'], pal['blue'], pal['wire']; ca = .95 if mode == 'day' else .7
+        y0 = 478; o = ''
+        o += f'<path d="M262 {y0}h100" stroke="{cs}" stroke-width="3.6" opacity="{ca}"/><path d="M262 {y0}h100" stroke="{bl}" stroke-width="2.2"/>'
+        o += f'<path d="M262 {y0 + 22}h100" stroke="{cs}" stroke-width="5.2" opacity="{ca}"/><path d="M262 {y0 + 22}h100" stroke="{bl}" stroke-width="4"/><path d="M262 {y0 + 22}h100" stroke="{cs}" stroke-width="1.6"/>'
+        o += f'<path d="M262 {y0 + 44}h100" stroke="{wi}" stroke-width="1.3" opacity=".85"/>'
+        o += f'<path d="M262 {y0 + 66}h100" stroke="{wi}" stroke-width="3" opacity=".85"/><path d="M262 {y0 + 66}h100" stroke="{cs}" stroke-width="1.2"/>'
+        return f'<svg width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0" fill="none" stroke-linecap="round">{o}</svg>'
+    lab = ('<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px; pointer-events: none">'
+           + ''.join('<span class="qg" style="position: absolute; left: 256px; top: %dpx; transform: translate(-100%%, -50%%); font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 6px">%s</span>' % (478 + 22 * i, t)
+                     for i, t in enumerate(('מדוד', 'משוער', 'כבל', 'כבל משוער'))) + '</div>')
+    # every mark on its line: the line's centre in a hairline, the mark's centre in a cross
+    def chk(mode):
+        o = ''
+        for kk, name, pts in MARK_ITEMS:
+            for ch in W.chunks(VH, pts): o += f'<path d="{P.pathd(ch)}" stroke="#FF2D55" stroke-width=".8" fill="none"/>'
+            a = MK.get(kk)
+            if a and a[0] != 'merged': o += f'<path d="M{a[0] - 9:.1f} {a[1]:.1f}h18M{a[0]:.1f} {a[1] - 9:.1f}v18" stroke="#FF2D55" stroke-width="1"/>'
+        return o
+    rest_chk = pic('hero', 'morning', 'night') + PB.base('hero', cabins=True) + both(lambda m, l: svg(VH, rest_layer(m))) + rest_marks() + both(lambda m, l: svg(VH, chk(m)))
+    tbl = ''.join('<tr><td style="padding: 3px 10px 3px 0"><bdi>%s</bdi></td><td style="padding: 3px 10px">%s</td><td style="padding: 3px 0" dir="ltr">%s</td></tr>' % r for r in mark_check())
+    tbl = ('<table style="font-size: 13.5px; border-collapse: collapse"><tr style="font-weight: 700"><td>פריט</td><td style="padding: 0 10px">איפה הסימן</td><td>מרחק מהקו</td></tr>%s</table>'
+           '<p style="font-size: 12.5px; max-width: 360px; line-height: 1.45">הסימן יושב על נקודה של הקו עצמו, אז המרחק הוא 0. התחנות של הרכבלים (14), השמות של הפסגות ו״צד Kobi״ חוסמים, והסימן זז לאורך הקו.</p>' % tbl)
+    o = '<div style="position: absolute; inset: 0; background: var(--bg, #F2F5F9)"></div><div style="position: absolute; left: 40px; top: 30px; display: flex; flex-direction: column; gap: 30px">'
+    o += row('על התמונה (picture): אייפון אמיתי, ומה שמתווסף', [
+        fig('האפליקציה היום (צילום מסך מהחנות, אייפון). Tatra 1 ו-Tatra 2 בכחול עם מסגרת לבנה, רכבלים בקו דק עם תחנות.', crop(real('ios-day', 'ios-night'), cx, cy, k)),
+        fig('ההצעה, על אותה תמונה ובאותם עוביים: Tatra 3 ו-New Goodaura 3 בקו חלול (מסגרת 6.2, כחול 4.8, ליבה 2.0), הרכבלים החדשים בכבל חלול עם עמודים ותחנות, והכוכב על הקו.', crop(s_rest(), cx, cy, k)),
+        fig('קרוב יותר (פי 2.4): הקו החלול נשאר קו, לא נקודות, והכחול שלו הוא הכחול של המסלולים.', crop(s_rest(), 70, 470, 2.4))])
+    o += row('על המודל החי (live): אנדרואיד אמיתי, והעוביים החדשים באותו קנה מידה', [
+        fig('האפליקציה היום, על המודל החי (צילום מסך של אנדרואיד מה-QA).', crop(real('live-day', 'live-night', 844), cx, cy, k)),
+        fig('על אותו צילום: מדוד 3.6 ו-2.2, משוער 5.2, 4.0 ו-1.6; כבל 1.3, כבל משוער 3.0 ו-1.2 (בנקודות, כפול zw).', crop(real('live-day', 'live-night', 844) + sw('day').replace('<svg', '<svg class="d"') + sw('night').replace('<svg', '<svg class="n"') + lab, 290, 512, 1.6)),
+        fig('', '<div style="width: 340px; font-size: 13.5px; line-height: 1.5">בלילה הצבעים מתחלפים כמו באפליקציה: כחול <span dir="ltr">#6CB4FF</span>, מסגרת וליבה <span dir="ltr">#081020</span>, כבל <span dir="ltr">#C9D5E2</span>. קו מקווקו באפליקציה הוא מסלול סגור, ונקודות הן דרך סקי, ולכן הקו המשוער חלול ולא מנוקד.</div>')])
+    o += row('כל סימן על הקו שלו', [fig('ההר במנוחה: הקו של כל פריט חדש בקו אדום דק, ומרכז הסימן בצלב.', crop(rest_chk, 150, 470, 1.7)), fig('', tbl)])
+    return o + '</div>'
 
 def phones():
     return {
-        'WN1.dc.html': ('הסימן: דגל, ושלוש רמות של קו (WN1)', wn_mark(), None, 'he', 1180, 560),
+        'WN1.dc.html': ('הסימן: כוכב על הקו, ושתי רמות של קו (WN1)', wn_mark(), None, 'he', 1180, 520),
         'WN2.dc.html': ('הגילוי: פעם אחת אחרי העדכון (WN2)', wn_discover(), None),
         'WN3.dc.html': ('הסיור: Tatra 3 במדף (WN3)', wn_tour(0), None),
         'WN4.dc.html': ('הסיור: רכבלים חדשים (WN4)', wn_lifts(), None),
@@ -638,6 +824,7 @@ def phones():
         'WN17.dc.html': ('English: the shelf (WN17)', wn_tour(0, 'en'), None, 'en'),
         'WN18.dc.html': ('רכבל חדש: הכרטיס שלו (WN18)', wn_liftcard(), None),
         'WN19.dc.html': ('גיליון לפני העונה: אריח חדש העונה (WN19)', wn_season(), None),
+        'WN20.dc.html': ('מול האפליקציה האמיתית: הקו, הרכבל והסימן (WN20)', wn_compare(), None, 'he', 1180, 1560),
     }
 
 
@@ -645,22 +832,22 @@ def wn00():
     li = lambda s: '<li style="margin: 0 0 7px">%s</li>' % s
     col = lambda t, items: '<div style="flex: 1; min-width: 0"><h2 style="font-size: 19px; margin: 0 0 10px">%s</h2><ul style="margin: 0; padding-inline-start: 20px; font-size: 14.5px; line-height: 1.5">%s</ul></div>' % (t, ''.join(li(i) for i in items))
     body = ('<div dir="rtl" style="padding: 36px 44px; font-family: Heebo, system-ui, sans-serif; color: #0E2233; background: #F2F5F9; height: 100%%; box-sizing: border-box">'
-            '<h1 style="font-size: 30px; margin: 0 0 6px">חדש העונה, סבב 3: התוואים המשוערים על ההר, והכל כמו באפליקציה</h1>'
-            '<p style="font-size: 15.5px; margin: 0 0 22px; max-width: 1100px">הפס העליון, הסרגל התחתון וכפתור המסלולים, המדף, הכרטיס, התפריט והגיליונות צוירו מחדש מהקוד של האפליקציה ונבדקו מול צילומי מסך אמיתיים מהבנייה האחרונה. הקווים הם התוואים המשוערים שאישרת (החלטה 110).</p>'
+            '<h1 style="font-size: 30px; margin: 0 0 6px">חדש העונה, סבב 4: קו חלול, כבל חלול, וכוכב על הקו</h1>'
+            '<p style="font-size: 15.5px; margin: 0 0 22px; max-width: 1100px">אישרת את כל העמוד חוץ משלושה דברים, ורק הם השתנו: מסלול בתוואי משוער הוא עכשיו קו חלול בכחול (לא נקודות), רכבל חדש הוא כבל חלול עם עמודים ותחנות (לא כבל מנוקד), והסימן של ״חדש״ הוא כוכב שיושב על הקו עצמו (לא דגל). WN20 שם אותם ליד צילומי מסך אמיתיים.</p>'
             '<div style="display: flex; gap: 36px">%s%s%s</div></div>'
             % (col('מה יש בעמוד', [
-                '<b>WN1</b> הסימן: דגל קטן, בלי שלג. שלוש רמות של קו: מדוד, מסלול בתוואי משוער (חרוזים), רכבל בתוואי משוער (כבל מנוקד וטבעות פתוחות).',
+                '<b>WN1</b> הסימן: כוכב על הקו. שתי רמות של קו: מדוד, ומשוער (קו חלול באותו צבע; רכבל: כבל חלול עם עמודים ותחנות). <b>WN20</b> מול האפליקציה האמיתית.',
                 '<b>WN2</b> הגילוי, פעם אחת אחרי העדכון. <b>WN3, WN4</b> הסיור במדף. <b>WN5</b> גלישת לילה, <b>WN6</b> שלג מלאכותי: שבבים במדף.',
                 '<b>WN7</b> לפני שנוסעים. <b>WN8 עד WN10</b> כרטיס של Tatra 3. <b>WN11</b> צד Kobi: Kobi 3 ו-Kobi 2.',
                 '<b>WN12</b> ההר במנוחה. <b>WN13</b> אריח בתפריט. <b>WN19</b> אריח בגיליון לפני העונה. <b>WN18</b> כרטיס של רכבל חדש.',
                 '<b>WN14</b> כשמגיע קו מדוד. <b>WN15</b> שיתוף. <b>WN16, WN17</b> אנגלית.']),
-               col('מה השתנה מסבב 2', [
-                'כל המסלולים והרכבלים החדשים מצוירים בתוואי משוער: Tatra 3, Kobi 3, Kobi 2, New Goodaura 3, מעלית הגרירה ליד Tatra והמסוע המקורה.',
-                'מעלית הגרירה של Snow Park נוסעת על הקו של הרכבל הישן, ולכן לא מצויר קו שני: רק תג על הקו הקיים.',
-                'בכרטיס של מסלול חדש מופיע רק האורך ש-MTA פרסמה. ירידה, שיפוע ופרופיל: "בפתיחה". שום מספר לא מחושב מתוואי משוער.',
-                'הפס העליון, כפתור המסלולים עם תמונת ההר, ההקלטה, התפריט, השבבים (הנבחר כהה), הכרטיס והתפריט עכשיו זהים לאפליקציה.']),
+               col('מה השתנה מסבב 3', [
+                'מסלול משוער: קו חלול, מסגרת, כחול וליבה באותו מסלול. באפליקציה קו מקווקו הוא מסלול סגור, נקודות הן דרך סקי, וקו דהוי הוא מסלול ברקע, ולכן אף אחד מהם.',
+                'רכבל חדש: כבל חלול עם העמודים והתחנות של הרכבלים באפליקציה. המסוע בלי עמודים. מעלית הגרירה של Snow Park: בלי קו שני, רק הסימן על הקו הישן.',
+                'הסימן: כוכב באמצע הקו, בלי מוט, ולכן הוא לא זז ממקומו. אם יש שם תחנה, שם של פסגה, ״צד Kobi״ או תג, הוא זז לאורך הקו. רחוק: עיגול קטן; נבחר: ״חדש״.',
+                'כשההר כולו על המסך, סימנים קרובים מתמזגים: ארבעה סימנים במנוחה, לא שישה.']),
                col('שאלות לפיני', [
-                '<b>1.</b> לאשר את הדגל כסימן של "חדש".',
+                '<b>1.</b> לאשר את הקו החלול, הכבל החלול והכוכב על הקו.',
                 '<b>2.</b> לאשר את נוסח הביטוח (WN7): "ביטוח בכניסה לגאורגיה, 30,000 ₾, חובה מ-1.1.2026".',
                 '<b>3.</b> Kobi 3 ו-Kobi 2 בביטחון נמוך (עד 150 מ׳ הצידה), והתוואי של Kobi 3 קצר ב-22% מ-3 הק״מ של MTA. להציג אותם כבר עכשיו, או רק אחרי הקלטת GPS? (ההמלצה: להציג, הם מסומנים "תוואי משוער").',
                 'שעות גלישת הלילה לא פורסמו: הכרטיס אומר "השעות יפורסמו". הנוסחים ברוסית ובגאורגית מוצעים במסמך המסירה, לבדיקת התוכן.'])))
@@ -676,14 +863,14 @@ def write_canvas(cj, sizes):
         del j['boards'][f]
         if f not in sizes and os.path.exists(os.path.join(PROJ, f)): os.remove(os.path.join(PROJ, f))
     j['order'] = [f for f in j['order'] if f not in old]
-    rows = [['WN00'], ['WN1'], ['WN2', 'WN3', 'WN4', 'WN5', 'WN6', 'WN7'], ['WN8', 'WN9', 'WN10', 'WN11', 'WN14', 'WN15'], ['WN12', 'WN13', 'WN19', 'WN18', 'WN16', 'WN17']]
+    rows = [['WN00'], ['WN1', 'WN20'], ['WN2', 'WN3', 'WN4', 'WN5', 'WN6', 'WN7'], ['WN8', 'WN9', 'WN10', 'WN11', 'WN14', 'WN15'], ['WN12', 'WN13', 'WN19', 'WN18', 'WN16', 'WN17']]
     y = 0
     for r in rows:
         x = 0; hmax = 0
         for c in r:
             fn = c + '.dc.html'; title, w, h = sizes[fn]; j['boards'][fn] = dict(x=x, y=y, w=w, h=h, title=title, page=PAGE); j['order'].append(fn); x += w + 80; hmax = max(hmax, h)
         y += hmax + 180
-    j['notes']['t' + PAGE] = dict(kind='title1', maxW=2800, page=PAGE, x=0, y=-300, text='חדש העונה, סבב 3: התוואים המשוערים, והכל כמו באפליקציה')
+    j['notes']['t' + PAGE] = dict(kind='title1', maxW=2800, page=PAGE, x=0, y=-300, text='חדש העונה, סבב 4: קו חלול, כבל חלול, וכוכב על הקו')
     j['launch'] = dict(view='canvas', page=PAGE)
     open(cj, 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
 
