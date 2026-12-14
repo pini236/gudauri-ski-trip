@@ -1922,7 +1922,15 @@ redesign() {
     local tn=0 st
     for st in carpet tbars tatra-3 night snow kobi-3; do
       tn=$((tn + 1)) # not n: shot numbers its pictures with the global n
-      if waitlog "redesign wn tour stop $tn $st" 20; then sleep 1; shot redesign-wn-tour-$tn-$st
+      if waitlog "redesign wn tour stop $tn $st" 20; then
+        # C-1 by numbers: the app samples the frame on the screen until the stop's item fills it (6 s at most); the shot
+        # comes after that, so it shows the same frame the numbers were read from
+        if waitlog "redesign wn pose $tn $st" 10; then
+          local pl; pl=$(logline "redesign wn pose $tn $st" | sed 's/.*wn pose //'); note "C-1 pose: $pl"
+          echo "$pl" | awk '{ for (i = 1; i < NF; i++) v[$i] = $(i + 1); bad = (v["span"] < 0.12) || (v["on"] < 0.5) || (v["cx"] < 0.05) || (v["cx"] > 0.95) || (v["cy"] < 0.06) || (v["cy"] > 0.70); exit bad }' \
+            || fail "redesign: the tour's stop $tn ($st) is not framed on its item ($pl)"
+        else fail "redesign: the tour's stop $tn ($st) logged no camera measure"; fi
+        shot redesign-wn-tour-$tn-$st
       else fail "redesign: the tour's stop $tn ($st) did not play"; fi
     done
     if waitlog "redesign wn tour end" 15; then sleep 3; rd_settled; shot redesign-wn-tour-end
