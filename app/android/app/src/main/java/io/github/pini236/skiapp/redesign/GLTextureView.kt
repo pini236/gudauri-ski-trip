@@ -47,7 +47,16 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
 
     open fun requestRender() { synchronized(lock) { wanted++; lock.notifyAll() } }
     fun queueEvent(r: Runnable) { synchronized(lock) { (thread ?: return).events += r; lock.notifyAll() } }
-    open fun onPause() { synchronized(lock) { paused = true; lock.notifyAll() } }
+    /** as GLSurfaceView: returns once the GL thread has let the window surface go (at most a second) */
+    open fun onPause() {
+        synchronized(lock) { paused = true; lock.notifyAll() }
+        // a frame waiting to be handed over is let go at once (its window frame may never come in the background)
+        gate.lock(); try { hold = false; gateFree.signalAll() } finally { gate.unlock() }
+        synchronized(lock) {
+            val t = thread; val end = System.nanoTime() + 1_000_000_000L
+            while (t != null && t.hasSurface && System.nanoTime() < end) lock.wait(20)
+        }
+    }
     open fun onResume() { synchronized(lock) { paused = false; wanted++; lock.notifyAll() } }
 
     /**
