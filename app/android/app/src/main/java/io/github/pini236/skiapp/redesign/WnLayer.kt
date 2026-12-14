@@ -263,6 +263,8 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             if (l.isLift) drawCable(l, p, picture, night, a, ls, f >= 1f) else drawRun(l, p, picture, chosen, night, a, if (chosen && near) ls * S.RUN_SEL_NEAR else ls)
         }
         val snowT = io.github.pini236.skiapp.whatsnew.WnTour.snowT.floatValue
+        val lampsA = io.github.pini236.skiapp.whatsnew.WnTour.lamps.floatValue
+        if (lampsA > 0f) drawLamps(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, lampsA, ls, guard, fx)
         if (snowT >= 0f) drawSnowRise(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, snowT, night, guard, fx)
     }
     // the "new" marks: a disc with the star far out; the selected one a capsule with the word (the one look, WhatsNewStyle.kt)
@@ -360,6 +362,29 @@ private fun DrawScope.drawSnowRise(view: Stage, scene: MapScene, refs: List<Stri
                 drawPath(fx.part, Color.White.copy(alpha = .9f), style = Stroke(wGlint, cap = StrokeCap.Round))
             }
         }
+    }
+}
+
+/** The night stop (WN5, as the iPhone): the newly lit pistes' lamp halo, warm core and lamp dots (18 dp apart), fading in. */
+private fun DrawScope.drawLamps(view: Stage, scene: MapScene, refs: List<String>, a: Float, k: Float, guard: Float, fx: WnFx) {
+    val halo = Color(0xFFFFC96B.toInt()); val core = Color(0xFFFFD98A.toInt()); val dot = Color(0xFFFFF4D6.toInt())
+    val wHalo = 14.dp.toPx() * k; val wCore = 3.2f.dp.toPx() * k; val r = 2.2f.dp.toPx()
+    for (key in refs) for (line in scene.draped[key].orEmpty()) {
+        fx.path.reset(); var n = 0
+        for (i in 0 until line.size / 3) {
+            val p = view.toScreen(line[i * 3], line[i * 3 + 2]) ?: continue
+            if (p[1] <= guard) continue
+            if (n == 0) fx.path.moveTo(p[0], p[1]) else fx.path.lineTo(p[0], p[1]); n++
+        }
+        if (n < 2) continue
+        drawPath(fx.path, halo.copy(alpha = .22f * a), style = Stroke(wHalo * 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(fx.path, halo.copy(alpha = .55f * a), style = Stroke(wHalo, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(fx.path, core.copy(alpha = a), style = Stroke(wCore, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // the dots a lamp apart on the screen (the model's points are 4 m apart: every third would crowd far out)
+        fx.measure.setPath(fx.path, false)
+        val len = fx.measure.length; val step = 18.dp.toPx()
+        var d = step / 2
+        while (d < len) { drawCircle(dot.copy(alpha = a), r, fx.measure.getPosition(d)); d += step }
     }
 }
 
