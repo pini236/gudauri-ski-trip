@@ -74,12 +74,18 @@ internal class WnLines(val d: WhatsNew.Data) {
         val item = d.itemForRoute(r.id)?.id ?: r.id
         WnLine(r, item, WnRules.onKobi(d, r.id), FloatArray(r.g.size * 2) { i -> val p = r.g[i / 2]; if (i % 2 == 0) Geo.x(p[1]) else Geo.y(p[0]) })
     }
-    private val picks = lines.map { it.pick }
     /** the item id whose line is nearest the tap within the stage's tap radius, or null */
-    fun hit(x: Float, y: Float, radiusPx: Float): String? = hitAt(x, y, radiusPx)?.first
-    /** [hit] with the line's distance from the tap in px */
-    fun hitAt(x: Float, y: Float, radiusPx: Float): Pair<String, Float>? =
-        if (!WhatsNew.allows("tap")) null else StagePick.nearestHit(picks, x, y, radiusPx)?.let { (k, d) -> WnRules.itemId(k) to d }
+    fun hit(x: Float, y: Float, radiusPx: Float): String? = hitAt(x, y, radiusPx)?.item
+
+    /** what a tap hit: the item, the route whose line it is (one lift of several), and the distance from the tap in px */
+    class Hit(val item: String, val route: String, val d: Float)
+
+    fun hitAt(x: Float, y: Float, radiusPx: Float): Hit? {
+        if (!WhatsNew.allows("tap")) return null
+        var best: WnLine? = null; var bd = radiusPx
+        for (l in lines) StagePick.nearestHit(listOf(l.pick), x, y, bd)?.let { (_, dd) -> if (dd < bd) { bd = dd; best = l } }
+        return best?.let { Hit(it.item, it.route.id, bd) }
+    }
 
     companion object {
         /** metres of an item's drawn routes, x, y pairs (the frame call's points) */
@@ -378,7 +384,7 @@ internal object WnFrame {
 @Composable
 internal fun androidx.compose.foundation.layout.BoxScope.WnMountain(
     view: Stage, scene: MapScene, d: WhatsNew.Data?, lines: WnLines?, shelfOpen: Boolean, shelfMid: String?,
-    wnLens: io.github.pini236.skiapp.whatsnew.WnLens?, card: String?, night: Boolean, haptics: io.github.pini236.skiapp.fx.Haptics,
+    wnLens: io.github.pini236.skiapp.whatsnew.WnLens?, card: String?, cardRoute: String?, night: Boolean, haptics: io.github.pini236.skiapp.fx.Haptics,
     show: Boolean, scrHdp: Float, scope: CoroutineScope, open: (String) -> Unit,
     lens: (io.github.pini236.skiapp.whatsnew.WnLens) -> Unit, closeCard: () -> Unit,
 ) {
@@ -406,5 +412,5 @@ internal fun androidx.compose.foundation.layout.BoxScope.WnMountain(
     }
     val sel = card ?: shelfMid?.takeIf { shelfOpen && WnRules.isWn(it) }?.let { WnRules.itemId(it) }
     if (show) WnRouteLayer(view, scene, lines, sel, lit, night, shelfTag = shelfOpen || card != null)
-    if (card != null) WnCard(d, card, night, haptics) { closeCard(); Qa.log("redesign wn card closed") }
+    if (card != null) WnCard(d, card, cardRoute, night, haptics) { closeCard(); Qa.log("redesign wn card closed") }
 }

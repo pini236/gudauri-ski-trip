@@ -30483,6 +30483,78 @@
     "ka"
    ]
   },
+  "app.wn_lift_len": {
+   "he": "{m} מ׳ · לפי MTA",
+   "en": "{m} m · per MTA",
+   "ru": "{m} м · по данным MTA",
+   "ka": "{m} მ · MTA-ს მიხედვით",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_ride_title": {
+   "he": "זמן עלייה ותחנות",
+   "en": "Ride time and stations",
+   "ru": "Время подъёма и станции",
+   "ka": "აწევის დრო და სადგურები",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_ride_sub": {
+   "he": "יהיו זמינים בפתיחת העונה",
+   "en": "Available at the season opening",
+   "ru": "Будут известны к открытию сезона",
+   "ka": "ხელმისაწვდომი იქნება სეზონის გახსნისას",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_at_tbar_tatra": {
+   "he": "ליד ראש Goodaura, מעל הפיצול של Tatra",
+   "en": "Near the top of Goodaura, above the Tatra fork",
+   "ru": "У верхней станции Goodaura, над развилкой Tatra",
+   "ka": "Goodaura-ს ზედა სადგურთან, Tatra-ს გაყოფის ზემოთ",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_at_tbar_snowpark": {
+   "he": "בקו של רכבל Snow Park הישן",
+   "en": "On the line of the old Snow Park chairlift",
+   "ru": "На линии старого кресельного Snow Park",
+   "ka": "ძველი Snow Park-ის საბაგიროს ხაზზე",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_at_carpet": {
+   "he": "באזור המתחילים, ליד מרכז הרכבלים",
+   "en": "In the beginner area, by the lift hub",
+   "ru": "В зоне для новичков, у узла подъёмников",
+   "ka": "დამწყებთა ზონაში, საბაგიროების კვანძთან",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.wn_snowpark_tag": {
    "he": "מעלית גרירה חדשה בקו הזה",
    "en": "New T-bar on this line",

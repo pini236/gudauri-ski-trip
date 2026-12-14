@@ -33,7 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -53,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.fx.Haptics
+import io.github.pini236.skiapp.ui.Icons
 import io.github.pini236.skiapp.map.openLink
 import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.whatsnew.WhatsNew
@@ -216,42 +219,95 @@ internal fun WnRunCard(d: WhatsNew.Data, item: WhatsNew.Item, night: Boolean, ha
 }
 
 /**
- * The lift card of a new lift (WN18): the station sheet's look, the lift's approximate shape in the 52 panel, the kind,
- * MTA's metres, "ride time and stations come with the opening", and the approximate-route row with the MTA link.
+ * The lift card of one new lift (WN18): the station sheet's look; the lift's shape in the 52 panel (cable and stations),
+ * the kind and the lift's name, MTA's metres, where it is; then two rows: ride time and stations at the opening, and the
+ * approximate route with the MTA link. [tapped] is the route a map tap hit; from the shelf the item's first drawn lift.
  */
 @Composable
-internal fun WnLiftCard(d: WhatsNew.Data, item: WhatsNew.Item, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
+internal fun WnLiftCard(d: WhatsNew.Data, item: WhatsNew.Item, tapped: String?, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
     val k = remember(night) { SheetInk(night) }
     var sheet by remember { mutableStateOf(false) }
     androidx.activity.compose.BackHandler { if (sheet) sheet = false else onClose() }
-    LaunchedEffect(item.id) { Qa.log("redesign wn lift card ${item.id}") }
-    val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language.let { if (it == "iw") "he" else it }
-    val n = WnRules.liftNum(d, item)
+    val r = WnRules.cardLift(d, item, tapped) ?: return
+    LaunchedEffect(r.id) { Qa.log("redesign wn lift card ${item.id} ${r.id}") }
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
+    val kind = stringResource(if (r.id.contains("carpet")) R.string.app_wn_carpet else R.string.app_wn_tbar)
+    val title = WnRules.liftName(r)?.let { "$kind \u2066$it\u2069" } ?: kind
+    val at = when (r.id) {
+        "tbar-tatra" -> R.string.app_wn_lift_at_tbar_tatra
+        "tbar-snowpark" -> R.string.app_wn_lift_at_tbar_snowpark
+        "carpet-covered" -> R.string.app_wn_lift_at_carpet
+        else -> null
+    }
     val top = RoundedCornerShape(28.dp)
     Column(Modifier.sheetWidth().navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)
         .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
         .pullSheet(onDown = onClose, onUp = null, closes = true)
-        .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            ShapePanel(d, item, Color(S.wire(night)), night, Modifier.height(124.dp))
-            Column(Modifier.weight(1f)) {
+        .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp)) {
+        Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
+        Row(Modifier.padding(top = 10.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            LiftPanel(r, night, k)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(if (item.id == "carpet") R.string.app_wn_carpet else if (item.routes.size > 1) R.string.app_wn_tbars else R.string.app_wn_tbar),
-                        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink2)
+                    Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink, maxLines = 2)
                     WnMarkChip(night)
                 }
-                Text(item.title(lang), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = k.ink, maxLines = 2)
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(n.text ?: stringResource(R.string.app_wn_at_opening), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 26.sp, color = k.ink, maxLines = 1)
-                    if (n.text != null) Text(stringResource(R.string.app_wn_m_mta), Modifier.padding(bottom = 4.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
-                }
-                Text(stringResource(R.string.app_wn_lift_later), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
+                Text(r.mtaLenM?.let { stringResource(R.string.app_wn_lift_len, nf.format(it)) } ?: stringResource(R.string.app_wn_at_season_opening),
+                    fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 1)
+                if (at != null) Text(stringResource(at), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 2)
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
-        MtaLine(k) { haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet") }
+        LiftRow(Icons.lift, stringResource(R.string.app_wn_lift_ride_title), stringResource(R.string.app_wn_lift_ride_sub), k, null)
+        Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        LiftRow(null, stringResource(R.string.app_wn_approx), stringResource(R.string.app_wn_by_mta_map), k) {
+            haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet")
+        }
     }
     if (sheet) WnMtaSheet(night, haptics) { sheet = false }
+}
+
+/** WN18's panel: the lift drawn in small, start to end, as the map draws a new lift (the cable and its two stations). */
+@Composable
+private fun LiftPanel(r: WhatsNew.Route, night: Boolean, k: SheetInk) {
+    val pts = remember(r.id) {
+        if (r.g.size < 2) null else {
+            val xy = FloatArray(r.g.size * 2) { j -> val p = r.g[j / 2]; if (j % 2 == 0) io.github.pini236.skiapp.data.Geo.x(p[1]) else io.github.pini236.skiapp.data.Geo.y(p[0]) }
+            WnRules.shape(xy, 40f, 92f, 8f)
+        }
+    }
+    val wire = Color(S.wire(night))
+    Box(Modifier.size(width = 52.dp, height = 104.dp).clip(RoundedCornerShape(16.dp)).background(k.ink.copy(alpha = .06f)), contentAlignment = Alignment.Center) {
+        if (pts != null && pts.size >= 4) Canvas(Modifier.size(width = 40.dp, height = 92.dp)) {
+            val s = density
+            val x0 = pts[0] * s; val y0 = pts[1] * s; val x1 = pts[pts.size - 2] * s; val y1 = pts[pts.size - 1] * s
+            drawLine(Color(S.casing(night)), Offset(x0, y0), Offset(x1, y1), 4.dp.toPx(), StrokeCap.Round)
+            drawLine(wire, Offset(x0, y0), Offset(x1, y1), 1.6.dp.toPx(), StrokeCap.Round)
+            val st = Size(7.dp.toPx(), 5.dp.toPx()); val cr = CornerRadius(1.5.dp.toPx())
+            for ((x, y) in listOf(x0 to y0, x1 to y1)) {
+                drawRoundRect(Color(S.casing(night)), Offset(x - st.width / 2, y - st.height / 2), st, cr)
+                drawRoundRect(wire, Offset(x - st.width / 2, y - st.height / 2), st, cr, style = Stroke(1.2.dp.toPx()))
+            }
+        }
+    }
+}
+
+/** A row of the lift card: the icon in its circle (the star when [icon] is null), the bold line, the quiet line, an out arrow when it opens. */
+@Composable
+private fun LiftRow(icon: androidx.compose.ui.graphics.vector.ImageVector?, title: String, sub: String, k: SheetInk, onTap: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp)
+        .let { if (onTap != null) it.semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onTap) else it.semantics(mergeDescendants = true) { } }
+        .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.size(36.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) {
+            if (icon != null) androidx.compose.material3.Icon(icon, null, Modifier.size(18.dp), tint = k.acc)
+            else io.github.pini236.skiapp.whatsnew.WnStar(k.acc, 14.dp)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onTap != null) androidx.compose.material3.Icon(Icons.out, null, Modifier.size(16.dp), tint = k.ink2)
+    }
 }
 
 /** The quiet sheet of "based on MTA's map": one paragraph and the link to MTA's map in the browser. */
@@ -276,12 +332,12 @@ internal fun WnMtaSheet(night: Boolean, haptics: Haptics, onClose: () -> Unit) {
 
 /** The card a WN item opens over the mountain: a run's or a lift's (night and snow are shelf lenses, not cards). */
 @Composable
-internal fun BoxScope.WnCard(d: WhatsNew.Data, itemId: String, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
+internal fun BoxScope.WnCard(d: WhatsNew.Data, itemId: String, tapped: String?, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
     val item = d.item(itemId) ?: return
     Box(Modifier.align(Alignment.BottomCenter)) {
         when (item.kind) {
             WhatsNew.Kind.RUN -> WnRunCard(d, item, night, haptics, onClose)
-            WhatsNew.Kind.LIFT -> WnLiftCard(d, item, night, haptics, onClose)
+            WhatsNew.Kind.LIFT -> WnLiftCard(d, item, tapped, night, haptics, onClose)
             else -> {}
         }
     }

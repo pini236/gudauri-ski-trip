@@ -65,6 +65,18 @@ object WnRules {
         return Num(m.takeIf { it.isNotEmpty() }?.joinToString(" · ") { it.toString() }, false)
     }
 
+    /**
+     * WN18: the one lift a lift card shows: the tapped route when it is one of the item's, else the item's first drawn
+     * route, else its first route.
+     */
+    fun cardLift(d: WhatsNew.Data, item: WhatsNew.Item, tapped: String?): WhatsNew.Route? {
+        val rs = item.routes.mapNotNull { d.route(it) }
+        return rs.firstOrNull { it.id == tapped } ?: rs.firstOrNull { it.drawable } ?: rs.firstOrNull()
+    }
+
+    /** a lift's own name, the part in brackets of its published name ("T-bar (Tatra)" -> "Tatra"), or null */
+    fun liftName(r: WhatsNew.Route): String? = Regex("""\(([^)]+)\)""").find(r.name)?.groupValues?.get(1)?.trim()?.ifEmpty { null }
+
     /** the routes of an item drawn on the map (never the Snow Park T-bar: it is a tag on the old chair line) */
     fun drawnRoutes(d: WhatsNew.Data, item: WhatsNew.Item) = item.routes.mapNotNull { d.route(it) }.filter { it.drawable }
 

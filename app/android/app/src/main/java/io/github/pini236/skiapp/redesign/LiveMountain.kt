@@ -119,6 +119,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // "new this season" (WN, decision 110): the shelf's WN lens and the open card of an approximate run or a new lift
     var wnLens by remember { mutableStateOf<io.github.pini236.skiapp.whatsnew.WnLens?>(null) }
     var wnCard by remember { mutableStateOf<String?>(null) }
+    // the route of a lift card opened by a tap on its line (one lift of the item's two); null opens the first
+    var wnRoute by remember { mutableStateOf<String?>(null) }
     // K06 (from the station): the top station tapped, and the runs that go down from it
     var fromSt by remember { mutableStateOf<io.github.pini236.skiapp.meet.Station?>(null) }
     val stationRuns = remember(scene) { ShelfData.withLifts(scene) }
@@ -207,8 +209,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     val wnData = io.github.pini236.skiapp.whatsnew.WnStore.data
     val wnLines = remember(wnData) { wnData?.let { WnLines(it) } }
     /** open a WN item: a run or lift its card, night and snow their shelf lens, the rest the "new" lens */
-    fun wnOpen(id: String) {
+    fun wnOpen(id: String, route: String? = null) {
         val item = wnData?.item(id) ?: return
+        wnRoute = route
         chosen = null; view.choose(null)
         when (item.kind) {
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.RUN, io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.LIFT -> { shelfOpen = false; wnCard = id }
@@ -882,7 +885,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LaunchedEffect(shelfShift) { view.setShift(shelfShift) }
         val veilA by androidx.compose.animation.core.animateFloatAsState(if (shelfOpen) 1f else 0f, tween(250), label = "veil")
         if (veilA > 0f) Box(Modifier.fillMaxSize().background((if (night) Color(0x5C020612) else Color(0x42283E6E)).copy(alpha = (if (night) .36f else .26f) * veilA)))
-        WnMountain(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, night, haptics, riding == null && !foodOpen && !villageOpen,
+        WnMountain(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, wnRoute, night, haptics, riding == null && !foodOpen && !villageOpen,
             scrHdp, scope, open = { wnOpen(it) }, lens = { l -> chosen = null; view.choose(null); wnCard = null; wnLens = l; shelfOpen = true }, closeCard = { wnCard = null })
         LaunchedEffect(shelfOpen) { if (!shelfOpen) wnLens = null }
         // back (or the close) from the shelf and from the station returns to the view before them, as the village does;
@@ -1205,8 +1208,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             view.onPreTap = if (!MountainPick.allowed(foodOpen, shelfOpen)) { _, _ -> true } else if (bare && (plan != null || wnLines != null)) { x, y ->
                 // a real run or a station always wins over an approximate line unless the line is strictly nearer (WnRules.approxWins)
                 val st = plan?.let { StationTap.hit(view, it, stationRuns, x, y, dens) }
-                val wn = wnLines?.hitAt(x, y, StagePick.RADIUS_DP * dens)?.takeIf { (_, d) -> WnRules.approxWins(d, view.runDistance(x, y), st?.second) }
-                if (wn != null) { haptics.tick(.4f); Qa.log("redesign wn tap ${wn.first}"); wnOpen(wn.first); true }
+                val wn = wnLines?.hitAt(x, y, StagePick.RADIUS_DP * dens)?.takeIf { h -> WnRules.approxWins(h.d, view.runDistance(x, y), st?.second) }
+                if (wn != null) { haptics.tick(.4f); Qa.log("redesign wn tap ${wn.item}"); wnOpen(wn.item, wn.route); true }
                 else st?.first?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false } else null
         }
         if (bare) WhereBox(where, night, onRun = { k -> haptics.tick(.3f); view.pickKey(k) }, onAction = whereAction, below = false)

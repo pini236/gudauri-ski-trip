@@ -169,4 +169,16 @@ class WnRulesTest {
         assertEquals(1, placeB(listOf(c(100f, 100f)), box).size)
         assertTrue(placeN(listOf(c(100f, 100f)), box).isEmpty())
     }
+
+    // WN18: one lift per card
+    @Test fun aLiftCardShowsTheTappedLift() =
+        assertEquals("tbar-snowpark", WnRules.cardLift(data, data.item("tbars")!!, "tbar-snowpark")?.id)
+    @Test fun aLiftCardFromTheShelfShowsTheFirstDrawnLift() =
+        assertEquals("tbar-tatra", WnRules.cardLift(data, data.item("tbars")!!, null)?.id)
+    @Test fun aLiftCardIgnoresAnotherItemsRoute() =
+        assertEquals("carpet-covered", WnRules.cardLift(data, data.item("carpet")!!, "tbar-tatra")?.id)
+    @Test fun aLiftsNameIsTheBracketedPart() {
+        assertEquals("Tatra", WnRules.liftName(data.route("tbar-tatra")!!))
+        assertNull(WnRules.liftName(data.route("carpet-covered")!!))
+    }
 }

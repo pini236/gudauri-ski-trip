@@ -1932,6 +1932,10 @@ redesign() {
   if waitlog "redesign wn lift card tbars" 15; then sleep 2; rd_settled; shot redesign-wn-card-tbars
     mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10
   else fail "redesign: the new lifts' card did not open"; fi
+  mark; qa "--es qa.redesign wn:item:carpet"
+  if waitlog "redesign wn lift card carpet" 15; then sleep 2; rd_settled; shot redesign-wn-card-carpet
+    mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10
+  else fail "redesign: the carpet's card did not open"; fi
   # part 4b (K06): the runs from the top of Goodaura, and a pick from its sheet
   mark; qa "--es qa.redesign station:Goodaura"
   if waitlog "redesign station " 10; then rd_settled; shot redesign-station-goodaura
