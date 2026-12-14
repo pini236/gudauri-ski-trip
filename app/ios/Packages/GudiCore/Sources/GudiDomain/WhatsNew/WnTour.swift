@@ -15,13 +15,14 @@ public enum WnTour {
 
     // MARK: one stop's timeline (README "One stop: motion"), seconds from the camera's settle
 
-    public static let drawS = 0.9
+    /// Pini, 14.12.2026: the tour moved on too fast; the draw 0.9 s became 1.2 s and the hold 3.2 s became 5.0 s (Android the same)
+    public static let drawS = 1.2
     public static let countS = 0.6
-    public static let starAt = 0.9
+    public static let starAt = 1.2
     public static let starS = 0.22
     public static let secondStarLag = 0.12
-    public static let holdAt = 1.12
-    public static let holdS = 3.2
+    public static let holdAt = 1.42
+    public static let holdS = 5.0
     /// a card swiped to the middle by hand draws its line in 0.5 s, with no count and no hold
     public static let manualDrawS = 0.5
     public static let cascadeLag = 0.12

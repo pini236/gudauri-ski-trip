@@ -543,7 +543,10 @@ struct WnTag: View {
             if stage is PictureStageModel, !item.refs.isEmpty { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
             else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: floorFor(stage)) }
             stage.chooseLift(lift)
-            return await settle(stage, my)
+            guard await settle(stage, my) else { return false }
+            // I-W6: the snow stop's wide box (Soliko 1 runs down to the village) sat off the band on the live model
+            if item.kind == .snow, refs.count >= 2 { return await recentre(stage, refs, top: top, bottom: bottom, my) }
+            return my == gen
         }
         guard WhatsNew.allows("frame") else { return await settle(stage, my) }
         let pts = points(d, item)
@@ -574,7 +577,48 @@ struct WnTag: View {
             guard await settle(stage, my) else { return false }
             _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage))
         }
-        return await settle(stage, my)
+        guard await settle(stage, my) else { return false }
+        // I-W6: the cover and the end sat off the band's middle on the live model (WN-FRAME cover FAIL)
+        return await recentre(stage, pts, top: top, bottom: bottom, my)
+    }
+
+    /// I-W6, live model only: `framePoints` aims the box's middle at the band's middle, but on the tilted camera the near half of a
+    /// wide box draws larger, so the drawn box sat off the band's middle (WN-FRAME cover FAIL). One correction after the settle: measure
+    /// the drawn box, find the ground under its middle (a 2 by 2 step of `toScreen`, read only), and frame the same box again aimed there.
+    /// Same calls as before, no new Stage call; the picture is left alone (its `frameBox` already frames in screen points).
+    static func recentre(_ stage: MountainStage, _ pts: [CGPoint], top: Double, bottom: Double, _ my: Int) async -> Bool {
+        guard !(stage is PictureStageModel), pts.count >= 2, my == gen else { return my == gen }
+        let w = Double(UIScreen.main.bounds.width), h = Double(UIScreen.main.bounds.height)
+        let bandH = h - bottom - top
+        guard w > 1, bandH > 40 else { return my == gen }
+        let scr = pts.compactMap { stage.toScreen(x: Double($0.x), y: Double($0.y), up: 0) }.filter { $0.x.isFinite && $0.y.isFinite }
+        guard scr.count >= 2 else { return my == gen }
+        let sx0 = scr.map { Double($0.x) }.min()!, sx1 = scr.map { Double($0.x) }.max()!
+        let sy0 = scr.map { Double($0.y) }.min()!, sy1 = scr.map { Double($0.y) }.max()!
+        let ex = (sx0 + sx1) / 2 - w / 2, ey = (sy0 + sy1) / 2 - (top + bandH / 2)
+        guard abs(ex) / w > 0.04 || abs(ey) / bandH > 0.04 else { return my == gen }
+        var x0 = Double.infinity, x1 = -Double.infinity, z0 = Double.infinity, z1 = -Double.infinity
+        for p in pts { x0 = min(x0, Double(p.x)); x1 = max(x1, Double(p.x)); z0 = min(z0, Double(p.y)); z1 = max(z1, Double(p.y)) }
+        let cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, step = 100.0
+        guard let s0 = stage.toScreen(x: cx, y: cz, up: 0), let sa = stage.toScreen(x: cx + step, y: cz, up: 0),
+              let sb = stage.toScreen(x: cx, y: cz + step, up: 0) else { return my == gen }
+        let a = Double(sa.x - s0.x) / step, c = Double(sa.y - s0.y) / step
+        let b = Double(sb.x - s0.x) / step, d = Double(sb.y - s0.y) / step
+        let det = a * d - b * c
+        guard abs(det) > 1e-9 else { return my == gen }
+        // the ground step that moves a point on the screen by the drawn box's offset, held within half the box's side
+        var dx = (d * ex - b * ey) / det, dz = (-c * ex + a * ey) / det
+        let cap = max(x1 - x0, z1 - z0, 520) / 2
+        let len = (dx * dx + dz * dz).squareRoot()
+        guard len.isFinite else { return my == gen }
+        if len > cap { dx *= cap / len; dz *= cap / len }
+        let moved = pts.map { CGPoint(x: Double($0.x) + dx, y: Double($0.y) + dz) }
+        guard stage.framePoints(moved, top: top, bottom: bottom, zoomFloor: floorFor(stage)) else { return my == gen }
+        let ok = await settle(stage, my)
+        #if DEBUG
+        print(String(format: "WN-RECENTRE off %+.2f %+.2f ground %+.0f %+.0f m", ex / w, ey / bandH, dx, dz))
+        #endif
+        return ok
     }
 
     /// The picture's chosen run steps aside first (its close-up would hide the framing), and the framing waits for its fade: the
