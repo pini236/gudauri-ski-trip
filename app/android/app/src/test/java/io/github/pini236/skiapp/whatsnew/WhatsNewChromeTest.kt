@@ -58,4 +58,9 @@ class WhatsNewChromeTest {
         assertNotNull(b)
         assertNotNull(b!!.opening)
     }
+
+    @Test fun theTileLineCountsRunsLiftsNightAndSnow() {
+        val m = WhatsNewChromeRules.summary(data)
+        assertEquals(2, m.runs); assertEquals(3, m.lifts); assertTrue(m.night); assertTrue(m.snow)
+    }
 }

@@ -30072,6 +30072,96 @@
     "ka"
    ]
   },
+  "app.wn_sum_runs": {
+   "he": {
+    "one": "מסלול אחד",
+    "two": "{n} מסלולים",
+    "other": "{n} מסלולים"
+   },
+   "en": {
+    "one": "{n} run",
+    "other": "{n} runs"
+   },
+   "ru": {
+    "one": "{n} трасса",
+    "few": "{n} трассы",
+    "many": "{n} трасс",
+    "other": "{n} трасс"
+   },
+   "ka": {
+    "one": "{n} ტრასა",
+    "other": "{n} ტრასა"
+   },
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_lifts": {
+   "he": {
+    "one": "רכבל אחד",
+    "two": "{n} רכבלים",
+    "other": "{n} רכבלים"
+   },
+   "en": {
+    "one": "{n} lift",
+    "other": "{n} lifts"
+   },
+   "ru": {
+    "one": "{n} подъёмник",
+    "few": "{n} подъёмника",
+    "many": "{n} подъёмников",
+    "other": "{n} подъёмников"
+   },
+   "ka": {
+    "one": "{n} საბაგირო",
+    "other": "{n} საბაგირო"
+   },
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_night_snow": {
+   "he": "לילה ושלג",
+   "en": "night and snow",
+   "ru": "ночь и снег",
+   "ka": "ღამე და თოვლი",
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_night": {
+   "he": "לילה",
+   "en": "night",
+   "ru": "ночь",
+   "ka": "ღამე",
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_snow": {
+   "he": "שלג",
+   "en": "snow",
+   "ru": "снег",
+   "ka": "თოვლი",
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.wn_mark": {
    "he": "חדש",
    "en": "New",

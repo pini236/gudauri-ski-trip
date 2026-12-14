@@ -81,6 +81,14 @@ object WhatsNewChromeRules {
     /** The number on the tiles and the discovery card: only the MTA-announced items (WN00). */
     fun count(d: WhatsNew.Data?): Int = d?.announcedCount ?: 0
 
+    /** WN19's line under the tile: the announced runs and lifts (a lift item counts its lifts), and whether night and snow are new */
+    class Summary(val runs: Int, val lifts: Int, val night: Boolean, val snow: Boolean)
+
+    fun summary(d: WhatsNew.Data?): Summary {
+        val a = d?.items.orEmpty().filter { it.announced }
+        return Summary(a.count { it.kind == WhatsNew.Kind.RUN }, a.filter { it.kind == WhatsNew.Kind.LIFT }.sumOf { it.count ?: it.routes.size.coerceAtLeast(1) },
+            a.any { it.kind == WhatsNew.Kind.NIGHT }, a.any { it.kind == WhatsNew.Kind.SNOW })
+    }
 
     /**
      * Whether the discovery card shows now: once per phone per `rev` of whats-new.json, only when there is something
@@ -131,15 +139,28 @@ private fun rememberWnData(): WhatsNew.Data? {
     return d
 }
 
+/** "2 runs, 3 lifts, night and snow" (WN19), or the plain count when the announced items are of no such kind */
+@Composable
+private fun summaryLine(d: WhatsNew.Data?, n: Int): String {
+    val m = WhatsNewChromeRules.summary(d)
+    val parts = listOfNotNull(
+        m.runs.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.app_wn_sum_runs, it, it.toString()) },
+        m.lifts.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.app_wn_sum_lifts, it, it.toString()) },
+        when { m.night && m.snow -> stringResource(R.string.app_wn_sum_night_snow); m.night -> stringResource(R.string.app_wn_sum_night); m.snow -> stringResource(R.string.app_wn_sum_snow); else -> null },
+    )
+    return if (parts.isEmpty()) pluralStringResource(R.plurals.app_wn_count, n, n.toString()) else parts.joinToString(", ")
+}
+
 // ---------------------------------------------------------------------------------------------------------- WN13
 
 /** WN13: the wide tile above the menu's grid (the menu's own tile kind); hidden while nothing is announced. */
 @Composable
 internal fun WhatsNewMenuTile(k: SheetInk, bg: Color, tint: Color, haptics: Haptics, onTap: () -> Unit) {
-    val n = WhatsNewChromeRules.count(rememberWnData())
+    val d = rememberWnData()
+    val n = WhatsNewChromeRules.count(d)
     if (n <= 0) return
     val title = stringResource(R.string.app_wn_title)
-    val line = pluralStringResource(R.plurals.app_wn_count, n, n.toString())
+    val line = summaryLine(d, n)
     Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).clip(RoundedCornerShape(22.dp)).background(bg)
         .border(1.dp, k.line, RoundedCornerShape(22.dp))
         .semantics(mergeDescendants = true) { role = Role.Button }
@@ -174,7 +195,7 @@ internal fun WhatsNewSeasonTile(k: SheetInk, haptics: Haptics, onTap: () -> Unit
         Box(Modifier.size(44.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) { WnStar(k.acc, 24.dp) }
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.app_wn_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(pluralStringResource(R.plurals.app_wn_count, n, n.toString()), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
+            Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
         }
         Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = k.acc, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
         Icon(Icons.chevron, null, Modifier.size(18.dp), tint = k.ink2)
