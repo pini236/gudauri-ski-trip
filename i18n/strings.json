@@ -30435,6 +30435,102 @@
     "ka"
    ]
   },
+  "app.wn_b_opening_label": {
+   "he": "פתיחת העונה",
+   "en": "Season opening",
+   "ru": "Открытие сезона",
+   "ka": "სეზონის გახსნა",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_opening_sub": {
+   "he": "{day} · לפי MTA",
+   "en": "{day} · per MTA",
+   "ru": "{day} · по данным MTA",
+   "ka": "{day} · MTA-ს მიხედვით",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_price_label": {
+   "he": "כרטיס יום",
+   "en": "Day pass",
+   "ru": "Ски-пасс на день",
+   "ka": "დღიური საშვი",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_price_sub": {
+   "he": "מבוגר",
+   "en": "Adult",
+   "ru": "Взрослый",
+   "ka": "ზრდასრული",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ins_label": {
+   "he": "ביטוח בכניסה לגאורגיה",
+   "en": "Entry insurance, Georgia",
+   "ru": "Страховка для въезда в Грузию",
+   "ka": "შესვლის დაზღვევა, საქართველო",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ins_sub": {
+   "he": "חובה מ-1.1.2026",
+   "en": "Mandatory since 1.1.2026",
+   "ru": "Обязательна с 1.1.2026",
+   "ka": "სავალდებულოა 1.1.2026-დან",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ft_label": {
+   "he": "נתיב מהיר בתור לרכבלים",
+   "en": "Fast lane at the lifts",
+   "ru": "Быстрая очередь на подъёмники",
+   "ka": "სწრაფი რიგი საბაგიროებთან",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ft_sub": {
+   "he": "Premium בלבד",
+   "en": "Premium only",
+   "ru": "Только Premium",
+   "ka": "მხოლოდ Premium",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.wn_tbar": {
    "he": "מעלית גרירה",
    "en": "T-bar",

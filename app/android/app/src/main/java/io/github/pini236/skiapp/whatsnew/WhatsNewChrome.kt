@@ -10,6 +10,10 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -43,6 +47,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,6 +80,7 @@ object WhatsNewChromeRules {
 
     /** The number on the tiles and the discovery card: only the MTA-announced items (WN00). */
     fun count(d: WhatsNew.Data?): Int = d?.announcedCount ?: 0
+
 
     /**
      * Whether the discovery card shows now: once per phone per `rev` of whats-new.json, only when there is something
@@ -257,27 +263,40 @@ private fun WnButton(text: String, k: SheetInk, primary: Boolean, haptics: Hapti
     }
 }
 
-/** WN7: before you travel: the opening, the day price, Fast Track, the entry insurance and MTA's cameras (a link out). */
+/**
+ * WN7: before you travel: four tiles in two rows (the opening, the one-day price from the site's price file, the entry
+ * insurance, Fast Track), then MTA's cameras as a row (a link out).
+ */
 @Composable
 private fun WnBefore(item: WhatsNew.Item?, dayPrice: Int?, k: SheetInk, haptics: Haptics, onClose: () -> Unit) {
     val ctx = LocalContext.current
     androidx.activity.compose.BackHandler { onClose() }
     LaunchedEffect(Unit) { Qa.log("redesign wn before shown") }
+    val nf = remember { java.text.NumberFormat.getIntegerInstance() }
+    val opening = remember(item?.opening) { item?.opening?.let { runCatching { LocalDate.parse(it) }.getOrNull() } }
+    val loc = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     Box(Modifier.fillMaxSize().background(k.veil).pointerInput(Unit) { detectTapGestures { onClose() } }) {
         val top = sheetShape()
         Column(Modifier.align(Alignment.BottomCenter).sheetWidth().pointerInput(Unit) { detectTapGestures { } }
             .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
-            .navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            .navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
             Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.app_wn_before), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = k.ink, maxLines = 1)
                 WnMarkCapsule(k.night, ring = false)
             }
-            if (item?.opening != null) WnRow(Icons.calendar, stringResource(R.string.app_wn_opening), k)
-            if (dayPrice != null) WnRow(Icons.ticket, stringResource(R.string.app_wn_day_price, java.text.NumberFormat.getIntegerInstance().format(dayPrice)), k)
-            WnRow(Icons.lift, stringResource(R.string.app_wn_fast_track), k)
-            WnRow(Icons.info, stringResource(R.string.app_wn_insurance), k)
-            WnRow(Icons.out, stringResource(R.string.app_wn_cams), k) {
+            val tiles = buildList {
+                if (opening != null) add(BeforeTile(Icons.lift, opening.format(java.time.format.DateTimeFormatter.ofPattern("d.MM")), stringResource(R.string.app_wn_b_opening_label),
+                    stringResource(R.string.app_wn_b_opening_sub, opening.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, loc))))
+                if (dayPrice != null) add(BeforeTile(Icons.ticket, nf.format(dayPrice) + " ₾", stringResource(R.string.app_wn_b_price_label), stringResource(R.string.app_wn_b_price_sub)))
+                item?.extra?.get("insuranceGel")?.toInt()?.let { add(BeforeTile(Icons.shield, nf.format(it) + " ₾", stringResource(R.string.app_wn_b_ins_label), stringResource(R.string.app_wn_b_ins_sub))) }
+                if (item != null) add(BeforeTile(Icons.lift, "Fast Track", stringResource(R.string.app_wn_b_ft_label), stringResource(R.string.app_wn_b_ft_sub)))
+            }
+            for (pair in tiles.chunked(2)) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (t in pair) BeforeTileView(t, k, Modifier.weight(1f).fillMaxHeight())
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+            WnRow(Icons.camera, stringResource(R.string.app_wn_cams_title), k, sub = stringResource(R.string.app_wn_cams)) {
                 haptics.tick(.3f); Qa.log("redesign wn cams link")
                 runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(WhatsNewChromeRules.CAMS_URL)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
             }
@@ -285,8 +304,27 @@ private fun WnBefore(item: WhatsNew.Item?, dayPrice: Int?, k: SheetInk, haptics:
     }
 }
 
+private class BeforeTile(val icon: ImageVector, val value: String, val label: String, val sub: String)
+
+/** One WN7 tile: the icon in its circle at the start, the number large and light, the bold label and the quiet line. */
 @Composable
-private fun WnRow(icon: ImageVector, text: String, k: SheetInk, onTap: (() -> Unit)? = null) {
+private fun BeforeTileView(t: BeforeTile, k: SheetInk, modifier: Modifier) {
+    val shape = RoundedCornerShape(20.dp)
+    Column(modifier.clip(shape).background(if (k.night) Color(0x0FFFFFFF) else Color(0x09141E32)).border(1.dp, k.line, shape)
+        .semantics(mergeDescendants = true) { }.padding(14.dp)) {
+        Box(Modifier.size(34.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) {
+            Icon(t.icon, null, Modifier.size(18.dp), tint = k.acc)
+        }
+        Spacer(Modifier.heightIn(min = 18.dp).weight(1f))
+        Text(t.value, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.ink, maxLines = 1, softWrap = false,
+            style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = androidx.compose.ui.text.style.TextAlign.Start)
+        Text(t.label, Modifier.padding(top = 6.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(t.sub, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+@Composable
+private fun WnRow(icon: ImageVector, text: String, k: SheetInk, sub: String? = null, onTap: (() -> Unit)? = null) {
     val shape = RoundedCornerShape(18.dp)
     val fill = if (k.night) Color(0x0FFFFFFF) else Color(0x09141E32)
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(shape).background(fill)
@@ -295,7 +333,10 @@ private fun WnRow(icon: ImageVector, text: String, k: SheetInk, onTap: (() -> Un
         Box(Modifier.size(34.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(18.dp), tint = k.acc)
         }
-        Text(text, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.5.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(text, fontFamily = Gudi, fontWeight = if (sub != null) FontWeight.Bold else FontWeight.Medium, fontSize = 14.5.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (sub != null) Text(sub, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         if (onTap != null) Icon(Icons.chevron, null, Modifier.size(18.dp), tint = k.ink2)
     }
 }
