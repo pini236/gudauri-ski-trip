@@ -81,6 +81,7 @@ import io.github.pini236.skiapp.data.RunFacts
 import io.github.pini236.skiapp.fx.Haptics
 import io.github.pini236.skiapp.map.MapScene
 import io.github.pini236.skiapp.qa.Qa
+import io.github.pini236.skiapp.whatsnew.WnRules
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.ui.layout.onSizeChanged
@@ -272,12 +273,21 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                             onPanel: (androidx.compose.ui.geometry.Rect) -> Unit = {},
                             onSettle: (ShelfRun) -> Unit = {},
                             runOpen: ((String) -> Boolean?)? = null, snowCm: ((ShelfRun) -> Double?)? = null, openHint: String = "",
-                            onMode: (ShelfMode) -> Unit = {}) {
+                            onMode: (ShelfMode) -> Unit = {},
+                            wn: io.github.pini236.skiapp.whatsnew.WhatsNew.Data? = null, wnLens: io.github.pini236.skiapp.whatsnew.WnLens? = null,
+                            wnFirst: Boolean = false, onWnLens: (io.github.pini236.skiapp.whatsnew.WnLens?) -> Unit = {}) {
     val context = LocalContext.current
     val k = remember(night) { SheetInk(night) }
     var chosenSort by remember { mutableStateOf(ShelfPrefs.sort(context)) }
     val sun = remember(night, view.lightTime / 600_000) { view.sunShares() }
-    val byKey = remember(runs) { runs.associateBy { it.key } }
+    // "new this season" (WN3 to WN7): a lens replaces the chip's order with its own cards (WN items keyed "wn:<id>", or pistes)
+    val wnLang = LocalConfiguration.current.locales[0].language.let { if (it == "iw") "he" else it }
+    val wnKeys = remember(wn, wnLens, runs) { if (wn == null || wnLens == null) null else WnRules.lensKeys(wn, wnLens, runs.map { it.key }.toSet()) }
+    val byKey = remember(runs, wn, wnLang) {
+        runs.associateBy { it.key } + (wn?.items.orEmpty().associate { i ->
+            WnRules.key(i.id) to ShelfRun(WnRules.key(i.id), i.title(wnLang), i.routes.firstNotNullOfOrNull { wn?.route(it)?.color } ?: "blue", "wn", 0, 0, 0, null, null, null)
+        })
+    }
     val snowOf = remember(snowCm, runs) { snowCm?.let { f -> runs.associate { it.key to f(it) } } }
     val snowAny = snowOf != null && snowOf.values.any { (it ?: 0.0) >= 1.0 }
     // the sun down: "in the sun now" is off; no lift report: "open" is off; both fall back to by lift (the empty answers never grey the mountain)
@@ -290,8 +300,8 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     var notice by remember { mutableStateOf<String?>(null) }
     val noSunText = stringResource(R.string.app_lens_no_sun)
     val bottoms = remember(scene) { ShelfData.bottoms(scene) }
-    val groups = remember(sort, runs, sun, runOpen, snowOf) {
-        Shelf.groups(sort, runs, bottoms::get, sun?.let { m -> { key: String -> m[key] ?: 0f } }, runOpen, snowOf?.let { m -> { key: String -> m[key] ?: 0.0 } }.takeIf { snowAny })
+    val groups = remember(sort, runs, sun, runOpen, snowOf, wnKeys) {
+        wnKeys?.let { listOf(ShelfGroup(it)) } ?: Shelf.groups(sort, runs, bottoms::get, sun?.let { m -> { key: String -> m[key] ?: 0f } }, runOpen, snowOf?.let { m -> { key: String -> m[key] ?: 0.0 } }.takeIf { snowAny })
     }
     val flat = remember(groups) { Shelf.flat(groups) }
     val list = rememberLazyListState(initialFirstVisibleItemIndex = remember { open(flat) })
@@ -328,8 +338,9 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     // what the mountain paints: the chip's lens, or the middle card's group (by lift, by colour) or the six longest
     val group = flat.getOrNull(mid)?.second
     val lens = when (sort) { ShelfSort.SNOW -> if (snowAny) LensKind.SNOW else null; else -> sort.lens }
-    LaunchedEffect(sort, group, flat, lens) {
-        onMode(ShelfMode(sort, Shelf.lit(sort, group, flat), setOfNotNull(group?.lift), lens, Shelf.ranks(sort, flat)))
+    LaunchedEffect(sort, group, flat, lens, wnKeys) {
+        if (wnKeys != null) onMode(ShelfMode(sort, wnKeys.filterNot { WnRules.isWn(it) }.toSet(), emptySet(), null, emptyList()))
+        else onMode(ShelfMode(sort, Shelf.lit(sort, group, flat), setOfNotNull(group?.lift), lens, Shelf.ranks(sort, flat)))
     }
     LaunchedEffect(Unit) { Qa.log("redesign shelf open ${sort.id} ${flat.size}") }
     LaunchedEffect(notice) { if (notice != null) { delay(2000); notice = null } }
@@ -343,6 +354,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             val i = flat.indexOfFirst { byKey[it.first]?.title == t }
             Qa.log("redesign shelf to $t $i"); if (i >= 0) list.animateScrollToItem(i)
         }
+        if (c.startsWith("shelf:wn:")) { onWnLens(io.github.pini236.skiapp.whatsnew.WnLens.values().firstOrNull { it.name.equals(c.removePrefix("shelf:wn:"), true) }); Qa.log("redesign shelf wn ${c.removePrefix("shelf:wn:")}") }
         if (c == "shelf:next") list.animateScrollToItem((mid + 1).coerceAtMost(flat.size - 1))
     }
     val screenW = LocalConfiguration.current.screenWidthDp.dp
@@ -351,12 +363,15 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         ShelfAnswers.ticks(sort, flat, byKey, { key -> if (sun == null) null else (sun[key] ?: 0f) }, { key -> runOpen?.invoke(key) }, { key -> snowOf?.get(key) })
     }
     val runColour: (String) -> Color = { key -> byKey[key]?.let { plate(it.color) } ?: Color.Gray }
-    val chipName = stringResource(sortLabel(sort))
+    val chipName = wnLens?.let { stringResource(wnLabel(it)) } ?: stringResource(sortLabel(sort))
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 22.dp)) {
         // the strip panel: the chip's name, the group or the count, the position, and the ticks
         val g = group
         val groupTitle: String? = when {
-            g == null -> null
+            // WN3, WN5: the new lens counts the announced items, the night lens its lit runs; the snow lens no count
+            wnKeys != null && wn != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW -> pluralStringResource(R.plurals.app_wn_count, wn.announcedCount, wn.announcedCount.toString())
+            wnKeys != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NIGHT -> pluralStringResource(R.plurals.app_wn_lit_count, wnKeys.size, wnKeys.size.toString())
+            g == null || wnKeys != null -> null
             g.lift != null -> pluralStringResource(R.plurals.app_shelf_group_lift, g.keys.size, g.lift, g.keys.size.toString())
             g.color != null -> pluralStringResource(R.plurals.app_shelf_group_color, g.keys.size, stringResource(when (g.color) {
                 "green" -> R.string.app_shelf_colors_green; "blue" -> R.string.app_shelf_colors_blue; "red" -> R.string.app_shelf_colors_red; else -> R.string.app_shelf_colors_black }), g.keys.size.toString())
@@ -400,15 +415,27 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         }
         Row(Modifier.fillMaxWidth().graphicsLayer { val r = rise(140f, 330f); alpha = r; if (!reduced) translationY = (1f - r) * 14.dp.toPx() }
             .horizontalScroll(chipScroll).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val wnChip: @Composable (io.github.pini236.skiapp.whatsnew.WnLens) -> Unit = { l ->
+                val label = stringResource(wnLabel(l))
+                WnShelfChip(label, wnLens == l, l == io.github.pini236.skiapp.whatsnew.WnLens.NEW, k, stringResource(R.string.app_shelf_sort_a11y, label)) {
+                    haptics.tick(.3f); onWnLens(l); Qa.log("redesign shelf wn ${l.name.lowercase()}")
+                }
+            }
+            if (wn != null && wnFirst) wnChip(io.github.pini236.skiapp.whatsnew.WnLens.NEW)
             for (s in ShelfSort.chips) {
                 val label = stringResource(sortLabel(s))
                 val enabled = when (s) { ShelfSort.SUN -> sun != null; ShelfSort.OPEN -> runOpen != null; else -> true }
-                ShelfChip(s, label, sort == s, enabled, k, stringResource(R.string.app_shelf_sort_a11y, label),
+                ShelfChip(s, label, sort == s && wnLens == null, enabled, k, stringResource(R.string.app_shelf_sort_a11y, label),
                     Modifier.onGloballyPositioned { c -> chipBox[s] = c.positionInParent().x.toInt() to c.size.width }) {
                     if (s == ShelfSort.SUN && sun == null) { notice = noSunText; Qa.log("redesign shelf no sun"); return@ShelfChip }
                     if (s == ShelfSort.OPEN && runOpen == null) { notice = openHint; Qa.log("redesign shelf no report"); return@ShelfChip }
-                    haptics.tick(.3f); chosenSort = s; ShelfPrefs.setSort(context, s); Qa.log("redesign shelf sort ${s.id}")
+                    haptics.tick(.3f); onWnLens(null); chosenSort = s; ShelfPrefs.setSort(context, s); Qa.log("redesign shelf sort ${s.id}")
                 }
+            }
+            // night and snowmaking after "in the sun now"; "new this season" last once the season start is over
+            if (wn != null) {
+                wnChip(io.github.pini236.skiapp.whatsnew.WnLens.NIGHT); wnChip(io.github.pini236.skiapp.whatsnew.WnLens.SNOW)
+                if (!wnFirst) wnChip(io.github.pini236.skiapp.whatsnew.WnLens.NEW)
             }
         }
         androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
@@ -419,17 +446,18 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             flingBehavior = rememberSnapFlingBehavior(list)) {
             itemsIndexed(flat, key = { _, it -> it.first }) { i, (key, _) ->
                 val r = byKey[key] ?: return@itemsIndexed
-                val ans = ShelfAnswers.answer(sort, r, rankOf[key] ?: 1, flat.size, sun?.get(key), runOpen?.invoke(key), snowOf?.get(key))
-                ShelfCard(scene, r, k, closed(key), sort, ans, Modifier.graphicsLayer {
+                val cardMod = Modifier.graphicsLayer {
                     val e = rise(160f + 45f * minOf(kotlin.math.abs(i - startMid), 5), 390f)
                     alpha = e * (if (i == mid) 1f else .72f); if (!reduced) translationY = (1f - e) * 46.dp.toPx()
-                }) {
-                    if (i == mid) { haptics.tick(.5f); onPick(key) } else scope.launch { list.animateScrollToItem(i) }
                 }
+                val click = { if (i == mid) { haptics.tick(.5f); onPick(key) } else scope.launch { list.animateScrollToItem(i) }; Unit }
+                if (WnRules.isWn(key)) { wn?.let { d -> d.item(WnRules.itemId(key))?.let { WnShelfCard(d, it, k, cardMod, click) } }; return@itemsIndexed }
+                val ans = ShelfAnswers.answer(sort, r, rankOf[key] ?: 1, flat.size, sun?.get(key), runOpen?.invoke(key), snowOf?.get(key))
+                ShelfCard(scene, r, k, closed(key), sort, ans, cardMod, click)
             }
         }
         // the sources, only while the sun or snow chip is on (one line under the cards)
-        val source = when (sort) {
+        val source = if (wnKeys != null) null else when (sort) {
             ShelfSort.SUN -> stringResource(R.string.app_lens_sun_note)
             ShelfSort.SNOW -> if (snowAny) stringResource(R.string.app_lens_snow_note) + " Open-Meteo" else null
             else -> null
@@ -437,6 +465,12 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         if (source != null) Text(source, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2,
             style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(k.halo, Offset.Zero, 8f)))
     }
+}
+
+private fun wnLabel(l: io.github.pini236.skiapp.whatsnew.WnLens): Int = when (l) {
+    io.github.pini236.skiapp.whatsnew.WnLens.NEW -> R.string.app_wn_title
+    io.github.pini236.skiapp.whatsnew.WnLens.NIGHT -> R.string.app_wn_night
+    io.github.pini236.skiapp.whatsnew.WnLens.SNOW -> R.string.app_wn_snow
 }
 
 private fun sortLabel(s: ShelfSort): Int = when (s) {

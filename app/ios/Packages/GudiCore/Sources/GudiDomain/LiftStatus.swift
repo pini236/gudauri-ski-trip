@@ -52,6 +52,12 @@ public struct LiftStatus: Sendable {
 
     public var fresh: Bool { report.map { now - $0.updated < Self.staleMs } ?? false }
 
+    /// A fresh report where some lift or piste has `open: true` (any lift in the report, not only `names`); the season rule reads it.
+    public var anyOpen: Bool {
+        guard fresh, let r = report else { return false }
+        return r.lifts.values.contains { $0.open } || r.pistes.values.contains(true)
+    }
+
     /// true or false from a fresh report, nil when there is none or it says nothing about this lift.
     public func isOpen(_ name: String?) -> Bool? {
         guard fresh, let name else { return nil }

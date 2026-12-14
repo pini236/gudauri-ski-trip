@@ -78,7 +78,7 @@ import io.github.pini236.skiapp.ui.Motion
  * number, or pulling the sheet down, gives the usual mountain; the count comes back the next time the app opens.
  */
 internal object LiveSeasonRules {
-    /** Whether the mountain opens on the count: a date ahead or today, or one gone by with no report; never with a fresh report. */
+    /** Whether the mountain opens on the count: a date ahead or today, or one gone by with no report; never when the season is live (Season.decide). */
     fun shown(around: Around?): Boolean = around != null && (around.opening != null || around.lateOpen != null)
 }
 
@@ -147,6 +147,8 @@ internal fun BoxScope.LiveSeason(around: Around, night: Boolean, haptics: Haptic
             else Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 tileA(Modifier.weight(1f).fillMaxHeight()); tileB(Modifier.weight(1f).fillMaxHeight())
             }
+            // WN19: the third row, "new this season" (the shelf on its lens), and the before-you-go card under it
+            io.github.pini236.skiapp.whatsnew.WhatsNewSeasonTile(k, haptics) { io.github.pini236.skiapp.whatsnew.WhatsNewChrome.openLens(); onClose() }
         }
     }
 }

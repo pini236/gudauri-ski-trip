@@ -718,6 +718,16 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         onTap?.let { it(px, py); return }
         wake?.let { it(); return }
         if (onPreTap?.invoke(px, py) == true) return
+        val best = StagePick.nearest(tapLines(px, py), px, py, StagePick.RADIUS_DP * density)
+        choose(best)
+        onChoose?.invoke(best)
+        best?.let { onTapAt?.invoke(px, py); frame(it) }
+    }
+
+    override fun runDistance(x: Float, y: Float): Float? = StagePick.nearestHit(tapLines(x, y), x, y, StagePick.RADIUS_DP * density)?.second
+
+    /** The named runs' screen lines a tap at ([px], [py]) picks from, in this frame's projection (points behind a ridge near the finger unseen). */
+    private fun tapLines(px: Float, py: Float): List<StagePick.Line> {
         val mvp = FloatArray(16); val eye = FloatArray(3); val v = FloatArray(4); val o = FloatArray(4)
         shown().let { sw -> OrbitCamera.mvp(sw.s, width.toFloat() / height, mvp, eye, data.camera.fovDeg) { x, z -> scene.terrain.elev(x, z) }; shiftUp(mvp, sw.shift, height) }
         // the one tap of both stages (StagePick, the architect's condition 2): screen lines, and a point behind a ridge
@@ -743,10 +753,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
                 lines += StagePick.Line(p.key, xy, ok)
             }
         }
-        val best = StagePick.nearest(lines, px, py, r)
-        choose(best)
-        onChoose?.invoke(best)
-        best?.let { onTapAt?.invoke(px, py); frame(it) }
+        return lines
     }
 
     // ---- the moment of choice and the two sides of the mountain (the handoff's sections 6 and 10) ----
@@ -785,6 +792,9 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     /** The camera's yaw folded into (-pi, pi]. */
     private fun yawNow(): Float { val y = pose().yaw; return (atan2(sin(y), cos(y))) }
     /** Whether the camera looks from the Kobi side: within 60 degrees of yaw 180 (the "Kobi side" sign shows). */
+    /** the opening distance over the camera's distance now (two field reads, no allocation) */
+    override fun zoomNow(): Float = (data.camera.dist * LiveOpen.DIST / camera.dist.coerceAtLeast(1f)).coerceAtLeast(.05f)
+    override fun lineScale(): Float = LiveWidth.of(camera.dist)
     override fun onKobiSide(): Boolean = abs(abs(yawNow()) - PI.toFloat()) <= Math.toRadians(60.0).toFloat()
 
     /**

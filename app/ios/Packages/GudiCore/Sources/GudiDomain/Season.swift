@@ -4,7 +4,8 @@ import GudiData
 /// The countdown to the season's opening (round 39, approved 18.11.2026; the same rules as Android's season/Season.kt and the
 /// shared cases tools/fixtures/season-countdown.json). The date is `season.open` in resorts.json: a LOCAL date in the
 /// resort's time zone, never read from the phone's clock, so a phone in another zone counts the same days as the site.
-/// In order: a fresh lift report is the lift board; no readable date is no countdown; days before the date is the
+/// In order: a fresh lift report is the lift board only when some lift or piste has `open: true` or the resort's date is
+/// on or after the opening (architect, 14.12.2026); a stale report never is; no readable date is no countdown; days before the date is the
 /// countdown, the day itself is "opening day", and after it, with no report, "no information" (never "delayed").
 public struct Season: Sendable, Equatable {
     public enum Kind: Sendable, Equatable { case none, countdown, openingDay, noInfo, live }
@@ -52,9 +53,10 @@ public struct Season: Sendable, Equatable {
 
     public func today(_ date: Date) -> Day { Season.today(date, tz: tz) }
 
-    /// The rules above. [season] is nil when the file has none; [seenOpen] is the date this phone saw before.
-    public static func decide(_ season: Season?, today: Day, fresh: Bool, seenOpen: Day?) -> State {
-        if fresh { return State(kind: .live, days: nil, postponed: false) }
+    /// The rules above. [season] is nil when the file has none; [fresh] a fresh lift report and [anyOpen] whether some lift
+    /// or piste in it has `open: true` (`LiftStatus.anyOpen`); [seenOpen] is the date this phone saw before.
+    public static func decide(_ season: Season?, today: Day, fresh: Bool, anyOpen: Bool, seenOpen: Day?) -> State {
+        if fresh && (anyOpen || season.map { today >= $0.open } == true) { return State(kind: .live, days: nil, postponed: false) }
         guard let season else { return State(kind: .none, days: nil, postponed: false) }
         let days = season.open.epochDay - today.epochDay
         if days > 0 { return State(kind: .countdown, days: days, postponed: seenOpen.map { $0 < season.open } ?? false) }

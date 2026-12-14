@@ -27,7 +27,9 @@ internal object TopPillModel {
                 val days: Int = 0, val date: LocalDate? = null, val tomorrowAt: String? = null, val postponed: Boolean = false)
 
     fun lifts(status: LiftStatus?, opening: OpeningView?, lateOpen: LocalDate?, localHour: Int): Lifts {
-        if (status != null && status.fresh && status.names.isNotEmpty()) {
+        // a fresh report with nothing open before the opening is still the count (the season rule): the opening is set only then
+        val counting = opening != null && status?.open == 0
+        if (status != null && status.fresh && status.names.isNotEmpty() && !counting) {
             val open = status.open
             val total = status.names.size
             val wind = status.names.count { status.isOpen(it) == false && status.reason(it) == "wind" }

@@ -52,6 +52,11 @@ class SiteData(
             Spec("places.json", 1) { io.github.pini236.skiapp.places.Places.parse(it) != null },
             // the ski-pass price list (round 40): the app reads the prices the resort published, and a price list this app cannot read is not used
             Spec("prices.json", 1) { io.github.pini236.skiapp.skipass.Prices.parse(it) != null },
+            // new this season (WN, 14.12.2026): the list and the approximate routes (decision 110); a file this version cannot read is not used
+            Spec("whats-new.json", 1) { io.github.pini236.skiapp.whatsnew.WhatsNew.parse(it, null) != null },
+            Spec("new-routes.json", 1) { io.github.pini236.skiapp.whatsnew.WhatsNew.parseRoutes(it) != null },
+            // useful places and MTA's cameras (canvas page svc): a file this app cannot read is not used, and the tiles stay hidden
+            Spec("services.json", 1) { io.github.pini236.skiapp.services.Services.parse(it) != null },
         )
 
         /** The top-level "schema" of an object file, 1 when it has none. */

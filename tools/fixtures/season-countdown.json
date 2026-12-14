@@ -1,5 +1,5 @@
 {
- "about": "Round 39: the countdown to the season opening. Shared by the site, Android and iPhone. The date is a local date in the resort's time zone (resorts.json tz, Asia/Tbilisi, UTC+4, no daylight saving), never the phone's. Rules in order: a fresh lift report -> live; no readable season.open (YYYY-MM-DD, a real date) -> none; days = open - today (resort's calendar) > 0 -> countdown, 0 -> opening_day, < 0 -> no_info. postponed only when this phone saw an earlier open before, and only while counting down. There is no close date and no 'delayed'.",
+ "about": "Round 39: the countdown to the season opening. Shared by the site, Android and iPhone. The date is a local date in the resort's time zone (resorts.json tz, Asia/Tbilisi, UTC+4, no daylight saving), never the phone's. report is one of: none (no report, or a stale one with nothing open), fresh-open (a fresh /api/status report where at least one lift or piste has open: true), fresh-closed (a fresh report where nothing has open: true; planned or pending is not open), stale-open (a stale report that shows something open). Rules in order (architect, 14.12.2026): a fresh report is the lift board -> live, only when something is open or the resort's local date is on or after season.open; a stale report never makes it live; otherwise the countdown rules run as if there were no report: no readable season.open (YYYY-MM-DD, a real date) -> none; days = open - today (resort's calendar) > 0 -> countdown, 0 -> opening_day, < 0 -> no_info. postponed only when this phone saw an earlier open before, and only while counting down. There is no close date and no 'delayed'.",
  "tz": "Asia/Tbilisi",
  "cases": [
   {
@@ -88,7 +88,7 @@
    "season": {
     "open": "2026-12-20"
    },
-   "report": "fresh",
+   "report": "fresh-open",
    "expect": {
     "state": "live",
     "days": null,
@@ -101,7 +101,7 @@
    "season": {
     "open": "2026-12-20"
    },
-   "report": "fresh",
+   "report": "fresh-open",
    "expect": {
     "state": "live",
     "days": null,
@@ -128,7 +128,7 @@
    "season": {
     "open": "2026-12-20"
    },
-   "report": "fresh",
+   "report": "fresh-open",
    "expect": {
     "state": "live",
     "days": null,
@@ -257,7 +257,7 @@
    "name": "fresh report with no season is still the lift board",
    "now": "2026-12-20T07:00:00Z",
    "season": null,
-   "report": "fresh",
+   "report": "fresh-open",
    "expect": {
     "state": "live",
     "days": null,
@@ -277,6 +277,97 @@
     "postponed": false
    },
    "note": "20:30 UTC is already 00:30 on 1 Jan in Tbilisi"
+  },
+  {
+   "name": "fresh report, nothing open, before the date: the countdown",
+   "now": "2026-12-14T10:00:00Z",
+   "season": {
+    "open": "2026-12-20"
+   },
+   "report": "fresh-closed",
+   "expect": {
+    "state": "countdown",
+    "days": 6,
+    "postponed": false
+   },
+   "note": "the status job runs by Georgian day and every lift reads closed before the season: the countdown must not vanish by day"
+  },
+  {
+   "name": "fresh report, one lift open, before the date: the lift board",
+   "now": "2026-12-14T10:00:00Z",
+   "season": {
+    "open": "2026-12-20"
+   },
+   "report": "fresh-open",
+   "expect": {
+    "state": "live",
+    "days": null,
+    "postponed": false
+   },
+   "note": "fresh-open means a lift or a piste has open: true; the next case is a piste only"
+  },
+  {
+   "name": "fresh report, one piste open (no lift), before the date: the lift board",
+   "now": "2026-12-14T10:00:00Z",
+   "season": {
+    "open": "2026-12-20"
+   },
+   "report": "fresh-open",
+   "expect": {
+    "state": "live",
+    "days": null,
+    "postponed": false
+   }
+  },
+  {
+   "name": "fresh report, nothing open, on the opening day: the lift board",
+   "now": "2026-12-20T07:00:00Z",
+   "season": {
+    "open": "2026-12-20"
+   },
+   "report": "fresh-closed",
+   "expect": {
+    "state": "live",
+    "days": null,
+    "postponed": false
+   }
+  },
+  {
+   "name": "fresh report, nothing open, after the date: the lift board",
+   "now": "2026-12-23T07:00:00Z",
+   "season": {
+    "open": "2026-12-20"
+   },
+   "report": "fresh-closed",
+   "expect": {
+    "state": "live",
+    "days": null,
+    "postponed": false
+   }
+  },
+  {
+   "name": "a stale report that shows something open before the date: the countdown",
+   "now": "2026-12-14T10:00:00Z",
+   "season": {
+    "open": "2026-12-20"
+   },
+   "report": "stale-open",
+   "expect": {
+    "state": "countdown",
+    "days": 6,
+    "postponed": false
+   },
+   "note": "a stale report never makes it live, whatever it shows"
+  },
+  {
+   "name": "fresh report, nothing open, no season: no countdown and no board",
+   "now": "2026-12-14T10:00:00Z",
+   "report": "fresh-closed",
+   "expect": {
+    "state": "none",
+    "days": null,
+    "postponed": false
+   }
   }
  ]
 }

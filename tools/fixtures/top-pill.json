@@ -154,6 +154,26 @@
    }
   },
   {
+   "name": "a fresh report with nothing open before the opening is the count",
+   "note": "the season rule (14.12.2026): the opening is set only when the season is not live; the status job reads every lift closed before the season",
+   "status": {
+    "fresh": true,
+    "total": 14,
+    "open": 0,
+    "wind": 0
+   },
+   "opening": {
+    "kind": "countdown",
+    "days": 20,
+    "progress": 0.4,
+    "postponed": false
+   },
+   "hour": 11,
+   "expect": {
+    "kind": "count"
+   }
+  },
+  {
    "name": "tp6 count",
    "status": null,
    "opening": {

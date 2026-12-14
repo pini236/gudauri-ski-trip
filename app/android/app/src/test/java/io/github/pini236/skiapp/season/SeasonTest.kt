@@ -23,7 +23,8 @@ class SeasonTest {
             val season = c.optJSONObject("season")?.let { Season.from(it, fx.getString("tz")) }
             val today = Instant.parse(c.getString("now")).atZone(tz).toLocalDate()
             val seen = Season.localDate(c.optString("seen_open").takeIf { it.isNotBlank() && !c.isNull("seen_open") })
-            val got = Season.decide(season, today, c.getString("report") == "fresh", seen)
+            val report = c.getString("report")
+            val got = Season.decide(season, today, report.startsWith("fresh-"), report.endsWith("-open"), seen)
             val e = c.getJSONObject("expect")
             assertEquals(name, e.getString("state").uppercase(), got.kind.name)
             assertEquals(name, if (e.isNull("days")) null else e.getInt("days"), got.days)

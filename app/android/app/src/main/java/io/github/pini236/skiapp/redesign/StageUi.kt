@@ -132,11 +132,21 @@ internal fun BoxScope.KobiTag(picture: PictureStage, night: Boolean, onTap: () -
     val k = StageInk(night)
     var at by remember { mutableStateOf<Offset?>(null) }
     LaunchedEffect(picture) { while (true) { withFrameNanos { }; val p = picture.kobiTag(); val n = p?.let { Offset(it[0], it[1]) }; if (n != at) at = n } }
-    val a = at ?: return
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { WnBlockers.clear(WnBlockers.KOBI) } }
+    val a = at
+    if (a == null) { androidx.compose.runtime.SideEffect { WnBlockers.clear(WnBlockers.KOBI) }; return }
     var tw by remember { mutableStateOf(0) }
     val density = LocalDensity.current
     val screenW = LocalConfiguration.current.screenWidthDp * density.density
     val topMin = WindowInsets.statusBars.getTop(density) + with(density) { 72.dp.toPx() }
+    // the pill's box (36 high inside the 44 touch area) for the "new" marks' rule
+    androidx.compose.runtime.SideEffect {
+        if (tw > 0) with(density) {
+            val l = (a.x - tw / 2f).coerceIn(8.dp.toPx(), (screenW - tw - 8.dp.toPx()).coerceAtLeast(8.dp.toPx()))
+            val t = (a.y - 48.dp.toPx()).coerceAtLeast(topMin) + 4.dp.toPx()
+            WnBlockers.set(WnBlockers.KOBI, l, t, l + tw, t + 36.dp.toPx())
+        }
+    }
     val label = stringResource(R.string.map_kobi_side)
     val aria = stringResource(R.string.map_kobi_side_aria)
     val shape = RoundedCornerShape(18.dp)

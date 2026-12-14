@@ -558,6 +558,9 @@ class MainActivity : ComponentActivity() {
         runOnUiThread { this.profiles = profiles; liftNames = LiftStatus.names(runs.mainLifts) }
         val vids = runCatching { Video.parse(siteData.read("videos-seed.json")) }.getOrElse { Telemetry.handled(it); emptyList() }
         runOnUiThread { videos = vids }
+        // "new this season" (WN): the list and the approximate routes, read like every site file
+        val wn = runCatching { io.github.pini236.skiapp.whatsnew.WhatsNew.parse(siteData.read("whats-new.json"), runCatching { siteData.read("new-routes.json") }.getOrNull()) }.getOrNull()
+        runOnUiThread { io.github.pini236.skiapp.whatsnew.WnStore.data = wn }
         val plan = MeetPlan.build(runs, terrain)
         runOnUiThread { meetPlan = plan; armReminders() }
         val t1 = SystemClock.uptimeMillis()
@@ -843,13 +846,15 @@ class MainActivity : ComponentActivity() {
             if (io.github.pini236.skiapp.places.Places.enabled(runCatching { siteData.read("resorts.json") }.getOrNull()))
                 io.github.pini236.skiapp.places.Places.parse(runCatching { siteData.read("places.json") }.getOrNull()) else null
         }
+        // useful places and MTA's cameras (canvas page svc): null when the file is missing or unreadable
+        val services = remember { io.github.pini236.skiapp.services.Services.parse(runCatching { siteData.read("services.json") }.getOrNull()) }
         // the countdown to the opening and the ski-pass prices (rounds 39 and 40): the resort's own date and price list, read from the site's files
         val resortsJson = remember { runCatching { siteData.read("resorts.json") }.getOrNull() }
         val season = remember { io.github.pini236.skiapp.season.Season.parse(resortsJson) }
         val seasonSeen = remember { io.github.pini236.skiapp.season.SeasonSeen(this@MainActivity) }
         val seenOpen = remember { seasonSeen.open() } // what this phone saw before this launch: the move is told against it
         val seasonToday = Instant.ofEpochMilli(tick).atZone(season?.tz ?: io.github.pini236.skiapp.season.Season.DEFAULT_TZ).toLocalDate()
-        val seasonState = remember(season, seasonToday, lstat.fresh) { io.github.pini236.skiapp.season.Season.decide(season, seasonToday, lstat.fresh, seenOpen) }
+        val seasonState = remember(season, seasonToday, lstat.fresh, lstat.anyOpen) { io.github.pini236.skiapp.season.Season.decide(season, seasonToday, lstat.fresh, lstat.anyOpen, seenOpen) }
         LaunchedEffect(season, seasonState.kind) { if (season != null && seasonState.kind == io.github.pini236.skiapp.season.Season.Kind.COUNTDOWN) seasonSeen.remember(season.open) }
         val prices = remember {
             if (io.github.pini236.skiapp.skipass.Prices.enabled(resortsJson)) io.github.pini236.skiapp.skipass.Prices.parse(runCatching { siteData.read("prices.json") }.getOrNull()) else null
@@ -892,7 +897,8 @@ class MainActivity : ComponentActivity() {
         SkiTheme(dark = frame.dark) {
           androidx.compose.runtime.CompositionLocalProvider(io.github.pini236.skiapp.weather.LocalWeather provides
               remember(forecast, tick) { io.github.pini236.skiapp.weather.WeatherNow(forecast, Instant.ofEpochMilli(tick)) },
-              io.github.pini236.skiapp.places.LocalPlaces provides places) {
+              io.github.pini236.skiapp.places.LocalPlaces provides places,
+              io.github.pini236.skiapp.services.LocalServices provides services) {
             Box(Modifier.fillMaxSize().background(if (spike) Palette.snow else Ski.colors.snow)) {
                 cutDay?.let { f ->
                     val resume: () -> Unit = {

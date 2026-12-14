@@ -30032,6 +30032,1278 @@
     "ru",
     "ka"
    ]
+  },
+  "app.wn_title": {
+   "he": "חדש העונה",
+   "en": "New this season",
+   "ru": "Новое в сезоне",
+   "ka": "ახალი ამ სეზონში",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): menu tile title, shelf lens chip and list title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_count": {
+   "he": {
+    "one": "חידוש אחד",
+    "two": "{n} חידושים",
+    "other": "{n} חידושים"
+   },
+   "en": {
+    "one": "{n} new",
+    "other": "{n} new"
+   },
+   "ru": {
+    "one": "{n} новинка",
+    "few": "{n} новинки",
+    "many": "{n} новинок",
+    "other": "{n} новинок"
+   },
+   "ka": {
+    "one": "{n} სიახლე",
+    "other": "{n} სიახლე"
+   },
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): count under the menu tile; only MTA-announced items",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_runs": {
+   "he": {
+    "one": "מסלול אחד",
+    "two": "{n} מסלולים",
+    "other": "{n} מסלולים"
+   },
+   "en": {
+    "one": "{n} run",
+    "other": "{n} runs"
+   },
+   "ru": {
+    "one": "{n} трасса",
+    "few": "{n} трассы",
+    "many": "{n} трасс",
+    "other": "{n} трасс"
+   },
+   "ka": {
+    "one": "{n} ტრასა",
+    "other": "{n} ტრასა"
+   },
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_lifts": {
+   "he": {
+    "one": "רכבל אחד",
+    "two": "{n} רכבלים",
+    "other": "{n} רכבלים"
+   },
+   "en": {
+    "one": "{n} lift",
+    "other": "{n} lifts"
+   },
+   "ru": {
+    "one": "{n} подъёмник",
+    "few": "{n} подъёмника",
+    "many": "{n} подъёмников",
+    "other": "{n} подъёмников"
+   },
+   "ka": {
+    "one": "{n} საბაგირო",
+    "other": "{n} საბაგირო"
+   },
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_night_snow": {
+   "he": "לילה ושלג",
+   "en": "night and snow",
+   "ru": "ночь и снег",
+   "ka": "ღამე და თოვლი",
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_night": {
+   "he": "לילה",
+   "en": "night",
+   "ru": "ночь",
+   "ka": "ღამე",
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sum_snow": {
+   "he": "שלג",
+   "en": "snow",
+   "ru": "снег",
+   "ka": "თოვლი",
+   "where": "app/android",
+   "note": "What is new: the line under the menu and pre-season tiles, parts joined with \", \" (WN19, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_mark": {
+   "he": "חדש",
+   "en": "New",
+   "ru": "Новое",
+   "ka": "ახალი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): the small \"new\" mark next to a new run or lift",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tour": {
+   "he": "סיור על ההר",
+   "en": "Tour the mountain",
+   "ru": "Обзор горы",
+   "ka": "მთის დათვალიერება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): discovery moment, main button: opens the new-this-season lens",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_later": {
+   "he": "אחר כך",
+   "en": "Later",
+   "ru": "Позже",
+   "ka": "მოგვიანებით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): discovery moment, second button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_approx": {
+   "he": "תוואי משוער",
+   "en": "approximate route",
+   "ru": "примерный маршрут",
+   "ka": "სავარაუდო მარშრუტი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): label of an approximate route (decision 110), on the map tag and cards",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_new_blue": {
+   "he": "מסלול כחול חדש",
+   "en": "New blue run",
+   "ru": "Новая синяя трасса",
+   "ka": "ახალი ლურჯი ტრასა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): caption on a new blue run card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_profile_later": {
+   "he": "הפרופיל יהיה זמין בפתיחת העונה",
+   "en": "The profile comes with the opening",
+   "ru": "Профиль появится к открытию",
+   "ka": "პროფილი გახსნისას გამოჩნდება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): run card profile area of an approximate run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_at_opening": {
+   "he": "בפתיחה",
+   "en": "at opening",
+   "ru": "к открытию",
+   "ka": "გახსნისას",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): stat value instead of a number (descent, steepest) on an approximate run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_at_season_opening": {
+   "he": "בפתיחת העונה",
+   "en": "at the opening",
+   "ru": "к открытию сезона",
+   "ka": "სეზონის გახსნისას",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): after the dimmed fly-over button: \"· בפתיחת העונה\"",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_km_mta": {
+   "he": "ק״מ, לפי MTA",
+   "en": "km, per MTA",
+   "ru": "км, по данным MTA",
+   "ka": "კმ, MTA-ს მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): unit after MTA's length on an approximate run card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_m_mta": {
+   "he": "מ׳, לפי MTA",
+   "en": "m, per MTA",
+   "ru": "м, по данным MTA",
+   "ka": "მ, MTA-ს მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): unit after MTA's length in metres (lifts)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_per_mta_approx": {
+   "he": "לפי MTA · תוואי משוער",
+   "en": "per MTA · approximate route",
+   "ru": "по данным MTA · примерный маршрут",
+   "ka": "MTA-ს მიხედვით · სავარაუდო მარშრუტი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): shelf card foot of an approximate run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_by_mta_map": {
+   "he": "לפי המפה של MTA",
+   "en": "Based on the map of MTA",
+   "ru": "По карте MTA",
+   "ka": "MTA-ს რუკის მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): the quiet line under an approximate route; opens its sheet",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_sheet_body": {
+   "he": "קו משוער שציירנו בעצמנו על מודל ההר, לפי המפה של MTA. יוחלף בקו מדויק כשיהיה.",
+   "en": "An approximate line we drew on our own mountain model, from MTA's map. It is replaced by a measured line when one exists.",
+   "ru": "Примерная линия, которую мы провели на нашей модели горы по карте MTA. Её заменит точная линия, когда она появится.",
+   "ka": "სავარაუდო ხაზი, რომელიც ჩვენს მთის მოდელზე MTA-ს რუკის მიხედვით დავხაზეთ. ზუსტი ხაზი გამოჩენისთანავე ჩაანაცვლებს.",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): the quiet sheet of the \"based on MTA's map\" line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_open_mta_map": {
+   "he": "למפה של MTA",
+   "en": "Open MTA's map",
+   "ru": "Открыть карту MTA",
+   "ka": "MTA-ს რუკის გახსნა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): link button in the sheet; opens https://mta.ski/en/resorts/gudauri-kobi/maps",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_night": {
+   "he": "גלישת לילה",
+   "en": "Night skiing",
+   "ru": "Ночное катание",
+   "ka": "ღამის სრიალი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): shelf lens chip and card title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lit": {
+   "he": "מואר בלילה",
+   "en": "lit at night",
+   "ru": "освещена ночью",
+   "ka": "ღამით განათებულია",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): caption on a lit run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lit_count": {
+   "he": {
+    "one": "מסלול מואר אחד",
+    "two": "{n} מסלולים מוארים",
+    "other": "{n} מסלולים מוארים"
+   },
+   "en": {
+    "one": "{n} lit run",
+    "other": "{n} lit runs"
+   },
+   "ru": {
+    "one": "{n} освещённая трасса",
+    "few": "{n} освещённые трассы",
+    "many": "{n} освещённых трасс",
+    "other": "{n} освещённых трасс"
+   },
+   "ka": {
+    "one": "{n} განათებული ტრასა",
+    "other": "{n} განათებული ტრასა"
+   },
+   "where": "app/android, app/ios",
+   "note": "What is new (WN5, 14.12.2026): the night lens header, after \"Night skiing ·\"",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_hours_tbd": {
+   "he": "השעות יפורסמו",
+   "en": "Hours to be published",
+   "ru": "Часы объявят позже",
+   "ka": "საათები გამოქვეყნდება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): night skiing card foot",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snow": {
+   "he": "שלג מלאכותי",
+   "en": "Snowmaking",
+   "ru": "Искусственный снег",
+   "ka": "ხელოვნური თოვლი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): shelf lens chip and card title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snow_new": {
+   "he": "תותחי שלג חדשים העונה",
+   "en": "New snow guns this season",
+   "ru": "Новые снежные пушки",
+   "ka": "ახალი თოვლის ქვემეხები",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): snowmaking card caption",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_now_on_map": {
+   "he": "גם במפה עכשיו",
+   "en": "Now on the map",
+   "ru": "Теперь на карте",
+   "ka": "ახლა რუკაზეა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): caption of a run that is on MTA's map but was not announced (Kobi 2, New Goodaura 3)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_before": {
+   "he": "לפני שנוסעים",
+   "en": "Before you travel",
+   "ru": "Перед поездкой",
+   "ka": "მგზავრობამდე",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go card title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_insurance": {
+   "he": "ביטוח בכניסה לגאורגיה: 30,000 ₾, חובה",
+   "en": "Entry insurance for Georgia: 30,000 ₾, mandatory",
+   "ru": "Страховка для въезда в Грузию: 30 000 ₾, обязательна",
+   "ka": "დაზღვევა საქართველოში შესასვლელად: 30 000 ₾, სავალდებულო",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go card row (approved wording on WN00)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_opening": {
+   "he": "הרכבלים עולים ב-20 בדצמבר",
+   "en": "Lifts open on 20 December",
+   "ru": "Подъёмники откроются 20 декабря",
+   "ka": "საბაგიროები 20 დეკემბერს გაიხსნება",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go card row: the opening",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_day_price": {
+   "he": "יום סקי: {price} ₾",
+   "en": "Ski day: {price} ₾",
+   "ru": "Ски-день: {price} ₾",
+   "ka": "სათხილამურო დღე: {price} ₾",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go row: one-day adult price from prices.json only",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_fast_track": {
+   "he": "Fast Track בסקיפס פרימיום",
+   "en": "Fast Track with the Premium Skipass",
+   "ru": "Fast Track с Premium Skipass",
+   "ka": "Fast Track Premium Skipass-ით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go row",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_cams": {
+   "he": "4 מצלמות של MTA",
+   "en": "4 MTA cameras",
+   "ru": "4 камеры MTA",
+   "ka": "MTA-ს 4 კამერა",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): before-you-go row; no live state until a server reading exists",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_cams_title": {
+   "he": "מצלמות חיות",
+   "en": "Live cameras",
+   "ru": "Веб-камеры",
+   "ka": "ვებკამერები",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): title (shared with the cameras mode)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_no_videos": {
+   "he": "המסלול חדש, עוד אין ממנו סרטונים",
+   "en": "The run is new, no videos from it yet",
+   "ru": "Трасса новая, видео пока нет",
+   "ka": "ტრასა ახალია, ვიდეო ჯერ არ არის",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): run card videos row of a new run",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_opening_label": {
+   "he": "פתיחת העונה",
+   "en": "Season opening",
+   "ru": "Открытие сезона",
+   "ka": "სეზონის გახსნა",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_opening_sub": {
+   "he": "{day} · לפי MTA",
+   "en": "{day} · per MTA",
+   "ru": "{day} · по данным MTA",
+   "ka": "{day} · MTA-ს მიხედვით",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_price_label": {
+   "he": "כרטיס יום",
+   "en": "Day pass",
+   "ru": "Ски-пасс на день",
+   "ka": "დღიური საშვი",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_price_sub": {
+   "he": "מבוגר",
+   "en": "Adult",
+   "ru": "Взрослый",
+   "ka": "ზრდასრული",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ins_label": {
+   "he": "ביטוח בכניסה לגאורגיה",
+   "en": "Entry insurance, Georgia",
+   "ru": "Страховка для въезда в Грузию",
+   "ka": "შესვლის დაზღვევა, საქართველო",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ins_sub": {
+   "he": "חובה מ-1.1.2026",
+   "en": "Mandatory since 1.1.2026",
+   "ru": "Обязательна с 1.1.2026",
+   "ka": "სავალდებულოა 1.1.2026-დან",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ft_label": {
+   "he": "נתיב מהיר בתור לרכבלים",
+   "en": "Fast lane at the lifts",
+   "ru": "Быстрая очередь на подъёмники",
+   "ka": "სწრაფი რიგი საბაგიროებთან",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_b_ft_sub": {
+   "he": "Premium בלבד",
+   "en": "Premium only",
+   "ru": "Только Premium",
+   "ka": "მხოლოდ Premium",
+   "where": "app/android",
+   "note": "What is new, before you travel tiles (WN7, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tbar": {
+   "he": "מעלית גרירה",
+   "en": "T-bar",
+   "ru": "Бугельный подъёмник",
+   "ka": "ბუგელი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): lift card kind",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_tbars": {
+   "he": "מעליות גרירה",
+   "en": "T-bars",
+   "ru": "Бугельные подъёмники",
+   "ka": "ბუგელები",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): tour card title for the two T-bars",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_carpet": {
+   "he": "מסוע מקורה",
+   "en": "Covered carpet",
+   "ru": "Крытый траволатор",
+   "ka": "დახურული ტრავოლატორი",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): lift card kind",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_later": {
+   "he": "זמן עלייה ותחנות · יהיו זמינים בפתיחת העונה",
+   "en": "Ride time and stations · come with the opening",
+   "ru": "Время подъёма и станции · к открытию",
+   "ka": "აწევის დრო და სადგურები · გახსნისას",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): new lift card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_len": {
+   "he": "{m} מ׳ · לפי MTA",
+   "en": "{m} m · per MTA",
+   "ru": "{m} м · по данным MTA",
+   "ka": "{m} მ · MTA-ს მიხედვით",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_ride_title": {
+   "he": "זמן עלייה ותחנות",
+   "en": "Ride time and stations",
+   "ru": "Время подъёма и станции",
+   "ka": "აწევის დრო და სადგურები",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_ride_sub": {
+   "he": "יהיו זמינים בפתיחת העונה",
+   "en": "Available at the season opening",
+   "ru": "Будут известны к открытию сезона",
+   "ka": "ხელმისაწვდომი იქნება სეზონის გახსნისას",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_at_tbar_tatra": {
+   "he": "ליד ראש Goodaura, מעל הפיצול של Tatra",
+   "en": "Near the top of Goodaura, above the Tatra fork",
+   "ru": "У верхней станции Goodaura, над развилкой Tatra",
+   "ka": "Goodaura-ს ზედა სადგურთან, Tatra-ს გაყოფის ზემოთ",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_at_tbar_snowpark": {
+   "he": "בקו של רכבל Snow Park הישן",
+   "en": "On the line of the old Snow Park chairlift",
+   "ru": "На линии старого кресельного Snow Park",
+   "ka": "ძველი Snow Park-ის საბაგიროს ხაზზე",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_lift_at_carpet": {
+   "he": "באזור המתחילים, ליד מרכז הרכבלים",
+   "en": "In the beginner area, by the lift hub",
+   "ru": "В зоне для новичков, у узла подъёмников",
+   "ka": "დამწყებთა ზონაში, საბაგიროების კვანძთან",
+   "where": "app/android",
+   "note": "What is new, the lift card of one new lift (WN18, 14.12.2026)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_snowpark_tag": {
+   "he": "מעלית גרירה חדשה בקו הזה",
+   "en": "New T-bar on this line",
+   "ru": "Новый бугель на этой линии",
+   "ka": "ახალი ბუგელი ამ ხაზზე",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): tag on the old Snow Park chair line (Pini: never a second line)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.wn_approx_a11y": {
+   "he": "{name}, תוואי משוער, לפי המפה של MTA",
+   "en": "{name}, approximate route, based on MTA's map",
+   "ru": "{name}, примерный маршрут, по карте MTA",
+   "ka": "{name}, სავარაუდო მარშრუტი, MTA-ს რუკის მიხედვით",
+   "where": "app/android, app/ios",
+   "note": "What is new (WN, 14.12.2026): screen reader label of an approximate route",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_useful": {
+   "he": "מקומות שימושיים",
+   "en": "Useful places",
+   "ru": "Полезные места",
+   "ka": "სასარგებლო ადგილები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile title and the screen title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_useful_none": {
+   "he": "שירותים, כספומט, חניה ועזרה",
+   "en": "Toilets, ATMs, parking and help",
+   "ru": "Туалеты, банкоматы, парковка и помощь",
+   "ka": "ტუალეტები, ბანკომატები, პარკინგი და დახმარება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile line without a location",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_useful_near": {
+   "he": "{kind} · {dist} ממך",
+   "en": "{kind} · {dist} from you",
+   "ru": "{kind} · {dist} от вас",
+   "ka": "{kind} · {dist} თქვენგან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile line: the nearest toilets",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.menu_cams_sub": {
+   "he": "{n} מצלמות של MTA",
+   "en": "{n} MTA cameras",
+   "ru": "Камеры MTA: {n}",
+   "ka": "MTA-ს {n} კამერა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile line; n is 4",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_n": {
+   "he": "{kind} · {n}",
+   "en": "{kind} · {n}",
+   "ru": "{kind} · {n}",
+   "ka": "{kind} · {n}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "a kind chip with its count",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_help": {
+   "he": "עזרה",
+   "en": "Help",
+   "ru": "Помощь",
+   "ka": "დახმარება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_wc": {
+   "he": "שירותים",
+   "en": "Toilets",
+   "ru": "Туалеты",
+   "ka": "ტუალეტები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_atm": {
+   "he": "כספומט",
+   "en": "ATM",
+   "ru": "Банкоматы",
+   "ka": "ბანკომატები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_parking": {
+   "he": "חניה",
+   "en": "Parking",
+   "ru": "Парковка",
+   "ka": "პარკინგი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_rental": {
+   "he": "השכרה",
+   "en": "Rental",
+   "ru": "Прокат",
+   "ka": "გაქირავება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_tickets": {
+   "he": "קופות",
+   "en": "Tickets",
+   "ru": "Кассы",
+   "ka": "სალაროები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_kids": {
+   "he": "לילדים",
+   "en": "Kids",
+   "ru": "Детям",
+   "ka": "ბავშვებისთვის",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_chip_view": {
+   "he": "תצפיות",
+   "en": "Views",
+   "ru": "Виды",
+   "ka": "ხედები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "chip name (the count follows)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_atm": {
+   "he": "כספומט",
+   "en": "ATM",
+   "ru": "Банкомат",
+   "ka": "ბანკომატი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_parking": {
+   "he": "חניה",
+   "en": "Parking",
+   "ru": "Парковка",
+   "ka": "პარკინგი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_fuel": {
+   "he": "תחנת דלק",
+   "en": "Fuel station",
+   "ru": "АЗС",
+   "ka": "ბენზინგასამართი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_rental": {
+   "he": "השכרת ציוד",
+   "en": "Ski rental",
+   "ru": "Прокат снаряжения",
+   "ka": "აღჭურვილობის გაქირავება",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_tickets": {
+   "he": "קופה",
+   "en": "Ticket office",
+   "ru": "Касса",
+   "ka": "სალარო",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_kids": {
+   "he": "גן משחקים",
+   "en": "Playground",
+   "ru": "Детская площадка",
+   "ka": "საბავშვო მოედანი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_view": {
+   "he": "תצפית",
+   "en": "Viewpoint",
+   "ru": "Смотровая площадка",
+   "ka": "ხედის წერტილი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_pharmacy": {
+   "he": "בית מרקחת",
+   "en": "Pharmacy",
+   "ru": "Аптека",
+   "ka": "აფთიაქი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "places.kind_police": {
+   "he": "משטרה",
+   "en": "Police",
+   "ru": "Полиция",
+   "ka": "პოლიცია",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "kind of a place without a name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_from_you": {
+   "he": "ממך",
+   "en": "from you",
+   "ru": "от вас",
+   "ka": "თქვენგან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "under the distance in the place card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_always_open": {
+   "he": "פתוח תמיד",
+   "en": "Always open",
+   "ru": "Открыто всегда",
+   "ka": "ყოველთვის ღიაა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "OSM opening_hours 24/7",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_hours": {
+   "he": "שעות",
+   "en": "Hours",
+   "ru": "Часы работы",
+   "ka": "საათები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "under OSM opening hours",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_entry": {
+   "he": "כניסה",
+   "en": "Entry",
+   "ru": "Вход",
+   "ka": "შესვლა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "under paid or free",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_paid": {
+   "he": "בתשלום",
+   "en": "Paid",
+   "ru": "Платно",
+   "ka": "ფასიანი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "OSM fee=yes",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_free": {
+   "he": "חינם",
+   "en": "Free",
+   "ru": "Бесплатно",
+   "ka": "უფასო",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "OSM fee=no",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_more_kind": {
+   "he": "עוד {kind} קרוב",
+   "en": "Another {kind} nearby",
+   "ru": "Ещё рядом: {kind}",
+   "ka": "კიდევ ახლოს: {kind}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the place card's next of the same kind",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_updated": {
+   "he": "עודכן {date}",
+   "en": "updated {date}",
+   "ru": "обновлено {date}",
+   "ka": "განახლდა {date}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "after © OpenStreetMap: the object's own edit date",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_112_sub": {
+   "he": "חירום, בכל גאורגיה",
+   "en": "Emergency, all of Georgia",
+   "ru": "Экстренная помощь, вся Грузия",
+   "ka": "გადაუდებელი დახმარება, მთელ საქართველოში",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the 112 row; never calls, opens the dialler",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_call": {
+   "he": "חיוג",
+   "en": "Call",
+   "ru": "Позвонить",
+   "ka": "დარეკვა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the 112 row button: opens the dialler",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.useful_112_a11y": {
+   "he": "חיוג לחירום, 112",
+   "en": "Call emergency, 112",
+   "ru": "Позвонить в экстренную службу, 112",
+   "ka": "გადაუდებელ სამსახურში დარეკვა, 112",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_title": {
+   "he": "מצלמות חיות",
+   "en": "Live cameras",
+   "ru": "Веб-камеры",
+   "ka": "ვებკამერები",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "menu tile, chip on the mountain, the mode's title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_sheet_sub": {
+   "he": "{n} מצלמות של MTA",
+   "en": "{n} MTA cameras",
+   "ru": "Камеры MTA: {n}",
+   "ka": "MTA-ს {n} კამერა",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the mode's line when there is no reading of MTA",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_off": {
+   "he": "כרגע לא משדרות",
+   "en": "Not live right now",
+   "ru": "Сейчас не транслируют",
+   "ka": "ახლა არ მაუწყებლობს",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "none live (only from a server reading)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_live_n": {
+   "he": "{n} משדרות עכשיו",
+   "en": "{n} live now",
+   "ru": "В эфире: {n}",
+   "ka": "ეთერშია: {n}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "some live (only from a server reading)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_live": {
+   "he": "משדרת עכשיו",
+   "en": "Live now",
+   "ru": "В эфире",
+   "ka": "ახლა ეთერშია",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "one camera live",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_off": {
+   "he": "לא משדרת כרגע",
+   "en": "Not live right now",
+   "ru": "Сейчас не транслирует",
+   "ka": "ახლა არ მაუწყებლობს",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "one camera not live",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_watch": {
+   "he": "צפייה באתר MTA",
+   "en": "Watch on MTA",
+   "ru": "Смотреть на сайте MTA",
+   "ka": "ნახვა MTA-ს საიტზე",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "opens MTA's cameras page",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cams_page": {
+   "he": "לעמוד המצלמות של MTA",
+   "en": "MTA's cameras page",
+   "ru": "Страница камер MTA",
+   "ka": "MTA-ს კამერების გვერდი",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the quiet button when none is live",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_near_lift": {
+   "he": "ליד הרכבל {lift}",
+   "en": "Near the {lift} lift",
+   "ru": "Рядом с подъёмником {lift}",
+   "ka": "{lift} საბაგიროსთან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "MTA gives no position: only ever 'near'",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_near_place": {
+   "he": "ליד {place}",
+   "en": "Near {place}",
+   "ru": "Рядом с {place}",
+   "ka": "{place}-თან",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "MTA gives no position: only ever 'near'",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_about_here": {
+   "he": "בערך כאן",
+   "en": "About here",
+   "ru": "Примерно здесь",
+   "ka": "დაახლოებით აქ",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "the dashed ring round a camera pin",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_mark_a11y": {
+   "he": "מצלמה {name}, {near}",
+   "en": "Camera {name}, {near}",
+   "ru": "Камера {name}, {near}",
+   "ka": "კამერა {name}, {near}",
+   "where": "app/android (useful places and live cameras, canvas page svc, round 3, approved 14.12.2026)",
+   "note": "screen reader: a camera pin or thumbnail",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }
