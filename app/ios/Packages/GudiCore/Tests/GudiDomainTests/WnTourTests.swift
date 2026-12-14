@@ -24,7 +24,9 @@ final class WnTourTests: XCTestCase {
     func testOneStopTimeline() {
         let a = WnTour.frame(0.45)
         XCTAssertGreaterThan(a.line, 0.5); XCTAssertLessThan(a.line, 1); XCTAssertEqual(a.stars, [0]); XCTAssertEqual(a.hold, 0)
-        let b = WnTour.frame(1.0, stars: 2)
+        XCTAssertEqual(WnTour.drawS, 1.2); XCTAssertEqual(WnTour.holdS, 5.0); XCTAssertEqual(WnTour.starAt, WnTour.drawS)
+        XCTAssertEqual(WnTour.holdAt, WnTour.starAt + WnTour.starS, accuracy: 1e-9)
+        let b = WnTour.frame(1.3, stars: 2)
         XCTAssertEqual(b.line, 1); XCTAssertEqual(b.count, 1); XCTAssertGreaterThan(b.stars[0], 0); XCTAssertEqual(b.stars[1], 0)
         let c = WnTour.frame(WnTour.holdAt + WnTour.holdS / 2)
         XCTAssertEqual(c.hold, 0.5, accuracy: 1e-9); XCTAssertFalse(c.done)
