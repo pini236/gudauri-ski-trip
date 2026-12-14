@@ -79,7 +79,7 @@ struct RunShelfView: View {
             Spacer(minLength: 0)
             if let wn, let lens = wnLens {
                 let keys = wnKeys(wn, lens)
-                if lens == .new, let tour { WnTourHead(d: wn, tour: tour, kobiSide: kobiSide, onPlay: onTourPlay, onPause: onTourPause) }
+                if lens == .new, let tour { WnTourHead(d: wn, tour: tour, kobiSide: kobiSide || tour.kobi, onPlay: onTourPlay, onPause: onTourPause) }
                 else { wnStrip(wn, lens, keys: keys) }
                 // round 5: the chip row is hidden while the tour plays (the mountain gains 56) and comes back on pause
                 if !(lens == .new && tour?.playing == true) {
@@ -243,7 +243,9 @@ struct RunShelfView: View {
     // MARK: new this season (WN3 to WN7)
 
     private func wnKeys(_ d: WhatsNew.Data, _ lens: WnLens) -> [String] {
-        WnRules.lensKeys(d, lens, pistes: Set(data.byKey.keys)).filter { WnRules.isWn($0) ? d.item(WnRules.itemId($0)) != nil : data.byKey[$0] != nil }
+        WnRules.lensKeys(d, lens, pistes: Set(data.byKey.keys)).filter {
+            $0 == WnTour.coverKey || (WnRules.isWn($0) ? d.item(WnRules.itemId($0)) != nil : data.byKey[$0] != nil)
+        }
     }
 
     /// The panel's head for a WN lens: the lens title and its count (only MTA-announced items count, WN00).
@@ -311,6 +313,8 @@ struct RunShelfView: View {
         // the tour moves the shelf: its stop's card comes to the middle with the shelf's own scroll (0.45 s)
         .onChange(of: tour?.key) { _, k in
             guard let k, wnLens == .new, keys.contains(k), wnMid != k else { return }
+            // the cards the scroll passes on its way are not a hand swipe
+            tour?.scrolling = Date().addingTimeInterval(0.7)
             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.45)) { wnMid = k }
         }
         .onChange(of: wnMid) { _, k in

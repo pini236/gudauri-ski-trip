@@ -108,7 +108,7 @@ struct ShellRunLayer: View {
         let key = id == WnRules.itemId(WnTour.coverKey) ? WnTour.coverKey : WnRules.key(id)
         shell.shelfMid = key
         let t = shell.wnTour
-        if shell.wnLens == .new && key == t.driving { return }
+        if shell.wnLens == .new && (key == t.driving || Date() < t.scrolling) { return }
         if shell.wnLens == .new {
             t.pause()
             t.manual = true
@@ -142,7 +142,9 @@ struct ShellRunLayer: View {
             refs = item.refs.flatMap { (l.refLines[$0] ?? []).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
             if item.kind == .night { lift = l.nightLift }
         } else { st.chooseLift(nil) }
-        return await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift)
+        let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift)
+        shell.wnTour.kobi = (stageNow() ?? st).onKobiSide()
+        return ok
     }
 
     /// The cover and the end: the whole front with the new front lines (README "Order of the stops", stop 0 and end).
@@ -151,7 +153,9 @@ struct ShellRunLayer: View {
         st.chooseLift(nil)
         var pts = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }
         if let l = lines { pts += l.tagLines.values.flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
-        return await WnFrame.show(points: pts, st, top: ins.top, bottom: ins.bottom)
+        let ok = await WnFrame.show(points: pts, st, top: ins.top, bottom: ins.bottom)
+        shell.wnTour.kobi = false
+        return ok
     }
 
     /// QA scenes: a stop by hand (as a swipe brings it), or play from it, or the end.

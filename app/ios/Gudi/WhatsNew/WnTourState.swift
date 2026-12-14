@@ -23,6 +23,10 @@ final class WnTourState {
     @ObservationIgnored var task: Task<Void, Never>?
     /// the stop the driver set last (a change of the shelf's middle to anything else is a hand swipe)
     @ObservationIgnored var driving: String?
+    /// the shelf is scrolling to the driver's card until then: the cards it passes do not pause the tour
+    @ObservationIgnored var scrolling = Date.distantPast
+    /// the camera is on the Kobi face (set after each settle; the head's quiet `צד Kobi` chip)
+    var kobi = false
     /// QA only: the driver stays on its stop (the screenshots of one stop)
     @ObservationIgnored var hold = false
 

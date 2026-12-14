@@ -162,7 +162,7 @@ struct WnShelfCard: View {
                         number(t.num, count)
                         if let c = t.cap {
                             GudiText(c, 12.5, 700).foregroundStyle(item?.kind == .night ? wnColor(0xFFB07A10) : g.acc)
-                                .lineLimit(item == nil ? 2 : 1).fixedSize(horizontal: false, vertical: true)
+                                .lineLimit(item == nil || wnWidth(c, 12.5, 700) > CGFloat(WnTour.column) ? 2 : 1).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                         if let f = t.foot { GudiText(f, 12, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
