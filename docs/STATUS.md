@@ -426,6 +426,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **C-Z-A (Android cameras) on `claude/cams-live-android`, not merged, not on a phone: part A `4355921` shows only cameras with a YouTube video id (goodaura and vitamin hidden, rule `Services.youtubeId`/`shown` with tests); part B `e553f2a` plays the stream in the camera sheet (system WebView, youtube-nocookie iframe, site base URL, hardening per the architect).**
+  New keys `app.cam_play`, `app.cam_open_youtube` (iPhone builder uses the same); QA shot `redesign-svc-cams-play` (redesign3); results in the report to the manager.
 - 14.12.2026: **C-Y done and merged to `main` `fcb23c56`: the Soliko and Kudebi cameras open the cafe's YouTube live (`url` and `source` optional in `services.json`, https hosts checked at parse, fallback to MTA's page; the camera's bottom button shows `Vitamin Cafe`; nothing says live; architect GO 27c7c598). `android` and `iOS` runs green on the branch, not on a phone or device.**
   Goes out only in tonight's store builds (the data is bundled); more streams await Pini's links.
 - 14.12.2026: **Architect: live cameras may link to a public YouTube live stream: go with conditions** (`docs/ARCHITECTURE.md`): optional `url` and `source` in `cams[]`, https allowlist checked by the data gate with fallback to `camsUrl`,
