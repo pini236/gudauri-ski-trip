@@ -721,7 +721,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LaunchedEffect(chosen) { if (chosen == null) { mk = null; return@LaunchedEffect }; while (true) { withFrameNanos { }; mk = view.marks(); mkMs = view.chosenMs() } }
         // the closed lifts' tags on the mountain (Q01): a red dot, the lift's name and "closed", 16 above its top station
         val boardLifts = remember(scene) { LiveLifts.board(scene.runs) }
-        val closed = if (status?.fresh == true) boardLifts.filter { status.isOpen(it.name) == false } else emptyList()
+        // only while something is open: a closed lift is then the exception worth a tag; with every lift closed (before the opening, or
+        // early in the morning) the top pill says so and a tag on each lift only covers the mountain (Pini, 14.12.2026)
+        val closed = if (status?.fresh == true && status.anyOpen) boardLifts.filter { status.isOpen(it.name) == false } else emptyList()
         var tags by remember { mutableStateOf<List<Pair<io.github.pini236.skiapp.data.Lift, Offset>>>(emptyList()) }
         val tagDp = androidx.compose.ui.platform.LocalDensity.current.density
         LaunchedEffect(closed.map { it.name }) {
