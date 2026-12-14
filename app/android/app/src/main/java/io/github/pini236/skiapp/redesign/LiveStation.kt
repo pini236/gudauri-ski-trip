@@ -50,9 +50,13 @@ import kotlin.math.hypot
 /** K06: which top station a tap is on (44 points to touch, before the lift's line), if any run goes down from it. */
 internal object StationTap {
     fun at(view: Stage, plan: MeetPlan, runs: List<Pair<ShelfRun, List<String>>>, px: Float, py: Float, density: Float): Station? =
+        hit(view, plan, runs, px, py, density)?.first
+
+    /** [at] with the station's distance from the tap in px */
+    fun hit(view: Stage, plan: MeetPlan, runs: List<Pair<ShelfRun, List<String>>>, px: Float, py: Float, density: Float): Pair<Station, Float>? =
         plan.stations.asSequence().filter { s -> s.topOf.isNotEmpty() && FromStation.runs(s.topOf, runs).isNotEmpty() }
             .mapNotNull { s -> view.toScreen(s.x, s.y)?.let { p -> s to hypot(p[0] - px, p[1] - py) } }
-            .filter { it.second <= 22f * density }.minByOrNull { it.second }?.first
+            .filter { it.second <= 22f * density }.minByOrNull { it.second }
 }
 
 /**

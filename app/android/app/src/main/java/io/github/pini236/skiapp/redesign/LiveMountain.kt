@@ -1203,8 +1203,11 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LaunchedEffect(bare, plan, foodOpen, shelfOpen, wnLines) {
             // a modal sheet swallows every tap before the stage picks or frames anything; an approximate route's line opens its card
             view.onPreTap = if (!MountainPick.allowed(foodOpen, shelfOpen)) { _, _ -> true } else if (bare && (plan != null || wnLines != null)) { x, y ->
-                (wnLines?.hit(x, y, StagePick.RADIUS_DP * dens)?.let { id -> haptics.tick(.4f); Qa.log("redesign wn tap $id"); wnOpen(id); true } ?: false) ||
-                    (plan != null && (StationTap.at(view, plan, stationRuns, x, y, dens)?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false)) } else null
+                // a real run or a station always wins over an approximate line unless the line is strictly nearer (WnRules.approxWins)
+                val st = plan?.let { StationTap.hit(view, it, stationRuns, x, y, dens) }
+                val wn = wnLines?.hitAt(x, y, StagePick.RADIUS_DP * dens)?.takeIf { (_, d) -> WnRules.approxWins(d, view.runDistance(x, y), st?.second) }
+                if (wn != null) { haptics.tick(.4f); Qa.log("redesign wn tap ${wn.first}"); wnOpen(wn.first); true }
+                else st?.first?.let { s -> haptics.tick(.4f); fromSt = s; Qa.log("redesign station ${s.id}"); true } ?: false } else null
         }
         if (bare) WhereBox(where, night, onRun = { k -> haptics.tick(.3f); view.pickKey(k) }, onAction = whereAction, below = false)
         // UX part 7 (NM1, NM3): far from the mountain, how far and which way, never a dot

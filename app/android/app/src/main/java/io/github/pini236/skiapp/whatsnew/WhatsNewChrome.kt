@@ -201,7 +201,7 @@ internal fun WhatsNewOverlays(night: Boolean, haptics: Haptics, prices: Prices?,
             "wn:discover" -> { discover = true; Qa.log("redesign wn discover shown qa") }
             "wn:discover:off" -> discover = false
             "wn:before" -> WhatsNewChrome.beforeOpen = true
-            "wn:before:off" -> WhatsNewChrome.beforeOpen = false
+            "wn:before:off" -> { WhatsNewChrome.beforeOpen = false; Qa.log("redesign wn before closed") }
         }
     }
     // never on its own in an emulator run: it would cover the other parts' pictures

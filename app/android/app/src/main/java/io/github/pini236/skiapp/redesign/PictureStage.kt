@@ -218,6 +218,8 @@ internal class PictureStage(private val context: Context, private val scene: Map
     /** the screen lines of the named runs as the picture draws them now (the contract's, in screen pixels) */
     private fun screenLines(): List<StagePick.Line> = linesOn(v, place())
 
+    override fun runDistance(x: Float, y: Float): Float? = if (w == 0f) null else StagePick.nearestHit(screenLines(), x, y, StagePick.RADIUS_DP * density)?.second
+
     override fun spotOf(key: String): FloatArray? {
         if (w == 0f) return null
         val lines = screenLines(); val r = StagePick.RADIUS_DP * density; val m = 48 * density

@@ -24,6 +24,8 @@ internal interface Stage {
     fun zoomNow(): Float = 1f
     /** Read only: the factor the stage widens its measured lines by now (picture: zoom^0.62, 1 at the fit; live: [LiveWidth]), so a layer drawn over it keeps their proportion. */
     fun lineScale(): Float = 1f
+    /** The distance in px from ([x], [y]) to the named run a tap there would choose (the same [StagePick] the tap uses), or null */
+    fun runDistance(x: Float, y: Float): Float? = null
 
     // ---- choosing
     fun choose(key: String?)
@@ -99,7 +101,10 @@ internal object StagePick {
     /** [lines] per run: screen points x0, y0, x1, y1, ...; [seen] per point, null when every point is seen */
     class Line(val key: String, val xy: FloatArray, val seen: BooleanArray?)
 
-    fun nearest(lines: List<Line>, px: Float, py: Float, radiusPx: Float): String? {
+    fun nearest(lines: List<Line>, px: Float, py: Float, radiusPx: Float): String? = nearestHit(lines, px, py, radiusPx)?.first
+
+    /** [nearest] with the distance in px of the line it chooses, or null when no line is within [radiusPx] */
+    fun nearestHit(lines: List<Line>, px: Float, py: Float, radiusPx: Float): Pair<String, Float>? {
         var best: String? = null; var bd = radiusPx
         for (l in lines) {
             val p = l.xy; val n = p.size / 2
@@ -111,7 +116,7 @@ internal object StagePick {
                 if (d < bd) { bd = d; best = l.key }
             }
         }
-        return best
+        return best?.let { it to bd }
     }
 }
 
@@ -170,6 +175,7 @@ internal class StageHost : Stage {
     override fun onKobiSide() = impl?.onKobiSide() == true
     override fun zoomNow() = impl?.zoomNow() ?: 1f
     override fun lineScale() = impl?.lineScale() ?: 1f
+    override fun runDistance(x: Float, y: Float) = impl?.runDistance(x, y)
     override fun choose(key: String?) { chosen = key; impl?.choose(key) }
     override fun pickKey(key: String) { chosen = key; impl?.pickKey(key) }
     override fun moment(key: String, ms: Float) { chosen = key; impl?.moment(key, ms) }

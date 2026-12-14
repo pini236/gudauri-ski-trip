@@ -21,6 +21,14 @@ object WnRules {
     /** "new this season" is the shelf's first chip until this day (the season start); after it, after the snow chip */
     const val FIRST_UNTIL = "2027-02-01"
 
+    /**
+     * A tap near an approximate line (decision 110): the approximate line wins only when it is strictly nearer the finger
+     * than the real run the stage would choose there and the lift station a tap would open; a tie goes to the real one.
+     * Distances in px; null where nothing is within the tap radius.
+     */
+    fun approxWins(approx: Float?, run: Float?, station: Float?): Boolean =
+        approx != null && (run == null || approx < run) && (station == null || approx < station)
+
     fun isWn(key: String?) = key != null && key.startsWith(PREFIX)
     fun itemId(key: String) = key.removePrefix(PREFIX)
     fun key(itemId: String) = PREFIX + itemId

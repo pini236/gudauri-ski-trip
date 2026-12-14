@@ -76,7 +76,10 @@ internal class WnLines(val d: WhatsNew.Data) {
     }
     private val picks = lines.map { it.pick }
     /** the item id whose line is nearest the tap within the stage's tap radius, or null */
-    fun hit(x: Float, y: Float, radiusPx: Float): String? = if (!WhatsNew.allows("tap")) null else StagePick.nearest(picks, x, y, radiusPx)?.let { WnRules.itemId(it) }
+    fun hit(x: Float, y: Float, radiusPx: Float): String? = hitAt(x, y, radiusPx)?.first
+    /** [hit] with the line's distance from the tap in px */
+    fun hitAt(x: Float, y: Float, radiusPx: Float): Pair<String, Float>? =
+        if (!WhatsNew.allows("tap")) null else StagePick.nearestHit(picks, x, y, radiusPx)?.let { (k, d) -> WnRules.itemId(k) to d }
 
     companion object {
         /** metres of an item's drawn routes, x, y pairs (the frame call's points) */
