@@ -77,7 +77,9 @@ A full tour is nine stops of about 5 s each, plus the camera moves: about 55 s.
   - After that, a soft white glint (9 dp, blur 1.6, two glints per line) runs down each line every 2.8 s, linear, while the stop is open. It is never a dash pattern: dashes are the app's closed-run look.
 - **On the card:**
   - The panel is a drawn fan snow gun (tripod, barrel at 38°, in the app's 2.2 stroke, `#2A8FD8`). It pops in with scale 0 to 1 and the overshoot easing (0.5 s, at the start of the stop), then shoots a spray of 16 small dots out of the barrel in a loop (1.4 s each, staggered).
-  - The number slot holds two rows: `7.5` ק״מ `חדשים` and `75` `תותחים`. Both count up.
+  - The number slot holds two rows: `7.5` ק״מ `חדשים` and `75` `תותחי שלג`. Both count up.
+  - Only the 7.5 km is called new. MTA's page (mta.ski/en/news/supersnow-guns-in-gudauri, 10.11.2026) says 75 guns are being made for Gudauri, not whether they are new this season or the whole fleet. So the guns are never called new, in any language or anywhere in the tour, and the card does not present them as the new thing. MTA says 7.5 km more snowmaking this season and 12.5 km in total.
+  - The foot `על Soliko ו-Kikilo` stays only because our data note names those runs (MTA's news of 9.12).
   - The foot is `על Soliko ו-Kikilo`. There is no caption, so the old "same words twice" is gone.
 - **Photo:** none in the repo, and none may be stored from the web. The drawn gun is the recommendation (no rights question, same language as the app). If Pini wants a real photo instead, it must be one he owns or has written rights to: a portrait (at least 3:4, 600 px wide) of the new gun shooting snow, which would replace the drawn panel. Its spot is the 52 dp panel, so it would also need the card's panel widened to 72 dp for that card only.
 
@@ -131,7 +133,7 @@ Rules:
 | Tatra 3 | the hollow run shape | Tatra 3 | `3.0` ק״מ | מסלול כחול חדש | הקו במפה משוער |
 | New Goodaura 3 | the hollow run shape | New Goodaura 3 (14 sp) | a facts column: moon `מואר`, snow gun `שלג מלאכותי` (16/700). MTA gives no length. | מסלול כחול חדש | הקו במפה משוער |
 | Night | night ink `#0F1828`, a moon and lamp dots on a little line | גלישת לילה | `2` מסלולים | מוארים בלילה (`#B07A10`) | `Pirveli` ו-`New Goodaura 3` |
-| Snow | ice tint, the drawn snow gun popping in and spraying | שלג מלאכותי | two rows: `7.5` ק״מ `חדשים` (accent `#1F7FC4`), `75` תותחים (26/300) | none | על `Soliko` ו-`Kikilo` |
+| Snow | ice tint, the drawn snow gun popping in and spraying | שלג מלאכותי | two rows: `7.5` ק״מ `חדשים` (accent `#1F7FC4`), `75` תותחי שלג (26/300; never "new") | none | על `Soliko` ו-`Kikilo` |
 | Kobi 3 | the hollow run shape | Kobi 3 | `3.0` ק״מ | מסלול כחול חדש | הקו במפה משוער |
 | Kobi 2 | the hollow run shape | Kobi 2 | `2.3` ק״מ | מסלול כחול, חדש במפה | הקו במפה משוער |
 | Before you go | accent tint, a shield | לפני שנוסעים (no star) | `20` and the short month (from the date formatter) | הרכבלים עולים | ביטוח חובה בכניסה לגאורגיה |
@@ -169,6 +171,7 @@ Sizes are the card's own (sp = dp at the default font scale). The budgets come f
 | Title, 17 or 14 sp (124 after the bar) | 23, `New Goodaura 3` at 14 | 10, `New this season` at 17 | 16, `Перед поездкой` at 14 | 10, `ახალი სეზონი` at 17 |
 | Number 42/300 + unit 13/500 (136) | 22, `26/27` | 22, `26/27` | 22, `26/27` | 22, `26/27` |
 | Two-row number 26/300 + unit + name 13/700 (136) | 11, `800 מ׳ Snow Park` | 11, `800 m Snow Park` | 12, `800 м Snow Park` | 15, `800 მ Snow Park` |
+| Guns row `75` + unit (136) | 50, `תותחי שלג` | 48, `snow guns` | 31, `снегопушек` | 40, `ზარბაზანი` |
 | Caption 12.5/700, one line (136) | 22, `מסלול כחול, חדש במפה` | 50, `New on the map` | 18, `Новая синяя трасса` (the cover's caption wraps, rule 4) | 10, `4 ტრასა · 3 საბაგირო` |
 | Foot 12/400, up to two lines (272) | 142, `ביטוח חובה בכניסה לגאורגיה` | 128, `Night skiing and snowmaking` | 92, `Страховка при въезде в Грузию` | 32, `სავალდებულო დაზღვევა საქართველოში` |
 | Facts 16/700 with icon (136) | 31, `שלג מלאכותי` | 23, `Snowmaking` | 26, `Оснежение` | 24, `დათოვლვა` |
@@ -207,7 +210,7 @@ The existing keys still used are `app.wn_title`, `app.wn_new_blue`, `app.wn_nigh
 | `app.wn_two_names` | {a} ו-{b} | {a} and {b} | {a} и {b} | {a} და {b} |
 | `app.wn_snow_where` | על {a} ו-{b} | On {a} and {b} | На {a} и {b} | {a} და {b} |
 | `app.wn_snow_new_w` | חדשים | new | новых | ახალი |
-| `app.wn_guns_unit` (plural) | תותח / תותחים | gun / guns | пушка / пушки / пушек | ზარბაზანი |
+| `app.wn_guns_unit` (plural; never with "new") | תותח שלג / תותחי שלג | snow gun / snow guns | снегопушка / снегопушки / снегопушек | ზარბაზანი (the card title says snowmaking; `თოვლის ზარბაზანი` overflows by 18 dp) |
 | `app.wn_card_carpet` | (falls back) | (falls back) | Траволатор | ტრავოლატორი |
 | `app.wn_card_tbars` | (falls back) | (falls back) | Бугели | (falls back) |
 | `app.wn_card_snow` | (falls back) | (falls back) | Оснежение | დათოვლვა |
@@ -224,7 +227,7 @@ Keys that leave the shelf cards (they stay only where they are still used elsewh
 - `app.wn_at_opening`
 - `app.wn_m_mta`
 - `app.wn_lit`
-- `app.wn_snow_new` (the caption and foot that repeated `תותחי שלג חדשים העונה`)
+- `app.wn_snow_new` (`תותחי שלג חדשים העונה`: it repeated, and it claimed new guns that MTA does not claim)
 - the lens header plural `app.wn_count`
 
 The names in `{a}` and `{b}` come from the data (`refs` and route names), each wrapped in bidi isolates.
@@ -265,7 +268,7 @@ One line per row of `docs/handoff/2026-12-14-new-cards-feedback/LEDGER.md` (read
 | C-3 | Night card: not clear what it is, the `2` has no noun, the panel is empty, `השעות יפורסמו` is filler, nothing lit on the map | `2 מסלולים` with the noun, caption `מוארים בלילה`, foot naming the two runs, a night ink panel with a moon and lamp dots, the filler gone. On the map: the night veil, then Pirveli and New Goodaura 3 light one after the other. The map lighting also needs C-1's turn fix when entered from Kobi (not in the played order). | WN5, WN23; "Night" |
 | C-4 | `בפתיח` cut in the number slot; the description not clear; `6 חידושים` against `8 מתוך 8` | No word ever sits in the number slot: New Goodaura 3 shows a facts column (moon `מואר`, gun `שלג מלאכותי`). Every approximate card's foot says `הקו במפה משוער`. The counter counts stops (`3 / 9`), and the `6 חידושים` header is not used in the tour. | WN23, WN24, the head on every stop board |
 | C-5 | The whole tour is not exciting | The tour draws the mountain: the line draws, the star lands, the number counts, autoplay with the story bar, night and snow treatments, the cover and the end. | WN3, WN21, WN22, WN25; "The idea", "One stop: motion" |
-| C-6 | Snow: what is new is not clear; ideas: snow rising from below, a snow gun popping in, a real photo, focus on where it exists | Snow rises from the bottom of each snowmaking run, then a frost glint. A drawn snow gun pops in on the card and sprays. The card says `7.5 ק״מ חדשים` and `75 תותחים` (no repeated words). The camera frames the runs on the front. A real photo only if Pini supplies one he owns (spec in "Snow"). | WN6, WN23; "Snow" |
+| C-6 | Snow: what is new is not clear; ideas: snow rising from below, a snow gun popping in, a real photo, focus on where it exists | Snow rises from the bottom of each snowmaking run, then a frost glint. A drawn snow gun pops in on the card and sprays. The card says `7.5 ק״מ חדשים` and `75 תותחי שלג` (the guns are never called new: MTA does not say they are). The camera frames the runs on the front. A real photo only if Pini supplies one he owns (spec in "Snow"). | WN6, WN23; "Snow" |
 | C-7 | The `צד Kobi` pill and the compass sit inside the shelf header | Hidden while the tour plays (the head says `צד Kobi`). When paused on the Kobi side, they float above the head, never on it. Outside the tour, the compass moves to the same spot above the shelf head (builder). | WN11, WN26; "The Kobi side pill and the compass" |
 | C-8 | The shelf header looks bad: ticks clustered in the middle, empty sides | A new head: a full-width story bar with one segment per stop, filling as the stop runs, over one row (title, side chip, counter, button). The ticks and the counter both mean stops. | Every stop board, WN21; "The shelf head during the tour" |
 

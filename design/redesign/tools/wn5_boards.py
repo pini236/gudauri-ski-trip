@@ -147,7 +147,8 @@ def pop(x, y, cap=True, L='he', delay=0.0, still=None):
 def count(final, steps, delay=0.0):
     """the card number counting up in the draw's time (15 % to 29 % of the loop): stacked values, one shown at a time"""
     vals = list(steps) + [final]; n = len(vals); o = ''; css = ''
-    uid = 'c%x' % (abs(hash((final, tuple(steps), delay))) % 0xffffff)
+    import zlib
+    uid = 'c%x' % (zlib.crc32(repr((final, tuple(steps), delay)).encode()) % 0xffffff)
     for i, v in enumerate(vals):
         a = 14 + i * (15 / n); b = 14 + (i + 1) * (15 / n)
         if i == n - 1:
@@ -167,13 +168,13 @@ T5 = {
             km='ק״מ', m='מ׳', runs='מסלולים', newblue='מסלול כחול חדש', onmap='מסלול כחול, חדש במפה', approx='הקו במפה משוער',
             approx2='הקווים במפה משוערים', season='26/27', cov_cap='4 מסלולים · 3 רכבלים', cov_ft='גלישת לילה ושלג מלאכותי',
             tbars='מעליות גרירה', carpet='מסוע מקורה', beginners='באזור המתחילים', night='גלישת לילה', lit='מוארים בלילה',
-            lit_ft='<bdi>Pirveli</bdi> ו-<bdi>New Goodaura 3</bdi>', snow='שלג מלאכותי', snow_cap='חדשים העונה', snow_new_w='חדשים', guns_w='תותחים', snow_ft='על <bdi>Soliko</bdi> ו-<bdi>Kikilo</bdi>',
+            lit_ft='<bdi>Pirveli</bdi> ו-<bdi>New Goodaura 3</bdi>', snow='שלג מלאכותי', snow_cap='חדשים העונה', snow_new_w='חדשים', guns_w='תותחי שלג', snow_ft='על <bdi>Soliko</bdi> ו-<bdi>Kikilo</bdi>',
             lit_w='מואר', snow_w='שלג מלאכותי', before='לפני שנוסעים', before_cap='הרכבלים עולים', before_ft='ביטוח חובה בכניסה לגאורגיה', dec='דצמ׳'),
  'en': dict(tour='New this season', of='%d / %d', side='%s side', play='Tour', pause='Pause', again='Again',
             km='km', m='m', runs='runs', newblue='New blue run', onmap='New on the map', approx='Approximate line',
             approx2='Approximate lines', season='26/27', cov_cap='4 runs · 3 lifts', cov_ft='Night skiing and snowmaking',
             tbars='T-bars', carpet='Covered carpet', beginners='Beginner area', night='Night skiing', lit='Lit at night',
-            lit_ft='Pirveli and New Goodaura 3', snow='Snowmaking', snow_cap='New this season', snow_new_w='new', guns_w='guns', snow_ft='On Soliko and Kikilo',
+            lit_ft='Pirveli and New Goodaura 3', snow='Snowmaking', snow_cap='New this season', snow_new_w='new', guns_w='snow guns', snow_ft='On Soliko and Kikilo',
             lit_w='Lit', snow_w='Snowmaking', before='Before you go', before_cap='Lifts open', before_ft='Entry insurance for Georgia', dec='Dec'),
 }
 
@@ -498,7 +499,7 @@ def wn00():
                 'הכרטיסים: אין יותר מילה במקום של מספר, כותרת לא חוזרת, אין שורות מילוי, ושום דבר לא נחתך.',
                 'הראש של המדף: פס התקדמות לכל הרוחב, קטע לכל תחנה (9), ושורה אחת: חדש העונה, ״3 / 9״ וכפתור עצירה. בלי ״6 חידושים״ ובלי מקפים באמצע.',
                 'צד Kobi: בזמן הסיור אין כפתור ״צד Kobi״ ואין מצפן (הסיור מסובב בעצמו), והראש אומר ״צד Kobi״. בהשהיה הם צפים מעל הראש (WN26).',
-                'שלג מלאכותי: השלג עולה מלמטה במורד המסלולים, ותותח שלג מצויר קופץ בכרטיס ויורה שלג. בכרטיס: 7.5 ק״מ חדשים, 75 תותחים.']),
+                'שלג מלאכותי: השלג עולה מלמטה במורד המסלולים, ותותח שלג מצויר קופץ בכרטיס ויורה שלג. בכרטיס: 7.5 ק״מ חדשים של שלג מלאכותי, ו-75 תותחי שלג (בלי ״חדשים״: MTA לא כתבו שהתותחים חדשים).']),
                col('שאלות לפיני', [
                 '<b>1.</b> לאשר שהסיור מתנגן לבד (5 שניות לתחנה), או רק החלקה ביד עם אותו ציור של הקו? (ההמלצה: מתנגן לבד)',
                 '<b>2.</b> לאשר את הסדר של ההר (WN25).',
