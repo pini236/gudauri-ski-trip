@@ -173,7 +173,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     /** UI thread: a "frame available" message has run since the TextureView last took a frame (it then takes the newest) */
     private var pending = false
     /** UI thread: the pose of the frame the TextureView shows, and the one it will take in this window frame */
-    private var latched: LiveRenderer.Shown? = null; private var taking: LiveRenderer.Shown? = null
+    private var latched: LiveRenderer.Shown? = null
     private var snap: LiveRenderer.Shown? = null; private var snapAt = -100L
     /**
      * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, never the camera's.
@@ -188,16 +188,18 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
             if (now - snapAt >= 4 || now < snapAt) {
                 snapAt = now; holdSwaps()
                 val h = handed
-                taking = if (pending) h else latched ?: h
-                snap = taking
+                snap = if (pending) h else latched ?: h
             }
             snap?.let { return it }
         } else (latched ?: handed)?.let { return it }
         return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
     }
     override fun onFrameSwapped() { renderer.swapped(); handed = renderer.shown; post { pending = true } }
-    /** the TextureView took a frame for this window frame: the newest handed one */
-    override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = if (snapAt == AnimationUtils.currentAnimationTimeMillis()) taking ?: handed else handed }
+    /**
+     * The TextureView took a frame for this window frame: always the newest handed one (no newer can be handed before this
+     * window frame is drawn). If the marks of this frame took another, the next frame places them on it.
+     */
+    override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = handed }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
     override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
