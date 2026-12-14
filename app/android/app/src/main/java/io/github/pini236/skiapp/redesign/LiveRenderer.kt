@@ -412,7 +412,7 @@ class LiveRenderer(
 
     /**
      * A camera move (the opening dolly, a double tap, the turn to the Kobi side): from, to, [t, seconds], a pitch lift
-     * in the middle (radians, times sin(pi t), the handoff's section 10) and what follows it (called on the GL thread).
+     * in the middle (radians, times sin(pi t), the handoff's section 10) and what follows it (called on the UI thread, LiveView.frameStep).
      */
     private class Anim(val from: OrbitCamera.State, val to: OrbitCamera.State, val tt: FloatArray, val lift: Float, val then: (() -> Unit)?)
     @Volatile private var anim: Anim? = null
@@ -420,6 +420,31 @@ class LiveRenderer(
         anim = Anim(camera.state(), to, floatArrayOf(0f, seconds), lift, then); requestRender()
     }
     fun stopAnim() { anim = null }
+    /** the first frame with the model is drawn: the camera's moves wait for it (the opening's approach is seen whole) */
+    @Volatile var ready = false
+    /** a camera move or a fling is under way */
+    fun cameraMoving(): Boolean = anim != null || camera.flinging()
+    /**
+     * L-6 (fix 2): the camera's move and fling for [dt] seconds, and the clamp to the model; on the UI thread, once a frame
+     * (LiveView.frameStep), before the marks read the pose and before this frame is asked for. True while it still moves.
+     */
+    fun stepCamera(dt: Float): Boolean {
+        var moving = false
+        if (ready && frozenMs == null) anim?.let { a ->
+            val from = a.from; val to = a.to; val tt = a.tt
+            tt[0] += dt
+            val k = (tt[0] / tt[1]).coerceIn(0f, 1f); val e = k * k * (3 - 2 * k)
+            fun l(x: Float, y: Float) = x + (y - x) * e
+            val lift = a.lift * kotlin.math.sin(Math.PI * e).toFloat()
+            camera.set(OrbitCamera.State(l(from.tx, to.tx), l(from.ty, to.ty), l(from.tz, to.tz), l(from.dist, to.dist), l(from.yaw, to.yaw), l(from.pitch, to.pitch) + lift))
+            if (k >= 1f) { if (anim === a) anim = null; a.then?.invoke() } else moving = true
+        }
+        if (ready && camera.step(dt)) moving = true
+        clamp()
+        return moving || (!ready && cameraMoving())
+    }
+    /** the camera's target kept over the model (UI thread) */
+    fun clamp() { val t = scene.terrain; camera.clampKeep(t.x0 + 600, t.x1 - 600, t.y0 + 600, t.y1 - 600) { x, z -> t.elev(x, z) } }
     /** When the chosen run's light starts down the line (the handoff's section 6: 600 ms, from the top). */
     @Volatile var revealFrom = 0L
     /** The emulator's held moment (ms since the choice, the designer's 0 to 900): no time passes, as phase A's frame:. */
@@ -609,7 +634,16 @@ class LiveRenderer(
     private fun hex(c: androidx.compose.ui.graphics.Color): FloatArray = floatArrayOf(c.red, c.green, c.blue)
     private fun u(p: Int, n: String) = glGetUniformLocation(p, n)
 
+    /** a frame's pose and raise (L-6, fix 2) */
+    class Shown(val s: OrbitCamera.State, val shift: Float)
+    private var drawing: Shown? = null
+    /** the pose of the last frame handed to the window: the marks over the model are placed with it (LiveView.shown) */
+    @Volatile var shown: Shown? = null
+    /** GL thread, once the frame is handed to the window */
+    fun swapped() { drawing?.let { shown = it } }
+
     override fun onDrawFrame(gl: GL10?) {
+        drawing = null
         val t0 = System.nanoTime()
         val dt = if (lastNs == 0L) 0.016f else ((t0 - lastNs) / 1e9f).coerceIn(0f, 0.1f)
         lastNs = t0
@@ -627,26 +661,19 @@ class LiveRenderer(
             glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT); return
         }
 
+        // L-6 (fix 2): the camera is only read here. Its move, its fling and its clamp run on the UI thread once a frame
+        // (LiveView.frameStep, [stepCamera]), so the marks over the model and this frame are placed with one pose.
+        if (!ready) ready = true
         var moving = false
-        if (frozenMs == null) anim?.let { a ->
-            val from = a.from; val to = a.to; val tt = a.tt
-            tt[0] += dt
-            val k = (tt[0] / tt[1]).coerceIn(0f, 1f); val e = k * k * (3 - 2 * k)
-            fun l(x: Float, y: Float) = x + (y - x) * e
-            val lift = a.lift * kotlin.math.sin(Math.PI * e).toFloat()
-            camera.set(OrbitCamera.State(l(from.tx, to.tx), l(from.ty, to.ty), l(from.tz, to.tz), l(from.dist, to.dist), l(from.yaw, to.yaw), l(from.pitch, to.pitch) + lift))
-            if (k >= 1f) { if (anim === a) anim = null; a.then?.invoke() } else moving = true
-        }
-        if (camera.step(dt)) moving = true
         val t = scene.terrain
-        camera.clampKeep(t.x0 + 600, t.x1 - 600, t.y0 + 600, t.y1 - 600) { x, z -> t.elev(x, z) }
         val dimTarget = if (chosen != null) 1f else 0f
         val fz = frozenMs
         if (fz != null && chosen != null) dim = (fz / 600f).coerceIn(0f, 1f)
         else if (dim != dimTarget) { dim += (dimTarget - dim) * (1f - Math.exp(-9.0 * dt).toFloat()); if (kotlin.math.abs(dim - dimTarget) < .01f) dim = dimTarget else moving = true }
 
-        val s = camera.state()
-        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, D.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, shiftPx, height)
+        val s = camera.state(); val sh = shiftPx
+        drawing = Shown(s, sh)
+        OrbitCamera.mvp(s, width.toFloat() / height, mvp, eye, D.camera.fovDeg) { x, z -> t.elev(x, z) }; shiftUp(mvp, sh, height)
         val night = L.stars >= .25f
 
         glClear(GL_COLOR_BUFFER_BIT or GL_DEPTH_BUFFER_BIT)
@@ -917,7 +944,23 @@ class LiveRenderer(
         val fh = frozenMs
         if (fh != null && chosenGpuOf?.first == chosen && heldDrawn != fh) { heldDrawn = fh; io.github.pini236.skiapp.qa.Qa.log("redesign live held ${fh.toInt()}") }
         if (fh == null) heldDrawn = null
+        qaMark(t)
         if (moving) requestRender()
+    }
+
+    private val qaClear = FloatArray(4); private val qaV = FloatArray(4); private val qaO = FloatArray(4)
+    /** QA only (L-6, fix 2): [QaDragMark]'s point as a 20 px magenta square in this frame, over everything */
+    private fun qaMark(t: io.github.pini236.skiapp.data.Terrain) {
+        if (!io.github.pini236.skiapp.qa.Qa.enabled) return
+        val q = QaDragMark.at ?: return
+        qaV[0] = q[0]; qaV[1] = t.elev(q[0], q[1]) + q[2]; qaV[2] = q[1]; qaV[3] = 1f
+        android.opengl.Matrix.multiplyMV(qaO, 0, mvp, 0, qaV, 0)
+        if (qaO[3] <= 0f) return
+        val sx = kotlin.math.round((qaO[0] / qaO[3] * .5f + .5f) * width).toInt(); val sy = kotlin.math.round((1 - (qaO[1] / qaO[3] * .5f + .5f)) * height).toInt()
+        glGetFloatv(GL_COLOR_CLEAR_VALUE, qaClear, 0)
+        glEnable(GL_SCISSOR_TEST); glScissor(sx - 10, height - sy - 10, 20, 20)
+        glClearColor(1f, 0f, 1f, 1f); glClear(GL_COLOR_BUFFER_BIT)
+        glDisable(GL_SCISSOR_TEST); glClearColor(qaClear[0], qaClear[1], qaClear[2], qaClear[3])
     }
 
     private var palCache: PeakData.Pal? = null

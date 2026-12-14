@@ -44,6 +44,8 @@ class OrbitCamera {
 
     @Synchronized fun stopFling() { vx = 0f; vz = 0f }
 
+    @Synchronized fun flinging(): Boolean = vx != 0f || vz != 0f
+
 
     /** Advances the fling; returns true while still moving. */
     @Synchronized fun step(dt: Float): Boolean {
