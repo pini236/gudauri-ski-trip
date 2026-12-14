@@ -1,6 +1,6 @@
 # iPhone: What's New for the 14.12.2026 version (placeholder 1.3.1, build BUILD)
 
-DRAFT for Pini. Nothing is sent by anyone but Pini. Last submitted: 1.3.0 build 91. TestFlight build 93 (main `5ca5e646`) carries items 1 to 4 below; it does NOT carry the tour or the card fixes (branch `claude/whats-new-ios-3`, not merged). Not tried on a device. The version number is the manager's call: use what App Store Connect needs.
+DRAFT for Pini. Nothing is sent by anyone but Pini. Last submitted: 1.3.0 build 91. TestFlight build 93 (main `5ca5e646`) carries items 1 to 4 below; the tour (branch `claude/whats-new-ios-3`) merges to main before the final build. Not tried on a device. The version number is the manager's call: use what App Store Connect needs.
 
 Only what a user sees that is new since 1.3.0: "new this season" marks, useful places, live camera link, one movable food map, lift name flag. Games unchanged (not mentioned).
 
@@ -29,7 +29,7 @@ Only what a user sees that is new since 1.3.0: "new this season" marks, useful p
 • Одна карта еды, которую можно двигать, с фильтрами «Деревня» и «Гора»
 • Названия подъёмников видны на горе и в списке трасс
 • Исправлено: обратный отсчёт до открытия сезона не пропадает, когда все подъёмники закрыты
-• (тур) Тур по новинкам сезона
+• Тур по тому, что MTA объявила на 2026/27
 ```
 
 ## Reviewer notes

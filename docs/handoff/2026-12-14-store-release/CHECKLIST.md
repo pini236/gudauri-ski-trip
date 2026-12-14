@@ -1,6 +1,6 @@
 # Checklist for Pini: release of 14.12.2026
 
-Filled by the manager before you start: iPhone build `BUILD`, Android store file `AAB_VERSION`. Texts: `IOS-1.3.1.md` and `ANDROID-PLAY.md` (both drafts, edit freely). Ask the manager first whether the tour is in the builds: if yes keep the (tour) lines, if not delete them.
+Filled by the manager before you start: iPhone build `BUILD`, Android store file `AAB_VERSION`. Texts: `IOS-1.3.1.md` and `ANDROID-PLAY.md` (both drafts, edit freely).
 
 ## iPhone (App Store Connect)
 1. If 1.3.0 is still in review or not released, wait or release it first.
