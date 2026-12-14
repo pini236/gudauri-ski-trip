@@ -408,6 +408,10 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 if (WnTour.playing && WnTour.stop == i) {
                     if (isNight) launch { androidx.compose.animation.core.animate(WnTour.veil.floatValue, 1f, animationSpec = tween(WnTourRules.VEIL_MS)) { v, _ -> WnTour.veil.floatValue = v } }
                     if (ngLift != null) { delay(300); view.chooseLift(ngLift) }
+                    if (item.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW) {
+                        WnTour.fxRefs = item.refs
+                        launch { androidx.compose.animation.core.animate(0f, 600f, animationSpec = tween(600_000, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.snowT.floatValue = v } }
+                    }
                     val d = WnTour.drawOf(id); val st = WnTour.starOf(id)
                     d.floatValue = 0f; st.floatValue = 0f; WnTour.count.floatValue = 0f
                     launch { androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.COUNT_MS, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.count.floatValue = v } }
@@ -425,6 +429,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 // leaving the stop: the line whole, the veil and the chosen lift gone
                 WnTour.drawOf(id).floatValue = 1f; WnTour.starOf(id).floatValue = 1f
                 if (isNight) { WnTour.veil.floatValue = 0f; view.chooseLift(null) }
+                WnTour.snowT.floatValue = -1f
             }
         }
     }

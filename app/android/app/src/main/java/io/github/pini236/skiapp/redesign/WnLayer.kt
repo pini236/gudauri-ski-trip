@@ -229,6 +229,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             }
         }
     }
+    val fx = remember { WnFx() }
     Canvas(Modifier.fillMaxSize()) {
         tick.intValue
         // the tour's night stop: a veil over the stage, under the new lines (round 5, the cheap build)
@@ -261,6 +262,8 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             val p = if (f < 1f) { l.measure.setPath(l.path, false); l.part.reset(); l.measure.getSegment(0f, l.measure.length * f, l.part, true); l.part } else l.path
             if (l.isLift) drawCable(l, p, picture, night, a, ls, f >= 1f) else drawRun(l, p, picture, chosen, night, a, if (chosen && near) ls * S.RUN_SEL_NEAR else ls)
         }
+        val snowT = io.github.pini236.skiapp.whatsnew.WnTour.snowT.floatValue
+        if (snowT >= 0f) drawSnowRise(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, snowT, night, guard, fx)
     }
     // the "new" marks: a disc with the star far out; the selected one a capsule with the word (the one look, WhatsNewStyle.kt)
     for (m in marks) {
@@ -310,6 +313,56 @@ internal fun wnNear(view: Stage): Boolean {
 }
 
 /** a run: the same path three times, casing, the difficulty colour, a thin core in the casing colour (round 4) */
+/** reused paths for the tour's stop effects (no allocation in the draw) */
+internal class WnFx {
+    val path = Path(); val part = Path(); val measure = androidx.compose.ui.graphics.PathMeasure()
+}
+
+/** the iPhone's numbers (GudiDomain WnTour): the ice rises in 1.7 s, each piste 0.15 s after the one before; a glint every 2.8 s */
+internal object WnSnowFx {
+    const val RISE_S = 1.7f
+    const val LAG_S = .15f
+    const val GLINT_EVERY_S = 2.8f
+    fun rise(i: Int, t: Float): Float { val x = ((t - i * LAG_S) / RISE_S).coerceIn(0f, 1f); val u = 1f - x; return 1f - u * u * u }
+    /** the glint's place along every piste, 0 to 1 (negative: not yet) */
+    fun glint(runs: Int, t: Float): Float { val g = t - RISE_S - (runs - 1).coerceAtLeast(0) * LAG_S; return if (g <= 0f) -1f else (g % GLINT_EVERY_S) / GLINT_EVERY_S }
+}
+
+/**
+ * The snow stop (WN6, C-6, as the iPhone): an ice band rises along each snowmaking piste from its bottom to its top, then
+ * a white glint runs down it. A soft wider stroke under the band stands for the iPhone's blur.
+ */
+private fun DrawScope.drawSnowRise(view: Stage, scene: MapScene, refs: List<String>, t: Float, night: Boolean, guard: Float, fx: WnFx) {
+    val ice = Color(if (night) 0xFF9FD8FF.toInt() else 0xFFD8F1FF.toInt())
+    val wBand = 15.dp.toPx(); val wSoft = 22.dp.toPx(); val wGlint = 9.dp.toPx(); val wGlintSoft = 14.dp.toPx()
+    val gl = WnSnowFx.glint(refs.size, t)
+    for ((i, key) in refs.withIndex()) {
+        val rise = WnSnowFx.rise(i, t)
+        for (line in scene.draped[key].orEmpty()) {
+            fx.path.reset(); var n = 0
+            for (k in 0 until line.size / 3) {
+                val p = view.toScreen(line[k * 3], line[k * 3 + 2]) ?: continue
+                if (p[1] <= guard) continue
+                if (n == 0) fx.path.moveTo(p[0], p[1]) else fx.path.lineTo(p[0], p[1]); n++
+            }
+            if (n < 2) continue
+            fx.measure.setPath(fx.path, false)
+            val len = fx.measure.length
+            if (rise > .001f) {
+                fx.part.reset(); fx.measure.getSegment(len * (1f - rise), len, fx.part, true)
+                drawPath(fx.part, ice.copy(alpha = .35f), style = Stroke(wSoft, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(fx.part, ice.copy(alpha = .9f), style = Stroke(wBand, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            if (gl >= 0f) for (off in 0..1) {
+                val c = (gl + off * .5f) % 1f
+                fx.part.reset(); fx.measure.getSegment(len * (c - .06f).coerceAtLeast(0f), len * c, fx.part, true)
+                drawPath(fx.part, Color.White.copy(alpha = .35f), style = Stroke(wGlintSoft, cap = StrokeCap.Round))
+                drawPath(fx.part, Color.White.copy(alpha = .9f), style = Stroke(wGlint, cap = StrokeCap.Round))
+            }
+        }
+    }
+}
+
 private fun DrawScope.drawRun(l: WnLine, path: Path, picture: Boolean, chosen: Boolean, night: Boolean, a: Float, scale: Float) {
     val cw = if (chosen) S.RUN_SEL_CASING else if (picture) S.RUN_PIC_CASING else S.RUN_LIVE_CASING
     val kw = if (chosen) S.RUN_SEL_COLOUR else if (picture) S.RUN_PIC_COLOUR else S.RUN_LIVE_COLOUR
