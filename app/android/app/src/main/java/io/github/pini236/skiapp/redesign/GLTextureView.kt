@@ -53,7 +53,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
     open fun onPause() {
         synchronized(lock) { paused = true; pauses++; lock.notifyAll() }
         // a frame waiting to be handed over is let go at once (its window frame may never come in the background)
-        gate.lock(); try { hold = false; gateFree.signalAll() } finally { gate.unlock() }
+        hold = false
     }
     open fun onResume() { synchronized(lock) { paused = false; wanted++; lock.notifyAll() } }
     /**
@@ -75,16 +75,17 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
 
     private val gate = java.util.concurrent.locks.ReentrantLock()
     private val gateFree = gate.newCondition()
-    private var hold = false
+    /** the UI thread never blocks on [gate] (the GL thread may hold it inside a swap that waits on the window): it only sets this */
+    @Volatile private var hold = false
     /**
      * UI thread: no frame of the model is handed to the window until this window frame is drawn (released by a message,
      * which runs after the frame). So the frame the TextureView takes in this window frame is known when the marks are
      * placed. Skipped if the GL thread is handing one over right now (a rare, short race).
      */
     fun holdSwaps() {
-        if (!gate.tryLock(3, java.util.concurrent.TimeUnit.MILLISECONDS)) return
+        if (!gate.tryLock()) return
         try {
-            if (!hold) { hold = true; post { gate.lock(); try { hold = false; gateFree.signalAll() } finally { gate.unlock() } } }
+            if (!hold) { hold = true; post { hold = false } }
         } finally { gate.unlock() }
     }
 
@@ -176,7 +177,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                 gate.lock()
                 val swapped = try {
                     var left = 50_000_000L
-                    while (hold && left > 0) left = gateFree.awaitNanos(left)
+                    while (hold && left > 0) { gateFree.awaitNanos(2_000_000L); left -= 2_000_000L }
                     // the window let the surface go (or paused) while this frame was drawn: it is not handed over
                     if (synchronized(lock) { st !== winOf || paused }) null
                     else egl.eglSwapBuffers(display, win).also { if (it) onFrameSwapped() }
