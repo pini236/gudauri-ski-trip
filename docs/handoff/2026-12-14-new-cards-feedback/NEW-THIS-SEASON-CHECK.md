@@ -22,3 +22,19 @@ Method: MTA pages read directly (news, prices, map page data, names and flags on
 2. The night card says only that New Goodaura is newly lit (Pirveli was already lit); no count.
 3. The approximate routes (decision 110) cover new 2026/27 runs only: Kobi 2 (existing) and New Goodaura 3 (unproven) leave the map until a source or Pini says otherwise.
 4. Premium Skipass is not shown as a trip fact: it does not apply to day or multi-day passes.
+
+## Press check (14.12.2026, Pini: "mark only what is certainly new, search articles and news")
+
+Readable: mta.ski, gudauri.com, polis812.ru. Not readable here: madloba.info, sovanews.tv, tonkosti.ru, caliber.az, rustavi2.ge, frontnews.ge (bm.ge 403); anything marked snippet was seen only in a search summary.
+
+- **Kobi 2, New Goodaura 3:** no article or MTA post calls either one a new run (MTA 18.9, 9.10, 9.12 and polis812 name only Tatra 3 and Kobi 3). Kobi 2 not new; New Goodaura 3 unproven.
+- **T-bars, covered carpet, night lighting:** certain as announced and under construction. MTA 9.12: "nearing completion", T-bars "are being installed", the carpet "will be added", completion "scheduled for December 2026"; gudauri.com says "due by 15 December". **Nobody says they are finished or run on 20.12.** The apps must not say they are open. Lighting: MTA says the "New Goodaura" slope (9.10 post: "New Gudauri"); no run number, no hours or start date published.
+- **Snowmaking:** 7.5 km new on Soliko and Kikilo is certain (MTA 18.9, 10.11, 9.12). "75 new guns" is not stated by anyone.
+- **Pirveli night skiing** (Fri and Sat 20:00 to 22:00) and the night pass price (80/40 foreign) are not new.
+- **Disputed, not for the tour:** foreigner day price 120 GEL against 90 for residents, "last season 70 for everyone" (gudauri.com and SOVA 18.11, not MTA; gudauri.info's 2024/25 table already showed 120 non-resident, so the sources conflict); season pass up from 650 to 1,000 GEL (gudauri.com, no MTA price in the news; MTA's price page shows 1,000); Kvesheti to Kobi road (2027 or 2028, not open); the 30 or 70 million GEL infrastructure figure; opening 2.1.2027 on two listing sites against MTA's 20.12 (20.12 stands).
+- **Not for the tour:** Rotana hotel near the slopes (deal signed 22.5.2026, no opening date); a phone pass or app pass (none found, the pass is a physical Multicard).
+- **Conflict with MTA found:** T-bar length 1.4 km (MTA) against 1.6 km (a government decree, earlier addendum).
+
+## Decision (Pini, 14.12.2026)
+
+Only what is certainly new is marked. The tour is the six announced items: Tatra 3, Kobi 3, the two T-bars, the covered carpet, the new lighting on New Goodaura, the 7.5 km of snowmaking. Kobi 2, New Goodaura 3 and "Before you go" leave (data, cards, sheet, approximate routes); the Premium Skipass and the price change are not shown.
