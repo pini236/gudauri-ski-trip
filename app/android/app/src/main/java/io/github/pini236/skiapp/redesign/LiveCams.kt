@@ -169,6 +169,13 @@ internal fun CamsScreen(
     val vid = chosen?.let { Services.youtubeId(it.url) }
     val online = remember(playing) { if (playing) isOnline(context) else true }
     androidx.activity.compose.BackHandler { if (playing) { playing = false; Qa.log("redesign cams stop") } else onBack() }
+    // architect (C-Z): the player also goes when the app goes to the background
+    androidx.compose.runtime.DisposableEffect(context) {
+        val life = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) playing = false }
+        life?.addObserver(obs)
+        onDispose { life?.removeObserver(obs) }
+    }
     LaunchedEffect(playing, vid) { if (playing && vid != null) Qa.log("redesign cams play ${chosen?.id} ${if (online) "online" else "offline"}") }
     LaunchedEffect(canMove) { needLive(canMove) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { needLive(false) } }
@@ -303,7 +310,7 @@ internal fun CamsScreen(
                 if (playing) {
                     // "open in YouTube" under the player, in every state (playing, offline, refused)
                     Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).border(1.dp, k.line, RoundedCornerShape(24.dp))
-                        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign cams own ${ownCam?.id}"); openMta(context, own ?: url) },
+                        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign cams own ${ownCam?.id}"); openMta(context, "https://www.youtube.com/watch?v=$vid") },
                         contentAlignment = Alignment.Center) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.app_cam_open_youtube), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
