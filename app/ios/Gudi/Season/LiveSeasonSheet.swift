@@ -14,6 +14,9 @@ struct LiveSeasonSheet: View {
     let today: Day
     let onTrip: () -> Void
     let onSkipass: () -> Void
+    /// WN19: the third row, "new this season" with the announced count (hidden at 0); opens the shelf on its lens.
+    var newCount = 0
+    var onNew: (() -> Void)? = nil
 
     @Environment(\.gudi) private var g
     @Environment(\.ski) private var ski
@@ -30,6 +33,7 @@ struct LiveSeasonSheet: View {
             } else {
                 HStack(spacing: 10) { tripTile(lang); passTile }
             }
+            if newCount > 0, let onNew { newRow(onNew) }
         }
         .padding(.top, 6).padding(.horizontal, 16).padding(.bottom, 28)
         .frame(maxWidth: .infinity)
@@ -77,6 +81,34 @@ struct LiveSeasonSheet: View {
     }
 
     // MARK: tiles
+
+    /// WN19: a wide row in the tiles' look: the accent star, the title, "N new", and the chevron.
+    private func newRow(_ action: @escaping () -> Void) -> some View {
+        Button(action: { Fx.shared.tick(0.3); action() }) {
+            HStack(spacing: 12) {
+                ZStack {
+                    Circle().fill(g.acc.opacity(ski.colors.dark ? 0.18 : 0.12))
+                    WnStarShape().fill(wnColor(WnStyle.accent(g.t.night))).frame(width: 15, height: 15)
+                }
+                .frame(width: 30, height: 30)
+                VStack(alignment: .leading, spacing: 2) {
+                    GudiText(S.appWnTitle, 15, 700).foregroundStyle(g.ink).lineLimit(1)
+                    GudiText(S.appWnCount(count: newCount), 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(g.ink2.opacity(0.7))
+            }
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(ski.colors.dark ? Color.white.opacity(0.06) : Color(red: 20/255, green: 30/255, blue: 50/255).opacity(0.035)))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(S.appWnTitle + ", " + S.appWnCount(count: newCount))
+        .accessibilityAddTraits(.isButton)
+    }
 
     private func tripTile(_ lang: Lang) -> some View {
         let d = trip.map { $0.out.date.epochDay - today.epochDay }.flatMap { $0 > 0 ? $0 : nil }

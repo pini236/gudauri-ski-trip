@@ -48,7 +48,9 @@ struct ShellSheetContent: View {
         case .season:
             if let o = model.season?.open {
                 LiveSeasonSheet(open: o, opening: model.opening(date), late: model.lateOpen(date) != nil, trip: model.trip, prices: model.prices,
-                                today: model.seasonToday(date), onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass })
+                                today: model.seasonToday(date), onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass },
+                                newCount: WnRules.count(model.whatsNew),
+                                onNew: { shell.sheet = nil; shell.wnLens = .new; shell.run = nil; shell.station = nil; shell.shelf = true })
                     .background(GeometryReader { p in Color.clear.onChange(of: p.size.height, initial: true) { _, h in if h > 0 { seasonH = h } } })
                     .frame(maxHeight: .infinity, alignment: .top)
             }

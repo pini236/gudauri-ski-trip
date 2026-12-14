@@ -192,7 +192,7 @@ struct WnRouteLayer: View {
                 for e in [a, b] { if let s = stage.toScreen(x: e.x, y: e.y, up: 0) { stations += [Float(s.x), Float(s.y)] } }
             }
             let xy = ml.m.flatMap { [Float($0.x), Float($0.y)] }
-            cands.append(WnStyle.markSlides.map { fr in
+            cands.append(WnStyle.markSlides.map { fr -> (Float, Float)? in
                 guard let a = WnRules.along(xy, fr), let s = scr((Double(a.0), Double(a.1))), s.x > 0 else { return nil }
                 return (Float(s.x), Float(s.y))
             })

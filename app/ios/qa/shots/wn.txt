@@ -14,3 +14,4 @@ wn-card-kobi-he-day he day 0 shell:wnlivekobi
 wn-card-run-live-he-day he day 0 shell:wnliverun
 wn-menu-he-day he day 1 shell:menu
 wn-menu-en-night en night 0 shell:menu
+wn-season-he-day he day 0 shell:season
