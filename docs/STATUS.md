@@ -424,6 +424,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **Architect: live cameras may link to a public YouTube live stream: go with conditions** (`docs/ARCHITECTURE.md`): optional `url` and `source` in `cams[]`, https allowlist checked by the data gate with fallback to `camsUrl`,
+  link-out only, source shown as the channel name, no policy change and no new event. No code changed.
 - 14.12.2026: **Pini sent two YouTube live links for the cameras: both are public live streams of the cafe `Vitamin Cafe` (`@Cafe_Vitamin_Gudauri`), titled Soliko and Kudebi, live 14.12 22:00Z (7 and 2 watching); public search and the channel's Live tab show no other live stream. He approved opening them from the Soliko and Kudebi cameras in tonight's build (link-out only, architect asked, builder C-Y opened).**
   YouTube was allowed in the Default environment for this (`www.youtube.com`); Goodaura and Vitamin Gudauri keep the MTA link; Pini says there are more streams, asked him for the links.
 - 14.12.2026: **Freeze runs on `055bab82`: `tests` and android-qa core green, `android` red only in the store bundle (Maven Central 429, rerun started), preview `0.1.1406` published for Pini; Pini asked that every fix go into both apps, so the iPhone picture framing fix (I-W4, `claude/whats-new-ios-4-frame` `821c931`, under test) waits, and two Opus builders opened for the gaps (A-W7 Android parity, I-W6 iPhone snow stop and cover).**
