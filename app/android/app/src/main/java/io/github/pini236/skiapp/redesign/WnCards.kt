@@ -178,7 +178,7 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
                             fontWeight = if (r.name != null) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, color = if (r.name != null) k.ink else k.ink2, maxLines = 1, softWrap = false)
                     }
                 }
-                if (cap != null) Text(cap, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = capCol, maxLines = if (item == null) 2 else 1)
+                if (cap != null) Text(cap, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = capCol, maxLines = 2)
                 Spacer(Modifier.weight(1f))
                 if (foot != null) Text(foot, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2)
             }

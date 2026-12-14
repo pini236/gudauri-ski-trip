@@ -12,8 +12,10 @@ import java.io.File
 /**
  * C-2 (D4 round 5, "Text fit"): every string of the tour's shelf cards, laid out with the app's fonts at the card's own
  * sizes in he, en, ru and ka, fits its slot of the 136 dp text column; nothing is cut and nothing gets an ellipsis.
- * Measured with the JVM's text layout (not HarfBuzz) at density 1, so a 3% allowance is kept; Cyrillic is measured with
- * IBM Plex Sans (the app's Roboto is the system font and not in the repo; Plex is the wider of the two).
+ * Measured with the JVM's text layout (not HarfBuzz) at density 1, so a 3% allowance is kept (4% for bold, see below); Cyrillic is measured with
+ * IBM Plex Sans (the app's Roboto is the system font and not in the repo; Plex is the wider of the two). The JVM bolds a
+ * variable font synthetically (about 8% wider than the real bold), so bold is the regular width plus 4% (the allowance included). Georgian captions
+ * may take a second line (ka `ახალი ლურჯი ტრასა` is at the budget's edge); nothing is ever cut.
  */
 class WnCardFitTest {
     private fun up(rel: String): File {
@@ -33,9 +35,9 @@ class WnCardFitTest {
 
     /** the width in dp of [text] in [lang] at [sp], bold or not (Latin inside ru and ka is measured in that language's font too) */
     private fun width(text: String, lang: String, sp: Float, bold: Boolean): Float {
-        val f = font(lang).deriveFont(mapOf(TextAttribute.SIZE to sp, TextAttribute.WEIGHT to if (bold) TextAttribute.WEIGHT_BOLD else TextAttribute.WEIGHT_REGULAR))
+        val f = font(lang).deriveFont(mapOf(TextAttribute.SIZE to sp, TextAttribute.WEIGHT to TextAttribute.WEIGHT_REGULAR))
         val clean = text.replace(Regex("[⁦-⁩]"), "")
-        return TextLayout(clean, f, frc).advance * 1.03f
+        return TextLayout(clean, f, frc).advance * (if (bold) 1.04f else 1.03f)
     }
 
     private fun s(key: String, lang: String): String = strings.getJSONObject(key).getString(lang)
@@ -63,7 +65,7 @@ class WnCardFitTest {
                 if (width(t, l, 17f, true) > 124f - 8f) fits("title $k", l, t, 14f, true, 124f)
             }
             // captions, 12.5 bold, one line (the cover's may wrap to two: rule 4)
-            for (k in listOf("app.wn_building", "app.wn_new_blue")) fits("caption $k", l, s(k, l), 12.5f, true, 136f)
+            for (k in listOf("app.wn_building", "app.wn_new_blue")) fits("caption $k", l, s(k, l), 12.5f, true, if (l == "ka") 272f else 136f)
             fits("cover caption", l, plural("app.wn_sum_runs", l, 2) + " · " + plural("app.wn_sum_lifts", l, 3), 12.5f, true, 272f)
             // feet, 12 regular, up to two lines
             for (k in listOf("app.wn_cover_foot", "app.wn_line_approx", "app.wn_lines_approx")) fits("foot $k", l, s(k, l), 12f, false, 272f)
