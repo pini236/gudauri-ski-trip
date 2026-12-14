@@ -39,7 +39,8 @@ object WnRules {
             val ordered = NEW_ORDER.mapNotNull { id -> shown.firstOrNull { it.id == id } } + shown.filter { it.id !in NEW_ORDER }
             ordered.map { key(it.id) }
         }
-        WnLens.NIGHT -> d.nightRefs().filter { it in pistes }.distinct() + d.nightRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct()
+        // WN5: the new lit route leads, then the lit pistes
+        WnLens.NIGHT -> d.nightRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct() + d.nightRefs().filter { it in pistes }.distinct()
         WnLens.SNOW -> d.snowRefs().filter { it in pistes }.distinct() + d.snowRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct()
     }
 

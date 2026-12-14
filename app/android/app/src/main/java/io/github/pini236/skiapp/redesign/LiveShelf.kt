@@ -368,6 +368,9 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         // the strip panel: the chip's name, the group or the count, the position, and the ticks
         val g = group
         val groupTitle: String? = when {
+            // WN3, WN5: the new lens counts the announced items, the night lens its lit runs; the snow lens no count
+            wnKeys != null && wn != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW -> pluralStringResource(R.plurals.app_wn_count, wn.announcedCount, wn.announcedCount.toString())
+            wnKeys != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NIGHT -> pluralStringResource(R.plurals.app_wn_lit_count, wnKeys.size, wnKeys.size.toString())
             g == null || wnKeys != null -> null
             g.lift != null -> pluralStringResource(R.plurals.app_shelf_group_lift, g.keys.size, g.lift, g.keys.size.toString())
             g.color != null -> pluralStringResource(R.plurals.app_shelf_group_color, g.keys.size, stringResource(when (g.color) {

@@ -109,7 +109,8 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item, k: SheetInk, mod
     val atOpening = stringResource(R.string.app_wn_at_opening)
     val (num, unit, cap, foot) = when (item.kind) {
         WhatsNew.Kind.RUN -> { val n = WnRules.runNum(d, item)
-            listOf(n.text ?: atOpening, if (n.text != null) stringResource(R.string.app_wn_km_mta) else "", stringResource(R.string.app_wn_new_blue), stringResource(R.string.app_wn_per_mta_approx)) }
+            // WN3: the unit alone ("per MTA" is the line at the foot)
+            listOf(n.text ?: atOpening, if (n.text != null) stringResource(R.string.app_shelf_km_cap) else "", stringResource(R.string.app_wn_new_blue), stringResource(R.string.app_wn_per_mta_approx)) }
         WhatsNew.Kind.LIFT -> { val n = WnRules.liftNum(d, item)
             listOf(n.text ?: atOpening, if (n.text != null) stringResource(R.string.app_wn_m_mta) else "",
                 stringResource(if (item.id == "carpet") R.string.app_wn_carpet else R.string.app_wn_tbars), stringResource(R.string.app_wn_lift_later)) }
@@ -185,12 +186,16 @@ internal fun WnRunCard(d: WhatsNew.Data, item: WhatsNew.Item, night: Boolean, ha
                 }
             }
         }
-        // the profile area: the same 104 as the run card, with the words instead of a profile
-        Column(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).background(k.line.copy(alpha = .5f)),
+        // the profile area (WN8): the same 104 as the run card, a quiet panel of the sheet's ink with the star and the words
+        // instead of a profile, and the "based on MTA's map" line inside it
+        Column(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).background(k.ink.copy(alpha = .05f)),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.app_wn_profile_later), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = k.ink2)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                io.github.pini236.skiapp.whatsnew.WnStar(k.acc, 12.dp)
+                Text(stringResource(R.string.app_wn_profile_later), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink)
+            }
+            MtaLine(k) { haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet") }
         }
-        MtaLine(k) { haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet") }
         val n = WnRules.runNum(d, item)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((v, c) in listOf((n.text ?: atOpening) to stringResource(R.string.app_wn_km_mta),

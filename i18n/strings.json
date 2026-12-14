@@ -30264,6 +30264,33 @@
     "ka"
    ]
   },
+  "app.wn_lit_count": {
+   "he": {
+    "one": "מסלול מואר אחד",
+    "two": "{n} מסלולים מוארים",
+    "other": "{n} מסלולים מוארים"
+   },
+   "en": {
+    "one": "{n} lit run",
+    "other": "{n} lit runs"
+   },
+   "ru": {
+    "one": "{n} освещённая трасса",
+    "few": "{n} освещённые трассы",
+    "many": "{n} освещённых трасс",
+    "other": "{n} освещённых трасс"
+   },
+   "ka": {
+    "one": "{n} განათებული ტრასა",
+    "other": "{n} განათებული ტრასა"
+   },
+   "where": "app/android, app/ios",
+   "note": "What is new (WN5, 14.12.2026): the night lens header, after \"Night skiing ·\"",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.wn_hours_tbd": {
    "he": "השעות יפורסמו",
    "en": "Hours to be published",

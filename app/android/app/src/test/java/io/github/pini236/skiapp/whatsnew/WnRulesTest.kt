@@ -24,8 +24,8 @@ class WnRulesTest {
 
     @Test fun newLensSkipsTheInfoCard() = assertFalse(WnRules.lensKeys(data, WnLens.NEW, pistes).contains("wn:before-you-go"))
 
-    @Test fun nightLensIsPirveliAndNewGoodaura3() =
-        assertEquals(listOf("Pirveli", "wn:new-goodaura-3"), WnRules.lensKeys(data, WnLens.NIGHT, pistes))
+    @Test fun nightLensIsNewGoodaura3ThenPirveli() =
+        assertEquals(listOf("wn:new-goodaura-3", "Pirveli"), WnRules.lensKeys(data, WnLens.NIGHT, pistes))
 
     @Test fun snowLensRefsThenRoutes() {
         val k = WnRules.lensKeys(data, WnLens.SNOW, pistes)
