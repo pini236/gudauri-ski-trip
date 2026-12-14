@@ -46,7 +46,8 @@ final class WnTourState {
         self.ids = ids
         self.still = still
         stop = 0; playing = false; manual = false
-        t0 = Date()
+        // the cover's cascade starts when its camera has settled (the driver sets `t0`)
+        t0 = nil
         driving = WnTour.coverKey
     }
 
