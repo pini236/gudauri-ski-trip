@@ -30477,8 +30477,8 @@
   "app.wn_lift_ride_sub": {
    "he": "לפי MTA, הסיום מתוכנן לדצמבר",
    "en": "Per MTA, completion planned for December",
-   "ru": "По MTA, завершение в декабре",
-   "ka": "MTA-ს მიხედვით, დასრულება დეკემბერშია",
+   "ru": "По MTA, завершение запланировано на декабрь",
+   "ka": "MTA-ს მიხედვით, დასრულება დეკემბერში იგეგმება",
    "where": "app/android",
    "note": "What is new, tour (D4 round 5, 14.12.2026) (WN18): lift card row sub",
    "check": [
@@ -30523,10 +30523,10 @@
    ]
   },
   "app.wn_snowpark_tag": {
-   "he": "מעלית גרירה חדשה בקו הזה",
-   "en": "New T-bar on this line",
-   "ru": "Новый бугель на этой линии",
-   "ka": "ახალი ბუგელი ამ ხაზზე",
+   "he": "מעלית גרירה בהקמה בקו הזה",
+   "en": "T-bar being built on this line",
+   "ru": "На этой линии строится бугель",
+   "ka": "ამ ხაზზე ბუგელი შენდება",
    "where": "app/android, app/ios",
    "note": "What is new (WN, 14.12.2026): tag on the old Snow Park chair line (Pini: never a second line)",
    "check": [
