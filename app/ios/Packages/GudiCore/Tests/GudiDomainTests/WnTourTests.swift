@@ -17,7 +17,7 @@ final class WnTourTests: XCTestCase {
 
     func testBezierEnds() {
         XCTAssertEqual(WnTour.drawEase(0), 0); XCTAssertEqual(WnTour.drawEase(1), 1)
-        XCTAssertEqual(WnTour.drawEase(0.5), 0.80, accuracy: 0.03)
+        XCTAssertEqual(WnTour.drawEase(0.5), 0.873, accuracy: 0.01)
         XCTAssertGreaterThan(WnTour.popEase(0.7), 1)
     }
 
