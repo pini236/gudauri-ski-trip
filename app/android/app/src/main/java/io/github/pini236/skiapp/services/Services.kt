@@ -29,7 +29,10 @@ class Service(
  */
 class CamAnchor(val id: String, val name: String, val lift: String?, val end: String?, val placeId: String?, val place: String?,
     /** optional (Pini, 14.12.2026): a public YouTube live stream opened outside the app, and who runs it (a proper name); else [Services.camsUrl] */
-    val url: String? = null, val source: String? = null)
+    val url: String? = null, val source: String? = null) {
+    /** the YouTube video id of [url], or null (then the camera is not shown at all: Pini, 14.12.2026) */
+    val videoId: String? get() = Services.youtubeId(url)
+}
 
 /** A camera placed "about here" at its anchor (model metres, x east, y south): what the cameras mode draws. */
 class Cam(val id: String, val name: String, val x: Float, val y: Float, val lift: String?, val end: String?, val place: String?,
@@ -51,6 +54,21 @@ class Services private constructor(val items: List<Service>, val cams: List<CamA
         private val CAM_HOSTS = setOf("www.youtube.com", "youtube.com", "youtu.be", "mta.ski")
         fun camUrl(u: String?): String? = u?.takeIf { Regex("https://([^/?#:@]+)([/?#].*)?").matchEntire(it)?.groupValues?.get(1) in CAM_HOSTS }
 
+        /**
+         * Pini (14.12.2026): only cameras with a live stream are shown. The YouTube video id of a camera's url (`watch?v=<id>`,
+         * `youtu.be/<id>`, `live/<id>`, 11 characters), or null for no url, a page that is not a video (MTA's) or a malformed id.
+         */
+        fun youtubeId(u: String?): String? {
+            val url = camUrl(u) ?: return null
+            val m = Regex("https://(?:www\\.)?youtube\\.com/watch\\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?:[&#].*)?").matchEntire(url)
+                ?: Regex("https://youtu\\.be/([A-Za-z0-9_-]{11})(?:[?#].*)?").matchEntire(url)
+                ?: Regex("https://(?:www\\.)?youtube\\.com/live/([A-Za-z0-9_-]{11})(?:[?#].*)?").matchEntire(url)
+            return m?.groupValues?.get(1)
+        }
+
+        /** the cameras the app shows: only those with a YouTube video id; every count, chip, tile and mark reads this list */
+        fun shown(anchors: List<CamAnchor>): List<CamAnchor> = anchors.filter { it.videoId != null }
+
         fun parse(json: String?): Services? = runCatching {
             val o = JSONObject(json ?: return null)
             if (o.optInt("schema", 1) > 1) return null
@@ -65,7 +83,7 @@ class Services private constructor(val items: List<Service>, val cams: List<CamA
             val cams = if (c == null) emptyList() else (0 until c.length()).map { c.getJSONObject(it) }.map { m ->
                 CamAnchor(m.getString("id"), m.getString("name"), m.optStringOrNull("lift"), m.optStringOrNull("end"), m.optStringOrNull("placeId"), m.optStringOrNull("place"),
                     camUrl(m.optStringOrNull("url")), m.optStringOrNull("source"))
-            }.filter { it.lift != null || it.placeId != null }
+            }.filter { it.lift != null || it.placeId != null }.let(::shown)
             Services(items, cams, o.optString("camsUrl").ifBlank { CAMS_URL }, o.optString("attribution"), o.optString("fetched"))
         }.getOrNull()
 

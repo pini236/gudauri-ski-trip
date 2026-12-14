@@ -2087,7 +2087,7 @@ redesign3() {
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign useful:card"; seen "redesign food framed 1" 40 || note "useful: the card did not frame its place"; rd_settled; shot redesign-svc-card
   mark; qa "--es qa.redesign food:off"; sleep 1; rd_settled; shot redesign-svc-chip
   mark; qa "--es qa.redesign cams"; waitlog "redesign cams open" 10 || fail "redesign: the cameras mode did not open"
-  seen "redesign food framed 4" 40 || note "cams: the four cameras were not framed"; rd_settled; shot redesign-svc-cams
+  seen "redesign food framed 2" 40 || note "cams: the two cameras were not framed"; rd_settled; shot redesign-svc-cams
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:none"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-none
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:some"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-some
   mark; qa "--es qa.redesign food:off"; sleep 1

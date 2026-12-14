@@ -394,7 +394,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "cams" || c.startsWith("cams:") -> {
                 camsState = when (c) {
                     "cams:none" -> io.github.pini236.skiapp.services.CamsState.NoneLive
-                    "cams:some" -> io.github.pini236.skiapp.services.CamsState.SomeLive(setOf("goodaura", "vitamin"))
+                    "cams:some" -> io.github.pini236.skiapp.services.CamsState.SomeLive(setOf("kudebi"))
                     else -> io.github.pini236.skiapp.services.CamsState.NoReading
                 }
                 chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 2; foodOpen = true
