@@ -84,15 +84,14 @@ class ServicesTest {
         val runs = io.github.pini236.skiapp.data.Runs.parse(File(dir, "runs-and-lifts.json").readText())
         val places = io.github.pini236.skiapp.places.Places.parse(File(dir, "places.json").readText())
         val cams = UsefulRules.cams(s.cams, runs.lifts, places)
-        assertEquals(4, cams.size)
+        assertEquals(2, cams.size)
         val soliko = runs.lifts.first { it.name == "Soliko" }.pts
         val c = cams.first { it.id == "soliko" }
         assertEquals(soliko[0], c.x, 0.01f); assertEquals(soliko[1], c.y, 0.01f)
         val k = cams.first { it.id == "kudebi" }; val kp = runs.lifts.first { it.name == "Kudebi" }.pts
         assertEquals(kp[kp.size - 2], k.x, 0.01f)
-        assertEquals("Vitamin Cafe", cams.first { it.id == "vitamin" }.place)
         assertEquals("https://www.youtube.com/watch?v=vBVWcSjPAZM", c.url)
-        assertNull(cams.first { it.id == "goodaura" }.url)
+        assertNull(cams.firstOrNull { it.id == "goodaura" })
         assertTrue(UsefulRules.cams(s.cams, emptyList(), null).isEmpty())
         val all = UsefulRules.withStationPlaces(s.items, places)
         assertTrue(all.any { it.kind == "rescue" })
@@ -112,7 +111,7 @@ class ServicesTest {
         assertEquals(0, UsefulRules.camsLive(CamsState.NoReading))
         assertEquals(0, UsefulRules.camsLive(CamsState.NoneLive))
         assertEquals(2, UsefulRules.camsLive(CamsState.SomeLive(setOf("soliko", "kudebi"))))
-        assertNotNull(s.cams.firstOrNull { it.id == "vitamin" }?.place)
+        assertNull(s.cams.firstOrNull { it.id == "vitamin" })
     }
 
     @Test fun onlyCamerasWithAVideoAreShown() {
