@@ -718,6 +718,9 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLSurfa
     /** The camera's yaw folded into (-pi, pi]. */
     private fun yawNow(): Float { val y = camera.state().yaw; return (atan2(sin(y), cos(y))) }
     /** Whether the camera looks from the Kobi side: within 60 degrees of yaw 180 (the "Kobi side" sign shows). */
+    /** the opening distance over the camera's distance now (two field reads, no allocation) */
+    override fun zoomNow(): Float = (data.camera.dist * LiveOpen.DIST / camera.dist.coerceAtLeast(1f)).coerceAtLeast(.05f)
+    override fun lineScale(): Float = LiveWidth.of(camera.dist)
     override fun onKobiSide(): Boolean = abs(abs(yawNow()) - PI.toFloat()) <= Math.toRadians(60.0).toFloat()
 
     /**

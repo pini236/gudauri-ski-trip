@@ -50,7 +50,7 @@ object WhatsNewStyle {
     const val RUN_SEL_CASING = 8.0f
     const val RUN_SEL_COLOUR = 6.4f
     const val RUN_SEL_CORE = 2.6f
-    /** close up the chosen widths grow by this (not wired: the Stage tells no zoom; kept for the spec) */
+    /** close up (the near view, [MARK_NEAR_ZOOM]) the chosen widths grow by this, on top of the stage's own line scale */
     const val RUN_SEL_NEAR = 1.35f
 
     const val BLUE_DAY = 0xFF1B6FDBL
@@ -101,8 +101,10 @@ object WhatsNewStyle {
     const val MARK_CAPSULE_R = 11f
     const val MARK_CAPSULE_TEXT_SP = 11.5f
     const val MARK_CAPSULE_RING = 2f
-    /** the zoom from which the capsule shows (not wired: the Stage tells no zoom) */
+    /** the picture's pinch from which every mark is the capsule (Stage.zoomNow) */
     const val MARK_NEAR_ZOOM = 1.6f
+    /** the live model: the capsule once the camera is closer than its opening (hero) framing, with a 5 % margin */
+    const val MARK_NEAR_ZOOM_LIVE = 1.05f
     /** anchor: a station blocks a mark within this (centre to centre) */
     const val MARK_STATION = 14f
     /** every other blocker (peak names, the Kobi pill, flags, pins, tags, other marks) keeps this margin round its own box */

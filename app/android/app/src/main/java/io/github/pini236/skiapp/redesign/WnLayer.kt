@@ -49,6 +49,7 @@ import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.whatsnew.WhatsNew
 import io.github.pini236.skiapp.whatsnew.WhatsNewStyle as S
 import io.github.pini236.skiapp.whatsnew.WnRules
+import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -168,7 +169,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
         (with(dens) { (8f + S.MARK_STAR + 4f + 8f).dp.toPx() } + tw) / 2f
     }
     LaunchedEffect(lines, selected) {
-        var s0 = 0f; var s1 = 0f; var s2 = 0f; var s3 = 0f; var impl0: Any? = null; var k0 = false; var first = true; var seq0 = -1
+        var s0 = 0f; var s1 = 0f; var s2 = 0f; var s3 = 0f; var impl0: Any? = null; var k0 = false; var first = true; var seq0 = -1; var near0 = false
         val tmp = FloatArray(2)
         // reused every placement: the candidate points (one 2-float slot each), the lists over them, the stations, the boxes
         val slots = mls.map { Array(S.MARK_SLIDES.size) { FloatArray(2) } }
@@ -179,9 +180,10 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             val a = view.toScreen(cx, cy); val b = view.toScreen(cx + 500f, cy + 500f)
             val impl = (view as? StageHost)?.impl; val k = view.onKobiSide()
             val a0 = a?.get(0) ?: -1e9f; val a1 = a?.get(1) ?: -1e9f; val b0 = b?.get(0) ?: -1e9f; val b1 = b?.get(1) ?: -1e9f
-            val moved = first || a0 != s0 || a1 != s1 || b0 != s2 || b1 != s3 || impl !== impl0 || k != k0 || WnBlockers.seq != seq0
+            val nr = wnNear(view)
+            val moved = first || a0 != s0 || a1 != s1 || b0 != s2 || b1 != s3 || impl !== impl0 || k != k0 || WnBlockers.seq != seq0 || nr != near0
             if (!moved) continue
-            first = false; s0 = a0; s1 = a1; s2 = b0; s3 = b1; impl0 = impl; k0 = k; seq0 = WnBlockers.seq
+            first = false; s0 = a0; s1 = a1; s2 = b0; s3 = b1; impl0 = impl; k0 = k; seq0 = WnBlockers.seq; near0 = nr
             tick.intValue++
             // the marks (round 4, corrected): candidates at the spec's slides along each mark line; the stations and the
             // boxes of the names, the Kobi pill, the flags and the tags ([WnBlockers]) block
@@ -203,13 +205,15 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             val nb = WnBlockers.copy(allBoxes)
             if (WhatsNew.allows("mark")) marks = with(dens) {
                 WnRules.place(cands, stations.copyOf(ns), S.MARK_STATION.dp.toPx(), (S.MARK_DISC + S.MARK_MARGIN).dp.toPx(), S.MARK_MERGE.dp.toPx(), sel,
-                    allBoxes.copyOf(nb), S.MARK_MARGIN.dp.toPx(), (S.MARK_DISC / 2).dp.toPx(), capHalfW, (S.MARK_CAPSULE_H / 2).dp.toPx())
+                    allBoxes.copyOf(nb), S.MARK_MARGIN.dp.toPx(), (S.MARK_DISC / 2).dp.toPx(), capHalfW, (S.MARK_CAPSULE_H / 2).dp.toPx(), near = nr)
             }
         }
     }
     Canvas(Modifier.fillMaxSize()) {
         tick.intValue
         val picture = ((view as? StageHost)?.impl ?: view) is PictureStage
+        // the measured lines' factor now (zoom), and close up the chosen route a little wider again (round 4)
+        val ls = view.lineScale(); val near = wnNear(view)
         for (l in lines.lines) {
             val on = shows(view, l)
             val n = l.m.size / 2
@@ -227,7 +231,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             }
             val chosen = l.item == selected
             val a = if (lit == null || l.item in lit || chosen) 1f else S.QUIET_A
-            if (l.isLift) drawCable(l, picture, night, a) else drawRun(l, picture, chosen, night, a)
+            if (l.isLift) drawCable(l, picture, night, a, ls) else drawRun(l, picture, chosen, night, a, if (chosen && near) ls * S.RUN_SEL_NEAR else ls)
         }
     }
     // the "new" marks: a disc with the star far out; the selected one a capsule with the word (the one look, WhatsNewStyle.kt)
@@ -260,31 +264,37 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
 
 /** The few round strokes the layer draws with, made once per width (main thread; nothing new in the draw after the first). */
 private object WnStrokes {
-    private val w = FloatArray(16) { -1f }
-    private val st = arrayOfNulls<Stroke>(16)
+    // widths follow the zoom ([Stage.lineScale]), so they are kept in half-pixel steps: one stroke per step, made the first time
+    private val st = arrayOfNulls<Stroke>(160)
     fun of(px: Float): Stroke {
-        for (i in w.indices) { if (w[i] == px) return st[i]!!; if (w[i] < 0f) { w[i] = px; return Stroke(px, cap = StrokeCap.Round, join = StrokeJoin.Round).also { st[i] = it } } }
-        return Stroke(px, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        val i = (px * 2f).roundToInt().coerceIn(1, st.size - 1)
+        return st[i] ?: Stroke(i / 2f, cap = StrokeCap.Round, join = StrokeJoin.Round).also { st[i] = it }
     }
 }
 
+/** The near view (round 4): picture pinch from [S.MARK_NEAR_ZOOM], the live camera closer than its opening framing. */
+internal fun wnNear(view: Stage): Boolean {
+    val picture = ((view as? StageHost)?.impl ?: view) is PictureStage
+    return view.zoomNow() >= if (picture) S.MARK_NEAR_ZOOM else S.MARK_NEAR_ZOOM_LIVE
+}
+
 /** a run: the same path three times, casing, the difficulty colour, a thin core in the casing colour (round 4) */
-private fun DrawScope.drawRun(l: WnLine, picture: Boolean, chosen: Boolean, night: Boolean, a: Float) {
+private fun DrawScope.drawRun(l: WnLine, picture: Boolean, chosen: Boolean, night: Boolean, a: Float, scale: Float) {
     val cw = if (chosen) S.RUN_SEL_CASING else if (picture) S.RUN_PIC_CASING else S.RUN_LIVE_CASING
     val kw = if (chosen) S.RUN_SEL_COLOUR else if (picture) S.RUN_PIC_COLOUR else S.RUN_LIVE_COLOUR
     val core = if (chosen) S.RUN_SEL_CORE else if (picture) S.RUN_PIC_CORE else S.RUN_LIVE_CORE
     val cs = Color(S.casing(night))
-    drawPath(l.path, cs.copy(alpha = S.casingA(picture, night) * a), style = WnStrokes.of(cw.dp.toPx()))
-    drawPath(l.path, Color(S.runColour(l.route.color, night)).copy(alpha = a), style = WnStrokes.of(kw.dp.toPx()))
-    drawPath(l.path, cs.copy(alpha = a), style = WnStrokes.of(core.dp.toPx()))
+    drawPath(l.path, cs.copy(alpha = S.casingA(picture, night) * a), style = WnStrokes.of(cw.dp.toPx() * scale))
+    drawPath(l.path, Color(S.runColour(l.route.color, night)).copy(alpha = a), style = WnStrokes.of(kw.dp.toPx() * scale))
+    drawPath(l.path, cs.copy(alpha = a), style = WnStrokes.of(core.dp.toPx() * scale))
 }
 
 /** a lift: the hollow cable (wire, core), tower ticks on the picture (none on the carpet), the two stations */
-private fun DrawScope.drawCable(l: WnLine, picture: Boolean, night: Boolean, a0: Float) {
+private fun DrawScope.drawCable(l: WnLine, picture: Boolean, night: Boolean, a0: Float, scale: Float) {
     val a = a0 * (if (picture) 1f else S.LIFT_LIVE_A)
     val wire = Color(S.wire(night)).copy(alpha = a); val core = Color(S.core(night)).copy(alpha = a)
-    drawPath(l.path, wire, style = WnStrokes.of((if (picture) S.LIFT_PIC_WIRE else S.LIFT_LIVE_WIRE).dp.toPx()))
-    drawPath(l.path, core, style = WnStrokes.of((if (picture) S.LIFT_PIC_CORE else S.LIFT_LIVE_CORE).dp.toPx()))
+    drawPath(l.path, wire, style = WnStrokes.of((if (picture) S.LIFT_PIC_WIRE else S.LIFT_LIVE_WIRE).dp.toPx() * scale))
+    drawPath(l.path, core, style = WnStrokes.of((if (picture) S.LIFT_PIC_CORE else S.LIFT_LIVE_CORE).dp.toPx() * scale))
     val n = l.m.size / 2
     if (n < 2 || !l.seen[0] || !l.seen[n - 1]) return
     val x0 = l.xy[0]; val y0 = l.xy[1]; val x1 = l.xy[(n - 1) * 2]; val y1 = l.xy[(n - 1) * 2 + 1]

@@ -122,6 +122,7 @@ object WnRules {
     fun place(
         cands: List<List<FloatArray?>>, stations: FloatArray, station: Float, markGap: Float, merge: Float, selected: Int = -1,
         boxes: FloatArray = FloatArray(0), margin: Float = 0f, half: Float = 0f, capHalfW: Float = half, capHalfH: Float = half,
+        near: Boolean = false,
     ): List<Mark> {
         fun freeOf(p: FloatArray, pts: FloatArray, r: Float): Boolean {
             for (i in 0 until pts.size / 2) if (hypot(p[0] - pts[i * 2], p[1] - pts[i * 2 + 1]) < r) return false
@@ -132,14 +133,17 @@ object WnRules {
             val p = cands.getOrNull(selected)?.firstOrNull { it != null && freeOf(it, stations, station) && clearOfBoxes(it, capHalfW, capHalfH) } ?: return emptyList()
             return listOf(Mark(selected, p[0], p[1], true))
         }
+        // the near view: every mark is the capsule, kept clear by its own size and at least a capsule's width from the next
+        val hw = if (near) capHalfW else half; val hh = if (near) capHalfH else half
+        val gap = if (near) maxOf(merge, 2f * capHalfW + margin) else merge
         val out = ArrayList<Mark>()
         for ((i, list) in cands.withIndex()) {
-            val ok = list.filterNotNull().filter { freeOf(it, stations, station) && clearOfBoxes(it, half, half) }
+            val ok = list.filterNotNull().filter { freeOf(it, stations, station) && clearOfBoxes(it, hw, hh) }
             if (ok.isEmpty()) continue
             val placed = FloatArray(out.size * 2) { j -> if (j % 2 == 0) out[j / 2].x else out[j / 2].y }
-            if (ok.none { freeOf(it, placed, merge) }) continue // merged into an earlier mark
-            val p = ok.firstOrNull { freeOf(it, placed, merge) } ?: continue
-            out += Mark(i, p[0], p[1], false)
+            if (ok.none { freeOf(it, placed, gap) }) continue // merged into an earlier mark
+            val p = ok.firstOrNull { freeOf(it, placed, gap) } ?: continue
+            out += Mark(i, p[0], p[1], near)
         }
         return out
     }

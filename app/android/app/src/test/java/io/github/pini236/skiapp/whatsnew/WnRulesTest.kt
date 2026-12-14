@@ -146,4 +146,27 @@ class WnRulesTest {
         assertFalse(WnRules.clearOf(0f, 0f, 8f, 8f, floatArrayOf(13f, -1f, 20f, 1f), 6f))
         assertTrue(WnRules.clearOf(0f, 0f, 8f, 8f, floatArrayOf(14.1f, -1f, 20f, 1f), 6f))
     }
+
+    // ---- the near view (round 4): every mark a capsule, kept a capsule's width apart
+
+    private fun placeN(c: List<List<FloatArray?>>, boxes: FloatArray = FloatArray(0)) =
+        WnRules.place(c, FloatArray(0), WhatsNewStyle.MARK_STATION, WhatsNewStyle.MARK_DISC + WhatsNewStyle.MARK_MARGIN, WhatsNewStyle.MARK_MERGE, -1,
+            boxes, WhatsNewStyle.MARK_MARGIN, WhatsNewStyle.MARK_DISC / 2, 26f, WhatsNewStyle.MARK_CAPSULE_H / 2, near = true)
+
+    @Test fun nearViewMarksAreCapsules() {
+        val m = placeN(listOf(c(100f, 100f), c(300f, 100f)))
+        assertEquals(listOf(0, 1), m.map { it.route }); assertTrue(m.all { it.capsule })
+    }
+
+    @Test fun nearViewMergesWithinACapsuleWidth() {
+        // 50 apart: two discs (merge 44), one capsule (26 * 2 + 6 = 58)
+        assertEquals(2, place(listOf(c(100f, 100f), c(150f, 100f))).size)
+        assertEquals(1, placeN(listOf(c(100f, 100f), c(150f, 100f))).size)
+    }
+
+    @Test fun nearViewKeepsTheCapsuleClearOfBoxes() {
+        val box = floatArrayOf(120f, 95f, 140f, 105f)
+        assertEquals(1, placeB(listOf(c(100f, 100f)), box).size)
+        assertTrue(placeN(listOf(c(100f, 100f)), box).isEmpty())
+    }
 }

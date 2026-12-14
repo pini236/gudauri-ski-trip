@@ -767,7 +767,7 @@ class LiveRenderer(
         }
         val case = caseRgb; val wire = wireRgb
         // a closer view draws the lines a little wider, as the pictures' zoom does
-        val zw = (9000f / s.dist).coerceIn(.8f, 1.7f).let { Math.pow(it.toDouble(), .5).toFloat() }
+        val zw = LiveWidth.of(s.dist)
         // lifted towards the camera as the map lifts its own (0.0006 to 0.0014): at 0.0004 the terrain hid the lines in
         // the emulator's frames, all but specks on the ridges
         val uR = u(lineProg, "uReveal"); glUniform1f(uR, 60000f)
@@ -931,4 +931,9 @@ class LiveRenderer(
     private fun runColour(p: PeakData.Pal, c: String?): FloatArray? = when (c) {
         "green" -> hex(p.green); "blue" -> hex(p.blue); "red" -> hex(p.red); "black" -> hex(p.black); else -> null
     }
+}
+
+/** The live model's line width factor at a camera distance: a closer view draws the lines a little wider, as the pictures' zoom does (shared with the approximate routes' layer). */
+internal object LiveWidth {
+    fun of(dist: Float): Float = kotlin.math.sqrt((9000f / dist).coerceIn(.8f, 1.7f))
 }
