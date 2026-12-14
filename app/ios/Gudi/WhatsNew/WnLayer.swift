@@ -69,6 +69,20 @@ struct WnLines {
     }
 }
 
+/// The boxes a "new" mark keeps clear of that other layers place (round 4: the Kobi side pill, the lift name flag, the shelf's run name
+/// pill, the meeting pins), in screen points, as Android's `WnBlockers`: each layer writes its box under its own key on every frame it
+/// draws and clears it when it goes. Main thread only (SwiftUI body and the layer's frame); never observed, so writing it from a body
+/// does not redraw anything.
+enum WnBlockers {
+    nonisolated(unsafe) private static var boxes: [String: MapLabels.Box] = [:]
+    static func set(_ key: String, _ b: MapLabels.Box?) { boxes[key] = b }
+    static func clear(prefix: String) { for k in boxes.keys where k.hasPrefix(prefix) { boxes[k] = nil } }
+    /// l, t, r, b quads for `WnRules.place`
+    static var quads: [Float] {
+        boxes.values.flatMap { [Float($0.x), Float($0.y), Float($0.x + $0.w), Float($0.y + $0.h)] }
+    }
+}
+
 /// 0xAARRGGBB with the alpha byte, times `a`.
 func wnColor(_ argb: UInt32, _ a: Double = 1) -> Color {
     Color(rgb: argb & 0xFFFFFF, opacity: Double(argb >> 24) / 255 * a)
@@ -202,6 +216,24 @@ struct WnRouteLayer: View {
         }
         // the marks: candidates at the spec's slides along each mark line; stations of the mark lifts and the tags' boxes block
         guard WhatsNew.allows("mark") else { return f }
+        // round 4: the picture's own names (the peaks, the village) and the chosen run's sign, and the other layers' pills and pins
+        boxes += WnBlockers.quads
+        if let pic = stage as? PictureStageModel {
+            let t = pic.texts()
+            if t.nameAlpha > 0.05 {
+                for n in t.names {
+                    let w = max(StageLabelFont.width(n.text, size: 11.5 * t.fit, weight: 700), n.sub.map { StageLabelFont.width($0, size: 10.5 * t.fit, weight: 400) } ?? 0)
+                    let h = StageLabelFont.line(11.5 * t.fit) + (n.sub != nil ? StageLabelFont.line(10.5 * t.fit) : 0)
+                    boxes += [Float(n.x - w / 2), Float(n.y - h / 2), Float(n.x + w / 2), Float(n.y + h / 2)]
+                }
+            }
+            if let sg = t.sign, t.signAlpha > 0.05 {
+                // the sign is 24 high on a 12 stem above its point (StageSignLayer)
+                let w = (StageLabelFont.width(sg.text, size: 12, weight: 700) * 1.04).rounded(.up) + 16
+                let l = StageSignRules.left(x: sg.x, w: w, width: t.width)
+                boxes += [Float(l), Float(sg.y - 36), Float(l + w), Float(sg.y)]
+            }
+        }
         var cands: [[(Float, Float)?]] = []
         var stations: [Float] = []
         var sel = -1

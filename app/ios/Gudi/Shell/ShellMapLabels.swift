@@ -71,8 +71,11 @@ struct LiftNameFlag: View {
         TimelineView(.animation) { _ in
             let line = MapLabels.sample(lift.line).compactMap { stage.toScreen(x: $0.x, y: $0.y, up: 0) }.map { MapLabels.Point(x: Double($0.x), y: Double($0.y)) }
             let a = stage.toScreen(x: Double(top.x), y: Double(top.y), up: 0)
-            if let a, let f = MapLabels.flag(screenW: Double(screen.width), sheetTop: sheetTop, w: width, h: MapLabels.flagH,
-                                             anchor: .init(x: Double(a.x), y: Double(a.y)), line: line) {
+            let f0 = a.flatMap { a in MapLabels.flag(screenW: Double(screen.width), sheetTop: sheetTop, w: width, h: MapLabels.flagH,
+                                                     anchor: .init(x: Double(a.x), y: Double(a.y)), line: line) }
+            // WN round 4: a "new" mark keeps clear of the flag
+            let _ = WnBlockers.set("liftFlag", f0.map { $0.flag })
+            if let f = f0 {
                 ZStack(alignment: .topLeading) {
                     if let s = f.stem {
                         Rectangle().fill(fill).frame(width: 2, height: s.y2 - s.y1).position(x: s.x, y: (s.y1 + s.y2) / 2)
@@ -97,6 +100,7 @@ struct LiftNameFlag: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appMapLiftSelectedA11y(name: lift.name))
         .onAppear { UIAccessibility.post(notification: .announcement, argument: S.appMapLiftSelectedA11y(name: lift.name)) }
+        .onDisappear { WnBlockers.set("liftFlag", nil) }
     }
 }
 
@@ -122,8 +126,10 @@ struct ShelfNamePill: View {
     var body: some View {
         let col = runPlate(piste.color)
         TimelineView(.animation) { _ in
-            if let m = mid, let a = stage.toScreen(x: m.x, y: m.y, up: 0),
-               let f = MapLabels.flag(screenW: Double(screen.width), sheetTop: sheetTop, w: width, h: Self.h, anchor: .init(x: Double(a.x), y: Double(a.y))) {
+            let f0 = mid.flatMap { m in stage.toScreen(x: m.x, y: m.y, up: 0) }.flatMap { a in
+                MapLabels.flag(screenW: Double(screen.width), sheetTop: sheetTop, w: width, h: Self.h, anchor: .init(x: Double(a.x), y: Double(a.y))) }
+            let _ = WnBlockers.set("runFlag", f0.map { $0.flag })
+            if let f = f0 {
                 ZStack(alignment: .topLeading) {
                     if let s = f.stem {
                         Rectangle().fill(col).frame(width: 2, height: s.y2 - s.y1).position(x: s.x, y: (s.y1 + s.y2) / 2)
@@ -145,6 +151,7 @@ struct ShelfNamePill: View {
         .allowsHitTesting(false)
         // the card itself is read by VoiceOver; the pill repeats its name
         .accessibilityHidden(true)
+        .onDisappear { WnBlockers.set("runFlag", nil) }
     }
 }
 

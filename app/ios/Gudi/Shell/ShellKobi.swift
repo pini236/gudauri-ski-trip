@@ -1,4 +1,5 @@
 import SwiftUI
+import GudiDomain
 
 /// A-047 (KB1): the glass tag "Kobi side", 36 high in a 44 touch area, just above where the Kobi line peeks at the top of the front
 /// picture, following the picture and never above the pill row. A tap brings the live model up for a moment on the Kobi side
@@ -13,7 +14,11 @@ struct ShellKobiTag: View {
     var body: some View {
         if let stage {
             TimelineView(.animation) { _ in
-                if let a = stage.kobiTag() {
+                let a0 = stage.kobiTag()
+                let c0 = a0.map { a in CGPoint(x: min(max(a.x, tw / 2 + 8), max(width - tw / 2 - 8, tw / 2 + 8)), y: max(a.y - 26, 112)) }
+                // WN round 4: a "new" mark keeps clear of the pill
+                let _ = WnBlockers.set("kobi", c0.map { MapLabels.Box(x: Double($0.x - tw / 2), y: Double($0.y) - 18, w: Double(tw), h: 36) })
+                if let a = a0 {
                     Button(action: onTap) {
                         HStack(spacing: 6) {
                             Image(systemName: "mountain.2").font(.system(size: 13, weight: .semibold))
@@ -27,9 +32,10 @@ struct ShellKobiTag: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(S.mapKobiSideAria)
-                    .position(x: min(max(a.x, tw / 2 + 8), max(width - tw / 2 - 8, tw / 2 + 8)), y: max(a.y - 26, 112))
+                    .position(c0 ?? a)
                 }
             }
+            .onDisappear { WnBlockers.set("kobi", nil) }
         }
     }
 }
