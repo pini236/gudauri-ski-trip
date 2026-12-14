@@ -1919,11 +1919,11 @@ redesign() {
     waitlog "redesign wn tour cover" 10 || fail "redesign: the tour's cover did not show"
     sleep 2; rd_settled; shot redesign-wn-tour-cover
     mark; qa "--es qa.redesign wn:tour:play"; waitlog "redesign wn tour play" 10 || fail "redesign: the tour did not play"
-    n=0
+    local tn=0 st
     for st in carpet tbars tatra-3 night snow kobi-3; do
-      n=$((n + 1))
-      if waitlog "redesign wn tour stop $n $st" 20; then sleep 1; shot redesign-wn-tour-$n-$st
-      else fail "redesign: the tour's stop $n ($st) did not play"; fi
+      tn=$((tn + 1)) # not n: shot numbers its pictures with the global n
+      if waitlog "redesign wn tour stop $tn $st" 20; then sleep 1; shot redesign-wn-tour-$tn-$st
+      else fail "redesign: the tour's stop $tn ($st) did not play"; fi
     done
     if waitlog "redesign wn tour end" 15; then sleep 3; rd_settled; shot redesign-wn-tour-end
     else fail "redesign: the tour did not end"; fi
