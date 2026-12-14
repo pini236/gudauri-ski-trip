@@ -67,6 +67,21 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
         return true
     }
 
+    private val gate = java.util.concurrent.locks.ReentrantLock()
+    private val gateFree = gate.newCondition()
+    private var hold = false
+    /**
+     * UI thread: no frame of the model is handed to the window until this window frame is drawn (released by a message,
+     * which runs after the frame). So the frame the TextureView takes in this window frame is known when the marks are
+     * placed. Skipped if the GL thread is handing one over right now (a rare, short race).
+     */
+    fun holdSwaps() {
+        if (!gate.tryLock(3, java.util.concurrent.TimeUnit.MILLISECONDS)) return
+        try {
+            if (!hold) { hold = true; post { gate.lock(); try { hold = false; gateFree.signalAll() } finally { gate.unlock() } } }
+        } finally { gate.unlock() }
+    }
+
     /** on the GL thread, right after a frame is handed to the window */
     protected open fun onFrameSwapped() {}
 
@@ -97,6 +112,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
         return true
     }
     override fun onSurfaceTextureUpdated(surface: SurfaceTexture) {}
+
 
     private inner class GLThread : Thread("GLTextureView") {
         val events = ArrayList<Runnable>()
@@ -146,8 +162,13 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                 if (fresh) { fresh = false; r.onSurfaceCreated(null, config); size = true }
                 if (size) r.onSurfaceChanged(null, w, h)
                 r.onDrawFrame(null)
-                val swapped = egl.eglSwapBuffers(display, win)
-                if (swapped) onFrameSwapped()
+                // a frame is not handed over while the window draws a frame whose marks took the shown pose ([holdSwaps])
+                gate.lock()
+                val swapped = try {
+                    var left = 50_000_000L
+                    while (hold && left > 0) left = gateFree.awaitNanos(left)
+                    egl.eglSwapBuffers(display, win).also { if (it) onFrameSwapped() }
+                } finally { gate.unlock() }
                 if (!swapped) {
                     // the context went (EGL_CONTEXT_LOST) or the surface is bad: start both again on the next frame
                     val e = egl.eglGetError()

@@ -168,16 +168,36 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         if (Looper.myLooper() == Looper.getMainLooper()) { renderer.clamp(); super.requestRender(); if (renderer.cameraMoving()) tick() }
         else { super.requestRender(); if (renderer.cameraMoving()) post { tick() } }
     }
-    @Volatile private var shownNow: LiveRenderer.Shown? = null
+    /** the newest frame handed to the window (GL thread) */
+    @Volatile private var handed: LiveRenderer.Shown? = null
+    /** UI thread: a "frame available" message has run since the TextureView last took a frame (it then takes the newest) */
+    private var pending = false
+    /** UI thread: the pose of the frame the TextureView shows, and the one it will take in this window frame */
+    private var latched: LiveRenderer.Shown? = null; private var taking: LiveRenderer.Shown? = null
+    private var snap: LiveRenderer.Shown? = null; private var snapAt = -100L
     /**
      * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, never the camera's.
-     * The TextureView takes a new frame of the model only once its "frame available" message has run on the UI thread
-     * (it is posted while the frame is handed over, inside eglSwapBuffers); [onFrameSwapped] posts the frame's pose right
-     * after it, on the same queue, so the marks change pose in the same window frame as the picture under them. They may
-     * lag the finger when the model draws slowly (the emulator's software GL), but never disagree with the mountain.
+     * A TextureView takes the newest frame handed to it, in a window frame after its "frame available" message has run on
+     * the UI thread. So, once a window frame: no frame is handed over until this window frame is drawn ([holdSwaps]), and
+     * the marks take the newest handed frame's pose if a message ran since the last take, else the pose shown now. They
+     * may lag the finger when the model draws slowly (the emulator's software GL), but never disagree with the mountain.
      */
-    private fun shown(): LiveRenderer.Shown = shownNow ?: LiveRenderer.Shown(camera.state(), renderer.shiftPx)
-    override fun onFrameSwapped() { renderer.swapped(); val sw = renderer.shown; post { shownNow = sw } }
+    private fun shown(): LiveRenderer.Shown {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            val now = AnimationUtils.currentAnimationTimeMillis()
+            if (now - snapAt >= 4 || now < snapAt) {
+                snapAt = now; holdSwaps()
+                val h = handed
+                taking = if (pending) h else latched ?: h
+                snap = taking
+            }
+            snap?.let { return it }
+        } else (latched ?: handed)?.let { return it }
+        return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
+    }
+    override fun onFrameSwapped() { renderer.swapped(); handed = renderer.shown; post { pending = true } }
+    /** the TextureView took a frame for this window frame: the newest handed one */
+    override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = if (snapAt == AnimationUtils.currentAnimationTimeMillis()) taking ?: handed else handed }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
     override fun onDetachedFromWindow() { viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }
