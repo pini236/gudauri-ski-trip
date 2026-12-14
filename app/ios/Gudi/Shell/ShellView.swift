@@ -37,6 +37,17 @@ struct ShellView: View {
     @State private var rawFrames: [String: CGRect] = [:]
     @State private var shellOrigin: CGPoint = .zero
     @Environment(\.layoutDirection) private var layoutDir
+    /// WN: the item drawn chosen: the open WN card, else the shelf's middle card when it is a WN item.
+    private var wnSelected: String? {
+        if let c = shell.wnCard { return c }
+        guard shell.shelf, let m = shell.shelfMid, WnRules.isWn(m) else { return nil }
+        return WnRules.itemId(m)
+    }
+    /// WN: while the shelf is up the routes of its lens are lit and the rest quiet (none lit outside a WN lens).
+    private func wnLit(_ wn: WhatsNew.Data, _ d: RunsData) -> Set<String> {
+        guard let l = shell.wnLens else { return [] }
+        return Set(WnRules.lensKeys(wn, l, pistes: Set(d.byKey.keys)).filter(WnRules.isWn).map(WnRules.itemId))
+    }
     /// A rectangle in the shell's physical space as the overlays place it: they draw from the trailing edge in Hebrew, so the
     /// rectangle is reflected there (the hint spotlight and the shelf's travelling surface were mirrored in he).
     private func drawn(_ r: CGRect) -> CGRect {
@@ -163,8 +174,14 @@ struct ShellView: View {
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
+            // new this season (WN, decision 110): the approximate routes, the "new" marks and the chosen route's tag, on both stages
+            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, !shell.food, !shell.film.active {
+                WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
+                             lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil)
+                    .accessibilitySortPriority(2)
+            }
             if shell.film.active { ShellFilmDot(film: shell.film, stageNow: { swapper.stage }) }
-            if let d = runsData, shell.run != nil || shell.shelf || shell.flight.ms > 0 || shell.station != nil, !shell.menuOpen {
+            if let d = runsData, shell.run != nil || shell.wnCard != nil || shell.shelf || shell.flight.ms > 0 || shell.station != nil, !shell.menuOpen {
                 ShellRunLayer(data: d, shell: shell, videos: videos, topTemp: weather?.temp, stage: swapper.stage,
                               stageNow: { swapper.stage }, weather: model.weather(date), screenH: screen.height)
                     .padding(.horizontal, 8).padding(.bottom, 8)
@@ -277,7 +294,9 @@ struct ShellView: View {
                       onSettings: { shell.menuOpen = false; shell.sheet = .settings },
                       onLang: { langSheet = true },
                       onMeet: { shell.menuOpen = false; model.go(.meet(station: nil)) },
-                      onFood: { shell.menuOpen = false; shell.food = true })
+                      onNew: WnRules.count(model.whatsNew) > 0 ? { shell.menuOpen = false; shell.wnLens = .new; openShelf() } : nil,
+                      onFood: { shell.menuOpen = false; shell.food = true },
+                      newCount: WnRules.count(model.whatsNew))
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
                 .escapeAction { shell.menuOpen = false }
@@ -860,7 +879,7 @@ struct ShellView: View {
 
     private static var qaLive: Bool {
         #if DEBUG
-        QARoute.qa.arg == "live"
+        QARoute.qa.arg == "live" || QARoute.qa.arg.hasPrefix("wnlive")
         #else
         false
         #endif
@@ -874,6 +893,18 @@ struct ShellView: View {
         if QARoute.qa.arg != "food" { try? await Task.sleep(for: .milliseconds(600)) }
         switch QARoute.qa.arg {
         case "menu": shell.menuOpen = true
+        // new this season (WN): the shelf on a lens, a card of an approximate run or a new lift, on the picture or the live model
+        case "wn", "wnnight", "wnsnow", "wnlive":
+            for _ in 0..<50 where runsData == nil || model.whatsNew == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            if QARoute.qa.arg == "wnlive" { try? await Task.sleep(for: .milliseconds(1500)) }
+            shell.wnLens = QARoute.qa.arg == "wnnight" ? .night : QARoute.qa.arg == "wnsnow" ? .snow : .new
+            shell.shelf = true
+        case "wnrun", "wnlift", "wnlivekobi", "wnliverun":
+            for _ in 0..<50 where runsData == nil || model.whatsNew == nil { try? await Task.sleep(for: .milliseconds(100)) }
+            if QARoute.qa.arg.hasPrefix("wnlive") { try? await Task.sleep(for: .milliseconds(1500)) }
+            let id = QARoute.qa.arg == "wnlift" ? "tbars" : QARoute.qa.arg == "wnlivekobi" ? "kobi-3" : "tatra-3"
+            shell.wnCard = id
+            if let wn = model.whatsNew, let st = swapper.stage { WnFrame.show(st, wn, id, top: LiftFocus.topInset, bottom: Double(screen.height) * 0.5) }
         case "food":
             for _ in 0..<160 where runsData == nil || model.places == nil { try? await Task.sleep(for: .milliseconds(50)) }
             shell.food = true

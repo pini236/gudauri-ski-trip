@@ -670,6 +670,8 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
     func backToFront() { turn(toKobi: false) }
     func toKobi() { turn(toKobi: true) }
     func onKobiSide() -> Bool { LiveCamera.onKobiSide(yaw: Float(cam.yaw)) }
+    func zoomNow() -> Double { max(front.dist / max(cam.dist, 1), 0.05) }
+    func lineScale() -> Double { (min(max(9000 / max(cam.dist, 1), 0.8), 1.7)).squareRoot() }
 
     /// A run chosen (A-036, A-043): the veil comes, the run's light runs down it in 600 ms and the camera frames the whole run
     /// (600 ms from 300 ms), from the side that shows at least half of it; another side first turns (1 s) and then the moment.

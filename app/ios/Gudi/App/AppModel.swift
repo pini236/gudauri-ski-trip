@@ -70,6 +70,9 @@ final class AppModel {
     /// The opening date (round 39) and the ski-pass prices (round 40), from the site's files; nil where there is none or the file is not one this app knows.
     let season: Season?
     let prices: Prices?
+    /// New this season (WN, 14.12.2026): whats-new.json and the approximate routes of new-routes.json (decision 110), through the
+    /// same refreshed site data; nil when this version cannot read them.
+    let whatsNew: WhatsNew.Data?
     /// The opening date this phone saw before this launch: a move later is told against it (a new user sees the date only).
     let seenOpen: Day?
     var status: LiftStatus
@@ -138,6 +141,7 @@ final class AppModel {
         season = Season.parse(resorts)
         seenOpen = flags["seenopen"].flatMap(Season.localDate) ?? Season.localDate(UserDefaults.standard.string(forKey: "season.seen_open"))
         prices = resorts?.has(Prices.feature) == true ? store.read("prices.json").flatMap(Prices.parse) : nil
+        whatsNew = store.read("whats-new.json").flatMap { WhatsNew.parse($0, store.read("new-routes.json")) }
         dayRecorder = resorts?.has("dayrec") == true || flags["dayrec"] != nil ? DayRecorder() : nil
         forecast = qaWeather == "sample" ? WeatherSource.sample(now: qaNow.map { Int64($0.timeIntervalSince1970 * 1000) } ?? now) : qaWeather != nil ? nil : WeatherSource.cached()
         status = LiftStatus(names: names, report: qaStatus.map { StatusSource.qa($0, now: now) } ?? StatusSource.cached(), now: now)

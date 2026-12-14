@@ -482,6 +482,10 @@ final class PictureStageModel: MountainStage {
     private func dropLift() { liftTask?.cancel(); chosenLift = nil; liftIndex = nil; liftEnds = []; liftOn = 0 }
     func moment(_ key: String, ms: Double) { select(key, hold: ms) }
 
+    func zoomNow() -> Double { z }
+    // the layer draws each width times pinch^-0.38 inside the picture's scale (fit * z): on the screen z^0.62 of the fit's
+    func lineScale() -> Double { pow(z, 0.62) }
+
     func toScreen(x: Double, y: Double, up: Double) -> CGPoint? {
         guard size.width > 0, let e = elev?(x, y) else { return nil }
         let s = view.project(x: x, y: y, z: e + up)

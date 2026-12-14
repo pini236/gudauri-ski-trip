@@ -26,6 +26,12 @@ protocol MountainStage: AnyObject {
     func northDeg() -> Double
     func awayFromHome() -> Bool
     func onKobiSide() -> Bool
+    /// Read only (WN, 14.12.2026, as Android's `Stage.zoomNow`): the pinch now against the opening framing (picture: its z; live:
+    /// the opening distance over the camera's), for layers that change their look close up.
+    func zoomNow() -> Double
+    /// Read only (Android's `Stage.lineScale`): the factor the stage widens its measured lines by now (picture: z^0.62, 1 at the fit;
+    /// live: sqrt(9000 / distance) within 0.8 to 1.7), so a layer drawn over it keeps their proportion.
+    func lineScale() -> Double
     /// The screen point just above where the Kobi line peeks at the top of the front picture; nil elsewhere (Android's `kobiTag`).
     func kobiTag() -> CGPoint?
     // choosing
@@ -90,6 +96,8 @@ extension MountainStage {
     func chosenMs() -> Double { 0 }
     func northDeg() -> Double { 0 }
     func onKobiSide() -> Bool { false }
+    func zoomNow() -> Double { 1 }
+    func lineScale() -> Double { 1 }
     func kobiTag() -> CGPoint? { nil }
     func moment(_ key: String, ms: Double) { choose(key) }
     func frameRunAbove(_ key: String, free: Double?) { showRun(key, top: 0, bottom: 0, shift: 0) }

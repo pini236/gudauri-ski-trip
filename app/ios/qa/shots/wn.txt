@@ -1,0 +1,16 @@
+# New this season (WN, decision 110; round 4 look): the approximate routes and the "new" marks at rest on the picture and the live
+# model, the shelf on its three lenses, the card of an approximate run and of a new lift, the Kobi side, and the menu tile.
+wn-rest-he-day he day 0 shell
+wn-rest-he-night he night 0 shell
+wn-live-he-day he day 0 shell:wnlive
+wn-lens-new-he-day he day 0 shell:wn
+wn-lens-new-en-night en night 0 shell:wn
+wn-lens-night-he-day he day 0 shell:wnnight
+wn-lens-snow-he-day he day 0 shell:wnsnow
+wn-card-run-he-day he day 0 shell:wnrun
+wn-card-run-he-night he night 0 shell:wnrun
+wn-card-lift-he-day he day 0 shell:wnlift
+wn-card-kobi-he-day he day 0 shell:wnlivekobi
+wn-card-run-live-he-day he day 0 shell:wnliverun
+wn-menu-he-day he day 1 shell:menu
+wn-menu-en-night en night 0 shell:menu
