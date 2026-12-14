@@ -961,7 +961,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             if (veilA > .5f) ShelfRunPill(view, scene, shelfMid, night, shelfTopDp)
             if (veilA > .5f) EdgeChip(view, scene, shelfMid, night, shelfTopDp, shelfQuiet) { r -> haptics.tick(.3f); Qa.log("redesign shelf edge chip back ${r.key}"); shelfShow(r) }
             Shelf(scene, view, shelfRuns, night, haptics,
-                open = { flat -> Shelf.start(flat, ShelfMemory.last, null, null) },
+                // the tour always opens on its cover, centred, waiting for play (Pini on 0.1.1406: the remembered card put stop 1 in the middle)
+                open = { flat -> if (wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW) 0 else Shelf.start(flat, ShelfMemory.last, null, null) },
                 closed = { key -> scene.runs.pistes.firstOrNull { it.key == key }?.let { status?.runOpen(it) == false } ?: false },
                 // between the pill (100 down) and the shelf (270 up), the mountain raised 120 (K07)
                 onCenter = { shelfMid = it },

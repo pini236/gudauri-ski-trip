@@ -369,7 +369,11 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             life?.addObserver(o); onDispose { life?.removeObserver(o) }
         }
         LaunchedEffect(Unit) {
-            Qa.log("redesign wn tour cover")
+            // every entry (the lens chip, the menu and pre-season tiles, the discovery card) starts on the cover, centred;
+            // a lens switched to while the shelf is open must not keep the run card it had in the middle
+            if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) list.scrollToItem(0)
+            withFrameNanos { }
+            Qa.log("redesign wn tour cover ${flat.getOrNull(mid)?.first} ${WnTour.phase.name.lowercase()}")
             if (autoOk) {
                 // the cover: the front's new lines draw in a cascade, 0.12 s apart, their stars after
                 for (id in WnTourRules.COVER_LINES) { WnTour.drawOf(id).floatValue = 0f; WnTour.starOf(id).floatValue = 0f }

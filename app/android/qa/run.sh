@@ -1917,6 +1917,9 @@ redesign() {
   mark; qa "--es qa.redesign wn:lens:new"
   if waitlog "redesign wn lens new" 15; then
     waitlog "redesign wn tour cover" 10 || fail "redesign: the tour's cover did not show"
+    # 0b (Pini on 0.1.1406): the tour opens on its cover, centred, waiting for play (the app logs the middle card and the phase)
+    local cov; cov=$(logline "redesign wn tour cover" | sed 's/.*wn tour cover //'); note "tour open: $cov"
+    [ "$cov" = "wn:cover cover" ] || fail "redesign: the tour did not open on its cover waiting for play ($cov)"
     sleep 2; rd_settled; shot redesign-wn-tour-cover
     mark; qa "--es qa.redesign wn:tour:play:qa"; waitlog "redesign wn tour play" 10 || fail "redesign: the tour did not play"
     local tn=0 st
