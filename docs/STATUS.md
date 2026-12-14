@@ -413,6 +413,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **Architect: "New this season" tour and card fixes: go with conditions** (`docs/ARCHITECTURE.md`): data removals inside the schema with `rev` bumps, Kobi 2 stays in `missing[]` without `new`, New Goodaura 3 leaves it;
+  the tour waits for the stage's settle (one additive call allowed, signature to the architect), autoplay stops off-screen and never runs with Reduce Motion or a screen reader. No code changed.
 - 14.12.2026: **Pini: "do all the fixes now". D4 design merged to `main` (`bc1b357f`, canvas version 24: only the six MTA-announced items, tour that draws the mountain); two Opus builders opened for the tour, the card fixes C-1 to C-10 and the removals (Android owns the shared data and strings, iPhone merges them); brief `docs/handoff/2026-12-14-new-this-season-tour/BUILD-BRIEF.md`.**
   TestFlight upload of the earlier code (full run 49317503620 green) is running separately (`ios-release` 49343783073); it does not carry these fixes. Nothing deployed.
 - 14.12.2026: **Pini went through the "new this season" cards on the Android preview and sent them one by one: the camera does not centre on the new lifts or the carpet, filler and cut texts (`מ׳, לפי`, `בפתיח`, `השעות יפורסמו`), the night card has no noun and no mark, and the whole tour is "not exciting enough"; all logged in `docs/handoff/2026-12-14-new-cards-feedback/LEDGER.md` (C-1 to C-5). Opus designer D4 opened for the tour; a fix builder takes C-1 to C-4 after Pini sends the rest.**
