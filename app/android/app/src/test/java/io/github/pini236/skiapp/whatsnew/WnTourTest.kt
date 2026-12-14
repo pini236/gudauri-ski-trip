@@ -43,4 +43,12 @@ class WnTourTest {
         assertEquals("590", WnTourRules.count("600", .99f))
         assertEquals("26/27", WnTourRules.count("26/27", .2f))
     }
+
+    /** Pini, 14.12.2026: the stops moved too fast; a stop is now the 1.2 s line, the 0.22 s star and a 5 s hold (about 6.5 s, the tour about 45 s) */
+    @Test fun stopPace() {
+        assertEquals(1200, WnTourRules.LINE_MS)
+        assertEquals(5000, WnTourRules.HOLD_MS)
+        val stopMs = WnTourRules.LINE_MS + WnTourRules.STAR_MS + WnTourRules.HOLD_MS
+        assertTrue(stopMs in 6000..7000)
+    }
 }

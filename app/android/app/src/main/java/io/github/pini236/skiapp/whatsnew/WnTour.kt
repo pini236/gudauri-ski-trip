@@ -21,12 +21,12 @@ object WnTourRules {
     /** the cover's cascade (the front's new lines, 0.12 s apart) */
     val COVER_LINES = listOf("tatra-3", "tbars", "carpet")
 
-    const val LINE_MS = 900
+    const val LINE_MS = 1200
     const val LIFT_FADE_MS = 250
     const val COUNT_MS = 600
     const val STAR_MS = 220
     const val STAR_GAP_MS = 120L
-    const val HOLD_MS = 3200
+    const val HOLD_MS = 5000
     const val MANUAL_LINE_MS = 500
     const val CASCADE_MS = 120L
     const val VEIL_MS = 900
@@ -93,6 +93,11 @@ object WnTour {
     val count = mutableFloatStateOf(1f)
     /** the night veil over the stage, 0 to 1 */
     val veil = mutableFloatStateOf(0f)
+    /** the snow stop's clock, seconds since the camera settled on it (negative: not on it), and the stop's pistes (WN6, C-6) */
+    val snowT = mutableFloatStateOf(-1f)
+    var fxRefs: List<String> = emptyList()
+    /** the night stop's lamps on its newly lit pistes ([fxRefs]), 0 to 1 (WN5) */
+    val lamps = mutableFloatStateOf(0f)
     /** the shelf index the tour asks the shelf to bring to the middle (-1 none) and its sequence */
     var goTo by mutableIntStateOf(-1)
         private set
@@ -121,7 +126,7 @@ object WnTour {
 
     /** the lens opened, closed, a card opened or the app left: the cover again, everything drawn whole */
     fun reset() {
-        phase = Phase.COVER; stop = 0; hold.floatValue = 0f; count.floatValue = 1f; veil.floatValue = 0f
+        phase = Phase.COVER; stop = 0; hold.floatValue = 0f; count.floatValue = 1f; veil.floatValue = 0f; snowT.floatValue = -1f; lamps.floatValue = 0f
         for (s in draws.values) s.floatValue = 1f
         for (s in stars.values) s.floatValue = 1f
     }

@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -156,7 +157,7 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
             .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
             .semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CardPanel(d, item, k, end, Modifier.fillMaxHeight())
+            CardPanel(d, item, k, end, Modifier.fillMaxHeight(), if (current && WnTour.playing) WnTour.snowT.floatValue else -1f)
             Column(Modifier.width(136.dp).fillMaxHeight()) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.height(20.dp).width(6.dp).clip(RoundedCornerShape(3.dp)).background(bar))
@@ -204,7 +205,7 @@ private fun FitTitle(title: String, ink: Color) {
 
 /** the card's 52 panel: the route shape for runs and lifts, a play or replay disc for the cover, the moon for night, the gun for snow */
 @Composable
-private fun CardPanel(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, end: Boolean, modifier: Modifier) {
+private fun CardPanel(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, end: Boolean, modifier: Modifier, snowT: Float = -1f) {
     when {
         item == null -> Column(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(k.acc), verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally) {
@@ -227,25 +228,43 @@ private fun CardPanel(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, end: 
             }
         }
         else -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x332A8FD8)), contentAlignment = Alignment.Center) {
-            SnowGun(Color(0xFF2A8FD8), Modifier.width(40.dp).height(60.dp))
+            SnowGun(Color(0xFF2A8FD8), Modifier.width(40.dp).height(60.dp), snowT)
         }
     }
 }
 
-/** the drawn fan snow gun (tripod, barrel at 38 degrees, the app's 2.2 stroke) with a few spray dots; static */
+/**
+ * the drawn fan snow gun (tripod, barrel at 38 degrees, the app's 2.2 stroke). [t]: seconds since the snow stop settled
+ * while the tour plays it (C-6, as the iPhone): the gun pops in over 0.5 s, then sprays 16 small dots in a loop (1.4 s);
+ * negative: still, a few dots at the mouth.
+ */
 @Composable
-private fun SnowGun(col: Color, modifier: Modifier) {
+private fun SnowGun(col: Color, modifier: Modifier, t: Float = -1f) {
     Canvas(modifier) {
-        val w = 2.2.dp.toPx(); val st = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val hub = Offset(size.width * .42f, size.height * .58f)
-        drawLine(col, hub, Offset(size.width * .18f, size.height * .95f), w, StrokeCap.Round)
-        drawLine(col, hub, Offset(size.width * .66f, size.height * .95f), w, StrokeCap.Round)
-        drawLine(col, hub, Offset(size.width * .42f, size.height * .95f), w, StrokeCap.Round)
-        val a = Math.toRadians(-38.0); val len = size.width * .5f
-        val tip = Offset(hub.x + (kotlin.math.cos(a) * len).toFloat(), hub.y + (kotlin.math.sin(a) * len).toFloat())
-        drawLine(col, hub, tip, w * 2.4f, StrokeCap.Round)
-        drawCircle(col, size.width * .13f, hub, style = st)
-        for (i in 0 until 6) drawCircle(col.copy(alpha = .55f), 1.4.dp.toPx(), Offset(tip.x + (2 + i * 2.2f).dp.toPx(), tip.y - (3 + (i % 3) * 3f).dp.toPx() - i * 1.5f.dp.toPx()))
+        val pop = if (t < 0f) 1f else { val x = (t / .5f).coerceIn(0f, 1f) - 1f; 1f + 2.70158f * x * x * x + 1.70158f * x * x }
+        scale(pop.coerceAtLeast(0f)) {
+            val w = 2.2.dp.toPx(); val st = Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round)
+            val hub = Offset(size.width * .42f, size.height * .58f)
+            drawLine(col, hub, Offset(size.width * .18f, size.height * .95f), w, StrokeCap.Round)
+            drawLine(col, hub, Offset(size.width * .66f, size.height * .95f), w, StrokeCap.Round)
+            drawLine(col, hub, Offset(size.width * .42f, size.height * .95f), w, StrokeCap.Round)
+            val a = Math.toRadians(-38.0); val len = size.width * .5f
+            val tip = Offset(hub.x + (kotlin.math.cos(a) * len).toFloat(), hub.y + (kotlin.math.sin(a) * len).toFloat())
+            drawLine(col, hub, tip, w * 2.4f, StrokeCap.Round)
+            drawCircle(col, size.width * .13f, hub, style = st)
+            if (t < 0f) {
+                for (i in 0 until 6) drawCircle(col.copy(alpha = .55f), 1.4.dp.toPx(), Offset(tip.x + (2 + i * 2.2f).dp.toPx(), tip.y - (3 + (i % 3) * 3f).dp.toPx() - i * 1.5f.dp.toPx()))
+            } else if (t > .5f) {
+                // the spray: 16 dots out of the mouth along the barrel, a little spread, falling as they go, fading out
+                val up = Math.toRadians(38.0).toFloat(); val r0 = 4.dp.toPx(); val rr = 26.dp.toPx(); val fall = 10.dp.toPx(); val dot = 1.3.dp.toPx()
+                for (i in 0 until 16) {
+                    val ph = ((t - .5f) / 1.4f + i / 16f) % 1f
+                    val ang = up + ((i % 5) - 2) * .09f
+                    val r = r0 + ph * rr
+                    drawCircle(col.copy(alpha = 1f - ph), dot, Offset(tip.x + r * kotlin.math.cos(ang), tip.y - r * kotlin.math.sin(ang) + ph * ph * fall))
+                }
+            }
+        }
     }
 }
 
@@ -505,15 +524,17 @@ internal fun WnTourHead(stops: List<String>, k: SheetInk, kobi: Boolean, haptics
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.app_wn_title), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false)
+            // the title takes the free room (C-8, Pini on 0.1.1406): a title weighted with fill = false beside a weighted
+            // spacer kept half the room empty at the end edge, and the counter and button floated mid-panel
+            Text(stringResource(R.string.app_wn_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false)
             if (kobi) Box(Modifier.height(24.dp).clip(RoundedCornerShape(12.dp)).background(k.ink.copy(alpha = .07f)).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.app_wn_tour_side, "\u2068Kobi\u2069"), fontFamily = Gudi, fontSize = 12.sp, color = k.ink, maxLines = 1, softWrap = false)
             }
-            Spacer(Modifier.weight(1f))
             if (stop in 1..stops.size && !ended && ph != WnTour.Phase.COVER) Text("\u2066" + stringResource(R.string.app_wn_tour_pos, stop.toString(), stops.size.toString()) + "\u2069",
                 fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = k.ink2, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
             val label = stringResource(when (ph) { WnTour.Phase.PLAYING -> R.string.app_wn_tour_pause; WnTour.Phase.END -> R.string.app_wn_tour_again; else -> R.string.app_wn_tour_play })
-            Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onButton() }, contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onButton() }, contentAlignment = Alignment.CenterEnd) {
+                // the 36 disc flush with the panel's inner padding at the end edge; the touch target stays 44
                 Box(Modifier.size(36.dp).clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
                     val on = if (k.night) Color(0xFF0F1828) else Color.White
                     Canvas(Modifier.size(13.dp)) {

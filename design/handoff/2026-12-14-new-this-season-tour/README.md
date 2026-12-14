@@ -82,17 +82,17 @@ The boards animate in a 6 s loop (CSS only) and hold still under reduced motion.
 | Phase | Starts | Duration | Easing | What |
 |---|---|---|---|---|
 | Camera | 0 | the stage's own move (about 0.8 s) | the stage's | Wait for the stage's settle (the C-1 fix), never a fixed delay |
-| Line | settle | 0.9 s | `cubic-bezier(.22,.61,.36,1)` | A run draws from its start (top) to its end. A lift's cable draws from the bottom station up, then its towers and stations fade in (0.25 s). The trim is applied to all three strokes of the hollow look (casing, colour, core) together. |
+| Line | settle | 1.2 s | `cubic-bezier(.22,.61,.36,1)` | A run draws from its start (top) to its end. A lift's cable draws from the bottom station up, then its towers and stations fade in (0.25 s). The trim is applied to all three strokes of the hollow look (casing, colour, core) together. |
 | Count | settle | 0.6 s | linear steps | The card's number counts from 0 to its value: a decimal in 0.1 steps, metres in round steps. It is skipped for a stop with no number. |
-| Star | settle + 0.9 s | 0.22 s | `cubic-bezier(.34,1.56,.64,1)` (scale 0 to 1, small overshoot) | The round 4 capsule mark, with a light haptic tick (0.3). For the T-bars, the second star lands 0.12 s later. |
-| Hold | settle + 1.12 s | 3.2 s | linear | The current segment of the story bar fills with the stop's colour |
+| Star | settle + 1.2 s | 0.22 s | `cubic-bezier(.34,1.56,.64,1)` (scale 0 to 1, small overshoot) | The round 4 capsule mark, with a light haptic tick (0.3). For the T-bars, the second star lands 0.12 s later. |
+| Hold | settle + 1.42 s | 5 s | linear | The current segment of the story bar fills with the stop's colour |
 | Advance | end of hold | the shelf's own scroll (0.45 s) | the shelf's | The next card comes to the middle, and the next camera move starts |
 
-A full tour is six stops of about 5 s each, plus the camera moves: about 35 s.
+A full tour is six stops of about 6.5 s each, plus the camera moves: about 45 s (Pini, 14.12.2026: the stops moved too fast; was a 0.9 s line and a 3.2 s hold).
 
 **Cover (stop 0):**
 - The lens opens on the cover card, with the camera on the whole front.
-- The new lines draw in a cascade, 0.12 s apart (Tatra 3, Tatra T-bar, carpet), with the same 0.9 s draw. The stars pop in the same order (far-view disc; the round 4 merge rule folds the Snow Park T-bar's mark into the carpet's).
+- The new lines draw in a cascade, 0.12 s apart (Tatra 3, Tatra T-bar, carpet), with the same 1.2 s draw. The stars pop in the same order (far-view disc; the round 4 merge rule folds the Snow Park T-bar's mark into the carpet's).
 - The tour waits for play, on the cover card's panel or on the head button. Opened from the discovery card's `סיור על ההר` (WN2), it plays at once.
 
 **Night lighting (stop 4):**

@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
 
 /**
  * One approximate route of "new this season" as the layer keeps it: its line in metres of the site's projection, and
@@ -229,6 +230,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             }
         }
     }
+    val fx = remember { WnFx() }
     Canvas(Modifier.fillMaxSize()) {
         tick.intValue
         // the tour's night stop: a veil over the stage, under the new lines (round 5, the cheap build)
@@ -261,6 +263,10 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             val p = if (f < 1f) { l.measure.setPath(l.path, false); l.part.reset(); l.measure.getSegment(0f, l.measure.length * f, l.part, true); l.part } else l.path
             if (l.isLift) drawCable(l, p, picture, night, a, ls, f >= 1f) else drawRun(l, p, picture, chosen, night, a, if (chosen && near) ls * S.RUN_SEL_NEAR else ls)
         }
+        val snowT = io.github.pini236.skiapp.whatsnew.WnTour.snowT.floatValue
+        val lampsA = io.github.pini236.skiapp.whatsnew.WnTour.lamps.floatValue
+        if (lampsA > 0f) drawLamps(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, lampsA, ls, guard, fx)
+        if (snowT >= 0f) drawSnowRise(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, snowT, night, guard, fx)
     }
     // the "new" marks: a disc with the star far out; the selected one a capsule with the word (the one look, WhatsNewStyle.kt)
     for (m in marks) {
@@ -310,6 +316,79 @@ internal fun wnNear(view: Stage): Boolean {
 }
 
 /** a run: the same path three times, casing, the difficulty colour, a thin core in the casing colour (round 4) */
+/** reused paths for the tour's stop effects (no allocation in the draw) */
+internal class WnFx {
+    val path = Path(); val part = Path(); val measure = androidx.compose.ui.graphics.PathMeasure()
+}
+
+/** the iPhone's numbers (GudiDomain WnTour): the ice rises in 1.7 s, each piste 0.15 s after the one before; a glint every 2.8 s */
+internal object WnSnowFx {
+    const val RISE_S = 1.7f
+    const val LAG_S = .15f
+    const val GLINT_EVERY_S = 2.8f
+    fun rise(i: Int, t: Float): Float { val x = ((t - i * LAG_S) / RISE_S).coerceIn(0f, 1f); val u = 1f - x; return 1f - u * u * u }
+    /** the glint's place along every piste, 0 to 1 (negative: not yet) */
+    fun glint(runs: Int, t: Float): Float { val g = t - RISE_S - (runs - 1).coerceAtLeast(0) * LAG_S; return if (g <= 0f) -1f else (g % GLINT_EVERY_S) / GLINT_EVERY_S }
+}
+
+/**
+ * The snow stop (WN6, C-6, as the iPhone): an ice band rises along each snowmaking piste from its bottom to its top, then
+ * a white glint runs down it. A soft wider stroke under the band stands for the iPhone's blur.
+ */
+private fun DrawScope.drawSnowRise(view: Stage, scene: MapScene, refs: List<String>, t: Float, night: Boolean, guard: Float, fx: WnFx) {
+    val ice = Color(if (night) 0xFF9FD8FF.toInt() else 0xFFD8F1FF.toInt())
+    val wBand = 15.dp.toPx(); val wSoft = 22.dp.toPx(); val wGlint = 9.dp.toPx(); val wGlintSoft = 14.dp.toPx()
+    val gl = WnSnowFx.glint(refs.size, t)
+    for ((i, key) in refs.withIndex()) {
+        val rise = WnSnowFx.rise(i, t)
+        for (line in scene.draped[key].orEmpty()) {
+            fx.path.reset(); var n = 0
+            for (k in 0 until line.size / 3) {
+                val p = view.toScreen(line[k * 3], line[k * 3 + 2]) ?: continue
+                if (p[1] <= guard) continue
+                if (n == 0) fx.path.moveTo(p[0], p[1]) else fx.path.lineTo(p[0], p[1]); n++
+            }
+            if (n < 2) continue
+            fx.measure.setPath(fx.path, false)
+            val len = fx.measure.length
+            if (rise > .001f) {
+                fx.part.reset(); fx.measure.getSegment(len * (1f - rise), len, fx.part, true)
+                drawPath(fx.part, ice.copy(alpha = .35f), style = Stroke(wSoft, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                drawPath(fx.part, ice.copy(alpha = .9f), style = Stroke(wBand, cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            if (gl >= 0f) for (off in 0..1) {
+                val c = (gl + off * .5f) % 1f
+                fx.part.reset(); fx.measure.getSegment(len * (c - .06f).coerceAtLeast(0f), len * c, fx.part, true)
+                drawPath(fx.part, Color.White.copy(alpha = .35f), style = Stroke(wGlintSoft, cap = StrokeCap.Round))
+                drawPath(fx.part, Color.White.copy(alpha = .9f), style = Stroke(wGlint, cap = StrokeCap.Round))
+            }
+        }
+    }
+}
+
+/** The night stop (WN5, as the iPhone): the newly lit pistes' lamp halo, warm core and lamp dots (18 dp apart), fading in. */
+private fun DrawScope.drawLamps(view: Stage, scene: MapScene, refs: List<String>, a: Float, k: Float, guard: Float, fx: WnFx) {
+    val halo = Color(0xFFFFC96B.toInt()); val core = Color(0xFFFFD98A.toInt()); val dot = Color(0xFFFFF4D6.toInt())
+    val wHalo = 14.dp.toPx() * k; val wCore = 3.2f.dp.toPx() * k; val r = 2.2f.dp.toPx()
+    for (key in refs) for (line in scene.draped[key].orEmpty()) {
+        fx.path.reset(); var n = 0
+        for (i in 0 until line.size / 3) {
+            val p = view.toScreen(line[i * 3], line[i * 3 + 2]) ?: continue
+            if (p[1] <= guard) continue
+            if (n == 0) fx.path.moveTo(p[0], p[1]) else fx.path.lineTo(p[0], p[1]); n++
+        }
+        if (n < 2) continue
+        drawPath(fx.path, halo.copy(alpha = .22f * a), style = Stroke(wHalo * 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(fx.path, halo.copy(alpha = .55f * a), style = Stroke(wHalo, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(fx.path, core.copy(alpha = a), style = Stroke(wCore, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        // the dots a lamp apart on the screen (the model's points are 4 m apart: every third would crowd far out)
+        fx.measure.setPath(fx.path, false)
+        val len = fx.measure.length; val step = 18.dp.toPx()
+        var d = step / 2
+        while (d < len) { drawCircle(dot.copy(alpha = a), r, fx.measure.getPosition(d)); d += step }
+    }
+}
+
 private fun DrawScope.drawRun(l: WnLine, path: Path, picture: Boolean, chosen: Boolean, night: Boolean, a: Float, scale: Float) {
     val cw = if (chosen) S.RUN_SEL_CASING else if (picture) S.RUN_PIC_CASING else S.RUN_LIVE_CASING
     val kw = if (chosen) S.RUN_SEL_COLOUR else if (picture) S.RUN_PIC_COLOUR else S.RUN_LIVE_COLOUR
@@ -394,12 +473,36 @@ internal object WnFrame {
     fun cancel(view: Stage? = null) { job?.cancel(); job = null; view?.whenSettled(null) }
 
     /** [settled] is called once the camera has settled on the item ([Stage.whenSettled]; the tour's stop starts from it); main thread only */
-    fun show(view: Stage, d: WhatsNew.Data, itemId: String, top: Float, bottom: Float, shift: Float, scope: CoroutineScope, settled: (() -> Unit)? = null) {
+    fun show(view: Stage, d: WhatsNew.Data, itemId: String, top: Float, bottom: Float, shift: Float, scope: CoroutineScope, shiftFrac: Float = 0f, settled: (() -> Unit)? = null) {
         cancel(view)
+        // C-1 (A-W7): [Stage.framePoints] takes no raise, so the band is lowered by the raise here ([shiftFrac] of the
+        // screen, the same [shift] the runs get); without it every route stop sat the raise above the band's middle
+        val pTop = (top + shiftFrac).coerceAtMost(.9f); val pBottom = (bottom + shiftFrac).coerceAtMost(1f)
         val onDone: (() -> Unit)? = settled?.let { cb -> { view.whenSettled(cb) } }
         val item = d.item(itemId) ?: return
         Qa.log("redesign wn frame $itemId")
-        if (item.side == "kobi") { view.showRun(WnRules.KOBI_RUN, top, bottom, shift); onDone?.invoke(); return }
+        if (item.side == "kobi") {
+            // the turn (or the hand-over to the live model) by the Kobi run, then, settled there, the item's own route
+            // framed (C-1, A-W7: framed by the whole Kobi run, Kobi 3 filled 0.12 of the width); the picture's Kobi
+            // face cannot frame points (false) and keeps the Kobi run's framing
+            view.showRun(WnRules.KOBI_RUN, top, bottom, shift)
+            val kp = WnLines.points(d, itemId)
+            if (kp.size < 4) { onDone?.invoke(); return }
+            job = scope.launch {
+                // the Kobi run's move starts late (the live model's worker posts it, a face turn waits for its picture, a
+                // hand-over swaps the stage): settled twice in a row, 250 ms apart, on the same stage, or 4 s
+                val t0 = System.currentTimeMillis(); var calm = 0; var impl0: Any? = null
+                while (calm < 2 && System.currentTimeMillis() - t0 < 4000) {
+                    delay(250)
+                    kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c -> view.whenSettled { if (c.isActive) c.resume(Unit) }; c.invokeOnCancellation { view.whenSettled(null) } }
+                    val impl = (view as? StageHost)?.impl ?: view
+                    calm = if (impl === impl0) calm + 1 else 1; impl0 = impl
+                }
+                if (view.framePoints(kp, pTop, pBottom, 400f)) Qa.log("redesign wn framed kobi $itemId")
+                onDone?.invoke()
+            }
+            return
+        }
         if (item.kind == WhatsNew.Kind.NIGHT || item.kind == WhatsNew.Kind.SNOW) {
             if (item.refs.isNotEmpty()) job = scope.launch {
                 if (!awaitFront(view)) return@launch
@@ -412,25 +515,25 @@ internal object WnFrame {
         // a long route (Tatra 3, 2.7 km) climbs away from the camera and its far end ran under the top row: a lower top edge
         var ex0 = Float.MAX_VALUE; var ex1 = -Float.MAX_VALUE; var ey0 = Float.MAX_VALUE; var ey1 = -Float.MAX_VALUE
         for (i in 0 until pts.size / 2) { ex0 = minOf(ex0, pts[i * 2]); ex1 = maxOf(ex1, pts[i * 2]); ey0 = minOf(ey0, pts[i * 2 + 1]); ey1 = maxOf(ey1, pts[i * 2 + 1]) }
-        val fTop = if (maxOf(ex1 - ex0, ey1 - ey0) > LONG_M) top + LONG_TOP else top
-        if (!view.onKobiSide() && view.framePoints(pts, fTop, bottom, 400f)) { onDone?.invoke(); return }
+        val fTop = if (maxOf(ex1 - ex0, ey1 - ey0) > LONG_M) pTop + LONG_TOP else pTop
+        if (!view.onKobiSide() && view.framePoints(pts, fTop, pBottom, 400f)) { onDone?.invoke(); return }
         job = scope.launch {
             val front = awaitFront(view)
-            if (front && view.framePoints(pts, fTop, bottom, 400f)) { Qa.log("redesign wn framed after turn $itemId"); onDone?.invoke(); return@launch }
+            if (front && view.framePoints(pts, fTop, pBottom, 400f)) { Qa.log("redesign wn framed after turn $itemId"); onDone?.invoke(); return@launch }
             // the front picture cannot hold these points (or the turn never came): the live model frames them
             val pic = (view as? StageHost)?.impl as? PictureStage ?: view as? PictureStage
-            if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(pts, fTop, bottom, 400f) }; onDone?.invoke() }
+            if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(pts, fTop, pBottom, 400f) }; onDone?.invoke() }
             else Qa.log("redesign wn frame failed $itemId")
         }
     }
 
     /** the cover and the end (WN3, WN22): the whole front with every new line, the only turn back from the Kobi side */
-    fun showCover(view: Stage, d: WhatsNew.Data, top: Float, bottom: Float, scope: CoroutineScope) {
+    fun showCover(view: Stage, d: WhatsNew.Data, top: Float, bottom: Float, scope: CoroutineScope, shiftFrac: Float = 0f) {
         cancel(view)
         val pts = io.github.pini236.skiapp.whatsnew.WnTourRules.COVER_LINES.map { WnLines.points(d, it) }.fold(FloatArray(0)) { a, b -> a + b }
         if (pts.size < 2) return
         job = scope.launch {
-            if (awaitFront(view) && view.framePoints(pts, top, bottom, 400f)) Qa.log("redesign wn frame cover")
+            if (awaitFront(view) && view.framePoints(pts, (top + shiftFrac).coerceAtMost(.9f), (bottom + shiftFrac).coerceAtMost(1f), 400f)) Qa.log("redesign wn frame cover")
         }
     }
 

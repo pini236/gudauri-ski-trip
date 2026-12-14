@@ -369,7 +369,11 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             life?.addObserver(o); onDispose { life?.removeObserver(o) }
         }
         LaunchedEffect(Unit) {
-            Qa.log("redesign wn tour cover")
+            // every entry (the lens chip, the menu and pre-season tiles, the discovery card) starts on the cover, centred;
+            // a lens switched to while the shelf is open must not keep the run card it had in the middle
+            if (list.firstVisibleItemIndex != 0 || list.firstVisibleItemScrollOffset != 0) list.scrollToItem(0)
+            withFrameNanos { }
+            Qa.log("redesign wn tour cover ${flat.getOrNull(mid)?.first} ${WnTour.phase.name.lowercase()}")
             if (autoOk) {
                 // the cover: the front's new lines draw in a cascade, 0.12 s apart, their stars after
                 for (id in WnTourRules.COVER_LINES) { WnTour.drawOf(id).floatValue = 0f; WnTour.starOf(id).floatValue = 0f }
@@ -407,7 +411,13 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 }
                 if (WnTour.playing && WnTour.stop == i) {
                     if (isNight) launch { androidx.compose.animation.core.animate(WnTour.veil.floatValue, 1f, animationSpec = tween(WnTourRules.VEIL_MS)) { v, _ -> WnTour.veil.floatValue = v } }
+                    // the lamps after the veil (the iPhone's 0.3 s lag, 0.5 s fade)
+                    if (isNight) { WnTour.fxRefs = item.refs; launch { delay(WnTourRules.VEIL_MS + 300L); androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(500)) { v, _ -> WnTour.lamps.floatValue = v } } }
                     if (ngLift != null) { delay(300); view.chooseLift(ngLift) }
+                    if (item.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW) {
+                        WnTour.fxRefs = item.refs
+                        launch { androidx.compose.animation.core.animate(0f, 600f, animationSpec = tween(600_000, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.snowT.floatValue = v } }
+                    }
                     val d = WnTour.drawOf(id); val st = WnTour.starOf(id)
                     d.floatValue = 0f; st.floatValue = 0f; WnTour.count.floatValue = 0f
                     launch { androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.COUNT_MS, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.count.floatValue = v } }
@@ -425,6 +435,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 // leaving the stop: the line whole, the veil and the chosen lift gone
                 WnTour.drawOf(id).floatValue = 1f; WnTour.starOf(id).floatValue = 1f
                 if (isNight) { WnTour.veil.floatValue = 0f; view.chooseLift(null) }
+                WnTour.snowT.floatValue = -1f; WnTour.lamps.floatValue = 0f
             }
         }
     }
