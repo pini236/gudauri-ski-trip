@@ -20,7 +20,8 @@ Rules:
     that is in `pistes[]` with segments; every station it names exists.
  5. Every lift's `g` runs bottom to top (station `end: "top"` is the last point), checked against terrain.
  6. `site/data/new-routes.json` (decision 110) is the ONLY file where a line for a new 2026/27 run or lift
-    may live, and only as an approximate route: `approximate: true`, `confidence`, `mtaLenM` (MTA's number or
+    may live, and only for an MTA-announced item of `whats-new.json` (every route is used by one, and an
+    unannounced item carries none; Pini, 14.12.2026), and only as an approximate route: `approximate: true`, `confidence`, `mtaLenM` (MTA's number or
     null), a source note, the rule 4 check result, `replacedBy` (null or the pistes[] key that replaced it).
     Runs must pass rule 4 against terrain; no computed length is shipped (`lenM` is forbidden); a route
     named like a piste must name it in `replacedBy`; the Snow Park T-bar is a tag on a lift (`onLift`), never
@@ -236,6 +237,8 @@ class Gate:
             ref = it.get('ref')
             if not isinstance(it.get('announced'), bool):
                 self.err(f'{w}: announced must be true or false (the mark counts only MTA-announced items)')
+            if it.get('routes') and it.get('announced') is not True:
+                self.err(f'{w}: only an MTA-announced item may carry an approximate line (Pini, 14.12.2026)')
             for r in it.get('routes') or []:
                 if r not in self.routes:
                     self.err(f'{w}: route {r!r} not in new-routes.json')
@@ -336,6 +339,15 @@ class Gate:
             else:
                 self.err(f'{w}: kind must be run or lift')
 
+    # rule 6, round 5 (Pini, 14.12.2026): an approximate line exists only for an MTA-announced item
+    def routes_used(self):
+        if self.nr is None or self.wn is None:
+            return
+        used = {r for it in self.wn.get('items', []) if it.get('announced') is True for r in it.get('routes') or []}
+        for r in self.nr.get('routes', []):
+            if r.get('id') not in used:
+                self.err(f'new-routes {r.get("id")}: no MTA-announced item uses it; only announced items carry a line')
+
     # rule 5
     def lift_direction(self):
         T = self.terrain()
@@ -359,6 +371,7 @@ class Gate:
         self.missing_runs()
         self.whats_new()
         self.new_routes(r4)
+        self.routes_used()
         if rule4:
             self.lift_direction()
         return not self.errors
