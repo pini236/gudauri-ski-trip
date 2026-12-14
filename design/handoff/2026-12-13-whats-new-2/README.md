@@ -72,3 +72,39 @@ Sources of truth: the shipped code (iOS `Shell/TopPillView.swift`, `MeButton.swi
 ## Not done, honestly
 
 Checked by local render of every board body against the real screenshots (not inside the canvas viewer, not on a phone). Android screenshots of the menu and the shelf were not available in a recent artifact, so those were matched to the iPhone screens and the shared code tokens. The tick strip of the new lens has 9 wide capsules (that is what the real strip does with 9 items).
+
+## Round 4 (D3, 13.12.2026): the approximate line, the approximate lift, the "new" mark
+
+Pini approved the page except three things: beads for an approximate run, dotted cable for a new lift, the flag. This round replaces all three. Evidence crops: `r4/line-candidates.png` (Tatra 3 and the Tatra T-bar on the shipped hero picture, day and night, whole run at 1x and a part at 3x, beside the real Tatra 1 and 2 drawn with the app's widths).
+
+**Runs: a hollow line.** The run is drawn three times on the same path: casing, the difficulty colour, then a thin core in the casing colour, so it reads as a blue line with a light (day) or dark (night) core.
+- Picture stage (picture points times `zfRuns`, as `PeakScreen.layer`): casing 6.2, blue 4.8, core 2.0. Measured runs stay casing 4.6, colour 2.7.
+- Live model (dp times `zw`, as `LiveRenderer`): casing 5.2, blue 4.0, core 1.6. Measured stay casing 3.6, colour 2.2.
+- Colours: the palette's own: day blue `#1B6FDB`, casing and core `#FFFFFF`; night blue `#6CB4FF`, casing and core `#081020`. Casing alpha as the measured run (picture .92; live .95 day, .70 night); colour and core 1.0. Round caps and joins, no fade, no dash, no glow.
+- Chosen (shelf or card): casing 8.0, blue 6.4, core 2.6 (close up times 1.35); never the slope colours, never the 500 m beads or arrows (both imply measurement).
+- Why: the dash is the app's closed-run look (live lens K08, 6/5) and the 1-on-5 dot is the app's unnamed run and ski-way look (`PeakScreen.dots`), so beads said "ski way"; a faint body with a thin core reads as the app's quiet ghost runs (alpha .35 to .55) and at 1x looked measured. Hollow is unused in the map family, stays blue, and is clearly different at both zooms, day and night.
+
+**Lifts: a hollow cable.** Cable in the wire colour with a core in the casing colour; stations exactly as real lifts.
+- Picture: wire 2.8, core 1.1 (times `zfLifts`); the tower ticks of the family (1.15 wide, 5 tall, crossbar 3.2) evenly every sixth of the length (5 on the 600 m T-bar), none on the carpet (a carpet has no towers); stations the real rounded rect 6.8 x 5, radius 1.4, `st` fill, wire 1.2.
+- Live: wire 3.0 dp, core 1.2 dp (times `zw`), alpha .85 like the real wire; no ticks (the live model draws none).
+- Colours: day wire `#22303F`, core `#FFFFFF`; night wire `#C9D5E2`, core `#081020`. The Snow Park T-bar is not drawn: it is the old chair's line plus the mark.
+- Why: the same rule as runs ("approximate = hollow") so one look means one thing; ticks and stations keep it a lift.
+
+**The "new" mark: a four-point star on the line, no stem.**
+- Far view (picture at rest and pinch below 1.6, live camera farther than the hero framing): a 16 dp disc in the casing colour holding a 10 dp four-point star in the accent (`acc` day `#6B3FD4`, night `#B79CFF`), with a 1 dp `line` hairline. Near view and the selected item: a capsule 22 dp high, radius 11, accent fill, the star 10 dp and "חדש" 11.5/700 in `onacc` (`#FFFFFF` / `#0F1828`), a 2 dp casing ring.
+- Anchor: centred exactly on the line. A run: the point at half its length. A lift: the middle of its cable (the Snow Park T-bar: the middle of the old chair line). Blocked when hidden by the terrain, off the free screen (under the top pill, the dock, a sheet or the shelf), within 14 dp of a lift station's centre, or touching (6 dp margin) the box of a peak name, the Kobi side pill, a lift name flag, a pin or a name tag. Then it slides along the same line in steps of 5 percent of the length, alternating down and up, up to 25 percent; if no free visible point, the mark is not drawn. (Corrected after the first spec message, which said 36 dp from stations: the old Snow Park chair line runs within 15 to 23 dp of other lifts' stations over its whole length, so 36 dp hid its mark everywhere; a station is only 7 dp wide.)
+- Selected: the selected item's mark becomes the capsule on its line and slides out of its name tag's box by the same rule; every other mark hides. At rest marks are quiet only by size.
+- Merge: in the far view a mark closer than 44 dp (about a capsule's width) to one already placed merges into it (the first in shelf order keeps its place); the shelf and the list carry the rest. At rest on the front picture that gives four marks: Tatra 3, the Tatra T-bar, the carpet (the Snow Park T-bar merges into it, 40 dp apart), New Goodaura 3. (Corrected from 28 dp, which left three marks crowding the hub.)
+- Why: a flag needs a stem and a foot, so its pennant always sits beside the thing; a mark centred on the line cannot drift, and the star shape is unused on the map (stations, beads and food dots are circles).
+
+**Cost:** the hollow line and cable reuse the same path or ribbon buffer three times (no new geometry, no blur, no per-frame work); the mark is one disc and one path, a shell-layer view like the lift name flag.
+
+**Boards (canvas version 17):** every board of page `new` regenerated by `design/redesign/tools/wn3_boards.py` (helpers `hollow()`, `alift()`, `flag()` now the star, `mflag()` the on-line mark, `anchor()`, `place_marks()`); `WN1` rewritten (the mark, two levels of line); `WN20` new: real against new. The star replaces the flag glyph everywhere it appeared (shelf chip, card chip, menu tile, tags no longer carry it: in the selected state the capsule on the line says "new"). The shelf cards' mini shapes follow (hollow run, hollow cable with station rects).
+
+**What was checked, against what:**
+- Picture stage: the iPhone store screenshots in `design/round41/src/p-shell-he-day.jpg` and `p-shell-he-night.jpg` (real picture stage, Hebrew, day and night) beside the board render of the same crop (`WN20`, row 1). Measured runs, casings, lift wires with cabins and stations match; the new elements sit in the same family. The real shots also show the app drawing cabins as dots along a cable, a second reason the dotted cable read wrong.
+- Live model: the Android QA live shots `design/redesign/assets/sc3/mtn-day.jpg`, `mtn-night.jpg` (same scene as `android-qa` run 49150702303 `core-01`) with the live widths drawn at the screenshot's own scale (`WN20`, row 2).
+- Widths and colours read from the code: `PeakScreen.layer` (picture: casing 4.6, run 2.7, `dots` 1 on 5 for unnamed runs and ski ways, wire 1.0, towers 1.15), `LiveRenderer` (live: casing 3.6, run 2.2, wire 1.3 at .85, closed runs dashed 6/5 in the lens), `StageLift` (chosen lift), `peak-poc.json` palette.
+- Every mark on its line: computed from `approx-routes.json` and checked (`WN20`, row 3): distance from the mark's centre to its line 0.0 for Tatra 3 (50 %), Tatra T-bar (50 %), carpet (60 %), New Goodaura 3 (50 %); Snow Park T-bar merged into the carpet.
+
+**Not verified:** nothing ran in the app or on a phone; the live-model treatment was drawn flat on a live screenshot, not rendered through the ribbon shader (so `zw` and depth are assumed 1 and on top); the iPhone shot and the board picture are aligned by eye (393 against 390 pt); the Kobi side picture is not in the local preview, so `WN11` was checked only for geometry; the night lamp dots on lit runs (`WN5`, approved in round 3) were left as they were.
