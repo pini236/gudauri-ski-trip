@@ -46,7 +46,8 @@ struct ShellView: View {
     /// WN: where the free screen ends for the marks: above the shelf, a card or a station's sheet (half the screen), or the dock.
     private var wnFreeBottom: Double {
         let h = Double(screen.height)
-        if shell.shelf { return h - ShellRunLayer.shelfInsets(h).bottom }
+        // the shelf's panel, chips and cards reach about 55 percent of the screen (seen in the wn shots), above its camera band
+        if shell.shelf { return h * 0.55 }
         if shell.wnCard != nil || shell.run != nil || shell.station != nil { return h * 0.5 }
         return h - 110
     }

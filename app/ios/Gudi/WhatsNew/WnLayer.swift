@@ -198,7 +198,7 @@ struct WnRouteLayer: View {
             let xy = ml.m.flatMap { [Float($0.x), Float($0.y)] }
             cands.append(WnStyle.markSlides.map { fr -> (Float, Float)? in
                 guard let a = WnRules.along(xy, fr), let s = scr((Double(a.0), Double(a.1))),
-                      Double(s.x) > 12, Double(s.x) < screenW - 12, Double(s.y) < freeBottom else { return nil }
+                      Double(s.x) > 30, Double(s.x) < screenW - 30, Double(s.y) < freeBottom else { return nil }
                 return (Float(s.x), Float(s.y))
             })
         }
