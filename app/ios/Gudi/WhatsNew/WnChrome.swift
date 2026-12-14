@@ -59,7 +59,10 @@ private struct WnSheetBody<Content: View>: View {
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 12)
         .frame(maxWidth: 520)
-        .background(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).fill(g.surf).ignoresSafeArea(edges: .bottom))
+        // solid (Android: surf at alpha 1): the dock under it must not show through
+        .background(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).fill(g.surf)
+            .background(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).fill(g.paper))
+            .ignoresSafeArea(edges: .bottom))
         .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1).ignoresSafeArea(edges: .bottom))
         .shadow(color: .black.opacity(0.14), radius: 10, y: -2)
     }
