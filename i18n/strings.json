@@ -31026,6 +31026,30 @@
     "ka"
    ]
   },
+  "app.cam_play": {
+   "he": "צפייה בשידור",
+   "en": "Watch the stream",
+   "ru": "Смотреть трансляцию",
+   "ka": "ტრანსლაციის ნახვა",
+   "where": "app/android, app/ios (cameras watched inside the app, C-Z, 14.12.2026)",
+   "note": "the camera sheet's main button: plays the camera's YouTube live stream inside the app",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.cam_open_youtube": {
+   "he": "פתיחה ביוטיוב",
+   "en": "Open in YouTube",
+   "ru": "Открыть в YouTube",
+   "ka": "YouTube-ში გახსნა",
+   "where": "app/android, app/ios (cameras watched inside the app, C-Z, 14.12.2026)",
+   "note": "link under the in-app player, in every state (also offline or when YouTube refuses the embed)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.cams_page": {
    "he": "לעמוד המצלמות של MTA",
    "en": "MTA's cameras page",

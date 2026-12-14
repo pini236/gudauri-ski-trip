@@ -143,6 +143,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     var usefulStart by remember { mutableStateOf<Pair<io.github.pini236.skiapp.services.UsefulChip, String?>>(io.github.pini236.skiapp.services.UsefulChip.ALL to null) }
     // the cameras' state: no server reading exists, so always NoReading; QA alone shows the other two boards
     var camsState by remember { mutableStateOf<io.github.pini236.skiapp.services.CamsState>(io.github.pini236.skiapp.services.CamsState.NoReading) }
+    var camsPlay by remember { mutableStateOf(false) }
     var lens by remember { mutableStateOf<LensKind?>(null) }
     // part 2 (Q01 to Q03): the lifts' sheet, and one lift in it
     var liftsOpen by remember { mutableStateOf(false) }
@@ -381,7 +382,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "village" -> { chosen = null; view.choose(null); villageOpen = true }
             c == "food" -> { chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; foodOpen = true; Qa.log("redesign food open") }
             c == "food:off" -> foodOpen = false
-            // useful places and the cameras (qa/run.sh): "useful[:chip|:card]", "cams[:none|:some]"
+            // useful places and the cameras (qa/run.sh): "useful[:chip|:card]", "cams[:none|:some|:play]"
             c == "useful" || c.startsWith("useful:") -> {
                 val a = c.removePrefix("useful").removePrefix(":")
                 val svc = svcData
@@ -397,6 +398,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     "cams:some" -> io.github.pini236.skiapp.services.CamsState.SomeLive(setOf("kudebi"))
                     else -> io.github.pini236.skiapp.services.CamsState.NoReading
                 }
+                camsPlay = c == "cams:play"
                 chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 2; foodOpen = true
             }
             c == "village:off" -> { view.fromVillage(); villageOpen = false; menuOpen = false }
@@ -1076,7 +1078,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         val svcBack = { foodOpen = false; if (foodFromMenu) menuOpen = true; Qa.log("redesign ${if (svcMode == 2) "cams" else "useful"} closed") }
         if (foodOpen && svcMode == 1) UsefulScreen(night, haptics, svcToScreen, svcFrame, svcLive, canLive, where, { haptics.tick(.3f); locate() },
             { view.northDeg() }, { haptics.tick(.3f); view.home() }, usefulStart.first, usefulStart.second, svcBack)
-        else if (foodOpen && svcMode == 2) CamsScreen(scene, data, night, haptics, camsState, svcToScreen, svcFrame, svcLive, canLive, null, svcBack)
+        else if (foodOpen && svcMode == 2) CamsScreen(scene, data, night, haptics, camsState, svcToScreen, svcFrame, svcLive, canLive, null, startPlay = camsPlay, onBack = svcBack)
         else if (foodOpen) FoodScreen(scene, data, mode, time, night, haptics, focus = foodFocus,
             toScreen = { x, y -> view.toScreen(x, y, 4f)?.let { Offset(it[0], it[1]) } },
             frame = { p, t, b, f ->
