@@ -39,6 +39,13 @@ final class ServicesTests: XCTestCase {
         XCTAssertEqual(p.cams[0].source, "Vitamin Cafe")
         XCTAssertNil(p.cams[1].url)
         XCTAssertNil(p.cams[2].url)
+        XCTAssertEqual(Services.camURL("https://youtu.be/vBVWcSjPAZM"), "https://youtu.be/vBVWcSjPAZM")
+        XCTAssertEqual(Services.camURL("https://mta.ski/en/x"), "https://mta.ski/en/x")
+        XCTAssertNil(Services.camURL("https://evil.com/?https://www.youtube.com/"))
+        XCTAssertNil(Services.camURL("https://www.youtube.com.evil.com/watch"))
+        XCTAssertNil(Services.camURL("https://user@evil.com/"))
+        XCTAssertNil(Services.camURL("http://www.youtube.com/watch?v=vBVWcSjPAZM"))
+        XCTAssertNil(Services.camURL(nil))
     }
 
     func testChipsAndCounts() throws {

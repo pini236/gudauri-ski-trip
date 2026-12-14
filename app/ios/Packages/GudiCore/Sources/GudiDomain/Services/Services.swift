@@ -56,6 +56,14 @@ public struct Services: Sendable {
     public static let kinds = ["wc", "atm", "parking", "fuel", "rental", "tickets", "kids", "view", "rescue", "pharmacy", "police"]
     public static let help: Set<String> = ["rescue", "pharmacy", "police"]
     public static let camsURL = "https://mta.ski/en/resorts/gudauri-kobi#webcams"
+    /// architect (14.12.2026): a camera's own url only as https on these hosts; any other is dropped and the camera opens `camsURL`
+    static let camHosts: Set<String> = ["www.youtube.com", "youtube.com", "youtu.be", "mta.ski"]
+    public static func camURL(_ u: String?) -> String? {
+        guard let u, let r = u.range(of: #"^https://([^/?#:@]+)([/?#].*)?$"#, options: .regularExpression), r.lowerBound == u.startIndex else { return nil }
+        let rest = u.dropFirst("https://".count)
+        let host = String(rest.prefix { !"/?#".contains($0) })
+        return camHosts.contains(host) ? u : nil
+    }
 
     public let items: [Service]
     public let cams: [CamAnchor]
@@ -82,7 +90,7 @@ public struct Services: Sendable {
         let cams = ((o["cams"] as? [[String: Any]]) ?? []).compactMap { m -> CamAnchor? in
             guard let id = m["id"] as? String, let name = m["name"] as? String else { return nil }
             let c = CamAnchor(id: id, name: name, lift: str(m, "lift"), end: str(m, "end"), placeId: str(m, "placeId"), place: str(m, "place"),
-                              url: str(m, "url").flatMap { $0.hasPrefix("https://") ? $0 : nil }, source: str(m, "source"))
+                              url: camURL(str(m, "url")), source: str(m, "source"))
             return c.lift != nil || c.placeId != nil ? c : nil
         }
         return Services(items: items, cams: cams, camsURL: str(o, "camsUrl") ?? camsURL, attribution: str(o, "attribution") ?? "", fetched: str(o, "fetched") ?? "")

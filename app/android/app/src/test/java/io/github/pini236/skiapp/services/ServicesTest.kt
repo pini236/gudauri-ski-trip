@@ -43,6 +43,13 @@ class ServicesTest {
         assertEquals("Vitamin Cafe", p.cams[0].source)
         assertNull(p.cams[1].url)
         assertNull(p.cams[2].url)
+        assertEquals("https://youtu.be/vBVWcSjPAZM", Services.camUrl("https://youtu.be/vBVWcSjPAZM"))
+        assertEquals("https://mta.ski/en/x", Services.camUrl("https://mta.ski/en/x"))
+        assertNull(Services.camUrl("https://evil.com/?https://www.youtube.com/"))
+        assertNull(Services.camUrl("https://www.youtube.com.evil.com/watch"))
+        assertNull(Services.camUrl("https://user@evil.com/"))
+        assertNull(Services.camUrl("http://www.youtube.com/watch?v=vBVWcSjPAZM"))
+        assertNull(Services.camUrl(null))
     }
 
     @Test fun chipsAndCounts() {
