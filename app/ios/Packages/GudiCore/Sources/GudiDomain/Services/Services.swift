@@ -65,6 +65,27 @@ public struct Services: Sendable {
         return camHosts.contains(host) ? u : nil
     }
 
+    /// The YouTube video id of a camera's url (`watch?v=<id>`, `youtu.be/<id>`, `live/<id>`), or nil: only a camera with one is shown
+    /// (Pini, 14.12.2026: "do not show the cameras that have no live stream on YouTube"). The url must already pass `camURL`.
+    public static func youTubeId(_ u: String?) -> String? {
+        guard let u = camURL(u) else { return nil }
+        let pats = [#"^https://(www\.)?youtube\.com/watch\?(?:[^#]*&)?v=([A-Za-z0-9_-]{11})(?:[&#].*)?$"#,
+                    #"^https://youtu\.be/()([A-Za-z0-9_-]{11})(?:[?#].*)?$"#,
+                    #"^https://(www\.)?youtube\.com/live/([A-Za-z0-9_-]{11})(?:[?#].*)?$"#]
+        for p in pats {
+            guard let re = try? NSRegularExpression(pattern: p),
+                  let m = re.firstMatch(in: u, range: NSRange(u.startIndex..., in: u)),
+                  let r = Range(m.range(at: 2), in: u) else { continue }
+            return String(u[r])
+        }
+        return nil
+    }
+
+    /// The cameras the app shows: only those with a YouTube live stream id, in the file's order. Everything about a hidden camera
+    /// (marker, thumbnail, counts, the chip and the menu tile when none is left) goes with it.
+    public static func shown(_ cams: [CamAnchor]) -> [CamAnchor] { cams.filter { youTubeId($0.url) != nil } }
+    public var shownCams: [CamAnchor] { Services.shown(cams) }
+
     public let items: [Service]
     public let cams: [CamAnchor]
     public let camsURL: String

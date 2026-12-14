@@ -11,7 +11,7 @@ svc-card-help-en-night en night 0 shell:useful+card=help
 svc-all-ax2-he-day he day 1 shell:useful+text=ax2
 svc-cams-he-day he day 1 shell:cams
 svc-cams-none-he-day he day 1 shell:cams+cams=none
-svc-cams-some-en-night en night 0 shell:cams+cams=some+cam=goodaura
+svc-cams-some-en-night en night 0 shell:cams+cams=some+cam=kudebi
 svc-chip-he-day he day 1 shell
 svc-menu-he-night he night 0 shell:menu
 svc-menu-en-day en day 1 shell:menu

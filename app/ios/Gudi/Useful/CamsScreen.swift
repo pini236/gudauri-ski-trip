@@ -71,7 +71,7 @@ struct CamsLayer: View {
             }
             .onAppear {
                 guard !started else { return }
-                started = true; sel = qaSel ?? cams.first?.id
+                started = true; sel = cams.first { $0.id == qaSel }?.id ?? cams.first?.id
                 needLive(true)
             }
             .onDisappear { needLive(false) }

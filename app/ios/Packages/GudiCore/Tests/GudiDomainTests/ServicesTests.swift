@@ -33,6 +33,29 @@ final class ServicesTests: XCTestCase {
         XCTAssertEqual(p.camsURL, Services.camsURL)
     }
 
+    /// Part A (Pini, 14.12.2026): only a camera with a YouTube live stream is shown; the rest disappear everywhere.
+    func testOnlyCamsWithAYouTubeStreamAreShown() throws {
+        let s = try svc()
+        XCTAssertEqual(s.shownCams.map(\.id), ["soliko", "kudebi"])
+        XCTAssertEqual(Services.shown(s.cams).count, 2)
+        XCTAssertTrue(s.shownCams.allSatisfy { Services.youTubeId($0.url)?.count == 11 })
+        let runs = try RunsAndLifts.decode(site("runs-and-lifts.json"))
+        XCTAssertEqual(UsefulRules.cams(s.shownCams, lifts: runs.lifts, places: nil).map(\.id), ["soliko", "kudebi"])
+        XCTAssertEqual(Services.youTubeId("https://www.youtube.com/watch?v=vBVWcSjPAZM"), "vBVWcSjPAZM")
+        XCTAssertEqual(Services.youTubeId("https://youtube.com/watch?feature=share&v=vBVWcSjPAZM&t=1"), "vBVWcSjPAZM")
+        XCTAssertEqual(Services.youTubeId("https://youtu.be/vBVWcSjPAZM?si=x"), "vBVWcSjPAZM")
+        XCTAssertEqual(Services.youTubeId("https://www.youtube.com/live/vBVWcSjPAZM"), "vBVWcSjPAZM")
+        XCTAssertNil(Services.youTubeId(nil))
+        XCTAssertNil(Services.youTubeId("https://mta.ski/en/resorts/gudauri-kobi#webcams"))
+        XCTAssertNil(Services.youTubeId("https://www.youtube.com/watch?v=short"))
+        XCTAssertNil(Services.youTubeId("https://www.youtube.com/watch?v=vBVWcSjPAZM<x>"))
+        XCTAssertNil(Services.youTubeId("http://www.youtube.com/watch?v=vBVWcSjPAZM"))
+        XCTAssertNil(Services.youTubeId("https://www.youtube.com/@Cafe_Vitamin_Gudauri/live"))
+        let p = try XCTUnwrap(Services.parse(Data(#"{"schema":1,"items":[],"cams":[{"id":"a","name":"A","lift":"X","end":"top"},{"id":"b","name":"B","lift":"X","end":"top","url":"https://mta.ski/en/x"},{"id":"c","name":"C","lift":"X","end":"top","url":"https://youtu.be/bad"}]}"#.utf8)))
+        XCTAssertEqual(p.cams.count, 3)
+        XCTAssertTrue(p.shownCams.isEmpty)
+    }
+
     func testCamUrlIsOptionalAndOnlyHttps() throws {
         let p = try XCTUnwrap(Services.parse(Data(#"{"schema":1,"items":[],"cams":[{"id":"a","name":"A","lift":"X","end":"top","url":"https://www.youtube.com/watch?v=vBVWcSjPAZM","source":"Vitamin Cafe"},{"id":"b","name":"B","lift":"X","end":"top"},{"id":"c","name":"C","lift":"X","end":"top","url":"http://example.com"}]}"#.utf8)))
         XCTAssertEqual(p.cams[0].url, "https://www.youtube.com/watch?v=vBVWcSjPAZM")
