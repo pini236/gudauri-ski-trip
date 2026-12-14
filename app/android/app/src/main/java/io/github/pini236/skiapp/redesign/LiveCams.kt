@@ -52,6 +52,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -88,7 +90,10 @@ import kotlin.math.roundToInt
 internal fun CamsChip(on: Boolean, state: CamsState, k: SheetInk, onClick: () -> Unit) {
     val title = stringResource(R.string.app_cams_title)
     val fg = if (on) (if (k.night) Color(0xFF0F1828) else Color.White) else k.ink
-    Box(Modifier.heightIn(min = 44.dp).semantics { role = Role.Switch; selected = on; contentDescription = title }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { WnBlockers.clear(WnBlockers.CAMS) } }
+    // its box for the "new" marks' rule (the stars keep off it, as off the Kobi side pill)
+    Box(Modifier.heightIn(min = 44.dp).onGloballyPositioned { c -> val b = c.boundsInRoot(); WnBlockers.set(WnBlockers.CAMS, b.left, b.top, b.right, b.bottom) }
+        .semantics { role = Role.Switch; selected = on; contentDescription = title }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Row(Modifier.height(36.dp).shadow(6.dp, RoundedCornerShape(18.dp), clip = false).clip(RoundedCornerShape(18.dp)).background(if (on) k.ink else k.surf.copy(alpha = 1f))
             .let { if (on) it else it.border(1.dp, k.line, RoundedCornerShape(18.dp)) }.padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

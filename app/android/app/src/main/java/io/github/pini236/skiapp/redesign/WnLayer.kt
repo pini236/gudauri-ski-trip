@@ -108,7 +108,9 @@ internal class WnLines(val d: WhatsNew.Data) {
  */
 internal object WnBlockers {
     const val KOBI = 0; const val LIFT_FLAG = 1; const val RUN_FLAG = 2; const val WN_TAG = 3; const val SNOWPARK_TAG = 4
-    const val CLOSED = 5; const val CLOSED_N = 8
+    /** the live cameras chip on the top row (design review 14.12.2026: the stars sat on it) */
+    const val CAMS = 5
+    const val CLOSED = 6; const val CLOSED_N = 8
     const val NAMES = CLOSED + CLOSED_N; const val NAMES_N = 48
     /** the picture stage's own names (PeakScreen.labels), written by the face on the screen */
     const val PIC_NAMES = NAMES + NAMES_N; const val PIC_NAMES_N = 32
@@ -383,6 +385,9 @@ private fun WnTag(view: Stage, m: FloatArray, name: String, sub: String?, plate:
 internal object WnFrame {
     /** frames of the wait for the turn back (the turn is 450 ms after its picture is decoded; 2.5 s at 60 fps is the cap) */
     const val TURN_WAIT_FRAMES = 150
+    /** a route longer than this (metres, its box's side) is framed with its top edge [LONG_TOP] of the screen lower */
+    const val LONG_M = 1500f
+    const val LONG_TOP = .09f
     private var job: kotlinx.coroutines.Job? = null
 
     /** a shelf card that is not a WN item came to the middle: a pending WN move (and its settle) must not land after it */
@@ -404,13 +409,17 @@ internal object WnFrame {
         }
         val pts = WnLines.points(d, itemId)
         if (pts.size < 2 || !WhatsNew.allows("frame")) return
-        if (!view.onKobiSide() && view.framePoints(pts, top, bottom, 400f)) { onDone?.invoke(); return }
+        // a long route (Tatra 3, 2.7 km) climbs away from the camera and its far end ran under the top row: a lower top edge
+        var ex0 = Float.MAX_VALUE; var ex1 = -Float.MAX_VALUE; var ey0 = Float.MAX_VALUE; var ey1 = -Float.MAX_VALUE
+        for (i in 0 until pts.size / 2) { ex0 = minOf(ex0, pts[i * 2]); ex1 = maxOf(ex1, pts[i * 2]); ey0 = minOf(ey0, pts[i * 2 + 1]); ey1 = maxOf(ey1, pts[i * 2 + 1]) }
+        val fTop = if (maxOf(ex1 - ex0, ey1 - ey0) > LONG_M) top + LONG_TOP else top
+        if (!view.onKobiSide() && view.framePoints(pts, fTop, bottom, 400f)) { onDone?.invoke(); return }
         job = scope.launch {
             val front = awaitFront(view)
-            if (front && view.framePoints(pts, top, bottom, 400f)) { Qa.log("redesign wn framed after turn $itemId"); onDone?.invoke(); return@launch }
+            if (front && view.framePoints(pts, fTop, bottom, 400f)) { Qa.log("redesign wn framed after turn $itemId"); onDone?.invoke(); return@launch }
             // the front picture cannot hold these points (or the turn never came): the live model frames them
             val pic = (view as? StageHost)?.impl as? PictureStage ?: view as? PictureStage
-            if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(pts, top, bottom, 400f) }; onDone?.invoke() }
+            if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(pts, fTop, bottom, 400f) }; onDone?.invoke() }
             else Qa.log("redesign wn frame failed $itemId")
         }
     }
@@ -523,9 +532,10 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
             on++; sx += p[0]; sy += p[1]; x0 = minOf(x0, p[0]); x1 = maxOf(x1, p[0]); y0 = minOf(y0, p[1]); y1 = maxOf(y1, p[1])
         }
         val span = if (on == 0) 0f else maxOf(x1 - x0, y1 - y0) / wPx
+        val topY = if (on == 0) -1f else y0 / hPx
         val ms = System.currentTimeMillis() - t0
         line = "redesign wn pose $stop $itemId span ${"%.2f".format(span)} cx ${"%.2f".format(if (on == 0) -1f else sx / on / wPx)} " +
-            "cy ${"%.2f".format(if (on == 0) -1f else sy / on / hPx)} on ${"%.2f".format(on.toFloat() / n)} zoom ${"%.2f".format(view.zoomNow())} kobi ${view.onKobiSide()} after $ms"
+            "cy ${"%.2f".format(if (on == 0) -1f else sy / on / hPx)} on ${"%.2f".format(on.toFloat() / n)} zoom ${"%.2f".format(view.zoomNow())} kobi ${view.onKobiSide()} top ${"%.2f".format(topY)} after $ms"
         if ((span >= WN_POSE_SPAN && on * 2 >= n) || ms >= 6000 || !still()) break
         delay(200)
     }
