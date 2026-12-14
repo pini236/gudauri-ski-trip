@@ -51,7 +51,7 @@ final class SiteDataStoreTests: XCTestCase {
         XCTAssertEqual(first.read(file), body)
         // the next ask carries the ETag and gets 304
         let seen = Box()
-        let second = store(dir, packaged: Data("old".utf8)) { _, etag in seen.etag = etag; return .init(code: 304, etag: nil, body: nil) }
+        let second = store(dir, packaged: Data("old".utf8)) { url, etag in if url.lastPathComponent == "runs-and-lifts.json" { seen.etag = etag }; return .init(code: 304, etag: nil, body: nil) }
         let r2 = await second.refresh(force: true)
         XCTAssertEqual(r2[file], .unchanged)
         XCTAssertEqual(seen.etag, "\"a\"")
