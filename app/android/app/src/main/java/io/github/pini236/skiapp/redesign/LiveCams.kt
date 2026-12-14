@@ -429,3 +429,8 @@ private fun CamWebPlayer(id: String, modifier: Modifier) {
     }
     androidx.compose.ui.viewinterop.AndroidView(factory = { web }, modifier = modifier)
 }
+
+/** MTA's cameras page, or a camera's stream on YouTube, in the phone's browser or app (the in-app player is [CamWebPlayer]). */
+private fun openMta(context: android.content.Context, url: String) {
+    runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+}
