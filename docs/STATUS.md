@@ -415,6 +415,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **A-W4 (Opus) on `claude/android-integration`, not merged, not on a phone: a tap on a real run always chooses it over an approximate line unless the line is strictly nearer (`WnRules.approxWins`; redesign5 `rd_picture` now chooses Tatra 2), the approximate layer moved under the top row and the cards, `wn:before:off` logs its close.**
+  Board gaps closed: one lift per lift card (WN18), before-you-go as a 2x2 grid (WN7), tile line "2 runs, 3 lifts, night and snow" (WN19); Kobi 3 shows in its shelf shot. Left for a decision: the run card's share and from-to line (no data source, decision 110).
 - 14.12.2026: **Pini: start the iPhone as soon as Android is done, do not wait for him. The data files and strings are settled on the Android branches, so two Opus iPhone builders opened now: I-W new this season (`session_017QrNw7AqrjWkpgRYdc8fiA`, `claude/whats-new-ios`) and I-S useful places and cameras (`session_017QrNw5zDrwy7jpjJomLjMb`, `claude/services-ios`).**
   Brief `docs/handoff/2026-12-14-new-and-services-build/IPHONE.md`; each starts from its Android branch head; branch only, nothing to Apple or TestFlight.
 - 14.12.2026: **A-W3 (Android finisher, new this season) on `claude/whats-new-android-2`, not merged: the WN QA steps sat in a dead copy of `redesign()` (`run.sh` defines core, redesign, redesign3 twice; bash keeps the later) and a bare `wait` hung `redesign3`; both fixed, WN shots seen against WN3, WN5, WN8, WN11, WN18, WN20.**

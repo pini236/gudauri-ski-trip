@@ -627,6 +627,9 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 drawCircle(Color.White, 9.dp.toPx(), q); drawCircle(io.github.pini236.skiapp.places.kindColor(pl.kind), 6.5.dp.toPx(), q)
             } }
         }
+        // the approximate routes (decision 110) right over the stage, under everything else drawn over the mountain
+        // (while the shelf is open it is drawn over the shelf's veil instead, below, so the lens's lines stand out)
+        WnMountainLayer(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, chosen != null, night, !shelfOpen && riding == null && !foodOpen && !villageOpen)
         // my dot and its circle (S03), under everything drawn over the mountain
         WhereDot(where, view)
         if (!meet.open && !tripOpen && !skipassOpen && !people.open && !foodOpen) Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -885,6 +888,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LaunchedEffect(shelfShift) { view.setShift(shelfShift) }
         val veilA by androidx.compose.animation.core.animateFloatAsState(if (shelfOpen) 1f else 0f, tween(250), label = "veil")
         if (veilA > 0f) Box(Modifier.fillMaxSize().background((if (night) Color(0x5C020612) else Color(0x42283E6E)).copy(alpha = (if (night) .36f else .26f) * veilA)))
+        WnMountainLayer(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, chosen != null, night, shelfOpen && riding == null && !foodOpen && !villageOpen)
         WnMountain(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, wnRoute, night, haptics, riding == null && !foodOpen && !villageOpen,
             scrHdp, scope, open = { wnOpen(it) }, lens = { l -> chosen = null; view.choose(null); wnCard = null; wnLens = l; shelfOpen = true }, closeCard = { wnCard = null })
         LaunchedEffect(shelfOpen) { if (!shelfOpen) wnLens = null }

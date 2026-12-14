@@ -404,13 +404,26 @@ internal fun androidx.compose.foundation.layout.BoxScope.WnMountain(
     if (d == null || lines == null) return
     // an open card frames its route above the card
     LaunchedEffect(card) { card?.let { WnFrame.show(view, d, it, 100f / scrHdp, .5f, 0f, scope) } }
+    if (card != null) WnCard(d, card, cardRoute, night, haptics) { closeCard(); Qa.log("redesign wn card closed") }
+}
+
+/**
+ * The approximate route layer of [WnMountain], placed by the mountain screen right over the stage: under my dot, the
+ * names, the top row, the sheets and the cards. [realChosen] a real run is chosen: every approximate line is quiet.
+ */
+@Composable
+internal fun WnMountainLayer(
+    view: Stage, scene: MapScene, d: WhatsNew.Data?, lines: WnLines?, shelfOpen: Boolean, shelfMid: String?,
+    wnLens: io.github.pini236.skiapp.whatsnew.WnLens?, card: String?, realChosen: Boolean, night: Boolean, show: Boolean,
+) {
+    if (d == null || lines == null || !show) return
     val pistes = remember(scene) { scene.runs.pistes.map { it.key }.toSet() }
+    val lensLit = remember(wnLens, d, pistes) { wnLens?.let { l -> WnRules.lensKeys(d, l, pistes).filter { WnRules.isWn(it) }.map { WnRules.itemId(it) }.toSet() } }
     val lit: Set<String>? = when {
+        realChosen && card == null -> emptySet()
         !shelfOpen -> null
-        wnLens == null -> emptySet()
-        else -> remember(wnLens, d) { WnRules.lensKeys(d, wnLens, pistes).filter { WnRules.isWn(it) }.map { WnRules.itemId(it) }.toSet() }
+        else -> lensLit ?: emptySet()
     }
     val sel = card ?: shelfMid?.takeIf { shelfOpen && WnRules.isWn(it) }?.let { WnRules.itemId(it) }
-    if (show) WnRouteLayer(view, scene, lines, sel, lit, night, shelfTag = shelfOpen || card != null)
-    if (card != null) WnCard(d, card, cardRoute, night, haptics) { closeCard(); Qa.log("redesign wn card closed") }
+    WnRouteLayer(view, scene, lines, sel, lit, night, shelfTag = shelfOpen || card != null)
 }
