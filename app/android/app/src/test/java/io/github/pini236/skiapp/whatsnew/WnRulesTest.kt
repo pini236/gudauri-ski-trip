@@ -108,4 +108,42 @@ class WnRulesTest {
         val m = place(listOf(c(100f, 100f), c(300f, 100f)), sel = 1)
         assertEquals(1, m.single().route); assertTrue(m.single().capsule)
     }
+
+    // ---- blocker boxes (peak names, the Kobi pill, the lift name flag, pins, tags): a 6 dp margin round each box
+
+    private fun placeB(c: List<List<FloatArray?>>, boxes: FloatArray, sel: Int = -1) =
+        WnRules.place(c, FloatArray(0), WhatsNewStyle.MARK_STATION, WhatsNewStyle.MARK_DISC + WhatsNewStyle.MARK_MARGIN, WhatsNewStyle.MARK_MERGE, sel,
+            boxes, WhatsNewStyle.MARK_MARGIN, WhatsNewStyle.MARK_DISC / 2, 26f, WhatsNewStyle.MARK_CAPSULE_H / 2)
+
+    @Test fun markSlidesOffAPeakNameBox() {
+        // a name box round the half point; the 55% point (x 110) is clear of it with the margin
+        val m = placeB(listOf(c(100f, 100f, 110f, 100f)), floatArrayOf(80f, 90f, 95f, 110f))
+        assertEquals(110f, m.single().x)
+    }
+
+    @Test fun boxMarginIsSixDp() {
+        // disc half 8: a box whose left edge is 14 from the centre touches (8 + 6), 14.5 does not
+        assertTrue(placeB(listOf(c(100f, 100f)), floatArrayOf(113.9f, 0f, 200f, 200f)).isEmpty())
+        assertEquals(1, placeB(listOf(c(100f, 100f)), floatArrayOf(114.5f, 0f, 200f, 200f)).size)
+    }
+
+    @Test fun boxedEverywhereIsNotDrawn() =
+        assertTrue(placeB(listOf(c(100f, 100f, 120f, 100f)), floatArrayOf(0f, 0f, 300f, 300f)).isEmpty())
+
+    @Test fun capsuleIsWiderThanTheDisc() {
+        // 20 right of the point: clear for the disc (8 + 6 = 14 < 20), touching for the capsule (26 + 6 = 32)
+        val box = floatArrayOf(120f, 95f, 140f, 105f)
+        assertEquals(1, placeB(listOf(c(100f, 100f)), box).size)
+        assertTrue(placeB(listOf(c(100f, 100f)), box, sel = 0).isEmpty())
+    }
+
+    @Test fun selectedCapsuleSlidesOutOfItsTag() {
+        val m = placeB(listOf(c(100f, 100f, 100f, 160f)), floatArrayOf(60f, 80f, 160f, 120f), sel = 0)
+        assertEquals(160f, m.single().y); assertTrue(m.single().capsule)
+    }
+
+    @Test fun clearOfMarginEdges() {
+        assertFalse(WnRules.clearOf(0f, 0f, 8f, 8f, floatArrayOf(13f, -1f, 20f, 1f), 6f))
+        assertTrue(WnRules.clearOf(0f, 0f, 8f, 8f, floatArrayOf(14.1f, -1f, 20f, 1f), 6f))
+    }
 }

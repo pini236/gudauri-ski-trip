@@ -1,5 +1,31 @@
 package io.github.pini236.skiapp.whatsnew
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.pini236.skiapp.R
+import io.github.pini236.skiapp.redesign.Gudi
+
 /**
  * The ONE place for the look of "new this season" on the map (decision 110, the designer's spec of round 4, 14.12.2026):
  * the approximate run line, the approximate lift cable and the "new" mark. Nothing else in the code hard-codes these;
@@ -63,6 +89,10 @@ object WhatsNewStyle {
     const val ACCENT_NIGHT = 0xFFB79CFFL
     const val ON_ACCENT_DAY = 0xFFFFFFFFL
     const val ON_ACCENT_NIGHT = 0xFF0F1828L
+    /** the far disc's 1 dp hairline (the sheets' `line`) */
+    const val LINE_DAY = 0x240E2233L
+    const val LINE_NIGHT = 0x2EEAF1F8L
+    const val MARK_HAIRLINE = 1f
     /** far view: a casing-colour disc with an accent star */
     const val MARK_DISC = 16f
     const val MARK_STAR = 10f
@@ -97,4 +127,53 @@ object WhatsNewStyle {
     fun onAccent(night: Boolean) = if (night) ON_ACCENT_NIGHT else ON_ACCENT_DAY
     fun wire(night: Boolean) = if (night) WIRE_NIGHT else WIRE_DAY
     fun core(night: Boolean) = if (night) CORE_NIGHT else CORE_DAY
+    fun line(night: Boolean) = if (night) LINE_NIGHT else LINE_DAY
+
+    /** The four-point star of the mark, centre ([cx], [cy]), outer radius [r], written into [into] (reset first; no new Path). */
+    fun star(into: Path, cx: Float, cy: Float, r: Float): Path {
+        val i = r * .38f
+        into.reset()
+        into.moveTo(cx, cy - r); into.lineTo(cx + i, cy - i); into.lineTo(cx + r, cy); into.lineTo(cx + i, cy + i)
+        into.lineTo(cx, cy + r); into.lineTo(cx - i, cy + i); into.lineTo(cx - r, cy); into.lineTo(cx - i, cy - i); into.close()
+        return into
+    }
+}
+
+// ------------------------------------------------------------------------- the mark's one look (map, shelf, card, chrome)
+
+/** The star glyph alone (the shelf chip, the menu and pre-season tiles, the capsule). */
+@Composable
+fun WnStar(color: Color, size: Dp, modifier: Modifier = Modifier) {
+    val p = remember { Path() }
+    Canvas(modifier.size(size)) { drawPath(WhatsNewStyle.star(p, this.size.width / 2, this.size.height / 2, this.size.width / 2), color) }
+}
+
+/** The far mark: a casing-colour disc ([WhatsNewStyle.MARK_DISC]) with the accent star and the 1 dp hairline. */
+@Composable
+fun WnMarkDisc(night: Boolean, modifier: Modifier = Modifier) {
+    val p = remember { Path() }
+    Canvas(modifier.size(WhatsNewStyle.MARK_DISC.dp)) {
+        val r = this.size.width / 2
+        drawCircle(Color(WhatsNewStyle.casing(night)), r)
+        val hw = WhatsNewStyle.MARK_HAIRLINE.dp.toPx()
+        drawCircle(Color(WhatsNewStyle.line(night)), r - hw / 2, style = Stroke(hw))
+        drawPath(WhatsNewStyle.star(p, r, r, (WhatsNewStyle.MARK_STAR / 2).dp.toPx()), Color(WhatsNewStyle.accent(night)))
+    }
+}
+
+/**
+ * The capsule: 22 high, radius 11, accent fill, the star and the word (app.wn_mark) in `onacc`; on the map [ring] adds the
+ * 2 dp casing ring, in a sheet or card it is left out (the paper is its own edge).
+ */
+@Composable
+fun WnMarkCapsule(night: Boolean, modifier: Modifier = Modifier, ring: Boolean = true) {
+    val shape = RoundedCornerShape(WhatsNewStyle.MARK_CAPSULE_R.dp)
+    val on = Color(WhatsNewStyle.onAccent(night))
+    Row(modifier.height(WhatsNewStyle.MARK_CAPSULE_H.dp)
+        .let { if (ring) it.border(WhatsNewStyle.MARK_CAPSULE_RING.dp, Color(WhatsNewStyle.casing(night)), shape) else it }
+        .clip(shape).background(Color(WhatsNewStyle.accent(night))).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        WnStar(on, WhatsNewStyle.MARK_STAR.dp)
+        Text(stringResource(R.string.app_wn_mark), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = WhatsNewStyle.MARK_CAPSULE_TEXT_SP.sp, color = on, maxLines = 1)
+    }
 }

@@ -208,6 +208,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.RUN, io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.LIFT -> { shelfOpen = false; wnCard = id }
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.NIGHT; shelfOpen = true }
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.SNOW; shelfOpen = true }
+            // the list's or the tour's "more" for before-you-go: its own card (WN7), not the lens
+            io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.INFO -> { wnCard = null; io.github.pini236.skiapp.whatsnew.WhatsNewChrome.beforeOpen = true; Qa.log("redesign wn before open item") }
             else -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.NEW; shelfOpen = true }
         }
         Qa.log("redesign wn open $id")
@@ -687,11 +689,22 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         val boardLifts = remember(scene) { LiveLifts.board(scene.runs) }
         val closed = if (status?.fresh == true) boardLifts.filter { status.isOpen(it.name) == false } else emptyList()
         var tags by remember { mutableStateOf<List<Pair<io.github.pini236.skiapp.data.Lift, Offset>>>(emptyList()) }
+        val tagDp = androidx.compose.ui.platform.LocalDensity.current.density
         LaunchedEffect(closed.map { it.name }) {
+            WnBlockers.clear(WnBlockers.CLOSED, WnBlockers.CLOSED_N)
             if (closed.isEmpty()) { tags = emptyList(); return@LaunchedEffect }
             val tops = closed.mapNotNull { l -> LiveLifts.ends(l, scene.terrain::elev)?.let { e -> l to e } }
-            while (true) { withFrameNanos { }; tags = tops.mapNotNull { (l, e) -> view.toScreen(e[2], e[3], 6f)?.let { p -> l to Offset(p[0], p[1]) } } }
+            while (true) {
+                withFrameNanos { }; tags = tops.mapNotNull { (l, e) -> view.toScreen(e[2], e[3], 6f)?.let { p -> l to Offset(p[0], p[1]) } }
+                // the closed tags' boxes (about 130 wide from 40 before the station, 22 high, 16 above it) for the "new" marks
+                for (i in 0 until WnBlockers.CLOSED_N) {
+                    val p = tags.getOrNull(i)?.second
+                    if (p == null) WnBlockers.clear(WnBlockers.CLOSED + i)
+                    else WnBlockers.set(WnBlockers.CLOSED + i, p.x - 40 * tagDp, p.y - 38 * tagDp, p.x + 90 * tagDp, p.y - 16 * tagDp)
+                }
+            }
         }
+        androidx.compose.runtime.DisposableEffect(Unit) { onDispose { WnBlockers.clear(WnBlockers.CLOSED, WnBlockers.CLOSED_N); WnBlockers.clear(WnBlockers.NAMES, WnBlockers.NAMES_N) } }
         // phase A's names (only with no run chosen) and the lifts' stations, over the model, every frame the camera moves
         var ov by remember { mutableStateOf<LiveView.Overlay?>(null) }
         LaunchedEffect(pd) { val labels = pd?.hero?.labels ?: return@LaunchedEffect; while (true) { withFrameNanos { }; ov = view.overlay(labels) } }
@@ -712,6 +725,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 }
             }
             // phase A's names belong to its front view: not from the Kobi side, and none cut by the edge of the screen
+            // (each drawn name's box goes to the "new" marks' rule, WnBlockers; the slots left over are cleared)
+            var nameSlot = 0
             if (o != null && chosen == null && !kobiSide && !tripOpen && !skipassOpen && !seasonOn && !people.open) {
                 val ink = if (night) Color(0xFFEAF1F8) else Color(0xFF0E2233)
                 val halo = if (night) Color(0xF2060B16) else Color(0xF2FFFFFF)
@@ -726,6 +741,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     // over Bidara); the tag is about 130 wide from 40 before its station, 22 high, 16 above it
                     val hh = (t1.size.height + (t2?.size?.height ?: 0)) / 2f
                     if (tags.any { (_, p) -> x + half > p.x - 40 * density && x - half < p.x + 90 * density && y + hh > p.y - 38 * density && y - hh < p.y - 16 * density }) continue
+                    if (nameSlot < WnBlockers.NAMES_N) WnBlockers.set(WnBlockers.NAMES + nameSlot++, x - half, y - hh, x + half, y + hh)
                     var yy = y - (t1.size.height + (t2?.size?.height ?: 0)) / 2f
                     for (tx in listOfNotNull(t1, t2)) {
                         val tl = Offset(x - tx.size.width / 2f, yy)
@@ -735,6 +751,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     }
                 }
             }
+            WnBlockers.clear(WnBlockers.NAMES + nameSlot, WnBlockers.NAMES_N - nameSlot)
             val m0 = mk
             // in the film only its dot and the line (GUDI-ANDROID-B: the beads froze the main thread there)
             if (m0 != null && m0.key == chosen && riding == null) {

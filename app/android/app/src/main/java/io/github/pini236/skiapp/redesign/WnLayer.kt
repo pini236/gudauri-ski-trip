@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -86,6 +87,39 @@ internal class WnLines(val d: WhatsNew.Data) {
     }
 }
 
+/**
+ * The boxes a "new" mark keeps clear of (round 4: peak names, the Kobi side pill, a lift name flag, pins, name tags), as
+ * their own composables place them: each writes its box (screen px, left, top, right, bottom) into a fixed slot and
+ * clears it when it goes. Preallocated, no allocation per frame; main thread only (composition, layout and draw).
+ */
+internal object WnBlockers {
+    const val KOBI = 0; const val LIFT_FLAG = 1; const val RUN_FLAG = 2; const val WN_TAG = 3; const val SNOWPARK_TAG = 4
+    const val CLOSED = 5; const val CLOSED_N = 8
+    const val NAMES = CLOSED + CLOSED_N; const val NAMES_N = 48
+    private const val N = NAMES + NAMES_N
+    private val box = FloatArray(N * 4)
+    private val on = BooleanArray(N)
+    /** changes whenever a box changes, so the marks are placed again without a camera move */
+    var seq = 0
+        private set
+
+    fun set(i: Int, l: Float, t: Float, r: Float, b: Float) {
+        if (i !in 0 until N) return
+        val k = i * 4
+        if (on[i] && box[k] == l && box[k + 1] == t && box[k + 2] == r && box[k + 3] == b) return
+        box[k] = l; box[k + 1] = t; box[k + 2] = r; box[k + 3] = b; on[i] = true; seq++
+    }
+    fun clear(i: Int) { if (i in 0 until N && on[i]) { on[i] = false; seq++ } }
+    fun clear(from: Int, n: Int) { for (i in from until from + n) clear(i) }
+    /** the boxes on now copied into [out] (at least 4 * N long); returns how many floats were written */
+    fun copy(out: FloatArray): Int {
+        var n = 0
+        for (i in 0 until N) if (on[i]) { System.arraycopy(box, i * 4, out, n, 4); n += 4 }
+        return n
+    }
+    val size get() = N * 4
+}
+
 /** Whether the stage on the screen draws this route now: the picture draws a face's routes on that face only; the live model all. */
 private fun shows(view: Stage, l: WnLine): Boolean = shows(view, l.kobi)
 private fun shows(view: Stage, kobi: Boolean): Boolean {
@@ -126,31 +160,50 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
     var marks by remember { mutableStateOf<List<WnRules.Mark>>(emptyList()) }
     val cx = (scene.terrain.x0 + scene.terrain.x1) / 2; val cy = (scene.terrain.y0 + scene.terrain.y1) / 2
     val mls = remember(lines, scene) { markLines(lines, scene) }
+    // the capsule's half width for the blocker rule (padding 8 + star 10 + gap 4 + the word + padding 8, halved)
+    val word = stringResource(R.string.app_wn_mark)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val capHalfW = remember(word, dens) {
+        val tw = measurer.measure(word, androidx.compose.ui.text.TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = S.MARK_CAPSULE_TEXT_SP.sp)).size.width
+        (with(dens) { (8f + S.MARK_STAR + 4f + 8f).dp.toPx() } + tw) / 2f
+    }
     LaunchedEffect(lines, selected) {
-        var s0 = 0f; var s1 = 0f; var s2 = 0f; var s3 = 0f; var impl0: Any? = null; var k0 = false; var first = true
+        var s0 = 0f; var s1 = 0f; var s2 = 0f; var s3 = 0f; var impl0: Any? = null; var k0 = false; var first = true; var seq0 = -1
         val tmp = FloatArray(2)
+        // reused every placement: the candidate points (one 2-float slot each), the lists over them, the stations, the boxes
+        val slots = mls.map { Array(S.MARK_SLIDES.size) { FloatArray(2) } }
+        val cands = mls.map { ArrayList<FloatArray?>(S.MARK_SLIDES.size) }
+        val stations = FloatArray(mls.size * 4); val allBoxes = FloatArray(WnBlockers.size)
         while (true) {
             withFrameNanos { }
             val a = view.toScreen(cx, cy); val b = view.toScreen(cx + 500f, cy + 500f)
             val impl = (view as? StageHost)?.impl; val k = view.onKobiSide()
             val a0 = a?.get(0) ?: -1e9f; val a1 = a?.get(1) ?: -1e9f; val b0 = b?.get(0) ?: -1e9f; val b1 = b?.get(1) ?: -1e9f
-            val moved = first || a0 != s0 || a1 != s1 || b0 != s2 || b1 != s3 || impl !== impl0 || k != k0
+            val moved = first || a0 != s0 || a1 != s1 || b0 != s2 || b1 != s3 || impl !== impl0 || k != k0 || WnBlockers.seq != seq0
             if (!moved) continue
-            first = false; s0 = a0; s1 = a1; s2 = b0; s3 = b1; impl0 = impl; k0 = k
+            first = false; s0 = a0; s1 = a1; s2 = b0; s3 = b1; impl0 = impl; k0 = k; seq0 = WnBlockers.seq
             tick.intValue++
-            // the marks (round 4, corrected): candidates at the spec's slides along each mark line, the stations as blockers
+            // the marks (round 4, corrected): candidates at the spec's slides along each mark line; the stations and the
+            // boxes of the names, the Kobi pill, the flags and the tags ([WnBlockers]) block
             val sel = mls.indexOfFirst { it.item == selected }
-            val obst = ArrayList<Float>()
-            val cands = mls.map { l ->
-                if (!shows(view, l.kobi)) return@map emptyList<FloatArray?>()
-                if (l.station) for (e in intArrayOf(0, l.m.size / 2 - 1)) view.toScreen(l.m[e * 2], l.m[e * 2 + 1])?.let { obst += it[0]; obst += it[1] }
-                S.MARK_SLIDES.map { f ->
+            var ns = 0
+            for ((li, l) in mls.withIndex()) {
+                val out = cands[li]; out.clear()
+                if (!shows(view, l.kobi)) continue
+                if (l.station) for (e in 0..1) {
+                    val j = if (e == 0) 0 else l.m.size / 2 - 1
+                    view.toScreen(l.m[j * 2], l.m[j * 2 + 1])?.let { stations[ns++] = it[0]; stations[ns++] = it[1] }
+                }
+                for ((si, f) in S.MARK_SLIDES.withIndex()) {
                     WnRules.along(l.m, f, tmp)
-                    view.toScreen(tmp[0], tmp[1])?.takeIf { p -> p[1] > guard && p[0] > 0f && p[1] > 0f }
+                    val p = view.toScreen(tmp[0], tmp[1])
+                    out += if (p != null && p[1] > guard && p[0] > 0f && p[1] > 0f) slots[li][si].also { it[0] = p[0]; it[1] = p[1] } else null
                 }
             }
+            val nb = WnBlockers.copy(allBoxes)
             if (WhatsNew.allows("mark")) marks = with(dens) {
-                WnRules.place(cands, obst.toFloatArray(), S.MARK_STATION.dp.toPx(), (S.MARK_DISC + S.MARK_MARGIN).dp.toPx(), S.MARK_MERGE.dp.toPx(), sel)
+                WnRules.place(cands, stations.copyOf(ns), S.MARK_STATION.dp.toPx(), (S.MARK_DISC + S.MARK_MARGIN).dp.toPx(), S.MARK_MERGE.dp.toPx(), sel,
+                    allBoxes.copyOf(nb), S.MARK_MARGIN.dp.toPx(), (S.MARK_DISC / 2).dp.toPx(), capHalfW, (S.MARK_CAPSULE_H / 2).dp.toPx())
             }
         }
     }
@@ -177,26 +230,18 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
             if (l.isLift) drawCable(l, picture, night, a) else drawRun(l, picture, chosen, night, a)
         }
     }
-    // the "new" marks: a disc with the star far out; the selected one a capsule with the word
-    val word = stringResource(R.string.app_wn_mark)
+    // the "new" marks: a disc with the star far out; the selected one a capsule with the word (the one look, WhatsNewStyle.kt)
     for (m in marks) {
         val l = mls.getOrNull(m.route) ?: continue
         if (m.capsule) {
+            var cw by remember { mutableIntStateOf(0) }
             val h = with(dens) { S.MARK_CAPSULE_H.dp.toPx() }
-            Row(Modifier.atScreen { IntOffset((m.x - h).toInt(), (m.y - h / 2).toInt()) }.height(S.MARK_CAPSULE_H.dp)
-                .border(S.MARK_CAPSULE_RING.dp, Color(S.casing(night)), RoundedCornerShape(S.MARK_CAPSULE_R.dp))
-                .background(Color(S.accent(night)), RoundedCornerShape(S.MARK_CAPSULE_R.dp)).padding(horizontal = 7.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Canvas(Modifier.size(S.MARK_STAR.dp)) { star(size.width / 2, size.height / 2, size.width / 2, Color(S.onAccent(night))) }
-                Text(word, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = S.MARK_CAPSULE_TEXT_SP.sp, color = Color(S.onAccent(night)), maxLines = 1)
-            }
+            io.github.pini236.skiapp.whatsnew.WnMarkCapsule(night, Modifier.atScreen { IntOffset((m.x - (if (cw > 0) cw / 2f else capHalfW)).toInt(), (m.y - h / 2).toInt()) }
+                .onSizeChanged { cw = it.width }.semantics { contentDescription = word + " · " + l.name })
         } else {
             val r = with(dens) { (S.MARK_DISC / 2).dp.toPx() }
-            Canvas(Modifier.atScreen { IntOffset((m.x - r).toInt(), (m.y - r).toInt()) }.size(S.MARK_DISC.dp)
-                .semantics { contentDescription = word + " · " + l.name }) {
-                drawCircle(Color(S.casing(night)), size.width / 2)
-                star(size.width / 2, size.height / 2, (S.MARK_STAR / 2).dp.toPx(), Color(S.accent(night)))
-            }
+            io.github.pini236.skiapp.whatsnew.WnMarkDisc(night, Modifier.atScreen { IntOffset((m.x - r).toInt(), (m.y - r).toInt()) }
+                .semantics { contentDescription = word + " · " + l.name })
         }
     }
     // the chosen route's tag (a run-colour plate, the name, "approximate route" under it), and the Snow Park T-bar's tag
@@ -204,43 +249,42 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
         val item = lines.d.item(selected)
         val first = lines.lines.firstOrNull { it.item == selected }
         if (first != null) WnTag(view, first.m, first.route.name, stringResource(R.string.app_wn_approx),
-            if (first.isLift) Color(S.wire(night)) else Color(S.runColour(first.route.color, night)), night)
+            if (first.isLift) Color(S.wire(night)) else Color(S.runColour(first.route.color, night)), night, WnBlockers.WN_TAG)
         if (item != null) for (t in WnRules.tags(lines.d, item)) {
             val lift = scene.runs.lifts.getOrNull(StageLift.index(scene.runs.lifts, t.onLift.toString())) ?: continue
             val pts = StageLift.bottomFirst(lift, scene.terrain::elev) ?: continue
-            WnTag(view, pts, stringResource(R.string.app_wn_snowpark_tag), null, Color(S.wire(night)), night)
+            WnTag(view, pts, stringResource(R.string.app_wn_snowpark_tag), null, Color(S.wire(night)), night, WnBlockers.SNOWPARK_TAG)
         }
     }
 }
 
-private fun DrawScope.star(cx: Float, cy: Float, r: Float, c: Color) {
-    val i = r * .38f
-    val p = Path().apply {
-        moveTo(cx, cy - r); lineTo(cx + i, cy - i); lineTo(cx + r, cy); lineTo(cx + i, cy + i)
-        lineTo(cx, cy + r); lineTo(cx - i, cy + i); lineTo(cx - r, cy); lineTo(cx - i, cy - i); close()
+/** The few round strokes the layer draws with, made once per width (main thread; nothing new in the draw after the first). */
+private object WnStrokes {
+    private val w = FloatArray(16) { -1f }
+    private val st = arrayOfNulls<Stroke>(16)
+    fun of(px: Float): Stroke {
+        for (i in w.indices) { if (w[i] == px) return st[i]!!; if (w[i] < 0f) { w[i] = px; return Stroke(px, cap = StrokeCap.Round, join = StrokeJoin.Round).also { st[i] = it } } }
+        return Stroke(px, cap = StrokeCap.Round, join = StrokeJoin.Round)
     }
-    drawPath(p, c)
 }
 
 /** a run: the same path three times, casing, the difficulty colour, a thin core in the casing colour (round 4) */
 private fun DrawScope.drawRun(l: WnLine, picture: Boolean, chosen: Boolean, night: Boolean, a: Float) {
-    val (cw, kw, core) = when {
-        chosen -> Triple(S.RUN_SEL_CASING, S.RUN_SEL_COLOUR, S.RUN_SEL_CORE)
-        picture -> Triple(S.RUN_PIC_CASING, S.RUN_PIC_COLOUR, S.RUN_PIC_CORE)
-        else -> Triple(S.RUN_LIVE_CASING, S.RUN_LIVE_COLOUR, S.RUN_LIVE_CORE)
-    }
+    val cw = if (chosen) S.RUN_SEL_CASING else if (picture) S.RUN_PIC_CASING else S.RUN_LIVE_CASING
+    val kw = if (chosen) S.RUN_SEL_COLOUR else if (picture) S.RUN_PIC_COLOUR else S.RUN_LIVE_COLOUR
+    val core = if (chosen) S.RUN_SEL_CORE else if (picture) S.RUN_PIC_CORE else S.RUN_LIVE_CORE
     val cs = Color(S.casing(night))
-    drawPath(l.path, cs.copy(alpha = S.casingA(picture, night) * a), style = Stroke(cw.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(l.path, Color(S.runColour(l.route.color, night)).copy(alpha = a), style = Stroke(kw.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-    drawPath(l.path, cs.copy(alpha = a), style = Stroke(core.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(l.path, cs.copy(alpha = S.casingA(picture, night) * a), style = WnStrokes.of(cw.dp.toPx()))
+    drawPath(l.path, Color(S.runColour(l.route.color, night)).copy(alpha = a), style = WnStrokes.of(kw.dp.toPx()))
+    drawPath(l.path, cs.copy(alpha = a), style = WnStrokes.of(core.dp.toPx()))
 }
 
 /** a lift: the hollow cable (wire, core), tower ticks on the picture (none on the carpet), the two stations */
 private fun DrawScope.drawCable(l: WnLine, picture: Boolean, night: Boolean, a0: Float) {
     val a = a0 * (if (picture) 1f else S.LIFT_LIVE_A)
     val wire = Color(S.wire(night)).copy(alpha = a); val core = Color(S.core(night)).copy(alpha = a)
-    drawPath(l.path, wire, style = Stroke((if (picture) S.LIFT_PIC_WIRE else S.LIFT_LIVE_WIRE).dp.toPx(), cap = StrokeCap.Round))
-    drawPath(l.path, core, style = Stroke((if (picture) S.LIFT_PIC_CORE else S.LIFT_LIVE_CORE).dp.toPx(), cap = StrokeCap.Round))
+    drawPath(l.path, wire, style = WnStrokes.of((if (picture) S.LIFT_PIC_WIRE else S.LIFT_LIVE_WIRE).dp.toPx()))
+    drawPath(l.path, core, style = WnStrokes.of((if (picture) S.LIFT_PIC_CORE else S.LIFT_LIVE_CORE).dp.toPx()))
     val n = l.m.size / 2
     if (n < 2 || !l.seen[0] || !l.seen[n - 1]) return
     val x0 = l.xy[0]; val y0 = l.xy[1]; val x1 = l.xy[(n - 1) * 2]; val y1 = l.xy[(n - 1) * 2 + 1]
@@ -255,25 +299,30 @@ private fun DrawScope.drawCable(l: WnLine, picture: Boolean, night: Boolean, a0:
         }
     }
     val sw = S.STATION_W.dp.toPx(); val sh = S.STATION_H.dp.toPx(); val r = CornerRadius(S.STATION_R.dp.toPx())
-    for ((x, y) in listOf(x0 to y0, x1 to y1)) {
-        drawRoundRect(wire, Offset(x - sw / 2, y - sh / 2), Size(sw, sh), r)
-    }
+    drawRoundRect(wire, Offset(x0 - sw / 2, y0 - sh / 2), Size(sw, sh), r)
+    drawRoundRect(wire, Offset(x1 - sw / 2, y1 - sh / 2), Size(sw, sh), r)
 }
 
 /** the chosen route's map tag: a plate of the run's colour with a white edge, the name, and [sub] under it */
 @Composable
-private fun WnTag(view: Stage, m: FloatArray, name: String, sub: String?, plate: Color, night: Boolean) {
+private fun WnTag(view: Stage, m: FloatArray, name: String, sub: String?, plate: Color, night: Boolean, slot: Int) {
     val dens = LocalDensity.current
+    var tsz by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    androidx.compose.runtime.DisposableEffect(slot) { onDispose { WnBlockers.clear(slot) } }
     var at by remember(m) { mutableStateOf<Offset?>(null) }
     LaunchedEffect(m) {
         val tmp = FloatArray(2)
         while (true) { withFrameNanos { }; WnRules.along(m, .5f, tmp); at = view.toScreen(tmp[0], tmp[1])?.let { Offset(it[0], it[1]) } }
     }
-    val p = at ?: return
-    if (p.y < with(dens) { (TOP_GUARD_DP + 11).dp.toPx() }) return
+    val p = at
+    if (p == null || p.y < with(dens) { (TOP_GUARD_DP + 11).dp.toPx() }) { androidx.compose.runtime.SideEffect { WnBlockers.clear(slot) }; return }
     val dx = with(dens) { 26.dp.toPx() }
+    // the tag's box for the marks' rule (the selected capsule slides out of it)
+    androidx.compose.runtime.SideEffect {
+        if (tsz.width > 0) { val l = p.x + dx; val t = p.y - with(dens) { 18.dp.toPx() }; WnBlockers.set(slot, l, t, l + tsz.width, t + tsz.height) }
+    }
     val shape = RoundedCornerShape(S.TAG_R.dp)
-    Column(Modifier.atScreen { IntOffset((p.x + dx).toInt(), (p.y - 18.dp.toPx()).toInt()) }
+    Column(Modifier.atScreen { IntOffset((p.x + dx).toInt(), (p.y - 18.dp.toPx()).toInt()) }.onSizeChanged { tsz = it }
         .border(1.5.dp, Color.White, shape).background(plate, shape).padding(horizontal = 8.dp, vertical = 3.dp)) {
         Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = S.TAG_NAME_SP.sp, color = Color.White, maxLines = 1,
             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Content))
