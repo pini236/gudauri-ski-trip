@@ -54,6 +54,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
 
 /**
  * One approximate route of "new this season" as the layer keeps it: its line in metres of the site's projection, and
@@ -480,7 +481,28 @@ internal object WnFrame {
         val onDone: (() -> Unit)? = settled?.let { cb -> { view.whenSettled(cb) } }
         val item = d.item(itemId) ?: return
         Qa.log("redesign wn frame $itemId")
-        if (item.side == "kobi") { view.showRun(WnRules.KOBI_RUN, top, bottom, shift); onDone?.invoke(); return }
+        if (item.side == "kobi") {
+            // the turn (or the hand-over to the live model) by the Kobi run, then, settled there, the item's own route
+            // framed (C-1, A-W7: framed by the whole Kobi run, Kobi 3 filled 0.12 of the width); the picture's Kobi
+            // face cannot frame points (false) and keeps the Kobi run's framing
+            view.showRun(WnRules.KOBI_RUN, top, bottom, shift)
+            val kp = WnLines.points(d, itemId)
+            if (kp.size < 4) { onDone?.invoke(); return }
+            job = scope.launch {
+                // the Kobi run's move starts late (the live model's worker posts it, a face turn waits for its picture, a
+                // hand-over swaps the stage): settled twice in a row, 250 ms apart, on the same stage, or 4 s
+                val t0 = System.currentTimeMillis(); var calm = 0; var impl0: Any? = null
+                while (calm < 2 && System.currentTimeMillis() - t0 < 4000) {
+                    delay(250)
+                    kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c -> view.whenSettled { if (c.isActive) c.resume(Unit) }; c.invokeOnCancellation { view.whenSettled(null) } }
+                    val impl = (view as? StageHost)?.impl ?: view
+                    calm = if (impl === impl0) calm + 1 else 1; impl0 = impl
+                }
+                if (view.framePoints(kp, pTop, pBottom, 400f)) Qa.log("redesign wn framed kobi $itemId")
+                onDone?.invoke()
+            }
+            return
+        }
         if (item.kind == WhatsNew.Kind.NIGHT || item.kind == WhatsNew.Kind.SNOW) {
             if (item.refs.isNotEmpty()) job = scope.launch {
                 if (!awaitFront(view)) return@launch
