@@ -414,6 +414,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **Architect: season rule change approved** (`docs/ARCHITECTURE.md`): a fresh report is the lift board only when something reports open or the opening date has come; fixture first, shared by the site checker, Android and iPhone (`GudiDomain/Season.swift`). No code changed.
 - 14.12.2026: **iPhone I-S (places and cameras) done on `claude/services-ios` and I-W (new this season) stopped near its token line on `claude/whats-new-ios`; both iOS builds and shots green, not on a device; finisher I-W2 `session_017QrNw9xptTChvm97MPbArc` builds the tap on a line, before-you-go and discovery cards.**
   Nothing to Apple or TestFlight.
 - 14.12.2026: **Android fix 2, A-W and A-S are merged on `claude/android-integration` (not on `main`): the drag drift measures 0.0 px in 9 of 9 mid-drag shots; the integration QA found a real bug (a tap on Tatra 2 opens the approximate Tatra 3 card) and a film failure in redesign2 that also shows on the fix 2 branch alone; a finisher fixes the first, the fix 2 builder checks the second; baseline run 49203942367 on a copy of `main`.**
