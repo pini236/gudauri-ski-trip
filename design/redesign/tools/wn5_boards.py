@@ -169,13 +169,13 @@ T5 = {
             approx2='הקווים במפה משוערים', season='26/27', cov_cap='4 מסלולים · 3 רכבלים', cov_ft='גלישת לילה ושלג מלאכותי',
             tbars='מעליות גרירה', carpet='מסוע מקורה', beginners='באזור המתחילים', night='גלישת לילה', lit='מוארים בלילה',
             lit_ft='<bdi>Pirveli</bdi> ו-<bdi>New Goodaura 3</bdi>', snow='שלג מלאכותי', snow_cap='חדשים העונה', snow_new_w='חדשים', guns_w='תותחי שלג', snow_ft='על <bdi>Soliko</bdi> ו-<bdi>Kikilo</bdi>',
-            lit_w='מואר', snow_w='שלג מלאכותי', before='לפני שנוסעים', before_cap='הרכבלים עולים', before_ft='ביטוח חובה בכניסה לגאורגיה', dec='דצמ׳'),
+            lit_w='מואר', snow_w='שלג מלאכותי', before='לפני שנוסעים', before_cap='הרכבלים עולים', before_ft='Fast Track בסקיפס פרימיום', dec='דצמ׳'),
  'en': dict(tour='New this season', of='%d / %d', side='%s side', play='Tour', pause='Pause', again='Again',
             km='km', m='m', runs='runs', newblue='New blue run', onmap='New on the map', approx='Approximate line',
             approx2='Approximate lines', season='26/27', cov_cap='4 runs · 3 lifts', cov_ft='Night skiing and snowmaking',
             tbars='T-bars', carpet='Covered carpet', beginners='Beginner area', night='Night skiing', lit='Lit at night',
             lit_ft='Pirveli and New Goodaura 3', snow='Snowmaking', snow_cap='New this season', snow_new_w='new', guns_w='snow guns', snow_ft='On Soliko and Kikilo',
-            lit_w='Lit', snow_w='Snowmaking', before='Before you go', before_cap='Lifts open', before_ft='Entry insurance for Georgia', dec='Dec'),
+            lit_w='Lit', snow_w='Snowmaking', before='Before you go', before_cap='Lifts open', before_ft='Fast Track with the Premium Skipass', dec='Dec'),
 }
 
 # the stops in mountain order (the strip shows them; colours as the shipped strip: a run its colour, a lift ink)
@@ -269,7 +269,7 @@ def stop_card5(k, left, on, L='he', anim=False):
                 f'<div><b>{count("75", ["20", "40", "60"]) if anim and on else "75"}</b><span>{T["guns_w"]}</span></div></span>')
         return card5(left, on, snow_panel(still=not (anim and on)), T['snow'], ICEB, rows, '', T['snow_ft'])
     if k == 'before':
-        pn = f'<span class="zpn bf">{si(I_SHLD, 24, 1.8)}</span>'
+        pn = f'<span class="zpn bf">{si(I_GOND, 24, 1.8)}</span>'
         return card5(left, on, pn, T['before'], 'var(--acc)', big('20', T['dec']), T['before_cap'], T['before_ft'], star=False)
 
 ORDER = ['cover'] + [s[0] for s in STOPS5]
@@ -461,6 +461,18 @@ def wn_route():
           f'<span style="font-size: 13px; color: var(--ink2)">פנייה אחת לצד <bdi>Kobi</bdi> (7, 8), וחזרה פעם אחת בסוף.</span></div>')
     return o
 
+def wn_know5():
+    """WN7 without the entry insurance (Pini, 14.12.2026: never an amount, and it is not new this season): opening, day
+    pass (site/data/prices.json, adult 1 day), Fast Track with the Premium Skipass, MTA's 4 cameras as the fourth tile."""
+    st2 = B.st2
+    tiles = (st2(I_GOND, '20.12', 'פתיחת העונה', 'יום ראשון · לפי MTA', False) + st2(I_TICKET, '120 ₾', 'כרטיס יום', 'מבוגר', False)
+             + st2(I_GOND, '<span style="font-size: 26px">Fast Track</span>', 'נתיב מהיר בתור לרכבלים', 'Premium בלבד', False)
+             + st2(B.I_CAM, '4', 'מצלמות חיות', 'של MTA', True))
+    sheet = (f'<div class="qsheet qg" style="top: 220px"><span class="qgrab"></span><div style="display: flex; align-items: center; gap: 8px; min-height: 40px"><b style="font-size: 20px">לפני שנוסעים</b>'
+             f'<span style="margin-inline-start: auto">{B.qnew("חדש העונה")}</span></div><div class="qtiles" style="gap: 10px">{tiles.replace("min-height:180px", "")}</div>'
+             f'<a class="qsrc">{B.S["he"]["by_mta"]} <u>MTA</u> {si(I_EXT, 12, 2)}</a></div>')
+    return B.s_rest() + '<div style="position: absolute; inset: 0; background: var(--veil)"></div>' + top() + sheet
+
 _B_PHONES = B.phones
 def phones():
     base = _B_PHONES()
@@ -476,6 +488,7 @@ def phones():
         'WN23.dc.html': ('כל הכרטיסים של הסיור (WN23)', wn_cards('he'), None, 'he', 1350, 560),
         'WN24.dc.html': ('English: every card of the tour (WN24)', wn_cards('en'), None, 'en', 1350, 560),
         'WN25.dc.html': ('הסדר של התחנות על ההר (WN25)', wn_route(), None),
+        'WN7.dc.html': ('לפני שנוסעים: פתיחה, כרטיס יום, Fast Track ומצלמות (WN7)', wn_know5(), None),
         'WN26.dc.html': ('צד Kobi בהשהיה: המצפן והתווית מעל הראש, לא עליו (WN26)', wn_kobi_paused(), None),
     })
     return base

@@ -32,7 +32,7 @@ The approved round 4 looks stay unchanged: the hollow line, the hollow cable wit
 | WN25 | The order of the stops on the mountain |
 | WN17 | One stop in English |
 
-Unchanged (approved): WN1, WN2, WN7 to WN10, WN12 to WN16, WN18 to WN20. The boards animate in a 6 s loop (CSS only) and hold still under reduced motion.
+WN7 is redrawn without the insurance (see "Insurance removed"). Unchanged (approved): WN1, WN2, WN8 to WN10, WN12 to WN16, WN18 to WN20. The boards animate in a 6 s loop (CSS only) and hold still under reduced motion.
 
 ## Order of the stops (mountain order, not data order)
 
@@ -136,7 +136,7 @@ Rules:
 | Snow | ice tint, the drawn snow gun popping in and spraying | שלג מלאכותי | two rows: `7.5` ק״מ `חדשים` (accent `#1F7FC4`), `75` תותחי שלג (26/300; never "new") | none | על `Soliko` ו-`Kikilo` |
 | Kobi 3 | the hollow run shape | Kobi 3 | `3.0` ק״מ | מסלול כחול חדש | הקו במפה משוער |
 | Kobi 2 | the hollow run shape | Kobi 2 | `2.3` ק״מ | מסלול כחול, חדש במפה | הקו במפה משוער |
-| Before you go | accent tint, a shield | לפני שנוסעים (no star) | `20` and the short month (from the date formatter) | הרכבלים עולים | ביטוח חובה בכניסה לגאורגיה |
+| Before you go | accent tint, the lift icon (gondola) | לפני שנוסעים (no star) | `20` and the short month (from the date formatter) | הרכבלים עולים | Fast Track בסקיפס פרימיום (`app.wn_fast_track`, an existing key) |
 
 - **Run count:** the cover says 4 runs because the tour shows four. The menu and pre-season tiles say 2 today (`wn_sum_runs` counts announced runs). Question 4 on WN00 asks Pini to make the tiles count the same 4. Until he answers, the tiles stay as approved.
 
@@ -173,7 +173,7 @@ Sizes are the card's own (sp = dp at the default font scale). The budgets come f
 | Two-row number 26/300 + unit + name 13/700 (136) | 11, `800 מ׳ Snow Park` | 11, `800 m Snow Park` | 12, `800 м Snow Park` | 15, `800 მ Snow Park` |
 | Guns row `75` + unit (136) | 50, `תותחי שלג` | 48, `snow guns` | 31, `снегопушек` | 40, `ზარბაზანი` |
 | Caption 12.5/700, one line (136) | 22, `מסלול כחול, חדש במפה` | 50, `New on the map` | 18, `Новая синяя трасса` (the cover's caption wraps, rule 4) | 10, `4 ტრასა · 3 საბაგირო` |
-| Foot 12/400, up to two lines (272) | 142, `ביטוח חובה בכניסה לגאורגיה` | 128, `Night skiing and snowmaking` | 92, `Страховка при въезде в Грузию` | 32, `სავალდებულო დაზღვევა საქართველოში` |
+| Foot 12/400, up to two lines (272) | 144, `Fast Track בסקיפס פרימיום` | 93, `Fast Track with the Premium Skipass` | 107, `Ночное катание и оснежение` | 50, `ღამის სრიალი და ხელოვნური თოვლი` |
 | Facts 16/700 with icon (136) | 31, `שלג מלאכותי` | 23, `Snowmaking` | 26, `Оснежение` | 24, `დათოვლვა` |
 | Cover panel label 13/700 (48) | 28, `סיור` | 21, `Tour` | 10, `Обзор` | 16, `ტური` |
 | Tour head row, title + side chip + counter + button (338) | 118 | 71 | 34 | 10 |
@@ -185,6 +185,24 @@ Before the rules, the measured overflows were:
 - `New Goodaura 3` in every language.
 
 So the shipped card (17 sp with the star in the row) would have cut a title in all four languages, not only the units Pini saw. The scripts and raw results are not kept in the repo (they ran in the session's scratch space); the numbers above are the record.
+
+## Insurance removed (Pini, 14.12.2026)
+
+Pini: remove the entry insurance. We never show an amount, and it has been mandatory since 1.1.2026, so it is not new this season.
+
+**On the boards now:**
+- **The before-you-go shelf card** (WN22, WN23, WN24) keeps the opening date (`20` with the short month, `הרכבלים עולים`). The shield becomes the lift icon. The foot is the existing `app.wn_fast_track`; it fits in all four languages, at most two lines (he 144 dp to spare, en 93, ru 125, ka 115).
+- **The WN7 sheet** keeps the approved 2 by 2 look with four facts our files state:
+  - the opening `20.12` (MTA);
+  - the day pass `120 ₾`, adult (`site/data/prices.json`, pass `d1`);
+  - Fast Track with the Premium Skipass (MTA);
+  - MTA's 4 live cameras as the fourth tile. Its tap opens the cameras, as the old row did, and the separate row is gone.
+- No other board showed the insurance (checked: no board on page `new` contains it).
+
+**What the builders delete (both platforms):**
+- strings `app.wn_insurance`, `app.wn_tile_insurance`, `app.wn_tile_mandatory`, `app.wn_b_ins_label`, `app.wn_b_ins_sub` from `i18n/strings.json` and their uses, plus the round 5 proposal `app.wn_before_foot` (never added; the foot is `app.wn_fast_track`);
+- the field `insuranceGel` in `site/data/whats-new.json` (the `before-you-go` item) and its reader, model field and tests;
+- the insurance tile in the before-you-go card on Android and iPhone, and the shield on its shelf card.
 
 ## Strings
 
@@ -217,7 +235,7 @@ The existing keys still used are `app.wn_title`, `app.wn_new_blue`, `app.wn_nigh
 | `app.wn_card_cover` | (falls back) | (falls back) | (falls back) | ახალი სეზონი |
 | `app.wn_tour_side` | צד {side} | {side} side | Сторона {side} | {side}-ის მხარე |
 | `app.wn_before_cap` | הרכבלים עולים | Lifts open | Старт сезона | სეზონის გახსნა |
-| `app.wn_before_foot` | ביטוח חובה בכניסה לגאורגיה | Entry insurance for Georgia | Страховка при въезде в Грузию | სავალდებულო დაზღვევა საქართველოში |
+| (the before-you-go foot reuses `app.wn_fast_track`: Fast Track בסקיפס פרימיום, Fast Track with the Premium Skipass, Fast Track с Premium Skipass, Fast Track Premium Skipass-ით) | | | | |
 
 Keys that leave the shelf cards (they stay only where they are still used elsewhere, the builder checks):
 
