@@ -1918,11 +1918,11 @@ redesign() {
   if waitlog "redesign wn lens new" 15; then
     waitlog "redesign wn tour cover" 10 || fail "redesign: the tour's cover did not show"
     sleep 2; rd_settled; shot redesign-wn-tour-cover
-    mark; qa "--es qa.redesign wn:tour:play"; waitlog "redesign wn tour play" 10 || fail "redesign: the tour did not play"
+    mark; qa "--es qa.redesign wn:tour:play:qa"; waitlog "redesign wn tour play" 10 || fail "redesign: the tour did not play"
     local tn=0 st
     for st in carpet tbars tatra-3 night snow kobi-3; do
       tn=$((tn + 1)) # not n: shot numbers its pictures with the global n
-      if waitlog "redesign wn tour stop $tn $st" 20; then
+      if waitlog "redesign wn tour stop $tn $st" 40; then
         # C-1 by numbers: the app samples the frame on the screen until the stop's item fills it (6 s at most); the shot
         # comes after that, so it shows the same frame the numbers were read from
         if waitlog "redesign wn pose $tn $st" 10; then
@@ -1933,7 +1933,7 @@ redesign() {
         shot redesign-wn-tour-$tn-$st
       else fail "redesign: the tour's stop $tn ($st) did not play"; fi
     done
-    if waitlog "redesign wn tour end" 15; then sleep 3; rd_settled; shot redesign-wn-tour-end
+    if waitlog "redesign wn tour end" 40; then sleep 3; rd_settled; shot redesign-wn-tour-end
     else fail "redesign: the tour did not end"; fi
     # C-1: Kobi 3 by hand (the picture turns to the Kobi face), then one quick real fling along the shelf to a front item
     # (the other way if the first lands on none): the measure must show that item on the front face, framed

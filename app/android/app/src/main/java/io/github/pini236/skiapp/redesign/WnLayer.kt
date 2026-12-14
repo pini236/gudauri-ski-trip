@@ -148,14 +148,14 @@ private fun shows(view: Stage, kobi: Boolean): Boolean {
 private class MarkLine(val item: String, val name: String, val kobi: Boolean, val m: FloatArray, val station: Boolean)
 
 /** The mark lines: the drawn routes in shelf order (one per route), then the tag routes on their lift's line. */
-private fun markLines(lines: WnLines, scene: MapScene): List<MarkLine> {
+private fun markLines(lines: WnLines, scene: MapScene, lang: String): List<MarkLine> {
     val d = lines.d
     val order = WnRules.NEW_ORDER.mapNotNull { d.item(it) } + d.items.filter { it.id !in WnRules.NEW_ORDER }
-    val drawn = order.flatMap { item -> item.routes.mapNotNull { rid -> lines.lines.firstOrNull { it.route.id == rid } }.map { MarkLine(it.item, it.route.name, it.kobi, it.m, it.isLift) } }
+    val drawn = order.flatMap { item -> item.routes.mapNotNull { rid -> lines.lines.firstOrNull { it.route.id == rid } }.map { MarkLine(it.item, if (it.isLift) item.title(lang) else it.route.name, it.kobi, it.m, it.isLift) } }
     val tags = order.flatMap { item ->
         WnRules.tags(d, item).mapNotNull { t ->
             val lift = scene.runs.lifts.getOrNull(StageLift.index(scene.runs.lifts, t.onLift.toString())) ?: return@mapNotNull null
-            StageLift.bottomFirst(lift, scene.terrain::elev)?.let { MarkLine(item.id, t.name, false, it, true) }
+            StageLift.bottomFirst(lift, scene.terrain::elev)?.let { MarkLine(item.id, item.title(lang), false, it, true) }
         }
     }
     return drawn + tags
@@ -175,7 +175,8 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
     val guard = with(dens) { TOP_GUARD_DP.dp.toPx() }
     var marks by remember { mutableStateOf<List<WnRules.Mark>>(emptyList()) }
     val cx = (scene.terrain.x0 + scene.terrain.x1) / 2; val cy = (scene.terrain.y0 + scene.terrain.y1) / 2
-    val mls = remember(lines, scene) { markLines(lines, scene) }
+    val wnLang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language.let { if (it == "iw") "he" else it }
+    val mls = remember(lines, scene, wnLang) { markLines(lines, scene, wnLang) }
     // the capsule's half width for the blocker rule (padding 8 + star 10 + gap 4 + the word + padding 8, halved)
     val word = stringResource(R.string.app_wn_mark)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -279,7 +280,8 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
     if (shelfTag && selected != null) {
         val item = lines.d.item(selected)
         val first = lines.lines.firstOrNull { it.item == selected }
-        if (first != null) WnTag(view, first.m, first.route.name, stringResource(R.string.app_wn_approx),
+        // a lift has no proper name in the data ("Covered carpet"): its tag says the item's title in the app's language
+        if (first != null) WnTag(view, first.m, if (first.isLift && item != null) item.title(wnLang) else first.route.name, stringResource(R.string.app_wn_approx),
             if (first.isLift) Color(S.wire(night)) else Color(S.runColour(first.route.color, night)), night, WnBlockers.WN_TAG)
         if (item != null) for (t in WnRules.tags(lines.d, item)) {
             val lift = scene.runs.lifts.getOrNull(StageLift.index(scene.runs.lifts, t.onLift.toString())) ?: continue

@@ -415,7 +415,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                     haptics.tick(.3f)
                     androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.STAR_MS, easing = WnEase.STAR)) { v, _ -> st.floatValue = v }
                     Qa.log("redesign wn tour stop $i $id")
-                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.HOLD_MS, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.hold.floatValue = v }
+                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.HOLD_MS * WnTour.qaHold, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.hold.floatValue = v }
                     if (WnTour.playing && WnTour.stop == i) WnTour.advance(tourStops.size)
                 } else if (!WnTour.playing && !reduced) {
                     val d = WnTour.drawOf(id); d.floatValue = 0f
@@ -439,7 +439,8 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         }
         if (c.startsWith("shelf:wn:")) { onWnLens(io.github.pini236.skiapp.whatsnew.WnLens.values().firstOrNull { it.name.equals(c.removePrefix("shelf:wn:"), true) }); Qa.log("redesign shelf wn ${c.removePrefix("shelf:wn:")}") }
         if (c == "shelf:next") list.animateScrollToItem((mid + 1).coerceAtMost(flat.size - 1))
-        if (c == "wn:tour:play") WnTour.play(mid)
+        if (c == "wn:tour:play") { WnTour.qaHold = 1; WnTour.play(mid) }
+        if (c == "wn:tour:play:qa") { WnTour.qaHold = 5; WnTour.play(mid) }
         if (c == "wn:tour:pause") WnTour.pause("qa")
     }
     val screenW = LocalConfiguration.current.screenWidthDp.dp

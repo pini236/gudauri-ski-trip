@@ -106,6 +106,8 @@ object WnTour {
     var arrivedSeq by mutableIntStateOf(0)
         private set
     private var pausedAt = 0L
+    /** the emulator only (qa.redesign wn:tour:play:qa): each stop held this many times longer, so a slow emulator draws and shoots it */
+    var qaHold = 1
 
     private val draws = HashMap<String, MutableFloatState>()
     private val stars = HashMap<String, MutableFloatState>()
