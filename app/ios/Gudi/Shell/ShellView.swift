@@ -857,7 +857,7 @@ struct ShellView: View {
         } else if shell.food, shell.svc == 2, let svc = model.services, let runs = model.runs {
             CamsLayer(cams: UsefulRules.cams(svc.shownCams, lifts: runs.lifts, places: model.places), url: svc.camsURL, state: camsState,
                       stageNow: { swapper.stage }, needLive: foodNeedLive, terrainURL: model.terrainURL, night: villageLight.night,
-                      qaSel: UserDefaults.standard.string(forKey: "qa.cam"), onBack: { shell.food = false; shell.svc = 0 })
+                      qaSel: UserDefaults.standard.string(forKey: "qa.cam"), qaPlay: UserDefaults.standard.string(forKey: "qa.play") == "1", onBack: { shell.food = false; shell.svc = 0 })
                 .accessibilitySortPriority(3)
         } else if shell.food, shell.svc == 0, let d = runsData, let places = model.places {
             FoodLayer(data: d, places: places, frame: model.villageFrame, stageNow: { swapper.stage },
