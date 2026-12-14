@@ -53,6 +53,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
         // a frame waiting to be handed over is let go at once (its window frame may never come in the background)
         gate.lock(); try { hold = false; gateFree.signalAll() } finally { gate.unlock() }
     }
+    open fun onResume() { synchronized(lock) { paused = false; wanted++; lock.notifyAll() } }
     /**
      * Waits (at most [ms]) until every frame asked for so far is drawn and handed to the window, so the window's frame now
      * shows it. Returns at once when nothing is asked for, or when this view cannot draw (no surface, paused, no thread).
