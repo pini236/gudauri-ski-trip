@@ -39,9 +39,11 @@ struct ShellMapLabels: View {
                 }
                 ShelfEdgeChip(stage: stage, piste: p, title: r.title, screen: screen, sheetTop: sheetTop)
                     .id("chip:" + key)
-                if stage is LiveStageModel {
-                    ShelfKobiCompass(stage: stage, bottom: ShellRunLayer.shelfInsets(Double(screen.height)).bottom + 20)
-                }
+            }
+            // C-7: the Kobi compass over the shelf (a run or a tour card on the Kobi side): never while the tour plays (the tour turns
+            // the camera and its head says the side); otherwise 10 above the shelf head at its end edge, not over the counter
+            if let stage, shelfKey != nil, stage is LiveStageModel, !(shell.wnLens == .new && shell.wnTour.playing) {
+                ShelfKobiCompass(stage: stage, bottom: ShelfKobiCompass.aboveHead, onTurn: { shell.wnTour.pause() })
             }
         }
         .animation(reduceMotion ? nil : .easeOut(duration: MapLabels.leaveMs / 1000), value: lift?.id)
@@ -231,11 +233,14 @@ struct ShelfEdgeChip: View {
 struct ShelfKobiCompass: View {
     let stage: MountainStage
     let bottom: Double
+    var onTurn: () -> Void = {}
+    /// 10 above the shelf's head: the layer's 8, the shelf's 22, the cards' 200, the gaps 10 and 8, the chips' 44, the head's 66, 10
+    static let aboveHead = 8.0 + 22 + 200 + 10 + 8 + 44 + 66 + 10
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.12)) { _ in
             if stage.onKobiSide() {
-                KobiCompass { Fx.shared.tick(0.3); stage.backToFront() }
+                KobiCompass { Fx.shared.tick(0.3); onTurn(); stage.backToFront() }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                     .padding(.trailing, 12).padding(.bottom, bottom)
                     .transition(.opacity)

@@ -141,80 +141,80 @@ struct WnDiscoveryCard: View {
     }
 }
 
-/// WN7: before you travel: the opening, the day price, the entry insurance and Fast Track in a 2 by 2 grid, MTA's live cameras (a link
-/// out, no picture), and "based on MTA" with its link. A tile whose value the files do not give is left out.
-struct WnBeforeCard: View {
-    let item: WhatsNew.Item
-    /// the 1-day adult price from the resort's list, only while the list is valid
-    let dayPrice: Int?
-    let onClose: () -> Void
+/// The tour's own head (round 5, C-8): on the shelf's paper panel (radius 22, 12 from each edge), a full-width story bar (one segment
+/// per stop, 4 high, 3 apart) over one row: the title, on the Kobi side a quiet `צד Kobi` chip, the counter `3 / 6` and a 36 ink
+/// button for play, pause or replay. The cover shows the bar all in the track colour and no counter; the end shows it full.
+struct WnTourHead: View {
+    let d: WhatsNew.Data
+    let tour: WnTourState
+    let kobiSide: Bool
+    let onPlay: () -> Void
+    let onPause: () -> Void
     @Environment(\.gudi) private var g
-    @Environment(\.openURL) private var openURL
 
-    private struct T: Identifiable { let id: String; let icon: String; let value: String; let label: String; let sub: String? }
-
-    private var tiles: [T] {
-        var t: [T] = []
-        if let o = WnRules.dayMonth(item.opening) { t.append(T(id: "open", icon: "cablecar", value: o, label: S.appWnTileOpening, sub: S.appWnTileByMta)) }
-        if let p = dayPrice { t.append(T(id: "day", icon: "ticket", value: "\(p) ₾", label: S.appWnTileDay, sub: nil)) }
-        if let gel = item.extra["insuranceGel"] {
-            let n = Int(gel).formatted(.number.locale(Locale(identifier: "en_US")))
-            t.append(T(id: "ins", icon: "checkmark.shield", value: "\(n) ₾", label: S.appWnTileInsurance, sub: S.appWnTileMandatory))
+    private func colour(_ i: Int) -> Color {
+        guard i < tour.ids.count, let item = d.item(tour.ids[i]) else { return g.ink }
+        switch WnTour.tint(item) {
+        case .run: return wnColor(WnStyle.runColour("blue", night: g.t.night))
+        case .lift: return g.ink
+        case .night: return wnColor(0xFFF2B33D)
+        case .snow: return wnColor(0xFF2A8FD8)
         }
-        if item.extra["fastTrack"] == 1 { t.append(T(id: "fast", icon: "cablecar", value: "Fast Track", label: S.appWnTileFast, sub: nil)) }
-        return t
     }
 
     var body: some View {
-        WnSheetBody {
-            HStack(spacing: 10) {
-                GudiText(S.appWnBefore, 22, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
+        VStack(spacing: 8) {
+            TimelineView(.animation(minimumInterval: nil, paused: !(tour.playing && tour.t0 != nil))) { ctx in
+                let segs = WnTour.segments(stop: tour.stop, fill: tour.playing ? tour.frame(ctx.date).hold : 0)
+                HStack(spacing: 3) {
+                    ForEach(Array(segs.enumerated()), id: \.offset) { i, s in
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                switch s {
+                                case .seen: RoundedRectangle(cornerRadius: 2).fill(colour(i))
+                                case .current(let f):
+                                    RoundedRectangle(cornerRadius: 2).fill(colour(i).opacity(0.28))
+                                    RoundedRectangle(cornerRadius: 2).fill(colour(i)).frame(width: geo.size.width * CGFloat(f))
+                                case .coming: RoundedRectangle(cornerRadius: 2).fill(g.ink.opacity(0.14))
+                                }
+                            }
+                        }
+                        .frame(height: 4)
+                    }
+                }
+            }
+            .accessibilityHidden(true)
+            HStack(spacing: 8) {
+                GudiText(S.appWnTitle, 16, 700).foregroundStyle(g.ink).lineLimit(1)
+                if kobiSide {
+                    GudiText(S.appWnTourSide(side: "\u{2068}Kobi\u{2069}"), 13, 600).foregroundStyle(g.ink)
+                        .padding(.horizontal, 9).frame(height: 24).background(Capsule().fill(g.ink.opacity(0.07))).lineLimit(1)
+                }
                 Spacer(minLength: 0)
-                WnPill(text: S.appWnTitle)
-            }
-            .frame(minHeight: 36)
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                ForEach(tiles) { t in WnTile(icon: t.icon, value: t.value, label: t.label, sub: t.sub, minHeight: 172) }
-            }
-            if let n = item.extra["cams"], n > 0 {
-                Button { Fx.shared.tick(0.3); if let u = URL(string: WnRules.camsURL) { openURL(u) } } label: {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            Circle().fill(g.acc.opacity(g.t.night ? 0.18 : 0.12))
-                            Image(systemName: "video").font(.system(size: 15, weight: .medium)).foregroundStyle(g.acc)
-                        }
-                        .frame(width: 36, height: 36)
-                        VStack(alignment: .leading, spacing: 2) {
-                            GudiText(S.appWnCamsTitle, 15, 700).foregroundStyle(g.ink).lineLimit(1)
-                            GudiText(S.appWnCams, 13, 400).foregroundStyle(g.ink2).lineLimit(1)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        Image(systemName: "chevron.forward").font(.system(size: 15, weight: .medium)).foregroundStyle(g.ink2)
-                    }
-                    .padding(.horizontal, 14).frame(minHeight: 64)
-                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.paper))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
-                    .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                if tour.stop >= 1 && tour.stop <= tour.n {
+                    GudiText("\u{2066}" + S.appWnTourPos(n: String(tour.stop), total: String(tour.n)) + "\u{2069}", 14, 600)
+                        .foregroundStyle(g.ink2).monospacedDigit().lineLimit(1)
+                }
+                Button {
+                    Fx.shared.tick(0.3)
+                    if tour.playing { onPause() } else { onPlay() }
+                } label: {
+                    Image(systemName: tour.playing ? "pause.fill" : tour.atEnd ? "arrow.counterclockwise" : "play.fill")
+                        .font(.system(size: 14, weight: .bold)).foregroundStyle(g.onInk)
+                        .frame(width: 36, height: 36).background(Circle().fill(g.ink))
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(S.appWnCamsTitle + ", " + S.appWnCams)
-                .accessibilityAddTraits(.isLink)
-            }
-            if let u = URL(string: item.srcURL), !item.srcURL.isEmpty {
-                Button { Fx.shared.tick(0.25); openURL(u) } label: {
-                    HStack(spacing: 4) {
-                        GudiText(S.appWnByMtaMap, 12.5, 400).foregroundStyle(g.ink2).underline()
-                        Image(systemName: "arrow.up.forward.square").font(.system(size: 11)).foregroundStyle(g.ink2)
-                    }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(.isLink)
+                .accessibilityLabel(tour.playing ? S.appWnTourPause : tour.atEnd ? S.appWnTourAgain : S.appWnTourPlay)
             }
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityAction(.escape) { onClose() }
+        .padding(.init(top: 10, leading: 14, bottom: 6, trailing: 8))
+        .frame(minHeight: 66)
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper)
+                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+        }
+        .padding(.horizontal, 12)
     }
 }

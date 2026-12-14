@@ -17,6 +17,8 @@ struct WnLine {
     let m: [(x: Double, y: Double)]
     var isLift: Bool { route.kind == "lift" }
     var carpet: Bool { route.id.contains("carpet") }
+    /// round 5 draw-in: a run draws from its start (top), a lift's cable from the bottom station up; true when `m` runs the other way
+    var drawReversed = false
 }
 
 /// A line a "new" mark sits on: a drawn route's, or the old lift line a tag route rides (the Snow Park T-bar).
@@ -35,14 +37,34 @@ struct WnLines {
     let marks: [WnMarkLine]
     /// the old lift line each tag route rides (the Snow Park T-bar), bottom first, by route id
     let tagLines: [String: [(x: Double, y: Double)]]
+    /// round 5: the pistes the night and snow stops light, top first (one list per segment), by piste key
+    let refLines: [String: [[(x: Double, y: Double)]]]
+    /// the night stop's lift (the real New Goodaura chair), its OSM id
+    let nightLift: String?
 
     init(_ d: WhatsNew.Data, runs: RunsData) {
         self.d = d
         // the architect's gate (approx-routes-use.json): an approximate line is drawn, tapped, marked and framed, nothing else
+        let t = runs.terrain
+        func high(_ a: (x: Double, y: Double), _ b: (x: Double, y: Double)) -> Bool { t.elev(a.x, a.y) > t.elev(b.x, b.y) }
         lines = WhatsNew.allows("draw") ? d.drawableRoutes().map { r in
-            WnLine(route: r, item: d.itemForRoute(r.id)?.id ?? r.id, kobi: WnRules.onKobi(d, r.id),
-                   m: r.g.map { (Geo.x($0[1]), Geo.y($0[0])) })
+            var l = WnLine(route: r, item: d.itemForRoute(r.id)?.id ?? r.id, kobi: WnRules.onKobi(d, r.id),
+                           m: r.g.map { (Geo.x($0[1]), Geo.y($0[0])) })
+            if let a = l.m.first, let b = l.m.last { l.drawReversed = l.isLift ? high(a, b) : high(b, a) }
+            return l
         } : []
+        var refs: [String: [[(x: Double, y: Double)]]] = [:]
+        let refKeys = Set(d.items.filter { $0.kind == .night || $0.kind == .snow }.flatMap(\.refs))
+        for p in runs.runs.pistes where refKeys.contains(p.key) {
+            refs[p.key] = p.segs.filter { !$0.area && $0.g.count >= 2 }.map { sg in
+                var m = sg.g.map { (x: Geo.x($0[1]), y: Geo.y($0[0])) }
+                if high(m[m.count - 1], m[0]) { m.reverse() }
+                return m
+            }
+        }
+        refLines = refs
+        let nightRef = d.items.first { $0.kind == .night }?.refs.first
+        nightLift = nightRef.flatMap { n in runs.runs.lifts.first { $0.name == n } }.map { String($0.id) }
         let order = WnRules.newOrder.compactMap { d.item($0) } + d.items.filter { !WnRules.newOrder.contains($0.id) }
         var tl: [String: [(x: Double, y: Double)]] = [:]
         var marks: [WnMarkLine] = []
@@ -127,6 +149,8 @@ struct WnRouteLayer: View {
     /// limit in points from the top
     let screenW: Double
     let freeBottom: Double
+    /// round 5: the tour's clock (nil outside the "new" lens)
+    var tour: WnTourState? = nil
     @Environment(\.gudi) private var g
 
     /// one frame: the projected lines, the marks and the tag, all from the same pose
@@ -138,20 +162,30 @@ struct WnRouteLayer: View {
         var picture = true
         var scale = 1.0
         var near = false
+        /// round 5: the draw-in per item, the night veil and lamps, the snow's rise and glint
+        var reveal: [String: WnTourState.Line] = [:]
+        var veil = 0.0
+        var lamps = 0.0
+        var lit: [[CGPoint]] = []
+        var snow: [(runs: [CGPoint], rise: Double)] = []
+        var glint: Double?
     }
 
     private static let guardTop = Double(LiftFocus.topInset)
 
     var body: some View {
         let night = g.t.night
-        TimelineView(.animation) { _ in
-            let f = frame(night: night)
+        TimelineView(.animation) { ctx in
+            let f = frame(night: night, now: ctx.date)
             ZStack(alignment: .topLeading) {
+                // the night stop's veil over the stage, under the WN layer (round 5, WN5)
+                if f.veil > 0 { wnColor(0x94060B16, f.veil).ignoresSafeArea() }
                 Canvas { ctx, _ in draw(f, into: &ctx, night: night) }
                 ForEach(Array(f.marks.enumerated()), id: \.offset) { _, mk in
                     Group {
                         if mk.0.capsule { WnCapsule(night: night, ring: true) } else { WnDisc(night: night) }
                     }
+                    .scaleEffect(CGFloat(starScale(f, mk.1.item, mk.0.route)))
                     .position(x: CGFloat(mk.0.x), y: CGFloat(mk.0.y))
                     .accessibilityLabel(S.appWnMark + " · " + mk.1.name)
                 }
@@ -174,8 +208,34 @@ struct WnRouteLayer: View {
         return CGPoint(x: p.x + 26 + s.width / 2, y: p.y - 18 + s.height / 2)
     }
 
-    private func frame(night: Bool) -> Frame {
+    /// a mark's scale in the tour: its item's star (the second T-bar star, the Snow Park tag's, lands 0.12 s later)
+    private func starScale(_ f: Frame, _ item: String, _ index: Int) -> Double {
+        guard let r = f.reveal[item] else { return 1 }
+        let first = lines.marks.firstIndex { $0.item == item } ?? index
+        let k = index - first
+        return r.stars.indices.contains(k) ? r.stars[k] : (r.stars.last ?? 1)
+    }
+
+    private func frame(night: Bool, now: Date) -> Frame {
         var f = Frame()
+        if let tour {
+            for id in Set(lines.lines.map(\.item) + lines.marks.map(\.item)) { if let r = tour.line(id, now) { f.reveal[id] = r } }
+            let n = tour.night(now)
+            f.veil = n.veil
+            f.lamps = n.lamps
+            if tour.current == "night" || tour.current == "snow", let item = lines.d.item(tour.current!) {
+                var shown: [[CGPoint]] = []
+                for (i, key) in item.refs.enumerated() {
+                    for seg in lines.refLines[key] ?? [] {
+                        let pts = seg.compactMap { p -> CGPoint? in stage.toScreen(x: p.x, y: p.y, up: 0).flatMap { $0.x.isFinite && $0.y.isFinite ? $0 : nil } }
+                        guard pts.count >= 2 else { continue }
+                        if item.kind == .night { shown.append(pts) } else { f.snow.append((pts, tour.snow(i, now))) }
+                    }
+                }
+                f.lit = shown
+                if item.kind == .snow { f.glint = tour.glint(item.refs.count, now) }
+            }
+        }
         f.picture = stage is PictureStageModel
         f.scale = stage.lineScale()
         f.near = wnNear(stage)
@@ -263,13 +323,54 @@ struct WnRouteLayer: View {
 
     private func draw(_ f: Frame, into ctx: inout GraphicsContext, night: Bool) {
         let k = f.scale
+        if !f.snow.isEmpty { drawSnow(&ctx, f, night: night) }
+        if !f.lit.isEmpty, f.lamps > 0 { drawLamps(&ctx, f.lit, a: f.lamps, k: k) }
         for (l, runs) in f.paths {
             var path = Path()
-            for r in runs where !r.isEmpty { path.move(to: r[0]); for p in r.dropFirst() { path.addLine(to: p) } }
+            // round 5 draw-in: the path runs in drawing order (a run from the top, a cable from the bottom), trimmed to the stop's progress
+            let ordered = l.drawReversed ? runs.reversed().map { Array($0.reversed()) } : runs
+            for r in ordered where !r.isEmpty { path.move(to: r[0]); for p in r.dropFirst() { path.addLine(to: p) } }
+            let rv = f.reveal[l.item]
+            if let rv { if rv.line <= 0.001 { continue }; if rv.line < 0.999 { path = path.trimmedPath(from: 0, to: CGFloat(rv.line)) } }
             let chosen = l.item == selected
             let a = lit == nil || lit!.contains(l.item) || chosen ? 1.0 : Double(WnStyle.quietA)
-            if l.isLift { drawCable(&ctx, path, runs, l, f.picture, night, a, k) }
+            if l.isLift { drawCable(&ctx, path, runs, l, f.picture, night, a, k, stations: rv?.stations ?? 1) }
             else { drawRun(&ctx, path, l, f.picture, chosen, night, a, chosen && f.near ? k * Double(WnStyle.runSelNear) : k) }
+        }
+    }
+
+    /// The night stop (WN5): the newly lit slope's lamp halo, warm core and lamp dots (the approved lit look), fading in.
+    private func drawLamps(_ ctx: inout GraphicsContext, _ lines: [[CGPoint]], a: Double, k: Double) {
+        var path = Path()
+        for l in lines { path.move(to: l[0]); for p in l.dropFirst() { path.addLine(to: p) } }
+        var halo = ctx
+        halo.addFilter(.blur(radius: 6))
+        halo.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.55 * a)), style: StrokeStyle(lineWidth: CGFloat(14 * k), lineCap: .round, lineJoin: .round))
+        ctx.stroke(path, with: .color(wnColor(0xFFFFD98A, a)), style: StrokeStyle(lineWidth: CGFloat(3.2 * k), lineCap: .round, lineJoin: .round))
+        for l in lines {
+            var i = 0
+            while i < l.count { let p = l[i]; ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.2, y: p.y - 2.2, width: 4.4, height: 4.4)), with: .color(wnColor(0xFFFFF4D6, a))); i += 3 }
+        }
+    }
+
+    /// The snow stop (WN6, C-6): an ice band rises from each run's bottom to its top, then a soft white glint runs down it.
+    private func drawSnow(_ ctx: inout GraphicsContext, _ f: Frame, night: Bool) {
+        var band = ctx
+        band.addFilter(.blur(radius: 2.5))
+        let ice = wnColor(night ? 0xFF9FD8FF : 0xFFD8F1FF)
+        for s in f.snow where s.rise > 0.001 {
+            var p = Path(); p.move(to: s.runs[0]); for q in s.runs.dropFirst() { p.addLine(to: q) }
+            band.stroke(p.trimmedPath(from: CGFloat(1 - s.rise), to: 1), with: .color(ice), style: StrokeStyle(lineWidth: 15, lineCap: .round, lineJoin: .round))
+        }
+        guard let gl = f.glint else { return }
+        var shine = ctx
+        shine.addFilter(.blur(radius: 1.6))
+        for s in f.snow {
+            var p = Path(); p.move(to: s.runs[0]); for q in s.runs.dropFirst() { p.addLine(to: q) }
+            for off in [0.0, 0.5] {
+                let c = (gl + off).truncatingRemainder(dividingBy: 1)
+                shine.stroke(p.trimmedPath(from: CGFloat(max(c - 0.06, 0)), to: CGFloat(c)), with: .color(.white.opacity(0.9)), style: StrokeStyle(lineWidth: 9, lineCap: .round))
+            }
         }
     }
 
@@ -285,14 +386,14 @@ struct WnRouteLayer: View {
     }
 
     /// a lift: the hollow cable (wire, core), tower ticks on the picture (none on the carpet), the two stations
-    private func drawCable(_ ctx: inout GraphicsContext, _ path: Path, _ runs: [[CGPoint]], _ l: WnLine, _ picture: Bool, _ night: Bool, _ a0: Double, _ k: Double) {
+    private func drawCable(_ ctx: inout GraphicsContext, _ path: Path, _ runs: [[CGPoint]], _ l: WnLine, _ picture: Bool, _ night: Bool, _ a0: Double, _ k: Double, stations: Double = 1) {
         let a = a0 * (picture ? 1 : Double(WnStyle.liftLiveA))
         let wire = wnColor(WnStyle.wire(night), a), core = wnColor(WnStyle.core(night), a)
         func st(_ w: Float) -> StrokeStyle { StrokeStyle(lineWidth: CGFloat(Double(w) * k), lineCap: .round, lineJoin: .round) }
         ctx.stroke(path, with: .color(wire), style: st(picture ? WnStyle.liftPicWire : WnStyle.liftLiveWire))
         ctx.stroke(path, with: .color(core), style: st(picture ? WnStyle.liftPicCore : WnStyle.liftLiveCore))
-        // both ends must be on the screen (a cable cut by the top edge has no stations to draw)
-        guard runs.count == 1, let r = runs.first, r.count == l.m.count, let p0 = r.first, let p1 = r.last else { return }
+        // both ends must be on the screen (a cable cut by the top edge has no stations to draw); in the tour they fade in after the cable
+        guard stations > 0.001, runs.count == 1, let r = runs.first, r.count == l.m.count, let p0 = r.first, let p1 = r.last else { return }
         if picture && !l.carpet {
             let h = CGFloat(WnStyle.tickH), b = CGFloat(WnStyle.tickBar) / 2
             var tick = Path()
@@ -303,10 +404,10 @@ struct WnRouteLayer: View {
                 tick.move(to: CGPoint(x: tx - b, y: ty)); tick.addLine(to: CGPoint(x: tx + b, y: ty))
                 fr += WnStyle.tickEvery
             }
-            ctx.stroke(tick, with: .color(wire), lineWidth: CGFloat(WnStyle.tickW))
+            ctx.stroke(tick, with: .color(wnColor(WnStyle.wire(night), a * stations)), lineWidth: CGFloat(WnStyle.tickW))
         }
         let sw = CGFloat(WnStyle.stationW), sh = CGFloat(WnStyle.stationH), rr = CGFloat(WnStyle.stationR)
-        for p in [p0, p1] { ctx.fill(Path(roundedRect: CGRect(x: p.x - sw / 2, y: p.y - sh / 2, width: sw, height: sh), cornerRadius: rr), with: .color(wire)) }
+        for p in [p0, p1] { ctx.fill(Path(roundedRect: CGRect(x: p.x - sw / 2, y: p.y - sh / 2, width: sw, height: sh), cornerRadius: rr), with: .color(wnColor(WnStyle.wire(night), a * stations))) }
     }
 }
 
@@ -375,25 +476,98 @@ struct WnTag: View {
 
 /// Bring an item to the screen between `top` and `bottom` (screen points from the top and the bottom edge), with the existing
 /// Stage calls only (Android's `WnFrame`): a Kobi-face item moves the way the Kobi run does (`showRun` turns to the Kobi side or the
-/// picture hands over to the live model); night and snow light their pistes (`showKeys`); any other item frames its route's points
-/// (`framePoints`), back to the front first when the stage cannot frame them from where it is.
+/// picture hands over to the live model); night and snow light their pistes (`showKeys` on the picture; the live model, which has no
+/// `showKeys`, frames their points); any other item frames its route's points.
+///
+/// C-1 (Pini, 14.12.2026: the camera stayed on the Kobi side when the shelf went from Kobi 3 to the new lifts): the old code framed a
+/// front item from wherever the camera was (the live model kept the Kobi side's heading) and its one retry waited a fixed 650 ms. Now a
+/// front item on the Kobi side first turns back and *waits for the turn to settle* (the stage's own view stops changing), every wait
+/// belongs to one request and a newer request (the shelf moved on) drops it, and `show` returns when the camera has settled, so the
+/// tour starts its draw-in on a still camera.
 @MainActor enum WnFrame {
-    static func show(_ stage: MountainStage, _ d: WhatsNew.Data, _ itemId: String, top: Double, bottom: Double) {
-        guard let item = d.item(itemId) else { return }
-        if item.side == "kobi" { stage.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0); return }
-        if item.kind == .night || item.kind == .snow {
-            if !item.refs.isEmpty { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
-            return
+    /// the newest request; an older one stops at its next wait
+    private static var gen = 0
+
+    /// Starts a move and forgets it (the shelf's middle card, the card).
+    static func start(_ stage: MountainStage, _ d: WhatsNew.Data, _ itemId: String, top: Double, bottom: Double, refs: [CGPoint] = [], lift: String? = nil) {
+        Task { @MainActor in _ = await show(stage, d, itemId, top: top, bottom: bottom, refs: refs, lift: lift) }
+    }
+
+    /// Cancels any move in flight (the shelf closed, a touch).
+    static func cancel() { gen += 1 }
+
+    /// The move, awaited: true when the camera settled on the item and no newer request came. `refs`: the metres of the item's
+    /// pistes (night and snow) for the live model; `lift`: the lift to choose (the night stop's New Goodaura lift).
+    @discardableResult
+    static func show(_ stage: MountainStage, _ d: WhatsNew.Data, _ itemId: String, top: Double, bottom: Double,
+                     refs: [CGPoint] = [], lift: String? = nil) async -> Bool {
+        gen += 1
+        let my = gen
+        guard let item = d.item(itemId) else { return false }
+        if item.side == "kobi" {
+            stage.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0)
+            return await settle(stage, my)
         }
-        guard WhatsNew.allows("frame"), let item = d.item(itemId) else { return }
-        let pts = WnRules.drawnRoutes(d, item).flatMap { r in r.g.map { CGPoint(x: Geo.x($0[1]), y: Geo.y($0[0])) } }
-        guard pts.count >= 2 else { return }
+        // a front item seen from the Kobi side: turn back first, and wait for the turn itself
+        if stage.onKobiSide() {
+            stage.backToFront()
+            guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
+        }
+        if item.kind == .night || item.kind == .snow {
+            if stage is PictureStageModel, !item.refs.isEmpty { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
+            else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: 400) }
+            stage.chooseLift(lift)
+            return await settle(stage, my)
+        }
+        guard WhatsNew.allows("frame") else { return await settle(stage, my) }
+        let pts = points(d, item)
+        guard pts.count >= 2 else { return await settle(stage, my) }
+        if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400) {
+            // the stage cannot frame them from where it is: back to the front, wait for it, try once more
+            stage.backToFront()
+            guard await settle(stage, my) else { return false }
+            _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400)
+        }
+        return await settle(stage, my)
+    }
+
+    /// The tour's cover and end: these points framed on the front (turning back first from the Kobi side), awaited.
+    @discardableResult
+    static func show(points pts: [CGPoint], _ stage: MountainStage, top: Double, bottom: Double) async -> Bool {
+        gen += 1
+        let my = gen
+        if stage.onKobiSide() {
+            stage.backToFront()
+            guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
+        }
+        guard pts.count >= 2 else { return await settle(stage, my) }
         if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400) {
             stage.backToFront()
-            Task { @MainActor in
-                try? await Task.sleep(for: .milliseconds(650))
-                _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400)
-            }
+            guard await settle(stage, my) else { return false }
+            _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: 400)
         }
+        return await settle(stage, my)
+    }
+
+    /// The metres of an item's drawn routes (a tag on an old line is not one of them).
+    static func points(_ d: WhatsNew.Data, _ item: WhatsNew.Item) -> [CGPoint] {
+        WnRules.drawnRoutes(d, item).flatMap { r in r.g.map { CGPoint(x: Geo.x($0[1]), y: Geo.y($0[0])) } }
+    }
+
+    /// Waits until the stage's view has stopped changing for two polls in a row (and `until` holds), at most 2.6 s; false when a
+    /// newer request came meanwhile. The view is read through `viewNow()` (read only), so no new Stage call.
+    private static func settle(_ stage: MountainStage, _ my: Int, until: () -> Bool = { true }) async -> Bool {
+        var last = ""
+        var still = 0
+        let t0 = Date()
+        try? await Task.sleep(for: .milliseconds(60))
+        while Date().timeIntervalSince(t0) < 2.6 {
+            guard my == gen else { return false }
+            let now = String(describing: stage.viewNow())
+            if now == last { still += 1 } else { still = 0; last = now }
+            if still >= 2 && until() { return my == gen }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        return my == gen
     }
 }

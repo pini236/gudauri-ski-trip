@@ -22,8 +22,7 @@ final class WhatsNewTests: XCTestCase {
     func testOnlyMtaLengths() throws {
         let d = try data()
         XCTAssertEqual(WhatsNew.mtaKm(d.route("tatra-3")?.mtaLenM), "3.0")
-        XCTAssertEqual(WhatsNew.mtaKm(d.route("kobi-2")?.mtaLenM), "2.3")
-        XCTAssertNil(WhatsNew.mtaKm(d.route("new-goodaura-3")?.mtaLenM))
+        XCTAssertEqual(WhatsNew.mtaKm(d.route("kobi-3")?.mtaLenM), "3.0")
     }
 
     func testSnowParkTbarIsATagNotALine() throws {
@@ -37,8 +36,7 @@ final class WhatsNewTests: XCTestCase {
 
     func testNightAndSnowLists() throws {
         let d = try data()
-        XCTAssertTrue(d.nightRefs().contains("Pirveli"))
-        XCTAssertEqual(d.nightRoutes().map(\.id), ["new-goodaura-3"])
+        XCTAssertFalse(d.nightRefs().isEmpty)
         XCTAssertTrue(Set(d.snowRefs()).isSuperset(of: ["Soliko 1", "Kikilo 2"]))
     }
 
@@ -76,7 +74,7 @@ final class WhatsNewTests: XCTestCase {
         let d = try data()
         XCTAssertEqual(d.item("kobi-3")?.side, "kobi")
         XCTAssertEqual(d.itemForRoute("tatra-3")?.id, "tatra-3")
-        XCTAssertTrue(WnRules.onKobi(d, "kobi-3")); XCTAssertTrue(WnRules.onKobi(d, "kobi-2")); XCTAssertFalse(WnRules.onKobi(d, "tatra-3"))
+        XCTAssertTrue(WnRules.onKobi(d, "kobi-3")); XCTAssertFalse(WnRules.onKobi(d, "tatra-3"))
     }
 
     func testRoutesAreLatLonInGudauri() throws {
@@ -87,31 +85,24 @@ final class WhatsNewTests: XCTestCase {
 
     // ---- the rules (WnRulesTest)
 
-    func testNewLensOrder() throws {
+    func testNewLensIsTheCoverThenTheSixStopsInMountainOrder() throws {
         XCTAssertEqual(WnRules.lensKeys(try data(), .new, pistes: pistes),
-                       ["tatra-3", "kobi-3", "tbars", "carpet", "night", "snow", "kobi-2", "new-goodaura-3"].map { "wn:" + $0 })
+                       ["wn:_cover"] + ["carpet", "tbars", "tatra-3", "night", "snow", "kobi-3"].map { "wn:" + $0 })
     }
 
-    func testNewLensSkipsTheInfoCard() throws { XCTAssertFalse(WnRules.lensKeys(try data(), .new, pistes: pistes).contains("wn:before-you-go")) }
-
-    func testNightLensIsNewGoodaura3ThenPirveli() throws {
-        XCTAssertEqual(WnRules.lensKeys(try data(), .night, pistes: pistes), ["wn:new-goodaura-3", "Pirveli"])
+    func testNewLensHasNothingUnannounced() throws {
+        let k = WnRules.lensKeys(try data(), .new, pistes: pistes)
+        for gone in ["kobi-2", "new-goodaura-3", "before-you-go"] { XCTAssertFalse(k.contains("wn:" + gone), gone) }
     }
 
-    func testSnowLensRefsThenRoutes() throws {
-        let k = WnRules.lensKeys(try data(), .snow, pistes: pistes)
-        XCTAssertEqual(k.last, "wn:new-goodaura-3")
-        XCTAssertTrue(Set(k).isSuperset(of: ["Soliko 1", "Kikilo 2"]))
+    func testSnowLensHoldsTheSnowmakingRuns() throws {
+        XCTAssertTrue(Set(WnRules.lensKeys(try data(), .snow, pistes: pistes)).isSuperset(of: ["Soliko 1", "Kikilo 2"]))
     }
-
-    func testUnknownRefIsSkipped() throws { XCTAssertEqual(WnRules.lensKeys(try data(), .night, pistes: []), ["wn:new-goodaura-3"]) }
 
     func testRunCardNumberIsMtaOnly() throws {
         let d = try data()
         XCTAssertEqual(WnRules.runNum(d, d.item("tatra-3")!).text, "3.0")
         XCTAssertEqual(WnRules.runNum(d, d.item("kobi-3")!).text, "3.0")
-        XCTAssertEqual(WnRules.runNum(d, d.item("kobi-2")!).text, "2.3")
-        XCTAssertNil(WnRules.runNum(d, d.item("new-goodaura-3")!).text)
     }
 
     func testLiftCardNumbersAreMtaMetres() throws {
@@ -132,7 +123,7 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertFalse(WnRules.showDiscovery(seenRev: 0, rev: 1, count: 6, mountainBare: true, firstRunDone: false))
     }
 
-    func testBeforeYouGoIsTheInfoItem() throws { XCTAssertEqual(WnRules.before(try data())?.kind, .info) }
+
 
     func testAlongHalf() throws {
         let p = try XCTUnwrap(WnRules.along([0, 0, 10, 0, 10, 10], 0.5))

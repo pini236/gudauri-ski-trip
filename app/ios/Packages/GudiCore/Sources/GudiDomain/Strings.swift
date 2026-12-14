@@ -69,6 +69,15 @@ public final class Strings: @unchecked Sendable {
     /// count them with this (decision 76); every other text goes through the generated accessors.
     public func has(_ key: String) -> Bool { lock.withLock { table[key] != nil } }
 
+    /// The plain text of `key` in the current language only, or nil when that language has none (no fallback to Hebrew): for a
+    /// short form that falls back to the full key, not to another language (WN shelf card titles, round 5).
+    public func own(_ key: String) -> String? {
+        lock.withLock { () -> String? in
+            if case .text(let t)? = table[key]?[current.rawValue], !t.isEmpty { return t }
+            return nil
+        }
+    }
+
     /// The text of `key` in the current language, with {name} placeholders filled; a missing translation falls back
     /// to Hebrew, the source, and a missing key shows the key (never an empty label).
     public func text(_ key: String, count: Int? = nil, _ args: [String: String] = [:]) -> String {
