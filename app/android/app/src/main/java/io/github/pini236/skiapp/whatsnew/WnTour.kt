@@ -21,12 +21,12 @@ object WnTourRules {
     /** the cover's cascade (the front's new lines, 0.12 s apart) */
     val COVER_LINES = listOf("tatra-3", "tbars", "carpet")
 
-    const val LINE_MS = 900
+    const val LINE_MS = 1200
     const val LIFT_FADE_MS = 250
     const val COUNT_MS = 600
     const val STAR_MS = 220
     const val STAR_GAP_MS = 120L
-    const val HOLD_MS = 3200
+    const val HOLD_MS = 5000
     const val MANUAL_LINE_MS = 500
     const val CASCADE_MS = 120L
     const val VEIL_MS = 900
