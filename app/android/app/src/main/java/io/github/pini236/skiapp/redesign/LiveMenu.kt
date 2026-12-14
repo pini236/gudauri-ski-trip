@@ -171,8 +171,9 @@ internal fun BoxScope.MenuSheet(
         val ov = around?.opening
         val liftsText = when {
             offline -> stringResource(R.string.app_now_offline)
-            status != null && status.fresh -> stringResource(R.string.app_menu_lifts_now, status.open.toString(), status.names.size.toString(), io.github.pini236.skiapp.weather.deg(temp))
+            // the opening is set only while the season is not live (Season.decide), so a fresh all-closed report keeps the count
             ov != null && ov.days > 0 -> pluralStringResource(R.plurals.app_menu_lifts_pre, ov.days, io.github.pini236.skiapp.season.shortDate(ov.open), ov.days.toString())
+            status != null && status.fresh -> stringResource(R.string.app_menu_lifts_now, status.open.toString(), status.names.size.toString(), io.github.pini236.skiapp.weather.deg(temp))
             else -> liftsLine
         }
         val tiles = buildList<MTile> {

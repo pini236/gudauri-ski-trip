@@ -50,7 +50,8 @@ public enum TopPill {
 
     /// `status` nil when there is no report or no lift names; `lateOpen` whether a late-announced opening date is known.
     public static func lifts(status: Status?, opening: Opening?, lateOpen: Bool, localHour: Int) -> Lifts {
-        if let s = status, s.fresh, s.total > 0 {
+        // a fresh report with nothing open before the opening is still the count (the season rule): the opening is set only then
+        if let s = status, s.fresh, s.total > 0, !(opening != nil && s.open == 0) {
             if s.open == 0 { return Lifts(.closed, open: 0, total: s.total, windStopped: s.wind, tomorrowAt: localHour >= eveningHour ? firstLift : nil) }
             if s.open == s.total { return Lifts(.allOpen, open: s.open, total: s.total) }
             return Lifts(.live, open: s.open, total: s.total, windStopped: s.wind)

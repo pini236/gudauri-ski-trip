@@ -168,7 +168,7 @@ final class AppModel {
     /// Today in the resort's own calendar (round 39): the opening is counted by its clock, never the phone's.
     func seasonToday(_ d: Date) -> Day { Season.today(d, tz: season?.tz ?? Season.defaultTZ) }
 
-    func seasonState(_ d: Date) -> Season.State { Season.decide(season, today: seasonToday(d), fresh: status.fresh, seenOpen: seenOpen) }
+    func seasonState(_ d: Date) -> Season.State { Season.decide(season, today: seasonToday(d), fresh: status.fresh, anyOpen: status.anyOpen, seenOpen: seenOpen) }
 
     func opening(_ d: Date) -> OpeningView? { OpeningView.of(season, seasonState(d), today: seasonToday(d)) }
 

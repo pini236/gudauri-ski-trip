@@ -39,6 +39,8 @@ class Report(val updated: Long, val lifts: Map<String, Report.LiftState>, val pi
  */
 class LiftStatus(val names: List<String>, val report: Report?, val now: Long) {
     val fresh: Boolean = report != null && now - report.updated < STALE_MS
+    /** A fresh report where some lift or piste has `open: true` (any lift in the report, not only [names]); the season rule reads it. */
+    val anyOpen: Boolean = fresh && (report!!.lifts.values.any { it.open } || report.pistes.values.any { it })
 
     /** true or false from a fresh report, null when there is none or it says nothing about this lift. */
     fun isOpen(name: String?): Boolean? = if (!fresh || name == null) null else report!!.lifts[name]?.open

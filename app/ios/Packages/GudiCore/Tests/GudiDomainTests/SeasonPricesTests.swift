@@ -17,8 +17,9 @@ final class SeasonPricesTests: XCTestCase {
             let raw = (c["season"] as? [String: Any]).map { Resorts.SeasonRaw(open: $0["open"] as? String, announced: $0["announced"] as? String) }
             let season = Season.from(raw, tz: tz.identifier)
             let now = iso.date(from: c["now"] as! String)!
-            let s = Season.decide(season, today: Season.today(now, tz: tz), fresh: (c["report"] as? String) == "fresh",
-                                  seenOpen: Season.localDate(c["seen_open"] as? String))
+            let report = c["report"] as! String
+            let s = Season.decide(season, today: Season.today(now, tz: tz), fresh: report.hasPrefix("fresh-"),
+                                  anyOpen: report.hasSuffix("-open"), seenOpen: Season.localDate(c["seen_open"] as? String))
             let e = c["expect"] as! [String: Any]
             let kind: Season.Kind = ["countdown": .countdown, "opening_day": .openingDay, "no_info": .noInfo, "live": .live, "none": .none][e["state"] as! String]!
             XCTAssertEqual(s.kind, kind, name)

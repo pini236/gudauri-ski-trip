@@ -2311,7 +2311,8 @@ redesign2() {
   rd_live_start redesign2
   # before the season the mountain is asleep under the countdown: a tap in the middle of it closes the card and
   # chooses no run under it (Pini, 25.11.2026: a tap there chose a run he had hardly seen)
-  mark; qa "--es qa.redesign season"; waitlog "redesign season shown" 10
+  # the live /api/status runs by Georgian day since 12.12.2026: pin "no report" so this half never depends on it (as before 12.12)
+  mark; qa "--es qa.status none --es qa.redesign season"; waitlog "redesign season shown" 10
   sleep 2; shot redesign-season-asleep
   mark; tap $((W / 2)) $((H * 48 / 100))
   waitlog "redesign season closed wake" 10 || fail "redesign: a tap on the mountain before the season did not just close the countdown"
