@@ -82,6 +82,7 @@ MB.CSS = MB.CSS + CSS5 + """
 .H .qhead.t6 .zsd{height:24px;border-radius:12px;padding:0 9px;display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--ink2);background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .H .qhead.t6 .zps{margin-inline-start:auto;font-size:14px;font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
 .H .sg6{display:flex;gap:3px;height:4px}
+.H .qcard .st6{position:absolute;top:7px;inset-inline-start:7px;width:22px;height:22px;border-radius:11px;background:var(--paper);box-shadow:0 0 0 1px var(--line);display:flex;align-items:center;justify-content:center}
 .H .sg6 i{flex:1;border-radius:2px;position:relative;overflow:hidden}
 .H .sg6 u{position:absolute;inset:0;background:var(--c);transform-origin:100% 50%;animation:d6Bar 6s linear infinite both}
 .H .scr[dir=ltr] .sg6 u{transform-origin:0 50%}
@@ -212,11 +213,12 @@ def panel_shape(lines, col, lift=False, h=110):
 
 def card5(left, on, panel, name, bar, mid, cap='', foot='', capc=None, star=True):
     fs = ' style="font-size: 14px"' if len(name) > 11 else ''
-    nm = f'<span class="znm"><i style="background: {bar}"></i><b dir="auto"{fs}>{name}</b>{flag(.75) if star else ""}</span>'
+    nm = f'<span class="znm"><i style="background: {bar}"></i><b dir="auto"{fs}>{name}</b></span>'
+    stx = f'<span class="st6">{flag(.7)}</span>' if star else ''
     cc = f' style="color: {capc}"' if capc else ''
     capx = f'<span class="zcp"{cc}>{cap}</span>' if cap else ''
     ftx = f'<span class="zft">{foot}</span>' if foot else ''
-    return f'<div class="qcard qp" style="left: {left}px;{"" if on else " opacity: .72;"}">{panel}<span class="zmn">{nm}{mid}{capx}{ftx}</span></div>'
+    return f'<div class="qcard qp" style="left: {left}px;{"" if on else " opacity: .72;"}">{panel}<span class="zmn">{nm}{mid}{capx}{ftx}</span>{stx}</div>'
 
 def big(num, unit, anim=None):
     n = count(num, anim) if anim else num

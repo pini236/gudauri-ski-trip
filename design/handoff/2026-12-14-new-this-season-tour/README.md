@@ -28,7 +28,7 @@ The approved round 4 looks stay unchanged: the hollow line, the hollow cable wit
 | WN11 | Stop 7: one turn to the Kobi side, Kobi 3 draws; no pill, no compass while playing (C-7) |
 | WN26 | Kobi side, paused: the compass and the side pill float above the head (C-7) |
 | WN22 | End: back on the whole front, all lines lit, the before-you-go card, replay |
-| WN23, WN24 | Every card of the tour at real size, in Hebrew and English |
+| WN23, WN24 | Every card of the tour at real size, in Hebrew and English (star in the card corner, the fit rules) |
 | WN25 | The order of the stops on the mountain |
 | WN17 | One stop in English |
 
@@ -138,6 +138,51 @@ Rules:
 
 - **Run count:** the cover says 4 runs because the tour shows four. The menu and pre-season tiles say 2 today (`wn_sum_runs` counts announced runs). Question 4 on WN00 asks Pini to make the tiles count the same 4. Until he answers, the tiles stay as approved.
 
+## Text fit, measured with the app's fonts (C-2)
+
+Every card string was measured in Chromium, which shapes text with HarfBuzz as Android does, using the font chain from `GudiFont.kt`:
+- Heebo from `app/android/app/src/main/res/font/heebo.ttf` for Hebrew and Latin;
+- Roboto for Cyrillic (the Android system font; `@fontsource/roboto` 5.1.0, the same family; not packed in the app);
+- Noto Sans Georgian from `noto_sans_georgian.ttf`.
+
+Sizes are the card's own (sp = dp at the default font scale). The budgets come from the shipped card: 232 wide, 16 padding each side, the 52 panel and a 12 gap, which leaves a 136 dp text column. The margin is the space left over in the worst string of each slot. Larger system text is not measured.
+
+**The fit rules this gives (the builder implements them; the boards follow them):**
+1. **The star moves off the title row** to the card's top corner over the panel: a 22 dp paper disc with the accent star (WN23). The title then gets 124 dp after the colour bar.
+2. **The title is 17 sp when it fits with at least 8 dp to spare, else 14 sp.** At 17 sp, `New Goodaura 3` leaves only 1 dp, so it is 14 sp in every language.
+3. **Short card titles, only for the shelf card**, where even 14 sp does not fit. The full name stays in the run and lift cards and in the screen-reader label:
+   - ru `Траволатор` for the carpet;
+   - ru `Бугели` for the T-bars;
+   - ru `Оснежение` for snowmaking;
+   - ka `ტრავოლატორი` for the carpet (14 sp);
+   - ka `დათოვლვა` for snowmaking, also the New Goodaura 3 fact;
+   - ka `ახალი სეზონი` for the cover.
+
+   New keys: `app.wn_card_carpet`, `app.wn_card_tbars`, `app.wn_card_snow`, `app.wn_card_cover`. Each falls back to the full key where a language does not set it.
+4. **The cover's caption may wrap to two lines** (Russian `4 трассы · 3 подъёмника` is 146 dp). The cover's height still fits: 20 + 6 + 42 + 6 + 32 + 32 = 138 of the 144 inner dp.
+5. **No string anywhere is drawn with an ellipsis.** A builder test lays every key out at 136 dp in the four languages and fails on overflow; this table is its expected result.
+
+**The smallest margin per slot after the rules (dp, worst string):**
+
+| Slot (budget) | he | en | ru | ka |
+|---|---|---|---|---|
+| Title, 17 or 14 sp (124 after the bar) | 23, `New Goodaura 3` at 14 | 10, `New this season` at 17 | 16, `Перед поездкой` at 14 | 10, `ახალი სეზონი` at 17 |
+| Number 42/300 + unit 13/500 (136) | 22, `26/27` | 22, `26/27` | 22, `26/27` | 22, `26/27` |
+| Two-row number 26/300 + unit + name 13/700 (136) | 11, `800 מ׳ Snow Park` | 11, `800 m Snow Park` | 12, `800 м Snow Park` | 15, `800 მ Snow Park` |
+| Caption 12.5/700, one line (136) | 22, `מסלול כחול, חדש במפה` | 50, `New on the map` | 18, `Новая синяя трасса` (the cover's caption wraps, rule 4) | 10, `4 ტრასა · 3 საბაგირო` |
+| Foot 12/400, up to two lines (272) | 142, `ביטוח חובה בכניסה לגאורגיה` | 128, `Night skiing and snowmaking` | 92, `Страховка при въезде в Грузию` | 32, `სავალდებულო დაზღვევა საქართველოში` |
+| Facts 16/700 with icon (136) | 31, `שלג מלאכותי` | 23, `Snowmaking` | 26, `Оснежение` | 24, `დათოვლვა` |
+| Cover panel label 13/700 (48) | 28, `סיור` | 21, `Tour` | 10, `Обзор` | 16, `ტური` |
+| Tour head row, title + side chip + counter + button (338) | 118 | 71 | 34 | 10 |
+
+Before the rules, the measured overflows were:
+- en `Before you travel`;
+- ru `Новое в сезоне`, `Ночное катание`, `Перед поездкой`, `Крытый траволатор`, `Бугельные подъёмники`, `Искусственный снег`;
+- ka `ახალი ამ სეზონში`, `ღამის სრიალი`, `მგზავრობამდე`, `დახურული ტრავოლატორი`, `ხელოვნური თოვლი`;
+- `New Goodaura 3` in every language.
+
+So the shipped card (17 sp with the star in the row) would have cut a title in all four languages, not only the units Pini saw. The scripts and raw results are not kept in the repo (they ran in the session's scratch space); the numbers above are the record.
+
 ## Strings
 
 `he` and `en` are from the boards. `ru` and `ka` are proposals for the content check.
@@ -156,13 +201,17 @@ The existing keys still used are `app.wn_title`, `app.wn_new_blue`, `app.wn_nigh
 | `app.wn_new_on_map` | מסלול כחול, חדש במפה | New on the map | Новая на карте | ახალი რუკაზე |
 | `app.wn_beginners` | באזור המתחילים | Beginner area | Зона для новичков | დამწყებთა ზონა |
 | `app.wn_fact_lit` | מואר | Lit | Освещена | განათებული |
-| `app.wn_fact_snow` | שלג מלאכותי | Snowmaking | Оснежение | ხელოვნური თოვლი |
+| `app.wn_fact_snow` | שלג מלאכותי | Snowmaking | Оснежение | დათოვლვა |
 | `app.wn_runs_unit` (plural) | מסלול / מסלולים | run / runs | трасса / трассы / трасс | ტრასა |
 | `app.wn_lit_night` | מוארים בלילה | Lit at night | С подсветкой | ღამით განათებული |
 | `app.wn_two_names` | {a} ו-{b} | {a} and {b} | {a} и {b} | {a} და {b} |
 | `app.wn_snow_where` | על {a} ו-{b} | On {a} and {b} | На {a} и {b} | {a} და {b} |
 | `app.wn_snow_new_w` | חדשים | new | новых | ახალი |
 | `app.wn_guns_unit` (plural) | תותח / תותחים | gun / guns | пушка / пушки / пушек | ზარბაზანი |
+| `app.wn_card_carpet` | (falls back) | (falls back) | Траволатор | ტრავოლატორი |
+| `app.wn_card_tbars` | (falls back) | (falls back) | Бугели | (falls back) |
+| `app.wn_card_snow` | (falls back) | (falls back) | Оснежение | დათოვლვა |
+| `app.wn_card_cover` | (falls back) | (falls back) | (falls back) | ახალი სეზონი |
 | `app.wn_tour_side` | צד {side} | {side} side | Сторона {side} | {side}-ის მხარე |
 | `app.wn_before_cap` | הרכבלים עולים | Lifts open | Старт сезона | სეზონის გახსნა |
 | `app.wn_before_foot` | ביטוח חובה בכניסה לגאורגיה | Entry insurance for Georgia | Страховка при въезде в Грузию | სავალდებულო დაზღვევა საქართველოში |
@@ -203,7 +252,7 @@ Never cut the draw-in, the order, or the card texts.
 - The kit's top pill is the pre-season one. The QA shots show the lifts-open pill, because QA pins a status.
 - The night board uses the real night picture, while the build is a veil (above).
 - The Kobi stop uses the round 4 Kobi picture geometry only (the Kobi picture is not in the local preview).
-- Card widths were checked at Heebo in Chromium, not with the app's font metrics on a phone. The ru and ka widths are not checked.
+- Card text widths were measured with the app's font files in Chromium (see "Text fit"), not on a phone; larger system text sizes are not covered.
 
 ## Coverage of Pini's ledger (C-1 to C-8)
 
@@ -212,7 +261,7 @@ One line per row of `docs/handoff/2026-12-14-new-cards-feedback/LEDGER.md` (read
 | Row | What Pini saw | Solved by | Where |
 |---|---|---|---|
 | C-1 | The camera does not centre on the new lifts (and the carpet); the picture stays on the Kobi side | **Builder fix, not design:** wait for the face turn instead of the fixed 650 ms, drop a stale retry, hand over to the live model when the points are not on the front (ledger notes). The design removes the trigger in the played tour: mountain order turns to Kobi once and back once (WN25). The lifts stop frames the Tatra T-bar line plus the old Snow Park chair line (WN4). | WN4, WN25; "Order of the stops" |
-| C-2 | Lift cards: the title repeated as the caption, the unit cut (`מ׳, לפי`), the filler foot, `800 · 600` with no unit | Card rules: the title is never the caption, units only `מ׳` and `ק״מ`, filler keys removed. The T-bars card is two rows `600 מ׳ Tatra` and `800 מ׳ Snow Park`; the carpet card is `200 מ׳`, `באזור המתחילים`, `הקו במפה משוער`. The builder still checks the cut on every key (a text-fit pass in four languages). | WN4, WN23, WN24; "Cards" |
+| C-2 | Lift cards: the title repeated as the caption, the unit cut (`מ׳, לפי`), the filler foot, `800 · 600` with no unit | Card rules: the title is never the caption, units only `מ׳` and `ק״מ`, filler keys removed. The T-bars card is two rows `600 מ׳ Tatra` and `800 מ׳ Snow Park`; the carpet card is `200 מ׳`, `באזור המתחילים`, `הקו במפה משוער`. Every card string was measured with the app's fonts in he, en, ru, ka ("Text fit"): the star moves to the card corner, titles step to 14 sp, short ru/ka card titles; every slot now has a positive margin, and a builder test keeps it. | WN4, WN23, WN24; "Cards" |
 | C-3 | Night card: not clear what it is, the `2` has no noun, the panel is empty, `השעות יפורסמו` is filler, nothing lit on the map | `2 מסלולים` with the noun, caption `מוארים בלילה`, foot naming the two runs, a night ink panel with a moon and lamp dots, the filler gone. On the map: the night veil, then Pirveli and New Goodaura 3 light one after the other. The map lighting also needs C-1's turn fix when entered from Kobi (not in the played order). | WN5, WN23; "Night" |
 | C-4 | `בפתיח` cut in the number slot; the description not clear; `6 חידושים` against `8 מתוך 8` | No word ever sits in the number slot: New Goodaura 3 shows a facts column (moon `מואר`, gun `שלג מלאכותי`). Every approximate card's foot says `הקו במפה משוער`. The counter counts stops (`3 / 9`), and the `6 חידושים` header is not used in the tour. | WN23, WN24, the head on every stop board |
 | C-5 | The whole tour is not exciting | The tour draws the mountain: the line draws, the star lands, the number counts, autoplay with the story bar, night and snow treatments, the cover and the end. | WN3, WN21, WN22, WN25; "The idea", "One stop: motion" |
@@ -220,5 +269,5 @@ One line per row of `docs/handoff/2026-12-14-new-cards-feedback/LEDGER.md` (read
 | C-7 | The `צד Kobi` pill and the compass sit inside the shelf header | Hidden while the tour plays (the head says `צד Kobi`). When paused on the Kobi side, they float above the head, never on it. Outside the tour, the compass moves to the same spot above the shelf head (builder). | WN11, WN26; "The Kobi side pill and the compass" |
 | C-8 | The shelf header looks bad: ticks clustered in the middle, empty sides | A new head: a full-width story bar with one segment per stop, filling as the stop runs, over one row (title, side chip, counter, button). The ticks and the counter both mean stops. | Every stop board, WN21; "The shelf head during the tour" |
 
-Not design (builder only): C-1's camera wait and retry, and the text-fit check of every string in four languages on a phone.
+Not design (builder only): C-1's camera wait and retry; the text-fit test that keeps the measured margins ("Text fit", rule 5).
 
