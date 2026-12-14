@@ -411,6 +411,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 14.12.2026: **A-W3 (Android finisher, new this season) on `claude/whats-new-android-2`, not merged: the WN QA steps sat in a dead copy of `redesign()` (`run.sh` defines core, redesign, redesign3 twice; bash keeps the later) and a bare `wait` hung `redesign3`; both fixed, WN shots seen against WN3, WN5, WN8, WN11, WN18, WN20.**
+  Added read-only `Stage.zoomNow()` and `Stage.lineScale()`: approximate widths follow the measured lines' zoom (picture z^0.62, live 1.29 at the opening), near-view capsule, picture names block marks; fixed card profile panel, shelf unit, lens counts. Open: lift card per lift (WN18), Kobi 3 not seen in its shelf shot; not on a phone.
 - 14.12.2026: **A-W (Android, new this season) on `claude/whats-new-android-2`, not merged: `whats-new.json` (6 announced), `new-routes.json` (decision 110, keyed by `missing[]`; gate rule 6, architect e31cc0b0 conditions, `approx-routes-use.json`), 36 `app.wn_*` keys; Android reader and refresh, D3 round 4 style file, approximate routes on both stages, lenses new/night/snow, run and lift cards, menu and pre-season tiles, before-you-go card, discovery.**
   `android` green on the parts; not on a phone, frame cost not measured, QA shots being checked by a finishing builder (`claude/whats-new-android-2-finish`); near-view capsule needs a stage zoom value.
 - 14.12.2026: **Architect: approximate routes, services and cameras: go with conditions** (`docs/ARCHITECTURE.md`): approximate lines only in `new-routes.json` (descent and ends must pass, never used for run detection, film, profile, sort or share),
