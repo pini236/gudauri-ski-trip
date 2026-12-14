@@ -119,6 +119,10 @@ object WhatsNewStyle {
     const val TAG_NAME_SP = 12.5f
     const val TAG_SUB_SP = 10.5f
 
+    // ---- the tour (round 5): the lamp's warm core and the snow stop's blue
+    const val LAMP = 0xFFFFC56BL
+    const val SNOW_BLUE = 0xFF2A8FD8L
+
     fun runColour(color: String?, night: Boolean): Long = when (color) {
         "green" -> 0xFF178A4AL; "red" -> 0xFFD8362CL; "black" -> if (night) 0xFFEAF1F8L else 0xFF14171BL
         else -> if (night) BLUE_NIGHT else BLUE_DAY

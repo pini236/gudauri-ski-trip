@@ -59,6 +59,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.draw.clip
@@ -220,8 +221,6 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.RUN, io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.LIFT -> { shelfOpen = false; wnCard = id }
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.NIGHT; shelfOpen = true }
             io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.SNOW; shelfOpen = true }
-            // the list's or the tour's "more" for before-you-go: its own card (WN7), not the lens
-            io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.INFO -> { wnCard = null; io.github.pini236.skiapp.whatsnew.WhatsNewChrome.beforeOpen = true; Qa.log("redesign wn before open item") }
             else -> { wnCard = null; wnLens = io.github.pini236.skiapp.whatsnew.WnLens.NEW; shelfOpen = true }
         }
         Qa.log("redesign wn open $id")
@@ -585,7 +584,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         io.github.pini236.skiapp.fieldtools.FieldTools.AboutRow { t, c -> TestRow(t, c) }
         io.github.pini236.skiapp.fieldtools.FieldTools.DiagRow { t, c -> TestRow(t, c) }
     })
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().then(Modifier.pauseTourOnTouch())) {
         // part 8, section 2: the mountain is one item for the screen reader, with the next and previous run and the
         // opening view as its actions; "where to?" in the dock is the full way to choose a run without seeing it
         val srRuns = remember(scene) { scene.runs.pistes.filter { it.named && it.kind == "run" && it.name.isNotBlank() }.sortedBy { it.name } }
@@ -943,7 +942,13 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // the flight to a card's run (on the settle, and from the edge chip): the chip keeps quiet while it flies
             fun shelfShow(r: ShelfRun) {
                 shelfQuiet = System.currentTimeMillis() + LabelTiming.CHIP_FLIGHT + 150
-                if (WnRules.isWn(r.key)) { wnData?.let { WnFrame.show(view, it, WnRules.itemId(r.key), 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120, scope) }; return }
+                if (WnRules.isWn(r.key)) {
+                    val id = WnRules.itemId(r.key)
+                    wnData?.let { if (id == io.github.pini236.skiapp.whatsnew.WnTourRules.COVER) WnFrame.showCover(view, it, 100f / scrHdp, 1f - 350f / scrHdp, scope)
+                        else WnFrame.show(view, it, id, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120, scope) { io.github.pini236.skiapp.whatsnew.WnTour.arrived(r.key) } }
+                    return
+                }
+                WnFrame.cancel()
                 view.showRun(r.key, 100f / scrHdp, 1f - 350f / scrHdp, shiftPx120)
             }
             val shelfRuns = remember(scene) { ShelfData.runs(scene) }
@@ -1244,7 +1249,12 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             Text("kobi: " + KobiDiag.line, color = androidx.compose.ui.graphics.Color.White, fontSize = 11.sp, maxLines = 2,
                 modifier = Modifier.align(Alignment.TopStart).statusBarsPadding().padding(top = 112.dp, start = 8.dp, end = 8.dp)
                     .background(androidx.compose.ui.graphics.Color(0xB3000000), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
-        if (!bare) KobiCompassFloating(kobiCompass, night, if (run != null && pd != null) with(androidx.compose.ui.platform.LocalDensity.current) { (cardTopPx / density).toFloat() } else null) { haptics.tick(.3f); view.backToFront() }
+        // C-7: while the tour plays the compass is hidden (the tour turns the camera itself); with the shelf open it floats
+        // above the shelf head, not over its counter
+        val tourPlays = shelfOpen && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW && io.github.pini236.skiapp.whatsnew.WnTour.playing
+        val shelfHeadTop = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 336f
+        if (!bare && !tourPlays) KobiCompassFloating(kobiCompass, night, if (run != null && pd != null) with(androidx.compose.ui.platform.LocalDensity.current) { (cardTopPx / density).toFloat() }
+            else if (shelfOpen) shelfHeadTop else null) { haptics.tick(.3f); io.github.pini236.skiapp.whatsnew.WnTour.pause("compass"); view.backToFront() }
         if (kobiWait && shows == StageRules.Shows.PICTURE) KobiWait(night) { kobiWait = false }
         // Z03: a turn tried on the picture, once: the live model does it
         if (rotateHint && shows == StageRules.Shows.PICTURE) StageHint(night, onGo = { rotateHint = false; liveChosen = true; StagePrefs.setLive(context, true); Qa.log("redesign stage hint go") }, onOff = { rotateHint = false })
@@ -1270,8 +1280,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             hintMids.mapNotNull { m -> view.toScreen(m[0], m[1])?.let { Offset(it[0], it[1]) } }
                 .filter { it.x in 0f..sz.width.toFloat() && it.y in 0f..sz.height.toFloat() }.minByOrNull { kotlin.math.hypot(it.x - c.x, it.y - c.y) }
         }
-        // WN2, WN7: the one-time discovery card after the update, and the before-you-go card
-        io.github.pini236.skiapp.whatsnew.WhatsNewOverlays(night, haptics, around?.prices, around?.today ?: java.time.LocalDate.now(io.github.pini236.skiapp.meet.Meet.GUDAURI),
+        // WN2: the one-time discovery card after the update
+        io.github.pini236.skiapp.whatsnew.WhatsNewOverlays(night, haptics,
             mountainBare = bare && !where.asking && mtnDrawn && lens == null && riding == null)
         if (where.asking) WhereAsk(night, onGo = locateGo, onLater = { where.asking = false; Qa.log("redesign where ask later") })
         androidx.activity.compose.BackHandler(enabled = where.asking) { where.asking = false }
@@ -1403,3 +1413,13 @@ internal object ChosenRules {
         maxOf(x0, x1) >= -pad && minOf(x0, x1) <= w + pad && maxOf(y0, y1) >= -pad && minOf(y0, y1) <= h + pad &&
             x0.isFinite() && y0.isFinite() && x1.isFinite() && y1.isFinite()
 }
+
+/** the tour pauses on any touch of the mountain or the shelf: observed before the children (Initial pass), never consumed */
+private fun Modifier.pauseTourOnTouch(): Modifier = this.then(Modifier.pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+            if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press) io.github.pini236.skiapp.whatsnew.WnTour.pause("touch")
+        }
+    }
+})

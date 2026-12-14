@@ -26,8 +26,8 @@ class WhatsNewTest {
 
     @Test fun onlyMtaLengths() {
         assertEquals("3.0", WhatsNew.mtaKm(data.route("tatra-3")!!.mtaLenM))
-        assertEquals("2.3", WhatsNew.mtaKm(data.route("kobi-2")!!.mtaLenM))
-        assertNull(WhatsNew.mtaKm(data.route("new-goodaura-3")!!.mtaLenM))
+        assertEquals("0.2", WhatsNew.mtaKm(data.route("carpet-covered")!!.mtaLenM))
+        assertNull(data.route("kobi-2")); assertNull(data.route("new-goodaura-3"))
     }
 
     @Test fun snowParkTbarIsATagNotALine() {
@@ -38,8 +38,8 @@ class WhatsNewTest {
     }
 
     @Test fun nightAndSnowLenses() {
-        assertTrue("Pirveli" in data.nightRefs())
-        assertEquals(listOf("new-goodaura-3"), data.nightRoutes().map { it.id })
+        assertEquals(listOf("New Goodaura"), data.nightRefs()) // Pirveli's lighting is not new
+        assertTrue(data.nightRoutes().isEmpty())
         assertTrue(data.snowRefs().containsAll(listOf("Soliko 1", "Kikilo 2")))
     }
 
