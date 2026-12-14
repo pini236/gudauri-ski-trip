@@ -19,3 +19,6 @@ Filled by the manager before you start: iPhone build `BUILD`, Android store file
 
 ## Before you submit
 Neither build was tried on a phone or a device. Ask the manager that the full runs on the same code are green.
+
+## Declarations
+Play data safety and App Privacy label: no answer expected to change, since no new data is collected. NOT audited by this session: the manager confirms.

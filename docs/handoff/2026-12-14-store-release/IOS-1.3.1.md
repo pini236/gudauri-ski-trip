@@ -11,7 +11,7 @@ Only what a user sees that is new since 1.3.0: "new this season" marks, useful p
 • One food map you can move, with Village and Mountain filters
 • Lift names show on the mountain and in the run shelf
 • Fix: the season countdown no longer disappears while every lift is closed
-• (tour) A tour of this season's new things
+• A tour of what MTA announced for 2026/27
 ```
 **he**
 ```
@@ -20,7 +20,7 @@ Only what a user sees that is new since 1.3.0: "new this season" marks, useful p
 • מפת אוכל אחת שאפשר להזיז, עם סינון לכפר ולהר
 • שם הרכבל מוצג על ההר, וגם בכרטיסי המסלולים
 • תיקון: ספירה לאחור לפתיחת העונה לא נעלמת כשכל הרכבלים סגורים
-• (סיור) סיור אוטומטי על ההר בחידושים של העונה
+• סיור על ההר במה ש-MTA הכריזה עליו לעונה 2026/27
 ```
 **ru** (unread by a native speaker)
 ```
@@ -31,7 +31,6 @@ Only what a user sees that is new since 1.3.0: "new this season" marks, useful p
 • Исправлено: обратный отсчёт до открытия сезона не пропадает, когда все подъёмники закрыты
 • (тур) Тур по новинкам сезона
 ```
-Delete the (tour) line in each language unless the build includes it.
 
 ## Reviewer notes
 

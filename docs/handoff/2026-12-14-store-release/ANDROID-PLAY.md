@@ -12,7 +12,7 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 - Fix: food pins and lift marks no longer drift while you pan the map.
 - Games: unchanged (not mentioned).
 
-**Tour:** the self-playing tour of the six announced items (branch `claude/whats-new-android-3`) was NOT on `main` when this was written. If the manager merges it before the build, add the tour line marked (tour) in each language.
+**Tour:** merged into both builds (manager).
 
 ## Release notes (limit 500 characters each)
 
@@ -23,7 +23,7 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 • מפת אוכל אחת שאפשר להזיז, עם סינון לכפר ולהר
 • שם הרכבל מוצג על ההר, וגם בכרטיסי המסלולים
 • תיקון: ספירה לאחור לפתיחת העונה לא נעלמת כשכל הרכבלים סגורים
-• (סיור) סיור אוטומטי על ההר בחידושים של העונה
+• סיור על ההר במה ש-MTA הכריזה עליו לעונה 2026/27
 ```
 **en-US** (about 360)
 ```
@@ -32,7 +32,7 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 • One food map you can move, with Village and Mountain filters
 • Lift names show on the mountain and in the run shelf
 • Fix: the season countdown no longer disappears while every lift is closed
-• (tour) A tour of this season's new things
+• A tour of what MTA announced for 2026/27
 ```
 **ru-RU** (unread by a native speaker)
 ```
@@ -43,7 +43,6 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 • Исправлено: обратный отсчёт до открытия сезона не пропадает, когда все подъёмники закрыты
 • (тур) Тур по новинкам сезона
 ```
-Delete the line marked (tour) or (סיור) in each language unless the tour is in the build. Georgian: no notes, as before.
 
 ## Unchanged
 
