@@ -57,6 +57,7 @@ Owner: the manager session. Pini asked (15.12.2026): "make sure nothing I report
 
 The manager gives strong-model builders and designers the context (what it is, for whom, the hard facts and limits) and never dictates creative ideas or the way to execute: the ideas and the execution come from the builder. If a builder's model is not strong enough, it says so and the manager opens a stronger one.
 | P-31 | 15.12 10:15Z | Pini uploaded Android 0.1.1448 to Google Play and waits for it to publish; asked what happens with the video and what was stopped on purpose, and to continue it | RESUMED | Sessions opened: MTA final comparison `session_017QrNw6dTiuYPWqoFkS5JQa`, iPhone parity round 2 `session_017QrNw6GryDW1tDSwwSJBZM`, QA steps P-16 `session_017QrNw8FPyFUN1hQYrmJe4u`; Fable 2 video told to continue (`session_017QrNw9vUW5F88hm1sYhEXK`); Opus video v4 session and the first iPhone parity builder archived. TestFlight run 49514086468 queued on the Mac runner; tell Pini when the build shows. |
+| P-32 | 15.12 ~10:20Z | Pini approved both upload shortcuts ("מאשר שניהם"): the iPhone gate accepts a green run on identical code, and a standing permission to upload to TestFlight on a green gate | IN PROGRESS | Decision 112. The permission is in force now. The gate change needs the architect's verdict and a DevOps branch (rule 11): both asked. Pini still submits to Apple and uploads Android himself. |
 
 ## Check-in rule
 

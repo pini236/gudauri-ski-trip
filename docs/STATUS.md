@@ -291,6 +291,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 109 | Launch feedback design approved: selected lift like a selected run, shelf crosses to the Kobi side, one movable food map with chips (All first) |
 | 110 | Approximate routes for the new 2026/27 runs and lifts (exception to accuracy rules 1 and 2, own look, never traced, MTA images never stored) |
 | 111 | The full iPhone screenshot run is no longer a condition for TestFlight (Pini's pass, the push run and crash alerts instead) |
+| 112 | Two shortcuts for store uploads: the iPhone gate accepts a green run on identical code (after the architect and DevOps), and a standing permission to upload to TestFlight on a green gate (Pini still submits) |
 
 ## Stages
 
