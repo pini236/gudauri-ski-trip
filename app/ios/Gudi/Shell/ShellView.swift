@@ -28,6 +28,9 @@ struct ShellView: View {
     @State private var away = false
     @State private var north = 0.0
     @State private var drawn = false
+    /// QA: the global top of the stage view and of the WN layer; the readout prints their gap (I-W7: it was the top safe inset)
+    @State private var qaStageY: Double = 0
+    @State private var qaLayerY: Double = 0
     @State private var onKobi = false
     /// The user's choice (the switch in the button column); a moment of the live model (`shell.temp`) does not change it.
     @AppStorage("stage.live") private var liveChosen = false
@@ -114,8 +117,8 @@ struct ShellView: View {
             // the mountain, always filling the screen under every sheet
             ZStack {
                 g.surf.ignoresSafeArea()
-                if swapper.kind == .live, let m = swapper.live { LiveStageView(model: m).ignoresSafeArea() }
-                else if swapper.kind == .picture, let p = swapper.picture { PictureStageView(model: p) }
+                if swapper.kind == .live, let m = swapper.live { LiveStageView(model: m).ignoresSafeArea().modifier(QAOrigin(y: $qaStageY)) }
+                else if swapper.kind == .picture, let p = swapper.picture { PictureStageView(model: p).modifier(QAOrigin(y: $qaStageY)) }
                 // the leaving stage's last frame, over the coming one until it has drawn (StageSwapper)
                 if let snap = swapper.snapshot {
                     Image(decorative: snap, scale: 1).resizable().scaledToFill()
@@ -204,6 +207,7 @@ struct ShellView: View {
                     // answer `toScreen` in full-screen points; this layer drew from the safe area's top, so every line, star and
                     // tag sat one top inset (59 to 62 pt) low. It now draws in the stages' own space.
                     .ignoresSafeArea()
+                    .modifier(QAOrigin(y: $qaLayerY))
                     .accessibilitySortPriority(2)
                 #if DEBUG
                 // QA `shell:wnprobe` / `wnliveprobe`: the real Tatra 1 drawn through this same space in thin red, to lie on the
@@ -230,7 +234,7 @@ struct ShellView: View {
             }
             // qa only: the tour stop's framing by numbers (C-1), under the top pill, for the screenshot
             if let f = shell.qaFrame {
-                Text(f).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
+                Text(f + String(format: " space %+.1f", qaLayerY - qaStageY)).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
                     .padding(3).background(Color.white.opacity(0.85))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.top, 102).padding(.leading, 4)
                     .allowsHitTesting(false).accessibilityHidden(true)
@@ -1221,6 +1225,23 @@ struct ShellView: View {
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra")))
         default: break
         }
+        #endif
+    }
+}
+
+/// QA builds: a view's global top into `y` (the WN layer against the stage it draws over, I-W7).
+private struct QAOrigin: ViewModifier {
+    @Binding var y: Double
+    func body(content: Content) -> some View {
+        #if DEBUG
+        content.background(GeometryReader { g in
+            Color.clear.onChange(of: g.frame(in: .global).minY, initial: true) { _, v in
+                y = Double(v)
+                print(String(format: "WN-SPACE top %.1f", v))
+            }
+        })
+        #else
+        content
         #endif
     }
 }
