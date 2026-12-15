@@ -59,6 +59,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import io.github.pini236.skiapp.home.Around
 import io.github.pini236.skiapp.map.MapScene
 import io.github.pini236.skiapp.qa.Qa
+import androidx.compose.ui.layout.onSizeChanged
 import io.github.pini236.skiapp.trip.Trip
 import io.github.pini236.skiapp.ui.Icons
 
@@ -219,6 +220,7 @@ private fun Tile(m: MTile, k: SheetInk, bg: Color, tint: Color, haptics: Haptics
     val big = bigText()
     Column(Modifier.fillMaxWidth().alpha(if (m.busy) .6f else 1f).heightIn(min = if (big) 124.dp else 104.dp).clip(RoundedCornerShape(22.dp)).background(bg)
         .border(1.dp, k.line, RoundedCornerShape(22.dp))
+        .onSizeChanged { if (Qa.enabled) Qa.log("redesign menu tile h=" + it.height + " " + m.title) }
         .semantics(mergeDescendants = true) { role = Role.Button }.clickable { haptics.tick(.3f); m.onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -240,7 +242,9 @@ private fun Tile(m: MTile, k: SheetInk, bg: Color, tint: Color, haptics: Haptics
 @Composable
 private fun MeetPill(k: SheetInk, haptics: Haptics, onMeet: () -> Unit) {
     val a11y = stringResource(R.string.app_menu_meet_btn_a11y)
-    Box(Modifier.heightIn(min = 44.dp).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { haptics.tick(.3f); onMeet() }
+    // 36 dp of layout only: Compose widens the pointer hit area of a clickable to the 48 dp minimum by itself, so the 44 dp target stays
+    // without the pill stretching the tile's top row (and its whole grid row) by 8 dp
+    Box(Modifier.height(36.dp).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { haptics.tick(.3f); onMeet() }
         .semantics { contentDescription = a11y; role = Role.Button }, contentAlignment = Alignment.Center) {
         Box(Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(k.acc).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
             Text("+ " + stringResource(R.string.app_menu_meet_btn), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc, maxLines = 1)

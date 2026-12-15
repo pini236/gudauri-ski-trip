@@ -150,6 +150,11 @@ waitlog() { # waitlog <text> [seconds]
   done
   fail "no '$1' in the log after ${2:-60}s"; return 1
 }
+menu_tiles_equal() { # every menu tile of the last open has one height (the pill's touch area must not stretch a row)
+  local hs; hs=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign menu tile h=" | sed 's/.*tile h=\([0-9]*\) .*/\1/' | sort -u | tr '\n' ' ')
+  echo "menu tile heights (px): $hs"
+  [ "$(echo $hs | wc -w)" = 1 ] || fail "menu tiles are not one height: $hs"
+}
 logline() { grep "SkiQa.*$1" "$OUT/logcat.txt" | tail -1 | tr -d '\r' | sed 's/[[:space:]]*$//'; } # the last log line with <text>
 seen() { # seen <text> [seconds]: as waitlog, but a miss is no failure (the caller tries again)
   local deadline=$((SECONDS + ${2:-30}))
@@ -2224,7 +2229,7 @@ PY
   # the before-you-go card (WN7) and the one-time discovery card (WN2), he by day and en by night
   mark; qa "--es qa.redesign season"; waitlog "redesign season shown" 10 && { rd_settled; shot redesign-wn-season; }
   mark; qa "--es qa.redesign season:off"; sleep 1
-  mark; qa "--es qa.redesign menu"; waitlog "redesign menu open" 15 && { sleep 3; shot redesign-wn-menu; }
+  mark; qa "--es qa.redesign menu"; waitlog "redesign menu open" 15 && { sleep 3; shot redesign-wn-menu; menu_tiles_equal; }
   mark; qa "--es qa.redesign menu:off"; sleep 1
   mark; qa "--es qa.redesign wn:discover"; waitlog "redesign wn discover shown qa" 10 || fail "redesign: the discovery card did not show"; rd_settled; shot redesign-wn-discover
   mark; qa "--es qa.redesign wn:discover:off"; sleep 1
