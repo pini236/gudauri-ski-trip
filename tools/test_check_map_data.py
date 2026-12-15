@@ -305,5 +305,77 @@ class Fixture(unittest.TestCase):
             self.assertLessEqual(set(m), gate.MISSING_KEYS)
 
 
+
+class LitLines(unittest.TestCase):
+    """Architect 15.12.2026 (docs/handoff/2026-12-15-night-litlines/BRIEF.md): a lit line is used only for light."""
+
+    def wn(self):
+        return json.loads(gate.WHATS_NEW.read_text())
+
+    def night(self, w):
+        return next(it for it in w['items'] if it['kind'] == 'night')
+
+    def test_repo_shape(self):
+        lit = {r['id']: r for r in ROUTES['litLines']}
+        self.assertEqual(set(lit), {'new-goodaura-3'})
+        self.assertEqual(lit['new-goodaura-3']['use'], ['light'])
+        self.assertNotIn('new-goodaura-3', {r['id'] for r in ROUTES['routes']})
+        n = self.night(self.wn())
+        self.assertEqual(n['litLines'], ['new-goodaura-3'])
+        self.assertEqual(n['place'], 'New Goodaura 3')
+        self.assertEqual(n['refs'], ['New Goodaura'])  # the fallback for readers without litLines
+        self.assertEqual(run(None, self.wn(), routes=ROUTES).errors, [])
+
+    def test_lit_line_never_a_route_ref_or_refs(self):
+        for f, v in (('routes', ['new-goodaura-3']), ('refs', ['new-goodaura-3']), ('ref', 'new-goodaura-3')):
+            w = self.wn()
+            t3 = next(it for it in w['items'] if it['id'] == 'tatra-3')
+            t3[f] = v if f != 'routes' else t3['routes'] + v
+            self.assertTrue(has(run(None, w, routes=ROUTES), 'may be used only for light'), f)
+
+    def test_lit_only_line_never_in_routes(self):
+        r = copy.deepcopy(ROUTES)
+        t3 = next(x for x in r['routes'] if x['id'] == 'tatra-3')
+        t3['use'] = ['light']
+        self.assertTrue(has(run(None, self.wn(), routes=r), 'never in routes[]'))
+        r = copy.deepcopy(ROUTES)
+        r['litLines'][0]['id'] = 'tatra-3'
+        self.assertTrue(has(run(None, self.wn(), routes=r), 'never in routes[]'))
+
+    def test_use_is_light_only(self):
+        r = copy.deepcopy(ROUTES)
+        r['litLines'][0]['use'] = ['light', 'draw']
+        self.assertTrue(has(run(None, self.wn(), routes=r), 'use must be exactly'))
+
+    def test_no_computed_length(self):
+        r = copy.deepcopy(ROUTES)
+        r['litLines'][0]['lenM'] = 1253
+        self.assertTrue(has(run(None, self.wn(), routes=r), 'fields not allowed'))
+
+    def test_rule4_on_the_lit_line(self):
+        r = copy.deepcopy(ROUTES)
+        r['litLines'][0]['g'] = [[a, b + 0.03] for a, b in r['litLines'][0]['g']]  # 2.5 km east: no station near its ends
+        self.assertTrue(has(run(None, self.wn(), routes=r), 'litLines new-goodaura-3: fails rule 4'))
+
+    def test_night_item_fields(self):
+        w = self.wn(); del self.night(w)['place']
+        self.assertTrue(has(run(None, w, routes=ROUTES), 'needs place'))
+        w = self.wn(); self.night(w)['litLines'] = ['nope']
+        self.assertTrue(has(run(None, w, routes=ROUTES), "'nope' not in new-routes.json litLines"))
+        w = self.wn(); del self.night(w)['litLines']
+        g = run(None, w, routes=ROUTES)
+        self.assertTrue(has(g, 'place goes only with litLines'))
+        self.assertTrue(has(g, 'no item lights it'))
+        w = self.wn(); t3 = next(it for it in w['items'] if it['id'] == 'tatra-3'); t3['litLines'] = ['new-goodaura-3']
+        self.assertTrue(has(run(None, w, routes=ROUTES), 'only the night item may carry litLines'))
+
+    def test_use_fixture_lit_cases(self):
+        f = json.loads((HERE / 'fixtures' / 'approx-routes-use.json').read_text())
+        allowed = {c['use'] for c in f['litCases'] if c['allowed']}
+        self.assertEqual(allowed, {'light'})
+        denied = {c['use'] for c in f['litCases'] if not c['allowed']}
+        self.assertTrue({'draw', 'tap', 'mark', 'new_lens', 'run_facts', 'share_line', 'dayrec', 'film', 'profile'} <= denied)
+        self.assertNotIn('light', {c['use'] for c in f['cases']})  # the route gate is unchanged
+
 if __name__ == '__main__':
     unittest.main(verbosity=1)
