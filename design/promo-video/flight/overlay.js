@@ -40,7 +40,7 @@ F.overlay = function (root, lang) {
   G = group('end'); const icon = document.createElement('img'); icon.className = 'icon'; icon.src = '../../app/ios/Gudi/Assets.xcassets/AppIcon.appiconset/icon-1024.png'; G.el.appendChild(icon); line(G, 850, 'name', 'Gudi'); line(G, 1100, 'sub', T.end);
   // fit every title to one line
   root.querySelectorAll('.ttl').forEach(d => { let fs = parseFloat(getComputedStyle(d).fontSize); const w = () => { const r = document.createRange(); r.selectNodeContents(d); return r.getBoundingClientRect().width; }; while (w() > 940 && fs > 60) { fs -= 4; d.style.fontSize = fs + 'px'; } });
-  const DIM = { cams: .34, end: .46 }, SCR = { cover: .9, tatra: 1, lifts: .9, night: .55, snow: .7, kobi: .9, cams: .5, end: 0 };
+  const DIM = { cams: .34, end: .46 }, SCR = { cover: .66, tatra: .9, lifts: .9, night: .55, snow: .7, kobi: .9, cams: .5, end: 0 };
   const seek = t => {
     let dimA = 0, scrA = 0;
     for (const G of groups) {
