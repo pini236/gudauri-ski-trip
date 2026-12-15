@@ -117,7 +117,9 @@ test("fixture: who sees whom (every visibility case, as the viewer, through the 
         await tx`insert into auth.users (id, email) values (${ids[name]}, ${`${name}.${ids[name]}@example.com`})`;
       }
       for (const [gname, members] of Object.entries<string[]>(c.groups)) {
-        const [g] = await tx`insert into public.groups (name) values (${gname}) returning id`;
+        const ends = c.trip_ends_in_days == null ? null
+          : new Date(Date.now() + c.trip_ends_in_days * 864e5).toISOString().slice(0, 10);
+        const [g] = await tx`insert into public.groups (name, ends_on) values (${gname}, ${ends}) returning id`;
         for (const m of members) {
           await tx`insert into public.group_members (group_id, user_id, display_name) values (${g.id}, ${ids[m]}, ${m})`;
         }
@@ -137,6 +139,45 @@ test("fixture: who sees whom (every visibility case, as the viewer, through the 
     });
     eq(got, c.expect, `visibility: ${c.name}`);
   }
+});
+
+test("fixture: my share's state (consent ended also when the 60-day cap ended it before a distant trip)", async () => {
+  const admin = await user("admin");
+  for (const c of FIXTURE.share_states) {
+    const g = await newGroup(admin, c.trip_ends_in_days == null ? {}
+      : { ends_on: new Date(Date.now() + c.trip_ends_in_days * 864e5).toISOString().slice(0, 10) });
+    const u = await user("s");
+    await join(g, u);
+    await sql`insert into public.live_shares (user_id, group_id, consented_at, consent_until, paused)
+              values (${u}, ${g}, now() - interval '59 days', now() + make_interval(secs => ${c.ends_in_s}), ${c.paused})`;
+    const [r] = await sql`select private.has_active_share(${u}) as active`;
+    eq(r.active, c.expect === "active", `share state, active: ${c.name}`);
+    if (c.expect === "consent_ended") {
+      await fails(u, "live_share_pause", { group_id: g, paused: false }, "consent_ended");
+      const yes = await call(u, "live_share_consent", { group_id: g });
+      eq(Date.parse(yes.consent_until) > Date.now(), true, `share state, a new yes renews: ${c.name}`);
+    }
+  }
+});
+
+test("the guard itself refuses another person's row (not only the row rules)", async () => {
+  const a = await user("a"), b = await user("b");
+  const g = await newGroup(a);
+  await join(g, b);
+  for (const u of [a, b]) await call(u, "live_share_consent", { group_id: g });
+  const got = await scratch(async (tx) => {
+    // Take the row rules and the column grants out of the way, so only the guard can say no.
+    await tx`alter table public.live_positions disable row level security`;
+    await tx`grant insert on public.live_positions to authenticated`;
+    await as(tx, a);
+    try {
+      await tx.savepoint((sp) => sp`insert into public.live_positions (user_id, lat_e4, lon_e4, acc_m) values (${b}, 424578, 444800, 20)`);
+      return "ok";
+    } catch (e) {
+      return (e as { message?: string }).message;
+    }
+  });
+  eq(got, "not_yours", "the guard refuses a row that is not mine");
 });
 
 test("fixture: the server's answer to a direct write of my own row", async () => {

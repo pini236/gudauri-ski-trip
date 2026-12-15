@@ -37,6 +37,8 @@ var visibility = [
   { name: 'the newcomer after their yes sees the others', viewer: 'd', groups: G, shares: [S('a', 'ski'), S('b', 'ski'), S('d', 'ski')], positions: [P('a', 5), P('b', 10), P('d', 3)], expect: ['a', 'b', 'd'] },
   { name: 'yes in different groups only: not seen (the same group is needed)', viewer: 'a', groups: G, shares: [S('a', 'work'), S('b', 'ski')], positions: [P('a', 5), P('b', 10)], expect: ['a'] },
   { name: 'paused in one group, active together in another: seen', viewer: 'a', groups: G, shares: [S('a', 'ski'), S('a', 'work'), S('b', 'ski', 86400, true), S('b', 'work')], positions: [P('a', 5), P('b', 10)], expect: ['a', 'b'] },
+  { name: 'their capped consent (60 days) ended before a distant trip: not seen until they say yes again', viewer: 'a', groups: G, trip_ends_in_days: 10, shares: [S('a', 'ski'), S('b', 'ski', -1)], positions: [P('a', 5), P('b', 10)], expect: ['a'] },
+  { name: 'my capped consent ended before a distant trip: I see no one', viewer: 'a', groups: G, trip_ends_in_days: 10, shares: [S('a', 'ski', -1), S('b', 'ski')], positions: [P('b', 10)], expect: [] },
   { name: 'not in any group with them: never seen', viewer: 'a', groups: { ski: ['a', 'b'], other: ['c', 'd'] }, shares: [S('a', 'ski'), S('b', 'ski'), S('c', 'other'), S('d', 'other')], positions: [P('a', 5), P('c', 10)], expect: ['a'] }
 ];
 visibility.forEach(function (c) {
@@ -52,6 +54,16 @@ var states = [
   { age_s: 120, expect: { state: 'last_seen', minutes: 2 } }, { age_s: 599, expect: { state: 'last_seen', minutes: 9 } }
 ];
 states.forEach(function (s) { same(R.state(s.age_s), s.expect, 'state ' + s.age_s); });
+
+/* My share's state as an app shows it. trip_ends_in_days: the group's trip is still ahead (the 60-day cap ended it). */
+var shareStates = [
+  { name: 'consented, not paused', paused: false, ends_in_s: 86400, expect: 'active' },
+  { name: 'paused', paused: true, ends_in_s: 86400, expect: 'paused' },
+  { name: 'the day after the trip passed', paused: false, ends_in_s: -1, expect: 'consent_ended' },
+  { name: 'capped at 60 days, the trip still 10 days away: consent ended, show the card again', paused: false, ends_in_s: -1, trip_ends_in_days: 10, expect: 'consent_ended' },
+  { name: 'capped and paused: consent ended wins', paused: true, ends_in_s: -1, trip_ends_in_days: 10, expect: 'consent_ended' }
+];
+shareStates.forEach(function (c) { same(R.shareState(c), c.expect, 'share state: ' + c.name); });
 
 /* On the phone, before sending (degrees and metres in, what is sent out). */
 var points = [
@@ -103,11 +115,11 @@ var fixture = {
   schema: 1,
   note: 'Group live location (docs/ARCHITECTURE.md M-14, M-15), written by tools/liveshare/test.js --write from tools/liveshare/rules.js. ' +
     'visibility: the users whose points the server returns to the viewer (the server proves it on the real database). ' +
-    'states: how an app draws a returned point by its age. points: what the phone sends (or not). ' +
+    'share_states: my share as an app shows it (consent_ended also when the 60-day cap ended it before a distant trip). states: how an app draws a returned point by its age. points: what the phone sends (or not). ' +
     'writes: the server\'s answer to a direct write of my own row. consent: when a yes ends (server only). Rules in words: tools/fixtures/README.md, "Live location".',
   box: R.BOX, rate_s: R.RATE_S, stale_s: R.STALE_S, gone_s: R.GONE_S, acc_max_m: R.ACC_MAX,
   consent_days: R.CONSENT_DAYS, consent_max_days: R.CONSENT_MAX_DAYS,
-  visibility: visibility, states: states, points: points, writes: writes, consent: consent
+  visibility: visibility, share_states: shareStates, states: states, points: points, writes: writes, consent: consent
 };
 var text = JSON.stringify(fixture, null, 1) + '\n';
 if (fails) { console.log(fails + ' of ' + checks + ' checks failed'); process.exit(1); }

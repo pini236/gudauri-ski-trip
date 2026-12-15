@@ -109,7 +109,8 @@ language plpgsql security definer set search_path = '' as $$
 declare
   b jsonb := private.live_box();
 begin
-  if current_user = 'authenticated' and new.user_id is distinct from auth.uid() then
+  -- Security definer: current_user is the owner here, so the caller is told by auth.uid() (null for the server).
+  if auth.uid() is not null and new.user_id is distinct from auth.uid() then
     raise exception 'not_yours' using errcode = 'P0001';
   end if;
   if tg_op = 'UPDATE' and new.user_id <> old.user_id then

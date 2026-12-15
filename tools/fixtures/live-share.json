@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Group live location (docs/ARCHITECTURE.md M-14, M-15), written by tools/liveshare/test.js --write from tools/liveshare/rules.js. visibility: the users whose points the server returns to the viewer (the server proves it on the real database). states: how an app draws a returned point by its age. points: what the phone sends (or not). writes: the server's answer to a direct write of my own row. consent: when a yes ends (server only). Rules in words: tools/fixtures/README.md, \"Live location\".",
+ "note": "Group live location (docs/ARCHITECTURE.md M-14, M-15), written by tools/liveshare/test.js --write from tools/liveshare/rules.js. visibility: the users whose points the server returns to the viewer (the server proves it on the real database). share_states: my share as an app shows it (consent_ended also when the 60-day cap ended it before a distant trip). states: how an app draws a returned point by its age. points: what the phone sends (or not). writes: the server's answer to a direct write of my own row. consent: when a yes ends (server only). Rules in words: tools/fixtures/README.md, \"Live location\".",
  "box": {
   "lat_min_e4": 424310,
   "lat_max_e4": 425890,
@@ -901,6 +901,88 @@
    ]
   },
   {
+   "name": "their capped consent (60 days) ended before a distant trip: not seen until they say yes again",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "trip_ends_in_days": 10,
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": -1
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  },
+  {
+   "name": "my capped consent ended before a distant trip: I see no one",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "trip_ends_in_days": 10,
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": -1
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": []
+  },
+  {
    "name": "not in any group with them: never seen",
    "viewer": "a",
    "groups": {
@@ -952,6 +1034,40 @@
    "expect": [
     "a"
    ]
+  }
+ ],
+ "share_states": [
+  {
+   "name": "consented, not paused",
+   "paused": false,
+   "ends_in_s": 86400,
+   "expect": "active"
+  },
+  {
+   "name": "paused",
+   "paused": true,
+   "ends_in_s": 86400,
+   "expect": "paused"
+  },
+  {
+   "name": "the day after the trip passed",
+   "paused": false,
+   "ends_in_s": -1,
+   "expect": "consent_ended"
+  },
+  {
+   "name": "capped at 60 days, the trip still 10 days away: consent ended, show the card again",
+   "paused": false,
+   "ends_in_s": -1,
+   "trip_ends_in_days": 10,
+   "expect": "consent_ended"
+  },
+  {
+   "name": "capped and paused: consent ended wins",
+   "paused": true,
+   "ends_in_s": -1,
+   "trip_ends_in_days": 10,
+   "expect": "consent_ended"
   }
  ],
  "states": [

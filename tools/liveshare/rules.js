@@ -63,6 +63,13 @@
     return { state: 'last_seen', minutes: Math.max(1, Math.floor(ageS / 60)) };
   }
 
+  /* My share's state, as an app shows it (from live_shares): active, paused, or consent_ended (consent_until passed;
+     also when the 60-day cap ended it before a distant trip): then the group's card again. */
+  function shareState(s) {
+    if (s.ends_in_s <= 0) return 'consent_ended';
+    return s.paused ? 'paused' : 'active';
+  }
+
   /* The consent's end, for a yes given at `now` (ms): the day after the group's end date (00:00 UTC), or 30 days
      later without an end date; never more than 60 days. A trip that already ended: refused (trip_ended). */
   function consentUntil(nowMs, endsOn) {
@@ -73,6 +80,6 @@
 
   var api = { BOX: BOX, RATE_S: RATE_S, STALE_S: STALE_S, GONE_S: GONE_S, CONSENT_DAYS: CONSENT_DAYS,
               CONSENT_MAX_DAYS: CONSENT_MAX_DAYS, ACC_MAX: ACC_MAX,
-              point: point, write: write, visible: visible, state: state, consentUntil: consentUntil };
+              point: point, write: write, shareState: shareState, visible: visible, state: state, consentUntil: consentUntil };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LiveShare = api;
 })(this);
