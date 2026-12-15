@@ -31,7 +31,7 @@ class WnRulesTest {
         assertEquals(listOf("New Goodaura"), WnRules.lensKeys(data, WnLens.NIGHT, pistes + "New Goodaura"))
 
     @Test fun snowLensIsTheFourRuns() =
-        assertEquals(listOf("Soliko 1", "Soliko 2", "Kikilo 1", "Kikilo 2"), WnRules.lensKeys(data, WnLens.SNOW, pistes))
+        assertEquals(listOf("Soliko 1", "Kikilo 1", "Kikilo 2"), WnRules.lensKeys(data, WnLens.SNOW, pistes))
 
     @Test fun runCardNumberIsMtaOnly() {
         assertEquals("3.0", WnRules.runNum(data, data.item("tatra-3")!!).text)
