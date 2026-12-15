@@ -31,7 +31,7 @@ Owner: the manager session. Pini asked (15.12.2026): "make sure nothing I report
 | Submit the current builds now, or wait for the fixes (P-1) | asked twice, no answer | his decision; the manager recommends waiting |
 | Data change from the MTA check (carpet, night, snow places) | told when it merges | nothing now, the manager decided it goes in today |
 | More live-stream links for the cameras | asked | his links |
-| Sound for the video: no trending ski sound is visible from here; how to choose inside TikTok, and why the top pop song of 1 to 10.12 is probably not usable | 15.12 in the reply | his choice of 2 or 3 candidate names, he sends them back |
+| Sound for the video: candidates read from live trackers on 15.12 (not listened to, not checked against Commercial Sounds) and a prompt to give other tools (`docs/handoff/2026-12-15-whats-new-share-video/SOUND-PROMPT.md`) | 15.12 in the reply | his check in the app (Add sound, Commercial Sounds) and his choice |
 
 ## From earlier today and yesterday, still open (not Pini's new asks, kept here so they are not lost)
 
