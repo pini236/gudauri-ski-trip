@@ -210,6 +210,41 @@ struct ShellRunLayer: View {
                 for p in a {
                     if let q = st.toScreen(x: p.x, y: p.y, up: 0) { sc.append((x: Double(q.x), y: Double(q.y))) } else { sc.append(nil) }
                 }
+                // the neighbours: for each of the item's own anchors, the nearest real run or lift within 1.5 km in metres must
+                // also be the nearest on the screen (Pini: "Tatra 3 is not where it is"; Tatra 3 must sit by Tatra 1 and 2)
+                var feats: [(name: String, p: XY)] = []
+                for pi in data.runs.pistes {
+                    for sg in pi.segs where !sg.area {
+                        for (i, q) in sg.g.enumerated() where i % 3 == 0 || i == sg.g.count - 1 {
+                            let m: XY = (x: Double(Geo.x(q[1])), y: Double(Geo.y(q[0])))
+                            if hypot(m.x - cx, m.y - cy) < 1500 { feats.append((pi.key, m)) }
+                        }
+                    }
+                }
+                for lift in data.runs.lifts {
+                    guard let e = RunsData.ends(lift, data.terrain) else { continue }
+                    for q in [e.0, e.1] {
+                        let m: XY = (x: Double(q.x), y: Double(q.y))
+                        if hypot(m.x - cx, m.y - cy) < 1500 { feats.append(("lift " + lift.name, m)) }
+                    }
+                }
+                var fs: [(name: String, p: XY, s: XY)] = []
+                for f in feats { if let q = st.toScreen(x: f.p.x, y: f.p.y, up: 0) { fs.append((f.name, f.p, (x: Double(q.x), y: Double(q.y)))) } }
+                var same = 0, asked = 0
+                var miss: [String] = []
+                let own = a.count - min(4, ends.count)
+                for (k, p) in a.prefix(own).enumerated() {
+                    guard let q = sc[k], !fs.isEmpty else { continue }
+                    asked += 1
+                    var bd = Double.infinity, bs = Double.infinity, nd = "", ns = ""
+                    for f in fs {
+                        let dm = hypot(f.p.x - p.x, f.p.y - p.y), ds = hypot(f.s.x - q.x, f.s.y - q.y)
+                        if dm < bd { bd = dm; nd = f.name }
+                        if ds < bs { bs = ds; ns = f.name }
+                    }
+                    if nd == ns { same += 1 } else { miss.append("\(nd)>\(ns)") }
+                }
+                line += " nbr \(same)/\(asked)" + (miss.isEmpty ? "" : " [" + miss.prefix(4).joined(separator: ",") + "]")
                 if let e = WnFrameCheck.shape(data: a, screen: sc) {
                     line += String(format: " shape %.3f %@", e, e <= WnFrameCheck.shapeSlack ? "OK" : "FAIL")
                 } else { line += " shape none" }
