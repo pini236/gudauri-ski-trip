@@ -432,6 +432,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Architect: night glow on the right line (New Goodaura 3, lit only): go, but as a new `litLines[]` array in `new-routes.json`, not a flagged `routes[]` entry** (`docs/ARCHITECTURE.md`): current readers draw every `routes[]` line,
+  so older builds would show New Goodaura 3 as a new run again; gate checks apply, uses limited to glow, lamps and framing, fallback to `refs`. No code changed.
 - 15.12.2026: **Sentry alert created on `gudi-ios` after Pini's yes (rule 1615763: a new issue first seen in the latest release, email to Pini); the share video and stills were sent to Pini as files (he had only a page link before); the MTA alignment check says the carpet, the night lighting run and the snowmaking runs are at other places than ours, so a data change (with its pinned test lines) goes in today and the video is re-rendered after it.**
   Ledger `docs/handoff/2026-12-15-pini-requests/LEDGER.md` now has a delivery rule and an "Owed to Pini" table; nothing tried on a device.
 - 15.12.2026: **New items vs MTA's official map (`docs/handoff/2026-12-15-new-items-vs-mta/REPORT.md`): Tatra 3, Kobi 3 and both T-bars agree within the registration error (warp on 10 lifts, leave-one-lift-out median 95 m); the carpet sat about 250 m low (moved on `claude/new-items-vs-mta`, new-routes rev 3); the night item lights MTA's New Goodaura 1, not the lit New Goodaura 3 (proposal, not changed); snow drops Soliko 2 (whats-new rev 3).**
