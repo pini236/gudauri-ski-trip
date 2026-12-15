@@ -1,5 +1,16 @@
 # Group live location: members see each other on the mountain (Pini, 15.12.2026)
 
+## UPDATE 15.12.2026 evening: Pini wants it SIMPLE (this overrides rules 1 and 2 below where they differ)
+
+Pini: "Not too complicated. It must feel good for the user and be simple, without turning on many things. It should just work for whoever joins the group."
+
+Direction for designer and architect (the architect rules on what is safe; the designer draws the simple version):
+- **One consent, once per group,** at the moment of creating or joining a group (one short card: what others see, that it works only while the app is open on the mountain, one tap to pause). After a yes it is **automatic**: no duration picker, no extend, no switching on at every app start.
+- On the mountain: members' dots with names appear by themselves. A small always-visible state (a pill or the dot row) shows "sharing with the group", one tap to pause, one tap to resume.
+- Safety that stays, because stores and ages 13 to 17 need it: group members only, foreground only, inside the Gudauri area only (server), rounded point, no history, block and report, leaving the group stops it at once, no strangers, no search for people.
+- Open for the architect: what replaces the timer, the off-at-start rule and the "new member pauses every share" rule (leaked invite code) in a simple form; whether a one-time consent per group is enough for Apple and Google and for minors.
+- The three questions to Pini shrink: a person who declines the card does not see others (recommended, simple reciprocity); anonymous members can take part (recommended); a member who has not agreed shows as a quiet line in the group list, not on the map.
+
 ## Pini's request (his words, translated)
 
 "A group member can see the location of the members of the groups I am part of, of course everyone whose location is on."
