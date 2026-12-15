@@ -76,7 +76,7 @@ struct LiveSeasonSheet: View {
             .accessibilityLabel(showNumber ? S.appSeasonDaysA11y(count: days, date: date) : title)
             VStack(alignment: .leading, spacing: 2) {
                 GudiText(title, 19, 700).foregroundStyle(g.ink).fixedSize(horizontal: false, vertical: true)
-                GudiText(sub, 13, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                GudiText(sub, 13, 400).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 6 : 3).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
