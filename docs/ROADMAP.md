@@ -651,6 +651,8 @@
 
 - (14.12.2026, fix 2 builder) **iPhone: the live model's marks may swim during a drag like Android's did (L-6).** `LiveMetalView` (MTKView) presents apart from the SwiftUI overlay's transaction and the overlay reads the current camera. Not reported by Pini, not measured. Fix if it shows: `presentsWithTransaction = true`, commit, `waitUntilScheduled()`, `drawable.present()`. Details: `docs/handoff/2026-12-13-launch-feedback-build/FIX2-REPORT.md`.
 
+- **(Pini, 15.12.2026) Shorten the iPhone preparation for a store submission to 30 minutes at most.** Today the same-code gate needs a full `ios.yml shots=all` run (about 2.5 hours: build 14 min, about 520 scenes one after another on one Mac 1 h 43 min, app tests 7 min, accessibility audit 14 min, report only). Proposal for the architect and DevOps: (1) take the accessibility audit and the app tests off the critical path; (2) build once and spread the scenes over about five Mac jobs; (3) split the gate: app tests plus a fast subset of key scenes (about 30 minutes) allow the TestFlight upload, the full run continues in parallel and Pini submits to Apple only after it is green. Apple's own processing (5 to 15 minutes) cannot be cut. Needs the architect (release and test process) and DevOps; waits for Pini's yes. Ledger row P-12 in `docs/handoff/2026-12-15-pini-requests/LEDGER.md`.
+
 ## הוחלט לא לעשות (30.9.2026)
 
 נשמרים כאן כדי שלא ילכו לאיבוד. כדי לחזור אליהם צריך החלטה חדשה של פיני.
