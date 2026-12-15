@@ -17,9 +17,9 @@ window.ready = (async () => {
   if (MODE === '3d' || MODE === 'live') {
     cv.width = Math.round(1080 * SC); cv.height = Math.round(1920 * SC);
     const J = async u => (await fetch(u)).json(), D = '../../site/data/';
-    const [T, RL, NR, WN] = await Promise.all([J(D + 'terrain.json'), J(D + 'runs-and-lifts.json'), J(D + 'new-routes.json'), J(D + 'whats-new.json')]);
-    const ter = Flight.prepTerrain(T, 4), R = new Flight.Renderer(cv, ter, Flight.noiseTex(512));
-    scene = window.scene = new Flight.Scene(R, ter, T, RL, NR, WN); bg.remove();
+    const [T, RL, NR, WN, BD] = await Promise.all([J(D + 'terrain.json'), J(D + 'runs-and-lifts.json'), J(D + 'new-routes.json'), J(D + 'whats-new.json'), J(D + 'buildings.json')]);
+    const NZ = Flight.noiseTex(512), ter = Flight.prepTerrain(T, 4), R = new Flight.Renderer(cv, ter, NZ);
+    scene = window.scene = new Flight.Scene(R, ter, T, RL, NR, WN, BD, NZ); bg.remove();
   } else { cv.remove(); if (MODE === 'text') bg.remove(); }
   window.seek = async t => {
     if (scene) scene.render(t, Number(Q.get('q') || 1));
