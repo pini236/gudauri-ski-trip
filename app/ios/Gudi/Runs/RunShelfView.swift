@@ -312,7 +312,14 @@ struct RunShelfView: View {
         .contentMargins(.horizontal, side, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: $wnMid, anchor: .center)
-        .onAppear { if wnMid == nil || !keys.contains(wnMid!) { wnMid = keys.first } }
+        // 12a (Pini 14.12: the tour must always start on the cover, never on the second card): the "new" lens opens on its first
+        // card every time, whatever card was in the middle when the shelf last closed
+        .onAppear {
+            if wnLens == .new || wnMid == nil || !keys.contains(wnMid!) { wnMid = keys.first }
+            #if DEBUG
+            if wnLens == .new { print("WN-TOUR shelf opens on \(wnMid ?? "none") (first \(keys.first ?? "none"))") }
+            #endif
+        }
         .onChange(of: wnLens) { _, _ in wnMid = keys.first }
         // the tour moves the shelf: its stop's card comes to the middle with the shelf's own scroll (0.45 s)
         .onChange(of: tour?.key) { _, k in

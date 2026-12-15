@@ -259,6 +259,9 @@ struct ShellRunLayer: View {
             return
         }
         t.reset(WnTour.stops(wn), still: reduceMotion || voiceOver)
+        #if DEBUG
+        print("WN-TOUR enter stop \(t.stop) (0 is the cover)")
+        #endif
         let auto = shell.wnTourAuto
         shell.wnTourAuto = false
         Task { @MainActor in

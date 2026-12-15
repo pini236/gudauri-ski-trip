@@ -46,6 +46,12 @@ final class WnTextFitTests: XCTestCase {
                 // the caption takes one line where it fits; the card wraps one that does not (never an ellipsis); more than two is a
                 // failure. Measured 14.12.2026: ka `ახალი ლურჯი ტრასა` is 141 in the iPhone's Georgian face (136 column), so it wraps.
                 if let cap = c.cap { XCTAssertLessThanOrEqual(wnWidth(cap, 12.5, 700), col * 2, "\(tag) caption '\(cap)'") }
+                // 12b (15.12.2026): a stop's caption fits one line at its stepped size (ka included), never under 10.5
+                if let cap = c.cap, id != "cover" {
+                    let cs = wnCapSize(cap)
+                    XCTAssertLessThanOrEqual(wnWidth(cap, cs, 700), col, "\(tag) caption one line '\(cap)' at \(cs)")
+                    XCTAssertGreaterThanOrEqual(cs, 10.5, "\(tag) caption size")
+                }
                 if let foot = c.foot { XCTAssertLessThanOrEqual(wnWidth(foot, 12, 400), col * 2, "\(tag) foot '\(foot)'") }
             }
             for label in [S.appWnTourPlay, S.appWnTourAgain] { XCTAssertLessThanOrEqual(wnWidth(label, 13, 700), 48, "\(lang.rawValue) panel '\(label)'") }

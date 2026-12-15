@@ -161,8 +161,11 @@ struct WnShelfCard: View {
                         Spacer().frame(height: 6)
                         number(t.num, count)
                         if let c = t.cap {
-                            GudiText(c, 12.5, 700).foregroundStyle(item?.kind == .night ? wnColor(0xFFB07A10) : g.acc)
-                                .lineLimit(item == nil || wnWidth(c, 12.5, 700) > CGFloat(WnTour.column) ? 2 : 1).fixedSize(horizontal: false, vertical: true)
+                            // 12b (Pini 15.12): a stop's caption stays on one line in every language; the size steps down
+                            // only when 12.5 does not fit (ka `ახალი ლურჯი ტრასა` 141 against the 136 column); the cover's may wrap
+                            let cs = item == nil ? 12.5 : wnCapSize(c)
+                            GudiText(c, cs, 700).foregroundStyle(item?.kind == .night ? wnColor(0xFFB07A10) : g.acc)
+                                .lineLimit(item == nil || wnWidth(c, cs, 700) > CGFloat(WnTour.column) ? 2 : 1).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                         if let f = t.foot { GudiText(f, 12, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
@@ -522,4 +525,11 @@ struct WnMtaSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(g.surf)
     }
+}
+
+/// A stop card's caption size: 12.5, or the largest size down to 10.5 (in 0.25 steps) at which it fits the column on one line.
+func wnCapSize(_ c: String) -> CGFloat {
+    var size: CGFloat = 12.5
+    while size > 10.5 && wnWidth(c, size, 700) > CGFloat(WnTour.column) { size -= 0.25 }
+    return size
 }
