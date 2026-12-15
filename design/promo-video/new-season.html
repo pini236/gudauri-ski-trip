@@ -35,6 +35,8 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
 .cap .sub{font:700 56px/1.25 P;margin-top:14px;text-shadow:0 3px 22px rgba(8,14,30,.65)}
 .cap .sub2{font:700 46px/1.25 P;margin-top:10px;opacity:.95;text-shadow:0 3px 22px rgba(8,14,30,.65)}
 .cap .pill{display:inline-block;margin-top:26px;font:700 40px/1 P;padding:16px 30px 18px;border-radius:999px;background:rgba(255,253,247,.94);color:var(--ink);box-shadow:0 10px 30px rgba(8,14,30,.35)}
+.cap .note{font:400 38px/1.25 P;margin-top:12px;opacity:.9;text-shadow:0 2px 16px rgba(8,14,30,.7)}
+.cap .note+span .pill{margin-top:38px}
 .cap .foot{font:400 36px/1 P;margin-top:22px;opacity:.86;text-shadow:0 2px 14px rgba(8,14,30,.6)}
 .chip{display:inline-flex!important;align-items:center;gap:14px;margin:0 auto 18px;font:700 42px/1 P;padding:12px 28px 14px 22px;border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 12px 30px rgba(8,14,30,.35)}
 .chip svg{width:34px;height:34px}
@@ -81,7 +83,7 @@ const B = (s) => `<bdi>${s}</bdi>`;
 // ---------------------------------------------------------------- text (Hebrew first; English with the same timing)
 const TX = {
   he: {
-    cover: { top: 'גודאורי · 2026/27', ttl: 'חדש העונה', sub: '2 מסלולים חדשים · 3 מעליות חדשות', sub2: 'תאורת לילה · 7.5 ק״מ שלג מלאכותי', pill: 'פתיחת העונה: 20.12' },
+    cover: { top: 'גודאורי · 2026/27', ttl: 'חדש העונה', sub: '2 מסלולים חדשים · 3 מעליות חדשות', sub2: 'תאורת לילה · 7.5 ק״מ שלג מלאכותי', note: `מעליות ותאורה בהקמה, לפי ${B('MTA')}`, pill: 'פתיחת העונה: 20.12' },
     lifts: { chip: 'חדש', ttl: '3 מעליות חדשות', sub: '2 מעליות גרירה ומסוע מקורה', pill: `בהקמה, לפי ${B('MTA')}` },
     t3: { chip: 'חדש', ttl: B('Tatra 3'), num: [3, 1, 'ק״מ'], sub: 'מסלול כחול חדש', foot: 'הקו משוער' },
     night: { chip: 'חדש', ttl: 'תאורת לילה', sub: `במדרון ${B('New Goodaura')}`, pill: `בהקמה, לפי ${B('MTA')}` },
@@ -91,7 +93,7 @@ const TX = {
     end: { name: 'גודי', line: 'באנדרואיד ובאייפון' },
   },
   en: {
-    cover: { top: 'Gudauri · 2026/27', ttl: 'New this season', sub: '2 new runs · 3 new lifts', sub2: 'Night lighting · 7.5 km of snowmaking', pill: 'Season opens 20.12' },
+    cover: { top: 'Gudauri · 2026/27', ttl: 'New this season', sub: '2 new runs · 3 new lifts', sub2: 'Night lighting · 7.5 km of snowmaking', note: 'Lifts and lighting being built, per MTA', pill: 'Season opens 20.12' },
     lifts: { chip: 'New', ttl: '3 new lifts', sub: '2 T-bars and a covered carpet', pill: 'Being built, per MTA' },
     t3: { chip: 'New', ttl: 'Tatra 3', num: [3, 1, 'km'], sub: 'New blue run', foot: 'Approximate line' },
     night: { chip: 'New', ttl: 'Night lighting', sub: 'On the New Goodaura slope', pill: 'Being built, per MTA' },
@@ -239,11 +241,13 @@ for (const [k] of BEATS) {
   if (T.num) parts.push(`<span class="num"><bdi class="n">0</bdi><small>${T.num[2]}</small></span>`);
   if (T.sub) parts.push(`<span class="sub">${T.sub}</span>`);
   if (T.sub2) parts.push(`<span class="sub2">${T.sub2}</span>`);
+  if (T.note) parts.push(`<span class="note">${T.note}</span>`);
   if (T.pill) parts.push(`<span><span class="pill">${T.pill}</span></span>`);
   d.innerHTML = parts.join('');
   CAP[k] = { el: d, kids: [...d.children], n: d.querySelector('.n') };
 }
 if (F45) { CAP.cover.el.style.top = '70px'; }
+if (L === 'en') CAP.cover.el.querySelector('.ttl').style.fontSize = '150px';   // one line, so the pill stays clear of the lines
 const endEl = document.getElementById('end'); endEl.querySelector('h1').textContent = TX.end.name; endEl.querySelector('p span').textContent = TX.end.line;
 if (L === 'en') endEl.querySelector('h2').style.display = 'none';
 

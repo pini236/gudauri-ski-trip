@@ -7,7 +7,7 @@ Review page (private): https://claude.ai/artifact/E8iihNHaeejXTWz479AS2W
 
 | File (not in the repo; on the review page) | What | Size |
 |---|---|---|
-| `gudi-new-season-he.mp4` | Hebrew, 1080x1920, 17.0 s, H.264 high 4.1, 30 fps, silent AAC, `+faststart` | 10.3 MB |
+| `gudi-new-season-he.mp4` | Hebrew, 1080x1920, 17.0 s, H.264 high 4.1, 30 fps, silent AAC, `+faststart` (version 2 of the page, 15.12) | 10.3 MB |
 | `gudi-new-season-en.mp4` | English cut, same timing | 10.3 MB |
 | `gudi-new-season-he-1080x1920.jpg`, `-en-` | the first frame (the poster) | 0.31 MB |
 | `gudi-new-season-he-1080x1350.jpg`, `-en-` | the cover re-laid at 4:5 | 0.24 MB |
@@ -16,7 +16,7 @@ The story: the evening comes down on the mountain and each new thing arrives whe
 
 | s | Beat | Hebrew text |
 |---|---|---|
-| 0 to 2.6 | Cover (sunset, every new line already drawn: the poster) | `גודאורי · 2026/27`, `חדש העונה`, `2 מסלולים חדשים · 3 מעליות חדשות`, `תאורת לילה · 7.5 ק״מ שלג מלאכותי`, `פתיחת העונה: 20.12` |
+| 0 to 2.6 | Cover (sunset, every new line already drawn: the poster) | `גודאורי · 2026/27`, `חדש העונה`, `2 מסלולים חדשים · 3 מעליות חדשות`, `תאורת לילה · 7.5 ק״מ שלג מלאכותי`, `מעליות ותאורה בהקמה, לפי MTA`, `פתיחת העונה: 20.12` (the date pill set apart, below the qualifier; the manager's fix, so the poster alone does not read as the new things opening on 20.12) |
 | 2.6 to 4.8 | Two T-bars and the carpet draw bottom to top, stars pop | `3 מעליות חדשות`, `2 מעליות גרירה ומסוע מקורה`, `בהקמה, לפי MTA` |
 | 4.8 to 6.8 | Blue hour; Tatra 3 draws from the top, count 0 to 3.0 | `Tatra 3`, `3.0 ק״מ`, `מסלול כחול חדש`, map note `הקו משוער` |
 | 6.8 to 9.0 | Night; lamps light up the New Goodaura slope from the bottom | `תאורת לילה`, `במדרון New Goodaura`, `בהקמה, לפי MTA` |
