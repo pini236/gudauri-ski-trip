@@ -38,13 +38,16 @@ object WnRules {
 
     /**
      * The shelf keys of a lens, in order. [pistes] the keys of the named pistes (a ref that is not one is skipped).
-     * NEW: the tour (round 5): the cover card, then the announced items in mountain order. NIGHT and SNOW: the lit (snow)
-     * pistes, then the items of the lit (snow) approximate routes.
+     * NEW: the tour (round 5): the cover card, then the announced items in mountain order. NIGHT: the items of the lit
+     * approximate routes and the night items whose lit lines resolve, then the lit pistes; SNOW: the snow pistes, then the
+     * items of the snow approximate routes.
      */
     fun lensKeys(d: WhatsNew.Data, lens: WnLens, pistes: Set<String>): List<String> = when (lens) {
         WnLens.NEW -> WnTourRules.keys(d)
         // WN5: the new lit route leads, then the lit pistes
-        WnLens.NIGHT -> d.nightRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct() + d.nightRefs().filter { it in pistes }.distinct()
+        // a night item whose lit lines resolve (architect 15.12.2026) shows its own card, never a lit piste or a run
+        WnLens.NIGHT -> (d.nightRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } } + d.nightLitItems().map { key(it.id) }).distinct() +
+            d.nightRefs().filter { it in pistes }.distinct()
         WnLens.SNOW -> d.snowRefs().filter { it in pistes }.distinct() + d.snowRoutes().mapNotNull { r -> d.itemForRoute(r.id)?.let { key(it.id) } }.distinct()
     }
 

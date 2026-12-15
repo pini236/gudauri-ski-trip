@@ -50,6 +50,7 @@ import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.whatsnew.WhatsNew
 import io.github.pini236.skiapp.whatsnew.WhatsNewStyle as S
 import io.github.pini236.skiapp.whatsnew.WnRules
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -93,6 +94,21 @@ internal class WnLines(val d: WhatsNew.Data) {
     }
 
     companion object {
+        /** metres of one lit line's points, x, y pairs */
+        fun litMetres(l: WhatsNew.LitLine) = FloatArray(l.g.size * 2) { i -> val p = l.g[i / 2]; if (i % 2 == 0) Geo.x(p[1]) else Geo.y(p[0]) }
+
+        /** the night item's lit lines in metres, one array each, or null when they do not resolve (the refs case) */
+        fun litLines(d: WhatsNew.Data, item: WhatsNew.Item): List<FloatArray>? = d.lit(item)?.map { litMetres(it) }
+
+        /** all the night item's lit points (x, y pairs), for its stop's framing (part of `light`); null when they do not resolve */
+        fun litPoints(d: WhatsNew.Data, item: WhatsNew.Item): FloatArray? {
+            if (!WhatsNew.litAllows("light")) return null
+            val ls = litLines(d, item) ?: return null
+            val out = FloatArray(ls.sumOf { it.size }); var o = 0
+            for (l in ls) { l.copyInto(out, o); o += l.size }
+            return out
+        }
+
         /** metres of an item's drawn routes, x, y pairs (the frame call's points) */
         fun points(d: WhatsNew.Data, itemId: String): FloatArray {
             val item = d.item(itemId) ?: return FloatArray(0)
@@ -265,7 +281,7 @@ internal fun WnRouteLayer(view: Stage, scene: MapScene, lines: WnLines, selected
         }
         val snowT = io.github.pini236.skiapp.whatsnew.WnTour.snowT.floatValue
         val lampsA = io.github.pini236.skiapp.whatsnew.WnTour.lamps.floatValue
-        if (lampsA > 0f) drawLamps(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, lampsA, ls, guard, fx)
+        if (lampsA > 0f) drawLamps(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, io.github.pini236.skiapp.whatsnew.WnTour.fxLit, lampsA, ls, guard, fx)
         if (snowT >= 0f) drawSnowRise(view, scene, io.github.pini236.skiapp.whatsnew.WnTour.fxRefs, snowT, night, guard, fx)
     }
     // the "new" marks: a disc with the star far out; the selected one a capsule with the word (the one look, WhatsNewStyle.kt)
@@ -366,10 +382,11 @@ private fun DrawScope.drawSnowRise(view: Stage, scene: MapScene, refs: List<Stri
     }
 }
 
-/** The night stop (WN5, as the iPhone): the newly lit pistes' lamp halo, warm core and lamp dots (18 dp apart), fading in. */
-private fun DrawScope.drawLamps(view: Stage, scene: MapScene, refs: List<String>, a: Float, k: Float, guard: Float, fx: WnFx) {
-    val halo = Color(0xFFFFC96B.toInt()); val core = Color(0xFFFFD98A.toInt()); val dot = Color(0xFFFFF4D6.toInt())
-    val wHalo = 14.dp.toPx() * k; val wCore = 3.2f.dp.toPx() * k; val r = 2.2f.dp.toPx()
+/**
+ * The night stop (WN5, as the iPhone): the newly lit pistes' lamp halo, warm core and lamp dots (18 dp apart), fading in.
+ * [lit] (the night item's lit lines, metres x, y pairs; architect 15.12.2026) is lit the same way; it is never drawn as a run.
+ */
+private fun DrawScope.drawLamps(view: Stage, scene: MapScene, refs: List<String>, lit: List<FloatArray>, a: Float, k: Float, guard: Float, fx: WnFx) {
     for (key in refs) for (line in scene.draped[key].orEmpty()) {
         fx.path.reset(); var n = 0
         for (i in 0 until line.size / 3) {
@@ -377,16 +394,32 @@ private fun DrawScope.drawLamps(view: Stage, scene: MapScene, refs: List<String>
             if (p[1] <= guard) continue
             if (n == 0) fx.path.moveTo(p[0], p[1]) else fx.path.lineTo(p[0], p[1]); n++
         }
-        if (n < 2) continue
-        drawPath(fx.path, halo.copy(alpha = .22f * a), style = Stroke(wHalo * 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(fx.path, halo.copy(alpha = .55f * a), style = Stroke(wHalo, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        drawPath(fx.path, core.copy(alpha = a), style = Stroke(wCore, cap = StrokeCap.Round, join = StrokeJoin.Round))
-        // the dots a lamp apart on the screen (the model's points are 4 m apart: every third would crowd far out)
-        fx.measure.setPath(fx.path, false)
-        val len = fx.measure.length; val step = 18.dp.toPx()
-        var d = step / 2
-        while (d < len) { drawCircle(dot.copy(alpha = a), r, fx.measure.getPosition(d)); d += step }
+        if (n >= 2) drawLampPath(a, k, fx)
     }
+    if (!io.github.pini236.skiapp.whatsnew.WhatsNew.litAllows("light")) return
+    for (m in lit) {
+        fx.path.reset(); var n = 0
+        for (i in 0 until m.size / 2) {
+            val p = view.toScreen(m[i * 2], m[i * 2 + 1]) ?: continue
+            if (p[1] <= guard) continue
+            if (n == 0) fx.path.moveTo(p[0], p[1]) else fx.path.lineTo(p[0], p[1]); n++
+        }
+        if (n >= 2) drawLampPath(a, k, fx)
+    }
+}
+
+/** one lamp line on [fx]'s path: halo, warm core, dots a lamp apart on the screen */
+private fun DrawScope.drawLampPath(a: Float, k: Float, fx: WnFx) {
+    val halo = Color(0xFFFFC96B.toInt()); val core = Color(0xFFFFD98A.toInt()); val dot = Color(0xFFFFF4D6.toInt())
+    val wHalo = 14.dp.toPx() * k; val wCore = 3.2f.dp.toPx() * k; val r = 2.2f.dp.toPx()
+    drawPath(fx.path, halo.copy(alpha = .22f * a), style = Stroke(wHalo * 1.6f, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(fx.path, halo.copy(alpha = .55f * a), style = Stroke(wHalo, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    drawPath(fx.path, core.copy(alpha = a), style = Stroke(wCore, cap = StrokeCap.Round, join = StrokeJoin.Round))
+    // the dots a lamp apart on the screen (the model's points are 4 m apart: every third would crowd far out)
+    fx.measure.setPath(fx.path, false)
+    val len = fx.measure.length; val step = 18.dp.toPx()
+    var d = step / 2
+    while (d < len) { drawCircle(dot.copy(alpha = a), r, fx.measure.getPosition(d)); d += step }
 }
 
 private fun DrawScope.drawRun(l: WnLine, path: Path, picture: Boolean, chosen: Boolean, night: Boolean, a: Float, scale: Float) {
@@ -489,16 +522,23 @@ internal object WnFrame {
             val kp = WnLines.points(d, itemId)
             if (kp.size < 4) { onDone?.invoke(); return }
             job = scope.launch {
-                // the Kobi run's move starts late (the live model's worker posts it, a face turn waits for its picture, a
-                // hand-over swaps the stage): settled twice in a row, 250 ms apart, on the same stage, or 4 s
-                val t0 = System.currentTimeMillis(); var calm = 0; var impl0: Any? = null
-                while (calm < 2 && System.currentTimeMillis() - t0 < 4000) {
-                    delay(250)
-                    kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c -> view.whenSettled { if (c.isActive) c.resume(Unit) }; c.invokeOnCancellation { view.whenSettled(null) } }
-                    val impl = (view as? StageHost)?.impl ?: view
-                    calm = if (impl === impl0) calm + 1 else 1; impl0 = impl
-                }
+                awaitCalm(view)
                 if (view.framePoints(kp, pTop, pBottom, 400f)) Qa.log("redesign wn framed kobi $itemId")
+                onDone?.invoke()
+            }
+            return
+        }
+        // the night item's lit lines (architect 15.12.2026): its stop frames their points, and no piste is lit
+        val litPts = WnLines.litPoints(d, item)
+        if (litPts != null) {
+            job = scope.launch {
+                if (!awaitFront(view)) return@launch
+                // the live model's worker posts the move: without the wait the stop "arrived" on the frame before it (P-20)
+                if (view.framePoints(litPts, pTop, pBottom, 400f)) { awaitCalm(view); Qa.log("redesign wn framed lit $itemId"); onDone?.invoke(); return@launch }
+                // the front picture cannot hold these points: the live model frames them (as a route's stop)
+                val pic = (view as? StageHost)?.impl as? PictureStage ?: view as? PictureStage
+                if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(litPts, pTop, pBottom, 400f) }; awaitCalm(view) }
+                else Qa.log("redesign wn frame failed $itemId")
                 onDone?.invoke()
             }
             return
@@ -506,7 +546,9 @@ internal object WnFrame {
         if (item.kind == WhatsNew.Kind.NIGHT || item.kind == WhatsNew.Kind.SNOW) {
             if (item.refs.isNotEmpty()) job = scope.launch {
                 if (!awaitFront(view)) return@launch
-                view.showKeys(item.refs.toSet(), top, bottom, shift, "redesign wn framed $itemId"); onDone?.invoke()
+                view.showKeys(item.refs.toSet(), top, bottom, shift, "redesign wn framed $itemId")
+                // P-20: the move is posted; the stop arrives (and is measured) on the framed view, not the one before it
+                awaitCalm(view); onDone?.invoke()
             }
             return
         }
@@ -538,6 +580,21 @@ internal object WnFrame {
     }
 
     /** until the stage shows the front face: the turn back asked every frame (ignored while a turn runs); false at the cap */
+    /**
+     * A posted move has started and ended: settled twice in a row, 250 ms apart, on the same stage, or 4 s (the live
+     * model's worker posts a move, a face turn waits for its picture, a hand-over swaps the stage; a settle read at
+     * once is the frame before the move).
+     */
+    private suspend fun awaitCalm(view: Stage) {
+        val t0 = System.currentTimeMillis(); var calm = 0; var impl0: Any? = null
+        while (calm < 2 && System.currentTimeMillis() - t0 < 4000) {
+            delay(250)
+            kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c -> view.whenSettled { if (c.isActive) c.resume(Unit) }; c.invokeOnCancellation { view.whenSettled(null) } }
+            val impl = (view as? StageHost)?.impl ?: view
+            calm = if (impl === impl0) calm + 1 else 1; impl0 = impl
+        }
+    }
+
     private suspend fun awaitFront(view: Stage): Boolean {
         var n = 0
         while (view.onKobiSide()) {
@@ -614,6 +671,7 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
     if (!Qa.enabled || wPx <= 0f || hPx <= 0f) return
     val item = d.item(itemId) ?: return
     var pts = WnLines.points(d, itemId)
+    if (pts.size < 2) WnLines.litPoints(d, item)?.let { pts = it }
     if (pts.size < 2) {
         val l = ArrayList<Float>()
         for (r in item.refs) {
@@ -627,6 +685,7 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
     if (n == 0) { Qa.log("redesign wn pose $stop $itemId none"); return }
     val t0 = System.currentTimeMillis()
     var line = ""
+    var pcx = Float.NaN; var pcy = Float.NaN
     while (true) {
         var on = 0; var sx = 0f; var sy = 0f; var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
         for (i in 0 until n) {
@@ -639,7 +698,12 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
         val ms = System.currentTimeMillis() - t0
         line = "redesign wn pose $stop $itemId span ${"%.2f".format(span)} cx ${"%.2f".format(if (on == 0) -1f else sx / on / wPx)} " +
             "cy ${"%.2f".format(if (on == 0) -1f else sy / on / hPx)} on ${"%.2f".format(on.toFloat() / n)} zoom ${"%.2f".format(view.zoomNow())} kobi ${view.onKobiSide()} top ${"%.2f".format(topY)} after $ms"
-        if ((span >= WN_POSE_SPAN && on * 2 >= n) || ms >= 6000 || !still()) break
+        // P-20: the frame on the slow emulator's screen can trail the camera; the measure holds only when two samples 200 ms
+        // apart agree (the stop on the night line read 0.68/0.47 on a trailing frame while its shot showed 0.47/0.38)
+        val cxN = if (on == 0) -1f else sx / on / wPx; val cyN = if (on == 0) -1f else sy / on / hPx
+        val steady = abs(cxN - pcx) < .02f && abs(cyN - pcy) < .02f
+        pcx = cxN; pcy = cyN
+        if ((span >= WN_POSE_SPAN && on * 2 >= n && steady) || ms >= 6000 || !still()) break
         delay(200)
     }
     Qa.log(line)

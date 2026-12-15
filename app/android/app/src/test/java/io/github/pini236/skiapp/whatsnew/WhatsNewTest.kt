@@ -38,7 +38,9 @@ class WhatsNewTest {
     }
 
     @Test fun nightAndSnowLenses() {
-        assertEquals(listOf("New Goodaura"), data.nightRefs()) // Pirveli's lighting is not new
+        // Pirveli's lighting is not new; with the lit line resolved no piste is lit (LitLinesTest)
+        val night = data.items.single { it.kind == WhatsNew.Kind.NIGHT }
+        assertEquals(if (data.lit(night) != null) emptyList() else listOf("New Goodaura"), data.nightRefs())
         assertTrue(data.nightRoutes().isEmpty())
         assertTrue(data.snowRefs().containsAll(listOf("Soliko 1", "Kikilo 2")))
     }

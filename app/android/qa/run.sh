@@ -1937,6 +1937,10 @@ redesign() {
           local pl; pl=$(logline "redesign wn pose $tn $st" | sed 's/.*wn pose //'); note "C-1 pose: $pl"
           echo "$pl" | awk '{ for (i = 1; i < NF; i++) v[$i] = $(i + 1); bad = (v["span"] < 0.12) || (v["on"] < 0.5) || (v["cx"] < 0.05) || (v["cx"] > 0.95) || (v["cy"] < 0.06) || (v["cy"] > 0.70); exit bad }' \
             || fail "redesign: the tour's stop $tn ($st) is not framed on its item ($pl)"
+          # P-20: every stop centred like the route stops (carpet 0.50/0.36, T-bars 0.49/0.37 on 15.12): the night stop on
+          # its lit line and the snow stop on its pistes too, measured after the camera's move (WnFrame.awaitCalm)
+          echo "$pl" | awk '{ for (i = 1; i < NF; i++) v[$i] = $(i + 1); bad = (v["cx"] < 0.30) || (v["cx"] > 0.70) || (v["cy"] < 0.25) || (v["cy"] > 0.50); exit bad }' \
+            || fail "redesign: the tour's stop $tn ($st) is off the band's centre ($pl)"
         else fail "redesign: the tour's stop $tn ($st) logged no camera measure"; fi
         shot redesign-wn-tour-$tn-$st
       else fail "redesign: the tour's stop $tn ($st) did not play"; fi
