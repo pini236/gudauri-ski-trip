@@ -10,7 +10,13 @@ Builder: `session_017QrNw8PiYL79hqGvmcgVmP`, branch `claude/ios-tour-parity`. Im
 
 `compare/side-<stop>.jpg` = Android | iPhone tour, default path (`wn-tour-<n>`) | iPhone picture fallback (`wn-pictour-<n>`) | data.
 
-## Causes found
+## The main cause (found after run 2, fixed in run 49498951098)
+
+**The WN layer drew one top safe inset low.** Both stages draw edge to edge and answer `toScreen` in full-screen points; `WnRouteLayer` (and the lift flags, the location dot, the QA ring) sat in the shell's safe-area space, so every line, star, tag, glow and snow band was about 62 pt low on the CI 16 Pro (47 pt on an iPhone 13). That is Pini's "Tatra 3 in the middle of the mountain", the T-bar beyond Tatra 2, the night glow 90 px under its chair and the snow off its runs. The nbr and shape checks of run 2 compared `toScreen` with `toScreen` and could not see it. Fix: those layers `.ignoresSafeArea()`. New check: the readout prints `space` = WN layer top minus stage top (0 now). Proof: `compare/run5-probe-live-3.jpg` (the real Tatra 1 in thin red through the layer's space, on the stage's own line, Tatra 3 inside it) and `compare/run5-live-stops-1-5.jpg`.
+
+Data neighbours, and the run 5 live shots: T-bar 40 m W of Tatra 1 (outside both): agrees. Tatra 3 middle 135 m E of Tatra 1 and 191 m W of Tatra 2: agrees. Lit line on the New Goodaura chair (0 m at the ends, 62 m W mid): agrees. Snow on Soliko 1, Kikilo 1, Kikilo 2: agrees. Android has no picture-stage tour shot, so the picture shots are geometry only.
+
+## Earlier causes
 
 1. **The iPhone tour ran on the painted picture** (both apps open on the picture by default; Pini's Android is on the live model). Now the tour brings the live model up as a moment (`shell.temp = "tour"`), waits up to 5 s for its first frame, and uses the picture only when the live model cannot run.
 2. **Kobi 3: the line on a half-turned or grazing camera (his 7:55).** The live `showRun("Kobi")` frames from the front heading, so the Kobi valley was seen at a grazing angle (the zigzag), and the turn to the Kobi face came only after the settle wait gave up. Now on the live model the stop turns to the Kobi face first (`toKobi`), waits for the turn, then frames Kobi 3's own points. The WN layer draws nothing while a swap snapshot is up. On the picture fallback no Kobi line is drawn (the picture has no Kobi face).

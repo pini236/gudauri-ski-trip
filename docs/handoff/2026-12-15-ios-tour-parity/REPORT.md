@@ -4,6 +4,8 @@ Builder `session_017QrNw8PiYL79hqGvmcgVmP`, branch `claude/ios-tour-parity` (not
 
 ## What was wrong and what changed
 
+**Main cause (run 49498951098 proves the fix):** the WN layer, the lift flags, the location dot and the QA ring drew in the safe-area space while both stages answer `toScreen` in full-screen points: everything new sat one top inset low (62 pt on the CI 16 Pro, 47 pt on an iPhone 13). Fixed with `.ignoresSafeArea()`; the readout's `space` gap is 0; the red Tatra 1 probe lies on the stage's own Tatra 1. The live model also got `setQuiet` (it was a no-op on iPhone): its own lines step back to 0.4 while the tour's lens is up, as Android.
+
 | # | Item | Cause | Change |
 |---|---|---|---|
 | 1-3 | Tatra 3, night, snow "not in place" | The iPhone tour ran on the painted picture; Pini's Android runs on the live model | The tour brings the live model up as a moment (`temp = "tour"`), waits up to 5 s for its first frame; picture only as fallback (`ShellLayers.tourStage`) |
