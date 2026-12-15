@@ -2093,13 +2093,9 @@ redesign3() {
   # C-Z: the chosen camera's YouTube stream inside the sheet (the shot shows the player or YouTube's own refusal; read it, never assume)
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:play"; waitlog "redesign cams play" 10 || note "cams: the player did not start"
   seen "redesign cams player loaded" 30 || note "cams: the player page did not load"; sleep 4; shot redesign-svc-cams-play
-  # the player fix (15.12.2026): the page reads YouTube's state and shows its own panel on an error or after 8 s; read the readings
+  # the player fix (15.12.2026): the page fills the frame (it was 32 px tall), reads YouTube's state and shows its own panel on an
+  # error or 8 s after the frame loads without a start; the readings are in the log ("redesign cams yt ...")
   seen "redesign cams yt \\(state\\|error\\|panel\\)" 20 || note "cams: no state or panel from the player page"; sleep 8; shot redesign-svc-cams-play-12s
-  # temporary diagnosis: the same stream with third-party cookies on, with www.youtube.com, and without the rounded clip
-  for v in 3p yt noclip; do
-    mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:play:$v"; waitlog "redesign cams play" 10 || note "cams $v: the player did not start"
-    seen "redesign cams yt \\(state\\|error\\|panel\\)" 25 || note "cams $v: no state or panel"; sleep 3; shot redesign-svc-cams-play-$v
-  done
   mark; qa "--es qa.redesign food:off"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen

@@ -356,6 +356,7 @@ struct CamWebPlayer: UIViewRepresentable {
     /// YouTube's iframe messages (`enablejsapi=1`, `origin` = the site) inside the page itself, with no bridge to the app: on a player
     /// error (2, 5, 100, 101, 150, 152, 153) or nothing started within 8 seconds, it covers the player with a short line and a big
     /// "open in YouTube" link (a top-frame link, opened outside by the navigation rule). An empty black player is never what is left.
+    /// The 8 s run from the frame's load, with a 20 s cap when the frame never loads.
     static func page(_ id: String, failed: String, open: String, rtl: Bool) -> String {
         let origin = base.absoluteString.hasSuffix("/") ? String(base.absoluteString.dropLast()) : base.absoluteString
         let o = origin.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
@@ -376,8 +377,8 @@ struct CamWebPlayer: UIViewRepresentable {
         else if(d.event!=='onReady'){var s=d.event==='onStateChange'?d.info:(d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
         if(s!==null&&s!==st){st=s;if(s===1&&f.style.display==='flex')show(false)}}});
         function listen(){try{p.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(x){}}
-        p.addEventListener('load',function(){listen();var n=0,t=setInterval(function(){if(heard||++n>20)clearInterval(t);else listen()},250)});
-        setTimeout(function(){if(st!==1&&st!==2&&st!==3)show(true)},8000)})();</script>
+        function check(){if(st!==1&&st!==2&&st!==3)show(true)}var w=setTimeout(check,20000);
+        p.addEventListener('load',function(){listen();var n=0,t=setInterval(function(){if(heard||++n>20)clearInterval(t);else listen()},250);clearTimeout(w);w=setTimeout(check,8000)})})();</script>
         </body></html>
         """
     }

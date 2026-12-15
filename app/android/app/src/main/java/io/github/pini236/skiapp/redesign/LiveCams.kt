@@ -253,7 +253,7 @@ internal fun CamsScreen(
             }
             if (playing && vid != null) {
                 // the stream in the sheet: 16:9 in the thumbnails' place, radius 12, then the open link under it in every state
-                Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(196.dp).let { if (CamQa.variant == "noclip") it else it.clip(RoundedCornerShape(12.dp)) }.background(Color.Black), contentAlignment = Alignment.Center) {
+                Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(196.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
                     if (online) CamWebPlayer(vid, Modifier.fillMaxSize())
                     else Text(stringResource(R.string.app_offline_title), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
                 }
@@ -363,12 +363,8 @@ private const val PLAYER_BASE = "https://gudauri-ski-trip.vercel.app/"
 /** Hosts the player may navigate to inside the app; any other link (the YouTube logo, "watch on YouTube") opens outside. */
 private fun playerHost(h: String?): Boolean {
     h ?: return false
-    if (CamQa.variant == "yt" && (h == "www.youtube.com" || h == "youtube.com")) return true
     return h == "youtube-nocookie.com" || h.endsWith(".youtube-nocookie.com") || h.endsWith(".googlevideo.com") || h.endsWith(".ytimg.com") || h == "about"
 }
-
-/** qa only (temporary, the player fix of 15.12.2026): a variant of the player for one emulator step; never set outside a debug build. */
-internal object CamQa { @Volatile var variant = "" }
 
 private fun esc(t: String) = t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;")
 
@@ -376,17 +372,18 @@ private fun esc(t: String) = t.replace("&", "&amp;").replace("<", "&lt;").replac
  * The small packaged page: the youtube-nocookie iframe, full size, and our own failure panel. The page reads the player's state with
  * YouTube's iframe messages (`enablejsapi=1`, `origin` = the site) inside the page itself, with no bridge to the app: when the player
  * reports an error (2, 5, 100, 101, 150, 152, 153) or has not started within 8 seconds, the page covers it with a short line and a
- * big "open in YouTube" link (opened outside by the navigation rule), so an empty black player is never what is left.
+ * big "open in YouTube" link (opened outside by the navigation rule), so an empty black player is never what is left. The 8 s run
+ * from the frame's load (a cold web view can take 10 s to load it), with a 20 s cap when the frame never loads.
  * [qa]: the page also writes its readings to the console (QA log only).
  */
-internal fun playerHtml(id: String, failed: String, open: String, rtl: Boolean, qa: Boolean, host: String = "www.youtube-nocookie.com"): String {
+internal fun playerHtml(id: String, failed: String, open: String, rtl: Boolean, qa: Boolean): String {
     val origin = PLAYER_BASE.trimEnd('/')
     return """<!doctype html><html dir="${if (rtl) "rtl" else "ltr"}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}iframe{border:0;width:100%;height:100%;display:block}
 #f{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:#0f1828;color:#fff;text-align:center}
 #f p{margin:0;font-size:15px;line-height:1.35}#f a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:#fff;color:#0f1828;font-weight:700;font-size:16px;text-decoration:none}</style></head><body>
-<iframe id="p" src="https://$host/embed/$id?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${java.net.URLEncoder.encode(origin, "UTF-8")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<iframe id="p" src="https://www.youtube-nocookie.com/embed/$id?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${java.net.URLEncoder.encode(origin, "UTF-8")}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div id="f"><p>${esc(failed)}</p><a href="https://www.youtube.com/watch?v=$id" target="_top">${esc(open)}</a></div>
 <script>(function(){var p=document.getElementById('p'),f=document.getElementById('f'),st=null,heard=0,qa=${if (qa) "true" else "false"};
 function log(s){if(qa)console.log('camsyt '+s)}
@@ -398,8 +395,8 @@ else if(d.event==='onReady')log('ready');
 else{var s=d.event==='onStateChange'?d.info:(d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
 if(s!==null&&s!==st){st=s;log('state '+s);if(s===1&&f.style.display==='flex')show(false,'playing')}}});
 function listen(){try{p.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(x){}}
-p.addEventListener('load',function(){log('frame load');listen();var n=0,t=setInterval(function(){if(heard||++n>20)clearInterval(t);else listen()},250)});
-setTimeout(function(){if(st!==1&&st!==2&&st!==3)show(true,'timeout state '+st+' heard '+heard)},8000)})();</script>
+function check(){if(st!==1&&st!==2&&st!==3)show(true,'timeout state '+st+' heard '+heard)}var w=setTimeout(check,20000);
+p.addEventListener('load',function(){log('frame load');listen();var n=0,t=setInterval(function(){if(heard||++n>20)clearInterval(t);else listen()},250);clearTimeout(w);w=setTimeout(check,8000)})})();</script>
 </body></html>"""
 }
 
@@ -438,9 +435,11 @@ private fun CamWebPlayer(id: String, modifier: Modifier) {
         }
     }
     val web = remember(id) {
-        val variant = CamQa.variant
-        val seen = java.util.Collections.synchronizedSet(HashSet<String>())
         android.webkit.WebView(context).apply {
+            // the cause of "the stream does not work" (15.12.2026): without layout params AndroidView gives the web view
+            // WRAP_CONTENT, and the WebView then sizes its page to the content: the page's 100% height (and the YouTube frame)
+            // came out about 32 px tall, and YouTube never starts a player that small (state -1, no video requested)
+            layoutParams = android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
@@ -448,19 +447,14 @@ private fun CamWebPlayer(id: String, modifier: Modifier) {
             settings.mediaPlaybackRequiresUserGesture = false
             settings.setSupportMultipleWindows(false)
             setBackgroundColor(android.graphics.Color.BLACK)
-            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, variant == "3p")
+            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
             webViewClient = object : android.webkit.WebViewClient() {
                 override fun shouldOverrideUrlLoading(view: android.webkit.WebView, request: android.webkit.WebResourceRequest): Boolean {
                     val u = request.url
-                    if (u.scheme == "https" && playerHost(u.host)) { Qa.log("redesign cams nav ok ${u.host} main=${request.isForMainFrame}"); return false }
+                    if (u.scheme == "https" && playerHost(u.host)) { return false }
                     Qa.log("redesign cams nav out ${u.scheme}://${u.host}${u.path?.take(40)} main=${request.isForMainFrame}")
                     if (u.scheme == "https" || u.scheme == "http") openMta(view.context, u.toString())
                     return true
-                }
-                // qa only (temporary): each host the page reaches, once
-                override fun shouldInterceptRequest(view: android.webkit.WebView, request: android.webkit.WebResourceRequest): android.webkit.WebResourceResponse? {
-                    if (Qa.enabled) request.url.host?.let { h -> if (seen.add(h)) Qa.log("redesign cams host $h") }
-                    return null
                 }
                 override fun onReceivedError(view: android.webkit.WebView, request: android.webkit.WebResourceRequest, error: android.webkit.WebResourceError) {
                     Qa.log("redesign cams error ${error.errorCode} ${error.description} ${request.url.host}${request.url.path?.take(40)} main=${request.isForMainFrame}")
@@ -475,8 +469,7 @@ private fun CamWebPlayer(id: String, modifier: Modifier) {
                 }
             }
             webChromeClient = chrome
-            Qa.log("redesign cams variant '${variant}'")
-            loadDataWithBaseURL(PLAYER_BASE, playerHtml(id, failed, open, rtl, Qa.enabled, if (variant == "yt") "www.youtube.com" else "www.youtube-nocookie.com"), "text/html", "utf-8", null)
+            loadDataWithBaseURL(PLAYER_BASE, playerHtml(id, failed, open, rtl, Qa.enabled), "text/html", "utf-8", null)
         }
     }
     androidx.compose.runtime.DisposableEffect(web) {
