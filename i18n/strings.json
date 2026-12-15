@@ -31050,6 +31050,18 @@
     "ka"
    ]
   },
+  "app.cam_play_failed": {
+   "he": "השידור לא נפתח כאן",
+   "en": "The stream won't play here",
+   "ru": "Трансляция здесь не открылась",
+   "ka": "ტრანსლაცია აქ ვერ გაიხსნა",
+   "where": "app/android, app/ios (in-app camera player fix, 15.12.2026)",
+   "note": "inside the in-app player when YouTube reports an error or nothing starts within 8 seconds; above the big open-in-YouTube button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.cams_page": {
    "he": "לעמוד המצלמות של MTA",
    "en": "MTA's cameras page",

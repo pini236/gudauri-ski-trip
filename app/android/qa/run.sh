@@ -2097,7 +2097,13 @@ redesign3() {
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:some"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-some
   # C-Z: the chosen camera's YouTube stream inside the sheet (the shot shows the player or YouTube's own refusal; read it, never assume)
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:play"; waitlog "redesign cams play" 10 || note "cams: the player did not start"
-  seen "redesign cams player loaded" 30 || note "cams: the player page did not load"; sleep 8; shot redesign-svc-cams-play
+  seen "redesign cams player loaded" 30 || note "cams: the player page did not load"; sleep 4; shot redesign-svc-cams-play
+  # the player fix (15.12.2026): the page fills the frame (it was 32 px tall), reads YouTube's state and shows its own panel on an
+  # error or 8 s after the frame loads without a start; the readings are in the log ("redesign cams yt ...")
+  seen "redesign cams yt \\(state\\|error\\|panel\\)" 20 || note "cams: no state or panel from the player page"; sleep 8; shot redesign-svc-cams-play-12s
+  # closing the player destroys its web view, and the WebView then logs "Renderer process ... crash detected (code -1)" (filtered
+  # from errors.txt below); a real renderer crash also reaches onRenderProcessGone, which this check catches
+  qa "--es qa.redesign food:off"; sleep 2; ! seen "redesign cams player gone crash=true" 1 || fail "cams: the player's renderer crashed"
   mark; qa "--es qa.redesign food:off"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen
@@ -3080,7 +3086,7 @@ PID=$(adb shell pidof "$PKG" | tr -d '\r')
 # known noise, the framework's own lines in the app's process, not app errors: the map's surface changing size (the
 # bars appear), a slow emulator missing a window sync, the keyboard's closing animation timing out, and the runtime's
 # debugger link losing adbd (the emulator's adb restarting; main run for 7b14748, the phone part)
-if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped|BufferQueueProducer.*BufferQueue has been abandoned|Surface *: (queueBuffer|dequeueBuffer).*error|EGL_emulation.*EGL_BAD_SURFACE" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>&1; head -40 "$OUT/exit-info.txt" | sed "s/^/EXITINFO /"; fi
+if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped|BufferQueueProducer.*BufferQueue has been abandoned|Surface *: (queueBuffer|dequeueBuffer).*error|EGL_emulation.*EGL_BAD_SURFACE|aw_browser_terminator.*Renderer process \([0-9]+\) crash detected \(code -1\)" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>&1; head -40 "$OUT/exit-info.txt" | sed "s/^/EXITINFO /"; fi
 [ -s "$OUT/errors.txt" ] && { fail "errors in the log (errors.txt)"; head -60 "$OUT/errors.txt" | sed "s/^/ERRLOG /"; } # the lines in the job log too: the artifacts are not always reachable
 
 # ---- the release build (R8): only that it starts and draws ----
