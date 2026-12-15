@@ -439,6 +439,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Pini asked three strategy questions: shared code between Android and iPhone, scaling to dozens of European resorts, one app or a new one; answered with measurements and a recommendation (same app, two publish tiers, architect review first), recorded in `docs/ROADMAP.md` (vision section). Nothing changed in any system, architect not yet asked.**
+  Measured: the apps show Gudauri only (no resort selector in either app), about a quarter of app files mention Gudauri, Sölden and Sella Ronda were built on the hidden site in under a day each.
 - 15.12.2026: **Pini asked to clear the table now that the apps are out: index of everything postponed or never reached in `docs/handoff/2026-12-15-clear-the-table/LIST.md` (A before opening and trip, B bugs, C never on a phone, D parked features, E housekeeping); nothing changed in any system.**
   Checked myself: no entry-insurance text in the app, server backup off (`BACKUP_ENABLED`), no scheduled OSM watcher for the new runs, iPhone location permission text English only.
 - 15.12.2026: **iPhone 1.3.1 build 97 uploaded to TestFlight from `main` `7fbd3279` (`ios-release` run 49592797835, Upload succeeded 16:58Z, symbols uploaded; Pini asked for it under the standing permission of decision 112). It carries tour parity 2 (live framing as Android, no `Baby` pill, Kobi 3 star) and the Android-matching cover. Not submitted to Apple (build 95 in review lacks these fixes), not tried on a device.**
