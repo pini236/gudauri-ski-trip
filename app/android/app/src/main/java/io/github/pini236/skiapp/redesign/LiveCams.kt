@@ -416,6 +416,10 @@ private fun CamWebPlayer(id: String, modifier: Modifier) {
                     return true
                 }
                 override fun onPageFinished(view: android.webkit.WebView, url: String?) { Qa.log("redesign cams player loaded") }
+                // the player's renderer died (or was killed): the app goes on; this web view is not used again
+                override fun onRenderProcessGone(view: android.webkit.WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                    Qa.log("redesign cams player gone crash=${detail.didCrash()}"); return true
+                }
             }
             webChromeClient = chrome
             loadDataWithBaseURL(PLAYER_BASE, playerHtml(id), "text/html", "utf-8", null)
