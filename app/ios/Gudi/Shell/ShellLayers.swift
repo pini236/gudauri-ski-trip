@@ -182,17 +182,34 @@ struct ShellRunLayer: View {
         // I-W7, the shape: the item's anchors (each line's start, middle and end) and the four nearest lift ends, through the stage's
         // own `toScreen`, against the data (affine fit: rotation, scale and the camera's squash free). FAIL over `shapeSlack`.
         if let item {
-            let ls: [[(x: Double, y: Double)]] = item.kind == .night || item.kind == .snow
-                ? item.refs.flatMap { (lines?.refLines[$0] ?? []).map { $0.map { (x: Double($0.x), y: Double($0.y)) } } }
-                : WnRules.drawnRoutes(wn, item).map { r in r.g.map { (x: Geo.x($0[1]), y: Geo.y($0[0])) } }
-            var a = ls.flatMap { WnFrameCheck.anchors($0) }
+            typealias XY = (x: Double, y: Double)
+            var ls: [[XY]] = []
+            if item.kind == .night || item.kind == .snow {
+                for ref in item.refs { for l in lines?.refLines[ref] ?? [] { ls.append(l) } }
+            } else {
+                for r in WnRules.drawnRoutes(wn, item) {
+                    var l: [XY] = []
+                    for q in r.g { l.append((x: Double(Geo.x(q[1])), y: Double(Geo.y(q[0])))) }
+                    ls.append(l)
+                }
+            }
+            var a: [XY] = []
+            for l in ls { a += WnFrameCheck.anchors(l) }
             if !a.isEmpty {
-                let cx = a.map(\.x).reduce(0, +) / Double(a.count), cy = a.map(\.y).reduce(0, +) / Double(a.count)
-                let ends = data.runs.lifts.compactMap { RunsData.ends($0, data.terrain) }.flatMap { [$0.0, $0.1] }
-                    .map { (x: Double($0.x), y: Double($0.y)) }
-                    .sorted { hypot($0.x - cx, $0.y - cy) < hypot($1.x - cx, $1.y - cy) }
+                var sx = 0.0, sy = 0.0
+                for p in a { sx += p.x; sy += p.y }
+                let cx = sx / Double(a.count), cy = sy / Double(a.count)
+                var ends: [XY] = []
+                for lift in data.runs.lifts {
+                    guard let e = RunsData.ends(lift, data.terrain) else { continue }
+                    ends.append((x: Double(e.0.x), y: Double(e.0.y))); ends.append((x: Double(e.1.x), y: Double(e.1.y)))
+                }
+                ends.sort { (p: XY, q: XY) -> Bool in hypot(p.x - cx, p.y - cy) < hypot(q.x - cx, q.y - cy) }
                 a += ends.prefix(4)
-                let sc = a.map { p -> (x: Double, y: Double)? in st.toScreen(x: p.x, y: p.y, up: 0).map { (x: Double($0.x), y: Double($0.y)) } }
+                var sc: [XY?] = []
+                for p in a {
+                    if let q = st.toScreen(x: p.x, y: p.y, up: 0) { sc.append((x: Double(q.x), y: Double(q.y))) } else { sc.append(nil) }
+                }
                 if let e = WnFrameCheck.shape(data: a, screen: sc) {
                     line += String(format: " shape %.3f %@", e, e <= WnFrameCheck.shapeSlack ? "OK" : "FAIL")
                 } else { line += " shape none" }
