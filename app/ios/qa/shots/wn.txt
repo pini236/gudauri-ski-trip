@@ -49,3 +49,11 @@ wn-pictour-3-he-day he day 0 shell:wnpictour3
 wn-pictour-4-he-day he day 0 shell:wnpictour4
 wn-pictour-5-he-day he day 0 shell:wnpictour5
 wn-pictour-6-he-day he day 0 shell:wnpictour6
+# I-W7: the menu's two wide rows share one height, and the pre-season sheet's tiles grow with their text (log `MENU-H`, `SEASON-H`)
+wn-menu-ru-day ru day 1 shell:menu
+wn-menu-xxxl-he he day 1 shell:menu+text=xxxl
+wn-season-trip-he-day he day 1 shell:season+now=2026-12-15T08:00
+wn-season-trip-ka-day ka day 1 shell:season+now=2026-12-15T08:00
+wn-season-trip-ru-night ru night 1 shell:season+now=2026-12-15T08:00
+wn-season-ax2-he he day 1 shell:season+now=2026-12-15T08:00+text=ax2
+wn-season-xxxl-en en day 1 shell:season+now=2026-12-15T08:00+text=xxxl

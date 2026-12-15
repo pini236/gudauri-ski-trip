@@ -47,6 +47,9 @@ struct MenuSheet: View {
     @ScaledMetric(relativeTo: .body) private var iconCircle: CGFloat = 36
     /// I-51: every tile has this height, in every language and text size (it fits the title and two lines of status).
     @ScaledMetric(relativeTo: .body) private var tileHeight: CGFloat = 128
+    /// I-W7 (Pini 15.12: the menu cards the same size): the two wide rows (the flight and "new this season") share one height; they
+    /// grow together only when a text size needs it (the flight row's taller minimum stays for the accessibility sizes).
+    @ScaledMetric(relativeTo: .body) private var wideHeight: CGFloat = 112
 
     private var tiles: [(Tile, String, String, String)] {
         var t: [(Tile, String, String, String)] = []
@@ -114,7 +117,8 @@ struct MenuSheet: View {
                 WnCapsule(night: g.t.night, ring: false)
             }
             .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: max(wideHeight, dts.isAccessibilitySize ? 140 : 0), alignment: .leading)
+            .modifier(MenuHeightLog(name: "new"))
             .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.surf))
             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
         }
@@ -136,7 +140,8 @@ struct MenuSheet: View {
                 Rectangle().stroke(g.line, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).frame(width: 1)
                 Image(systemName: "airplane").font(.system(size: 26)).foregroundStyle(g.acc).frame(width: 112)
             }
-            .frame(minHeight: dts.isAccessibilitySize ? 140 : 112)
+            .frame(minHeight: max(wideHeight, dts.isAccessibilitySize ? 140 : 0))
+            .modifier(MenuHeightLog(name: "trip"))
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
         }
@@ -166,6 +171,7 @@ struct MenuSheet: View {
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .frame(height: tileHeight, alignment: .topLeading)
+            .modifier(MenuHeightLog(name: "tile " + title))
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
         }
@@ -219,5 +225,19 @@ private struct GameThumbs: View {
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// QA builds: each menu card's height in points, in the log (`MENU-H <card> <points>`), like Android's tile height line.
+private struct MenuHeightLog: ViewModifier {
+    let name: String
+    func body(content: Content) -> some View {
+        #if DEBUG
+        content.background(GeometryReader { p in
+            Color.clear.onAppear { print(String(format: "MENU-H %@ %.1f", name, p.size.height)) }
+        })
+        #else
+        content
+        #endif
     }
 }

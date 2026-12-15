@@ -33,7 +33,8 @@ struct LiveSeasonSheet: View {
             if dts.isAccessibilitySize {
                 VStack(spacing: 10) { tripTile(lang); passTile }
             } else {
-                HStack(spacing: 10) { tripTile(lang); passTile }
+                // both tiles of the row as tall as the taller one (its text decides, in every language and text size)
+                HStack(spacing: 10) { tripTile(lang); passTile }.fixedSize(horizontal: false, vertical: true)
             }
             if newCount > 0, let onNew { newRow(onNew) }
         }
@@ -154,7 +155,10 @@ struct LiveSeasonSheet: View {
                 if let s = sub { GudiText(s, 12.5, 400).foregroundStyle(g.ink2).lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 1) }
             }
             .padding(.top, 12).padding(.horizontal, 14).padding(.bottom, 13)
-            .frame(maxWidth: .infinity, minHeight: 128, alignment: .topLeading)
+            .frame(maxWidth: .infinity, minHeight: 128, maxHeight: .infinity, alignment: .topLeading)
+            #if DEBUG
+            .background(GeometryReader { p in Color.clear.onAppear { print(String(format: "SEASON-H tile %@ %.1f", icon, p.size.height)) } })
+            #endif
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(ski.colors.dark ? Color.white.opacity(0.06) : Color(red: 20/255, green: 30/255, blue: 50/255).opacity(0.035)))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
