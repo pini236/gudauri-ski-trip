@@ -36,6 +36,7 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
 .cap .top{font:600 46px/1.2 H;opacity:.92;text-shadow:0 2px 18px rgba(8,14,30,.55)}
 .cap .ttl{white-space:nowrap;font:800 138px/1 H;letter-spacing:-.025em;text-shadow:0 6px 34px rgba(8,14,30,.5);margin-top:2px}
 .cap .num{font:300 200px/.92 H;letter-spacing:-.04em;margin-top:0;text-shadow:0 6px 30px rgba(8,14,30,.45)}
+.cap .num .n{display:inline-block;text-align:center}   /* fixed to the final value's width (see fitTitles): no shift while counting */
 .cap .num small{font:500 58px/1 H;letter-spacing:0;margin-inline-start:18px}
 .cap .sub{font:600 54px/1.25 H;margin-top:14px;text-shadow:0 3px 22px rgba(8,14,30,.65)}
 .cap .sub2{font:500 46px/1.25 H;margin-top:10px;opacity:.95;text-shadow:0 3px 22px rgba(8,14,30,.65)}
@@ -276,7 +277,9 @@ for (const [k] of BEATS) {
 }
 if (F45) { CAP.cover.el.style.top = '50px'; }
 // every title on one line: shrink to fit 940 px (Heebo is wider than a display face)
-const fitTitles = () => { for (const c of Object.values(CAP)) { const e = c.el.querySelector('.ttl'), d = c.el.style.display; c.el.style.display = 'block'; e.style.fontSize = ''; const w = e.scrollWidth; if (w > 940) e.style.fontSize = (138 * 940 / w).toFixed(1) + 'px'; c.el.style.display = d; } };
+const fitTitles = () => { for (const [k, c] of Object.entries(CAP)) { const e = c.el.querySelector('.ttl'), d = c.el.style.display; c.el.style.display = 'block'; e.style.fontSize = ''; const w = e.scrollWidth; if (w > 940) e.style.fontSize = (138 * 940 / w).toFixed(1) + 'px';
+    if (c.n) { const [v, dp] = TX[k].num; c.n.style.width = ''; c.n.textContent = v.toFixed(dp); c.n.style.width = Math.ceil(c.n.getBoundingClientRect().width + 2) + 'px'; }   // the counting number keeps its final box
+    c.el.style.display = d; } };
 CAP.cover.el.classList.add('cov');   // one line, so the pill stays clear of the lines
 const endEl = document.getElementById('end'); endEl.querySelector('h1').textContent = TX.end.name; endEl.querySelector('p span').textContent = TX.end.line;
 
