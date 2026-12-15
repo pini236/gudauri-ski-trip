@@ -521,15 +521,7 @@ internal object WnFrame {
             val kp = WnLines.points(d, itemId)
             if (kp.size < 4) { onDone?.invoke(); return }
             job = scope.launch {
-                // the Kobi run's move starts late (the live model's worker posts it, a face turn waits for its picture, a
-                // hand-over swaps the stage): settled twice in a row, 250 ms apart, on the same stage, or 4 s
-                val t0 = System.currentTimeMillis(); var calm = 0; var impl0: Any? = null
-                while (calm < 2 && System.currentTimeMillis() - t0 < 4000) {
-                    delay(250)
-                    kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c -> view.whenSettled { if (c.isActive) c.resume(Unit) }; c.invokeOnCancellation { view.whenSettled(null) } }
-                    val impl = (view as? StageHost)?.impl ?: view
-                    calm = if (impl === impl0) calm + 1 else 1; impl0 = impl
-                }
+                awaitCalm(view)
                 if (view.framePoints(kp, pTop, pBottom, 400f)) Qa.log("redesign wn framed kobi $itemId")
                 onDone?.invoke()
             }
@@ -540,10 +532,11 @@ internal object WnFrame {
         if (litPts != null) {
             job = scope.launch {
                 if (!awaitFront(view)) return@launch
-                if (view.framePoints(litPts, pTop, pBottom, 400f)) { Qa.log("redesign wn framed lit $itemId"); onDone?.invoke(); return@launch }
+                // the live model's worker posts the move: without the wait the stop "arrived" on the frame before it (P-20)
+                if (view.framePoints(litPts, pTop, pBottom, 400f)) { awaitCalm(view); Qa.log("redesign wn framed lit $itemId"); onDone?.invoke(); return@launch }
                 // the front picture cannot hold these points: the live model frames them (as a route's stop)
                 val pic = (view as? StageHost)?.impl as? PictureStage ?: view as? PictureStage
-                if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(litPts, pTop, pBottom, 400f) } }
+                if (pic?.onNeedLiveDo != null) { Qa.log("redesign wn frame live $itemId"); pic.onNeedLiveDo?.invoke(false) { it.framePoints(litPts, pTop, pBottom, 400f) }; awaitCalm(view) }
                 else Qa.log("redesign wn frame failed $itemId")
                 onDone?.invoke()
             }
@@ -552,7 +545,9 @@ internal object WnFrame {
         if (item.kind == WhatsNew.Kind.NIGHT || item.kind == WhatsNew.Kind.SNOW) {
             if (item.refs.isNotEmpty()) job = scope.launch {
                 if (!awaitFront(view)) return@launch
-                view.showKeys(item.refs.toSet(), top, bottom, shift, "redesign wn framed $itemId"); onDone?.invoke()
+                view.showKeys(item.refs.toSet(), top, bottom, shift, "redesign wn framed $itemId")
+                // P-20: the move is posted; the stop arrives (and is measured) on the framed view, not the one before it
+                awaitCalm(view); onDone?.invoke()
             }
             return
         }
@@ -584,6 +579,21 @@ internal object WnFrame {
     }
 
     /** until the stage shows the front face: the turn back asked every frame (ignored while a turn runs); false at the cap */
+    /**
+     * A posted move has started and ended: settled twice in a row, 250 ms apart, on the same stage, or 4 s (the live
+     * model's worker posts a move, a face turn waits for its picture, a hand-over swaps the stage; a settle read at
+     * once is the frame before the move).
+     */
+    private suspend fun awaitCalm(view: Stage) {
+        val t0 = System.currentTimeMillis(); var calm = 0; var impl0: Any? = null
+        while (calm < 2 && System.currentTimeMillis() - t0 < 4000) {
+            delay(250)
+            kotlinx.coroutines.suspendCancellableCoroutine<Unit> { c -> view.whenSettled { if (c.isActive) c.resume(Unit) }; c.invokeOnCancellation { view.whenSettled(null) } }
+            val impl = (view as? StageHost)?.impl ?: view
+            calm = if (impl === impl0) calm + 1 else 1; impl0 = impl
+        }
+    }
+
     private suspend fun awaitFront(view: Stage): Boolean {
         var n = 0
         while (view.onKobiSide()) {
