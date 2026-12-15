@@ -658,6 +658,14 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         chosen = nil
         fly(to: end, ms: Double(LiveCamera.turnSeconds) * 1000, lift: Double(LiveCamera.turnPitchLiftDeg) * Self.rad)
     }
+    /// I-W7 (Pini 15.12: on Android the rest of the map steps back so the new item stands out): the stage's own runs and lifts at
+    /// this share (Android's `setQuiet`; the iPhone live model had none). `runs` is taken at the same level here.
+    private(set) var quiet = 1.0
+    func setQuiet(_ a: Double, runs: Double) {
+        let q = min(max(min(a, max(runs, a * 0.5)), 0), 1)
+        guard abs(q - quiet) > 0.001 else { return }
+        quiet = q; redraw()
+    }
     func backToFront() { turn(toKobi: false) }
     func toKobi() { turn(toKobi: true) }
     func onKobiSide() -> Bool { LiveCamera.onKobiSide(yaw: Float(cam.yaw)) }
@@ -939,7 +947,7 @@ extension LiveStageModel {
         var ctx = canvas
         // L-3: a chosen lift sets every other line at the quiet level (`LiftFocus`)
         let rest = chosenLift == nil ? 1 : LiftFocus.rest(on: liftOn)
-        ctx.opacity = (1 - 0.55 * dim) * rest
+        ctx.opacity = (1 - 0.55 * dim) * rest * quiet
         let night = !sunUp()
         let p = night ? pal.night : pal.day
         let lens = Lens(cam, w: Double(size.width), h: Double(size.height), fov: fov)

@@ -481,7 +481,11 @@ struct ShellView: View {
             swapper.live?.setTime(Self.liveEpoch(m))
             Task { await loadHeroCrop() }
         }
+        // I-W7: while the "new" lens is up (the tour) the stage's own runs and lifts step back so the new items stand out, as on
+        // Android; everything else leaves them at full strength
+        .onChange(of: shell.shelf && shell.wnLens == .new, initial: true) { _, on in swapper.stage?.setQuiet(on ? ShellView.wnQuiet : 1, runs: on ? ShellView.wnQuiet : 1) }
         .onChange(of: swapper.kind) { _, k in
+            swapper.stage?.setQuiet(shell.shelf && shell.wnLens == .new ? ShellView.wnQuiet : 1, runs: shell.shelf && shell.wnLens == .new ? ShellView.wnQuiet : 1)
             bindStage()
             if k == .live, shell.temp == "kobi" {
                 // L-2, L-3: the picture handed a run or a lift beyond the ridge over; the live model turns to it inside the move
@@ -685,6 +689,8 @@ struct ShellView: View {
     /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
     /// A-176 (Android `shiftPx120`): the shelf and a station's sheet raise the mountain this many points; the picture scales and rises (300 ms).
     static let raiseUnderSheet = 120.0
+    /// the stage's own lines while the tour's lens is up (I-W7)
+    static let wnQuiet = 0.4
 
     private func bindStage() {
         guard let st = swapper.stage else { return }
