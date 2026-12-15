@@ -47,6 +47,17 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 • Тур по новинкам 2026/27
 ```
 
+**ka-GE** (draft by the manager, NOT read by a Georgian speaker; terms taken from the app's own `ka` strings: `ახალი ამ სეზონში`, `სასარგებლო ადგილები`, `ვებკამერები`; about 330; works only if Georgian is added as a Play listing language, which also needs a Georgian title, short and full description)
+```
+• ახალი ამ სეზონში: რაც MTA-მ 2026/27 სეზონისთვის გამოაცხადა, აღნიშნულია მთაზე. ახალი ტრასები მიახლოებით ტრასებად ჩანს
+• სასარგებლო ადგილები: ტუალეტები, ბანკომატები, პარკინგი და დახმარება 112-ზე დარეკვით
+• ვებკამერები: Soliko-სა და Kudebi-ის პირდაპირი ეთერი აპლიკაციაში
+• ერთი რუკა კვების ობიექტებისთვის, რომელიც შეგიძლიათ გადაწიოთ, სოფლისა და მთის ფილტრით
+• ამწეების სახელები ჩანს მთაზე და ტრასების სიაში
+• გასწორდა: სეზონის გახსნამდე უკუთვლა აღარ ქრება, როცა ყველა ამწე დაკეტილია
+• ტური იმაზე, რაც MTA-მ 2026/27-ისთვის გამოაცხადა
+```
+
 ## Unchanged
 
 Data safety, content rating, declarations: no new permission or data type was added in this range (not re-audited here; the manager confirms before submit). Screenshots: no change required.
