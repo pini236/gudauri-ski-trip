@@ -53,7 +53,7 @@ F.Scene = function (R, ter, T, RL, NR, WN) {
       return { cam: [cx, el(a[0], a[1]) + up, cz], tgt: tatra.at3(sc + 620 + 900 * ease(u), 0), fov: 44, roll: .05 * Math.sin(u * 3.1) }; },
     lifts: u => ({ cam: lerp3([-1750, 3130, 3150], [-950, 3230, 3550], ease(u)), tgt: [40, 2735, 1830], fov: 30 }),
     night: u => ({ cam: lerp3([1300, 2580, 4450], [880, 2470, 4020], ease(u)), tgt: lerp3([-100, 2300, 3650], [0, 2270, 3720], u), fov: 38 }),
-    snow: u => ({ cam: lerp3(G(-330, 3850, 80), G(-150, 3420, 150), ease(u)), tgt: lerp3(G(120, 2900, 20), G(300, 2450, 20), u), fov: 48 }),
+    snow: u => ({ cam: lerp3([-1550, 2760, 3500], [-1220, 2700, 3250], ease(u)), tgt: lerp3([200, 2470, 3150], [300, 2520, 2900], u), fov: 40 }),
     kobi: u => ({ cam: lerp3([-820, 3420, 900], [-420, 3270, -150], ease(u)), tgt: lerp3([-150, 2800, -1100], [-140, 2640, -1700], ease(u)), fov: 42 }),
     cams: u => ({ cam: lerp3([-1150, 3330, 3500], [-800, 3380, 3050], ease(u)), tgt: [680, 2800, 1850], fov: 34 }),
     end: u => ({ cam: lerp3([-2500, 3850, 8600], [-3300, 4350, 10400], ease(u)), tgt: [-100, 2480, 2600], fov: 32 }),
@@ -76,14 +76,14 @@ F.Scene = function (R, ter, T, RL, NR, WN) {
     else if (name === 'tatra') ln[0].drawn = Math.max(.01, L.tatra.len * eio(seg(u, .04, .78)) + (u > .78 ? 1 : 0));
     else if (name === 'lifts') { full(L.tatra); [[L.tb1, .08, .5], [L.tb2, .22, .64], [L.carpet, .4, .74]].forEach(([l, a, b]) => { const k = seg(u, a, b); ln[order.indexOf(l)].drawn = k <= 0 ? 0 : l.len * eio(k) + (k >= 1 ? 1 : .01); }); }
     else if (name === 'night') { front(); ln.forEach(x => x.gain *= .5); }
-    else if (name === 'snow') { front(); bands.forEach((b, i) => { const k = seg(u, .04 + .03 * i, .62 + .03 * i), o = ln[order.indexOf(b)]; o.drawn = k <= 0 ? 0 : b.len * eio(k) + (k >= 1 ? 1 : .01); o.gain = .09 / Math.pow(E.exp / 3.6, .6); }); }
+    else if (name === 'snow') { front(); bands.forEach((b, i) => { const k = seg(u, .04 + .03 * i, .62 + .03 * i), o = ln[order.indexOf(b)]; o.drawn = k <= 0 ? 0 : b.len * eio(k) + (k >= 1 ? 1 : .01); o.gain = .09 / Math.pow(E.exp / 3.0, .6); }); }
     else if (name === 'kobi') { front(); ln[1].drawn = Math.max(.01, L.kobi.len * eio(seg(u, .06, .76)) + (u > .76 ? 1 : 0)); }
     else { front(); full(L.kobi); }
     S.lines = ln;
     // lamps
     S.lamps = []; spr.n = 0;
-    if (name === 'night') lamps.forEach((p, i) => { const on = ease(seg(u, .12 + .5 * i / lamps.length, .2 + .5 * i / lamps.length)) * (1 + .5 * Math.exp(-Math.pow((u - (.2 + .5 * i / lamps.length)) / .03, 2))); if (on > 0) { S.lamps.push([p[0], p[1], .17 * on]);
-      push(p[0], el(p[0], p[1]) + 13, p[1], 38, E.uLampCol, .16 * on, 2); } });
+    if (name === 'night') lamps.forEach((p, i) => { const on = ease(seg(u, .12 + .5 * i / lamps.length, .2 + .5 * i / lamps.length)) * (1 + .5 * Math.exp(-Math.pow((u - (.2 + .5 * i / lamps.length)) / .03, 2))); if (on > 0) { S.lamps.push([p[0], p[1], .24 * on]);
+      push(p[0], el(p[0], p[1]) + 13, p[1], 24, E.uLampCol, .045 * on, 2); } });
     // snow guns: plumes of fine snow thrown across the run, lit by a work light at each gun
     if (name === 'snow') { const light = [E.uAmb[0] * 1.6 + E.uMoonCol[0] * 4 + .012, E.uAmb[1] * 1.6 + E.uMoonCol[1] * 4 + .014, E.uAmb[2] * 1.6 + E.uMoonCol[2] * 4 + .017];
       guns.forEach((gn, gi) => { const k = seg(u, .04 + .03 * gn.band, .62 + .03 * gn.band), on = ease(seg(eio(k), gn.s - .03, gn.s + .05)); if (on <= 0) return;
