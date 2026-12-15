@@ -1,0 +1,6 @@
+@font-face{font-family:H;font-weight:100 900;src:url(../../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;font-family:H;color:#fff}
+#c,#bg{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#ov{position:absolute;inset:0}
