@@ -56,3 +56,18 @@ The branch change breaks Android `WnRulesTest.snowLensIsTheFourRuns` (asserts th
 - On a phone or device; the Android and iPhone shots are the 14.12 CI runs (before this branch).
 - Tour framing numbers (owned by the iPhone parity session `session_017QrNw8PiYL79hqGvmcgVmP` and the Android tour sessions).
 - Which snowmaking is new this season (MTA's map flags all snowmaking).
+
+## Final state after the manager's decisions (15.12.2026)
+
+- Merged scope (step 1): the carpet move (`a5ebdca`) and snow without `Soliko 2` (`2cb96f0`, refs Soliko 1, Kikilo 1, Kikilo 2), with Android `WnRulesTest.snowLensIsTheFourRuns` now expecting the three (`cb27b78`). The manager rejected lighting all seven (MTA's news names new snowmaking only on Soliko and Kikilo) and rejected night refs `Goodaura 2` (it would claim a run is lit that MTA does not light); that commit was reverted (`dbdb2a1`). Night stays `New Goodaura` for now.
+- Final offsets after step 1: carpet middle 8 m from MTA's (ends about 90 m: the painting draws it 381 m long against MTA's 200 m). Others unchanged (table above).
+
+## Step 2: a lit-only approximate route for the night glow, evaluated in code, NOT done
+
+Publishing the research route `new-goodaura-3` (13 m mean from MTA's lit line) with `lit: true` would NOT give a lamp glow along it on either app without app code. It would instead draw it as a new approximate run:
+- **Every drawable route is drawn, tapped, starred and framed as a new item.** Android `redesign/WnLayer.kt:78` (`WnLines.lines = d.drawableRoutes()...`, comment: "an approximate line is drawn, tapped, marked and framed") and `whatsnew/WhatsNew.kt:69` (`drawable = replacedBy == null && g.size >= 2`); iPhone `Gudi/WhatsNew/WnLayer.swift:50` (`lines = ... d.drawableRoutes()`) and the marks at `WnLayer.swift:70-83`. So the map would show a hollow blue "New Goodaura 3" line with a "new" star at rest, and a tap would open a card for it (`WnLines.hitAt` falls back to the route id when no item owns it, `WnLayer.kt:79`).
+- **The night stop's lamps read piste keys only.** Android `redesign/LiveShelf.kt:415` sets `WnTour.fxRefs = item.refs`, and `WnLayer.kt:369-390` (`drawLamps`) looks each key up in `scene.draped` (pistes); iPhone `WnLayer.swift:56-66` builds `refLines` from `pistes` for the night and snow items' `refs`. A route id there finds no line: no glow.
+- **The night lens** lists lit routes only through an item that owns them (`WnRules.kt:47` Android, `WnRules.swift:67` iPhone: `d.itemForRoute(r.id)`), and `itemForRoute` accepts only RUN and LIFT items (`WhatsNew.kt:80`). So the route would not appear in the night lens either, unless a seventh item owned it, which Pini decided against on 14.12.
+- **The night card** prints `item.refs.first` as its name (Android `WnCards.kt:141`, iPhone `WnTour.nightSlope`, `WnTour.swift:205`).
+
+What it would take: app code on both platforms, for example a route flag such as `litOnly` that keeps a route out of `drawableRoutes()` and lets the lamps and the night stop's framing read a route's points next to `scene.draped`; and a card name that is not a piste key. That is the manager's and Pini's call (and the architect's, rule 11: more than one platform).
