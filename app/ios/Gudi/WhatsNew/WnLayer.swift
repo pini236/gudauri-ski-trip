@@ -582,6 +582,14 @@ struct WnTag: View {
             guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
         }
         if item.kind == .night || item.kind == .snow {
+            // tour parity 2: Android frames the snow stop by its runs' box padded 260 m a side (`showKeys` into `frameIn`), not by
+            // `framePoints` (which pads only up to 260): the box's corners grown by 260 give the live model the same box
+            var refs = refs
+            if item.kind == .snow, !(stage is PictureStageModel), refs.count >= 2 {
+                let xs = refs.map { Double($0.x) }, zs = refs.map { Double($0.y) }
+                let x0 = xs.min()! - 260, x1 = xs.max()! + 260, z0 = zs.min()! - 260, z1 = zs.max()! + 260
+                refs += [CGPoint(x: x0, y: z0), CGPoint(x: x1, y: z1)]
+            }
             if stage is PictureStageModel, !item.refs.isEmpty, d.litLines(of: item) == nil { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
             else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: floorFor(stage)) }
             stage.chooseLift(lift)

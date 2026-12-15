@@ -49,6 +49,8 @@ final class ShellState {
     var qaTap: CGPoint?
     /// qa only (the tour scenes): each settled stop's framing measured on the screen (`WnFrameCheck`), drawn for the screenshot
     var qaFrame: String?
+    /// QA only (tour parity 2): the tour's pace on the readout (the CI artifact holds no app log): live hand-over, camera ms per stop
+    var qaPace: String?
     /// What the picture asked of the live model (a Kobi-side run from the shelf, a lift beyond the ridge), done when it is up (L-2, L-3).
     var handOver: StageHandOver?
     /// The finish sheet of the ski day.

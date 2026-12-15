@@ -816,24 +816,36 @@ final class LiveStageModel: NSObject, MountainStage, ObservableObject {
         fly(to: o, ms: 500)
     }
     /// The architect's one new call: the places' box (grown to `zoomFloor` metres a side) fitted in the free band between `top` and
-    /// `bottom` screen points, 450 ms ease-out (a cut with reduced motion). Same as Android's `LiveView.framePoints`.
+    /// `bottom` screen points (insets), 600 ms. Tour parity 2 (Pini 15.12: the cover looked oblique and the stops' zoom differed from
+    /// Android's): a line-for-line port of Android's `LiveView.framePoints` + `frameIn`: the box padded 260 m a side, the camera
+    /// tilted at least `framePitch` (looking down on it; on a phone the opening's 2.2 s approach starts lower, and the old framing kept
+    /// whatever tilt it had), the distance from the box's half diagonal (1400 m at least), and the box's middle brought to the band's
+    /// middle by lowering the target along the screen's up (`ty - dy`, as the film does).
     func framePoints(_ points: [CGPoint], top: Double, bottom: Double, zoomFloor: Double) -> Bool {
         guard let t = terrain, !points.isEmpty, size.width > 1, size.height > 1 else { return false }
-        let avail = size.height - top - bottom
-        guard avail > 40 else { return false }
+        let h = Double(size.height), w = Double(size.width)
+        guard h - top - bottom > 40 else { return false }
         var x0 = Double.infinity, x1 = -Double.infinity, z0 = Double.infinity, z1 = -Double.infinity
         for p in points { x0 = min(x0, Double(p.x)); x1 = max(x1, Double(p.x)); z0 = min(z0, Double(p.y)); z1 = max(z1, Double(p.y)) }
         let cx = (x0 + x1) / 2, cz = (z0 + z1) / 2
-        // as Android's frameIn (it pads the box 260 m a side): never framed tighter than 520 m, a wide box a little roomy
-        let side = max(max(x1 - x0, z1 - z0) * 1.1, zoomFloor, 520)
+        // Android: half sides grown to zoomFloor / 2, less 260, then padded 260 again: at least max(half side, zoomFloor / 2, 260)
+        let hx = max((x1 - x0) / 2, zoomFloor / 2, 260), hz = max((z1 - z0) / 2, zoomFloor / 2, 260)
+        let rBox = hypot(hx, hz)
+        // Android's band is in shares of the screen: top, and bottom as the band's lower edge
+        let topF = top / h, botF = 1 - bottom / h
         var end = cam
-        end.tx = cx; end.tz = cz; end.ty = t.elev(cx, cz)
-        // the ground metres one screen point covers so the box fills the free band, then the distance that gives it
-        let mpp = max(side / min(size.width, avail / max(sin(end.pitch), 0.3)), 1)
-        end.dist = min(max(mpp * size.height / (2 * tan(fov * Self.rad / 2)), Double(LiveCamera.minDist)), Double(LiveCamera.maxDist))
-        // the target sits at the screen's middle; move it to the band's middle (the ground under the middle goes to the band's)
-        end = Moves.pan(end, w: size.width, h: size.height, from: size.width / 2, size.height / 2, to: size.width / 2, top + avail / 2, ground: ground, fov: fov)
-        fly(to: end, ms: 450)
+        end.pitch = max(end.pitch, Double(LiveCamera.framePitch))
+        let vf = tan(fov * Self.rad / 2)
+        let part = min(max(botF - topF, 0.2), 1)
+        let hHalf = vf * w / h
+        end.dist = min(max(max(rBox / hHalf, rBox / (vf * part)) * 1.1, 1400), Double(LiveCamera.maxDist))
+        let c = (topF + botF) / 2
+        let dy = (1 - 2 * c) * end.dist * vf / max(cos(end.pitch), 0.3)
+        end.tx = cx; end.tz = cz; end.ty = t.elev(cx, cz) - dy
+        fly(to: end, ms: 600)
+        #if DEBUG
+        print(String(format: "WN-CAM frame to %.0f %.2f free %.2f", end.dist, end.pitch, botF))
+        #endif
         return true
     }
     func viewNow() -> Any { cam }
