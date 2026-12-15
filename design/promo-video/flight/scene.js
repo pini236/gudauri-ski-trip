@@ -108,7 +108,7 @@ F.Scene = function (R, ter, T, RL, NR, WN, BD, NZ) {
     else if (name === 'tatra') ln[0].drawn = Math.max(.01, L.tatra.len * eio(seg(u, .05, .8)) + (u > .8 ? 1 : 0));
     else if (name === 'lifts') { full(L.tatra); [[L.tb1, .08, .5], [L.tb2, .22, .64], [L.carpet, .4, .74]].forEach(([l, a, b]) => { const k = seg(u, a, b); ln[order.indexOf(l)].drawn = k <= 0 ? 0 : l.len * eio(k) + (k >= 1 ? 1 : .01); }); }
     else if (name === 'night') { front(); ln.forEach(x => x.gain *= .5); }
-    else if (name === 'snow') { front(); bands.forEach((b, i) => { const k = seg(u, .04 + .03 * i, .62 + .03 * i), o = ln[order.indexOf(b)]; o.drawn = k <= 0 ? 0 : b.len * eio(k) + (k >= 1 ? 1 : .01); o.gain = .07 / Math.pow(E.exp / 3.0, .6); }); }
+    else if (name === 'snow') { front(); bands.forEach((b, i) => { const k = seg(u, .04 + .03 * i, .62 + .03 * i), o = ln[order.indexOf(b)]; o.drawn = k <= 0 ? 0 : b.len * eio(k) + (k >= 1 ? 1 : .01); o.gain = .045 / Math.pow(E.exp / 3.0, .6); }); }
     else if (name === 'kobi') { front(); ln[1].drawn = Math.max(.01, L.kobi.len * eio(seg(u, .06, .8)) + (u > .8 ? 1 : 0)); }
     else { front(); full(L.kobi); }
     S.lines = ln;

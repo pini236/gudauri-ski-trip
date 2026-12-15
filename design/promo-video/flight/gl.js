@@ -151,7 +151,7 @@ void main(){
         float band=smoothstep(st.z+18.,st.z-10.,d)*on;
         float cord=.5+.5*sin(d*1.9);
         alb=mix(alb,vec3(.985,.99,1.)*(.93+.07*cord),band*snowiness);
-        emis+=lc*band*uLcol[k].a*(.55+.45*n3.g)*snowiness + lc*head*exp(-d/60.)*1.5;
+        emis+=lc*band*uLcol[k].a*(.55+.45*n3.g)*snowiness + lc*head*exp(-d/38.)*.16;
       }
     }
     float nd=dot(n,uSunDir), ndl=mix(max(nd,0.),clamp((nd+.16)/1.16,0.,1.),snowiness*.7); vec3 ps=vec3(p.x,p.y+2.5+.002*t,p.z);

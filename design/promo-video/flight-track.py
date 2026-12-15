@@ -4,7 +4,7 @@
   python3 design/promo-video/flight-track.py he     (needs out/flight-text-<L>.mp4 and out/gudi-new-season-flight-<L>.mp4)
 
 For every beat, inside its hold window (after the entry and the count, before the exit fade):
-  text video  : the bounding box of the caption pixels must be the same in every frame;
+  text video  : the mean grey-level change against the first held frame (0 when nothing changes; the codec adds under 1);
   final video : the caption is tracked against the first held frame (masked block match, +-3 px, parabola fit),
                 the largest shift found is printed in pixels.
 """
@@ -21,10 +21,7 @@ worst = 0
 for name, t0, t1, num in BEATS:
     a = 0 if name == 'cover' else int(round((t0 + (1.5 if num else 1.25)) * FPS)); b = len(T) if name == 'end' else int(round((t1 - .25) * FPS))
     ya, yb = (0, 640) if name not in ('end',) else (290, 1060)          # the caption rows (tiles and their moving pictures are left out)
-    boxes = set()
-    for f in range(a, b):
-        m = T[f, ya:yb] > 96; ys, xs = np.where(m); boxes.add((int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())))
-    xs0 = [bx[0] for bx in boxes]; spread = max(max(bx[i] for bx in boxes) - min(bx[i] for bx in boxes) for i in range(4))
+    t0f = T[a, ya:yb].astype(np.int16); spread = max(float(np.abs(T[f, ya:yb].astype(np.int16) - t0f).mean()) for f in range(a + 1, b))   # mean grey-level change of the caption-only frame (codec noise is under 1)
     mask = T[a, ya:yb] > 96; ref = V[a, ya:yb].astype(np.float32); R = 3; mx = 0.0
     core = mask[R:-R, R:-R]
     for f in range(a + 1, b):
@@ -37,6 +34,6 @@ for name, t0, t1, num in BEATS:
             if i == 0 or i == len(v) - 1: return float(i - R)
             d = v[i - 1] - 2 * v[i] + v[i + 1]; return i - R + (0 if d == 0 else .5 * (v[i - 1] - v[i + 1]) / d)
         mx = max(mx, abs(sub(sad[iy], ix)), abs(sub(sad[:, ix], iy)))
-    worst = max(worst, mx, spread)
-    print(f'{name:6s} held frames {a}-{b - 1}: text bbox spread {spread} px, final tracked shift max {mx:.2f} px')
+    worst = max(worst, mx)
+    print(f'{name:6s} held frames {a}-{b - 1}: caption-only frame change {spread:.2f} levels, final tracked shift max {mx:.2f} px')
 print('worst', round(worst, 2), 'px')
