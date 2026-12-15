@@ -43,3 +43,21 @@ wn-livetour-4-he-day he day 0 shell:wnlivetour4
 wn-livetour-5-he-day he day 0 shell:wnlivetour5
 wn-livetour-6-he-day he day 0 shell:wnlivetour6
 wn-livetour-kobi-he-day he day 0 shell:wnlivetourkobi
+# I-W7 (15.12.2026): `wntour<n>` now brings the live model up for the tour (as Pini sees it); `wnpictour<n>` is the picture fallback
+# (no Metal or the live model never drew): every front item framed on the picture, Kobi 3 with no line on the picture
+wn-pictour-1-he-day he day 0 shell:wnpictour1
+wn-pictour-2-he-day he day 0 shell:wnpictour2
+wn-pictour-3-he-day he day 0 shell:wnpictour3
+wn-pictour-4-he-day he day 0 shell:wnpictour4
+wn-pictour-5-he-day he day 0 shell:wnpictour5
+wn-pictour-6-he-day he day 0 shell:wnpictour6
+# I-W7: the pre-season sheet's tiles grow with their text (log `MENU-H`, `SEASON-H`)
+wn-season-trip-he-day he day 1 shell:season+now=2026-12-15T08:00
+wn-season-trip-ka-day ka day 1 shell:season+now=2026-12-15T08:00
+wn-season-trip-ru-night ru night 1 shell:season+now=2026-12-15T08:00
+wn-season-ax2-he he day 1 shell:season+now=2026-12-15T08:00+text=ax2
+wn-season-xxxl-en en day 1 shell:season+now=2026-12-15T08:00+text=xxxl
+# I-W7 proof (15.12.2026): the real Tatra 1 drawn in thin red through the WN layer's space must lie on the stage's own Tatra 1
+wn-probe-live-3-he-day he day 0 shell:wnlivetour3probe
+wn-probe-pic-3-he-day he day 0 shell:wnpictour3probe
+wn-probe-live-5-he-day he day 0 shell:wnlivetour5probe

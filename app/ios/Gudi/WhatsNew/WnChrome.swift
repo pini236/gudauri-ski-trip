@@ -206,6 +206,14 @@ struct WnTourHead: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tour.playing ? S.appWnTourPause : tour.atEnd ? S.appWnTourAgain : S.appWnTourPlay)
+                #if DEBUG
+                // 12a by numbers: the button's distance from the panel's end edge (flush = the 8 pt trailing padding)
+                .background(GeometryReader { b in Color.clear.onAppear {
+                    let f = b.frame(in: .global), w = UIScreen.main.bounds.width
+                    let rtl = Strings.shared.lang.rtl
+                    print(String(format: "WN-HEAD button end gap %.1f pt (screen %.0f, %@)", rtl ? f.minX : w - f.maxX, w, rtl ? "rtl" : "ltr"))
+                } })
+                #endif
             }
         }
         .padding(.init(top: 10, leading: 14, bottom: 6, trailing: 8))

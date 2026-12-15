@@ -32,6 +32,10 @@ public enum WhatsNew {
         /// extra numbers of the night, snow and before-you-go items, as published (never computed)
         public let extra: [String: Double]
         public let opening: String?
+        /// the night item's lit lines (ids in `Data.litLineList`, architect 15.12.2026); `refs` stay the fallback
+        public var litLines: [String] = []
+        /// the night card's facts row: a proper name from the data, not translated (`New Goodaura 3`)
+        public var place: String? = nil
 
         public func title(_ lang: String) -> String { titles[lang] ?? titles["en"] ?? id }
         public func sub(_ lang: String) -> String? { subs[lang] ?? subs["en"] }
@@ -41,6 +45,9 @@ public enum WhatsNew {
     /// tools/fixtures/approx-routes-use.json). Every caller that would compute something from a line asks first.
     public static let allowed: Set<String> = ["draw", "frame", "tap", "mark", "mta_length"]
     public static func allows(_ use: String) -> Bool { allowed.contains(use) }
+    /// What a lit line may be used for (architect 15.12.2026, condition 3; `litCases` of the same fixture): only the light.
+    public static let litAllowed: Set<String> = ["light"]
+    public static func allowsLit(_ use: String) -> Bool { litAllowed.contains(use) }
 
     public struct Route: Sendable {
         public let id: String
@@ -63,6 +70,16 @@ public enum WhatsNew {
         public var drawable: Bool { replacedBy == nil && g.count >= 2 }
     }
 
+    /// A lit line (new-routes.json `litLines[]`, architect 15.12.2026): only the glow, the lamps and the night stop's framing use
+    /// it. It is never a drawn line, a star, a tap, the "new" lens, run facts, share, run detection, film or profile, so it is
+    /// kept apart from `routeList`, which every one of those reads.
+    public struct LitLine: Sendable {
+        public let id: String
+        public let name: String
+        /// lat, lon pairs
+        public let g: [[Double]]
+    }
+
     public struct Data: Sendable {
         public let rev: Int
         public let mtaURL: String
@@ -71,6 +88,15 @@ public enum WhatsNew {
         public let routeList: [Route]
         /// the season, "2026-27" (the discovery card's pill: "26/27")
         public var season: String = ""
+        /// the lit lines, in the file's order (empty for a file without them)
+        public var litLineList: [LitLine] = []
+
+        /// The lit lines of a night item when it names some and every id resolves; nil otherwise (then its `refs`, as before).
+        public func litLines(of item: Item) -> [LitLine]? {
+            guard item.kind == .night, !item.litLines.isEmpty else { return nil }
+            let found = item.litLines.compactMap { id in litLineList.first { $0.id == id } }
+            return found.count == item.litLines.count && found.allSatisfy { $0.g.count >= 2 } ? found : nil
+        }
 
         /// "26/27" from "2026-27"; nil when the file has no season of that shape
         public var seasonShort: String? {
@@ -89,7 +115,8 @@ public enum WhatsNew {
         public func itemForRoute(_ routeId: String) -> Item? {
             items.first { $0.routes.contains(routeId) && ($0.kind == .run || $0.kind == .lift) }
         }
-        public func nightRefs() -> [String] { items.filter { $0.kind == .night }.flatMap(\.refs) }
+        /// the night refs as lit pistes: none from an item whose lit lines resolve (it shows its own card instead)
+        public func nightRefs() -> [String] { items.filter { $0.kind == .night && litLines(of: $0) == nil }.flatMap(\.refs) }
         public func snowRefs() -> [String] { items.filter { $0.kind == .snow }.flatMap(\.refs) }
         public func nightRoutes() -> [Route] { routeList.filter { $0.lit && $0.drawable } }
         public func snowRoutes() -> [Route] { routeList.filter { $0.snow && $0.drawable } }
@@ -123,6 +150,23 @@ public enum WhatsNew {
                              mtaLenM: int(r, "mtaLenM"), replacedBy: str(r, "replacedBy"), g: g,
                              onLift: (r["onLift"] as? NSNumber)?.int64Value,
                              lit: r["lit"] as? Bool ?? false, snow: r["snow"] as? Bool ?? false))
+        }
+        return out
+    }
+
+    /// The lit lines of new-routes.json (`litLines[]`); empty when there are none or this version cannot read them. A bad entry
+    /// drops only the lit lines, never the routes (a reader that does not know the key keeps today's behaviour).
+    public static func parseLitLines(_ data: Foundation.Data) -> [LitLine] {
+        guard let o = obj(data), int(o, "schema") == schema, let a = o["litLines"] as? [[String: Any]] else { return [] }
+        var out: [LitLine] = []
+        for r in a {
+            guard let id = str(r, "id"), let name = r["name"] as? String, let ga = r["g"] as? [[Any]] else { return [] }
+            var g: [[Double]] = []
+            for p in ga {
+                guard p.count >= 2, let la = (p[0] as? NSNumber)?.doubleValue, let lo = (p[1] as? NSNumber)?.doubleValue else { return [] }
+                g.append([la, lo])
+            }
+            out.append(LitLine(id: id, name: name, g: g))
         }
         return out
     }
@@ -161,11 +205,13 @@ public enum WhatsNew {
                               map: str(it, "map") ?? "none", routes: it["routes"] as? [String] ?? [], refs: it["refs"] as? [String] ?? [],
                               mtaLenM: int(it, "mtaLenM"), side: str(it, "side"), count: int(it, "count"),
                               srcURL: (it["src"] as? [String: Any]).flatMap { $0["url"] as? String } ?? "",
-                              titles: titles, subs: subs, extra: extra, opening: str(it, "opening")))
+                              titles: titles, subs: subs, extra: extra, opening: str(it, "opening"),
+                              litLines: it["litLines"] as? [String] ?? [], place: str(it, "place")))
         }
         var data = Data(rev: int(o, "rev") ?? 0, mtaURL: (o["mta"] as? [String: Any]).flatMap { $0["url"] as? String } ?? "",
                         items: items, routeList: routes)
         data.season = str(o, "season") ?? ""
+        data.litLineList = newRoutes.map(parseLitLines) ?? []
         return data
     }
 

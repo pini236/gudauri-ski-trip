@@ -195,15 +195,13 @@ struct RunShelfView: View {
 
     // MARK: chips
 
-    /// The WN lens chips (new, night, snow), lit when that lens shows.
-    @ViewBuilder private var wnChips: some View {
+    /// One WN lens chip (new, night or snow), lit when that lens shows.
+    @ViewBuilder private func wnChip(_ l: WnLens) -> some View {
         if wn != nil {
-            ForEach(WnLens.allCases, id: \.self) { l in
-                WnShelfChip(text: l == .new ? S.appWnTitle : l == .night ? S.appWnNight : S.appWnSnow, on: wnLens == l, star: l == .new) {
-                    Fx.shared.tick(0.3)
-                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { onWnLens(l) }
-                }.id("wn:" + l.rawValue)
-            }
+            WnShelfChip(text: l == .new ? S.appWnTitle : l == .night ? S.appWnNight : S.appWnSnow, on: wnLens == l, star: l == .new) {
+                Fx.shared.tick(0.3)
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) { onWnLens(l) }
+            }.id("wn:" + l.rawValue)
         }
     }
     private var wnFirst: Bool { WnRules.newFirst(Self.isoToday()) }
@@ -216,7 +214,9 @@ struct RunShelfView: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
-                    if wnFirst { wnChips }
+                    // I-W7 (Pini 15.12, Android's order, LiveShelf.kt): only "new this season" leads, while `newFirst`; night and
+                    // snowmaking come after the sorts; "new" goes last once the season start is over
+                    if wnFirst { wnChip(.new) }
                     ForEach(ShelfSort.chips, id: \.self) { s in
                         let enabled: Bool = s == .sun ? sunShares != nil : (s == .open ? runOpen != nil : true)
                         ShelfChip(text: sortLabel(s), on: wnLens == nil && sort == s, enabled: enabled, a11y: S.appShelfSortA11y(sort: sortLabel(s))) {
@@ -229,9 +229,13 @@ struct RunShelfView: View {
                             UserDefaults.standard.set(s.rawValue, forKey: "shelf_sort")
                         }.id(s)
                     }
-                    if !wnFirst { wnChips }
+                    wnChip(.night); wnChip(.snow)
+                    if !wnFirst { wnChip(.new) }
                 }
                 .padding(.horizontal, 12)
+                #if DEBUG
+                .onAppear { if wn != nil { print("SHELF-CHIPS " + ((wnFirst ? ["new"] : []) + ShelfSort.chips.map(\.rawValue) + ["night", "snow"] + (wnFirst ? [] : ["new"])).joined(separator: " ")) } }
+                #endif
             }
             .flightRise(flightMs, delay: 140, dur: 330, dist: 14, reduce: reduceMotion)
             .onChange(of: sort) { _, s in withAnimation { proxy.scrollTo(s, anchor: .center) } }
@@ -308,7 +312,14 @@ struct RunShelfView: View {
         .contentMargins(.horizontal, side, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned)
         .scrollPosition(id: $wnMid, anchor: .center)
-        .onAppear { if wnMid == nil || !keys.contains(wnMid!) { wnMid = keys.first } }
+        // 12a (Pini 14.12: the tour must always start on the cover, never on the second card): the "new" lens opens on its first
+        // card every time, whatever card was in the middle when the shelf last closed
+        .onAppear {
+            if wnLens == .new || wnMid == nil || !keys.contains(wnMid!) { wnMid = keys.first }
+            #if DEBUG
+            if wnLens == .new { print("WN-TOUR shelf opens on \(wnMid ?? "none") (first \(keys.first ?? "none"))") }
+            #endif
+        }
         .onChange(of: wnLens) { _, _ in wnMid = keys.first }
         // the tour moves the shelf: its stop's card comes to the middle with the shelf's own scroll (0.45 s)
         .onChange(of: tour?.key) { _, k in

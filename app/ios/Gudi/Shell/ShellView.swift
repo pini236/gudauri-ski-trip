@@ -28,6 +28,9 @@ struct ShellView: View {
     @State private var away = false
     @State private var north = 0.0
     @State private var drawn = false
+    /// QA: the global top of the stage view and of the WN layer; the readout prints their gap (I-W7: it was the top safe inset)
+    @State private var qaStageY: Double = 0
+    @State private var qaLayerY: Double = 0
     @State private var onKobi = false
     /// The user's choice (the switch in the button column); a moment of the live model (`shell.temp`) does not change it.
     @AppStorage("stage.live") private var liveChosen = false
@@ -114,8 +117,8 @@ struct ShellView: View {
             // the mountain, always filling the screen under every sheet
             ZStack {
                 g.surf.ignoresSafeArea()
-                if swapper.kind == .live, let m = swapper.live { LiveStageView(model: m).ignoresSafeArea() }
-                else if swapper.kind == .picture, let p = swapper.picture { PictureStageView(model: p) }
+                if swapper.kind == .live, let m = swapper.live { LiveStageView(model: m).ignoresSafeArea().modifier(QAOrigin(y: $qaStageY)) }
+                else if swapper.kind == .picture, let p = swapper.picture { PictureStageView(model: p).modifier(QAOrigin(y: $qaStageY)) }
                 // the leaving stage's last frame, over the coming one until it has drawn (StageSwapper)
                 if let snap = swapper.snapshot {
                     Image(decorative: snap, scale: 1).resizable().scaledToFill()
@@ -171,7 +174,7 @@ struct ShellView: View {
                     StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
-                if shell.temp != nil, swapper.kind == .live, !shell.food {
+                if shell.temp != nil, shell.temp != "tour", swapper.kind == .live, !shell.food {
                     HStack { Spacer(minLength: 0); TempTag() }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
@@ -190,22 +193,48 @@ struct ShellView: View {
                     .overlay(Circle().stroke(.white, lineWidth: 3))
                     .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
             }
             // new this season (WN, decision 110): the approximate routes, the "new" marks and the chosen route's tag, on both stages
-            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, !shell.food, !shell.film.active {
+            // I-W7 (Pini 15.12, Kobi 3 drawn wrong on the painted picture): while the swap's snapshot of the leaving stage is up, or the coming
+            // stage has not drawn, the stage's projection is not the picture under it, so nothing of the layer is drawn then
+            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, swapper.snapshot == nil, drawn, !shell.food, !shell.film.active {
                 WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
                              lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil,
                              screenW: Double(screen.width), freeBottom: wnFreeBottom,
                              tour: shell.shelf && shell.wnLens == .new && shell.wnCard == nil ? shell.wnTour : nil)
+                    // I-W7 (Pini 15.12, Tatra 3 and the snow off their runs on the live model): both stages draw edge to edge and
+                    // answer `toScreen` in full-screen points; this layer drew from the safe area's top, so every line, star and
+                    // tag sat one top inset (59 to 62 pt) low. It now draws in the stages' own space.
+                    .ignoresSafeArea()
+                    .modifier(QAOrigin(y: $qaLayerY))
                     .accessibilitySortPriority(2)
+                #if DEBUG
+                // QA `shell:wnprobe` / `wnliveprobe`: the real Tatra 1 drawn through this same space in thin red, to lie on the
+                // stage's own Tatra 1 (the proof that the layer and the stage share one space)
+                if QARoute.qa.arg.hasSuffix("probe"), let t1 = d.piste("Tatra 1") {
+                    Canvas { ctx, _ in
+                        for sg in t1.segs where sg.g.count >= 2 {
+                            var path = Path(), first = true
+                            for q in sg.g {
+                                guard let p = st.toScreen(x: Geo.x(q[1]), y: Geo.y(q[0]), up: 0) else { continue }
+                                if first { path.move(to: p); first = false } else { path.addLine(to: p) }
+                            }
+                            ctx.stroke(path, with: .color(.red), lineWidth: 1.5)
+                        }
+                    }
+                    .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+                }
+                #endif
             }
             if let q = shell.qaTap {
                 Circle().stroke(Color.red, lineWidth: 2).frame(width: 18, height: 18).position(q)
                     .allowsHitTesting(false).accessibilityHidden(true)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
             }
             // qa only: the tour stop's framing by numbers (C-1), under the top pill, for the screenshot
             if let f = shell.qaFrame {
-                Text(f).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
+                Text(f + String(format: " space %+.1f", qaLayerY - qaStageY)).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
                     .padding(3).background(Color.white.opacity(0.85))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.top, 102).padding(.leading, 4)
                     .allowsHitTesting(false).accessibilityHidden(true)
@@ -218,7 +247,8 @@ struct ShellView: View {
                     .accessibilitySortPriority(3)
             }
             // L-2, L-3: the chosen lift's name flag, the shelf's run name pill, the edge chip and the Kobi compass over the shelf
-            if let d = runsData { ShellMapLabels(data: d, shell: shell, stage: swapper.stage, screen: screen).accessibilitySortPriority(3) }
+            // I-W7: the flags and the edge chip are placed from `toScreen` too: the stages' full-screen space
+            if let d = runsData { ShellMapLabels(data: d, shell: shell, stage: swapper.stage, screen: screen).ignoresSafeArea().accessibilitySortPriority(3) }
             // A-121: the button's own surface travels into the shelf's strip panel (nothing travels with reduced motion)
             if !reduceMotion, shell.shelf || shell.flight.ms > 0, shell.run == nil, shell.station == nil, !shell.menuOpen,
                let from = shell.flight.button, let to = shell.flight.panel {
@@ -455,7 +485,11 @@ struct ShellView: View {
             swapper.live?.setTime(Self.liveEpoch(m))
             Task { await loadHeroCrop() }
         }
+        // I-W7: while the "new" lens is up (the tour) the stage's own runs and lifts step back so the new items stand out, as on
+        // Android; everything else leaves them at full strength
+        .onChange(of: shell.shelf && shell.wnLens == .new, initial: true) { _, on in swapper.stage?.setQuiet(on ? ShellView.wnQuiet : 1, runs: on ? ShellView.wnQuiet : 1) }
         .onChange(of: swapper.kind) { _, k in
+            swapper.stage?.setQuiet(shell.shelf && shell.wnLens == .new ? ShellView.wnQuiet : 1, runs: shell.shelf && shell.wnLens == .new ? ShellView.wnQuiet : 1)
             bindStage()
             if k == .live, shell.temp == "kobi" {
                 // L-2, L-3: the picture handed a run or a lift beyond the ridge over; the live model turns to it inside the move
@@ -659,6 +693,8 @@ struct ShellView: View {
     /// A run chosen on the mountain (a tap on it) opens its card; a tap on the empty mountain closes the card.
     /// A-176 (Android `shiftPx120`): the shelf and a station's sheet raise the mountain this many points; the picture scales and rises (300 ms).
     static let raiseUnderSheet = 120.0
+    /// the stage's own lines while the tour's lens is up (I-W7)
+    static let wnQuiet = 0.4
 
     private func bindStage() {
         guard let st = swapper.stage else { return }
@@ -667,7 +703,8 @@ struct ShellView: View {
         st.setShift(shell.shelf || shell.station != nil ? ShellView.raiseUnderSheet : 0)
         // L-2, L-3: the picture has no Kobi face: a Kobi-side run or a lift beyond the ridge brings the live model up for a moment
         swapper.picture?.onNeedLive = { h in
-            guard canLive else { return false }
+            // QA `wnpictour<n>`: the picture fallback stands for a phone without the live model, so nothing is handed over
+            guard canLive, !ShellRunLayer.qaPictureOnly else { return false }
             shell.handOver = h
             if shell.temp == nil { shell.temp = "kobi" }
             return true
@@ -1081,8 +1118,13 @@ struct ShellView: View {
         // round 5 tour: `wntour<1-6>` plays from that stop and holds on it, `wntourend` the end, `wntourkobi` Kobi 3 by hand (paused on
         // the Kobi side: the compass above the head), `wnc1` the C-1 case (Kobi 3, then a quick swipe to the T-bars while the turn runs)
         // I-W4: `wnlivetour<1-6>` and `wnlivetourkobi` are the same with the live model chosen (C-1 on the live camera, as Android's QA)
-        case let a0 where a0.hasPrefix("wntour") || a0 == "wnc1" || a0.hasPrefix("wnlivetour"):
-            let a = a0.hasPrefix("wnlivetour") ? "wntour" + a0.dropFirst("wnlivetour".count) : a0
+        // I-W7: `wnpictour<1-6>` is the picture fallback (no Metal or the live model never drew): the tour stays on the picture
+        case let a0 where a0.hasPrefix("wntour") || a0 == "wnc1" || a0.hasPrefix("wnlivetour") || a0.hasPrefix("wnpictour"):
+            ShellRunLayer.qaPictureOnly = a0.hasPrefix("wnpictour")
+            // I-W7: a `probe` suffix (`wnlivetour3probe`) also draws the real Tatra 1 in red through the WN layer's space
+            let b0 = a0.hasSuffix("probe") ? String(a0.dropLast("probe".count)) : a0
+            let a = b0.hasPrefix("wnlivetour") ? "wntour" + b0.dropFirst("wnlivetour".count)
+                : b0.hasPrefix("wnpictour") ? "wntour" + b0.dropFirst("wnpictour".count) : b0
             for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.stage?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             shell.wnLens = .new
             shell.shelf = true
@@ -1183,6 +1225,23 @@ struct ShellView: View {
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra")))
         default: break
         }
+        #endif
+    }
+}
+
+/// QA builds: a view's global top into `y` (the WN layer against the stage it draws over, I-W7).
+private struct QAOrigin: ViewModifier {
+    @Binding var y: Double
+    func body(content: Content) -> some View {
+        #if DEBUG
+        content.background(GeometryReader { g in
+            Color.clear.onChange(of: g.frame(in: .global).minY, initial: true) { _, v in
+                y = Double(v)
+                print(String(format: "WN-SPACE top %.1f", v))
+            }
+        })
+        #else
+        content
         #endif
     }
 }

@@ -41,6 +41,20 @@ struct WnLines {
     let refLines: [String: [[(x: Double, y: Double)]]]
     /// the night stop's lift (the real New Goodaura chair), its OSM id
     let nightLift: String?
+    /// the lit lines of a night item whose `litLines` resolve (architect 15.12.2026), top first, by item id
+    let litLines: [String: [[(x: Double, y: Double)]]]
+
+    /// The lines a night or snow stop lights, glows and frames: the night item's lit lines when they resolve, else its refs'
+    /// pistes (as before). Never drawn as a line, starred or tapped.
+    func stopLines(_ item: WhatsNew.Item) -> [[(x: Double, y: Double)]] {
+        if let l = litLines[item.id] { return l }
+        return item.refs.flatMap { refLines[$0] ?? [] }
+    }
+    /// The same, one group per ref (the snow rise is staggered per run); a lit night item is one group.
+    func stopGroups(_ item: WhatsNew.Item) -> [[[(x: Double, y: Double)]]] {
+        if let l = litLines[item.id] { return [l] }
+        return item.refs.map { refLines[$0] ?? [] }
+    }
 
     init(_ d: WhatsNew.Data, runs: RunsData) {
         self.d = d
@@ -63,6 +77,18 @@ struct WnLines {
             }
         }
         refLines = refs
+        var lit: [String: [[(x: Double, y: Double)]]] = [:]
+        if WhatsNew.allowsLit("light") {
+            for it in d.items {
+                guard let ll = d.litLines(of: it) else { continue }
+                lit[it.id] = ll.map { l in
+                    var m = l.g.map { (x: Geo.x($0[1]), y: Geo.y($0[0])) }
+                    if high(m[m.count - 1], m[0]) { m.reverse() }
+                    return m
+                }
+            }
+        }
+        litLines = lit
         let nightRef = d.items.first { $0.kind == .night }?.refs.first
         nightLift = nightRef.flatMap { n in runs.runs.lifts.first { $0.name == n } }.map { String($0.id) }
         let order = WnRules.newOrder.compactMap { d.item($0) } + d.items.filter { !WnRules.newOrder.contains($0.id) }
@@ -225,8 +251,8 @@ struct WnRouteLayer: View {
             f.lamps = n.lamps
             if tour.current == "night" || tour.current == "snow", let item = lines.d.item(tour.current!) {
                 var shown: [[CGPoint]] = []
-                for (i, key) in item.refs.enumerated() {
-                    for seg in lines.refLines[key] ?? [] {
+                for (i, group) in lines.stopGroups(item).enumerated() {
+                    for seg in group {
                         let pts = seg.compactMap { p -> CGPoint? in stage.toScreen(x: p.x, y: p.y, up: 0).flatMap { $0.x.isFinite && $0.y.isFinite ? $0 : nil } }
                         guard pts.count >= 2 else { continue }
                         if item.kind == .night { shown.append(pts) } else { f.snow.append((pts, tour.snow(i, now))) }
@@ -257,7 +283,9 @@ struct WnRouteLayer: View {
             if let mid = WnRules.along(xy, 0.5), let p = scr((Double(mid.0), Double(mid.1))), Double(p.y) > top + 11 {
                 let sub = S.appWnApprox
                 // the route's name is the data's Latin name (`T-bar (Tatra)`): isolated left to right, so Hebrew does not flip its brackets
-                let name = "\u{2066}" + first.route.name + "\u{2069}"
+                // a lift's tag names its item in the UI language (Android: `item.title(wnLang)`; `מסוע מקורה`, not `Covered carpet`)
+                let item = first.isLift ? lines.d.item(first.item) : nil
+                let name = item.map { $0.title(Strings.shared.lang.rawValue) } ?? ("\u{2066}" + first.route.name + "\u{2069}")
                 f.tag = (p, name, sub, first.isLift ? WnStyle.wire(night) : WnStyle.runColour(first.route.color, night: night))
                 let s = tagSize(name, sub)
                 let l = Float(p.x) + 26, t = Float(p.y) - 18
@@ -343,15 +371,28 @@ struct WnRouteLayer: View {
 
     /// The night stop (WN5): the newly lit slope's lamp halo, warm core and lamp dots (the approved lit look), fading in.
     private func drawLamps(_ ctx: inout GraphicsContext, _ lines: [[CGPoint]], a: Double, k: Double) {
+        // as Android's `drawLamps` (Pini 15.12: the iPhone glow was a thin bright line): a wide soft halo in two strokes (22 % at
+        // 1.6 times, 55 % at 14 pt), the warm core, and lamp dots 18 pt apart along the line on the screen
         var path = Path()
         for l in lines { path.move(to: l[0]); for p in l.dropFirst() { path.addLine(to: p) } }
-        var halo = ctx
-        halo.addFilter(.blur(radius: 6))
-        halo.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.55 * a)), style: StrokeStyle(lineWidth: CGFloat(14 * k), lineCap: .round, lineJoin: .round))
+        let halo = 14 * k
+        ctx.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.22 * a)), style: StrokeStyle(lineWidth: CGFloat(halo * 1.6), lineCap: .round, lineJoin: .round))
+        ctx.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.55 * a)), style: StrokeStyle(lineWidth: CGFloat(halo), lineCap: .round, lineJoin: .round))
         ctx.stroke(path, with: .color(wnColor(0xFFFFD98A, a)), style: StrokeStyle(lineWidth: CGFloat(3.2 * k), lineCap: .round, lineJoin: .round))
-        for l in lines {
-            var i = 0
-            while i < l.count { let p = l[i]; ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.2, y: p.y - 2.2, width: 4.4, height: 4.4)), with: .color(wnColor(0xFFFFF4D6, a))); i += 3 }
+        let step = 18.0
+        for l in lines where l.count >= 2 {
+            var next = step / 2, run = 0.0
+            for i in 1..<l.count {
+                let a0 = l[i - 1], b = l[i]
+                let seg = hypot(Double(b.x - a0.x), Double(b.y - a0.y))
+                while seg > 0 && next <= run + seg {
+                    let t = (next - run) / seg
+                    let p = CGPoint(x: Double(a0.x) + Double(b.x - a0.x) * t, y: Double(a0.y) + Double(b.y - a0.y) * t)
+                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.2, y: p.y - 2.2, width: 4.4, height: 4.4)), with: .color(wnColor(0xFFFFF4D6, a)))
+                    next += step
+                }
+                run += seg
+            }
         }
     }
 
@@ -508,10 +549,13 @@ struct WnTag: View {
         let my = gen
         guard let item = d.item(itemId) else { return false }
         if item.side == "kobi" {
+            // I-W7 (Pini's 7:55 frame, run 49483198235 `wn-tour-6`): the live model's `showRun` frames the Kobi run from the front
+            // heading, so the Kobi valley was seen at a grazing angle (the zigzag) until a late fallback turned it. On the live model
+            // the stop now turns to the Kobi face first (the existing `toKobi`), waits for the turn, then frames Kobi 3's own points.
+            if let live = stage as? LiveStageModel { return await kobiOnLive(live, d, item, top: top, bottom: bottom, my) }
             stage.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0)
-            // I-W4: the picture has no Kobi face and hands the run to the live model (L-2). Waiting on the picture returned at once,
-            // before the live model was even up, so the tour read "not on the Kobi side" and its head never said so. Now: wait for the
-            // live model (its terrain loads), then for its own turn to the Kobi side to settle.
+            // I-W4: the picture has no Kobi face and hands the run to the live model (L-2): wait for the live model (its terrain
+            // loads), then turn and frame there the same way
             if stage is PictureStageModel, handedOver(), let now = stageNow {
                 let t0 = Date()
                 var live: LiveStageModel?
@@ -521,14 +565,12 @@ struct WnTag: View {
                     try? await Task.sleep(for: .milliseconds(50))
                 }
                 guard let live else { return my == gen }
-                // the hand-over turns it; if no move started within 400 ms, ask once more (the same existing call)
-                let v0 = String(describing: live.viewNow())
-                try? await Task.sleep(for: .milliseconds(400))
+                // let the hand-over's own move start, then take over from it
+                try? await Task.sleep(for: .milliseconds(200))
                 guard my == gen else { return false }
-                if !live.onKobiSide(), String(describing: live.viewNow()) == v0 { live.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0) }
-                return await settle(live, my, until: { live.onKobiSide() })
+                return await kobiOnLive(live, d, item, top: top, bottom: bottom, my)
             }
-            return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() })
+            return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() }, limit: kobiLimit)
         }
         // I-W4: the picture draws a chosen run's close-up (its own zoom), which ignores the framing below: the shelf's first card left
         // one chosen, so the carpet, the T-bars and the snow kept the cover's view (WN-FRAME identical at every zoom). Picture only.
@@ -540,7 +582,7 @@ struct WnTag: View {
             guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
         }
         if item.kind == .night || item.kind == .snow {
-            if stage is PictureStageModel, !item.refs.isEmpty { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
+            if stage is PictureStageModel, !item.refs.isEmpty, d.litLines(of: item) == nil { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
             else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: floorFor(stage)) }
             stage.chooseLift(lift)
             guard await settle(stage, my) else { return false }
@@ -558,6 +600,22 @@ struct WnTag: View {
             _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage))
         }
         return await settle(stage, my)
+    }
+
+    /// A Kobi-face item on the live model: the turn to the Kobi face (when not there), awaited, then the item's own points framed
+    /// from there (the C-1 framing the front items get), awaited.
+    private static func kobiOnLive(_ live: LiveStageModel, _ d: WhatsNew.Data, _ item: WhatsNew.Item, top: Double, bottom: Double, _ my: Int) async -> Bool {
+        // the tour lights only Kobi 3, never the real Kobi run (Pini 15.12: the iPhone also drew Kobi with its tag)
+        if live.chosen != nil { live.choose(nil) }
+        if !live.onKobiSide() {
+            live.toKobi()
+            guard await settle(live, my, until: { live.onKobiSide() }, limit: kobiLimit) else { return false }
+        }
+        let pts = points(d, item)
+        guard pts.count >= 2, WhatsNew.allows("frame"), live.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(live)) else {
+            return await settle(live, my)
+        }
+        return await settle(live, my)
     }
 
     /// The tour's cover and end: these points framed on the front (turning back first from the Kobi side), awaited.
@@ -640,12 +698,14 @@ struct WnTag: View {
 
     /// Waits until the stage's view has stopped changing for two polls in a row (and `until` holds), at most 2.6 s; false when a
     /// newer request came meanwhile. The view is read through `viewNow()` (read only), so no new Stage call.
-    private static func settle(_ stage: MountainStage, _ my: Int, until: () -> Bool = { true }) async -> Bool {
+    /// the Kobi stop's limit: the hand-over and the turn (Android waits for its turn the same way)
+    static let kobiLimit = 5.5
+    private static func settle(_ stage: MountainStage, _ my: Int, until: () -> Bool = { true }, limit: Double = 2.6) async -> Bool {
         var last = ""
         var still = 0
         let t0 = Date()
         try? await Task.sleep(for: .milliseconds(60))
-        while Date().timeIntervalSince(t0) < 2.6 {
+        while Date().timeIntervalSince(t0) < limit {
             guard my == gen else { return false }
             let now = String(describing: stage.viewNow())
             if now == last { still += 1 } else { still = 0; last = now }

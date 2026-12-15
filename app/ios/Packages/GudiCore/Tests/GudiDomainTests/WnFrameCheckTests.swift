@@ -32,4 +32,20 @@ final class WnFrameCheckTests: XCTestCase {
         XCTAssertEqual(WnFrameCheck.line(stop: 1, id: "carpet", stage: "live", m([(120, 297), (270, 377)])),
                        "stop 1 carpet live dx +0.00 dy +0.00 span 0.38 in 1 n 2 OK")
     }
+
+    // I-W7: the shape check is free of rotation, scale and squash, and catches a moved feature
+    func testShapeAffineIsFree() {
+        let d: [(x: Double, y: Double)] = [(0, 0), (100, 0), (100, 200), (0, 200), (50, 80)]
+        let s: [(x: Double, y: Double)?] = d.map { (x: 10 + 0.8 * $0.x - 0.3 * $0.y, y: 400 + 0.3 * $0.x + 0.5 * $0.y) }
+        XCTAssertLessThan(WnFrameCheck.shape(data: d, screen: s)!, 1e-9)
+    }
+    func testShapeCatchesAMovedPoint() {
+        let d: [(x: Double, y: Double)] = [(0, 0), (100, 0), (100, 200), (0, 200), (50, 80)]
+        var s: [(x: Double, y: Double)?] = d.map { (x: $0.x, y: $0.y) }
+        s[4] = (x: 50 + 60, y: 80)
+        XCTAssertGreaterThan(WnFrameCheck.shape(data: d, screen: s)!, WnFrameCheck.shapeSlack)
+    }
+    func testShapeNeedsFourPoints() {
+        XCTAssertNil(WnFrameCheck.shape(data: [(0, 0), (1, 1), (2, 0)], screen: [(x: 0, y: 0), (x: 1, y: 1), (x: 2, y: 0)]))
+    }
 }
