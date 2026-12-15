@@ -1,7 +1,7 @@
 #!/bin/sh
 # Same-code evidence for the iOS release gate (architect, 2.12.2026; the twin of the Android rule).
 # usage: check-ios-same-code.sh <tested sha> <release sha>
-# The full run (ios.yml, manual, shots=all) made on <tested sha> counts for <release sha> only if <tested sha> is an ancestor of
+# The green push run (ios.yml on main; before 15.12.2026 the full shots=all run) made on <tested sha> counts for <release sha> only if <tested sha> is an ancestor of
 # it and every path changed between them is under docs/, design/ or research/, or is a Markdown file. An allow-list of what may
 # differ, so a forgotten input cannot slip through. A missing commit counts as no match. Prints both commits and the diff list.
 set -u
