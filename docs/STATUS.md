@@ -440,8 +440,10 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 15.12.2026: **Group live location design done (Opus), canvas page `grp` boards `GL00` to `GL19` (version 26), handoff `design/handoff/2026-12-15-group-location/README.md`; waits for Pini, no code: one box at the top of the group sheet starts it, a one-sheet consent (what others see, 30/60/120 min, which group), an ink chip with the minutes and a one-tap stop, members as their own circles on the mountain, the group mode on the meetup mode's pattern, block and report by email (M-14).**
-  Built from the Android code and its QA shots of 15.12 (`GL19` compares); people, places and distances are mock; six questions on `GL00`; 59 `app.loc_*` strings (ru, ka unread); branch `claude/group-location-design`.
+- 15.12.2026: **Architect: group live location, simple version: go with conditions** (`docs/ARCHITECTURE.md`, M-15): one explicit card per group, then automatic while the app is open with a visible pill and one-tap pause;
+  consent ends the day after the trip, points vanish 10 minutes after the last send, no per-session timer or new-member pause. No code changed.
+- 15.12.2026: **Pini on group live location: keep it simple, no many switches, it should just work for whoever joins the group. This changes M-14 (timed, off at every start, re-consent on a new member), so the architect was asked for a revised verdict on a one-consent-per-group, automatic version, and the designer was told to draw that; the server work stays closed until the revised verdict.**
+  Brief updated (`docs/handoff/2026-12-15-group-location/BRIEF.md`, top section); nothing built.
 - 15.12.2026: **Architect: group live location: go with conditions** (`docs/ARCHITECTURE.md`, M-14): a share row per person per group, server-enforced area, rate, 2 h cap, reciprocity, re-consent on a new member and block;
   polling every 15 s, foreground only, shared fixture `live-share.json`, six policy sentences for Pini, store submission by about 1.1.2027. No code changed.
 - 15.12.2026: **Designer told the verdict points (stale state, new-member pause, block, anonymous members). Waiting for Pini on four recommended answers (see only if sharing, each person switches on alone, non-sharing member as a quiet line, anonymous members may share) and on starting the server work on a branch with no live deploy.**
