@@ -21,6 +21,8 @@ NR = {r['id']: r for r in json.load(open(os.path.join(ROOT, 'site/data/new-route
 WN = {i['id']: i for i in json.load(open(os.path.join(ROOT, 'site/data/whats-new.json')))['items']}
 from wn2_boards import EN
 R = lambda k: [EN(g) for g in NR[k]['g']]
+LITS = {l['id']: l for l in json.load(open(os.path.join(ROOT, 'site/data/new-routes.json'))).get('litLines', [])}
+LL = lambda k: [EN(g) for g in LITS[k]['g']]   # the lit line of the night item (litLines), else its refs
 T3, K3, TBT, CPT = R('tatra-3'), R('kobi-3'), R('tbar-tatra'), R('carpet-covered')
 
 def ch(V, pts, lift=0.0):
@@ -41,13 +43,15 @@ G = {
     'tbs': ch(VH, P.flift('Snow Park')['pts'], 11), 'tbsEnds': ends(VH, P.flift('Snow Park')['pts']), 'tbsMid': mid(VH, P.flift('Snow Park')['pts']),
     'cpt': ch(VH, CPT, 4), 'cptEnds': ends(VH, CPT), 'cptMid': mid(VH, CPT),
     'ngLift': ch(VH, P.flift('New Goodaura')['pts'], 11), 'ngEnds': ends(VH, P.flift('New Goodaura')['pts']),
-    'ngRun': run(VH, 'New Goodaura'),
+    'ngRun': [d for k in WN['night'].get('litLines', []) for d in ch(VH, LL(k))] or [d for k in WN['night']['refs'] for d in run(VH, k)],
+    'nightPlace': WN['night'].get('place', WN['night']['refs'][0]),
     'snow': {k: run(VH, k) for k in WN['snow']['refs']},
   },
   'kobi': {'k3': ch(VK, K3), 'k3mid': mid(VK, K3, .5)},
 }
 for v, d in G.items():
     for k, x in d.items():
+        if isinstance(x, str): continue
         n = sum(len(i) for i in x.values()) if isinstance(x, dict) else len(x)
         if n == 0: print('WARNING empty', v, k)
 with open(os.path.join(HERE, 'new-season-geo.js'), 'w') as fh:
