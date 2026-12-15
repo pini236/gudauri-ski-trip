@@ -214,12 +214,15 @@ def snowpark_tbar():
 
 
 def covered_carpet():
-    """The 200 m covered carpet: on the green beginner area just north of the hub, rising to the north-north-east."""
+    """The 200 m covered carpet, rising to the north-north-east (bearing 23 degrees).
+    15.12.2026 (docs/handoff/2026-12-15-new-items-vs-mta/REPORT.md): MTA's map draws it higher than first read,
+    between our Firni gondola and our Snow Park line; registered to our ground its middle is about 143 m east and
+    407 m north of the hub (the first reading, 80 to 280 m north of the hub, was about 250 m short). Centred there."""
     hub = lift('Shino')[-1]
-    b = math.radians(10)
+    b = math.radians(23)
     dv = np.array([math.sin(b), -math.cos(b)])
-    c0 = hub + 80 * dv
-    return np.array([c0, c0 + 200 * dv]), {}
+    c = hub + np.array([143.0, -407.0])  # site metres: x east, y south
+    return np.array([c - 100 * dv, c + 100 * dv]), {}
 
 
 ROUTES = [
@@ -259,9 +262,9 @@ ROUTES = [
      'Same geometry as the old chair (840 m, catalogue 800 m). Pini\'s rule keeps the old chair as it is until '
      'its removal is seen; this entry only records that the new T-bar uses that line.'),
     ('carpet-covered', 'Covered carpet', None, 'lift', covered_carpet, 200, 100, 'low',
-     'about 80 m north of the hub', '200 m further north-north-east',
-     "MTA viewer: 'No Name' magic carpet on the green beginner area just north of the hub; length from MTA's "
-     'news and catalogue; straight line',
+     'about 330 m north of the hub, between the Firni gondola and the Snow Park line', '200 m further north-north-east',
+     "MTA viewer: 'No Name' magic carpet north of the hub, between the Firni gondola and the Snow Park line "
+     '(position re-measured 15.12.2026); length from MTA\'s news and catalogue; straight line',
      'Could equally be drawn as a zone (beginner area) of about 100 m radius around the line.'),
 ]
 
