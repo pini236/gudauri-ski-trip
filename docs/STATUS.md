@@ -432,6 +432,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Sentry alert created on `gudi-ios` after Pini's yes (rule 1615763: a new issue first seen in the latest release, email to Pini); the share video and stills were sent to Pini as files (he had only a page link before); the MTA alignment check says the carpet, the night lighting run and the snowmaking runs are at other places than ours, so a data change (with its pinned test lines) goes in today and the video is re-rendered after it.**
+  Ledger `docs/handoff/2026-12-15-pini-requests/LEDGER.md` now has a delivery rule and an "Owed to Pini" table; nothing tried on a device.
 - 15.12.2026: **Pini decided (decision 111): the long iPhone run (`shots=all`, about 2.5 h) is not needed as a TestFlight gate; he does a pass on the build and Sentry alerts on iPhone cover crashes (rule 1563870 on `gudi-ios` is enabled, last fired 8.12).**
   The architect was asked for a verdict on the release process within about 30 minutes (rule 11), DevOps prepares the `ios-release.yml` change on a branch and merges only after it; until then the old gate stays. Ledger of all of Pini's requests of 15.12: `docs/handoff/2026-12-15-pini-requests/LEDGER.md`.
 - 15.12.2026: **Architect: iPhone release without the full shots run: go with conditions** (`docs/ARCHITECTURE.md`): green `iOS` push run on the release commit, `shots=<part>` for changed screens, system-boundary rows with a side-queue test and a grep check,
