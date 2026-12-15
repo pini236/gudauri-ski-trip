@@ -2087,9 +2087,12 @@ redesign3() {
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign useful:card"; seen "redesign food framed 1" 40 || note "useful: the card did not frame its place"; rd_settled; shot redesign-svc-card
   mark; qa "--es qa.redesign food:off"; sleep 1; rd_settled; shot redesign-svc-chip
   mark; qa "--es qa.redesign cams"; waitlog "redesign cams open" 10 || fail "redesign: the cameras mode did not open"
-  seen "redesign food framed 4" 40 || note "cams: the four cameras were not framed"; rd_settled; shot redesign-svc-cams
+  seen "redesign food framed 2" 40 || note "cams: the two cameras were not framed"; rd_settled; shot redesign-svc-cams
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:none"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-none
   mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:some"; seen "redesign food framed" 40; rd_settled; shot redesign-svc-cams-some
+  # C-Z: the chosen camera's YouTube stream inside the sheet (the shot shows the player or YouTube's own refusal; read it, never assume)
+  mark; qa "--es qa.redesign food:off"; sleep 1; qa "--es qa.redesign cams:play"; waitlog "redesign cams play" 10 || note "cams: the player did not start"
+  seen "redesign cams player loaded" 30 || note "cams: the player page did not load"; sleep 8; shot redesign-svc-cams-play
   mark; qa "--es qa.redesign food:off"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen

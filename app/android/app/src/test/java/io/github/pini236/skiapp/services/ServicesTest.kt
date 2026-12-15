@@ -14,10 +14,11 @@ class ServicesTest {
 
     @Test fun readsTheSiteFile() {
         assertTrue(s.items.size >= 50)
-        assertEquals(listOf("soliko", "goodaura", "vitamin", "kudebi"), s.cams.map { it.id })
+        // only the two cameras with a YouTube live stream are shown; goodaura and vitamin (no url) are hidden
+        assertEquals(listOf("soliko", "kudebi"), s.cams.map { it.id })
         assertTrue(s.cams.all { it.lift != null || it.placeId != null })
-        assertEquals(listOf("soliko", "kudebi"), s.cams.filter { it.url != null }.map { it.id })
-        assertTrue(s.cams.filter { it.url != null }.all { Regex("https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}").matches(it.url!!) && it.source == "Vitamin Cafe" })
+        assertTrue(s.cams.all { it.videoId != null })
+        assertTrue(s.cams.all { Regex("https://www\\.youtube\\.com/watch\\?v=[A-Za-z0-9_-]{11}").matches(it.url!!) && it.source == "Vitamin Cafe" })
         assertTrue(s.camsUrl.startsWith("https://mta.ski/"))
         assertTrue(s.attribution.contains("OpenStreetMap"))
         assertTrue(s.items.any { it.help })
@@ -39,10 +40,10 @@ class ServicesTest {
     @Test fun camUrlIsOptionalAndOnlyHttps() {
         val p = Services.parse("""{"schema":1,"items":[],"cams":[{"id":"a","name":"A","lift":"X","end":"top","url":"https://www.youtube.com/watch?v=vBVWcSjPAZM","source":"Vitamin Cafe"},
             {"id":"b","name":"B","lift":"X","end":"top"},{"id":"c","name":"C","lift":"X","end":"top","url":"http://example.com"}]}""")!!
+        // b (no url) and c (http) have no video, so they are not shown
+        assertEquals(listOf("a"), p.cams.map { it.id })
         assertEquals("https://www.youtube.com/watch?v=vBVWcSjPAZM", p.cams[0].url)
         assertEquals("Vitamin Cafe", p.cams[0].source)
-        assertNull(p.cams[1].url)
-        assertNull(p.cams[2].url)
         assertEquals("https://youtu.be/vBVWcSjPAZM", Services.camUrl("https://youtu.be/vBVWcSjPAZM"))
         assertEquals("https://mta.ski/en/x", Services.camUrl("https://mta.ski/en/x"))
         assertNull(Services.camUrl("https://evil.com/?https://www.youtube.com/"))
@@ -83,15 +84,14 @@ class ServicesTest {
         val runs = io.github.pini236.skiapp.data.Runs.parse(File(dir, "runs-and-lifts.json").readText())
         val places = io.github.pini236.skiapp.places.Places.parse(File(dir, "places.json").readText())
         val cams = UsefulRules.cams(s.cams, runs.lifts, places)
-        assertEquals(4, cams.size)
+        assertEquals(2, cams.size)
         val soliko = runs.lifts.first { it.name == "Soliko" }.pts
         val c = cams.first { it.id == "soliko" }
         assertEquals(soliko[0], c.x, 0.01f); assertEquals(soliko[1], c.y, 0.01f)
         val k = cams.first { it.id == "kudebi" }; val kp = runs.lifts.first { it.name == "Kudebi" }.pts
         assertEquals(kp[kp.size - 2], k.x, 0.01f)
-        assertEquals("Vitamin Cafe", cams.first { it.id == "vitamin" }.place)
         assertEquals("https://www.youtube.com/watch?v=vBVWcSjPAZM", c.url)
-        assertNull(cams.first { it.id == "goodaura" }.url)
+        assertNull(cams.firstOrNull { it.id == "goodaura" })
         assertTrue(UsefulRules.cams(s.cams, emptyList(), null).isEmpty())
         val all = UsefulRules.withStationPlaces(s.items, places)
         assertTrue(all.any { it.kind == "rescue" })
@@ -111,6 +111,23 @@ class ServicesTest {
         assertEquals(0, UsefulRules.camsLive(CamsState.NoReading))
         assertEquals(0, UsefulRules.camsLive(CamsState.NoneLive))
         assertEquals(2, UsefulRules.camsLive(CamsState.SomeLive(setOf("soliko", "kudebi"))))
-        assertNotNull(s.cams.firstOrNull { it.id == "vitamin" }?.place)
+        assertNull(s.cams.firstOrNull { it.id == "vitamin" })
+    }
+
+    @Test fun onlyCamerasWithAVideoAreShown() {
+        assertEquals("vBVWcSjPAZM", Services.youtubeId("https://www.youtube.com/watch?v=vBVWcSjPAZM"))
+        assertEquals("vBVWcSjPAZM", Services.youtubeId("https://www.youtube.com/watch?feature=share&v=vBVWcSjPAZM&t=3"))
+        assertEquals("vBVWcSjPAZM", Services.youtubeId("https://youtube.com/watch?v=vBVWcSjPAZM"))
+        assertEquals("vBVWcSjPAZM", Services.youtubeId("https://youtu.be/vBVWcSjPAZM?si=x"))
+        assertEquals("vBVWcSjPAZM", Services.youtubeId("https://www.youtube.com/live/vBVWcSjPAZM"))
+        assertNull(Services.youtubeId(null))
+        assertNull(Services.youtubeId("https://mta.ski/en/resorts/gudauri-kobi#webcams"))
+        assertNull(Services.youtubeId("https://www.youtube.com/watch?v=short"))
+        assertNull(Services.youtubeId("https://www.youtube.com/watch?v=vBVWcSjPAZM<x>"))
+        assertNull(Services.youtubeId("https://www.youtube.com/@Cafe_Vitamin_Gudauri/live"))
+        assertNull(Services.youtubeId("http://www.youtube.com/watch?v=vBVWcSjPAZM"))
+        val p = Services.parse("""{"schema":1,"items":[],"cams":[{"id":"a","name":"A","lift":"X","end":"top"},
+            {"id":"b","name":"B","lift":"X","end":"top","url":"https://mta.ski/en/x"},{"id":"c","name":"C","lift":"X","end":"top","url":"https://youtu.be/bad"}]}""")!!
+        assertTrue(p.cams.isEmpty())
     }
 }

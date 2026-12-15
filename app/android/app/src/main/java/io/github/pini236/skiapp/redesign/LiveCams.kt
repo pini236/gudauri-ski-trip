@@ -150,6 +150,8 @@ internal fun CamsScreen(
     needLive: (Boolean) -> Unit = {},
     canMove: Boolean = false,
     startSel: String? = null,
+    /** qa only: open with the chosen camera's stream already playing */
+    startPlay: Boolean = false,
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -161,7 +163,20 @@ internal fun CamsScreen(
     var sel by remember { mutableStateOf(startSel ?: cams.firstOrNull()?.id) }
     val chosen = cams.firstOrNull { it.id == sel }
     val live = (state as? CamsState.SomeLive)?.live.orEmpty()
-    androidx.activity.compose.BackHandler { onBack() }
+    // the in-app player (C-Z, architect's in-app video design): created only on a tap on play, destroyed when it stops
+    // (another camera, back, close); offline shows a short line, YouTube's own refusal shows inside the player
+    var playing by remember(sel) { mutableStateOf(startPlay && sel == (startSel ?: cams.firstOrNull()?.id)) }
+    val vid = chosen?.let { Services.youtubeId(it.url) }
+    val online = remember(playing) { if (playing) isOnline(context) else true }
+    androidx.activity.compose.BackHandler { if (playing) { playing = false; Qa.log("redesign cams stop") } else onBack() }
+    // architect (C-Z): the player also goes when the app goes to the background
+    androidx.compose.runtime.DisposableEffect(context) {
+        val life = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle
+        val obs = androidx.lifecycle.LifecycleEventObserver { _, e -> if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) playing = false }
+        life?.addObserver(obs)
+        onDispose { life?.removeObserver(obs) }
+    }
+    LaunchedEffect(playing, vid) { if (playing && vid != null) Qa.log("redesign cams play ${chosen?.id} ${if (online) "online" else "offline"}") }
     LaunchedEffect(canMove) { needLive(canMove) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { needLive(false) } }
     LaunchedEffect(Unit) { Qa.log("redesign cams open ${cams.size} ${state.javaClass.simpleName}") }
@@ -182,7 +197,7 @@ internal fun CamsScreen(
         }
     }
     fun at(i: Int): Offset { moved.intValue; return toScreen(cams[i].x, cams[i].y) ?: Offset(Float.NaN, Float.NaN) }
-    val sheetDp = 318f
+    val sheetDp = if (playing && vid != null) 440f else 318f
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val maxH = maxHeight.value
         val dens = LocalDensity.current
@@ -236,6 +251,13 @@ internal fun CamsScreen(
                     Icon(Icons.x, stringResource(R.string.app_vill_back), Modifier.size(20.dp), tint = k.ink)
                 }
             }
+            if (playing && vid != null) {
+                // the stream in the sheet: 16:9 in the thumbnails' place, radius 12, then the open link under it in every state
+                Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(196.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
+                    if (online) CamWebPlayer(vid, Modifier.fillMaxSize())
+                    else Text(stringResource(R.string.app_offline_title), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
+                }
+            } else
             // four thumbnails like the run card's videos (80 x 60, radius 12), the chosen with the 3 dp accent ring
             Row(Modifier.padding(top = 10.dp).fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (c in cams) {
@@ -269,7 +291,7 @@ internal fun CamsScreen(
                     else -> false
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(nearLine(c), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(nearLine(c) + (c.source?.let { " · \u2066$it\u2069" } ?: ""), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (st != null) {
                         Text("·", fontSize = 12.5.sp, color = k.ink2)
                         if (st) Box(Modifier.size(8.dp).clip(CircleShape).background(HELP_RED))
@@ -284,6 +306,35 @@ internal fun CamsScreen(
             // A camera with its own stream (Pini, 14.12.2026: Soliko and Kudebi on YouTube) opens that url instead, labelled by its source.
             val ownCam = chosen?.takeIf { it.url != null }
             val own = ownCam?.url
+            if (vid != null) {
+                if (playing) {
+                    // "open in YouTube" under the player, in every state (playing, offline, refused)
+                    Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).border(1.dp, k.line, RoundedCornerShape(24.dp))
+                        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign cams own ${ownCam?.id}"); openMta(context, "https://www.youtube.com/watch?v=$vid") },
+                        contentAlignment = Alignment.Center) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(stringResource(R.string.app_cam_open_youtube), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
+                            Icon(Icons.out, null, Modifier.size(17.dp), tint = k.ink)
+                        }
+                    }
+                } else {
+                    val playLabel = stringResource(R.string.app_cam_play)
+                    Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc)
+                        .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = playLabel }
+                        .clickable { haptics.tick(.3f); playing = true }, contentAlignment = Alignment.Center) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Canvas(Modifier.size(14.dp)) {
+                                val path = androidx.compose.ui.graphics.Path().apply {
+                                    // a play triangle points the way video plays (right), in either direction
+                                    moveTo(size.width * .12f, 0f); lineTo(size.width, size.height / 2f); lineTo(size.width * .12f, size.height); close()
+                                }
+                                drawPath(path, k.onAcc)
+                            }
+                            Text(playLabel, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.onAcc)
+                        }
+                    }
+                }
+            } else {
             val quiet = own == null && state is CamsState.NoneLive
             Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp))
                 .let { if (quiet) it.border(1.dp, k.line, RoundedCornerShape(26.dp)) else it.background(k.acc) }
@@ -296,11 +347,94 @@ internal fun CamsScreen(
                     Icon(Icons.out, null, Modifier.size(17.dp), tint = if (quiet) k.ink else k.onAcc)
                 }
             }
+            }
         }
     }
 }
 
-/** MTA's cameras page, or a camera's own public stream, in the phone's browser or app (no stream, picture or embedding inside our app). */
+private fun isOnline(context: android.content.Context): Boolean = runCatching {
+    val cm = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+    cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+}.getOrDefault(true)
+
+/** The site's address: the page's base URL, so YouTube gets a valid origin and Referer (an embed without one is refused). */
+private const val PLAYER_BASE = "https://gudauri-ski-trip.vercel.app/"
+
+/** Hosts the player may navigate to inside the app; any other link (the YouTube logo, "watch on YouTube") opens outside. */
+private fun playerHost(h: String?): Boolean {
+    h ?: return false
+    return h == "youtube-nocookie.com" || h.endsWith(".youtube-nocookie.com") || h.endsWith(".googlevideo.com") || h.endsWith(".ytimg.com") || h == "about"
+}
+
+/** The small packaged page: the same youtube-nocookie iframe the site uses, full size, nothing else. */
+private fun playerHtml(id: String) = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%}</style></head><body>
+<iframe src="https://www.youtube-nocookie.com/embed/$id?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+</body></html>"""
+
+/**
+ * The system WebView for one stream (architect, "Run videos play inside both apps", applied to the cameras): created here only once
+ * play was tapped, destroyed when it leaves composition; JavaScript only, no JS bridge, no file or content access, third-party
+ * cookies off, navigation kept to youtube-nocookie and its media hosts. Fullscreen through the WebChromeClient's custom view.
+ */
+@Composable
+private fun CamWebPlayer(id: String, modifier: Modifier) {
+    val context = LocalContext.current
+    val chrome = remember(id) {
+        object : android.webkit.WebChromeClient() {
+            private var full: android.view.View? = null
+            private var cb: CustomViewCallback? = null
+            private fun decor() = (context as? android.app.Activity)?.window?.decorView as? android.view.ViewGroup
+            override fun onShowCustomView(view: android.view.View, callback: CustomViewCallback) {
+                val d = decor() ?: run { callback.onCustomViewHidden(); return }
+                full = view; cb = callback
+                view.setBackgroundColor(android.graphics.Color.BLACK)
+                d.addView(view, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
+            }
+            override fun onHideCustomView() {
+                full?.let { v -> decor()?.removeView(v) }; full = null
+                cb?.onCustomViewHidden(); cb = null
+            }
+        }
+    }
+    val web = remember(id) {
+        android.webkit.WebView(context).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = false
+            settings.allowContentAccess = false
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.setSupportMultipleWindows(false)
+            setBackgroundColor(android.graphics.Color.BLACK)
+            android.webkit.CookieManager.getInstance().setAcceptThirdPartyCookies(this, false)
+            webViewClient = object : android.webkit.WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: android.webkit.WebView, request: android.webkit.WebResourceRequest): Boolean {
+                    val u = request.url
+                    if (u.scheme == "https" && playerHost(u.host)) return false
+                    if (u.scheme == "https" || u.scheme == "http") openMta(view.context, u.toString())
+                    return true
+                }
+                override fun onPageFinished(view: android.webkit.WebView, url: String?) { Qa.log("redesign cams player loaded") }
+                // the player's renderer died (or was killed): the app goes on; this web view is not used again
+                override fun onRenderProcessGone(view: android.webkit.WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                    Qa.log("redesign cams player gone crash=${detail.didCrash()}"); return true
+                }
+            }
+            webChromeClient = chrome
+            loadDataWithBaseURL(PLAYER_BASE, playerHtml(id), "text/html", "utf-8", null)
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(web) {
+        onDispose {
+            chrome.onHideCustomView()
+            web.stopLoading(); web.loadUrl("about:blank"); (web.parent as? android.view.ViewGroup)?.removeView(web); web.destroy()
+        }
+    }
+    androidx.compose.ui.viewinterop.AndroidView(factory = { web }, modifier = modifier)
+}
+
+/** MTA's cameras page, or a camera's stream on YouTube, in the phone's browser or app (the in-app player is [CamWebPlayer]). */
 private fun openMta(context: android.content.Context, url: String) {
     runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url)).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
 }
