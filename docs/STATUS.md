@@ -438,6 +438,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **iPhone 1.3.1 build 95 uploaded to TestFlight from `main` `b8e7093b` (Pini approved; `ios-release` run 49514086468, symbols uploaded, upload step success; gate: green `iOS` push run 49507484035 on `4940e325`, only docs differ). It carries the four tour fixes (safe-area offset, T-bars, Tatra 3, snow, night) and round-1 parity; not the cover camera pitch, carpet and Kobi 3 zoom, Baby tag, Kobi 3 star (round 2 builder).**
+  Not submitted to Apple, not tried on a device. Decision 112 merged: the release gate also accepts a green branch or manual run on identical app code (architect GO with conditions, `tools/check-ios-release-gate.sh`); the standing permission to start TestFlight uploads is in force, Pini still submits.
 - 15.12.2026: **Architect: the TestFlight gate may accept a green branch or manual `iOS` run on identical app code, and the manager may start the upload: go with conditions** (`docs/ARCHITECTURE.md`): repo, event and branch checks,
   app build and app tests jobs succeeded by name, same allow-list diff between the run commit and the release commit, one upload per code state. No code changed.
 - 15.12.2026: **MTA final comparison (`docs/handoff/2026-12-15-mta-final-compare/REPORT.md`): carpet, Tatra T-bar, Tatra 3, Kobi 3, the night glow and the snow bands sit in the same place on Android and iPhone (live model), and agree with MTA within the registration error (MTA map unchanged since 6.11).**
