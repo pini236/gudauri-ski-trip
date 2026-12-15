@@ -4,18 +4,24 @@
   python3 design/promo-video/new-season-geo.py      # writes design/promo-video/new-season-geo.js
 
 Paths are in the picture stage's point space (390 x 844, the same projection as the app, site/data/peak.json) for the
-front view (hero-*.webp) and the Kobi view (kobi-*.webp). The new runs and lifts are the approximate routes of
-research/new-runs/approx/approx-routes.json (decision 110), the same lines the app draws in its hollow "approximate" look.
-The real lifts and runs used for night and snow (New Goodaura, Soliko, Kikilo) come from site/data/runs-and-lifts.json.
+front view (hero-*.webp) and the Kobi view (kobi-*.webp). The new runs and lifts are the approximate routes the
+apps ship, site/data/new-routes.json (decision 110), drawn in the app's hollow "approximate" look; the snowmaking runs are the
+`refs` of the snow item in site/data/whats-new.json; the lit slope (New Goodaura) and the old Snow Park line (the Snow Park
+T-bar has no line of its own, `onLift`) come from site/data/runs-and-lifts.json.
 The board tools write canvas files on import; this script removes the untracked ones it created."""
 import os, sys, json, subprocess
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 before = set(subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=ROOT, capture_output=True, text=True).stdout.split())
 sys.path.insert(0, os.path.join(ROOT, 'design/redesign/tools'))
-import wn3_boards as W3
 from wn2_boards import P, VH, VK
 after = set(subprocess.run(['git', 'ls-files', '--others', '--exclude-standard'], cwd=ROOT, capture_output=True, text=True).stdout.split())
 for f in after - before: os.remove(os.path.join(ROOT, f))
+
+NR = {r['id']: r for r in json.load(open(os.path.join(ROOT, 'site/data/new-routes.json')))['routes']}
+WN = {i['id']: i for i in json.load(open(os.path.join(ROOT, 'site/data/whats-new.json')))['items']}
+from wn2_boards import EN
+R = lambda k: [EN(g) for g in NR[k]['g']]
+T3, K3, TBT, CPT = R('tatra-3'), R('kobi-3'), R('tbar-tatra'), R('carpet-covered')
 
 def ch(V, pts, lift=0.0):
     x, y, vis, z, q = P.project(V, pts, lift=lift, step=10)
@@ -30,15 +36,15 @@ def mid(V, pts, f=.5):
 
 G = {
   'front': {
-    't3': ch(VH, W3.T3), 't3mid': mid(VH, W3.T3, .45),
-    'tbt': ch(VH, W3.TBT, 11), 'tbtEnds': ends(VH, W3.TBT), 'tbtMid': mid(VH, W3.TBT),
+    't3': ch(VH, T3), 't3mid': mid(VH, T3, .45),
+    'tbt': ch(VH, TBT, 11), 'tbtEnds': ends(VH, TBT), 'tbtMid': mid(VH, TBT),
     'tbs': ch(VH, P.flift('Snow Park')['pts'], 11), 'tbsEnds': ends(VH, P.flift('Snow Park')['pts']), 'tbsMid': mid(VH, P.flift('Snow Park')['pts']),
-    'cpt': ch(VH, W3.CPT, 4), 'cptEnds': ends(VH, W3.CPT), 'cptMid': mid(VH, W3.CPT),
+    'cpt': ch(VH, CPT, 4), 'cptEnds': ends(VH, CPT), 'cptMid': mid(VH, CPT),
     'ngLift': ch(VH, P.flift('New Goodaura')['pts'], 11), 'ngEnds': ends(VH, P.flift('New Goodaura')['pts']),
     'ngRun': run(VH, 'New Goodaura'),
-    'snow': {k: run(VH, k) for k in ('Soliko 1', 'Soliko 2', 'Kikilo 1', 'Kikilo 2')},
+    'snow': {k: run(VH, k) for k in WN['snow']['refs']},
   },
-  'kobi': {'k3': ch(VK, W3.K3), 'k3mid': mid(VK, W3.K3, .5)},
+  'kobi': {'k3': ch(VK, K3), 'k3mid': mid(VK, K3, .5)},
 }
 for v, d in G.items():
     for k, x in d.items():
