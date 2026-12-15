@@ -52,28 +52,14 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0   # the same-code check compares this commit with the commit the push run was made on
-      - name: Gate, a green iOS push run on this code (decision 111, 15.12.2026; replaces the full shots=all run)
-        # the iOS push run on main (Linux logic tests, gates, simulator build and the app tests) must have passed on this commit,
-        # or on an earlier commit (an ancestor) where only docs/, design/, research/ and Markdown differ
-        # (tools/check-ios-same-code.sh, an allow-list). The "App build" job must have run and passed (a run that skipped it
-        # does not count). The record names the run and both commits. The screenshots (shots=all) stay a by-hand run for the design review.
+      - name: Gate, a green iOS run with the same app code (decisions 111 and 112, 15.12.2026)
+        # a green iOS run (push or manual, on main or claude/*, in this repo) whose App build job, simulator build and app tests
+        # succeeded, on this commit or on a commit that differs only by docs/, design/, research/ or Markdown (it need not be an
+        # ancestor). Any other change, workflows and strings included, fails it. tools/check-ios-release-gate.sh; the record names the run,
+        # event, branch and both commits. The screenshots (shots=...) are looked at per changed part, not a gate.
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?event=push&branch=main&status=success&per_page=50" \
-            --jq '.workflow_runs[] | "\(.id) \(.head_sha)"' > "$RUNNER_TEMP/push-runs.txt"
-          while read -r id t; do
-            if out=$(sh tools/check-ios-same-code.sh "$t" "$GITHUB_SHA" 2>&1); then
-              app=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=50" --jq '[.jobs[] | select(.name|startswith("App build")) | .conclusion] | first // "none"')
-              if [ "$app" != "success" ]; then echo "run $id on $t: the App build job was '$app', not counted"; continue; fi
-              echo "$out"
-              echo "accepted: green iOS push run $id (app build and app tests passed) on $t, release commit $GITHUB_SHA"
-              echo "RELEASE RECORD: green iOS push run $id on $t, release commit $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          done < "$RUNNER_TEMP/push-runs.txt"
-          echo "::error::no green iOS push run (with the App build job passed) on commit $GITHUB_SHA or on an ancestor with the same code (only docs, design, research, Markdown differ): wait for the push run or fix it (docs/OPERATIONS.md, release list)"
-          exit 1
+        run: sh tools/check-ios-release-gate.sh "$GITHUB_SHA"
       - name: Are the secrets there
         id: gate
         env:
