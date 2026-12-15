@@ -552,9 +552,11 @@ struct WnTag: View {
                 try? await Task.sleep(for: .milliseconds(400))
                 guard my == gen else { return false }
                 if !live.onKobiSide(), String(describing: live.viewNow()) == v0 { live.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0) }
-                return await settle(live, my, until: { live.onKobiSide() })
+                return await settle(live, my, until: { live.onKobiSide() }, limit: kobiLimit)
             }
-            return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() })
+            // I-W7 (Pini's 7:55 photo: the line on a half-turned camera): the turn to the Kobi side takes longer than the 2.6 s
+            // a front move gets, and the stop's clock started mid-turn; the Kobi stop waits for the turn to end
+            return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() }, limit: kobiLimit)
         }
         // I-W4: the picture draws a chosen run's close-up (its own zoom), which ignores the framing below: the shelf's first card left
         // one chosen, so the carpet, the T-bars and the snow kept the cover's view (WN-FRAME identical at every zoom). Picture only.
@@ -666,12 +668,14 @@ struct WnTag: View {
 
     /// Waits until the stage's view has stopped changing for two polls in a row (and `until` holds), at most 2.6 s; false when a
     /// newer request came meanwhile. The view is read through `viewNow()` (read only), so no new Stage call.
-    private static func settle(_ stage: MountainStage, _ my: Int, until: () -> Bool = { true }) async -> Bool {
+    /// the Kobi stop's limit: the hand-over and the turn (Android waits for its turn the same way)
+    static let kobiLimit = 5.5
+    private static func settle(_ stage: MountainStage, _ my: Int, until: () -> Bool = { true }, limit: Double = 2.6) async -> Bool {
         var last = ""
         var still = 0
         let t0 = Date()
         try? await Task.sleep(for: .milliseconds(60))
-        while Date().timeIntervalSince(t0) < 2.6 {
+        while Date().timeIntervalSince(t0) < limit {
             guard my == gen else { return false }
             let now = String(describing: stage.viewNow())
             if now == last { still += 1 } else { still = 0; last = now }

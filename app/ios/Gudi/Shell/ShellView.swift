@@ -669,7 +669,8 @@ struct ShellView: View {
         st.setShift(shell.shelf || shell.station != nil ? ShellView.raiseUnderSheet : 0)
         // L-2, L-3: the picture has no Kobi face: a Kobi-side run or a lift beyond the ridge brings the live model up for a moment
         swapper.picture?.onNeedLive = { h in
-            guard canLive else { return false }
+            // QA `wnpictour<n>`: the picture fallback stands for a phone without the live model, so nothing is handed over
+            guard canLive, !ShellRunLayer.qaPictureOnly else { return false }
             shell.handOver = h
             if shell.temp == nil { shell.temp = "kobi" }
             return true
