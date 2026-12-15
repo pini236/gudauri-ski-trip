@@ -284,6 +284,7 @@ struct CamPlayerSheet: View {
     let close: () -> Void
     @Environment(\.gudi) private var g
     @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
     @State private var failed = false
 
     var body: some View {
@@ -322,6 +323,8 @@ struct CamPlayerSheet: View {
         .padding(.horizontal, 18).padding(.top, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(g.surf)
+        // architect (C-Z): the web view goes when the app leaves the foreground
+        .onChange(of: phase) { _, p in if p == .background { close() } }
     }
 }
 
