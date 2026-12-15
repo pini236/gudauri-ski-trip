@@ -296,7 +296,7 @@ function caption(k, t, a, b, still) {
     e.style.clipPath = u < 1 ? `inset(${((1 - u) * 100).toFixed(1)}% -20% -40% -20%)` : '';
     e.style.transform = `translateY(${((1 - u) * (big ? 90 : 50) - out * 30).toFixed(1)}px) scale(${(big ? 1 + .08 * (1 - u) : 1).toFixed(3)})`;
   });
-  if (C.n) { const [v, dp] = TX[k].num, u = seg(t, a + .3, a + 1.05, E.out); C.n.textContent = (still ? v : v * u).toFixed(dp); }
+  if (C.n) { const [v, dp] = TX[k].num, u = seg(t, a + .12, a + .58, E.out); C.n.textContent = (still ? v : v * u).toFixed(dp); }
 }
 
 // ---------------------------------------------------------------- the camera tiles: our own painted mountain in a frame (never the stream)
