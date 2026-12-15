@@ -84,7 +84,9 @@ class WnCardFitTest {
             // the night facts row: the 16 moon, a 6 gap, the name 16 bold
             val wf = 22f + width("New Goodaura", "en", 16f, true)
             if (wf > 136f) bad += "$l facts $wf"
-            // the lit line's place (architect 15.12.2026): wider than the column at 16, so the row steps down to 14
+            // the lit line's place (architect 15.12.2026): wider than the column at 16 (about 145), so the row steps down to
+            // 14 (WnCards, only when 16 overflows); pinned for every language: a Latin name is drawn in Heebo in all four
+            // (GudiFont's chain picks the face by the letter, API 29 and up)
             val wp = 22f + width("New Goodaura 3", "en", 14f, true)
             if (wp > 136f) bad += "$l facts place $wp"
         }
