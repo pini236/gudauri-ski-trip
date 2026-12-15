@@ -960,8 +960,11 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             if (veilA > .5f) shelfMode?.ranks?.let { rk -> RankDiscs(view, scene, rk, shelfMid?.key, night) }
             // L-2: the middle card's name pill (placed by the flag rule, crossfading card to card) and the edge chip after a hand pan
             val shelfTopDp = scrHdp - 270f
-            if (veilA > .5f) ShelfRunPill(view, scene, shelfMid, night, shelfTopDp)
-            if (veilA > .5f) EdgeChip(view, scene, shelfMid, night, shelfTopDp, shelfQuiet) { r -> haptics.tick(.3f); Qa.log("redesign shelf edge chip back ${r.key}"); shelfShow(r) }
+            // no run name pill or edge chip in the "new" lens: its cards are not runs, so shelfMid would still hold the run
+            // lens's last card (the stray `Baby` flag; the iPhone's fix of 15.12.2026)
+            val runLabels = veilA > .5f && wnLens != io.github.pini236.skiapp.whatsnew.WnLens.NEW
+            if (runLabels) ShelfRunPill(view, scene, shelfMid, night, shelfTopDp)
+            if (runLabels) EdgeChip(view, scene, shelfMid, night, shelfTopDp, shelfQuiet) { r -> haptics.tick(.3f); Qa.log("redesign shelf edge chip back ${r.key}"); shelfShow(r) }
             Shelf(scene, view, shelfRuns, night, haptics,
                 // the tour always opens on its cover, centred, waiting for play (Pini on 0.1.1406: the remembered card put stop 1 in the middle)
                 open = { flat -> if (wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW) 0 else Shelf.start(flat, ShelfMemory.last, null, null) },

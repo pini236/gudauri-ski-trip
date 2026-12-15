@@ -1486,7 +1486,9 @@ redesign() {
   if waitlog "redesign wn lens new" 15; then
     waitlog "redesign wn tour cover" 10 || fail "redesign: the tour's cover did not show"
     # 0b (Pini on 0.1.1406): the tour opens on its cover, centred, waiting for play (the app logs the middle card and the phase)
-    local cov; cov=$(logline "redesign wn tour cover" | sed 's/.*wn tour cover //'); note "tour open: $cov"
+    local cov; cov=$(logline "redesign wn tour cover" | sed 's/.*wn tour cover //; s/ hidden .*//'); note "tour open: $cov"
+    # the cover shows only Tatra 3, the T-bars and the carpet (canvas "Cover (stop 0)"): the app logs the stops it hides
+    note "tour cover hides: $(logline "redesign wn tour cover" | sed -n 's/.* hidden //p')"
     [ "$cov" = "wn:cover cover" ] || fail "redesign: the tour did not open on its cover waiting for play ($cov)"
     sleep 2; rd_settled; shot redesign-wn-tour-cover
     mark; qa "--es qa.redesign wn:tour:play:qa"; waitlog "redesign wn tour play" 10 || fail "redesign: the tour did not play"
@@ -1520,7 +1522,7 @@ redesign() {
       if [ "$dir" = 1 ]; then drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 250
       else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 250; fi
       sleep 1
-      if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn run card")" ]; then
+      if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn \(run card\|open \)")" ]; then
         note "C-1: the fling opened a run card (read as a tap); back and again"; mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10; sleep 2; continue
       fi
       seen "redesign wn pose" 12 || true
