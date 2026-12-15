@@ -250,8 +250,8 @@ struct ShellRunLayer: View {
     private func frameCover(_ st: MountainStage, _ wn: WhatsNew.Data) async -> Bool {
         let ins = Self.shelfInsets(Double(screenH))
         st.chooseLift(nil)
-        var pts = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }
-        if let l = lines { pts += l.tagLines.values.flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
+        // tour parity 2: the same box as Android's `showCover` (the three front lines only; the Snow Park tag line made it wider)
+        let pts = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }
         let ok = await WnFrame.show(points: pts, st, top: ins.top, bottom: ins.bottom)
         shell.wnTour.kobi = false
         if ok { qaMeasure(stageNow() ?? st, wn, item: nil, top: ins.top, bottom: ins.bottom) }
@@ -354,6 +354,7 @@ struct ShellRunLayer: View {
                 #if DEBUG
                 print(String(format: "WN-PACE stop %d %@ camera %.0f ms on %@", i, t.ids[i - 1], Date().timeIntervalSince(w0) * 1000,
                              (stageNow() ?? st) is PictureStageModel ? "picture" : "live"))
+                shell.qaPace = (shell.qaPace.map { $0 + " " } ?? "") + String(format: "s%d %.0fms", i, Date().timeIntervalSince(w0) * 1000)
                 #endif
                 t.t0 = Date()
                 var ticked = false

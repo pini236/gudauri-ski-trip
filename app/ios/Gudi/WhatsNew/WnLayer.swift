@@ -334,7 +334,10 @@ struct WnRouteLayer: View {
                 for e in [a, b] { if let s = stage.toScreen(x: e.x, y: e.y, up: 0) { stations += [Float(s.x), Float(s.y)] } }
             }
             let xy = ml.m.flatMap { [Float($0.x), Float($0.y)] }
-            cands.append(WnStyle.markSlides.map { fr -> (Float, Float)? in
+            // tour parity 2 (MTA final compare: no star on the iPhone's Kobi 3 stop): a short line on the screen had every slide under
+            // its own tag; the selected item also tries further along its line, after the usual slides (same mark whenever they fit)
+            let slides = ml.item == selected ? WnStyle.markSlides + [0.8, 0.2, 0.85, 0.15, 0.9, 0.1] : WnStyle.markSlides
+            cands.append(slides.map { fr -> (Float, Float)? in
                 guard let a = WnRules.along(xy, fr), let s = scr((Double(a.0), Double(a.1))),
                       Double(s.x) > 30, Double(s.x) < screenW - 30, Double(s.y) < freeBottom else { return nil }
                 return (Float(s.x), Float(s.y))
@@ -582,6 +585,14 @@ struct WnTag: View {
             guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
         }
         if item.kind == .night || item.kind == .snow {
+            // tour parity 2: Android frames the snow stop by its runs' box padded 260 m a side (`showKeys` into `frameIn`), not by
+            // `framePoints` (which pads only up to 260): the box's corners grown by 260 give the live model the same box
+            var refs = refs
+            if item.kind == .snow, !(stage is PictureStageModel), refs.count >= 2 {
+                let xs = refs.map { Double($0.x) }, zs = refs.map { Double($0.y) }
+                let x0 = xs.min()! - 260, x1 = xs.max()! + 260, z0 = zs.min()! - 260, z1 = zs.max()! + 260
+                refs += [CGPoint(x: x0, y: z0), CGPoint(x: x1, y: z1)]
+            }
             if stage is PictureStageModel, !item.refs.isEmpty, d.litLines(of: item) == nil { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
             else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: floorFor(stage)) }
             stage.chooseLift(lift)
@@ -593,6 +604,13 @@ struct WnTag: View {
         guard WhatsNew.allows("frame") else { return await settle(stage, my) }
         let pts = points(d, item)
         guard pts.count >= 2 else { return await settle(stage, my) }
+        // tour parity 2: Android's long route rule (`LONG_M`, `LONG_TOP`): a route whose box is over 1.5 km a side (Tatra 3) climbs
+        // away from the camera, so its band's top edge is 9 % of the screen lower (live model; the picture fallback is left as proven)
+        var top = top
+        if !(stage is PictureStageModel) {
+            let xs = pts.map { Double($0.x) }, zs = pts.map { Double($0.y) }
+            if max(xs.max()! - xs.min()!, zs.max()! - zs.min()!) > 1500 { top += 0.09 * Double(UIScreen.main.bounds.height) }
+        }
         if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage)) {
             // the stage cannot frame them from where it is: back to the front, wait for it, try once more
             stage.backToFront()

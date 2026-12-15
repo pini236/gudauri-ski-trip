@@ -29,7 +29,9 @@ struct ShellMapLabels: View {
                     .id(l.id)
                     .transition(.opacity)
             }
-            if let stage, let key = shelfKey, let p = data.piste(key), let r = data.byKey[key] {
+            // tour parity 2 (a `Baby` flag on the iPhone tour, never on Android): the "new" lens holds only the cover and WN cards, but
+            // `shelfMid` could still hold the run lens's first card (green Baby) when the lens opened on a card already in the middle
+            if let stage, let key = shelfKey, shell.wnLens != .new, let p = data.piste(key), let r = data.byKey[key] {
                 let sheetTop = Double(screen.height) - ShellRunLayer.shelfInsets(Double(screen.height)).bottom
                 // the picture writes the chosen run's own sign (A-028); the live model has none, so the pill names the run there
                 if stage is LiveStageModel {

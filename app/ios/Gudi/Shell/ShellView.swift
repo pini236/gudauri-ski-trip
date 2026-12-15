@@ -234,7 +234,7 @@ struct ShellView: View {
             }
             // qa only: the tour stop's framing by numbers (C-1), under the top pill, for the screenshot
             if let f = shell.qaFrame {
-                Text(f + String(format: " space %+.1f", qaLayerY - qaStageY)).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
+                Text(f + String(format: " space %+.1f", qaLayerY - qaStageY) + (shell.qaPace.map { " pace " + $0 } ?? "")).font(.system(size: 9, weight: .semibold, design: .monospaced)).foregroundStyle(.black)
                     .padding(3).background(Color.white.opacity(0.85))
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(.top, 102).padding(.leading, 4)
                     .allowsHitTesting(false).accessibilityHidden(true)
@@ -1128,8 +1128,16 @@ struct ShellView: View {
             for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.stage?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             shell.wnLens = .new
             shell.shelf = true
-            // the Kobi stop brings the live model up and turns it (about 2.5 s): it starts sooner so the 6 s shot sees it settled
-            try? await Task.sleep(for: .milliseconds(a == "wntourkobi" ? 1000 : 1800))
+            // tour parity 2 (item 6: some default-path shots were taken before the live hand-over ended): the lens brings the live
+            // model up (`tourStage`); the stop starts as soon as it has drawn, not after a fixed 1.8 s, so the 6 s shot sees it settled
+            if ShellRunLayer.qaPictureOnly {
+                try? await Task.sleep(for: .milliseconds(a == "wntourkobi" ? 1000 : 1800))
+            } else {
+                let t0 = Date()
+                for _ in 0..<80 where (swapper.stage as? LiveStageModel)?.drawn != true { try? await Task.sleep(for: .milliseconds(50)) }
+                try? await Task.sleep(for: .milliseconds(300))
+                shell.qaPace = String(format: "live %.1fs", Date().timeIntervalSince(t0))
+            }
             switch a {
             case "wntourend": shell.wnTourGo = .init(stop: 7)
             case "wntourkobi": shell.wnTourGo = .init(stop: 6)
