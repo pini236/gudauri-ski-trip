@@ -398,7 +398,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     "cams:some" -> io.github.pini236.skiapp.services.CamsState.SomeLive(setOf("kudebi"))
                     else -> io.github.pini236.skiapp.services.CamsState.NoReading
                 }
-                camsPlay = c == "cams:play"
+                camsPlay = c == "cams:play" || c.startsWith("cams:play:")
+                CamQa.variant = if (c.startsWith("cams:play:")) c.removePrefix("cams:play:") else ""
                 chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 2; foodOpen = true
             }
             c == "village:off" -> { view.fromVillage(); villageOpen = false; menuOpen = false }
