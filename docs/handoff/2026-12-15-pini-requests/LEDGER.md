@@ -26,7 +26,7 @@ Owner: the manager session. Pini asked (15.12.2026): "make sure nothing I report
 
 | What | Delivered | Waiting for |
 |---|---|---|
-| The share video (he, en) and stills | 15.12 06:20Z, files and page link | his look; it is re-rendered after the P-14 data change |
+| The share video (he, en) and stills | 15.12 06:20Z v1; **v3 (24 s, 3 s grid, `Gudi` end card) sent as files 15.12 ~06:33Z** | his look at the pace; re-render after the carpet and snow data (merged) and the night line |
 | Sentry alert on `gudi-ios` | 15.12 06:19Z, created | nothing (told in the same message) |
 | Submit the current builds now, or wait for the fixes (P-1) | asked twice, no answer | his decision; the manager recommends waiting |
 | Data change from the MTA check (carpet, night, snow places) | told when it merges | nothing now, the manager decided it goes in today |
