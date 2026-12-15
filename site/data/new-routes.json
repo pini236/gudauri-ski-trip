@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 2,
+ "rev": 3,
  "season": "2026-27",
  "generated": "2026-12-13",
  "note": "APPROXIMATE routes, not measured (decision 110). Show only in the approximate look; never compute a length, drop, slope or profile from them; replaced when a real line arrives.",
@@ -435,23 +435,23 @@
    "mtaLenM": 200,
    "uncertaintyM": 100,
    "new": "2026-27",
-   "source": "Approximate route (decision 110): our own line on our terrain model inside the corridor read from MTA's map viewer; never traced, no MTA image stored. MTA viewer: 'No Name' magic carpet on the green beginner area just north of the hub; length from MTA's news and catalogue; straight line",
+   "source": "Approximate route (decision 110): our own line on our terrain model inside the corridor read from MTA's map viewer; never traced, no MTA image stored. MTA viewer: 'No Name' magic carpet north of the hub, between the Firni gondola and the Snow Park line (position re-measured 15.12.2026); length from MTA's news and catalogue; straight line",
    "srcUrl": "https://mta.ski/en/resorts/gudauri-kobi/maps",
    "check": {
     "counterClimbM": null,
     "endsOk": null,
     "lenWithin15pct": true,
-    "riseM": 27
+    "riseM": 29
    },
    "replacedBy": null,
    "g": [
     [
-     42.493488,
-     44.494284
+     42.495609,
+     44.495381
     ],
     [
-     42.495257,
-     44.494708
+     42.497263,
+     44.496334
     ]
    ]
   }

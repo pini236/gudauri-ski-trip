@@ -825,29 +825,29 @@
    "kind": "lift",
    "line": [
     [
-     42.493488,
-     44.494284
+     42.495609,
+     44.495381
     ],
     [
-     42.495257,
-     44.494708
+     42.497263,
+     44.496334
     ]
    ],
    "lenM": 200,
    "mtaLenM": 200,
-   "topM": 2739,
-   "bottomM": 2712,
+   "topM": 2774,
+   "bottomM": 2745,
    "uncertaintyM": 100,
    "confidence": "low",
-   "start": "about 80 m north of the hub",
+   "start": "about 330 m north of the hub, between the Firni gondola and the Snow Park line",
    "end": "200 m further north-north-east",
    "checks": {
     "counterClimbM": null,
     "endsOk": null,
     "lenWithin15pct": true,
-    "riseM": 27
+    "riseM": 29
    },
-   "method": "MTA viewer: 'No Name' magic carpet on the green beginner area just north of the hub; length from MTA's news and catalogue; straight line",
+   "method": "MTA viewer: 'No Name' magic carpet north of the hub, between the Firni gondola and the Snow Park line (position re-measured 15.12.2026); length from MTA's news and catalogue; straight line",
    "notes": "Could equally be drawn as a zone (beginner area) of about 100 m radius around the line."
   }
  ]
