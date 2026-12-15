@@ -71,3 +71,13 @@ Publishing the research route `new-goodaura-3` (13 m mean from MTA's lit line) w
 - **The night card** prints `item.refs.first` as its name (Android `WnCards.kt:141`, iPhone `WnTour.nightSlope`, `WnTour.swift:205`).
 
 What it would take: app code on both platforms, for example a route flag such as `litOnly` that keeps a route out of `drawableRoutes()` and lets the lamps and the night stop's framing read a route's points next to `scene.draped`; and a card name that is not a piste key. That is the manager's and Pini's call (and the architect's, rule 11: more than one platform).
+
+## Night glow data: `litLines` (branch `claude/night-litlines-data`, 15.12.2026)
+
+Architect GO with five conditions (`docs/handoff/2026-12-15-night-litlines/BRIEF.md`). The data part:
+- `site/data/new-routes.json` rev 4: new top-level `litLines[]` with one entry, `new-goodaura-3` (`name` New Goodaura 3, `approximate`, `conf` medium, `uncertaintyM` 70, `use: ["light"]`, `src`, rule 4 `check`, 30 points). It is our own research route on our terrain, 13 m mean from MTA's lit line; never traced, nothing of MTA stored. It is not in `routes[]`, so builds that predate the change never draw it.
+- `site/data/whats-new.json` rev 4: the night item adds `litLines: ["new-goodaura-3"]` and `place: "New Goodaura 3"`; `refs: ["New Goodaura"]` stays as the fallback.
+- `tools/build-new-routes.py` writes `litLines` from `research/new-runs/approx/approx-routes.json` (`LIT_LINES`).
+- `tools/check-map-data.py` fails if: a lit line appears in any item's `routes`, `ref` or `refs`; a `routes[]` entry carries `use` or shares an id with a lit line; a lit line's `use` is not exactly `["light"]`; it carries other fields (no length); it fails rule 4 or its recorded check; `litLines` is on a non-night item, names an unknown id, or comes without `place` or `refs`; `place` comes without `litLines`; a lit line is lit by no item. Tests: `tools/test_check_map_data.py`, class `LitLines` (45 tests pass).
+- `tools/fixtures/approx-routes-use.json`: new `litCases` (only `light` allowed; draw, tap, mark, frame on its own, new_lens, mta_length, run_facts, share_line, dayrec, film, profile and the rest denied). Kept apart from `cases` because both apps already test every `cases` entry against their route gate; the builders add a lit-line gate tested against `litCases`.
+- Readers today: both apps parse loosely (Android `JSONObject`, iPhone `JSONSerialization`), so the unknown keys are ignored and today's behaviour stays (glow on `New Goodaura`) until the app builders land.
