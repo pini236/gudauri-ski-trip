@@ -50,8 +50,7 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
 #end{position:absolute;left:0;top:0;width:1080px;height:var(--H);display:none;text-align:center}
 #end img{position:absolute;left:390px;top:500px;width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(2,6,20,.6),0 0 0 3px rgba(255,255,255,.18)}
 #end h1{position:absolute;left:0;top:860px;width:1080px;font:400 330px/1 K;text-shadow:0 10px 50px rgba(2,6,20,.55)}
-#end h2{position:absolute;left:0;top:1190px;width:1080px;font:700 64px/1 P;letter-spacing:.04em;opacity:.9}
-#end p{position:absolute;left:0;top:1330px;width:1080px}
+#end p{position:absolute;left:0;top:1230px;width:1080px}
 #end p span{display:inline-block;font:700 52px/1 P;padding:24px 44px 28px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 16px 40px rgba(2,6,20,.45)}
 </style>
 <div id="stage">
@@ -62,7 +61,7 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
   <div class="tile" id="t1"><div class="tg"></div><div class="nm"><i></i><span>Soliko</span></div><div class="pl"></div></div>
   <div class="tile" id="t2"><div class="tg"></div><div class="nm"><i></i><span>Kudebi</span></div><div class="pl"></div></div>
   <div id="caps"></div>
-  <div id="end"><img src="../../app/ios/Gudi/Assets.xcassets/AppIcon.appiconset/icon-1024.png"><h1></h1><h2>Gudi</h2><p><span></span></p></div>
+  <div id="end"><img src="../../app/ios/Gudi/Assets.xcassets/AppIcon.appiconset/icon-1024.png"><h1></h1><p><span></span></p></div>
 </div>
 <script src="new-season-geo.js"></script>
 <script>
@@ -90,7 +89,7 @@ const TX = {
     snow: { chip: 'חדש', ttl: 'שלג מלאכותי', num: [7.5, 1, 'ק״מ חדשים'], sub: `ב-${B('Soliko')} וב-${B('Kikilo')}` },
     kobi: { chip: 'חדש', ttl: B('Kobi 3'), num: [3, 1, 'ק״מ'], sub: `מסלול כחול חדש בצד ${B('Kobi')}`, foot: 'הקו משוער' },
     cams: { ttl: 'מצלמות מההר', sub: `${B('Soliko')} ו-${B('Kudebi')}`, sub2: 'צופים בהן בתוך האפליקציה' },
-    end: { name: 'גודי', line: 'באנדרואיד ובאייפון' },
+    end: { name: 'Gudi', line: 'באנדרואיד ובאייפון' },
   },
   en: {
     cover: { top: 'Gudauri · 2026/27', ttl: 'New this season', sub: '2 new runs · 3 new lifts', sub2: 'Night lighting · 7.5 km of snowmaking', note: 'Lifts and lighting being built, per MTA', pill: 'Season opens 20.12' },
@@ -106,8 +105,20 @@ const TX = {
 
 // ---------------------------------------------------------------- timeline (seconds)
 const BEATS = [['cover', 0, 2.6], ['lifts', 2.6, 4.8], ['t3', 4.8, 6.8], ['night', 6.8, 9.0], ['snow', 9.0, 11.0], ['kobi', 11.0, 13.0], ['cams', 13.0, 15.0], ['end', 15.0, 17.0]];
-window.DUR = 17; window.FPS = 30;
-const SW = 10.95, SW1 = 11.25;     // the turn to the Kobi side
+window.DUR = 24; window.FPS = 30;
+const SW = 10.88, SW1 = 11.12;     // the turn to the Kobi side (centred on the cut)
+// Pace (Pini, 15.12): every beat sits on a 3.0 s grid (cuts at 3, 6, ... 21 s, total 24 s) so a sound's beats can land on the cuts.
+// The animation below is written in 'story time' (BEATS); warp() maps video time to it per beat: the first 0.85 s at normal
+// speed (the lines come in no faster than before), the hold stretched so every line stays fully drawn for 2 s, the last 0.15 s
+// the exit fade. Periodic motion (falling snow, glints, flakes) runs on video time.
+const GRID = 3, IN = .85, OUT = .15, EX = .3;
+function warp(T) {
+  const i = Math.min(BEATS.length - 1, Math.floor(T / GRID)), [, a, b] = BEATS[i], u = T - i * GRID, d = b - a;
+  if (u <= IN) return a + u;
+  if (u >= GRID - OUT) return b - EX + (u - (GRID - OUT)) / OUT * EX;
+  return a + IN + (u - IN) / (GRID - OUT - IN) * (d - EX - IN);
+}
+let RT = 0;
 
 // cameras: [t, cx, cy, zoom, screen y of the focus]; the picture is 390 x 844 points, zoom 1 = the full width
 const CAM = {
@@ -249,7 +260,6 @@ for (const [k] of BEATS) {
 if (F45) { CAP.cover.el.style.top = '70px'; }
 if (L === 'en') CAP.cover.el.querySelector('.ttl').style.fontSize = '150px';   // one line, so the pill stays clear of the lines
 const endEl = document.getElementById('end'); endEl.querySelector('h1').textContent = TX.end.name; endEl.querySelector('p span').textContent = TX.end.line;
-if (L === 'en') endEl.querySelector('h2').style.display = 'none';
 
 function caption(k, t, a, b, still) {
   const C = CAP[k]; if (!C) return;
@@ -276,7 +286,7 @@ const FL = Array.from({ length: 90 }, (_, i) => { const r = x => { const s = Mat
 function snowfall(t, a) {
   cx2.clearRect(0, 0, 1080, H); if (a <= 0) return;
   for (const [x, y, s, v, ph] of FL) {
-    const Y = (y + t * v * 1.6) % (H + 20) - 10, X = x + Math.sin(t * .9 + ph) * 14;
+    const Y = (y + RT * v * 1.6) % (H + 20) - 10, X = x + Math.sin(RT * .9 + ph) * 14;
     cx2.globalAlpha = a * (.35 + s / 8); cx2.fillStyle = '#fff'; cx2.beginPath(); cx2.arc(X, Y, s, 0, 6.283); cx2.fill();
   }
 }
@@ -285,7 +295,7 @@ function snowfall(t, a) {
 const scrim = document.getElementById('scrim');
 function place(sc, k, c) { for (const n in sc.imgs) { const { im, sk } = sc.imgs[n]; im.style.left = c.tx + 'px'; im.style.top = c.ty + 'px'; im.style.width = 390 * c.S + 'px'; im.style.height = 844 * c.S + 'px';
     sk.style.display = c.ty > 0 ? 'block' : 'none'; sk.style.left = c.tx + 'px'; sk.style.top = (c.ty - 844 * c.S + 1) + 'px'; sk.style.width = 390 * c.S + 'px'; sk.style.height = 844 * c.S + 'px'; } sc.w.setAttribute('transform', `matrix(${c.S} 0 0 ${c.S} ${c.tx} ${c.ty})`); }
-window.seek = t => {
+const seekStory = t => {
   const still = F45;
   // -------- front
   const cf = cam('front', t); place(FR, 'front', cf);
@@ -311,7 +321,7 @@ window.seek = t => {
   placeMark('tbs', cf, (1 - hide) * (inLift > 0 ? pop(3.85) : 1), inLift);
   placeMark('cpt', cf, (1 - hide) * (inLift > 0 ? pop(3.95) : 1), inLift);
   placeNote(NT.t3, cf, inT3 * seg(t, 6.0, 6.4));
-  SPK.forEach(k => { const u = ((t - 9.6) * .7 + k.ph) % 1, o = t < 9.6 ? 0 : Math.sin(u * Math.PI) * seg(t, 9.6, 10.0) * (1 - seg(t, 10.8, 11.1)); k.el.setAttribute('cx', (cf.tx + k.x * cf.S + Math.sin(u * 6 + k.ph * 9) * 10).toFixed(1)); k.el.setAttribute('cy', (cf.ty + k.y * cf.S - u * 70).toFixed(1)); k.el.setAttribute('opacity', (o * .9).toFixed(3)); });
+  SPK.forEach(k => { const u = (Math.max(0, RT - 12.6) * .5 + k.ph) % 1, o = t < 9.6 ? 0 : Math.sin(u * Math.PI) * seg(t, 9.6, 10.0) * (1 - seg(t, 10.8, 11.1)); k.el.setAttribute('cx', (cf.tx + k.x * cf.S + Math.sin(u * 6 + k.ph * 9) * 10).toFixed(1)); k.el.setAttribute('cy', (cf.ty + k.y * cf.S - u * 70).toFixed(1)); k.el.setAttribute('opacity', (o * .9).toFixed(3)); });
   // night: the slope glows and its lamps light from the bottom up
   const nOn = seg(t, 7.3, 7.9) * (1 - seg(t, 8.85, 9.4));
   glowG.setAttribute('opacity', (nOn * .5).toFixed(3)); ngGlow.forEach(p => p.setAttribute('stroke-width', (60 / cf.S).toFixed(2)));
@@ -324,7 +334,7 @@ window.seek = t => {
     const rise = seg(t, 9.3 + i * .06, 10.3 + i * .06, E.io);
     band.setAttribute('stroke-width', (20 / cf.S).toFixed(2)); band.setAttribute('stroke-opacity', (.7 * (1 - seg(t, 10.8, 11.1))).toFixed(3));
     band.setAttribute('stroke-dasharray', `${len + 1} ${len + 1}`); band.setAttribute('stroke-dashoffset', (-(len * (1 - rise))).toFixed(2));
-    const gl = 60 / cf.S, ph = ((t - 9.9) * .6 + i * .23) % 1;
+    const gl = 60 / cf.S, ph = (Math.max(0, RT - 12.9) * .45 + i * .23) % 1;
     glint.setAttribute('stroke-width', (8 / cf.S).toFixed(2)); glint.setAttribute('stroke-dasharray', `${gl} ${len + gl}`);
     glint.setAttribute('stroke-dashoffset', (-(ph * len)).toFixed(2)); glint.setAttribute('opacity', t > 9.9 ? (seg(t, 9.9, 10.1) * (1 - seg(t, 10.8, 11.1))).toFixed(3) : 0);
   });
@@ -359,6 +369,7 @@ window.seek = t => {
   // falling snow: dusk and night only
   snowfall(t, (t < 11 ? .55 : 0) * (1 - seg(t, 10.6, 11.0)) + endU * .4);
 };
+window.seek = T => { RT = T; seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6))); };
 window.ready = Promise.all([...document.images].map(i => i.decode().catch(() => 0)).concat(document.fonts.ready)).then(() => { window.seek(0); });
 </script>
 </html>

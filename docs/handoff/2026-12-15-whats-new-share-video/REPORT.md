@@ -7,14 +7,16 @@ Review page (private): https://claude.ai/artifact/E8iihNHaeejXTWz479AS2W
 
 | File (not in the repo; on the review page) | What | Size |
 |---|---|---|
-| `gudi-new-season-he.mp4` | Hebrew, 1080x1920, 17.0 s, H.264 high 4.1, 30 fps, silent AAC, `+faststart` (version 2 of the page, 15.12) | 10.3 MB |
-| `gudi-new-season-en.mp4` | English cut, same timing | 10.3 MB |
+| `gudi-new-season-he.mp4` | Hebrew, 1080x1920, 24.0 s on a 3.0 s grid (version 3), H.264 high 4.1, 30 fps, silent AAC, `+faststart` (version 2 of the page, 15.12) | 10.3 MB |
+| `gudi-new-season-en.mp4` | English cut, same timing | 10.4 MB |
 | `gudi-new-season-he-1080x1920.jpg`, `-en-` | the first frame (the poster) | 0.31 MB |
 | `gudi-new-season-he-1080x1350.jpg`, `-en-` | the cover re-laid at 4:5 | 0.24 MB |
 
 The story: the evening comes down on the mountain and each new thing arrives where it belongs, in the app's tour order.
 
-| s | Beat | Hebrew text |
+**Pace (version 3, Pini 15.12):** each beat below is held to exactly 3.0 s in the video (cuts at 3, 6, 9, 12, 15, 18, 21 s; total 24.0 s) so a sound added in TikTok can land its beats on the cuts. `warp()` in the template maps video time to the story times below: lines come in at the same speed, every line stays fully drawn for about 2 s, the exit fade is the last 0.15 s. Silent track only.
+
+| s (story time) | Beat | Hebrew text |
 |---|---|---|
 | 0 to 2.6 | Cover (sunset, every new line already drawn: the poster) | `גודאורי · 2026/27`, `חדש העונה`, `2 מסלולים חדשים · 3 מעליות חדשות`, `תאורת לילה · 7.5 ק״מ שלג מלאכותי`, `מעליות ותאורה בהקמה, לפי MTA`, `פתיחת העונה: 20.12` (the date pill set apart, below the qualifier; the manager's fix, so the poster alone does not read as the new things opening on 20.12) |
 | 2.6 to 4.8 | Two T-bars and the carpet draw bottom to top, stars pop | `3 מעליות חדשות`, `2 מעליות גרירה ומסוע מקורה`, `בהקמה, לפי MTA` |
@@ -23,7 +25,7 @@ The story: the evening comes down on the mountain and each new thing arrives whe
 | 9.0 to 11.0 | A white band rises on Soliko 1, 2 and Kikilo 1, 2, a glint runs down, flakes lift; count to 7.5 | `שלג מלאכותי`, `7.5 ק״מ חדשים`, `ב-Soliko וב-Kikilo` |
 | 11.0 to 13.0 | A turn to the Kobi side at dawn, into morning; Kobi 3 draws | `Kobi 3`, `3.0 ק״מ`, `מסלול כחול חדש בצד Kobi`, map note `הקו משוער` |
 | 13.0 to 15.0 | Two drawn camera tiles (name, small red dot, play) | `מצלמות מההר`, `Soliko ו-Kudebi`, `צופים בהן בתוך האפליקציה` |
-| 15.0 to 17.0 | End card: the icon | `גודי`, `Gudi`, `באנדרואיד ובאייפון` |
+| 15.0 to 17.0 | End card: the icon | `Gudi` only (no Hebrew name; Pini, 15.12), `באנדרואיד ובאייפון` |
 
 ## Real and drawn
 
