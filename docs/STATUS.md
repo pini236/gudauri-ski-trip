@@ -378,7 +378,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
   - [ ] 1. **A weekly speed table** for everyone in Gudauri. Conflicts with the architect's condition 9 (no speed tables, for safety), and requires a server and sending data about the person. (A weekly table of cumulative descent or number of runs; speed only within your group. After the decision: architect, legal and canvas)
   - [ ] 2. **A name for a guest at launch**, even without registration (decide together with 1)
   - [ ] 3. **Shared off-piste lines**: check now with the ski expert and legal, or after surf day? (after; meanwhile they are saved only with the skier)
-  - [ ] 4. **People on the map**: the scope (name and location only for group members, only for whoever turned it on, for a limited time; for strangers at most a number)
+  - [ ] 4. **People on the map**: the scope (name and location only for group members, only for whoever turned it on, for a limited time; for strangers at most a number). **(15.12.2026) Pini asked to build "an option in the group so all members see each other's location" (message cut off); the safe design is the architect's M-9 section 3 in `docs/ARCHITECTURE.md` (opt-in per person, timed, group only, reciprocal, server-enforced), legal notes in `docs/handoff/2026-11-01-people-on-map-legal/README.md`; waiting for his answer on the design before the canvas and architect sessions open.**
 
 **I. The Gudauri map**
 
@@ -439,6 +439,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Pini asked for a group option where all members see each other's location (message cut off mid-sentence); checked what exists: only the architect's proposal M-9 section 3 (safe live sharing, since 1.11) and the legal note, no code, no canvas, nothing built.**
+  Gates before any build: canvas approval (rule 7), architect review (rule 11), new privacy policy line (Pini's text approval), Apple privacy label and Google Data safety, a migration on the live server (Pini's word), both apps and a store version.
 - 15.12.2026: **Pini asked for a phone widget of the app's numbers: an Android home screen widget "Gudi Active Devices" (private artifact https://claude.ai/artifact/FyELDN8Vbgz36r92n5ARUk) showing devices that opened the app today by platform (today 20 Android, 15 iPhone, 8 web; real_events view, PostHog 291066) with yesterday for comparison and a manual refresh button; checked by the widget checker only, not on a phone.**
   Data comes from a scheduled task every 3 hours 08:36 to 23:36 Israel time (`trig_01R73GS3Q8if72djzTAVi8wi`, counts toward Pini's plan); the organization refused the connectors field, so the task has no PostHog connector until Pini adds it at https://claude.ai/code/routines/trig_01R73GS3Q8if72djzTAVi8wi, until then the numbers stay as published. The refresh button re-reads what the phone holds, it does not call PostHog.
 - 15.12.2026: **Pini asked three strategy questions: shared code between Android and iPhone, scaling to dozens of European resorts, one app or a new one; answered with measurements and a recommendation (same app, two publish tiers, architect review first), recorded in `docs/ROADMAP.md` (vision section). Nothing changed in any system, architect not yet asked.**
