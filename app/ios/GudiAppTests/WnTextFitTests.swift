@@ -40,7 +40,8 @@ final class WnTextFitTests: XCTestCase {
                         XCTAssertLessThanOrEqual(wnWidth(r.value, 26, 300) + 4 + wnWidth(unit, 13, 500) + 4 + wnWidth(name, 13, 700), col, "\(tag) row \(r.value)")
                     }
                 case .facts(let f):
-                    XCTAssertLessThanOrEqual(20 + wnWidth(f, 16, 700), col, "\(tag) facts")
+                    XCTAssertLessThanOrEqual(20 + wnWidth(f, wnFactsSize(f), 700), col, "\(tag) facts at \(wnFactsSize(f))")
+                    XCTAssertGreaterThanOrEqual(wnFactsSize(f), 13, "\(tag) facts size")
                 case .empty: break
                 }
                 // the caption takes one line where it fits; the card wraps one that does not (never an ellipsis); more than two is a

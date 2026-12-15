@@ -250,7 +250,8 @@ struct WnShelfCard: View {
         case .facts(let f):
             HStack(spacing: 6) {
                 Image(systemName: "moon.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(wnColor(0xFFB07A10))
-                GudiText(f, 16, 700).foregroundStyle(g.ink).lineLimit(1).fixedSize().environment(\.layoutDirection, .leftToRight)
+                // the place name (`place`, e.g. New Goodaura 3) steps down from 16 only when it does not fit beside the moon
+                GudiText(f, wnFactsSize(f), 700).foregroundStyle(g.ink).lineLimit(1).fixedSize().environment(\.layoutDirection, .leftToRight)
             }
             .padding(.vertical, 8)
         case .empty:
@@ -531,5 +532,12 @@ struct WnMtaSheet: View {
 func wnCapSize(_ c: String) -> CGFloat {
     var size: CGFloat = 12.5
     while size > 10.5 && wnWidth(c, size, 700) > CGFloat(WnTour.column) { size -= 0.25 }
+    return size
+}
+
+/// The night card's facts row size: 16, or the largest size down to 13 (in 0.25 steps) that fits the column beside the moon (20).
+func wnFactsSize(_ f: String) -> CGFloat {
+    var size: CGFloat = 16
+    while size > 13 && 20 + wnWidth(f, size, 700) > CGFloat(WnTour.column) { size -= 0.25 }
     return size
 }
