@@ -40,6 +40,10 @@ Owner: the manager session. Pini asked (15.12.2026): "make sure nothing I report
 - After the opening on 20.12: re-check the wording about the T-bars, the carpet and the lighting (trigger `trig_01XF49mfREXWzVrbnx3gKSVS` fires on 21.12 at 07:00Z).
 - Known tour gaps: the iPhone picture cover and end framing is marginal, the Android night and snow stops are off the band centre, the Georgian caption wraps on the iPhone.
 
+## Working rule (Pini, 15.12.2026)
+
+The manager gives strong-model builders and designers the context (what it is, for whom, the hard facts and limits) and never dictates creative ideas or the way to execute: the ideas and the execution come from the builder. If a builder's model is not strong enough, it says so and the manager opens a stronger one.
+
 ## Check-in rule
 
 At every check-in: read each row's owner session (`get_session`, last events), the open runs on the branches, and Pini's messages; a row with no movement for 45 minutes gets a message to its owner or a new owner; a session near its token line gets a finisher at once (as with A-W5/A-W6). Report to Pini in Hebrew only when a row closes or a decision of his is needed.
