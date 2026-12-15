@@ -72,6 +72,16 @@ object WnTourRules {
         return value
     }
 
+    /**
+     * true when item [id] is not drawn at all: a tour stop ([stops], in order) not yet reached at [stop] (0 the cover), and
+     * not one of the cover's lines; never at the [end] or without [stops]
+     */
+    fun hidden(stops: List<String>, id: String, stop: Int, end: Boolean): Boolean {
+        if (end || stops.isEmpty() || id in COVER_LINES) return false
+        val i = stops.indexOf(id)
+        return i >= 0 && i + 1 > stop
+    }
+
     /** the stop whose card is at shelf index [i] (index 0 the cover): 1-based, 0 for the cover */
     fun stopAt(i: Int) = i.coerceAtLeast(0)
 }
@@ -124,8 +134,16 @@ object WnTour {
     fun drawOf(id: String): MutableFloatState = draws.getOrPut(id) { mutableFloatStateOf(1f) }
     fun starOf(id: String): MutableFloatState = stars.getOrPut(id) { mutableFloatStateOf(1f) }
     /** read in draw: the item's draw-in (1 drawn whole) */
-    fun draw(id: String) = draws[id]?.floatValue ?: 1f
-    fun star(id: String) = stars[id]?.floatValue ?: 1f
+    fun draw(id: String) = if (hidden(id)) 0f else draws[id]?.floatValue ?: 1f
+    fun star(id: String) = if (hidden(id)) 0f else stars[id]?.floatValue ?: 1f
+
+    /**
+     * the tour's stops in order while the cover plays its cascade (empty: nothing hidden, e.g. Reduce Motion); the canvas
+     * ("Cover (stop 0)") and the iPhone (`WnTourState.line`): the cover shows only [WnTourRules.COVER_LINES], and a stop's
+     * line and star stay hidden until the tour reaches it; the end shows everything
+     */
+    var unseenFrom by mutableStateOf<List<String>>(emptyList())
+    fun hidden(id: String): Boolean = WnTourRules.hidden(unseenFrom, id, stop, phase == Phase.END)
 
     val playing get() = phase == Phase.PLAYING
 
@@ -166,6 +184,9 @@ object WnTour {
 
     fun arrived(key: String) { arrivedKey = key; arrivedSeq++ }
 
-    private fun ask(index: Int) { goTo = index; goSeq++ }
+    private fun ask(index: Int) {
+        goTo = index; goSeq++
+        if (phase == Phase.PLAYING) unseenFrom.getOrNull(index - 1)?.let { drawOf(it).floatValue = 0f; starOf(it).floatValue = 0f }
+    }
     private fun finishStop() { hold.floatValue = 0f; count.floatValue = 1f }
 }

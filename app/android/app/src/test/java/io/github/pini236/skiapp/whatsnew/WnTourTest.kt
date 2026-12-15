@@ -51,4 +51,18 @@ class WnTourTest {
         val stopMs = WnTourRules.LINE_MS + WnTourRules.STAR_MS + WnTourRules.HOLD_MS
         assertTrue(stopMs in 6000..7000)
     }
+
+    @Test fun coverShowsOnlyTheFrontLines() {
+        val stops = WnTourRules.ORDER
+        // the cover (stop 0): only Tatra 3, the T-bars and the carpet; Kobi 3, night and snow hidden (canvas "Cover (stop 0)")
+        assertEquals(listOf("night", "snow", "kobi-3"), stops.filter { WnTourRules.hidden(stops, it, 0, false) })
+        // at stop 5 (snow) Kobi 3 is still unseen; at stop 6 it is the current stop
+        assertTrue(WnTourRules.hidden(stops, "kobi-3", 5, false))
+        assertFalse(WnTourRules.hidden(stops, "kobi-3", 6, false))
+        assertFalse(WnTourRules.hidden(stops, "snow", 5, false))
+        // the end, no tour (Reduce Motion) and items outside the tour hide nothing
+        assertFalse(WnTourRules.hidden(stops, "kobi-3", 0, true))
+        assertFalse(WnTourRules.hidden(emptyList(), "kobi-3", 0, false))
+        assertFalse(WnTourRules.hidden(stops, "other", 0, false))
+    }
 }
