@@ -152,11 +152,11 @@
    "ref": null,
    "map": "refs",
    "refs": [
-    "Goodaura 2"
+    "New Goodaura"
    ],
    "src": {
     "url": "https://mta.ski/en/news",
-    "note": "MTA: new night lighting on the New Goodaura slope, being installed (completion scheduled for December). MTA's map lights New Goodaura 3 along the New Goodaura chair; our nearest run is Goodaura 2 (15.12.2026, docs/handoff/2026-12-15-new-items-vs-mta/REPORT.md)"
+    "note": "MTA: new night lighting on the New Goodaura slope, being installed (completion scheduled for December)"
    },
    "text": {
     "he": {
@@ -187,11 +187,7 @@
    "refs": [
     "Soliko 1",
     "Kikilo 1",
-    "Kikilo 2",
-    "Goodaura 1",
-    "Goodaura 2",
-    "New Goodaura",
-    "Pirveli"
+    "Kikilo 2"
    ],
    "snowKm": 12.5,
    "snowNewKm": 7.5,
@@ -199,7 +195,7 @@
    "runs": 7,
    "src": {
     "url": "https://mta.ski/en/news",
-    "note": "MTA: 7.5 km new snowmaking on Soliko and Kikilo, 12.5 km total, 75 guns. MTA's map marks snowmaking on 7 trails; refs are our runs on them (15.12.2026, docs/handoff/2026-12-15-new-items-vs-mta/REPORT.md)"
+    "note": "MTA: 7.5 km new snowmaking on Soliko and Kikilo, 12.5 km total, 75 guns"
    },
    "text": {
     "he": {
