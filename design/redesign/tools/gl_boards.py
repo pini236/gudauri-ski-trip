@@ -70,7 +70,7 @@ PEO = {  # key: (he, en, letter, colour, day xy, night xy)
     'itai': ('איתי לוי', 'Itai Levi', 'א', COL[5], (183, 196), (166, 176)),
     'dana': ('דנה מזרחי', 'Dana Mizrahi', 'ד', COL[6], (137, 590), (130, 628)),
     'omer': ('עומר פרץ', 'Omer Peretz', 'ע', COL[3], (282, 314), (292, 298)),
-    'tamar': ('תמר אברהם', 'Tamar Avraham', 'ת', COL[1], None, None),
+    'tamar': ('תמר אברהם', 'Tamar Avraham', 'ת', COL[1], (240, 342), (240, 326)),
     'yoav': ('יואב שחר', 'Yoav Shahar', 'י', COL[6], None, None),
 }
 ME_D, ME_N = (163, 332), (163, 314)
@@ -315,8 +315,9 @@ def gl5(L='he'):
 
 
 def gl6(L='he'):
-    """a new member: a one-time line on the pill, the pause beside it; a notice, not a question (M-15 section 1)"""
-    return (mtn() + member('noa', L=L) + member('itai', L=L) + member('dana', L=L) + me_dot()
+    """a new member who said yes on their own card: a dot with a name like everyone, and a one-time line on the pill with the
+    pause beside it; a notice, not a question (M-15 section 1)"""
+    return (mtn() + member('noa', L=L) + member('itai', L=L) + member('dana', L=L) + member('tamar', L=L) + me_dot()
             + chip_sharing(L, state='joined', text='בקבוצה עכשיו גם תמר אברהם') + S.cam_chip(False, False, L).replace('top: 78px', 'top: 122px'))
 
 
