@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 3,
+ "rev": 4,
  "season": "2026-27",
  "mta": {
   "url": "https://mta.ski/en/resorts/gudauri-kobi/maps"
@@ -154,6 +154,10 @@
    "refs": [
     "New Goodaura"
    ],
+   "litLines": [
+    "new-goodaura-3"
+   ],
+   "place": "New Goodaura 3",
    "src": {
     "url": "https://mta.ski/en/news",
     "note": "MTA: new night lighting on the New Goodaura slope, being installed (completion scheduled for December)"
