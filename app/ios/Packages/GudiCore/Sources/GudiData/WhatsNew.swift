@@ -43,8 +43,11 @@ public enum WhatsNew {
 
     /// What an approximate route may be used for (architect 14.12.2026, condition 4; the shared cases are in
     /// tools/fixtures/approx-routes-use.json). Every caller that would compute something from a line asks first.
-    public static let allowed: Set<String> = ["draw", "frame", "tap", "mark", "mta_length", "light"]
+    public static let allowed: Set<String> = ["draw", "frame", "tap", "mark", "mta_length"]
     public static func allows(_ use: String) -> Bool { allowed.contains(use) }
+    /// What a lit line may be used for (architect 15.12.2026, condition 3; `litCases` of the same fixture): only the light.
+    public static let litAllowed: Set<String> = ["light"]
+    public static func allowsLit(_ use: String) -> Bool { litAllowed.contains(use) }
 
     public struct Route: Sendable {
         public let id: String

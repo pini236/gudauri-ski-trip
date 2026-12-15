@@ -36,7 +36,8 @@ final class WhatsNewTests: XCTestCase {
 
     func testNightAndSnowLists() throws {
         let d = try data()
-        XCTAssertFalse(d.nightRefs().isEmpty)
+        // the night item lights its lit line now (rev 4), so no piste is a night ref
+        XCTAssertTrue(d.nightRefs().isEmpty)
         XCTAssertTrue(Set(d.snowRefs()).isSuperset(of: ["Soliko 1", "Kikilo 2"]))
     }
 
@@ -85,7 +86,13 @@ final class WhatsNewTests: XCTestCase {
         // the night lens shows the night item's card, never the old lit piste
         XCTAssertEqual(WnRules.lensKeys(d, .night, pistes: ["New Goodaura"]), [WnRules.key("night")])
         XCTAssertEqual(WnTour.nightSlope(night), "New Goodaura 3")
-        XCTAssertTrue(WhatsNew.allows("light"))
+    }
+
+    func testRealNightItemResolvesItsLitLine() throws {
+        let d = try data(), night = try XCTUnwrap(d.items.first { $0.kind == .night })
+        XCTAssertEqual(d.litLines(of: night)?.map(\.id), ["new-goodaura-3"])
+        XCTAssertNil(d.route("new-goodaura-3"))
+        XCTAssertEqual(WnTour.nightSlope(night), "New Goodaura 3")
     }
 
     func testLitLineFallsBackToRefs() throws {
@@ -108,6 +115,10 @@ final class WhatsNewTests: XCTestCase {
         let cases = RulesFixture.objs(try RulesFixture.load("approx-routes-use.json")["cases"])
         XCTAssertGreaterThanOrEqual(cases.count, 10)
         for c in cases { XCTAssertEqual(WhatsNew.allows(c["use"] as! String), c["allowed"] as! Bool, c["use"] as! String) }
+        // lit lines (15.12.2026): their own cases, only `light`
+        let lit = RulesFixture.objs(try RulesFixture.load("approx-routes-use.json")["litCases"])
+        XCTAssertFalse(lit.isEmpty)
+        for c in lit { XCTAssertEqual(WhatsNew.allowsLit(c["use"] as! String), c["allowed"] as! Bool, "lit " + (c["use"] as! String)) }
     }
 
     func testRunRoutesAreKeyedByTheirMissingName() throws {

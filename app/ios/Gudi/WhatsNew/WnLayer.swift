@@ -78,7 +78,7 @@ struct WnLines {
         }
         refLines = refs
         var lit: [String: [[(x: Double, y: Double)]]] = [:]
-        if WhatsNew.allows("light") {
+        if WhatsNew.allowsLit("light") {
             for it in d.items {
                 guard let ll = d.litLines(of: it) else { continue }
                 lit[it.id] = ll.map { l in
