@@ -428,7 +428,9 @@ const seekStory = t => {
   burst(540, 650, seg(t, 15.1, 16.2));
 };
 const STG = document.getElementById('stage'), FLS = document.getElementById('flash'), FIX = [document.getElementById('caps'), endEl];
-window.seek = T => { RT = T; FT = F45 ? 0 : warp(Math.min(Math.max(0, Math.floor(T * window.FPS - 1 / 3 + 1e-6)) / window.FPS, window.DUR - 1e-6));   // render.mjs --blur 3 mixes sub-frames 3i+1..3i+3 into frame i (tmix, fps start_time): all of them read one count seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6)));
+// FT: the story time of the video frame. render.mjs --blur 3 mixes sub-frames 3i+1..3i+3 into frame i (tmix, fps start_time),
+// so all of them read one count (no two numbers drawn over each other)
+window.seek = T => { RT = T; FT = F45 ? 0 : warp(Math.min(Math.max(0, Math.floor(T * window.FPS - 1 / 3 + 1e-6)) / window.FPS, window.DUR - 1e-6)); seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6)));
   const c = Math.floor(T / GRID) * GRID, k = !F45 && c > 0 && c < window.DUR ? Math.exp(-(T - c) / .16) : 0;   // the beat lands on the cut
   window.scrollTo(0, 0); document.scrollingElement.scrollLeft = 0;
   const sc = k > .002 ? 1 + .03 * k : 1;
