@@ -11,56 +11,65 @@
      approximate look (hollow line, hollow cable, the four-point star). Drawn: captions, lamps, the snow band and glint, the
      camera tiles (our own mountain picture in a frame, never the cafe's stream), the end card. Nothing says open or live. -->
 <style>
-@font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
-@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
-@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
-:root{--ink:#0F1828;--acc:#6B3FD4;--accn:#B79CFF;--sign:#1B6FDB;--lamp:#FFD98A}
+/* the shipped app's type (the redesign, decision 83 on, board V01): Heebo for Hebrew and English, no heading face, huge numerals at 300 */
+@font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
+:root{--ink:#0E2233;--acc:#6B3FD4;--accn:#B79CFF;--surf:rgba(247,250,253,.94);--line:rgba(14,34,51,.14);--lamp:#FFD98A}   /* RedesignTokens.day */
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1080px;height:var(--H);overflow:hidden;background:#0F1828}
-#stage{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden;font-family:P;color:#fff}
+#stage{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden;font-family:H;color:#fff}
 .scene{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden}
 .scene .ly{position:absolute;left:0;top:0;width:1080px;height:var(--H)}
 .scene .ly img{position:absolute;max-width:none}
 .scene .ly i{position:absolute;left:0;width:1080px}
-.lbl{font:700 36px P;paint-order:stroke fill;stroke:rgba(15,24,40,.8);stroke-width:9px;stroke-linejoin:round}
+.lbl{font:600 34px H;paint-order:stroke fill;stroke:rgba(10,19,34,.82);stroke-width:9px;stroke-linejoin:round}
 svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visible}
-#scrim{position:absolute;left:0;top:0;width:1080px;height:var(--H);pointer-events:none}
+#scrim,#vig,#sun,#flash{position:absolute;left:0;top:0;width:1080px;height:var(--H);pointer-events:none}
+#vig{background:radial-gradient(120% 80% at 50% 50%,rgba(6,10,22,0) 55%,rgba(6,10,22,.42) 100%)}
+#sun{mix-blend-mode:screen}
+#flash{background:#fff;opacity:0}
+#stage{transform-origin:540px 960px}
+#end h1,#end img,#end p{will-change:transform}
+.cap>*{transform-origin:50% 70%}
 #fx{position:absolute;left:0;top:0}
 .cap{position:absolute;left:60px;top:210px;width:960px;text-align:center;display:none}
 .cap>*{display:block;will-change:transform}
-.cap .top{font:700 44px/1.2 P;letter-spacing:.02em;opacity:.92;text-shadow:0 2px 18px rgba(8,14,30,.55)}
-.cap .ttl{font:400 190px/.9 K;text-shadow:0 6px 34px rgba(8,14,30,.5);margin-top:6px}
-.cap .num{font:400 124px/.95 K;margin-top:6px;text-shadow:0 6px 30px rgba(8,14,30,.45)}
-.cap .num small{font:700 56px/1 P;margin-inline-start:14px}
-.cap .sub{font:700 56px/1.25 P;margin-top:14px;text-shadow:0 3px 22px rgba(8,14,30,.65)}
-.cap .sub2{font:700 46px/1.25 P;margin-top:10px;opacity:.95;text-shadow:0 3px 22px rgba(8,14,30,.65)}
-.cap .pill{display:inline-block;margin-top:26px;font:700 40px/1 P;padding:16px 30px 18px;border-radius:999px;background:rgba(255,253,247,.94);color:var(--ink);box-shadow:0 10px 30px rgba(8,14,30,.35)}
-.cap .note{font:400 38px/1.25 P;margin-top:12px;opacity:.9;text-shadow:0 2px 16px rgba(8,14,30,.7)}
+.cap .top{font:600 46px/1.2 H;opacity:.92;text-shadow:0 2px 18px rgba(8,14,30,.55)}
+.cap .ttl{white-space:nowrap;font:800 138px/1 H;letter-spacing:-.025em;text-shadow:0 6px 34px rgba(8,14,30,.5);margin-top:2px}
+.cap .num{font:300 200px/.92 H;letter-spacing:-.04em;margin-top:0;text-shadow:0 6px 30px rgba(8,14,30,.45)}
+.cap .num small{font:500 58px/1 H;letter-spacing:0;margin-inline-start:18px}
+.cap .sub{font:600 54px/1.25 H;margin-top:14px;text-shadow:0 3px 22px rgba(8,14,30,.65)}
+.cap .sub2{font:500 46px/1.25 H;margin-top:10px;opacity:.95;text-shadow:0 3px 22px rgba(8,14,30,.65)}
+.cap .pill{display:inline-block;margin-top:26px;font:600 40px/1 H;padding:17px 32px 19px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 0 0 2px var(--line) inset,0 10px 30px rgba(8,14,30,.3)}
+.cap .note{font:400 38px/1.25 H;margin-top:12px;opacity:.9;text-shadow:0 2px 16px rgba(8,14,30,.7)}
 .cap .note+span .pill{margin-top:38px}
-.cap .foot{font:400 36px/1 P;margin-top:22px;opacity:.86;text-shadow:0 2px 14px rgba(8,14,30,.6)}
-.chip{display:inline-flex!important;align-items:center;gap:14px;margin:0 auto 18px;font:700 42px/1 P;padding:12px 28px 14px 22px;border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 12px 30px rgba(8,14,30,.35)}
+.cap .foot{font:400 36px/1 H;margin-top:22px;opacity:.86;text-shadow:0 2px 14px rgba(8,14,30,.6)}
+.chip{display:inline-flex!important;align-items:center;gap:14px;margin:0 auto 18px;font:700 40px/1 H;padding:13px 28px 15px 22px;border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 0 0 5px #fff,0 12px 30px rgba(8,14,30,.35)}
+.cov .num{font-size:170px}.cov .sub{font-size:48px;margin-top:8px}.cov .sub2{font-size:42px}.cov .note{font-size:34px}.cov .pill{margin-top:20px}
 .chip svg{width:34px;height:34px}
 .ttl bdi,.num bdi{unicode-bidi:isolate}
 .tile{position:absolute;left:110px;width:860px;height:430px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 5px rgba(255,255,255,.92),0 40px 80px rgba(4,8,20,.55);background-repeat:no-repeat;display:none}
 .tile .tg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,30,.35),rgba(8,14,30,0) 34%,rgba(8,14,30,0) 64%,rgba(8,14,30,.45))}
-.tile .nm{position:absolute;top:28px;inset-inline-start:28px;display:flex;align-items:center;gap:14px;font:700 44px/1 P;padding:12px 26px 14px 22px;border-radius:999px;background:rgba(15,24,40,.72)}
-.tile .nm i{width:20px;height:20px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 6px rgba(255,59,48,.25)}
+.tile .nm{position:absolute;top:28px;inset-inline-start:28px;display:flex;align-items:center;gap:14px;font:600 42px/1 H;padding:13px 26px 15px 22px;border-radius:999px;background:var(--ink);color:#fff}
+.tile .nm i{width:20px;height:20px;border-radius:50%;background:#E5352B;box-shadow:0 0 0 6px rgba(255,59,48,.25)}
 .tile .pl{position:absolute;left:370px;top:155px;width:120px;height:120px;border-radius:50%;background:rgba(255,253,247,.92);box-shadow:0 12px 30px rgba(8,14,30,.4)}
 .tile .pl:after{content:'';position:absolute;left:47px;top:35px;border-style:solid;border-width:25px 0 25px 38px;border-color:transparent transparent transparent var(--ink)}
 #end{position:absolute;left:0;top:0;width:1080px;height:var(--H);display:none;text-align:center}
 #end img{position:absolute;left:390px;top:500px;width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(2,6,20,.6),0 0 0 3px rgba(255,255,255,.18)}
-#end h1{position:absolute;left:0;top:860px;width:1080px;font:400 330px/1 K;text-shadow:0 10px 50px rgba(2,6,20,.55)}
+#end h1{position:absolute;left:0;top:850px;width:1080px;font:800 290px/1 H;letter-spacing:-.035em;text-shadow:0 10px 50px rgba(2,6,20,.55)}
 #end p{position:absolute;left:0;top:1230px;width:1080px}
-#end p span{display:inline-block;font:700 52px/1 P;padding:24px 44px 28px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 16px 40px rgba(2,6,20,.45)}
+#end p span{display:inline-block;font:600 50px/1 H;padding:24px 44px 28px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 16px 40px rgba(2,6,20,.45)}
 </style>
 <div id="stage">
   <div class="scene" id="front"></div>
   <div class="scene" id="kobi"></div>
+  <div id="sun"></div>
   <canvas id="fx" width="1080" height="1920"></canvas>
   <div id="scrim"></div>
+  <div id="vig"></div>
   <div class="tile" id="t1"><div class="tg"></div><div class="nm"><i></i><span>Soliko</span></div><div class="pl"></div></div>
   <div class="tile" id="t2"><div class="tg"></div><div class="nm"><i></i><span>Kudebi</span></div><div class="pl"></div></div>
   <div id="caps"></div>
+  <div id="flash"></div>
   <div id="end"><img src="../../app/ios/Gudi/Assets.xcassets/AppIcon.appiconset/icon-1024.png"><h1></h1><p><span></span></p></div>
 </div>
 <script src="new-season-geo.js"></script>
@@ -72,7 +81,7 @@ document.documentElement.style.setProperty('--H', H + 'px');
 if (L === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
 const IMG = '../../app/android/app/src/main/assets/redesign/img/', KIMG = '../handoff/2026-11-25-redesign-kobi-picture/img/';
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
-const E = { out: u => 1 - Math.pow(1 - u, 3), io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, back: u => 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2), lin: u => u, in: u => u * u };
+const E = { out: u => 1 - Math.pow(1 - u, 3), io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, back: u => 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2), lin: u => u, in: u => u * u, cam: u => u < .2 ? 2.5 * u * u : 1 - Math.pow((1 - u) / .8, 3) * .9 };   // eases in before the cut, then lands fast
 const seg = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
 const NS = 'http://www.w3.org/2000/svg';
 const mk = (p, tag, at = {}) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
@@ -82,7 +91,7 @@ const B = (s) => `<bdi>${s}</bdi>`;
 // ---------------------------------------------------------------- text (Hebrew first; English with the same timing)
 const TX = {
   he: {
-    cover: { top: 'גודאורי · 2026/27', ttl: 'חדש העונה', sub: '2 מסלולים חדשים · 3 מעליות חדשות', sub2: 'תאורת לילה · 7.5 ק״מ שלג מלאכותי', note: `מעליות ותאורה בהקמה, לפי ${B('MTA')}`, pill: 'פתיחת העונה: 20.12' },
+    cover: { top: 'גודאורי', ttl: 'חדש העונה', big: '26/27', sub: '2 מסלולים חדשים · 3 מעליות חדשות', sub2: 'תאורת לילה · 7.5 ק״מ שלג מלאכותי', note: `מעליות ותאורה בהקמה, לפי ${B('MTA')}`, pill: 'פתיחת העונה: 20.12' },
     lifts: { chip: 'חדש', ttl: '3 מעליות חדשות', sub: '2 מעליות גרירה ומסוע מקורה', pill: `בהקמה, לפי ${B('MTA')}` },
     t3: { chip: 'חדש', ttl: B('Tatra 3'), num: [3, 1, 'ק״מ'], sub: 'מסלול כחול חדש', foot: 'הקו משוער' },
     night: { chip: 'חדש', ttl: 'תאורת לילה', sub: `במדרון ${B('New Goodaura')}`, pill: `בהקמה, לפי ${B('MTA')}` },
@@ -92,7 +101,7 @@ const TX = {
     end: { name: 'Gudi', line: 'באנדרואיד ובאייפון' },
   },
   en: {
-    cover: { top: 'Gudauri · 2026/27', ttl: 'New this season', sub: '2 new runs · 3 new lifts', sub2: 'Night lighting · 7.5 km of snowmaking', note: 'Lifts and lighting being built, per MTA', pill: 'Season opens 20.12' },
+    cover: { top: 'Gudauri', ttl: 'New this season', big: '26/27', sub: '2 new runs · 3 new lifts', sub2: 'Night lighting · 7.5 km of snowmaking', note: 'Lifts and lighting being built, per MTA', pill: 'Season opens 20.12' },
     lifts: { chip: 'New', ttl: '3 new lifts', sub: '2 T-bars and a covered carpet', pill: 'Being built, per MTA' },
     t3: { chip: 'New', ttl: 'Tatra 3', num: [3, 1, 'km'], sub: 'New blue run', foot: 'Approximate line' },
     night: { chip: 'New', ttl: 'Night lighting', sub: 'On the New Goodaura slope', pill: 'Being built, per MTA' },
@@ -122,10 +131,10 @@ let RT = 0;
 
 // cameras: [t, cx, cy, zoom, screen y of the focus]; the picture is 390 x 844 points, zoom 1 = the full width
 const CAM = {
-  front: F45 ? [[0, 195, 372, 1, 675]] : [
-    [0, 195, 392, 1.0, 960], [2.35, 195, 398, 1.04, 960], [3.25, 178, 408, 1.6, 1210], [4.75, 176, 410, 1.68, 1210],
-    [5.45, 118, 517, 1.3, 1235], [6.75, 116, 520, 1.36, 1235], [7.45, 238, 586, 2.1, 1190], [8.95, 236, 588, 2.2, 1190],
-    [9.65, 200, 528, 1.16, 1150], [11.2, 205, 522, 1.28, 1150]],
+  front: F45 ? [[0, 195, 335, 1, 675]] : [
+    [0, 195, 366, 1.0, 960], [2.45, 195, 374, 1.05, 960], [3.2, 178, 408, 1.6, 1210], [4.7, 176, 410, 1.7, 1210],
+    [5.4, 118, 517, 1.3, 1235], [6.7, 116, 520, 1.37, 1235], [7.4, 238, 586, 2.1, 1190], [8.9, 236, 588, 2.22, 1190],
+    [9.6, 200, 528, 1.16, 1150], [11.2, 205, 522, 1.3, 1150]],
   kobi: [[10.9, 205, 372, 1.5, 1250], [11.75, 205, 366, 1.06, 1250], [13.0, 205, 368, 1.1, 1250], [17, 205, 380, 1.3, 1150]],
 };
 function cam(k, t) {
@@ -135,7 +144,7 @@ function cam(k, t) {
   if (t <= K[0][0]) c = K[0].slice(1);
   else if (i >= K.length - 1) c = K[K.length - 1].slice(1);
   else { const a = K[i], b = K[i + 1], hold = (b[3] === a[3] || Math.abs(b[3] - a[3]) < .2) && Math.hypot(b[1] - a[1], b[2] - a[2]) < 15;
-         const u = (hold ? E.lin : E.io)(clamp((t - a[0]) / (b[0] - a[0]))); c = [1, 2, 3, 4].map(j => lerp(a[j], b[j], u)); }
+         const u = (hold ? E.lin : E.cam)(clamp((t - a[0]) / (b[0] - a[0]))); c = [1, 2, 3, 4].map(j => lerp(a[j], b[j], u)); }
   let [cx, cy, z, sy] = c; const S = 1080 / 390 * z;
   let tx = 540 - cx * S, ty = sy - cy * S;            // keep the picture covering the frame
   tx = clamp(tx, 1080 - 390 * S, 0); ty = clamp(ty, H - 844 * S, 320);
@@ -165,7 +174,12 @@ function line(sc, ds, kind, ends) {
     parts.push({ p3, len: p3[0].getTotalLength() });
   }
   const st = (ends || []).map(() => mk(g, 'rect', { rx: 1.4 }));
+  parts.forEach(pt => { pt.gl = mk(g, 'path', { d: pt.p3[0].getAttribute('d'), fill: 'none', stroke: '#fff', 'stroke-linecap': 'round', opacity: 0 }); });
   return { g, parts, kind, ends: ends || [], st, total: parts.reduce((s, p) => s + p.len, 0) };
+}
+function glint(Ln, S, ph, o) {   // a short bright run of light travelling along a drawn line
+  Ln.parts.forEach(pt => { const gl = 70 / S; pt.gl.setAttribute('stroke-width', (6 / S).toFixed(3)); pt.gl.setAttribute('stroke-dasharray', `${gl} ${pt.len + gl}`);
+    pt.gl.setAttribute('stroke-dashoffset', (-((ph % 1) * (pt.len + gl)) + gl).toFixed(2)); pt.gl.setAttribute('opacity', o.toFixed(3)); });
 }
 // u: how much is drawn (0..1), from the chunk order (rev: from the other end); w: width level (0 rest, 1 chosen)
 function drawLine(Ln, sc, pal, S, u, op, wl, rev) {
@@ -203,6 +217,8 @@ for (const k in f.snow) for (const d of f.snow[k]) {
   const glint = mk(snowG, 'path', { d, fill: 'none', stroke: '#FFFFFF', 'stroke-linecap': 'round' });
   snowP.push({ band, glint, len: band.getTotalLength() });
 }
+const snowEm = []; snowP.forEach(({ band, len }) => [.2, .5, .8].forEach(f => { const q = band.getPointAtLength(len * f); snowEm.push([q.x, q.y]); }));
+const ngMid = (() => { const p = ngGlow[0], q = p.getPointAtLength(p.getTotalLength() * .5); return [q.x, q.y]; })();
 // lamps along the New Goodaura slope, every ~7 points, bottom first
 const lamps = [];
 for (const p of ngGlow) { const n = Math.max(2, Math.round(p.getTotalLength() / 7)); for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(p.getTotalLength() * i / n); lamps.push([q.x, q.y]); } }
@@ -228,7 +244,7 @@ function mark(sc) {
   const w = L === 'he' ? 150 : 140;
   mk(cap, 'rect', { x: -w / 2, y: -33, width: w, height: 66, rx: 33, fill: 'var(--acc)', stroke: '#fff', 'stroke-width': 6 });
   mk(cap, 'path', { d: STAR, transform: `translate(${L === 'he' ? w / 2 - 34 : -w / 2 + 34} 0) scale(3)`, fill: '#fff' });
-  const tx = mk(cap, 'text', { x: L === 'he' ? -12 : 14, y: 12, 'text-anchor': 'middle', fill: '#fff', style: 'font:700 35px P' }); tx.textContent = TX.lifts.chip;
+  const tx = mk(cap, 'text', { x: L === 'he' ? -12 : 14, y: 12, 'text-anchor': 'middle', fill: '#fff', style: 'font:700 35px H' }); tx.textContent = TX.lifts.chip;
   return { g, disc, cap };
 }
 const NT = { t3: note(FR, LN.t3, .82, 34), k3: note(KB, LN.k3, .72, 34) };
@@ -249,6 +265,7 @@ for (const [k] of BEATS) {
   if (T.chip) parts.push(`<span class="chip">${starSvg}${T.chip}</span>`);
   if (T.top) parts.push(`<span class="top">${T.top}</span>`);
   parts.push(`<span class="ttl">${T.ttl}</span>`);
+  if (T.big) parts.push(`<span class="num"><bdi>${T.big}</bdi></span>`);
   if (T.num) parts.push(`<span class="num"><bdi class="n">0</bdi><small>${T.num[2]}</small></span>`);
   if (T.sub) parts.push(`<span class="sub">${T.sub}</span>`);
   if (T.sub2) parts.push(`<span class="sub2">${T.sub2}</span>`);
@@ -257,8 +274,10 @@ for (const [k] of BEATS) {
   d.innerHTML = parts.join('');
   CAP[k] = { el: d, kids: [...d.children], n: d.querySelector('.n') };
 }
-if (F45) { CAP.cover.el.style.top = '70px'; }
-if (L === 'en') CAP.cover.el.querySelector('.ttl').style.fontSize = '150px';   // one line, so the pill stays clear of the lines
+if (F45) { CAP.cover.el.style.top = '50px'; }
+// every title on one line: shrink to fit 940 px (Heebo is wider than a display face)
+const fitTitles = () => { for (const c of Object.values(CAP)) { const e = c.el.querySelector('.ttl'), d = c.el.style.display; c.el.style.display = 'block'; e.style.fontSize = ''; const w = e.scrollWidth; if (w > 940) e.style.fontSize = (138 * 940 / w).toFixed(1) + 'px'; c.el.style.display = d; } };
+CAP.cover.el.classList.add('cov');   // one line, so the pill stays clear of the lines
 const endEl = document.getElementById('end'); endEl.querySelector('h1').textContent = TX.end.name; endEl.querySelector('p span').textContent = TX.end.line;
 
 function caption(k, t, a, b, still) {
@@ -266,9 +285,10 @@ function caption(k, t, a, b, still) {
   const on = t >= a - .001 && t < b; C.el.style.display = on ? 'block' : 'none'; if (!on) return;
   const out = seg(t, b - .28, b - .02, E.in);
   C.kids.forEach((e, i) => {
-    const u = still ? 1 : seg(t, a + .06 + i * .07, a + .5 + i * .07, E.out);
-    e.style.opacity = (u * (1 - out)).toFixed(3);
-    e.style.transform = `translateY(${((1 - u) * 46 - out * 24).toFixed(1)}px)`;
+    const u = still ? 1 : seg(t, a + .04 + i * .08, a + .52 + i * .08, E.out), big = e.classList.contains('ttl') || e.classList.contains('num');
+    e.style.opacity = (Math.min(1, u * 1.6) * (1 - out)).toFixed(3);
+    e.style.clipPath = u < 1 ? `inset(${((1 - u) * 100).toFixed(1)}% -20% -40% -20%)` : '';
+    e.style.transform = `translateY(${((1 - u) * (big ? 90 : 50) - out * 30).toFixed(1)}px) scale(${(big ? 1 + .08 * (1 - u) : 1).toFixed(3)})`;
   });
   if (C.n) { const [v, dp] = TX[k].num, u = seg(t, a + .3, a + 1.05, E.out); C.n.textContent = (still ? v : v * u).toFixed(dp); }
 }
@@ -279,10 +299,23 @@ function tileBg(el, src, cx, cy, z) { const S = 860 / 390 * z; el.style.backgrou
 tileBg(T1, IMG + 'hero-morning.webp', 205, 480, 1.15);
 tileBg(T2, IMG + 'hero-noon.webp', 210, 300, 1.15);
 T1.style.top = '760px'; T2.style.top = '1230px';
+const TB = [[T1, IMG + 'hero-morning.webp', 205, 480, 1.15, 1], [T2, IMG + 'hero-noon.webp', 210, 300, 1.15, -1]];
 
 // ---------------------------------------------------------------- falling snow (light, deterministic)
 const fx = document.getElementById('fx'), cx2 = fx.getContext('2d'); fx.height = H;
 const FL = Array.from({ length: 90 }, (_, i) => { const r = x => { const s = Math.sin(i * 127.1 + x * 311.7) * 43758.5453; return s - Math.floor(s); }; return [r(1) * 1080, r(2) * H, 1.2 + r(3) * 3.2, 30 + r(4) * 60, r(5) * 6.28]; });
+const rnd = (i, k) => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+function spray(pts, a) {   // a fan of snow from points along the snowmaking runs, looping on video time
+  if (a <= 0) return; cx2.fillStyle = '#fff';
+  pts.forEach(([x, y], e) => { for (let j = 0; j < 14; j++) { const age = (RT * .85 + j / 14 + rnd(e, 1)) % 1, dir = rnd(e, 2) > .5 ? 1 : -1;
+    const X = x + dir * (40 + 120 * rnd(e * 31 + j, 3)) * age, Y = y - 150 * age * (1 - age) * 2.2 + 30 * age;
+    cx2.globalAlpha = a * (1 - age) * .85; cx2.beginPath(); cx2.arc(X, Y, 2 + 4 * rnd(j, e) * (1 - age * .5), 0, 6.283); cx2.fill(); } });
+}
+function burst(cx, cy, u) {   // the end card's snow burst around the icon
+  if (u <= 0 || u >= 1) return; cx2.fillStyle = '#fff';
+  for (let j = 0; j < 46; j++) { const an = rnd(j, 7) * 6.283, d = (150 + 260 * rnd(j, 8)) * E.out(u);
+    cx2.globalAlpha = (1 - u) * .9; cx2.beginPath(); cx2.arc(cx + Math.cos(an) * d, cy + Math.sin(an) * d + 60 * u * u, 2.5 + 4 * rnd(j, 9), 0, 6.283); cx2.fill(); }
+}
 function snowfall(t, a) {
   cx2.clearRect(0, 0, 1080, H); if (a <= 0) return;
   for (const [x, y, s, v, ph] of FL) {
@@ -301,6 +334,7 @@ const seekStory = t => {
   const cf = cam('front', t); place(FR, 'front', cf);
   const nightU = seg(t, 6.75, 7.55, E.io), blueU = seg(t, 4.3, 5.5, E.io);
   FR.imgs.blue.style.opacity = blueU; FR.imgs.night.style.opacity = nightU;
+  FR.imgs.night.im.style.filter = 'brightness(.6) contrast(1.1) saturate(1.1)';   // a deeper night so the lamps and the snow carry the frame
   const pal = nightU < .5 ? PAL.day : PAL.night;
   const sw = seg(t, SW, SW1, E.io);
   FR.root.style.opacity = 1; FR.root.style.transform = sw > 0 ? `translateX(${(L === 'he' ? 1 : -1) * sw * 1080}px)` : '';
@@ -321,6 +355,10 @@ const seekStory = t => {
   placeMark('tbs', cf, (1 - hide) * (inLift > 0 ? pop(3.85) : 1), inLift);
   placeMark('cpt', cf, (1 - hide) * (inLift > 0 ? pop(3.95) : 1), inLift);
   placeNote(NT.t3, cf, inT3 * seg(t, 6.0, 6.4));
+  // light travels along the new lines: on the cover all of them, then the stop's own once drawn
+  const gCov = seg(t, .25, .6) * (1 - seg(t, 2.3, 2.6));
+  glint(LN.t3, cf.S, RT * .55, Math.max(gCov, inT3 * seg(t, 6.1, 6.3)) * (1 - hide));
+  for (const [id, o] of [['tbt', .2], ['tbs', .45], ['cpt', .7]]) glint(LN[id], cf.S, RT * .8 + o, Math.max(gCov, inLift * seg(t, 3.95, 4.15)) * (1 - hide));
   SPK.forEach(k => { const u = (Math.max(0, RT - 12.6) * .5 + k.ph) % 1, o = t < 9.6 ? 0 : Math.sin(u * Math.PI) * seg(t, 9.6, 10.0) * (1 - seg(t, 10.8, 11.1)); k.el.setAttribute('cx', (cf.tx + k.x * cf.S + Math.sin(u * 6 + k.ph * 9) * 10).toFixed(1)); k.el.setAttribute('cy', (cf.ty + k.y * cf.S - u * 70).toFixed(1)); k.el.setAttribute('opacity', (o * .9).toFixed(3)); });
   // night: the slope glows and its lamps light from the bottom up
   const nOn = seg(t, 7.3, 7.9) * (1 - seg(t, 8.85, 9.4));
@@ -346,6 +384,7 @@ const seekStory = t => {
   KB.imgs.morning.style.opacity = seg(t, 11.6, 13.2, E.io);
   const inK = seg(t, 11.4, 11.6) * (1 - seg(t, 12.85, 13.1));
   drawLine(LN.k3, KB, PAL.day, ck.S, seg(t, 11.55, 12.6, E.io), inK, 1, false);
+  glint(LN.k3, ck.S, RT * .5, inK * seg(t, 12.6, 12.8));
   placeMark('k3', ck, inK * pop(12.45), 1);
   placeNote(NT.k3, ck, inK * seg(t, 12.5, 12.9));
   const camU = seg(t, 13.0, 13.6, E.io) * (1 - seg(t, 14.8, 15.2));
@@ -358,6 +397,7 @@ const seekStory = t => {
     el.style.opacity = (clamp((t - a) / .25) * o).toFixed(3);
     el.style.transform = `translateY(${((1 - u) * 120).toFixed(1)}px) scale(${(.92 + .08 * u).toFixed(3)})`;
   });
+  if (t > 13 && t < 15.1) TB.forEach(([el, src, x, y, z, d]) => { const k = Math.max(0, RT - 18); tileBg(el, src, x + d * k * 5, y - k * 3, z + k * .035); el.querySelector('.nm i').style.boxShadow = `0 0 0 ${(5 + 5 * Math.abs(Math.sin(RT * 3))).toFixed(1)}px rgba(255,59,48,.28)`; });
   // scrim: darkens the top behind the captions; the end card a deep ink
   const capTop = t < 15 ? .62 : 0;
   scrim.style.background = `linear-gradient(180deg,rgba(10,16,32,${capTop}) 0,rgba(10,16,32,${capTop * .55}) ${F45 ? 30 : 22}%,rgba(10,16,32,0) ${F45 ? 46 : 40}%,rgba(10,16,32,0) 78%,rgba(10,16,32,.32) 100%),rgba(15,24,40,${(endU * .55).toFixed(3)})`;
@@ -365,11 +405,22 @@ const seekStory = t => {
   for (const [k, a, b] of BEATS) caption(k, t, a, b, still || (k === 'cover' && t < .001) || (k === 'cover' && t < 2.0));
   // end
   endEl.style.display = t >= 14.95 ? 'block' : 'none';
-  [...endEl.children].forEach((e, i) => { const u = seg(t, 15.05 + i * .09, 15.6 + i * .09, E.out); e.style.opacity = u; e.style.transform = `translateY(${((1 - u) * 50).toFixed(1)}px)`; });
-  // falling snow: dusk and night only
+  const [eImg, eName, eLine] = endEl.children, ui = seg(t, 15.05, 15.5, E.back), un = seg(t, 15.2, 15.7, E.out), ul = seg(t, 15.45, 15.9, E.out);
+  eImg.style.opacity = clamp((t - 15.05) / .15); eImg.style.transform = `scale(${(.45 + .55 * ui).toFixed(3)}) rotate(${((1 - ui) * -8).toFixed(1)}deg)`;
+  eName.style.opacity = un; eName.style.clipPath = un < 1 ? `inset(${((1 - un) * 100).toFixed(1)}% -10% -30% -10%)` : ''; eName.style.transform = `translateY(${((1 - un) * 120).toFixed(1)}px) scale(${(1 + .1 * (1 - un)).toFixed(3)})`;
+  eLine.style.opacity = ul; eLine.style.transform = `translateY(${((1 - ul) * 40).toFixed(1)}px)`;
+  // sun at dusk, the lamps' warm bloom at night
+  const sunA = (1 - seg(t, 4.4, 5.4)) * (.75 + .25 * Math.sin(RT * 1.3)), [nx, ny] = [cf.tx + ngMid[0] * cf.S, cf.ty + ngMid[1] * cf.S];
+  document.getElementById('sun').style.background = `radial-gradient(60% 34% at 80% 14%,rgba(255,176,120,${(.5 * sunA).toFixed(3)}),rgba(255,140,110,0) 70%),radial-gradient(560px 360px at ${nx.toFixed(0)}px ${ny.toFixed(0)}px,rgba(255,196,110,${(.55 * nOn).toFixed(3)}),rgba(255,196,110,0) 70%)`;
+  // falling snow at dusk and night, the guns' spray on the snowmaking runs, a burst around the icon
   snowfall(t, (t < 11 ? .55 : 0) * (1 - seg(t, 10.6, 11.0)) + endU * .4);
+  spray(snowEm.map(([x, y]) => [cf.tx + x * cf.S, cf.ty + y * cf.S]), seg(t, 9.55, 9.95) * (1 - seg(t, 10.8, 11.05)));
+  burst(540, 650, seg(t, 15.1, 16.2));
 };
-window.seek = T => { RT = T; seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6))); };
-window.ready = Promise.all([...document.images].map(i => i.decode().catch(() => 0)).concat(document.fonts.ready)).then(() => { window.seek(0); });
+const STG = document.getElementById('stage'), FLS = document.getElementById('flash');
+window.seek = T => { RT = T; seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6)));
+  const c = Math.floor(T / GRID) * GRID, k = !F45 && c > 0 && c < window.DUR ? Math.exp(-(T - c) / .16) : 0;   // the beat lands on the cut
+  STG.style.transform = k > .002 ? `scale(${(1 + .03 * k).toFixed(4)})` : ''; FLS.style.opacity = (c === 15 ? 0 : .09 * k).toFixed(3); };
+window.ready = Promise.all([...document.images].map(i => i.decode().catch(() => 0)).concat(document.fonts.ready)).then(() => { fitTitles(); window.seek(0); });
 </script>
 </html>

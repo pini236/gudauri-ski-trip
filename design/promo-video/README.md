@@ -4,7 +4,7 @@
 
 ## "New this season" share video (15.12.2026, `new-season.html`, cuts `n` and `ne`)
 
-A 17 s vertical share video and still of the six MTA-announced items plus the live cameras: the app's painted mountain from sunset to night, each new line drawn where it belongs (the approximate routes of decision 110, projected by `new-season-geo.py` with the app's own picture projection), a turn to the Kobi side at dawn, drawn camera tiles, the end card. Report, captions and the real/drawn list: `docs/handoff/2026-12-15-whats-new-share-video/REPORT.md`. Review page (private): https://claude.ai/artifact/E8iihNHaeejXTWz479AS2W
+A 24 s vertical share video (3.0 s beat grid, version 4 in the shipped app's language: Heebo, thin numerals, app tokens) and still of the six MTA-announced items plus the live cameras: the app's painted mountain from sunset to night, each new line drawn where it belongs (the approximate routes of decision 110, projected by `new-season-geo.py` with the app's own picture projection), a turn to the Kobi side at dawn, drawn camera tiles, the end card. Report, captions and the real/drawn list: `docs/handoff/2026-12-15-whats-new-share-video/REPORT.md`. Review page (private): https://claude.ai/artifact/E8iihNHaeejXTWz479AS2W
 
 ## V-D "the direct ad" and V-E "the recommendation", first try (`ad.html`)
 

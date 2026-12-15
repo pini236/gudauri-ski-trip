@@ -27,6 +27,13 @@ The story: the evening comes down on the mountain and each new thing arrives whe
 | 13.0 to 15.0 | Two drawn camera tiles (name, small red dot, play) | `מצלמות מההר`, `Soliko ו-Kudebi`, `צופים בהן בתוך האפליקציה` |
 | 15.0 to 17.0 | End card: the icon | `Gudi` only (no Hebrew name; Pini, 15.12), `באנדרואיד ובאייפון` |
 
+## Version 4 (15.12.2026): the shipped app's language, more motion
+
+- **Type and parts from the current app, not the old site** (Pini asked): Heebo for every line (variable, the app's font; no heading face), the season and the lengths as huge numerals at weight 300 (`26/27`, `3.0`, `7.5`), titles Heebo 800 fitted to one line, the app's tokens (`RedesignTokens.day`: ink `#0E2233`, accent `#6B3FD4`, surface pills with a hairline), the accent "new" capsule with the four-point star, ink name pills on the camera tiles, `Gudi` in Heebo 800 on the end card, the app icon the apps ship ("the sign in the mountains"). Karantina and IBM Plex (the old site's trail-sign voice) are gone from the template.
+- **Cover** follows the app's tour cover: `חדש העונה`, `26/27`, `2 מסלולים חדשים · 3 מעליות חדשות`, `תאורת לילה · 7.5 ק״מ שלג מלאכותי`, `מעליות ותאורה בהקמה, לפי MTA`, then the date pill set apart.
+- **Motion:** every caption line rises out of a mask (titles and numerals settle from a slight scale); each 3 s cut lands with a small zoom punch and a faint flash (none on the Kobi whip); camera moves ease in before the cut and land fast after it; light runs along the new lines; a warm sun at dusk; a deeper night grade so the lamps' bloom and the snow carry the frame; the snow guns' spray on the snowmaking runs; the camera tiles drift and their dot breathes; the icon pops with a snow burst.
+- **Data:** the line paths are read from the shipped site data (`site/data/new-routes.json` rev 3, snow `refs` of `whats-new.json` rev 3, `main` `207b6640`): the carpet moved, snow is Soliko 1, Kikilo 1 and Kikilo 2. The night glow stays on New Goodaura until `litLines` lands.
+
 ## Real and drawn
 
 - **Real:** the app's own painted mountain (`hero-sunset`, `hero-blue`, `hero-night`, `kobi-dawn`, `kobi-morning`, all already in the repo). The new lines are the approximate routes of decision 110 (`research/new-runs/approx/approx-routes.json`), projected with the app's own picture projection (`site/data/peak.json`, through the canvas tools) by `design/promo-video/new-season-geo.py`, and drawn in the app's approximate look (hollow line, hollow cable with stations, the four-point star). The night and snow light follow the real New Goodaura, Soliko and Kikilo runs of `site/data/runs-and-lifts.json`.
