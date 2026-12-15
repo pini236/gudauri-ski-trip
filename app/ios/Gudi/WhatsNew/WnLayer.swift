@@ -283,7 +283,9 @@ struct WnRouteLayer: View {
             if let mid = WnRules.along(xy, 0.5), let p = scr((Double(mid.0), Double(mid.1))), Double(p.y) > top + 11 {
                 let sub = S.appWnApprox
                 // the route's name is the data's Latin name (`T-bar (Tatra)`): isolated left to right, so Hebrew does not flip its brackets
-                let name = "\u{2066}" + first.route.name + "\u{2069}"
+                // a lift's tag names its item in the UI language (Android: `item.title(wnLang)`; `מסוע מקורה`, not `Covered carpet`)
+                let item = first.isLift ? lines.d.item(first.item) : nil
+                let name = item.map { $0.title(Strings.shared.lang.rawValue) } ?? ("\u{2066}" + first.route.name + "\u{2069}")
                 f.tag = (p, name, sub, first.isLift ? WnStyle.wire(night) : WnStyle.runColour(first.route.color, night: night))
                 let s = tagSize(name, sub)
                 let l = Float(p.x) + 26, t = Float(p.y) - 18
@@ -369,15 +371,28 @@ struct WnRouteLayer: View {
 
     /// The night stop (WN5): the newly lit slope's lamp halo, warm core and lamp dots (the approved lit look), fading in.
     private func drawLamps(_ ctx: inout GraphicsContext, _ lines: [[CGPoint]], a: Double, k: Double) {
+        // as Android's `drawLamps` (Pini 15.12: the iPhone glow was a thin bright line): a wide soft halo in two strokes (22 % at
+        // 1.6 times, 55 % at 14 pt), the warm core, and lamp dots 18 pt apart along the line on the screen
         var path = Path()
         for l in lines { path.move(to: l[0]); for p in l.dropFirst() { path.addLine(to: p) } }
-        var halo = ctx
-        halo.addFilter(.blur(radius: 6))
-        halo.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.55 * a)), style: StrokeStyle(lineWidth: CGFloat(14 * k), lineCap: .round, lineJoin: .round))
+        let halo = 14 * k
+        ctx.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.22 * a)), style: StrokeStyle(lineWidth: CGFloat(halo * 1.6), lineCap: .round, lineJoin: .round))
+        ctx.stroke(path, with: .color(wnColor(0xFFFFC96B, 0.55 * a)), style: StrokeStyle(lineWidth: CGFloat(halo), lineCap: .round, lineJoin: .round))
         ctx.stroke(path, with: .color(wnColor(0xFFFFD98A, a)), style: StrokeStyle(lineWidth: CGFloat(3.2 * k), lineCap: .round, lineJoin: .round))
-        for l in lines {
-            var i = 0
-            while i < l.count { let p = l[i]; ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.2, y: p.y - 2.2, width: 4.4, height: 4.4)), with: .color(wnColor(0xFFFFF4D6, a))); i += 3 }
+        let step = 18.0
+        for l in lines where l.count >= 2 {
+            var next = step / 2, run = 0.0
+            for i in 1..<l.count {
+                let a0 = l[i - 1], b = l[i]
+                let seg = hypot(Double(b.x - a0.x), Double(b.y - a0.y))
+                while seg > 0 && next <= run + seg {
+                    let t = (next - run) / seg
+                    let p = CGPoint(x: Double(a0.x) + Double(b.x - a0.x) * t, y: Double(a0.y) + Double(b.y - a0.y) * t)
+                    ctx.fill(Path(ellipseIn: CGRect(x: p.x - 2.2, y: p.y - 2.2, width: 4.4, height: 4.4)), with: .color(wnColor(0xFFFFF4D6, a)))
+                    next += step
+                }
+                run += seg
+            }
         }
     }
 
@@ -590,6 +605,8 @@ struct WnTag: View {
     /// A Kobi-face item on the live model: the turn to the Kobi face (when not there), awaited, then the item's own points framed
     /// from there (the C-1 framing the front items get), awaited.
     private static func kobiOnLive(_ live: LiveStageModel, _ d: WhatsNew.Data, _ item: WhatsNew.Item, top: Double, bottom: Double, _ my: Int) async -> Bool {
+        // the tour lights only Kobi 3, never the real Kobi run (Pini 15.12: the iPhone also drew Kobi with its tag)
+        if live.chosen != nil { live.choose(nil) }
         if !live.onKobiSide() {
             live.toKobi()
             guard await settle(live, my, until: { live.onKobiSide() }, limit: kobiLimit) else { return false }

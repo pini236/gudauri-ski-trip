@@ -198,8 +198,9 @@ struct WnShelfCard: View {
         guard let item else { return g.acc }
         switch item.kind {
         case .run: return wnColor(itemColour(d, item, night: night))
-        case .lift: return wnColor(WnStyle.wire(night))
-        case .night: return wnColor(0xFFF2B33D)
+        // as Android's `WnCardContent`: a lift card's bar is the accent, the night card's the amber of its caption
+        case .lift: return g.acc
+        case .night: return wnColor(0xFFB07A10)
         default: return wnColor(0xFF2A8FD8)
         }
     }
