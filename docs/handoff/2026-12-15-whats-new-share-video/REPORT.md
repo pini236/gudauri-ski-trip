@@ -33,10 +33,10 @@ Builder: `session_017QrNw9vUW5F88hm1sYhEXK` (Fable, high). Pini rejected version
 
 | File (on the review page, not in the repo) | What | Size |
 |---|---|---|
-| `gudi-new-season-flight-he.mp4` | Hebrew, 1080x1920, 26.0 s, H.264 high 4.1 two-pass, 30 fps, silent AAC, `+faststart` | SIZE_HE |
-| `gudi-new-season-flight-en.mp4` | English, same frames, same timing | SIZE_EN |
-| `gudi-new-season-flight-he-1080x1920.jpg`, `-en-` | the first frame (the poster) | SIZE_ST |
-| `gudi-new-season-flight-he-1080x1350.jpg`, `-en-` | the cover cropped to 4:5, captions re-laid | SIZE_45 |
+| `gudi-new-season-flight-he.mp4` | Hebrew, 1080x1920, 26.0 s, H.264 high 4.1 two-pass, 30 fps, silent AAC, `+faststart` | 10.61 MB |
+| `gudi-new-season-flight-en.mp4` | English, same frames, same timing | 10.61 MB |
+| `gudi-new-season-flight-he-1080x1920.jpg`, `-en-` | the first frame (the poster) | 0.23 MB |
+| `gudi-new-season-flight-he-1080x1350.jpg`, `-en-` | the same first frame cropped to 4:5 (rows 130 to 1480; the captions sit inside) | 0.13 MB |
 
 | s | Beat | Light | What the camera does | Hebrew text |
 |---|---|---|---|---|
@@ -66,11 +66,16 @@ Cuts sit on 3, 7, 10, 13.5, 17, 20.5 and 23.5 s (all on half seconds).
 - Only repo data is drawn: `terrain.json`, `runs-and-lifts.json`, `new-routes.json` (routes and `litLines`), `whats-new.json` (snow `refs`), `buildings.json`. No picture is an input; the MTA map is not used.
 - The new runs and lifts are drawn in the approximate look (hollow line, hollow cable) and each run carries `הקו משוער`; lifts and lighting carry `בהקמה, לפי MTA`; snowmaking says only the new kilometres; the cameras say they are watched in the app, with no "live" word and no real stream.
 - Captions sit between y 210 and 800; the camera tiles end at y 1400; the end card sits between y 500 and 1170.
-- Stability: TRACKER
+- Stability, measured on the final mp4 by `flight-track.py` (the captions of each beat tracked against the first held frame, masked block match with a parabola fit): the largest shift in any hold window is **0.06 px** in both languages (the cameras beat, where the background under the text changes most); raw caption frames at the start and the end of a hold window are identical pixel for pixel (checked on four windows).
 
 ### Honest verdict (what the builder saw)
 
-VERDICT
+Seen on the finished Hebrew cut (frames 0, 170, 270, 380, 430, 450, 500, 600, 680, 779) and on contact sheets; the motion itself was not watched as a playing video.
+
+- **Good:** the night beat (frame 380: the string of lamps with poles and warm pools down to the lit village, the moon over the sea of cloud), the snowmaking beat (frame 500: plumes along the run, the chairlift beside it), Kobi 3 (frame 600: the line dropping into the valley between rock walls under a lit peak). These have scale and mood.
+- **Acceptable:** the cover (frame 0: sunset over the valley, the lines glowing on the snow, clean and readable, but the lower half is plain snow), Tatra 3 and the lifts beat (clean lines on smooth dusk snow), the cameras and end backgrounds.
+- **Not reached:** it does not read as footage. It reads as a clean stylised 3D film. The near snow has no fine relief because the elevation model has a point every 40 m; there are no people, trees or snow texture. The white light at the tip of a line while it draws is bright.
+- **What would lift it to footage-grade:** picture plates from Pini's own generator for the cover and the end card (our lines and captions composited on top), or a machine with a GPU and a finer elevation model. Neither exists here.
 
 ### Not proven (version 5)
 
