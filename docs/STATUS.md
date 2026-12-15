@@ -439,6 +439,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Pini posted the share video with a Hebrew message and the link `/app?s=whatsnew` (about 12:30Z); by 12:44Z PostHog (project 291066) showed 6 store redirects from it: 5 to Google Play, 1 to the App Store, none flagged internal.**
+  A redirect is not an install; whether the new version is live in each store is not verified (Android 0.1.1448 waits for Google, iPhone 1.3.1 build 95 is in Apple review).
 - 15.12.2026: **Share video v4b done and sent to Pini as files (he and en mp4 with his sound, he stills): the captions no longer move (cause: a 1.08 settle scale on titles plus a 3 % beat punch on the whole stage; layout drift 17 to 48 px before, 0 px after on every frame, and my own band check on the delivered mp4 agrees), the count shows one number at a time, the night camera is on the `litLines` run.**
   Branch `claude/share-video-v4-fix` `8841dd7` not merged (media and his track stay out of git); not tested in WhatsApp, Telegram or TikTok; waits for Pini's look.
 - 15.12.2026: **iPhone tour parity 2 merged to `main` from `claude/ios-tour-parity-2` (branch run green on the code commit `d58df38`, not on a device): the live framing is now Android's `frameIn` line for line (tilt floor, distance, band centring), so the cover is no longer oblique and the zoom matches Android within 3 % (cover 0.70/0.71, night 1.64/1.64, snow 0.55/0.55, Kobi 3 0.90/0.88; Tatra 3 0.87/0.81); no `Baby` pill in the new lens; Kobi 3 gets its star.**
