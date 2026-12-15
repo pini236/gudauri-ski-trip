@@ -440,6 +440,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Architect: group live location, simple version: go with conditions** (`docs/ARCHITECTURE.md`, M-15): one explicit card per group, then automatic while the app is open with a visible pill and one-tap pause;
+  consent ends the day after the trip, points vanish 10 minutes after the last send, no per-session timer or new-member pause. No code changed.
 - 15.12.2026: **Pini on group live location: keep it simple, no many switches, it should just work for whoever joins the group. This changes M-14 (timed, off at every start, re-consent on a new member), so the architect was asked for a revised verdict on a one-consent-per-group, automatic version, and the designer was told to draw that; the server work stays closed until the revised verdict.**
   Brief updated (`docs/handoff/2026-12-15-group-location/BRIEF.md`, top section); nothing built.
 - 15.12.2026: **Architect: group live location: go with conditions** (`docs/ARCHITECTURE.md`, M-14): a share row per person per group, server-enforced area, rate, 2 h cap, reciprocity, re-consent on a new member and block;
