@@ -1,0 +1,31 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><title>Gudi: new this season, the flight</title>
+<!-- The share video "new this season" as a real 3D flight over the site's own elevation model.
+     ?mode=3d (the flight only, rendered live) | final (pre-rendered flight frames from out/flight/ under the captions) | text (captions on black)
+     ?L=he|en  ?s=<scale of the 3D canvas, 1 = 1080x1920>  Build: node design/promo-video/flight-render.mjs (see README) -->
+<link rel="stylesheet" href="flight/overlay.css">
+<div id="stage"><canvas id="c"></canvas><img id="bg" alt=""><div id="ov"></div></div>
+<script src="flight/terrain.js"></script><script src="flight/env.js"></script><script src="flight/gl.js"></script><script src="flight/scene.js"></script><script src="flight/overlay.js"></script>
+<script>
+const Q = new URLSearchParams(location.search), MODE = Q.get('mode') || '3d', SC = Number(Q.get('s') || 1), LANG = Q.get('L') || 'he';
+window.DUR = Flight.DUR; window.FPS = Flight.FPS;
+window.ready = (async () => {
+  const cv = document.getElementById('c'), bg = document.getElementById('bg');
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === 'he' ? 'rtl' : 'ltr';
+  await document.fonts.load('800 80px H'); await document.fonts.load('300 80px H'); await document.fonts.ready;
+  const ov = MODE === '3d' ? null : Flight.overlay(document.getElementById('ov'), LANG);
+  let scene = null;
+  if (MODE === '3d' || MODE === 'live') {
+    cv.width = Math.round(1080 * SC); cv.height = Math.round(1920 * SC);
+    const J = async u => (await fetch(u)).json(), D = '../../site/data/';
+    const [T, RL, NR, WN] = await Promise.all([J(D + 'terrain.json'), J(D + 'runs-and-lifts.json'), J(D + 'new-routes.json'), J(D + 'whats-new.json')]);
+    const ter = Flight.prepTerrain(T, 4), R = new Flight.Renderer(cv, ter, Flight.noiseTex(512));
+    scene = window.scene = new Flight.Scene(R, ter, T, RL, NR, WN); bg.remove();
+  } else { cv.remove(); if (MODE === 'text') bg.remove(); }
+  window.seek = async t => {
+    if (scene) scene.render(t, Number(Q.get('q') || 1));
+    else if (MODE === 'final') { const n = Math.min(Math.round(t * FPS), Math.round(DUR * FPS) - 1); bg.src = `out/flight/f${String(n).padStart(5, '0')}.jpg`; await bg.decode(); }
+    if (ov) ov.seek(t);
+  };
+  window.view = (id, env) => scene.renderView(scene.tile(id), env);
+})();
+</script></html>
