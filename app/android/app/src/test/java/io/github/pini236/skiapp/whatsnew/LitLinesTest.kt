@@ -133,10 +133,30 @@ class LitLinesTest {
         assertTrue(night(on).routes.isEmpty())
     }
 
-    @Test fun litUsesAreOnlyLightAndFrame() {
-        assertTrue(WhatsNew.litAllows("light")); assertTrue(WhatsNew.litAllows("frame"))
-        for (u in listOf("draw", "tap", "mark", "mta_length", "new_lens", "facts", "share_line", "before_you_go", "dayrec", "film", "profile", "length", "drop", "navigation"))
+    @Test fun litUsesAreOnlyLight() {
+        assertTrue(WhatsNew.litAllows("light"))
+        for (u in listOf("draw", "frame", "tap", "mark", "mta_length", "new_lens", "run_facts", "share_line", "before_you_go", "dayrec", "film", "profile", "length", "drop", "navigation"))
             assertFalse(u, WhatsNew.litAllows(u))
+        // a route's gate does not gain light (the route cases are unchanged)
+        assertFalse(WhatsNew.allows("light"))
+    }
+
+    /** the shared lit cases (tools/fixtures/approx-routes-use.json `litCases`): the iPhone runs the same list */
+    @Test fun litUsesFollowTheSharedFixture() {
+        var d: File? = File("").absoluteFile
+        while (d != null && !File(d, "tools/fixtures/approx-routes-use.json").exists()) d = d.parentFile
+        val o = JSONObject(File(d!!, "tools/fixtures/approx-routes-use.json").readText())
+        val cases = o.optJSONArray("litCases") ?: return // before the data change lands
+        assertTrue(cases.length() >= 5)
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            assertEquals(c.getString("use"), c.getBoolean("allowed"), WhatsNew.litAllows(c.getString("use")))
+        }
+    }
+
+    @Test fun anEntryWhoseUsesLackLightIsSkipped() {
+        assertTrue(WhatsNew.parseLitLines(routes(lit().put("use", JSONArray(listOf("draw"))))).isEmpty())
+        assertEquals(1, WhatsNew.parseLitLines(routes(lit().put("use", JSONArray(listOf("light"))))).size)
     }
 
     @Test fun theRealDataResolvesWhenItNamesLitLines() {

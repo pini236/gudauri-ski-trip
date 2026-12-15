@@ -49,15 +49,16 @@ object WhatsNew {
      * What an approximate route may be used for (architect 14.12.2026, condition 4; shared cases in
      * tools/fixtures/approx-routes-use.json). Every caller that would compute something from a line asks first.
      */
-    private val ALLOWED = setOf("draw", "frame", "tap", "mark", "mta_length", "light")
+    private val ALLOWED = setOf("draw", "frame", "tap", "mark", "mta_length")
     fun allows(use: String) = use in ALLOWED
 
     /**
-     * What a lit line ([LitLine], `litLines[]`) may be used for (architect 15.12.2026, condition 4): the glow and lamps
-     * at the night stop and in the night lens, and that stop's framing. Never drawn as a line, starred, tapped, in the
+     * What a lit line ([LitLine], `litLines[]`) may be used for (architect 15.12.2026, condition 4; shared cases in
+     * tools/fixtures/approx-routes-use.json `litCases`): only `light`, the glow and lamps at the night stop and in the
+     * night lens and that stop's framing (framed only as part of light). Never drawn as a line, starred, tapped, in the
      * new lens, run facts, share, before-you-go, run detection, film or profile.
      */
-    private val LIT_ALLOWED = setOf("light", "frame")
+    private val LIT_ALLOWED = setOf("light")
     fun litAllows(use: String) = use in LIT_ALLOWED
 
     /**
@@ -166,6 +167,11 @@ object WhatsNew {
         for (i in 0 until a.length()) {
             val r = a.optJSONObject(i) ?: continue
             if (!r.optBoolean("approximate", true)) continue
+            // an entry that lists its uses must list light (the only use a lit line has)
+            if (r.has("use")) {
+                val u = r.optJSONArray("use") ?: continue
+                if ((0 until u.length()).none { u.optString(it) == "light" }) continue
+            }
             val id = r.optString("id").ifEmpty { null } ?: continue
             val gA = r.optJSONArray("g") ?: continue
             val g = runCatching { List(gA.length()) { val p = gA.getJSONArray(it); doubleArrayOf(p.getDouble(0), p.getDouble(1)) } }.getOrNull() ?: continue

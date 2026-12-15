@@ -99,9 +99,9 @@ internal class WnLines(val d: WhatsNew.Data) {
         /** the night item's lit lines in metres, one array each, or null when they do not resolve (the refs case) */
         fun litLines(d: WhatsNew.Data, item: WhatsNew.Item): List<FloatArray>? = d.lit(item)?.map { litMetres(it) }
 
-        /** all the night item's lit points (x, y pairs), for its stop's framing; null when they do not resolve or may not frame */
+        /** all the night item's lit points (x, y pairs), for its stop's framing (part of `light`); null when they do not resolve */
         fun litPoints(d: WhatsNew.Data, item: WhatsNew.Item): FloatArray? {
-            if (!WhatsNew.litAllows("frame")) return null
+            if (!WhatsNew.litAllows("light")) return null
             val ls = litLines(d, item) ?: return null
             val out = FloatArray(ls.sumOf { it.size }); var o = 0
             for (l in ls) { l.copyInto(out, o); o += l.size }
