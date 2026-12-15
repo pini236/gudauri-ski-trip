@@ -57,3 +57,7 @@ wn-season-trip-ka-day ka day 1 shell:season+now=2026-12-15T08:00
 wn-season-trip-ru-night ru night 1 shell:season+now=2026-12-15T08:00
 wn-season-ax2-he he day 1 shell:season+now=2026-12-15T08:00+text=ax2
 wn-season-xxxl-en en day 1 shell:season+now=2026-12-15T08:00+text=xxxl
+# I-W7 proof (15.12.2026): the real Tatra 1 drawn in thin red through the WN layer's space must lie on the stage's own Tatra 1
+wn-probe-live-3-he-day he day 0 shell:wnlivetour3probe
+wn-probe-pic-3-he-day he day 0 shell:wnpictour3probe
+wn-probe-live-5-he-day he day 0 shell:wnlivetour5probe
