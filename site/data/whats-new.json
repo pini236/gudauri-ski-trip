@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 2,
+ "rev": 3,
  "season": "2026-27",
  "mta": {
   "url": "https://mta.ski/en/resorts/gudauri-kobi/maps"
@@ -186,7 +186,6 @@
    "map": "refs",
    "refs": [
     "Soliko 1",
-    "Soliko 2",
     "Kikilo 1",
     "Kikilo 2"
    ],
