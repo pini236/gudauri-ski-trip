@@ -27,6 +27,17 @@ The story: the evening comes down on the mountain and each new thing arrives whe
 | 13.0 to 15.0 | Two drawn camera tiles (name, small red dot, play) | `מצלמות מההר`, `Soliko ו-Kudebi`, `צופים בהן בתוך האפליקציה` |
 | 15.0 to 17.0 | End card: the icon | `Gudi` only (no Hebrew name; Pini, 15.12), `באנדרואיד ובאייפון` |
 
+## Version 4b (15.12.2026): captions that stay put, one count per frame, night on the lit line
+
+Brief `FIX-V4-BRIEF.md`; branch `claude/share-video-v4-fix` (from `claude/whats-new-share-video`, `main` merged); files `gudi-new-season-v4b-{he,en}.mp4` and stills on the review page.
+
+- **Captions:** every line now enters and leaves by opacity and a vertical rise only (the 1.08 settle scale and the top-down clip are gone), and `#caps` and `#end` get the inverse of the beat punch, so the punch still scales the mountain but never the text. Cause of Pini's "the text moves sideways": the title's settle scale (up to 44 px in Hebrew, 48 px in English) plus the 3 percent punch at every cut.
+- **Count-up:** tabular digits in a fixed box, and the number is read at the story time of the video frame (`FT`): `render.mjs --blur 3` mixes sub-frames 3i+1 to 3i+3 into frame i (checked with a numbered test clip), so all three show one number. Before, two numbers were blended in most counting frames.
+- **Night:** the glow and the lamps were already on `litLines` `new-goodaura-3` in the source (since `96edd49`); the camera of the night stop was still centred on the old New Goodaura run (x 238), now on the lit line's box centre (from `new-season-geo.js`).
+- **Measured** (Hebrew and English, every caption line, 720 frames times 3 sub-frames, text edges from the page layout after all transforms, entrance and exit included): before, titles moved 17 to 48 px and counts 15 to 23 px; after, 0.0 px on every line. On the rendered mp4s, per line in its own rows while fully opaque, from its fourth frame: 0 to 1 px on every title, chip and line, except two spots where non-text white enters the line's rows (a map star behind the Tatra 3 sub line, a snowflake left of the English `3 new lifts`). In a line's first frames the pixel edges vary because it is fading in and motion-blurred vertically, not because it moves sideways; the brief's fixed band (y 330 to 400) shows the same on two cards because the rising title crosses the band.
+- **Looked at:** entrance, middle and exit of all eight beats in both languages, and the counting frames of Tatra 3 and Kobi 3 before and after (before: two numbers blended; after: one).
+- **Unchanged:** timing, wording, cover, end card, rev 3 data. Not tested: WhatsApp, Telegram and TikTok playback.
+
 ## Version 5 (15.12.2026): the 3D flight, finished by Fable builder 2
 
 Builder: `session_017QrNw9vUW5F88hm1sYhEXK` (Fable, high). Pini rejected version 4 ("looks the same", "the falling snow looks pathetic"). Version 5 is a different film: a camera flying over the site's own elevation model, no painted plates, no falling snow layer. The engine of `FLIGHT-HANDOFF.md` was kept and repaired.
