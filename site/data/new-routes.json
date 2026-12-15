@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "rev": 3,
+ "rev": 4,
  "season": "2026-27",
  "generated": "2026-12-13",
  "note": "APPROXIMATE routes, not measured (decision 110). Show only in the approximate look; never compute a length, drop, slope or profile from them; replaced when a real line arrives.",
@@ -452,6 +452,149 @@
     [
      42.497263,
      44.496334
+    ]
+   ]
+  }
+ ],
+ "litLines": [
+  {
+   "id": "new-goodaura-3",
+   "name": "New Goodaura 3",
+   "approximate": true,
+   "conf": "medium",
+   "uncertaintyM": 70,
+   "use": [
+    "light"
+   ],
+   "src": {
+    "url": "https://mta.ski/en/resorts/gudauri-kobi/maps",
+    "note": "Approximate route (decision 110): our own line on our terrain model inside the corridor read from MTA's map viewer; never traced, no MTA image stored. MTA's map lights this trail at night; used only for the night glow, its lamps and the night stop's framing."
+   },
+   "check": {
+    "descends": true,
+    "counterClimbM": 0.0,
+    "endsOk": true
+   },
+   "g": [
+    [
+     42.481689,
+     44.498077
+    ],
+    [
+     42.48136,
+     44.497798
+    ],
+    [
+     42.481031,
+     44.497519
+    ],
+    [
+     42.480699,
+     44.497247
+    ],
+    [
+     42.480359,
+     44.496992
+    ],
+    [
+     42.480012,
+     44.496756
+    ],
+    [
+     42.479659,
+     44.49654
+    ],
+    [
+     42.4793,
+     44.496338
+    ],
+    [
+     42.478944,
+     44.496128
+    ],
+    [
+     42.478594,
+     44.495903
+    ],
+    [
+     42.478252,
+     44.495655
+    ],
+    [
+     42.477915,
+     44.495392
+    ],
+    [
+     42.477579,
+     44.495131
+    ],
+    [
+     42.47724,
+     44.494873
+    ],
+    [
+     42.476893,
+     44.494639
+    ],
+    [
+     42.476532,
+     44.494447
+    ],
+    [
+     42.476159,
+     44.494299
+    ],
+    [
+     42.475781,
+     44.49418
+    ],
+    [
+     42.4754,
+     44.494081
+    ],
+    [
+     42.475017,
+     44.494
+    ],
+    [
+     42.474632,
+     44.493934
+    ],
+    [
+     42.474246,
+     44.493879
+    ],
+    [
+     42.47386,
+     44.493833
+    ],
+    [
+     42.473475,
+     44.493767
+    ],
+    [
+     42.473093,
+     44.493669
+    ],
+    [
+     42.472719,
+     44.493533
+    ],
+    [
+     42.472358,
+     44.493339
+    ],
+    [
+     42.47202,
+     44.493082
+    ],
+    [
+     42.471704,
+     44.492776
+    ],
+    [
+     42.471394,
+     44.49246
     ]
    ]
   }

@@ -51,6 +51,8 @@ MAPS = {'line', 'ends', 'pin', 'area', 'refs', 'route', 'none'}
 CONF = {'low', 'medium', 'high'}
 ROUTE_KEYS = {'id', 'key', 'name', 'kind', 'color', 'approximate', 'confidence', 'mtaLenM', 'uncertaintyM', 'new', 'source',
               'srcUrl', 'check', 'replacedBy', 'g', 'onLift', 'lit', 'snow'}
+# architect 15.12.2026 (docs/handoff/2026-12-15-night-litlines/BRIEF.md): a lit line is not a run; its only use is light
+LIT_KEYS = {'id', 'name', 'approximate', 'conf', 'uncertaintyM', 'use', 'src', 'check', 'g'}
 LANGS = ('he', 'en', 'ru', 'ka')
 CLIMB_MAX = 10.0  # rule 4, the same limit as tools/newruns/checks.py
 # what counts as a real source in research.sources text (rule 1); MTA's picture never does
@@ -114,6 +116,7 @@ class Gate:
     def __init__(self, runs, whats_new=None, baseline=None, terrain=None, routes=None):
         self.d, self.wn, self.base, self.nr = runs, whats_new, baseline or {'pistes': {}}, routes
         self.routes = {r.get('id'): r for r in (routes or {}).get('routes', []) if isinstance(r, dict)}
+        self.lit = {r.get('id'): r for r in (routes or {}).get('litLines', []) or [] if isinstance(r, dict)}
         self.errors, self.notes = [], []
         self._terrain = terrain
         self.lifts = {l['id']: l for l in runs.get('lifts', [])}
@@ -242,6 +245,25 @@ class Gate:
             for r in it.get('routes') or []:
                 if r not in self.routes:
                     self.err(f'{w}: route {r!r} not in new-routes.json')
+            # a lit line is used only for light: named in a night item's own litLines, never as a route, ref or refs
+            for r in [*(it.get('routes') or []), it.get('ref'), *(it.get('refs') or [])]:
+                if r is not None and r in self.lit:
+                    self.err(f'{w}: lit line {r!r} may be used only for light (the night item\'s litLines)')
+            ll = it.get('litLines')
+            if ll is not None:
+                if it.get('kind') != 'night':
+                    self.err(f'{w}: only the night item may carry litLines')
+                if not (isinstance(ll, list) and ll):
+                    self.err(f'{w}: litLines is a non-empty list of new-routes litLines ids')
+                for r in ll if isinstance(ll, list) else []:
+                    if r not in self.lit:
+                        self.err(f'{w}: lit line {r!r} not in new-routes.json litLines')
+                if not str(it.get('place', '')).strip():
+                    self.err(f'{w}: an item with litLines needs place (the name its card prints)')
+                if not it.get('refs'):
+                    self.err(f'{w}: refs stay as the fallback for readers without litLines')
+            elif 'place' in it:
+                self.err(f'{w}: place goes only with litLines')
             if mp == 'route' and not it.get('routes'):
                 self.err(f'{w}: map route needs routes[]')
             if it.get('kind') == 'run':
@@ -338,6 +360,43 @@ class Gate:
                     self.err(f'{w}: a lift route needs a line or onLift')
             else:
                 self.err(f'{w}: kind must be run or lift')
+            if r.get('use') is not None or i in self.lit:
+                self.err(f'{w}: a lit-only line goes in litLines[], never in routes[] (every reader draws routes[] as a new run)')
+        lit_seen = set()
+        for r in nr.get('litLines', []) or []:
+            i = r.get('id')
+            w = f'new-routes litLines {i}'
+            if not i or i in lit_seen:
+                self.err(f'{w}: needs a unique id')
+            lit_seen.add(i)
+            extra = set(r) - LIT_KEYS
+            if extra:
+                self.err(f'{w}: fields not allowed {sorted(extra)}')
+            if r.get('use') != ['light']:
+                self.err(f'{w}: use must be exactly ["light"]; a lit line is never drawn, tapped, marked or measured')
+            if r.get('approximate') is not True:
+                self.err(f'{w}: approximate must be true')
+            if r.get('conf') not in CONF:
+                self.err(f'{w}: conf must be one of {sorted(CONF)}')
+            src = r.get('src') or {}
+            if not str(src.get('url', '')).startswith('https://') or not str(src.get('note', '')).strip():
+                self.err(f'{w}: src needs an https url and a note')
+            if r.get('name') in names:
+                self.err(f'{w}: a piste named {r.get("name")!r} has a line; light that piste through refs')
+            g = r.get('g')
+            if not (isinstance(g, list) and len(g) >= 2):
+                self.err(f'{w}: needs a line')
+            elif r4 is not None:
+                res = r4({'key': r.get('name'), 'name': r.get('name'), 'segs': [{'g': g}]})
+                if not res['ok']:
+                    bad = {k: v for k, v in res['checks'].items() if not v['ok']}
+                    self.err(f'{w}: fails rule 4: {json.dumps(sorted(bad))}')
+            c = r.get('check') or {}
+            if c.get('descends') is not True or c.get('endsOk') is not True:
+                self.err(f'{w}: the recorded rule 4 check must pass (descends, endsOk)')
+        used = {x for it in (self.wn or {}).get('items', []) for x in it.get('litLines') or []}
+        for i in lit_seen - used if self.wn is not None else ():
+            self.err(f'new-routes litLines {i}: no item lights it')
 
     # rule 6, round 5 (Pini, 14.12.2026): an approximate line exists only for an MTA-announced item
     def routes_used(self):
