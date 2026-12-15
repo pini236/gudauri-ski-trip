@@ -20,4 +20,6 @@ Test: `WnTourTest.coverShowsOnlyTheFrontLines`. QA: `run.sh` notes the hidden st
 - The redesign part failed on attempts 1 and 2 on the C-1 band-centre check (night, then snow) and once on the quick swipe
   from Kobi 3. The camera does not read anything this change touches, and run 49481384676 (green, before `af86d42` made
   these checks live) logged the identical numbers (Tatra 3 0.56/0.41, night 0.73/0.50, snow 0.58/0.16): the emulator lands
-  on one of two framings. A pre-existing flake, not this change; attempt 3 result in the manager's message.
+  on one of two framings. A pre-existing flake, not this change. Attempt 3 passed every stop but failed the quick swipe: the fling was read as a
+  tap on the snow card, which logs `wn open`, not `wn run card`, so `run.sh` missed it; fixed (`abb2bafd`). Fresh run
+  49556232217 on `abb2bafd`: redesign part green.
