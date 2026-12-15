@@ -177,8 +177,27 @@ struct ShellRunLayer: View {
         let kind = st is PictureStageModel ? "picture" : "live"
         let atMax = st is PictureStageModel && st.zoomNow() >= StageGeo.zoomMax - 0.01
         let r = WnFrameCheck.measure(scr, width: Double(UIScreen.main.bounds.width), top: top, bottom: Double(screenH) - bottom, atMaxZoom: atMax)
-        let line = WnFrameCheck.line(stop: shell.wnTour.stop, id: item?.id ?? "cover", stage: kind, r)
+        var line = WnFrameCheck.line(stop: shell.wnTour.stop, id: item?.id ?? "cover", stage: kind, r)
             + String(format: " z %.2f", st.zoomNow()) + " kobiSide \(st.onKobiSide() ? 1 : 0) tourKobi \(shell.wnTour.kobi ? 1 : 0)"
+        // I-W7, the shape: the item's anchors (each line's start, middle and end) and the four nearest lift ends, through the stage's
+        // own `toScreen`, against the data (affine fit: rotation, scale and the camera's squash free). FAIL over `shapeSlack`.
+        if let item {
+            let ls: [[(x: Double, y: Double)]] = item.kind == .night || item.kind == .snow
+                ? item.refs.flatMap { (lines?.refLines[$0] ?? []).map { $0.map { (x: Double($0.x), y: Double($0.y)) } } }
+                : WnRules.drawnRoutes(wn, item).map { r in r.g.map { (x: Geo.x($0[1]), y: Geo.y($0[0])) } }
+            var a = ls.flatMap { WnFrameCheck.anchors($0) }
+            if !a.isEmpty {
+                let cx = a.map(\.x).reduce(0, +) / Double(a.count), cy = a.map(\.y).reduce(0, +) / Double(a.count)
+                let ends = data.runs.lifts.compactMap { RunsData.ends($0, data.terrain) }.flatMap { [$0.0, $0.1] }
+                    .map { (x: Double($0.x), y: Double($0.y)) }
+                    .sorted { hypot($0.x - cx, $0.y - cy) < hypot($1.x - cx, $1.y - cy) }
+                a += ends.prefix(4)
+                let sc = a.map { p -> (x: Double, y: Double)? in st.toScreen(x: p.x, y: p.y, up: 0).map { (x: Double($0.x), y: Double($0.y)) } }
+                if let e = WnFrameCheck.shape(data: a, screen: sc) {
+                    line += String(format: " shape %.3f %@", e, e <= WnFrameCheck.shapeSlack ? "OK" : "FAIL")
+                } else { line += " shape none" }
+            }
+        }
         print("WN-FRAME " + line)
         shell.qaFrame = line
         #endif
