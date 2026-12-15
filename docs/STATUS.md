@@ -440,6 +440,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Architect: group live location: go with conditions** (`docs/ARCHITECTURE.md`, M-14): a share row per person per group, server-enforced area, rate, 2 h cap, reciprocity, re-consent on a new member and block;
+  polling every 15 s, foreground only, shared fixture `live-share.json`, six policy sentences for Pini, store submission by about 1.1.2027. No code changed.
 - 15.12.2026: **Pini clarified: members of his groups see the location of every member whose own sharing is on (no one forced). Opened an Opus canvas designer (`session_017QrNw64cn5NirHnM6xD996`, page `grp`, branch `claude/group-location-design`) and asked the architect (`session_01JUxNys6FzfkFTAFyHbYdCe`) for a verdict on M-9 section 3 within about 30 minutes; brief `docs/handoff/2026-12-15-group-location/BRIEF.md`; Monday item 3440248654.**
   No builder opens before Pini approves the canvas and the policy text; live-server migration and store labels are his gates. Three questions for him are in the brief (must I share to see, who switches it on, does a non-sharing member show).
 - 15.12.2026: **Pini asked for a group option where all members see each other's location (message cut off mid-sentence); checked what exists: only the architect's proposal M-9 section 3 (safe live sharing, since 1.11) and the legal note, no code, no canvas, nothing built.**
