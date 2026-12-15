@@ -438,6 +438,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Architect: the TestFlight gate may accept a green branch or manual `iOS` run on identical app code, and the manager may start the upload: go with conditions** (`docs/ARCHITECTURE.md`): repo, event and branch checks,
+  app build and app tests jobs succeeded by name, same allow-list diff between the run commit and the release commit, one upload per code state. No code changed.
 - 15.12.2026: **MTA final comparison (`docs/handoff/2026-12-15-mta-final-compare/REPORT.md`): carpet, Tatra T-bar, Tatra 3, Kobi 3, the night glow and the snow bands sit in the same place on Android and iPhone (live model), and agree with MTA within the registration error (MTA map unchanged since 6.11).**
   Still different: framing (cover pitch, carpet and Kobi 3 zoom), stars and the `צד Kobi` chip at Kobi 3, the `Baby` tag; the Snow Park T-bar is not framed in either app; MTA flags 7 snow trails, we light 3 (manager's decision). No data change; not on a device.
 - 15.12.2026: **Architect: night glow on the right line (New Goodaura 3, lit only): go, but as a new `litLines[]` array in `new-routes.json`, not a flagged `routes[]` entry** (`docs/ARCHITECTURE.md`): current readers draw every `routes[]` line,
