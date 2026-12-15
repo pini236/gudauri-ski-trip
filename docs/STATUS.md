@@ -441,6 +441,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Architect re-read the group live location migration on `48e0d7f6`: both conditions met (the guard checks `auth.uid()`, a test proves another user's row is refused, fixture `share_states`); ready for the live apply on Pini's word.** No code changed.
 - 15.12.2026: **Architect: the group live location migration (`claude/group-location-server` `2d696c63`): go with conditions** (`docs/ARCHITECTURE.md`): fix the always-false `current_user` check in the position guard and test that another user's row cannot be written,
   add a fixture case for a consent that ends before a distant trip; everything else matches M-15. Live apply only on Pini's word. No code changed.
 - 15.12.2026: **Group live location design, the simple version (Opus), canvas page `grp` boards `GL00` to `GL19` (version 27), handoff `design/handoff/2026-12-15-group-location/README.md`; waits for Pini, no code: one card once per group after joining, then it works by itself while the app is open, an always-visible pill with a one-tap pause, members as their own circles with names, a one-time line for a new member, block and report by email (M-14, M-15).**
