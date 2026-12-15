@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<title>Gudi: new this season (share video)</title>
+<!-- ?L=he|en, &fmt=45 for the 1080x1350 still (the cover only). The share video "new this season" (brief
+     docs/handoff/2026-12-15-whats-new-share-video/BRIEF.md). One idea: the evening comes down on the mountain and each new
+     thing arrives where it belongs, in the app's tour order (the lifts low, Tatra 3, night over New Goodaura, snow on Soliko
+     and Kikilo, a turn to the Kobi side at dawn for Kobi 3), then the cameras, then the app.
+     Real: the app's own painted mountain (hero-*.webp, kobi-*.webp, the picture stage) and, on it, the approximate routes of
+     decision 110 projected exactly as the app does (new-season-geo.js, from new-season-geo.py), drawn in the app's
+     approximate look (hollow line, hollow cable, the four-point star). Drawn: captions, lamps, the snow band and glint, the
+     camera tiles (our own mountain picture in a frame, never the cafe's stream), the end card. Nothing says open or live. -->
+<style>
+@font-face{font-family:K;src:url(../../app/ios/Gudi/Resources/Fonts/karantina_bold.ttf)}
+@font-face{font-family:P;font-weight:400;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_regular.ttf)}
+@font-face{font-family:P;font-weight:700;src:url(../../app/ios/Gudi/Resources/Fonts/plex_hebrew_bold.ttf)}
+:root{--ink:#0F1828;--acc:#6B3FD4;--accn:#B79CFF;--sign:#1B6FDB;--lamp:#FFD98A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:var(--H);overflow:hidden;background:#0F1828}
+#stage{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden;font-family:P;color:#fff}
+.scene{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden}
+.scene .ly{position:absolute;left:0;top:0;width:1080px;height:var(--H)}
+.scene .ly img{position:absolute;max-width:none}
+.scene .ly i{position:absolute;left:0;width:1080px}
+.lbl{font:700 36px P;paint-order:stroke fill;stroke:rgba(15,24,40,.8);stroke-width:9px;stroke-linejoin:round}
+svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visible}
+#scrim{position:absolute;left:0;top:0;width:1080px;height:var(--H);pointer-events:none}
+#fx{position:absolute;left:0;top:0}
+.cap{position:absolute;left:60px;top:210px;width:960px;text-align:center;display:none}
+.cap>*{display:block;will-change:transform}
+.cap .top{font:700 44px/1.2 P;letter-spacing:.02em;opacity:.92;text-shadow:0 2px 18px rgba(8,14,30,.55)}
+.cap .ttl{font:400 190px/.9 K;text-shadow:0 6px 34px rgba(8,14,30,.5);margin-top:6px}
+.cap .num{font:400 124px/.95 K;margin-top:6px;text-shadow:0 6px 30px rgba(8,14,30,.45)}
+.cap .num small{font:700 56px/1 P;margin-inline-start:14px}
+.cap .sub{font:700 56px/1.25 P;margin-top:14px;text-shadow:0 3px 22px rgba(8,14,30,.65)}
+.cap .sub2{font:700 46px/1.25 P;margin-top:10px;opacity:.95;text-shadow:0 3px 22px rgba(8,14,30,.65)}
+.cap .pill{display:inline-block;margin-top:26px;font:700 40px/1 P;padding:16px 30px 18px;border-radius:999px;background:rgba(255,253,247,.94);color:var(--ink);box-shadow:0 10px 30px rgba(8,14,30,.35)}
+.cap .foot{font:400 36px/1 P;margin-top:22px;opacity:.86;text-shadow:0 2px 14px rgba(8,14,30,.6)}
+.chip{display:inline-flex!important;align-items:center;gap:14px;margin:0 auto 18px;font:700 42px/1 P;padding:12px 28px 14px 22px;border-radius:999px;background:var(--acc);color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.9),0 12px 30px rgba(8,14,30,.35)}
+.chip svg{width:34px;height:34px}
+.ttl bdi,.num bdi{unicode-bidi:isolate}
+.tile{position:absolute;left:110px;width:860px;height:430px;border-radius:44px;overflow:hidden;box-shadow:0 0 0 5px rgba(255,255,255,.92),0 40px 80px rgba(4,8,20,.55);background-repeat:no-repeat;display:none}
+.tile .tg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,30,.35),rgba(8,14,30,0) 34%,rgba(8,14,30,0) 64%,rgba(8,14,30,.45))}
+.tile .nm{position:absolute;top:28px;inset-inline-start:28px;display:flex;align-items:center;gap:14px;font:700 44px/1 P;padding:12px 26px 14px 22px;border-radius:999px;background:rgba(15,24,40,.72)}
+.tile .nm i{width:20px;height:20px;border-radius:50%;background:#FF3B30;box-shadow:0 0 0 6px rgba(255,59,48,.25)}
+.tile .pl{position:absolute;left:370px;top:155px;width:120px;height:120px;border-radius:50%;background:rgba(255,253,247,.92);box-shadow:0 12px 30px rgba(8,14,30,.4)}
+.tile .pl:after{content:'';position:absolute;left:47px;top:35px;border-style:solid;border-width:25px 0 25px 38px;border-color:transparent transparent transparent var(--ink)}
+#end{position:absolute;left:0;top:0;width:1080px;height:var(--H);display:none;text-align:center}
+#end img{position:absolute;left:390px;top:500px;width:300px;height:300px;border-radius:68px;box-shadow:0 30px 80px rgba(2,6,20,.6),0 0 0 3px rgba(255,255,255,.18)}
+#end h1{position:absolute;left:0;top:860px;width:1080px;font:400 330px/1 K;text-shadow:0 10px 50px rgba(2,6,20,.55)}
+#end h2{position:absolute;left:0;top:1190px;width:1080px;font:700 64px/1 P;letter-spacing:.04em;opacity:.9}
+#end p{position:absolute;left:0;top:1330px;width:1080px}
+#end p span{display:inline-block;font:700 52px/1 P;padding:24px 44px 28px;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 16px 40px rgba(2,6,20,.45)}
+</style>
+<div id="stage">
+  <div class="scene" id="front"></div>
+  <div class="scene" id="kobi"></div>
+  <canvas id="fx" width="1080" height="1920"></canvas>
+  <div id="scrim"></div>
+  <div class="tile" id="t1"><div class="tg"></div><div class="nm"><i></i><span>Soliko</span></div><div class="pl"></div></div>
+  <div class="tile" id="t2"><div class="tg"></div><div class="nm"><i></i><span>Kudebi</span></div><div class="pl"></div></div>
+  <div id="caps"></div>
+  <div id="end"><img src="../../app/ios/Gudi/Assets.xcassets/AppIcon.appiconset/icon-1024.png"><h1></h1><h2>Gudi</h2><p><span></span></p></div>
+</div>
+<script src="new-season-geo.js"></script>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search), L = Q.get('L') === 'en' ? 'en' : 'he', F45 = Q.get('fmt') === '45';
+const H = F45 ? 1350 : 1920;
+document.documentElement.style.setProperty('--H', H + 'px');
+if (L === 'en') { document.documentElement.lang = 'en'; document.documentElement.dir = 'ltr'; }
+const IMG = '../../app/android/app/src/main/assets/redesign/img/', KIMG = '../handoff/2026-11-25-redesign-kobi-picture/img/';
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, u) => a + (b - a) * u;
+const E = { out: u => 1 - Math.pow(1 - u, 3), io: u => u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2, back: u => 1 + 2.4 * Math.pow(u - 1, 3) + 1.4 * Math.pow(u - 1, 2), lin: u => u, in: u => u * u };
+const seg = (t, a, b, e = E.out) => e(clamp((t - a) / (b - a)));
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (p, tag, at = {}) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); p.appendChild(e); return e; };
+const STAR = 'M0 -5C.55 -1.5 1.5 -.55 5 0C1.5 .55 .55 1.5 0 5C-.55 1.5 -1.5 .55 -5 0C-1.5 -.55 -.55 -1.5 0 -5Z';
+const B = (s) => `<bdi>${s}</bdi>`;
+
+// ---------------------------------------------------------------- text (Hebrew first; English with the same timing)
+const TX = {
+  he: {
+    cover: { top: 'גודאורי · 2026/27', ttl: 'חדש העונה', sub: '2 מסלולים חדשים · 3 מעליות חדשות', sub2: 'תאורת לילה · 7.5 ק״מ שלג מלאכותי', pill: 'פתיחת העונה: 20.12' },
+    lifts: { chip: 'חדש', ttl: '3 מעליות חדשות', sub: '2 מעליות גרירה ומסוע מקורה', pill: `בהקמה, לפי ${B('MTA')}` },
+    t3: { chip: 'חדש', ttl: B('Tatra 3'), num: [3, 1, 'ק״מ'], sub: 'מסלול כחול חדש', foot: 'הקו משוער' },
+    night: { chip: 'חדש', ttl: 'תאורת לילה', sub: `במדרון ${B('New Goodaura')}`, pill: `בהקמה, לפי ${B('MTA')}` },
+    snow: { chip: 'חדש', ttl: 'שלג מלאכותי', num: [7.5, 1, 'ק״מ חדשים'], sub: `ב-${B('Soliko')} וב-${B('Kikilo')}` },
+    kobi: { chip: 'חדש', ttl: B('Kobi 3'), num: [3, 1, 'ק״מ'], sub: `מסלול כחול חדש בצד ${B('Kobi')}`, foot: 'הקו משוער' },
+    cams: { ttl: 'מצלמות מההר', sub: `${B('Soliko')} ו-${B('Kudebi')}`, sub2: 'צופים בהן בתוך האפליקציה' },
+    end: { name: 'גודי', line: 'באנדרואיד ובאייפון' },
+  },
+  en: {
+    cover: { top: 'Gudauri · 2026/27', ttl: 'New this season', sub: '2 new runs · 3 new lifts', sub2: 'Night lighting · 7.5 km of snowmaking', pill: 'Season opens 20.12' },
+    lifts: { chip: 'New', ttl: '3 new lifts', sub: '2 T-bars and a covered carpet', pill: 'Being built, per MTA' },
+    t3: { chip: 'New', ttl: 'Tatra 3', num: [3, 1, 'km'], sub: 'New blue run', foot: 'Approximate line' },
+    night: { chip: 'New', ttl: 'Night lighting', sub: 'On the New Goodaura slope', pill: 'Being built, per MTA' },
+    snow: { chip: 'New', ttl: 'Snowmaking', num: [7.5, 1, 'km new'], sub: 'On Soliko and Kikilo' },
+    kobi: { chip: 'New', ttl: 'Kobi 3', num: [3, 1, 'km'], sub: 'New blue run on the Kobi side', foot: 'Approximate line' },
+    cams: { ttl: 'Mountain cameras', sub: 'Soliko and Kudebi', sub2: 'Watch them inside the app' },
+    end: { name: 'Gudi', line: 'On Android and iPhone' },
+  },
+}[L];
+
+// ---------------------------------------------------------------- timeline (seconds)
+const BEATS = [['cover', 0, 2.6], ['lifts', 2.6, 4.8], ['t3', 4.8, 6.8], ['night', 6.8, 9.0], ['snow', 9.0, 11.0], ['kobi', 11.0, 13.0], ['cams', 13.0, 15.0], ['end', 15.0, 17.0]];
+window.DUR = 17; window.FPS = 30;
+const SW = 10.95, SW1 = 11.25;     // the turn to the Kobi side
+
+// cameras: [t, cx, cy, zoom, screen y of the focus]; the picture is 390 x 844 points, zoom 1 = the full width
+const CAM = {
+  front: F45 ? [[0, 195, 372, 1, 675]] : [
+    [0, 195, 392, 1.0, 960], [2.35, 195, 398, 1.04, 960], [3.25, 178, 408, 1.6, 1210], [4.75, 176, 410, 1.68, 1210],
+    [5.45, 118, 517, 1.3, 1235], [6.75, 116, 520, 1.36, 1235], [7.45, 238, 586, 2.1, 1190], [8.95, 236, 588, 2.2, 1190],
+    [9.65, 200, 528, 1.16, 1150], [11.2, 205, 522, 1.28, 1150]],
+  kobi: [[10.9, 205, 372, 1.5, 1250], [11.75, 205, 366, 1.06, 1250], [13.0, 205, 368, 1.1, 1250], [17, 205, 380, 1.3, 1150]],
+};
+function cam(k, t) {
+  const K = CAM[k]; let i = 0;
+  while (i < K.length - 1 && t > K[i + 1][0]) i++;
+  let c;
+  if (t <= K[0][0]) c = K[0].slice(1);
+  else if (i >= K.length - 1) c = K[K.length - 1].slice(1);
+  else { const a = K[i], b = K[i + 1], hold = (b[3] === a[3] || Math.abs(b[3] - a[3]) < .2) && Math.hypot(b[1] - a[1], b[2] - a[2]) < 15;
+         const u = (hold ? E.lin : E.io)(clamp((t - a[0]) / (b[0] - a[0]))); c = [1, 2, 3, 4].map(j => lerp(a[j], b[j], u)); }
+  let [cx, cy, z, sy] = c; const S = 1080 / 390 * z;
+  let tx = 540 - cx * S, ty = sy - cy * S;            // keep the picture covering the frame
+  tx = clamp(tx, 1080 - 390 * S, 0); ty = clamp(ty, H - 844 * S, 320);
+  return { S, tx, ty };
+}
+
+// ---------------------------------------------------------------- scenes
+const PAL = { day: { blue: '#1B6FDB', cs: '#FFFFFF', wire: '#22303F', st: '#FFFFFF' }, night: { blue: '#6CB4FF', cs: '#081020', wire: '#C9D5E2', st: '#0A1120' } };
+function scene(id, layers) {
+  const root = document.getElementById(id), imgs = {};
+  for (const [k, src, sky] of layers) { const ly = document.createElement('div'); ly.className = 'ly'; const sk = document.createElement('img'); sk.src = src; sk.style.transform = 'scaleY(-1)'; const im = document.createElement('img'); im.src = src; ly.append(sk, im); root.appendChild(ly); imgs[k] = { ly, sk, im, set style(v) {}, get style() { return ly.style; } }; }
+  const svg = mk(root, 'svg', { class: 'ov', viewBox: `0 0 1080 ${H}` });
+  const defs = mk(svg, 'defs');
+  const w = mk(svg, 'g'), m = mk(svg, 'g');            // world (lines, in picture points) and marks (screen pixels)
+  return { root, imgs, svg, defs, w, m };
+}
+const FR = scene('front', [['sunset', IMG + 'hero-sunset.webp', '#2a40a6'], ['blue', IMG + 'hero-blue.webp', '#1c2a6e'], ['night', IMG + 'hero-night.webp', '#03040b']]);
+const KB = scene('kobi', [['dawn', KIMG + 'kobi-dawn.webp', '#416bc4'], ['morning', KIMG + 'kobi-morning.webp', '#1c5fd3']]);
+const blurF = mk(FR.defs, 'filter', { id: 'bl', x: '-20%', y: '-20%', width: '140%', height: '140%' });
+const blurN = mk(blurF, 'feGaussianBlur', { stdDeviation: 2 });
+
+// a drawable line: several chunks treated as one length; kind run (hollow line) or lift (hollow cable with stations)
+function line(sc, ds, kind, ends) {
+  const g = mk(sc.w, 'g'), parts = [];
+  for (const d of ds) {
+    const p3 = ['cs', 'col', 'core'].map(r => mk(g, 'path', { d, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    parts.push({ p3, len: p3[0].getTotalLength() });
+  }
+  const st = (ends || []).map(() => mk(g, 'rect', { rx: 1.4 }));
+  return { g, parts, kind, ends: ends || [], st, total: parts.reduce((s, p) => s + p.len, 0) };
+}
+// u: how much is drawn (0..1), from the chunk order (rev: from the other end); w: width level (0 rest, 1 chosen)
+function drawLine(Ln, sc, pal, S, u, op, wl, rev) {
+  Ln.g.setAttribute('opacity', op.toFixed(3)); if (op <= 0.001) return;
+  const W = Ln.kind === 'run' ? [lerp(17, 23, wl), lerp(13, 18, wl), lerp(5.5, 7, wl)] : [lerp(15, 18, wl), lerp(15, 18, wl), lerp(5.5, 6.5, wl)];
+  const C = Ln.kind === 'run' ? [pal.cs, pal.blue, pal.cs] : [pal.cs, pal.wire, pal.cs];
+  const A = Ln.kind === 'run' ? [.92, 1, 1] : [0, 1, 1];
+  let shown = u * Ln.total;
+  const order = rev ? [...Ln.parts].reverse() : Ln.parts;
+  for (const pt of order) {
+    const v = clamp(shown, 0, pt.len); shown -= pt.len;
+    pt.p3.forEach((p, i) => {
+      p.setAttribute('stroke', C[i]); p.setAttribute('stroke-width', (W[i] / S).toFixed(3)); p.setAttribute('stroke-opacity', A[i]);
+      p.setAttribute('stroke-dasharray', `${pt.len + 1} ${pt.len + 1}`);
+      p.setAttribute('stroke-dashoffset', rev ? (-(pt.len - v)).toFixed(2) : (pt.len - v).toFixed(2));
+    });
+  }
+  Ln.ends.forEach(([x, y], i) => {
+    const r = Ln.st[i], vis = i === 0 ? u > .02 : u > .98;
+    r.setAttribute('x', x - 14 / S); r.setAttribute('y', y - 10 / S);
+    r.setAttribute('width', 28 / S); r.setAttribute('height', 20 / S); r.setAttribute('rx', 5 / S); r.setAttribute('fill', pal.st); r.setAttribute('stroke', pal.wire);
+    r.setAttribute('stroke-width', 3 / S); r.setAttribute('opacity', vis ? 1 : 0);
+  });
+}
+const f = GEO.front;
+const LN = {
+  t3: line(FR, f.t3, 'run'), tbt: line(FR, f.tbt, 'lift', f.tbtEnds), tbs: line(FR, f.tbs, 'lift', f.tbsEnds), cpt: line(FR, f.cpt, 'lift', f.cptEnds),
+  k3: line(KB, GEO.kobi.k3, 'run'),
+};
+// the New Goodaura slope (night) and Soliko / Kikilo (snow): real runs of the data, drawn only as light, never as a new line
+const glowG = mk(FR.w, 'g'), ngGlow = f.ngRun.map(d => mk(glowG, 'path', { d, fill: 'none', stroke: '#FFD98A', 'stroke-linecap': 'round', filter: 'url(#bl)' }));
+const snowG = mk(FR.w, 'g'), snowP = [];
+for (const k in f.snow) for (const d of f.snow[k]) {
+  const band = mk(snowG, 'path', { d, fill: 'none', stroke: '#F4FAFF', 'stroke-linecap': 'round', filter: 'url(#bl)' });
+  const glint = mk(snowG, 'path', { d, fill: 'none', stroke: '#FFFFFF', 'stroke-linecap': 'round' });
+  snowP.push({ band, glint, len: band.getTotalLength() });
+}
+// lamps along the New Goodaura slope, every ~7 points, bottom first
+const lamps = [];
+for (const p of ngGlow) { const n = Math.max(2, Math.round(p.getTotalLength() / 7)); for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(p.getTotalLength() * i / n); lamps.push([q.x, q.y]); } }
+lamps.sort((a, b) => b[1] - a[1]);
+const lampEls = lamps.map(() => { const g = mk(FR.m, 'g'); mk(g, 'circle', { r: 70, fill: 'url(#lp)' }); mk(g, 'circle', { r: 30, fill: 'url(#lg)' }); mk(g, 'circle', { r: 7, fill: '#FFF6E0' }); return g; });
+const lp = mk(FR.defs, 'radialGradient', { id: 'lp' }); mk(lp, 'stop', { offset: 0, 'stop-color': '#FFD98A', 'stop-opacity': .28 }); mk(lp, 'stop', { offset: 1, 'stop-color': '#FFD98A', 'stop-opacity': 0 });
+const lg = mk(FR.defs, 'radialGradient', { id: 'lg' }); mk(lg, 'stop', { offset: 0, 'stop-color': '#FFE2A0', 'stop-opacity': .9 }); mk(lg, 'stop', { offset: .35, 'stop-color': '#FFC861', 'stop-opacity': .35 }); mk(lg, 'stop', { offset: 1, 'stop-color': '#FFB43A', 'stop-opacity': 0 });
+
+// "approximate line": a small map note beside the drawn run (the app's card says the same)
+function note(sc, Ln, frac, dx) {
+  const p = Ln.parts.reduce((a, b) => (b.len > a.len ? b : a)).p3[0], q = p.getPointAtLength(p.getTotalLength() * frac);
+  const e = mk(sc.m, 'text', { class: 'lbl', fill: '#fff', 'text-anchor': dx > 0 ? 'start' : 'end', direction: L === 'he' ? 'rtl' : 'ltr' });
+  e.textContent = L === 'he' ? 'הקו משוער' : 'Approximate line'; return { e, x: q.x, y: q.y, dx };
+}
+function placeNote(N, c, o) { N.e.setAttribute('x', (c.tx + N.x * c.S + N.dx).toFixed(1)); N.e.setAttribute('y', (c.ty + N.y * c.S + 12).toFixed(1)); N.e.setAttribute('opacity', o.toFixed(3)); }
+// snow sparkles: small flakes lifting off the snowmaking runs
+const SPK = [];
+snowP.forEach(({ band, len }, i) => { for (let j = 0; j < 14; j++) { const r = Math.abs(Math.sin(i * 91.7 + j * 17.3) * 1e4) % 1; const q = band.getPointAtLength(len * r); SPK.push({ x: q.x, y: q.y, ph: (j * .37 + i * .11) % 1, el: mk(FR.m, 'circle', { r: 4 + (j % 3) * 1.6, fill: '#fff' }) }); } });
+// the "new" mark: far view a disc with the star; chosen a capsule with the star and the word
+function mark(sc) {
+  const g = mk(sc.m, 'g'), disc = mk(g, 'g'), cap = mk(g, 'g');
+  mk(disc, 'circle', { r: 25, fill: '#fff', stroke: 'rgba(15,24,40,.16)', 'stroke-width': 3 }); mk(disc, 'path', { d: STAR, transform: 'scale(3.2)', fill: 'var(--acc)' });
+  const w = L === 'he' ? 150 : 140;
+  mk(cap, 'rect', { x: -w / 2, y: -33, width: w, height: 66, rx: 33, fill: 'var(--acc)', stroke: '#fff', 'stroke-width': 6 });
+  mk(cap, 'path', { d: STAR, transform: `translate(${L === 'he' ? w / 2 - 34 : -w / 2 + 34} 0) scale(3)`, fill: '#fff' });
+  const tx = mk(cap, 'text', { x: L === 'he' ? -12 : 14, y: 12, 'text-anchor': 'middle', fill: '#fff', style: 'font:700 35px P' }); tx.textContent = TX.lifts.chip;
+  return { g, disc, cap };
+}
+const NT = { t3: note(FR, LN.t3, .82, 34), k3: note(KB, LN.k3, .72, 34) };
+const MK = { t3: [mark(FR), f.t3mid], tbt: [mark(FR), f.tbtMid], tbs: [mark(FR), f.tbsMid], cpt: [mark(FR), f.cptMid], k3: [mark(KB), GEO.kobi.k3mid] };
+function placeMark(id, c, s, chosen) {
+  const [M, [x, y]] = MK[id], X = c.tx + x * c.S, Y = c.ty + y * c.S;
+  M.g.setAttribute('transform', `translate(${X.toFixed(1)} ${Y.toFixed(1)})`);
+  M.disc.setAttribute('transform', `scale(${(s * (1 + .35 * chosen)).toFixed(3)})`); M.cap.setAttribute('transform', 'scale(0)');
+}
+
+// ---------------------------------------------------------------- captions
+const capsEl = document.getElementById('caps'), CAP = {};
+const starSvg = `<svg viewBox="-6 -6 12 12"><path d="${STAR}" fill="#fff"/></svg>`;
+for (const [k] of BEATS) {
+  const T = TX[k]; if (!T || k === 'end') continue;
+  const d = document.createElement('div'); d.className = 'cap'; capsEl.appendChild(d);
+  const parts = [];
+  if (T.chip) parts.push(`<span class="chip">${starSvg}${T.chip}</span>`);
+  if (T.top) parts.push(`<span class="top">${T.top}</span>`);
+  parts.push(`<span class="ttl">${T.ttl}</span>`);
+  if (T.num) parts.push(`<span class="num"><bdi class="n">0</bdi><small>${T.num[2]}</small></span>`);
+  if (T.sub) parts.push(`<span class="sub">${T.sub}</span>`);
+  if (T.sub2) parts.push(`<span class="sub2">${T.sub2}</span>`);
+  if (T.pill) parts.push(`<span><span class="pill">${T.pill}</span></span>`);
+  d.innerHTML = parts.join('');
+  CAP[k] = { el: d, kids: [...d.children], n: d.querySelector('.n') };
+}
+if (F45) { CAP.cover.el.style.top = '70px'; }
+const endEl = document.getElementById('end'); endEl.querySelector('h1').textContent = TX.end.name; endEl.querySelector('p span').textContent = TX.end.line;
+if (L === 'en') endEl.querySelector('h2').style.display = 'none';
+
+function caption(k, t, a, b, still) {
+  const C = CAP[k]; if (!C) return;
+  const on = t >= a - .001 && t < b; C.el.style.display = on ? 'block' : 'none'; if (!on) return;
+  const out = seg(t, b - .28, b - .02, E.in);
+  C.kids.forEach((e, i) => {
+    const u = still ? 1 : seg(t, a + .06 + i * .07, a + .5 + i * .07, E.out);
+    e.style.opacity = (u * (1 - out)).toFixed(3);
+    e.style.transform = `translateY(${((1 - u) * 46 - out * 24).toFixed(1)}px)`;
+  });
+  if (C.n) { const [v, dp] = TX[k].num, u = seg(t, a + .3, a + 1.05, E.out); C.n.textContent = (still ? v : v * u).toFixed(dp); }
+}
+
+// ---------------------------------------------------------------- the camera tiles: our own painted mountain in a frame (never the stream)
+const T1 = document.getElementById('t1'), T2 = document.getElementById('t2');
+function tileBg(el, src, cx, cy, z) { const S = 860 / 390 * z; el.style.backgroundImage = `url(${src})`; el.style.backgroundSize = `${390 * S}px ${844 * S}px`; el.style.backgroundPosition = `${430 - cx * S}px ${215 - cy * S}px`; }
+tileBg(T1, IMG + 'hero-morning.webp', 205, 480, 1.15);
+tileBg(T2, IMG + 'hero-noon.webp', 210, 300, 1.15);
+T1.style.top = '760px'; T2.style.top = '1230px';
+
+// ---------------------------------------------------------------- falling snow (light, deterministic)
+const fx = document.getElementById('fx'), cx2 = fx.getContext('2d'); fx.height = H;
+const FL = Array.from({ length: 90 }, (_, i) => { const r = x => { const s = Math.sin(i * 127.1 + x * 311.7) * 43758.5453; return s - Math.floor(s); }; return [r(1) * 1080, r(2) * H, 1.2 + r(3) * 3.2, 30 + r(4) * 60, r(5) * 6.28]; });
+function snowfall(t, a) {
+  cx2.clearRect(0, 0, 1080, H); if (a <= 0) return;
+  for (const [x, y, s, v, ph] of FL) {
+    const Y = (y + t * v * 1.6) % (H + 20) - 10, X = x + Math.sin(t * .9 + ph) * 14;
+    cx2.globalAlpha = a * (.35 + s / 8); cx2.fillStyle = '#fff'; cx2.beginPath(); cx2.arc(X, Y, s, 0, 6.283); cx2.fill();
+  }
+}
+
+// ---------------------------------------------------------------- one frame
+const scrim = document.getElementById('scrim');
+function place(sc, k, c) { for (const n in sc.imgs) { const { im, sk } = sc.imgs[n]; im.style.left = c.tx + 'px'; im.style.top = c.ty + 'px'; im.style.width = 390 * c.S + 'px'; im.style.height = 844 * c.S + 'px';
+    sk.style.display = c.ty > 0 ? 'block' : 'none'; sk.style.left = c.tx + 'px'; sk.style.top = (c.ty - 844 * c.S + 1) + 'px'; sk.style.width = 390 * c.S + 'px'; sk.style.height = 844 * c.S + 'px'; } sc.w.setAttribute('transform', `matrix(${c.S} 0 0 ${c.S} ${c.tx} ${c.ty})`); }
+window.seek = t => {
+  const still = F45;
+  // -------- front
+  const cf = cam('front', t); place(FR, 'front', cf);
+  const nightU = seg(t, 6.75, 7.55, E.io), blueU = seg(t, 4.3, 5.5, E.io);
+  FR.imgs.blue.style.opacity = blueU; FR.imgs.night.style.opacity = nightU;
+  const pal = nightU < .5 ? PAL.day : PAL.night;
+  const sw = seg(t, SW, SW1, E.io);
+  FR.root.style.opacity = 1; FR.root.style.transform = sw > 0 ? `translateX(${(L === 'he' ? 1 : -1) * sw * 1080}px)` : '';
+  FR.root.style.filter = sw > 0 && sw < 1 ? `blur(${(Math.sin(sw * Math.PI) * 14).toFixed(1)}px)` : '';
+  FR.root.style.display = sw >= 1 ? 'none' : 'block';
+  // lines: the cover shows all at rest; each stop redraws its own and dims the rest; night and snow hide them
+  const inLift = seg(t, 2.75, 3.0) * (1 - seg(t, 4.65, 4.9)), inT3 = seg(t, 4.95, 5.2) * (1 - seg(t, 6.65, 6.9));
+  const hide = seg(t, 6.6, 7.0);
+  const restOp = (1 - .8 * Math.max(inLift, inT3)) * (1 - hide);
+  const drawLift = t < 2.75 ? 1 : seg(t, 3.0, 3.95, E.io), drawT3 = t < 4.95 ? 1 : seg(t, 5.05, 6.1, E.io);
+  const coverIn = still || t < .001 ? 1 : 1;   // the first frame is the poster: everything is already drawn
+  drawLine(LN.t3, FR, pal, cf.S, inT3 > 0 ? drawT3 : coverIn, Math.max(restOp, inT3 * (1 - hide)), inT3, false);
+  for (const id of ['tbt', 'tbs', 'cpt']) drawLine(LN[id], FR, pal, cf.S, inLift > 0 ? drawLift : 1, Math.max(restOp, inLift * (1 - hide)), inLift, false);
+  // marks
+  const pop = (a) => E.back(clamp((t - a) / .35));
+  placeMark('t3', cf, (1 - hide) * (inT3 > 0 ? pop(5.85) : 1), inT3);
+  placeMark('tbt', cf, (1 - hide) * (inLift > 0 ? pop(3.75) : 1), inLift);
+  placeMark('tbs', cf, (1 - hide) * (inLift > 0 ? pop(3.85) : 1), inLift);
+  placeMark('cpt', cf, (1 - hide) * (inLift > 0 ? pop(3.95) : 1), inLift);
+  placeNote(NT.t3, cf, inT3 * seg(t, 6.0, 6.4));
+  SPK.forEach(k => { const u = ((t - 9.6) * .7 + k.ph) % 1, o = t < 9.6 ? 0 : Math.sin(u * Math.PI) * seg(t, 9.6, 10.0) * (1 - seg(t, 10.8, 11.1)); k.el.setAttribute('cx', (cf.tx + k.x * cf.S + Math.sin(u * 6 + k.ph * 9) * 10).toFixed(1)); k.el.setAttribute('cy', (cf.ty + k.y * cf.S - u * 70).toFixed(1)); k.el.setAttribute('opacity', (o * .9).toFixed(3)); });
+  // night: the slope glows and its lamps light from the bottom up
+  const nOn = seg(t, 7.3, 7.9) * (1 - seg(t, 8.85, 9.4));
+  glowG.setAttribute('opacity', (nOn * .5).toFixed(3)); ngGlow.forEach(p => p.setAttribute('stroke-width', (60 / cf.S).toFixed(2)));
+  blurN.setAttribute('stdDeviation', (9 / cf.S).toFixed(2));
+  lampEls.forEach((g, i) => { const u = seg(t, 7.35 + i * (.95 / lamps.length), 7.6 + i * (.95 / lamps.length), E.back) * (1 - seg(t, 8.85, 9.4)); const [x, y] = lamps[i]; g.setAttribute('transform', `translate(${(cf.tx + x * cf.S).toFixed(1)} ${(cf.ty + y * cf.S).toFixed(1)}) scale(${u.toFixed(3)})`); });
+  // snow: a white band rises on each snowmaking run, then a glint runs down it
+  const sOn = seg(t, 9.35, 10.25, E.io) * (1 - seg(t, 10.8, 11.1));
+  snowG.setAttribute('opacity', sOn > 0 ? 1 : 0);
+  snowP.forEach(({ band, glint, len }, i) => {
+    const rise = seg(t, 9.3 + i * .06, 10.3 + i * .06, E.io);
+    band.setAttribute('stroke-width', (20 / cf.S).toFixed(2)); band.setAttribute('stroke-opacity', (.7 * (1 - seg(t, 10.8, 11.1))).toFixed(3));
+    band.setAttribute('stroke-dasharray', `${len + 1} ${len + 1}`); band.setAttribute('stroke-dashoffset', (-(len * (1 - rise))).toFixed(2));
+    const gl = 60 / cf.S, ph = ((t - 9.9) * .6 + i * .23) % 1;
+    glint.setAttribute('stroke-width', (8 / cf.S).toFixed(2)); glint.setAttribute('stroke-dasharray', `${gl} ${len + gl}`);
+    glint.setAttribute('stroke-dashoffset', (-(ph * len)).toFixed(2)); glint.setAttribute('opacity', t > 9.9 ? (seg(t, 9.9, 10.1) * (1 - seg(t, 10.8, 11.1))).toFixed(3) : 0);
+  });
+  // -------- Kobi side (dawn, then morning), and the cameras over it
+  const ck = cam('kobi', t); place(KB, 'kobi', ck);
+  KB.root.style.display = t >= SW ? 'block' : 'none';
+  KB.root.style.transform = sw < 1 ? `translateX(${(L === 'he' ? -1 : 1) * (1 - sw) * 1080}px)` : '';
+  KB.root.style.filter = sw > 0 && sw < 1 ? `blur(${(Math.sin(sw * Math.PI) * 14).toFixed(1)}px)` : '';
+  KB.imgs.morning.style.opacity = seg(t, 11.6, 13.2, E.io);
+  const inK = seg(t, 11.4, 11.6) * (1 - seg(t, 12.85, 13.1));
+  drawLine(LN.k3, KB, PAL.day, ck.S, seg(t, 11.55, 12.6, E.io), inK, 1, false);
+  placeMark('k3', ck, inK * pop(12.45), 1);
+  placeNote(NT.k3, ck, inK * seg(t, 12.5, 12.9));
+  const camU = seg(t, 13.0, 13.6, E.io) * (1 - seg(t, 14.8, 15.2));
+  const endU = seg(t, 14.85, 15.35, E.io);
+  KB.root.style.filter = (sw > 0 && sw < 1 ? `blur(${(Math.sin(sw * Math.PI) * 14).toFixed(1)}px) ` : '') + (camU + endU > 0 ? `blur(${(Math.max(camU, endU) * 16).toFixed(1)}px) brightness(${(1 - .35 * camU - .5 * endU).toFixed(3)})` : '');
+  // tiles
+  [[T1, 13.15], [T2, 13.3]].forEach(([el, a]) => {
+    const u = seg(t, a, a + .55, E.back), o = 1 - seg(t, 14.75, 15.05, E.in);
+    el.style.display = t >= a && t < 15.05 ? 'block' : 'none';
+    el.style.opacity = (clamp((t - a) / .25) * o).toFixed(3);
+    el.style.transform = `translateY(${((1 - u) * 120).toFixed(1)}px) scale(${(.92 + .08 * u).toFixed(3)})`;
+  });
+  // scrim: darkens the top behind the captions; the end card a deep ink
+  const capTop = t < 15 ? .62 : 0;
+  scrim.style.background = `linear-gradient(180deg,rgba(10,16,32,${capTop}) 0,rgba(10,16,32,${capTop * .55}) ${F45 ? 30 : 22}%,rgba(10,16,32,0) ${F45 ? 46 : 40}%,rgba(10,16,32,0) 78%,rgba(10,16,32,.32) 100%),rgba(15,24,40,${(endU * .55).toFixed(3)})`;
+  // captions
+  for (const [k, a, b] of BEATS) caption(k, t, a, b, still || (k === 'cover' && t < .001) || (k === 'cover' && t < 2.0));
+  // end
+  endEl.style.display = t >= 14.95 ? 'block' : 'none';
+  [...endEl.children].forEach((e, i) => { const u = seg(t, 15.05 + i * .09, 15.6 + i * .09, E.out); e.style.opacity = u; e.style.transform = `translateY(${((1 - u) * 50).toFixed(1)}px)`; });
+  // falling snow: dusk and night only
+  snowfall(t, (t < 11 ? .55 : 0) * (1 - seg(t, 10.6, 11.0)) + endU * .4);
+};
+window.ready = Promise.all([...document.images].map(i => i.decode().catch(() => 0)).concat(document.fonts.ready)).then(() => { window.seek(0); });
+</script>
+</html>

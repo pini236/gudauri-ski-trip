@@ -2,6 +2,10 @@
 
 **Current state (9.12.2026, evening): Pini plans the videos directly with the builder session.** He approved the direct ad (V-D) for the first post and asked for an influencer-style recommendation cut (V-E) with a Hebrew narration from his own tool. The review page (private, owner only): https://claude.ai/artifact/RS74YVoNxVdKeSEY5TPs6o. Nothing is posted; Pini approves every caption.
 
+## "New this season" share video (15.12.2026, `new-season.html`, cuts `n` and `ne`)
+
+A 17 s vertical share video and still of the six MTA-announced items plus the live cameras: the app's painted mountain from sunset to night, each new line drawn where it belongs (the approximate routes of decision 110, projected by `new-season-geo.py` with the app's own picture projection), a turn to the Kobi side at dawn, drawn camera tiles, the end card. Report, captions and the real/drawn list: `docs/handoff/2026-12-15-whats-new-share-video/REPORT.md`. Review page (private): https://claude.ai/artifact/E8iihNHaeejXTWz479AS2W
+
 ## V-D "the direct ad" and V-E "the recommendation", first try (`ad.html`)
 
 | File | Cut | Length | Size |

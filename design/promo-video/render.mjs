@@ -1,6 +1,7 @@
 // Promo video renderer: screenshots a template frame by frame and pipes the frames to ffmpeg.
 //   node design/promo-video/render.mjs <cut> [games] [--frames 0,3.5,12] [--audio file.mp3] [--blur 3] [--check]
-// cuts: a, b, c (index.html: the chat, five questions, one day), d, ds, e (ad.html: the direct ad, its short cut, the first recommendation cut), r (reel.html: the recommendation reel)
+// cuts: a, b, c (index.html: the chat, five questions, one day), d, ds, e (ad.html: the direct ad, its short cut, the first recommendation cut), r (reel.html: the recommendation reel),
+//       n, ne (new-season.html: the share video "new this season", Hebrew and English); --still45 writes its 1080x1350 still
 // --frames: stills only (seconds). --audio: a narration file instead of the silent track. --check: the real-pixels check of ad.html.
 // Output (not committed): design/promo-video/out/gudi-promo-<cut>[-games].mp4 and -poster.png (the exact first frame).
 import { chromium } from 'playwright';
@@ -14,16 +15,17 @@ const [v = 'd', ...rest] = process.argv.slice(2);
 const opt = k => { const i = rest.indexOf(k); return i >= 0 ? rest[i + 1] : null; };
 const games = rest.includes('games'), check = rest.includes('--check');
 const stills = opt('--frames') ? opt('--frames').split(',').map(Number) : null, audio = opt('--audio');
-const page0 = 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : 'ad.html';
+const NS = v === 'n' || v === 'ne', still45 = rest.includes('--still45');
+const page0 = NS ? 'new-season.html' : 'abc'.includes(v) ? 'index.html' : v === 'r' ? 'reel.html' : 'ad.html';
 const blur = Number(opt('--blur') || 1);   // sub-frames per frame, averaged: real motion blur on fast moves
-const name = `gudi-promo-${v}${games ? '-games' : ''}`;
+const name = NS ? `gudi-new-season-${v === 'ne' ? 'en' : 'he'}` : `gudi-promo-${v}${games ? '-games' : ''}`;
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch(process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {});
-const page = await browser.newPage({ viewport: check ? { width: 1320, height: 2868 } : { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+const page = await browser.newPage({ viewport: check ? { width: 1320, height: 2868 } : { width: 1080, height: still45 ? 1350 : 1920 }, deviceScaleFactor: 1 });
 page.on('console', m => m.type() === 'error' && !m.text().includes('narration.js') && console.error('page:', m.text()));
 page.on('pageerror', e => { console.error('page error:', e.message); process.exitCode = 1; });
-await page.goto(`file://${HERE}/${page0}?v=${v}&g=${games ? 1 : 0}${check ? '&flat=1' : ''}`);
+await page.goto(`file://${HERE}/${page0}?v=${v}&g=${games ? 1 : 0}${check ? '&flat=1' : ''}${NS ? `&L=${v === 'ne' ? 'en' : 'he'}` : ''}${still45 ? '&fmt=45' : ''}`);
 await page.evaluate(() => window.ready);
 const { DUR, FPS } = await page.evaluate(() => ({ DUR: window.DUR, FPS: window.FPS }));
 const frame = async t => {
@@ -36,6 +38,9 @@ if (check) {       // each screen, settled, flat at its real size: compare.py th
     await frame(t + dt); await page.screenshot({ path: join(OUT, `check-${shot}-${dt}.png`) });
   }
   console.log('check frames written for', Object.keys(settled).join(', '));
+} else if (still45) {
+  await frame(0); await page.screenshot({ path: join(OUT, `${name}-1080x1350.png`) });
+  console.log(name, '1080x1350 still written');
 } else if (stills) {
   for (const t of stills) { await frame(t); await page.screenshot({ path: join(OUT, `${name}-t${t}.jpg`), type: 'jpeg', quality: 80 }); }
   console.log(name, 'duration', DUR.toFixed(2));
