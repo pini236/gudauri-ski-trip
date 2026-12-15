@@ -1,4 +1,5 @@
 import SwiftUI
+import Metal
 import GudiData
 import GudiDomain
 
@@ -205,7 +206,7 @@ struct ShellRunLayer: View {
         t.manual = go.stop >= 1 && go.stop <= t.n
         t.stop = go.stop; t.t0 = nil; t.driving = t.key
         Task { @MainActor in
-            guard let st = stageNow() ?? stage else { return }
+            guard let st = await tourStage() else { return }
             if let id = t.current { guard await frameStop(st, wn, id) else { return } } else { _ = await frameCover(st, wn) }
             t.t0 = Date()
         }
@@ -215,18 +216,51 @@ struct ShellRunLayer: View {
     private func tourReset(open: Bool) {
         let t = shell.wnTour
         WnFrame.cancel()
-        guard open, let wn = model.whatsNew else { t.reset([], still: true); return }
+        guard open, let wn = model.whatsNew else {
+            t.reset([], still: true)
+            // I-W7: the tour's moment of the live model ends with the tour (a WN card picked from it keeps it until the card closes)
+            if shell.temp == "tour", shell.wnCard == nil { shell.temp = nil }
+            return
+        }
         t.reset(WnTour.stops(wn), still: reduceMotion || voiceOver)
         let auto = shell.wnTourAuto
         shell.wnTourAuto = false
         Task { @MainActor in
-            guard let st = stageNow() ?? stage else { return }
+            guard let st = await tourStage() else { return }
             _ = await frameCover(st, wn)
             t.t0 = Date()
             // opened from the discovery card's tour button: it plays at once (never with Reduce Motion or a screen reader)
             if auto && !t.still { tourPlay() }
         }
     }
+
+    /// I-W7 (Pini 15.12: the iPhone tour put Tatra 3, the night and the snow elsewhere than Android, and Kobi 3 swapped stages in the
+    /// middle of its stop): the tour runs on the live model like Android's, which is how Android users see it. When the picture is
+    /// the stage and the live model can run (Metal), the live model comes up for the tour as a moment (`temp = "tour"`, the same swap as
+    /// the Kobi side), and the tour waits for its first frame (at most `liveWaitS`). Without Metal, or when it never draws (memory),
+    /// the tour runs on the picture: every front item still framed there, and no Kobi line is drawn on the picture.
+    private func tourStage() async -> MountainStage? {
+        guard let st = stageNow() ?? stage else { return nil }
+        guard st is PictureStageModel, MTLCreateSystemDefaultDevice() != nil, !Self.qaPictureOnly, shell.temp == nil || shell.temp == "tour" else { return st }
+        shell.temp = "tour"
+        let t0 = Date()
+        while Date().timeIntervalSince(t0) < Self.liveWaitS {
+            if let l = stageNow() as? LiveStageModel, l.drawn {
+                #if DEBUG
+                print(String(format: "WN-PACE live up after %.0f ms", Date().timeIntervalSince(t0) * 1000))
+                #endif
+                return l
+            }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        print("WN-PACE live model did not draw in time: the tour runs on the picture")
+        if shell.temp == "tour" { shell.temp = nil }
+        try? await Task.sleep(for: .milliseconds(Int(StageSwap.pictureDrawWaitMs)))
+        return stageNow() ?? stage
+    }
+    static let liveWaitS = 5.0
+    /// QA only (`shell:wnpictour<n>`): the picture fallback, the tour never asks for the live model.
+    nonisolated(unsafe) static var qaPictureOnly = false
 
     /// Play from the current stop (the cover or the end replays from stop 1). Each stop: the card to the middle, the camera, the settle,
     /// the draw-in, the star, the count, the hold; then the next. Nothing autoplays with Reduce Motion or a screen reader.
@@ -249,8 +283,13 @@ struct ShellRunLayer: View {
             while i <= t.n {
                 guard !Task.isCancelled, t.playing else { return }
                 t.stop = i; t.t0 = nil; t.driving = t.key
-                guard let st = stageNow() ?? stage else { return }
+                let w0 = Date()
+                guard let st = await tourStage() else { return }
                 guard await frameStop(st, wn, t.ids[i - 1]), !Task.isCancelled, t.playing else { return }
+                #if DEBUG
+                print(String(format: "WN-PACE stop %d %@ camera %.0f ms on %@", i, t.ids[i - 1], Date().timeIntervalSince(w0) * 1000,
+                             (stageNow() ?? st) is PictureStageModel ? "picture" : "live"))
+                #endif
                 t.t0 = Date()
                 var ticked = false
                 while true {
@@ -279,6 +318,7 @@ struct ShellRunLayer: View {
 
     private func closeWn() {
         shell.wnCard = nil
+        if shell.temp == "tour", !(shell.shelf && shell.wnLens == .new) { shell.temp = nil }
         stage?.choose(nil)
     }
 

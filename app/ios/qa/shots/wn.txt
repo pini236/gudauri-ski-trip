@@ -43,3 +43,9 @@ wn-livetour-4-he-day he day 0 shell:wnlivetour4
 wn-livetour-5-he-day he day 0 shell:wnlivetour5
 wn-livetour-6-he-day he day 0 shell:wnlivetour6
 wn-livetour-kobi-he-day he day 0 shell:wnlivetourkobi
+# I-W7 (15.12.2026): `wntour<n>` now brings the live model up for the tour (as Pini sees it); `wnpictour<n>` is the picture fallback
+# (no Metal or the live model never drew): every front item framed on the picture, Kobi 3 with no line on the picture
+wn-pictour-3-he-day he day 0 shell:wnpictour3
+wn-pictour-4-he-day he day 0 shell:wnpictour4
+wn-pictour-5-he-day he day 0 shell:wnpictour5
+wn-pictour-6-he-day he day 0 shell:wnpictour6

@@ -171,7 +171,7 @@ struct ShellView: View {
                     StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
-                if shell.temp != nil, swapper.kind == .live, !shell.food {
+                if shell.temp != nil, shell.temp != "tour", swapper.kind == .live, !shell.food {
                     HStack { Spacer(minLength: 0); TempTag() }
                         .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
                 }
@@ -192,7 +192,9 @@ struct ShellView: View {
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
             }
             // new this season (WN, decision 110): the approximate routes, the "new" marks and the chosen route's tag, on both stages
-            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, !shell.food, !shell.film.active {
+            // I-W7 (Pini 15.12, Kobi 3 drawn wrong on the painted picture): while the swap's snapshot of the leaving stage is up, or the coming
+            // stage has not drawn, the stage's projection is not the picture under it, so nothing of the layer is drawn then
+            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, swapper.snapshot == nil, drawn, !shell.food, !shell.film.active {
                 WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
                              lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil,
                              screenW: Double(screen.width), freeBottom: wnFreeBottom,
@@ -1081,8 +1083,11 @@ struct ShellView: View {
         // round 5 tour: `wntour<1-6>` plays from that stop and holds on it, `wntourend` the end, `wntourkobi` Kobi 3 by hand (paused on
         // the Kobi side: the compass above the head), `wnc1` the C-1 case (Kobi 3, then a quick swipe to the T-bars while the turn runs)
         // I-W4: `wnlivetour<1-6>` and `wnlivetourkobi` are the same with the live model chosen (C-1 on the live camera, as Android's QA)
-        case let a0 where a0.hasPrefix("wntour") || a0 == "wnc1" || a0.hasPrefix("wnlivetour"):
-            let a = a0.hasPrefix("wnlivetour") ? "wntour" + a0.dropFirst("wnlivetour".count) : a0
+        // I-W7: `wnpictour<1-6>` is the picture fallback (no Metal or the live model never drew): the tour stays on the picture
+        case let a0 where a0.hasPrefix("wntour") || a0 == "wnc1" || a0.hasPrefix("wnlivetour") || a0.hasPrefix("wnpictour"):
+            ShellRunLayer.qaPictureOnly = a0.hasPrefix("wnpictour")
+            let a = a0.hasPrefix("wnlivetour") ? "wntour" + a0.dropFirst("wnlivetour".count)
+                : a0.hasPrefix("wnpictour") ? "wntour" + a0.dropFirst("wnpictour".count) : a0
             for _ in 0..<100 where runsData == nil || model.whatsNew == nil || swapper.stage?.drawn != true { try? await Task.sleep(for: .milliseconds(100)) }
             shell.wnLens = .new
             shell.shelf = true
