@@ -41,6 +41,20 @@ struct WnLines {
     let refLines: [String: [[(x: Double, y: Double)]]]
     /// the night stop's lift (the real New Goodaura chair), its OSM id
     let nightLift: String?
+    /// the lit lines of a night item whose `litLines` resolve (architect 15.12.2026), top first, by item id
+    let litLines: [String: [[(x: Double, y: Double)]]]
+
+    /// The lines a night or snow stop lights, glows and frames: the night item's lit lines when they resolve, else its refs'
+    /// pistes (as before). Never drawn as a line, starred or tapped.
+    func stopLines(_ item: WhatsNew.Item) -> [[(x: Double, y: Double)]] {
+        if let l = litLines[item.id] { return l }
+        return item.refs.flatMap { refLines[$0] ?? [] }
+    }
+    /// The same, one group per ref (the snow rise is staggered per run); a lit night item is one group.
+    func stopGroups(_ item: WhatsNew.Item) -> [[[(x: Double, y: Double)]]] {
+        if let l = litLines[item.id] { return [l] }
+        return item.refs.map { refLines[$0] ?? [] }
+    }
 
     init(_ d: WhatsNew.Data, runs: RunsData) {
         self.d = d
@@ -63,6 +77,18 @@ struct WnLines {
             }
         }
         refLines = refs
+        var lit: [String: [[(x: Double, y: Double)]]] = [:]
+        if WhatsNew.allows("light") {
+            for it in d.items {
+                guard let ll = d.litLines(of: it) else { continue }
+                lit[it.id] = ll.map { l in
+                    var m = l.g.map { (x: Geo.x($0[1]), y: Geo.y($0[0])) }
+                    if high(m[m.count - 1], m[0]) { m.reverse() }
+                    return m
+                }
+            }
+        }
+        litLines = lit
         let nightRef = d.items.first { $0.kind == .night }?.refs.first
         nightLift = nightRef.flatMap { n in runs.runs.lifts.first { $0.name == n } }.map { String($0.id) }
         let order = WnRules.newOrder.compactMap { d.item($0) } + d.items.filter { !WnRules.newOrder.contains($0.id) }
@@ -225,8 +251,8 @@ struct WnRouteLayer: View {
             f.lamps = n.lamps
             if tour.current == "night" || tour.current == "snow", let item = lines.d.item(tour.current!) {
                 var shown: [[CGPoint]] = []
-                for (i, key) in item.refs.enumerated() {
-                    for seg in lines.refLines[key] ?? [] {
+                for (i, group) in lines.stopGroups(item).enumerated() {
+                    for seg in group {
                         let pts = seg.compactMap { p -> CGPoint? in stage.toScreen(x: p.x, y: p.y, up: 0).flatMap { $0.x.isFinite && $0.y.isFinite ? $0 : nil } }
                         guard pts.count >= 2 else { continue }
                         if item.kind == .night { shown.append(pts) } else { f.snow.append((pts, tour.snow(i, now))) }
@@ -540,7 +566,7 @@ struct WnTag: View {
             guard await settle(stage, my, until: { !stage.onKobiSide() }) else { return false }
         }
         if item.kind == .night || item.kind == .snow {
-            if stage is PictureStageModel, !item.refs.isEmpty { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
+            if stage is PictureStageModel, !item.refs.isEmpty, d.litLines(of: item) == nil { stage.showKeys(Set(item.refs), top: top, bottom: bottom, shift: 0) }
             else if refs.count >= 2 { _ = stage.framePoints(refs, top: top, bottom: bottom, zoomFloor: floorFor(stage)) }
             stage.chooseLift(lift)
             guard await settle(stage, my) else { return false }

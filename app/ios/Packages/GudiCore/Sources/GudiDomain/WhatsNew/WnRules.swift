@@ -64,7 +64,9 @@ public enum WnRules {
             return WnTour.keys(d)
         case .night:
             // WN5: the new lit route leads, then the lit pistes
-            return distinct(d.nightRoutes().compactMap { d.itemForRoute($0.id).map { key($0.id) } }) + distinct(d.nightRefs().filter { pistes.contains($0) })
+            // night lit lines (15.12.2026): an item whose lit lines resolve shows its own card, never a lit piste
+            let litItems = d.items.filter { d.litLines(of: $0) != nil }.map { key($0.id) }
+            return distinct(d.nightRoutes().compactMap { d.itemForRoute($0.id).map { key($0.id) } }) + litItems + distinct(d.nightRefs().filter { pistes.contains($0) })
         case .snow:
             return distinct(d.snowRefs().filter { pistes.contains($0) }) + distinct(d.snowRoutes().compactMap { d.itemForRoute($0.id).map { key($0.id) } })
         }

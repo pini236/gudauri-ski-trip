@@ -140,7 +140,7 @@ struct ShellRunLayer: View {
         var refs: [CGPoint] = []
         var lift: String?
         if item.kind == .night || item.kind == .snow, let l = lines {
-            refs = item.refs.flatMap { (l.refLines[$0] ?? []).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
+            refs = l.stopLines(item).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } }
             if item.kind == .night { lift = l.nightLift }
         } else { st.chooseLift(nil) }
         let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift,
@@ -168,7 +168,7 @@ struct ShellRunLayer: View {
         guard QARoute.qa.name == "shell" else { return }
         var m: [(x: Double, y: Double)] = []
         if let item {
-            if item.kind == .night || item.kind == .snow { m = item.refs.flatMap { (lines?.refLines[$0] ?? []).flatMap { $0 } } }
+            if item.kind == .night || item.kind == .snow { m = (lines?.stopLines(item) ?? []).flatMap { $0 } }
             else { m = WnFrame.points(wn, item).map { (x: Double($0.x), y: Double($0.y)) } }
         } else {
             m = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }.map { (x: Double($0.x), y: Double($0.y)) }
@@ -185,7 +185,7 @@ struct ShellRunLayer: View {
             typealias XY = (x: Double, y: Double)
             var ls: [[XY]] = []
             if item.kind == .night || item.kind == .snow {
-                for ref in item.refs { for l in lines?.refLines[ref] ?? [] { ls.append(l) } }
+                ls = lines?.stopLines(item) ?? []
             } else {
                 for r in WnRules.drawnRoutes(wn, item) {
                     var l: [XY] = []

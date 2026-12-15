@@ -52,6 +52,52 @@ final class WhatsNewTests: XCTestCase {
         XCTAssertNil(WhatsNew.parseRoutes(bump(try text("new-routes.json"))))
     }
 
+    // ---- night lit lines (architect 15.12.2026, conditions 1, 4 and 5); built on synthetic files so they hold before and after the data lands
+
+    private let litRoutes = """
+    {"schema": 1, "rev": 9, "routes": [{"id": "tatra-3", "name": "Tatra 3", "kind": "run", "color": "blue", "key": "Tatra 3", "approximate": true,
+      "confidence": "medium", "g": [[42.49, 44.49], [42.48, 44.48]]}],
+     "litLines": [{"id": "new-goodaura-3", "name": "New Goodaura 3", "g": [[42.485, 44.50], [42.481, 44.505]], "conf": "medium", "src": {"note": "x"}}],
+     "somethingNew": {"a": 1}}
+    """
+    private let litItems = """
+    {"schema": 1, "rev": 9, "items": [
+      {"id": "tatra-3", "kind": "run", "announced": true, "routes": ["tatra-3"], "text": {"en": {"title": "Tatra 3"}}},
+      {"id": "night", "kind": "night", "announced": true, "refs": ["New Goodaura"], "litLines": ["new-goodaura-3"], "place": "New Goodaura 3",
+       "text": {"en": {"title": "Night"}}}]}
+    """
+
+    func testDecoderIgnoresUnknownTopLevelKeys() throws {
+        // a reader of routes[] only must not break on litLines[] or any other new key
+        let r = try XCTUnwrap(WhatsNew.parseRoutes(Data(litRoutes.utf8)))
+        XCTAssertEqual(r.map(\.id), ["tatra-3"])
+        XCTAssertEqual(WhatsNew.parseLitLines(Data(litRoutes.utf8)).map(\.id), ["new-goodaura-3"])
+    }
+
+    func testLitLineIsNeverARoute() throws {
+        let d = try XCTUnwrap(WhatsNew.parse(Data(litItems.utf8), Data(litRoutes.utf8)))
+        let night = try XCTUnwrap(d.item("night"))
+        XCTAssertEqual(d.litLines(of: night)?.map(\.id), ["new-goodaura-3"])
+        XCTAssertNil(d.route("new-goodaura-3"))
+        XCTAssertFalse(d.drawableRoutes().contains { $0.id == "new-goodaura-3" })
+        XCTAssertTrue(WnRules.drawnRoutes(d, night).isEmpty)
+        XCTAssertFalse(WnRules.lensKeys(d, .new, pistes: []).contains { $0.contains("new-goodaura-3") })
+        // the night lens shows the night item's card, never the old lit piste
+        XCTAssertEqual(WnRules.lensKeys(d, .night, pistes: ["New Goodaura"]), [WnRules.key("night")])
+        XCTAssertEqual(WnTour.nightSlope(night), "New Goodaura 3")
+        XCTAssertTrue(WhatsNew.allows("light"))
+    }
+
+    func testLitLineFallsBackToRefs() throws {
+        // an id that does not resolve: today's behaviour (the refs light, the card names the first ref)
+        let d = try XCTUnwrap(WhatsNew.parse(Data(litItems.replacingOccurrences(of: "\"litLines\": [\"new-goodaura-3\"]", with: "\"litLines\": [\"nope\"]").utf8),
+                                             Data(litRoutes.utf8)))
+        let night = try XCTUnwrap(d.item("night"))
+        XCTAssertNil(d.litLines(of: night))
+        XCTAssertEqual(d.nightRefs(), ["New Goodaura"])
+        XCTAssertEqual(WnRules.lensKeys(d, .night, pistes: ["New Goodaura"]), ["New Goodaura"])
+    }
+
     func testUnmarkedLineIsRejected() throws {
         let s = try text("new-routes.json")
         let r = s.replacingOccurrences(of: "\"approximate\": true", with: "\"approximate\": false", options: [], range: s.range(of: "\"approximate\": true"))
