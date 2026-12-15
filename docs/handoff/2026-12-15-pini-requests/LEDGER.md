@@ -32,7 +32,7 @@ Owner: the manager session. Pini asked (15.12.2026): "make sure nothing I report
 
 | What | Delivered | Waiting for |
 |---|---|---|
-| The share video (he, en) and stills | 15.12 06:20Z v1; **v3 (24 s, 3 s grid, `Gudi` end card) sent as files 15.12 ~06:33Z** | his look at the pace; re-render after the carpet and snow data (merged) and the night line |
+| The share video (he, en) and stills | 15.12 06:20Z v1; v3 (24 s, 3 s grid, `Gudi` end card) 06:33Z; **v4 (Heebo, app design language, spectacular pass; 24 s; branch `claude/whats-new-share-video` `d4dac26`) sent as files 15.12 ~07:15Z; its night beat is still on the old New Goodaura line, re-render from `litLines` ordered** | his look at the pace; re-render after the carpet and snow data (merged) and the night line |
 | Sentry alert on `gudi-ios` | 15.12 06:19Z, created | nothing (told in the same message) |
 | Submit the current builds now, or wait for the fixes (P-1) | asked twice | **answered 15.12 ~06:55Z: wait for the fixes**; nothing owed |
 | Data change from the MTA check (carpet, night, snow places) | told when it merges | nothing now, the manager decided it goes in today |
