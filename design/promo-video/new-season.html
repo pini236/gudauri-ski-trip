@@ -15,7 +15,7 @@
 @font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
 :root{--ink:#0E2233;--acc:#6B3FD4;--accn:#B79CFF;--surf:rgba(247,250,253,.94);--line:rgba(14,34,51,.14);--lamp:#FFD98A}   /* RedesignTokens.day */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:var(--H);overflow:hidden;background:#0F1828}
+html,body{width:1080px;height:var(--H);overflow:clip;background:#0F1828}   /* clip, not hidden: no scroll container, so the beat punch (a scale on #stage) cannot move an RTL page's scroll origin */
 #stage{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden;font-family:H;color:#fff}
 .scene{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden}
 .scene .ly{position:absolute;left:0;top:0;width:1080px;height:var(--H)}
