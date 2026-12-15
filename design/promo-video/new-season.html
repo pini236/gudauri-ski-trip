@@ -30,7 +30,8 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
 #vig{background:radial-gradient(120% 80% at 50% 50%,rgba(6,10,22,0) 55%,rgba(6,10,22,.42) 100%)}
 #sun{mix-blend-mode:screen}
 #flash{background:#fff;opacity:0}
-#stage{transform-origin:540px 960px}
+#caps{position:absolute;left:0;top:0;width:1080px;height:var(--H)}
+#stage,#caps,#end{transform-origin:540px 960px}
 #end h1,#end img,#end p{will-change:transform}
 .cap>*{transform-origin:50% 70%}
 #fx{position:absolute;left:0;top:0}
@@ -39,7 +40,7 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
 .cap .top{font:600 46px/1.2 H;opacity:.92;text-shadow:0 2px 18px rgba(8,14,30,.55)}
 .cap .ttl{white-space:nowrap;font:800 138px/1 H;letter-spacing:-.025em;text-shadow:0 6px 34px rgba(8,14,30,.5);margin-top:2px}
 .cap .num{font:300 200px/.92 H;letter-spacing:-.04em;margin-top:0;text-shadow:0 6px 30px rgba(8,14,30,.45)}
-.cap .num .n{display:inline-block;text-align:center}   /* fixed to the final value's width (see fitTitles): no shift while counting */
+.cap .num .n{display:inline-block;text-align:center;font-variant-numeric:tabular-nums}   /* fixed to the final value's width (see fitTitles): no shift while counting */
 .cap .num small{font:500 58px/1 H;letter-spacing:0;margin-inline-start:18px}
 .cap .sub{font:600 54px/1.25 H;margin-top:14px;text-shadow:0 3px 22px rgba(8,14,30,.65)}
 .cap .sub2{font:500 46px/1.25 H;margin-top:10px;opacity:.95;text-shadow:0 3px 22px rgba(8,14,30,.65)}
@@ -131,13 +132,16 @@ function warp(T) {
   if (u >= GRID - OUT) return b - EX + (u - (GRID - OUT)) / OUT * EX;
   return a + IN + (u - IN) / (GRID - OUT - IN) * (d - EX - IN);
 }
-let RT = 0;
+let RT = 0, FT = 0;
 
+// the lit line of the night item (litLines in site/data/new-routes.json): its box centre frames the night stop
+const LIT = (() => { const n = GEO.front.ngRun.join(' ').match(/-?[\d.]+/g).map(Number), xs = n.filter((_, i) => i % 2 === 0), ys = n.filter((_, i) => i % 2);
+  return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; })();
 // cameras: [t, cx, cy, zoom, screen y of the focus]; the picture is 390 x 844 points, zoom 1 = the full width
 const CAM = {
   front: F45 ? [[0, 195, 335, 1, 675]] : [
     [0, 195, 366, 1.0, 960], [2.45, 195, 374, 1.05, 960], [3.2, 178, 408, 1.6, 1210], [4.7, 176, 410, 1.7, 1210],
-    [5.4, 118, 517, 1.3, 1235], [6.7, 116, 520, 1.37, 1235], [7.4, 238, 586, 2.1, 1190], [8.9, 236, 588, 2.22, 1190],
+    [5.4, 118, 517, 1.3, 1235], [6.7, 116, 520, 1.37, 1235], [7.4, LIT[0], LIT[1], 2.1, 1190], [8.9, LIT[0] - 1, LIT[1] + 2, 2.22, 1190],
     [9.6, 200, 528, 1.16, 1150], [11.2, 205, 522, 1.3, 1150]],
   kobi: [[10.9, 205, 372, 1.5, 1250], [11.75, 205, 366, 1.06, 1250], [13.0, 205, 368, 1.1, 1250], [17, 205, 380, 1.3, 1150]],
 };
@@ -293,10 +297,10 @@ function caption(k, t, a, b, still) {
   C.kids.forEach((e, i) => {
     const u = still ? 1 : seg(t, a + .04 + i * .08, a + .52 + i * .08, E.out), big = e.classList.contains('ttl') || e.classList.contains('num');
     e.style.opacity = (Math.min(1, u * 1.6) * (1 - out)).toFixed(3);
-    e.style.clipPath = u < 1 ? `inset(${((1 - u) * 100).toFixed(1)}% -20% -40% -20%)` : '';
-    e.style.transform = `translateY(${((1 - u) * (big ? 90 : 50) - out * 30).toFixed(1)}px) scale(${(big ? 1 + .08 * (1 - u) : 1).toFixed(3)})`;
+    e.style.clipPath = '';   // v4b: no clip and no scale, so a line never changes width or slides sideways (Pini, 15.12)
+    e.style.transform = `translateY(${((1 - u) * (big ? 90 : 50) - out * 30).toFixed(1)}px)`;
   });
-  if (C.n) { const [v, dp] = TX[k].num, u = seg(t, a + .12, a + .58, E.out); C.n.textContent = (still ? v : v * u).toFixed(dp); }
+  if (C.n) { const [v, dp] = TX[k].num, u = seg(FT, a + .12, a + .58, E.out); C.n.textContent = (still ? v : v * u).toFixed(dp); }   // FT: story time of the video frame (sub-frames share it)
 }
 
 // ---------------------------------------------------------------- the camera tiles: our own painted mountain in a frame (never the stream)
@@ -423,11 +427,14 @@ const seekStory = t => {
   spray(snowEm.map(([x, y]) => [cf.tx + x * cf.S, cf.ty + y * cf.S]), seg(t, 9.55, 9.95) * (1 - seg(t, 10.8, 11.05)));
   burst(540, 650, seg(t, 15.1, 16.2));
 };
-const STG = document.getElementById('stage'), FLS = document.getElementById('flash');
-window.seek = T => { RT = T; seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6)));
+const STG = document.getElementById('stage'), FLS = document.getElementById('flash'), FIX = [document.getElementById('caps'), endEl];
+window.seek = T => { RT = T; FT = F45 ? 0 : warp(Math.min(Math.max(0, Math.floor(T * window.FPS - 1 / 3 + 1e-6)) / window.FPS, window.DUR - 1e-6));   // render.mjs --blur 3 mixes sub-frames 3i+1..3i+3 into frame i (tmix, fps start_time): all of them read one count seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6)));
   const c = Math.floor(T / GRID) * GRID, k = !F45 && c > 0 && c < window.DUR ? Math.exp(-(T - c) / .16) : 0;   // the beat lands on the cut
   window.scrollTo(0, 0); document.scrollingElement.scrollLeft = 0;
-  STG.style.transform = k > .002 ? `scale(${(1 + .03 * k).toFixed(4)})` : ''; FLS.style.opacity = (c === 15 ? 0 : .09 * k).toFixed(3); };
+  const sc = k > .002 ? 1 + .03 * k : 1;
+  STG.style.transform = sc > 1 ? `scale(${sc.toFixed(4)})` : '';
+  for (const el of FIX) el.style.transform = sc > 1 ? `scale(${(1 / sc).toFixed(6)})` : '';   // captions and the end card never move sideways
+  FLS.style.opacity = (c === 15 ? 0 : .09 * k).toFixed(3); };
 window.ready = Promise.all([...document.images].map(i => i.decode().catch(() => 0)).concat(document.fonts.ready)).then(() => { fitTitles(); window.seek(0); });
 </script>
 </html>
