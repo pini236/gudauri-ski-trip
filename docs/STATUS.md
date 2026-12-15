@@ -441,6 +441,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Architect: the group live location migration (`claude/group-location-server` `2d696c63`): go with conditions** (`docs/ARCHITECTURE.md`): fix the always-false `current_user` check in the position guard and test that another user's row cannot be written,
+  add a fixture case for a consent that ends before a distant trip; everything else matches M-15. Live apply only on Pini's word. No code changed.
 - 15.12.2026: **Group live location design, the simple version (Opus), canvas page `grp` boards `GL00` to `GL19` (version 27), handoff `design/handoff/2026-12-15-group-location/README.md`; waits for Pini, no code: one card once per group after joining, then it works by itself while the app is open, an always-visible pill with a one-tap pause, members as their own circles with names, a one-time line for a new member, block and report by email (M-14, M-15).**
   The first, timed round was replaced the same evening. Built from the Android code and its QA shots of 15.12 (`GL19` compares); people and distances are mock; three questions on `GL00`; 52 `app.loc_*` strings (ru, ka unread); branch `claude/group-location-design`.
 - 15.12.2026: **Design branch `claude/group-location-design` merged to `main` (design files only, no app code or `i18n` change); sent to Pini for the canvas decision together with the six policy sentences (M-15 section 4). The app builders open only after his yes on both; the server builder (`session_017QrNw8v69Pt7LLS8C17Kkk`) runs on its branch with no live deploy.**
