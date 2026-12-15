@@ -82,5 +82,103 @@
    "allowed": false,
    "why": "no drop computed from the line"
   }
+ ],
+ "litNote": "Architect 15.12.2026 (docs/handoff/2026-12-15-night-litlines/BRIEF.md, condition 3): a lit line (site/data/new-routes.json litLines[]) is not a run. Its only use is `light`: the night glow, its lamps and the night stop's framing. Both apps test their lit-line gate against every litCases entry. Kept apart from `cases` so the route gate is unchanged.",
+ "litCases": [
+  {
+   "use": "light",
+   "allowed": true,
+   "why": "the night glow, its lamps and the night stop framing along the lit line"
+  },
+  {
+   "use": "draw",
+   "allowed": false,
+   "why": "never drawn as a line of its own (it is not a new run)"
+  },
+  {
+   "use": "tap",
+   "allowed": false,
+   "why": "never answers a tap"
+  },
+  {
+   "use": "mark",
+   "allowed": false,
+   "why": "no new mark"
+  },
+  {
+   "use": "frame",
+   "allowed": false,
+   "why": "framed only as part of light (the night stop), never on its own"
+  },
+  {
+   "use": "new_lens",
+   "allowed": false,
+   "why": "never in the new lens or the new shelf cards"
+  },
+  {
+   "use": "mta_length",
+   "allowed": false,
+   "why": "no length shown"
+  },
+  {
+   "use": "run_facts",
+   "allowed": false,
+   "why": "no run facts"
+  },
+  {
+   "use": "share_line",
+   "allowed": false,
+   "why": "no share image"
+  },
+  {
+   "use": "dayrec",
+   "allowed": false,
+   "why": "ski-day run detection matches real lines only"
+  },
+  {
+   "use": "film",
+   "allowed": false,
+   "why": "no fly-over"
+  },
+  {
+   "use": "profile",
+   "allowed": false,
+   "why": "no elevation profile"
+  },
+  {
+   "use": "steepness",
+   "allowed": false,
+   "why": "no slope"
+  },
+  {
+   "use": "rank",
+   "allowed": false,
+   "why": "not ranked"
+  },
+  {
+   "use": "sort_length",
+   "allowed": false,
+   "why": "not sorted"
+  },
+  {
+   "use": "sort_drop",
+   "allowed": false,
+   "why": "not sorted"
+  },
+  {
+   "use": "navigation",
+   "allowed": false,
+   "why": "never used to route or guide"
+  },
+  {
+   "use": "length",
+   "allowed": false,
+   "why": "no length computed"
+  },
+  {
+   "use": "drop",
+   "allowed": false,
+   "why": "no drop computed"
+  }
  ]
 }
