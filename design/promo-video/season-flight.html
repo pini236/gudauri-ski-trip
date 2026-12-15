@@ -26,6 +26,6 @@ window.ready = (async () => {
     else if (MODE === 'final') { const n = Math.min(Math.round(t * FPS), Math.round(DUR * FPS) - 1); bg.src = `out/flight/f${String(n).padStart(5, '0')}.jpg`; await bg.decode(); }
     if (ov) ov.seek(t);
   };
-  window.view = (id, env) => scene.renderView(scene.tile(id), env);
+  window.view = (id, env) => scene.renderView(typeof id === 'string' ? scene.tile(id) : id, env, typeof id !== 'string');
 })();
 </script></html>

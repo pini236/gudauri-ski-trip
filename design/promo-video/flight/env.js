@@ -8,7 +8,7 @@ const moon = dir(207, 7.5);
 const P0 = { belt: 0, uMoonDir: moon, uLampCol: [1, .70, .40], cloud: 1760, cirrus: 1, tint: [1, 1, 1], shk: 26 };
 const mk = o => Object.assign({}, P0, o);
 F.ENV = {
-  gold:   mk({ night: .3, uSunDir: dir(211, 5),  uSunCol: [3.4, 1.6, .6], uMoonCol: [0, 0, 0], uSkyZen: [.05, .12, .38], uSkyHor: [.58, .40, .34], uAmb: [.075, .12, .30], uFogCol: [.52, .42, .44], uGlowCol: [1.15, .52, .2], fog: .000022, stars: 0, exp: .35, sat: 1.14, bloom: .26, thr: 1.0 }),
+  gold:   mk({ night: .7, uSunDir: dir(214, 3.4),  uSunCol: [3.4, 1.6, .6], uMoonCol: [0, 0, 0], uSkyZen: [.05, .12, .38], uSkyHor: [.58, .40, .34], uAmb: [.075, .12, .30], uFogCol: [.40, .30, .34], uGlowCol: [.8, .36, .13], fog: .000016, stars: 0, exp: .30, sat: 1.14, bloom: .26, thr: 1.0 }),
   gold2:  mk({ night: .2, uSunDir: dir(224, 5),  uSunCol: [3.4, 1.6, .6], uMoonCol: [0, 0, 0], uSkyZen: [.05, .12, .38], uSkyHor: [.58, .40, .34], uAmb: [.075, .12, .30], uFogCol: [.52, .42, .44], uGlowCol: [1.5, .66, .24], fog: .000035, stars: 0, exp: .38, sat: 1.08, bloom: .26, thr: 1.0 }),
   sunset: mk({ night: .35, uSunDir: dir(221, 2.6), uSunCol: [3.0, 1.12, .40], uMoonCol: [0, 0, 0], uSkyZen: [.035, .08, .30], uSkyHor: [.62, .30, .20], uAmb: [.07, .10, .27], uFogCol: [.50, .34, .34], uGlowCol: [1.8, .60, .18], fog: .00005, stars: 0, exp: .52, sat: 1.08, bloom: .28, thr: 1.0 }),
   sunset2:mk({ belt: .6, night: .45, uSunDir: dir(238, .6), uSunCol: [1.6, .50, .16], uMoonCol: [0, 0, 0], uSkyZen: [.03, .07, .27], uSkyHor: [.60, .28, .20], uAmb: [.10, .13, .31], uFogCol: [.42, .28, .32], uGlowCol: [1.7, .55, .18], fog: .00005, stars: .05, exp: .95, sat: 1.08, bloom: .3, thr: .9 }),

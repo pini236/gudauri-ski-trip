@@ -13,7 +13,11 @@ F.proj = T => { const la0 = T.proj.lat0, lo0 = T.proj.lon0, kx = 111320 * Math.c
 const cr = t => [((-t + 2) * t - 1) * t / 2, ((3 * t - 5) * t * t + 2) / 2, ((-3 * t + 4) * t + 1) * t / 2, (t - 1) * t * t / 2];
 
 F.prepTerrain = function (T, UP) {
-  const d = T.dem, nx = d.nx, ny = d.ny, H = F.b64(d.b64, Int16Array);
+  const d = T.dem, nx = d.nx, ny = d.ny, H = Float32Array.from(F.b64(d.b64, Int16Array));
+  // the model stores whole metres on a 40 m grid: on gentle ground those steps tilt the surface by a degree or more, and a low
+  // sun turns them into a plaid of light and dark. Two light binomial passes take the steps out (ridges move by well under a metre).
+  for (let pass = 0; pass < 2; pass++) { const t = Float32Array.from(H), g = (c, r) => t[Math.max(0, Math.min(ny - 1, r)) * nx + Math.max(0, Math.min(nx - 1, c))];
+    for (let r = 0; r < ny; r++) for (let c = 0; c < nx; c++) H[r * nx + c] = (4 * g(c, r) + 2 * (g(c - 1, r) + g(c + 1, r) + g(c, r - 1) + g(c, r + 1)) + g(c - 1, r - 1) + g(c + 1, r - 1) + g(c - 1, r + 1) + g(c + 1, r + 1)) / 16; }
   const sx = (d.x1 - d.x0) / (nx - 1), sy = (d.y1 - d.y0) / (ny - 1);
   const at = (c, r) => H[Math.max(0, Math.min(ny - 1, r)) * nx + Math.max(0, Math.min(nx - 1, c))];
   // sky visibility on the source grid: 16 directions, horizon angle within 2.4 km

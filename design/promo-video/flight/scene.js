@@ -81,7 +81,7 @@ F.Scene = function (R, ter, T, RL, NR, WN, BD, NZ) {
   const snowP = bandPaths.filter(p => p.key === 'Kikilo 1').sort((a, b) => b.len - a.len)[0];
   // camera of each beat: u is 0..1 inside the beat
   const CAM = {
-    cover: u => ({ cam: lerp3([420, 3120, 1250], [330, 3060, 1560], ease(u)), tgt: [-820, 2150, 4500], fov: 50 }),
+    cover: u => ({ cam: lerp3([310, 3035, 1190], [235, 2990, 1390], ease(u)), tgt: [-1500, 2230, 3900], fov: 58 }),
     tatra: u => Object.assign(chase(tatra, 60 + 700 * ease(u), 520, 250 + 130 * ease(u), 560 + 240 * ease(u), -40, 0), { fov: 46, roll: .03 * Math.sin(u * 3.1) }),
     lifts: u => ({ cam: lerp3([-1650, 3060, 3000], [-1050, 3130, 3300], ease(u)), tgt: [-40, 2760, 1780], fov: 34 }),
     night: u => Object.assign(chase(lit, 40 + 150 * ease(u), 470, 215 - 30 * ease(u), 640, 30, 40), { fov: 42 }),
@@ -139,6 +139,6 @@ F.Scene = function (R, ter, T, RL, NR, WN, BD, NZ) {
     for (let i = 0; i < n; i++) subs.push(this.state(t + i / n * .5 / F.FPS, JIT[i]));       // a half-frame shutter
     R.render(subs, subs[0].post); };
   this.tile = id => ({ soliko: { cam: G(366, 2275, 14), tgt: [-900, 2150, 4700], fov: 58 }, kudebi: { cam: G(1062, 1475, 14), tgt: [-300, 2500, 2900], fov: 58 } })[id];
-  this.renderView = (v, envName) => { const E = F.ENV[envName]; R.render(JIT.slice(0, 3).map(j => Object.assign(F.look(v.cam, v.tgt, v.fov), { env: E, time: 0, jit: j, lines: order.map(() => ({ drawn: 0, gain: 0 })), lamps: [], sprites: null, segs: base, ovLight: [0, 1, 2].map(i => E.uSunCol[i] * .3 + E.uAmb[i] * .9) })), { exp: E.exp, vig: .2, sat: E.sat, bloom: E.bloom, tint: E.tint, thr: E.thr }); };
+  this.renderView = (v, envName, linesOn) => { const E = F.ENV[envName]; R.render(JIT.slice(0, 3).map(j => Object.assign(F.look(v.cam, v.tgt, v.fov), { env: E, time: 0, jit: j, lines: order.map((l, i) => ({ drawn: linesOn && i !== 1 && i < 5 ? l.len + 1 : 0, gain: .55 / Math.pow(E.exp, .75) })), lamps: [], sprites: null, segs: base, ovLight: [0, 1, 2].map(i => E.uSunCol[i] * .3 + E.uAmb[i] * .9) })), { exp: E.exp, vig: .2, sat: E.sat, bloom: E.bloom, tint: E.tint, thr: E.thr }); };
 };
 })();

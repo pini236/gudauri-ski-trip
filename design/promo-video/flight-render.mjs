@@ -31,8 +31,10 @@ if (cmd === 'sheet') {
   const page = await open(`mode=${opt('--mode', '3d')}&s=${opt('--s', '1')}&L=${opt('--L', 'he')}`);
   for (const t of rest[0].split(',').map(Number)) { const t0 = Date.now(); await page.evaluate(t => window.seek(t), t); await page.screenshot({ path: join(OUT, `flight-t${t}.jpg`), type: 'jpeg', quality: 92 }); console.log('t', t, Date.now() - t0, 'ms'); }
 } else if (cmd === 'tiles') {
-  const page = await open('mode=3d&s=1');
-  for (const id of ['soliko', 'kudebi']) { await page.evaluate(id => window.view(id, 'sunrise'), id); await page.screenshot({ path: join(FR, `tile-${id}.jpg`), type: 'jpeg', quality: 93 }); }
+  const page = await open('mode=3d&s=.6');
+  for (const id of ['soliko', 'kudebi']) { await page.evaluate(id => window.view(id, 'sunrise'), id); await page.screenshot({ path: join(FR, `tile-${id}.jpg`), type: 'jpeg', quality: 93, timeout: 240000 }); }
+} else if (cmd === 'view') {   // view '<json {cam,tgt,fov}>' <env> <name> [--s .5]: one free view with the front lines drawn (for composing a shot)
+  const page = await open('mode=3d&s=' + opt('--s', '.5')); await page.evaluate(([v, e]) => window.view(v, e), [JSON.parse(rest[0]), rest[1]]); await page.screenshot({ path: join(OUT, `view-${rest[2]}.jpg`), type: 'jpeg', quality: 90 });
 } else if (cmd === '3d') {
   const [pi, pn] = opt('--part', '0/1').split('/').map(Number), a = Math.round(Number(opt('--from', 0)) * FPS), b = Math.round(Number(opt('--to', DUR)) * FPS);
   const page = await open('mode=3d&s=' + opt('--s', '1')); const t0 = Date.now(); let done = 0;
