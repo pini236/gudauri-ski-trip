@@ -1,0 +1,6 @@
+# System callbacks that existed and were reviewed when the delegate rule of tools/check-ios-isolation.sh was added (15.12.2026, decision 111).
+# Each is a row in app/ios/qa/system-boundaries.md or runs on the main queue by design. A new entry here needs a reason in the commit.
+app/ios/Gudi/Account/SignIn.swift::authorizationController
+app/ios/Gudi/Account/SignIn.swift::presentationAnchor
+app/ios/Gudi/Meet/Reminders.swift::userNotificationCenter
+app/ios/Gudi/Useful/CamsScreen.swift::webView
