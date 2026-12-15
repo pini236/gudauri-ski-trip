@@ -36,6 +36,10 @@ object WhatsNew {
         /** extra numbers of the night, snow and before-you-go items, as published (never computed) */
         val extra: Map<String, Double>,
         val opening: String?,
+        /** the night item's lit lines (ids in new-routes.json `litLines[]`, architect 15.12.2026); empty: the [refs] case */
+        val litLines: List<String> = emptyList(),
+        /** a proper name the night card prints (not translated, never a piste key), e.g. "New Goodaura 3" */
+        val place: String? = null,
     ) {
         fun title(lang: String) = title[lang] ?: title["en"] ?: id
         fun sub(lang: String) = sub[lang] ?: sub["en"]
@@ -45,8 +49,22 @@ object WhatsNew {
      * What an approximate route may be used for (architect 14.12.2026, condition 4; shared cases in
      * tools/fixtures/approx-routes-use.json). Every caller that would compute something from a line asks first.
      */
-    private val ALLOWED = setOf("draw", "frame", "tap", "mark", "mta_length")
+    private val ALLOWED = setOf("draw", "frame", "tap", "mark", "mta_length", "light")
     fun allows(use: String) = use in ALLOWED
+
+    /**
+     * What a lit line ([LitLine], `litLines[]`) may be used for (architect 15.12.2026, condition 4): the glow and lamps
+     * at the night stop and in the night lens, and that stop's framing. Never drawn as a line, starred, tapped, in the
+     * new lens, run facts, share, before-you-go, run detection, film or profile.
+     */
+    private val LIT_ALLOWED = setOf("light", "frame")
+    fun litAllows(use: String) = use in LIT_ALLOWED
+
+    /**
+     * A lit-only approximate line (decision 110 look never used): only its points, for the night glow, lamps and framing.
+     * It is never a [Route], so nothing that reads [Data.routes] (drawn lines, marks, taps, lenses, cards) can see it.
+     */
+    class LitLine(val id: String, val name: String, val g: List<DoubleArray>)
 
     class Route(
         val id: String,
@@ -69,7 +87,10 @@ object WhatsNew {
         val drawable get() = replacedBy == null && g.size >= 2
     }
 
-    class Data(val rev: Int, val mtaUrl: String, val items: List<Item>, val routes: Map<String, Route>) {
+    class Data(
+        val rev: Int, val mtaUrl: String, val items: List<Item>, val routes: Map<String, Route>,
+        val litLines: Map<String, LitLine> = emptyMap(),
+    ) {
         /** the number on the mark and the menu tile: only MTA-announced items (WN00) */
         val announcedCount get() = items.count { it.announced }
         val announced get() = items.filter { it.announced }
@@ -78,8 +99,23 @@ object WhatsNew {
         fun item(id: String) = items.firstOrNull { it.id == id }
         /** the item that owns a route (the tour card to open when its line is tapped) */
         fun itemForRoute(routeId: String) = items.firstOrNull { routeId in it.routes && (it.kind == Kind.RUN || it.kind == Kind.LIFT) }
-        /** night lens: lit pistes (refs) and lit routes; snow lens likewise */
-        fun nightRefs() = items.filter { it.kind == Kind.NIGHT }.flatMap { it.refs }
+        /**
+         * The night item's lit lines when it names some and every one resolves with a line (the glow, lamps and framing
+         * use their points, and no piste is lit); null otherwise: the item falls back to its [Item.refs] as before.
+         */
+        fun lit(item: Item): List<LitLine>? {
+            if (item.kind != Kind.NIGHT || item.litLines.isEmpty()) return null
+            val ls = item.litLines.map { litLines[it] ?: return null }
+            return ls.takeIf { l -> l.all { it.g.size >= 2 } }
+        }
+        /** the piste keys an item lights at its stop (night or snow): none for a night item whose lit lines resolve */
+        fun fxRefs(item: Item): List<String> = if (lit(item) != null) emptyList() else item.refs
+        /** the name the night card prints: the item's place when its lit lines resolve, else its first ref (as before) */
+        fun placeName(item: Item): String? = if (lit(item) != null) item.place ?: lit(item)!!.first().name else item.refs.firstOrNull()
+        /** night lens: lit pistes (refs, only of night items without resolved lit lines) and lit routes; snow lens likewise */
+        fun nightRefs() = items.filter { it.kind == Kind.NIGHT }.flatMap { fxRefs(it) }
+        /** night items whose lit lines resolve: the night lens shows their own card */
+        fun nightLitItems() = items.filter { it.kind == Kind.NIGHT && lit(it) != null }
         fun snowRefs() = items.filter { it.kind == Kind.SNOW }.flatMap { it.refs }
         fun nightRoutes() = routes.values.filter { it.lit && it.drawable }
         fun snowRoutes() = routes.values.filter { it.snow && it.drawable }
@@ -117,11 +153,34 @@ object WhatsNew {
         out
     }.getOrNull()
 
+    /**
+     * The lit lines of new-routes.json (`litLines[]`, architect 15.12.2026); empty when there are none or the file is not
+     * readable by this version. An entry marked `approximate: false`, or without a line, is skipped (its night item then
+     * falls back to its refs). Never merged into [parseRoutes]: a lit line is not a route.
+     */
+    fun parseLitLines(json: String): Map<String, LitLine> = runCatching {
+        val o = JSONObject(json)
+        if (o.optInt("schema", 0) != SCHEMA) return emptyMap()
+        val a = o.optJSONArray("litLines") ?: return emptyMap()
+        val out = LinkedHashMap<String, LitLine>()
+        for (i in 0 until a.length()) {
+            val r = a.optJSONObject(i) ?: continue
+            if (!r.optBoolean("approximate", true)) continue
+            val id = r.optString("id").ifEmpty { null } ?: continue
+            val gA = r.optJSONArray("g") ?: continue
+            val g = runCatching { List(gA.length()) { val p = gA.getJSONArray(it); doubleArrayOf(p.getDouble(0), p.getDouble(1)) } }.getOrNull() ?: continue
+            if (g.size < 2) continue
+            out[id] = LitLine(id, r.optString("name").ifEmpty { id }, g)
+        }
+        out
+    }.getOrDefault(emptyMap())
+
     /** The list from whats-new.json joined with the routes; null when this version cannot read it. */
     fun parse(whatsNew: String, newRoutes: String?): Data? = runCatching {
         val o = JSONObject(whatsNew)
         if (o.optInt("schema", 0) != SCHEMA) return null
         val routes = newRoutes?.let { parseRoutes(it) } ?: emptyMap()
+        val lit = newRoutes?.let { parseLitLines(it) } ?: emptyMap()
         val a = o.getJSONArray("items")
         val items = ArrayList<Item>()
         for (i in 0 until a.length()) {
@@ -143,9 +202,10 @@ object WhatsNew {
                 intOrNull(it, "mtaLenM"), it.optString("side").ifEmpty { null }, intOrNull(it, "count"),
                 it.optJSONObject("src")?.optString("url").orEmpty(), title, sub, extra,
                 it.optString("opening").ifEmpty { null },
+                strs(it.optJSONArray("litLines")), it.optString("place").takeIf { p -> it.has("place") && !it.isNull("place") && p.isNotBlank() },
             )
         }
-        Data(o.optInt("rev", 0), o.optJSONObject("mta")?.optString("url").orEmpty(), items, routes)
+        Data(o.optInt("rev", 0), o.optJSONObject("mta")?.optString("url").orEmpty(), items, routes, lit)
     }.getOrNull()
 
     /** MTA's length as the card shows it: "3.0" km for a run, metres for a lift; null when MTA published none. */

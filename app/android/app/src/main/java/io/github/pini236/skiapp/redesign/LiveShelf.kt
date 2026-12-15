@@ -344,9 +344,10 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     val lens = when (sort) { ShelfSort.SNOW -> if (snowAny) LensKind.SNOW else null; else -> sort.lens }
     LaunchedEffect(sort, group, flat, lens, wnKeys, if (wnKeys != null) mid else 0) {
         if (wnKeys != null) {
-            // the tour's night and snow stops light their real runs (New Goodaura; Soliko and Kikilo)
+            // the tour's night and snow stops light their real runs (Soliko and Kikilo; New Goodaura only when the night
+            // item's lit lines do not resolve: a lit line is glowed by the layer, never lit as a piste)
             val midItem = flat.getOrNull(mid)?.first?.takeIf { WnRules.isWn(it) }?.let { wn?.item(WnRules.itemId(it)) }
-            val refs = midItem?.takeIf { it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT || it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW }?.refs.orEmpty()
+            val refs = midItem?.takeIf { it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT || it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW }?.let { wn?.fxRefs(it) }.orEmpty()
             onMode(ShelfMode(sort, wnKeys.filterNot { WnRules.isWn(it) }.toSet() + refs, emptySet(), null, emptyList()))
         }
         else onMode(ShelfMode(sort, Shelf.lit(sort, group, flat), setOfNotNull(group?.lift), lens, Shelf.ranks(sort, flat)))
@@ -402,6 +403,8 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             val id = WnRules.itemId(key)
             val item = wn?.item(id) ?: return@LaunchedEffect
             val isNight = item.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT
+            // the night item's lit lines (architect 15.12.2026), null: its refs as before
+            val litLines = if (isNight) WnLines.litLines(wn!!, item) else null
             val ngLift = if (isNight) scene.runs.lifts.firstOrNull { it.name == item.refs.firstOrNull() }?.id?.toString() else null
             try {
                 // the emulator's measure of the camera on this card, a tour stop or one swiped to (debug builds only; C-1 by a number)
@@ -412,7 +415,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 if (WnTour.playing && WnTour.stop == i) {
                     if (isNight) launch { androidx.compose.animation.core.animate(WnTour.veil.floatValue, 1f, animationSpec = tween(WnTourRules.VEIL_MS)) { v, _ -> WnTour.veil.floatValue = v } }
                     // the lamps after the veil (the iPhone's 0.3 s lag, 0.5 s fade)
-                    if (isNight) { WnTour.fxRefs = item.refs; launch { delay(WnTourRules.VEIL_MS + 300L); androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(500)) { v, _ -> WnTour.lamps.floatValue = v } } }
+                    if (isNight) { WnTour.fxRefs = wn!!.fxRefs(item); WnTour.fxLit = litLines.orEmpty(); launch { delay(WnTourRules.VEIL_MS + 300L); androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(500)) { v, _ -> WnTour.lamps.floatValue = v } } }
                     if (ngLift != null) { delay(300); view.chooseLift(ngLift) }
                     if (item.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.SNOW) {
                         WnTour.fxRefs = item.refs
@@ -427,16 +430,41 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                     Qa.log("redesign wn tour stop $i $id")
                     androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.HOLD_MS * WnTour.qaHold, easing = androidx.compose.animation.core.LinearEasing)) { v, _ -> WnTour.hold.floatValue = v }
                     if (WnTour.playing && WnTour.stop == i) WnTour.advance(tourStops.size)
-                } else if (!WnTour.playing && !reduced) {
-                    val d = WnTour.drawOf(id); d.floatValue = 0f
-                    androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.MANUAL_LINE_MS, easing = WnEase.LINE)) { v, _ -> d.floatValue = v }
+                } else if (!WnTour.playing) {
+                    // swiped to by hand: a lit line glows while its card rests (its piste is no longer lit, so nothing else shows it)
+                    if (litLines != null) {
+                        WnTour.fxRefs = emptyList(); WnTour.fxLit = litLines
+                        if (reduced) WnTour.lamps.floatValue = 1f
+                        else launch { androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(500)) { v, _ -> WnTour.lamps.floatValue = v } }
+                    }
+                    if (!reduced) {
+                        val d = WnTour.drawOf(id); d.floatValue = 0f
+                        androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(WnTourRules.MANUAL_LINE_MS, easing = WnEase.LINE)) { v, _ -> d.floatValue = v }
+                    }
+                    if (litLines != null) kotlinx.coroutines.awaitCancellation()
                 }
             } finally {
                 // leaving the stop: the line whole, the veil and the chosen lift gone
                 WnTour.drawOf(id).floatValue = 1f; WnTour.starOf(id).floatValue = 1f
                 if (isNight) { WnTour.veil.floatValue = 0f; view.chooseLift(null) }
-                WnTour.snowT.floatValue = -1f; WnTour.lamps.floatValue = 0f
+                WnTour.snowT.floatValue = -1f; WnTour.lamps.floatValue = 0f; WnTour.fxLit = emptyList()
             }
+        }
+    }
+    // the night lens (WN5): the night card in the middle glows its lit lines (architect 15.12.2026: glow and lamps in the
+    // night lens are allowed); outside the tour, no stop motion runs, so the lamps follow the middle card
+    if (!tourOn && wn != null && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NIGHT) {
+        val midNight = flat.getOrNull(mid)?.first?.takeIf { WnRules.isWn(it) }?.let { wn.item(WnRules.itemId(it)) }
+            ?.takeIf { it.kind == io.github.pini236.skiapp.whatsnew.WhatsNew.Kind.NIGHT }
+        LaunchedEffect(midNight?.id) {
+            val lit = midNight?.let { WnLines.litLines(wn, it) } ?: return@LaunchedEffect
+            try {
+                WnTour.fxRefs = emptyList(); WnTour.fxLit = lit
+                if (reduced) WnTour.lamps.floatValue = 1f
+                else androidx.compose.animation.core.animate(0f, 1f, animationSpec = tween(500)) { v, _ -> WnTour.lamps.floatValue = v }
+                Qa.log("redesign wn night lens lit ${lit.size}")
+                kotlinx.coroutines.awaitCancellation()
+            } finally { WnTour.lamps.floatValue = 0f; WnTour.fxLit = emptyList() }
         }
     }
     // the emulator's switches (qa.redesign shelf:sort:<id>, shelf:next)
