@@ -50,7 +50,7 @@ def build():
             del out['g']
             out['onLift'] = SNOW_PARK_CHAIR
         routes.append(out)
-    return {'schema': 1, 'rev': 2, 'season': '2026-27', 'generated': src.get('generated'),
+    return {'schema': 1, 'rev': 3, 'season': '2026-27', 'generated': src.get('generated'),
             'note': 'APPROXIMATE routes, not measured (decision 110). Show only in the approximate look; '
                     'never compute a length, drop, slope or profile from them; replaced when a real line arrives.',
             'mta': {'url': MTA_MAP}, 'routes': routes}
