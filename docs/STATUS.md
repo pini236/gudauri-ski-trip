@@ -284,6 +284,7 @@ Full text: `docs/DECISIONS.md`. Read a decision only when the task needs it. A n
 | 108 | Models for fixes: Opus for design and experience fixes, Fable only when Pini decides |
 | 109 | Launch feedback design approved: selected lift like a selected run, shelf crosses to the Kobi side, one movable food map with chips (All first) |
 | 110 | Approximate routes for the new 2026/27 runs and lifts (exception to accuracy rules 1 and 2, own look, never traced, MTA images never stored) |
+| 111 | The full iPhone screenshot run is no longer a condition for TestFlight (Pini's pass, the push run and crash alerts instead) |
 
 ## Stages
 
@@ -430,6 +431,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Pini decided (decision 111): the long iPhone run (`shots=all`, about 2.5 h) is not needed as a TestFlight gate; he does a pass on the build and Sentry alerts on iPhone cover crashes (rule 1563870 on `gudi-ios` is enabled, last fired 8.12).**
+  The architect was asked for a verdict on the release process within about 30 minutes (rule 11), DevOps prepares the `ios-release.yml` change on a branch and merges only after it; until then the old gate stays. Ledger of all of Pini's requests of 15.12: `docs/handoff/2026-12-15-pini-requests/LEDGER.md`.
 - 15.12.2026: **Pini on iPhone build 94: Tatra 3, night lighting and snow "not in place" against Android, Kobi 3 shows a wrong line on the painted picture and then swaps to the live model, the tour runs slower than Android, menu cards unequal, and the pre-season sheet text leaves its card; the in-app live stream works on iPhone (black on Android, a fix builder is on it).**
   Manager check: the data is identical for both apps and the CI shots of both agree with a plot of it, so the CI does not show the placement complaint (his phone shows the picture stage where Android shows the live model); an Opus builder opened with his photos (`docs/handoff/2026-12-15-ios-tour-parity/`), branch only, not on a device. Recommendation to Pini: do not submit build 94.
 - 15.12.2026: **Both store builds ready (Pini asked for them by morning): iPhone 1.3.1 build 94 uploaded to TestFlight from `main` `3a0b273d` (`ios-release` run 49467916197, 05:14Z, symbols uploaded; the full `ios.yml shots=all` 49427872559 on `78dd1f64` was green, only docs differ); Android `0.1.1425` preview APK and store AAB built from `e97a1821` (`android` 49426955385 and full `android-qa` 49426955200 green).**
