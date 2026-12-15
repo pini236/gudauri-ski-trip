@@ -1,5 +1,5 @@
 # Useful places and live cameras (canvas page `svc`, round 3; I-S): `shell:useful` (flags `chip=<help|wc|atm|parking|...>`, `card=1|help`,
-# `half=1`, `you=1` = a made-up fix by the village hub), `shell:cams` (flags `cams=none|some`, `cam=<id>`), the chip on the mountain and the menu tiles.
+# `half=1`, `you=1` = a made-up fix by the village hub), `shell:cams` (flags `cams=none|some`, `cam=<id>`, `play=1` opens the player sheet), the chip on the mountain and the menu tiles.
 #   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
 svc-all-he-day he day 1 shell:useful
 svc-all-en-night en night 0 shell:useful
@@ -11,7 +11,9 @@ svc-card-help-en-night en night 0 shell:useful+card=help
 svc-all-ax2-he-day he day 1 shell:useful+text=ax2
 svc-cams-he-day he day 1 shell:cams
 svc-cams-none-he-day he day 1 shell:cams+cams=none
-svc-cams-some-en-night en night 0 shell:cams+cams=some+cam=goodaura
+svc-cams-some-en-night en night 0 shell:cams+cams=some+cam=kudebi
+svc-cams-play-he-day he day 1 shell:cams+cam=soliko+play=1
+svc-cams-play-en-night en night 0 shell:cams+cam=kudebi+play=1
 svc-chip-he-day he day 1 shell
 svc-menu-he-night he night 0 shell:menu
 svc-menu-en-day en day 1 shell:menu

@@ -1,4 +1,5 @@
 import SwiftUI
+import WebKit
 import GudiData
 import GudiDomain
 
@@ -43,6 +44,7 @@ struct CamsLayer: View {
     var terrainURL: URL?
     var night = false
     var qaSel: String?
+    var qaPlay = false
     var onBack: () -> Void
 
     @Environment(\.gudi) private var g
@@ -51,6 +53,8 @@ struct CamsLayer: View {
     @State private var started = false
     @State private var tick = 0
     @State private var pics: [String: CGImage] = [:]
+    /// the camera whose stream plays in the player sheet; the web view lives only while the sheet is open
+    @State private var playing: Cam?
 
     static let sheetH = 318.0
 
@@ -71,7 +75,8 @@ struct CamsLayer: View {
             }
             .onAppear {
                 guard !started else { return }
-                started = true; sel = qaSel ?? cams.first?.id
+                started = true; sel = cams.first { $0.id == qaSel }?.id ?? cams.first?.id
+                if qaPlay { playing = cams.first { $0.id == sel } }
                 needLive(true)
             }
             .onDisappear { needLive(false) }
@@ -80,6 +85,10 @@ struct CamsLayer: View {
         }
         .ignoresSafeArea()
         .accessibilityElement(children: .contain)
+        .sheet(item: $playing) { c in
+            CamPlayerSheet(cam: c) { playing = nil }
+                .presentationDetents([.medium]).presentationDragIndicator(.visible)
+        }
     }
 
     private static var insets: UIEdgeInsets {
@@ -187,18 +196,23 @@ struct CamsLayer: View {
                 }
             }
             Spacer(minLength: 0)
-            // one button: watch on MTA (accent 52), or the outlined cameras page when none is live; MTA's page in the browser.
-            // A camera with its own stream (Pini, 14.12.2026: Soliko and Kudebi on YouTube) opens that url instead, labelled by its source.
-            let own = chosen.flatMap { c in c.url.map { (url: $0, label: c.source ?? c.name) } }
+            // one button. A camera with a YouTube live stream (Pini, 14.12.2026: only those are shown) plays it inside the app, in
+            // a sheet (architect: "Run videos play inside both apps"), labelled by its source; else MTA's cameras page in the browser.
+            let own = chosen.flatMap { c in Services.youTubeId(c.url).map { _ in (cam: c, label: c.source ?? c.name) } }
             let bq = own == nil && quiet
-            Button { Fx.shared.tick(0.3); if let u = URL(string: own?.url ?? url) { openURL(u) } } label: {
+            Button {
+                Fx.shared.tick(0.3)
+                if let own { playing = own.cam } else if let u = URL(string: url) { openURL(u) }
+            } label: {
                 HStack(spacing: 8) {
+                    if own != nil { Image(systemName: "play.fill").font(.system(size: 15, weight: .semibold)) }
                     GudiText(own.map { "\u{2066}\($0.label)\u{2069}" } ?? (bq ? S.appCamsPage : S.appCamWatch), 15.5, 700)
-                    Image(systemName: "arrow.up.forward.square").font(.system(size: 16, weight: .semibold))
+                    if own == nil { Image(systemName: "arrow.up.forward.square").font(.system(size: 16, weight: .semibold)) }
                 }
                 .foregroundStyle(bq ? g.ink : g.onAcc).frame(maxWidth: .infinity, minHeight: 52)
                 .background(Capsule().fill(bq ? .clear : g.acc)).overlay(Capsule().stroke(bq ? g.line : .clear, lineWidth: 1))
             }
+            .accessibilityLabel(own.map { "\(S.appDsPlay), \($0.label)" } ?? (bq ? S.appCamsPage : S.appCamWatch))
             .buttonStyle(.plain).padding(.bottom, 12)
         }
         .padding(.horizontal, 18)
@@ -259,4 +273,141 @@ struct CamsLayer: View {
         }.value.images
     }
     private struct Crops: @unchecked Sendable { let images: [String: CGImage] }
+}
+
+/// The player sheet (architect, "Run videos play inside both apps", points 1 to 4, applied to a live stream): the camera's name, the
+/// stream in a system web view created only now and torn down when the sheet closes, the source as the caption and the open link to
+/// YouTube under the player in every state. Offline or a failed load: a short line instead of the player; a refused embed shows
+/// YouTube's own message inside the player.
+struct CamPlayerSheet: View {
+    let cam: Cam
+    let close: () -> Void
+    @Environment(\.gudi) private var g
+    @Environment(\.openURL) private var openURL
+    @Environment(\.scenePhase) private var phase
+    @State private var failed = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 0) {
+                GudiText(cam.name, 19, 700).foregroundStyle(g.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Button { Fx.shared.tick(0.3); close() } label: {
+                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(S.appVillBack)
+            }
+            ZStack {
+                RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black)
+                if let id = Services.youTubeId(cam.url), !failed {
+                    CamWebPlayer(videoId: id) { failed = true }
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                } else {
+                    GudiText(S.appANotConnected, 14, 500).foregroundStyle(.white.opacity(0.85))
+                }
+            }
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .environment(\.layoutDirection, .leftToRight)
+            if let u = cam.url.flatMap(URL.init(string:)) {
+                Button { Fx.shared.tick(0.3); openURL(u) } label: {
+                    HStack(spacing: 6) {
+                        GudiText("\u{2066}\(cam.source ?? "YouTube")\u{2069}", 14, 600)
+                        Image(systemName: "arrow.up.forward.square").font(.system(size: 14, weight: .semibold))
+                    }
+                    .foregroundStyle(g.ink2).frame(minHeight: 44)
+                }
+                .buttonStyle(.plain)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 18).padding(.top, 14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(g.surf)
+        // architect (C-Z): the web view goes when the app leaves the foreground
+        .onChange(of: phase) { _, p in if p == .background { close() } }
+    }
+}
+
+/// A `WKWebView` with a small packaged page holding the `youtube-nocookie.com` iframe, based at the site's address so YouTube gets a
+/// valid origin and Referer. JavaScript only (no bridge, no file access), a non-persistent data store, navigation kept to
+/// youtube-nocookie.com and its media hosts; any other link opens outside the app.
+struct CamWebPlayer: UIViewRepresentable {
+    let videoId: String
+    let failed: () -> Void
+    static let base = URL(string: "https://gudauri-ski-trip.vercel.app/")!
+    static let hosts = ["youtube-nocookie.com", "googlevideo.com", "ytimg.com", "ggpht.com"]
+
+    static func allowed(_ u: URL?) -> Bool {
+        guard let u else { return false }
+        if u.scheme == "about" { return true }
+        guard u.scheme == "https", let h = u.host?.lowercased() else { return false }
+        if h == base.host { return true }
+        return hosts.contains { h == $0 || h.hasSuffix("." + $0) }
+    }
+
+    static func page(_ id: String) -> String {
+        """
+        <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
+        </head><body><iframe src="https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&rel=0"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+        referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe></body></html>
+        """
+    }
+
+    func makeCoordinator() -> Coord { Coord(failed: failed) }
+
+    func makeUIView(context: Context) -> WKWebView {
+        let cfg = WKWebViewConfiguration()
+        cfg.websiteDataStore = .nonPersistent()
+        cfg.allowsInlineMediaPlayback = true
+        cfg.mediaTypesRequiringUserActionForPlayback = []
+        cfg.preferences.javaScriptCanOpenWindowsAutomatically = false
+        let w = WKWebView(frame: .zero, configuration: cfg)
+        w.isOpaque = false
+        w.backgroundColor = .black
+        w.scrollView.isScrollEnabled = false
+        w.navigationDelegate = context.coordinator
+        w.uiDelegate = context.coordinator
+        w.loadHTMLString(Self.page(videoId), baseURL: Self.base)
+        return w
+    }
+
+    func updateUIView(_ w: WKWebView, context: Context) {}
+
+    static func dismantleUIView(_ w: WKWebView, coordinator: Coord) {
+        w.stopLoading()
+        w.navigationDelegate = nil
+        w.uiDelegate = nil
+        w.loadHTMLString("", baseURL: nil)
+    }
+
+    @MainActor final class Coord: NSObject, WKNavigationDelegate, WKUIDelegate {
+        let failed: () -> Void
+        init(failed: @escaping () -> Void) { self.failed = failed }
+
+        func webView(_ w: WKWebView, decidePolicyFor a: WKNavigationAction) async -> WKNavigationActionPolicy {
+            let u = a.request.url
+            let main = a.targetFrame?.isMainFrame ?? true
+            // the page itself (loaded from a string at the site's base), or a YouTube frame inside it
+            if main ? (u?.scheme == "about" || (u?.host == CamWebPlayer.base.host && a.navigationType == .other)) : CamWebPlayer.allowed(u) {
+                return .allow
+            }
+            if a.navigationType == .linkActivated || main, let u, u.scheme == "https" { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
+            return .cancel
+        }
+
+        /// "Watch on YouTube" and the logo open a new window: outside the app, never a second web view.
+        func webView(_ w: WKWebView, createWebViewWith c: WKWebViewConfiguration, for a: WKNavigationAction, windowFeatures f: WKWindowFeatures) -> WKWebView? {
+            if let u = a.request.url, u.scheme == "https" { UIApplication.shared.open(u, options: [:], completionHandler: nil) }
+            return nil
+        }
+
+        func webView(_ w: WKWebView, didFailProvisionalNavigation n: WKNavigation!, withError e: Error) { fail(e) }
+        func webView(_ w: WKWebView, didFail n: WKNavigation!, withError e: Error) { fail(e) }
+        private func fail(_ e: Error) {
+            if (e as NSError).code == NSURLErrorCancelled { return }
+            failed()
+        }
+    }
 }

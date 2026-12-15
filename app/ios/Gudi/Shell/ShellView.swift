@@ -150,7 +150,7 @@ struct ShellView: View {
                 }
                 // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
                 if !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil,
-                   let svc = model.services, !svc.cams.isEmpty {
+                   let svc = model.services, !svc.shownCams.isEmpty {
                     HStack { CamsChip(on: false, state: camsState, night: scheme == .dark) { Fx.shared.tick(0.3); shell.svc = 2; shell.food = true }; Spacer(minLength: 0) }
                         .padding(.horizontal, 12).padding(.top, 4)
                 }
@@ -855,9 +855,9 @@ struct ShellView: View {
                         qaHalf: UserDefaults.standard.string(forKey: "qa.half") == "1")
                 .accessibilitySortPriority(3)
         } else if shell.food, shell.svc == 2, let svc = model.services, let runs = model.runs {
-            CamsLayer(cams: UsefulRules.cams(svc.cams, lifts: runs.lifts, places: model.places), url: svc.camsURL, state: camsState,
+            CamsLayer(cams: UsefulRules.cams(svc.shownCams, lifts: runs.lifts, places: model.places), url: svc.camsURL, state: camsState,
                       stageNow: { swapper.stage }, needLive: foodNeedLive, terrainURL: model.terrainURL, night: villageLight.night,
-                      qaSel: UserDefaults.standard.string(forKey: "qa.cam"), onBack: { shell.food = false; shell.svc = 0 })
+                      qaSel: UserDefaults.standard.string(forKey: "qa.cam"), qaPlay: UserDefaults.standard.string(forKey: "qa.play") == "1", onBack: { shell.food = false; shell.svc = 0 })
                 .accessibilitySortPriority(3)
         } else if shell.food, shell.svc == 0, let d = runsData, let places = model.places {
             FoodLayer(data: d, places: places, frame: model.villageFrame, stageNow: { swapper.stage },
@@ -900,7 +900,7 @@ struct ShellView: View {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "qa.cams") {
         case "none": return .noneLive
-        case "some": return .someLive(["goodaura", "vitamin"])
+        case "some": return .someLive(["kudebi"])
         default: break
         }
         #endif
@@ -959,7 +959,7 @@ struct ShellView: View {
                               showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name,
                               showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup,
                               showUseful: model.services != nil, usefulLine: usefulLine,
-                              showCams: !(model.services?.cams.isEmpty ?? true), camsLine: S.appMenuCamsSub(n: String(model.services?.cams.count ?? 0)))
+                              showCams: !(model.services?.shownCams.isEmpty ?? true), camsLine: S.appMenuCamsSub(n: String(model.services?.shownCams.count ?? 0)))
     }
 
     // MARK: stage and QA
