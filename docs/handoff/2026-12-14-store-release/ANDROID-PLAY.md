@@ -1,6 +1,6 @@
 # Google Play: release notes for the 14.12.2026 release
 
-DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so the Hebrew below is a draft to edit. Nothing is sent by anyone but Pini. Store file: `ski-store.aab`, version `0.1.1425` (last live: 0.1.1303). Not tried on a phone.
+DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so the Hebrew below is a draft to edit. Nothing is sent by anyone but Pini. Store file: `ski-store.aab`, version `0.1.1446` built from `54a987ab` (15.12.2026 07:50Z; full `android-qa` green on that SHA; last live: 0.1.1303). Pini tried the preview of the same code on his phone on 15.12 (tour centring, night, snow fine; in-app camera playback not confirmed by him). The night glow still sits on the old `New Goodaura` run in this file; the lit-line fix (`claude/night-litlines-android`) lands in the next file.
 
 ## What a user sees that is new since 0.1.1303 (checked against STATUS log 12 to 14.12)
 
