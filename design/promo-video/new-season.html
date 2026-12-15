@@ -15,7 +15,10 @@
 @font-face{font-family:H;font-weight:100 900;src:url(../../app/ios/Gudi/Resources/Fonts/heebo.ttf)}
 :root{--ink:#0E2233;--acc:#6B3FD4;--accn:#B79CFF;--surf:rgba(247,250,253,.94);--line:rgba(14,34,51,.14);--lamp:#FFD98A}   /* RedesignTokens.day */
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:1080px;height:var(--H);overflow:clip;background:#0F1828}   /* clip, not hidden: no scroll container, so the beat punch (a scale on #stage) cannot move an RTL page's scroll origin */
+html,body{width:1080px;height:var(--H);overflow:hidden;background:#0F1828}
+/* the beat punch scales #stage; #frame clips it without being a scroll container (clip on the root would act as hidden and
+   the RTL page's scroll origin moved 16 px while the scaled stage overflowed) */
+#frame{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:clip}
 #stage{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden;font-family:H;color:#fff}
 .scene{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:hidden}
 .scene .ly{position:absolute;left:0;top:0;width:1080px;height:var(--H)}
@@ -60,7 +63,7 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
 #end p{position:absolute;left:0;top:1230px;width:1080px}
 #end p span{display:inline-block;font:600 50px/1 H;padding:24px 44px 28px;border-radius:999px;background:var(--surf);color:var(--ink);box-shadow:0 16px 40px rgba(2,6,20,.45)}
 </style>
-<div id="stage">
+<div id="frame"><div id="stage">
   <div class="scene" id="front"></div>
   <div class="scene" id="kobi"></div>
   <div id="sun"></div>
@@ -72,7 +75,7 @@ svg.ov{position:absolute;left:0;top:0;width:1080px;height:var(--H);overflow:visi
   <div id="caps"></div>
   <div id="flash"></div>
   <div id="end"><img src="../../app/ios/Gudi/Assets.xcassets/AppIcon.appiconset/icon-1024.png"><h1></h1><p><span></span></p></div>
-</div>
+</div></div>
 <script src="new-season-geo.js"></script>
 <script>
 'use strict';
@@ -423,6 +426,7 @@ const seekStory = t => {
 const STG = document.getElementById('stage'), FLS = document.getElementById('flash');
 window.seek = T => { RT = T; seekStory(F45 ? 0 : warp(Math.min(T, window.DUR - 1e-6)));
   const c = Math.floor(T / GRID) * GRID, k = !F45 && c > 0 && c < window.DUR ? Math.exp(-(T - c) / .16) : 0;   // the beat lands on the cut
+  window.scrollTo(0, 0); document.scrollingElement.scrollLeft = 0;
   STG.style.transform = k > .002 ? `scale(${(1 + .03 * k).toFixed(4)})` : ''; FLS.style.opacity = (c === 15 ? 0 : .09 * k).toFixed(3); };
 window.ready = Promise.all([...document.images].map(i => i.decode().catch(() => 0)).concat(document.fonts.ready)).then(() => { fitTitles(); window.seek(0); });
 </script>
