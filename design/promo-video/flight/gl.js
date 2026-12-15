@@ -26,7 +26,7 @@ float h0(vec2 p){
 }
 vec3 tx(vec2 p){ vec2 uv=(p-uExt.xy)*uExt.zw; vec3 t=texture(uH,clamp(uv,0.,1.)).rgb; vec2 o=max(-uv,uv-1.); float e=smoothstep(0.,.1,max(o.x,o.y)); t.b=mix(t.b,.25,e); t.g=mix(t.g,.9,e); return t; }
 float cloudTop(vec2 p){ vec4 a=texture(uN,p/9000.+vec2(uTime*.004,0.)), b=texture(uN,p/2300.-vec2(0.,uTime*.006)); return uCloud+260.*(a.r-.5)+90.*(b.g-.5); }
-float rockMask(float sl, vec4 n){ return smoothstep(.80,1.0,sl+(n.r-.5)*.34); }
+float rockMask(float sl, vec4 n){ return smoothstep(.84,1.04,sl+(n.r-.5)*.14); }
 float hd(vec2 p){
   float h=h0(p); float sl=tx(p).b; vec4 n1=texture(uN,p/1100.), n2=texture(uN,p/263.);
   float rk=rockMask(sl,n2);
@@ -100,7 +100,7 @@ void main(){
     vec3 rock=mix(vec3(.105,.095,.09),vec3(.19,.165,.15),n2.g)*(.7+.6*n3.r);
     vec3 alb=mix(snow,rock,rk); alb=mix(alb,vec3(.06,.075,.07),tree*.8);
     // groomed runs, the road and the village, from the repo's own map data
-    alb=mix(alb,vec3(.90,.92,.96),M.r*.6*(1.-rk)); alb=mix(alb,vec3(.30,.31,.34),M.g*.8);
+    alb=mix(alb,vec3(.90,.92,.96),M.r*.6*(1.-rk)); alb=mix(alb,vec3(.42,.43,.47),M.g*.45);
     float hb=hash(vec3(floor(p.xz/11.),1.)), bld=M.b*step(.55,hb); alb=mix(alb,mix(vec3(.16,.13,.12),vec3(.5,.47,.44),hash(vec3(floor(p.xz/11.),2.))),bld*.85);
     float snowiness=(1.-rk)*(1.-tree)*(1.-bld)*(1.-M.g);
     // lines on the snow
@@ -133,8 +133,8 @@ void main(){
         emis+=lc*band*uLcol[k].a*(.55+.45*n3.g)*snowiness + lc*head*exp(-d/60.)*1.5;
       }
     }
-    float ndl=max(dot(n,uSunDir),0.); float sh=(ndl>0.&&uSunCol.r+uSunCol.b>.002)?shadow(p+n*3.,uSunDir,9.):0.;
-    float ndm=max(dot(n,uMoonDir),0.); float shm=(ndm>0.&&uMoonCol.b>.002)?shadow(p+n*3.,uMoonDir,14.):0.;
+    float ndl=max(dot(n,uSunDir),0.); vec3 ps=vec3(p.x,h0(p.xz)+2.5,p.z); float sh=(ndl>0.&&uSunCol.r+uSunCol.b>.002)?shadow(ps,uSunDir,9.):0.;
+    float ndm=max(dot(n,uMoonDir),0.); float shm=(ndm>0.&&uMoonCol.b>.002)?shadow(ps,uMoonDir,14.):0.;
     vec3 Ld=uSunCol*ndl*sh+uMoonCol*ndm*shm;
     vec3 La=uAmb*(.22+.78*vis)*(.62+.38*n.y);
     vec3 Lb=(uSunCol*.5+uMoonCol)*.16*(1.-vis)*(.5+.5*n.y)+uSunCol*.05*clamp(.5-.5*dot(normalize(n.xz+1e-4),normalize(uSunDir.xz)),0.,1.);

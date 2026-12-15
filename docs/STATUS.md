@@ -434,6 +434,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Share video as a real 3D flight (Fable builder, branch `claude/whats-new-share-video`, not merged, NOT finished): a ray-marched flight over our own terrain model with the approximate lines, lamps on the lit line and snow-gun spray renders in the cloud (about 70 minutes a 26 s cut); test clip https://claude.ai/artifact/VzJRqMDN4Dbj2hd8zynqCW.**
+  Verdict: mood at dusk, night and dawn, but daylight snow is washed and it reads as stylised CG; captions, look pass and the full render remain: `docs/handoff/2026-12-15-whats-new-share-video/FLIGHT-HANDOFF.md`. Nothing sent to Pini.
 - 15.12.2026: **Share video "new this season" built (branch `claude/whats-new-share-video`, not merged, nothing posted): 17 s vertical, Hebrew and English, 10.3 MB each, plus stills 1080x1920 and 1080x1350; private review page https://claude.ai/artifact/E8iihNHaeejXTWz479AS2W.**
   The app's painted mountain, sunset to night, the approximate routes in the app's hollow look with `הקו משוער`, lifts and lighting `בהקמה, לפי MTA`, drawn camera tiles; WhatsApp and Telegram playback not checked. Report `docs/handoff/2026-12-15-whats-new-share-video/REPORT.md`.
 - 15.12.2026: **Architect: night glow on the right line (New Goodaura 3, lit only): go, but as a new `litLines[]` array in `new-routes.json`, not a flagged `routes[]` entry** (`docs/ARCHITECTURE.md`): current readers draw every `routes[]` line,
