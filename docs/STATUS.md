@@ -439,6 +439,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Android tour cover merged to `main` `57176a1e` (the cover shows only Tatra 3, the Tatra T-bar and the carpet; no `Baby` pill in the new lens; `android` and `android-qa` redesign green on the code commit, not on a phone). iPhone TestFlight upload for the parity 2 code started by the manager (`ios-release` run 49564834618 on `c0cc1c01`, standing permission of decision 112); gate: green `iOS` push run 49533581316 on `56150f0f`, no change under `app/ios`, `site/data`, `i18n` or `tools` since.**
+  Not submitted to Apple, not tried on a device; the build number goes to Pini when the run ends.
 - 15.12.2026: **Android tour cover on `claude/android-cover-parity` (merged to `main` 15.12.2026, not on a phone): the cover shows only Tatra 3, the Tatra T-bar and the carpet (Kobi 3's line and star by Bidara gone); a stop stays hidden until the tour reaches it (iPhone rule); no run name pill in the new lens (the `Baby` flag).**
   `android` 49534081982 green; `android-qa` redesign 49556232217 green on `abb2bafd` (after a QA fix: a fling read as a tap on a non-run card); report `docs/handoff/2026-12-15-android-cover-parity/REPORT.md`.
 - 15.12.2026: **Pini posted the share video with a Hebrew message and the link `/app?s=whatsnew` (about 12:30Z); by 12:44Z PostHog (project 291066) showed 6 store redirects from it: 5 to Google Play, 1 to the App Store, none flagged internal.**
