@@ -38,7 +38,7 @@ class WhatsNewTest {
     }
 
     @Test fun nightAndSnowLenses() {
-        assertEquals(listOf("New Goodaura"), data.nightRefs()) // Pirveli's lighting is not new
+        assertEquals(listOf("Goodaura 2"), data.nightRefs()) // MTA lights New Goodaura 3 (nearest our Goodaura 2); Pirveli's lighting is not new
         assertTrue(data.nightRoutes().isEmpty())
         assertTrue(data.snowRefs().containsAll(listOf("Soliko 1", "Kikilo 2")))
     }

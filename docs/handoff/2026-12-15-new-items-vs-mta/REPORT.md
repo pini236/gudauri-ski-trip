@@ -1,6 +1,6 @@
 # The six new items against MTA's official map: report (15.12.2026)
 
-Checker: `session_017QrNw8coLL1mWFXrYXT2dB` (Opus). Branch `claude/new-items-vs-mta` (two data commits, not merged).
+Checker: `session_017QrNw8coLL1mWFXrYXT2dB` (Opus). Branch `claude/new-items-vs-mta` (not merged; the manager merges after a green run).
 No MTA image, crop or pixel coordinate is in this file, the repo or any artifact. All MTA work stayed in the session's scratchpad.
 
 ## Bottom line
@@ -12,8 +12,8 @@ No MTA image, crop or pixel coordinate is in this file, the repo or any artifact
 | T-bar Tatra | bottom 38 m, top 111 m, middle 58 m (MTA's 41 m west, 42 m north) | **consistent** (±150 m) |
 | T-bar Snow Park | on our old Snow Park chair line (3 m) | **same place** |
 | Covered carpet | MTA's middle is 118 m east and 234 m north of ours (262 m), between our Firni gondola and our Snow Park line; there the rise is 53 m, MTA's catalogue says 50 m (ours had 27 m) | **differs: moved on the branch** |
-| Night lighting | MTA lights **New Goodaura 3** (new) and Pirveli (old). Our ref `New Goodaura` is MTA's **New Goodaura 1** (mean 17 m), 210 m (max 368 m) from the lit line | **wrong run: proposal, Pini/manager decide** |
-| Snowmaking | MTA marks 7 trails: Goodaura 1, Goodaura 2, Kikilo 2, New Goodaura 1, New Goodaura 3, Pirveli, Soliko 1. Ours lights Soliko 1, Soliko 2, Kikilo 1, Kikilo 2 | **Soliko 2 not marked: removed on the branch; the rest is a proposal** |
+| Night lighting | MTA lights **New Goodaura 3** (new) and Pirveli (old). Our ref `New Goodaura` was MTA's **New Goodaura 1** (mean 17 m), 210 m (max 368 m) from the lit line | **changed (manager GO): refs `Goodaura 2`, 65 m mean from MTA's lit line** |
+| Snowmaking | MTA marks 7 trails: Goodaura 1, Goodaura 2, Kikilo 2, New Goodaura 1, New Goodaura 3, Pirveli, Soliko 1. Ours lights Soliko 1, Soliko 2, Kikilo 1, Kikilo 2 | **changed (manager GO): refs are our 7 runs on MTA's 7 trails** |
 
 ## How it was measured
 
@@ -56,3 +56,13 @@ The branch change breaks Android `WnRulesTest.snowLensIsTheFourRuns` (asserts th
 - On a phone or device; the Android and iPhone shots are the 14.12 CI runs (before this branch).
 - Tour framing numbers (owned by the iPhone parity session `session_017QrNw8PiYL79hqGvmcgVmP` and the Android tour sessions).
 - Which snowmaking is new this season (MTA's map flags all snowmaking).
+
+## Update after the manager's GO (15.12.2026)
+
+The manager approved all data changes for today. On the branch, in one commit with the expectation lines that pinned the old refs:
+- night `refs` = `['Goodaura 2']` (was `New Goodaura`). Card text unchanged ("Night lighting / being built, per MTA"); **the night card's facts row prints the ref, so it now reads `Goodaura 2`** (was `New Goodaura`). MTA's own name for the lit trail is New Goodaura 3; the news says "New Goodaura slope".
+- snow `refs` = `Soliko 1, Kikilo 1, Kikilo 2, Goodaura 1, Goodaura 2, New Goodaura, Pirveli`: 7 of our runs on MTA's 7 snowmaking trails, matching the item's `runs: 7`. The texts (`7.5 km new`, 12.5 km, 75 guns) are unchanged; the map does not say which of the 7 are new.
+- `src.note` of both items says what MTA's map marks. `rev` stays 3 (one bump against `main`).
+- Tests: Android `WhatsNewTest.nightAndSnowLenses` (night line) and `WnRulesTest` night and snow expectations; the test names `nightLensIsOnlyNewGoodaura` and `snowLensIsTheFourRuns` were left as they were (only expectation lines changed). iOS assertions still hold (snow contains Soliko 1 and Kikilo 2, night non-empty): no iOS change.
+
+Final offsets against MTA after the change: Tatra 3 mean 57 m (end 141 m); Kobi 3 relational match; T-bar Tatra 38/111 m; T-bar Snow Park 3 m; carpet middle 8 m (ends 90 m each, because the painting draws it 381 m long against MTA's 200 m); night line mean 65 m (70 % of MTA's lit line within 60 m); snow runs Soliko 1 10 m, Pirveli 15 m, New Goodaura 17 m (the upper part of MTA's New Goodaura 1), Goodaura 1 25 m, Goodaura 2 66 m, Kikilo 1 ends 22 and 25 m, Kikilo 2 body 123 m.
