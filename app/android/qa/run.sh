@@ -1522,7 +1522,7 @@ redesign() {
       if [ "$dir" = 1 ]; then drag $((W * 3 / 4)) $((H * 86 / 100)) $((W / 4)) $((H * 86 / 100)) 250
       else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 250; fi
       sleep 1
-      if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn run card")" ]; then
+      if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn \(run card\|open \)")" ]; then
         note "C-1: the fling opened a run card (read as a tap); back and again"; mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10; sleep 2; continue
       fi
       seen "redesign wn pose" 12 || true
