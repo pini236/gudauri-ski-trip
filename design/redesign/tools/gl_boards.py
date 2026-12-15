@@ -29,7 +29,7 @@ IMG = {'mtn-d': '8291f0c93e6724c30699ccd389ba7cb2', 'mtn-n': '36e41a202b0dd38fd4
        'menu-n': '6445d912e89330ee256b2f8717695977',
        'grp-d': '85024189fc2f77dfb32717a5591c2e60', 'grp-n': '37bc6bffa642a251dc357c6e4aba883f',
        'meet': '4288bb9cff5cf6e5e2f06ba3a39833c1', 'mmenu': 'ab6e5c4c70fb4710276219e7e2db1979',
-       'meetups': 'd24224a28779ff3010820cf079abf40b', 'compare': 'caab94f73a55554e34096156dc82f99e'}
+       'meetups': 'd24224a28779ff3010820cf079abf40b', 'compare': '2f9e7eb8e183046989fc6f520e715e0d'}
 LOCAL = {'mtn-d': 'sc3/mtn-day.jpg', 'mtn-n': 'sc3/mtn-night.jpg', 'menu-n': 'sc3/menu-night.jpg',
          'grp-d': 'gl/real-group-members.jpg', 'grp-n': 'gl/real-group-night.jpg', 'meet': 'gl/real-meet-where.jpg',
          'mmenu': 'gl/real-member-menu.jpg', 'meetups': 'gl/real-group-meetups.jpg', 'compare': 'gl/compare.jpg'}
@@ -54,6 +54,9 @@ I = {
     'out': '<path d="M10 4H4v16h6"/><path d="M14 12h7M17.500 8.500 21 12l-3.500 3.500"/>',
     'report': '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     'block': '<path d="%s"/><path d="M5.600 5.600l12.800 12.800"/>' % circ(12, 12, 9),
+    'phone': '<path d="M7 2.500h10v19H7z"/><path d="M11 18.500h2"/>',
+    'pause': '<path d="M9 6v12M15 6v12"/>',
+    'play': '<path d="M8 5.500v13l10-6.500z"/>',
 }
 MORE = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="12" cy="19" r="1.600"/></svg>'
 def g(k, s=20, w=2): return ic(I[k], s, w)
@@ -220,17 +223,22 @@ def chip_group(L='he', faces=('noa', 'itai'), top=78, start=12):
                ('הקבוצה · %d' % len(faces)) if he else ('Group · %d' % len(faces))))
 
 
-def chip_sharing(L='he', mins=54, top=78, state=None):
-    """sharing is on: the ink chip (a chosen shelf chip), my blue dot, the minutes left, and a stop end (one tap stops)"""
-    he = L == 'he'
-    if state == 'offline': t = 'מיקום משותף · אין קליטה' if he else 'Sharing · no signal'
-    elif state == 'outside': t = 'מחוץ לגודאורי · לא נשלח' if he else 'Outside Gudauri · not sent'
-    else: t = ('מיקום משותף · %d דק׳' % mins) if he else ('Sharing · %d min' % mins)
-    cls = 'zoff' if state else 'zon'
-    return ('<span class="zgch %s" style="top: %dpx; inset-inline-start: 12px; padding: 0"><button style="display: flex; align-items: center; gap: 7px; height: 36px; padding-inline-start: 12px" aria-label="%s"><i class="zlvd"></i>%s</button>'
-            '<i class="zsep"></i><button class="zsx" aria-label="%s">%s</button></span>'
-            % (cls, top, ('שיתוף מיקום, עוד %d דקות. פתיחה' % mins) if he else ('Sharing location, %d minutes left. Open' % mins), t,
-               'עצירת שיתוף המיקום' if he else 'Stop sharing location', g('x', 16, 2.2)))
+def chip_sharing(L='he', top=78, state=None, text=None):
+    """the pill, always on the mountain while the app sends (M-15): the chosen shelf chip (ink), my blue dot, the group,
+    and a pause end; paused, no permission, no signal and outside the area are the outlined chip"""
+    he = L == 'he'; T = lambda h, e: h if he else e
+    lab = {None: T('משותף עם גודאורי 2027', 'Shared with Gudauri 2027'), 'paused': T('השיתוף עצור', 'Sharing paused'),
+           'offline': T('משותף · אין קליטה', 'Shared · no signal'), 'outside': T('מחוץ לגודאורי · לא נשלח', 'Outside Gudauri · not sent'),
+           'perm': T('אין הרשאת מיקום', 'No location permission'), 'two': T('משותף עם 2 קבוצות', 'Shared with 2 groups')}
+    t = text or lab.get(state, lab[None])
+    on = state in (None, 'two', 'joined')
+    end = {'paused': ('<b style="color: var(--acc); padding: 0 12px">%s</b>' % T('המשך', 'Resume'), T('המשך שיתוף המיקום', 'Resume sharing location')),
+           'perm': ('<b style="color: var(--acc); padding: 0 12px">%s</b>' % T('הגדרות', 'Settings'), T('פתיחת ההגדרות', 'Open settings'))}.get(
+        state, (g('pause', 16, 2.4), T('עצירת שיתוף המיקום', 'Pause sharing location')))
+    w = '' if on or state in ('paused', 'perm') else ''
+    return ('<span class="zgch %s" style="top: %dpx; inset-inline-start: 12px; padding: 0"><button style="display: flex; align-items: center; gap: 7px; height: 36px; padding-inline-start: 12px; padding-inline-end: 4px" aria-label="%s"><i class="zlvd"></i>%s</button>'
+            '<i class="zsep"></i><button class="zsx" style="width: auto; min-width: 40px" aria-label="%s">%s</button></span>'
+            % ('zon' if on else 'zoff', top, t + T('. פתיחת הקבוצה על ההר', '. Open the group on the mountain'), t, end[1], end[0]))
 
 
 def headbar(text, L='he', icon='people'):
@@ -251,13 +259,12 @@ def prow_me(line, L='he'):
 
 # ================================================================== boards
 def gl1(L='he'):
-    """the group sheet: a new box at the top of the sheet, under the head: who is on the mountain, and the one button"""
-    he = L == 'he'
+    """the group sheet of a member who said "not now": one box at the top, who is on the mountain, and the way in"""
     top = '<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px"><img class="d" alt="" src="%s" style="width: 390px"><img class="n" alt="" src="%s" style="width: 390px"></div>' % (B('grp-d'), B('grp-n'))
     head = ('<div class="zgh"><span class="zc"><b>גודאורי 2027</b><span>6 חברים · 10 ינו׳ עד 15 ינו׳</span></span><button class="zinv">%s הזמנה</button></div>' % g('plus', 18))
-    box = ('<div class="zbox"><div style="display: flex; align-items: center; gap: 12px"><span class="zfaces">%s%s</span>'
-           '<span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15.5px; font-weight: 700">2 על ההר עכשיו</b><span class="zsmall">נועה ואיתי משתפים מיקום</span></span></div>'
-           '<button class="zacc zsm">%s שיתוף המיקום שלי</button></div>' % (av('noa'), av('itai'), g('loc', 18)))
+    box = ('<div class="zbox"><div style="display: flex; align-items: center; gap: 12px"><span class="zfaces">%s%s%s</span>'
+           '<span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15.5px; font-weight: 700">3 על ההר עכשיו</b><span class="zsmall">נועה, איתי ודנה</span></span></div>'
+           '<button class="zacc zsm">להצטרף למפה</button></div>' % (av('noa'), av('itai'), av('dana')))
     tabs = '<div class="ztabs"><button>מפגשים</button><button>טיסות</button><button>שיאים</button><button class="zon">חברים</button></div>'
     rows = (prow_person('noa', 'GD 101 · הלוך 10 ינו׳', '<span class="zrole">מנהל</span>')
             + prow_person('itai', 'GD 101 · הלוך 10 ינו׳', '') + prow_person('dana', 'GD 101 · הלוך 10 ינו׳', '<span class="zrole">מנהל</span>')
@@ -266,21 +273,21 @@ def gl1(L='he'):
 
 
 def gl2():
-    """the real night menu; only the group tile's line changes: who shares now (the meetup pill stays)"""
+    """the real night menu; only the group tile's line changes: who is on the mountain now (the meetup pill stays)"""
     line = ('<span style="position: absolute; left: 24px; width: 156px; top: 391px; height: 24px; background: #202737; display: flex; align-items: center; '
             'justify-content: flex-start; gap: 6px; font-size: 12.5px; color: #A9B9CC; white-space: nowrap" dir="rtl">'
-            '<i style="width: 8px; height: 8px; border-radius: 50%; background: #2F7BFF; flex: none"></i>2 משתפים מיקום עכשיו</span>')
+            '<i style="width: 8px; height: 8px; border-radius: 50%; background: #2F7BFF; flex: none"></i>3 על ההר עכשיו</span>')
     return '<img class="zrb" alt="" src="%s">' % B('menu-n') + line
 
 
 def gl3(L='he'):
-    """the mountain at rest, I do not share: a group chip appears beside the cameras chip only while someone shares"""
-    he = L == 'he'
-    cams = S.cam_chip(False, False, L)
-    return mtn() + cams + chip_group(L, top=78, start=156 if he else 150)
+    """paused: one tap on the pill's end; nothing is sent, and the others leave my map too (reciprocity)"""
+    return mtn() + me_dot() + chip_sharing(L, state='paused') + S.cam_chip(False, False, L).replace('top: 78px', 'top: 122px')
 
 
-def consent(L='he', ax=False, perm=False, two_groups=True):
+def consent(L='he', ax=False, group='גודאורי 2027', until='16 בינו׳'):
+    """the one card, once per group, right after joining or creating it (M-15 section 2): who, what, when, until when,
+    where to pause; an explicit yes, and "not now" keeps the person in the group"""
     he = L == 'he'
     T = lambda h, e: h if he else e
     pv = ('<div style="position: relative; height: 96px; border-radius: 18px; overflow: hidden; margin-top: 12px; flex: none; border: 1px solid var(--line)">'
@@ -288,51 +295,29 @@ def consent(L='he', ax=False, perm=False, two_groups=True):
           '<span class="zav zmb" style="left: 50%%; top: 44px; background: #2F7BFF">%s</span><span class="zmn" style="left: 50%%; top: 62px">%s</span></div>'
           % (B('mtn-d'), B('mtn-n'), T('ש', 'S'), T('שגיא', 'Sagi')))
     trio = ('<div class="ztrio"><div><i>%s</i><span>%s</span></div><div><i>%s</i><span>%s</span></div><div><i>%s</i><span>%s</span></div></div>'
-            % (g('pin', 20), T('נקודה ושם', 'A dot and your name'), g('people', 20), T('רק מי שמשתף בקבוצה', 'Only those sharing in the group'),
-               g('clock', 20), T('נעצר לבד', 'Stops by itself')))
-    dur = ('<p class="zbt" style="font-size: 12.5px; font-weight: 700; color: var(--ink2); margin-top: 14px">%s</p>'
-           '<div class="ztabs" style="margin-top: 6px"><button>%s</button><button class="zon">%s</button><button>%s</button></div>'
-           % (T('לכמה זמן', 'For how long'), T('30 דק׳', '30 min'), T('שעה', '1 hour'), T('שעתיים', '2 hours')))
-    grp = ''
-    if two_groups:
-        grp = ('<p style="font-size: 12.5px; font-weight: 700; color: var(--ink2); margin-top: 12px; flex: none">%s</p><div>'
-               '<div class="zsw"><span class="zc"><b>גודאורי 2027</b><span>%s</span></span><i class="zt zon"></i></div>'
-               '<div class="zsw"><span class="zc"><b>%s</b><span>%s</span></span><i class="zt"></i></div></div>'
-               % (T('עם מי', 'With whom'), T('2 משתפים עכשיו', '2 sharing now'), T('סקי עם המשפחה', 'Family ski'), T('אף אחד לא משתף', 'Nobody is sharing')))
-    st = ''
-    if perm:
-        st = ('<div class="zstl zbad"><span style="display: flex">%s</span><span class="zc">%s</span></div>'
-              % (g('warn', 20), T('אין הרשאת מיקום. אפשר להפעיל בהגדרות, רק בזמן השימוש.', 'No location permission. Turn it on in settings, while using the app only.')))
+            % (g('people', 20), T('רק חברי הקבוצה', 'Group members only'), g('pin', 20), T('השם שלך ונקודה', 'Your name and a dot'),
+               g('phone', 20), T('רק כשהאפליקציה פתוחה בגודאורי', 'Only while the app is open in Gudauri')))
+    small = '<p class="zsmall" style="margin-top: 14px; text-align: center">%s</p>' % T('עד %s · עצירה בלחיצה במפה' % until, 'Until 16 Jan · pause with one tap on the map')
     btn = ('<button class="zacc" style="margin-top: 14px">%s</button><button class="zlink">%s</button>'
-           % (T('פתיחת ההגדרות', 'Open settings') if perm else T('להתחיל לשתף', 'Start sharing'), T('לא עכשיו', 'Not now')))
-    body = ('<span class="ztt">%s</span>%s%s%s%s%s%s' % (T('שיתוף המיקום שלי', 'Share my location'), pv if not ax else '', trio, dur, grp if not ax else '', st, btn))
-    return body
+           % (T('להצטרף למפה', 'Join the map'), T('לא עכשיו', 'Not now')))
+    sub = '<span class="zsmall" style="margin-top: 2px">%s</span>' % group
+    return '<span class="ztt">%s</span>%s%s%s%s%s' % (T('הקבוצה על ההר', 'The group on the mountain'), sub, pv if not ax else '', trio, small, btn)
 
 
-def gl4(L='he', perm=False, night=False):
-    h = 760 if not perm else 790
-    return mtn() + '<div class="zdim"></div>' + sheet(h, consent(L, perm=perm), '')
+def gl4(L='he', group='גודאורי 2027', until='16 בינו׳'):
+    return mtn() + '<div class="zdim"></div>' + sheet(470, consent(L, group=group, until=until))
 
 
 def gl5(L='he'):
-    """sharing is on, on the mountain: the ink chip with the minutes and a stop end; the members who share, by name"""
+    """on the mountain, by itself: the pill, and every member who joined the map, by name"""
     return (mtn() + member('noa', L=L) + member('itai', L=L) + member('omer', stale=True, L=L) + member('dana', L=L) + me_dot()
-            + chip_sharing(L, 54) + S.cam_chip(False, False, L).replace('top: 78px', 'top: 122px'))
+            + chip_sharing(L) + S.cam_chip(False, False, L).replace('top: 78px', 'top: 122px'))
 
 
 def gl6(L='he'):
-    """a tap on the chip: the sharing sheet: minutes left and who sees me, one more hour, stop"""
-    he = L == 'he'; T = lambda h, e: h if he else e
-    H = 380
-    head = ('<div class="zph"><span class="zc"><b>%s</b><span>גודאורי 2027</span></span><button class="zx4" aria-label="%s">%s</button></div>'
-            % (T('המיקום שלי משותף', 'My location is shared'), T('סגירה', 'Close'), g('x', 20, 2.2)))
-    nums = ('<div class="zst"><div><b>54</b><span>%s</span></div><div><b>2</b><span>%s</span></div></div>'
-            % (T('דק׳ נשארו', 'min left'), T('משתפים איתך', 'share with you')))
-    faces = '<div style="display: flex; align-items: center; gap: 10px; margin-top: 12px; flex: none"><span class="zfaces">%s%s</span><span class="zsmall">נועה, איתי</span></div>' % (av('noa'), av('itai'))
-    bt = ('<div class="zb2" style="margin-top: 18px"><button class="zo">%s %s</button><button class="zr">%s</button></div>'
-          % (g('plus', 18), T('עוד שעה', 'One more hour'), T('עצירה', 'Stop')))
-    return (mtn() + member('noa', L=L) + member('itai', L=L) + me_dot() + chip_sharing(L, 54)
-            + sheet(H, head + nums + faces + bt))
+    """a new member: a one-time line on the pill, the pause beside it; a notice, not a question (M-15 section 1)"""
+    return (mtn() + member('noa', L=L) + member('itai', L=L) + member('dana', L=L) + me_dot()
+            + chip_sharing(L, state='joined', text='בקבוצה עכשיו גם תמר אברהם') + S.cam_chip(False, False, L).replace('top: 78px', 'top: 122px'))
 
 
 def people_sheet(L='he', night=False, groups=False):
@@ -345,7 +330,7 @@ def people_sheet(L='he', night=False, groups=False):
             + prow_person('itai', T('ליד <bdi>Bidara</bdi> · לפני 20 שנ׳', 'Near Bidara · 20 s ago'), T('1.1 ק״מ', '1.1 km'), L)
             + prow_person('dana', T('ב-<bdi>New Gudauri</bdi> · עכשיו', 'In New Gudauri · now'), T('2.4 ק״מ', '2.4 km'), L)
             + prow_person('omer', T('המיקום לא התעדכן · לפני 4 דק׳', 'Location not updated · 4 min ago'), '', L, stale=True))
-    quiet = '<p class="zsmall" style="margin-top: 10px">%s</p>' % T('עוד 2 בקבוצה לא משתפים', '2 more in the group are not sharing')
+    quiet = '<p class="zsmall" style="margin-top: 10px">%s</p>' % T('עוד 2 בקבוצה לא על המפה', '2 more in the group are not on the map')
     return '<span class="ztt">%s</span>%s<div style="margin-top: 4px">%s</div>%s' % (T('הקבוצה על ההר', 'The group on the mountain'), gc, rows, quiet)
 
 
@@ -361,7 +346,7 @@ def gl7(L='he', night=False, groups=False):
     sheet gets the edge chip"""
     he = L == 'he'; H = 432
     o = mtn() + member('noa', L=L) + member('itai', L=L) + member('omer', stale=True, L=L) + me_dot()
-    o += headbar(('<b>%s</b> · %s' % ('גודאורי 2027', 'עוד 54 דק׳ שיתוף')) if he else ('<b>Gudauri 2027</b> · sharing, 54 min left'), L)
+    o += headbar(('<b>%s</b> · %s' % ('גודאורי 2027', '4 על ההר')) if he else ('<b>Gudauri 2027</b> · 4 on the mountain'), L)
     o += edge_chip('dana', 24 if not he else 266, 844 - H - (40 if groups else 0) - 48, L)
     return o + sheet(H + (40 if groups else 0), people_sheet(L, night, groups))
 
@@ -370,7 +355,7 @@ def gl8(L='he'):
     """a member chosen: their circle grows with the accent ring and the name tag; the person card"""
     he = L == 'he'; T = lambda h, e: h if he else e; H = 372
     o = mtn() + member('noa', on=True, L=L) + member('itai', L=L) + member('omer', stale=True, L=L) + me_dot()
-    o += headbar(('<b>%s</b> · %s' % ('גודאורי 2027', 'עוד 54 דק׳ שיתוף')) if he else ('<b>Gudauri 2027</b> · sharing, 54 min left'), L)
+    o += headbar(('<b>%s</b> · %s' % ('גודאורי 2027', '4 על ההר')) if he else ('<b>Gudauri 2027</b> · 4 on the mountain'), L)
     head = ('<div class="zph">%s<span class="zc"><b>%s</b><span>%s</span></span><button class="zx4" aria-label="%s">%s</button><button class="zx4" aria-label="%s">%s</button></div>'
             % (av('noa', 44, L=L), nm('noa', L), T('ליד התחנה העליונה של <bdi>Kudebi</bdi>', 'Near the top station of Kudebi'),
                T('פעולות על נועה כהן', 'Actions on Noa Cohen'), MORE, T('סגירה', 'Close'), g('x', 20, 2.2)))
@@ -407,15 +392,16 @@ def gl11():
 
 
 def gl12(L='he'):
-    """the group sheet while I share: the box says it, the list is calm; members who share carry the place line"""
+    """the group sheet when I am on the map: the box says it, with "open on the mountain" and pause; the members who are
+    on the map carry a small badge and a place line; the others keep their flight line (one calm list)"""
     top = '<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px"><img class="d" alt="" src="%s" style="width: 390px"><img class="n" alt="" src="%s" style="width: 390px"></div>' % (B('grp-d'), B('grp-n'))
     head = '<div class="zgh"><span class="zc"><b>גודאורי 2027</b><span>6 חברים · 10 ינו׳ עד 15 ינו׳</span></span><button class="zinv">%s הזמנה</button></div>' % g('plus', 18)
     box = ('<div class="zbox"><div style="display: flex; align-items: center; gap: 12px"><span class="zfaces"><span class="zav" style="background: #2F7BFF">ש</span>%s%s%s</span>'
-           '<span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15.5px; font-weight: 700">אני ועוד 3 על ההר</b><span class="zsmall">עוד 54 דק׳ שיתוף</span></span></div>'
-           '<div style="display: flex; gap: 10px"><button class="zacc zsm" style="flex: 1">%s פתיחה על ההר</button><button class="zsec" style="padding: 0 18px">עצירה</button></div></div>'
-           % (av('noa'), av('itai'), av('dana'), g('people', 18)))
+           '<span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15.5px; font-weight: 700">אני ועוד 3 על ההר</b><span class="zsmall">עד 16 בינו׳</span></span></div>'
+           '<div style="display: flex; gap: 10px"><button class="zacc zsm" style="flex: 1">%s פתיחה על ההר</button><button class="zsec" style="padding: 0 18px">%s עצירה</button></div></div>'
+           % (av('noa'), av('itai'), av('dana'), g('people', 18), g('pause', 16, 2.4)))
     tabs = '<div class="ztabs"><button>מפגשים</button><button>טיסות</button><button>שיאים</button><button class="zon">חברים</button></div>'
-    loc = '<span class="zlocb" aria-label="מיקום משותף">%s</span>' % g('loc', 14, 2.2)
+    loc = '<span class="zlocb" aria-label="על המפה">%s</span>' % g('loc', 14, 2.2)
     rows = (prow_person('noa', 'ליד <bdi>Kudebi</bdi> · עכשיו', loc + '<span class="zrole">מנהל</span>')
             + prow_person('itai', 'ליד <bdi>Bidara</bdi> · לפני 20 שנ׳', loc) + prow_person('dana', 'ב-<bdi>New Gudauri</bdi>', loc + '<span class="zrole">מנהל</span>')
             + prow_person('omer', 'GD 101 · הלוך 10 ינו׳', '') + prow_person('tamar', 'GD 101 · הלוך 10 ינו׳', ''))
@@ -446,13 +432,11 @@ def gl15(L='he'):
 
 
 def gl16():
-    """large text (Android font scale 1.5, iPhone AX2): the consent sheet; the trio becomes a column, the sheet scrolls"""
-    return mtn() + '<div class="zdim"></div>' + sheet(800, '<div class="zax" style="display: flex; flex-direction: column">%s</div>' % consent('he', ax=True, two_groups=False))
+    """large text (Android font scale 1.5, iPhone AX2): the one card; the trio becomes a column, the sheet scrolls"""
+    return mtn() + '<div class="zdim"></div>' + sheet(800, '<div class="zax" style="display: flex; flex-direction: column">%s</div>' % consent('he', ax=True))
 
 
-# ---------------------------------------------------------------- edges (wide, six phones at 0.62)
 def edges():
-    he = True
     def ph(title, sub, inner, night=False):
         return ('<div style="display: flex; flex-direction: column; gap: 10px; width: 242px">'
                 '<div style="width: 242px; height: 523px; border-radius: 22px; overflow: hidden; position: relative; border: 1px solid rgba(14,34,51,.14)">'
@@ -460,61 +444,51 @@ def edges():
                 '<div class="%s"><div class="scr" dir="rtl">%s</div></div></div></div>'
                 '<b style="font-size: 16px; line-height: 1.3">%s</b><span style="font-size: 13.5px; line-height: 1.5; color: #3C4753">%s</span></div>'
                 % ('night' if night else 'day', inner, title, sub))
-    j_body = ('<span class="ztt">בקבוצה עכשיו גם תמר אברהם</span><p class="zsmall" style="margin-top: 4px">השיתוף בגודאורי 2027 מחכה. להמשיך לשתף עם כל הקבוצה?</p>'
-              '<div style="display: flex; align-items: center; gap: 10px; margin-top: 12px">%s<b style="font-size: 15.5px">תמר אברהם</b></div>'
-              '<button class="zacc" style="margin-top: 16px">להמשיך לשתף</button><button class="zlink">עצירה</button>' % av('tamar', 36))
-    joined = mtn() + member('noa') + me_dot() + '<div class="zdim"></div>' + sheet(330, j_body)
-    ended = (mtn() + me_dot() + '<div class="ztoast"><span style="display: flex">%s</span><span class="zc">השיתוף נעצר. עברה שעה</span><button>עוד שעה</button></div>' % g('clock', 20))
-    perm = mtn() + '<div class="zdim"></div>' + sheet(790, consent('he', perm=True, two_groups=False))
-    off = (mtn() + member('noa', stale=True) + member('itai', stale=True) + me_dot() + chip_sharing('he', 33, state='offline'))
-    outside = (mtn() + member('noa') + member('itai') + chip_sharing('he', 47, state='outside'))
-    left_ = (mtn() + me_dot() + '<div class="ztoast"><span style="display: flex">%s</span><span class="zc">יצאת מגודאורי 2027. השיתוף בה נעצר</span></div>' % g('out', 20))
-    cells = (ph('מצטרף חדש', 'השרת עוצר את השיתוף שלי בקבוצה עד שאאשר מחדש; בפתיחה הבאה עולה גיליון אחד. עד אז הצ׳יפ נעלם והחבר החדש לא רואה אותי.', joined)
-             + ph('הזמן נגמר', 'הצ׳יפ נעלם, והשורה של הפס העליון אומרת את זה לארבע שניות, עם ״עוד שעה״. גם בפתיחה הבאה: כבוי (כמו ״איפה אני״).', ended)
-             + ph('אין הרשאת מיקום', 'בגיליון ההסכמה: שורה אדומה במקום הכפתור הראשי, ו״פתיחת ההגדרות״. רק ״בזמן השימוש״, אף פעם ״תמיד״.', perm)
-             + ph('אין קליטה', 'הצ׳יפ אפור ומקווקו ״אין קליטה״, הזמן ממשיך לרדת. החברים חצי שקופים עד העדכון הבא. כלום לא נשלח מאוחר.', off)
-             + ph('מחוץ לגודאורי', 'מחוץ לאזור כלום לא נשלח, והצ׳יפ אומר את זה. הנקודה שלי לא על המפה (אין לה מקום בתמונה). החברים נשארים.', outside, night=True)
-             + ph('יצאתי או הוצאתי', 'הקבוצה לא שלי יותר: השיתוף בה נעצר בשרת, השורה שלי נמחקת, והפס העליון אומר את זה פעם אחת.', left_))
+    ended = (mtn() + me_dot() + '<div class="ztoast"><span style="display: flex">%s</span><span class="zc">הטיול נגמר. המפה של הקבוצה נסגרה</span></div>' % g('clock', 20))
+    nexttrip = mtn() + '<div class="zdim"></div>' + sheet(470, consent('he', group='סקי עם המשפחה', until='9 במרץ'))
+    perm = mtn() + me_dot() + chip_sharing('he', state='perm')
+    off = (mtn() + member('noa', stale=True) + member('itai', stale=True) + me_dot() + chip_sharing('he', state='offline'))
+    outside = (mtn() + member('noa') + member('itai') + chip_sharing('he', state='outside'))
+    left_ = (mtn() + me_dot() + '<div class="ztoast"><span style="display: flex">%s</span><span class="zc">יצאת מגודאורי 2027. המיקום לא משותף שם יותר</span></div>' % g('out', 20))
+    cells = (ph('הטיול נגמר', 'ההסכמה נגמרת יום אחרי הטיול (M-15): הפס נעלם, הנקודות יורדות, ושורת הפס העליון אומרת את זה פעם אחת.', ended)
+             + ph('הטיול הבא', 'קבוצה חדשה או טיול חדש: אותו כרטיס, פעם אחת. כלום לא עובר מטיול לטיול.', nexttrip)
+             + ph('אין הרשאת מיקום', 'הפס במקומו, מקווקו, עם ״הגדרות״. רק ״בזמן השימוש״, אף פעם ״תמיד״. כלום לא נשלח.', perm)
+             + ph('אין קליטה', 'הפס אפור ומקווקו. החברים חצי שקופים עד העדכון הבא. כלום לא נשלח מאוחר.', off)
+             + ph('מחוץ לגודאורי', 'מחוץ לאזור כלום לא נשלח, והפס אומר את זה. החברים נשארים.', outside, night=True)
+             + ph('יצאתי או הוצאתי', 'השיתוף בקבוצה נעצר בשרת מיד, השורה שלי נמחקת, והפס העליון אומר את זה פעם אחת.', left_))
     return ('<div class="H HW" dir="rtl" style="width: 1820px; height: 860px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
-            '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL13 · מקרי קצה</p><h2 style="margin: 6px 0 24px">כל מצב אומר את עצמו במקום אחד: הצ׳יפ, שורה בגיליון, או השורה של הפס העליון</h2>'
+            '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL13 · מקרי קצה</p><h2 style="margin: 6px 0 24px">כל מצב אומר את עצמו במקום אחד: הפס על ההר, או השורה של הפס העליון</h2>'
             '<div style="display: flex; gap: 40px">%s</div></div>' % cells)
 
 
-# ---------------------------------------------------------------- the wide boards: summary and questions, strings, a11y, compare
 STR = [  # key, he, en, ru, ka
-    ('app.loc_title', 'שיתוף מיקום', 'Location sharing', 'Геопозиция', 'მდებარეობის გაზიარება'),
+    ('app.loc_card_title', 'הקבוצה על ההר', 'The group on the mountain', 'Группа на горе', 'ჯგუფი მთაზე'),
+    ('app.loc_card_who', 'רק חברי הקבוצה', 'Group members only', 'Только участники группы', 'მხოლოდ ჯგუფის წევრები'),
+    ('app.loc_card_what', 'השם שלך ונקודה', 'Your name and a dot', 'Ваше имя и точка', 'თქვენი სახელი და წერტილი'),
+    ('app.loc_card_when', 'רק כשהאפליקציה פתוחה בגודאורי', 'Only while the app is open in Gudauri', 'Только пока приложение открыто в Гудаури', 'მხოლოდ როცა აპი გახსნილია გუდაურში'),
+    ('app.loc_card_until', 'עד {date} · עצירה בלחיצה במפה', 'Until {date} · pause with one tap on the map', 'До {date} · пауза одним нажатием на карте', '{date}-მდე · პაუზა ერთი შეხებით რუკაზე'),
+    ('app.loc_join', 'להצטרף למפה', 'Join the map', 'Показать меня на карте', 'რუკაზე შეერთება'),
+    ('app.loc_not_now', 'לא עכשיו', 'Not now', 'Не сейчас', 'ახლა არა'),
+    ('app.loc_pill', 'משותף עם {group}', 'Shared with {group}', 'Видно группе «{group}»', 'ზიარდება: {group}'),
+    ('app.loc_pill_n', 'משותף עם {n} קבוצות', 'Shared with {n} groups', 'Видно группам: {n}', 'ზიარდება {n} ჯგუფთან'),
+    ('app.loc_pill_a11y', '{text}. פתיחת הקבוצה על ההר', '{text}. Open the group on the mountain', '{text}. Открыть группу на горе', '{text}. ჯგუფის გახსნა მთაზე'),
+    ('app.loc_pause_a11y', 'עצירת שיתוף המיקום', 'Pause sharing location', 'Приостановить показ геопозиции', 'მდებარეობის გაზიარების პაუზა'),
+    ('app.loc_paused', 'השיתוף עצור', 'Sharing paused', 'Показ на паузе', 'გაზიარება შეჩერებულია'),
+    ('app.loc_resume', 'המשך', 'Resume', 'Продолжить', 'გაგრძელება'),
+    ('app.loc_pause', 'עצירה', 'Pause', 'Пауза', 'პაუზა'),
+    ('app.loc_joined', 'בקבוצה עכשיו גם {name}', '{name} is in the group now', '{name} теперь в группе', '{name} ახლა ჯგუფშია'),
     ('app.loc_on_mountain', '{n} על ההר עכשיו', '{n} on the mountain now', 'На горе сейчас: {n}', 'მთაზე ახლა: {n}'),
-    ('app.loc_who_share', '{names} משתפים מיקום', '{names} share their location', '{names} делятся геопозицией', '{names} აზიარებს მდებარეობას'),
     ('app.loc_me_and', 'אני ועוד {n} על ההר', 'Me and {n} more on the mountain', 'Я и ещё {n} на горе', 'მე და კიდევ {n} მთაზე'),
-    ('app.loc_start', 'שיתוף המיקום שלי', 'Share my location', 'Поделиться геопозицией', 'ჩემი მდებარეობის გაზიარება'),
-    ('app.loc_sees_dot', 'נקודה ושם', 'A dot and your name', 'Точка и имя', 'წერტილი და სახელი'),
-    ('app.loc_sees_group', 'רק מי שמשתף בקבוצה', 'Only those sharing in the group', 'Только те, кто делится в группе', 'მხოლოდ ჯგუფში ვინც აზიარებს'),
-    ('app.loc_sees_stops', 'נעצר לבד', 'Stops by itself', 'Остановится само', 'თავისით ჩერდება'),
-    ('app.loc_for', 'לכמה זמן', 'For how long', 'На сколько', 'რამდენი ხნით'),
-    ('app.loc_30', '30 דק׳', '30 min', '30 мин', '30 წთ'),
-    ('app.loc_60', 'שעה', '1 hour', '1 час', '1 სთ'),
-    ('app.loc_120', 'שעתיים', '2 hours', '2 часа', '2 სთ'),
-    ('app.loc_with', 'עם מי', 'With whom', 'С кем', 'ვისთან'),
-    ('app.loc_go', 'להתחיל לשתף', 'Start sharing', 'Начать', 'დაწყება'),
-    ('app.loc_chip', 'מיקום משותף · {min} דק׳', 'Sharing · {min} min', 'Делюсь · {min} мин', 'ვაზიარებ · {min} წთ'),
-    ('app.loc_left_min', 'עוד {min} דק׳ שיתוף', '{min} min of sharing left', 'Ещё {min} мин', 'დარჩა {min} წთ'),
-    ('app.loc_chip_a11y', 'שיתוף מיקום, עוד {min} דקות. פתיחה', 'Sharing location, {min} minutes left. Open', 'Геопозиция видна, осталось {min} мин. Открыть', 'მდებარეობა ზიარდება, დარჩა {min} წთ. გახსნა'),
-    ('app.loc_stop', 'עצירה', 'Stop', 'Остановить', 'შეჩერება'),
-    ('app.loc_stop_a11y', 'עצירת שיתוף המיקום', 'Stop sharing location', 'Перестать делиться геопозицией', 'მდებარეობის გაზიარების შეჩერება'),
-    ('app.loc_shared', 'המיקום שלי משותף', 'My location is shared', 'Моя геопозиция видна', 'ჩემი მდებარეობა ზიარდება'),
-    ('app.loc_min_left', 'דק׳ נשארו', 'min left', 'мин осталось', 'წთ დარჩა'),
-    ('app.loc_share_back', 'משתפים איתך', 'share with you', 'делятся с вами', 'გიზიარებენ'),
-    ('app.loc_extend', 'עוד שעה', 'One more hour', 'Ещё час', 'კიდევ ერთი საათი'),
-    ('app.loc_group_chip', 'הקבוצה · {n}', 'Group · {n}', 'Группа · {n}', 'ჯგუფი · {n}'),
-    ('app.loc_mode_title', 'הקבוצה על ההר', 'The group on the mountain', 'Группа на горе', 'ჯგუფი მთაზე'),
-    ('app.loc_mode_bar', '{group} · עוד {min} דק׳ שיתוף', '{group} · sharing, {min} min left', '{group} · ещё {min} мин', '{group} · დარჩა {min} წთ'),
+    ('app.loc_until', 'עד {date}', 'Until {date}', 'До {date}', '{date}-მდე'),
+    ('app.loc_open_mountain', 'פתיחה על ההר', 'Open on the mountain', 'Открыть на горе', 'მთაზე გახსნა'),
+    ('app.loc_mode_bar', '{group} · {n} על ההר', '{group} · {n} on the mountain', '{group} · на горе: {n}', '{group} · მთაზე: {n}'),
     ('app.loc_near', 'ליד {place}', 'Near {place}', 'У {place}', '{place}-თან'),
     ('app.loc_in', 'ב-{place}', 'In {place}', 'В {place}', '{place}-ში'),
     ('app.loc_now', 'עכשיו', 'now', 'сейчас', 'ახლა'),
     ('app.loc_ago_s', 'לפני {n} שנ׳', '{n} s ago', '{n} с назад', '{n} წმ-ის წინ'),
     ('app.loc_ago_m', 'לפני {n} דק׳', '{n} min ago', '{n} мин назад', '{n} წთ-ის წინ'),
     ('app.loc_stale', 'המיקום לא התעדכן', 'Location not updated', 'Геопозиция не обновлялась', 'მდებარეობა არ განახლებულა'),
-    ('app.loc_quiet', 'עוד {n} בקבוצה לא משתפים', '{n} more in the group are not sharing', 'Ещё {n} в группе не делятся', 'ჯგუფში კიდევ {n} არ აზიარებს'),
+    ('app.loc_quiet', 'עוד {n} בקבוצה לא על המפה', '{n} more in the group are not on the map', 'Ещё {n} в группе не на карте', 'ჯგუფში კიდევ {n} არ არის რუკაზე'),
     ('app.loc_from_you', 'ממך', 'from you', 'от вас', 'თქვენგან'),
     ('app.loc_updated', 'עודכן', 'updated', 'обновлено', 'განახლდა'),
     ('app.loc_both', 'שנינו על המפה', 'Both of us', 'Мы оба на карте', 'ორივე რუკაზე'),
@@ -522,14 +496,12 @@ STR = [  # key, he, en, ru, ka
     ('app.loc_more_n', '{name} ועוד {n}', '{name} and {n} more', '{name} и ещё {n}', '{name} და კიდევ {n}'),
     ('app.loc_member_a11y', '{name}, {where}, {ago}, {dist} ממך', '{name}, {where}, {ago}, {dist} from you', '{name}, {where}, {ago}, {dist} от вас', '{name}, {where}, {ago}, {dist} თქვენგან'),
     ('app.loc_off_screen_a11y', '{name}, מחוץ למסך', '{name}, off screen', '{name}, за краем экрана', '{name}, ეკრანს მიღმა'),
-    ('app.loc_joined', 'בקבוצה עכשיו גם {name}', '{name} is in the group now', '{name} теперь в группе', '{name} ახლა ჯგუფშია'),
-    ('app.loc_joined_sub', 'השיתוף ב{group} מחכה. להמשיך לשתף עם כל הקבוצה?', 'Sharing in {group} is on hold. Keep sharing with the whole group?', 'Показ в «{group}» на паузе. Продолжить для всей группы?', '{group}-ში გაზიარება შეჩერებულია. გავაგრძელოთ მთელ ჯგუფთან?'),
-    ('app.loc_keep', 'להמשיך לשתף', 'Keep sharing', 'Продолжить', 'გაგრძელება'),
-    ('app.loc_ended', 'השיתוף נעצר. עברה שעה', 'Sharing stopped. The hour is up', 'Показ остановлен: час прошёл', 'გაზიარება შეჩერდა. საათი გავიდა'),
-    ('app.loc_no_perm', 'אין הרשאת מיקום. אפשר להפעיל בהגדרות, רק בזמן השימוש.', 'No location permission. Turn it on in settings, while using the app only.', 'Нет доступа к геопозиции. Включите в настройках, только при использовании.', 'მდებარეობაზე წვდომა არ არის. ჩართეთ პარამეტრებში, მხოლოდ გამოყენებისას.'),
-    ('app.loc_offline', 'מיקום משותף · אין קליטה', 'Sharing · no signal', 'Делюсь · нет сети', 'ვაზიარებ · კავშირი არ არის'),
+    ('app.loc_no_perm', 'אין הרשאת מיקום', 'No location permission', 'Нет доступа к геопозиции', 'მდებარეობაზე წვდომა არ არის'),
+    ('app.loc_settings', 'הגדרות', 'Settings', 'Настройки', 'პარამეტრები'),
+    ('app.loc_offline', 'משותף · אין קליטה', 'Shared · no signal', 'Видно · нет сети', 'ზიარდება · კავშირი არ არის'),
     ('app.loc_outside', 'מחוץ לגודאורי · לא נשלח', 'Outside Gudauri · not sent', 'Вне Гудаури · не отправлено', 'გუდაურის გარეთ · არ იგზავნება'),
-    ('app.loc_left_group', 'יצאת מ{group}. השיתוף בה נעצר', 'You left {group}. Sharing there stopped', 'Вы вышли из «{group}». Показ остановлен', 'თქვენ დატოვეთ {group}. გაზიარება შეჩერდა'),
+    ('app.loc_trip_over', 'הטיול נגמר. המפה של הקבוצה נסגרה', 'The trip is over. The group map closed', 'Поездка закончилась. Карта группы закрыта', 'მოგზაურობა დასრულდა. ჯგუფის რუკა დაიხურა'),
+    ('app.loc_left_group', 'יצאת מ{group}. המיקום לא משותף שם יותר', 'You left {group}. Your location is no longer shared there', 'Вы вышли из «{group}». Геопозиция там больше не видна', 'თქვენ დატოვეთ {group}. მდებარეობა იქ აღარ ზიარდება'),
     ('app.loc_hide', 'הסתרה הדדית מ{name}', 'Hide from each other: {name}', 'Скрыть друг от друга: {name}', 'ურთიერთ დამალვა: {name}'),
     ('app.loc_hide_sub', 'בלי מיקום, לשני הכיוונים, בכל הקבוצות', 'No location, both ways, in every group', 'Без геопозиции, в обе стороны, во всех группах', 'მდებარეობის გარეშე, ორივე მხრივ, ყველა ჯგუფში'),
     ('app.loc_hide_confirm', 'לחיצה נוספת חוסמת', 'Tap again to block', 'Нажмите ещё раз', 'შეეხეთ კიდევ ერთხელ'),
@@ -540,7 +512,8 @@ STR = [  # key, he, en, ru, ka
     ('app.loc_r_unknown', 'האדם הזה לא מוכר לי', "I don't know this person", 'Я не знаю этого человека', 'ამ ადამიანს არ ვიცნობ'),
     ('app.loc_r_other', 'משהו אחר', 'Something else', 'Другое', 'სხვა'),
     ('app.loc_report_send', 'שליחה במייל', 'Send by email', 'Отправить письмом', 'ელფოსტით გაგზავნა'),
-    ('app.loc_menu_sub', '{n} משתפים מיקום עכשיו', '{n} sharing location now', 'Делятся геопозицией: {n}', 'მდებარეობას აზიარებს: {n}'),
+    ('app.loc_menu_sub', '{n} על ההר עכשיו', '{n} on the mountain now', 'На горе сейчас: {n}', 'მთაზე ახლა: {n}'),
+    ('app.loc_invite_hint', 'יש בקבוצה ילדים? עדיף הזמנה עם אישור מנהל', 'Kids in the group? Better invite with admin approval', 'В группе есть дети? Лучше приглашать с одобрением админа', 'ჯგუფში ბავშვები არიან? სჯობს მოწვევა ადმინის თანხმობით'),
 ]
 
 
@@ -548,34 +521,33 @@ def gl00():
     q = lambda n, t, r: ('<div style="border: 1px solid rgba(14,34,51,.14); border-radius: 16px; padding: 14px 18px; background: #fff; display: flex; flex-direction: column; gap: 6px">'
                          '<b style="font-size: 17px">%d. %s</b><span style="font-size: 15px; color: #0F5C31"><b>ההמלצה:</b> %s</span></div>' % (n, t, r))
     li = lambda b, t: '<li style="margin-bottom: 8px"><b>%s</b> %s</li>' % (b, t)
-    body = ('<div class="H HW" dir="rtl" style="width: 1500px; height: 1000px; box-sizing: border-box; padding: 44px 56px; background: #F6F7F9">'
-            '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL00 · מיקום חי בקבוצה</p><h1 style="margin: 6px 0 10px">חברי הקבוצה רואים זה את זה על ההר, רק מי שהדליק</h1>'
-            '<p class="lead" style="max-width: 1360px">כלום לא משותף מעצמו. מדליקים מהקבוצה, לחצי שעה, שעה או שעתיים, וזה נעצר לבד ונכבה בכל פתיחה. מי שמשתף רואה רק את מי שמשתף גם. '
-            'חבר על ההר הוא העיגול שלו מרשימת החברים, עם המסגרת הלבנה של סיכות המפה; אני הנקודה הכחולה של ״איפה אני״. הכל בנוי מהחלקים של האפליקציה: גיליון הקבוצה, הצ׳יפ של המדף, פס הכותרת של מצב המפגש, שורות החברים, הגיליון של פעולות על חבר.</p>'
+    tag = '<span style="display: inline-block; font-size: 12px; font-weight: 700; color: #3D2A9E; background: #E7E0FA; border-radius: 9px; padding: 1px 8px; margin-inline-start: 6px">M-15</span>'
+    body = ('<div class="H HW" dir="rtl" style="width: 1500px; height: 860px; box-sizing: border-box; padding: 44px 56px; background: #F6F7F9">'
+            '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL00 · מיקום חי בקבוצה, הגרסה הפשוטה</p><h1 style="margin: 6px 0 10px">כרטיס אחד, ואז זה פשוט עובד</h1>'
+            '<p class="lead" style="max-width: 1360px">מצטרפים לקבוצה, עונים פעם אחת על כרטיס קצר, ומאז, כל עוד האפליקציה פתוחה בגודאורי, החברים רואים זה את זה על ההר. '
+            'פס קטן על ההר אומר שזה פועל, ולחיצה אחת עוצרת. בלי טיימר, בלי בחירת זמן, בלי להדליק בכל פתיחה. '
+            'חבר על ההר הוא העיגול שלו מרשימת החברים, עם המסגרת הלבנה של סיכות המפה; אני הנקודה הכחולה של ״איפה אני״. הכל בנוי מחלקים של האפליקציה.</p>'
             '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 26px">'
             '<div><h2 style="margin-bottom: 12px">איך זה עובד</h2><ul style="font-size: 15.5px; line-height: 1.55; padding-inline-start: 20px; margin: 0">'
-            + li('הכניסה (GL1, GL2, GL3):', 'קופסה אחת בראש גיליון הקבוצה: מי על ההר עכשיו, וכפתור ״שיתוף המיקום שלי״. בתפריט, אריח הקבוצה אומר כמה משתפים. על ההר צ׳יפ ״הקבוצה״ ליד המצלמות, רק כשמישהו משתף.')
-            + li('הסכמה (GL4):', 'גיליון אחד: מה רואים (נקודה ושם), לכמה זמן, עם איזו קבוצה. בלי טקסט משפטי על המסך.')
-            + li('שיתוף פעיל (GL5, GL6):', 'צ׳יפ דיו עם הדקות, ו-X בקצה שעוצר בלחיצה אחת. לחיצה על הצ׳יפ: הדקות, מי משתף איתי, ״עוד שעה״, ״עצירה״.')
-            + li('החברים (GL7 עד GL10):', 'מצב ״הקבוצה על ההר״ בתבנית של מצב המפגש: פס כותרת, העיגולים עם שמות, רשימה בגיליון. חבר מחוץ למסך: צ׳יפ הקצה. לחיצה: כרטיס עם ״שנינו על המפה״ ו״מפגש כאן״.')
+            + li('הכרטיס (GL4):' + tag, 'פעם אחת לקבוצה, מיד אחרי הצטרפות או יצירה: מי רואה, מה רואים, מתי, עד מתי (יום אחרי הטיול) ואיפה עוצרים. ״לא עכשיו״ משאיר אותך בקבוצה.')
+            + li('מי שלא הצטרף (GL1, GL2):', 'קופסה בראש גיליון הקבוצה, ״3 על ההר עכשיו״ ו״להצטרף למפה״. באריח הקבוצה בתפריט: כמה על ההר.')
+            + li('על ההר (GL5, GL3, GL6):' + tag, 'הפס תמיד גלוי כשנשלח מיקום: ״משותף עם גודאורי 2027״ ועצירה בקצה. עצור: גם אני לא רואה אחרים. חבר חדש: שורה אחת על הפס.')
+            + li('החברים (GL7 עד GL10):', 'לחיצה על הפס פותחת את ״הקבוצה על ההר״, בתבנית של מצב המפגש. חבר נבחר: ״שנינו על המפה״ ו״מפגש כאן״.')
             + li('קצוות (GL13), דיווח וחסימה (GL14, GL15), טקסט גדול ונגישות (GL16, GL17).', '')
-            + '</ul><h2 style="margin: 18px 0 10px">אמיתי ודוגמה</h2><ul style="font-size: 15px; line-height: 1.55; padding-inline-start: 20px; margin: 0">'
-            + li('אמיתי:', 'צילומי המסך של ההר, התפריט וגיליון הקבוצה (אנדרואיד, 15.12.2026, שורת הבודק טושטשה); כל רכיב נקרא בקוד.')
-            + li('דוגמה:', 'האנשים (שמות הבדיקה), המקומות שלהם, הזמנים והמרחקים. המקומות ליד תחנות אמיתיות בתמונה (Kudebi, Bidara, New Gudauri), לפי העין.')
-            + '</ul><h2 style="margin: 18px 0 10px">הסיכון הגדול</h2><p style="font-size: 15.5px; line-height: 1.55">המיקום נשלח רק כשהאפליקציה פתוחה (בלי ״תמיד״, הכרעת הארכיטקט M-14). טלפון בכיס: החבר הופך חצי שקוף אחרי דקה, עם ״לפני 4 דק׳״, ויורד מהמפה אחרי 10 דקות. זה המחיר של פרטיות וסוללה; כדאי לבדוק על שני טלפונים בשטח.</p></div><div><h2 style="margin-bottom: 12px">שאלות לפיני</h2><div style="display: flex; flex-direction: column; gap: 12px">'
-            + q(1, 'כדי לראות אחרים, צריך לשתף בעצמך?', 'כן. אף אחד לא מסתכל בלי שרואים אותו.')
-            + q(2, 'מי מדליק: כל אחד לעצמו, או שמנהל קודם פותח את זה לקבוצה?', 'כל אחד לעצמו. אין מתג של מנהל; מי שלא רוצה פשוט לא מדליק.')
-            + q(3, 'חבר שלא משתף: מופיע ברשימה בשמו, או לא מופיע?', 'שורה שקטה אחת עם מספר, בלי שמות (״עוד 2 בקבוצה לא משתפים״). בלי לחץ.')
-            + q(4, 'על ההר: צ׳יפ ״הקבוצה״ שמופיע רק כשמישהו משתף, והעיגולים על ההר הראשי כשאני משתף?', 'כן לשניהם. בלי שיתוף אין שום דבר חדש על ההר.')
-            + q(5, 'שתי קבוצות משתפות: צבע לכל קבוצה, או קבוצה אחת על המפה בכל פעם?', 'קבוצה אחת בכל פעם, עם בחירה בגיליון (GL9). כל אדם כבר יש לו צבע; צבע קבוצה היה מבלבל.')
-            + q(6, 'חבר בלי חשבון רשום (הצטרף בקוד) יכול לשתף?', 'כן (גם הארכיטקט). חבר שהוזמן אמיתי; לחייב הרשמה על ההר היה הורג את זה בטיול. אורח בלי קבוצה: לא.')
-            + '</div></div></div></div>')
+            + '</ul><h2 style="margin: 18px 0 10px">לפי הארכיטקט (M-15)</h2><p style="font-size: 15px; line-height: 1.55">כל מה שמסומן ' + tag + ' נקבע בהכרעה שלו: ההסכמה נגמרת יום אחרי הטיול (או 30 יום בלי תאריכים), הפס חייב להיות על המסך כל זמן שנשלח מיקום, חבר חדש מקבל שורה ולא שאלה, נשלח רק כשהאפליקציה פתוחה. '
+            'טלפון בכיס: החבר הופך חצי שקוף אחרי דקה ויורד מהמפה אחרי 10 דקות. זה הסיכון העיקרי, ובודקים אותו על שני טלפונים.</p>'
+            '<h2 style="margin: 18px 0 10px">אמיתי ודוגמה</h2><p style="font-size: 15px; line-height: 1.55"><b>אמיתי:</b> צילומי המסך של ההר, התפריט וגיליון הקבוצה (אנדרואיד, 15.12.2026). <b>דוגמה:</b> האנשים, המקומות, הזמנים והמרחקים.</p></div>'
+            '<div><h2 style="margin-bottom: 12px">שאלות לפיני</h2><div style="display: flex; flex-direction: column; gap: 12px">'
+            + q(1, 'מי שעונה ״לא עכשיו״ על הכרטיס: רואה את האחרים?', 'לא. רק מי שעל המפה רואה את המפה. פשוט, והוגן.')
+            + q(2, 'חבר בלי חשבון רשום (הצטרף בקוד) משתתף?', 'כן. חבר שהוזמן הוא חבר אמיתי; לחייב הרשמה על ההר היה הורג את זה בטיול. אורח בלי קבוצה: לא.')
+            + q(3, 'חבר שלא הצטרף למפה: איך הוא מופיע?', 'רק ברשימת החברים, כרגיל, ושורה שקטה אחת ברשימה של ההר (״עוד 2 בקבוצה לא על המפה״). לא על המפה, בלי לחץ.')
+            + '</div><p style="font-size: 14px; line-height: 1.55; color: #3C4753; margin-top: 16px">ועוד שורה אחת שהארכיטקט ביקש במסך ההזמנה: ״יש בקבוצה ילדים? עדיף הזמנה עם אישור מנהל״ (לא מצויר כאן).</p></div></div></div>')
     return body
 
 
 def gl18():
     rows = ''.join('<tr><td style="direction: ltr; text-align: left; font-family: monospace; font-size: 12.5px">%s</td><td>%s</td><td style="direction: ltr; text-align: left">%s</td><td style="direction: ltr; text-align: left">%s</td><td style="direction: ltr; text-align: left">%s</td></tr>' % r for r in STR)
-    return ('<div class="H HW" dir="rtl" style="width: 2000px; height: 2160px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
+    return ('<div class="H HW" dir="rtl" style="width: 2000px; height: 1960px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
             '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL18 · מחרוזות</p><h2 style="margin: 6px 0 6px">כל הטקסט החדש, בארבע שפות (רוסית וגאורגית לבדיקת תוכן)</h2>'
             '<p class="cap" style="margin-bottom: 14px">מפתחות app.loc_*; הכל ב-i18n/strings.json, אזור app. ריבוי: מספרים דרך plurals בכל פלטפורמה. שמות מקומות ואנשים בתוך bdi.</p>'
             '<style>.gls{border-collapse: collapse; width: 100%%; font-size: 14px; background: #fff} .gls td,.gls th{border: 1px solid rgba(14,34,51,.14); padding: 6px 10px; vertical-align: top; text-align: start} .gls th{background: #E9EEF4}</style>'
@@ -585,18 +557,17 @@ def gl18():
 def gl17():
     items = [('עיגול של חבר על ההר', 'כפתור. ״נועה כהן, ליד Kudebi, עכשיו, 1.6 קילומטר ממך״. חבר שלא התעדכן: ״עומר פרץ, המיקום לא התעדכן, לפני 4 דקות״.'),
              ('הנקודה שלי', 'תמונה, ״אני״. לא כפתור (כמו היום).'),
-             ('צ׳יפ השיתוף', 'שני כפתורים: ״שיתוף מיקום, עוד 54 דקות. פתיחה״ ו״עצירת שיתוף המיקום״. הדקות מוכרזות רק בפתיחה, לא כל דקה.'),
-             ('צ׳יפ הקבוצה', 'כפתור: ״הקבוצה, 2 משתפים מיקום״.'),
+             ('הפס', 'שני כפתורים: ״משותף עם גודאורי 2027. פתיחת הקבוצה על ההר״ ו״עצירת שיתוף המיקום״ (בעצירה: ״המשך שיתוף המיקום״). שורת חבר חדש מוכרזת פעם אחת.'),
              ('צ׳יפ קצה', 'כפתור: ״דנה מזרחי, מחוץ למסך, למטה״. לחיצה מזיזה את המפה אליה.'),
-             ('גיליון ההסכמה', 'הכותרת ראשונה; שלושת הסימנים הם טקסט, לא כפתורים; בורר הזמן הוא קבוצת לשוניות עם ״נבחר״; כל קבוצה היא מתג עם ״פועל / כבוי״.'),
+             ('הכרטיס', 'הכותרת ראשונה, אחריה שם הקבוצה; שלושת הסימנים הם טקסט, לא כפתורים; ״להצטרף למפה״ הוא הכפתור הראשי, ״לא עכשיו״ השני.'),
              ('עיגול מחסנית', 'כפתור: ״נועה כהן ועוד 1. לחיצה מקרבת״.'),
              ('הסדר במצב הקבוצה', 'פס הכותרת, ואז הרשימה בגיליון לפי מרחק, ואז העיגולים על המפה. מי שקורא מסך לא צריך את המפה.'),
-             ('אדום', 'אף פעם לא הסימן היחיד: לדיווח יש מילה וסמל, ל״אין הרשאה״ יש סמל אזהרה ומילים.'),
-             ('לילה ומצב כהה', 'אותם רכיבים עם אסימוני הלילה (SheetInk night). העיגולים של האנשים לא משתנים; המסגרת נשארת לבנה כמו בסיכות האוכל. GL9 בלילה.'),
+             ('אדום', 'אף פעם לא הסימן היחיד: לדיווח יש מילה וסמל.'),
+             ('לילה ומצב כהה', 'אותם רכיבים עם אסימוני הלילה. העיגולים של האנשים לא משתנים; המסגרת נשארת לבנה. GL9 בלילה; הפס בלילה בהיר, כמו כפתור התפריט בלילה.'),
              ('טקסט גדול', 'הטקסט גדל, הסימנים עוברים לטור (כלל SignTrio), הגיליון נגלל. GL16. השמות על ההר לא גדלים מעבר ל-18; השם המלא ברשימה.'),
              ('תנועה', 'עיגול עובר למקום חדש ב-300 מילישניות, בלי עקבות. ״הפחתת תנועה״: קפיצה עם דהייה של 150. אין דופק ואין הבהוב.')]
     li = ''.join('<div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">%s</b><span style="font-size: 15px; line-height: 1.5">%s</span></div>' % x for x in items)
-    return ('<div class="H HW" dir="rtl" style="width: 1300px; height: 1060px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
+    return ('<div class="H HW" dir="rtl" style="width: 1300px; height: 1000px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
             '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL17 · נגישות, לילה ותנועה</p><h2 style="margin: 6px 0 16px">TalkBack ו-VoiceOver קוראים את אותו הדבר</h2>%s</div>' % li)
 
 
@@ -608,24 +579,24 @@ def gl19():
 
 
 BOARDS = [  # code, title, fn, fixed mode, lang
-    ('GL1', 'גיליון הקבוצה · קופסה אחת בראש: מי על ההר (GL1)', gl1, None, 'he'),
-    ('GL2', 'התפריט · אריח הקבוצה אומר כמה משתפים (GL2)', gl2, 'night', 'he'),
-    ('GL3', 'ההר במנוחה · צ׳יפ ״הקבוצה״ רק כשמישהו משתף (GL3)', gl3, None, 'he'),
-    ('GL4', 'הסכמה · פעם ראשונה (GL4)', gl4, None, 'he'),
-    ('GL5', 'שיתוף פעיל · הצ׳יפ, והחברים על ההר (GL5)', gl5, None, 'he'),
-    ('GL6', 'שיתוף פעיל · לחיצה על הצ׳יפ (GL6)', gl6, None, 'he'),
+    ('GL4', 'הכרטיס · פעם אחת לקבוצה, אחרי הצטרפות (GL4)', gl4, None, 'he'),
+    ('GL1', 'גיליון הקבוצה · מי שאמר ״לא עכשיו״ (GL1)', gl1, None, 'he'),
+    ('GL2', 'התפריט · אריח הקבוצה אומר כמה על ההר (GL2)', gl2, 'night', 'he'),
+    ('GL5', 'על ההר · הפס, והחברים מופיעים לבד (GL5)', gl5, None, 'he'),
+    ('GL3', 'עצירה · לחיצה אחת על הקצה (GL3)', gl3, None, 'he'),
+    ('GL6', 'חבר חדש · שורה אחת על הפס (GL6)', gl6, None, 'he'),
     ('GL7', 'הקבוצה על ההר · רשימה וצ׳יפ קצה (GL7)', gl7, None, 'he'),
     ('GL8', 'חבר נבחר · הכרטיס (GL8)', gl8, None, 'he'),
     ('GL9', 'בלילה · שתי קבוצות, אחת על המפה (GL9)', lambda: gl7('he', True, True), 'night', 'he'),
     ('GL10', 'English · a member chosen (GL10)', lambda: gl8('en'), None, 'en'),
-    ('GL12', 'גיליון הקבוצה · כשאני משתף (GL12)', gl12, None, 'he'),
+    ('GL12', 'גיליון הקבוצה · כשאני על המפה (GL12)', gl12, None, 'he'),
     ('GL14', 'פעולות על חבר · הסתרה ודיווח (GL14)', gl14, None, 'he'),
     ('GL15', 'דיווח · מייל לצוות, והסתרה הדדית (GL15)', gl15, None, 'he'),
-    ('GL16', 'טקסט גדול · גיליון ההסכמה (GL16)', gl16, None, 'he'),
+    ('GL16', 'טקסט גדול · הכרטיס (GL16)', gl16, None, 'he'),
 ]
-WIDE = [('GL00', 'סיכום, המלצות ושאלות (GL00)', gl00, 1500, 1000), ('GL11', 'איפה סימנים נפגשים (GL11)', gl11, 2300, 760),
-        ('GL13', 'מקרי קצה (GL13)', edges, 1820, 860), ('GL17', 'נגישות, לילה ותנועה (GL17)', gl17, 1300, 1060),
-        ('GL18', 'מחרוזות בארבע שפות (GL18)', gl18, 2000, 2160), ('GL19', 'מול האפליקציה האמיתית (GL19)', gl19, 1700, 780)]
+WIDE = [('GL00', 'סיכום, המלצות ושאלות (GL00)', gl00, 1500, 860), ('GL11', 'איפה סימנים נפגשים (GL11)', gl11, 2300, 760),
+        ('GL13', 'מקרי קצה (GL13)', edges, 1820, 860), ('GL17', 'נגישות, לילה ותנועה (GL17)', gl17, 1300, 1000),
+        ('GL18', 'מחרוזות בארבע שפות (GL18)', gl18, 2000, 1960), ('GL19', 'מול האפליקציה האמיתית (GL19)', gl19, 1700, 780)]
 MINE = [w[0] + '.dc.html' for w in WIDE] + [b[0] + '.dc.html' for b in BOARDS]
 
 
@@ -637,10 +608,10 @@ def write_canvas(src):
     j['notes'] = {k: v for k, v in j.get('notes', {}).items() if v.get('page') != PAGE}
     if not any(p['id'] == PAGE for p in j['pages']): j['pages'].append({'id': PAGE, 'name': PAGE_NAME})
     T = {b[0]: b[1] for b in BOARDS}; W = {w[0]: w for w in WIDE}
-    place = [('GL00', 0, 0, 1500, 1000, W['GL00'][1]), ('GL19', 1580, 0, 1700, 780, W['GL19'][1])]
-    rows = [('1 · איפה זה מתחיל', ['GL1', 'GL2', 'GL3']), ('2 · הסכמה, ושיתוף פעיל', ['GL4', 'GL5', 'GL6']),
+    place = [('GL00', 0, 0, 1500, 860, W['GL00'][1]), ('GL19', 1580, 0, 1700, 780, W['GL19'][1])]
+    rows = [('1 · כרטיס אחד, פעם אחת', ['GL4', 'GL1', 'GL2']), ('2 · על ההר, לבד', ['GL5', 'GL3', 'GL6']),
             ('3 · החברים על ההר', ['GL7', 'GL8', 'GL9', 'GL10']), ('4 · הקבוצה, דיווח וחסימה, טקסט גדול', ['GL12', 'GL14', 'GL15', 'GL16'])]
-    y = 1000 + 420
+    y = 900 + 420
     for i, (name, codes) in enumerate(rows):
         j['notes']['grp_t%d' % (i + 1)] = dict(kind='title1', maxW=1800, page=PAGE, x=0, y=y - 300, text=name)
         for k, c in enumerate(codes): place.append((c, 470 * k, y, 390, 844, T[c]))
@@ -648,8 +619,8 @@ def write_canvas(src):
     j['notes']['grp_t5'] = dict(kind='title1', maxW=2200, page=PAGE, x=0, y=y - 300, text='5 · קצוות, סימנים שנפגשים, נגישות, מחרוזות')
     for c in ('GL13', 'GL11'):
         place.append((c, 0, y, W[c][3], W[c][4], W[c][1])); y += W[c][4] + 160
-    place.append(('GL17', 0, y, 1300, 1060, W['GL17'][1])); place.append(('GL18', 1380, y, 2000, 2160, W['GL18'][1]))
-    j['notes']['tgrp'] = dict(kind='title1', maxW=3200, page=PAGE, x=0, y=-300, text='מיקום חי בקבוצה: החברים רואים זה את זה על ההר')
+    place.append(('GL17', 0, y, 1300, 1000, W['GL17'][1])); place.append(('GL18', 1380, y, 2000, 1960, W['GL18'][1]))
+    j['notes']['tgrp'] = dict(kind='title1', maxW=3200, page=PAGE, x=0, y=-300, text='מיקום חי בקבוצה, הגרסה הפשוטה: כרטיס אחד, ואז זה עובד')
     for c, x, y_, w, h, t in place:
         j['boards'][c + '.dc.html'] = dict(x=x, y=y_, w=w, h=h, title=t, page=PAGE); j['order'].append(c + '.dc.html')
     open(os.path.join(OUT, 'canvas.json'), 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')

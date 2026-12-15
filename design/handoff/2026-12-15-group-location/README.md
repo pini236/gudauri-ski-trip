@@ -1,6 +1,8 @@
 # Group live location: members see each other on the mountain (design, 15.12.2026)
 
-Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `grp` ("מיקום חי בקבוצה (15.12)", canvas version 26), boards `GL00` to `GL19`. Source: `design/redesign/tools/gl_boards.py` (`python3 design/redesign/tools/gl_boards.py boards <live canvas.json>`; `preview <dir> <live canvas.json>` writes plain pages for a local screenshot). Real screenshots in `design/redesign/assets/gl/` (uploaded as canvas assets). Brief: `docs/handoff/2026-12-15-group-location/BRIEF.md`, Task 1. **Design only. Nothing is built; nothing is approved by Pini yet (CLAUDE.md rule 7), and the architect's verdict (Task 2) is separate.**
+Canvas https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `grp` ("מיקום חי בקבוצה (15.12)", canvas version 27), boards `GL00` to `GL19`. Source: `design/redesign/tools/gl_boards.py` (`python3 design/redesign/tools/gl_boards.py boards <live canvas.json>`; `preview <dir> <live canvas.json>` writes plain pages for a local screenshot). Real screenshots in `design/redesign/assets/gl/` (uploaded as canvas assets). Brief: `docs/handoff/2026-12-15-group-location/BRIEF.md` (the "UPDATE 15.12.2026 evening" section wins). Architect: `docs/ARCHITECTURE.md` M-15 (the simple version; M-14 where M-15 does not change it). **Design only. Nothing is built; nothing is approved by Pini yet (CLAUDE.md rule 7).**
+
+The first round (timed sharing with a duration picker, off at every start, a new member pausing every share) was drawn and replaced the same evening when Pini asked for a simple version. This file and the canvas show only the simple version.
 
 ## Where the look comes from
 
@@ -11,90 +13,85 @@ Read in the shipped Android code and checked against the Android QA screenshots 
 | The group sheet, its head, the tab picker, member rows | `redesign/LivePeople.kt` `GroupSheet`, `PRow`, `Av`, `AccButton`, `SecondaryButton`; tokens `SheetInk` | `real-group-members.jpg`, `real-group-night.jpg` |
 | A member on the mountain | `Av` (the person's letter on their colour, `PeopleRules.COLORS`) with the food pin's 2 dp white border (`LiveFood.PinDot`); chosen 40 with the 3 dp accent ring and the ink `NameTag`; names under it as the food map's halo text | food map boards of `svc` round 3 |
 | My dot | `LiveWhere` (16, `#2F7BFF`, white ring 3, halo 7) | `mtn-day.jpg` |
-| The chips on the mountain | `LiveShelf.Chip` (36, surface and 1 dp line; ink when on), the same row as the cameras chip | `33-redesign-meet-group-flag` (cameras chip) |
+| The pill on the mountain | `LiveShelf.Chip` chosen (ink; light at night like the night menu button), the cameras chip's row | `33-redesign-meet-group-flag` (cameras chip) |
 | The group mode | the meetup mode: head bar (pill, sign at the start, X at the end) over the live model, list in the opaque sheet | `real-meet-where.jpg` |
 | The person card | `PlaceHead` and the lift panel number row (30 light numerals), two 46 buttons (`LiveFood`) | `svc` place card |
-| Consent | `PSheet` (even dim, opaque sheet), `SignTrio`, the tab picker as the duration picker, `SwitchRow` per group, `AccButton`, `TextLink` | `redesign-gate` (sign-in gate) |
+| The card (consent) | `PSheet` (even dim, opaque sheet), `SignTrio`, `AccButton`, `TextLink` | `redesign-gate` (sign-in gate) |
 | Member actions | the Material `ModalBottomSheet` of `Members` (title 17 bold, 54 rows, red last row), `RedConfirm` (two taps) | `real-member-menu.jpg` |
 | Edge chip for a member off screen | `tools/maplabels/rules.js` `chip` (decision 109) | `sel` page |
 
 The mountain picture is the live model screenshot (day and night are framed differently, so each mock person has a day and a night place). **Mock:** the people (the QA seed names), where they stand, the times and the distances. They stand beside real stations visible in the picture (the Kudebi top station, the Bidara top station, New Gudauri), placed by eye; "near Kudebi" is the kind of line the app would compute on the phone from `site/data/places.json`.
 
-## The design in short
+## The design in short (the simple version)
 
-1. **Entry (`GL1`, `GL2`, `GL3`).** One box at the top of the group sheet, between the head and the tabs: the faces of who shares now, `2 על ההר עכשיו`, and one button `שיתוף המיקום שלי`. Nothing new on the mountain at rest. Two quiet echoes only while someone in the group shares: the menu's group tile line says `2 משתפים מיקום עכשיו` (the meetup pill stays), and a `הקבוצה · 2` chip with two faces appears beside the cameras chip. A tap on either opens consent (or the group mode if I already share).
-2. **Consent (`GL4`).** One sheet: a preview of what others see (my circle and my first name on a piece of the mountain), three signs (`נקודה ושם`, `רק מי שמשתף בקבוצה`, `נעצר לבד`), the duration (`30 דק׳` / `שעה` / `שעתיים`, `שעה` chosen), and with more than one group a switch per group (the group it was opened from is on). `להתחיל לשתף`, `לא עכשיו`. No legal text on the screen; the policy line lives in `/privacy`. The system's own location prompt follows the first time ("while using the app" only).
-3. **Sharing is on (`GL5`, `GL6`).** The chip turns ink: my blue dot, `מיקום משותף · 54 דק׳`, a divider and an X that stops in one tap. The cameras chip moves one row down. Members who share show on the main mountain while I share. A tap on the chip: a sheet with the minutes left and how many share with me (the lift panel numerals), their faces, `עוד שעה` and a red `עצירה`. Sharing is off again on every app start, like "where am I".
-4. **The group on the mountain (`GL7` to `GL10`).** The meetup mode's pattern: the head bar `גודאורי 2027 · עוד 54 דק׳ שיתוף` with X; the circles with first names; the sheet lists who shares by distance (`ליד Kudebi · עכשיו`, `1.6 ק״מ`), a stale member grey with `המיקום לא התעדכן · לפני 4 דק׳`, and one quiet line `עוד 2 בקבוצה לא משתפים` (no names). A member outside the free map area gets the edge chip (`דנה ↓`), whose tap moves the map. A tap on a circle: it grows with the accent ring and the name tag; the card shows the place line, distance and "updated", `שנינו על המפה` (frames both) and `מפגש כאן` (the existing meetup flow at their nearest station), and the three dots. With two groups sharing (`GL9`, night): one group on the map at a time, chips at the top of the sheet choose it.
-5. **Where marks meet (`GL11`).** Two or more that touch: the front circle plus a count circle (`+1`), name `נועה ועוד 1`; a tap zooms to them (the food map's clustering rule, applied to people). A chosen lift's flag wins over a member's name. My dot is always on top; a member touching it slides 20 px aside. Stale after 60 s without an update (half transparent, dashed white ring, grey name); off the map after 10 minutes, kept as a row in the list. Names only when they do not collide, the one nearest the centre first.
-6. **The group page while I share (`GL12`).** The box says `אני ועוד 3 על ההר` and `עוד 54 דק׳ שיתוף`, with `פתיחה על ההר` and `עצירה`; in the Members tab, members who share get a small location badge and a place line instead of the flight line. One calm list.
-7. **Edges (`GL13`).** A new member joins: the server holds my sharing in that group until I confirm; one sheet `בקבוצה עכשיו גם תמר אברהם` with `להמשיך לשתף` / `עצירה`; until then my chip is gone and the new member does not see me. Time ran out: the chip goes, the pill's line says `השיתוף נעצר. עברה שעה` for four seconds with `עוד שעה`. No permission: a red line in the consent sheet and `פתיחת ההגדרות` in place of the main button. No signal: the chip turns grey and dashed (`מיקום משותף · אין קליטה`), the minutes keep running, members go stale; nothing is sent late. Outside the Gudauri area: nothing is sent, the chip says `מחוץ לגודאורי · לא נשלח`, members stay. I left or was removed: sharing there stops on the server, my row is deleted, the pill's line says it once.
-8. **Report and block (`GL14`, `GL15`).** The person card's three dots open the member-actions sheet: `הסתרה הדדית מנועה כהן` (the architect's block: no location both ways, in every group; two taps, `RedConfirm`) and the red `דיווח על נועה כהן`. Report (M-14 section 4): three reasons, then `שליחה במייל` opens the email app to the support address with the member's name, the group and the reason, never a position; `גם הסתרה הדדית` is on by default in the same sheet, so a report also hides the two from each other unless switched off. The person is not told.
-9. **Large text, night, screen readers (`GL16`, `GL17`, `GL9`).** Font scale 1.5: the trio becomes a column (`SignTrio`'s own rule), the preview and the group switches move below the fold (the sheet scrolls). Night: the same parts with the night tokens; people keep their colours and the white border. Labels in `GL17` and below.
+One card once per group, then it works by itself while the app is open on the mountain. No duration picker, no extend, no switching on at every start.
 
-## Aligned with the architect's verdict (M-14, `docs/ARCHITECTURE.md`)
+1. **The card (`GL4`, M-15).** Right after joining or creating a group, one sheet: `הקבוצה על ההר`, the group name, a preview of what others see (my circle and first name on a piece of the mountain), three signs `רק חברי הקבוצה`, `השם שלך ונקודה`, `רק כשהאפליקציה פתוחה בגודאורי`, one short line `עד 16 בינו׳ · עצירה בלחיצה במפה` (the consent ends the day after the trip; it says where to pause, as M-15 requires), `להצטרף למפה` and `לא עכשיו`. Never on by default, never inside the join form; "not now" keeps the person in the group. The system's "while using the app" prompt follows the yes.
+2. **A member who said "not now" (`GL1`, `GL2`).** One box at the top of the group sheet: faces, `3 על ההר עכשיו`, names, and `להצטרף למפה` (opens the same card). The menu's group tile line says `3 על ההר עכשיו` (the meetup pill stays). Nothing on the mountain.
+3. **On the mountain, by itself (`GL5`, M-15).** The pill is on the mountain whenever the app sends: my blue dot, `משותף עם גודאורי 2027`, and a pause end. No sending without the pill on screen. Members who joined the map show by themselves as their circles with first names. With two groups: `משותף עם 2 קבוצות`, one pause for all.
+4. **Pause (`GL3`).** One tap on the pill's end: the pill turns outlined, `השיתוף עצור` with `המשך`; nothing is sent, and the others leave my map too (reciprocity).
+5. **A new member (`GL6`, M-15).** A one-time line on the pill, `בקבוצה עכשיו גם תמר אברהם`, with the pause beside it: a notice, not a question. The newcomer is a dot only after their own yes.
+6. **The group on the mountain (`GL7` to `GL10`).** A tap on the pill opens the meetup mode's pattern: head bar `גודאורי 2027 · 4 על ההר` with X; the list by distance (`ליד Kudebi · עכשיו`, `1.6 ק״מ`); a stale member grey with `המיקום לא התעדכן · לפני 4 דק׳`; one quiet line `עוד 2 בקבוצה לא על המפה` (no names); the edge chip for a member off screen. A tap on a circle: it grows with the accent ring and the name tag; the card has `שנינו על המפה`, `מפגש כאן` (the existing meetup flow at their nearest station) and the three dots. Two groups (`GL9`, night): one group on the map at a time, chips in the sheet.
+7. **Where marks meet (`GL11`).** Two or more that touch: the front circle plus a count circle, name `נועה ועוד 1`, a tap zooms (the food map's rule applied to people). A chosen lift's flag wins over a member's name. My dot is on top; a touching member slides 20 px aside. Stale after 60 s (half transparent, dashed white ring, grey name), off the map after 10 minutes (kept in the list). Names only when they do not collide, the one nearest the centre first.
+8. **The group page when I am on the map (`GL12`).** The box: `אני ועוד 3 על ההר`, `עד 16 בינו׳`, `פתיחה על ההר` and `עצירה`. In the Members tab, members on the map carry a small badge and a place line; the others keep their flight line. One calm list.
+9. **Edges (`GL13`).** Trip over (consent ends the day after the trip): the pill goes, the top pill's line says `הטיול נגמר. המפה של הקבוצה נסגרה` once. Next trip or another group: the same card once; nothing carries over. No permission: the pill stays, dashed, `אין הרשאת מיקום` with `הגדרות`. No signal: grey dashed `משותף · אין קליטה`, members go stale, nothing is sent late. Outside the area: `מחוץ לגודאורי · לא נשלח`, members stay. Left or removed: stops on the server at once, the top line says it once.
+10. **Block and report (`GL14`, `GL15`).** `הסתרה הדדית מנועה כהן`: no location both ways, in every group (two taps, `RedConfirm`). Report: three reasons, then `שליחה במייל` opens an email to the support address with the name, the group and the reason, never a position (M-14 section 4); `גם הסתרה הדדית` is on by default in the same sheet. The person is not told.
+11. **Large text (`GL16`).** The card at font scale 1.5: the trio becomes a column (`SignTrio`'s rule), the preview drops, the sheet scrolls.
 
-Stale after the app leaves the foreground ("last seen", gone after 10 minutes), the new-member pause (`paused_by_join`, one confirm sheet), the two-way block in every group, at most 2 hours (`עוד שעה` resets to one hour from now), report by email with name and group only, and anonymous group members may share (question 6). The main product risk, points going stale in pockets, is said on `GL00`.
+**What follows the architect (M-15), marked `M-15` on `GL00`:** the consent end date (the day after the trip, or 30 days without dates), the pill always on screen while sending, the new-member line instead of a pause, foreground only. M-15 also asks for one line where an invite is shared, `יש בקבוצה ילדים? עדיף הזמנה עם אישור מנהל` (`app.loc_invite_hint`): it is in the strings but the invite screen is not drawn here.
+
+**The main risk (M-15):** foreground only, so a phone in a pocket goes stale after a minute and leaves the map after 10 minutes. Said on `GL00`; test it on two phones.
 
 ## Questions for Pini (also on `GL00`)
 
-1. To see others, must I share? **Recommended: yes (reciprocal).**
-2. Who switches it on: each person for themselves, or an admin first opens it for the group? **Recommended: each person for themselves; no admin switch.**
-3. A member who does not share: by name in the list, or not at all? **Recommended: one quiet line with a count, no names.**
-4. On the mountain: the `הקבוצה` chip only while someone shares, and the circles on the main mountain while I share? **Recommended: yes to both; nothing new on the mountain without sharing.**
-5. Two groups sharing: a colour per group, or one group on the map at a time? **Recommended: one at a time, chosen in the sheet (`GL9`); each person already has a colour.**
-6. May a group member without a registered account (joined by code) share? **Recommended: yes (the architect too); a guest with no group cannot.**
+1. Someone who answers "not now" on the card: do they see the others? **Recommended: no; only those on the map see the map.**
+2. May a group member without a registered account (joined by code) take part? **Recommended: yes (the architect too); a guest with no group cannot.**
+3. A member who has not joined the map: how do they show? **Recommended: only in the members list as today, and one quiet line in the mountain list ("2 more not on the map"); never on the map.**
 
 ## Accessibility (TalkBack and VoiceOver read the same)
 
 - A member's circle: a button, `app.loc_member_a11y` ("נועה כהן, ליד Kudebi, עכשיו, 1.6 קילומטר ממך"); stale: name, `app.loc_stale`, the time.
 - My dot: an image, "אני", not a button (as today).
-- The sharing chip: two buttons, `app.loc_chip_a11y` and `app.loc_stop_a11y`; the minutes are announced when it opens, not every minute.
-- The group chip, the edge chip (`app.loc_off_screen_a11y` plus the direction), the stack (`app.loc_more_n`, "a tap zooms").
-- Consent: the title first; the three signs are text, not buttons; the duration picker is a tab group with "selected"; each group is a switch with on/off.
+- The pill: two buttons, `app.loc_pill_a11y` and `app.loc_pause_a11y` (paused: resume); the new-member line is announced once.
+- The edge chip (`app.loc_off_screen_a11y` plus the direction) and the stack (`app.loc_more_n`, "a tap zooms").
+- The card: the title first, then the group; the three signs are text, not buttons; `להצטרף למפה` is the main button, `לא עכשיו` the second.
 - Order in the group mode: the head bar, then the list in the sheet by distance, then the map. A screen-reader user does not need the map.
-- Red is never the only signal (report has a word and a sign; "no permission" has the warning sign and words).
+- Red is never the only signal (report has a word and a sign).
 - Motion: a circle moves to its new place in 300 ms with no trail; reduced motion: a cut with a 150 ms fade. No pulse, no blink.
 
 ## Strings (all new, `app.loc_*`; ru and ka for the content check)
 
-Hebrew is gender-neutral by design (`מיקום משותף`, not `משתף`; `האדם הזה לא מוכר לי`). Counts go through plurals on each platform. Place and person names inside an isolate.
+Hebrew is gender-neutral by design (`משותף`, not `משתף`; `האדם הזה לא מוכר לי`). Counts go through plurals on each platform. Place and person names inside an isolate.
 
 | Key | he | en | ru | ka |
 |---|---|---|---|---|
-| `app.loc_title` | שיתוף מיקום | Location sharing | Геопозиция | მდებარეობის გაზიარება |
+| `app.loc_card_title` | הקבוצה על ההר | The group on the mountain | Группа на горе | ჯგუფი მთაზე |
+| `app.loc_card_who` | רק חברי הקבוצה | Group members only | Только участники группы | მხოლოდ ჯგუფის წევრები |
+| `app.loc_card_what` | השם שלך ונקודה | Your name and a dot | Ваше имя и точка | თქვენი სახელი და წერტილი |
+| `app.loc_card_when` | רק כשהאפליקציה פתוחה בגודאורי | Only while the app is open in Gudauri | Только пока приложение открыто в Гудаури | მხოლოდ როცა აპი გახსნილია გუდაურში |
+| `app.loc_card_until` | עד {date} · עצירה בלחיצה במפה | Until {date} · pause with one tap on the map | До {date} · пауза одним нажатием на карте | {date}-მდე · პაუზა ერთი შეხებით რუკაზე |
+| `app.loc_join` | להצטרף למפה | Join the map | Показать меня на карте | რუკაზე შეერთება |
+| `app.loc_not_now` | לא עכשיו | Not now | Не сейчас | ახლა არა |
+| `app.loc_pill` | משותף עם {group} | Shared with {group} | Видно группе «{group}» | ზიარდება: {group} |
+| `app.loc_pill_n` | משותף עם {n} קבוצות | Shared with {n} groups | Видно группам: {n} | ზიარდება {n} ჯგუფთან |
+| `app.loc_pill_a11y` | {text}. פתיחת הקבוצה על ההר | {text}. Open the group on the mountain | {text}. Открыть группу на горе | {text}. ჯგუფის გახსნა მთაზე |
+| `app.loc_pause_a11y` | עצירת שיתוף המיקום | Pause sharing location | Приостановить показ геопозиции | მდებარეობის გაზიარების პაუზა |
+| `app.loc_paused` | השיתוף עצור | Sharing paused | Показ на паузе | გაზიარება შეჩერებულია |
+| `app.loc_resume` | המשך | Resume | Продолжить | გაგრძელება |
+| `app.loc_pause` | עצירה | Pause | Пауза | პაუზა |
+| `app.loc_joined` | בקבוצה עכשיו גם {name} | {name} is in the group now | {name} теперь в группе | {name} ახლა ჯგუფშია |
 | `app.loc_on_mountain` | {n} על ההר עכשיו | {n} on the mountain now | На горе сейчас: {n} | მთაზე ახლა: {n} |
-| `app.loc_who_share` | {names} משתפים מיקום | {names} share their location | {names} делятся геопозицией | {names} აზიარებს მდებარეობას |
 | `app.loc_me_and` | אני ועוד {n} על ההר | Me and {n} more on the mountain | Я и ещё {n} на горе | მე და კიდევ {n} მთაზე |
-| `app.loc_start` | שיתוף המיקום שלי | Share my location | Поделиться геопозицией | ჩემი მდებარეობის გაზიარება |
-| `app.loc_sees_dot` | נקודה ושם | A dot and your name | Точка и имя | წერტილი და სახელი |
-| `app.loc_sees_group` | רק מי שמשתף בקבוצה | Only those sharing in the group | Только те, кто делится в группе | მხოლოდ ჯგუფში ვინც აზიარებს |
-| `app.loc_sees_stops` | נעצר לבד | Stops by itself | Остановится само | თავისით ჩერდება |
-| `app.loc_for` | לכמה זמן | For how long | На сколько | რამდენი ხნით |
-| `app.loc_30` | 30 דק׳ | 30 min | 30 мин | 30 წთ |
-| `app.loc_60` | שעה | 1 hour | 1 час | 1 სთ |
-| `app.loc_120` | שעתיים | 2 hours | 2 часа | 2 სთ |
-| `app.loc_with` | עם מי | With whom | С кем | ვისთან |
-| `app.loc_go` | להתחיל לשתף | Start sharing | Начать | დაწყება |
-| `app.loc_chip` | מיקום משותף · {min} דק׳ | Sharing · {min} min | Делюсь · {min} мин | ვაზიარებ · {min} წთ |
-| `app.loc_left_min` | עוד {min} דק׳ שיתוף | {min} min of sharing left | Ещё {min} мин | დარჩა {min} წთ |
-| `app.loc_chip_a11y` | שיתוף מיקום, עוד {min} דקות. פתיחה | Sharing location, {min} minutes left. Open | Геопозиция видна, осталось {min} мин. Открыть | მდებარეობა ზიარდება, დარჩა {min} წთ. გახსნა |
-| `app.loc_stop` | עצירה | Stop | Остановить | შეჩერება |
-| `app.loc_stop_a11y` | עצירת שיתוף המיקום | Stop sharing location | Перестать делиться геопозицией | მდებარეობის გაზიარების შეჩერება |
-| `app.loc_shared` | המיקום שלי משותף | My location is shared | Моя геопозиция видна | ჩემი მდებარეობა ზიარდება |
-| `app.loc_min_left` | דק׳ נשארו | min left | мин осталось | წთ დარჩა |
-| `app.loc_share_back` | משתפים איתך | share with you | делятся с вами | გიზიარებენ |
-| `app.loc_extend` | עוד שעה | One more hour | Ещё час | კიდევ ერთი საათი |
-| `app.loc_group_chip` | הקבוצה · {n} | Group · {n} | Группа · {n} | ჯგუფი · {n} |
-| `app.loc_mode_title` | הקבוצה על ההר | The group on the mountain | Группа на горе | ჯგუფი მთაზე |
-| `app.loc_mode_bar` | {group} · עוד {min} דק׳ שיתוף | {group} · sharing, {min} min left | {group} · ещё {min} мин | {group} · დარჩა {min} წთ |
+| `app.loc_until` | עד {date} | Until {date} | До {date} | {date}-მდე |
+| `app.loc_open_mountain` | פתיחה על ההר | Open on the mountain | Открыть на горе | მთაზე გახსნა |
+| `app.loc_mode_bar` | {group} · {n} על ההר | {group} · {n} on the mountain | {group} · на горе: {n} | {group} · მთაზე: {n} |
 | `app.loc_near` | ליד {place} | Near {place} | У {place} | {place}-თან |
 | `app.loc_in` | ב-{place} | In {place} | В {place} | {place}-ში |
 | `app.loc_now` | עכשיו | now | сейчас | ახლა |
 | `app.loc_ago_s` | לפני {n} שנ׳ | {n} s ago | {n} с назад | {n} წმ-ის წინ |
 | `app.loc_ago_m` | לפני {n} דק׳ | {n} min ago | {n} мин назад | {n} წთ-ის წინ |
 | `app.loc_stale` | המיקום לא התעדכן | Location not updated | Геопозиция не обновлялась | მდებარეობა არ განახლებულა |
-| `app.loc_quiet` | עוד {n} בקבוצה לא משתפים | {n} more in the group are not sharing | Ещё {n} в группе не делятся | ჯგუფში კიდევ {n} არ აზიარებს |
+| `app.loc_quiet` | עוד {n} בקבוצה לא על המפה | {n} more in the group are not on the map | Ещё {n} в группе не на карте | ჯგუფში კიდევ {n} არ არის რუკაზე |
 | `app.loc_from_you` | ממך | from you | от вас | თქვენგან |
 | `app.loc_updated` | עודכן | updated | обновлено | განახლდა |
 | `app.loc_both` | שנינו על המפה | Both of us | Мы оба на карте | ორივე რუკაზე |
@@ -102,14 +99,12 @@ Hebrew is gender-neutral by design (`מיקום משותף`, not `משתף`; `ה
 | `app.loc_more_n` | {name} ועוד {n} | {name} and {n} more | {name} и ещё {n} | {name} და კიდევ {n} |
 | `app.loc_member_a11y` | {name}, {where}, {ago}, {dist} ממך | {name}, {where}, {ago}, {dist} from you | {name}, {where}, {ago}, {dist} от вас | {name}, {where}, {ago}, {dist} თქვენგან |
 | `app.loc_off_screen_a11y` | {name}, מחוץ למסך | {name}, off screen | {name}, за краем экрана | {name}, ეკრანს მიღმა |
-| `app.loc_joined` | בקבוצה עכשיו גם {name} | {name} is in the group now | {name} теперь в группе | {name} ახლა ჯგუფშია |
-| `app.loc_joined_sub` | השיתוף ב{group} מחכה. להמשיך לשתף עם כל הקבוצה? | Sharing in {group} is on hold. Keep sharing with the whole group? | Показ в «{group}» на паузе. Продолжить для всей группы? | {group}-ში გაზიარება შეჩერებულია. გავაგრძელოთ მთელ ჯგუფთან? |
-| `app.loc_keep` | להמשיך לשתף | Keep sharing | Продолжить | გაგრძელება |
-| `app.loc_ended` | השיתוף נעצר. עברה שעה | Sharing stopped. The hour is up | Показ остановлен: час прошёл | გაზიარება შეჩერდა. საათი გავიდა |
-| `app.loc_no_perm` | אין הרשאת מיקום. אפשר להפעיל בהגדרות, רק בזמן השימוש. | No location permission. Turn it on in settings, while using the app only. | Нет доступа к геопозиции. Включите в настройках, только при использовании. | მდებარეობაზე წვდომა არ არის. ჩართეთ პარამეტრებში, მხოლოდ გამოყენებისას. |
-| `app.loc_offline` | מיקום משותף · אין קליטה | Sharing · no signal | Делюсь · нет сети | ვაზიარებ · კავშირი არ არის |
+| `app.loc_no_perm` | אין הרשאת מיקום | No location permission | Нет доступа к геопозиции | მდებარეობაზე წვდომა არ არის |
+| `app.loc_settings` | הגדרות | Settings | Настройки | პარამეტრები |
+| `app.loc_offline` | משותף · אין קליטה | Shared · no signal | Видно · нет сети | ზიარდება · კავშირი არ არის |
 | `app.loc_outside` | מחוץ לגודאורי · לא נשלח | Outside Gudauri · not sent | Вне Гудаури · не отправлено | გუდაურის გარეთ · არ იგზავნება |
-| `app.loc_left_group` | יצאת מ{group}. השיתוף בה נעצר | You left {group}. Sharing there stopped | Вы вышли из «{group}». Показ остановлен | თქვენ დატოვეთ {group}. გაზიარება შეჩერდა |
+| `app.loc_trip_over` | הטיול נגמר. המפה של הקבוצה נסגרה | The trip is over. The group map closed | Поездка закончилась. Карта группы закрыта | მოგზაურობა დასრულდა. ჯგუფის რუკა დაიხურა |
+| `app.loc_left_group` | יצאת מ{group}. המיקום לא משותף שם יותר | You left {group}. Your location is no longer shared there | Вы вышли из «{group}». Геопозиция там больше не видна | თქვენ დატოვეთ {group}. მდებარეობა იქ აღარ ზიარდება |
 | `app.loc_hide` | הסתרה הדדית מ{name} | Hide from each other: {name} | Скрыть друг от друга: {name} | ურთიერთ დამალვა: {name} |
 | `app.loc_hide_sub` | בלי מיקום, לשני הכיוונים, בכל הקבוצות | No location, both ways, in every group | Без геопозиции, в обе стороны, во всех группах | მდებარეობის გარეშე, ორივე მხრივ, ყველა ჯგუფში |
 | `app.loc_hide_confirm` | לחיצה נוספת חוסמת | Tap again to block | Нажмите ещё раз | შეეხეთ კიდევ ერთხელ |
@@ -120,22 +115,23 @@ Hebrew is gender-neutral by design (`מיקום משותף`, not `משתף`; `ה
 | `app.loc_r_unknown` | האדם הזה לא מוכר לי | I don't know this person | Я не знаю этого человека | ამ ადამიანს არ ვიცნობ |
 | `app.loc_r_other` | משהו אחר | Something else | Другое | სხვა |
 | `app.loc_report_send` | שליחה במייל | Send by email | Отправить письмом | ელფოსტით გაგზავნა |
-| `app.loc_menu_sub` | {n} משתפים מיקום עכשיו | {n} sharing location now | Делятся геопозицией: {n} | მდებარეობას აზიარებს: {n} |
+| `app.loc_menu_sub` | {n} על ההר עכשיו | {n} on the mountain now | На горе сейчас: {n} | მთაზე ახლა: {n} |
+| `app.loc_invite_hint` | יש בקבוצה ילדים? עדיף הזמנה עם אישור מנהל | Kids in the group? Better invite with admin approval | В группе есть дети? Лучше приглашать с одобрением админа | ჯგუფში ბავშვები არიან? სჯობს მოწვევა ადმინის თანხმობით |
 
-## For the architect (design-side needs; the verdict is Task 2)
+## For the architect (design-side needs)
 
-1. What a client receives per member: the display name, the rounded point, `updated_at`, the group. Everything else on screen is computed on the phone: the place line (nearest station from `site/data/places.json`), the distance from me, stale (60 s) and gone (10 min). No heading, speed or history, as in M-9 section 3.
-2. The "who sees whom" fixture must cover the design's states: reciprocal visibility; a non-sharing member counted but not named; my sharing held per group after a member joins until I confirm; a hidden pair (both ways, every group); a reported pair (stops at once); left or removed.
+1. What a client receives per member: the display name, the rounded point, `updated_at`, the group. Everything else on screen is computed on the phone: the place line (nearest station from `site/data/places.json`), the distance from me, stale (60 s) and gone (10 min). No heading, speed or history.
+2. The "who sees whom" fixture (`tools/fixtures/live-share.json`, M-15) must cover the design's states: card yes and "not now", paused, consent ended, a newcomer before and after their yes (and the one-time notice), a member counted but not named, stale at 60 s and gone at 10 minutes, a hidden pair (both ways, every group), left or removed, outside the area.
 3. The people-marks rule (stack, count, names, me on top, slide aside, stale and gone) wants one shared fixture like `tools/fixtures/food-clusters.json`, so both apps place marks the same way.
-4. The mountain's chip row now holds up to three chips (sharing, cameras, group): one owner for its layout, as asked for the cameras chip in the `svc` handoff.
+4. The mountain's chip row now holds the pill above the cameras chip: one owner for its layout, as asked for the cameras chip in the `svc` handoff.
 5. `מפגש כאן` reuses the existing meetup creation at the member's nearest station; no new meetup data.
-6. The consent sheet's preview crops the picture already in memory (no second 3D pass).
+6. The card's preview crops the picture already in memory (no second 3D pass).
 
 ## Not done, honestly
 
 - No iPhone screenshot was compared (the boards follow the Android code; the iPhone app follows the same design). Not held on a phone.
 - The real screenshots carry the QA tester line, blurred out; the blur shows as a soft band at the top of `GL1`, `GL12` and the `GL19` real shots.
-- The person card's "near" line and the distances are mock; the real lines come from `places.json` on the phone.
+- The invite screen line (`app.loc_invite_hint`) is not drawn.
 - The system location prompt is the system's own and is not drawn.
 - ru and ka are not read by a speaker; the Hebrew is not yet read by the content session.
-- Frame cost of up to ~6 animated circles on the live model is not measured.
+- Frame cost of up to about six moving circles on the live model is not measured.
