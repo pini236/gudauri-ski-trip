@@ -32,10 +32,10 @@ if (cmd === 'sheet') {
   for (const t of rest[0].split(',').map(Number)) { const t0 = Date.now(); await page.evaluate(t => window.seek(t), t); await page.screenshot({ path: join(OUT, `flight-t${t}.jpg`), type: 'jpeg', quality: 92 }); console.log('t', t, Date.now() - t0, 'ms'); }
 } else if (cmd === 'tiles') {
   const page = await open('mode=3d&s=1');
-  for (const id of ['soliko', 'kudebi']) { await page.evaluate(id => window.view(id, 'morning'), id); await page.screenshot({ path: join(FR, `tile-${id}.jpg`), type: 'jpeg', quality: 93 }); }
+  for (const id of ['soliko', 'kudebi']) { await page.evaluate(id => window.view(id, 'sunrise'), id); await page.screenshot({ path: join(FR, `tile-${id}.jpg`), type: 'jpeg', quality: 93 }); }
 } else if (cmd === '3d') {
   const [pi, pn] = opt('--part', '0/1').split('/').map(Number), a = Math.round(Number(opt('--from', 0)) * FPS), b = Math.round(Number(opt('--to', DUR)) * FPS);
-  const page = await open('mode=3d&s=1'); const t0 = Date.now(); let done = 0;
+  const page = await open('mode=3d&s=' + opt('--s', '1')); const t0 = Date.now(); let done = 0;
   for (let n = a; n < b; n++) { if (n % pn !== pi || (existsSync(fname(n)) && !rest.includes('--force'))) continue;
     await page.evaluate(t => window.seek(t), n / FPS); await page.screenshot({ path: fname(n), type: 'jpeg', quality: 97 }); done++;
     if (done % 20 === 0) console.log(`part ${pi}: ${done} frames, ${((Date.now() - t0) / done / 1000).toFixed(1)} s/frame`); }

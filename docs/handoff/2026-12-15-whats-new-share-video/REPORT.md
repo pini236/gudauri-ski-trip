@@ -27,6 +27,69 @@ The story: the evening comes down on the mountain and each new thing arrives whe
 | 13.0 to 15.0 | Two drawn camera tiles (name, small red dot, play) | `מצלמות מההר`, `Soliko ו-Kudebi`, `צופים בהן בתוך האפליקציה` |
 | 15.0 to 17.0 | End card: the icon | `Gudi` only (no Hebrew name; Pini, 15.12), `באנדרואיד ובאייפון` |
 
+## Version 5 (15.12.2026): the 3D flight, finished by Fable builder 2
+
+Builder: `session_017QrNw9vUW5F88hm1sYhEXK` (Fable, high). Pini rejected version 4 ("looks the same", "the falling snow looks pathetic"). Version 5 is a different film: a camera flying over the site's own elevation model, no painted plates, no falling snow layer. The engine of `FLIGHT-HANDOFF.md` was kept and repaired.
+
+| File (on the review page, not in the repo) | What | Size |
+|---|---|---|
+| `gudi-new-season-flight-he.mp4` | Hebrew, 1080x1920, 26.0 s, H.264 high 4.1 two-pass, 30 fps, silent AAC, `+faststart` | SIZE_HE |
+| `gudi-new-season-flight-en.mp4` | English, same frames, same timing | SIZE_EN |
+| `gudi-new-season-flight-he-1080x1920.jpg`, `-en-` | the first frame (the poster) | SIZE_ST |
+| `gudi-new-season-flight-he-1080x1350.jpg`, `-en-` | the cover cropped to 4:5, captions re-laid | SIZE_45 |
+
+| s | Beat | Light | What the camera does | Hebrew text |
+|---|---|---|---|---|
+| 0 to 3 | Cover | sunset | above the hub, looking down the valley into the sun, the sea of cloud below, lifts running | `גודאורי · 26/27`, `חדש העונה`, `2 מסלולים חדשים · 3 מעליות חדשות`, `תאורת לילה · 7.5 ק״מ שלג מלאכותי`, `מעליות ותאורה בהקמה, לפי MTA`, `פתיחת העונה: 20.12` |
+| 3 to 7 | Tatra 3 | sunset | follows the line as it draws from the hub down | `חדש`, `Tatra 3`, `3.0 ק״מ`, `מסלול כחול חדש`, `הקו משוער` |
+| 7 to 10 | Lifts | dusk | the two T-bars and the carpet draw as hollow cables | `חדש`, `3 מעליות חדשות`, `2 מעליות גרירה ומסוע מקורה`, `בהקמה, לפי MTA` |
+| 10 to 13.5 | Night lighting | blue hour to night | down the lit line to the village; lamps come on from the bottom up, moon over the valley | `חדש`, `תאורת לילה`, `במדרון New Goodaura`, `בהקמה, לפי MTA` |
+| 13.5 to 17 | Snowmaking | night to first light | rises over Kikilo 1 as the guns start along the runs | `חדש`, `שלג מלאכותי`, `7.5 ק״מ חדשים`, `ב-Soliko וב-Kikilo` |
+| 17 to 20.5 | Kobi 3 | dawn to sunrise | follows the line from the pass into the Kobi valley | `חדש`, `Kobi 3`, `3.0 ק״מ`, `מסלול כחול חדש בצד Kobi`, `הקו משוער` |
+| 20.5 to 23.5 | Cameras | sunrise | two drawn tiles (our own 3D views from the Soliko and Kudebi top stations), a play mark, no "live" word | `מצלמות מההר`, `Soliko ו-Kudebi`, `צופים בהן בתוך האפליקציה` |
+| 23.5 to 26 | End card | morning | over the pass, looking back at the resort | icon, `Gudi`, `באנדרואיד ובאייפון` |
+
+Cuts sit on 3, 7, 10, 13.5, 17, 20.5 and 23.5 s (all on half seconds).
+
+### What changed in the engine (against the hand-off's list of weak points)
+
+- **No daylight.** Every beat is in low sun, dusk, night or dawn, where the engine is strong; the washed daylight snow is gone because the light is a crisp raking sun (sharp shadows, warm sun against blue sky fill), not because of a filter.
+- **Rock** only on the model's truly steep ground, broken up finely, with snow on ledges (no blobs). The groomed snow is the model itself, smooth.
+- **Scale:** the existing lifts as towers, cables and moving chairs and cabins (lines from `runs-and-lifts.json`; tower spacing and carriers are placed by rule, not surveyed; Khada and the old Snow Park chair are left out because the T-bars stand in their place); New Gudauri's 41 real buildings from `site/data/buildings.json` as volumes with snow roofs and lit windows; small houses inside the map's other village outlines.
+- **Night:** lamp poles with a small warm head and a warm pool on the snow each (real point lights), a small moon with a halo, the village windows.
+- **Snow guns:** a lance on a pole, a long cone of fine snow that drifts and settles; no work light.
+- **Horizon:** outside the model's edge the ground sinks under the sea of cloud and a few soft invented snowy ridges stand far away in the haze. They are scenery, not a real place, and nothing is labelled there.
+- **Captions:** Heebo, white on a soft top shade, the accent "new" capsule with the four-point star, white pills for the qualifiers; a counting number is set in fixed-width cells; a line has a 0.4 s entry and then does not move (the exit is a fade only); the first frame is complete (the poster).
+
+### Rules checked (version 5)
+
+- Only repo data is drawn: `terrain.json`, `runs-and-lifts.json`, `new-routes.json` (routes and `litLines`), `whats-new.json` (snow `refs`), `buildings.json`. No picture is an input; the MTA map is not used.
+- The new runs and lifts are drawn in the approximate look (hollow line, hollow cable) and each run carries `הקו משוער`; lifts and lighting carry `בהקמה, לפי MTA`; snowmaking says only the new kilometres; the cameras say they are watched in the app, with no "live" word and no real stream.
+- Captions sit between y 210 and 800; the camera tiles end at y 1400; the end card sits between y 500 and 1170.
+- Stability: TRACKER
+
+### Honest verdict (what the builder saw)
+
+VERDICT
+
+### Not proven (version 5)
+
+- Playback inside WhatsApp, Telegram and TikTok (only `ffprobe`).
+- In-app camera playback on a phone (as before).
+- Russian and Georgian cuts were not made.
+
+### Build (version 5)
+
+```
+export PW_CHROME=/opt/pw-browsers/chromium
+node design/promo-video/flight-render.mjs sheet --step 1 --s .33            # a fast contact sheet
+node design/promo-video/flight-render.mjs tiles                              # the two camera tiles
+node design/promo-video/flight-render.mjs 3d --s .75 --part 0/2 &            # the flight frames, two processes,
+node design/promo-video/flight-render.mjs 3d --s .75 --part 1/2              # about 75 minutes on 4 cores without a GPU
+node design/promo-video/flight-render.mjs final he && node design/promo-video/flight-render.mjs final en
+node design/promo-video/flight-render.mjs text he && python3 design/promo-video/flight-track.py he
+```
+
 ## Version 4 (15.12.2026): the shipped app's language, more motion
 
 - **Type and parts from the current app, not the old site** (Pini asked): Heebo for every line (variable, the app's font; no heading face), the season and the lengths as huge numerals at weight 300 (`26/27`, `3.0`, `7.5`), titles Heebo 800 fitted to one line, the app's tokens (`RedesignTokens.day`: ink `#0E2233`, accent `#6B3FD4`, surface pills with a hairline), the accent "new" capsule with the four-point star, ink name pills on the camera tiles, `Gudi` in Heebo 800 on the end card, the app icon the apps ship ("the sign in the mountains"). Karantina and IBM Plex (the old site's trail-sign voice) are gone from the template.
