@@ -85,7 +85,7 @@ F.Scene = function (R, ter, T, RL, NR, WN, BD, NZ) {
     tatra: u => Object.assign(chase(tatra, 60 + 700 * ease(u), 520, 250 + 130 * ease(u), 560 + 240 * ease(u), -40, 0), { fov: 46, roll: .03 * Math.sin(u * 3.1) }),
     lifts: u => ({ cam: lerp3([-1650, 3060, 3000], [-1050, 3130, 3300], ease(u)), tgt: [-40, 2760, 1780], fov: 34 }),
     night: u => Object.assign(chase(lit, 40 + 150 * ease(u), 470, 215 - 30 * ease(u), 640, 30, 40), { fov: 42 }),
-    snow: u => { const s = snowP.len - 140 + 190 * ease(u), c = chase(snowP, s, 0, 26 + 150 * ease(u), -430 - 150 * ease(u), -34); c.tgt[1] += 30 - 60 * ease(u); return Object.assign(c, { fov: 48 }); },
+    snow: u => { const s = snowP.len - 140 + 190 * ease(u), c = chase(snowP, s, 0, 74 + 120 * ease(u), -430 - 150 * ease(u), -34); c.tgt[1] += 30 - 60 * ease(u); return Object.assign(c, { fov: 48 }); },
     kobi: u => Object.assign(chase(kobi, 60 + 700 * ease(u), 520, 250 + 130 * ease(u), 560 + 240 * ease(u), 40, 0), { fov: 46, roll: -.03 * Math.sin(u * 3.1) }),
     cams: u => ({ cam: lerp3([2050, 3330, 2350], [1850, 3380, 2050], ease(u)), tgt: [560, 2960, 700], fov: 40 }),
     end: u => ({ cam: lerp3([-260, 3560, -900], [-300, 3760, -1500], ease(u)), tgt: [-420, 2250, 4300], fov: 48 }),
@@ -128,7 +128,7 @@ F.Scene = function (R, ter, T, RL, NR, WN, BD, NZ) {
         for (let j = 0; j < N; j++) { const life = 4.2, a = ((t / life + rnd(gi * 91 + j) + gn.ph) % 1), tt = a * life, sv = rnd(j * 13 + gi * 3), sp = rnd(j * 7 + gi) - .5;
           const v0 = 21 * (1 + .25 * sp), vx = -gn.dx * v0 + gn.ux * 9 * (rnd(j + 5) - .5), vz = -gn.dz * v0 + gn.uz * 9 * (rnd(j + 5) - .5), vy = 9 + 6 * sv, dr = 1 - Math.exp(-tt * .9);
           const x = x0 + vx * dr / .9 + 2.2 * tt * gn.ux, z = z0 + vz * dr / .9 + 2.2 * tt * gn.uz, y = Math.max(gn.y + .4, y0 + vy * dr / .9 - 1.9 * tt * tt * .5 - .6 * tt);
-          push(x, y, z, .5 + 4.2 * Math.pow(a, .8), lightC, .085 * on * Math.pow(1 - a, 1.2) * Math.min(1, a * 30), 1); } }); }
+          push(x, y, z, .5 + 4.2 * Math.pow(a, .8), lightC, .06 * on * Math.pow(1 - a, 1.2) * Math.min(1, a * 30), 1); } }); }
     S.segs = sg; S.ovLight = [0, 1, 2].map(i => E.uSunCol[i] * .3 + E.uAmb[i] * .9 + E.uMoonCol[i] * .8);
     S.sprites = spr.n ? { data: spr.data.slice(0, spr.n * 9), n: spr.n } : null;
     S.post = { exp: E.exp, vig: .42, sat: E.sat, bloom: E.bloom, tint: E.tint, thr: E.thr };
