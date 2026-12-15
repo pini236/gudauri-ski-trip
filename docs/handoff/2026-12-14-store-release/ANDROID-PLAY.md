@@ -1,6 +1,6 @@
 # Google Play: release notes for the 14.12.2026 release
 
-DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so the Hebrew below is a draft to edit. Nothing is sent by anyone but Pini. Store file: `ski-store.aab`, version `AAB_VERSION` (last live: 0.1.1303). Not tried on a phone.
+DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so the Hebrew below is a draft to edit. Nothing is sent by anyone but Pini. Store file: `ski-store.aab`, version `0.1.1425` (last live: 0.1.1303). Not tried on a phone.
 
 ## What a user sees that is new since 0.1.1303 (checked against STATUS log 12 to 14.12)
 

@@ -426,6 +426,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 15.12.2026: **Both store builds ready (Pini asked for them by morning): iPhone 1.3.1 build 94 uploaded to TestFlight from `main` `3a0b273d` (`ios-release` run 49467916197, 05:14Z, symbols uploaded; the full `ios.yml shots=all` 49427872559 on `78dd1f64` was green, only docs differ); Android `0.1.1425` preview APK and store AAB built from `e97a1821` (`android` 49426955385 and full `android-qa` 49426955200 green).**
+  Not submitted to any store, nothing tried on a phone or device; in-app camera playback unproven (iPhone CI shot shows YouTube's bot check, Android a black frame). The TestFlight upload ran about 2 h 15 min after the full run ended (manager slip).
 - 15.12.2026: **C-Z merged to `main` (Android `e97a1821`, iPhone `78dd1f64`): cameras without a YouTube url are hidden (chip, tile and mode vanish if none is left), the two live ones (Soliko, Kudebi) play inside the app in a web view created on tap and destroyed on close or background (architect conditions met), with the open-in-YouTube link under the player. Playback is NOT proven: iPhone CI shot shows YouTube's bot check, Android shot a black frame.**
   The final full `ios.yml shots=all` run 49427872559 started 00:18Z on `78dd1f64` (all code merged), then TestFlight; Android preview and store builds come from `main`. Nothing tried on a phone or device.
 - 14.12.2026: **Architect: cameras show only YouTube streams (go) and play inside the app (go with conditions)** (`docs/ARCHITECTURE.md`): the run-videos player design, the embed built from a strictly parsed video id,
