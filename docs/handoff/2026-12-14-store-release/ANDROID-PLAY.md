@@ -5,7 +5,7 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 ## What a user sees that is new since 0.1.1303 (checked against STATUS log 12 to 14.12)
 
 - "New this season" (`חדש העונה`): the things MTA announced for 2026/27, marked on the mountain. New runs are drawn as approximate routes. New lifts, the carpet and the lighting are being installed, so no text says they run.
-- Useful places (toilets, ATMs, parking, help with a 112 dial row) and a link to MTA's live cameras (shown as not live when they are off).
+- Useful places (toilets, ATMs, parking, help with a 112 dial row) and two camera live streams (Soliko, Kudebi) that play inside the app; cameras without a live stream are hidden.
 - One movable food map, with chips (All, Village, Mountain).
 - A lift's name flag on the mountain, a name pill on the run shelf, an edge chip, and a label on the Kobi side compass.
 - Fix: a fresh lift report with every lift closed no longer hides the season countdown.
@@ -19,7 +19,8 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 **iw-IL** (draft, about 330)
 ```
 • חדש העונה: מה ש-MTA הכריזה עליו לעונה, מסומן על ההר. מסלולים חדשים מוצגים כתוואי משוער
-• מקומות שימושיים: שירותים, כספומט, חניה ועזרה עם חיוג ל-112, וקישור למצלמות החיות של MTA
+• מקומות שימושיים: שירותים, כספומט, חניה ועזרה עם חיוג ל-112
+• מצלמות: צפייה בשידורים החיים של סוליקו וקודבי בתוך האפליקציה
 • מפת אוכל אחת שאפשר להזיז, עם סינון לכפר ולהר
 • שם הרכבל מוצג על ההר, וגם בכרטיסי המסלולים
 • תיקון: ספירה לאחור לפתיחת העונה לא נעלמת כשכל הרכבלים סגורים
@@ -28,7 +29,8 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 **en-US** (about 360)
 ```
 • New this season: what MTA announced for 2026/27, marked on the mountain. New runs are shown as approximate routes
-• Useful places: toilets, ATMs, parking and help with a 112 call, plus a link to MTA's live cameras
+• Useful places: toilets, ATMs, parking and help with a 112 call
+• Cameras: watch the Soliko and Kudebi live streams inside the app
 • One food map you can move, with Village and Mountain filters
 • Lift names show on the mountain and in the run shelf
 • Fix: the season countdown no longer disappears while every lift is closed
@@ -36,12 +38,13 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 ```
 **ru-RU** (unread by a native speaker)
 ```
-• Новое в сезоне: то, что MTA объявила на 2026/27, отмечено на горе. Новые трассы показаны как приблизительные маршруты
-• Полезные места: туалеты, банкоматы, парковки и помощь со звонком на 112, а также ссылка на живые камеры MTA
-• Одна карта еды, которую можно двигать, с фильтрами «Деревня» и «Гора»
+• Новое в сезоне: то, что MTA объявила на 2026/27, отмечено на горе. Новые трассы показаны приблизительно
+• Полезные места: туалеты, банкоматы, парковки, помощь со звонком на 112
+• Камеры: прямые трансляции Soliko и Kudebi в приложении
+• Одна карта еды, которую можно двигать
 • Названия подъёмников видны на горе и в списке трасс
-• Исправлено: обратный отсчёт до открытия сезона не пропадает, когда все подъёмники закрыты
-• Тур по тому, что MTA объявила на 2026/27
+• Исправлено: отсчёт до открытия сезона не пропадает, когда все подъёмники закрыты
+• Тур по новинкам 2026/27
 ```
 
 ## Unchanged
