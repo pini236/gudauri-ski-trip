@@ -1,37 +1,40 @@
 # iPhone tour against Android and the data, side by side (15.12.2026)
 
-Builder: `session_017QrNw8PiYL79hqGvmcgVmP`, branch `claude/ios-tour-parity`. Every image in `compare/`.
+Builder: `session_017QrNw8PiYL79hqGvmcgVmP`, branch `claude/ios-tour-parity`. Images in `compare/`.
 
 ## Sources
 
-- Android: `android-qa` run 49405335635, artifact 16818893193, shots 54 to 61 (live model, emulator).
-- iPhone run 1: `ios.yml shots=wn` run 49475847576 on `4e544188` (first fix only, data rev 2). iPhone 16 Pro class simulator (the workflow takes the newest iPhone; it has no device input, so an iPhone 13 class run needs DevOps).
-- Data: `site/data/new-routes.json` and `whats-new.json` drawn north up in plain lat/lon by `plot.py` (no app code), pink = the stop's items.
+- Android: `android-qa` run 49405335635, artifact 16818893193, shots 54 to 61 (live model, emulator, data rev 2: the night shot still glows the old `New Goodaura` piste).
+- iPhone: `ios.yml shots=wn` run 49483198235 on `8c2dfa4f` (data rev 4 with the night lit line). The workflow picks the newest iPhone simulator (16 Pro class); it has no device input, so an iPhone 13 class run needs DevOps.
+- Data: `compare/plot.py` draws `site/data` north up in plain lat/lon (no app code); pink = the stop's items (the night stop: its lit line).
 
-Each `compare/side-<stop>.jpg` is: Android | iPhone tour (the default path) | iPhone picture fallback (where shot) | data.
+`compare/side-<stop>.jpg` = Android | iPhone tour, default path (`wn-tour-<n>`) | iPhone picture fallback (`wn-pictour-<n>`) | data.
 
-## What was wrong (cause, from code, then seen in the shots)
+## Causes found
 
-1. **The iPhone tour ran on the painted picture.** Both apps open on the picture by default (`stage.live` false; Android `StagePrefs.live`), but Pini's Android is on the live model, and the iPhone tour never asked for it. The picture is a painting with its own foreshortening, so every item looks different from Android's live model even when `toScreen` is right. Fix: the tour brings the live model up as a moment (`shell.temp = "tour"`, the same swap as the Kobi side), waits up to 5 s for its first frame, and only falls back to the picture when it cannot run.
-2. **Kobi 3 "first picture, then the live model" (his 7:55 and 7:56).** Reproduced in run 1 (`wn-pictour-6`): the picture hands the Kobi run to the live model, the live model starts its turn to the Kobi side, and the stop's settle wait ended at 2.6 s, mid-turn, so the clock and the line started on a half-turned camera (the zigzag) with low-res textures (the flat look). Fix: the Kobi stop waits up to 5.5 s for the turn to end; the WN layer draws nothing while a swap snapshot is up or the stage has not drawn; with the tour on the live model from the start there is no hand-over at the Kobi stop at all (`wn-tour-6`: `kobiSide 1`, OK).
-3. **Pace.** Same numbers both apps (draw 1.2 s, hold 5.0 s). Android's camera wait per stop (log, emulator): carpet 3.4 s, T-bars 3.6 s, Tatra 3 6.0 s, night 5.4 s, snow 4.8 s, Kobi 3 6.3 s. iPhone extra waits were the picture's chosen-run fade, the Kobi hand-over (up to 6 s) plus the I-W5 fallback turn (2.1 s). The tour on the live model removes the hand-over; a `WN-PACE` log line now gives the camera time per stop.
+1. **The iPhone tour ran on the painted picture** (both apps open on the picture by default; Pini's Android is on the live model). Now the tour brings the live model up as a moment (`shell.temp = "tour"`), waits up to 5 s for its first frame, and uses the picture only when the live model cannot run.
+2. **Kobi 3: the line on a half-turned or grazing camera (his 7:55).** The live `showRun("Kobi")` frames from the front heading, so the Kobi valley was seen at a grazing angle (the zigzag), and the turn to the Kobi face came only after the settle wait gave up. Now on the live model the stop turns to the Kobi face first (`toKobi`), waits for the turn, then frames Kobi 3's own points. The WN layer draws nothing while a swap snapshot is up. On the picture fallback no Kobi line is drawn (the picture has no Kobi face).
+3. **Pace.** Same numbers in both apps (draw 1.2 s, hold 5.0 s). Android's camera wait per stop (log): carpet 3.4 s, T-bars 3.6 s, Tatra 3 6.0 s, night 5.4 s, snow 4.8 s, Kobi 3 6.3 s. The iPhone's extra waits were the Kobi hand-over (up to 6 s) plus a fallback turn (2.1 s) and the picture's chosen-run fade; the tour on the live model removes the hand-over. A `WN-PACE` log line prints the camera time per stop (the CI artifact has no app log, so not read yet).
 
-## Numbers, run 1 (WN-FRAME: the item's box against the free band; `readouts-run1.jpg`)
+## Numbers, run 2 (`readouts-run2.jpg`; WN-FRAME on the settled frame)
 
-| Stop | Android | iPhone live (`wnlivetour`) | iPhone tour, default path (`wntour`) | iPhone picture fallback |
-|---|---|---|---|---|
-| 1 carpet | framed (shot 55) | dx -0.00 dy -0.00 span 0.12 **FAIL** (2 points, span at the floor) | still the cover at 6 s (live coming up) | not shot in run 1 |
-| 2 T-bars | framed (56) | dx -0.02 dy -0.02 span 0.76 OK | still the cover at 6 s | not shot |
-| 3 Tatra 3 | framed (57) | dx -0.01 dy +0.02 span 0.38 OK | still the cover at 6 s | dx +0.00 dy +0.00 span 0.80 OK |
-| 4 night | framed (58) | dx -0.04 dy +0.03 span 0.78 OK | OK (same numbers) | dx -0.00 dy +0.00 span 0.46 OK |
-| 5 snow | framed (59) | dx -0.01 dy +0.00 span 0.62 OK | OK | dx -0.00 dy +0.10 span 0.88 OK |
-| 6 Kobi 3 | Kobi side (60) | dx +0.05 dy -0.00 span 0.92 OK, kobiSide 1 | dx +0.05 dy -0.02 span 0.89 OK, kobiSide 1 | the 7:55 frame (half-turned live model), fixed in run 2 |
+`nbr` = for each anchor of the item (each line's start, middle, end), the nearest real run or lift within 1.5 km in metres is also the nearest on the screen. `shape` = largest residual after the best affine fit of the anchors plus the four nearest lift ends, data against screen, as a share of the box (limit 0.10).
 
-The CI screenshot is taken 6 s after launch, so the first stops of the default path are shot before the live model is up; `wnlivetour` (live chosen) is the live-stage evidence.
+| Stop | Live, default tour path | Live chosen | Picture fallback |
+|---|---|---|---|
+| 1 carpet | OK, nbr 2/2, shape 0.034 | OK, 2/2, 0.036 | OK, 2/2, 0.006 |
+| 2 T-bars | OK, 2/2, 0.012 | OK, 2/2, 0.012 | OK, 2/2, 0.003 |
+| 3 Tatra 3 | OK, 3/3, 0.047 | OK, 3/3, 0.049 | OK, 3/3, 0.017 |
+| 4 night (lit line) | OK, 3/3, 0.068 | OK, 3/3, 0.070 | OK, 3/3, 0.006 |
+| 5 snow | OK, 12/12, 0.034 | OK, 12/12, 0.035 | OK, 12/12, 0.027 (dy +0.10) |
+| 6 Kobi 3 | not settled at the 6 s shot (the grazing frame, cause 2) | manual stop: OK, 3/3, 0.046, kobiSide 1 | no line drawn (the readout's FAIL measures the hidden points) |
 
-## Run 2 (shape and neighbour checks, data rev 4 with the night lit line)
+So on both stages every front item sits where the data puts it relative to the real runs and lifts: Tatra 3 by Tatra 1 and 2, the T-bar ends at their stations, the lit line along the New Goodaura chair, the snow runs on Soliko 1, Kikilo 1, Kikilo 2. Kobi 3 on the live tour path is fixed after run 2; run 3 is the proof.
 
-Pending: `ios.yml shots=wn` on the branch head. Adds to WN-FRAME:
+## Other items in this run
 
-- `shape`: the item's anchors (each line's start, middle, end) plus the four nearest lift ends, through the stage's own `toScreen`, against the data, after the best affine fit (rotation, scale, the camera's squash free). FAIL over 0.10 of the box.
-- `nbr k/n`: for each anchor, the nearest real run or lift in metres must also be the nearest on the screen (Tatra 3 must sit by Tatra 1 and 2, the T-bar ends on their stations).
+- Pre-season sheet (P-9): the two tiles take their text's height and stay equal in he, ka, ax2, xxxl (`season-and-chips-run2.jpg`). The head subtitle still cut with "…" in ka and at ax2: now wraps to three lines (six at accessibility sizes), after run 3.
+- Shelf chips (P-10): "new this season" first while the season start is on, then the sorts, then night and snow (`wn-lens-night-he-day`, last image of `season-and-chips-run2.jpg`).
+- Night lit line (item 11): glow, lamps and framing follow `new-goodaura-3`; the night card prints `New Goodaura 3` from `place`; the night lens shows the night card, no lit piste.
+- Head (12a): counter and button after a spacer at the end edge on every `wn-tour-*` shot; the shelf now always opens the "new" lens on the cover card.
+- Georgian caption (12b): a stop card's caption steps down from 12.5 (to 10.5 at most) to stay on one line; pinned in `WnTextFitTests`.

@@ -17,7 +17,11 @@ for name,iid in stops:
         it=items.get(iid) or next(i for i in wn['items'] if i['kind']==iid)
         for rid in it.get('routes',[]) or []:
             if rid in routes and routes[rid].get('g'): hl.append(routes[rid]['g'])
-        for ref in it.get('refs',[]) or []:
+        lit={l['id']:l for l in nr.get('litLines',[])}
+        if it.get('litLines') and all(i in lit for i in it['litLines']):
+            for i in it['litLines']: hl.append(lit[i]['g'])
+        else:
+          for ref in it.get('refs',[]) or []:
             for p in runs['pistes']:
                 if p['key']==ref or p.get('name')==ref: hl+=lines_of_piste(p)
     else:
