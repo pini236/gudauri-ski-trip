@@ -50,6 +50,7 @@ import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.whatsnew.WhatsNew
 import io.github.pini236.skiapp.whatsnew.WhatsNewStyle as S
 import io.github.pini236.skiapp.whatsnew.WnRules
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -684,6 +685,7 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
     if (n == 0) { Qa.log("redesign wn pose $stop $itemId none"); return }
     val t0 = System.currentTimeMillis()
     var line = ""
+    var pcx = Float.NaN; var pcy = Float.NaN
     while (true) {
         var on = 0; var sx = 0f; var sy = 0f; var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
         for (i in 0 until n) {
@@ -696,7 +698,12 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
         val ms = System.currentTimeMillis() - t0
         line = "redesign wn pose $stop $itemId span ${"%.2f".format(span)} cx ${"%.2f".format(if (on == 0) -1f else sx / on / wPx)} " +
             "cy ${"%.2f".format(if (on == 0) -1f else sy / on / hPx)} on ${"%.2f".format(on.toFloat() / n)} zoom ${"%.2f".format(view.zoomNow())} kobi ${view.onKobiSide()} top ${"%.2f".format(topY)} after $ms"
-        if ((span >= WN_POSE_SPAN && on * 2 >= n) || ms >= 6000 || !still()) break
+        // P-20: the frame on the slow emulator's screen can trail the camera; the measure holds only when two samples 200 ms
+        // apart agree (the stop on the night line read 0.68/0.47 on a trailing frame while its shot showed 0.47/0.38)
+        val cxN = if (on == 0) -1f else sx / on / wPx; val cyN = if (on == 0) -1f else sy / on / hPx
+        val steady = abs(cxN - pcx) < .02f && abs(cyN - pcy) < .02f
+        pcx = cxN; pcy = cyN
+        if ((span >= WN_POSE_SPAN && on * 2 >= n && steady) || ms >= 6000 || !still()) break
         delay(200)
     }
     Qa.log(line)
