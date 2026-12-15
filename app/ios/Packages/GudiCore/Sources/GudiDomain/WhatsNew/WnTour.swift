@@ -202,7 +202,7 @@ public enum WnTour {
     }
 
     /// The night card's facts row: the newly lit slope.
-    public static func nightSlope(_ item: WhatsNew.Item) -> String? { item.refs.first }
+    public static func nightSlope(_ item: WhatsNew.Item) -> String? { item.place ?? item.refs.first }
 
     /// The cover's sum: how many announced new runs and new lifts (each route of a lift item is one lift).
     public static func sum(_ d: WhatsNew.Data) -> (runs: Int, lifts: Int) {

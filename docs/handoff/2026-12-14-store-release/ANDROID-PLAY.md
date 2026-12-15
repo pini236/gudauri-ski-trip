@@ -1,6 +1,6 @@
 # Google Play: release notes for the 14.12.2026 release
 
-DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so the Hebrew below is a draft to edit. Nothing is sent by anyone but Pini. Store file: `ski-store.aab`, version `0.1.1425` (last live: 0.1.1303). Not tried on a phone.
+DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so the Hebrew below is a draft to edit. Nothing is sent by anyone but Pini. Store file: `ski-store.aab`, version `0.1.1448` built from `6127106b` (15.12.2026 08:28Z; `android` 49495875228 and full `android-qa` 49495875364 green on that SHA; last live: 0.1.1303). It carries the night glow on the lit line (New Goodaura 3), the camera view fix (MATCH_PARENT plus a visible failure panel), the equal menu tiles and the MTA data changes. Pini tried the preview of 0.1.1446 (same code except the night fix): tour centring, night and snow fine; Pini says the live cameras play in the app on his phone (his word, 15.12 ~09:40Z; the message with it was not recorded earlier), so the camera line in the notes stays. Pini decided to upload this file now (15.12 ~09:42Z) and uploads it himself.
 
 ## What a user sees that is new since 0.1.1303 (checked against STATUS log 12 to 14.12)
 
@@ -45,6 +45,17 @@ DRAFT for Pini. The Hebrew notes of the last release were Pini's own text, so th
 • Названия подъёмников видны на горе и в списке трасс
 • Исправлено: отсчёт до открытия сезона не пропадает, когда все подъёмники закрыты
 • Тур по новинкам 2026/27
+```
+
+**ka-GE** (draft by the manager, NOT read by a Georgian speaker; terms taken from the app's own `ka` strings: `ახალი ამ სეზონში`, `სასარგებლო ადგილები`, `ვებკამერები`; about 330; works only if Georgian is added as a Play listing language, which also needs a Georgian title, short and full description)
+```
+• ახალი ამ სეზონში: რაც MTA-მ 2026/27 სეზონისთვის გამოაცხადა, აღნიშნულია მთაზე. ახალი ტრასები მიახლოებით ტრასებად ჩანს
+• სასარგებლო ადგილები: ტუალეტები, ბანკომატები, პარკინგი და დახმარება 112-ზე დარეკვით
+• ვებკამერები: Soliko-სა და Kudebi-ის პირდაპირი ეთერი აპლიკაციაში
+• ერთი რუკა კვების ობიექტებისთვის, რომელიც შეგიძლიათ გადაწიოთ, სოფლისა და მთის ფილტრით
+• ამწეების სახელები ჩანს მთაზე და ტრასების სიაში
+• გასწორდა: სეზონის გახსნამდე უკუთვლა აღარ ქრება, როცა ყველა ამწე დაკეტილია
+• ტური იმაზე, რაც MTA-მ 2026/27-ისთვის გამოაცხადა
 ```
 
 ## Unchanged

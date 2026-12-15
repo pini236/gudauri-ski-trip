@@ -27,8 +27,12 @@ class WnRulesTest {
         assertNull(data.item("kobi-2")); assertNull(data.item("new-goodaura-3")); assertNull(data.item("before-you-go"))
     }
 
-    @Test fun nightLensIsOnlyNewGoodaura() =
-        assertEquals(listOf("New Goodaura"), WnRules.lensKeys(data, WnLens.NIGHT, pistes + "New Goodaura"))
+    /** the night lens: the night card when its lit lines resolve (architect 15.12.2026, LitLinesTest), else the lit piste */
+    @Test fun nightLensIsOnlyNewGoodaura() {
+        val night = data.items.single { it.kind == WhatsNew.Kind.NIGHT }
+        val want = if (data.lit(night) != null) listOf(WnRules.key("night")) else listOf("New Goodaura")
+        assertEquals(want, WnRules.lensKeys(data, WnLens.NIGHT, pistes + "New Goodaura"))
+    }
 
     @Test fun snowLensIsTheFourRuns() =
         assertEquals(listOf("Soliko 1", "Kikilo 1", "Kikilo 2"), WnRules.lensKeys(data, WnLens.SNOW, pistes))

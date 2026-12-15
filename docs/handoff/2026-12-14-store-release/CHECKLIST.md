@@ -1,11 +1,11 @@
 # Checklist for Pini: release of 14.12.2026
 
-Filled by the manager before you start: iPhone build `94` (version 1.3.1, on TestFlight 15.12.2026 05:14Z), Android store file `0.1.1425`. Texts: `IOS-1.3.1.md` and `ANDROID-PLAY.md` (both drafts, edit freely).
+Filled by the manager before you start: iPhone build `95` (version 1.3.1, on TestFlight 15.12.2026 10:25Z, replaces 94), Android store file `0.1.1425`. Texts: `IOS-1.3.1.md` and `ANDROID-PLAY.md` (both drafts, edit freely).
 
 ## iPhone (App Store Connect)
 1. If 1.3.0 is still in review or not released, wait or release it first.
 2. `+` next to iOS: new version (the number in `IOS-1.3.1.md`).
-3. Build: choose `94`. If it is not listed, Apple is still processing it.
+3. Build: choose `95`. If it is not listed, Apple is still processing it.
 4. What's New: paste he, en, ru.
 5. Reviewer notes: keep the 1.3.0 notes, replace the one paragraph as written in the file.
 6. App Privacy and description: no change.

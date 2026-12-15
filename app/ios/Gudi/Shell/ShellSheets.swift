@@ -51,7 +51,15 @@ struct ShellSheetContent: View {
                                 today: model.seasonToday(date), onTrip: { shell.sheet = .tripForm }, onSkipass: { shell.sheet = .skipass },
                                 newCount: WnRules.count(model.whatsNew), newSum: wnSumLine(model.whatsNew),
                                 onNew: { shell.sheet = nil; shell.wnLens = .new; shell.run = nil; shell.station = nil; shell.shelf = true })
-                    .background(GeometryReader { p in Color.clear.onChange(of: p.size.height, initial: true) { _, h in if h > 0 { seasonH = h } } })
+                    // I-W7 (Pini 15.12: the ski pass tile's second line fell below the tile): the sheet's height is measured from its
+                    // own ideal height, not from the height the sheet proposed (340 first), which squeezed the tiles under their text
+                    .fixedSize(horizontal: false, vertical: true)
+                    .background(GeometryReader { p in Color.clear.onChange(of: p.size.height, initial: true) { _, h in
+                        if h > 0 { seasonH = h }
+                        #if DEBUG
+                        print(String(format: "SEASON-H sheet %.1f", h))
+                        #endif
+                    } })
                     .frame(maxHeight: .infinity, alignment: .top)
             }
         case .trip:

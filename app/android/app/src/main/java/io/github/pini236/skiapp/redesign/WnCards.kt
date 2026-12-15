@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -138,7 +139,7 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
             rows = if (rs.size > 1) rs.mapNotNull { r -> r.mtaLenM?.let { NumRow(it.toString(), m, WnRules.liftName(r)) } }
                 else listOfNotNull((rs.firstOrNull()?.mtaLenM ?: item.mtaLenM)?.let { NumRow(it.toString(), m, null) })
             cap = building; capCol = k.acc; foot = stringResource(if (rs.size > 1) R.string.app_wn_lines_approx else R.string.app_wn_line_approx); bar = k.acc }
-        item.kind == WhatsNew.Kind.NIGHT -> { title = stringResource(R.string.app_wn_card_night); rows = emptyList(); facts = item.refs.firstOrNull()
+        item.kind == WhatsNew.Kind.NIGHT -> { title = stringResource(R.string.app_wn_card_night); rows = emptyList(); facts = d.placeName(item)
             cap = building; capCol = Color(0xFFB07A10); foot = null; bar = Color(0xFFB07A10) }
         else -> { // snow: only the 7.5 km are new; the guns are never called new
             title = stringResource(R.string.app_wn_card_snow)
@@ -166,8 +167,10 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
                 Spacer(Modifier.height(4.dp))
                 if (facts != null) Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     MoonIcon(Color(0xFFB07A10), k.surf.copy(alpha = 1f), 16.dp)
-                    Text(facts!!, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, softWrap = false,
-                        style = TextStyle(textDirection = TextDirection.Ltr))
+                    // the place's proper name (New Goodaura 3, 145 dp at 16) steps down to 14 only when 16 does not fit the column
+                    var factsSp by remember(facts) { mutableFloatStateOf(16f) }
+                    Text(facts!!, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = factsSp.sp, color = k.ink, maxLines = 1, softWrap = false,
+                        style = TextStyle(textDirection = TextDirection.Ltr), onTextLayout = { if (it.didOverflowWidth && factsSp > 14f) factsSp = 14f })
                 }
                 for (r in rows) {
                     val two = rows.size > 1

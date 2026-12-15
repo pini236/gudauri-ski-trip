@@ -285,6 +285,7 @@ struct CamPlayerSheet: View {
     @Environment(\.gudi) private var g
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var phase
+    @Environment(\.layoutDirection) private var dir
     @State private var failed = false
 
     var body: some View {
@@ -300,7 +301,7 @@ struct CamPlayerSheet: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black)
                 if let id = Services.youTubeId(cam.url), !failed {
-                    CamWebPlayer(videoId: id) { failed = true }
+                    CamWebPlayer(videoId: id, rtl: dir == .rightToLeft) { failed = true }
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 } else {
                     GudiText(S.appANotConnected, 14, 500).foregroundStyle(.white.opacity(0.85))
@@ -333,6 +334,7 @@ struct CamPlayerSheet: View {
 /// youtube-nocookie.com and its media hosts; any other link opens outside the app.
 struct CamWebPlayer: UIViewRepresentable {
     let videoId: String
+    var rtl = false
     let failed: () -> Void
     static let base = URL(string: "https://gudauri-ski-trip.vercel.app/")!
     static let hosts = ["youtube-nocookie.com", "googlevideo.com", "ytimg.com", "ggpht.com"]
@@ -345,13 +347,39 @@ struct CamWebPlayer: UIViewRepresentable {
         return hosts.contains { h == $0 || h.hasSuffix("." + $0) }
     }
 
-    static func page(_ id: String) -> String {
-        """
-        <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-        <style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}</style>
-        </head><body><iframe src="https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&rel=0"
-        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe></body></html>
+    private static func esc(_ t: String) -> String {
+        t.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+            .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\"", with: "&quot;")
+    }
+
+    /// The page (the same as Android's `playerHtml`): the iframe, full size, and our own failure panel. It reads the player's state with
+    /// YouTube's iframe messages (`enablejsapi=1`, `origin` = the site) inside the page itself, with no bridge to the app: on a player
+    /// error (2, 5, 100, 101, 150, 152, 153) or nothing started within 8 seconds, it covers the player with a short line and a big
+    /// "open in YouTube" link (a top-frame link, opened outside by the navigation rule). An empty black player is never what is left.
+    /// The 8 s run from the frame's load, with a 20 s cap when the frame never loads.
+    static func page(_ id: String, failed: String, open: String, rtl: Bool) -> String {
+        let origin = base.absoluteString.hasSuffix("/") ? String(base.absoluteString.dropLast()) : base.absoluteString
+        let o = origin.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? ""
+        return """
+        <!doctype html><html dir="\(rtl ? "rtl" : "ltr")"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+        <meta name="referrer" content="strict-origin-when-cross-origin">
+        <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}iframe{border:0;width:100%;height:100%;display:block}
+        #f{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:#0f1828;color:#fff;text-align:center}
+        #f p{margin:0;font-size:15px;line-height:1.35}#f a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:#fff;color:#0f1828;font-weight:700;font-size:16px;text-decoration:none}</style>
+        </head><body><iframe id="p" src="https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=\(o)"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe>
+        <div id="f"><p>\(esc(failed))</p><a href="https://www.youtube.com/watch?v=\(id)" target="_top">\(esc(open))</a></div>
+        <script>(function(){var p=document.getElementById('p'),f=document.getElementById('f'),st=null,heard=0;
+        function show(on){f.style.display=on?'flex':'none'}
+        window.addEventListener('message',function(e){if(e.source!==p.contentWindow)return;var d;try{d=typeof e.data==='string'?JSON.parse(e.data):e.data}catch(x){return}
+        if(!d||!d.event)return;heard++;
+        if(d.event==='onError'){show(true)}
+        else if(d.event!=='onReady'){var s=d.event==='onStateChange'?d.info:(d.info&&typeof d.info.playerState==='number'?d.info.playerState:null);
+        if(s!==null&&s!==st){st=s;if(s===1&&f.style.display==='flex')show(false)}}});
+        function listen(){try{p.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(x){}}
+        function check(){if(st!==1&&st!==2&&st!==3)show(true)}var w=setTimeout(check,20000);
+        p.addEventListener('load',function(){listen();var n=0,t=setInterval(function(){if(heard||++n>20)clearInterval(t);else listen()},250);clearTimeout(w);w=setTimeout(check,8000)})})();</script>
+        </body></html>
         """
     }
 
@@ -369,7 +397,7 @@ struct CamWebPlayer: UIViewRepresentable {
         w.scrollView.isScrollEnabled = false
         w.navigationDelegate = context.coordinator
         w.uiDelegate = context.coordinator
-        w.loadHTMLString(Self.page(videoId), baseURL: Self.base)
+        w.loadHTMLString(Self.page(videoId, failed: S.appCamPlayFailed, open: S.appCamOpenYoutube, rtl: rtl), baseURL: Self.base)
         return w
     }
 

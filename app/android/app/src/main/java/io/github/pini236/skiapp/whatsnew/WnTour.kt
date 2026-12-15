@@ -96,7 +96,12 @@ object WnTour {
     /** the snow stop's clock, seconds since the camera settled on it (negative: not on it), and the stop's pistes (WN6, C-6) */
     val snowT = mutableFloatStateOf(-1f)
     var fxRefs: List<String> = emptyList()
-    /** the night stop's lamps on its newly lit pistes ([fxRefs]), 0 to 1 (WN5) */
+    /**
+     * the night stop's lit lines (new-routes.json `litLines[]`, metres x, y pairs of the site's projection), used instead
+     * of [fxRefs] for the lamps when the night item's lit lines resolve; only ever lit, never drawn as a line
+     */
+    var fxLit: List<FloatArray> = emptyList()
+    /** the night stop's lamps on its newly lit pistes ([fxRefs]) or lit lines ([fxLit]), 0 to 1 (WN5) */
     val lamps = mutableFloatStateOf(0f)
     /** the shelf index the tour asks the shelf to bring to the middle (-1 none) and its sequence */
     var goTo by mutableIntStateOf(-1)

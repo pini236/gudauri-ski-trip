@@ -1,4 +1,5 @@
 import SwiftUI
+import Metal
 import GudiData
 import GudiDomain
 
@@ -139,21 +140,12 @@ struct ShellRunLayer: View {
         var refs: [CGPoint] = []
         var lift: String?
         if item.kind == .night || item.kind == .snow, let l = lines {
-            refs = item.refs.flatMap { (l.refLines[$0] ?? []).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } } }
+            refs = l.stopLines(item).flatMap { $0.map { CGPoint(x: $0.x, y: $0.y) } }
             if item.kind == .night { lift = l.nightLift }
         } else { st.chooseLift(nil) }
         let ok = await WnFrame.show(st, wn, id, top: ins.top, bottom: ins.bottom, refs: refs, lift: lift,
                                     stageNow: stageNow, handedOver: { shell.temp == "kobi" })
-        // I-W5: the live model came up and settled but its choice kept the front (at least half the run was seen from there): the Kobi
-        // stop still belongs on the Kobi face, so turn it (existing `toKobi`) and frame the run from there; the chip and compass follow
-        if ok, item.side == "kobi", let live = stageNow() as? LiveStageModel, !live.onKobiSide(), shell.wnTour.current == id || shell.shelfMid == WnRules.key(id) {
-            live.toKobi()
-            for _ in 0..<40 where !live.onKobiSide() { try? await Task.sleep(for: .milliseconds(50)) }
-            try? await Task.sleep(for: .milliseconds(1100))
-            live.showRun(WnRules.kobiRun, top: ins.top, bottom: ins.bottom, shift: 0)
-            try? await Task.sleep(for: .milliseconds(1000))
-            print("WN-KOBI turned to the Kobi face after the hand-over kept the front: kobiSide \(live.onKobiSide() ? 1 : 0)")
-        }
+        // (I-W5's late turn and `showRun("Kobi")` are gone: `WnFrame.kobiOnLive` turns first and frames Kobi 3 itself, I-W7)
         let now = stageNow() ?? st
         shell.wnTour.kobi = now.onKobiSide()
         if ok { qaMeasure(now, wn, item: item, top: ins.top, bottom: ins.bottom) }
@@ -167,7 +159,7 @@ struct ShellRunLayer: View {
         guard QARoute.qa.name == "shell" else { return }
         var m: [(x: Double, y: Double)] = []
         if let item {
-            if item.kind == .night || item.kind == .snow { m = item.refs.flatMap { (lines?.refLines[$0] ?? []).flatMap { $0 } } }
+            if item.kind == .night || item.kind == .snow { m = (lines?.stopLines(item) ?? []).flatMap { $0 } }
             else { m = WnFrame.points(wn, item).map { (x: Double($0.x), y: Double($0.y)) } }
         } else {
             m = WnTour.coverItems.compactMap { wn.item($0) }.flatMap { WnFrame.points(wn, $0) }.map { (x: Double($0.x), y: Double($0.y)) }
@@ -176,8 +168,79 @@ struct ShellRunLayer: View {
         let kind = st is PictureStageModel ? "picture" : "live"
         let atMax = st is PictureStageModel && st.zoomNow() >= StageGeo.zoomMax - 0.01
         let r = WnFrameCheck.measure(scr, width: Double(UIScreen.main.bounds.width), top: top, bottom: Double(screenH) - bottom, atMaxZoom: atMax)
-        let line = WnFrameCheck.line(stop: shell.wnTour.stop, id: item?.id ?? "cover", stage: kind, r)
+        var line = WnFrameCheck.line(stop: shell.wnTour.stop, id: item?.id ?? "cover", stage: kind, r)
             + String(format: " z %.2f", st.zoomNow()) + " kobiSide \(st.onKobiSide() ? 1 : 0) tourKobi \(shell.wnTour.kobi ? 1 : 0)"
+        // I-W7, the shape: the item's anchors (each line's start, middle and end) and the four nearest lift ends, through the stage's
+        // own `toScreen`, against the data (affine fit: rotation, scale and the camera's squash free). FAIL over `shapeSlack`.
+        if let item {
+            typealias XY = (x: Double, y: Double)
+            var ls: [[XY]] = []
+            if item.kind == .night || item.kind == .snow {
+                ls = lines?.stopLines(item) ?? []
+            } else {
+                for r in WnRules.drawnRoutes(wn, item) {
+                    var l: [XY] = []
+                    for q in r.g { l.append((x: Double(Geo.x(q[1])), y: Double(Geo.y(q[0])))) }
+                    ls.append(l)
+                }
+            }
+            var a: [XY] = []
+            for l in ls { a += WnFrameCheck.anchors(l) }
+            if !a.isEmpty {
+                var sx = 0.0, sy = 0.0
+                for p in a { sx += p.x; sy += p.y }
+                let cx = sx / Double(a.count), cy = sy / Double(a.count)
+                var ends: [XY] = []
+                for lift in data.runs.lifts {
+                    guard let e = RunsData.ends(lift, data.terrain) else { continue }
+                    ends.append((x: Double(e.0.x), y: Double(e.0.y))); ends.append((x: Double(e.1.x), y: Double(e.1.y)))
+                }
+                ends.sort { (p: XY, q: XY) -> Bool in hypot(p.x - cx, p.y - cy) < hypot(q.x - cx, q.y - cy) }
+                a += ends.prefix(4)
+                var sc: [XY?] = []
+                for p in a {
+                    if let q = st.toScreen(x: p.x, y: p.y, up: 0) { sc.append((x: Double(q.x), y: Double(q.y))) } else { sc.append(nil) }
+                }
+                // the neighbours: for each of the item's own anchors, the nearest real run or lift within 1.5 km in metres must
+                // also be the nearest on the screen (Pini: "Tatra 3 is not where it is"; Tatra 3 must sit by Tatra 1 and 2)
+                var feats: [(name: String, p: XY)] = []
+                for pi in data.runs.pistes {
+                    for sg in pi.segs where !sg.area {
+                        for (i, q) in sg.g.enumerated() where i % 3 == 0 || i == sg.g.count - 1 {
+                            let m: XY = (x: Double(Geo.x(q[1])), y: Double(Geo.y(q[0])))
+                            if hypot(m.x - cx, m.y - cy) < 1500 { feats.append((pi.key, m)) }
+                        }
+                    }
+                }
+                for lift in data.runs.lifts {
+                    guard let e = RunsData.ends(lift, data.terrain) else { continue }
+                    for q in [e.0, e.1] {
+                        let m: XY = (x: Double(q.x), y: Double(q.y))
+                        if hypot(m.x - cx, m.y - cy) < 1500 { feats.append(("lift " + lift.name, m)) }
+                    }
+                }
+                var fs: [(name: String, p: XY, s: XY)] = []
+                for f in feats { if let q = st.toScreen(x: f.p.x, y: f.p.y, up: 0) { fs.append((f.name, f.p, (x: Double(q.x), y: Double(q.y)))) } }
+                var same = 0, asked = 0
+                var miss: [String] = []
+                let own = a.count - min(4, ends.count)
+                for (k, p) in a.prefix(own).enumerated() {
+                    guard let q = sc[k], !fs.isEmpty else { continue }
+                    asked += 1
+                    var bd = Double.infinity, bs = Double.infinity, nd = "", ns = ""
+                    for f in fs {
+                        let dm = hypot(f.p.x - p.x, f.p.y - p.y), ds = hypot(f.s.x - q.x, f.s.y - q.y)
+                        if dm < bd { bd = dm; nd = f.name }
+                        if ds < bs { bs = ds; ns = f.name }
+                    }
+                    if nd == ns { same += 1 } else { miss.append("\(nd)>\(ns)") }
+                }
+                line += " nbr \(same)/\(asked)" + (miss.isEmpty ? "" : " [" + miss.prefix(4).joined(separator: ",") + "]")
+                if let e = WnFrameCheck.shape(data: a, screen: sc) {
+                    line += String(format: " shape %.3f %@", e, e <= WnFrameCheck.shapeSlack ? "OK" : "FAIL")
+                } else { line += " shape none" }
+            }
+        }
         print("WN-FRAME " + line)
         shell.qaFrame = line
         #endif
@@ -205,7 +268,7 @@ struct ShellRunLayer: View {
         t.manual = go.stop >= 1 && go.stop <= t.n
         t.stop = go.stop; t.t0 = nil; t.driving = t.key
         Task { @MainActor in
-            guard let st = stageNow() ?? stage else { return }
+            guard let st = await tourStage() else { return }
             if let id = t.current { guard await frameStop(st, wn, id) else { return } } else { _ = await frameCover(st, wn) }
             t.t0 = Date()
         }
@@ -215,18 +278,54 @@ struct ShellRunLayer: View {
     private func tourReset(open: Bool) {
         let t = shell.wnTour
         WnFrame.cancel()
-        guard open, let wn = model.whatsNew else { t.reset([], still: true); return }
+        guard open, let wn = model.whatsNew else {
+            t.reset([], still: true)
+            // I-W7: the tour's moment of the live model ends with the tour (a WN card picked from it keeps it until the card closes)
+            if shell.temp == "tour", shell.wnCard == nil { shell.temp = nil }
+            return
+        }
         t.reset(WnTour.stops(wn), still: reduceMotion || voiceOver)
+        #if DEBUG
+        print("WN-TOUR enter stop \(t.stop) (0 is the cover)")
+        #endif
         let auto = shell.wnTourAuto
         shell.wnTourAuto = false
         Task { @MainActor in
-            guard let st = stageNow() ?? stage else { return }
+            guard let st = await tourStage() else { return }
             _ = await frameCover(st, wn)
             t.t0 = Date()
             // opened from the discovery card's tour button: it plays at once (never with Reduce Motion or a screen reader)
             if auto && !t.still { tourPlay() }
         }
     }
+
+    /// I-W7 (Pini 15.12: the iPhone tour put Tatra 3, the night and the snow elsewhere than Android, and Kobi 3 swapped stages in the
+    /// middle of its stop): the tour runs on the live model like Android's, which is how Android users see it. When the picture is
+    /// the stage and the live model can run (Metal), the live model comes up for the tour as a moment (`temp = "tour"`, the same swap as
+    /// the Kobi side), and the tour waits for its first frame (at most `liveWaitS`). Without Metal, or when it never draws (memory),
+    /// the tour runs on the picture: every front item still framed there, and no Kobi line is drawn on the picture.
+    private func tourStage() async -> MountainStage? {
+        guard let st = stageNow() ?? stage else { return nil }
+        guard st is PictureStageModel, MTLCreateSystemDefaultDevice() != nil, !Self.qaPictureOnly, shell.temp == nil || shell.temp == "tour" else { return st }
+        shell.temp = "tour"
+        let t0 = Date()
+        while Date().timeIntervalSince(t0) < Self.liveWaitS {
+            if let l = stageNow() as? LiveStageModel, l.drawn {
+                #if DEBUG
+                print(String(format: "WN-PACE live up after %.0f ms", Date().timeIntervalSince(t0) * 1000))
+                #endif
+                return l
+            }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        print("WN-PACE live model did not draw in time: the tour runs on the picture")
+        if shell.temp == "tour" { shell.temp = nil }
+        try? await Task.sleep(for: .milliseconds(Int(StageSwap.pictureDrawWaitMs)))
+        return stageNow() ?? stage
+    }
+    static let liveWaitS = 5.0
+    /// QA only (`shell:wnpictour<n>`): the picture fallback, the tour never asks for the live model.
+    nonisolated(unsafe) static var qaPictureOnly = false
 
     /// Play from the current stop (the cover or the end replays from stop 1). Each stop: the card to the middle, the camera, the settle,
     /// the draw-in, the star, the count, the hold; then the next. Nothing autoplays with Reduce Motion or a screen reader.
@@ -249,8 +348,13 @@ struct ShellRunLayer: View {
             while i <= t.n {
                 guard !Task.isCancelled, t.playing else { return }
                 t.stop = i; t.t0 = nil; t.driving = t.key
-                guard let st = stageNow() ?? stage else { return }
+                let w0 = Date()
+                guard let st = await tourStage() else { return }
                 guard await frameStop(st, wn, t.ids[i - 1]), !Task.isCancelled, t.playing else { return }
+                #if DEBUG
+                print(String(format: "WN-PACE stop %d %@ camera %.0f ms on %@", i, t.ids[i - 1], Date().timeIntervalSince(w0) * 1000,
+                             (stageNow() ?? st) is PictureStageModel ? "picture" : "live"))
+                #endif
                 t.t0 = Date()
                 var ticked = false
                 while true {
@@ -279,6 +383,7 @@ struct ShellRunLayer: View {
 
     private func closeWn() {
         shell.wnCard = nil
+        if shell.temp == "tour", !(shell.shelf && shell.wnLens == .new) { shell.temp = nil }
         stage?.choose(nil)
     }
 
