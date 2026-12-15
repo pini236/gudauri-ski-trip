@@ -107,7 +107,7 @@ class LitLinesTest {
     @Test fun anUnmarkedOrLinelessLitLineIsSkipped() {
         assertTrue(WhatsNew.parseLitLines(routes(lit().put("approximate", false))).isEmpty())
         assertTrue(WhatsNew.parseLitLines(routes(lit().put("g", JSONArray(listOf(JSONArray(listOf(42.0, 44.0))))))).isEmpty())
-        assertTrue(WhatsNew.parseLitLines(routes(lit().put("g", "x")))).isEmpty())
+        assertTrue(WhatsNew.parseLitLines(routes(lit().put("g", "x"))).isEmpty())
     }
 
     @Test fun placeFallsBackToTheLineName() {
