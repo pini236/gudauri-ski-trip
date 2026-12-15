@@ -85,3 +85,14 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 - Station point: `end: "top"` is the **last** point of the lift's `g`, `"bottom"` the **first** (the gate checks this against `terrain.json` for every lift). `map-lines.json` holds the resolved points so both apps agree.
 - A `missing[]` run (runs only): `name`, `color`, optional `new` (`2026-27`), `from` and `to` or `near` (`{lift, end}`), `len` (MTA's). Nothing else, never coordinates. When a real line arrives the run moves to `pistes[]` (with a source) and its item's `map` becomes `line`; the draw-in plays once per run per phone.
 - On `pistes[]`: `snow: true` (snowmaking, static), night is the existing `lit`. Live status of a new run stays hidden until `/api/status` maps its name.
+
+## Live location (architect M-14 and M-15 in `docs/ARCHITECTURE.md`, 15.12.2026)
+
+`live-share.json`, written by `node tools/liveshare/test.js --write` from `tools/liveshare/rules.js`; `node tools/liveshare/test.js` checks it is current. The server enforces the rules (`server/supabase/migrations/20261215120000_live_share.sql`) and proves `visibility`, `writes` and `consent` on the real database (`server/tests/live.test.ts`). Each app proves `points` and `states` on its own code; it never decides visibility, it draws what the server returned.
+
+- `visibility`: the users whose points the server returns to `viewer`. My own point always; another member's when, in one group, both of us have an active share (not `paused`, `ends_in_s` > 0), neither blocked the other (`blocks`, either way), and `age_s` < 600. A share exists only for a member (a removed member has none). A newcomer is a dot only after their own yes.
+- `share_states`: my share as an app shows it: `active`, `paused`, or `consent_ended` (also when the 60-day cap ended it before a distant trip, `trip_ends_in_days`): then the group's card again. Visibility cases with `trip_ends_in_days` set the group's end date ahead.
+- `states`: how an app draws a returned point by its age (server time): up to 60 s `live`, then `last_seen` with whole minutes (at least 1).
+- `points`: what the phone sends. Degrees times 10,000 rounded to the nearest (`lat_e4`, `lon_e4`); accuracy rounded up to 10 m, at least 10; worse than 200 m or outside `box`: nothing is sent (`poor_accuracy`, `outside_area`).
+- `writes`: the server's answer to a direct write of my own row: `not_sharing`, `outside_area`, `rate_limited` (under 5 s since my last write), `invalid_input` (accuracy over 200), else `ok`.
+- `consent`: when a yes ends (server only; apps just show `consent_until`): the day after `ends_on` at 00:00 UTC, else 30 days; never more than 60 days; a trip that already ended is `trip_ended`.
