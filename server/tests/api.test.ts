@@ -476,6 +476,11 @@ test("authorization matrix: every action against a stranger, a member and an adm
     set_member_trip: { who: "admin", body: { group_id: g, user_id: member, trip: { out_date: "2027-01-11" } } },
     submit_score: { who: "self", body: { game: "descent", score: 1 } },
     group_leaderboard: { who: "member", body: { group_id: g, game: "descent" } },
+    live_share_consent: { who: "member", body: { group_id: g } },
+    live_share_pause: { who: "member", body: { group_id: g, paused: true } },
+    live_share_withdraw: { who: "self", body: { group_id: g } },
+    live_block: { who: "member", body: { user_id: member } },
+    live_unblock: { who: "self", body: { user_id: member } },
   };
   eq(Object.keys(matrix).sort(), [...ACTION_NAMES].sort(), "every action has a row in the matrix");
 

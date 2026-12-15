@@ -1,0 +1,1229 @@
+{
+ "schema": 1,
+ "note": "Group live location (docs/ARCHITECTURE.md M-14, M-15), written by tools/liveshare/test.js --write from tools/liveshare/rules.js. visibility: the users whose points the server returns to the viewer (the server proves it on the real database). states: how an app draws a returned point by its age. points: what the phone sends (or not). writes: the server's answer to a direct write of my own row. consent: when a yes ends (server only). Rules in words: tools/fixtures/README.md, \"Live location\".",
+ "box": {
+  "lat_min_e4": 424310,
+  "lat_max_e4": 425890,
+  "lon_min_e4": 443878,
+  "lon_max_e4": 445922
+ },
+ "rate_s": 5,
+ "stale_s": 60,
+ "gone_s": 600,
+ "acc_max_m": 200,
+ "consent_days": 30,
+ "consent_max_days": 60,
+ "visibility": [
+  {
+   "name": "both said yes: I see them, they see me",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "they declined (no share): not seen",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  },
+  {
+   "name": "I declined: I see no one (reciprocity)",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": []
+  },
+  {
+   "name": "they paused: not seen",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": true,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a",
+    "c"
+   ]
+  },
+  {
+   "name": "I paused: I see no one, my own point only if still there",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": true,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": []
+  },
+  {
+   "name": "their consent ended (the day after the trip): not seen",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": -1
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  },
+  {
+   "name": "my consent ended: I see no one",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": -1
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  },
+  {
+   "name": "stale: 60 s live, 61 s last seen, 599 s still returned",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "d",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 60
+    },
+    {
+     "user": "c",
+     "age_s": 61
+    },
+    {
+     "user": "d",
+     "age_s": 599
+    }
+   ],
+   "expect": [
+    "a",
+    "b",
+    "c",
+    "d"
+   ]
+  },
+  {
+   "name": "gone 10 minutes after the last send",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 600
+    },
+    {
+     "user": "c",
+     "age_s": 3600
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  },
+  {
+   "name": "I blocked them: hidden from me",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "blocks": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a",
+    "c"
+   ]
+  },
+  {
+   "name": "they blocked me: hidden from me too",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "blocks": [
+    [
+     "b",
+     "a"
+    ]
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a",
+    "c"
+   ]
+  },
+  {
+   "name": "the one blocked sees nothing of the blocker either",
+   "viewer": "b",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "blocks": [
+    [
+     "a",
+     "b"
+    ]
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "b",
+    "c"
+   ]
+  },
+  {
+   "name": "removed from the group: the share went with the membership, not seen",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a",
+    "c"
+   ]
+  },
+  {
+   "name": "a newcomer before their yes: not seen, and sees no one",
+   "viewer": "d",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": []
+  },
+  {
+   "name": "a newcomer after their yes: a dot like everyone",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "d",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "d",
+     "age_s": 3
+    }
+   ],
+   "expect": [
+    "a",
+    "b",
+    "d"
+   ]
+  },
+  {
+   "name": "the newcomer after their yes sees the others",
+   "viewer": "d",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "d",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    },
+    {
+     "user": "d",
+     "age_s": 3
+    }
+   ],
+   "expect": [
+    "a",
+    "b",
+    "d"
+   ]
+  },
+  {
+   "name": "yes in different groups only: not seen (the same group is needed)",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "work",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  },
+  {
+   "name": "paused in one group, active together in another: seen",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "work": [
+     "a",
+     "b"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "a",
+     "group": "work",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": true,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "work",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "b",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a",
+    "b"
+   ]
+  },
+  {
+   "name": "not in any group with them: never seen",
+   "viewer": "a",
+   "groups": {
+    "ski": [
+     "a",
+     "b"
+    ],
+    "other": [
+     "c",
+     "d"
+    ]
+   },
+   "shares": [
+    {
+     "user": "a",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "b",
+     "group": "ski",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "c",
+     "group": "other",
+     "paused": false,
+     "ends_in_s": 86400
+    },
+    {
+     "user": "d",
+     "group": "other",
+     "paused": false,
+     "ends_in_s": 86400
+    }
+   ],
+   "positions": [
+    {
+     "user": "a",
+     "age_s": 5
+    },
+    {
+     "user": "c",
+     "age_s": 10
+    }
+   ],
+   "expect": [
+    "a"
+   ]
+  }
+ ],
+ "states": [
+  {
+   "age_s": 0,
+   "expect": {
+    "state": "live"
+   }
+  },
+  {
+   "age_s": 60,
+   "expect": {
+    "state": "live"
+   }
+  },
+  {
+   "age_s": 61,
+   "expect": {
+    "state": "last_seen",
+    "minutes": 1
+   }
+  },
+  {
+   "age_s": 119,
+   "expect": {
+    "state": "last_seen",
+    "minutes": 1
+   }
+  },
+  {
+   "age_s": 120,
+   "expect": {
+    "state": "last_seen",
+    "minutes": 2
+   }
+  },
+  {
+   "age_s": 599,
+   "expect": {
+    "state": "last_seen",
+    "minutes": 9
+   }
+  }
+ ],
+ "points": [
+  {
+   "name": "the village: rounded to 1e-4",
+   "lat": 42.457849,
+   "lon": 44.479951,
+   "acc": 12.3,
+   "expect": {
+    "send": true,
+    "lat_e4": 424578,
+    "lon_e4": 444800,
+    "acc_m": 20
+   }
+  },
+  {
+   "name": "half rounds up",
+   "lat": 42.50005,
+   "lon": 44.50005,
+   "acc": 10,
+   "expect": {
+    "send": true,
+    "lat_e4": 425001,
+    "lon_e4": 445001,
+    "acc_m": 10
+   }
+  },
+  {
+   "name": "accuracy 0 counts as 10",
+   "lat": 42.5,
+   "lon": 44.5,
+   "acc": 0,
+   "expect": {
+    "send": true,
+    "lat_e4": 425000,
+    "lon_e4": 445000,
+    "acc_m": 10
+   }
+  },
+  {
+   "name": "accuracy 200: sent",
+   "lat": 42.5,
+   "lon": 44.5,
+   "acc": 200,
+   "expect": {
+    "send": true,
+    "lat_e4": 425000,
+    "lon_e4": 445000,
+    "acc_m": 200
+   }
+  },
+  {
+   "name": "accuracy 200.1: not sent",
+   "lat": 42.5,
+   "lon": 44.5,
+   "acc": 200.1,
+   "expect": {
+    "send": false,
+    "reason": "poor_accuracy"
+   }
+  },
+  {
+   "name": "the box corner (south west): sent",
+   "lat": 42.431,
+   "lon": 44.3878,
+   "acc": 15,
+   "expect": {
+    "send": true,
+    "lat_e4": 424310,
+    "lon_e4": 443878,
+    "acc_m": 20
+   }
+  },
+  {
+   "name": "the box corner (north east): sent",
+   "lat": 42.589,
+   "lon": 44.5922,
+   "acc": 15,
+   "expect": {
+    "send": true,
+    "lat_e4": 425890,
+    "lon_e4": 445922,
+    "acc_m": 20
+   }
+  },
+  {
+   "name": "just south of the box: not sent",
+   "lat": 42.43094,
+   "lon": 44.48,
+   "acc": 15,
+   "expect": {
+    "send": false,
+    "reason": "outside_area"
+   }
+  },
+  {
+   "name": "just east of the box: not sent",
+   "lat": 42.5,
+   "lon": 44.59226,
+   "acc": 15,
+   "expect": {
+    "send": false,
+    "reason": "outside_area"
+   }
+  },
+  {
+   "name": "Tbilisi: not sent",
+   "lat": 41.7151,
+   "lon": 44.8271,
+   "acc": 15,
+   "expect": {
+    "send": false,
+    "reason": "outside_area"
+   }
+  }
+ ],
+ "writes": [
+  {
+   "name": "first point while sharing",
+   "sharing": true,
+   "prev_age_s": null,
+   "lat_e4": 424578,
+   "lon_e4": 444800,
+   "acc_m": 20,
+   "expect": "ok"
+  },
+  {
+   "name": "not sharing (declined, paused or ended)",
+   "sharing": false,
+   "prev_age_s": null,
+   "lat_e4": 424578,
+   "lon_e4": 444800,
+   "acc_m": 20,
+   "expect": "not_sharing"
+  },
+  {
+   "name": "outside the box (south)",
+   "sharing": true,
+   "prev_age_s": null,
+   "lat_e4": 424309,
+   "lon_e4": 444800,
+   "acc_m": 20,
+   "expect": "outside_area"
+  },
+  {
+   "name": "outside the box (east)",
+   "sharing": true,
+   "prev_age_s": null,
+   "lat_e4": 424578,
+   "lon_e4": 445923,
+   "acc_m": 20,
+   "expect": "outside_area"
+  },
+  {
+   "name": "on the box edge",
+   "sharing": true,
+   "prev_age_s": null,
+   "lat_e4": 425890,
+   "lon_e4": 443878,
+   "acc_m": 20,
+   "expect": "ok"
+  },
+  {
+   "name": "4 s after the last: too fast",
+   "sharing": true,
+   "prev_age_s": 4,
+   "lat_e4": 424578,
+   "lon_e4": 444800,
+   "acc_m": 20,
+   "expect": "rate_limited"
+  },
+  {
+   "name": "5 s after the last: fine",
+   "sharing": true,
+   "prev_age_s": 5,
+   "lat_e4": 424578,
+   "lon_e4": 444800,
+   "acc_m": 20,
+   "expect": "ok"
+  },
+  {
+   "name": "accuracy over 200 m",
+   "sharing": true,
+   "prev_age_s": null,
+   "lat_e4": 424578,
+   "lon_e4": 444800,
+   "acc_m": 210,
+   "expect": "invalid_input"
+  }
+ ],
+ "consent": [
+  {
+   "name": "the day after the trip, 00:00 UTC",
+   "now": "2027-01-05T10:00:00Z",
+   "ends_on": "2027-01-14",
+   "expect": {
+    "until": "2027-01-15T00:00:00Z"
+   }
+  },
+  {
+   "name": "the trip ends today: until tomorrow",
+   "now": "2027-01-14T21:00:00Z",
+   "ends_on": "2027-01-14",
+   "expect": {
+    "until": "2027-01-15T00:00:00Z"
+   }
+  },
+  {
+   "name": "no end date: 30 days",
+   "now": "2027-01-05T10:00:00Z",
+   "ends_on": null,
+   "expect": {
+    "until": "2027-02-04T10:00:00Z"
+   }
+  },
+  {
+   "name": "an end far away: capped at 60 days",
+   "now": "2027-01-05T10:00:00Z",
+   "ends_on": "2027-06-01",
+   "expect": {
+    "until": "2027-03-06T10:00:00Z"
+   }
+  },
+  {
+   "name": "the trip ended yesterday: refused",
+   "now": "2027-01-05T10:00:00Z",
+   "ends_on": "2027-01-03",
+   "expect": {
+    "error": "trip_ended"
+   }
+  }
+ ]
+}

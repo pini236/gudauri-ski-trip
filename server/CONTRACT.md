@@ -2,7 +2,7 @@
 
 **המסמך הזה הוא מקור האמת לכל מי שמדבר עם השרת:** אפליקציית האנדרואיד, האייפון, האתר, וכל סשן עתידי. כאן כתוב מה אפשר לבקש, מה חוזר, ואילו שגיאות יש. איך השרת בנוי, הבדיקות והפריסה: `server/README.md`. ההחלטות: `docs/USERS.md` והחלטות 27, 28 ו-40 ב-`docs/STATUS.md`.
 
-עדכון אחרון: 4.10.2026 (ממצאי הארכיטקט, `docs/ARCHITECTURE.md` סעיף 9: R-13, R-14, R-15, R-20; קודם: ד1 עד ד5).
+עדכון אחרון: 15.12.2026 (live location, section "Live location"; earlier: 4.10.2026, ממצאי הארכיטקט, `docs/ARCHITECTURE.md` סעיף 9: R-13, R-14, R-15, R-20; קודם: ד1 עד ד5).
 
 ## כללי שינוי (חובה)
 
@@ -199,6 +199,9 @@ POST /functions/v1/api/<פעולה>
 | `join_requests` | המבקש, ומנהלי הקבוצה | אין | `id, group_id, user_id, display_name, kind (approval/reclaim), reclaim_user_id, status (pending/approved/rejected/cancelled)` |
 | `meetups` | חברי הקבוצה | כל חבר מוסיף, משנה ומוחק. עד 300 לקבוצה. השמירה האחרונה גוברת | `id, group_id, station, meet_at, note, created_by, updated_by` |
 | `scores` | שלי, ושל מי שאני איתו בקבוצה | אין (`submit_score`) | `user_id, game, best, achieved_at` |
+| `live_positions` | Mine always; another member's only while both of us have an active share in one group, neither blocked the other, and the point is under 10 minutes old (section "Live location") | Upsert of my own row only, in `lat_e4, lon_e4, acc_m`; no delete | `user_id, lat_e4, lon_e4, acc_m, updated_at` |
+| `live_shares` | Mine, and the shares in my groups (not of someone I blocked or who blocked me) | None (the `live_share_*` actions) | `user_id, group_id, consented_at, consent_until, paused` |
+| `live_blocks` | Only the blocks I made | None (`live_block`, `live_unblock`) | `blocker, blocked, created_at` |
 
 **כללי הערכים בטיול:** קוד שדה תעופה הוא שלוש אותיות גדולות בלבד (`TLV`). מקום שהוקלד בלי קוד לא עולה לשרת ונשאר בטלפון. מספר טיסה עד 12 תווים, יעד עד 60. ההלוך לפני החזור, ותחילת ימי הסקי לפני סופם.
 
@@ -207,6 +210,64 @@ POST /functions/v1/api/<פעולה>
 **כללי הערכים במפגש:** `station` הוא מזהה תחנה מהנתונים של האתר (`^[A-Za-z0-9_.:-]{1,64}$`), `note` עד 140 תווים.
 
 **כתיבה ישירה מחזירה את השורה** כשמבקשים (`Prefer: return=representation`). עדכון של שורה שלא קיימת או לא שלי מחזיר רשימה ריקה, בלי שגיאה.
+
+## Live location (group members see each other on the mountain)
+
+Added 15.12.2026 (docs/ARCHITECTURE.md M-14, changed by M-15; migration `20261215120000_live_share.sql`). Additive: old apps ignore it. Shared fixture: `tools/fixtures/live-share.json` (rules in `tools/liveshare/rules.js`, words in `tools/fixtures/README.md`, "Live location"); the server proves its visibility and write cases on the real database (`server/tests/live.test.ts`), and each app proves `points` and `states` on its own code. **An app never decides who sees whom: it draws what the server returned.**
+
+**The rules (enforced by the database, not the app):**
+- **Consent per person per group:** one explicit yes on the group's card (`live_share_consent`). Never on by default, never by an admin for someone else. Declining = no call; the person stays in the group. An anonymous member may take part; no session = nothing.
+- **Reciprocal:** I see a member's point only when, in one group, both of us have an active share (consented, not paused, `consent_until` in the future), neither blocked the other, and the point is under 10 minutes old. Otherwise the row is simply not returned (no error).
+- **The consent ends** the day after the group's trip (`groups.ends_on + 1`, 00:00 UTC), or 30 days after the yes when the group has no end date; never more than 60 days. Then the card again.
+- **Leaving, removal, group deletion, account deletion** delete the share (and, if it was the last active one, the point) in the same transaction.
+- **The point:** one row per person, no history: degrees times 10,000 (rounded on the phone, about 11 m), accuracy in metres rounded up to 10 (10 to 200; worse than 200: send nothing). Only while I have an active share, only inside the Gudauri box (`lat_e4` 424310 to 425890, `lon_e4` 443878 to 445922; terrain bounds plus 1 km), at most one write every 5 s. The time is the server's.
+- **Gone:** a point is not returned 10 minutes after its last write, and a job deletes it within a minute. Pausing or withdrawing my last active share deletes my point at once. A share is deleted when its consent ends.
+- **No coordinates or group ids with positions** go to PostHog, Sentry or any log (m-7). The actions carry no coordinates.
+
+**Actions** (`POST /functions/v1/api/<action>`):
+
+| Action | Fields | Answer | Errors |
+|---|---|---|---|
+| `live_share_consent` | `group_id` | `{consent_until}`. Yes on the card; a second yes renews it and resumes | `not_member`, `trip_ended` |
+| `live_share_pause` | `group_id?`, `paused` (boolean) | `{groups}`: how many shares changed. No `group_id` = every group (the pill). Pausing the last active share deletes my point. The pill's resume skips shares whose consent ended | `not_member`, `not_sharing` (no share in that group), `consent_ended` (resuming one group whose consent ended), `invalid_input` |
+| `live_share_withdraw` | `group_id` | `{}`. Take back the yes (settings). Harmless when there is none | |
+| `live_block` | `user_id` | `{}`. Hides both of us from each other in every group, at once. Only someone I share a group with | `not_member`, `invalid_input` (myself) |
+| `live_unblock` | `user_id` | `{}`. Only my own block | |
+
+**Writing my point** (direct, REST): upsert of my own row, no `user_id` (it is mine by default):
+
+```
+POST /rest/v1/live_positions?on_conflict=user_id
+Prefer: resolution=merge-duplicates,return=minimal
+{"lat_e4": 424578, "lon_e4": 444800, "acc_m": 20}
+```
+
+Errors come as `{"code": "P0001", "message": "<code>"}`: `not_sharing` (stop sending), `outside_area` (one line, stop until back inside), `rate_limited` (skip this one), `invalid_input`. Cadence (apps): every 15 s when moved more than 20 m, else every 60 s; only while the map with the sharing pill is in the foreground.
+
+**Reading the points** (every 15 s while the map with sharing is visible, once on open and on return to the foreground; one call for all groups):
+
+```
+GET /rest/v1/live_positions?select=user_id,lat_e4,lon_e4,acc_m,updated_at
+```
+
+The answer has my own row and every point I may see now. Names and groups come from `group_members` (already read): a point is drawn for a member of a group where both of us have an active share (`live_shares`). By age (`now - updated_at`, server time): up to 60 s live, then "last seen N min ago" (fixture `states`). **Who in my group said yes or paused** (the group list, and the one-time "X joined" line from `group_members.joined_at`):
+
+```
+GET /rest/v1/live_shares?group_id=eq.<id>&select=user_id,consented_at,consent_until,paused
+```
+
+My blocks: `GET /rest/v1/live_blocks?select=blocked`. Realtime: `live_shares` and `live_blocks` changes only wake a read (section "זמן אמת"); positions are never on Realtime.
+
+**Live location errors** (kept out of the errors table below until both apps have a message for each: the app error tests read every code there; the app builders move these rows in with their strings):
+
+| Code | Status | Meaning | Own message |
+|---|---|---|---|
+| `not_sharing` | 409, or 400 on a direct write | Live location: no active share (declined, paused, consent ended); on a position write, stop sending | yes |
+| `consent_ended` | 409 | Live location: resuming a share whose consent ended; show the group's card again | yes |
+| `trip_ended` | 409 | Live location: a yes for a group whose trip already ended | yes |
+| `outside_area` | 400 on a direct write | Live location: the point is outside the Gudauri box; one line, send nothing more until back inside | yes |
+| `rate_limited` | 400 on a direct write | Live location: a second position within 5 s; skip, send the next one later (the same code is also an invite status) | general |
+| `not_yours` | 400 on a direct write | Live location: writing a row that is not mine | general |
 
 ## שגיאות
 
@@ -283,6 +344,7 @@ wss://vanuhuzuhnljvcoihvys.supabase.co/realtime/v1/websocket?apikey=<המפתח 
 |---|---|
 | קבוצה (`group:<id>`) | `groups` (`id=eq.<id>`), `group_members`, `meetups`, `invites`, `join_requests` (כולן `group_id=eq.<id>`); מחיקות ב-`group_members` וב-`meetups` בלי סינון; `trips` ו-`scores` בלי סינון (ההרשאות מסננות) |
 | הקבוצות שלי (`me:<user>`) | `group_members` (`user_id=eq.<user>`), מחיקות ב-`group_members`, `join_requests` (`user_id=eq.<user>`), `groups` |
+| Group, live location (`group:<id>`, added) | `live_shares` (`group_id=eq.<id>`) and its deletes without a filter; `live_blocks` without a filter (the rules show only mine). **Never `live_positions`:** points are polled (section "Live location") |
 
 **אחרי ניתוק** (אין קליטה) מתחברים שוב עם המתנה שגדלה עד דקה, ו**קוראים הכל מחדש**, כי שינויים שקרו בזמן הניתוק לא יגיעו.
 

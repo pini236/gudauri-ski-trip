@@ -785,6 +785,80 @@ const actions: Record<string, Action> = {
       where m.group_id = ${group}
       order by s.best desc, s.achieved_at`;
   },
+
+  // --- Live location (docs/ARCHITECTURE.md M-14 and M-15; server/CONTRACT.md, "Live location") ---------------
+  // The point itself is written by the app (its own row in live_positions); these actions change only the consent,
+  // the pause and the blocks. No coordinates pass through here, and none are logged or audited.
+
+  // "Yes" on the group's card. The consent ends the day after the group's trip (its ends_on), or 30 days from now
+  // when the group has no end date; never more than 60 days. Saying yes again renews it and resumes.
+  async live_share_consent({ tx, user, body }) {
+    const group = uuid(body, "group_id");
+    await requireMember(tx, group, user);
+    const [g] = await tx`
+      select case when g.ends_on is null
+                  then now() + make_interval(days => (private.limits() ->> 'live_consent_days')::int)
+                  else (g.ends_on + 1)::timestamptz end as until,
+             now() + make_interval(days => (private.limits() ->> 'live_consent_max_days')::int) as cap
+      from public.groups g where g.id = ${group}`;
+    if (new Date(g.until).getTime() <= Date.now()) throw new ApiError("trip_ended", 409);
+    const [r] = await tx`
+      insert into public.live_shares (user_id, group_id, consented_at, consent_until, paused)
+      values (${user}, ${group}, now(), least(${g.until}::timestamptz, ${g.cap}::timestamptz), false)
+      on conflict (user_id, group_id) do update
+        set consented_at = excluded.consented_at, consent_until = excluded.consent_until, paused = false
+      returning consent_until`;
+    await audit(tx, user, "live_consent", group);
+    return { consent_until: r.consent_until };
+  },
+
+  // The pill: pause or resume one group, or every group when no group_id is sent. Pausing the last active share
+  // deletes my point (a trigger). Resuming a share whose consent ended is refused (consent_ended).
+  async live_share_pause({ tx, user, body }) {
+    const group = optUuid(body, "group_id");
+    const paused = body.paused;
+    if (typeof paused !== "boolean") throw new ApiError("invalid_input");
+    if (group) {
+      await requireMember(tx, group, user);
+      const [s] = await tx`select consent_until > now() as alive from public.live_shares
+                           where user_id = ${user} and group_id = ${group}`;
+      if (!s) throw new ApiError("not_sharing", 409);
+      if (!paused && !s.alive) throw new ApiError("consent_ended", 409);
+    }
+    const rows = await tx`
+      update public.live_shares set paused = ${paused}
+      where user_id = ${user} and (${group}::uuid is null or group_id = ${group}::uuid)
+        and (${paused} or consent_until > now())
+      returning group_id`;
+    return { groups: rows.length };
+  },
+
+  // Take back the yes for one group (settings). Harmless when there is none.
+  async live_share_withdraw({ tx, user, body }) {
+    const group = uuid(body, "group_id");
+    const r = await tx`delete from public.live_shares where user_id = ${user} and group_id = ${group} returning 1`;
+    if (r.length) await audit(tx, user, "live_withdraw", group);
+    return {};
+  },
+
+  // Hide each other everywhere, both ways. Only someone I share a group with (no rows about strangers).
+  async live_block({ tx, user, body }) {
+    const other = uuid(body, "user_id");
+    if (other === user) throw new ApiError("invalid_input");
+    const [s] = await tx`select exists (select 1 from public.group_members a join public.group_members b on b.group_id = a.group_id
+                                        where a.user_id = ${user} and b.user_id = ${other}) as ok`;
+    if (!s.ok) throw new ApiError("not_member", 403);
+    await tx`insert into public.live_blocks (blocker, blocked) values (${user}, ${other}) on conflict do nothing`;
+    await audit(tx, user, "live_block", null, other);
+    return {};
+  },
+
+  async live_unblock({ tx, user, body }) {
+    const other = uuid(body, "user_id");
+    const r = await tx`delete from public.live_blocks where blocker = ${user} and blocked = ${other} returning 1`;
+    if (r.length) await audit(tx, user, "live_unblock", null, other);
+    return {};
+  },
 };
 
 // ---------------------------------------------------------------------
