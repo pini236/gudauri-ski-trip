@@ -534,10 +534,13 @@ struct WnTag: View {
         let my = gen
         guard let item = d.item(itemId) else { return false }
         if item.side == "kobi" {
+            // I-W7 (Pini's 7:55 frame, run 49483198235 `wn-tour-6`): the live model's `showRun` frames the Kobi run from the front
+            // heading, so the Kobi valley was seen at a grazing angle (the zigzag) until a late fallback turned it. On the live model
+            // the stop now turns to the Kobi face first (the existing `toKobi`), waits for the turn, then frames Kobi 3's own points.
+            if let live = stage as? LiveStageModel { return await kobiOnLive(live, d, item, top: top, bottom: bottom, my) }
             stage.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0)
-            // I-W4: the picture has no Kobi face and hands the run to the live model (L-2). Waiting on the picture returned at once,
-            // before the live model was even up, so the tour read "not on the Kobi side" and its head never said so. Now: wait for the
-            // live model (its terrain loads), then for its own turn to the Kobi side to settle.
+            // I-W4: the picture has no Kobi face and hands the run to the live model (L-2): wait for the live model (its terrain
+            // loads), then turn and frame there the same way
             if stage is PictureStageModel, handedOver(), let now = stageNow {
                 let t0 = Date()
                 var live: LiveStageModel?
@@ -547,15 +550,11 @@ struct WnTag: View {
                     try? await Task.sleep(for: .milliseconds(50))
                 }
                 guard let live else { return my == gen }
-                // the hand-over turns it; if no move started within 400 ms, ask once more (the same existing call)
-                let v0 = String(describing: live.viewNow())
-                try? await Task.sleep(for: .milliseconds(400))
+                // let the hand-over's own move start, then take over from it
+                try? await Task.sleep(for: .milliseconds(200))
                 guard my == gen else { return false }
-                if !live.onKobiSide(), String(describing: live.viewNow()) == v0 { live.showRun(WnRules.kobiRun, top: top, bottom: bottom, shift: 0) }
-                return await settle(live, my, until: { live.onKobiSide() }, limit: kobiLimit)
+                return await kobiOnLive(live, d, item, top: top, bottom: bottom, my)
             }
-            // I-W7 (Pini's 7:55 photo: the line on a half-turned camera): the turn to the Kobi side takes longer than the 2.6 s
-            // a front move gets, and the stop's clock started mid-turn; the Kobi stop waits for the turn to end
             return await settle(stage, my, until: { stage is PictureStageModel || stage.onKobiSide() }, limit: kobiLimit)
         }
         // I-W4: the picture draws a chosen run's close-up (its own zoom), which ignores the framing below: the shelf's first card left
@@ -586,6 +585,20 @@ struct WnTag: View {
             _ = stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage))
         }
         return await settle(stage, my)
+    }
+
+    /// A Kobi-face item on the live model: the turn to the Kobi face (when not there), awaited, then the item's own points framed
+    /// from there (the C-1 framing the front items get), awaited.
+    private static func kobiOnLive(_ live: LiveStageModel, _ d: WhatsNew.Data, _ item: WhatsNew.Item, top: Double, bottom: Double, _ my: Int) async -> Bool {
+        if !live.onKobiSide() {
+            live.toKobi()
+            guard await settle(live, my, until: { live.onKobiSide() }, limit: kobiLimit) else { return false }
+        }
+        let pts = points(d, item)
+        guard pts.count >= 2, WhatsNew.allows("frame"), live.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(live)) else {
+            return await settle(live, my)
+        }
+        return await settle(live, my)
     }
 
     /// The tour's cover and end: these points framed on the front (turning back first from the Kobi side), awaited.
