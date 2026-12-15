@@ -604,6 +604,13 @@ struct WnTag: View {
         guard WhatsNew.allows("frame") else { return await settle(stage, my) }
         let pts = points(d, item)
         guard pts.count >= 2 else { return await settle(stage, my) }
+        // tour parity 2: Android's long route rule (`LONG_M`, `LONG_TOP`): a route whose box is over 1.5 km a side (Tatra 3) climbs
+        // away from the camera, so its band's top edge is 9 % of the screen lower (live model; the picture fallback is left as proven)
+        var top = top
+        if !(stage is PictureStageModel) {
+            let xs = pts.map { Double($0.x) }, zs = pts.map { Double($0.y) }
+            if max(xs.max()! - xs.min()!, zs.max()! - zs.min()!) > 1500 { top += 0.09 * Double(UIScreen.main.bounds.height) }
+        }
         if !stage.framePoints(pts, top: top, bottom: bottom, zoomFloor: floorFor(stage)) {
             // the stage cannot frame them from where it is: back to the front, wait for it, try once more
             stage.backToFront()

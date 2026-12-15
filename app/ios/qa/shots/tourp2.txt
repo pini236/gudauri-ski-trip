@@ -1,0 +1,4 @@
+# tour parity 2 proof (temporary, removed after the run): Tatra 3 with Android's long route rule, and the cover
+wn-tour-3-he-day he day 0 shell:wntour3
+wn-livetour-3-he-day he day 0 shell:wnlivetour3
+wn-tour-cover-he-day he day 0 shell:wn
