@@ -233,6 +233,11 @@ fun errorRes(code: String): Int = when (code) {
     "conflict" -> R.string.app_err_conflict
     "server_error" -> R.string.group_err_server_error
     "rate_limited" -> R.string.join_st_rate_limited
+    "not_sharing" -> R.string.app_loc_err_not_sharing
+    "consent_ended" -> R.string.app_loc_err_consent_ended
+    "trip_ended" -> R.string.app_loc_err_trip_ended
+    "outside_area" -> R.string.app_loc_outside
+    "not_yours" -> R.string.group_err_not_allowed
     "invalid_code" -> R.string.join_st_invalid_code
     "no_such_member" -> R.string.join_st_no_such_member
     "google_not_ready" -> R.string.app_err_google_not_ready

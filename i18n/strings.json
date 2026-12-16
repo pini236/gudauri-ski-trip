@@ -31379,6 +31379,753 @@
     "ru",
     "ka"
    ]
+  },
+  "app.loc_card_title": {
+   "he": "לשתף מיקום עם הקבוצה?",
+   "en": "Share your location with the group?",
+   "ru": "Показывать группе вашу геопозицию?",
+   "ka": "გავუზიაროთ მდებარეობა ჯგუფს?",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_card_who": {
+   "he": "רק חברי הקבוצה",
+   "en": "Group members only",
+   "ru": "Только участники группы",
+   "ka": "მხოლოდ ჯგუფის წევრები",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_card_what": {
+   "he": "השם והמיקום שלך",
+   "en": "Your name and location",
+   "ru": "Ваше имя и геопозиция",
+   "ka": "თქვენი სახელი და მდებარეობა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_card_when": {
+   "he": "רק כשהאפליקציה פתוחה בגודאורי",
+   "en": "Only while the app is open in Gudauri",
+   "ru": "Только пока приложение открыто в Гудаури",
+   "ka": "მხოლოდ როცა აპი გახსნილია გუდაურში",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_card_until": {
+   "he": "עד {date} · עצירה בנגיעה אחת",
+   "en": "Until {date} · pause with one tap",
+   "ru": "До {date} · пауза одним нажатием",
+   "ka": "{date}-მდე · პაუზა ერთი შეხებით",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_join": {
+   "he": "לשתף מיקום",
+   "en": "Share location",
+   "ru": "Показывать геопозицию",
+   "ka": "მდებარეობის გაზიარება",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_not_now": {
+   "he": "לא עכשיו",
+   "en": "Not now",
+   "ru": "Не сейчас",
+   "ka": "ახლა არა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_pill": {
+   "he": "מיקום משותף עם {group}",
+   "en": "Location shared with {group}",
+   "ru": "Геопозиция видна группе «{group}»",
+   "ka": "მდებარეობა ზიარდება: {group}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_pill_n": {
+   "he": "מיקום משותף עם {n} קבוצות",
+   "en": "Location shared with {n} groups",
+   "ru": "Геопозиция видна группам: {n}",
+   "ka": "მდებარეობა ზიარდება {n} ჯგუფთან",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_pill_a11y": {
+   "he": "{text}. פתיחת הקבוצה על ההר",
+   "en": "{text}. Open the group on the mountain",
+   "ru": "{text}. Открыть группу на горе",
+   "ka": "{text}. ჯგუფის გახსნა მთაზე",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_pause_a11y": {
+   "he": "עצירת שיתוף המיקום",
+   "en": "Pause sharing location",
+   "ru": "Приостановить показ геопозиции",
+   "ka": "მდებარეობის გაზიარების პაუზა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_paused": {
+   "he": "השיתוף עצור",
+   "en": "Sharing paused",
+   "ru": "Показ на паузе",
+   "ka": "გაზიარება შეჩერებულია",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_resume": {
+   "he": "המשך",
+   "en": "Resume",
+   "ru": "Продолжить",
+   "ka": "გაგრძელება",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_pause": {
+   "he": "עצירה",
+   "en": "Pause",
+   "ru": "Пауза",
+   "ka": "პაუზა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_joined": {
+   "he": "בקבוצה עכשיו גם {name}",
+   "en": "{name} is in the group now",
+   "ru": "{name} теперь в группе",
+   "ka": "{name} ახლა ჯგუფშია",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_on_mountain": {
+   "he": "{n} על ההר עכשיו",
+   "en": "{n} on the mountain now",
+   "ru": "На горе сейчас: {n}",
+   "ka": "მთაზე ახლა: {n}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_me_and": {
+   "he": "אני ועוד {n} על ההר",
+   "en": "Me and {n} more on the mountain",
+   "ru": "Я и ещё {n} на горе",
+   "ka": "მე და კიდევ {n} მთაზე",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_until": {
+   "he": "עד {date}",
+   "en": "Until {date}",
+   "ru": "До {date}",
+   "ka": "{date}-მდე",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_open_mountain": {
+   "he": "פתיחה על ההר",
+   "en": "Open on the mountain",
+   "ru": "Открыть на горе",
+   "ka": "მთაზე გახსნა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_mode_bar": {
+   "he": "{group} · {n} על ההר",
+   "en": "{group} · {n} on the mountain",
+   "ru": "{group} · на горе: {n}",
+   "ka": "{group} · მთაზე: {n}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_near": {
+   "he": "ליד {place}",
+   "en": "Near {place}",
+   "ru": "У {place}",
+   "ka": "{place}-თან",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_in": {
+   "he": "ב-{place}",
+   "en": "In {place}",
+   "ru": "В {place}",
+   "ka": "{place}-ში",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_now": {
+   "he": "עכשיו",
+   "en": "now",
+   "ru": "сейчас",
+   "ka": "ახლა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_ago_s": {
+   "he": "לפני {n} שנ׳",
+   "en": "{n} s ago",
+   "ru": "{n} с назад",
+   "ka": "{n} წმ-ის წინ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_ago_m": {
+   "he": "לפני {n} דק׳",
+   "en": "{n} min ago",
+   "ru": "{n} мин назад",
+   "ka": "{n} წთ-ის წინ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_stale": {
+   "he": "המיקום לא התעדכן",
+   "en": "Location not updated",
+   "ru": "Геопозиция не обновлялась",
+   "ka": "მდებარეობა არ განახლებულა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_quiet": {
+   "he": {
+    "one": "עוד {n} בקבוצה לא משתפים מיקום",
+    "two": "עוד {n} בקבוצה לא משתפים מיקום",
+    "other": "עוד {n} בקבוצה לא משתפים מיקום"
+   },
+   "en": {
+    "one": "{n} more in the group is not sharing location",
+    "other": "{n} more in the group are not sharing location"
+   },
+   "ru": {
+    "one": "Ещё {n} в группе не показывают геопозицию",
+    "few": "Ещё {n} в группе не показывают геопозицию",
+    "many": "Ещё {n} в группе не показывают геопозицию",
+    "other": "Ещё {n} в группе не показывают геопозицию"
+   },
+   "ka": {
+    "one": "ჯგუფში კიდევ {n} არ აზიარებს მდებარეობას",
+    "other": "ჯგუფში კიდევ {n} არ აზიარებს მდებარეობას"
+   },
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_from_you": {
+   "he": "ממך",
+   "en": "from you",
+   "ru": "от вас",
+   "ka": "თქვენგან",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_updated": {
+   "he": "עודכן",
+   "en": "updated",
+   "ru": "обновлено",
+   "ka": "განახლდა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_both": {
+   "he": "להראות את שנינו",
+   "en": "Show us both",
+   "ru": "Показать нас обоих",
+   "ka": "ორივეს ჩვენება",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_meet_here": {
+   "he": "מפגש כאן",
+   "en": "Meet here",
+   "ru": "Встреча здесь",
+   "ka": "შეხვედრა აქ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_more_n": {
+   "he": "{name} ועוד {n}",
+   "en": "{name} and {n} more",
+   "ru": "{name} и ещё {n}",
+   "ka": "{name} და კიდევ {n}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_member_a11y": {
+   "he": "{name}, {where}, {ago}, {dist} ממך",
+   "en": "{name}, {where}, {ago}, {dist} from you",
+   "ru": "{name}, {where}, {ago}, {dist} от вас",
+   "ka": "{name}, {where}, {ago}, {dist} თქვენგან",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_off_screen_a11y": {
+   "he": "{name}, מחוץ למסך",
+   "en": "{name}, off screen",
+   "ru": "{name}, за краем экрана",
+   "ka": "{name}, ეკრანს მიღმა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_no_perm": {
+   "he": "אין הרשאת מיקום",
+   "en": "No location permission",
+   "ru": "Нет доступа к геопозиции",
+   "ka": "მდებარეობაზე წვდომა არ არის",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_settings": {
+   "he": "הגדרות",
+   "en": "Settings",
+   "ru": "Настройки",
+   "ka": "პარამეტრები",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_offline": {
+   "he": "מיקום משותף · אין קליטה",
+   "en": "Location shared · no signal",
+   "ru": "Геопозиция видна · нет сети",
+   "ka": "მდებარეობა ზიარდება · კავშირი არ არის",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_outside": {
+   "he": "מחוץ לגודאורי · לא נשלח",
+   "en": "Outside Gudauri · not sent",
+   "ru": "Вне Гудаури · не отправлено",
+   "ka": "გუდაურის გარეთ · არ იგზავნება",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_trip_over": {
+   "he": "הטיול נגמר. שיתוף המיקום נפסק",
+   "en": "The trip is over. Location sharing stopped",
+   "ru": "Поездка закончилась. Показ геопозиции остановлен",
+   "ka": "მოგზაურობა დასრულდა. მდებარეობის გაზიარება შეწყდა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_left_group": {
+   "he": "יצאת מ{group}. המיקום לא משותף שם יותר",
+   "en": "You left {group}. Your location is no longer shared there",
+   "ru": "Вы вышли из «{group}». Геопозиция там больше не видна",
+   "ka": "თქვენ დატოვეთ {group}. მდებარეობა იქ აღარ ზიარდება",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_hide": {
+   "he": "הסתרה הדדית מ{name}",
+   "en": "Hide from each other: {name}",
+   "ru": "Скрыть друг от друга: {name}",
+   "ka": "ურთიერთ დამალვა: {name}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_hide_sub": {
+   "he": "בלי מיקום, לשני הכיוונים, בכל הקבוצות",
+   "en": "No location, both ways, in every group",
+   "ru": "Без геопозиции, в обе стороны, во всех группах",
+   "ka": "მდებარეობის გარეშე, ორივე მხრივ, ყველა ჯგუფში",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_hide_confirm": {
+   "he": "לחיצה נוספת חוסמת",
+   "en": "Tap again to block",
+   "ru": "Нажмите ещё раз",
+   "ka": "შეეხეთ კიდევ ერთხელ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_report": {
+   "he": "דיווח על {name}",
+   "en": "Report {name}",
+   "ru": "Пожаловаться: {name}",
+   "ka": "საჩივარი: {name}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_report_sub": {
+   "he": "בלי הודעה ל{name}. נפתח מייל לצוות של Gudi עם השם והקבוצה, בלי מיקום.",
+   "en": "{name} is not told. An email to the Gudi team opens with the name and the group, never a location.",
+   "ru": "{name} не узнает. Откроется письмо команде Gudi с именем и группой, без геопозиции.",
+   "ka": "{name} ვერ გაიგებს. გაიხსნება წერილი Gudi-ს გუნდთან სახელით და ჯგუფით, მდებარეობის გარეშე.",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_report_hide": {
+   "he": "גם הסתרה הדדית",
+   "en": "Also hide from each other",
+   "ru": "Также скрыть друг от друга",
+   "ka": "ასევე ურთიერთ დამალვა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_r_harass": {
+   "he": "המיקום שלי משמש להטריד אותי",
+   "en": "My location is used to bother me",
+   "ru": "Мою геопозицию используют, чтобы мне досаждать",
+   "ka": "ჩემს მდებარეობას შემაწუხებლად იყენებენ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_r_unknown": {
+   "he": "האדם הזה לא מוכר לי",
+   "en": "I don't know this person",
+   "ru": "Я не знаю этого человека",
+   "ka": "ამ ადამიანს არ ვიცნობ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_r_other": {
+   "he": "משהו אחר",
+   "en": "Something else",
+   "ru": "Другое",
+   "ka": "სხვა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_report_send": {
+   "he": "שליחה במייל",
+   "en": "Send by email",
+   "ru": "Отправить письмом",
+   "ka": "ელფოსტით გაგზავნა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_menu_sub": {
+   "he": "{n} על ההר עכשיו",
+   "en": "{n} on the mountain now",
+   "ru": "На горе сейчас: {n}",
+   "ka": "მთაზე ახლა: {n}",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_invite_hint": {
+   "he": "יש בקבוצה ילדים? עדיף הזמנה עם אישור מנהל",
+   "en": "Kids in the group? Better invite with admin approval",
+   "ru": "В группе есть дети? Лучше приглашать с одобрением админа",
+   "ka": "ჯგუფში ბავშვები არიან? სჯობს მოწვევა ადმინის თანხმობით",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "design/handoff/2026-12-15-group-location/README.md",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_err_not_sharing": {
+   "he": "המיקום לא משותף בקבוצה הזאת",
+   "en": "Your location is not shared in this group",
+   "ru": "Геопозиция не видна в этой группе",
+   "ka": "მდებარეობა ამ ჯგუფში არ ზიარდება",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "error not_sharing",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_err_consent_ended": {
+   "he": "ההסכמה הסתיימה. אפשר לשתף מיקום שוב",
+   "en": "Your yes has ended. You can share your location again",
+   "ru": "Согласие закончилось. Можно снова показывать геопозицию",
+   "ka": "თანხმობა დასრულდა. შეგიძლიათ ხელახლა გააზიაროთ მდებარეობა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "error consent_ended; the card follows",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_err_trip_ended": {
+   "he": "הטיול של הקבוצה כבר נגמר",
+   "en": "The group's trip has already ended",
+   "ru": "Поездка группы уже закончилась",
+   "ka": "ჯგუფის მოგზაურობა უკვე დასრულდა",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "error trip_ended",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_people_on_map": {
+   "he": "מיקום משותף",
+   "en": "Sharing location",
+   "ru": "Показывает геопозицию",
+   "ka": "აზიარებს მდებარეობას",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "badge on a member row in the Members tab (GL12)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_report_title": {
+   "he": "למה?",
+   "en": "Why?",
+   "ru": "Почему?",
+   "ka": "რატომ?",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "report sheet: the reasons heading (GL15)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_report_mail_subject": {
+   "he": "דיווח על משתמש",
+   "en": "Report a user",
+   "ru": "Жалоба на пользователя",
+   "ka": "მომხმარებლის შესახებ საჩივარი",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "subject of the report email",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_km": {
+   "he": "{km} ק״מ",
+   "en": "{km} km",
+   "ru": "{km} км",
+   "ka": "{km} კმ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "distance from me in the list and the person card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_m": {
+   "he": "{m} מ׳",
+   "en": "{m} m",
+   "ru": "{m} м",
+   "ka": "{m} მ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "distance under 1 km",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_more_a11y": {
+   "he": "אפשרויות נוספות",
+   "en": "More options",
+   "ru": "Ещё",
+   "ka": "სხვა პარამეტრები",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "the three dots on the person card (GL8), screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

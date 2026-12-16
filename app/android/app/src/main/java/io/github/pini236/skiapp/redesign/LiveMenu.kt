@@ -28,7 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
@@ -161,8 +161,13 @@ internal fun BoxScope.MenuSheet(
             else -> pr.daily(false)?.let { stringResource(R.string.app_vill_pass_day, "${nf.format(it)} ₾") } ?: stringResource(R.string.weather_none)
         }
         val g = groups
+        // group live location (GL2): "3 on the mountain now", from the server's shares only
+        val liveShare = io.github.pini236.skiapp.live.Live.of(ctx)
+        val liveState by liveShare.state.collectAsState()
+        val onMountain = remember(liveState, g) { g.orEmpty().flatMap { liveShare.onMap(liveState, it.id) }.map { it.userId }.toSet().size }
         val groupLine = when {
             meetNow != null -> stringResource(R.string.app_vill_grp_meet, meetNow.first, meetNow.second)
+            onMountain > 0 -> stringResource(R.string.app_loc_menu_sub, onMountain.toString())
             g == null && around?.people != null -> null // still loading: a bar, never "none"
             g.isNullOrEmpty() -> if (waiting) stringResource(R.string.join_pending_title) else stringResource(R.string.app_menu_grp_none)
             g.size == 1 -> if (members.isNotEmpty()) pluralStringResource(R.plurals.app_menu_grp_no_meet, members.size, members.size.toString()) else g[0].name

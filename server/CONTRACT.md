@@ -259,16 +259,7 @@ GET /rest/v1/live_shares?group_id=eq.<id>&select=user_id,consented_at,consent_un
 
 My blocks: `GET /rest/v1/live_blocks?select=blocked`. Realtime: `live_shares` and `live_blocks` changes only wake a read (section "זמן אמת"); positions are never on Realtime.
 
-**Live location errors** (kept out of the errors table below until both apps have a message for each: the app error tests read every code there; the app builders move these rows in with their strings):
-
-| Code | Status | Meaning | Own message |
-|---|---|---|---|
-| `not_sharing` | 409, or 400 on a direct write | Live location: no active share (declined, paused, consent ended); on a position write, stop sending | yes |
-| `consent_ended` | 409 | Live location: resuming a share whose consent ended; show the group's card again | yes |
-| `trip_ended` | 409 | Live location: a yes for a group whose trip already ended | yes |
-| `outside_area` | 400 on a direct write | Live location: the point is outside the Gudauri box; one line, send nothing more until back inside | yes |
-| `rate_limited` | 400 on a direct write | Live location: a second position within 5 s; skip, send the next one later (the same code is also an invite status) | general |
-| `not_yours` | 400 on a direct write | Live location: writing a row that is not mine | general |
+**Live location errors** are in the errors table below (moved in with the apps' messages, 16.12.2026): `not_sharing`, `consent_ended`, `trip_ended`, `outside_area` (own message), `rate_limited` and `not_yours` (general).
 
 ## Push to group admins (a new join request)
 
@@ -345,6 +336,12 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 | `trip_not_yours` | 409, או 400 בכתיבה ישירה | הטיול לא שלך | כן |
 | `cannot_move_meetup` | 400 בכתיבה ישירה | אי אפשר להעביר מפגש לקבוצה אחרת | כללית |
 | `server_error` | 500 | תקלה בשרת | כן ("נסו שוב מאוחר יותר") |
+| `not_sharing` | 409, or 400 on a direct write | Live location: no active share (declined, paused, consent ended); on a position write, stop sending | yes |
+| `consent_ended` | 409 | Live location: resuming a share whose consent ended; show the group's card again | yes |
+| `trip_ended` | 409 | Live location: a yes for a group whose trip already ended | yes |
+| `outside_area` | 400 on a direct write | Live location: the point is outside the Gudauri box; one line, send nothing more until back inside | yes |
+| `rate_limited` | 400 on a direct write | Live location: a second position within 5 s; skip, send the next one later (the same code is also an invite status) | general |
+| `not_yours` | 400 on a direct write | Live location: writing a row that is not mine | general |
 
 **גם התשובות של פעולות ההצטרפות** (`status` שאינו `ok`, `joined` או `pending`: `invalid_code`, `rate_limited`, `group_full`, `already_member`, `no_such_member`, `sign_in_instead`) **חובה שיקבלו הודעה משלהן** בשני הלקוחות.
 
