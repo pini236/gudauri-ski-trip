@@ -445,6 +445,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 16.12.2026: **Architect: push to a group admin on a join request: go with conditions** (`docs/ARCHITECTURE.md`, M-16): APNs direct on iPhone, FCM v1 on Android, a text key and the group id only in the payload, tokens by actions only,
+  the send after the commit and never failing the join, one push per group per 10 minutes, `google-services.json` as a CI secret, the policy sentence to name Apple and Google. No code changed.
 - 16.12.2026: **Pini (direct): build push notifications for join requests end to end, he adds the Apple key and Firebase tomorrow. Brief `docs/handoff/2026-12-16-join-request-push/BRIEF.md` written; the architect asked for a verdict (route for iPhone, payload privacy, token table, secrets), a canvas designer opened; server and app builders open after the verdict and the canvas approval.**
   Nothing built or applied live; Monday item 3443970812. Policy sentence and store labels are his gates.
 - 16.12.2026: **Pini asked (via the data session) for a group admin notification on a join request and a measure of allowed notifications; code check: neither app has remote push (only local meetup reminders), no token table; 6 join requests have waited on the "Gudauri 2027" group since 15:23.**

@@ -465,6 +465,7 @@ flowchart LR
 | Group live location: members of a group see each other on the mountain, only while sharing (15.12.2026, Pini; brief `docs/handoff/2026-12-15-group-location/BRIEF.md`) | **Go with conditions**, full text in M-14 (after M-9). Share row per person per group, server-enforced area, rate, duration (max 2 h), reciprocity, re-consent on a new member, block; polling every 15 s, no Realtime for positions; foreground only; shared fixture `tools/fixtures/live-share.json`; policy sentences for Pini; migration only on his word. Site: no. |
 | Group live location, simple version (15.12.2026 evening, Pini: "simple, it should just work") | **Go with conditions**, full text M-15. One explicit card per group (decline allowed), automatic while the app is open with an always-visible pill, one-tap pause; consent ends the day after the trip (30 days without dates); no per-session timer and no new-member pause (newcomer visible, a notice line, approval invites advised); positions gone 10 minutes after the last send. No-go: default on, admin switch-on, background, history, carry-over to the next trip. |
 | Group live location: the real migration (15.12.2026, branch `claude/group-location-server` `2d696c63`, `server` CI 49659390628 green) | **Go with conditions.** Matches M-15: the area box both as a `CHECK` and in the guard, the 5 s rate on update, the accuracy rounded up to 10 m and capped at 200, `private.can_see_live` (reciprocal on the same group, block either way, 10-minute freshness in the row rule), the point deleted with the last active share and by `live-cleanup-1min`, consent until `ends_on + 1` (30 days without dates, capped at 60, `trip_ended` when already past), and a cascade from the membership row. **(1)** In `live_positions_guard` the test `current_user = 'authenticated'` is always false: the function is a security definer, so `current_user` is its owner. Replace it with `auth.uid() is not null and new.user_id is distinct from auth.uid()`, and add a test that writing another user's row fails (today only the insert and update rules stop it). **(2)** The 60-day cap can end a consent before a trip that is far away. The apps show the card again when `consent_until` has passed; add a fixture case for this. **(3)** The members of a group see who paused in `live_shares`. That is accepted: it is the quiet line in the group list, never on the map. **(4)** Both builder notes are accepted: merging a guest drops their shares, and the error codes move into the errors table when the app builders add their strings. The live apply only on Pini's word, after I re-read the fixed guard. **Re-read 15.12.2026 on `48e0d7f6`: both conditions met** (the guard uses `auth.uid()`, there is a test that runs with the row rules off, and the fixture has `share_states`). The migration is ready for the live apply on Pini's word. |
+| Push to a group admin on a join request (16.12.2026, Pini; brief `docs/handoff/2026-12-16-join-request-push/BRIEF.md`) | **Go with conditions**, full text in M-16. APNs direct on iPhone, FCM v1 on Android. The payload carries a text key and the group id only. A `push_tokens` table written only by actions, cascading with the account, deleted on a provider error or after 60 days. The send runs after the commit through `waitUntil`, never through `pg_net`, and never fails the join. One push per group per 10 minutes, with a collapse id. `google-services.json` is a CI secret. The policy sentence must name Apple and Google and the deletion triggers. |
 | Season rule: a fresh all-closed report before opening (14.12.2026, `tools/fixtures/season-countdown.json`, Android `season/Season.kt`, iPhone `GudiDomain/Season.swift`, `tools/check-season.py`) | **Approved.** A fresh `/api/status` report counts as the live board only when at least one lift or piste has `open: true`, or today (Gudauri local date) is on or after the opening date in the season data. Otherwise the countdown rules run as if there were no report. `open` means only `open: true`: a planned or pending state is not open. Fixture first, with the three proposed cases plus one where a stale report shows something open, so no state change is hidden; the site checker and both apps read the same file. No contract, privacy or server change. | Architect |
 | "New this season" tour and card fixes (14.12.2026, `docs/handoff/2026-12-14-new-this-season-tour/BUILD-BRIEF.md`, `design/handoff/2026-12-14-new-this-season-tour/README.md`) | **Go with conditions.** **(1) Data:** removing `kobi-2`, `new-goodaura-3` and `before-you-go` from `whats-new.json` and their entries from `new-routes.json` stays inside the approved schema; bump each file's `rev`; readers must ignore a `refs` or `routes` id they cannot resolve (no crash, no empty card) and tolerate the night item with `routes: []`. **(2) `missing[]` of `runs-and-lifts.json`:** Kobi 2 is a real run we lack, so its entry stays but loses `new` (it is not new); New Goodaura 3 is unproven, so its entry is removed (the old site draws every `missing[]` entry as a run chip). The gate's baseline and fixtures change only by these removals; its rules do not. **(3) Camera (C-1):** the tour waits for the stage's settle, never a timer. Preferred inside the shell; if the stage gives no settle signal, one additive call is allowed on both platforms with the same meaning (a completion or settled callback on the existing move, or a queued turn instead of a dropped one), default arguments so old callers do not change, a request token so a stale move is dropped when the shelf moves on, and the hand-over to live keeps the one-snapshot memory rule. The signature comes to me before the merge (not a blocker for building). **Signature seen (14.12.2026): `Stage.whenSettled(then: (() -> Unit)?)`, default runs at once, picture and live stages override; one slot, a later call replaces, null clears: accepted. The slot is cleared when the stage is disposed or swapped (no callback into a dead stage), and the iPhone twin keeps the same meaning.** **(4) Autoplay:** the timer and every animation stop when paused, touched, off-screen, backgrounded or the screen is off; nothing allocates per frame; no autoplay with Reduce Motion or a screen reader (each stop is announced once, the counter `n / 6` is read). **(5) Status:** the T-bars, the carpet and the lighting say under construction; the live `/api/status` never marks them open until `trail_keys` maps them (earlier condition). **(6)** No new event and no contract change: confirmed; measuring tour completion later goes through `docs/GROWTH.md` first. **(7)** Reaches users only with a store build or Pini's manual deploy (decision 93). | Architect |
 | Promo launch measurement on `/app` (6.12.2026, `docs/handoff/2026-12-06-promo-launch/PLAN.md` stage 1) | **Approved with conditions.** (1) **Contract first:** `app_link_view` (new) and `app_download` (existing, `store`) get the fields in `docs/GROWTH.md` before code, additively. Name the group field `link_source`, not `source`, because `app_open.source` is already an enum (`direct`, `link`, `store`...); add `trigger` (`redirect`, `badge`) to `app_download`. (2) **The redirect never waits:** today `/app` loads no measurement and sends a phone to its store at once. Do not load the PostHog library there. Send one event per view with `navigator.sendBeacon` straight to the EU capture endpoint (already in `connect-src`; CSP unchanged), with a fresh random id per view (nothing stored) and `$process_person_profile: false`, then redirect; if the beacon fails, nothing else changes. Same kill switch and `is_internal` flag as `telemetry.js`. (3) **Input:** `s` is already cleaned to `[A-Za-z0-9_-]` and 32 characters; lowercase it too, and use the same value for the Play `utm_source` and the Apple `ct` (Apple's limit is 40). A group link names a group or channel, never a person. `utm_campaign=launch-2026` is fine. (4) **Apple:** `pt` is a public provider token, fine in the page; App Store Connect counts only people who share analytics with developers, so iPhone per-group installs are an undercount; say so to Pini. (5) **Bots:** link previews (WhatsApp, Telegram, Facebook) do not run JS, so a JS-only beacon already skips them; also send only when `document.visibilityState` is `visible`, skip a known-crawler user agent, and keep the existing `real_events` filter. (6) **Privacy:** inside the approved policy (the site measures pages, device type and which link you came from; no IP, no identifier); no policy, App Privacy or Data safety change. (7) The launch dashboard gets one graph per new event in the same work (GROWTH rule). The page goes live only by a manual deploy (decision 93). **Re-check of the build (7.12.2026, `claude/promo-app-measurement` `dc8d4ae`): approved with three fixes.** (a) The crawler filter must not drop real people: remove `telegram` and `whatsapp` (Telegram's Android in-app browser adds `Telegram-Android` to its user agent; the preview fetchers `TelegramBot` and `facebookexternalhit` are still caught by `bot` and by name, and none of them runs JS anyway). (b) The test flag is acceptable, and the Playwright route on the PostHog host must stay in every test; as a second guard, events sent under `GUD_APPLINK_TEST` carry `is_internal: true`. (c) One random id per page view shared by its events (still never stored), so a view and its store click can be counted as a funnel. `trigger=redirect` on `app_download`, `install_channel=web`, and `ct` now with `pt` added when Pini sends it: approved. | Architect |
@@ -874,6 +875,71 @@ The store labels are unchanged from M-14.
 - Visibility to anyone who is not a consenting member of a shared group.
 - Search for people.
 - Consent that carries over to the next trip without a new card.
+
+#### M-16: Push to a group admin on a join request (16.12.2026)
+
+Request: Pini, 16.12.2026, brief `docs/handoff/2026-12-16-join-request-push/BRIEF.md`. **Verdict: go with conditions.** The live apply waits for Pini's word; the policy text and the store labels need his approval.
+
+**(a) iPhone route: APNs direct.** The edge function signs an ES256 token with the `.p8` key (Web Crypto, no library) and calls `api.push.apple.com`. The iPhone app gets no Firebase SDK, so there is no extra third-party SDK to declare and no second place holding the APNs key. Android uses FCM HTTP v1: the service account signs an RS256 token, which is exchanged for an OAuth token that is cached for about 55 minutes. The two senders sit behind one interface, `send(token, platform, env, message)`, with a fake provider in the tests.
+
+**(b) What may travel in the payload.**
+- **The text is not sent; it is a key.** The visible text comes from the app's own strings:
+  - iPhone: `loc-key` in the `alert`.
+  - Android: a data-only message, and the app builds the notification from its own string.
+  - So the server needs no language, and the `lang` column is dropped.
+- **The only data is the group id.** It is a uuid that means nothing without membership, and the row rules protect the group. It is allowed, for the deep link to the requests tab.
+- **Never in the payload:** a name, the group's name, the requester's id, a count, or the invite code.
+
+**(c) Token table.**
+- **Columns:** `push_tokens(token text primary key, user_id references profiles on delete cascade, platform check in ('android','ios'), env check in ('prod','sandbox'), created_at, updated_at)`. Row rules on, no grants to clients.
+- **Writes:** only through the actions `register_push_token {token, platform, env}` and `unregister_push_token {token}`.
+- **A token is unique.** Registering it moves it to the caller, which covers a shared phone or a sign-out followed by another sign-in.
+- **The app re-registers:** on every start while permission is granted, which keeps `updated_at` fresh.
+- **The app unregisters:** on sign-out and when the user turns notifications off.
+- **The server deletes a token:**
+  - when the account is deleted (cascade);
+  - when APNs answers 410 (or 400 `BadDeviceToken`), or FCM answers `UNREGISTERED` or `NOT_FOUND`;
+  - by the daily `keepalive` when it has not been updated for 60 days.
+- **Limit:** at most 10 tokens per person, oldest dropped first, added to `private.limits()`.
+- **Merging a guest:** the guest's tokens move to the merged account.
+- **Contract:** a section in `server/CONTRACT.md`, written before the code.
+
+**(d) Trigger: in the function, after the commit, not `pg_net`.** `pg_net` would need the secrets and the token signing inside SQL. The flow:
+1. `join_group` and `request_reclaim` return the new pending request from their transaction.
+2. After the commit, the function hands the send to `EdgeRuntime.waitUntil`.
+3. The send has a 5-second timeout per provider, and every error is caught and logged without the token. It can never change the answer to the join.
+4. Recipients are the admins of the group, minus the requester.
+
+**(e) Collapse and rate.**
+- **One push per group per 10 minutes.** A table `push_sent(group_id primary key, last_at)` claims the slot with one atomic `update ... where last_at < now() - interval '10 minutes' returning`, or an insert on the first request.
+- **A later push replaces the earlier one on the phone:** `apns-collapse-id` set to the group id on iPhone, the notification `tag` set to the group id on Android.
+- **Waiting requests are seen in the app:** a badge on the group tile shows them without push, as the brief proposes.
+- **No other pushes:** none for approve, reject or cancel, and none to a person who is not an admin.
+
+**(f) `google-services.json`: a CI secret, not the repo.** The file holds only public identifiers, but the repo is public and the API key in it invites quota abuse. So:
+- It is stored base64 as a secret and written at build time in the `android` workflow.
+- The Firebase plugin is applied only when the file exists, so local and CI builds without it still build, and registration is skipped.
+- Pini restricts the key in Google Cloud to the Android package and its signing fingerprints. Both the preview and the store builds get the file.
+
+**(g) The policy sentence is incomplete.** It must also say:
+- The token is sent to Apple or Google to deliver the notification (they are the service providers).
+- It is used only to tell the admins of a group about a new join request.
+- It is deleted on sign-out, when notifications are turned off, with the account, or after 60 days without use.
+- The notification itself carries no names.
+
+Store labels:
+- **Apple App Privacy:** Identifiers, Device ID, linked to the user, App Functionality, not tracking.
+- **Google Play Data safety:** Device or other IDs, collected, App functionality, optional, not shared (Apple and Google deliver as service providers), deletable.
+
+The `notif_permission {state}` event is fine with no ids. Its contract row goes in `docs/GROWTH.md` first.
+
+**Other conditions:**
+- **Admins only:** the permission ask appears only for an admin (admins are always registered, `admin_must_register`), never at first launch.
+- **Signing:**
+  - The iPhone build needs `aps-environment` set to `production` in the store and TestFlight builds; the provisioning profile is checked by DevOps before the first build with it.
+  - The `env` column is `sandbox` only for development builds.
+- **Missing keys:** with the secrets missing, the send step logs once per cold start and returns.
+- **Tests:** they cover the collapse, the requester left out, a token deleted on 410 and on `UNREGISTERED`, an account delete, a guest merge, and a missing secret.
 
 #### מ-10: דמות חיה ומונפשת בשלוש הפלטפורמות (בקשת פיני, 2.11.2026)
 
