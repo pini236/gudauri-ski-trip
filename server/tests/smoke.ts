@@ -45,6 +45,9 @@ expect(create.status === 403 && create.json.error === "must_register", "a guest 
 const join = await post("/functions/v1/api/join_group", { code: "AAAAAA", display_name: "Guest" }, token);
 expect(join.status === 200 && join.json.status === "invalid_code", "a wrong code is refused", join);
 
+const reg = await post("/functions/v1/api/register_push_token", { token: "ab".repeat(32), platform: "ios", env: "sandbox" }, token);
+expect(reg.status === 200, "a device token is registered (push to admins, M-16)", reg);
+
 const del = await post("/functions/v1/api/delete_my_account", {}, token);
 expect(del.status === 200, "a guest deletes their account (through the Auth admin API)", del);
 

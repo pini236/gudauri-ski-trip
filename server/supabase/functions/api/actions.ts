@@ -16,6 +16,7 @@
 
 import type postgres from "postgres";
 import { buildStatus } from "./mta_status.ts";
+import type { Env, Platform, PushSender } from "./push.ts";
 import { TRAIL_KEYS } from "./trail_keys.ts";
 import { buildAnswer, fetchOpenMeteo, openMeteoUrl, type Thresholds } from "./weather.ts";
 
@@ -34,6 +35,11 @@ export interface Deps {
   // Fetches a page as text (the MTA status pages). Missing: the real network.
   fetchText?: (url: string) => Promise<string>;
   now?: () => Date;
+  // Push to group admins (push.ts). Missing: no push is ever sent (the tests give a fake one).
+  push?: PushSender;
+  // Keeps the function alive after the answer for work that must not delay it (EdgeRuntime.waitUntil in index.ts).
+  // Missing (the tests): that work is awaited before the answer, so a test sees its result.
+  waitUntil?: (p: Promise<unknown>) => void;
 }
 
 export interface Result {
@@ -346,6 +352,59 @@ async function absorb(tx: Tx, from: string, to: string, group: string | null) {
       where excluded.best > public.scores.best`;
 }
 
+// A device token as the provider gave it: APNs hex (kept lower case, one form per device), or an FCM registration
+// token. Anything else is invalid_input.
+function pushToken(v: unknown, platform: Platform): string {
+  if (typeof v !== "string") throw new ApiError("invalid_input");
+  if (platform === "ios" ? !/^[0-9a-fA-F]{64,200}$/.test(v) : !/^[A-Za-z0-9_:.\-]{20,4096}$/.test(v)) {
+    throw new ApiError("invalid_input");
+  }
+  return platform === "ios" ? v.toLowerCase() : v;
+}
+
+// At most push_tokens_per_user devices per person; the oldest registration goes first.
+async function trimPushTokens(tx: Tx, user: string) {
+  await tx`
+    delete from public.push_tokens where token in (
+      select token from public.push_tokens where user_id = ${user}
+      order by updated_at desc, created_at desc
+      offset (private.limits() ->> 'push_tokens_per_user')::int)`;
+}
+
+// After a new pending join request (join_group, request_reclaim), after the commit: one push to every admin of the
+// group except the requester, at most one per group per 10 minutes (M-16). Never throws into the action; never logs a
+// token. A provider that says the token is dead gets it deleted.
+export async function notifyAdmins(d: Deps, group: string, requester: string): Promise<void> {
+  const push = d.push;
+  if (!push) return;
+  const rows = await d.sql`
+    select t.token, t.platform, t.env from public.push_tokens t
+    join public.group_members m on m.user_id = t.user_id
+    where m.group_id = ${group} and m.role = 'admin' and t.user_id <> ${requester}`;
+  const targets = rows.filter((r) => push.ready(r.platform as Platform));
+  // No one to tell (or no keys yet): the slot is not claimed, so the next request can still notify.
+  if (!targets.length) return;
+  const claimed = await d.sql`
+    insert into public.push_sent (group_id, last_at) values (${group}, now())
+    on conflict (group_id) do update set last_at = now()
+      where public.push_sent.last_at < now() - make_interval(mins => (private.limits() ->> 'push_collapse_min')::int)
+    returning 1`;
+  if (!claimed.length) return;
+  const counts = { ok: 0, gone: 0, failed: 0 };
+  await Promise.all(targets.map(async (t) => {
+    let r: "ok" | "gone" | "failed";
+    try {
+      r = await push.send(t.token, t.platform as Platform, t.env as Env, { kind: "join_request", groupId: group });
+    } catch (e) {
+      console.error(JSON.stringify({ push: "send_error", platform: t.platform, error: String(e).slice(0, 200) }));
+      r = "failed";
+    }
+    counts[r]++;
+    if (r === "gone") await d.sql`delete from public.push_tokens where token = ${t.token}`;
+  }));
+  console.log(JSON.stringify({ push: "join_request", ...counts }));
+}
+
 // Leave every group (keeping each one administered), before deleting a user.
 async function leaveAllGroups(tx: Tx, user: string) {
   const groups = await tx`select group_id from public.group_members where user_id = ${user} order by group_id`;
@@ -384,6 +443,7 @@ interface Ctx {
   body: Body;
   meta: Meta;
   after: Array<() => Promise<void>>; // runs after the transaction commits
+  background: Array<() => Promise<void>>; // runs after the commit without delaying the answer (the push)
 }
 
 type Action = (c: Ctx) => Promise<unknown>;
@@ -433,11 +493,39 @@ const actions: Record<string, Action> = {
     const anon: string | undefined = t?.anon_user_id;
     if (!anon || anon === user || (await isRegistered(tx, anon))) throw new ApiError("invalid_ticket", 400);
     await absorb(tx, anon, user, null);
+    // The guest's devices are now the account's (M-16).
+    await tx`update public.push_tokens set user_id = ${user} where user_id = ${anon}`;
+    await trimPushTokens(tx, user);
     await leaveAllGroups(tx, anon);
     await audit(tx, user, "guest_merged", null, anon);
     await tx`insert into private.pending_deletions (user_id) values (${anon}) on conflict do nothing`;
     after.push(() => deps.deleteAuthUser(anon));
     return { merged: true };
+  },
+
+  // --- Push devices (M-16) -------------------------------------------
+
+  // On every app start while the notification permission is granted. A token is one device: registering it again
+  // moves it to the caller (a shared phone, a sign-out and another sign-in). Past 10 devices the oldest goes.
+  async register_push_token({ tx, user, body }) {
+    const platform = str(body, "platform") as Platform;
+    const env = (body.env === undefined ? "prod" : str(body, "env")) as Env;
+    if (!["android", "ios"].includes(platform) || !["prod", "sandbox"].includes(env)) throw new ApiError("invalid_input");
+    const token = pushToken(body.token, platform);
+    await tx`
+      insert into public.push_tokens (token, user_id, platform, env) values (${token}, ${user}, ${platform}, ${env})
+      on conflict (token) do update set user_id = excluded.user_id, platform = excluded.platform, env = excluded.env,
+        updated_at = now()`;
+    await trimPushTokens(tx, user);
+    return {};
+  },
+
+  // On sign-out and when notifications are turned off. Only my own token; harmless when it is not there.
+  async unregister_push_token({ tx, user, body }) {
+    const t = body.token;
+    if (typeof t !== "string" || t.length < 16 || t.length > 4096) throw new ApiError("invalid_input");
+    await tx`delete from public.push_tokens where user_id = ${user} and (token = ${t} or token = ${t.toLowerCase()})`;
+    return {};
   },
 
   // --- Groups --------------------------------------------------------
@@ -537,7 +625,7 @@ const actions: Record<string, Action> = {
   },
 
   // Join with a code or link token; guests (anonymous identities) too.
-  async join_group({ tx, user, body, meta }) {
+  async join_group({ deps, tx, user, body, meta, background }) {
     const name = cleanName(body.display_name);
     const r = await useCode(tx, user, body.code, meta);
     if (!r.invite) return { status: r.status };
@@ -553,6 +641,7 @@ const actions: Record<string, Action> = {
         on conflict (group_id, user_id) where status = 'pending'
         do update set display_name = excluded.display_name, kind = 'approval', reclaim_user_id = null`;
       await audit(tx, user, "join_requested", group);
+      background.push(() => notifyAdmins(deps, group, user));
       return { status: "pending", group_id: group };
     }
     // Counted under the group's lock, so two people cannot both take the last use (R-20).
@@ -567,7 +656,7 @@ const actions: Record<string, Action> = {
   // "I'm already in the group": someone who lost their guest identity asks
   // to be that member again; an admin approves. Registered members just
   // sign in again.
-  async request_reclaim({ tx, user, body, meta }) {
+  async request_reclaim({ deps, tx, user, body, meta, background }) {
     const member = uuid(body, "member_id");
     const r = await useCode(tx, user, body.code, meta);
     if (!r.invite) return { status: r.status };
@@ -582,6 +671,7 @@ const actions: Record<string, Action> = {
       on conflict (group_id, user_id) where status = 'pending'
       do update set display_name = excluded.display_name, kind = 'reclaim', reclaim_user_id = excluded.reclaim_user_id`;
     await audit(tx, user, "reclaim_requested", group, member);
+    background.push(() => notifyAdmins(deps, group, user));
     return { status: "pending", group_id: group };
   },
 
@@ -957,6 +1047,9 @@ async function keepalive(d: Deps): Promise<Result> {
       await tx`delete from private.invite_attempts where at < now() - interval '2 days'`;
       await tx`delete from private.merge_tickets where expires_at < now()`;
       await tx`delete from private.audit_log where at < now() - make_interval(days => (private.limits() ->> 'audit_days')::int)`;
+      // Push tokens not registered again for 60 days (M-16): the app re-registers on every start while allowed.
+      await tx`delete from public.push_tokens
+               where updated_at < now() - make_interval(days => (private.limits() ->> 'push_token_days')::int)`;
       removed = (await tx`
         select u.id from auth.users u
         where u.is_anonymous
@@ -1012,8 +1105,9 @@ export async function handle(d: Deps, user: string | null, action: string, body:
     return { status: 400, body: { error: "invalid_input" } };
   }
   const after: Array<() => Promise<void>> = [];
+  const background: Array<() => Promise<void>> = [];
   try {
-    const data = await d.sql.begin((tx) => fn({ deps: d, tx, user, body, meta, after }));
+    const data = await d.sql.begin((tx) => fn({ deps: d, tx, user, body, meta, after, background }));
     // What runs after the commit (deleting an identity) cannot undo it; a failure is retried by the keepalive.
     for (const f of after) {
       try {
@@ -1021,6 +1115,12 @@ export async function handle(d: Deps, user: string | null, action: string, body:
       } catch (e) {
         console.error(JSON.stringify({ action, user, after_commit: String(e) }));
       }
+    }
+    // Never changes the answer: every error is caught here (and logged without tokens).
+    for (const f of background) {
+      const p = f().catch((e) => console.error(JSON.stringify({ action, background: String(e) })));
+      if (d.waitUntil) d.waitUntil(p);
+      else await p;
     }
     return { status: 200, body: data };
   } catch (e) {

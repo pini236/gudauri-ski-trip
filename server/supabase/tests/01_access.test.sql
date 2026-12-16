@@ -8,7 +8,7 @@ select ok(bool_and(c.relrowsecurity), 'row level security is on for every table'
   where n.nspname in ('public', 'private') and c.relkind = 'r';
 
 select is((select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
-           where n.nspname = 'public' and c.relkind = 'r'), 11, 'eleven tables in public');
+           where n.nspname = 'public' and c.relkind = 'r'), 13, 'thirteen tables in public');
 
 select is((select count(*)::int from pg_proc p join pg_namespace n on n.oid = p.pronamespace
            where n.nspname = 'public'), 0, 'no functions in public: the API has no SQL actions');
