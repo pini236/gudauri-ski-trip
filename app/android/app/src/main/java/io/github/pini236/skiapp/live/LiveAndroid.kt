@@ -56,6 +56,11 @@ class PrefsLiveStore(context: Context) : LiveStore {
 object Live {
     @Volatile private var instance: LiveShare? = null
 
+    /** The emulator's stand-in for the server's answer (qa scenes only): my id, my groups and their members. */
+    @Volatile var qaMe: String? = null
+    @Volatile var qaGroups: List<io.github.pini236.skiapp.server.Groups.Group>? = null
+    @Volatile var qaMembers: Map<String, List<io.github.pini236.skiapp.server.Groups.Member>>? = null
+
     /** The app's one [LiveShare], on top of the group copy on the phone ([Sync]). */
     fun of(context: Context): LiveShare = instance ?: synchronized(this) {
         instance ?: run {
@@ -65,9 +70,9 @@ object Live {
             val timer = Executors.newSingleThreadScheduledExecutor { r -> Thread(r, "live-timer").apply { isDaemon = true } }
             LiveShare(
                 api = ServerLiveApi(sync.server),
-                me = { sync.server.auth.userId() },
-                groups = { sync.myGroups.value.groups },
-                members = { id -> sync.group(id).state.value.members },
+                me = { qaMe ?: sync.server.auth.userId() },
+                groups = { qaGroups ?: sync.myGroups.value.groups },
+                members = { id -> qaMembers?.get(id) ?: sync.group(id).state.value.members },
                 store = PrefsLiveStore(app),
                 source = AndroidLocationSource(app),
                 worker = worker,

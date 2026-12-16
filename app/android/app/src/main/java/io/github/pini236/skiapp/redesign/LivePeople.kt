@@ -1082,6 +1082,8 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
                     StatusLine(stringResource(R.string.app_g_refused, stringResource(errorRes(c))), k, EdgeIcon.WARN, bad = true, onClose = { watch.clearRefused() })
                 }
                 Column(Modifier.alpha(arrive).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // group live location (GL1, GL2, GL12): who is on the mountain, "join the map" or "open" and "stop"
+                    LiveGroupBox(id, g.members.filter { !it.me }.map { it.userId to it.name }, k, haptics) { ui.close() }
                     when (t) {
                         GroupTab.MEETUPS -> Meetups(g, k, plan, onOpen = { m -> onOpenMeetup(id, m) }, onNew = { onNewMeetup(id) }, onRemind = p.onMeetups,
                             onDelete = { m -> act.run { api.removeMeetup(id, m.id); watch.refresh() } })
@@ -1400,6 +1402,11 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
         }
     }
     val meSuffix = stringResource(R.string.app_g_me_suffix)
+    // GL12: members on the map carry a small line instead of their flight (from the server's shares; nothing else)
+    val liveShare = io.github.pini236.skiapp.live.Live.of(LocalContext.current)
+    val liveState by liveShare.state.collectAsState()
+    val onMapIds = remember(liveState, g.id) { liveShare.onMap(liveState, g.id).map { it.userId }.toSet() }
+    val onMapLabel = stringResource(R.string.app_loc_people_on_map)
     for (m in g.members) {
         if (armed == "rm:" + m.userId) {
             RedConfirm(stringResource(R.string.group_remove_confirm, m.name), k) { armed = null; act.run { api.removeMember(g.id, m.userId); reload() } }
@@ -1408,7 +1415,7 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
         val leg = m.trip?.out
         val sub = if (leg != null) stringResource(R.string.app_grp_flight_line, stringResource(R.string.app_pass_out), io.github.pini236.skiapp.season.shortDate(leg.date),
             leg.flight.ifBlank { leg.toCode ?: "" }) else stringResource(R.string.group_no_flight)
-        PRow("⁨${m.name}⁩" + if (m.me) " $meSuffix" else "", k, sub = sub, lead = { Av(m.name, m.userId, 36) },
+        PRow("⁨${m.name}⁩" + if (m.me) " $meSuffix" else "", k, sub = if (m.userId in onMapIds) onMapLabel else sub, lead = { Av(m.name, m.userId, 36) },
             trailing = {
                 if (m.role == GRole.ADMIN) Text(stringResource(R.string.app_g_role_admin), Modifier.height(20.dp).border(1.dp, k.line, RoundedCornerShape(9.dp)).padding(horizontal = 7.dp),
                     fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = k.ink2)
@@ -1579,6 +1586,8 @@ private fun BoxScope.InviteScreen(p: People, ui: PeopleUi, k: SheetInk, id: Stri
                             RoundIcon(Icons.link, stringResource(R.string.app_g_copy_link), k) { copyText(ctx, InviteCode.shared(inv.token)); ui.toast = linkCopied }
                             RoundIcon(Icons.share, stringResource(R.string.app_g_share), k) { io.github.pini236.skiapp.group.shareInvite(ctx, text, false) }
                         }
+                        // M-15: one line where an invite is shared (group live location)
+                        if (!inv.requiresApproval) Small(stringResource(R.string.app_loc_invite_hint), k)
                         if (gg.admin) {
                             Text(stringResource(R.string.app_g_invite_settings), Modifier.padding(top = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
                             SwitchRow(stringResource(R.string.app_g_manual_title), stringResource(if (inv.requiresApproval) R.string.app_g_manual_on else R.string.app_g_manual_off),
@@ -1801,4 +1810,84 @@ internal val LocalTestInk = androidx.compose.runtime.staticCompositionLocalOf<Sh
 internal fun TestRow(text: String, onClick: () -> Unit) {
     val k = LocalTestInk.current ?: return
     PRow(text, k, last = false, onClick = onClick)
+}
+
+
+/**
+ * Group live location, the group sheet's box (GL1, GL2, GL12): faces and "3 on the mountain now" with "join the map" (the
+ * same card), or, when I am on the map, "me and 3 more", the end date, "open on the mountain" and "stop".
+ */
+@Composable
+private fun LiveGroupBox(groupId: String, others: List<Pair<String, String>>, k: SheetInk, haptics: Haptics, onOpen: () -> Unit) {
+    val live = io.github.pini236.skiapp.live.Live.of(LocalContext.current)
+    val s by live.state.collectAsState()
+    val now = rememberLiveNow()
+    val st = live.myState(s, groupId, now)
+    val on = live.onMap(s, groupId, now)
+    if (s.shares[groupId] == null) return
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.line).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { for (m in on.take(4)) Av(m.name, m.userId, 28, ring = k.surf.copy(alpha = 1f)) }
+            Column(Modifier.weight(1f)) {
+                val head = if (st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE) stringResource(R.string.app_loc_me_and, on.size.toString())
+                    else stringResource(R.string.app_loc_on_mountain, on.size.toString())
+                Text(head, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
+                if (st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE) live.myShare(s, groupId)?.let { sh ->
+                    Small(stringResource(R.string.app_loc_until, io.github.pini236.skiapp.season.shortDate(
+                        java.time.Instant.ofEpochMilli(sh.consentUntilMs).atZone(java.time.ZoneOffset.UTC).toLocalDate())), k)
+                } else if (on.isNotEmpty()) Small(on.joinToString(", ") { "⁨${it.name.substringBefore(' ')}⁩" }, k)
+            }
+        }
+        when (st) {
+            io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                AccButton(stringResource(R.string.app_loc_open_mountain), k, Modifier.weight(1f)) { haptics.tick(.3f); LiveAsk.mode = groupId; onOpen(); Qa.log("redesign live box open") }
+                SecondaryButton(stringResource(R.string.app_loc_pause), k, Modifier.weight(1f)) { haptics.tick(.3f); live.pause(groupId, true); Qa.log("redesign live box stop") }
+            }
+            io.github.pini236.skiapp.live.LiveRules.ShareState.PAUSED -> SecondaryButton(stringResource(R.string.app_loc_resume), k) { haptics.tick(.3f); live.pause(groupId, false) }
+            else -> AccButton(stringResource(R.string.app_loc_join), k) { haptics.tick(.3f); LiveAsk.card = groupId; onOpen(); Qa.log("redesign live box join") }
+        }
+    }
+}
+
+/**
+ * The card (GL4, M-15): its own sheet, never on by default and never inside the join form. "Not now" keeps the person in
+ * the group. After the yes, the system's own "while using the app" prompt (no new permission, no "always").
+ */
+@Composable
+internal fun BoxScope.LiveShareCard(g: io.github.pini236.skiapp.server.Groups.Group, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
+    val k = remember(night) { SheetInk(night) }
+    val context = LocalContext.current
+    val live = io.github.pini236.skiapp.live.Live.of(context)
+    val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { _ -> live.setVisible(false); live.refresh() }
+    val big = context.resources.configuration.fontScale >= 1.5f
+    LaunchedEffect(g.id) { Qa.log("redesign live card") }
+    BackHandler { live.decline(g.id); onClose() }
+    PSheet(k, onDismiss = { live.decline(g.id); onClose(); Qa.log("redesign live card not now") }) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Title(stringResource(R.string.app_loc_card_title), k)
+            Text(g.name, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink2)
+        }
+        // what the others see: my circle and first name (no second 3D pass; dropped at large text, GL16)
+        if (!big) {
+            val me = io.github.pini236.skiapp.server.Sync.of(context).let { s -> s.server.auth.userId() }
+            Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFDDE7F0)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+                Box(Modifier.size(34.dp).border(2.dp, Color.White, CircleShape).padding(2.dp)) { Av(null, me, 30) }
+            }
+        }
+        SignTrio(k, listOf(Icons.people to stringResource(R.string.app_loc_card_who), Icons.user to stringResource(R.string.app_loc_card_what),
+            Icons.phone to stringResource(R.string.app_loc_card_when)))
+        Small(stringResource(R.string.app_loc_card_until, io.github.pini236.skiapp.season.shortDate(io.github.pini236.skiapp.live.LiveShare.until(g, System.currentTimeMillis()))), k, center = true)
+        AccButton(stringResource(R.string.app_loc_join), k) {
+            haptics.tick(.3f)
+            live.consent(g.id)
+            Qa.log("redesign live card yes")
+            val granted = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) ask.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+            onClose()
+        }
+        TextLink(stringResource(R.string.app_loc_not_now), k, color = k.ink2, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+            haptics.tick(.3f); live.decline(g.id); onClose(); Qa.log("redesign live card not now")
+        }
+    }
 }

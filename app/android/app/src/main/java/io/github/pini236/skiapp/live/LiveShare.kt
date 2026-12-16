@@ -142,6 +142,8 @@ class LiveShare(
         }
     }
 
+    fun group(id: String): Groups.Group? = groups().firstOrNull { it.id == id }
+
     fun myPos(s: LiveState): Pos? = me()?.let { id -> s.positions.firstOrNull { it.userId == id } }
 
     data class Person(val userId: String, val name: String, val groupId: String, val pos: Pos, val ageS: Long) {
@@ -198,6 +200,10 @@ class LiveShare(
         flow.update { s -> s.copy(blocked = s.blocked + userId, positions = s.positions.filter { it.userId != userId }) }
     }
 
+    /** The emulator's scenes (qa/run.sh, `live:*`): a state as the server would have answered; never in a store build path. */
+    fun qaState(s: LiveState?) { frozen = s != null; if (s != null) flow.update { s } else flow.update { LiveState() } }
+    @Volatile private var frozen = false
+
     fun clearNotice() = flow.update { it.copy(notice = null) }
     fun clearError() = flow.update { it.copy(error = null) }
 
@@ -228,6 +234,8 @@ class LiveShare(
         if (on && !polling) { polling = true; poll() }
     }
 
+    private fun adjustQuiet() { if (listening) stopListening() }
+
     private fun stopListening() {
         if (listening) { listening = false; source.stop() }
         lastSent = null
@@ -241,7 +249,7 @@ class LiveShare(
     }
 
     private fun send(lat: Double, lon: Double, acc: Double, at: Long) {
-        if (!(visible && listening && sharing(flow.value))) return // stopped meanwhile: nothing goes out
+        if (frozen || !(visible && listening && sharing(flow.value))) return // stopped meanwhile: nothing goes out
         when (val r = LiveRules.point(lat, lon, acc)) {
             is LiveRules.Send.No -> flow.update { it.copy(send = if (r.reason == "outside_area") LiveState.Send.OUTSIDE else LiveState.Send.POOR) }
             is LiveRules.Send.Yes -> {
@@ -266,8 +274,11 @@ class LiveShare(
     }
 
     private fun read(withPositions: Boolean) {
+        if (frozen) return
         val now = clock()
         val gs = groups()
+        // no group or no session: nothing to ask the server
+        if (gs.isEmpty() || me() == null) { flow.update { it.copy(shares = emptyMap(), positions = emptyList()) }; adjustQuiet(); return }
         try {
             val shares = gs.associate { it.id to api.shares(it.id) }
             val blocked = api.blocks()
@@ -281,6 +292,9 @@ class LiveShare(
             }
         } catch (_: Offline) {
             flow.update { it.copy(send = if (sharing(it)) LiveState.Send.OFFLINE else it.send) }
+            return
+        } catch (_: ServerError) {
+            // no session, or a server without live location yet: keep what is drawn, try again at the next read
             return
         }
         notices(gs, now)

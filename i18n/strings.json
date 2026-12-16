@@ -32090,6 +32090,42 @@
     "ru",
     "ka"
    ]
+  },
+  "app.loc_km": {
+   "he": "{km} ק״מ",
+   "en": "{km} km",
+   "ru": "{km} км",
+   "ka": "{km} კმ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "distance from me in the list and the person card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_m": {
+   "he": "{m} מ׳",
+   "en": "{m} m",
+   "ru": "{m} м",
+   "ka": "{m} მ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "distance under 1 km",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_more_a11y": {
+   "he": "אפשרויות נוספות",
+   "en": "More options",
+   "ru": "Ещё",
+   "ka": "სხვა პარამეტრები",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "the three dots on the person card (GL8), screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }
