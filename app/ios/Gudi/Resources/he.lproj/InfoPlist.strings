@@ -1,2 +1,2 @@
 /* The location permission text (group live location, M-15). Waits for Pini's approval; not merged before it. */
-"NSLocationWhenInUseUsageDescription" = "מציגה את המיקום שלך במפת המסלולים. אם בחרת להצטרף למפת הקבוצה, חברי הקבוצה רואים אותו רק כשהאפליקציה פתוחה בגודאורי.";
+"NSLocationWhenInUseUsageDescription" = "מציגה את המיקום שלך במפת המסלולים. אם בחרת לשתף את המיקום עם הקבוצה, חברי הקבוצה רואים אותו רק כשהאפליקציה פתוחה בגודאורי.";

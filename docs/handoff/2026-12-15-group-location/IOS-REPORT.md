@@ -23,10 +23,11 @@ Branch `claude/group-location-ios` (from `main` `c50e51f`, with the Android shar
 
 Built on the branch (16.12, manager's ask): `Gudi/Resources/<he|en|ru|ka>.lproj/InfoPlist.strings` and the English base in `project.yml` (`CFBundleLocalizations` already lists the four). The old text said the location is never sent, which is not true with sharing on. The wording:
 
-- he: מציגה את המיקום שלך במפת המסלולים. אם בחרת להצטרף למפת הקבוצה, חברי הקבוצה רואים אותו רק כשהאפליקציה פתוחה בגודאורי.
-- en: Shows where you are on the trail map. If you join your group's map, your group sees your location only while the app is open in Gudauri.
-- ru: Показывает, где вы на карте трасс. Если вы присоединитесь к карте группы, участники видят вашу геопозицию, только пока приложение открыто в Гудаури.
-- ka: აჩვენებს, სად ხართ ტრასების რუკაზე. თუ ჯგუფის რუკას შეუერთდებით, ჯგუფის წევრები თქვენს მდებარეობას ხედავენ მხოლოდ მაშინ, როცა აპი გახსნილია გუდაურში.
+- he: מציגה את המיקום שלך במפת המסלולים. אם בחרת לשתף את המיקום עם הקבוצה, חברי הקבוצה רואים אותו רק כשהאפליקציה פתוחה בגודאורי.
+- en: Shows where you are on the trail map. If you choose to share your location with your group, its members see it only while the app is open in Gudauri.
+- ru: Показывает, где вы на карте трасс. Если вы решите делиться геопозицией с группой, её участники видят её, только пока приложение открыто в Гудаури.
+- ka: აჩვენებს, სად ხართ ტრასების რუკაზე. თუ ჯგუფს მდებარეობას გაუზიარებთ, ჯგუფის წევრები მას ხედავენ მხოლოდ მაშინ, როცა აპი გახსნილია გუდაურში.
+(Reworded 16.12 on Pini's word: "share my location with my group", not "join the map".)
 
 ## Screenshots (run 49905496887, 17 scenes looked at)
 

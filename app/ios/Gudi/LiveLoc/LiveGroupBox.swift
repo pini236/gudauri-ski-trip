@@ -2,7 +2,7 @@ import SwiftUI
 import GudiDomain
 
 /// The box at the top of the group sheet (GL1, GL2, GL12). Not on the map: the faces of those on it, `3 על ההר עכשיו`, their names,
-/// and `להצטרף למפה` (the same card). On the map: `אני ועוד 3 על ההר`, `עד 16 בינו׳`, `פתיחה על ההר` and `עצירה`.
+/// and the share button (`app.loc_join`, the same card). On the map: `אני ועוד 3 על ההר`, `עד 16 בינו׳`, `פתיחה על ההר` and `עצירה`.
 struct LiveGroupBox: View {
     let groupId: String
     let onCard: () -> Void

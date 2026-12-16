@@ -3,7 +3,7 @@ import GudiDomain
 
 /// The card (GL4, M-15): its own sheet right after joining or creating a group, never inside the join form and never on by default.
 /// `הקבוצה על ההר`, the group's name, a preview of what the others see (my circle and first name), three signs, one line with the
-/// end date and where to pause, `להצטרף למפה` and `לא עכשיו`. "Not now" keeps the person in the group and calls nothing. At a large
+/// end date and where to pause, the share button (`app.loc_join`) and `app.loc_not_now`. "Not now" keeps the person in the group and calls nothing. At a large
 /// text size (GL16) the three signs become a column, the preview drops and the sheet scrolls.
 struct LiveCard: View {
     let groupId: String

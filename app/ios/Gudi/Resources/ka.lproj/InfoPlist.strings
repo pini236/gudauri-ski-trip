@@ -1,2 +1,2 @@
 /* The location permission text (group live location, M-15). Waits for Pini's approval; not merged before it. */
-"NSLocationWhenInUseUsageDescription" = "აჩვენებს, სად ხართ ტრასების რუკაზე. თუ ჯგუფის რუკას შეუერთდებით, ჯგუფის წევრები თქვენს მდებარეობას ხედავენ მხოლოდ მაშინ, როცა აპი გახსნილია გუდაურში.";
+"NSLocationWhenInUseUsageDescription" = "აჩვენებს, სად ხართ ტრასების რუკაზე. თუ ჯგუფს მდებარეობას გაუზიარებთ, ჯგუფის წევრები მას ხედავენ მხოლოდ მაშინ, როცა აპი გახსნილია გუდაურში.";
