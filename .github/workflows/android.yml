@@ -94,6 +94,21 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
+      - name: Firebase config for push (architect M-16, 16.12.2026), written only when the secret exists
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          # the repository is public and the file holds an API key, so it is a base64 secret written at build time, never committed.
+          # No secret: nothing is written and the build is exactly what it was (the Gradle plugin is applied only when the file exists).
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+            umask 077
+            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > app/google-services.json
+            python3 -c "import json,sys; d=json.load(open('app/google-services.json')); assert d.get('client'), 'no client in google-services.json'" \
+              || { echo "::error::GOOGLE_SERVICES_JSON_B64 is not a valid google-services.json"; rm -f app/google-services.json; exit 1; }
+            echo "google-services.json written (push is configured for this build)"
+          else
+            echo "::notice::no GOOGLE_SERVICES_JSON_B64 secret: building without the push config"
+          fi
       - name: Test key
         if: github.ref == 'refs/heads/main'
         env:
@@ -182,6 +197,21 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.2" "build-tools;36.0.0" > /dev/null
+      - name: Firebase config for push (architect M-16, 16.12.2026), written only when the secret exists
+        env:
+          GOOGLE_SERVICES_JSON_B64: ${{ secrets.GOOGLE_SERVICES_JSON_B64 }}
+        run: |
+          # the repository is public and the file holds an API key, so it is a base64 secret written at build time, never committed.
+          # No secret: nothing is written and the build is exactly what it was (the Gradle plugin is applied only when the file exists).
+          if [ -n "$GOOGLE_SERVICES_JSON_B64" ]; then
+            umask 077
+            printf '%s' "$GOOGLE_SERVICES_JSON_B64" | base64 -d > app/google-services.json
+            python3 -c "import json,sys; d=json.load(open('app/google-services.json')); assert d.get('client'), 'no client in google-services.json'" \
+              || { echo "::error::GOOGLE_SERVICES_JSON_B64 is not a valid google-services.json"; rm -f app/google-services.json; exit 1; }
+            echo "google-services.json written (push is configured for this build)"
+          else
+            echo "::notice::no GOOGLE_SERVICES_JSON_B64 secret: building without the push config"
+          fi
       - name: Upload key
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
