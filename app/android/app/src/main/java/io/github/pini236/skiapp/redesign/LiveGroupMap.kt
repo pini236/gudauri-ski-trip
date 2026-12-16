@@ -290,6 +290,7 @@ internal fun BoxScope.LivePeopleOnMountain(ui: LiveUi, s: LiveState, now: Long, 
     val mine = live.myPos(s)
     var size by remember { mutableStateOf(IntSize.Zero) }
     var out by remember { mutableStateOf<Pair<PeopleMarks.Out, Map<String, Offset>>?>(null) }
+    var lastSig by remember { mutableStateOf("") }
     val dens = LocalDensity.current.density
     LaunchedEffect(people, view, mine) {
         while (true) {
@@ -305,7 +306,11 @@ internal fun BoxScope.LivePeopleOnMountain(ui: LiveUi, s: LiveState, now: Long, 
             }
             val me = mine?.let { view.toScreen(it.x(), it.y()) }
             val w = size.width / dens; val h = size.height / dens
-            out = PeopleMarks.place(0f, chipTopDp, w, h - 84f, w / 2f, h / 2f, me?.get(0)?.div(dens), me?.get(1)?.div(dens), ins) to at
+            val o = PeopleMarks.place(0f, chipTopDp, w, h - 84f, w / 2f, h / 2f, me?.get(0)?.div(dens), me?.get(1)?.div(dens), ins)
+            out = o to at
+            // the emulator reads what was placed (counts and the first mark in dp, never a position on the ground)
+            val sig = "${o.marks.size} off ${o.off.size} seen ${at.size}/${people.size} first ${o.marks.firstOrNull()?.let { "${it.x.roundToInt()},${it.y.roundToInt()}" }} screen ${w.roundToInt()}x${h.roundToInt()}"
+            if (sig != lastSig) { lastSig = sig; Qa.log("redesign live marks $sig") }
         }
     }
     val byId = remember(people) { people.associateBy { it.userId } }
