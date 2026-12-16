@@ -384,7 +384,7 @@ private fun PersonMark(ui: LiveUi, m: PeopleMarks.Mark, p: LiveShare.Person, pla
             }
             if (more > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp).size(20.dp).clip(CircleShape).background(k.ink).border(1.5.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center) {
-                Text("+$more", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = if (k.night) Color(0xFF0F1828) else Color.White)
+                Text("\u2066+$more\u2069", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = if (k.night) Color(0xFF0F1828) else Color.White)
             }
         }
         if (m.named || chosen) {
