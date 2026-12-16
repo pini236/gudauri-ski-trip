@@ -444,6 +444,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 16.12.2026: **Pini asked (via the data session) for a group admin notification on a join request and a measure of allowed notifications; code check: neither app has remote push (only local meetup reminders), no token table; 6 join requests have waited on the "Gudauri 2027" group since 15:23.**
+  Plan and gates in `docs/ROADMAP.md` (small items): architect, canvas, Firebase and APNs from Pini, policy change; not started, waits for his answer. Monday item 3443970812.
 - 16.12.2026: **Pini approved the Hebrew privacy text for group live location and the policy branch `claude/group-location-policy` is merged to `main` (`tests` green on `b9064cc6`; docs and `site/privacy.html` only). NOT deployed: `/privacy` goes live only by a manual deploy on his word before the store submission; ru and ka not read by a speaker.**
   Pini also asked me to take everything to a state where he has a version to test: the Android and iPhone builders are still running, builds follow their green runs.
 - 16.12.2026: **Privacy policy text for group live location written in he, en, ru, ka on `claude/group-location-policy` (not merged, not deployed): new paragraph after "Location" with the six approved sentences, plus two qualifiers where location was said never to leave the device; `site/privacy.html` rebuilt.**
