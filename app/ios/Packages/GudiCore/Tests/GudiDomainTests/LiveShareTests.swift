@@ -168,3 +168,45 @@ final class LiveShareTests: XCTestCase {
         XCTAssertNil(JSON.parse(t.sent[1].body!)?["group_id"])
     }
 }
+
+/// People on the mountain: stacks, names, my dot on top, slide aside, stale and gone (tools/fixtures/people-marks.json).
+final class PeopleMarksTests: XCTestCase {
+    func testFixture() throws {
+        let f = try RulesFixture.load("people-marks.json")
+        XCTAssertEqual(RulesFixture.num(f["stale"]), PeopleMarks.stale)
+        XCTAssertEqual(RulesFixture.num(f["gone"]), PeopleMarks.gone)
+        XCTAssertEqual(RulesFixture.num(f["meR"]), PeopleMarks.meR)
+        XCTAssertEqual(RulesFixture.num(f["slide"]), PeopleMarks.slide)
+        XCTAssertEqual(RulesFixture.num(f["touch"]), PeopleMarks.touch)
+        let tol = RulesFixture.num(f["tol"])
+        func pt(_ v: Any?) -> (x: Double, y: Double)? {
+            guard let o = v as? [String: Any] else { return nil }
+            return (RulesFixture.num(o["x"]), RulesFixture.num(o["y"]))
+        }
+        for c in RulesFixture.objs(f["cases"]) {
+            let name = c["name"] as! String
+            let v = c["view"] as! [String: Any]
+            let out = PeopleMarks.people(
+                view: .init(x0: RulesFixture.num(v["x0"]), y0: RulesFixture.num(v["y0"]), x1: RulesFixture.num(v["x1"]), y1: RulesFixture.num(v["y1"])),
+                centre: pt(c["centre"])!, me: pt(c["me"]),
+                members: RulesFixture.objs(c["members"]).map { .init(id: $0["id"] as! String, x: RulesFixture.num($0["x"]), y: RulesFixture.num($0["y"]), age: RulesFixture.num($0["age"])) },
+                blocks: RulesFixture.objs(c["blocks"] ?? []).map { .init(x: RulesFixture.num($0["x"]), y: RulesFixture.num($0["y"]), w: RulesFixture.num($0["w"]), h: RulesFixture.num($0["h"])) })
+            let e = c["expect"] as! [String: Any]
+            XCTAssertEqual(out.order, e["order"] as! [String], name)
+            XCTAssertEqual(out.off, e["off"] as! [String], name)
+            XCTAssertEqual(out.gone, e["gone"] as! [String], name)
+            let want = RulesFixture.objs(e["marks"])
+            XCTAssertEqual(out.marks.count, want.count, name)
+            for (m, w) in zip(out.marks, want) {
+                XCTAssertEqual(m.front, w["front"] as! String, name)
+                XCTAssertEqual(m.ids, w["ids"] as! [String], name)
+                XCTAssertEqual(m.n, RulesFixture.int(w["n"]), name)
+                XCTAssertEqual(m.x, RulesFixture.num(w["x"]), accuracy: tol, name)
+                XCTAssertEqual(m.y, RulesFixture.num(w["y"]), accuracy: tol, name)
+                XCTAssertEqual(m.stale, w["stale"] as! Bool, name)
+                XCTAssertEqual(m.slid, w["slid"] as! Bool, name)
+                XCTAssertEqual(m.named, w["named"] as! Bool, name)
+            }
+        }
+    }
+}
