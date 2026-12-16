@@ -482,7 +482,7 @@ private fun PersonCard(ui: LiveUi, p: LiveShare.Person, plan: MeetPlan?, mine: P
             view.framePoints(pts, .2f, .55f, 300f); Qa.log("redesign live both")
         }
         nearStation(plan, p.pos)?.let { st ->
-            AccButton(stringResource(R.string.app_loc_meet_here), k, Modifier.weight(1f)) { haptics.tick(.3f); ui.close(); onMeet(st); Qa.log("redesign live meet ${st.id}") }
+            AccButton(stringResource(R.string.app_loc_meet_here), k, Modifier.weight(1f)) { haptics.tick(.3f); ui.close(); onMeet(st); Qa.log("redesign live meet") }
         }
     }
 }
