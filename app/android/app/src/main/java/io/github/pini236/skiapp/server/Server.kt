@@ -84,6 +84,17 @@ class Server(
         return list(r).optJSONObject(0)
     }
 
+    /**
+     * Upsert of my own row (live location, server/CONTRACT.md "Live location"): [query] names the conflict column
+     * ("on_conflict=user_id"); nothing is returned.
+     */
+    fun upsertMine(table: String, query: String, row: JSONObject) {
+        val r = authorized { token ->
+            Request("POST", "$url/rest/v1/$table?$query", headers(token) + ("Prefer" to "resolution=merge-duplicates,return=minimal"), row.toString())
+        }
+        if (!r.ok) throw ServerError(code(r), r.status)
+    }
+
     /** Change the row with this id; null when the rules hide it (gone, or not mine). */
     fun update(table: String, id: String, row: JSONObject): JSONObject? {
         val r = authorized { token ->
