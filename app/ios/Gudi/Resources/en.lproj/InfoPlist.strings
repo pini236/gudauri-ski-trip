@@ -1,0 +1,2 @@
+/* The location permission text (group live location, M-15). Waits for Pini's approval; not merged before it. */
+"NSLocationWhenInUseUsageDescription" = "Shows where you are on the trail map. If you join your group's map, your group sees your location only while the app is open in Gudauri.";

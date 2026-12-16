@@ -23,7 +23,7 @@ struct LiveMembersLayer: View {
     static let size: CGFloat = 30, chosenSize: CGFloat = 40
 
     var body: some View {
-        if let stage, !live.people.isEmpty {
+        if let stage, !live.people.isEmpty || live.myFix != nil {
             TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
                 let people = live.people
                 let byId = Dictionary(people.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -38,6 +38,13 @@ struct LiveMembersLayer: View {
                                              me: me.map { (x: Double($0.x), y: Double($0.y)) }, members: ins, blocks: [])
                 let marks = Dictionary(out.marks.map { ($0.front, $0) }, uniquingKeysWith: { a, _ in a })
                 ZStack {
+                    // my dot while sharing (LiveWhere: 16, the blue, white ring 3, halo), on top of everyone
+                    if let p = me {
+                        Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
+                            .overlay(Circle().stroke(.white, lineWidth: 3))
+                            .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
+                            .position(p).zIndex(10).allowsHitTesting(false).accessibilityHidden(true)
+                    }
                     ForEach(out.order.filter { $0 != "me" }, id: \.self) { id in
                         if let m = marks[id], let p = byId[id] { mark(m, p) }
                     }

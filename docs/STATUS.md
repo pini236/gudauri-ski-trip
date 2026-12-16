@@ -444,6 +444,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 16.12.2026: **iPhone group live location: the 17 QA shots looked at (run 49905496887); fixed the night pill text, my own dot, the mode count; permission text in four `InfoPlist.strings` on the branch, waiting for Pini (not merged).**
 - 16.12.2026: **Group live location on iPhone built on `claude/group-location-ios` (not merged, not on a device, live server not called): rules and sender in `GudiDomain/LiveShare` (fixtures `live-share.json` and `people-marks.json`, no request with sharing off), pill, circles, card, group on the mountain, group sheet box, block and report; `iOS` run 49894500416 green.**
   Not built: a mountain crop in the card's preview, framing two people, withdraw from settings; the permission text is unchanged (English, says nothing is sent) and waits for Pini; report `docs/handoff/2026-12-15-group-location/IOS-REPORT.md`.
 - 16.12.2026: **Pini approved the group live location canvas (page `grp`, version 28) and the six policy sentences, and asked to open the builders; three sessions opened: Android (Opus, owns the shared strings, fixture and PARITY rows), iPhone (Opus), and the policy text (Sonnet), brief `docs/handoff/2026-12-15-group-location/APP-BRIEF.md`; GROWTH rows `loc_share_start` and `loc_share_stop` added first.**

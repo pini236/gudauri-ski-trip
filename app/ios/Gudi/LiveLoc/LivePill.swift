@@ -17,7 +17,8 @@ struct LivePill: View {
         let dashed = live.line == .noPerm || live.line == .offline
         let paused = live.paused
         let fill: Color = paused || dashed ? g.surf : (night ? Color(white: 0.94) : g.ink)
-        let fg: Color = paused || dashed ? g.ink : (night ? g.ink : Color.white)
+        // at night the chosen chip is light, so its words are dark (the day ink is light at night)
+        let fg: Color = paused || dashed ? g.ink : (night ? Color(red: 0.07, green: 0.11, blue: 0.17) : Color.white)
         let text = paused ? S.appLocPaused : live.line == .offline ? S.appLocOffline : live.line == .noPerm ? S.appLocNoPerm : live.pillText
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 0) {

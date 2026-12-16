@@ -19,11 +19,15 @@ Branch `claude/group-location-ios` (from `main` `c50e51f`, with the Android shar
 - The "new member" line compares the members seen on the last read (not `joined_at`), so it shows only for a member who joined while the app was open.
 - Frame cost, memory and VoiceOver not measured; not on a device; the live server not called.
 
-## The permission text (NOT changed; needs Pini's yes before merge)
+## The permission text (on the branch; needs Pini's yes before merge)
 
-`NSLocationWhenInUseUsageDescription` is English only today and says the location is never sent, which is no longer true with sharing on. Proposal (the four languages need `InfoPlist.strings` per language, a project change for DevOps):
+Built on the branch (16.12, manager's ask): `Gudi/Resources/<he|en|ru|ka>.lproj/InfoPlist.strings` and the English base in `project.yml` (`CFBundleLocalizations` already lists the four). The old text said the location is never sent, which is not true with sharing on. The wording:
 
 - he: מציגה את המיקום שלך במפת המסלולים. אם בחרת להצטרף למפת הקבוצה, חברי הקבוצה רואים אותו רק כשהאפליקציה פתוחה בגודאורי.
 - en: Shows where you are on the trail map. If you join your group's map, your group sees your location only while the app is open in Gudauri.
 - ru: Показывает, где вы на карте трасс. Если вы присоединитесь к карте группы, участники видят вашу геопозицию, только пока приложение открыто в Гудаури.
 - ka: აჩვენებს, სად ხართ ტრასების რუკაზე. თუ ჯგუფის რუკას შეუერთდებით, ჯგუფის წევრები თქვენს მდებარეობას ხედავენ მხოლოდ მაშინ, როცა აპი გახსნილია გუდაურში.
+
+## Screenshots (run 49905496887, 17 scenes looked at)
+
+As designed: card (he, en night, xxxl column), pill, stack `דנה ועוד 1`, stale, paused, joined (en), no permission, outside, trip over, list, person card, both group boxes. Fixed after them: the night pill's words were light on light, my own blue dot was not drawn while sharing, the mode head counted shares (4) instead of the people listed (2 and me). Not re-shot yet.

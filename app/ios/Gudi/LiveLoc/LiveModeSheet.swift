@@ -55,7 +55,7 @@ struct LiveModeSheet: View {
     // MARK: head
 
     private var head: some View {
-        let n = group.map { live.onMap($0.id).count + 1 } ?? 0
+        let n = rows.count + 1
         return HStack(spacing: 8) {
             GudiText(group.map { S.appLocModeBar(group: "\u{2068}\($0.name)\u{2069}", n: String(n)) } ?? S.appLocCardTitle, 17, 700)
                 .foregroundStyle(g.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
