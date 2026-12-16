@@ -210,3 +210,16 @@ final class PeopleMarksTests: XCTestCase {
         }
     }
 }
+
+final class LivePlaceTests: XCTestCase {
+    func testPlaceName() throws {
+        let p = try XCTUnwrap(Places.parse(Data(contentsOf: Repo.root.appendingPathComponent("site/data/places.json"))))
+        let kudebi = try XCTUnwrap(p.stations.first { $0.id == "kudebi-top" })
+        XCTAssertEqual(LiveShare.placeName(lat: kudebi.lat + 0.0005, lon: kudebi.lon, stations: p.stations), "Kudebi")
+        let pirveli = try XCTUnwrap(p.stations.first { $0.label.hasPrefix("Pirveli top") })
+        XCTAssertEqual(LiveShare.placeName(lat: pirveli.lat, lon: pirveli.lon, stations: p.stations), "Pirveli")
+        XCTAssertNil(LiveShare.placeName(lat: 41.7151, lon: 44.8271, stations: p.stations))
+        XCTAssertEqual(LiveShare.distanceText(1640, km: "km", mUnit: "m"), "1.6 km")
+        XCTAssertEqual(LiveShare.distanceText(348, km: "km", mUnit: "m"), "350 m")
+    }
+}

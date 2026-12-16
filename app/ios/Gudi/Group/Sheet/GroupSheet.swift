@@ -11,6 +11,9 @@ struct GroupSheet: View {
     var initialTab: GroupTab? = nil
     var onInvite: () -> Void = {}
     var onClose: () -> Void = {}
+    /// Group live location (GL1, GL12): the card for this group, and the group on the mountain.
+    var onLiveCard: () -> Void = {}
+    var onLiveOpen: () -> Void = {}
 
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
@@ -30,6 +33,9 @@ struct GroupSheet: View {
         let g = GudiColors(night: night)
         VStack(alignment: .leading, spacing: 0) {
             head(g)
+            if shown.group != nil, !GroupService.shared.fake || UserDefaults.standard.string(forKey: "qa.live") != nil {
+                LiveGroupBox(groupId: groupId, onCard: onLiveCard, onOpen: onLiveOpen)
+            }
             tabs(g)
             notices(g)
             ScrollView {
@@ -56,6 +62,7 @@ struct GroupSheet: View {
                 shown = s
                 if let g = s.group {
                     GroupService.shared.meetupsSeen(g, runs: model.runs)
+                    Task { await LiveLoc.shared.refresh() }
                     if !picked { tab = initialTab ?? GroupTab(rawValue: PeopleRules.openingTab(start: g.startsOn, end: g.endsOn, today: Day.gOf(Date()))) ?? .meetups; picked = true }
                 }
             }

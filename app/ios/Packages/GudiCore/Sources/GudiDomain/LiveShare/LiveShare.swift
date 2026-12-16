@@ -133,3 +133,26 @@ extension LiveShare {
         return min(until, now.addingTimeInterval(60 * day))
     }
 }
+
+extension LiveShare {
+    /// The list's place line for a member ("ליד Kudebi"): the nearest station of places.json within 600 m, by the first
+    /// lift of its label ("Pirveli top / Soliko bottom" → "Pirveli"); nil when no station is that near.
+    public static func placeName(lat: Double, lon: Double, stations: [PlaceStation]) -> String? {
+        var best: (String, Double)?
+        for s in stations {
+            let d = metres(lat, lon, s.lat, s.lon)
+            if d <= 600, best == nil || d < best!.1 { best = (s.label, d) }
+        }
+        guard let label = best?.0 else { return nil }
+        var name = label.split(separator: "/").first.map(String.init) ?? label
+        for end in [" bottom", " top", " conveyor"] where name.hasSuffix(end) { name = String(name.dropLast(end.count)) }
+        name = name.trimmingCharacters(in: .whitespaces)
+        return name.isEmpty ? nil : name
+    }
+
+    /// "1.6 km" / "350 m" as the list writes a distance (km with one decimal from 1 km).
+    public static func distanceText(_ m: Double, km: String, mUnit: String) -> String {
+        if m >= 1000 { return String(format: "%.1f", m / 1000) + " " + km }
+        return "\(Int((m / 10).rounded()) * 10) " + mUnit
+    }
+}

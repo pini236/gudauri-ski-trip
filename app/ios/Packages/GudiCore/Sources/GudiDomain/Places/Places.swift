@@ -32,6 +32,8 @@ public struct PlaceStation: Sendable {
     public let ends: [StationEnd]
     public let info: String
     let refs: [(id: String, d: Int)]
+    /// The station's English label in the data ("Kudebi top", "Pirveli top / Soliko bottom").
+    public var label: String = ""
 }
 
 public struct Places: Sendable {
@@ -69,7 +71,8 @@ public struct Places: Sendable {
                 guard let p = r["p"] as? String else { return nil }
                 return (p, (r["d"] as? Int) ?? Int((r["d"] as? Double) ?? 0))
             }
-            stations.append(PlaceStation(id: id, lat: ll[0], lon: ll[1], ends: es, info: s["info"] as? String ?? "", refs: refs))
+            stations.append(PlaceStation(id: id, lat: ll[0], lon: ll[1], ends: es, info: s["info"] as? String ?? "", refs: refs,
+                                         label: s["label"] as? String ?? ""))
         }
         return Places(stations: stations, places: places, byId: Dictionary(places.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a }))
     }
