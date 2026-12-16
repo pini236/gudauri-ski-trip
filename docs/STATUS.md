@@ -447,6 +447,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 16.12.2026: **Push design round 2 (Pini): the in-app count on the dock's menu button, carried to the group tile and the Members tab, the same with push allowed or blocked; boards `PU11` to `PU15` on page `push` (day 1, night 3, the trail, the cleared state, rules, collisions, screen reader text); handoff section "Round 2", keys `app.push_dot_*`.**
+  Branch `claude/push-design-2`; no code.
 - 16.12.2026: **Pini on group live location wording: "join the map" is unclear, the idea is that he shares his location with the group he is in; the Android builder rewords `app.loc_*` (four languages, same keys) and the iPhone builder changes the location permission text, both on their branches (nothing merged, not on a phone).**
   Pini on the join request push design: looks fine, plus a more visible in-app dot for an admin even without push allowed; the designer adds it to page `push` (branch `claude/push-design-2`) before any app builder starts.
 - 16.12.2026: **Architect verdict M-16 on join request push: go with conditions (`docs/ARCHITECTURE.md`): APNs direct on iPhone, FCM v1 on Android, a text key and the group id only in the payload, `push_tokens` written by two actions, send after commit through `waitUntil`, one push per group per 10 minutes, `google-services.json` a CI secret.**
