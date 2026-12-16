@@ -65,6 +65,17 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
    Why 0.12 (L-5, Pini 13.12.2026: "no clustering unless you are really far away"): the food screen opens at about 0.3 px a metre on the picture (the village framed, zoom about 2.4 of the 0.128 fit) and about 0.18 to 0.22 on the live model (the village framed, or the front view); both stay at least 1.5 times over the line. The picture never goes under 0.128 (its whole front at the fit; the Kobi face 0.21), so it never clusters; the live model clusters only when pulled out past its front view toward its 10 km limit (about 0.11 at the village).
 4. Names: only a place that is alone (not in a pair), in the same order; named unless its 78 × 30 box centred on the pin overlaps a box already named (overlap is strict: centres exactly 78 apart in x or 30 in y do not collide). Clusters do not block names.
 
+## People on the mountain (group live location, M-15)
+
+`people-marks.json`, written by `node tools/peoplemarks/test.js --write` from `tools/peoplemarks/rules.js` (check: `node tools/peoplemarks/test.js`). Screen px, rounded to 0.1. **Who is drawn at all is the server's answer** (`live-share.json`); this rule only places what came back. Inputs: `view` (the free map area), `centre`, `me` (my dot, or null), `members [{id, x, y, age}]` (`age` = seconds since the point's last write, server time), `blocks` (boxes that win over names, e.g. a chosen lift's flag).
+
+1. `age` 600 or more: `gone` (not drawn; still in the list). 60 or more: `stale` (half transparent, dashed ring, grey name).
+2. A member strictly closer than 24 px to my dot slides 20 px straight away from it (exactly on it: to the right); `slid`.
+3. Outside `view` (after the slide): `off` (the edge chip, decision 109, takes over).
+4. The rest, nearest `centre` first (ties by id); each seed takes every remaining member strictly closer than 30 px to it (seed distance, not a chain). A group of 2 or more is one stack: the seed's circle in front plus a count circle (`n` − 1), the name `{front} ועוד {n-1}` (`app.loc_more_n`), a tap zooms. A stack is stale only if all its members are.
+5. Names in the same order: a 90 × 22 box centred 26 px under the circle; named unless it overlaps (strictly) a box already named or a `blocks` box.
+6. `order` (drawing, bottom first): stale before live, then by y (lower on screen on top), ties by id; `me` always last (on top).
+
 ## What is new (architect 13.12.2026, rows e16a9c16 and 2ae5fefb in `docs/ARCHITECTURE.md`)
 
 **DRAFT contract, no content in the repo yet:** `whats-new.json`, the new `missing[]` entries, `new`, `snow` and the `app.new_*` strings wait for Pini's approval of the design (rule 7) and the manager's GO. What exists now is the gate (`tools/check-map-data.py`, tests `tools/test_check_map_data.py`, baseline `map-baseline.json`) and the synthetic fixture `map-lines.json` (reference rules in `tools/map_lines_fixture.py`).

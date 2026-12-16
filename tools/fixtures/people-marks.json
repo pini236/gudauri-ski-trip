@@ -1,0 +1,819 @@
+{
+ "schema": 1,
+ "stale": 60,
+ "gone": 600,
+ "meR": 24,
+ "slide": 20,
+ "touch": 30,
+ "name": {
+  "w": 90,
+  "h": 22,
+  "dy": 26
+ },
+ "note": "People on the mountain (M-15), written by tools/peoplemarks/test.js --write from tools/peoplemarks/rules.js; words in tools/fixtures/README.md, \"People on the mountain\". Screen px; x and y rounded to 0.1; age in seconds.",
+ "tol": 0.1,
+ "cases": [
+  {
+   "name": "one member, live, named",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 100,
+      "y": 200,
+      "stale": false,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "a"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "stale at exactly 60 s, live at 59",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "age": 60
+    },
+    {
+     "id": "b",
+     "x": 300,
+     "y": 300,
+     "age": 59
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "b",
+      "ids": [
+       "b"
+      ],
+      "n": 1,
+      "x": 300,
+      "y": 300,
+      "stale": false,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 100,
+      "y": 200,
+      "stale": true,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "a",
+     "b"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "gone at exactly 600 s, kept at 599",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "age": 600
+    },
+    {
+     "id": "b",
+     "x": 300,
+     "y": 300,
+     "age": 599
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "b",
+      "ids": [
+       "b"
+      ],
+      "n": 1,
+      "x": 300,
+      "y": 300,
+      "stale": true,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "b"
+    ],
+    "off": [],
+    "gone": [
+     "a"
+    ]
+   }
+  },
+  {
+   "name": "two touching: one stack, front nearest the centre",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 180,
+     "y": 270,
+     "age": 0
+    },
+    {
+     "id": "b",
+     "x": 200,
+     "y": 285,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "b",
+      "ids": [
+       "b",
+       "a"
+      ],
+      "n": 2,
+      "x": 200,
+      "y": 285,
+      "stale": false,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "b"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "exactly 30 apart do not stack",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 150,
+     "y": 280,
+     "age": 0
+    },
+    {
+     "id": "b",
+     "x": 180,
+     "y": 280,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "b",
+      "ids": [
+       "b"
+      ],
+      "n": 1,
+      "x": 180,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 150,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": false
+     }
+    ],
+    "order": [
+     "a",
+     "b"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "three in a chain: only the seed's neighbours join",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "age": 0
+    },
+    {
+     "id": "b",
+     "x": 220,
+     "y": 280,
+     "age": 0
+    },
+    {
+     "id": "c",
+     "x": 245,
+     "y": 280,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a",
+       "b"
+      ],
+      "n": 2,
+      "x": 195,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "c",
+      "ids": [
+       "c"
+      ],
+      "n": 1,
+      "x": 245,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": false
+     }
+    ],
+    "order": [
+     "a",
+     "c"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "a member under my dot slides 20 px away",
+   "me": {
+    "x": 195,
+    "y": 280
+   },
+   "members": [
+    {
+     "id": "a",
+     "x": 205,
+     "y": 280,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 225,
+      "y": 280,
+      "stale": false,
+      "slid": true,
+      "named": true
+     }
+    ],
+    "order": [
+     "a",
+     "me"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "a member exactly on my dot slides right",
+   "me": {
+    "x": 195,
+    "y": 280
+   },
+   "members": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 215,
+      "y": 280,
+      "stale": false,
+      "slid": true,
+      "named": true
+     }
+    ],
+    "order": [
+     "a",
+     "me"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "at 24 px from me no slide",
+   "me": {
+    "x": 195,
+    "y": 280
+   },
+   "members": [
+    {
+     "id": "a",
+     "x": 219,
+     "y": 280,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 219,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "a",
+     "me"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "outside the view is off (edge chip)",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 80,
+     "age": 0
+    },
+    {
+     "id": "b",
+     "x": 420,
+     "y": 300,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [],
+    "order": [],
+    "off": [
+     "a",
+     "b"
+    ],
+    "gone": []
+   }
+  },
+  {
+   "name": "names collide: the one nearer the centre keeps it",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 190,
+     "y": 280,
+     "age": 0
+    },
+    {
+     "id": "b",
+     "x": 250,
+     "y": 290,
+     "age": 0
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 190,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "b",
+      "ids": [
+       "b"
+      ],
+      "n": 1,
+      "x": 250,
+      "y": 290,
+      "stale": false,
+      "slid": false,
+      "named": false
+     }
+    ],
+    "order": [
+     "a",
+     "b"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "a chosen lift flag wins over a name",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 195,
+     "y": 280,
+     "age": 0
+    }
+   ],
+   "blocks": [
+    {
+     "x": 195,
+     "y": 306,
+     "w": 120,
+     "h": 28
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "expect": {
+    "marks": [
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 195,
+      "y": 280,
+      "stale": false,
+      "slid": false,
+      "named": false
+     }
+    ],
+    "order": [
+     "a"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "a stack of stale and live is live; a stack of stale is stale",
+   "me": null,
+   "members": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "age": 90
+    },
+    {
+     "id": "b",
+     "x": 110,
+     "y": 205,
+     "age": 10
+    },
+    {
+     "id": "c",
+     "x": 300,
+     "y": 400,
+     "age": 70
+    },
+    {
+     "id": "d",
+     "x": 305,
+     "y": 410,
+     "age": 80
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "b",
+      "ids": [
+       "b",
+       "a"
+      ],
+      "n": 2,
+      "x": 110,
+      "y": 205,
+      "stale": false,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "c",
+      "ids": [
+       "c",
+       "d"
+      ],
+      "n": 2,
+      "x": 300,
+      "y": 400,
+      "stale": true,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "c",
+     "b"
+    ],
+    "off": [],
+    "gone": []
+   }
+  },
+  {
+   "name": "order: stale under live, lower on top, me last",
+   "me": {
+    "x": 50,
+    "y": 440
+   },
+   "members": [
+    {
+     "id": "a",
+     "x": 100,
+     "y": 200,
+     "age": 0
+    },
+    {
+     "id": "b",
+     "x": 300,
+     "y": 400,
+     "age": 0
+    },
+    {
+     "id": "c",
+     "x": 200,
+     "y": 350,
+     "age": 120
+    }
+   ],
+   "view": {
+    "x0": 0,
+    "y0": 108,
+    "x1": 390,
+    "y1": 452
+   },
+   "centre": {
+    "x": 195,
+    "y": 280
+   },
+   "blocks": [],
+   "expect": {
+    "marks": [
+     {
+      "front": "c",
+      "ids": [
+       "c"
+      ],
+      "n": 1,
+      "x": 200,
+      "y": 350,
+      "stale": true,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "a",
+      "ids": [
+       "a"
+      ],
+      "n": 1,
+      "x": 100,
+      "y": 200,
+      "stale": false,
+      "slid": false,
+      "named": true
+     },
+     {
+      "front": "b",
+      "ids": [
+       "b"
+      ],
+      "n": 1,
+      "x": 300,
+      "y": 400,
+      "stale": false,
+      "slid": false,
+      "named": true
+     }
+    ],
+    "order": [
+     "c",
+     "a",
+     "b",
+     "me"
+    ],
+    "off": [],
+    "gone": []
+   }
+  }
+ ]
+}
