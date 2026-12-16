@@ -915,6 +915,9 @@ struct ShellView: View {
 
     private var groupLine: String {
         guard let g = groups else { return "" }
+        // group live location (GL1): who is on the mountain now, when anyone of my groups is
+        let on = Set(g.flatMap { live.onMap($0.id).map(\.userId) })
+        if !on.isEmpty { return S.appLocMenuSub(n: String(on.count)) }
         switch g.count {
         case 0: return S.appMenuGrpNone
         case 1: return firstGroupMembers.map { S.appMenuGrpNoMeet(count: $0) } ?? g[0].name
