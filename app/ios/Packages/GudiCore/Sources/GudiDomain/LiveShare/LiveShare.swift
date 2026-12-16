@@ -144,7 +144,7 @@ extension LiveShare {
             if d <= 600, best == nil || d < best!.1 { best = (s.label, d) }
         }
         guard let label = best?.0 else { return nil }
-        var name = label.split(separator: "/").first.map(String.init) ?? label
+        var name = (label.split(separator: "/").first.map(String.init) ?? label).trimmingCharacters(in: .whitespaces)
         for end in [" bottom", " top", " conveyor"] where name.hasSuffix(end) { name = String(name.dropLast(end.count)) }
         name = name.trimmingCharacters(in: .whitespaces)
         return name.isEmpty ? nil : name
