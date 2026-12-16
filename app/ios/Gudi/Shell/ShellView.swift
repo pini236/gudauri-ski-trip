@@ -95,7 +95,7 @@ struct ShellView: View {
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        stageEffects(sheetsAndAsks(layers))
+        pushEffects(stageEffects(sheetsAndAsks(layers)))
             // Android's search page: until the first location the day shows only the pulse (the day's clock starts at the first fix)
             .overlay {
                 if let rec = model.dayRecorder, case .recording(let since, _) = rec.state, rec.last == nil {
@@ -459,6 +459,19 @@ struct ShellView: View {
         }
     }
 
+    /// Push (M-16): a tapped alert opens its group on Members with the box's ring (PU5); the count is read again when the menu
+    /// opens and when a sheet closes (a decision, or another admin's, on the next refresh).
+    private func pushEffects(_ v: some View) -> some View {
+        v
+        .onChange(of: PushCenter.shared.openGroup, initial: true) { _, id in
+            guard let id else { return }
+            PushCenter.shared.openGroup = nil
+            shell.menuOpen = false; model.path = []; shell.sheet = .group(id)
+        }
+        .onChange(of: shell.sheet) { _, s in if s == nil { Task { await PushCenter.shared.refreshPending() } } }
+        .onChange(of: shell.menuOpen) { _, open in if open { Task { await PushCenter.shared.refreshPending() } } }
+    }
+
     private func stageEffects(_ v: some View) -> some View {
         v
         .onChange(of: model.path.isEmpty) { _, quiet in if quiet { Task { await checkAsk() } } }
@@ -467,16 +480,8 @@ struct ShellView: View {
         .onChange(of: model.pendingInvite, initial: true) { _, code in
             if let code { shell.menuOpen = false; shell.sheet = .invitation(code); model.pendingInvite = nil }
         }
-        // push (PU5): a tapped alert opens its group, on Members with the box's ring
-        .onChange(of: PushCenter.shared.openGroup, initial: true) { _, id in
-            guard let id else { return }
-            PushCenter.shared.openGroup = nil
-            shell.menuOpen = false; model.path = []; shell.sheet = .group(id)
-        }
-        .onChange(of: shell.sheet) { _, s in if s == nil { Task { await PushCenter.shared.refreshPending() } } }
         .onChange(of: shell.menuOpen) { _, open in
             if open { Task {
-                await PushCenter.shared.refreshPending()
                 groups = await GroupService.shared.myGroups().byStart()
                 if let id = groups?.first?.id, groups?.count == 1 { firstGroupMembers = await GroupService.shared.memberCount(id) } else { firstGroupMembers = nil }
             } }
