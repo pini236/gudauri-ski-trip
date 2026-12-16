@@ -58,20 +58,20 @@
    }
   },
   {
-   "name": "stale at exactly 60 s, live at 59",
+   "name": "stale at 61 s, live at exactly 60",
    "me": null,
    "members": [
     {
      "id": "a",
      "x": 100,
      "y": 200,
-     "age": 60
+     "age": 61
     },
     {
      "id": "b",
      "x": 300,
      "y": 300,
-     "age": 59
+     "age": 60
     }
    ],
    "view": {

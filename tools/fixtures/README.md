@@ -69,7 +69,7 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 
 `people-marks.json`, written by `node tools/peoplemarks/test.js --write` from `tools/peoplemarks/rules.js` (check: `node tools/peoplemarks/test.js`). Screen px, rounded to 0.1. **Who is drawn at all is the server's answer** (`live-share.json`); this rule only places what came back. Inputs: `view` (the free map area), `centre`, `me` (my dot, or null), `members [{id, x, y, age}]` (`age` = seconds since the point's last write, server time), `blocks` (boxes that win over names, e.g. a chosen lift's flag).
 
-1. `age` 600 or more: `gone` (not drawn; still in the list). 60 or more: `stale` (half transparent, dashed ring, grey name).
+1. `age` 600 or more: `gone` (not drawn; still in the list). Over 60 (as `live-share.json` `states`): `stale` (half transparent, dashed ring, grey name).
 2. A member strictly closer than 24 px to my dot slides 20 px straight away from it (exactly on it: to the right); `slid`.
 3. Outside `view` (after the slide): `off` (the edge chip, decision 109, takes over).
 4. The rest, nearest `centre` first (ties by id); each seed takes every remaining member strictly closer than 30 px to it (seed distance, not a chain). A group of 2 or more is one stack: the seed's circle in front plus a count circle (`n` − 1), the name `{front} ועוד {n-1}` (`app.loc_more_n`), a tap zooms. A stack is stale only if all its members are.

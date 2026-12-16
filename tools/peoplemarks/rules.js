@@ -18,7 +18,7 @@
     var gone = [], off = [], live = [];
     c.members.forEach(function (m) {
       if (m.age >= GONE) { gone.push(m.id); return; }
-      var p = { id: m.id, x: m.x, y: m.y, stale: m.age >= STALE, slid: false };
+      var p = { id: m.id, x: m.x, y: m.y, stale: m.age > STALE, slid: false };
       if (c.me) {
         var dd = d(p, c.me);
         if (dd < ME_R) {

@@ -5,7 +5,7 @@ var V = { x0: 0, y0: 108, x1: 390, y1: 452 }, C = { x: 195, y: 280 };
 function m(id, x, y, age) { return { id: id, x: x, y: y, age: age || 0 }; }
 var cases = [
   { name: 'one member, live, named', me: null, members: [m('a', 100, 200)] },
-  { name: 'stale at exactly 60 s, live at 59', me: null, members: [m('a', 100, 200, 60), m('b', 300, 300, 59)] },
+  { name: 'stale at 61 s, live at exactly 60', me: null, members: [m('a', 100, 200, 61), m('b', 300, 300, 60)] },
   { name: 'gone at exactly 600 s, kept at 599', me: null, members: [m('a', 100, 200, 600), m('b', 300, 300, 599)] },
   { name: 'two touching: one stack, front nearest the centre', me: null, members: [m('a', 180, 270), m('b', 200, 285)] },
   { name: 'exactly 30 apart do not stack', me: null, members: [m('a', 150, 280), m('b', 180, 280)] },
