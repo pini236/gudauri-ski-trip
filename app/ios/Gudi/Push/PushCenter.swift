@@ -31,6 +31,11 @@ final class PushCenter {
     var runsAGroup: Bool { !pending.isEmpty }
 
     private let tokens: PushTokens
+    /// Our own question so far (PushRules.Asked), kept on the phone.
+    private(set) var asked: PushRules.Asked = PushRules.Asked(rawValue: UserDefaults.standard.string(forKey: "push.asked") ?? "") ?? .never
+    private func setAsked(_ a: PushRules.Asked) { asked = a; UserDefaults.standard.set(a.rawValue, forKey: Self.askedKey) }
+    /// The requests box's row (PU2, PU3).
+    func row(admin: Bool) -> PushRules.Row { PushRules.row(admin: admin, asked: asked, permission: permission) }
     private static let tokenKey = "push.token", askedKey = "push.asked"
 
     private init() {
@@ -56,7 +61,9 @@ final class PushCenter {
         permission = await Self.readPermission()
         await refreshPending()
         if permission == .denied { await tokens.forget(); return }
-        if permission == .granted, signedIn, runsAGroup, !GroupService.shared.fake { UIApplication.shared.registerForRemoteNotifications() }
+        if PushRules.register(hasToken: true, permission: permission, asked: asked, adminAny: runsAGroup), signedIn, !GroupService.shared.fake {
+            UIApplication.shared.registerForRemoteNotifications()
+        }
     }
 
     /// The count from the server (kept as it was when there is no answer).
@@ -74,12 +81,13 @@ final class PushCenter {
 
     /// From `PushAppDelegate`: the system gave this phone a token.
     func gotToken(_ hex: String) async {
-        await tokens.got(hex, signedIn: signedIn, granted: permission == .granted)
+        await tokens.got(hex, signedIn: signedIn, granted: PushRules.register(hasToken: true, permission: permission, asked: asked, adminAny: runsAGroup))
     }
 
     /// Sign-out or account deletion, before the session goes: the server forgets the token, the phone the count.
     func forget() async {
         await tokens.forget()
+        asking = false
         pending = [:]
     }
 
@@ -93,12 +101,13 @@ final class PushCenter {
     /// Right after an admin approves or declines a request: once, our sheet (or nothing when already allowed).
     func afterDecision(admin: Bool) async {
         permission = await Self.readPermission()
-        switch PushRules.askAfterDecision(admin: admin, asked: UserDefaults.standard.bool(forKey: Self.askedKey), permission: permission) {
+        switch PushRules.askAfterDecision(admin: admin, asked: asked, permission: permission) {
         case .sheet: asking = true
         case .already:
-            UserDefaults.standard.set(true, forKey: Self.askedKey)
+            setAsked(.yes)
             Telemetry.shared.event("notif_permission", ["state": "already"])
-            UIApplication.shared.registerForRemoteNotifications()
+            if !GroupService.shared.fake { UIApplication.shared.registerForRemoteNotifications() }
+        case .blocked: setAsked(.skipped)
         case .none: break
         }
     }
@@ -106,7 +115,7 @@ final class PushCenter {
     /// PU1's "turn on alerts", or PU2's "turn on": the phone's own question, then the token.
     func turnOn() async {
         asking = false
-        UserDefaults.standard.set(true, forKey: Self.askedKey)
+        setAsked(.yes)
         _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
         permission = await Self.readPermission()
         Telemetry.shared.event("notif_permission", ["state": PushRules.eventState(asked: permission, skipped: false)])
@@ -116,7 +125,7 @@ final class PushCenter {
     /// PU1's "not now": never asked again on its own; the quiet row stays (PU2).
     func notNow() {
         asking = false
-        UserDefaults.standard.set(true, forKey: Self.askedKey)
+        setAsked(.skipped)
         Telemetry.shared.event("notif_permission", ["state": "skipped"])
     }
 
@@ -131,8 +140,9 @@ final class PushCenter {
     private static func readPermission() async -> PushRules.Permission {
         #if DEBUG
         switch UserDefaults.standard.string(forKey: "qa.push") {
-        case "ask", "off", "ring": return .notDetermined
-        case "blocked": return .denied
+        case "off": shared.asked = .skipped; return .notDetermined
+        case "blocked": shared.asked = .skipped; return .denied
+        case "ask", "ring": return .notDetermined
         case "on", "count": return .granted
         default: break
         }

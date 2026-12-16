@@ -49,18 +49,61 @@ final class PushRulesTests: XCTestCase {
     }
 
     func testAskMoment() {
-        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: false, permission: .notDetermined), .sheet)
-        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: false, permission: .granted), .already)
-        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: false, permission: .denied), PushRules.Ask.none)
-        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: true, permission: .notDetermined), PushRules.Ask.none)
-        XCTAssertEqual(PushRules.askAfterDecision(admin: false, asked: false, permission: .notDetermined), PushRules.Ask.none)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: .never, permission: .notDetermined), .sheet)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: .never, permission: .granted), .already)
+        // the phone said no to the reminders before: no sheet, treated as "not now" (the blocked row shows)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: .never, permission: .denied), .blocked)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: .skipped, permission: .notDetermined), PushRules.Ask.none)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: false, asked: .never, permission: .notDetermined), PushRules.Ask.none)
+    }
+
+    /// tools/fixtures/push-rules.json, the cases the Android suite reads too.
+    func testTheSharedCases() throws {
+        let f = try FX.load("push-rules")
+        for c in FX.arr(f["pending_for_admin"]) {
+            let groups = FX.arr(c["groups"]).map { P(groupId: FX.s($0["id"])!, admin: FX.b($0["admin"]), pending: FX.i($0["pending"])!) }
+            XCTAssertEqual(PushRules.pendingForAdmin(groups), FX.i(c["expect"]), "\(c)")
+        }
+        for c in FX.arr(f["dot_text"]) { XCTAssertEqual(PushRules.badge(FX.i(c["n"])!), FX.s(c["expect"]), "\(c)") }
+        for c in FX.arr(f["tile_line"]) {
+            let line = PushRules.tileLine(meetNow: FX.b(c["meet_now"]) ? "m" : nil, pending: FX.i(c["requests"])!, rest: "r")
+            let name: String
+            switch line { case .meetNow: name = "meetup"; case .requests: name = "requests"; case .rest: name = "rest" }
+            XCTAssertEqual(name, FX.s(c["expect"]), "\(c)")
+        }
+        for c in FX.arr(f["opening_tab_admin"]) {
+            let usual = PeopleRules.openingTab(start: FX.s(c["start"]).flatMap { Day(iso: $0) }, end: FX.s(c["end"]).flatMap { Day(iso: $0) },
+                                               today: Day(iso: FX.s(c["today"])!)!)
+            XCTAssertEqual(PushRules.openingTab(usual: usual, admin: true, pending: FX.i(c["admin_pending"])!), FX.s(c["expect"]), "\(c)")
+        }
+        for c in FX.arr(f["payload"]) {
+            XCTAssertEqual(PushRules.groupId(c["data"] as! [String: Any]), FX.s(c["expect_group"]).map { $0.lowercased() }, "\(c)")
+        }
+        func asked(_ v: Any?) -> PushRules.Asked { PushRules.Asked(rawValue: FX.s(v)!)! }
+        for c in FX.arr(f["ask"]) {
+            let r = PushRules.askAfterDecision(admin: FX.b(c["admin"]), asked: asked(c["asked"]), permission: FX.b(c["phone_allows"]) ? .granted : .notDetermined)
+            let name: String
+            switch r { case .sheet: name = "sheet"; case .already: name = "already"; case .blocked: name = "blocked"; case .none: name = "none" }
+            XCTAssertEqual(name, FX.s(c["expect"]), "\(c)")
+        }
+        for c in FX.arr(f["row"]) {
+            // on the iPhone "the phone allows" and "the system was asked" make one permission value
+            let allows = FX.b(c["phone_allows"]), sys = FX.b(c["system_asked"])
+            let perm: PushRules.Permission = allows ? .granted : sys ? .denied : .notDetermined
+            XCTAssertEqual(PushRules.row(admin: FX.b(c["admin"]), asked: asked(c["asked"]), permission: perm).rawValue, FX.s(c["expect"]), "\(c)")
+        }
+        for c in FX.arr(f["register"]) {
+            XCTAssertEqual(PushRules.register(hasToken: FX.b(c["registered"]), permission: FX.b(c["phone_allows"]) ? .granted : .denied,
+                                              asked: asked(c["asked"]), adminAny: FX.b(c["admin_any"])), FX.b(c["expect"]), "\(c)")
+        }
     }
 
     func testRow() {
-        XCTAssertEqual(PushRules.row(admin: true, permission: .notDetermined), .off)
-        XCTAssertEqual(PushRules.row(admin: true, permission: .denied), .blocked)
-        XCTAssertEqual(PushRules.row(admin: true, permission: .granted), PushRules.Row.none)
-        XCTAssertEqual(PushRules.row(admin: false, permission: .denied), PushRules.Row.none)
+        XCTAssertEqual(PushRules.row(admin: true, asked: .never, permission: .notDetermined), PushRules.Row.none)
+        XCTAssertEqual(PushRules.row(admin: true, asked: .skipped, permission: .notDetermined), .quiet)
+        XCTAssertEqual(PushRules.row(admin: true, asked: .skipped, permission: .denied), .blocked)
+        XCTAssertEqual(PushRules.row(admin: true, asked: .yes, permission: .granted), PushRules.Row.none)
+        XCTAssertEqual(PushRules.row(admin: false, asked: .skipped, permission: .denied), PushRules.Row.none)
     }
 
     func testEventState() {
@@ -86,6 +129,7 @@ final class PushRulesTests: XCTestCase {
         XCTAssertEqual(PushRules.groupId(["aps": ["alert": ["loc-key": PushRules.locKey]], "group_id": id]), id.lowercased())
         XCTAssertNil(PushRules.groupId(["group_id": "not a uuid"]))
         XCTAssertNil(PushRules.groupId(["open": "/meet/x"]))
+        XCTAssertNil(PushRules.groupId(["type": "approved", "group_id": id]))
         XCTAssertEqual(PushRules.locKey, "push_join_request")
     }
 

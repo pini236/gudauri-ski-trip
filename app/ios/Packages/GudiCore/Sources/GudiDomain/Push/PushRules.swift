@@ -40,10 +40,13 @@ public enum PushRules {
         admin && pending > 0 ? "members" : usual
     }
 
-    // MARK: the ask (PU1 to PU3)
+    // MARK: the ask (PU1 to PU3); the shared cases are in tools/fixtures/push-rules.json
 
     /// What the phone's notification permission is, in the app's own words (so the rules need no UserNotifications).
     public enum Permission: String, Sendable { case notDetermined, denied, granted }
+
+    /// Our own question so far: never shown, "not now", or yes (or already allowed when it would have come).
+    public enum Asked: String, Sendable { case never, skipped, yes }
 
     /// What to do right after an admin decides a request.
     public enum Ask: Sendable, Equatable {
@@ -51,31 +54,42 @@ public enum PushRules {
         case sheet
         /// The phone already allows notifications: no sheet, the token registers quietly, `notif_permission` = `already`.
         case already
-        /// Nothing now (asked before, blocked, or not an admin).
+        /// The phone said no before (to the reminders): no sheet (its yes could not reach the system's question); the
+        /// person is treated as "not now", so the blocked row (PU3) shows. Nothing is measured: no ask was shown.
+        case blocked
+        /// Nothing now (asked before, or not an admin).
         case none
     }
 
-    /// PU1: only for an admin, once, right after their first approve or decline. Never again on its own after "not now"
-    /// (the quiet row PU2 stays). Already allowed: no sheet, once (`already`, then registered on every start).
-    public static func askAfterDecision(admin: Bool, asked: Bool, permission: Permission) -> Ask {
-        guard admin, !asked else { return .none }
+    /// PU1: only for an admin, once, right after their first approve or decline; never again on its own.
+    public static func askAfterDecision(admin: Bool, asked: Asked, permission: Permission) -> Ask {
+        guard admin, asked == .never else { return .none }
         switch permission {
         case .granted: return .already
         case .notDetermined: return .sheet
-        case .denied: return .none
+        case .denied: return .blocked
         }
     }
 
-    /// The row at the bottom of the requests box for an admin (PU2, PU3): nothing when allowed, "off · turn on" when
-    /// not asked yet or after "not now", "off in the phone · settings" when blocked.
-    public enum Row: Sendable, Equatable { case none, off, blocked }
+    /// The row at the bottom of the requests box (PU2 quiet, PU3 blocked). Only after our question came up (never before
+    /// the admin's first decision); blocked when the system said no; nothing when it is on.
+    public enum Row: String, Sendable, Equatable { case none, quiet, blocked }
 
-    public static func row(admin: Bool, permission: Permission) -> Row {
-        guard admin else { return .none }
-        switch permission {
-        case .granted: return .none
-        case .notDetermined: return .off
-        case .denied: return .blocked
+    public static func row(admin: Bool, asked: Asked, permission: Permission) -> Row {
+        guard admin, asked != .never else { return .none }
+        if permission == .denied { return .blocked }
+        if asked == .yes && permission == .granted { return .none }
+        return .quiet
+    }
+
+    /// Whether this phone's token goes to the server now: the system gave one, the phone allows, and the person said yes
+    /// (or the phone already allowed when they became an admin who had not been asked).
+    public static func register(hasToken: Bool, permission: Permission, asked: Asked, adminAny: Bool) -> Bool {
+        guard hasToken, permission == .granted else { return false }
+        switch asked {
+        case .yes: return true
+        case .skipped: return false
+        case .never: return adminAny
         }
     }
 
@@ -107,6 +121,8 @@ public enum PushRules {
 
     /// The group a tapped alert is about: the payload's `group_id`, only when it is a uuid (nothing else may travel).
     public static func groupId(_ userInfo: [AnyHashable: Any]) -> String? {
+        // the iPhone payload has no type (APNs: aps + group_id); a typed one must be a join request (the Android data shape)
+        if let type = userInfo["type"] as? String, type != "join_request" { return nil }
         guard let id = userInfo["group_id"] as? String, UUID(uuidString: id) != nil else { return nil }
         return id.lowercased()
     }

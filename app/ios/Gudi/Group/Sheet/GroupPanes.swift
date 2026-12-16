@@ -319,7 +319,7 @@ struct MembersPane: View {
     @AccessibilityFocusState private var boxFocus: Bool
     @Environment(\.accessibilityReduceMotion) private var still
     private var api: GroupAPI { GroupService.shared.api }
-    private var pushRow: PushRules.Row { PushRules.row(admin: g.admin, permission: PushCenter.shared.permission) }
+    private var pushRow: PushRules.Row { PushCenter.shared.row(admin: g.admin) }
 
     private func decide(_ q: JoinRequest, approve: Bool) {
         decided.insert(q.id)

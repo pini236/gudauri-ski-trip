@@ -54,7 +54,7 @@ struct PushRow: View {
     var body: some View {
         switch row {
         case .none: EmptyView()
-        case .off:
+        case .quiet:
             Button { Task { await PushCenter.shared.turnOn() } } label: {
                 line(icon: "bell", title: S.appPushRow, sub: S.appPushRowOff, action: S.appPushRowOn)
             }
@@ -68,7 +68,7 @@ struct PushRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(S.appNotifOff + ". " + S.locDeniedActionPhone)
+            .accessibilityLabel(S.appPushBlockedA11y)
             .accessibilityAddTraits(.isButton)
         }
     }
