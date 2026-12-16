@@ -49,6 +49,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -314,8 +316,10 @@ internal fun BoxScope.LivePeopleOnMountain(ui: LiveUi, s: LiveState, now: Long, 
         }
     }
     val byId = remember(people) { people.associateBy { it.userId } }
-    Box(Modifier.matchParentSize().onSizeChanged { size = it }) {
-        val (o, at) = out ?: return@Box
+    Box(Modifier.matchParentSize().onSizeChanged { size = it })
+    val placed = out
+    if (placed != null) Box(Modifier.matchParentSize()) {
+        val o = placed.first; val at = placed.second
         for (id in o.order) {
             if (id == "me") continue
             val m = o.marks.firstOrNull { it.front == id } ?: continue
@@ -359,7 +363,9 @@ private fun PersonMark(ui: LiveUi, m: PeopleMarks.Mark, p: LiveShare.Person, pla
     val a11y = if (stale) listOf(p.name, stringResource(R.string.app_loc_stale), ago).joinToString(", ")
         else stringResource(R.string.app_loc_member_a11y, p.name, where, ago, dist)
     val half = sz / 2f
+    var logged by remember { mutableStateOf(false) }
     Column(Modifier.absoluteOffset { IntOffset(((m.x - 45f) * dens).roundToInt(), ((m.y - half) * dens).roundToInt()) }.width(90.dp)
+        .onGloballyPositioned { c -> if (!logged) { logged = true; val b = c.boundsInRoot(); Qa.log("redesign live mark at ${(b.left / dens).roundToInt()},${(b.top / dens).roundToInt()} ${(b.width / dens).roundToInt()}x${(b.height / dens).roundToInt()}") } }
         .alpha(if (stale) .5f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(sz.dp).semantics { contentDescription = a11y; role = Role.Button }.clickable {
             haptics.tick(.3f)
