@@ -1869,9 +1869,13 @@ internal fun BoxScope.LiveShareCard(g: io.github.pini236.skiapp.server.Groups.Gr
         }
         // what the others see: my circle and first name (no second 3D pass; dropped at large text, GL16)
         if (!big) {
-            val me = io.github.pini236.skiapp.server.Sync.of(context).let { s -> s.server.auth.userId() }
+            val me = live.myMember(g.id)
             Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFDDE7F0)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-                Box(Modifier.size(34.dp).border(2.dp, Color.White, CircleShape).padding(2.dp)) { Av(null, me, 30) }
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Box(Modifier.size(34.dp).border(2.dp, Color.White, CircleShape).padding(2.dp)) { Av(me?.name, me?.userId, 30) }
+                    if (me != null) Text(me.name.substringBefore(' '), Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xD1FFFFFF)).padding(horizontal = 6.dp, vertical = 1.dp),
+                        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF0E2233))
+                }
             }
         }
         SignTrio(k, listOf(Icons.people to stringResource(R.string.app_loc_card_who), Icons.user to stringResource(R.string.app_loc_card_what),

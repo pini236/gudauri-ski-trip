@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -324,7 +325,7 @@ internal fun BoxScope.LivePeopleOnMountain(ui: LiveUi, s: LiveState, now: Long, 
             val chip = MapLabels.chip(w, chipTopDp, h - 84f, 140f, 40f, 0f, q.x / dens, q.y / dens)
             if (chip != null) {
                 val a = stringResource(R.string.app_loc_off_screen_a11y, sel.name)
-                Row(Modifier.offset { IntOffset((chip.x * dens).roundToInt(), (chip.y * dens).roundToInt()) }.height(40.dp).shadow(6.dp, RoundedCornerShape(20.dp), clip = false)
+                Row(Modifier.absoluteOffset { IntOffset((chip.x * dens).roundToInt(), (chip.y * dens).roundToInt()) }.height(40.dp).shadow(6.dp, RoundedCornerShape(20.dp), clip = false)
                     .clip(RoundedCornerShape(20.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(20.dp))
                     .semantics(mergeDescendants = true) { contentDescription = a; role = Role.Button }
                     .clickable { haptics.tick(.3f); val g = geo[sel.userId]; if (g != null) view.framePoints(g, .25f, .55f, 400f) }
@@ -353,7 +354,7 @@ private fun PersonMark(ui: LiveUi, m: PeopleMarks.Mark, p: LiveShare.Person, pla
     val a11y = if (stale) listOf(p.name, stringResource(R.string.app_loc_stale), ago).joinToString(", ")
         else stringResource(R.string.app_loc_member_a11y, p.name, where, ago, dist)
     val half = sz / 2f
-    Column(Modifier.offset { IntOffset(((m.x - 45f) * dens).roundToInt(), ((m.y - half) * dens).roundToInt()) }.width(90.dp)
+    Column(Modifier.absoluteOffset { IntOffset(((m.x - 45f) * dens).roundToInt(), ((m.y - half) * dens).roundToInt()) }.width(90.dp)
         .alpha(if (stale) .5f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(sz.dp).semantics { contentDescription = a11y; role = Role.Button }.clickable {
             haptics.tick(.3f)
@@ -577,7 +578,8 @@ internal object LiveQa {
         // around New Gudauri and the Kudebi top, as the canvas's mock people stand
         fun pos(u: String, la: Int, lo: Int, ageS: Long) = Pos(u, la, lo, 20, now - ageS * 1000)
         val others = listOf(sh("qa-noa"), sh("qa-dubi"), sh("qa-tamar"))
-        val pts = listOf(pos("qa-me", 424578, 444800, 3), pos("qa-noa", 424850, 444420, 8), pos("qa-dubi", 424611, 444690, 20), pos("qa-tamar", 424612, 444695, 240))
+        // me at the Goodaura bottom, Noa at the Kudebi top, Dubi and Tamar touching at the New Goodaura top (a stack)
+        val pts = listOf(pos("qa-me", 424712, 444927, 3), pos("qa-noa", 424970, 445075, 8), pos("qa-dubi", 424817, 444981, 20), pos("qa-tamar", 424818, 444982, 240))
         val s = when (c) {
             "card" -> LiveState(shares = mapOf(G to others))
             "on" -> LiveState(shares = mapOf(G to others + sh("qa-me")), positions = pts, readAtMs = now)

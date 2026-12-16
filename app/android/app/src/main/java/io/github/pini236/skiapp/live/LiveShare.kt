@@ -142,6 +142,9 @@ class LiveShare(
         }
     }
 
+    /** My own member row in a group (the card's preview shows my circle and first name). */
+    fun myMember(groupId: String): Groups.Member? = me()?.let { id -> members(groupId).firstOrNull { it.userId == id } }
+
     fun group(id: String): Groups.Group? = groups().firstOrNull { it.id == id }
 
     fun myPos(s: LiveState): Pos? = me()?.let { id -> s.positions.firstOrNull { it.userId == id } }
