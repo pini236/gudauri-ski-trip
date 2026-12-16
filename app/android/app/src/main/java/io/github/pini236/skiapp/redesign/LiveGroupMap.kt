@@ -318,7 +318,8 @@ internal fun BoxScope.LivePeopleOnMountain(ui: LiveUi, s: LiveState, now: Long, 
     val byId = remember(people) { people.associateBy { it.userId } }
     Box(Modifier.matchParentSize().onSizeChanged { size = it })
     val placed = out
-    if (placed != null) Box(Modifier.matchParentSize()) {
+    // screen px from the stage: children start at the absolute top left, in Hebrew too (RTL would start them at the right)
+    if (placed != null) Box(Modifier.matchParentSize(), contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
         val o = placed.first; val at = placed.second
         for (id in o.order) {
             if (id == "me") continue
