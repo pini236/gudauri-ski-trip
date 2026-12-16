@@ -112,6 +112,25 @@ public final class FakeGroupAPI: GroupAPI {
 
     public func rename(_ name: String) async throws { await wait(); var m = try meOrThrow(); m.name = name.trimmingCharacters(in: .whitespaces); meNow = m }
 
+    /// The tokens this fake was given (push, M-16), newest last.
+    public private(set) var pushTokens: [String] = []
+
+    public func adminPending() async throws -> [PushRules.GroupPending] {
+        await wait()
+        guard let me = meNow else { return [] }
+        return groups.map(\.1).compactMap { g in
+            guard g.members.contains(where: { $0.userId == me.userId && $0.role == .admin }) else { return nil }
+            return PushRules.GroupPending(groupId: g.id, admin: true, pending: g.requests.count)
+        }
+    }
+
+    public func registerPushToken(_ token: String, env: String) async throws {
+        _ = try meOrThrow()
+        pushTokens.removeAll { $0 == token }; pushTokens.append(token)
+    }
+
+    public func unregisterPushToken(_ token: String) async throws { pushTokens.removeAll { $0 == token } }
+
     public func myGroups() async throws -> [GroupSummary] {
         await wait()
         guard let me = meNow else { return [] }

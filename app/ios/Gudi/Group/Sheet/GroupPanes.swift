@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import GudiDomain
 
 // The four panes of the group sheet (R03 to R06). Behaviour is the old page's (reminders, swipe to delete, the same
@@ -310,27 +311,50 @@ struct MembersPane: View {
     @Environment(\.gudi) private var c
     @State private var armed: String?
     @State private var removing: Member?
+    /// Push (PU5, PU14): the box's 1.2 s ring after a tapped alert, the requests I decided myself, and the line that another
+    /// admin already handled one.
+    @State private var ringOn = false
+    @State private var decided: Set<String> = []
+    @State private var handled = false
+    @AccessibilityFocusState private var boxFocus: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
     private var api: GroupAPI { GroupService.shared.api }
+    private var pushRow: PushRules.Row { PushRules.row(admin: g.admin, permission: PushCenter.shared.permission) }
+
+    private func decide(_ q: JoinRequest, approve: Bool) {
+        decided.insert(q.id)
+        r.run {
+            try await api.decide(q.id, approve: approve)
+            await reload()
+            // PU1: once, right after the admin's first approve or decline
+            await PushCenter.shared.afterDecision(admin: g.admin)
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            if g.admin && !g.requests.isEmpty {
+            // for an admin the box also shows with no request: the push row alone (PU2, PU3), or "already handled" (PU14)
+            if g.admin && (!g.requests.isEmpty || pushRow != .none || handled) {
                 VStack(alignment: .leading, spacing: 12) {
                     GudiText(S.appGRequests, 12.5, 700).foregroundStyle(c.ink2)
+                    if handled && g.requests.isEmpty { GudiText(S.appPushHandled, 14, 500).foregroundStyle(c.ink2) }
                     ForEach(g.requests) { q in
                         VStack(alignment: .leading, spacing: 10) {
                             PeopleRow(title: q.reclaim ? S.appGRequestReclaim(name: "\u{2068}\(q.name)\u{2069}") : S.appGRequestJoin(name: "\u{2068}\(q.name)\u{2069}"),
                                       sub: q.reclaim ? S.appGRequestReclaimSub : S.appGRequestJoinSub, lead: { PersonCircle(userId: q.userId, name: q.name) }) { EmptyView() }
                             HStack(spacing: 8) {
-                                Button { r.run { try await api.decide(q.id, approve: true); await reload() } } label: { GudiText(S.groupApprove, 15, 600).frame(maxWidth: .infinity) }
+                                Button { decide(q, approve: true) } label: { GudiText(S.groupApprove, 15, 600).frame(maxWidth: .infinity) }
                                     .buttonStyle(GudiButtonStyle(kind: .primary))
-                                Button { r.run { try await api.decide(q.id, approve: false); await reload() } } label: { GudiText(S.appGReject, 15, 600).frame(maxWidth: .infinity) }
+                                Button { decide(q, approve: false) } label: { GudiText(S.appGReject, 15, 600).frame(maxWidth: .infinity) }
                                     .buttonStyle(GudiButtonStyle(kind: .secondary))
                             }
                         }
                     }
+                    if pushRow != .none { PushRow(row: pushRow) }
                 }
-                .padding(16).overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(c.line, lineWidth: 1))
+                .padding(16).overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(ringOn ? c.acc : c.line, lineWidth: ringOn ? 3 : 1))
+                .accessibilityElement(children: .contain)
+                .accessibilityFocused($boxFocus)
             }
             VStack(spacing: 0) {
                 ForEach(g.members) { m in
@@ -359,6 +383,22 @@ struct MembersPane: View {
             }
         }
         .task(id: armed) { if armed != nil { try? await Task.sleep(for: .seconds(4)); armed = nil } }
+        .task(id: g.id) {
+            await PushCenter.shared.checkPermission()
+            // PU5: opened from the alert: a 1.2 s accent ring round the box; Reduce Motion or VoiceOver: no ring, focus on the box
+            guard PushCenter.shared.ringGroup == g.id else { return }
+            PushCenter.shared.ringGroup = nil
+            if g.requests.isEmpty { handled = true }
+            if still || UIAccessibility.isVoiceOverRunning { boxFocus = true; return }
+            ringOn = true
+            try? await Task.sleep(for: .milliseconds(1200))
+            withAnimation(.easeOut(duration: 0.2)) { ringOn = false }
+        }
+        .onChange(of: g.requests.map(\.id)) { old, new in
+            // PU14: a request left the box that I did not decide (another admin, or the requester cancelled)
+            let gone = Set(old).subtracting(new).subtracting(decided)
+            if !gone.isEmpty && new.isEmpty { handled = true } else if !new.isEmpty { handled = false }
+        }
         .confirmationDialog(removing.map { S.groupRemoveConfirm(name: $0.name) } ?? "", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
             if let m = removing { Button(S.appGRemove, role: .destructive) { r.run { try await api.removeMember(g.id, userId: m.userId); await reload() } } }
         }

@@ -158,7 +158,7 @@ struct MeView: View {
                 if SignIn.googleReady || me?.google == true || GroupService.shared.fake { wayRow(S.appAGoogle, me?.google == true, "google") }
             }
             PeopleDivider()
-            Button { r.run { try await api.signOut(); Telemetry.shared.event("sign_out"); GroupService.shared.forgetReminders(); onSignedOut() } } label: {
+            Button { r.run { await PushCenter.shared.forget(); try await api.signOut(); Telemetry.shared.event("sign_out"); GroupService.shared.forgetReminders(); onSignedOut() } } label: {
                 PeopleRow(title: S.appASignOut, lead: { icon("rectangle.portrait.and.arrow.right") }) { EmptyView() }.contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -217,7 +217,7 @@ struct MeView: View {
             GudiText(S.appADeleteNote(url: "gudauri-ski-trip.vercel.app/account"), 12.5, 400).foregroundStyle(c.ink2)
             Spacer()
             Button {
-                if armed { r.run { try await api.deleteAccount(); Telemetry.shared.event("account_delete"); GroupService.shared.forgetReminders(); onSignedOut() } } else { armed = true; Fx.shared.tick() }
+                if armed { r.run { await PushCenter.shared.forget(); try await api.deleteAccount(); Telemetry.shared.event("account_delete"); GroupService.shared.forgetReminders(); onSignedOut() } } else { armed = true; Fx.shared.tick() }
             } label: { GudiText(armed ? S.acctDeleteConfirm : S.acctDeleteNow, 16, 700).foregroundStyle(c.onRed).frame(maxWidth: .infinity, minHeight: 52) }
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(c.red))
             GErrorLine(runner: r)

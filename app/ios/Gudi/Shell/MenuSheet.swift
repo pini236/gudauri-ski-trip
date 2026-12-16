@@ -9,6 +9,8 @@ struct MenuSheet: View {
     struct Info {
         var tripLine: String?
         var groupLine: String
+        /// Push, Round 2 (PU13): requests waiting in the groups I run; a count on the group tile's icon circle.
+        var groupPending = 0
         var skipassLine: String?
         var liftsLine: String
         var showSkipass: Bool
@@ -145,17 +147,20 @@ struct MenuSheet: View {
     }
 
     private func tile(_ t: Tile, _ icon: String, _ title: String, _ line: String) -> some View {
-        tileBody(icon, title, line, end: t == .games ? AnyView(GameThumbs()) : nil) { onTile(t) }
+        let waiting = t == .group ? info.groupPending : 0
+        return tileBody(icon, title, line, end: t == .games ? AnyView(GameThumbs()) : nil, count: waiting,
+                        a11y: waiting > 0 ? S.appPushTileA11y(count: waiting) : nil) { onTile(t) }
             .overlay(alignment: .topTrailing) {
                 if t == .group, info.showMeetPill, let onMeet { meetPill(onMeet) }
             }
     }
 
-    private func tileBody(_ icon: String, _ title: String, _ line: String, end: AnyView? = nil, _ action: @escaping () -> Void) -> some View {
+    private func tileBody(_ icon: String, _ title: String, _ line: String, end: AnyView? = nil, count: Int = 0, a11y: String? = nil, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 0) {
                     ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: iconCircle, height: iconCircle)
+                        .overlay(alignment: .topTrailing) { if count > 0 { PushCount(n: count, ring: g.surf).offset(y: -6) } }
                     Spacer(minLength: 0)
                     if let end { end }
                 }
@@ -171,7 +176,7 @@ struct MenuSheet: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(title + ", " + line)
+        .accessibilityLabel(a11y ?? title + ", " + line)
         .accessibilityAddTraits(.isButton)
     }
 

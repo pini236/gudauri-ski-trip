@@ -322,7 +322,8 @@ struct ShellView: View {
                 }
                 if !runLayerUp, shell.sheet != .skipass, !dayPage {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton)
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton,
+                     menuCount: PushCenter.shared.total)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
                     .frame(maxHeight: .infinity, alignment: .bottom)
@@ -466,8 +467,16 @@ struct ShellView: View {
         .onChange(of: model.pendingInvite, initial: true) { _, code in
             if let code { shell.menuOpen = false; shell.sheet = .invitation(code); model.pendingInvite = nil }
         }
+        // push (PU5): a tapped alert opens its group, on Members with the box's ring
+        .onChange(of: PushCenter.shared.openGroup, initial: true) { _, id in
+            guard let id else { return }
+            PushCenter.shared.openGroup = nil
+            shell.menuOpen = false; model.path = []; shell.sheet = .group(id)
+        }
+        .onChange(of: shell.sheet) { _, s in if s == nil { Task { await PushCenter.shared.refreshPending() } } }
         .onChange(of: shell.menuOpen) { _, open in
             if open { Task {
+                await PushCenter.shared.refreshPending()
                 groups = await GroupService.shared.myGroups().byStart()
                 if let id = groups?.first?.id, groups?.count == 1 { firstGroupMembers = await GroupService.shared.memberCount(id) } else { firstGroupMembers = nil }
             } }
@@ -823,7 +832,8 @@ struct ShellView: View {
         switch t {
         case .skipass: shell.sheet = .skipass
         case .group:
-            if let first = groups?.first { shell.sheet = .group(first.id) } else { shell.sheet = .gate }
+            // a group with requests waiting opens first (on Members, PushRules.openingTab)
+            if let id = PushCenter.shared.firstPendingGroup ?? groups?.first?.id { shell.sheet = .group(id) } else { shell.sheet = .gate }
         case .games: model.go(.games)
         case .days: model.go(.days)
         case .lifts: shell.sheet = .lifts
@@ -873,7 +883,16 @@ struct ShellView: View {
         return model.skiDays.map { S.appVillTripDates(count: $0, dates: dates) } ?? dates
     }
 
+    /// The group tile's line: for an admin, requests waiting come before today's line (PU6, PU13); a meetup now would come
+    /// first, but this tile has no such line yet.
     private var groupLine: String {
+        switch PushRules.tileLine(meetNow: nil, pending: PushCenter.shared.total, rest: groupRest) {
+        case .meetNow(let s), .rest(let s): return s
+        case .requests(let n): return S.appPushTileN(count: n)
+        }
+    }
+
+    private var groupRest: String {
         guard let g = groups else { return "" }
         switch g.count {
         case 0: return S.appMenuGrpNone
@@ -992,7 +1011,7 @@ struct ShellView: View {
         } else { liftsLine = S.statusBarNoRecent }
         let entry = model.skipassEntry(date)
         let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
-        return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
+        return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, groupPending: PushCenter.shared.total, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
                               showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name,
                               showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup,
                               showUseful: model.services != nil, usefulLine: usefulLine,

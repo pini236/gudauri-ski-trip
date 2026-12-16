@@ -1,0 +1,148 @@
+import XCTest
+@testable import GudiDomain
+
+/// Push to a group admin (M-16, canvas page `push`): the count, the tile line, the opening tab, the ask moment, the token's
+/// life with a fake client, and the payload.
+final class PushRulesTests: XCTestCase {
+    private typealias P = PushRules.GroupPending
+
+    func testPendingForAdminCountsOnlyGroupsIRun() {
+        XCTAssertEqual(PushRules.pendingForAdmin([]), 0)
+        XCTAssertEqual(PushRules.pendingForAdmin([P(groupId: "a", admin: true, pending: 2)]), 2)
+        // a member's group never counts, two groups I run add up (PU13: the sum over the groups the person runs)
+        XCTAssertEqual(PushRules.pendingForAdmin([P(groupId: "a", admin: true, pending: 2), P(groupId: "b", admin: false, pending: 5),
+                                                  P(groupId: "c", admin: true, pending: 1)]), 3)
+        XCTAssertEqual(PushRules.pendingForAdmin([P(groupId: "a", admin: true, pending: -1)]), 0)
+    }
+
+    func testPendingClearCases() {
+        // PU14: I decided the last one, another admin did, the requester cancelled, or I am no longer an admin
+        var g = [P(groupId: "a", admin: true, pending: 1)]
+        g[0].pending = 0
+        XCTAssertEqual(PushRules.pendingForAdmin(g), 0)
+        g = [P(groupId: "a", admin: false, pending: 1)]
+        XCTAssertEqual(PushRules.pendingForAdmin(g), 0)
+        XCTAssertNil(PushRules.badge(0))
+    }
+
+    func testBadge() {
+        XCTAssertEqual(PushRules.badge(1), "1")
+        XCTAssertEqual(PushRules.badge(9), "9")
+        XCTAssertEqual(PushRules.badge(10), "9+")
+        XCTAssertEqual(PushRules.badge(42, more: "9+"), "9+")
+    }
+
+    func testTileLinePrecedence() {
+        XCTAssertEqual(PushRules.tileLine(meetNow: "Meet now", pending: 3, rest: "6 members"), .meetNow("Meet now"))
+        XCTAssertEqual(PushRules.tileLine(meetNow: nil, pending: 3, rest: "6 members"), .requests(3))
+        XCTAssertEqual(PushRules.tileLine(meetNow: "", pending: 0, rest: "6 members"), .rest("6 members"))
+    }
+
+    func testOpeningTab() {
+        XCTAssertEqual(PushRules.openingTab(usual: "flights", admin: true, pending: 2), "members")
+        XCTAssertEqual(PushRules.openingTab(usual: "flights", admin: false, pending: 2), "flights")
+        XCTAssertEqual(PushRules.openingTab(usual: "meetups", admin: true, pending: 0), "meetups")
+        // with the usual rule in front: before the trip an admin with a request still opens on Members
+        let usual = PeopleRules.openingTab(start: Day(iso: "2027-01-10"), end: Day(iso: "2027-01-15"), today: Day(iso: "2026-12-16")!)
+        XCTAssertEqual(usual, "flights")
+        XCTAssertEqual(PushRules.openingTab(usual: usual, admin: true, pending: 1), "members")
+    }
+
+    func testAskMoment() {
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: false, permission: .notDetermined), .sheet)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: false, permission: .granted), .already)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: false, permission: .denied), PushRules.Ask.none)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: true, asked: true, permission: .notDetermined), PushRules.Ask.none)
+        XCTAssertEqual(PushRules.askAfterDecision(admin: false, asked: false, permission: .notDetermined), PushRules.Ask.none)
+    }
+
+    func testRow() {
+        XCTAssertEqual(PushRules.row(admin: true, permission: .notDetermined), .off)
+        XCTAssertEqual(PushRules.row(admin: true, permission: .denied), .blocked)
+        XCTAssertEqual(PushRules.row(admin: true, permission: .granted), PushRules.Row.none)
+        XCTAssertEqual(PushRules.row(admin: false, permission: .denied), PushRules.Row.none)
+    }
+
+    func testEventState() {
+        XCTAssertEqual(PushRules.eventState(asked: .granted, skipped: false), "granted")
+        XCTAssertEqual(PushRules.eventState(asked: .denied, skipped: false), "denied")
+        XCTAssertEqual(PushRules.eventState(asked: nil, skipped: true), "skipped")
+        XCTAssertEqual(PushRules.eventState(asked: nil, skipped: false), "already")
+    }
+
+    func testTokenAndEnv() {
+        let hex = PushRules.hex(Data((0..<32).map { UInt8($0) }))
+        XCTAssertEqual(hex.count, 64)
+        XCTAssertTrue(hex.hasPrefix("000102"))
+        XCTAssertTrue(PushRules.validHex(hex))
+        XCTAssertFalse(PushRules.validHex("abc"))
+        XCTAssertFalse(PushRules.validHex(String(repeating: "G", count: 64)))
+        XCTAssertEqual(PushRules.env(debug: true), "sandbox")
+        XCTAssertEqual(PushRules.env(debug: false), "prod")
+    }
+
+    func testPayloadMapping() {
+        let id = "3F2504E0-4F89-11D3-9A0C-0305E82C3301"
+        XCTAssertEqual(PushRules.groupId(["aps": ["alert": ["loc-key": PushRules.locKey]], "group_id": id]), id.lowercased())
+        XCTAssertNil(PushRules.groupId(["group_id": "not a uuid"]))
+        XCTAssertNil(PushRules.groupId(["open": "/meet/x"]))
+        XCTAssertEqual(PushRules.locKey, "push_join_request")
+    }
+
+    // MARK: the token's life
+
+    actor FakeClient: PushTokenClient {
+        var calls: [String] = []
+        var fail = false
+        func register(token: String, env: String) async throws {
+            if fail { throw ApiError("offline") }
+            calls.append("reg \(token.prefix(4)) \(env)")
+        }
+        func unregister(token: String) async throws { calls.append("unreg \(token.prefix(4))") }
+        func setFail(_ f: Bool) { fail = f }
+    }
+
+    final class Box: @unchecked Sendable { var v: String?; var writes = 0 }
+
+    func testTokenLifecycle() async {
+        let c = FakeClient(), box = Box()
+        let t = PushTokens(client: c, env: "prod", saved: nil, save: { box.v = $0; box.writes += 1 })
+        let a = String(repeating: "a", count: 64), b = String(repeating: "b", count: 64)
+        // a guest with no session, or no permission: nothing is sent
+        let none1 = await t.got(a, signedIn: false, granted: true)
+        let none2 = await t.got(a, signedIn: true, granted: false)
+        XCTAssertFalse(none1); XCTAssertFalse(none2)
+        // every start registers again (keeps it fresh)
+        let ok1 = await t.got(a, signedIn: true, granted: true)
+        let ok2 = await t.got(a, signedIn: true, granted: true)
+        XCTAssertTrue(ok1); XCTAssertTrue(ok2)
+        XCTAssertEqual(box.v, a)
+        // a new token from the system replaces the old one on the server
+        _ = await t.got(b, signedIn: true, granted: true)
+        // sign-out or the alert turned off: the server forgets it, the phone too
+        await t.forget()
+        await t.forget()
+        let calls = await c.calls
+        XCTAssertEqual(calls, ["reg aaaa prod", "reg aaaa prod", "reg bbbb prod", "unreg aaaa", "unreg bbbb"])
+        XCTAssertNil(box.v)
+        let cur = await t.current
+        XCTAssertNil(cur)
+    }
+
+    func testTokenRegisterFailureKeepsNothing() async {
+        let c = FakeClient(), box = Box()
+        await c.setFail(true)
+        let t = PushTokens(client: c, env: "sandbox", saved: nil, save: { box.v = $0 })
+        let ok = await t.got(String(repeating: "c", count: 64), signedIn: true, granted: true)
+        XCTAssertFalse(ok)
+        XCTAssertNil(box.v)
+    }
+
+    func testSavedTokenIsForgottenAfterRestart() async {
+        let c = FakeClient(), box = Box()
+        let t = PushTokens(client: c, env: "prod", saved: String(repeating: "d", count: 64), save: { box.v = $0 })
+        await t.forget()
+        let calls = await c.calls
+        XCTAssertEqual(calls, ["unreg dddd"])
+    }
+}

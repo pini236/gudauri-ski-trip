@@ -91,6 +91,20 @@ public final class LiveGroupAPI: GroupAPI {
         remember(name: name.trimmingCharacters(in: .whitespaces), provider: nil)
     }
 
+    public func adminPending() async throws -> [PushRules.GroupPending] {
+        guard server.stored() != nil else { return [] }
+        return try await io { try await groups.adminPending() }
+    }
+
+    public func registerPushToken(_ token: String, env: String) async throws {
+        try await io { try await groups.registerPushToken(token, env: env) }
+    }
+
+    public func unregisterPushToken(_ token: String) async throws {
+        guard server.stored() != nil else { return }
+        try await io { try await groups.unregisterPushToken(token) }
+    }
+
     public func myGroups() async throws -> [GroupSummary] {
         guard server.stored() != nil else { return [] }
         let list: [Groups.Group]

@@ -69,6 +69,11 @@ enum Reminders {
         @MainActor weak var app: AppModel?
 
         func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+            // push to a group admin (M-16): the alert carries only the group's id; the tap opens it on Members (PU5)
+            if let gid = PushRules.groupId(response.notification.request.content.userInfo) {
+                await MainActor.run { Telemetry.shared.opened(by: "notification"); PushCenter.shared.open(gid) }
+                return
+            }
             guard let open = response.notification.request.content.userInfo["open"] as? String,
                   let l = MeetLink.parse(path: open), let s = l.station else { return }
             let arg = [s, l.time, l.day].compactMap { $0 }.joined(separator: "/")
@@ -77,7 +82,8 @@ enum Reminders {
 
         /// Shown as a banner even while the app is open.
         func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-            [.banner, .sound]
+            if PushRules.groupId(notification.request.content.userInfo) != nil { await MainActor.run { Task { await PushCenter.shared.refreshPending() } } }
+            return [.banner, .sound]
         }
     }
 }

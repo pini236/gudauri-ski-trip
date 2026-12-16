@@ -243,6 +243,28 @@ public struct Groups: Sendable {
         try await server.select("join_requests", "select=*&status=eq.pending&group_id=eq.\(ServerClient.enc(groupId))&order=created_at").map(Self.request)
     }
 
+    /// The requests waiting in the groups I run (push, Round 2: the in-app count, PU11 to PU15). No server field: the same
+    /// row rules as the group page (an admin reads the pending requests of their groups), one read for my admin groups and
+    /// one for their pending requests.
+    public func adminPending() async throws -> [PushRules.GroupPending] {
+        guard let me = try await server.current()?.userId else { return [] }
+        let mine = try await server.select("group_members", "select=group_id&role=eq.admin&user_id=eq.\(ServerClient.enc(me))").map { $0.string("group_id") }
+        guard !mine.isEmpty else { return [] }
+        let list = mine.map(ServerClient.enc).joined(separator: ",")
+        let rows = try await server.select("join_requests", "select=group_id&status=eq.pending&group_id=in.(\(list))").map { $0.string("group_id") }
+        return mine.map { g in PushRules.GroupPending(groupId: g, admin: true, pending: rows.filter { $0 == g }.count) }
+    }
+
+    /// server/CONTRACT.md, "Push to group admins": this phone's APNs token, on every start while notifications are allowed.
+    public func registerPushToken(_ token: String, env: String) async throws {
+        _ = try await server.call("register_push_token", .obj(["token": .string(token), "platform": .string("ios"), "env": .string(env)]))
+    }
+
+    /// On sign-out and when the person turns the alert off; harmless when the server does not have it.
+    public func unregisterPushToken(_ token: String) async throws {
+        _ = try await server.call("unregister_push_token", .obj(["token": .string(token)]))
+    }
+
     public func decide(_ requestId: String, approve: Bool) async throws {
         _ = try await server.call("decide_join_request", .obj(["request_id": .string(requestId), "approve": .bool(approve)]))
     }

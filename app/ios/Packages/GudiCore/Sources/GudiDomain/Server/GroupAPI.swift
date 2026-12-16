@@ -202,6 +202,11 @@ public protocol GroupAPI: AnyObject {
     func join(_ code: String, myName: String) async throws -> JoinResult
     func reclaim(_ code: String, memberId: String) async throws -> JoinResult
     func decide(_ requestId: String, approve: Bool) async throws
+    /// Push (M-16): the requests waiting in the groups I run, for the dock, the group tile and the Members tab.
+    func adminPending() async throws -> [PushRules.GroupPending]
+    /// Push (M-16): this phone's APNs token to the server, and back.
+    func registerPushToken(_ token: String, env: String) async throws
+    func unregisterPushToken(_ token: String) async throws
     func leave(_ groupId: String) async throws
     func removeMember(_ groupId: String, userId: String) async throws
     func setRole(_ groupId: String, userId: String, role: MemberRole) async throws

@@ -45,6 +45,10 @@ targets:
       properties:
         com.apple.developer.applesignin: [Default]
         com.apple.developer.associated-domains: ["applinks:gudauri-ski-trip.vercel.app"]
+        # push to a group admin (M-16): APNs production for TestFlight and the store (the Release configuration); the Debug
+        # configuration signs with Gudi-Debug.entitlements (development) instead, below. The App ID has Push Notifications on
+        # (docs/APPLE.md); DevOps checks that the store profile carries aps-environment before the first build with it.
+        aps-environment: production
     dependencies:
       - package: GudiCore
         product: GudiData
@@ -104,6 +108,9 @@ targets:
       # signed by hand, for this target only (architect, 22.10.2026): ios-release.yml passes only GUDI_PROFILE,
       # the profile's name from the secret, so the GudiCore package targets are never asked for a profile
       configs:
+        # a development build talks to APNs' sandbox (and tells the server env = sandbox, PushRules.env)
+        Debug:
+          CODE_SIGN_ENTITLEMENTS: Gudi/Gudi-Debug.entitlements
         Release:
           CODE_SIGN_STYLE: Manual
           DEVELOPMENT_TEAM: ZX5CTJ88UA

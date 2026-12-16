@@ -35,6 +35,10 @@ struct GroupSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) { pane(g) }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24)
             }
+            // PU1: the push ask, once, right after an admin's first decision (closing it counts as "not now")
+            .sheet(isPresented: Binding(get: { PushCenter.shared.asking }, set: { if !$0, PushCenter.shared.asking { PushCenter.shared.notNow() } })) {
+                PushAskSheet().environment(\.ski, ski).gudiColors(night: night).presentationDetents([.medium, .large])
+            }
         }
         .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(g.paper).ignoresSafeArea(edges: .bottom))
         .gudiColors(night: night)
@@ -56,7 +60,13 @@ struct GroupSheet: View {
                 shown = s
                 if let g = s.group {
                     GroupService.shared.meetupsSeen(g, runs: model.runs)
-                    if !picked { tab = initialTab ?? GroupTab(rawValue: PeopleRules.openingTab(start: g.startsOn, end: g.endsOn, today: Day.gOf(Date()))) ?? .meetups; picked = true }
+                    PushCenter.shared.seen(groupId: g.id, admin: g.admin, requests: g.requests.count)
+                    if !picked {
+                        // push (PU00 question 2, approved): a group with requests waiting opens on Members for its admin
+                        let usual = PeopleRules.openingTab(start: g.startsOn, end: g.endsOn, today: Day.gOf(Date()))
+                        let opening = PushCenter.shared.ringGroup == g.id ? "members" : PushRules.openingTab(usual: usual, admin: g.admin, pending: g.requests.count)
+                        tab = initialTab ?? GroupTab(rawValue: opening) ?? .meetups; picked = true
+                    }
                 }
             }
         }
@@ -108,12 +118,19 @@ struct GroupSheet: View {
         return HStack(spacing: 4) {
             ForEach(GroupTab.allCases, id: \.self) { t in
                 let on = t == tab
+                // PU5: the Members tab carries the count of requests waiting, for an admin (after the label in reading order)
+                let waiting = t == .members && shown.group?.admin == true ? shown.group?.requests.count ?? 0 : 0
                 Button { pick(t) } label: {
-                    GudiText(names[t]!, 13.5, on ? 700 : 500).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 6)
-                        .foregroundStyle(on ? g.onInk : g.ink).frame(maxWidth: .infinity, minHeight: 44)
-                        .background(Capsule().fill(on ? g.ink : Color.clear))
+                    HStack(spacing: 4) {
+                        GudiText(names[t]!, 13.5, on ? 700 : 500).lineLimit(1).minimumScaleFactor(0.7)
+                        if waiting > 0 { PushCount(n: waiting, ring: on ? g.ink : g.paper) }
+                    }
+                    .padding(.horizontal, 6)
+                    .foregroundStyle(on ? g.onInk : g.ink).frame(maxWidth: .infinity, minHeight: 44)
+                    .background(Capsule().fill(on ? g.ink : Color.clear))
                 }
                 .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                .accessibilityLabel(waiting > 0 ? S.appPushTabA11y(count: waiting) : names[t]!)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 4)

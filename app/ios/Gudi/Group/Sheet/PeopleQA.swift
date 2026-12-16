@@ -15,6 +15,14 @@ struct PeopleQAScreen: View {
             GroupSheet(groupId: p.first ?? "g1", initialTab: GroupTab(rawValue: p.count > 1 ? p[1] : ""))
                 .padding(.top, 254)
         }
+        // push (PU1, PU5): "+push=ask" opens the ask sheet, "+push=ring" plays a tapped alert's ring on the requests box
+        .task {
+            switch UserDefaults.standard.string(forKey: "qa.push") {
+            case "ask": try? await Task.sleep(for: .milliseconds(800)); PushCenter.shared.asking = true
+            case "ring": PushCenter.shared.ringGroup = p.first ?? "g1"
+            default: break
+            }
+        }
     }
 }
 

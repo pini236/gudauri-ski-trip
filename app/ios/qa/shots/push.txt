@@ -1,0 +1,15 @@
+# Push to a group admin on a join request (M-16, canvas page `push`): the ask, the quiet and blocked rows, the tapped alert's
+# ring, the counts on the dock, the menu tile and the Members tab. The pretend server's admin seed has one request waiting.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+push-pu1-ask-he he day 0 people:g1:members+group=admin+push=ask
+push-pu1-ask-en-night en night 0 people:g1:members+group=admin+push=ask
+push-pu2-row-off-he he day 0 people:g1:members+group=admin+push=off
+push-pu3-blocked-he he day 0 people:g1:members+group=admin+push=blocked
+push-pu3-blocked-ru-night ru night 0 people:g1:members+group=admin+push=blocked
+push-pu5-ring-he he day 0 people:g1:members+group=admin+push=ring
+push-pu5-open-members-he he day 1 people:g1+group=admin+push=on
+push-pu11-dock-he he day 1 shell+group=admin+push=count
+push-pu12-dock-he-night he night 1 shell+group=admin+push=blocked
+push-pu13-menu-he he day 1 shell:menu+group=admin+push=count
+push-pu13-menu-ka-night ka night 0 shell:menu+group=admin+push=count
+push-member-en en day 0 people:g1:members+group=member+push=off

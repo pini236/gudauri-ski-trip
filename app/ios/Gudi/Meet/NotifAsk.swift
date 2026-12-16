@@ -42,16 +42,23 @@ enum ReminderPermission {
 struct NotifAskSheet: View {
     var onGo: () -> Void = {}
     var onLater: () -> Void = {}
+    /// The push ask (PU1) reuses this sheet word for word in structure, with its own texts and a preview of the alert.
+    var title: String? = nil
+    var text: String? = nil
+    var go: String? = nil
+    var after: String? = nil
+    var preview: AnyView? = nil
     @Environment(\.gudi) private var g
 
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "bell.fill").font(.system(size: 26)).foregroundStyle(g.acc).frame(width: 56, height: 56).background(Circle().fill(g.line)).accessibilityHidden(true)
-            GudiText(S.appNotifAskTitle, 19, 700).foregroundStyle(g.ink).multilineTextAlignment(.center)
-            GudiText(S.appNotifAskText, 14.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center)
-            Button(action: onGo) { GudiText(S.appNotifAskGo, 16, 600).frame(maxWidth: .infinity) }.buttonStyle(GudiButtonStyle(kind: .primary))
+            GudiText(title ?? S.appNotifAskTitle, 19, 700).foregroundStyle(g.ink).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+            GudiText(text ?? S.appNotifAskText, 14.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center)
+            if let preview { preview }
+            Button(action: onGo) { GudiText(go ?? S.appNotifAskGo, 16, 600).frame(maxWidth: .infinity) }.buttonStyle(GudiButtonStyle(kind: .primary))
             Button(action: onLater) { GudiText(S.appANotNow, 15, 600).foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.plain)
-            GudiText(S.appNotifAskAfter, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center)
+            GudiText(after ?? S.appNotifAskAfter, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center)
         }
         .padding(20)
     }

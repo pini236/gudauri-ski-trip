@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// A-101, A-102, A-120: the bottom bar. 64 high, radius 32, glass: the menu button (an ink pill, grid icon and "תפריט", 48 high),
 /// the runs button that fills the middle, and the record button. It sits above the home indicator. Every icon-only button shows its
@@ -13,6 +14,8 @@ struct Dock: View {
     var recordView: AnyView? = nil
     /// The runs button with the hero-picture window (I4's `RunsButton`); nil keeps the plain one.
     var runsView: AnyView? = nil
+    /// Push, Round 2 (PU11, PU12): requests waiting in the groups I run, a count at the menu button's top end corner.
+    var menuCount = 0
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @ScaledMetric(relativeTo: .body) private var scaledTap: CGFloat = 48
@@ -32,9 +35,14 @@ struct Dock: View {
                 .background(Capsule().fill(g.ink))
             }
             .buttonStyle(.plain)
+            .overlay(alignment: .topTrailing) { PushCount(n: menuCount, ring: g.surf).offset(y: -6) }
             .nameHold(S.appDockMenu, action: onMenu)
             .hintTarget("menu")
-            .accessibilityLabel(S.appSrDockVillage)
+            .accessibilityLabel(menuCount > 0 ? S.appPushDotA11y(count: menuCount) : S.appSrDockVillage)
+            .onChange(of: menuCount) { old, new in
+                // one polite announcement when requests appear while the screen is open
+                if old == 0 && new > 0 { UIAccessibility.post(notification: .announcement, argument: S.appPushDotA11y(count: new)) }
+            }
 
             if let runsView { runsView.accessibilityLabel(S.appSrDockFind).hintTarget("find") } else {
             Button(action: onRuns) {

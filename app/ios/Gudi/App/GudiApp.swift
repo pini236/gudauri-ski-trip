@@ -9,6 +9,8 @@ struct GudiApp: App {
     @Environment(\.scenePhase) private var phase
     /// The first app_open of this process is a cold one (docs/GROWTH.md).
     @State private var opened = false
+    /// Push (M-16): the system hands the APNs device token to this delegate.
+    @UIApplicationDelegateAdaptor(PushAppDelegate.self) private var pushDelegate
 
     init() {
         CrashReporting.apply() // first: it must be up before anything that can crash
@@ -41,6 +43,8 @@ struct GudiApp: App {
                 switch p {
                 case .active:
                     Task { await GroupService.shared.flush() }
+                    // push (M-16): the permission, the requests waiting in my groups, and a fresh token while allowed
+                    Task { await PushCenter.shared.refresh() }
                     let cold = !opened
                     // a moment later, so the link or the reminder that opened the app has arrived (onOpenURL, the
                     // notification's delegate) and app_open carries it
