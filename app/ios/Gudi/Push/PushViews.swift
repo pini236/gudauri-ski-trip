@@ -6,7 +6,6 @@ import GudiDomain
 /// read by a screen reader as one image.
 struct PushAskSheet: View {
     @Environment(\.gudi) private var g
-    @Environment(\.dynamicTypeSize) private var dts
 
     var body: some View {
         ScrollView {
@@ -17,22 +16,32 @@ struct PushAskSheet: View {
         .scrollBounceBehavior(.basedOnSize)
     }
 
-    /// A lock-screen banner, drawn plain: the app icon, the app's name, the title and the body.
+    /// A lock-screen banner, drawn plain: the app icon, the title and the body.
     private var preview: some View {
-        HStack(alignment: .top, spacing: 10) {
-            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(g.acc).frame(width: 34, height: 34)
-                .overlay(Image(systemName: "mountain.2.fill").font(.system(size: 15)).foregroundStyle(.white))
-            VStack(alignment: .leading, spacing: 2) {
-                GudiText(S.appPushTitle, 14, 700).foregroundStyle(g.ink)
-                GudiText(S.appPushBody, 13.5, 400).foregroundStyle(g.ink2)
-            }
+        let label: String = S.appPushAskPreviewA11y(text: S.appPushTitle + ". " + S.appPushBody)
+        return HStack(alignment: .top, spacing: 10) {
+            appIcon
+            previewText
             Spacer(minLength: 0)
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(g.line.opacity(0.6)))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(S.appPushAskPreviewA11y(text: S.appPushTitle + ". " + S.appPushBody))
+        .accessibilityLabel(label)
         .accessibilityAddTraits(.isImage)
+    }
+
+    private var appIcon: some View {
+        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        return shape.fill(g.acc).frame(width: 34, height: 34)
+            .overlay(Image(systemName: "mountain.2.fill").font(.system(size: 15)).foregroundStyle(Color.white))
+    }
+
+    private var previewText: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            GudiText(S.appPushTitle, 14, 700).foregroundStyle(g.ink)
+            GudiText(S.appPushBody, 13.5, 400).foregroundStyle(g.ink2)
+        }
     }
 }
 
