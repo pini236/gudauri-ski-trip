@@ -7,3 +7,5 @@ playwright-report/
 app/android/app/src/main/assets/sentry-debug-meta.properties
 __pycache__/
 .claude/worktrees/
+# push config for the Android build, written by CI from a secret (architect M-16)
+app/android/app/google-services.json
