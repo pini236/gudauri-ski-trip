@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -161,8 +162,12 @@ internal fun BoxScope.MenuSheet(
             else -> pr.daily(false)?.let { stringResource(R.string.app_vill_pass_day, "${nf.format(it)} ₾") } ?: stringResource(R.string.weather_none)
         }
         val g = groups
+        // push (PU6, PU13): the requests waiting in the groups I run, after a meetup now and before today's lines
+        val waitingN = io.github.pini236.skiapp.push.Push.total
+        val pick = io.github.pini236.skiapp.push.PushRules.tileLine(meetNow != null, waitingN)
         val groupLine = when {
             meetNow != null -> stringResource(R.string.app_vill_grp_meet, meetNow.first, meetNow.second)
+            pick == io.github.pini236.skiapp.push.PushRules.TileLine.REQUESTS -> pluralStringResource(R.plurals.app_push_tile_n, waitingN, waitingN.toString())
             g == null && around?.people != null -> null // still loading: a bar, never "none"
             g.isNullOrEmpty() -> if (waiting) stringResource(R.string.join_pending_title) else stringResource(R.string.app_menu_grp_none)
             g.size == 1 -> if (members.isNotEmpty()) pluralStringResource(R.plurals.app_menu_grp_no_meet, members.size, members.size.toString()) else g[0].name
@@ -180,7 +185,8 @@ internal fun BoxScope.MenuSheet(
         val tiles = buildList<MTile> {
             add(MTile(Icons.map, stringResource(R.string.app_skipass_title), passLine, null, actions.onSkipass))
             add(MTile(Icons.people, stringResource(R.string.app_grp_title), groupLine, "group", { if (g == null && around?.people != null) groupWaiting = true else actions.onGroup(g) }, busy = groupWaiting,
-                end = if (FoodMap.meetPillShown(g?.size ?: 0, actions.onMeet != null)) ({ MeetPill(k, haptics, actions.onMeet!!) }) else null))
+                end = if (FoodMap.meetPillShown(g?.size ?: 0, actions.onMeet != null)) ({ MeetPill(k, haptics, actions.onMeet!!) }) else null,
+                count = waitingN, a11y = if (waitingN > 0) pluralStringResource(R.plurals.app_push_tile_a11y, waitingN, waitingN.toString()) else null))
             if (actions.onFood != null && food > 0) add(MTile(Icons.pin, stringResource(R.string.app_vill_food),
                 pluralStringResource(R.plurals.app_menu_food_n, food, food.toString()), null, actions.onFood))
             actions.onGames?.let { go -> add(MTile(Icons.trophy, stringResource(R.string.app_cabin_title),
@@ -213,7 +219,9 @@ internal fun BoxScope.MenuSheet(
 }
 
 private class MTile(val icon: ImageVector, val title: String, val line: String?, val hint: String?, val onTap: () -> Unit, val busy: Boolean = false,
-                    val end: (@Composable () -> Unit)? = null)
+                    val end: (@Composable () -> Unit)? = null,
+                    /** push (PU6): the requests waiting, on the icon circle; [a11y] says it in words instead */
+                    val count: Int = 0, val a11y: String? = null)
 
 @Composable
 private fun Tile(m: MTile, k: SheetInk, bg: Color, tint: Color, haptics: Haptics) {
@@ -221,10 +229,13 @@ private fun Tile(m: MTile, k: SheetInk, bg: Color, tint: Color, haptics: Haptics
     Column(Modifier.fillMaxWidth().alpha(if (m.busy) .6f else 1f).heightIn(min = if (big) 124.dp else 104.dp).clip(RoundedCornerShape(22.dp)).background(bg)
         .border(1.dp, k.line, RoundedCornerShape(22.dp))
         .onSizeChanged { if (Qa.enabled) Qa.log("redesign menu tile h=" + it.height + " " + m.title) }
-        .semantics(mergeDescendants = true) { role = Role.Button }.clickable { haptics.tick(.3f); m.onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
+        .semantics(mergeDescendants = true) { role = Role.Button; m.a11y?.let { contentDescription = it } }.clickable { haptics.tick(.3f); m.onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) { Icon(m.icon, null, Modifier.size(20.dp), tint = k.acc) }
+            Box {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) { Icon(m.icon, null, Modifier.size(20.dp), tint = k.acc) }
+                if (m.count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp)) { PushCount(m.count, k, ring = k.surf.copy(alpha = 1f)) }
+            }
             m.end?.invoke()
         }
         Column {

@@ -97,7 +97,8 @@ object Redesign {
         is io.github.pini236.skiapp.nav.Route.Map -> r.run?.let { "pick:$it" } ?: "front"
         is io.github.pini236.skiapp.nav.Route.Meet -> r.station?.let { "meet:station:$it" } ?: "meet"
         is io.github.pini236.skiapp.nav.Route.Join -> "people:join:${r.code}"
-        is io.github.pini236.skiapp.nav.Route.Group -> r.id?.let { "people:group:$it" } ?: "people:gate"
+        // a request alert opens the group's Members tab with the box on top (push, PU5)
+        is io.github.pini236.skiapp.nav.Route.Group -> r.id?.let { if (r.tab == "members") "people:requests:$it" else "people:group:$it" } ?: "people:gate"
         // every other link of the site's has its place on the mountain too (nothing leads to the old screens); the
         // games and the ski day's screens stay routes (the games keep their design, the day's screens are new)
         is io.github.pini236.skiapp.nav.Route.Reclaim -> "people:join:${r.code}"

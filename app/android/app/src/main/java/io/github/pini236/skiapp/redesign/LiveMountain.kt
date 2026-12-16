@@ -482,6 +482,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c.startsWith("meet:station:") -> meetOpenQa = c.removePrefix("meet:")
             c.startsWith("people:join:") -> people.go(PLayer.Join(c.removePrefix("people:join:")))
             c.startsWith("people:group:") -> people.go(PLayer.Group(c.removePrefix("people:group:")))
+            c.startsWith("people:requests:") -> people.go(PLayer.Group(c.removePrefix("people:requests:"), requests = true))
             c == "people:gate" -> people.go(PLayer.Gate)
             c == "people:me" -> people.go(PLayer.Me)
             c == "people:signin" -> people.go(PLayer.SignIn)
@@ -989,10 +990,15 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 // the button hides only while its travelling copy is drawn (the panel's place known), so there is never a frame with neither
                 val runsHidden = runsFlight.p.value > 0.001f && runsFlight.panel != null
                 Dock(night, haptics, onVillage = { menuOpen = true; Qa.log("redesign dock menu") }, onFind = { chosen = null; view.choose(null); shelfOpen = true; Qa.log("redesign dock find") },
-                    onRecord = around?.onRecord?.let { r -> { Qa.log("redesign dock record"); r() } }, runs = runsFace, flight = runsFlight, runsHidden = runsHidden)
+                    onRecord = around?.onRecord?.let { r -> { Qa.log("redesign dock record"); r() } }, runs = runsFace, flight = runsFlight, runsHidden = runsHidden,
+                    pending = io.github.pini236.skiapp.push.Push.total)
             }
         }
         RunsGhost(SheetInk(night), runsFace, runsFlight)
+        // push (PU11 to PU15): the counts read again when a request alert arrives, and when the group screens or the menu close
+        LaunchedEffect(io.github.pini236.skiapp.push.Push.dirty, people.open, menuOpen) {
+            if (!people.open) io.github.pini236.skiapp.push.Push.load(around?.people?.api)
+        }
         // UX pass part 1: the menu, over the mountain with no flight
         if (menuOpen) {
             val vMeet0 = flags.firstOrNull()?.let { f -> plan?.byId?.get(f.station)?.let { st -> f to st } }
