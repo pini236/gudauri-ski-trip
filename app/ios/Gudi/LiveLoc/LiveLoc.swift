@@ -127,7 +127,7 @@ final class LiveLoc {
         guard let list = try? await api.myGroups() else { return }
         var full: [TripGroup] = []
         for s in list {
-            if let g = api.watch(s.id).now.group ?? (try? await api.group(s.id)) { full.append(g) }
+            if let g = api.watch(s.id).now.group { full.append(g) } else if let g = try? await api.group(s.id) { full.append(g) }
         }
         let before = mine
         let knownIds = groups.reduce(into: [String: Set<String>]()) { $0[$1.id] = Set($1.members.map(\.userId)) }
