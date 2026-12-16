@@ -41,6 +41,11 @@ struct LiveMembersLayer: View {
                     ForEach(out.order.filter { $0 != "me" }, id: \.self) { id in
                         if let m = marks[id], let p = byId[id] { mark(m, p) }
                     }
+                    // the chosen member off the screen: the edge chip (decision 109's rule), a tap opens the list
+                    if let id = chosen, out.off.contains(id), let p = byId[id],
+                       let t = stage.toScreen(x: Geo.x(p.point.lon), y: Geo.y(p.point.lat), up: 0) {
+                        edgeChip(p, target: t)
+                    }
                 }
                 .frame(width: screen.width, height: screen.height)
                 .animation(reduceMotion ? .easeInOut(duration: Double(LiveShare.fadeMs) / 1000) : .easeInOut(duration: Double(LiveShare.moveMs) / 1000),
@@ -91,6 +96,25 @@ struct LiveMembersLayer: View {
             }
         }
         .position(x: m.x, y: m.y)
+    }
+
+    @ViewBuilder private func edgeChip(_ p: LiveLoc.Person, target t: CGPoint) -> some View {
+        let first = p.name.split(separator: " ").first.map(String.init) ?? p.name
+        let w = (14 + 18 + 8 + StageLabelFont.width(first, size: 14, weight: 700) * 1.04 + 16).rounded(.up)
+        if let c = MapLabels.chip(screenW: Double(screen.width), sheetTop: Double(screen.height - bottomClear), w: w, h: MapLabels.chipH,
+                                  onScreen: 0, target: .init(x: Double(t.x), y: Double(t.y))) {
+            Button(action: onStack) {
+                HStack(spacing: 8) {
+                    Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).frame(width: 18).rotationEffect(.degrees(Double(c.arrowDeg)))
+                    StageLabelFont.text(first, size: 14, weight: 700).lineLimit(1).fixedSize()
+                }
+                .foregroundStyle(g.ink).padding(.leading, 14).padding(.trailing, 16)
+                .frame(width: c.chip.w, height: c.chip.h).glassSurface(radius: 22)
+            }
+            .buttonStyle(.plain)
+            .position(x: c.chip.x + c.chip.w / 2, y: c.chip.y + c.chip.h / 2)
+            .accessibilityLabel(S.appLocOffScreenA11y(name: p.name))
+        }
     }
 
     private func a11y(_ p: LiveLoc.Person, _ m: PeopleMarks.Mark) -> String {
