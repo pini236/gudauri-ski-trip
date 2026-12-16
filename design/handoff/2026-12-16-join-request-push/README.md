@@ -85,6 +85,24 @@ Existing keys reused: `loc.ask_later` (`לא עכשיו`), `loc.denied_action_ph
 
 Note: `app.push_channel_sub` uses the masculine `שאתה מנהל`, as the Android channel description is system text; a neutral alternative is `כשמישהו מבקש להצטרף לקבוצה בניהולך`.
 
+## Round 2: the dot (Pini, 16.12.2026, via the manager)
+
+Pini approved PU00 to PU10 and asked for a more visible in-app sign that something waits for an admin, push or not. Boards `PU11` to `PU15` (canvas page `push`, row 3).
+
+- **Recommendation: a count, not an empty dot.** The same number as on the group tile and the Members tab, so the trail reads as one. 22 pt, accent (`#6B3FD4` day, `#B79CFF` night with dark text), ringed in the dock's colour, never red (red is recording and help). 10 and more: `9+`.
+- **Where:** on the dock's menu button (`תפריט`), at the top end corner of its grid icon (`PU11` day with 1, `PU12` night with 3). The trail: menu button, then the group tile with the count and `{n} בקשות מחכות` (`PU13`), then the group on Members with the count on the tab and the box on top (`PU5`). Two taps from the main screen.
+- **Push does not matter:** the same count whether push is allowed, off or blocked (`PU11` allowed, `PU12` blocked).
+- **What clears it:** no pending request left in the groups I run: I decided the last one (gone at once), another admin decided it (gone on the next group refresh; if I was in the box, one status line `הבקשה כבר טופלה`, `PU14`), the requester cancelled, or I am no longer an admin. Opening the menu does not clear it: it means "waiting for you", not "unread".
+- **Collisions (checked on the real shots `sc3/mtn-day.jpg`, `sc3/mtn-night.jpg`, 15.12):** the dock is far from the top pill (season countdown) and the live location pill `משותף עם …` (top of the screen, group live location `GL5`), and from the picture, model and location switches (start side). On the tile the count sits on the icon circle, `+ מפגש` on the other side. Group tile line precedence for an admin: a meetup now, then requests, then the live location line `{n} על ההר עכשיו`.
+- **Screen readers:** the menu button reads `app.push_dot_a11y` ("תפריט, 3 בקשות מחכות לך"; one: "תפריט, בקשה אחת מחכה לך" by plurals); the number itself is hidden. If it appears while the screen is open: one polite announcement.
+- **Motion:** appears with a 150 ms scale, no pulse, no blink; reduced motion: no animation.
+- **For builders:** the count needs no new server field: admins already read their groups' pending `join_requests` under the existing row rules (manager, 16.12). One pure function `pendingForAdmin(groups)` feeds all three places; unit test it with the clear cases above. The dock button lives in the mountain screen's dock (Android `LiveMountain.kt` dock, iPhone `Shell/` dock); coordinate with the group live location builders, who also touch the menu tile and the group sheet.
+
+| Key | he | en | ru | ka |
+|---|---|---|---|---|
+| `app.push_dot_a11y` (plural) | תפריט, {n} בקשות מחכות לך | Menu, {n} requests waiting for you | Меню, ждут запросы: {n} | მენიუ, {n} მოთხოვნა გელოდებათ |
+| `app.push_dot_more` | 9+ | 9+ | 9+ | 9+ |
+
 ## For the builders (after Pini approves)
 
 - Android and iPhone builders wait for the group live location builders (same group sheet files), per the brief.

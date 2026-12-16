@@ -156,6 +156,36 @@ def pu8():
     return group_sheet('he', ks=('maya',)) + '<div class="zdim"></div>' + '<div class="zsh" style="height: 800px"><span class="zgb"></span>%s</div>' % ask_sheet('he', ax=True)
 
 
+# ------------------------------------------------------------------ the dot (round 2, Pini 16.12): one count, from the dock to the box
+def menu_dot(n, night=False):
+    """the count on the dock's menu button (LiveDock: the menu pill at the end, 92x44 around (329, 778) on the real shot),
+    at the top end corner of its grid icon; accent, ringed in the dock's colour, never red (red is recording and help)"""
+    bg, fg, ring = ('#B79CFF', '#0F1828', '#0F1828') if night else ('#6B3FD4', '#FFFFFF', '#F7FAFD')
+    return ('<span class="pqn" style="position: absolute; left: 358px; top: 754px; margin: 0; height: 22px; min-width: 22px; border: 2px solid %s; '
+            'background: %s; color: %s; z-index: 5" aria-hidden="true">%s</span>' % (ring, bg, fg, n if n < 10 else '9+'))
+
+
+def pu11():
+    """day, one request, push allowed: the mountain at rest is unchanged except the count on the menu button"""
+    return G.mtn() + menu_dot(1)
+
+
+def pu12():
+    """night, three requests, push blocked in the phone: the same count (it never depends on push)"""
+    return G.mtn() + menu_dot(3, night=True)
+
+
+def pu13():
+    """the menu that the dot opens: the group tile's count and line (night, three)"""
+    return pu6().replace('>2 בקשות מחכות<', '>3 בקשות מחכות<').replace('aria-hidden="true">2<', 'aria-hidden="true">3<')
+
+
+def pu14():
+    """cleared: the last request decided here, or by another admin (a one-time status line); no box, no count anywhere"""
+    line = ('<div class="zstl" role="status"><span class="zc">הבקשה כבר טופלה</span></div>')
+    return group_sheet('he', ks=(), n=0, extra_top=line)
+
+
 # ================================================================== wide boards
 def lock(kind, L, n=1, title=None):
     """a plain lock screen (the phone's own; no wallpaper) with one alert; only the words are ours"""
@@ -260,17 +290,35 @@ STR = [  # key, he, en, ru, ka
     ('app.push_handled', 'הבקשה כבר טופלה', 'This request was already handled', 'Этот запрос уже обработан', 'ეს მოთხოვნა უკვე განხილულია'),
     ('app.push_tile_n (plural)', '{n} בקשות מחכות', '{n} requests waiting', 'Ждут запросы: {n}', '{n} მოთხოვნა ელოდება'),
     ('app.push_tile_a11y (plural)', 'הקבוצה שלי, {n} בקשות מחכות לאישור', 'My group, {n} requests waiting for approval', 'Моя группа, запросов ждут подтверждения: {n}', 'ჩემი ჯგუფი, {n} მოთხოვნა დადასტურებას ელოდება'),
+    ('app.push_dot_a11y (plural)', 'תפריט, {n} בקשות מחכות לך', 'Menu, {n} requests waiting for you', 'Меню, ждут запросы: {n}', 'მენიუ, {n} მოთხოვნა გელოდებათ'),
+    ('app.push_dot_more', '9+', '9+', '9+', '9+'),
     ('app.push_tab_a11y (plural)', 'חברים, {n} בקשות מחכות', 'Members, {n} requests waiting', 'Участники, ждут запросы: {n}', 'წევრები, {n} მოთხოვნა ელოდება'),
 ]
 
 
 def pu10():
     rows = ''.join('<tr><td style="direction: ltr; text-align: left; font-family: monospace; font-size: 12.5px">%s</td><td>%s</td><td style="direction: ltr; text-align: left">%s</td><td style="direction: ltr; text-align: left">%s</td><td style="direction: ltr; text-align: left">%s</td></tr>' % r for r in STR)
-    return ('<div class="H HW" dir="rtl" style="width: 2000px; height: 1260px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
+    return ('<div class="H HW" dir="rtl" style="width: 2000px; height: 1340px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
             '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">PU10 · מחרוזות</p><h2 style="margin: 6px 0 6px">כל הטקסט החדש, בארבע שפות (רוסית וגאורגית לבדיקת תוכן)</h2>'
             '<p class="cap" style="margin-bottom: 14px">מפתחות app.push_* מוצעים; לא נכנסו ל-i18n/strings.json. טקסט ההתראה עצמו נבנה בשרת בשפת המנהל, מאותם מפתחות. ריבוי דרך plurals בכל פלטפורמה. ״לא עכשיו״ ו״להגדרות״ קיימים (loc.ask_later, loc.denied_action_phone).</p>'
             '<style>.pus{border-collapse: collapse; width: 100%%; font-size: 14px; background: #fff} .pus td,.pus th{border: 1px solid rgba(14,34,51,.14); padding: 6px 10px; vertical-align: top; text-align: start} .pus th{background: #E9EEF4}</style>'
             '<table class="pus"><thead><tr><th>מפתח</th><th>עברית</th><th>English</th><th>Русский</th><th>ქართული</th></tr></thead><tbody>%s</tbody></table></div>' % rows)
+
+
+DOT = [('איפה', 'מספר, לא נקודה ריקה: אותו מספר שעל אריח הקבוצה ועל ״חברים״, כך שהשביל אחד. על כפתור ״תפריט״ בסרגל התחתון, בפינה העליונה של סמל הרשת. 22 נקודות, בצבע ההדגשה (לא אדום: אדום הוא הקלטה ועזרה), עם טבעת בצבע הסרגל. 10 ומעלה: 9+.'),
+       ('השביל', 'כפתור התפריט (PU11, PU12) → אריח הקבוצה עם המספר והשורה ״3 בקשות מחכות״ (PU13) → הקבוצה נפתחת על ״חברים״ עם המספר על הלשונית והתיבה למעלה (PU5). שתי לחיצות מהמסך הראשי.'),
+       ('לא תלוי בהתראות', 'אותו מספר כשההתראות מותרות, כבויות או חסומות (PU11 מותרות, PU12 חסומות). המספר נקרא מהבקשות הממתינות בקבוצות שאני מנהל בהן, לפי חוקי השורות הקיימים; אין שדה חדש בשרת.'),
+       ('מה מנקה אותה', 'כשאין יותר בקשה ממתינה: אישרתי או דחיתי את האחרונה (נעלם מיד), מנהל אחר טיפל (נעלם ברענון הבא של הקבוצה, ואם הייתי בתיבה, שורת מצב אחת ״הבקשה כבר טופלה״, PU14), המבקש ביטל, או שאני כבר לא מנהל. פתיחת התפריט לבד לא מנקה: זה לא ״נקרא״, זה ״מחכה לך״.'),
+       ('לא מתנגש', 'נבדק מול צילומי המסך האמיתיים (sc3, 15.12): הסרגל התחתון רחוק מהפס העליון ומפס ״משותף עם…״ של המיקום החי (ראש המסך) וממתגי התמונה והמיקום (בצד ההתחלה). באריח: המספר על עיגול הסמל, ״+ מפגש״ בצד השני. ״הקבוצה על ההר״: לשורה של האריח למנהל עם בקשות יש קדימות על ״3 על ההר עכשיו״; מפגש עכשיו עדיין ראשון.'),
+       ('קורא מסך', 'כפתור התפריט: ״תפריט, בקשה אחת מחכה לך״ / ״תפריט, 3 בקשות מחכות לך״. המספר עצמו מוסתר (נאמר במילים). כשהוא מופיע בזמן שהמסך פתוח: הכרזה שקטה אחת.'),
+       ('תנועה', 'מופיע בהתרחבות של 150 מילישניות, בלי דופק ובלי הבהוב; ״הפחתת תנועה״: מופיע בלי תנועה.')]
+
+
+def pu15():
+    rows = ''.join('<div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 9px 0; display: flex; gap: 16px"><b style="width: 170px; flex: none; font-size: 15px">%s</b><span style="font-size: 14.5px; line-height: 1.5">%s</span></div>' % x for x in DOT)
+    return ('<div class="H HW" dir="rtl" style="width: 1700px; height: 900px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
+            '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">PU15 · הנקודה</p><h2 style="margin: 6px 0 6px">״משהו מחכה לך״, גלוי מהמסך הראשי</h2>'
+            '<p class="cap" style="margin-bottom: 12px">ההמלצה: מספר (לא נקודה ריקה), כי אותו מספר ממשיך לאריח וללשונית ולא צריך לנחש כמה.</p>%s</div>' % rows)
 
 
 BOARDS = [  # code, title, fn, fixed mode, lang
@@ -281,9 +329,14 @@ BOARDS = [  # code, title, fn, fixed mode, lang
     ('PU6', 'התפריט · אריח הקבוצה סופר בקשות, גם בלי התראות (PU6)', pu6, 'night', 'he'),
     ('PU7', 'English · the tap lands on Members (PU7)', lambda: pu5('en'), None, 'en'),
     ('PU8', 'טקסט גדול · השאלה (PU8)', pu8, None, 'he'),
+    ('PU11', 'הנקודה · ביום, בקשה אחת, התראות מותרות (PU11)', pu11, 'day', 'he'),
+    ('PU12', 'הנקודה · בלילה, 3 בקשות, התראות חסומות: אותה נקודה (PU12)', pu12, 'night', 'he'),
+    ('PU13', 'הנקודה מובילה · אריח הקבוצה (PU13)', pu13, 'night', 'he'),
+    ('PU14', 'הנקודה נעלמת · הבקשה האחרונה טופלה (PU14)', pu14, None, 'he'),
 ]
 WIDE = [('PU00', 'סיכום, המלצות ושאלות (PU00)', pu00, 1500, 900), ('PU4', 'ההתראה על המסך הנעול, ארבע שפות (PU4)', pu4, 1500, 900),
-        ('PU9', 'קצוות ונגישות (PU9)', pu9, 1700, 860), ('PU10', 'מחרוזות בארבע שפות (PU10)', pu10, 2000, 1260)]
+        ('PU9', 'קצוות ונגישות (PU9)', pu9, 1700, 860), ('PU10', 'מחרוזות בארבע שפות (PU10)', pu10, 2000, 1340),
+        ('PU15', 'הנקודה: איפה, מה מנקה אותה, התנגשויות וקורא מסך (PU15)', lambda: pu15(), 1700, 900)]
 MINE = [w[0] + '.dc.html' for w in WIDE] + [b[0] + '.dc.html' for b in BOARDS]
 
 
@@ -302,8 +355,12 @@ def write_canvas(src):
         j['notes']['push_t%d' % (i + 1)] = dict(kind='title1', maxW=1800, page=PAGE, x=0, y=y - 300, text=name)
         for k, c in enumerate(codes): place.append((c, 470 * k, y, 390, 844, T[c]))
         y += 844 + 520
-    j['notes']['push_t3'] = dict(kind='title1', maxW=2200, page=PAGE, x=0, y=y - 300, text='3 · קצוות, נגישות, מחרוזות')
-    place.append(('PU9', 0, y, 1700, 860, W['PU9'][1])); place.append(('PU10', 1780, y, 2000, 1260, W['PU10'][1]))
+    j['notes']['push_t4'] = dict(kind='title1', maxW=2200, page=PAGE, x=0, y=y - 300, text='3 · הנקודה: מהמסך הראשי עד התיבה')
+    for k, c in enumerate(['PU11', 'PU12', 'PU13', 'PU14']): place.append((c, 470 * k, y, 390, 844, T.get(c, '')))
+    place.append(('PU15', 1880, y, 1700, 900, W['PU15'][1]))
+    y += 900 + 520
+    j['notes']['push_t3'] = dict(kind='title1', maxW=2200, page=PAGE, x=0, y=y - 300, text='4 · קצוות, נגישות, מחרוזות')
+    place.append(('PU9', 0, y, 1700, 860, W['PU9'][1])); place.append(('PU10', 1780, y, 2000, 1340, W['PU10'][1]))
     j['notes']['tpush'] = dict(kind='title1', maxW=3200, page=PAGE, x=0, y=-300, text='התראה למנהל על בקשה להצטרף: רק למנהל, בלי שמות, וסימון באפליקציה')
     for c, x, y_, w, h, t in place:
         j['boards'][c + '.dc.html'] = dict(x=x, y=y_, w=w, h=h, title=t, page=PAGE); j['order'].append(c + '.dc.html')
