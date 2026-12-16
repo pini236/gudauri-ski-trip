@@ -767,3 +767,20 @@ Design: `design/handoff/2026-12-13-services-layer-2/README.md` ("Round 3"); data
 | C-1: a front item asked for on the Kobi side turns back and waits for the turn to settle (no fixed 650 ms); a newer request drops a stale one | not planned | built (same branch) | built on `claude/whats-new-ios-3` (`WnFrame.show`, async, settle from `viewNow()`; the live model framed front points from the Kobi heading before); scene `wnc1` | |
 | WN approximate run card (WN8, WN9): no-number square, "new" chip, MTA length only, descent and steepest "at opening", profile later, MTA line and sheet with the link, fly-over dimmed, no videos | not planned | done on `claude/whats-new-android-2-map` (`WnCards.kt`) | done on `claude/whats-new-ios` (`WnItemCard`) | No number computed from the line (`WhatsNew.allows`) |
 | WN new lift card (WN18): station-sheet look, shape in the 52 panel, T-bar or carpet, MTA metres, "ride time and stations at the opening", approximate-route row with the MTA link | not planned | done on `claude/whats-new-android-2-map` (`WnCards.kt`) | done on `claude/whats-new-ios` (`WnItemCard`) | |
+
+## 33. Group live location (canvas page `grp`, boards GL1 to GL16; approved 15.12.2026; M-15)
+
+Design: `design/handoff/2026-12-15-group-location/README.md`; brief `docs/handoff/2026-12-15-group-location/APP-BRIEF.md`; contract `server/CONTRACT.md` "Live location" (not applied to the live project). Shared: `app.loc_*` strings, fixtures `tools/fixtures/live-share.json` and `tools/fixtures/people-marks.json` (rule `tools/peoplemarks/rules.js`). An app never decides who sees whom: it draws what the server returned.
+
+| Capability | Site | Android | iPhone | Note |
+|---|---|---|---|---|
+| The card (GL4): own sheet after creating or joining a group, never on by default; "not now" keeps the person in the group; again when `consent_until` has passed | not planned | in build on `claude/group-location-android` | not started | |
+| The "not now" box at the top of the group sheet and the menu tile line `{n} על ההר עכשיו` (GL1, GL2) | not planned | in build | not started | |
+| The sender: foreground only, only while the map with the pill is on screen; point rounded on the phone (4 decimals), accuracy rounded up to 10 m, nothing over 200 m, nothing outside the Gudauri box; every 15 s when moved over 20 m else 60 s; no network with sharing off | not planned | in build | not started | One location source shared with "where am I"; no new permission, no foreground service |
+| The pill on the mountain, pause and resume (one pause for all groups), the one-time "{name} joined" line, the edge states (GL3, GL5, GL6, GL13) | not planned | in build | not started | |
+| Member circles with first names, stacks and names by `people-marks.json`, stale at 60 s, gone at 10 minutes, edge chip for a member off screen (GL7, GL11) | not planned | in build | not started | |
+| The group on the mountain: head bar, list by distance with the place line from `places.json`, the quiet line, the person card (`שנינו על המפה`, `מפגש כאן`, three dots) (GL7 to GL10) | not planned | in build | not started | |
+| The group page when I am on the map, the Members tab badge (GL12) | not planned | in build | not started | |
+| Block (server `live_block`, both ways, every group) and report by email without a position (GL14, GL15) | not planned | in build | not started | |
+| Invite hint line `app.loc_invite_hint` where an invite is shared | not planned | in build | not started | |
+| Events `loc_share_start {groups_count}`, `loc_share_stop {reason}` only; no coordinates or group ids anywhere in telemetry or logs | not planned | in build | not started | `docs/GROWTH.md` |
