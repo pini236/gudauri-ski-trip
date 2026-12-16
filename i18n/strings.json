@@ -31381,10 +31381,10 @@
    ]
   },
   "app.loc_card_title": {
-   "he": "הקבוצה על ההר",
-   "en": "The group on the mountain",
-   "ru": "Группа на горе",
-   "ka": "ჯგუფი მთაზე",
+   "he": "לשתף מיקום עם הקבוצה?",
+   "en": "Share your location with the group?",
+   "ru": "Показывать группе вашу геопозицию?",
+   "ka": "გავუზიაროთ მდებარეობა ჯგუფს?",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31405,10 +31405,10 @@
    ]
   },
   "app.loc_card_what": {
-   "he": "השם שלך ונקודה",
-   "en": "Your name and a dot",
-   "ru": "Ваше имя и точка",
-   "ka": "თქვენი სახელი და წერტილი",
+   "he": "השם והמיקום שלך",
+   "en": "Your name and location",
+   "ru": "Ваше имя и геопозиция",
+   "ka": "თქვენი სახელი და მდებარეობა",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31429,10 +31429,10 @@
    ]
   },
   "app.loc_card_until": {
-   "he": "עד {date} · עצירה בלחיצה במפה",
-   "en": "Until {date} · pause with one tap on the map",
-   "ru": "До {date} · пауза одним нажатием на карте",
-   "ka": "{date}-მდე · პაუზა ერთი შეხებით რუკაზე",
+   "he": "עד {date} · עצירה בנגיעה אחת",
+   "en": "Until {date} · pause with one tap",
+   "ru": "До {date} · пауза одним нажатием",
+   "ka": "{date}-მდე · პაუზა ერთი შეხებით",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31441,10 +31441,10 @@
    ]
   },
   "app.loc_join": {
-   "he": "להצטרף למפה",
-   "en": "Join the map",
-   "ru": "Показать меня на карте",
-   "ka": "რუკაზე შეერთება",
+   "he": "לשתף מיקום",
+   "en": "Share location",
+   "ru": "Показывать геопозицию",
+   "ka": "მდებარეობის გაზიარება",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31465,10 +31465,10 @@
    ]
   },
   "app.loc_pill": {
-   "he": "משותף עם {group}",
-   "en": "Shared with {group}",
-   "ru": "Видно группе «{group}»",
-   "ka": "ზიარდება: {group}",
+   "he": "מיקום משותף עם {group}",
+   "en": "Location shared with {group}",
+   "ru": "Геопозиция видна группе «{group}»",
+   "ka": "მდებარეობა ზიარდება: {group}",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31477,10 +31477,10 @@
    ]
   },
   "app.loc_pill_n": {
-   "he": "משותף עם {n} קבוצות",
-   "en": "Shared with {n} groups",
-   "ru": "Видно группам: {n}",
-   "ka": "ზიარდება {n} ჯგუფთან",
+   "he": "מיקום משותף עם {n} קבוצות",
+   "en": "Location shared with {n} groups",
+   "ru": "Геопозиция видна группам: {n}",
+   "ka": "მდებარეობა ზიარდება {n} ჯგუფთან",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31694,23 +31694,23 @@
   },
   "app.loc_quiet": {
    "he": {
-    "one": "עוד {n} בקבוצה לא על המפה",
-    "two": "עוד {n} בקבוצה לא על המפה",
-    "other": "עוד {n} בקבוצה לא על המפה"
+    "one": "עוד {n} בקבוצה לא משתפים מיקום",
+    "two": "עוד {n} בקבוצה לא משתפים מיקום",
+    "other": "עוד {n} בקבוצה לא משתפים מיקום"
    },
    "en": {
-    "one": "{n} more in the group is not on the map",
-    "other": "{n} more in the group are not on the map"
+    "one": "{n} more in the group is not sharing location",
+    "other": "{n} more in the group are not sharing location"
    },
    "ru": {
-    "one": "Ещё {n} в группе не на карте",
-    "few": "Ещё {n} в группе не на карте",
-    "many": "Ещё {n} в группе не на карте",
-    "other": "Ещё {n} в группе не на карте"
+    "one": "Ещё {n} в группе не показывают геопозицию",
+    "few": "Ещё {n} в группе не показывают геопозицию",
+    "many": "Ещё {n} в группе не показывают геопозицию",
+    "other": "Ещё {n} в группе не показывают геопозицию"
    },
    "ka": {
-    "one": "ჯგუფში კიდევ {n} არ არის რუკაზე",
-    "other": "ჯგუფში კიდევ {n} არ არის რუკაზე"
+    "one": "ჯგუფში კიდევ {n} არ აზიარებს მდებარეობას",
+    "other": "ჯგუფში კიდევ {n} არ აზიარებს მდებარეობას"
    },
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
@@ -31744,10 +31744,10 @@
    ]
   },
   "app.loc_both": {
-   "he": "שנינו על המפה",
-   "en": "Both of us",
-   "ru": "Мы оба на карте",
-   "ka": "ორივე რუკაზე",
+   "he": "להראות את שנינו",
+   "en": "Show us both",
+   "ru": "Показать нас обоих",
+   "ka": "ორივეს ჩვენება",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31828,10 +31828,10 @@
    ]
   },
   "app.loc_offline": {
-   "he": "משותף · אין קליטה",
-   "en": "Shared · no signal",
-   "ru": "Видно · нет сети",
-   "ka": "ზიარდება · კავშირი არ არის",
+   "he": "מיקום משותף · אין קליטה",
+   "en": "Location shared · no signal",
+   "ru": "Геопозиция видна · нет сети",
+   "ka": "მდებარეობა ზიარდება · კავშირი არ არის",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -31852,10 +31852,10 @@
    ]
   },
   "app.loc_trip_over": {
-   "he": "הטיול נגמר. המפה של הקבוצה נסגרה",
-   "en": "The trip is over. The group map closed",
-   "ru": "Поездка закончилась. Карта группы закрыта",
-   "ka": "მოგზაურობა დასრულდა. ჯგუფის რუკა დაიხურა",
+   "he": "הטיול נגמר. שיתוף המיקום נפסק",
+   "en": "The trip is over. Location sharing stopped",
+   "ru": "Поездка закончилась. Показ геопозиции остановлен",
+   "ka": "მოგზაურობა დასრულდა. მდებარეობის გაზიარება შეწყდა",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "design/handoff/2026-12-15-group-location/README.md",
    "check": [
@@ -32032,10 +32032,10 @@
    ]
   },
   "app.loc_err_consent_ended": {
-   "he": "ההסכמה הסתיימה. אפשר להצטרף למפה שוב",
-   "en": "Your yes has ended. You can join the map again",
-   "ru": "Согласие закончилось. Можно снова показать себя на карте",
-   "ka": "თანხმობა დასრულდა. შეგიძლიათ ხელახლა შეუერთდეთ რუკას",
+   "he": "ההסכמה הסתיימה. אפשר לשתף מיקום שוב",
+   "en": "Your yes has ended. You can share your location again",
+   "ru": "Согласие закончилось. Можно снова показывать геопозицию",
+   "ka": "თანხმობა დასრულდა. შეგიძლიათ ხელახლა გააზიაროთ მდებარეობა",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "error consent_ended; the card follows",
    "check": [
@@ -32056,10 +32056,10 @@
    ]
   },
   "app.loc_people_on_map": {
-   "he": "על המפה",
-   "en": "On the map",
-   "ru": "На карте",
-   "ka": "რუკაზე",
+   "he": "מיקום משותף",
+   "en": "Sharing location",
+   "ru": "Показывает геопозицию",
+   "ka": "აზიარებს მდებარეობას",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "badge on a member row in the Members tab (GL12)",
    "check": [
@@ -32086,6 +32086,42 @@
    "ka": "მომხმარებლის შესახებ საჩივარი",
    "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
    "note": "subject of the report email",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_km": {
+   "he": "{km} ק״מ",
+   "en": "{km} km",
+   "ru": "{km} км",
+   "ka": "{km} კმ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "distance from me in the list and the person card",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_m": {
+   "he": "{m} מ׳",
+   "en": "{m} m",
+   "ru": "{m} м",
+   "ka": "{m} მ",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "distance under 1 km",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.loc_more_a11y": {
+   "he": "אפשרויות נוספות",
+   "en": "More options",
+   "ru": "Ещё",
+   "ka": "სხვა პარამეტრები",
+   "where": "app/android and app/ios (group live location, canvas page grp, approved 15.12.2026)",
+   "note": "the three dots on the person card (GL8), screen reader",
    "check": [
     "ru",
     "ka"

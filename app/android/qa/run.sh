@@ -1674,6 +1674,17 @@ redesign3() {
   # from errors.txt below); a real renderer crash also reaches onRenderProcessGone, which this check catches
   qa "--es qa.redesign food:off"; sleep 2; ! seen "redesign cams player gone crash=true" 1 || fail "cams: the player's renderer crashed"
   mark; qa "--es qa.redesign food:off"; sleep 1
+  # group live location (canvas page grp, M-15): the server's answer stood in by live:<scene> (no server in the emulator); one shot per
+  # main state: the card, the pill and members on the mountain, stale, paused, a new member, the group mode, the person card, trip over
+  mark; qa "--es qa.redesign live:card"; waitlog "redesign live card" 15 || fail "live: the card did not show"; sleep 1; shot redesign-live-card
+  qa "--es qa.redesign live:on"; waitlog "redesign live pill" 10 || fail "live: the pill did not show"; sleep 2; shot redesign-live-on
+  mark; qa "--es qa.redesign live:stale"; sleep 2; shot redesign-live-stale
+  mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 10 || note "live: no new-member line"; sleep 1; shot redesign-live-joined
+  mark; qa "--es qa.redesign live:paused"; waitlog "redesign live pill .*paused" 10 || fail "live: the paused pill did not show"; sleep 1; shot redesign-live-paused
+  mark; qa "--es qa.redesign live:mode"; sleep 2; shot redesign-live-mode
+  mark; qa "--es qa.redesign live:person"; sleep 2; shot redesign-live-person
+  mark; qa "--es qa.redesign live:over"; waitlog "redesign live notice over" 10 || note "live: no trip-over line"; sleep 1; shot redesign-live-over
+  qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen
   mark; qa "--es qa.redesign food"; waitlog "redesign food open" 10 || fail "redesign: the food screen did not open"

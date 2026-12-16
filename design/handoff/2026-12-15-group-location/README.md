@@ -59,21 +59,21 @@ One card once per group, then it works by itself while the app is open on the mo
 - Red is never the only signal (report has a word and a sign).
 - Motion: a circle moves to its new place in 300 ms with no trail; reduced motion: a cut with a 150 ms fade. No pulse, no blink.
 
-## Strings (all new, `app.loc_*`; ru and ka for the content check)
+## Strings (all new, `app.loc_*`; ru and ka for the content check; reworded 16.12.2026 to "share my location with the group", Pini)
 
 Hebrew is gender-neutral by design (`משותף`, not `משתף`; `האדם הזה לא מוכר לי`). Counts go through plurals on each platform. Place and person names inside an isolate.
 
 | Key | he | en | ru | ka |
 |---|---|---|---|---|
-| `app.loc_card_title` | הקבוצה על ההר | The group on the mountain | Группа на горе | ჯგუფი მთაზე |
+| `app.loc_card_title` | לשתף מיקום עם הקבוצה? | Share your location with the group? | Показывать группе вашу геопозицию? | გავუზიაროთ მდებარეობა ჯგუფს? |
 | `app.loc_card_who` | רק חברי הקבוצה | Group members only | Только участники группы | მხოლოდ ჯგუფის წევრები |
-| `app.loc_card_what` | השם שלך ונקודה | Your name and a dot | Ваше имя и точка | თქვენი სახელი და წერტილი |
+| `app.loc_card_what` | השם והמיקום שלך | Your name and location | Ваше имя и геопозиция | თქვენი სახელი და მდებარეობა |
 | `app.loc_card_when` | רק כשהאפליקציה פתוחה בגודאורי | Only while the app is open in Gudauri | Только пока приложение открыто в Гудаури | მხოლოდ როცა აპი გახსნილია გუდაურში |
-| `app.loc_card_until` | עד {date} · עצירה בלחיצה במפה | Until {date} · pause with one tap on the map | До {date} · пауза одним нажатием на карте | {date}-მდე · პაუზა ერთი შეხებით რუკაზე |
-| `app.loc_join` | להצטרף למפה | Join the map | Показать меня на карте | რუკაზე შეერთება |
+| `app.loc_card_until` | עד {date} · עצירה בנגיעה אחת | Until {date} · pause with one tap | До {date} · пауза одним нажатием | {date}-მდე · პაუზა ერთი შეხებით |
+| `app.loc_join` | לשתף מיקום | Share location | Показывать геопозицию | მდებარეობის გაზიარება |
 | `app.loc_not_now` | לא עכשיו | Not now | Не сейчас | ახლა არა |
-| `app.loc_pill` | משותף עם {group} | Shared with {group} | Видно группе «{group}» | ზიარდება: {group} |
-| `app.loc_pill_n` | משותף עם {n} קבוצות | Shared with {n} groups | Видно группам: {n} | ზიარდება {n} ჯგუფთან |
+| `app.loc_pill` | מיקום משותף עם {group} | Location shared with {group} | Геопозиция видна группе «{group}» | მდებარეობა ზიარდება: {group} |
+| `app.loc_pill_n` | מיקום משותף עם {n} קבוצות | Location shared with {n} groups | Геопозиция видна группам: {n} | მდებარეობა ზიარდება {n} ჯგუფთან |
 | `app.loc_pill_a11y` | {text}. פתיחת הקבוצה על ההר | {text}. Open the group on the mountain | {text}. Открыть группу на горе | {text}. ჯგუფის გახსნა მთაზე |
 | `app.loc_pause_a11y` | עצירת שיתוף המיקום | Pause sharing location | Приостановить показ геопозиции | მდებარეობის გაზიარების პაუზა |
 | `app.loc_paused` | השיתוף עצור | Sharing paused | Показ на паузе | გაზიარება შეჩერებულია |
@@ -91,19 +91,19 @@ Hebrew is gender-neutral by design (`משותף`, not `משתף`; `האדם הז
 | `app.loc_ago_s` | לפני {n} שנ׳ | {n} s ago | {n} с назад | {n} წმ-ის წინ |
 | `app.loc_ago_m` | לפני {n} דק׳ | {n} min ago | {n} мин назад | {n} წთ-ის წინ |
 | `app.loc_stale` | המיקום לא התעדכן | Location not updated | Геопозиция не обновлялась | მდებარეობა არ განახლებულა |
-| `app.loc_quiet` | עוד {n} בקבוצה לא על המפה | {n} more in the group are not on the map | Ещё {n} в группе не на карте | ჯგუფში კიდევ {n} არ არის რუკაზე |
+| `app.loc_quiet` | עוד {n} בקבוצה לא משתפים מיקום | {n} more in the group are not sharing location | Ещё {n} в группе не показывают геопозицию | ჯგუფში კიდევ {n} არ აზიარებს მდებარეობას |
 | `app.loc_from_you` | ממך | from you | от вас | თქვენგან |
 | `app.loc_updated` | עודכן | updated | обновлено | განახლდა |
-| `app.loc_both` | שנינו על המפה | Both of us | Мы оба на карте | ორივე რუკაზე |
+| `app.loc_both` | להראות את שנינו | Show us both | Показать нас обоих | ორივეს ჩვენება |
 | `app.loc_meet_here` | מפגש כאן | Meet here | Встреча здесь | შეხვედრა აქ |
 | `app.loc_more_n` | {name} ועוד {n} | {name} and {n} more | {name} и ещё {n} | {name} და კიდევ {n} |
 | `app.loc_member_a11y` | {name}, {where}, {ago}, {dist} ממך | {name}, {where}, {ago}, {dist} from you | {name}, {where}, {ago}, {dist} от вас | {name}, {where}, {ago}, {dist} თქვენგან |
 | `app.loc_off_screen_a11y` | {name}, מחוץ למסך | {name}, off screen | {name}, за краем экрана | {name}, ეკრანს მიღმა |
 | `app.loc_no_perm` | אין הרשאת מיקום | No location permission | Нет доступа к геопозиции | მდებარეობაზე წვდომა არ არის |
 | `app.loc_settings` | הגדרות | Settings | Настройки | პარამეტრები |
-| `app.loc_offline` | משותף · אין קליטה | Shared · no signal | Видно · нет сети | ზიარდება · კავშირი არ არის |
+| `app.loc_offline` | מיקום משותף · אין קליטה | Location shared · no signal | Геопозиция видна · нет сети | მდებარეობა ზიარდება · კავშირი არ არის |
 | `app.loc_outside` | מחוץ לגודאורי · לא נשלח | Outside Gudauri · not sent | Вне Гудаури · не отправлено | გუდაურის გარეთ · არ იგზავნება |
-| `app.loc_trip_over` | הטיול נגמר. המפה של הקבוצה נסגרה | The trip is over. The group map closed | Поездка закончилась. Карта группы закрыта | მოგზაურობა დასრულდა. ჯგუფის რუკა დაიხურა |
+| `app.loc_trip_over` | הטיול נגמר. שיתוף המיקום נפסק | The trip is over. Location sharing stopped | Поездка закончилась. Показ геопозиции остановлен | მოგზაურობა დასრულდა. მდებარეობის გაზიარება შეწყდა |
 | `app.loc_left_group` | יצאת מ{group}. המיקום לא משותף שם יותר | You left {group}. Your location is no longer shared there | Вы вышли из «{group}». Геопозиция там больше не видна | თქვენ დატოვეთ {group}. მდებარეობა იქ აღარ ზიარდება |
 | `app.loc_hide` | הסתרה הדדית מ{name} | Hide from each other: {name} | Скрыть друг от друга: {name} | ურთიერთ დამალვა: {name} |
 | `app.loc_hide_sub` | בלי מיקום, לשני הכיוונים, בכל הקבוצות | No location, both ways, in every group | Без геопозиции, в обе стороны, во всех группах | მდებარეობის გარეშე, ორივე მხრივ, ყველა ჯგუფში |
