@@ -574,12 +574,7 @@ struct ShellView: View {
             }
         }
         .task { await qaStart() }
-        .task { if UserDefaults.standard.string(forKey: "qa.live") != nil { await live.qaPrime() } else { await live.refresh() } }
-        // only in the foreground (no-go 3): the gate closes at once when the app leaves, and the shares are read again on return
-        .onChange(of: scenePhase, initial: true) { _, p in
-            live.foreground = p == .active
-            if p == .active, UserDefaults.standard.string(forKey: "qa.live") == nil { Task { await live.refresh() } }
-        }
+        .modifier(LiveLocLife(live: live, phase: scenePhase))
     }
 
     // MARK: new this season, the chrome (WN2, WN7)

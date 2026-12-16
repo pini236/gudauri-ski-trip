@@ -272,3 +272,20 @@ final class LiveLoc {
         if let me = points.first(where: { $0.userId == meId }) { myFix = (me.lat, me.lon) }
     }
 }
+
+/// The shell's hooks for group live location, apart from its long modifier chain: the first read, and the foreground only
+/// (no-go 3): the gate closes at once when the app leaves, and the shares are read again on return.
+struct LiveLocLife: ViewModifier {
+    let live: LiveLoc
+    let phase: ScenePhase
+    private var qa: Bool { UserDefaults.standard.string(forKey: "qa.live") != nil }
+
+    func body(content: Content) -> some View {
+        content
+            .task { if qa { await live.qaPrime() } else { await live.refresh() } }
+            .onChange(of: phase, initial: true) { _, p in
+                live.foreground = p == .active
+                if p == .active, !qa { Task { await live.refresh() } }
+            }
+    }
+}
