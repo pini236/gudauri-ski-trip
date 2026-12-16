@@ -450,6 +450,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 16.12.2026: **DevOps CI for push merged to `main` (`claude/ci-google-services`, workflows and docs only): `android.yml` writes `google-services.json` from the secret `GOOGLE_SERVICES_JSON_B64` only when it exists (preview and store jobs; no secret means the build is unchanged); `ios-release.yml` has a gate that fails the archive unless the signed app and the profile say `aps-environment` production (no-op until the entitlement exists, untested on a Mac).**
+  What Pini adds on 17.12 is in `docs/OPERATIONS.md`, section "Push to group admins"; the first real proof of the Android step is the first `main` build.
 - 16.12.2026: **Push design round 2 (Pini): the in-app count on the dock's menu button, carried to the group tile and the Members tab, the same with push allowed or blocked; boards `PU11` to `PU15` on page `push` (day 1, night 3, the trail, the cleared state, rules, collisions, screen reader text); handoff section "Round 2", keys `app.push_dot_*`.**
   Branch `claude/push-design-2`; no code.
 - 16.12.2026: **Push policy text written on `claude/push-policy` (merged to `main` 16.12.2026 after Pini read the Hebrew, `tests` green, NOT deployed): a notifications paragraph in he, en, ru, ka (token to our server, passed to Apple or Google only to deliver, used only to tell admins of a join request, no names, deleted on sign-out, notifications off, account deletion or 60 days idle); the processors line and the permissions line now name notifications; `site/privacy.html` rebuilt, sync test passes.**
