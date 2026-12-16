@@ -1,0 +1,60 @@
+{
+  "note": "Push to a group admin on a join request (docs/ARCHITECTURE.md M-16; design/handoff/2026-12-16-join-request-push/README.md, PU1 to PU15). Shared by Android (push/PushRules.kt, PushRulesTest) and iPhone. pending_for_admin: the count on the dock's menu button, the group tile and the Members tab is the sum of pending requests over the groups I run, never over groups where I am a member only. dot_text: 10 and more shows 9+. tile_line: the group tile's line precedence for an admin: a meetup now, then requests, then the rest. payload: an FCM data message; only type join_request with a uuid group_id is shown, the notification tag is the group id. ask: when the app offers the ask sheet (PU1): only to an admin at their first approve or decline, never again; already allowed means no sheet and state already. row: the quiet row under the requests box (PU2 quiet, PU3 blocked). register: whether the device token should be registered on the server now.",
+  "pending_for_admin": [
+    {"groups": [], "expect": 0},
+    {"groups": [{"id": "a", "admin": true, "pending": 2}], "expect": 2},
+    {"groups": [{"id": "a", "admin": false, "pending": 4}], "expect": 0},
+    {"groups": [{"id": "a", "admin": true, "pending": 1}, {"id": "b", "admin": true, "pending": 3}, {"id": "c", "admin": false, "pending": 5}], "expect": 4},
+    {"groups": [{"id": "a", "admin": true, "pending": 0}], "expect": 0}
+  ],
+  "dot_text": [
+    {"n": 0, "expect": null},
+    {"n": 1, "expect": "1"},
+    {"n": 9, "expect": "9"},
+    {"n": 10, "expect": "9+"},
+    {"n": 37, "expect": "9+"}
+  ],
+  "tile_line": [
+    {"meet_now": true, "requests": 3, "expect": "meetup"},
+    {"meet_now": false, "requests": 3, "expect": "requests"},
+    {"meet_now": false, "requests": 0, "expect": "rest"},
+    {"meet_now": true, "requests": 0, "expect": "meetup"}
+  ],
+  "opening_tab_admin": [
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-09", "admin_pending": 0, "expect": "flights"},
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-09", "admin_pending": 2, "expect": "members"},
+    {"start": "2027-01-10", "end": "2027-01-15", "today": "2027-01-12", "admin_pending": 1, "expect": "members"},
+    {"start": null, "end": null, "today": "2027-01-12", "admin_pending": 0, "expect": "meetups"}
+  ],
+  "payload": [
+    {"data": {"type": "join_request", "group_id": "5f0c6b1e-3b7a-4c2d-9e8f-1a2b3c4d5e6f"}, "expect_group": "5f0c6b1e-3b7a-4c2d-9e8f-1a2b3c4d5e6f"},
+    {"data": {"type": "join_request"}, "expect_group": null},
+    {"data": {"type": "join_request", "group_id": "not-a-uuid"}, "expect_group": null},
+    {"data": {"type": "approved", "group_id": "5f0c6b1e-3b7a-4c2d-9e8f-1a2b3c4d5e6f"}, "expect_group": null},
+    {"data": {}, "expect_group": null}
+  ],
+  "ask": [
+    {"admin": false, "asked": "never", "phone_allows": false, "expect": "none"},
+    {"admin": true, "asked": "never", "phone_allows": false, "expect": "sheet"},
+    {"admin": true, "asked": "never", "phone_allows": true, "expect": "already"},
+    {"admin": true, "asked": "skipped", "phone_allows": false, "expect": "none"},
+    {"admin": true, "asked": "yes", "phone_allows": true, "expect": "none"}
+  ],
+  "row": [
+    {"admin": false, "asked": "skipped", "phone_allows": false, "system_asked": true, "expect": "none"},
+    {"admin": true, "asked": "never", "phone_allows": false, "system_asked": false, "expect": "none"},
+    {"admin": true, "asked": "skipped", "phone_allows": false, "system_asked": false, "expect": "quiet"},
+    {"admin": true, "asked": "skipped", "phone_allows": true, "system_asked": false, "expect": "quiet"},
+    {"admin": true, "asked": "skipped", "phone_allows": false, "system_asked": true, "expect": "blocked"},
+    {"admin": true, "asked": "yes", "phone_allows": true, "system_asked": true, "expect": "none"},
+    {"admin": true, "asked": "yes", "phone_allows": false, "system_asked": true, "expect": "blocked"}
+  ],
+  "register": [
+    {"registered": false, "phone_allows": true, "asked": "yes", "admin_any": true, "expect": false},
+    {"registered": true, "phone_allows": false, "asked": "yes", "admin_any": true, "expect": false},
+    {"registered": true, "phone_allows": true, "asked": "yes", "admin_any": false, "expect": true},
+    {"registered": true, "phone_allows": true, "asked": "skipped", "admin_any": true, "expect": false},
+    {"registered": true, "phone_allows": true, "asked": "never", "admin_any": true, "expect": true},
+    {"registered": true, "phone_allows": true, "asked": "never", "admin_any": false, "expect": false}
+  ]
+}
