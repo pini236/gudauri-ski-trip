@@ -1,4 +1,5 @@
 import SwiftUI
+import CoreLocation
 import GudiData
 import GudiDomain
 
@@ -49,7 +50,7 @@ final class LiveLoc {
     var foreground = true { didSet { if foreground != oldValue { gateChanged() } } }
 
     private var server: LiveServer { GroupService.shared.liveServer }
-    @ObservationIgnored private let sender: LiveSender
+    private let sender: LiveSender
     @ObservationIgnored private weak var location: WhereAmI?
     @ObservationIgnored private var poll: Task<Void, Never>?
     @ObservationIgnored private var refreshing = false

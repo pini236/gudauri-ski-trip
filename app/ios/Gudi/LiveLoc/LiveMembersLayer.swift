@@ -34,8 +34,8 @@ struct LiveMembersLayer: View {
                     return .init(id: p.id, x: Double(s.x), y: Double(s.y), age: live.age(p.point))
                 }
                 let out = PeopleMarks.people(view: .init(x0: 0, y0: Double(topClear), x1: Double(screen.width), y1: Double(screen.height - bottomClear)),
-                                             centre: (Double(screen.width) / 2, Double(screen.height) / 2),
-                                             me: me.map { (Double($0.x), Double($0.y)) }, members: ins, blocks: [])
+                                             centre: (x: Double(screen.width) / 2, y: Double(screen.height) / 2),
+                                             me: me.map { (x: Double($0.x), y: Double($0.y)) }, members: ins, blocks: [])
                 let marks = Dictionary(out.marks.map { ($0.front, $0) }, uniquingKeysWith: { a, _ in a })
                 ZStack {
                     ForEach(out.order.filter { $0 != "me" }, id: \.self) { id in
