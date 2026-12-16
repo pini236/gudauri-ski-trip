@@ -481,6 +481,8 @@ test("authorization matrix: every action against a stranger, a member and an adm
     live_share_withdraw: { who: "self", body: { group_id: g } },
     live_block: { who: "member", body: { user_id: member } },
     live_unblock: { who: "self", body: { user_id: member } },
+    register_push_token: { who: "self", body: { token: "a".repeat(64), platform: "ios", env: "prod" } },
+    unregister_push_token: { who: "self", body: { token: "a".repeat(64) } },
   };
   eq(Object.keys(matrix).sort(), [...ACTION_NAMES].sort(), "every action has a row in the matrix");
 

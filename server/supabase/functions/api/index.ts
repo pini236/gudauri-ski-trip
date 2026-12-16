@@ -11,6 +11,7 @@
 import postgres from "postgres";
 import { createClient } from "@supabase/supabase-js";
 import { clientIp, handle } from "./actions.ts";
+import { realPushSender } from "./push.ts";
 
 // Provided by Supabase to every Edge Function.
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { prepare: false, max: 4, idle_timeout: 20 });
@@ -18,8 +19,14 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+// Supabase's runtime keeps the function alive for promises handed to waitUntil (the push after a join request).
+const runtime = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
+
 const deps = {
   sql,
+  // APNs and FCM, each only when its secrets are set (push.ts); without them nothing is sent.
+  push: realPushSender((name) => Deno.env.get(name)),
+  waitUntil: runtime ? (p: Promise<unknown>) => runtime.waitUntil(p) : undefined,
   deleteAuthUser: async (id: string) => {
     const { error } = await admin.auth.admin.deleteUser(id);
     if (error && error.status !== 404) throw error;

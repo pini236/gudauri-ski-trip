@@ -42,6 +42,7 @@ x-region: eu-central-1
 | `CONTRACT.md` | **החוזה:** איך מדברים עם השרת (לאפליקציות, לאתר ולכל סשן) |
 | `CLAUDE.md` | הוראות לסשן שעובד על השרת |
 | `supabase/functions/api/actions.ts` | כל הפעולות |
+| `supabase/functions/api/push.ts` | Push to group admins: APNs and FCM senders (M-16) |
 | `supabase/functions/api/index.ts` | הכניסה: מי פונה (בדיקת החיבור מול סופבייס), שורת לוג לכל בקשה |
 | `supabase/functions/api/deno.json` | הספריות (גרסאות נעולות) |
 | `supabase/migrations/` | מבנה הנתונים וההרשאות (`*_schema.sql`), וטבלת היומן (`*_server_code.sql`) |
@@ -203,6 +204,30 @@ What is in the repo: migration `20261215120000_live_share.sql` (`live_shares`, `
 4. Nothing else: no secret, no new job outside the migration.
 
 **Rollback before any app uses it:** `select cron.unschedule('live-cleanup-1min')`, then `drop table public.live_positions, public.live_shares, public.live_blocks` and the `private.live_*`, `private.has_active_share`, `private.can_see_live` functions (a deletion: Pini pastes it in the SQL editor), and deploy `api` from the previous `main`.
+
+## Push to group admins (M-16; 16.12.2026, branch only, NOT deployed)
+
+What is in the repo: migration `20261216230000_push_tokens.sql` (`push_tokens`, one row per device, no grants to apps, deleted with the account; `push_sent`, the 10-minute slot per group; three numbers in `private.limits()`: `push_tokens_per_user` 10, `push_collapse_min` 10, `push_token_days` 60), the actions `register_push_token` and `unregister_push_token`, `notifyAdmins` in `functions/api/actions.ts` (after the commit of a pending `join_group` or `request_reclaim`, through `EdgeRuntime.waitUntil`), the two providers in `functions/api/push.ts` (APNs direct with an ES256 token signed by Web Crypto; FCM HTTP v1 with an RS256 assertion exchanged for an OAuth token cached about 55 minutes), the guest merge moving tokens, the keepalive deleting tokens older than 60 days, the contract section "Push to group admins" in `CONTRACT.md`, and `tests/push.test.ts` (the actions, the collapse, the requester left out, dead tokens on APNs 410 and `BadDeviceToken` and FCM `UNREGISTERED` and `NOT_FOUND`, account deletion, guest merge, missing secrets, and both providers against a stand-in network with keys made in the test).
+
+**The five secrets (Supabase dashboard, Edge Functions, Secrets; values are Pini's, never in the repo or a chat):**
+
+| Name | What |
+|---|---|
+| `APNS_KEY_P8` | The whole `.p8` file from Apple Developer (Keys, with Apple Push Notifications service), including the `BEGIN` and `END` lines |
+| `APNS_KEY_ID` | The key's 10-character id |
+| `APNS_TEAM_ID` | The Apple team id |
+| `APNS_TOPIC` | The iPhone app's bundle id |
+| `FCM_SERVICE_ACCOUNT_JSON` | The whole JSON of a Firebase service account (Project settings, Service accounts, Generate new private key) |
+
+Without the four APNs secrets nothing goes to iPhones; without the FCM secret nothing goes to Android. Each missing side is logged once per cold start (`{"push":"off","platform":...,"reason":"missing_secret"}`), and the join works as before.
+
+**Deploy (only on Pini's word; the manager runs it):**
+1. Apply the migration through the Supabase connection, then set its version to `20261216230000` in `supabase_migrations.schema_migrations` (see "פריסה" above). Check: `select private.limits() ->> 'push_tokens_per_user'` is `10`; `select count(*) from public.push_tokens` is `0`.
+2. Pini sets the five secrets (`supabase secrets set ...` or the dashboard). Setting them needs no redeploy; the function reads them at its next cold start.
+3. Deploy `api` with all its files (`deno.json`, `index.ts`, `actions.ts`, `push.ts`, `weather.ts`, `mta_status.ts`, `trail_keys.ts`). Old apps are unaffected: they never register a token, so no one is sent anything.
+4. Check, once an admin's app has registered: a test join request on a group of Pini's, one notification on the phone, then the function log shows `{"push":"join_request","ok":1,...}` and no token in any line. Not checked yet: that the Edge runtime's `fetch` speaks HTTP/2 to APNs (Apple requires it); if APNs refuses, the log shows the status, and the join still works.
+
+**Rollback before any app uses it:** deploy `api` from the previous `main` (the actions disappear; the apps' calls answer `unknown_action`, which they ignore), then `drop table public.push_tokens, public.push_sent` and restore the previous `private.limits()` from `20261215120000_live_share.sql` (a deletion: Pini pastes it in the SQL editor). Unsetting the secrets alone stops every send.
 
 ## מזג אוויר ומצב רכבלים (החלטה 58)
 

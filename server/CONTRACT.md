@@ -2,7 +2,7 @@
 
 **המסמך הזה הוא מקור האמת לכל מי שמדבר עם השרת:** אפליקציית האנדרואיד, האייפון, האתר, וכל סשן עתידי. כאן כתוב מה אפשר לבקש, מה חוזר, ואילו שגיאות יש. איך השרת בנוי, הבדיקות והפריסה: `server/README.md`. ההחלטות: `docs/USERS.md` והחלטות 27, 28 ו-40 ב-`docs/STATUS.md`.
 
-עדכון אחרון: 15.12.2026 (live location, section "Live location"; earlier: 4.10.2026, ממצאי הארכיטקט, `docs/ARCHITECTURE.md` סעיף 9: R-13, R-14, R-15, R-20; קודם: ד1 עד ד5).
+עדכון אחרון: 16.12.2026 (push to group admins, section "Push to group admins"; 15.12.2026: live location, section "Live location"; earlier: 4.10.2026, ממצאי הארכיטקט, `docs/ARCHITECTURE.md` סעיף 9: R-13, R-14, R-15, R-20; קודם: ד1 עד ד5).
 
 ## כללי שינוי (חובה)
 
@@ -202,6 +202,7 @@ POST /functions/v1/api/<פעולה>
 | `live_positions` | Mine always; another member's only while both of us have an active share in one group, neither blocked the other, and the point is under 10 minutes old (section "Live location") | Upsert of my own row only, in `lat_e4, lon_e4, acc_m`; no delete | `user_id, lat_e4, lon_e4, acc_m, updated_at` |
 | `live_shares` | Mine, and the shares in my groups (not of someone I blocked or who blocked me) | None (the `live_share_*` actions) | `user_id, group_id, consented_at, consent_until, paused` |
 | `live_blocks` | Only the blocks I made | None (`live_block`, `live_unblock`) | `blocker, blocked, created_at` |
+| `push_tokens`, `push_sent` | No one (server only; section "Push to group admins") | None (`register_push_token`, `unregister_push_token`) | |
 
 **כללי הערכים בטיול:** קוד שדה תעופה הוא שלוש אותיות גדולות בלבד (`TLV`). מקום שהוקלד בלי קוד לא עולה לשרת ונשאר בטלפון. מספר טיסה עד 12 תווים, יעד עד 60. ההלוך לפני החזור, ותחילת ימי הסקי לפני סופם.
 
@@ -268,6 +269,43 @@ My blocks: `GET /rest/v1/live_blocks?select=blocked`. Realtime: `live_shares` an
 | `outside_area` | 400 on a direct write | Live location: the point is outside the Gudauri box; one line, send nothing more until back inside | yes |
 | `rate_limited` | 400 on a direct write | Live location: a second position within 5 s; skip, send the next one later (the same code is also an invite status) | general |
 | `not_yours` | 400 on a direct write | Live location: writing a row that is not mine | general |
+
+## Push to group admins (a new join request)
+
+Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_tokens.sql`). Additive: old apps ignore it, and an app that never registers a token gets no push. **Branch only until Pini's word; nothing applied to the live project.**
+
+**What it does:** when someone asks to join a group that needs approval (`join_group` answers `pending`) or asks to be a member again (`request_reclaim` answers `pending`), the server sends one notification to every admin of that group who registered a device, except the person who asked. Nothing else ever sends a push: not approve, reject or cancel, and never to someone who is not an admin.
+
+**What the notification carries (and nothing more):**
+- **A text key, not a text.** The visible words come from the app's own strings, in the phone's language:
+  - iPhone (APNs): `{"aps": {"alert": {"loc-key": "push_join_request"}, "sound": "default"}, "group_id": "<uuid>"}`.
+  - Android (FCM v1): a data-only message `{"type": "join_request", "group_id": "<uuid>"}`; the app builds the notification from its own string, with the notification `tag` set to the group id.
+- **The only data is the group id**, for the deep link to the group's requests tab.
+- **Never:** a person's name, the group's name, the requester's id, a count of requests, or the invite code.
+
+**Limits:**
+- **One push per group per 10 minutes.** A second request within 10 minutes sends nothing; a later one replaces the earlier notification on the phone (`apns-collapse-id` = group id on iPhone, `tag` = group id on Android). Waiting requests are always visible in the app itself (the group's requests tab).
+- **At most 10 devices per person** (`push_tokens_per_user` in `private.limits()`); registering an eleventh drops the oldest.
+- **Sending never changes the answer of the join.** It runs after the commit, with a 5 s timeout per provider; every error is logged without the token.
+- **Without the provider keys** (the function secrets, `server/README.md`) the server sends nothing and logs it once per start.
+
+**Actions** (`POST /functions/v1/api/<action>`):
+
+| Action | Fields | Answer | Errors |
+|---|---|---|---|
+| `register_push_token` | `token`, `platform` (`android` or `ios`), `env` (`prod`, or `sandbox` only for development builds of the iPhone app) | `{}`. Call on every app start while the notification permission is granted (it keeps the token fresh). A token already registered to someone else moves to me (a shared phone, a sign-out and another sign-in) | `invalid_input` |
+| `unregister_push_token` | `token` | `{}`. Call on sign-out and when the person turns notifications off. Only my own token; harmless when it is not there | `invalid_input` |
+
+**Token values:** iPhone: the APNs device token as hex (64 to 200 hex characters). Android: the FCM registration token (20 to 4096 characters of letters, digits and `_ : - .`). Anything else is `invalid_input`.
+
+**Who may call:** anyone signed in (a guest too: merging the guest into an account moves the tokens). The app asks for the permission only for an admin, at a moment of value (the canvas decides); the server does not check the role here, because recipients are always read from the group's admins at send time.
+
+**The token is deleted** (no client can read it; the table has no grants to apps):
+- with the account (cascade), and on `unregister_push_token`;
+- when Apple answers 410, or 400 `BadDeviceToken`, or Google answers `UNREGISTERED` or `NOT_FOUND`;
+- by the daily `keepalive` when it was not registered again for 60 days.
+
+**Measurement:** the app sends `notif_permission {state}` (`docs/GROWTH.md`); the server measures nothing about a request or a push.
 
 ## שגיאות
 
@@ -378,6 +416,9 @@ wss://vanuhuzuhnljvcoihvys.supabase.co/realtime/v1/websocket?apikey=<המפתח 
 | ניסיונות קוד שגויים | 5 ב-15 דקות ו-20 ביום לאדם, 60 בשעה לכתובת רשת |
 | אורח שלא בשום קבוצה | נמחק אחרי 30 יום |
 | יומן הפעולות | 180 יום |
+| Push devices per person | 10 (oldest dropped) |
+| Push to a group | one per 10 minutes |
+| Push token not registered again | deleted after 60 days |
 
 ## מדידה (ד4)
 
