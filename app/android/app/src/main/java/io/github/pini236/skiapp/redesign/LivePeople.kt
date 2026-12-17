@@ -1865,7 +1865,7 @@ private fun LiveGroupBox(groupId: String, others: List<Pair<String, String>>, k:
             Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { for (m in on.take(4)) Av(m.name, m.userId, 28, ring = k.surf.copy(alpha = 1f)) }
             Column(Modifier.weight(1f)) {
                 val head = if (st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE) stringResource(R.string.app_loc_me_and, on.size.toString())
-                    else stringResource(R.string.app_loc_on_mountain, on.size.toString())
+                    else pluralStringResource(R.plurals.app_loc_on_mountain, on.size, on.size.toString())
                 Text(head, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
                 if (st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE) live.myShare(s, groupId)?.let { sh ->
                     Small(stringResource(R.string.app_loc_until, io.github.pini236.skiapp.season.shortDate(

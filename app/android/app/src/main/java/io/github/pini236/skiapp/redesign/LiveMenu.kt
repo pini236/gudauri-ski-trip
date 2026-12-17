@@ -173,7 +173,7 @@ internal fun BoxScope.MenuSheet(
         val groupLine = when {
             meetNow != null -> stringResource(R.string.app_vill_grp_meet, meetNow.first, meetNow.second)
             pick == io.github.pini236.skiapp.push.PushRules.TileLine.REQUESTS -> pluralStringResource(R.plurals.app_push_tile_n, waitingN, waitingN.toString())
-            onMountain > 0 -> stringResource(R.string.app_loc_menu_sub, onMountain.toString())
+            onMountain > 0 -> pluralStringResource(R.plurals.app_loc_menu_sub, onMountain, onMountain.toString())
             g == null && around?.people != null -> null // still loading: a bar, never "none"
             g.isNullOrEmpty() -> if (waiting) stringResource(R.string.join_pending_title) else stringResource(R.string.app_menu_grp_none)
             g.size == 1 -> if (members.isNotEmpty()) pluralStringResource(R.plurals.app_menu_grp_no_meet, members.size, members.size.toString()) else g[0].name

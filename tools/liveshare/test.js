@@ -111,15 +111,59 @@ consent.forEach(function (c) {
   same(r.error ? r : { until: new Date(r.until).toISOString().replace('.000Z', 'Z') }, c.expect, 'consent: ' + c.name);
 });
 
+
+/* The consent card: which groups one card lists (all checked on open), and sequences of cards (two in a row). */
+var cards = [
+  { name: 'four due groups: one card with all four, all checked', groups: [{ id: 'ski' }, { id: 'work' }, { id: 'fam' }, { id: 'old' }], shares: {}, marks: {},
+    expect: { groups: ['ski', 'work', 'fam', 'old'], checked: ['ski', 'work', 'fam', 'old'], also: 0 } },
+  { name: 'not read yet: not listed', groups: [{ id: 'ski', read: false }, { id: 'work' }], shares: {}, marks: {}, expect: { groups: ['work'], checked: ['work'], also: 0 } },
+  { name: 'the trip ended: not listed', groups: [{ id: 'ski', trip_ended: true }], shares: {}, marks: {}, expect: { groups: [], checked: [], also: 0 } },
+  { name: 'already sharing or paused: not listed', groups: [{ id: 'ski' }, { id: 'work' }], shares: { ski: { ends_in_s: 3600, paused: false }, work: { ends_in_s: 3600, paused: true } }, marks: {}, expect: { groups: [], checked: [], also: 0 } },
+  { name: 'a not now mark stands', groups: [{ id: 'ski' }], shares: {}, marks: { ski: 600 }, expect: { groups: [], checked: [], also: 0 } },
+  { name: 'my consent ended after the mark (next trip): listed again, checked', groups: [{ id: 'ski' }], shares: { ski: { ends_in_s: -60, paused: false } }, marks: { ski: 86400 }, expect: { groups: ['ski'], checked: ['ski'], also: 0 } },
+  { name: 'my consent ended before the mark: the mark stands', groups: [{ id: 'ski' }], shares: { ski: { ends_in_s: -86400, paused: false } }, marks: { ski: 600 }, expect: { groups: [], checked: [], also: 0 } },
+  { name: 'a group joined later: its own card, with the count already shared', groups: [{ id: 'ski' }, { id: 'work' }, { id: 'new' }], shares: { ski: { ends_in_s: 3600, paused: false }, work: { ends_in_s: 3600, paused: false } }, marks: {},
+    expect: { groups: ['new'], checked: ['new'], also: 2 } }
+];
+cards.forEach(function (c) { same(R.card(c), c.expect, 'card: ' + c.name); });
+
+var cardRuns = [
+  { name: 'two cards in a row: a group left out at the press is never listed (so never checked) on the later card',
+    start: { groups: [{ id: 'ski' }, { id: 'work' }, { id: 'fam' }], shares: {}, marks: {} },
+    steps: [
+      { do: { press: ['ski', 'fam'] }, expect: { groups: [], checked: [], also: 0 } },
+      { do: { join: 'new' }, expect: { groups: ['new'], checked: ['new'], also: 2 } },
+      { do: { press: ['new'] }, expect: { groups: [], checked: [], also: 0 } }
+    ] },
+  { name: 'not now records only a local mark: no card again this trip; a group joined later still gets its own card',
+    start: { groups: [{ id: 'ski' }, { id: 'work' }], shares: {}, marks: {} },
+    steps: [
+      { do: { not_now: true }, expect: { groups: [], checked: [], also: 0 } },
+      { do: { time_s: 3600 }, expect: { groups: [], checked: [], also: 0 } },
+      { do: { join: 'new' }, expect: { groups: ['new'], checked: ['new'], also: 0 } }
+    ] },
+  { name: 'the next trip: a consent that ends after the mark lists the group again, checked',
+    start: { groups: [{ id: 'ski' }, { id: 'work' }], shares: {}, marks: {} },
+    steps: [
+      { do: { press: ['ski'] }, expect: { groups: [], checked: [], also: 0 } },
+      { do: { time_s: 90000 }, expect: { groups: ['ski'], checked: ['ski'], also: 0 } }
+    ] }
+];
+cardRuns.forEach(function (r) {
+  var c = JSON.parse(JSON.stringify(r.start));
+  r.steps.forEach(function (s, i) { c = R.step(c, s.do); same(R.card(c), s.expect, 'card run: ' + r.name + ' step ' + (i + 1)); });
+});
+
 var fixture = {
   schema: 1,
   note: 'Group live location (docs/ARCHITECTURE.md M-14, M-15), written by tools/liveshare/test.js --write from tools/liveshare/rules.js. ' +
     'visibility: the users whose points the server returns to the viewer (the server proves it on the real database). ' +
     'share_states: my share as an app shows it (consent_ended also when the 60-day cap ended it before a distant trip). states: how an app draws a returned point by its age. points: what the phone sends (or not). ' +
-    'writes: the server\'s answer to a direct write of my own row. consent: when a yes ends (server only). Rules in words: tools/fixtures/README.md, "Live location".',
+    'writes: the server\'s answer to a direct write of my own row. consent: when a yes ends (server only). cards: which groups the one consent card lists (all checked on open). card_runs: card sequences (press, not now, a group joined later, time passing). Rules in words: tools/fixtures/README.md, "Live location".',
   box: R.BOX, rate_s: R.RATE_S, stale_s: R.STALE_S, gone_s: R.GONE_S, acc_max_m: R.ACC_MAX,
   consent_days: R.CONSENT_DAYS, consent_max_days: R.CONSENT_MAX_DAYS,
-  visibility: visibility, share_states: shareStates, states: states, points: points, writes: writes, consent: consent
+  visibility: visibility, share_states: shareStates, states: states, points: points, writes: writes, consent: consent,
+  cards: cards, card_runs: cardRuns
 };
 var text = JSON.stringify(fixture, null, 1) + '\n';
 if (fails) { console.log(fails + ' of ' + checks + ' checks failed'); process.exit(1); }
