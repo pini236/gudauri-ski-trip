@@ -919,8 +919,9 @@ lang() {
   qa "--es qa.redesign people:off"; sleep 1
   qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # GL33: large text, the card scrolls and the buttons come after the last group
-  adb shell settings put system font_scale 2.0; sleep 3
-  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4" 15 || note "live: no card at large text"; sleep 1.5; shot redesign-live-card4-large
+  # the font change recreates the screen: the card waits for the mountain to draw again
+  mark; adb shell settings put system font_scale 2.0; sleep 3; seen "redesign live drawn" 40 || qa "--es qa.redesign live"
+  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4" 30 || note "live: no card at large text"; sleep 1.5; shot redesign-live-card4-large
   adb shell input swipe 540 1900 540 700 400; sleep 1; shot redesign-live-card4-large-end
   adb shell settings put system font_scale 1.0; sleep 3
   adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5

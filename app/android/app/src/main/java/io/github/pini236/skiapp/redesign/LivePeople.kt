@@ -1999,7 +1999,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
     }
 }
 
-private const val CROP_LAT = 42.4800
+private const val CROP_LAT = 42.4760
 private const val CROP_LON = 44.4930
 
 /**
