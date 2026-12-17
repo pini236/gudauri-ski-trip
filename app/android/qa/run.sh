@@ -1873,8 +1873,8 @@ PY
   mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: the group page did not open for the box"; sleep 2
   mark; qa "--es qa.redesign live:box"; waitlog "redesign live qa box" 10 || note "live: no seeded group for the box"
   waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
-  waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 1.5; shot redesign-live-box
-  mark; qa "--es qa.redesign live:boxempty"; sleep 1.5; shot redesign-live-box-empty
+  waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 3.5; shot redesign-live-box
+  mark; qa "--es qa.redesign live:boxempty"; sleep 3.5; shot redesign-live-box-empty
   # GL12, GL40: the role tag beside the name (Members tab); GL6 the new-member line; both in Russian too
   qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag
   qa "--es qa.redesign people:off"; sleep 1

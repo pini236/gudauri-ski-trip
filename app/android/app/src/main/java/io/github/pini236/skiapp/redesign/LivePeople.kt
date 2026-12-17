@@ -1943,8 +1943,8 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
         .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }.clickable(onClick = onOpen),
         contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
         val wDp = maxWidth.value; val hDp = maxHeight.value
-        // the crop: 5 km tall, centred between New Gudauri and the Kudebi top, the width by the tile's own aspect
-        val mPerDp = 5000f / hDp
+        // the crop: 6.5 km tall, centred between New Gudauri and the Kudebi top, the width by the tile's own aspect
+        val mPerDp = 6500f / hDp
         fun at(latE4: Int, lonE4: Int): Pair<Float, Float>? {
             val la = latE4 / 1e4; val lo = lonE4 / 1e4
             val x = ((lo - CROP_LON) * kotlin.math.cos(Math.toRadians(CROP_LAT)) * 111_320.0 / mPerDp).toFloat() + wDp / 2f
@@ -1988,7 +1988,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
     }
 }
 
-private const val CROP_LAT = 42.4775
+private const val CROP_LAT = 42.4800
 private const val CROP_LON = 44.4930
 
 /**
