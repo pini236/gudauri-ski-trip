@@ -28,6 +28,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -190,10 +191,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     val liveUi = rememberLiveUi()
     val liveS by liveUi.live.state.collectAsState()
     val liveNow = rememberLiveNow()
-    var liveCardDone by remember { mutableStateOf(setOf<String>()) }
-    LaunchedEffect(scene) { LiveAsk.runs = scene.runs }
-    var liveCardOpen by remember { mutableStateOf<List<io.github.pini236.skiapp.server.Groups.Group>?>(null) }
-    LaunchedEffect(LiveAsk.qaGen) { if (LiveAsk.qaGen > 0) { liveCardOpen = null; liveCardDone = emptySet() } }
+    LiveAsk.runs = scene.runs
     LaunchedEffect(LiveAsk.mode) { val m = LiveAsk.mode ?: return@LaunchedEffect; LiveAsk.mode = null; people.close(); liveUi.group = m; liveUi.mode = true }
     val pp = around?.people
     var meNow by remember { mutableStateOf(pp?.api?.me()) }
@@ -769,10 +767,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         // nothing of the mountain's names and marks over the pill (the review of 24.11: "New Gudauri" on its words)
         val namesGuard = with(androidx.compose.ui.platform.LocalDensity.current) { TOP_GUARD_DP.dp.toPx() }
         // nor under the group location pill (GL5, GL6): its box in root pixels, moved into this canvas
-        var namesOrigin by remember { mutableStateOf(Offset.Zero) }
-        Canvas(Modifier.fillMaxSize().onGloballyPositioned { namesOrigin = it.positionInRoot() }.drawWithContent { clipRect(top = namesGuard) { this@drawWithContent.drawContent() } }) {
+        Canvas(Modifier.fillMaxSize().drawWithContent { clipRect(top = namesGuard) { this@drawWithContent.drawContent() } }) {
             val o = ov; val pal = pd?.pal?.get(if (night) "night" else "day")
-            val pillR = LiveAsk.pillBox?.translate(-namesOrigin.x, -namesOrigin.y)?.inflate(6 * density)
+            // (the mountain fills the screen from the root's corner, so root pixels are this canvas's pixels)
+            val pillR = LiveAsk.pillBox?.inflate(6 * density)
             if (o != null && pal != null) {
                 // stations: 6.8 by 5, corner 1.4, the station colour with the cable's outline (phase A); dimmer under a chosen run
                 val sa = if (tripOpen || skipassOpen || people.open) 0f else if (chosen != null || seasonOn) .4f else 1f
@@ -1320,16 +1318,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         LiveGroupMode(liveUi, liveS, liveNow, view, plan, night, haptics) { st -> meetOpen(true); meetPick(st) }
         // round 3: ONE card for every due group (GL22 to GL26), frozen while it is open (rows keep their place through a
         // partial failure); the box or the sheet asks for one group's card by id
-        if (liveCardOpen == null && !people.open && !LiveAsk.sheet) {
-            val asked = LiveAsk.card?.let { liveUi.live.group(it) }
-            val due = if (asked != null) listOf(asked)
-                else if (bare && mtnDrawn && !where.asking && riding == null) liveUi.live.cardGroups(liveS, liveNow).filter { it.id !in liveCardDone } else emptyList()
-            if (due.isNotEmpty()) SideEffect { liveCardOpen = due }
-        }
-        liveCardOpen?.let { open ->
-            if (!people.open) LiveShareCard(open, night, haptics) { liveCardDone = liveCardDone + open.map { it.id }; LiveAsk.card = null; liveCardOpen = null }
-        }
-        if (LiveAsk.sheet && !people.open) LiveShareSheet(night, haptics) { LiveAsk.sheet = false }
+        LiveCardSlot(liveUi, liveS, liveNow, bare && mtnDrawn && !where.asking && riding == null, people.open, night, haptics)
         // part 3 (R01 to R15) over everything of the mountain
         if (pp != null && (people.open || people.toast != null)) {
             val todayP = java.time.LocalDate.now(io.github.pini236.skiapp.meet.Meet.GUDAURI)
@@ -1468,3 +1457,25 @@ private fun Modifier.pauseTourOnTouch(): Modifier = this.then(Modifier.pointerIn
         }
     }
 })
+
+/**
+ * Round 3 (GL22 to GL27): ONE consent card for every due group, frozen while it is open (rows keep their place through a
+ * partial failure), and the `שיתוף מיקום` sheet; the box or the sheet asks for one group's card by id. Its own function so
+ * the mountain's very large composable stays under the verifier's limits (a release build failed to verify it).
+ */
+@Composable
+private fun BoxScope.LiveCardSlot(liveUi: LiveUi, liveS: io.github.pini236.skiapp.live.LiveState, liveNow: Long, mayShow: Boolean, peopleOpen: Boolean,
+                                  night: Boolean, haptics: Haptics) {
+    var done by remember { mutableStateOf(setOf<String>()) }
+    var open by remember { mutableStateOf<List<io.github.pini236.skiapp.server.Groups.Group>?>(null) }
+    LaunchedEffect(LiveAsk.qaGen) { if (LiveAsk.qaGen > 0) { open = null; done = emptySet() } }
+    if (open == null && !peopleOpen && !LiveAsk.sheet) {
+        val asked = LiveAsk.card?.let { liveUi.live.group(it) }
+        val due = if (asked != null) listOf(asked) else if (mayShow) liveUi.live.cardGroups(liveS, liveNow).filter { it.id !in done } else emptyList()
+        if (due.isNotEmpty()) SideEffect { open = due }
+    }
+    open?.let { gs ->
+        if (!peopleOpen) LiveShareCard(gs, night, haptics) { done = done + gs.map { it.id }; LiveAsk.card = null; open = null }
+    }
+    if (LiveAsk.sheet && !peopleOpen) LiveShareSheet(night, haptics) { LiveAsk.sheet = false }
+}
