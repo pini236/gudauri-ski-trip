@@ -1855,22 +1855,14 @@ PY
   mark; qa "--es qa.mode night --es qa.redesign people:tab:meetups"; rd_settled; shot redesign-group-night
   mark; qa "--es qa.mode auto --es qa.redesign people:off"; waitlog "redesign people closed" 10
   # GL12, GL28: the group page box with the small map, and the empty map, on the seeded group (its real members)
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: the group page did not open for the box"; sleep 2
   mark; qa "--es qa.redesign live:box"; waitlog "redesign live qa box" 10 || note "live: no seeded group for the box"
-  mark; qa "--es qa.redesign people:group"; waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
+  waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
   waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 1.5; shot redesign-live-box
   mark; qa "--es qa.redesign live:boxempty"; sleep 1.5; shot redesign-live-box-empty
   # GL12, GL40: the role tag beside the name (Members tab); GL6 the new-member line; both in Russian too
   qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag
   qa "--es qa.redesign people:off"; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
-  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
-  mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
-  qa "--es qa.redesign live:off"; sleep 1
-  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"
-  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag-ru
-  qa "--es qa.redesign people:off"; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 5
-  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in he"
   qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # part 6 (U01, U03, U07 to U09, U11): the reminders' sheet before the phone's question, the notifications off, and the
   # group with no signal, a change refused, never kept and loading (the emulator's switches; its phone allows notifications)
@@ -1983,6 +1975,19 @@ PY
   # B10: a long press on a button without words shows its name (held down while the shot is taken)
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   xy=$(where "שכבות"); [ -n "$xy" ] && { hold $xy 2600 & hp=$!; sleep 1.3; shot redesign-name-pill; wait $hp; } || note "name pill: no layers button on the screen"
+  # group location round 3 in Russian, last in the part (a language switch must not touch the steps after it): GL6, GL40
+  qa "--es qa.group admin"; sleep 2
+  adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
+  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
+  mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
+  qa "--es qa.redesign live:off"; sleep 1
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"
+  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag-ru
+  qa "--es qa.redesign people:off"; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 5
+  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in he"
+  qa "--es qa.redesign live:off"; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
 }
 # the redesign's second half (parts 4 to 8), its own emulator job: a run of its own from a cold start, as the first half
 redesign2() {

@@ -1892,11 +1892,11 @@ private fun LiveGroupBox(groupId: String, @Suppress("UNUSED_PARAMETER") others: 
                     }
                 }
                 LiveSmallMap(live, s, now, groupId, k) { haptics.tick(.3f); LiveAsk.mode = groupId; onOpen(); Qa.log("redesign live box open") }
-                SecondaryButton(stringResource(R.string.app_loc_pause), k) { haptics.tick(.3f); live.pause(groupId, true); Qa.log("redesign live box stop") }
+                SecondaryButton(stringResource(R.string.app_loc_pause), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pause(groupId, true); Qa.log("redesign live box stop") }
             }
             io.github.pini236.skiapp.live.LiveRules.ShareState.PAUSED -> {
                 Text(stringResource(R.string.app_loc_paused), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink)
-                SecondaryButton(stringResource(R.string.app_loc_resume), k) { haptics.tick(.3f); live.pause(groupId, false) }
+                SecondaryButton(stringResource(R.string.app_loc_resume), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pause(groupId, false) }
             }
             else -> {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -2066,7 +2066,7 @@ internal fun BoxScope.LiveShareCard(gs: List<io.github.pini236.skiapp.server.Gro
         val failed = results?.filterValues { !it }?.keys?.toList().orEmpty()
         if (results != null && failed.isNotEmpty()) {
             AccButton(stringResource(R.string.app_retry), k, enabled = !sending) { haptics.tick(.3f); send(failed, emptyList()); Qa.log("redesign live card retry") }
-            SecondaryButton(stringResource(R.string.app_loc_done), k) { onClose() }
+            SecondaryButton(stringResource(R.string.app_loc_done), k, Modifier.fillMaxWidth()) { onClose() }
         } else {
             val n = checked.size
             val label = if (n == 0 || !many && n == 1) stringResource(R.string.app_loc_join) else pluralStringResource(R.plurals.app_loc_join_n, n, n.toString())
@@ -2075,7 +2075,7 @@ internal fun BoxScope.LiveShareCard(gs: List<io.github.pini236.skiapp.server.Gro
                 Qa.log("redesign live card yes $n")
                 send(ids.filter { it in checked }, ids.filter { it !in checked })
             }
-            SecondaryButton(stringResource(R.string.app_loc_not_now), k) { haptics.tick(.3f); notNow() }
+            SecondaryButton(stringResource(R.string.app_loc_not_now), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); notNow() }
         }
     }
 }
@@ -2206,6 +2206,6 @@ internal fun BoxScope.LiveShareSheet(night: Boolean, haptics: Haptics, onClose: 
                 if (i < gs.size - 1) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
             }
         }
-        if (active.isNotEmpty()) SecondaryButton(stringResource(R.string.app_loc_pause_all), k) { haptics.tick(.3f); live.pauseAll(true); Qa.log("redesign live sheet pause all") }
+        if (active.isNotEmpty()) SecondaryButton(stringResource(R.string.app_loc_pause_all), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pauseAll(true); Qa.log("redesign live sheet pause all") }
     }
 }
