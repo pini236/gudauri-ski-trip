@@ -449,6 +449,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 17.12.2026: **Main runs on `e1a4ee63` (merge of `claude/push-android`) are all green: `android` 49962181550, `tests` 49962181477, `iOS` 49962181369, `android-qa` 49962181470. The Android push builder is archived. The store AAB built from `main` now holds group location AND dormant push (Firebase starts only with `google-services.json`); do not upload it to Google Play before the live server apply and the Firebase secret. Not on a phone; `claude/push-ios` still unmerged (waits for the Apple key and profile).**
 - 17.12.2026: **The first TestFlight upload (`ios-release` 49947100803) was refused by Apple at export: train 1.3.1 is closed (code 90186; 1.3.1 was approved). Version bumped to 1.3.2 in `app/ios/project.yml` (`main` `215585d3`, `iOS` push run 49955004463 green with app build and app tests); a second upload is dispatched (`ios-release` 49958948808, 02:24Z, same sha).**
   **Result: the second upload succeeded (`ios-release` 49958948808, 02:41Z): version 1.3.2, build 99, symbols uploaded, Upload succeeded.** It carries group live location, NOT push. Not submitted to Apple, not tried on a device; the group location cannot work until the live server apply (Pini's word).
   `claude/push-android` (`a29e8ffe`, `android` 49947271828 and `android-qa` redesign3 49948293167 green) was merged to `main` after the release gate passed.
