@@ -421,6 +421,8 @@ struct ShellView: View {
         })) { sh in
             ShellSheetContent(sheet: sh, model: model, shell: shell, date: date, onLang: { langSheet = true })
                 .environment(\.dynamicTypeSize, dts)
+                // a presented sheet does not inherit the app's right-to-left from GudiApp: carry it (Hebrew sheets laid out LTR)
+                .environment(\.layoutDirection, layoutDir)
                 .escapeAction { shell.sheet = nil }
                 .environment(model)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }

@@ -94,17 +94,18 @@ struct LiveMiniMapTile: View {
     let groupId: String
     @Environment(AppModel.self) private var model
     @Environment(\.gudi) private var g
-    static let height: CGFloat = 104
+    static let height: CGFloat = 104, label: CGFloat = 32
 
     var body: some View {
         GeometryReader { geo in
-            let w = Double(geo.size.width), h = Double(Self.height)
+            // the map is drawn above the label band, so no circle sits under it
+            let w = Double(geo.size.width), h = Double(Self.height - Self.label)
             let lines = runLines
             let crop = LiveMiniMap(lines: lines, width: w, height: h)
             let ids = Set(live.onMap(groupId).map(\.userId))
             let people = live.people.filter { ids.contains($0.id) }
             ZStack(alignment: .topLeading) {
-                LinearGradient(colors: [Color(red: 0.88, green: 0.92, blue: 0.97), Color(red: 0.97, green: 0.98, blue: 1)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [g.line.opacity(0.6), g.surf], startPoint: .top, endPoint: .bottom).frame(height: Self.height)
                 if let crop {
                     Canvas { ctx, _ in
                         for l in lines {
@@ -145,7 +146,7 @@ struct LiveMiniMapTile: View {
             Image(systemName: "chevron.forward").font(.system(size: 12, weight: .bold)).foregroundStyle(g.ink2)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 12).frame(height: 32)
+        .padding(.horizontal, 12).frame(height: Self.label)
         .background(g.surf.opacity(0.92))
         .accessibilityHidden(true)
     }
