@@ -14,6 +14,7 @@ struct GroupSheet: View {
     /// Group live location (GL1, GL12): the card for this group, and the group on the mountain.
     var onLiveCard: () -> Void = {}
     var onLiveOpen: () -> Void = {}
+    var onLiveShares: () -> Void = {}
 
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
@@ -34,7 +35,7 @@ struct GroupSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             head(g)
             if shown.group != nil, !GroupService.shared.fake || UserDefaults.standard.string(forKey: "qa.live") != nil {
-                LiveGroupBox(groupId: groupId, onCard: onLiveCard, onOpen: onLiveOpen)
+                LiveGroupBox(groupId: groupId, onCard: onLiveCard, onOpen: onLiveOpen, onShares: onLiveShares)
             }
             tabs(g)
             notices(g)

@@ -4,7 +4,9 @@ import GudiDomain
 /// The screenshots' stand-in for the live location server (`-qa.live <words>` with `-qa.group`): made-up people of the
 /// pretend group `g1` standing beside real stations (Kudebi top, Sadzele bottom, New Gudauri top). Never the live server.
 /// Words: `card` (no share of mine: the card), `paused`, `stale` (one member 4 minutes old), `over` (my consent ended),
-/// `crowd` (two touching), `joined`, `noperm`, `outside` (lines only).
+/// `crowd` (two touching), `joined`, `noperm`, `outside` (lines only). Round 3 card (with `+group=two`): `card` (both groups due),
+/// `uncheck` (one row unchecked), `zero` (none checked), `press` (the scene presses the button), `fail` (g2's consent fails, GL25),
+/// `later` (g1 shared, g2 due: the later card, GL26).
 final class QALiveServer: LiveServer, @unchecked Sendable {
     private let seed: String
     private let lock = NSLock()
@@ -19,6 +21,8 @@ final class QALiveServer: LiveServer, @unchecked Sendable {
     private var over: Bool { seed.contains("over") }
 
     func consent(_ groupId: String) async throws -> Date? {
+        // `fail`: the second group's consent fails (GL25, a partial failure)
+        if seed.contains("fail"), groupId == "g2" { throw ServerError("offline", 0) }
         lock.withLock { consented = true; paused = false }
         return Date().addingTimeInterval(30 * 86_400)
     }

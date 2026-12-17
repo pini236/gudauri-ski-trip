@@ -69,13 +69,18 @@ struct LivePill: View {
 
     @ViewBuilder private var lineUnder: some View {
         switch live.line {
-        case .joined(let name):
-            HStack(spacing: 8) {
+        case .joined(let id, let name):
+            // round 3 (GL6): one line under the pill, not the pill's words: the newcomer's circle, the sentence (up to two lines)
+            HStack(alignment: .center, spacing: 8) {
+                PersonCircle(userId: id, name: name, size: 22).accessibilityHidden(true)
                 GudiText(S.appLocJoined(name: "\u{2068}\(name)\u{2069}"), 12.5, 500).foregroundStyle(g.ink)
-                Button { live.dismissLine() } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(g.ink2).frame(width: 44, height: 32) }
+                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                Button { live.dismissLine() } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(g.ink2).frame(width: 44, height: 36) }
                     .buttonStyle(.plain).accessibilityLabel(S.commonClose)
             }
-            .padding(.leading, 12).background(Capsule().fill(g.surf.opacity(0.95)))
+            .padding(.leading, 6).padding(.vertical, 2)
+            .frame(maxWidth: 300, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(g.surf.opacity(0.95)))
             .accessibilityElement(children: .combine)
             .onAppear { UIAccessibility.post(notification: .announcement, argument: S.appLocJoined(name: name)) }
         case .outside:
