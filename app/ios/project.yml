@@ -74,8 +74,8 @@ targets:
         NSSupportsLiveActivities: true
         # the app's own four languages, so the system's own texts follow them (decision 47)
         CFBundleLocalizations: [en, he, ru, ka]
-        # "where am I" (round 19, m-7): only while the map is open, never sent or kept
-        NSLocationWhenInUseUsageDescription: "Shows where you are on the trail map. Your location stays on this iPhone: it is not sent, saved or measured."
+        # "where am I" (round 19, m-7) and group live location (M-15): the four languages are in Gudi/Resources/<lang>.lproj/InfoPlist.strings
+        NSLocationWhenInUseUsageDescription: "Shows where you are on the trail map. If you choose to share your location with your group, its members see it only while the app is open in Gudauri."
         # the share sheet of the day saves a picture or a video to Photos, add-only (I9; the text is app.perm_photos_add)
         NSPhotoLibraryAddUsageDescription: "Saves the picture or video of your day to your photos. The app only adds: it does not read your photo library."
         # the app's fonts (FT1, decision 36), the same files as Android's res/font; licences in app/ios/licenses
