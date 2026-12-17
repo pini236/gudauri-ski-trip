@@ -1,0 +1,5 @@
+# Probe (17.12.2026, branch claude/ios-inset-probe only): safe-area insets of the shell chrome with and without the fake group.
+insets-plain-he he day 0 shell+insets=1
+insets-group-he he day 0 shell+insets=1+group=member
+insets-group-live-he he day 1 shell+insets=1+group=member+live=on
+insets-group-two-he he day 1 shell+insets=1+group=two

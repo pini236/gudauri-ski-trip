@@ -205,6 +205,9 @@ struct ShellView: View {
                 }
             }
             .frame(maxHeight: .infinity, alignment: .top)
+            #if DEBUG
+            .overlay { InsetProbe(tag: "chrome") }
+            #endif
             // the ski pass page is open: nothing of the top rows shows through it (I-34)
             .opacity(shell.sheet == .skipass ? 0 : 1).allowsHitTesting(shell.sheet != .skipass)
             .animation(.easeInOut(duration: 0.2), value: shell.far)
@@ -1308,3 +1311,26 @@ private struct QAOrigin: ViewModifier {
         #endif
     }
 }
+
+#if DEBUG
+/// QA only (`+insets=1`): writes the safe-area insets this view gets and the key window's, on screen and to the log, so a
+/// screenshot tells whether the chrome lost its insets (probe for the top row under the status bar, 17.12.2026).
+struct InsetProbe: View {
+    let tag: String
+    var body: some View {
+        if UserDefaults.standard.string(forKey: "qa.insets") != nil {
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                GeometryReader { geo in
+                    let w = (UIApplication.shared.connectedScenes.first as? UIWindowScene)?.keyWindow?.safeAreaInsets ?? .zero
+                    let text = String(format: "%@ view t%.0f b%.0f · window t%.0f b%.0f · y%.0f h%.0f", tag, geo.safeAreaInsets.top, geo.safeAreaInsets.bottom,
+                                      w.top, w.bottom, geo.frame(in: .global).minY, geo.size.height)
+                    let _ = print("INSETS " + text)
+                    Text(text).font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(.white)
+                        .padding(6).background(Color.red).position(x: geo.size.width / 2, y: geo.size.height / 2)
+                }
+            }
+            .allowsHitTesting(false)
+        }
+    }
+}
+#endif
