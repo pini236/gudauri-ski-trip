@@ -1950,7 +1950,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
         fun dpOf(x: Float, y: Float) = ((x - cx) / mPerDp + wDp / 2f) to ((y - cy) / mPerDp + hDp / 2f)
         fun at(latE4: Int, lonE4: Int): Pair<Float, Float>? {
             val (x, y) = dpOf(io.github.pini236.skiapp.data.Geo.x(lonE4 / 1e4), io.github.pini236.skiapp.data.Geo.y(latE4 / 1e4))
-            return if (x in 12f..(wDp - 12f) && y in 12f..(hDp - 34f)) x to y else null
+            return if (x in 12f..(wDp - 12f) && y in 12f..(hDp - 48f)) x to y else null
         }
         val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF26364F)) else listOf(Color(0xFFE6EEF5), Color(0xFFF7F9FB))
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
@@ -1970,7 +1970,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
                 }
             }
         }
-        // the members' circles: one on top of another is pushed aside round its place (every circle legible)
+        // the members' circles: one on top of another is pushed aside round its place (every circle legible); all above the label row
         val placed = ArrayList<Pair<Float, Float>>()
         val mine0 = mine?.let { m -> at(m.latE4, m.lonE4) }
         if (mine0 != null) placed += mine0
@@ -1980,7 +1980,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
             var xy = xy0; var k = 0
             while (placed.any { (a, b) -> kotlin.math.hypot(a - xy.first, b - xy.second) < 22f } && k < 12) {
                 val ang = k * 1.0472f; val r = 22f + 8f * (k / 6)
-                xy = (xy0.first + r * kotlin.math.cos(ang)).coerceIn(12f, wDp - 12f) to (xy0.second + r * kotlin.math.sin(ang)).coerceIn(12f, hDp - 34f); k++
+                xy = (xy0.first + r * kotlin.math.cos(ang)).coerceIn(12f, wDp - 12f) to (xy0.second + r * kotlin.math.sin(ang)).coerceIn(12f, hDp - 48f); k++
             }
             placed += xy; inside++
             Box(Modifier.absoluteOffset(x = (xy.first - 12f).dp, y = (xy.second - 12f).dp).alpha(if (p.age is io.github.pini236.skiapp.live.LiveRules.Age.LastSeen) .5f else 1f)) {
