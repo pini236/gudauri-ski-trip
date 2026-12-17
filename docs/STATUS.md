@@ -450,6 +450,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 17.12.2026: **Architect: one consent card for several groups: go, option (B) allowed with conditions** (`docs/ARCHITECTURE.md`): every covered group visible by name before the press, button names the count, one tap removes a group, equal "not now",
+  later groups get their own card only; member names and existing avatars may show, but no sharing status or location before consent. No code changed.
 - 17.12.2026: **Pini opened the app on Android after the live apply: the server logged four consents (one per group, four cards in a row), the card does not explain enough, and he wants one better flow for one or many groups with the members shown small. A designer (Opus, `session_017QrNw7TgPCBmpiSW2qs49W`) opened for round 2 of the card (brief `docs/handoff/2026-12-17-group-location-card-2/BRIEF.md`, branch `claude/group-location-design-2`, no code); the architect is asked whether one combined yes naming each group is allowed.**
   No point has reached the server (he is outside the Gudauri area, by design); the four live shares are his own. The store AAB must wait for the new card.
 - 17.12.2026: **Group live location is LIVE on the server (Pini approved): migration `live_share` applied (3 tables with RLS, 5 policies, 2 triggers, cron job `live-cleanup-1min`, `private.live_box()` and the new limits present, history version aligned to `20261215120000`), and `api` deployed as v15 from `d54bc4f0`: all six files byte-identical to the repo (checked by hash), `/api/weather` and `/api/status` answer 200. Not tried on a phone.**
