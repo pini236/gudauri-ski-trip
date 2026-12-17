@@ -895,6 +895,26 @@ lang() {
   lang_sheet; mark; tapText "~^ტელეფონის მიხედვით" && waitlog "lang set auto" 5 && { sleep 4; qa "--es qa.redesign live"; seen "redesign live drawn" 30; shot lang-auto; }
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   qa "--es qa.tab home"; sleep 1
+  # group location round 3 (17.12.2026): the large-text card (GL33) and the Russian scenes (GL6, GL40), here and not in
+  # redesign3, which has no minutes left under its cap
+  rd_live_start lang-live
+  # GL33: large text, the card scrolls and the buttons come after the last group
+  adb shell settings put system font_scale 2.0; sleep 3
+  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4" 15 || note "live: no card at large text"; sleep 1.5; shot redesign-live-card4-large
+  adb shell input swipe 540 1900 540 700 400; sleep 1; shot redesign-live-card4-large-end
+  adb shell settings put system font_scale 1.0; sleep 3
+  qa "--es qa.group admin"; sleep 2
+  adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
+  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
+  mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
+  qa "--es qa.redesign live:off"; sleep 1
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"
+  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag-ru
+  qa "--es qa.redesign people:off"; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 5
+  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in he"
+  qa "--es qa.redesign live:off"; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
 }
 
 # ---- the phone's own language, with no choice in the app (decision 47): Hebrew only on a phone set to Hebrew ----
@@ -1692,11 +1712,6 @@ redesign3() {
   mark; qa "--es qa.redesign live:cardfail"; waitlog "redesign live card 4" 15 || fail "live: the failed-press card did not show"; sleep 1; shot redesign-live-card-fail
   mark; qa "--es qa.redesign live:cardlater"; waitlog "redesign live card 1 checked 1 also 3" 15 || fail "live: the later card (one group, three already shared) did not show"; sleep 1; shot redesign-live-card-later
   mark; qa "--es qa.redesign live:sheet"; waitlog "redesign live sheet 4" 15 || fail "live: the sharing sheet did not show"; sleep 1; shot redesign-live-sheet
-  # GL33: large text, the card scrolls and the buttons come after the last group
-  adb shell settings put system font_scale 2.0; sleep 3
-  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4" 15 || note "live: no card at large text"; sleep 1.5; shot redesign-live-card4-large
-  adb shell input swipe 540 1900 540 700 400; sleep 1; shot redesign-live-card4-large-end
-  adb shell settings put system font_scale 1.0; sleep 3
   qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen
@@ -1975,19 +1990,6 @@ PY
   # B10: a long press on a button without words shows its name (held down while the shot is taken)
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   xy=$(where "שכבות"); [ -n "$xy" ] && { hold $xy 2600 & hp=$!; sleep 1.3; shot redesign-name-pill; wait $hp; } || note "name pill: no layers button on the screen"
-  # group location round 3 in Russian, last in the part (a language switch must not touch the steps after it): GL6, GL40
-  qa "--es qa.group admin"; sleep 2
-  adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
-  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
-  mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
-  qa "--es qa.redesign live:off"; sleep 1
-  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"
-  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag-ru
-  qa "--es qa.redesign people:off"; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 5
-  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in he"
-  qa "--es qa.redesign live:off"; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
 }
 # the redesign's second half (parts 4 to 8), its own emulator job: a run of its own from a cold start, as the first half
 redesign2() {
