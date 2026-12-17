@@ -191,6 +191,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     val liveS by liveUi.live.state.collectAsState()
     val liveNow = rememberLiveNow()
     var liveCardDone by remember { mutableStateOf(setOf<String>()) }
+    LaunchedEffect(scene) { LiveAsk.runs = scene.runs }
     var liveCardOpen by remember { mutableStateOf<List<io.github.pini236.skiapp.server.Groups.Group>?>(null) }
     LaunchedEffect(LiveAsk.qaGen) { if (LiveAsk.qaGen > 0) { liveCardOpen = null; liveCardDone = emptySet() } }
     LaunchedEffect(LiveAsk.mode) { val m = LiveAsk.mode ?: return@LaunchedEffect; LiveAsk.mode = null; people.close(); liveUi.group = m; liveUi.mode = true }
@@ -767,8 +768,11 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         val nf = remember { java.text.NumberFormat.getIntegerInstance() }
         // nothing of the mountain's names and marks over the pill (the review of 24.11: "New Gudauri" on its words)
         val namesGuard = with(androidx.compose.ui.platform.LocalDensity.current) { TOP_GUARD_DP.dp.toPx() }
-        Canvas(Modifier.fillMaxSize().drawWithContent { clipRect(top = namesGuard) { this@drawWithContent.drawContent() } }) {
+        // nor under the group location pill (GL5, GL6): its box in root pixels, moved into this canvas
+        var namesOrigin by remember { mutableStateOf(Offset.Zero) }
+        Canvas(Modifier.fillMaxSize().onGloballyPositioned { namesOrigin = it.positionInRoot() }.drawWithContent { clipRect(top = namesGuard) { this@drawWithContent.drawContent() } }) {
             val o = ov; val pal = pd?.pal?.get(if (night) "night" else "day")
+            val pillR = LiveAsk.pillBox?.translate(-namesOrigin.x, -namesOrigin.y)?.inflate(6 * density)
             if (o != null && pal != null) {
                 // stations: 6.8 by 5, corner 1.4, the station colour with the cable's outline (phase A); dimmer under a chosen run
                 val sa = if (tripOpen || skipassOpen || people.open) 0f else if (chosen != null || seasonOn) .4f else 1f
@@ -796,6 +800,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     // over Bidara); the tag is about 130 wide from 40 before its station, 22 high, 16 above it
                     val hh = (t1.size.height + (t2?.size?.height ?: 0)) / 2f
                     if (tags.any { (_, p) -> x + half > p.x - 40 * density && x - half < p.x + 90 * density && y + hh > p.y - 38 * density && y - hh < p.y - 16 * density }) continue
+                    if (pillR != null && x + half > pillR.left && x - half < pillR.right && y + hh > pillR.top && y - hh < pillR.bottom) continue
                     if (nameSlot < WnBlockers.NAMES_N) WnBlockers.set(WnBlockers.NAMES + nameSlot++, x - half, y - hh, x + half, y + hh)
                     var yy = y - (t1.size.height + (t2?.size?.height ?: 0)) / 2f
                     for (tx in listOfNotNull(t1, t2)) {

@@ -116,6 +116,10 @@ internal object LiveAsk {
     var qaResults: Map<String, Boolean>? = null
     /** The group the group page shows now (the emulator's box scenes key their stand-in shares on it). */
     @Volatile var shownGroup: String? = null
+    /** The runs the group box's small map draws (set by the mountain screen, which holds the scene). */
+    @Volatile var runs: io.github.pini236.skiapp.data.Runs? = null
+    /** The share pill and its new-member line in root pixels while on screen: the mountain's names are not drawn under it. */
+    var pillBox by mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
     /** Bumped by every scene: the mountain drops the card it holds open, so the next scene's card opens fresh. */
     var qaGen by mutableStateOf(0)
 }
@@ -225,7 +229,9 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
     val bg = if (dashed) k.surf.copy(alpha = 1f) else k.ink
     val fg = if (dashed) k.ink else (if (k.night) Color(0xFF0F1828) else Color.White)
     val pillA = stringResource(R.string.app_loc_pill_a11y, text)
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    DisposableEffect(Unit) { onDispose { LiveAsk.pillBox = null } }
+    Column(Modifier.onGloballyPositioned { LiveAsk.pillBox = it.boundsInRoot() },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Row(Modifier.heightIn(min = 44.dp).shadow(6.dp, shape, clip = false).clip(shape).background(bg)
         .let { m -> if (dashed) m.dashedBorder(k.ink2, 22.dp) else m },
         verticalAlignment = Alignment.CenterVertically) {
@@ -611,14 +617,15 @@ internal object LiveQa {
             val gid = LiveAsk.shownGroup
             if (gid == null) { Qa.log("redesign live qa box none"); return }
             Live.qaMe = "qa-me"
-            Live.qaGroups = listOf(Groups.Group(gid, "Gudauri 2027", java.time.LocalDate.now(), end))
+            // a second group, not shared, so the box shows "shared with 1 of 2 groups · Change" (GL28)
+            Live.qaGroups = listOf(Groups.Group(gid, "Gudauri 2027", java.time.LocalDate.now(), end), Groups.Group("qa-work", "Work crew", null, end))
             Live.qaMembers = mapOf(gid to listOf(Groups.Member("qa-me", "Pini Z"), Groups.Member("qa-noa", "Noa Cohen"), Groups.Member("qa-dubi", "Dubi Albom"),
                 Groups.Member("qa-tamar", "Tamar Avraham")))
             val ids = listOf("qa-me", "qa-noa", "qa-dubi", "qa-tamar")
             val shares = ids.map { Share(it, gid, now - 3_600_000, until, false) }
             val spots = listOf(424712 to 444927, 424970 to 445075, 424817 to 444981, 424760 to 445010)
             val pts = if (c == "box") ids.mapIndexed { i, u -> Pos(u, spots[i].first, spots[i].second, 20, now - 5_000) } else emptyList()
-            ui.live.qaState(LiveState(shares = mapOf(gid to shares), positions = pts, readAtMs = now))
+            ui.live.qaState(LiveState(shares = mapOf(gid to shares, "qa-work" to emptyList()), positions = pts, readAtMs = now))
             Qa.log("redesign live qa $c")
             return
         }

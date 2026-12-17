@@ -908,8 +908,10 @@ lang() {
   qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
   mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
   qa "--es qa.redesign live:off"; sleep 1
-  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"
-  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag-ru
+  # the group is read a moment after the sheet opens; the Members tab only then (the first try shot Meetings)
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"; sleep 3
+  mark; qa "--es qa.redesign people:tab:members"; waitlog "redesign people group members" 10 || note "live: the Members tab did not open in ru"
+  sleep 2; shot redesign-live-members-tag-ru
   qa "--es qa.redesign people:off"; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 5
   qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in he"

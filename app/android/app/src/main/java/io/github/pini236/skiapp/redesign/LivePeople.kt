@@ -1939,47 +1939,58 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
     val mine = live.myPos(s)
     val label = stringResource(R.string.app_loc_open_mountain)
     val night = k.night
+    val runs = LiveAsk.runs
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(18.dp))
         .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }.clickable(onClick = onOpen),
         contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
         val wDp = maxWidth.value; val hDp = maxHeight.value
-        // the crop: 6.5 km tall, centred between New Gudauri and the Kudebi top, the width by the tile's own aspect
+        // the crop: 6.5 km tall around the middle of the ski area, in the site's projected metres; the width by the tile's aspect
         val mPerDp = 6500f / hDp
+        val cx = io.github.pini236.skiapp.data.Geo.x(CROP_LON); val cy = io.github.pini236.skiapp.data.Geo.y(CROP_LAT)
+        fun dpOf(x: Float, y: Float) = ((x - cx) / mPerDp + wDp / 2f) to ((y - cy) / mPerDp + hDp / 2f)
         fun at(latE4: Int, lonE4: Int): Pair<Float, Float>? {
-            val la = latE4 / 1e4; val lo = lonE4 / 1e4
-            val x = ((lo - CROP_LON) * kotlin.math.cos(Math.toRadians(CROP_LAT)) * 111_320.0 / mPerDp).toFloat() + wDp / 2f
-            val y = hDp / 2f - ((la - CROP_LAT) * 110_540.0 / mPerDp).toFloat()
-            return if (x in 10f..(wDp - 10f) && y in 10f..(hDp - 30f)) x to y else null
+            val (x, y) = dpOf(io.github.pini236.skiapp.data.Geo.x(lonE4 / 1e4), io.github.pini236.skiapp.data.Geo.y(latE4 / 1e4))
+            return if (x in 12f..(wDp - 12f) && y in 12f..(hDp - 34f)) x to y else null
         }
-        val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF2B3B55)) else listOf(Color(0xFFDCE8F3), Color(0xFFF4F7FA))
-        val ridge = if (night) Color(0xFF3C4E6B) else Color(0xFFC3D3E2)
-        val ridge2 = if (night) Color(0xFF4A5D7C) else Color(0xFFE6EEF5)
+        val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF26364F)) else listOf(Color(0xFFE6EEF5), Color(0xFFF7F9FB))
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
-            val w = size.width; val h = size.height
-            val back = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, h * .62f); lineTo(w * .14f, h * .40f); lineTo(w * .30f, h * .52f); lineTo(w * .47f, h * .22f); lineTo(w * .63f, h * .44f)
-                lineTo(w * .80f, h * .28f); lineTo(w, h * .50f); lineTo(w, h); lineTo(0f, h); close()
+            // the runs of the crop from the run data, thin, in their colours (no 3D pass, no second live model)
+            val pxPerM = size.height / 6500f
+            val ox = size.width / 2f - cx * pxPerM; val oy = size.height / 2f - cy * pxPerM
+            runs?.pistes?.forEach { p ->
+                val col = when (p.color) { "green" -> Color(0xFF2E9E5B); "red" -> Color(0xFFD1342B); "black" -> Color(0xFF1B2330); else -> Color(0xFF2F6FD6) }
+                    .copy(alpha = if (night) .75f else .6f)
+                for (ln in p.lines) {
+                    if (ln.size < 4) continue
+                    val path = androidx.compose.ui.graphics.Path()
+                    path.moveTo(ox + ln[0] * pxPerM, oy + ln[1] * pxPerM)
+                    var i = 2; while (i + 1 < ln.size) { path.lineTo(ox + ln[i] * pxPerM, oy + ln[i + 1] * pxPerM); i += 2 }
+                    drawPath(path, col, style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                }
             }
-            drawPath(back, ridge)
-            val front = androidx.compose.ui.graphics.Path().apply {
-                moveTo(0f, h * .82f); lineTo(w * .22f, h * .64f); lineTo(w * .41f, h * .78f); lineTo(w * .58f, h * .60f); lineTo(w * .77f, h * .76f)
-                lineTo(w, h * .66f); lineTo(w, h); lineTo(0f, h); close()
-            }
-            drawPath(front, ridge2)
         }
+        // the members' circles: one on top of another is pushed aside round its place (every circle legible)
+        val placed = ArrayList<Pair<Float, Float>>()
+        val mine0 = mine?.let { m -> at(m.latE4, m.lonE4) }
+        if (mine0 != null) placed += mine0
         var inside = 0
         for (p in people.take(8)) {
-            val xy = at(p.pos.latE4, p.pos.lonE4) ?: continue
-            inside++
+            val xy0 = at(p.pos.latE4, p.pos.lonE4) ?: continue
+            var xy = xy0; var k = 0
+            while (placed.any { (a, b) -> kotlin.math.hypot(a - xy.first, b - xy.second) < 22f } && k < 12) {
+                val ang = k * 1.0472f; val r = 22f + 8f * (k / 6)
+                xy = (xy0.first + r * kotlin.math.cos(ang)).coerceIn(12f, wDp - 12f) to (xy0.second + r * kotlin.math.sin(ang)).coerceIn(12f, hDp - 34f); k++
+            }
+            placed += xy; inside++
             Box(Modifier.absoluteOffset(x = (xy.first - 12f).dp, y = (xy.second - 12f).dp).alpha(if (p.age is io.github.pini236.skiapp.live.LiveRules.Age.LastSeen) .5f else 1f)) {
                 Av(p.name, p.userId, 24, ring = Color.White)
             }
         }
-        mine?.let { m -> at(m.latE4, m.lonE4) }?.let { xy ->
+        mine0?.let { xy ->
             Box(Modifier.absoluteOffset(x = (xy.first - 6f).dp, y = (xy.second - 6f).dp).size(12.dp).clip(CircleShape).background(Color(0xFF2F7DF6)).border(2.dp, Color.White, CircleShape))
         }
-        LaunchedEffect(inside, people.size) { Qa.log("redesign live smallmap $inside of ${people.size}${if (mine != null) " me" else ""}") }
+        LaunchedEffect(inside, people.size) { Qa.log("redesign live smallmap $inside of ${people.size}${if (mine != null) " me" else ""} runs ${runs?.pistes?.size ?: 0}") }
         Row(Modifier.align(Alignment.BottomStart).padding(8.dp).heightIn(min = 28.dp).clip(RoundedCornerShape(14.dp)).background(k.surf.copy(alpha = .94f))
             .padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink, maxLines = 1)
@@ -2126,12 +2137,6 @@ private fun LiveCardRow(live: io.github.pini236.skiapp.live.LiveShare, g: io.git
         .let { m -> if (toggle != null) m.toggleable(on, role = Role.Checkbox) { toggle() } else m }
         .semantics(mergeDescendants = true) { contentDescription = a11y }
         .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        when (res) {
-            true -> Box(Modifier.size(24.dp).clip(CircleShape).background(k.good), contentAlignment = Alignment.Center) { Icon(Icons.check, null, Modifier.size(15.dp), tint = Color.White) }
-            false -> Box(Modifier.size(24.dp).clip(CircleShape).background(k.red), contentAlignment = Alignment.Center) { Text("!", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White) }
-            null -> if (toggle != null) Box(Modifier.size(24.dp).clip(CircleShape).let { m -> if (on) m.background(k.acc) else m.border(2.dp, k.ink2, CircleShape) },
-                contentAlignment = Alignment.Center) { if (on) Icon(Icons.check, null, Modifier.size(15.dp), tint = k.onAcc) }
-        }
         Column(Modifier.weight(1f).alpha(if (on || res != null) 1f else .45f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("⁨${g.name}⁩", Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink,
@@ -2148,6 +2153,12 @@ private fun LiveCardRow(live: io.github.pini236.skiapp.live.LiveShare, g: io.git
                 }
                 Text(names, Modifier.weight(1f), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
+        }
+        when (res) {
+            true -> Box(Modifier.size(24.dp).clip(CircleShape).background(k.good), contentAlignment = Alignment.Center) { Icon(Icons.check, null, Modifier.size(15.dp), tint = Color.White) }
+            false -> Box(Modifier.size(24.dp).clip(CircleShape).background(k.red), contentAlignment = Alignment.Center) { Text("!", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White) }
+            null -> if (toggle != null) Box(Modifier.size(24.dp).clip(CircleShape).let { m -> if (on) m.background(k.acc) else m.border(2.dp, k.ink2, CircleShape) },
+                contentAlignment = Alignment.Center) { if (on) Icon(Icons.check, null, Modifier.size(15.dp), tint = k.onAcc) }
         }
     }
 }
