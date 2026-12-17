@@ -78,8 +78,49 @@
     return { until: Math.min(until, nowMs + CONSENT_MAX_DAYS * 864e5) };
   }
 
+
+  /* The consent card (round 2 and 3, docs/ARCHITECTURE.md 17.12 verdicts): ONE card lists every due group, each row
+     checked when it opens. A group is due when my share there was read (never guess), is missing or its consent ended,
+     the group's trip has not ended, and no mark from this phone stands. Marks are kept on the phone only (there is no
+     server decline): "not now" marks every listed group, and a group left unchecked at the press is marked too. A mark
+     stands until a consent of mine there ends after it (the next trip). So a group declined at a press is never shown
+     checked on a later card. `also`: how many of my groups are already active (the later card's line).
+     c: { groups: [{ id, read (default true), trip_ended }], shares: { id: { ends_in_s, paused } }, marks: { id: ago_s } } */
+  function card(c) {
+    var due = [], also = 0;
+    (c.groups || []).forEach(function (g) {
+      var s = (c.shares || {})[g.id];
+      if (s && active(s)) also++;
+      if (g.read === false || g.trip_ended) return;
+      var ended = s && s.ends_in_s <= 0;
+      if (s && !ended) return;
+      var m = (c.marks || {})[g.id];
+      if (m === undefined || (ended && s.ends_in_s > -m)) due.push(g.id);
+    });
+    return { groups: due, checked: due.slice(), also: due.length ? also : 0 };
+  }
+
+  /* What the card's buttons do to that state (the app's side; nothing reaches the server before the press).
+     press: one consent per checked group (an active share), a mark for each unchecked one. not_now: a mark for every
+     listed group, nothing to the server. join: a group joined later. */
+  function step(c, st) {
+    var shown = card(c).groups;
+    c.shares = Object.assign({}, c.shares); c.marks = Object.assign({}, c.marks);
+    if (st.press) shown.forEach(function (id) {
+      if (st.press.indexOf(id) >= 0) c.shares[id] = { ends_in_s: 86400, paused: false }; else c.marks[id] = 0;
+    });
+    if (st.not_now) shown.forEach(function (id) { c.marks[id] = 0; });
+    if (st.join) c.groups = c.groups.concat([{ id: st.join }]);
+    if (st.time_s) {
+      Object.keys(c.marks).forEach(function (id) { c.marks[id] += st.time_s; });
+      Object.keys(c.shares).forEach(function (id) { c.shares[id] = Object.assign({}, c.shares[id], { ends_in_s: c.shares[id].ends_in_s - st.time_s }); });
+    }
+    return c;
+  }
+
   var api = { BOX: BOX, RATE_S: RATE_S, STALE_S: STALE_S, GONE_S: GONE_S, CONSENT_DAYS: CONSENT_DAYS,
               CONSENT_MAX_DAYS: CONSENT_MAX_DAYS, ACC_MAX: ACC_MAX,
-              point: point, write: write, shareState: shareState, visible: visible, state: state, consentUntil: consentUntil };
+              point: point, write: write, shareState: shareState, visible: visible, state: state, consentUntil: consentUntil,
+              card: card, step: step };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LiveShare = api;
 })(this);

@@ -895,6 +895,49 @@ lang() {
   lang_sheet; mark; tapText "~^ტელეფონის მიხედვით" && waitlog "lang set auto" 5 && { sleep 4; qa "--es qa.redesign live"; seen "redesign live drawn" 30; shot lang-auto; }
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   qa "--es qa.tab home"; sleep 1
+  # group location round 3 (17.12.2026): every round 3 scene (the cards, the sheet, the box, large text GL33, Russian GL6
+  # and GL40) runs here and not in redesign3: that part has no minutes left under its cap, and the app's native memory
+  # there is already about 420 MB before these scenes (the film growth, item 30), so it ran out of swap at the hints
+  rd_live_start lang-live
+  qa "--es qa.group admin"; sleep 2
+  # round 3 (17.12.2026, BUILD-BRIEF): ONE card for every due group, all checked (GL22); one left out (GL23); none checked, the button
+  # dead (GL24); a failed press with each row's result (GL25); a group joined later (GL26); the sharing sheet (GL27)
+  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4 checked 4" 15 || fail "live: the card with four groups did not show all four checked"; sleep 1; shot redesign-live-card4
+  mark; qa "--es qa.redesign live:card4out"; waitlog "redesign live card 4 checked 3" 15 || fail "live: the card with one group left out did not show"; sleep 1; shot redesign-live-card4-out
+  mark; qa "--es qa.redesign live:card0"; waitlog "redesign live card 4 checked 0" 15 || fail "live: the card with none checked did not show"; sleep 1; shot redesign-live-card0
+  mark; qa "--es qa.redesign live:cardfail"; waitlog "redesign live card 4" 15 || fail "live: the failed-press card did not show"; sleep 1; shot redesign-live-card-fail
+  mark; qa "--es qa.redesign live:cardlater"; waitlog "redesign live card 1 checked 1 also 3" 15 || fail "live: the later card (one group, three already shared) did not show"; sleep 1; shot redesign-live-card-later
+  mark; qa "--es qa.redesign live:sheet"; waitlog "redesign live sheet 4" 15 || fail "live: the sharing sheet did not show"; sleep 1; shot redesign-live-sheet
+  # GL12, GL28: the group page box with the small map, and the empty map, on the seeded group (its real members)
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: the group page did not open for the box"; sleep 2
+  mark; qa "--es qa.redesign live:box"; waitlog "redesign live qa box" 10 || note "live: no seeded group for the box"
+  waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
+  waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 3.5; shot redesign-live-box
+  mark; qa "--es qa.redesign live:boxempty"; sleep 3.5; shot redesign-live-box-empty
+  # GL12, GL40: the role tag beside the name (Members tab); GL6 the new-member line; both in Russian too
+  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag
+  qa "--es qa.redesign people:off"; sleep 1
+  qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
+  # GL33: large text, the card scrolls and the buttons come after the last group
+  adb shell settings put system font_scale 2.0; sleep 3
+  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4" 15 || note "live: no card at large text"; sleep 1.5; shot redesign-live-card4-large
+  adb shell input swipe 540 1900 540 700 400; sleep 1; shot redesign-live-card4-large-end
+  adb shell settings put system font_scale 1.0; sleep 3
+  adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
+  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
+  # the language switch recreates the activity, which drops the seeded group ("people no group"): seed it again
+  mark; qa "--es qa.group admin"; waitlog "group seed admin" 10 || note "live: the group was not seeded again in ru"; sleep 2
+  mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
+  qa "--es qa.redesign live:off"; sleep 1
+  # the group is read a moment after the sheet opens; the Members tab only then (the first try shot Meetings)
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: no group page in ru"; sleep 3
+  mark; qa "--es qa.redesign people:tab:members"; waitlog "redesign people group members" 10 || note "live: the Members tab did not open in ru"
+  sleep 2; shot redesign-live-members-tag-ru
+  qa "--es qa.redesign people:off"; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 5
+  qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in he"
+  qa "--es qa.redesign live:off"; sleep 1
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
 }
 
 # ---- the phone's own language, with no choice in the app (decision 47): Hebrew only on a phone set to Hebrew ----
@@ -1841,6 +1884,7 @@ PY
   done
   mark; qa "--es qa.mode night --es qa.redesign people:tab:meetups"; rd_settled; shot redesign-group-night
   mark; qa "--es qa.mode auto --es qa.redesign people:off"; waitlog "redesign people closed" 10
+  qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # part 6 (U01, U03, U07 to U09, U11): the reminders' sheet before the phone's question, the notifications off, and the
   # group with no signal, a change refused, never kept and loading (the emulator's switches; its phone allows notifications)
   # the group opens on its own tab once the group is read (a moment after the sheet); only then the meetups tab
