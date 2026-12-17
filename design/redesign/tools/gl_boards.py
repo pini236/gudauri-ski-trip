@@ -246,7 +246,7 @@ def chip_sharing(L='he', top=78, state=None, text=None):
     """the pill, always on the mountain while the app sends (M-15): the chosen shelf chip (ink), my blue dot, the group,
     and a pause end; paused, no permission, no signal and outside the area are the outlined chip"""
     he = L == 'he'; T = lambda h, e: h if he else e
-    lab = {None: T('המיקום שלך משותף עם גודאורי 2027', 'Your location is shared with Gudauri 2027'), 'paused': T('שיתוף המיקום עצור', 'Location sharing paused'),
+    lab = {None: T('המיקום שלך משותף עם גודאורי 2027', 'Your location is shared with Gudauri 2027'), 'paused': T('שיתוף המיקום נעצר', 'Location sharing paused'),
            'offline': T('אין קליטה · המיקום לא מתעדכן', 'No signal · location not updating'), 'outside': T('מחוץ לגודאורי · המיקום לא נשלח', 'Outside Gudauri · location not sent'),
            'perm': T('אין הרשאת מיקום', 'No location permission'), 'two': T('המיקום שלך משותף עם 2 קבוצות', 'Your location is shared with 2 groups')}
     t = text or lab.get(state, lab[None])
@@ -513,7 +513,7 @@ def gl00():
             '<div><h2 style="margin-bottom: 12px">איך זה עובד</h2><ul style="font-size: 15.5px; line-height: 1.55; padding-inline-start: 20px; margin: 0">'
             + li('הכרטיס (GL21, GL22):' + tag, 'כרטיס אחד לכל הקבוצות, מיד אחרי הצטרפות או יצירה: מי רואה את המיקום שלך, מתי, עד מתי (יום אחרי הטיול) ואיך עוצרים. ״לא עכשיו״ משאיר אותך בקבוצה.')
             + li('מי שלא משתף (GL1, GL2):', 'קופסה בראש גיליון הקבוצה: ״3 חברים משתפים מיקום עכשיו״ ו״לשתף מיקום״. באריח הקבוצה בתפריט: כמה חברים משתפים מיקום.')
-            + li('על ההר (GL5, GL3, GL6):' + tag, 'הפס תמיד גלוי כשנשלח מיקום: ״המיקום שלך משותף עם גודאורי 2027״ ועצירה בקצה. ״שיתוף המיקום עצור״: גם אני לא רואה אחרים. חבר חדש: שורה אחת מתחת לפס.')
+            + li('על ההר (GL5, GL3, GL6):' + tag, 'הפס תמיד גלוי כשנשלח מיקום: ״המיקום שלך משותף עם גודאורי 2027״ ועצירה בקצה. ״שיתוף המיקום נעצר״: גם אני לא רואה אחרים. חבר חדש: שורה אחת מתחת לפס.')
             + li('החברים (GL7 עד GL10):', 'לחיצה על הפס פותחת את ״מיקום חברי הקבוצה״, בתבנית של מצב המפגש. חבר נבחר: ״להראות את שנינו״ ו״מפגש כאן״.')
             + li('קצוות (GL13), דיווח וחסימה (GL14, GL15), טקסט גדול ונגישות (GL33, GL17).', '')
             + '</ul><h2 style="margin: 18px 0 10px">לפי הארכיטקט (M-15)</h2><p style="font-size: 15px; line-height: 1.55">כל מה שמסומן ' + tag + ' נקבע בהכרעה שלו: ההסכמה נגמרת יום אחרי הטיול (או 30 יום בלי תאריכים), הפס חייב להיות על המסך כל זמן שנשלח מיקום, חבר חדש מקבל שורה ולא שאלה, נשלח רק כשהאפליקציה פתוחה. '
