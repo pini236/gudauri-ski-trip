@@ -285,6 +285,9 @@ struct ShellView: View {
                     Fx.shared.tick(0.3)
                     if let path = GroupService.meetPath(station: f.station, at: f.at) { model.go(.meet(station: path)) }
                 }
+                // the stage answers toScreen in full-screen points (see WnRouteLayer, I-W7): drawn from the safe area's top, every
+                // flag sat one top inset low
+                .ignoresSafeArea()
             }
             // group live location (GL5, GL7, GL11): the members who share with me, as their circles with first names
             if live.hasPill, !shell.food, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, !dayPage {
