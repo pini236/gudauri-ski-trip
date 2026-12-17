@@ -1834,8 +1834,9 @@ PY
   mark; qa "--es qa.redesign people:lang"; waitlog "redesign people lang" 10; rd_settled; shot redesign-language
   mark; qa "--es qa.redesign people:about"; waitlog "redesign people about" 10; rd_settled; shot redesign-about
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
-  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group flights" 15 || fail "redesign: the group did not open on its flights"; rd_settled; shot redesign-group-flights
-  for t in meetups scores members; do
+  # push (PU5, question 2): the admin's seed has a request waiting, so the group opens on its Members
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group members" 15 || fail "redesign: a group with a request waiting did not open on its Members"; rd_settled; shot redesign-group-opens-members
+  for t in flights meetups scores members; do
     mark; qa "--es qa.redesign people:tab:$t"; waitlog "redesign people group $t" 10 || fail "redesign: the group's $t did not show"; sleep 1.5; shot "redesign-group-$t"
   done
   mark; qa "--es qa.mode night --es qa.redesign people:tab:meetups"; rd_settled; shot redesign-group-night
@@ -1855,6 +1856,20 @@ PY
   mark; qa "--es qa.redesign people:edge:loading"; sleep 1.5; shot redesign-edge-loading
   mark; qa "--es qa.redesign people:edge:off"; sleep .5
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
+  # push to a group admin (PU1 to PU3, PU11, PU13, PU4; M-16): the ask after a decision, "not now" (the quiet row), the phone
+  # blocking (the struck bell), then the count on the dock's menu button and on the group tile, and the alert itself
+  mark; qa "--es qa.redesign push:reset"; sleep .5
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group members" 15 || fail "push: the group did not open on its Members"; sleep 1.5
+  mark; qa "--es qa.redesign push:ask"; waitlog "push ask" 10 || fail "push: the ask sheet did not open"; sleep 1.5; shot redesign-push-ask
+  mark; qa "--es qa.redesign push:skipped"; waitlog "push row quiet" 10 || fail "push: the quiet row did not show after not now"; sleep 1.5; shot redesign-push-quiet
+  mark; qa "--es qa.redesign push:blocked"; waitlog "push row blocked" 10 || fail "push: the blocked row did not show"; sleep 1; shot redesign-push-blocked
+  mark; qa "--es qa.redesign push:reset"; sleep .5
+  mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
+  waitlog "push dot 1" 15 || fail "push: the count on the dock's menu button did not show"; rd_settled; shot redesign-push-dock
+  mark; qa "--es qa.redesign menu"; waitlog "redesign menu open" 10 || fail "push: the menu did not open"; rd_settled; shot redesign-push-menu
+  mark; qa "--es qa.redesign menu:off"; sleep 1
+  mark; qa "--es qa.push g1"; if waitlog "push shown" 10; then adb shell cmd statusbar expand-notifications; sleep 2; shot redesign-push-alert; adb shell cmd statusbar collapse; sleep 1
+  else fail "push: the alert was not shown"; fi
   # U12: the consent to record the games, in the settings
   mark; qa "--es qa.redesign people:settings"; waitlog "redesign edge replay" 10 || fail "redesign: the replay consent box did not show"
   adb shell input swipe 540 1700 540 500 400; sleep 1; shot redesign-edge-replay

@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -128,7 +129,8 @@ internal sealed class PLayer(val tag: String) {
     object SignIn : PLayer("signin")
     object Gate : PLayer("gate")
     class Join(val code: String) : PLayer("join")
-    class Group(val id: String) : PLayer("group")
+    /** [requests]: opened from a request alert (push, PU5): the Members tab, the box ringed for 1.2 s. */
+    class Group(val id: String, val requests: Boolean = false) : PLayer("group")
     class Invite(val id: String) : PLayer("invite")
     object NewGroup : PLayer("new")
     object Settings : PLayer("settings")
@@ -454,7 +456,7 @@ internal fun BoxScope.LivePeople(p: People, ui: PeopleUi, night: Boolean, haptic
         PLayer.SignIn -> SignInSheet(p, ui, k)
         PLayer.Gate -> GateSheet(p, ui, k)
         is PLayer.Join -> JoinScreen(p, ui, k, l.code)
-        is PLayer.Group -> GroupSheet(p, ui, k, l.id, plan, trip, today, onOpenMeetup, onNewMeetup, haptics)
+        is PLayer.Group -> GroupSheet(p, ui, k, l.id, plan, trip, today, onOpenMeetup, onNewMeetup, haptics, fromAlert = l.requests)
         is PLayer.Invite -> InviteScreen(p, ui, k, l.id)
         PLayer.NewGroup -> NewGroupScreen(p, ui, k, trip, today, haptics)
         PLayer.Settings -> SettingsScreen(p, ui, k)
@@ -999,8 +1001,9 @@ private fun BoxScope.NewGroupScreen(p: People, ui: PeopleUi, k: SheetInk, trip: 
 
 @Composable
 private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String, plan: MeetPlan?, trip: Trip?, today: LocalDate,
-                                onOpenMeetup: (String, Meetup) -> Unit, onNewMeetup: (String) -> Unit, haptics: Haptics) {
+                                onOpenMeetup: (String, Meetup) -> Unit, onNewMeetup: (String) -> Unit, haptics: Haptics, fromAlert: Boolean = false) {
     val api = p.api
+    val ctx = LocalContext.current
     val watch = remember(id) { api.watch(id) }
     DisposableEffect(watch) { watch.open(); onDispose { watch.close() } }
     val real by watch.state.collectAsState(watch.now)
@@ -1018,8 +1021,16 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
     // GR4: the content arrives in a 150 ms cross-fade, where the skeleton stood
     val arrive by androidx.compose.animation.core.animateFloatAsState(if (g != null) 1f else 0f, androidx.compose.animation.core.tween(150), label = "arrive")
     LaunchedEffect(g?.meetups) { if (g != null) p.onMeetups() }
-    var tab by remember(id) { mutableStateOf<GroupTab?>(null) }
-    LaunchedEffect(g?.startsOn, g?.endsOn) { if (tab == null && g != null) tab = PeopleRules.openingTab(g.startsOn, g.endsOn, today) }
+    var tab by remember(id) { mutableStateOf<GroupTab?>(if (fromAlert) GroupTab.MEMBERS else null) }
+    // push (PU5, question 2): an admin with requests waiting opens on Members, where the box is
+    LaunchedEffect(g?.startsOn, g?.endsOn) {
+        if (tab == null && g != null) tab = io.github.pini236.skiapp.push.PushRules.openingTab(g.startsOn, g.endsOn, today, if (g.admin) g.requests.size else 0)
+    }
+    // the counts follow what this page has just read (a decision here, or another admin's), and its alert goes
+    val waitingHere = if (g?.admin == true) g.requests.size else 0
+    LaunchedEffect(g?.id, g?.admin, waitingHere) {
+        if (g != null) { io.github.pini236.skiapp.push.Push.setGroup(g.id, g.admin, waitingHere); io.github.pini236.skiapp.push.Push.cancel(ctx, g.id) }
+    }
     val t = tab ?: GroupTab.MEETUPS
     // the emulator's tabs (people:tab:meetups)
     LaunchedEffectQa { c -> if (c.startsWith("people:tab:")) GroupTab.of(c.removePrefix("people:tab:")).let { tab = it; if (g != null) Qa.log("redesign people group ${it.key}") } }
@@ -1049,9 +1060,15 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
                 for ((tb, label) in listOf(GroupTab.MEETUPS to R.string.app_g_tab_meetups, GroupTab.FLIGHTS to R.string.app_g_tab_flights,
                     GroupTab.SCORES to R.string.group_tab_scores, GroupTab.MEMBERS to R.string.app_g_tab_members)) {
                     val on = tb == t
+                    // push (PU5, PU13): the Members tab carries the count of requests waiting, said in words to a reader
+                    val count = if (tb == GroupTab.MEMBERS) waitingHere else 0
+                    val tabA11y = if (count > 0) pluralStringResource(R.plurals.app_push_tab_a11y, count, count.toString()) else null
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).let { if (on) it.background(k.acc) else it }
-                        .semantics { role = Role.Tab; selected = on }.clickable { tab = tb }, contentAlignment = Alignment.Center) {
-                        Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
+                        .semantics { role = Role.Tab; selected = on; tabA11y?.let { contentDescription = it } }.clickable { tab = tb }, contentAlignment = Alignment.Center) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
+                            if (count > 0) PushCount(count, k, onAccent = on, size = 18)
+                        }
                     }
                 }
             }
@@ -1090,7 +1107,7 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
                         GroupTab.FLIGHTS -> Flights(g, k, trip, act, onSame = { tid -> act.run { p.onMyTrip(api.sameFlight(id, tid)); watch.refresh() } },
                             onShowMine = { act.run { api.showMyTrip(id, g.me?.name ?: "", trip); watch.refresh() } }, onAdd = { ui.go(PLayer.MyTrip) })
                         GroupTab.SCORES -> Scores(p, g, k)
-                        GroupTab.MEMBERS -> Members(p, ui, g, k, act, today, haptics, reload = { watch.refresh() })
+                        GroupTab.MEMBERS -> Members(p, ui, g, k, act, today, haptics, reload = { watch.refresh() }, ring = fromAlert)
                     }
                     // U07: under the list, while changes made here wait for signal
                     if (shown.waiting) Small(stringResource(R.string.app_g_waiting), k)
@@ -1366,8 +1383,9 @@ private fun Scores(p: People, g: Group, k: SheetInk) {
 /** R06: requests for admins, the members, and the group's actions; red ones ask twice. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, today: LocalDate, haptics: Haptics, reload: () -> Unit) {
+private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, today: LocalDate, haptics: Haptics, reload: () -> Unit, ring: Boolean = false) {
     val api = p.api
+    val push = rememberPushAsk(g.admin) { io.github.pini236.skiapp.push.Push.refresh(it, api.me()?.registered == true, true) }
     // a red action asks twice (T04, T06): the first tap turns its row into a red confirmation for four seconds
     var armed by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(armed) { if (armed != null) { Qa.log("redesign people armed $armed"); delay(4000); armed = null } }
@@ -1384,7 +1402,22 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
             "people:closemenu" -> { menuFor = null; editing = false; fillFor = null }
         }
     }
-    if (g.admin && g.requests.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp))
+    // push (PU14): opened from an alert, and another admin already decided: one status line instead of the box
+    if (ring && g.admin && g.requests.isEmpty()) {
+        LaunchedEffect(Unit) { Qa.log("push handled") }
+        StatusLine(stringResource(R.string.app_push_handled), k, EdgeIcon.CLOCK)
+    }
+    val row = push.row
+    // push (PU5): opened from an alert, the box carries a 3 dp accent ring for 1.2 s (reduced motion: none, the focus goes to it)
+    val ctx = LocalContext.current
+    val reduced = remember { io.github.pini236.skiapp.ui.Motion.reduced(ctx) }
+    var ringOn by remember { mutableStateOf(ring && !reduced && g.requests.isNotEmpty()) }
+    LaunchedEffect(ringOn) { if (ringOn) { Qa.log("push ring"); delay(1200); ringOn = false } }
+    val boxFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { if (ring && reduced && g.requests.isNotEmpty()) runCatching { boxFocus.requestFocus() } }
+    if (g.admin && (g.requests.isNotEmpty() || row != io.github.pini236.skiapp.push.PushRules.Row.NONE)) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+        .border(if (ringOn) 3.dp else 1.dp, if (ringOn) k.acc else k.line, RoundedCornerShape(22.dp))
+        .focusRequester(boxFocus).focusable()
         .padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.app_g_requests), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
         for (q in g.requests) {
@@ -1396,11 +1429,13 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccButton(stringResource(R.string.group_approve), k, Modifier.weight(1f)) { act.run { api.decide(q.id, true); reload() } }
-                SecondaryButton(stringResource(R.string.app_g_reject), k, Modifier.weight(1f)) { act.run { api.decide(q.id, false); reload() } }
+                AccButton(stringResource(R.string.group_approve), k, Modifier.weight(1f)) { act.run { api.decide(q.id, true); reload(); push.decided() } }
+                SecondaryButton(stringResource(R.string.app_g_reject), k, Modifier.weight(1f)) { act.run { api.decide(q.id, false); reload(); push.decided() } }
             }
         }
+        PushRow(push, k)
     }
+    PushAskSheet(push, k)
     val meSuffix = stringResource(R.string.app_g_me_suffix)
     // GL12: members on the map carry a small line instead of their flight (from the server's shares; nothing else)
     val liveShare = io.github.pini236.skiapp.live.Live.of(LocalContext.current)

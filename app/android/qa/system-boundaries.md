@@ -29,6 +29,7 @@
 | סינכרון הטיול לשרת | `server/TripSync.kt` | executor יחיד | העדפות | תקין |
 | מקור ההתקנה (`InstallReferrerStateListener`) | `telemetry/OpenSource.kt` | נקבע על ידי הספרייה | `answered` | **תוקן:** אטומי |
 | הקלטת מסך של Sentry | `telemetry/Replay*.kt` | שרשור הראשי וה-executor של השולח | `privacy` תחת `synchronized`; השאר מהשרשור הראשי | תקין, בדיקה לפי מבנה (השדות הפשוטים נקראים רק מהשרשור הראשי) |
+| Push: Firebase's data message and new token (`FirebaseMessagingService.onMessageReceived`, `onNewToken`) | `push/GudiMessagingService.kt`, `push/Push.kt`, `push/PushTokens.kt` | Firebase's own background thread | the alert (`NotificationManager.notify`, safe from any thread); the counts' refresh is posted to the main thread (`Handler.post`); the kept token, read and written by `PushTokens.sync`, `newToken` and `signOut`, also called from the IO dispatcher | OK (16.12.2026): the three token calls are `@Synchronized` on the object, `Push.tokens` is `@Volatile` with a lock, and the Compose state (`perGroup`, `dirty`) is touched only on the main thread (`PushTokensTest`, from several threads) |
 | מדד פריימים | `perf/FrameStats.kt`, `MainActivity.kt` | שרשור `frame-metrics` | `@Synchronized` | תקין |
 | צליל | `fx/Synth.kt` | שרשור משלו | רשימות הקולות תחת נעילה | תקין |
 | קבצי יום, תוצאה ורגעים | `dayrec/DayLog.kt`, `MomentsStore.kt`, `DayAnalysis.kt` | שרשורים שונים | הקובץ: `DayLog` (`@Synchronized`), `MomentsStore.apply` (`@Synchronized`), כתיבה להעתק ואז החלפה | תקין |

@@ -32126,6 +32126,318 @@
     "ru",
     "ka"
    ]
+  },
+  "app.push_ask_title": {
+   "he": "לדעת כשמישהו מבקש להצטרף?",
+   "en": "Know when someone asks to join?",
+   "ru": "Сообщать, когда кто-то просит вступить?",
+   "ka": "გაცნობოთ, როცა ვინმე გაწევრიანებას ითხოვს?",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU1 title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_ask_text": {
+   "he": "הטלפון יודיע לך, גם כשהאפליקציה סגורה. בלי שמות על המסך הנעול.",
+   "en": "Your phone tells you, even when the app is closed. No names on the lock screen.",
+   "ru": "Телефон сообщит, даже когда приложение закрыто. Без имён на экране блокировки.",
+   "ka": "ტელეფონი შეგატყობინებთ, აპი დახურული რომ იყოს, მაშინაც. დაბლოკილ ეკრანზე სახელების გარეშე.",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU1 line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_ask_go": {
+   "he": "להדליק התראות",
+   "en": "Turn on alerts",
+   "ru": "Включить уведомления",
+   "ka": "შეტყობინებების ჩართვა",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU1 button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_ask_after": {
+   "he": "אחרי ״להדליק התראות״ הטלפון ישאל אם לאשר התראות.",
+   "en": "After “Turn on alerts” your phone will ask whether to allow notifications.",
+   "ru": "После «Включить уведомления» телефон спросит, разрешить ли их.",
+   "ka": "„შეტყობინებების ჩართვის“ შემდეგ ტელეფონი გკითხავთ, დაუშვას თუ არა ისინი.",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU1 after line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_ask_preview_a11y": {
+   "he": "כך תיראה ההתראה: {text}",
+   "en": "This is how the alert looks: {text}",
+   "ru": "Так будет выглядеть уведомление: {text}",
+   "ka": "შეტყობინება ასე გამოჩნდება: {text}",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU1 preview, screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_title": {
+   "he": "בקשה חדשה בקבוצה שלך",
+   "en": "A new request in your group",
+   "ru": "Новый запрос в вашей группе",
+   "ka": "ახალი მოთხოვნა თქვენს ჯგუფში",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU4 alert title; iPhone loc-key push_join_request",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_body": {
+   "he": "מישהו מחכה לאישור שלך.",
+   "en": "Someone is waiting for your OK.",
+   "ru": "Кто-то ждёт вашего подтверждения.",
+   "ka": "ვიღაც თქვენს დადასტურებას ელოდება.",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU4 alert body; no count (M-16)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_channel": {
+   "he": "בקשות בקבוצה",
+   "en": "Group requests",
+   "ru": "Запросы в группе",
+   "ka": "ჯგუფის მოთხოვნები",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): Android channel name",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_channel_sub": {
+   "he": "כשמישהו מבקש להצטרף לקבוצה בניהולך",
+   "en": "When someone asks to join a group you run",
+   "ru": "Когда кто-то просит вступить в вашу группу",
+   "ka": "როცა ვინმე ითხოვს თქვენს ჯგუფში გაწევრიანებას",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): Android channel description; the neutral Hebrew form from the design note",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_row": {
+   "he": "התראה על בקשה חדשה",
+   "en": "Alert on a new request",
+   "ru": "Уведомление о новом запросе",
+   "ka": "შეტყობინება ახალ მოთხოვნაზე",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU2 row title",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_row_off": {
+   "he": "כבויה · הבקשות יחכו כאן",
+   "en": "Off · requests wait here",
+   "ru": "Выключено · запросы ждут здесь",
+   "ka": "გამორთულია · მოთხოვნები აქ დაელოდება",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU2 row line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_row_on": {
+   "he": "להדליק",
+   "en": "Turn on",
+   "ru": "Включить",
+   "ka": "ჩართვა",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU2 link",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_blocked_sub": {
+   "he": "בקשה חדשה תחכה כאן",
+   "en": "A new request will wait here",
+   "ru": "Новый запрос будет ждать здесь",
+   "ka": "ახალი მოთხოვნა აქ დაელოდება",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU3 line under app.notif_off",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_row_a11y": {
+   "he": "התראה על בקשה חדשה, כבויה. להדליק",
+   "en": "Alert on a new request, off. Turn on",
+   "ru": "Уведомление о новом запросе выключено. Включить",
+   "ka": "შეტყობინება ახალ მოთხოვნაზე გამორთულია. ჩართვა",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU2 row, screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_blocked_a11y": {
+   "he": "ההתראות כבויות בטלפון. פתיחת ההגדרות",
+   "en": "Notifications are off on your phone. Open settings",
+   "ru": "Уведомления отключены в телефоне. Открыть настройки",
+   "ka": "შეტყობინებები გამორთულია ტელეფონში. პარამეტრების გახსნა",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU3 row, screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_handled": {
+   "he": "הבקשה כבר טופלה",
+   "en": "This request was already handled",
+   "ru": "Этот запрос уже обработан",
+   "ka": "ეს მოთხოვნა უკვე განხილულია",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU14 status line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_dot_more": {
+   "he": "9+",
+   "en": "9+",
+   "ru": "9+",
+   "ka": "9+",
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU11 count from 10",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_tile_n": {
+   "he": {
+    "one": "בקשה אחת מחכה",
+    "two": "שתי בקשות מחכות",
+    "other": "{n} בקשות מחכות"
+   },
+   "en": {
+    "one": "1 request waiting",
+    "other": "{n} requests waiting"
+   },
+   "ru": {
+    "one": "Ждёт {n} запрос",
+    "few": "Ждут {n} запроса",
+    "many": "Ждут {n} запросов",
+    "other": "Ждут запросы: {n}"
+   },
+   "ka": {
+    "one": "{n} მოთხოვნა ელოდება",
+    "other": "{n} მოთხოვნა ელოდება"
+   },
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU6, PU13 group tile line",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_tile_a11y": {
+   "he": {
+    "one": "הקבוצה שלי, בקשה אחת מחכה לאישור",
+    "two": "הקבוצה שלי, שתי בקשות מחכות לאישור",
+    "other": "הקבוצה שלי, {n} בקשות מחכות לאישור"
+   },
+   "en": {
+    "one": "My group, 1 request waiting for approval",
+    "other": "My group, {n} requests waiting for approval"
+   },
+   "ru": {
+    "one": "Моя группа, {n} запрос ждёт подтверждения",
+    "few": "Моя группа, {n} запроса ждут подтверждения",
+    "many": "Моя группа, {n} запросов ждут подтверждения",
+    "other": "Моя группа, запросов ждут подтверждения: {n}"
+   },
+   "ka": {
+    "one": "ჩემი ჯგუფი, {n} მოთხოვნა დადასტურებას ელოდება",
+    "other": "ჩემი ჯგუფი, {n} მოთხოვნა დადასტურებას ელოდება"
+   },
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): group tile, screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_tab_a11y": {
+   "he": {
+    "one": "חברים, בקשה אחת מחכה",
+    "two": "חברים, שתי בקשות מחכות",
+    "other": "חברים, {n} בקשות מחכות"
+   },
+   "en": {
+    "one": "Members, 1 request waiting",
+    "other": "Members, {n} requests waiting"
+   },
+   "ru": {
+    "one": "Участники, ждёт {n} запрос",
+    "few": "Участники, ждут {n} запроса",
+    "many": "Участники, ждут {n} запросов",
+    "other": "Участники, ждут запросы: {n}"
+   },
+   "ka": {
+    "one": "წევრები, {n} მოთხოვნა ელოდება",
+    "other": "წევრები, {n} მოთხოვნა ელოდება"
+   },
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): Members tab, screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.push_dot_a11y": {
+   "he": {
+    "one": "תפריט, בקשה אחת מחכה לך",
+    "two": "תפריט, שתי בקשות מחכות לך",
+    "other": "תפריט, {n} בקשות מחכות לך"
+   },
+   "en": {
+    "one": "Menu, 1 request waiting for you",
+    "other": "Menu, {n} requests waiting for you"
+   },
+   "ru": {
+    "one": "Меню, вас ждёт {n} запрос",
+    "few": "Меню, вас ждут {n} запроса",
+    "many": "Меню, вас ждут {n} запросов",
+    "other": "Меню, ждут запросы: {n}"
+   },
+   "ka": {
+    "one": "მენიუ, {n} მოთხოვნა გელოდებათ",
+    "other": "მენიუ, {n} მოთხოვნა გელოდებათ"
+   },
+   "where": "app/android, app/ios",
+   "note": "push to a group admin on a join request (16.12.2026, design/handoff/2026-12-16-join-request-push, M-16): PU11 dock menu button, screen reader",
+   "check": [
+    "ru",
+    "ka"
+   ]
   }
  }
 }

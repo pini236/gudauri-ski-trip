@@ -53,6 +53,8 @@ class LiveGroupApi(
     saved: String? = null,
     private val keep: (String?) -> Unit = {},
     private val sync: Sync? = null,
+    /** Push (M-16): the device token comes off the server here, while the session is still there. */
+    private val beforeSignOut: () -> Unit = {},
 ) : GroupApi {
     private val groups = Groups(server)
     private val account = Account(server)
@@ -99,8 +101,8 @@ class LiveGroupApi(
         return me()!!
     }
 
-    override suspend fun signOut() { io { server.auth.forget() }; forget(); sync?.forget(); myTrip.forget() }
-    override suspend fun deleteAccount() { io { account.delete() }; forget(); sync?.forget(); myTrip.forget() }
+    override suspend fun signOut() { io { runCatching(beforeSignOut); server.auth.forget() }; forget(); sync?.forget(); myTrip.forget() }
+    override suspend fun deleteAccount() { io { runCatching(beforeSignOut); account.delete() }; forget(); sync?.forget(); myTrip.forget() }
     override suspend fun rename(name: String) { io { account.setProfile(name, lang()) }; remember(name.trim(), null) }
 
     override suspend fun myGroups(): List<GroupSummary> = io {
@@ -209,6 +211,18 @@ class LiveGroupApi(
 
     override suspend fun reclaim(code: String, memberId: String): JoinResult = io {
         groups.reclaim(code, memberId).let { JoinResult(JoinStatus.of(it.status), it.groupId) }.also { if (it.status == JoinStatus.PENDING) sync?.refreshMine() }
+    }
+
+    /** The groups I run and the requests waiting in each: two reads, the row rules let an admin see them (PU11). */
+    override suspend fun adminPending(): Map<String, Int> {
+        val me = store.load()?.userId ?: return emptyMap()
+        return io {
+            val mine = rows(server.select("group_members", "select=group_id&role=eq.admin&user_id=eq.${Server.enc(me)}")).map { it.getString("group_id") }
+            if (mine.isEmpty()) return@io emptyMap()
+            val waiting = rows(server.select("join_requests", "select=group_id&status=eq.pending&group_id=in.(${mine.joinToString(",") { Server.enc(it) }})"))
+                .groupingBy { it.getString("group_id") }.eachCount()
+            mine.associateWith { waiting[it] ?: 0 }
+        }
     }
 
     override suspend fun pendingRequests(): List<String> =

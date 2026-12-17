@@ -172,6 +172,14 @@ interface GroupApi {
             MyGroup(g.id, g.name, full?.members?.size, full?.admin == true)
         }
     }
+    /**
+     * Push to admins (PU11 to PU15): for each group I run, how many join requests wait in it; no server field, the row
+     * rules already let an admin read them. The default reads each group; the real server does it in two reads.
+     */
+    suspend fun adminPending(): Map<String, Int> {
+        if (me() == null) return emptyMap()
+        return myGroups().mapNotNull { g -> runCatching { group(g.id) }.getOrNull()?.takeIf { it.admin }?.let { g.id to it.requests.size } }.toMap()
+    }
     /** The group as kept on the phone, for its page; the screens read the group only through this. */
     fun watch(id: String): GroupWatch = FetchedGroup(this, id)
     suspend fun createGroup(name: String, myName: String, startsOn: LocalDate?, endsOn: LocalDate?, myTrip: Trip?): String
