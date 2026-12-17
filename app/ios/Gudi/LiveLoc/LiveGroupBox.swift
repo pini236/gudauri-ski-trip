@@ -110,10 +110,10 @@ struct LiveMiniMapTile: View {
                         for l in lines {
                             var path = Path()
                             for (i, p) in l.enumerated() {
-                                let x = (p.x - crop.x0) / (crop.x1 - crop.x0) * w, y = (p.y - crop.y0) / (crop.y1 - crop.y0) * h
-                                if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
+                                let q = crop.draw(x: p.x, y: p.y, width: w, height: h)
+                                if i == 0 { path.move(to: CGPoint(x: q.x, y: q.y)) } else { path.addLine(to: CGPoint(x: q.x, y: q.y)) }
                             }
-                            ctx.stroke(path, with: .color(Color(red: 0.45, green: 0.55, blue: 0.68).opacity(0.35)), lineWidth: 1.2)
+                            ctx.stroke(path, with: .color(Color(red: 0.42, green: 0.52, blue: 0.66).opacity(0.5)), lineWidth: 1.4)
                         }
                     }
                     ForEach(people) { p in

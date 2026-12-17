@@ -199,7 +199,7 @@ struct LiveCard: View {
         let listed = groupIds
         if let f = failed {
             mainButton(S.appRetry, enabled: !busy) { press(LiveAsk.retry(listed: listed, failed: f), decline: []) }
-            secondButton(S.appLocDone) { onDone() }
+            secondButton(S.appLocDone) { live.askIfSharing(); onDone() }
         } else {
             let l = LiveAsk.label(listed: listed.count, checked: checked.count)
             let text: String = { if case .count(let n) = l.label { return S.appLocJoinN(count: n) }; return S.appLocJoin }()

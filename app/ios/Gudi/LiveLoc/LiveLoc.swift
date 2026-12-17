@@ -191,12 +191,14 @@ final class LiveLoc {
         for id in declined { UserDefaults.standard.set(at.timeIntervalSince1970, forKey: "live.declined." + id) }
         await refresh()
         let took = ids.count - failed.count
-        if took > 0 {
-            Telemetry.shared.event("loc_share_start", ["groups_count": max(1, activeGroups.count)])
-            location?.askForSharing()
-        }
+        if took > 0 { Telemetry.shared.event("loc_share_start", ["groups_count": max(1, activeGroups.count)]) }
+        // the system's when-in-use question once, after the card closes (all took); with a failure the card stays (GL25)
+        if took > 0 && failed.isEmpty { location?.askForSharing() }
         return (failed, code)
     }
+
+    /// The card closed after a partial failure (`סגירה`): what took still shares, so the system's question now.
+    func askIfSharing() { if !activeGroups.isEmpty { location?.askForSharing() } }
 
     /// "Not now" (condition 5): nothing is called; a mark on the phone keeps these groups off the card for this trip. The
     /// group page box and the sharing sheet still offer sharing.

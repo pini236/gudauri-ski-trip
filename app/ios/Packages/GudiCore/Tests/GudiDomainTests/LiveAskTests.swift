@@ -90,6 +90,13 @@ final class LiveAskTests: XCTestCase {
         XCTAssertNil(m.place(x: 5000, y: 250, width: 300, height: 100))
         XCTAssertNil(m.place(x: 1250, y: 250, width: 300, height: 100, inset: 8))
         XCTAssertNil(LiveMiniMap(lines: [], width: 300, height: 100))
+        XCTAssertFalse(m.turned)
+        // a tall area (the real one is about 2.4 by 7.8 km) in a wide tile is turned: north to the right
+        let t = try XCTUnwrap(LiveMiniMap(lines: [[(0, 0), (300, -1000)]], width: 300, height: 100, pad: 0))
+        XCTAssertTrue(t.turned)
+        let north = try XCTUnwrap(t.place(x: 150, y: -900, width: 300, height: 100))
+        let south = try XCTUnwrap(t.place(x: 150, y: -100, width: 300, height: 100))
+        XCTAssertGreaterThan(north.x, south.x)
     }
 
     // MARK: tools/fixtures/live-share.json `cards` and `card_runs` (the same cases Android's tests and tools/liveshare read)
