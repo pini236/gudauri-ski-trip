@@ -114,6 +114,8 @@ internal object LiveAsk {
     /** The emulator's scenes only (live:card*): the checks the card opens with, and a press's results (GL25). */
     var qaChecked: Set<String>? = null
     var qaResults: Map<String, Boolean>? = null
+    /** The group the group page shows now (the emulator's box scenes key their stand-in shares on it). */
+    @Volatile var shownGroup: String? = null
     /** Bumped by every scene: the mountain drops the card it holds open, so the next scene's card opens fresh. */
     var qaGen by mutableStateOf(0)
 }
@@ -606,13 +608,16 @@ internal object LiveQa {
         val until = now + 10 * 86_400_000L
         // the group page box (GL12, GL28) on the seeded group the emulator opens with people:group: its real id and members
         if (c == "box" || c == "boxempty") {
-            Live.qaMe = null; Live.qaGroups = null; Live.qaMembers = null
-            val gid = ui.live.myGroups().firstOrNull()?.id; val me = ui.live.meId()
-            if (gid == null || me == null) { Qa.log("redesign live qa box none"); return }
-            val ms = ui.live.groupMembers(gid).filter { it.userId != me }.take(3)
-            val shares = listOf(Share(me, gid, now - 3_600_000, until, false)) + ms.map { Share(it.userId, gid, now - 3_600_000, until, false) }
+            val gid = LiveAsk.shownGroup
+            if (gid == null) { Qa.log("redesign live qa box none"); return }
+            Live.qaMe = "qa-me"
+            Live.qaGroups = listOf(Groups.Group(gid, "Gudauri 2027", java.time.LocalDate.now(), end))
+            Live.qaMembers = mapOf(gid to listOf(Groups.Member("qa-me", "Pini Z"), Groups.Member("qa-noa", "Noa Cohen"), Groups.Member("qa-dubi", "Dubi Albom"),
+                Groups.Member("qa-tamar", "Tamar Avraham")))
+            val ids = listOf("qa-me", "qa-noa", "qa-dubi", "qa-tamar")
+            val shares = ids.map { Share(it, gid, now - 3_600_000, until, false) }
             val spots = listOf(424712 to 444927, 424970 to 445075, 424817 to 444981, 424760 to 445010)
-            val pts = if (c == "box") (listOf(me) + ms.map { it.userId }).mapIndexed { i, u -> Pos(u, spots[i].first, spots[i].second, 20, now - 5_000) } else emptyList()
+            val pts = if (c == "box") ids.mapIndexed { i, u -> Pos(u, spots[i].first, spots[i].second, 20, now - 5_000) } else emptyList()
             ui.live.qaState(LiveState(shares = mapOf(gid to shares), positions = pts, readAtMs = now))
             Qa.log("redesign live qa $c")
             return

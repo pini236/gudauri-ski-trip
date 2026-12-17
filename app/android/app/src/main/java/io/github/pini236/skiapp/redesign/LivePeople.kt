@@ -1879,6 +1879,7 @@ private fun LiveGroupBox(groupId: String, @Suppress("UNUSED_PARAMETER") others: 
     val now = rememberLiveNow()
     val st = live.myState(s, groupId, now)
     val on = live.onMap(s, groupId, now)
+    DisposableEffect(groupId) { LiveAsk.shownGroup = groupId; onDispose { if (LiveAsk.shownGroup == groupId) LiveAsk.shownGroup = null } }
     if (s.shares[groupId] == null) return
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.line).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (st) {
