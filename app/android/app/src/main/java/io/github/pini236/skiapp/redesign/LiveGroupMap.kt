@@ -109,6 +109,13 @@ internal class LiveUi(val live: LiveShare) {
 internal object LiveAsk {
     var card by mutableStateOf<String?>(null)
     var mode by mutableStateOf<String?>(null)
+    /** The `שיתוף מיקום` sheet (GL27), from the group box line, the group mode sheet and settings. */
+    var sheet by mutableStateOf(false)
+    /** The emulator's scenes only (live:card*): the checks the card opens with, and a press's results (GL25). */
+    var qaChecked: Set<String>? = null
+    var qaResults: Map<String, Boolean>? = null
+    /** Bumped by every scene: the mountain drops the card it holds open, so the next scene's card opens fresh. */
+    var qaGen by mutableStateOf(0)
 }
 
 @Composable
@@ -205,7 +212,6 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
     val dashed = paused || s.send == LiveState.Send.NO_PERMISSION || s.send == LiveState.Send.OFFLINE
     val text = when {
         paused -> stringResource(R.string.app_loc_paused)
-        joined != null -> stringResource(R.string.app_loc_joined, "⁦${joined.name}⁩")
         s.send == LiveState.Send.NO_PERMISSION -> stringResource(R.string.app_loc_no_perm)
         s.send == LiveState.Send.OFFLINE -> stringResource(R.string.app_loc_offline)
         s.send == LiveState.Send.OUTSIDE -> stringResource(R.string.app_loc_outside)
@@ -217,11 +223,12 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
     val bg = if (dashed) k.surf.copy(alpha = 1f) else k.ink
     val fg = if (dashed) k.ink else (if (k.night) Color(0xFF0F1828) else Color.White)
     val pillA = stringResource(R.string.app_loc_pill_a11y, text)
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
     Row(Modifier.heightIn(min = 44.dp).shadow(6.dp, shape, clip = false).clip(shape).background(bg)
         .let { m -> if (dashed) m.dashedBorder(k.ink2, 22.dp) else m },
         verticalAlignment = Alignment.CenterVertically) {
         // the body opens the group on the mountain
-        Row(Modifier.heightIn(min = 44.dp).semantics(mergeDescendants = true) { contentDescription = pillA; role = Role.Button; if (joined != null) liveRegion = LiveRegionMode.Polite }
+        Row(Modifier.heightIn(min = 44.dp).semantics(mergeDescendants = true) { contentDescription = pillA; role = Role.Button }
             .clickable { haptics.tick(.3f); ui.mode = true; ui.group = ui.group ?: active.firstOrNull()?.id; Qa.log("redesign live mode open") }
             .padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(10.dp).clip(CircleShape).background(if (dashed) k.ink2 else YOU_BLUE).border(1.5.dp, Color.White, CircleShape))
@@ -261,6 +268,18 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
                 }
             }
         }
+    }
+    // GL6: the new member is no longer the pill's text but one line under it (two lines in ru and ka), once
+    if (joined != null && !paused) {
+        val jm = live.groupMembers(joined.groupId).firstOrNull { it.name == joined.name }
+        Row(Modifier.widthIn(max = 300.dp).shadow(4.dp, RoundedCornerShape(16.dp), clip = false).clip(RoundedCornerShape(16.dp)).background(k.surf.copy(alpha = 1f))
+            .border(1.dp, k.line, RoundedCornerShape(16.dp)).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+            .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Av(joined.name, jm?.userId, 22)
+            Text(stringResource(R.string.app_loc_joined, "⁦${joined.name}⁩"), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 12.5.sp,
+                color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
     }
 }
 
@@ -430,6 +449,8 @@ internal fun BoxScope.LiveGroupMode(ui: LiveUi, s: LiveState, now: Long, view: S
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (chosen != null) PersonCard(ui, chosen, plan, mine, k, haptics, view, onMeet)
                 else {
+                    Text(stringResource(R.string.app_loc_mode_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
+                    LiveShareLine(live, s, now, k) { haptics.tick(.3f); ui.close(); LiveAsk.sheet = true; Qa.log("redesign live sheet open") }
                     if (active.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (x in active) {
                             val on = x.id == gid
@@ -581,19 +602,52 @@ internal object LiveQa {
     fun apply(ui: LiveUi, c: String) {
         val now = System.currentTimeMillis()
         val end = java.time.LocalDate.now().plusDays(10)
-        Live.qaMe = "qa-me"
-        Live.qaGroups = listOf(Groups.Group(G, "Gudauri 2027", java.time.LocalDate.now(), end))
-        Live.qaMembers = mapOf(G to listOf(Groups.Member("qa-me", "Pini Z"), Groups.Member("qa-noa", "Noa Cohen"), Groups.Member("qa-dubi", "Dubi Albom"),
-            Groups.Member("qa-tamar", "Tamar Avraham"), Groups.Member("qa-yehuda", "Yehuda Hirsch"), Groups.Member("qa-moishi", "Moishi Bokchin")))
+        LiveAsk.qaChecked = null; LiveAsk.qaResults = null; LiveAsk.sheet = false; LiveAsk.card = null; LiveAsk.qaGen++
         val until = now + 10 * 86_400_000L
-        fun sh(u: String, paused: Boolean = false, endMs: Long = until) = Share(u, G, now - 3_600_000, endMs, paused)
+        // the group page box (GL12, GL28) on the seeded group the emulator opens with people:group: its real id and members
+        if (c == "box" || c == "boxempty") {
+            Live.qaMe = null; Live.qaGroups = null; Live.qaMembers = null
+            val gid = ui.live.myGroups().firstOrNull()?.id; val me = ui.live.meId()
+            if (gid == null || me == null) { Qa.log("redesign live qa box none"); return }
+            val ms = ui.live.groupMembers(gid).filter { it.userId != me }.take(3)
+            val shares = listOf(Share(me, gid, now - 3_600_000, until, false)) + ms.map { Share(it.userId, gid, now - 3_600_000, until, false) }
+            val spots = listOf(424712 to 444927, 424970 to 445075, 424817 to 444981, 424760 to 445010)
+            val pts = if (c == "box") (listOf(me) + ms.map { it.userId }).mapIndexed { i, u -> Pos(u, spots[i].first, spots[i].second, 20, now - 5_000) } else emptyList()
+            ui.live.qaState(LiveState(shares = mapOf(gid to shares), positions = pts, readAtMs = now))
+            Qa.log("redesign live qa $c")
+            return
+        }
+        Live.qaMe = "qa-me"
+        val many = listOf(Groups.Group(G, "Gudauri 2027", java.time.LocalDate.now(), end), Groups.Group("qa-work", "Work crew", null, end),
+            Groups.Group("qa-fam", "משפחה", null, end), Groups.Group("qa-club", "Ski club Haifa", null, end))
+        val crew = listOf(Groups.Member("qa-me", "Pini Z"), Groups.Member("qa-noa", "Noa Cohen"), Groups.Member("qa-dubi", "Dubi Albom"),
+            Groups.Member("qa-tamar", "Tamar Avraham"), Groups.Member("qa-yehuda", "Yehuda Hirsch"), Groups.Member("qa-moishi", "Moishi Bokchin"))
+        Live.qaGroups = if (c.startsWith("card4") || c == "card0" || c == "cardfail" || c == "cardlater" || c == "sheet") many else listOf(many[0])
+        Live.qaMembers = mapOf(G to crew,
+            "qa-work" to listOf(Groups.Member("qa-me", "Pini Z"), Groups.Member("qa-avi", "Avi Levi"), Groups.Member("qa-dana", "Dana Mor"),
+                Groups.Member("qa-itai", "Itai Bar"), Groups.Member("qa-rina", "Rina Sasson"), Groups.Member("qa-omer", "Omer Katz"),
+                Groups.Member("qa-yael", "Yael Gat"), Groups.Member("qa-ron", "Ron Paz"), Groups.Member("qa-gil", "Gil Ofer")),
+            "qa-fam" to listOf(Groups.Member("qa-me", "Pini Z"), Groups.Member("qa-miri", "Miri Z")),
+            "qa-club" to listOf(Groups.Member("qa-me", "Pini Z")))
+        fun sh(u: String, paused: Boolean = false, endMs: Long = until, g: String = G) = Share(u, g, now - 3_600_000, endMs, paused)
         // around New Gudauri and the Kudebi top, as the canvas's mock people stand
         fun pos(u: String, la: Int, lo: Int, ageS: Long) = Pos(u, la, lo, 20, now - ageS * 1000)
         val others = listOf(sh("qa-noa"), sh("qa-dubi"), sh("qa-tamar"))
         // me at the Goodaura bottom, Noa at the Kudebi top, Dubi and Tamar touching at the New Goodaura top (a stack)
         val pts = listOf(pos("qa-me", 424712, 444927, 3), pos("qa-noa", 424970, 445075, 8), pos("qa-dubi", 424817, 444981, 20), pos("qa-tamar", 424818, 444982, 240))
+        val none = mapOf(G to others, "qa-work" to emptyList(), "qa-fam" to emptyList(), "qa-club" to emptyList<Share>())
         val s = when (c) {
             "card" -> LiveState(shares = mapOf(G to others))
+            // round 3 (GL22 to GL26): four groups on one card; one left out; none; a failed press; a group joined later
+            "card4" -> LiveState(shares = none)
+            "card4out" -> { LiveAsk.qaChecked = setOf(G, "qa-fam", "qa-club"); LiveState(shares = none) }
+            "card0" -> { LiveAsk.qaChecked = emptySet(); LiveState(shares = none) }
+            "cardfail" -> { LiveAsk.qaResults = mapOf(G to true, "qa-work" to false, "qa-fam" to true, "qa-club" to true); LiveState(shares = none) }
+            "cardlater" -> LiveState(shares = mapOf(G to others + sh("qa-me"), "qa-work" to listOf(sh("qa-me", g = "qa-work")),
+                "qa-fam" to listOf(sh("qa-me", g = "qa-fam")), "qa-club" to emptyList()))
+            // GL27: shared in two, paused in one, never agreed in one
+            "sheet" -> { LiveAsk.sheet = true; LiveState(shares = mapOf(G to others + sh("qa-me"), "qa-work" to listOf(sh("qa-me", g = "qa-work")),
+                "qa-fam" to listOf(sh("qa-me", paused = true, g = "qa-fam")), "qa-club" to emptyList()), positions = pts, readAtMs = now) }
             "on" -> LiveState(shares = mapOf(G to others + sh("qa-me")), positions = pts, readAtMs = now)
             "stale" -> LiveState(shares = mapOf(G to others + sh("qa-me")), positions = pts.map { if (it.userId == "qa-noa") it.copy(updatedAtMs = now - 240_000) else it }, readAtMs = now)
             "paused" -> LiveState(shares = mapOf(G to others + sh("qa-me", paused = true)))

@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -190,6 +191,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     val liveS by liveUi.live.state.collectAsState()
     val liveNow = rememberLiveNow()
     var liveCardDone by remember { mutableStateOf(setOf<String>()) }
+    var liveCardOpen by remember { mutableStateOf<List<io.github.pini236.skiapp.server.Groups.Group>?>(null) }
+    LaunchedEffect(LiveAsk.qaGen) { if (LiveAsk.qaGen > 0) { liveCardOpen = null; liveCardDone = emptySet() } }
     LaunchedEffect(LiveAsk.mode) { val m = LiveAsk.mode ?: return@LaunchedEffect; LiveAsk.mode = null; people.close(); liveUi.group = m; liveUi.mode = true }
     val pp = around?.people
     var meNow by remember { mutableStateOf(pp?.api?.me()) }
@@ -1310,9 +1313,18 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         androidx.activity.compose.BackHandler(enabled = where.asking) { where.asking = false }
         // group live location: the group on the mountain (GL7 to GL15), then the card (GL4) once per group, never by default
         LiveGroupMode(liveUi, liveS, liveNow, view, plan, night, haptics) { st -> meetOpen(true); meetPick(st) }
-        val liveCard = LiveAsk.card?.let { liveUi.live.group(it) }
-            ?: if (bare && mtnDrawn && !where.asking && riding == null) liveUi.live.cardFor(liveS, liveNow)?.takeIf { it.id !in liveCardDone } else null
-        if (liveCard != null && !people.open) LiveShareCard(liveCard, night, haptics) { liveCardDone = liveCardDone + liveCard.id; LiveAsk.card = null }
+        // round 3: ONE card for every due group (GL22 to GL26), frozen while it is open (rows keep their place through a
+        // partial failure); the box or the sheet asks for one group's card by id
+        if (liveCardOpen == null && !people.open && !LiveAsk.sheet) {
+            val asked = LiveAsk.card?.let { liveUi.live.group(it) }
+            val due = if (asked != null) listOf(asked)
+                else if (bare && mtnDrawn && !where.asking && riding == null) liveUi.live.cardGroups(liveS, liveNow).filter { it.id !in liveCardDone } else emptyList()
+            if (due.isNotEmpty()) SideEffect { liveCardOpen = due }
+        }
+        liveCardOpen?.let { open ->
+            if (!people.open) LiveShareCard(open, night, haptics) { liveCardDone = liveCardDone + open.map { it.id }; LiveAsk.card = null; liveCardOpen = null }
+        }
+        if (LiveAsk.sheet && !people.open) LiveShareSheet(night, haptics) { LiveAsk.sheet = false }
         // part 3 (R01 to R15) over everything of the mountain
         if (pp != null && (people.open || people.toast != null)) {
             val todayP = java.time.LocalDate.now(io.github.pini236.skiapp.meet.Meet.GUDAURI)
