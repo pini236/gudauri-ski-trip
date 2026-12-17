@@ -451,6 +451,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 17.12.2026: **Architect: consent card with every group pre-checked: go with conditions** (`docs/ARCHITECTURE.md`): valid only because the button press is the consent; the button names the action and count, dead at zero,
+  the card asks nothing else, nothing sent before the press, rows read as "included" and leave out in one tap, "not now" equal and records nothing. No code changed.
 - 17.12.2026: **Pini commented on the round 2 canvas (page `grp`, eight threads): every text must say it is about location (old round 1 boards still carry "join the map" style wording), the `מנהל` label looks bad in the group sheet, the group choice entry needs better and maybe visual wording, and he chose option A with every group pre-selected. A fresh Opus designer opened for round 3 (`session_017QrNw7Bt7E712zxcdWPR64`, brief `docs/handoff/2026-12-17-group-location-card-3/BRIEF.md`); the architect is asked about pre-selected checks.**
   No code; nothing is built until Pini approves the canvas.
 - 17.12.2026: **Group location consent card round 2 designed (canvas page `grp`, boards `GL20` to `GL36`, version 35; handoff `design/handoff/2026-12-15-group-location/README.md` section "Round 2"; branch `claude/group-location-design-2`, not merged; no code): one card for one group or many, B recommended (every group named, `להוציא` per row, button `לשתף עם 4 קבוצות`), four plain lines, members small, `לא עכשיו` a full button.**
