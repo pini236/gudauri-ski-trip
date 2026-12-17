@@ -62,6 +62,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -1952,7 +1953,8 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
         val mPerDp = crop.mPerDp; val cx = crop.cx; val cy = crop.cy
         fun at(latE4: Int, lonE4: Int): Pair<Float, Float>? {
             val (x, y) = m(latE4, lonE4).let { (mx, my) -> SmallMapFit.dp(crop, mx, my, wDp, hDp) }
-            return if (x in 11.9f..(wDp - 11.9f) && y in 11.9f..(hDp - 47.9f)) x to y else null
+            val e = SmallMapFit.EDGE - .1f; val b = SmallMapFit.LABEL - .1f
+            return if (x in e..(wDp - e) && y in e..(hDp - b)) x to y else null
         }
         val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF26364F)) else listOf(Color(0xFFE6EEF5), Color(0xFFF7F9FB))
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
@@ -1960,6 +1962,8 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
             // the runs of the crop from the run data, thin, in their colours (no 3D pass, no second live model)
             val pxPerM = size.height / (hDp * mPerDp)
             val ox = size.width / 2f - cx * pxPerM; val oy = size.height / 2f - cy * pxPerM
+            // the runs stop above the label row's band (they used to run under the pill)
+            clipRect(bottom = size.height - SmallMapFit.LABEL_TOP.dp.toPx()) {
             runs?.pistes?.forEach { p ->
                 val col = when (p.color) { "green" -> Color(0xFF2E9E5B); "red" -> Color(0xFFD1342B); "black" -> Color(0xFF1B2330); else -> Color(0xFF2F6FD6) }
                     .copy(alpha = if (night) .75f else .6f)
@@ -1970,6 +1974,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
                     var i = 2; while (i + 1 < ln.size) { path.lineTo(ox + ln[i] * pxPerM, oy + ln[i + 1] * pxPerM); i += 2 }
                     drawPath(path, col, style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
                 }
+            }
             }
         }
         // the members' circles: one on top of another is pushed aside round its place (every circle legible); all above the label row
@@ -1982,7 +1987,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
             var xy = xy0; var k = 0
             while (placed.any { (a, b) -> kotlin.math.hypot(a - xy.first, b - xy.second) < 22f } && k < 12) {
                 val ang = k * 1.0472f; val r = 22f + 8f * (k / 6)
-                xy = (xy0.first + r * kotlin.math.cos(ang)).coerceIn(12f, wDp - 12f) to (xy0.second + r * kotlin.math.sin(ang)).coerceIn(12f, hDp - 48f); k++
+                xy = (xy0.first + r * kotlin.math.cos(ang)).coerceIn(SmallMapFit.EDGE, wDp - SmallMapFit.EDGE) to (xy0.second + r * kotlin.math.sin(ang)).coerceIn(SmallMapFit.EDGE, hDp - SmallMapFit.LABEL); k++
             }
             placed += xy; inside++
             Box(Modifier.absoluteOffset(x = (xy.first - 12f).dp, y = (xy.second - 12f).dp).alpha(if (p.age is io.github.pini236.skiapp.live.LiveRules.Age.LastSeen) .5f else 1f)) {

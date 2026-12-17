@@ -13,8 +13,14 @@ import io.github.pini236.skiapp.data.Geo
 internal object SmallMapFit {
     data class Crop(val cx: Float, val cy: Float, val mPerDp: Float)
 
-    const val EDGE = 12f
-    const val LABEL = 48f
+    /** A circle's radius (the 24 dp avatar). */
+    const val R = 12f
+    /** Circle centres stay a radius plus 2 dp from the tile's top and sides. */
+    const val EDGE = R + 2f
+    /** The label pill's top above the tile's bottom (8 dp padding + 28 dp pill); circles and runs stay above it. */
+    const val LABEL_TOP = 36f
+    /** Circle centres stay a radius plus 2 dp above the pill's top. */
+    const val LABEL = LABEL_TOP + R + 2f
     const val MIN_H = 1500f
     const val FIXED_H = 6500f
     const val FIXED_LAT = 42.4800

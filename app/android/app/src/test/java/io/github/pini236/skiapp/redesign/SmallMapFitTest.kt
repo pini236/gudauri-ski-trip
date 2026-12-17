@@ -14,8 +14,11 @@ class SmallMapFitTest {
         val c = SmallMapFit.fit(pts, w, h)
         for ((x, y) in pts) {
             val (dx, dy) = SmallMapFit.dp(c, x, y, w, h)
-            assertTrue("x $dx outside", dx >= SmallMapFit.EDGE - 0.01f && dx <= w - SmallMapFit.EDGE + 0.01f)
-            assertTrue("y $dy outside the band (label below ${h - SmallMapFit.LABEL})", dy >= SmallMapFit.EDGE - 0.01f && dy <= h - SmallMapFit.LABEL + 0.01f)
+            // the whole circle, not only its centre: 2 dp clear of the top and sides, 2 dp clear of the label pill's top
+            val r = SmallMapFit.R; val eps = 0.01f
+            assertTrue("circle at x $dx crosses a side", dx - r >= 2f - eps && dx + r <= w - 2f + eps)
+            assertTrue("circle at y $dy crosses the top", dy - r >= 2f - eps)
+            assertTrue("circle at y $dy reaches the label (pill top ${h - SmallMapFit.LABEL_TOP})", dy + r <= h - SmallMapFit.LABEL_TOP - 2f + eps)
         }
         return c
     }
