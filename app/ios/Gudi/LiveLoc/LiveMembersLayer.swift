@@ -54,7 +54,10 @@ struct LiveMembersLayer: View {
                         edgeChip(p, target: t)
                     }
                 }
-                .frame(width: screen.width, height: screen.height)
+                // fill what the layer is offered (the caller makes it full screen with ignoresSafeArea); a fixed full-screen size here
+                // was taller than the safe area the shell's ZStack offers, so the ZStack grew and the whole chrome (top row, dock)
+                // slid under the status bar and past the bottom whenever the pill was up (inset probe, 17.12.2026)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .animation(reduceMotion ? .easeInOut(duration: Double(LiveShare.fadeMs) / 1000) : .easeInOut(duration: Double(LiveShare.moveMs) / 1000),
                            value: out.marks.map { "\($0.front)\($0.x)\($0.y)" })
             }
