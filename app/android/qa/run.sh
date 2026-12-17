@@ -895,15 +895,34 @@ lang() {
   lang_sheet; mark; tapText "~^ტელეფონის მიხედვით" && waitlog "lang set auto" 5 && { sleep 4; qa "--es qa.redesign live"; seen "redesign live drawn" 30; shot lang-auto; }
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   qa "--es qa.tab home"; sleep 1
-  # group location round 3 (17.12.2026): the large-text card (GL33) and the Russian scenes (GL6, GL40), here and not in
-  # redesign3, which has no minutes left under its cap
+  # group location round 3 (17.12.2026): every round 3 scene (the cards, the sheet, the box, large text GL33, Russian GL6
+  # and GL40) runs here and not in redesign3: that part has no minutes left under its cap, and the app's native memory
+  # there is already about 420 MB before these scenes (the film growth, item 30), so it ran out of swap at the hints
   rd_live_start lang-live
+  qa "--es qa.group admin"; sleep 2
+  # round 3 (17.12.2026, BUILD-BRIEF): ONE card for every due group, all checked (GL22); one left out (GL23); none checked, the button
+  # dead (GL24); a failed press with each row's result (GL25); a group joined later (GL26); the sharing sheet (GL27)
+  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4 checked 4" 15 || fail "live: the card with four groups did not show all four checked"; sleep 1; shot redesign-live-card4
+  mark; qa "--es qa.redesign live:card4out"; waitlog "redesign live card 4 checked 3" 15 || fail "live: the card with one group left out did not show"; sleep 1; shot redesign-live-card4-out
+  mark; qa "--es qa.redesign live:card0"; waitlog "redesign live card 4 checked 0" 15 || fail "live: the card with none checked did not show"; sleep 1; shot redesign-live-card0
+  mark; qa "--es qa.redesign live:cardfail"; waitlog "redesign live card 4" 15 || fail "live: the failed-press card did not show"; sleep 1; shot redesign-live-card-fail
+  mark; qa "--es qa.redesign live:cardlater"; waitlog "redesign live card 1 checked 1 also 3" 15 || fail "live: the later card (one group, three already shared) did not show"; sleep 1; shot redesign-live-card-later
+  mark; qa "--es qa.redesign live:sheet"; waitlog "redesign live sheet 4" 15 || fail "live: the sharing sheet did not show"; sleep 1; shot redesign-live-sheet
+  # GL12, GL28: the group page box with the small map, and the empty map, on the seeded group (its real members)
+  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: the group page did not open for the box"; sleep 2
+  mark; qa "--es qa.redesign live:box"; waitlog "redesign live qa box" 10 || note "live: no seeded group for the box"
+  waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
+  waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 3.5; shot redesign-live-box
+  mark; qa "--es qa.redesign live:boxempty"; sleep 3.5; shot redesign-live-box-empty
+  # GL12, GL40: the role tag beside the name (Members tab); GL6 the new-member line; both in Russian too
+  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag
+  qa "--es qa.redesign people:off"; sleep 1
+  qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # GL33: large text, the card scrolls and the buttons come after the last group
   adb shell settings put system font_scale 2.0; sleep 3
   mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4" 15 || note "live: no card at large text"; sleep 1.5; shot redesign-live-card4-large
   adb shell input swipe 540 1900 540 700 400; sleep 1; shot redesign-live-card4-large-end
   adb shell settings put system font_scale 1.0; sleep 3
-  qa "--es qa.group admin"; sleep 2
   adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
   qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
   mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
@@ -1655,7 +1674,6 @@ m=ImageStat.Stat(d).mean; print('mean difference %.2f of 255, %.1f%% of pixels o
 redesign3() {
   # the first part's second half, in a job of its own: from the village on
   rd_live_start redesign3
-  memlog redesign3-start
   # ש2 (W04): the mountain is one item for the screen reader, with the next and the previous run as its actions
   rd_settled; uidump; if grep -q 'content-desc="ההר\. מסלולים' "$OUT/ui.xml"; then note "screen reader: the mountain item is there"
   else fail "redesign: no mountain item for the screen reader (W04)"; fi
@@ -1707,16 +1725,6 @@ redesign3() {
   mark; qa "--es qa.redesign live:mode"; sleep 2; shot redesign-live-mode
   mark; qa "--es qa.redesign live:person"; sleep 2; shot redesign-live-person
   mark; qa "--es qa.redesign live:over"; waitlog "redesign live notice over" 10 || note "live: no trip-over line"; sleep 1; shot redesign-live-over
-  memlog live-before-round3
-  # round 3 (17.12.2026, BUILD-BRIEF): ONE card for every due group, all checked (GL22); one left out (GL23); none checked, the button
-  # dead (GL24); a failed press with each row's result (GL25); a group joined later (GL26); the sharing sheet (GL27)
-  mark; qa "--es qa.redesign live:card4"; waitlog "redesign live card 4 checked 4" 15 || fail "live: the card with four groups did not show all four checked"; sleep 1; shot redesign-live-card4
-  mark; qa "--es qa.redesign live:card4out"; waitlog "redesign live card 4 checked 3" 15 || fail "live: the card with one group left out did not show"; sleep 1; shot redesign-live-card4-out
-  mark; qa "--es qa.redesign live:card0"; waitlog "redesign live card 4 checked 0" 15 || fail "live: the card with none checked did not show"; sleep 1; shot redesign-live-card0
-  mark; qa "--es qa.redesign live:cardfail"; waitlog "redesign live card 4" 15 || fail "live: the failed-press card did not show"; sleep 1; shot redesign-live-card-fail
-  mark; qa "--es qa.redesign live:cardlater"; waitlog "redesign live card 1 checked 1 also 3" 15 || fail "live: the later card (one group, three already shared) did not show"; sleep 1; shot redesign-live-card-later
-  mark; qa "--es qa.redesign live:sheet"; waitlog "redesign live sheet 4" 15 || fail "live: the sharing sheet did not show"; sleep 1; shot redesign-live-sheet
-  memlog live-after-cards
   qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # P.27 and L-1 (decision 109): one movable food map on the live model: chip "All" framed on open, the mountain chip, a pan
   # above the sheet, the village chip after a pan (its places in focus, the mountain's quiet dots), the sheet to half, a place chosen
@@ -1874,16 +1882,6 @@ PY
   done
   mark; qa "--es qa.mode night --es qa.redesign people:tab:meetups"; rd_settled; shot redesign-group-night
   mark; qa "--es qa.mode auto --es qa.redesign people:off"; waitlog "redesign people closed" 10
-  memlog live-before-box
-  # GL12, GL28: the group page box with the small map, and the empty map, on the seeded group (its real members)
-  mark; qa "--es qa.redesign people:group"; waitlog "redesign people group" 15 || note "live: the group page did not open for the box"; sleep 2
-  mark; qa "--es qa.redesign live:box"; waitlog "redesign live qa box" 10 || note "live: no seeded group for the box"
-  waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
-  waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 3.5; shot redesign-live-box
-  mark; qa "--es qa.redesign live:boxempty"; sleep 3.5; shot redesign-live-box-empty
-  # GL12, GL40: the role tag beside the name (Members tab); GL6 the new-member line; both in Russian too
-  qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag
-  qa "--es qa.redesign people:off"; sleep 1
   qa "--es qa.redesign live:off"; waitlog "redesign live qa off" 10 || note "live: qa off not logged"; sleep 1
   # part 6 (U01, U03, U07 to U09, U11): the reminders' sheet before the phone's question, the notifications off, and the
   # group with no signal, a change refused, never kept and loading (the emulator's switches; its phone allows notifications)
@@ -1970,7 +1968,6 @@ PY
   mark; qa "--es qa.redesign people:off"; sleep 1
   mark; qa "--es qa.redesign meet:off"; waitlog "redesign meet closed" 10; qa "--es qa.redesign lifts:off"; qa "--es qa.redesign season:off"; sleep 1
   mark; qa "--es qa.redesign village"; waitlog "redesign village open" 20; sleep 1
-  memlog before-hints
   mark; qa "--es qa.redesign hint:reset"; waitlog "redesign hint step trip" 15 && { sleep 1; shot redesign-hint-village-trip; }
   mark; tap $((W / 2)) $((H / 2)); waitlog "redesign hint step group" 10 && { sleep 1; shot redesign-hint-village-group; }
   mark; adb shell input keyevent 4; waitlog "redesign hint done hints_village" 10 || note "hints: the village pair did not close"
