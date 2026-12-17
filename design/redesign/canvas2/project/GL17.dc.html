@@ -661,6 +661,25 @@ body{margin:0}
 .H .zsw .zt{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
 .H .zsw .zt::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .H .zsw .zt.zon{background:var(--acc)}.H .zsw .zt.zon::after{inset-inline-start:24px}
+/* round 3 (17.12): the role tag sits right after the name, on the name's line, centred (the shipped one was a 20 dp bordered
+   box at the row end whose text sat high); the name gives way with an ellipsis, the tag never; members on the map get a pin
+   on their place line instead of a separate round badge */
+.H .zpr2 .zc .znl{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.H .zpr2 .zc .znm{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:15.5px;font-weight:500;line-height:1.3}
+.H .zrt{height:22px;line-height:22px;border-radius:11px;padding:0 8px;background:var(--line);font-size:11.5px;font-weight:700;color:var(--ink2);flex:none;white-space:nowrap;font-style:normal}
+.H .zpr2 .zc .zplc{display:flex;align-items:center;gap:3px;color:var(--ink2)}
+.H .zpr2 .zc .zplc i{display:flex;color:var(--acc);flex:none;font-style:normal}
+/* the entry to the group on the map: C a small drawn map with the members' circles (recommended), A a text button, B faces */
+.H .zmap{position:relative;height:104px;border-radius:18px;overflow:hidden;border:1px solid var(--line);flex:none;display:block;width:100%;padding:0}
+.H .zmap>svg{position:absolute;inset:0}
+.H .zmap .zav{position:absolute;width:26px;height:26px;font-size:11px;border:2px solid #fff;box-shadow:0 1px 3px rgba(8,18,36,.35);transform:translate(-50%,-50%)}
+.H .zmap .zme3{position:absolute;width:12px;height:12px;border-radius:50%;background:#2F7BFF;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(47,123,255,.25);transform:translate(-50%,-50%)}
+.H .zmap .zml{position:absolute;bottom:8px;inset-inline-start:8px;height:34px;border-radius:17px;background:var(--surf);color:var(--acc);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 10px 0 14px;box-shadow:0 2px 6px rgba(8,18,36,.18);white-space:nowrap}
+.H .zmap .zml span{flex:none}
+.H [dir=rtl] .zmap .zml{padding:0 14px 0 10px}
+.H .zfrow{height:52px;border-radius:26px;border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 10px 0 8px;font-size:15px;font-weight:700;color:var(--ink);flex:none;width:100%}
+.H [dir=rtl] .zfrow{padding:0 8px 0 10px}
+.H .zfrow .zc{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the dim of a PSheet */
 .H .zdim{position:absolute;inset:0;background:rgba(6,11,22,.38)}
 /* a status line (StatusLine): the sign and the words, in the sheet */
@@ -690,6 +709,52 @@ body{margin:0}
 .H .zax .ztrio{flex-direction:column;gap:8px;align-items:stretch}.H .zax .ztrio div{flex-direction:row;width:auto;gap:12px;text-align:start}.H .zax .ztrio span{font-size:19.5px}
 .H .zax .zacc{font-size:23px;height:64px;border-radius:32px}.H .zax .zlink{font-size:21px}
 
+/* round 2 of the card: the explanation lines, the mini picture, the group rows (PBox), the two equal buttons */
+.H .yexp{display:flex;flex-direction:column;gap:9px;flex:none;margin-top:12px}
+.H .yexp div{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.4;color:var(--ink)}
+.H .yexp i{width:22px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none;font-style:normal;margin-top:1px}
+.H .ypic{position:relative;height:84px;border-radius:18px;overflow:hidden;flex:none;margin-top:12px;border:1px solid var(--line)}
+.H .ypic svg{position:absolute;inset:0}
+.H .ypic .zav{position:absolute;left:50%;top:22px;transform:translate(-50%,0);width:32px;height:32px;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(8,18,36,.35)}
+.H .ypic .ynm{position:absolute;left:50%;top:57px;transform:translate(-50%,0);font-size:12px;font-weight:700;color:#0E2233;background:rgba(255,255,255,.82);border-radius:8px;padding:0 6px;line-height:17px}
+.H .night .ypic .ynm{color:#EAF1F8;background:rgba(6,11,22,.72)}
+.H .yhd{font-size:12.5px;font-weight:700;color:var(--ink2);margin:14px 2px 6px;flex:none}
+.H .ybox{border:1px solid var(--line);border-radius:22px;padding:0 14px;flex:none;background:var(--surf)}
+.H .yrow{display:flex;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line);box-sizing:border-box;padding:8px 0}
+.H .yrow:last-child{border-bottom:0}
+.H .yrow .yc{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.H .yrow .yc b{font-size:15.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .yrow .yl{display:flex;align-items:center;gap:8px;min-width:0}
+.H .yrow .yl span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .yfa{display:flex;flex:none}.H .yfa .zav{width:24px;height:24px;font-size:10.5px;border:2px solid var(--surf)}.H .yfa .zav+.zav{margin-inline-start:-7px}
+.H .yfa .ycnt{background:var(--line);color:var(--ink);font-size:10px}
+.H .yrow.yout .yc b,.H .yrow.yout .yfa{opacity:.42}
+.H .ypl{height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);padding:0 13px;font-size:13.5px;font-weight:500;color:var(--ink);display:flex;align-items:center;flex:none;white-space:nowrap}
+.H .ypl.yacc{color:var(--acc);font-weight:700}
+.H .ychk{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink2);box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center}
+.H .ychk.zon{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.H .yok{color:var(--good);display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.H .ybad{color:var(--red);display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.H .ybtns{display:flex;flex-direction:column;gap:10px;margin-top:16px;flex:none}
+.H .ybtns .zsec{height:52px;border-radius:26px;font-weight:500}
+.H .zacc.yoff{opacity:.45}
+.H .yalso{display:flex;align-items:center;gap:8px;min-height:36px;border-radius:12px;background:var(--line);padding:6px 12px;font-size:13px;margin-top:10px;flex:none;color:var(--ink)}
+.H .ysw{display:flex;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line);padding:8px 0;box-sizing:border-box}
+.H .ysw:last-child{border-bottom:0}
+.H .ysw .yc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.H .ysw .yc b{font-size:15.5px;font-weight:500}.H .ysw .yc span{font-size:12.5px;color:var(--ink2)}
+.H .yfade{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(to bottom,transparent,var(--surf));pointer-events:none}
+.H .ybar{position:absolute;inset-inline-end:4px;width:4px;border-radius:2px;background:var(--ink2);opacity:.45}
+/* the Material switch of SwitchRow */
+.H .ytg{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
+.H .ytg::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.H .ytg.zon{background:var(--acc)}.H .ytg.zon::after{inset-inline-start:24px}
+/* large text (font scale 1.5) */
+.H .yax .ztt{font-size:31px}.H .yax .yexp div{font-size:21.5px}.H .yax .yrow .yc b{font-size:23px}.H .yax .yrow .yl span{font-size:18.5px}
+.H .yax .zacc{font-size:24px;height:70px;border-radius:35px}.H .yax .ybtns .zsec{font-size:22.5px;height:70px;border-radius:35px}.H .yax .yhd{font-size:18.5px}
+.H .yax .ypl{font-size:20px;height:48px;border-radius:24px}
+.H .yax .yrow .yl{flex-wrap:wrap}.H .yax .yrow .yl span{white-space:normal}
+
 .HW .sec{font-size:13px;font-weight:700;letter-spacing:.04em;color:#6B3FD4}
 .HW h1{font-size:40px;font-weight:900;line-height:1.15}
 .HW h2{font-size:23px;font-weight:700;line-height:1.25}
@@ -710,7 +775,7 @@ body{margin:0}
 .HW .tm{font-size:22px;font-weight:300;direction:ltr;display:inline-block}
 .HW h1,.HW h2,.HW p{margin:0}</style>
 </helmet>
-<div class="H HW" dir="rtl" style="width: 1300px; height: 1000px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9"><p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL17 · נגישות, לילה ותנועה</p><h2 style="margin: 6px 0 16px">TalkBack ו-VoiceOver קוראים את אותו הדבר</h2><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">עיגול של חבר על ההר</b><span style="font-size: 15px; line-height: 1.5">כפתור. ״נועה כהן, ליד Kudebi, עכשיו, 1.6 קילומטר ממך״. חבר שלא התעדכן: ״עומר פרץ, המיקום לא התעדכן, לפני 4 דקות״.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הנקודה שלי</b><span style="font-size: 15px; line-height: 1.5">תמונה, ״אני״. לא כפתור (כמו היום).</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הפס</b><span style="font-size: 15px; line-height: 1.5">שני כפתורים: ״משותף עם גודאורי 2027. פתיחת הקבוצה על ההר״ ו״עצירת שיתוף המיקום״ (בעצירה: ״המשך שיתוף המיקום״). שורת חבר חדש מוכרזת פעם אחת.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">צ׳יפ קצה</b><span style="font-size: 15px; line-height: 1.5">כפתור: ״דנה מזרחי, מחוץ למסך, למטה״. לחיצה מזיזה את המפה אליה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הכרטיס</b><span style="font-size: 15px; line-height: 1.5">הכותרת ראשונה, אחריה שם הקבוצה; שלושת הסימנים הם טקסט, לא כפתורים; ״להצטרף למפה״ הוא הכפתור הראשי, ״לא עכשיו״ השני.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">עיגול מחסנית</b><span style="font-size: 15px; line-height: 1.5">כפתור: ״נועה כהן ועוד 1. לחיצה מקרבת״.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הסדר במצב הקבוצה</b><span style="font-size: 15px; line-height: 1.5">פס הכותרת, ואז הרשימה בגיליון לפי מרחק, ואז העיגולים על המפה. מי שקורא מסך לא צריך את המפה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">אדום</b><span style="font-size: 15px; line-height: 1.5">אף פעם לא הסימן היחיד: לדיווח יש מילה וסמל.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">לילה ומצב כהה</b><span style="font-size: 15px; line-height: 1.5">אותם רכיבים עם אסימוני הלילה. העיגולים של האנשים לא משתנים; המסגרת נשארת לבנה. GL9 בלילה; הפס בלילה בהיר, כמו כפתור התפריט בלילה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">טקסט גדול</b><span style="font-size: 15px; line-height: 1.5">הטקסט גדל, הסימנים עוברים לטור (כלל SignTrio), הגיליון נגלל. GL16. השמות על ההר לא גדלים מעבר ל-18; השם המלא ברשימה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">תנועה</b><span style="font-size: 15px; line-height: 1.5">עיגול עובר למקום חדש ב-300 מילישניות, בלי עקבות. ״הפחתת תנועה״: קפיצה עם דהייה של 150. אין דופק ואין הבהוב.</span></div></div>
+<div class="H HW" dir="rtl" style="width: 1300px; height: 1000px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9"><p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL17 · נגישות, לילה ותנועה</p><h2 style="margin: 6px 0 16px">TalkBack ו-VoiceOver קוראים את אותו הדבר</h2><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">עיגול של חבר על ההר</b><span style="font-size: 15px; line-height: 1.5">כפתור. ״נועה כהן, ליד Kudebi, עכשיו, 1.6 קילומטר ממך״. חבר שלא התעדכן: ״עומר פרץ, המיקום לא התעדכן, לפני 4 דקות״.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הנקודה שלי</b><span style="font-size: 15px; line-height: 1.5">תמונה, ״אני״. לא כפתור (כמו היום).</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הפס</b><span style="font-size: 15px; line-height: 1.5">שני כפתורים: ״המיקום שלך משותף עם גודאורי 2027. לראות את החברים במפה״ ו״עצירת שיתוף המיקום״ (בעצירה: ״המשך שיתוף המיקום״). השורה על חבר חדש מוכרזת פעם אחת.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">צ׳יפ קצה</b><span style="font-size: 15px; line-height: 1.5">כפתור: ״דנה מזרחי, מחוץ למסך, למטה״. לחיצה מזיזה את המפה אליה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הכרטיס</b><span style="font-size: 15px; line-height: 1.5">הכותרת ראשונה, אחריה ארבע השורות, ואז כל קבוצה כשורה אחת עם הסימון שלה (״גודאורי 2027, מסומן״); ״לשתף מיקום עם 4 קבוצות״ הוא הכפתור הראשי, ״לא עכשיו״ השני.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">עיגול מחסנית</b><span style="font-size: 15px; line-height: 1.5">כפתור: ״נועה כהן ועוד 1. לחיצה מקרבת״.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">הסדר במצב הקבוצה</b><span style="font-size: 15px; line-height: 1.5">פס הכותרת, ואז הרשימה בגיליון לפי מרחק, ואז העיגולים על המפה. מי שקורא מסך לא צריך את המפה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">אדום</b><span style="font-size: 15px; line-height: 1.5">אף פעם לא הסימן היחיד: לדיווח יש מילה וסמל.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">לילה ומצב כהה</b><span style="font-size: 15px; line-height: 1.5">אותם רכיבים עם אסימוני הלילה. העיגולים של האנשים לא משתנים; המסגרת נשארת לבנה. GL9 בלילה; הפס בלילה בהיר, כמו כפתור התפריט בלילה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">טקסט גדול</b><span style="font-size: 15px; line-height: 1.5">הטקסט גדל, התמונה בכרטיס יורדת, הגיליון נגלל והכפתורים אחרי הקבוצה האחרונה (GL33). השמות על ההר לא גדלים מעבר ל-18; השם המלא ברשימה.</span></div><div style="border-bottom: 1px solid rgba(14,34,51,.14); padding: 10px 0; display: flex; gap: 18px"><b style="width: 220px; flex: none; font-size: 15.5px">תנועה</b><span style="font-size: 15px; line-height: 1.5">עיגול עובר למקום חדש ב-300 מילישניות, בלי עקבות. ״הפחתת תנועה״: קפיצה עם דהייה של 150. אין דופק ואין הבהוב.</span></div></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1300,"height":1000}}'>
 class Component extends DCLogic {

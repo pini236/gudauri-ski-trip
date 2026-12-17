@@ -2,7 +2,7 @@
 <html lang="he">
 <head>
 <meta charset="utf-8">
-<title>הכרטיס · פעם אחת לקבוצה, אחרי הצטרפות (GL4)</title>
+<title>עמוד הקבוצה · B הפנים של החברים (GL39)</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -661,6 +661,25 @@ body{margin:0}
 .H .zsw .zt{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
 .H .zsw .zt::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .H .zsw .zt.zon{background:var(--acc)}.H .zsw .zt.zon::after{inset-inline-start:24px}
+/* round 3 (17.12): the role tag sits right after the name, on the name's line, centred (the shipped one was a 20 dp bordered
+   box at the row end whose text sat high); the name gives way with an ellipsis, the tag never; members on the map get a pin
+   on their place line instead of a separate round badge */
+.H .zpr2 .zc .znl{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.H .zpr2 .zc .znm{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:15.5px;font-weight:500;line-height:1.3}
+.H .zrt{height:22px;line-height:22px;border-radius:11px;padding:0 8px;background:var(--line);font-size:11.5px;font-weight:700;color:var(--ink2);flex:none;white-space:nowrap;font-style:normal}
+.H .zpr2 .zc .zplc{display:flex;align-items:center;gap:3px;color:var(--ink2)}
+.H .zpr2 .zc .zplc i{display:flex;color:var(--acc);flex:none;font-style:normal}
+/* the entry to the group on the map: C a small drawn map with the members' circles (recommended), A a text button, B faces */
+.H .zmap{position:relative;height:104px;border-radius:18px;overflow:hidden;border:1px solid var(--line);flex:none;display:block;width:100%;padding:0}
+.H .zmap>svg{position:absolute;inset:0}
+.H .zmap .zav{position:absolute;width:26px;height:26px;font-size:11px;border:2px solid #fff;box-shadow:0 1px 3px rgba(8,18,36,.35);transform:translate(-50%,-50%)}
+.H .zmap .zme3{position:absolute;width:12px;height:12px;border-radius:50%;background:#2F7BFF;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(47,123,255,.25);transform:translate(-50%,-50%)}
+.H .zmap .zml{position:absolute;bottom:8px;inset-inline-start:8px;height:34px;border-radius:17px;background:var(--surf);color:var(--acc);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 10px 0 14px;box-shadow:0 2px 6px rgba(8,18,36,.18);white-space:nowrap}
+.H .zmap .zml span{flex:none}
+.H [dir=rtl] .zmap .zml{padding:0 14px 0 10px}
+.H .zfrow{height:52px;border-radius:26px;border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 10px 0 8px;font-size:15px;font-weight:700;color:var(--ink);flex:none;width:100%}
+.H [dir=rtl] .zfrow{padding:0 8px 0 10px}
+.H .zfrow .zc{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the dim of a PSheet */
 .H .zdim{position:absolute;inset:0;background:rgba(6,11,22,.38)}
 /* a status line (StatusLine): the sign and the words, in the sheet */
@@ -689,12 +708,58 @@ body{margin:0}
 .H .zax .ztt{font-size:30px}.H .zax .zsmall{font-size:18.5px}.H .zax .ztabs button{font-size:19px;height:56px}
 .H .zax .ztrio{flex-direction:column;gap:8px;align-items:stretch}.H .zax .ztrio div{flex-direction:row;width:auto;gap:12px;text-align:start}.H .zax .ztrio span{font-size:19.5px}
 .H .zax .zacc{font-size:23px;height:64px;border-radius:32px}.H .zax .zlink{font-size:21px}
+
+/* round 2 of the card: the explanation lines, the mini picture, the group rows (PBox), the two equal buttons */
+.H .yexp{display:flex;flex-direction:column;gap:9px;flex:none;margin-top:12px}
+.H .yexp div{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.4;color:var(--ink)}
+.H .yexp i{width:22px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none;font-style:normal;margin-top:1px}
+.H .ypic{position:relative;height:84px;border-radius:18px;overflow:hidden;flex:none;margin-top:12px;border:1px solid var(--line)}
+.H .ypic svg{position:absolute;inset:0}
+.H .ypic .zav{position:absolute;left:50%;top:22px;transform:translate(-50%,0);width:32px;height:32px;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(8,18,36,.35)}
+.H .ypic .ynm{position:absolute;left:50%;top:57px;transform:translate(-50%,0);font-size:12px;font-weight:700;color:#0E2233;background:rgba(255,255,255,.82);border-radius:8px;padding:0 6px;line-height:17px}
+.H .night .ypic .ynm{color:#EAF1F8;background:rgba(6,11,22,.72)}
+.H .yhd{font-size:12.5px;font-weight:700;color:var(--ink2);margin:14px 2px 6px;flex:none}
+.H .ybox{border:1px solid var(--line);border-radius:22px;padding:0 14px;flex:none;background:var(--surf)}
+.H .yrow{display:flex;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line);box-sizing:border-box;padding:8px 0}
+.H .yrow:last-child{border-bottom:0}
+.H .yrow .yc{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.H .yrow .yc b{font-size:15.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .yrow .yl{display:flex;align-items:center;gap:8px;min-width:0}
+.H .yrow .yl span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .yfa{display:flex;flex:none}.H .yfa .zav{width:24px;height:24px;font-size:10.5px;border:2px solid var(--surf)}.H .yfa .zav+.zav{margin-inline-start:-7px}
+.H .yfa .ycnt{background:var(--line);color:var(--ink);font-size:10px}
+.H .yrow.yout .yc b,.H .yrow.yout .yfa{opacity:.42}
+.H .ypl{height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);padding:0 13px;font-size:13.5px;font-weight:500;color:var(--ink);display:flex;align-items:center;flex:none;white-space:nowrap}
+.H .ypl.yacc{color:var(--acc);font-weight:700}
+.H .ychk{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink2);box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center}
+.H .ychk.zon{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.H .yok{color:var(--good);display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.H .ybad{color:var(--red);display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.H .ybtns{display:flex;flex-direction:column;gap:10px;margin-top:16px;flex:none}
+.H .ybtns .zsec{height:52px;border-radius:26px;font-weight:500}
+.H .zacc.yoff{opacity:.45}
+.H .yalso{display:flex;align-items:center;gap:8px;min-height:36px;border-radius:12px;background:var(--line);padding:6px 12px;font-size:13px;margin-top:10px;flex:none;color:var(--ink)}
+.H .ysw{display:flex;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line);padding:8px 0;box-sizing:border-box}
+.H .ysw:last-child{border-bottom:0}
+.H .ysw .yc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.H .ysw .yc b{font-size:15.5px;font-weight:500}.H .ysw .yc span{font-size:12.5px;color:var(--ink2)}
+.H .yfade{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(to bottom,transparent,var(--surf));pointer-events:none}
+.H .ybar{position:absolute;inset-inline-end:4px;width:4px;border-radius:2px;background:var(--ink2);opacity:.45}
+/* the Material switch of SwitchRow */
+.H .ytg{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
+.H .ytg::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.H .ytg.zon{background:var(--acc)}.H .ytg.zon::after{inset-inline-start:24px}
+/* large text (font scale 1.5) */
+.H .yax .ztt{font-size:31px}.H .yax .yexp div{font-size:21.5px}.H .yax .yrow .yc b{font-size:23px}.H .yax .yrow .yl span{font-size:18.5px}
+.H .yax .zacc{font-size:24px;height:70px;border-radius:35px}.H .yax .ybtns .zsec{font-size:22.5px;height:70px;border-radius:35px}.H .yax .yhd{font-size:18.5px}
+.H .yax .ypl{font-size:20px;height:48px;border-radius:24px}
+.H .yax .yrow .yl{flex-wrap:wrap}.H .yax .yrow .yl span{white-space:normal}
 </style>
 </helmet>
 <div class="H" style="width: 390px; height: 844px; position: relative; overflow: hidden">
 <div class="{{mode}}">
 <div class="scr" dir="rtl">
-<img class="d" alt="" src="/_blob/8291f0c93e6724c30699ccd389ba7cb2" style="position: absolute; left: 0; top: 0px; width: 390px; height: 844px"><img class="n" alt="" src="/_blob/36e41a202b0dd38fd4311b497503e110" style="position: absolute; left: 0; top: 0px; width: 390px; height: 844px"><div class="zdim"></div><div class="zsh " style="height: 470px"><span class="zgb"></span><span class="ztt">הקבוצה על ההר</span><span class="zsmall" style="margin-top: 2px">גודאורי 2027</span><div style="position: relative; height: 96px; border-radius: 18px; overflow: hidden; margin-top: 12px; flex: none; border: 1px solid var(--line)"><img class="d" alt="" src="/_blob/8291f0c93e6724c30699ccd389ba7cb2" style="position: absolute; width: 780px; left: -230px; top: -470px"><img class="n" alt="" src="/_blob/36e41a202b0dd38fd4311b497503e110" style="position: absolute; width: 780px; left: -220px; top: -420px"><span class="zav zmb" style="left: 50%; top: 44px; background: #2F7BFF">ש</span><span class="zmn" style="left: 50%; top: 62px">שגיא</span></div><div class="ztrio"><div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 8.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0"/><path d="M3 20c0-3.600 2.700-6 6-6s6 2.400 6 6"/><path d="M14.5 9.5 a2.5 2.5 0 1 0 5.0 0 a2.5 2.5 0 1 0 -5.0 0"/><path d="M16 14.200c3 .2 5 2.400 5 5.800"/></svg></i><span>רק חברי הקבוצה</span></div><div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-6.400-6.500-11.200a6.500 6.500 0 0 1 13 0C18.500 14.600 12 21 12 21z"/><path d="M9.6 9.8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0"/></svg></i><span>השם שלך ונקודה</span></div><div><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2.500h10v19H7z"/><path d="M11 18.500h2"/></svg></i><span>רק כשהאפליקציה פתוחה בגודאורי</span></div></div><p class="zsmall" style="margin-top: 14px; text-align: center">עד 16 בינו׳ · עצירה בלחיצה במפה</p><button class="zacc" style="margin-top: 14px">להצטרף למפה</button><button class="zlink">לא עכשיו</button></div>
+<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px"><img class="d" alt="" src="/_blob/85024189fc2f77dfb32717a5591c2e60" style="width: 390px"><img class="n" alt="" src="/_blob/37bc6bffa642a251dc357c6e4aba883f" style="width: 390px"></div><div class="zsh" style="height: 643px; top: 201px"><span class="zgb"></span><div class="zgh"><span class="zc"><b>גודאורי 2027</b><span>6 חברים · 10 ינו׳ עד 15 ינו׳</span></span><button class="zinv"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> הזמנה</button></div><div class="zbox"><div style="display: flex; align-items: center; gap: 12px"><span class="zlocb" style="width: 32px; height: 32px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-6.400-6.500-11.200a6.500 6.500 0 0 1 13 0C18.500 14.600 12 21 12 21z"/><path d="M9.6 9.8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0"/></svg></span><span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15.5px; font-weight: 700">המיקום שלך משותף עם הקבוצה</b><span class="zsmall">עד 16 בינו׳ · 3 חברים משתפים גם</span></span></div><button class="zfrow"><span class="zfaces"><span class="zav " style="background: #7A5AE0" aria-hidden="true">נ</span><span class="zav " style="background: #5C7A3A" aria-hidden="true">א</span><span class="zav " style="background: #6A5A8C" aria-hidden="true">ד</span></span><span class="zc">נועה, איתי ודנה במפה</span><span style="display: flex; color: var(--ink2)"><span style="display: flex; transform: scaleX(-1)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button><button class="zsec"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg> עצירת שיתוף המיקום</button><button class="zlink" style="min-height: 40px; justify-content: space-between; gap: 8px"><span style="color: var(--ink2); font-weight: 500">המיקום שלך משותף עם 2 מתוך 4 קבוצות</span><span>שינוי</span></button></div><div class="ztabs"><button>מפגשים</button><button>טיסות</button><button>שיאים</button><button class="zon">חברים</button></div><div style="margin-top: 6px"><button class="zpr2 "><span class="zav " style="background: #7A5AE0" aria-hidden="true">נ</span><span class="zc"><b class="znl"><span class="znm">נועה כהן</span><i class="zrt">מנהל</i></b><span class="zplc"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-6.400-6.500-11.200a6.500 6.500 0 0 1 13 0C18.500 14.600 12 21 12 21z"/><path d="M9.6 9.8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0"/></svg></i>ליד <bdi>Kudebi</bdi> · עכשיו</span></span><span class="ze"></span></button><button class="zpr2 "><span class="zav " style="background: #5C7A3A" aria-hidden="true">א</span><span class="zc"><b class="znl"><span class="znm">איתי לוי</span></b><span class="zplc"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-6.400-6.500-11.200a6.500 6.500 0 0 1 13 0C18.500 14.600 12 21 12 21z"/><path d="M9.6 9.8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0"/></svg></i>ליד <bdi>Bidara</bdi> · לפני 20 שנ׳</span></span><span class="ze"></span></button><button class="zpr2 "><span class="zav " style="background: #6A5A8C" aria-hidden="true">ד</span><span class="zc"><b class="znl"><span class="znm">דנה מזרחי</span><i class="zrt">מנהל</i></b><span class="zplc"><i><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.500-6.400-6.500-11.200a6.500 6.500 0 0 1 13 0C18.500 14.600 12 21 12 21z"/><path d="M9.6 9.8 a2.4 2.4 0 1 0 4.8 0 a2.4 2.4 0 1 0 -4.8 0"/></svg></i>ב-<bdi>New Gudauri</bdi></span></span><span class="ze"></span></button><button class="zpr2 "><span class="zav " style="background: #3B6FB8" aria-hidden="true">ע</span><span class="zc"><b class="znl"><span class="znm">עומר פרץ</span></b><span>GD 101 · הלוך 10 ינו׳</span></span><span class="ze"></span></button><button class="zpr2 "><span class="zav " style="background: #1F7A7A" aria-hidden="true">ת</span><span class="zc"><b class="znl"><span class="znm">תמר אברהם</span></b><span>GD 101 · הלוך 10 ינו׳</span></span><span class="ze"></span></button></div></div>
 </div>
 </div>
 </div>

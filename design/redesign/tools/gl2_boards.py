@@ -61,16 +61,13 @@ TX = {
             'До {date}, дня после поездки. Потом выключится само.', '{date}-მდე, მოგზაურობის მეორე დღემდე. შემდეგ თავად გამოირთვება.'),
     'end_each': ('עד יום אחרי הטיול של כל קבוצה. אחר כך זה נסגר לבד.', 'Until the day after each group\'s trip. Then it turns off by itself.',
                  'До дня после поездки каждой группы. Потом выключится само.', 'თითოეული ჯგუფის მოგზაურობის მეორე დღემდე. შემდეგ თავად გამოირთვება.'),
-    'stop': ('אפשר לעצור בכל רגע, בלחיצה על הפס במפה.', 'You can pause any time: tap the bar on the map.',
-             'Пауза в любой момент: нажмите на полоску на карте.', 'პაუზა ნებისმიერ დროს: შეეხეთ ზოლს რუკაზე.'),
+    'stop': ('אפשר לעצור את שיתוף המיקום בכל רגע, בלחיצה על הפס במפה.', 'You can pause location sharing any time: tap the bar on the map.',
+             'Показ геопозиции можно остановить в любой момент: нажмите на полоску на карте.', 'მდებარეობის გაზიარება ნებისმიერ დროს შეჩერდება: შეეხეთ ზოლს რუკაზე.'),
     'groups': ('הקבוצות שלך', 'Your groups', 'Ваши группы', 'თქვენი ჯგუფები'),
     'alone': ('עוד אין חברים בקבוצה', 'No one else in the group yet', 'В группе пока никого нет', 'ჯგუფში ჯერ სხვა არავინაა'),
-    'out': ('להוציא', 'Remove', 'Убрать', 'ამოღება'),
-    'back': ('להחזיר', 'Add back', 'Вернуть', 'დაბრუნება'),
-    'out_line': ('לא ישותף', 'Won\'t be shared', 'Не будет видна', 'არ გაზიარდება'),
     'join': ('לשתף מיקום', 'Share location', 'Показывать геопозицию', 'მდებარეობის გაზიარება'),
-    'join_n': ('לשתף עם {n} קבוצות', 'Share with {n} groups', 'Показывать {n} группам', 'გაზიარება {n} ჯგუფთან'),
-    'join_1': ('לשתף עם קבוצה אחת', 'Share with 1 group', 'Показывать 1 группе', 'გაზიარება 1 ჯგუფთან'),
+    'join_n': ('לשתף מיקום עם {n} קבוצות', 'Share location with {n} groups', 'Показывать геопозицию {n} группам', 'მდებარეობის გაზიარება {n} ჯგუფთან'),
+    'join_1': ('לשתף מיקום עם קבוצה אחת', 'Share location with 1 group', 'Показывать геопозицию 1 группе', 'მდებარეობის გაზიარება 1 ჯგუფთან'),
     'not_now': ('לא עכשיו', 'Not now', 'Не сейчас', 'ახლა არა'),
     'more': ('{name} ועוד {n}', '{name} and {n} more', '{name} и ещё {n}', '{name} და კიდევ {n}'),
     'saved': ('משותף', 'Shared', 'Видна', 'ზიარდება'),
@@ -80,12 +77,12 @@ TX = {
     'also_1': ('המיקום שלך כבר משותף עם קבוצה אחת אחרת', 'Your location is already shared with 1 other group', 'Ваша геопозиция уже видна ещё 1 группе', 'თქვენი მდებარეობა უკვე ზიარდება კიდევ 1 ჯგუფთან'),
     'also_n': ('המיקום שלך כבר משותף עם {n} קבוצות אחרות', 'Your location is already shared with {n} other groups', 'Ваша геопозиция уже видна ещё {n} группам', 'თქვენი მდებარეობა უკვე ზიარდება კიდევ {n} ჯგუფთან'),
     'sheet_title': ('שיתוף מיקום', 'Location sharing', 'Показ геопозиции', 'მდებარეობის გაზიარება'),
-    'sheet_sub': ('משותף עם {n} מתוך {m} קבוצות', 'Shared with {n} of {m} groups', 'Видна {n} из {m} групп', 'ზიარდება {n} ჯგუფთან {m}-დან'),
+    'sheet_sub': ('המיקום שלך משותף עם {n} מתוך {m} קבוצות', 'Your location is shared with {n} of {m} groups', 'Ваша геопозиция видна {n} из {m} групп', 'თქვენი მდებარეობა ზიარდება {n} ჯგუფთან {m}-დან'),
     'not_shared': ('לא משותף', 'Not shared', 'Не видна', 'არ ზიარდება'),
-    'paused': ('השיתוף עצור', 'Sharing paused', 'Показ на паузе', 'გაზიარება შეჩერებულია'),
+    'paused': ('שיתוף המיקום עצור', 'Location sharing paused', 'Показ геопозиции на паузе', 'მდებარეობის გაზიარება შეჩერებულია'),
     'until': ('עד {date}', 'Until {date}', 'До {date}', '{date}-მდე'),
     'pause_all': ('עצירה בכל הקבוצות', 'Pause in all groups', 'Пауза во всех группах', 'პაუზა ყველა ჯგუფში'),
-    'choose': ('בחירת קבוצות', 'Choose groups', 'Выбрать группы', 'ჯგუფების არჩევა'),
+    'change': ('שינוי', 'Change', 'Изменить', 'შეცვლა'),
 }
 LI = {'he': 0, 'en': 1, 'ru': 2, 'ka': 3}
 DATE = {'he': '16 בינו׳', 'en': '16 Jan', 'ru': '16 янв.', 'ka': '16 იან.'}
@@ -173,11 +170,20 @@ def names_line(gk, L='he', show=None):
 
 def grow(gk, L='he', end='', out=False, sub=None):
     """a group row (PBox row): the name, the members small (circles and first names; the group page already shows them),
-    and an end control; the whole row is the button where it has one"""
+    and an end control. Round 3 (Pini chose A): the whole row is the check; an unchecked row goes faint, nothing else"""
     line = sub if sub is not None else '%s<span>%s</span>' % (faces(gk, L), names_line(gk, L))
-    if out: line = '%s<span>%s</span>' % (faces(gk, L), t('out_line', L))
     return ('<div class="yrow %s"><span class="yc"><b>%s</b><span class="yl">%s</span></span>%s</div>'
             % ('yout' if out else '', gname(gk, L), line, end))
+
+
+def chk(on=True):
+    """the round check at the row's end (24 dp mark in a 44 dp touch target; the whole row toggles it)"""
+    return ('<span class="ychk %s" role="checkbox" aria-checked="%s">%s</span>'
+            % ('zon' if on else '', 'true' if on else 'false', g('check', 15, 3) if on else ''))
+
+
+def checked_rows(gks, L='he', off=()):
+    return ''.join(grow(k, L, end=chk(k not in off), out=k in off) for k in gks)
 
 
 def pic(L='he'):
@@ -224,10 +230,6 @@ def over(h, body, cls=''):
     return mtn() + '<div class="zdim"></div>' + '<div class="zsh %s" style="height: %dpx"><span class="zgb"></span>%s</div>' % (cls, h, body)
 
 
-def outpill(L, on=True):
-    return '<button class="ypl %s" aria-label="">%s</button>' % ('' if on else 'yacc', t('out' if on else 'back', L))
-
-
 # ================================================================== boards
 def gl21(L='he'):
     """one group: one card, the members small, the four plain lines, two buttons of the same size"""
@@ -238,28 +240,20 @@ ALL4 = ('g27', 'fam', 'work', 'kobi')
 
 
 def gl22(L='he', cls='', picture=True, h=750):
-    """B (recommended): four groups on ONE card, every group visible by name before the press, the button names the count;
-    one tap on a row's end takes that group out"""
-    rows = ''.join(grow(k, L, end=outpill(L)) for k in ALL4)
-    return over(h, card(L, ALL4, rows, yes=t('join_n', L, n=4), picture=picture), cls)
+    """A as Pini chose it (round 3): four groups on ONE card, every group checked when the card opens, the button names
+    the count. Architect condition 1 holds (every group visible by name before the press); M-15 says "no pre-checked box",
+    so the manager asks the architect; drawn as Pini chose until he answers"""
+    return over(h, card(L, ALL4, checked_rows(ALL4, L), yes=t('join_n', L, n=4), picture=picture), cls)
 
 
 def gl23(L='he'):
-    """B, one group taken out: the row goes faint and says it will not be shared, the button counts 3"""
-    rows = ''.join(grow(k, L, end=outpill(L, on=k != 'work'), out=k == 'work') for k in ALL4)
-    return over(750, card(L, ALL4, rows, yes=t('join_n', L, n=3)))
+    """A, one group unchecked: one tap on its row; the row goes faint, the button counts 3"""
+    return over(750, card(L, ALL4, checked_rows(ALL4, L, off=('work',)), yes=t('join_n', L, n=3)))
 
 
 def gl24(L='he'):
-    """A (not recommended): rows to choose, none chosen; the button is dead until a group is chosen"""
-    rows = ''.join(grow(k, L, end='<span class="ychk %s">%s</span>' % ('zon' if k in ('g27', 'fam') else '', g('check', 15, 3) if k in ('g27', 'fam') else ''))
-                   for k in ALL4)
-    return over(790, card(L, ALL4, rows, yes=t('join_n', L, n=2)))
-
-
-def gl24b(L='he'):
-    rows = ''.join(grow(k, L, end='<span class="ychk"></span>') for k in ALL4)
-    return over(750, card(L, ALL4, rows, yes=t('choose', L), yes_off=True))
+    """A, every group unchecked: the button is dead and reads "share location"; "not now" stays live"""
+    return over(750, card(L, ALL4, checked_rows(ALL4, L, off=ALL4), yes=t('join', L), yes_off=True))
 
 
 def gl25(L='he'):
@@ -286,27 +280,19 @@ def gl27(L='he'):
                    % ('true' if st[k][0] else 'false', faces(k, L, 3), gname(k, L), st[k][1], 'zon' if st[k][0] else '') for k in ALL4)
     head = ('<span class="ztt">%s</span><span class="zsmall" style="margin-top: 2px">%s</span>' % (t('sheet_title', L), t('sheet_sub', L, n=2, m=4)))
     body = head + '<div class="ybox" style="margin-top: 14px">%s</div>' % rows + '<div class="ybtns"><button class="zsec">%s %s</button></div>' % (g('pause', 16, 2.4), t('pause_all', L))
-    return mtn() + G.chip_sharing(L, text='משותף עם 2 קבוצות') + '<div class="zdim"></div>' + '<div class="zsh" style="height: 500px"><span class="zgb"></span>%s</div>' % body
+    return mtn() + G.chip_sharing(L, state='two') + '<div class="zdim"></div>' + '<div class="zsh" style="height: 500px"><span class="zgb"></span>%s</div>' % body
 
 
-def gl28(L='he'):
-    """the group page when I share: the existing box (GL12), plus one link to the same sheet when I am in two groups or more"""
-    top = '<div style="position: absolute; left: 0; top: 0; width: 390px; height: 844px"><img class="d" alt="" src="%s" style="width: 390px"><img class="n" alt="" src="%s" style="width: 390px"></div>' % (B('grp-d'), B('grp-n'))
-    head = ('<div class="zgh"><span class="zc"><b>גודאורי 2027</b><span>6 חברים · 10 ינו׳ עד 15 ינו׳</span></span><button class="zinv">%s הזמנה</button></div>' % g('plus', 18))
-    box = ('<div class="zbox"><div style="display: flex; align-items: center; gap: 12px"><span class="zfaces">%s%s%s</span>'
-           '<span style="flex: 1; display: flex; flex-direction: column"><b style="font-size: 15.5px; font-weight: 700">אני ועוד 3 על ההר</b><span class="zsmall">עד 16 בינו׳</span></span></div>'
-           '<div style="display: flex; gap: 8px"><button class="zacc zsm" style="flex: 1">פתיחה על ההר</button><button class="zsec" style="flex: 1">עצירה</button></div>'
-           '<button class="zlink" style="min-height: 40px; color: var(--acc)">%s · %s</button></div>'
-           % (G.av('noa'), G.av('itai'), G.av('dana'), t('choose', L), t('sheet_sub', L, n=2, m=4)))
-    tabs = '<div class="ztabs"><button>מפגשים</button><button>טיסות</button><button>שיאים</button><button class="zon">חברים</button></div>'
-    rows = (G.prow_person('noa', 'ליד <bdi>Kudebi</bdi> · עכשיו', '') + G.prow_person('itai', 'ליד <bdi>Bidara</bdi> · עכשיו', '')
-            + G.prow_person('dana', 'GD 101 · הלוך 10 ינו׳', ''))
-    return top + '<div class="zsh" style="height: 643px; top: 201px"><span class="zgb"></span>%s%s%s<div style="margin-top: 6px">%s</div></div>' % (head, box, tabs, rows)
+def gl28(L='he', kind='map'):
+    """the group page when I share and am in two groups or more (round 3): the box says the location is shared, the way to
+    the members on the map (C, a small map, recommended), pause, and one line "your location is shared with 2 of 4 groups ·
+    change" that opens the sheet of GL27"""
+    return G.gl12(L, kind, groups=2)
 
 
 def gl29(L='he'):
     """edges on one card: a big group (the members row stops at five circles and a count) and a group with only me"""
-    rows = grow('big', L, end=outpill(L)) + grow('solo', L, end=outpill(L), sub='%s<span>%s</span>' % (
+    rows = grow('big', L, end=chk()) + grow('solo', L, end=chk(), sub='%s<span>%s</span>' % (
         '<span class="yfa"><span class="zav" style="background: %s">%s</span></span>' % (ME[3], ME[2]), t('alone', L)))
     return over(610, card(L, ('big', 'solo'), rows, yes=t('join_n', L, n=2)))
 
@@ -314,8 +300,7 @@ def gl29(L='he'):
 def gl33(L='he'):
     """large text (font scale 1.5): no picture, the sheet goes full height and scrolls; the buttons come after the last
     group, so every group passes before the press (architect condition 1), never a sticky button over a hidden list"""
-    rows = ''.join(grow(k, L, end=outpill(L)) for k in ALL4)
-    c = card(L, ALL4, rows, yes=t('join_n', L, n=4), picture=False)
+    c = card(L, ALL4, checked_rows(ALL4, L), yes=t('join_n', L, n=4), picture=False)
     return (mtn() + '<div class="zdim"></div><div class="zsh yax" style="height: 800px"><span class="zgb"></span>%s<span class="yfade"></span>'
             '<span class="ybar" style="top: 40px; height: 160px"></span></div>' % c)
 
@@ -326,14 +311,14 @@ def lang_board(L):
 
 
 BOARDS = [  # code, title, fn, fixed mode, lang
-    ('GL21', 'קבוצה אחת · הכרטיס החדש (GL21)', gl21, None, 'he'),
-    ('GL22', 'ארבע קבוצות · כרטיס אחד, B מומלץ (GL22)', gl22, None, 'he'),
-    ('GL23', 'B · קבוצה אחת הוצאה (GL23)', gl23, None, 'he'),
-    ('GL24', 'A · בוחרים קבוצות, לא מומלץ (GL24)', gl24b, None, 'he'),
+    ('GL21', 'קבוצה אחת · הכרטיס (GL21)', gl21, None, 'he'),
+    ('GL22', 'ארבע קבוצות · A כמו שפיני בחר: הכל מסומן (GL22)', gl22, None, 'he'),
+    ('GL23', 'A · סימון אחד הוסר, הכפתור סופר 3 (GL23)', gl23, None, 'he'),
+    ('GL24', 'A · שום קבוצה לא מסומנת, הכפתור כבוי (GL24)', gl24, None, 'he'),
     ('GL25', 'אחרי הלחיצה · קבוצה אחת לא נשמרה (GL25)', gl25, None, 'he'),
     ('GL26', 'קבוצה חדשה אחר כך · כרטיס רק לה (GL26)', gl26, None, 'he'),
     ('GL27', 'שינוי אחר כך · גיליון ״שיתוף מיקום״ (GL27)', gl27, None, 'he'),
-    ('GL28', 'גיליון הקבוצה · הקישור לבחירת קבוצות (GL28)', gl28, None, 'he'),
+    ('GL28', 'גיליון הקבוצה · C מפה קטנה, מומלץ (GL28)', gl28, None, 'he'),
     ('GL29', 'קצוות · קבוצה של 23, קבוצה רק שלי (GL29)', gl29, None, 'he'),
     ('GL30', 'English · four groups (GL30)', lang_board('en'), None, 'en'),
     ('GL31', 'Русский · четыре группы (GL31)', lang_board('ru'), None, 'ru'),
@@ -352,13 +337,13 @@ def gl20():
                           '<b style="font-size: 17px">%d. %s</b><span style="font-size: 15px; color: #0F5C31"><b>ההמלצה:</b> %s</span></div>' % (n, tt, r))
     li = lambda b, tt: '<li style="margin-bottom: 9px"><b>%s</b> %s</li>' % (b, tt)
     return ('<div class="H HW" dir="rtl" style="width: 1500px; height: 960px; %s">' % WSTY
-            + '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL20 · סבב 2 של כרטיס ההסכמה (17.12)</p><h1 style="margin: 6px 0 10px">כרטיס אחד לכל הקבוצות, והוא מסביר את עצמו</h1>'
+            + '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL20 · סבב 2 של כרטיס ההסכמה (17.12) · הלוחות כבר בנוסח של סבב 3, והשאלות הפתוחות עברו ל-GL37</p><h1 style="margin: 6px 0 10px">כרטיס אחד לכל הקבוצות, והוא מסביר את עצמו</h1>'
             '<p class="lead" style="max-width: 1380px">פיני פתח את האפליקציה וקיבל ארבעה כרטיסים ברצף, אחד לכל קבוצה, ולא הבין מהם מה יקרה. '
             'עכשיו: כרטיס אחד, כל הקבוצות בו בשמן, עם החברים בקטן, ארבע שורות פשוטות שאומרות מה רואים, מתי, עד מתי ואיך עוצרים, וכפתור שאומר עם כמה קבוצות משתפים. '
             'ההסכמה נשארת לכל קבוצה בנפרד בשרת (קריאה אחת לכל קבוצה), אז אין שינוי בשרת.</p>'
             '<div style="display: grid; grid-template-columns: 1.05fr 1fr; gap: 30px; margin-top: 24px">'
             '<div><h2 style="margin-bottom: 12px">מה השתנה</h2><ul style="font-size: 15.5px; line-height: 1.55; padding-inline-start: 20px; margin: 0">'
-            + li('כרטיס אחד (GL21, GL22):', 'קבוצה אחת: כרטיס אחד. כמה קבוצות: אותו כרטיס, כל הקבוצות ברשימה גלויה (בלי ״עוד״ ובלי גלילה נסתרת), והכפתור ״לשתף עם 4 קבוצות״.')
+            + li('כרטיס אחד (GL21, GL22):', 'קבוצה אחת: כרטיס אחד. כמה קבוצות: אותו כרטיס, כל הקבוצות ברשימה גלויה (בלי ״עוד״ ובלי גלילה נסתרת), והכפתור ״לשתף מיקום עם 4 קבוצות״.')
             + li('החברים בקטן:', 'בכל שורה עד חמישה עיגולים של חברים ומספר, והשמות הפרטיים. בלי מי משתף עכשיו ובלי מיקום של אף אחד (לפי הארכיטקט).')
             + li('טקסט שמסביר:', 'במקום שלושה סמלים, ארבע שורות: מי יראה אותך, מתי, עד מתי, ואיך עוצרים. מעליהן תמונה קטנה: העיגול שלך עם השם, כמו שהאחרים יראו.')
             + li('״לא עכשיו״ כפתור באותו גודל:', 'הארכיטקט ביקש משקל שווה ל״כן״ ול״לא עכשיו״. היום ״לא עכשיו״ הוא קישור קטן.')
@@ -366,8 +351,8 @@ def gl20():
             + li('תקלה (GL25):', 'אם קבוצה אחת לא נשמרה, הכרטיס נשאר פתוח, אומר איזו, ו״לנסות שוב״ שולח רק אותה. השאר כבר משותפות.')
             + '</ul><h2 style="margin: 16px 0 8px">באג שראינו בצילום של פיני</h2><p style="font-size: 15px; line-height: 1.55">בתמונה הקטנה בכרטיס הופיע ״?״ במקום העיגול של פיני (האפליקציה לא מצאה אותו ברשימת החברים, אז ציירה עיגול בלי שם). בכרטיס החדש העיגול והשם באים מהחשבון, לא מרשימת החברים.</p></div>'
             '<div><h2 style="margin-bottom: 12px">שאלות לפיני</h2><div style="display: flex; flex-direction: column; gap: 12px">'
-            + q(1, 'כמה קבוצות: כפתור אחד לכולן עם ״להוציא״ ליד כל קבוצה (B, GL22), או לבחור כל קבוצה בנפרד ואז ללחוץ (A, GL24)?',
-                'B. לחיצה אחת למקרה הרגיל, כל הקבוצות כתובות בשמן לפני הלחיצה, והוצאה של קבוצה היא לחיצה אחת. A זה טופס: חמש לחיצות לארבע קבוצות. הארכיטקט מאשר את שניהם.')
+            + q(1, 'כמה קבוצות: כפתור אחד לכולן עם ״להוציא״ ליד כל קבוצה (B), או סימון ליד כל קבוצה (A)?',
+                '<b style="color: #3D2A9E">פיני ענה (17.12): A, וכל הקבוצות מסומנות מראש.</b> מצויר בסבב 3 (GL22 עד GL24); B הוסר.')
             + q(2, 'שינוי אחר כך: גיליון אחד ״שיתוף מיקום״ עם מתג לכל קבוצה (GL27), או רק ״עצירה״ בעמוד של כל קבוצה כמו היום?',
                 'הגיליון. עם ארבע קבוצות צריך מקום אחד לראות ולשנות. לחיצה על הפס עדיין עוצרת הכל בבת אחת.')
             + q(3, 'בשורה של קבוצה: עיגולים ושמות פרטיים (״נועה, איתי, דנה ועוד 2״), או רק עיגולים ומספר?',
@@ -378,17 +363,18 @@ def gl20():
 
 
 EDGES = [
-    ('קבוצה אחת בלבד', 'GL21. בלי כותרת ״הקבוצות שלך״, בלי ״להוציא״, הכפתור ״לשתף מיקום״.'),
+    ('קבוצה אחת בלבד', 'GL21. בלי כותרת ״הקבוצות שלך״, בלי סימון, הכפתור ״לשתף מיקום״.'),
+    ('הכל מסומן מראש', 'GL22 (פיני, סבב 3). כל קבוצה כתובה בשמה לפני הלחיצה, והכפתור אומר את המספר ומתעדכן. ביטול סימון: נגיעה אחת בשורה (GL23). שום סימון: הכפתור כבוי (GL24).'),
     ('קבוצה רק שלי', 'GL29. השורה אומרת ״עוד אין חברים בקבוצה״. היא נכללת: מי שיצטרף ויסכים בכרטיס שלו יראה אותי.'),
     ('קבוצה של 20 ויותר', 'GL29. חמישה עיגולים ו״+18״; שלושה שמות ו״ועוד 20״. השורה לא גדלה.'),
     ('הרבה קבוצות', 'עד 4: עם התמונה. 5 ומעלה: בלי התמונה, הגיליון לגובה המסך. אם עדיין לא נכנס, הגיליון נגלל והכפתורים אחרי הקבוצה האחרונה (GL33). אף פעם לא כפתור צף מעל רשימה חבויה.'),
-    ('כל הקבוצות הוצאו', 'הכפתור כבוי (חצי שקוף) ועליו ״לשתף מיקום״. ״לא עכשיו״ תמיד פעיל.'),
+    ('אף קבוצה לא מסומנת', 'GL24. הכפתור כבוי (חצי שקוף) ועליו ״לשתף מיקום״. ״לא עכשיו״ תמיד פעיל.'),
     ('״לא עכשיו״', 'אף קבוצה לא משותפת. הכרטיס לא חוזר לאותן קבוצות עד טיול חדש; אפשר להדליק מעמוד הקבוצה או מגיליון ״שיתוף מיקום״.'),
     ('קבוצה שאמרתי לה ״לא עכשיו״', 'לא מופיעה שוב בכרטיס כשמצטרפים לקבוצה אחרת (הארכיטקט, תנאי 3). הכרטיס של הקבוצה החדשה הוא רק לה.'),
     ('תאריכים שונים', 'אם לכל הקבוצות אותו יום סיום: ״עד 16 בינו׳, יום אחרי הטיול״. אחרת: ״עד יום אחרי הטיול של כל קבוצה״, והתאריך של כל קבוצה בגיליון ״שיתוף מיקום״.'),
     ('אורח (בלי חשבון)', 'חבר שהצטרף בקוד מקבל את אותו כרטיס (השם שלו מהקבוצה). אורח בלי קבוצה: אין כרטיס.'),
     ('אין הרשאת מיקום', 'הכרטיס לא משתנה. אחרי ״לשתף״ מופיעה בקשת ההרשאה של המערכת. סירוב: הפס ״אין הרשאת מיקום״ עם ״הגדרות״ (GL13); ההסכמה בשרת נשארת.'),
-    ('מחוץ לגודאורי היום', 'הכרטיס מופיע כרגיל (פיני ראה אותו מישראל). הפס אומר ״מחוץ לגודאורי · לא נשלח״ ושום נקודה לא נשלחת.'),
+    ('מחוץ לגודאורי היום', 'הכרטיס מופיע כרגיל (פיני ראה אותו מישראל). הפס אומר ״מחוץ לגודאורי · המיקום לא נשלח״ ושום נקודה לא נשלחת.'),
     ('נשלח רק עם הפס', 'כמו בסבב 1: אחרי ״לשתף״ לא נשלח כלום עד שהמפה עם הפס על המסך והאפליקציה פתוחה.'),
     ('טיול הבא', 'ההסכמה נגמרת יום אחרי הטיול. בטיול הבא: כרטיס חדש, כלום לא עובר.'),
 ]
@@ -400,49 +386,15 @@ def gl34():
             '<h2 style="margin: 6px 0 14px">מה קורה בכל מקרה, בלי להוסיף טקסט לכרטיס</h2>%s</div>' % (WSTY, rows))
 
 
-STR_ROWS = [  # key, status, he, en, ru, ka
-    ('app.loc_card_title', 'בלי שינוי', *TX['title']), ('app.loc_card_title_n', 'חדש', *TX['title_n']),
-    ('app.loc_card_see', 'חדש (במקום who, what)', *TX['see']), ('app.loc_card_see_n', 'חדש', *TX['see_n']),
-    ('app.loc_card_open', 'חדש (במקום when)', *TX['open']), ('app.loc_card_end', 'חדש (במקום until)', *TX['end']),
-    ('app.loc_card_end_each', 'חדש', *TX['end_each']), ('app.loc_card_stop', 'חדש', *TX['stop']),
-    ('app.loc_card_groups', 'חדש', *TX['groups']), ('app.loc_card_alone', 'חדש', *TX['alone']),
-    ('app.loc_card_out', 'חדש', *TX['out']), ('app.loc_card_back', 'חדש', *TX['back']), ('app.loc_card_out_line', 'חדש', *TX['out_line']),
-    ('app.loc_card_also (one)', 'חדש, ריבוי', *TX['also_1']), ('app.loc_card_also (other)', 'חדש, ריבוי', *TX['also_n']),
-    ('app.loc_join', 'בלי שינוי', *TX['join']), ('app.loc_join_n (one)', 'חדש, ריבוי', *TX['join_1']), ('app.loc_join_n (other)', 'חדש, ריבוי', *TX['join_n']),
-    ('app.loc_not_now', 'בלי שינוי (עכשיו כפתור)', *TX['not_now']), ('app.loc_more_n', 'קיים, שימוש חדש', *TX['more']),
-    ('app.loc_saved', 'חדש', *TX['saved']), ('app.loc_failed', 'חדש', *TX['failed']), ('app.retry', 'קיים', *TX['retry']), ('app.loc_done', 'חדש', *TX['done']),
-    ('app.loc_sheet_title', 'חדש', *TX['sheet_title']), ('app.loc_sheet_sub', 'חדש, ריבוי', *TX['sheet_sub']),
-    ('app.loc_not_shared', 'חדש', *TX['not_shared']), ('app.loc_paused', 'קיים', *TX['paused']), ('app.loc_until', 'קיים', *TX['until']),
-    ('app.loc_pause_all', 'חדש', *TX['pause_all']), ('app.loc_choose_groups', 'חדש', *TX['choose']),
-    ('app.loc_card_row_a11y', 'חדש, קורא מסך', '{group}, {members}. ייכלל בשיתוף', '{group}, {members}. Included', '{group}, {members}. Включена', '{group}, {members}. ჩართულია'),
-    ('app.loc_card_row_out_a11y', 'חדש, קורא מסך', '{group}, לא ישותף', '{group}, won\'t be shared', '{group}, не будет видна', '{group}, არ გაზიარდება'),
-    ('app.loc_card_out_a11y', 'חדש, קורא מסך', 'להוציא את {group} מהשיתוף', 'Remove {group} from sharing', 'Убрать «{group}» из показа', '{group}-ის ამოღება გაზიარებიდან'),
-    ('app.loc_card_who, _what, _when, _until', 'יוצאים', '', '', '', ''),
-]
-
-
-def gl35():
-    rows = ''.join('<tr><td style="direction: ltr; text-align: left; font-family: monospace; font-size: 12.5px">%s</td><td>%s</td><td>%s</td>'
-                   '<td style="direction: ltr; text-align: left">%s</td><td style="direction: ltr; text-align: left; font-family: Roboto, sans-serif">%s</td>'
-                   '<td style="direction: ltr; text-align: left; font-family: \'Noto Sans Georgian\', sans-serif">%s</td></tr>' % r for r in STR_ROWS)
-    return ('<div class="H HW" dir="rtl" style="width: 2200px; height: 1500px; box-sizing: border-box; padding: 40px 50px; background: #F6F7F9">'
-            '<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+Georgian:wght@400;500;700&display=swap" rel="stylesheet">'
-            '<p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL35 · מחרוזות</p><h2 style="margin: 6px 0 6px">הטקסט החדש של הכרטיס, בארבע שפות (רוסית וגאורגית לבדיקת תוכן)</h2>'
-            '<p class="cap" style="margin-bottom: 14px">ב-i18n/strings.json, אזור app. ריבוי דרך plurals בכל פלטפורמה (one, two, other בעברית; one, few, many ברוסית). עברית ניטרלית במגדר. שמות קבוצות ואנשים בתוך bdi. '
-            'נמדד בגופנים של האפליקציה (Heebo, Roboto לרוסית, Noto Sans Georgian) ברוחב הכרטיס: הכל נכנס, ראו GL30 עד GL32.</p>'
-            '<style>.gls{border-collapse: collapse; width: 100%%; font-size: 14px; background: #fff} .gls td,.gls th{border: 1px solid rgba(14,34,51,.14); padding: 6px 10px; vertical-align: top; text-align: start} .gls th{background: #E9EEF4}</style>'
-            '<table class="gls"><thead><tr><th>מפתח</th><th>מצב</th><th>עברית</th><th>English</th><th>Русский</th><th>ქართული</th></tr></thead><tbody>%s</tbody></table></div>' % rows)
-
-
 def gl36():
     return ('<div class="H HW" dir="rtl" style="width: 1500px; height: 1000px; %s"><p style="font-size: 13px; font-weight: 700; letter-spacing: .04em; color: #6B3FD4">GL36 · מול האפליקציה של היום</p>'
             '<h2 style="margin: 6px 0 6px">מימין הצילום של פיני (אנדרואיד 0.1.1480, 17.12), ואחריו הכרטיס החדש לקבוצה אחת ולארבע</h2>'
             '<p class="cap" style="margin-bottom: 16px">אותו גיליון, אותה כותרת, אותו כפתור סגול ואותו גופן. מה שהשתנה: שורות שמסבירות במקום שלושה סמלים, החברים בקטן, ״לא עכשיו״ בגודל של ״לשתף״, וכל הקבוצות בכרטיס אחד. '
-            'שורת הבדיקה של הטסטר בצילום טושטשה.</p><img alt="" src="/_blob/%s" style="width: 1220px; display: block; border-radius: 12px; margin: 0 auto"></div>' % (WSTY, IMG2['cmp2']))
+            'שורת הבדיקה של הטסטר בצילום טושטשה. <b>סבב 3:</b> בצילום הזה הכרטיס של סבב 2 (B, ״להוציא״); היום זה A עם הכל מסומן (GL22), בנוסח החדש.</p><img alt="" src="/_blob/%s" style="width: 1220px; display: block; border-radius: 12px; margin: 0 auto"></div>' % (WSTY, IMG2['cmp2']))
 
 
 WIDE = [('GL20', 'סבב 2 · מה השתנה ושאלות לפיני (GL20)', gl20, 1500, 960), ('GL36', 'מול האפליקציה של היום (GL36)', gl36, 1500, 1000),
-        ('GL34', 'קצוות וכללים (GL34)', gl34, 1300, 980), ('GL35', 'מחרוזות בארבע שפות (GL35)', gl35, 2200, 1500)]
+        ('GL34', 'קצוות וכללים (GL34)', gl34, 1300, 980)]
 MINE = [w[0] + '.dc.html' for w in WIDE] + [b[0] + '.dc.html' for b in BOARDS]
 FONTS = '<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+Georgian:wght@400;500;700&display=swap" rel="stylesheet">'
 
@@ -460,44 +412,9 @@ def write_boards():
 
 
 def write_canvas(src):
-    """keep round 1 as it is, move it down, and put round 2 on top of the page"""
-    j = json.load(open(src, encoding='utf8'))
-    for p in j['pages']:
-        if p['id'] == PAGE: p['name'] = PAGE_NAME
-    again = 'GL20.dc.html' in j['boards']     # round 2 already on the live page: round 1 has already moved down
-    for fn in MINE: j['boards'].pop(fn, None)
-    j['order'] = [f for f in j['order'] if f not in MINE]
-    for k in [k for k, v in j['notes'].items() if v.get('page') == PAGE and k.startswith('grp2_')]: j['notes'].pop(k)
-    # round 1 moves down below round 2 (the old top title is y -300, the old boards start at y 0)
-    D = 6900
-    if not again:
-        for fn, b in j['boards'].items():
-            if b.get('page') == PAGE: b['y'] += D
-        for k, v in j['notes'].items():
-            if v.get('page') == PAGE: v['y'] += D
-        if 'tgrp' in j['notes']: j['notes']['tgrp']['text'] = 'סבב 1 (15.12): מיקום חי בקבוצה, הגרסה הפשוטה. הכרטיס כאן (GL4) הוחלף בסבב 2 למעלה'
-        if 'GL4.dc.html' in j['boards']: j['boards']['GL4.dc.html']['title'] = 'סבב 1 · הכרטיס הישן, לקבוצה אחת (GL4)'
-    T = {b[0]: b[1] for b in BOARDS}; W = {w[0]: w for w in WIDE}
-    place = [('GL20', 0, 0, 1500, 960, W['GL20'][1]), ('GL36', 1580, 0, 1500, 1000, W['GL36'][1])]
-    rows = [('1 · כרטיס אחד: קבוצה אחת, ארבע קבוצות (B מומלץ), ו-A להשוואה', ['GL21', 'GL22', 'GL23', 'GL24']),
-            ('2 · אחרי הלחיצה, וכשמשנים אחר כך', ['GL25', 'GL26', 'GL27', 'GL28']),
-            ('3 · קצוות, שפות וטקסט גדול', ['GL29', 'GL30', 'GL31', 'GL32', 'GL33'])]
-    y = 1060 + 320
-    j['notes']['grp2_t0'] = dict(kind='title1', maxW=3200, page=PAGE, x=0, y=-300, text='סבב 2 (17.12): כרטיס ההסכמה. כרטיס אחד לכל הקבוצות, והוא מסביר את עצמו')
-    for i, (name, codes) in enumerate(rows):
-        j['notes']['grp2_t%d' % (i + 1)] = dict(kind='title1', maxW=2300, page=PAGE, x=0, y=y - 300, text=name)
-        for k, c in enumerate(codes): place.append((c, 470 * k, y, 390, 844, T[c]))
-        y += 844 + 480
-    j['notes']['grp2_t4'] = dict(kind='title1', maxW=2300, page=PAGE, x=0, y=y - 300, text='4 · קצוות וכללים, מחרוזות')
-    place.append(('GL34', 0, y, 1300, 980, W['GL34'][1])); place.append(('GL35', 1380, y, 2200, 1500, W['GL35'][1]))
-    for c, x, y_, w, h, tt in place:
-        j['boards'][c + '.dc.html'] = dict(x=x, y=y_, w=w, h=h, title=tt, page=PAGE)
-    # round 2 first in the order of the page
-    first = [c[0] + '.dc.html' for c in place]
-    j['order'] = [f for f in j['order'] if f not in first]
-    idx = next((i for i, f in enumerate(j['order']) if j['boards'].get(f, {}).get('page') == PAGE), len(j['order']))
-    j['order'][idx:idx] = first
-    open(os.path.join(OUT, 'canvas.json'), 'w', encoding='utf8').write(json.dumps(j, ensure_ascii=False, indent=1) + '\n')
+    """the page layout lives in gl3_boards.py since round 3 (one layout for rounds 1 to 3)"""
+    import gl3_boards
+    gl3_boards.write_canvas(src)
 
 
 def load_assets():
