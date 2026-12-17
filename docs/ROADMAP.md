@@ -407,6 +407,8 @@
 
 ## פריטים קטנים שאסור לפספס
 
+- (17.12.2026, design re-review of group location round 3, Android, `design/redesign/review-group-location-3b-android.md`) Non-blocking should-fix for a later pass: (1) in the card's small map the third member circle sits under the `לראות את החברים במפה` link; (2) on the mountain the `Kudebi` peak label draws over a member circle; nits: commas on the wrong side of Latin names in the Hebrew names line, and at the largest text size initials spill out of circles and the names line is cut inside `ועוד`.
+
 - (16.12.2026, group live location, Android builder) Left smaller than the canvas, for a later pass: the card's preview is my circle on a plain tile (not a crop of the mountain picture); trip over and "you left" show once in the pill's place (not the top pill's line); the edge chip only for the chosen member; ages use the phone's clock, not the server's; the sender has its own location listener (not shared with "where am I"); no unblock screen and no "withdraw" row in settings (the actions exist); reduced motion is a cut, not a 150 ms fade.
 
 - **(13.12.2026, Pini: services, ATMs and the like should be on the map in a dedicated place that does not clutter)** A services layer from OSM (ATM 10, parking 9, toilets 7, playgrounds 5, viewpoints 5, ski rental 4, pharmacy 2, fuel 2, mountain rescue 1; real positions, not MTA's illustration) in a screen of its own with chips, plus a row that opens MTA's four live cameras (Soliko, Goodaura, Vitamin Gudauri, MTA Kudebi; offline today) in the browser. Design brief `docs/handoff/2026-12-13-services-layer-design/BRIEF.md`; data file and builders after Pini approves the canvas.
