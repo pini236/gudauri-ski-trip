@@ -257,7 +257,7 @@ The title is read first, then the four lines, then the header and each row as on
 
 ## Round 3 (17.12.2026): every text says "location"; the card as Pini chose (A, every group checked)
 
-Canvas page `grp` (renamed "מיקום חי בקבוצה · סבב 3: הכל אומר ״מיקום״ (17.12)", **canvas version 37**). Source: `design/redesign/tools/gl3_boards.py` (`boards <live canvas.json>`; `preview <dir> <live canvas.json>`), which now writes every GL board and the page layout; the wording was changed in place in `gl_boards.py` (round 1) and `gl2_boards.py` (round 2), so the page has one vocabulary. Brief: `docs/handoff/2026-12-17-group-location-card-3/BRIEF.md`. **Design only; nothing is built until Pini approves the canvas (rule 7).**
+Canvas page `grp` (renamed "מיקום חי בקבוצה · סבב 3: הכל אומר ״מיקום״ (17.12)", **canvas version 38**). Source: `design/redesign/tools/gl3_boards.py` (`boards <live canvas.json>`; `preview <dir> <live canvas.json>`), which now writes every GL board and the page layout; the wording was changed in place in `gl_boards.py` (round 1) and `gl2_boards.py` (round 2), so the page has one vocabulary. Brief: `docs/handoff/2026-12-17-group-location-card-3/BRIEF.md`. **Design only; nothing is built until Pini approves the canvas (rule 7).**
 
 ### What Pini said and what changed
 
@@ -270,9 +270,9 @@ Pini left eight comments on page `grp` (17.12, 06:45 to 06:54); the thread under
 - **`GL28` entry to the members on the map:** Pini's comment is on the button `פתיחה על ההר` ("open on the mountain"; his own ideas `מיקום חברי הקבוצה`, `צפייה במיקום חברי הקבוצה`, "maybe something visual"). The brief read it as the link line; both are redone. Three options: **C (recommended, `GL28`, `GL12`)** a small drawn map (104 dp, the members who share as their circles, my blue dot, a label `לראות את החברים במפה` with a chevron; the whole tile is the button); **A (`GL38`)** a text button `מיקום חברי הקבוצה`; **B (`GL39`)** a row with the faces `נועה, איתי ודנה במפה`. The link line is now `המיקום שלך משותף עם 2 מתוך 4 קבוצות · שינוי` (opens `GL27`).
 - **`GL22` to `GL24`, the card, as Pini chose:** A, a round check per group, **all checked when the card opens**; the button names the count and updates (`לשתף מיקום עם 4 קבוצות`, then 3); one tap on a row unchecks it (the row goes faint); with none checked the button is dead and reads `לשתף מיקום`; `לא עכשיו` always live. B (`להוציא`) is gone. `GL20` (round 2 summary) records his answer; its open questions moved to `GL37`.
 
-### Architect (open)
+### Architect: pre-checked rows allowed, with conditions (17.12, `docs/ARCHITECTURE.md`)
 
-M-15 section 2 says "never on by default, **no pre-checked box**". The manager asked the architect whether pre-selected checks are allowed under the five conditions of 17.12. The board keeps what still holds: every group visible by name before the press (no "more", no hidden scroll; the large-text card scrolls with the buttons after the last group, `GL33`), the button names the count and updates, unchecking is one tap, "not now" has equal weight, one consent call per checked group, a group unchecked counts as declined. If he says no, the nearest allowed version is the same card opening on `GL24` (nothing checked; the button wakes on the first check).
+It is not the banned pre-ticked box because the consent is the press of a button whose only purpose is sharing and whose label states the scope; the checks only set the scope. Conditions, all drawn: **(1)** the button names the action and the count (`לשתף מיקום עם 4 קבוצות`), follows the checks, dead at zero; **(2)** the card asks nothing else (never with joining, signing in or another yes); **(3)** nothing is sent and no consent row is written before the press, then one `live_share_consent` per still-checked group; **(4)** the whole row is the 44 dp target and a screen reader says "included, tap to leave out" per group (`app.loc_card_row_a11y`, `_row_out_a11y`); **(5)** "not now" is a full button of equal weight and **records nothing**; the 17.12 conditions still apply (every group named before the press, no fold or hidden scroll: the large-text card scrolls with the buttons after the last group, `GL33`; later groups get their own card; partial failure shown). Not allowed: a group already declined shown checked on a later card.
 
 ### Strings (change table; the Android builder owns `i18n/strings.json`, this designer does not edit it)
 
@@ -302,7 +302,8 @@ Plurals through each platform (he `one`/`two`/`other`, ru `one`/`few`/`many`). H
 | `app.loc_join_n` | changed (round 2, not shipped), plural | GL22, GL23 | לשתף עם {n} קבוצות | לשתף מיקום עם {n} קבוצות (one: לשתף מיקום עם קבוצה אחת) | Share location with {n} groups | Показывать геопозицию {n} группам | მდებარეობის გაზიარება {n} ჯგუფთან |
 | `app.loc_sheet_sub` | changed (round 2, not shipped), plural | GL27, GL28 | משותף עם {n} מתוך {m} קבוצות | המיקום שלך משותף עם {n} מתוך {m} קבוצות | Your location is shared with {n} of {m} groups | Ваша геопозиция видна {n} из {m} групп | თქვენი მდებარეობა ზიარდება {n} ჯგუფთან {m}-დან |
 | `app.loc_change` | new (replaces app.loc_choose_groups) | GL28 | בחירת קבוצות | שינוי | Change | Изменить | შეცვლა |
-| `app.loc_card_row_a11y` | changed (round 2): the check state comes from the checkbox role | GL22 | {group}, {members}. ייכלל בשיתוף | {group}, {members} | {group}, {members} | {group}, {members} | {group}, {members} |
+| `app.loc_card_row_a11y` | changed (round 2; architect 17.12 condition 4) | GL22 | {group}, {members}. ייכלל בשיתוף | {group}, {members}. כלולה בשיתוף. נגיעה מוציאה | {group}, {members}. Included. Tap to leave out | {group}, {members}. Включена. Нажмите, чтобы убрать | {group}, {members}. ჩართულია. შეეხეთ ამოსაღებად |
+| `app.loc_card_row_out_a11y` | changed (round 2; architect 17.12 condition 4) | GL23 | {group}, לא ישותף | {group}, {members}. לא כלולה. נגיעה מחזירה | {group}, {members}. Not included. Tap to add back | {group}, {members}. Не включена. Нажмите, чтобы вернуть | {group}, {members}. არ არის ჩართული. შეეხეთ დასაბრუნებლად |
 | `group.admin (role tag)` | reused, short key | GL12, GL40 | app.g_role_admin: מנהל (ru Администратор, ka ადმინისტრატორი) | מנהל | Admin | Админ | ადმინი |
 
 New in round 2 and unchanged in round 3 (not shipped yet):
@@ -328,7 +329,7 @@ New in round 2 and unchanged in round 3 (not shipped yet):
 Leaving (once both apps move):
 - `app.loc_me_and` (replaced by app.loc_box_on)
 - `app.loc_choose_groups` (replaced by app.loc_change)
-- `app.loc_card_out, app.loc_card_back, app.loc_card_out_line, app.loc_card_out_a11y, app.loc_card_row_out_a11y` (B, round 2; A has checks)
+- `app.loc_card_out, app.loc_card_back, app.loc_card_out_line, app.loc_card_out_a11y` (B, round 2; A has checks)
 - `app.loc_card_who, _what, _when, _until` (round 2, once both apps move)
 
 Every other `app.loc_*` string stays as shipped (they already say location or say nothing about it); the full list with all four languages is on `GL41`.
@@ -339,7 +340,7 @@ Fit (measured with PIL on the app's fonts: `heebo.ttf` for he and en, `noto_sans
 
 **Android** (the builder owns the shared strings, `docs/PARITY.md` rows and fixtures):
 1. Strings: the table above (and the `GONE` keys removed once both apps move).
-2. `LiveShareCard(groups)` (round 2 point 2): rows get a round check (24 dp mark, 44 dp target, the whole row toggles, `Role.Checkbox`), local `checked: Set<String>` starting with every listed group; the main button `app.loc_join_n` with the checked count, disabled at zero; the press sends `consent(id)` for each checked group and `decline(id)` for each unchecked one (round 2 point 3, unchanged). Pending the architect: if pre-checked is refused, start with the empty set.
+2. `LiveShareCard(groups)` (round 2 point 2): rows get a round check (24 dp mark, 44 dp target, the whole row toggles, `Role.Checkbox`), local `checked: Set<String>` starting with every listed group; the main button `app.loc_join_n` with the checked count, disabled at zero; the press sends `consent(id)` for each checked group and `decline(id)` for each unchecked one; **"not now" records nothing on the server** (architect 17.12 condition 5; this replaces round 2 point 3's decline-all): the app keeps a local mark so the card does not come back during that trip, and the group page box and the `GL27` sheet still offer it. A group declined at a press is never shown checked on a later card. Row semantics: `Role.Checkbox`, label `app.loc_card_row_a11y` / `_row_out_a11y`.
 3. The pill (`LiveShelf` chip): `app.loc_pill` / `_n`, paused `app.loc_paused`; the new-member notice is no longer the pill's text but a line under it (the top pill's transient line pattern, `ztoast` on the board), with the newcomer's `Av`, `app.loc_joined`, up to two lines, once.
 4. Group sheet box (`LivePeople.kt` around line 1867): title `app.loc_box_on`, sub `app.loc_box_sub`; the entry per Pini's pick (C: a small drawn map, a `Canvas` with the members' `Av` at their positions projected onto a fixed crop, no 3D pass; A: `AccButton` with `app.loc_open_mountain`; B: a row of faces); `SecondaryButton(app.loc_pause)` full width; with two groups or more one line `app.loc_sheet_sub` + `app.loc_change` opening the `GL27` sheet.
 5. `Members` rows: the role tag moves into the title line after the name (`Row` with the name `Text(maxLines = 1, overflow = Ellipsis, Modifier.weight(1f, fill = false))` then the tag, 22 dp, `contentAlignment = Center`, no border, `k.line` background), text from `group.admin`; the "on the map" sub line gets a 14 dp pin at its start.

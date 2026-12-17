@@ -78,13 +78,15 @@ VOC = [
      G2.TX['sheet_sub'][0], G2.TX['sheet_sub'][1], G2.TX['sheet_sub'][2], G2.TX['sheet_sub'][3]),
     ('app.loc_change', 'new (replaces app.loc_choose_groups)', 'GL28', 'בחירת קבוצות',
      'שינוי', 'Change', 'Изменить', 'შეცვლა'),
-    ('app.loc_card_row_a11y', 'changed (round 2): the check state comes from the checkbox role', 'GL22', '{group}, {members}. ייכלל בשיתוף',
-     '{group}, {members}', '{group}, {members}', '{group}, {members}', '{group}, {members}'),
+    ('app.loc_card_row_a11y', 'changed (round 2; architect 17.12 condition 4)', 'GL22', '{group}, {members}. ייכלל בשיתוף',
+     '{group}, {members}. כלולה בשיתוף. נגיעה מוציאה', '{group}, {members}. Included. Tap to leave out', '{group}, {members}. Включена. Нажмите, чтобы убрать', '{group}, {members}. ჩართულია. შეეხეთ ამოსაღებად'),
+    ('app.loc_card_row_out_a11y', 'changed (round 2; architect 17.12 condition 4)', 'GL23', '{group}, לא ישותף',
+     '{group}, {members}. לא כלולה. נגיעה מחזירה', '{group}, {members}. Not included. Tap to add back', '{group}, {members}. Не включена. Нажмите, чтобы вернуть', '{group}, {members}. არ არის ჩართული. შეეხეთ დასაბრუნებლად'),
     ('group.admin (role tag)', 'reused, short key', 'GL12, GL40', 'app.g_role_admin: מנהל (ru Администратор, ka ადმინისტრატორი)',
      'מנהל', 'Admin', 'Админ', 'ადმინი'),
 ]
 GONE = ['app.loc_me_and (replaced by app.loc_box_on)', 'app.loc_choose_groups (replaced by app.loc_change)',
-        'app.loc_card_out, app.loc_card_back, app.loc_card_out_line, app.loc_card_out_a11y, app.loc_card_row_out_a11y (B, round 2; A has checks)',
+        'app.loc_card_out, app.loc_card_back, app.loc_card_out_line, app.loc_card_out_a11y (B, round 2; A has checks)',
         'app.loc_card_who, _what, _when, _until (round 2, once both apps move)']
 
 # every other app.loc_* string, as shipped (they already say location, or say nothing about it): key, he, en, ru, ka
@@ -161,8 +163,10 @@ def gl37():
             '<li><b>״מנהל״ בשורת החבר (GL12, GL40):</b> התווית עברה לשורת השם, צמוד לשם, באמצע הגובה. השם מתקצר עם שלוש נקודות, התווית אף פעם לא. ברוסית ובגאורגית המילה הקצרה שכבר יש באפליקציה (״Админ״, ״ადმინი״). חבר רגיל: בלי תווית.</li>'
             '<li><b>הכרטיס (GL22 עד GL24):</b> כמו שפיני בחר: A, סימון ליד כל קבוצה, הכל מסומן כשהכרטיס נפתח. הכפתור אומר כמה קבוצות ומתעדכן; ביטול סימון הוא נגיעה אחת בשורה; בלי סימון הכפתור כבוי. B (״להוציא״) הוסר.</li></ul>'
             '<div style="margin-top: 16px; border: 2px solid #C98A1B; background: #FFF6E5; border-radius: 16px; padding: 12px 16px; font-size: 14.5px; line-height: 1.55">'
-            '<b>שאלה פתוחה לארכיטקט (מנהל הצוות שאל):</b> ב-M-15 כתוב ״no pre-checked box״. עד שהוא עונה, הכרטיס מצויר כמו שפיני בחר. מה שנשמר מהתנאים שלו מ-17.12: כל קבוצה כתובה בשמה לפני הלחיצה (בלי ״עוד״ ובלי גלילה נסתרת), הכפתור אומר את המספר ומתעדכן, ביטול קבוצה בנגיעה אחת, ״לא עכשיו״ באותו משקל, קריאה נפרדת לכל קבוצה. '
-            'אם הוא אומר לא: הגרסה המותרת הכי קרובה היא אותו כרטיס בלי סימון מראש (GL24 הוא מצב הפתיחה, והכפתור נדלק בסימון הראשון).</div>'
+            '<b>הארכיטקט (17.12): סימון מראש מותר, בתנאים.</b> ההסכמה היא הלחיצה על הכפתור, לא הסימון, ולכן זה לא ״תיבה מסומנת מראש״. התנאים, וכולם מצוירים: '
+            '(1) הכפתור אומר את הפעולה ואת המספר (״לשתף מיקום עם 4 קבוצות״), המספר הולך אחרי הסימונים, ובאפס הכפתור כבוי; (2) הכרטיס לא שואל שום דבר אחר (לא הצטרפות, לא כניסה); '
+            '(3) כלום לא נשלח ושום הסכמה לא נרשמת לפני הלחיצה, ואז הסכמה אחת לכל קבוצה שנשארה מסומנת; (4) השורה כולה היא מטרת הנגיעה, וקורא המסך אומר ״כלולה בשיתוף, נגיעה מוציאה״; '
+            '(5) ״לא עכשיו״ כפתור באותו משקל ולא רושם כלום. אסור: קבוצה שכבר סירבתי לה מסומנת בכרטיס מאוחר יותר.</div>'
             '<h2 style="margin: 18px 0 6px">מה לא משתנה</h2><ul style="font-size: 14.5px; line-height: 1.55; padding-inline-start: 20px; margin: 0">' + nogo + '</ul></div>'
             '<div><h2 style="margin-bottom: 10px">הכניסה מעמוד הקבוצה לחברים במפה: שלוש אפשרויות</h2>'
             '<p style="font-size: 14.5px; line-height: 1.5; margin-bottom: 12px">פיני על GL28: ״פתיחה על ההר״ לא ברור. (ההערה הייתה על הכפתור הזה; גם הקישור שמתחתיו נוסח מחדש.)</p>'
@@ -295,7 +299,7 @@ def write_canvas(src):
     note('grp3_t0', -300, 'סבב 3 (17.12): כל טקסט אומר ״מיקום״. הכרטיס כמו שפיני בחר (A, הכל מסומן), הכניסה למפה מעמוד הקבוצה, והתווית ״מנהל״')
     place += [('GL37', 0, 0), ('GL40', 2380, 0)]
     y = 1320 + 420
-    rows = [('1 · הכרטיס: A כמו שפיני בחר, הכל מסומן מראש (שאלה פתוחה לארכיטקט: M-15 אומר ״no pre-checked box״)', ['GL22', 'GL23', 'GL24', 'GL21', 'GL25', 'GL26']),
+    rows = [('1 · הכרטיס: A כמו שפיני בחר, הכל מסומן מראש (הארכיטקט: מותר בתנאים, GL37)', ['GL22', 'GL23', 'GL24', 'GL21', 'GL25', 'GL26']),
             ('2 · עמוד הקבוצה: הכניסה לחברים במפה (C מומלץ, A, B) והתווית ״מנהל״', ['GL28', 'GL38', 'GL39', 'GL12', 'GL1', 'GL2']),
             ('3 · במפה: הפס, עצירה, חבר חדש, ומיקום חברי הקבוצה', ['GL5', 'GL3', 'GL6', 'GL7', 'GL8', 'GL9', 'GL10']),
             ('4 · שינוי אחר כך, הסתרה ודיווח, קצוות, שפות וטקסט גדול', ['GL27', 'GL14', 'GL15', 'GL29', 'GL30', 'GL31', 'GL32', 'GL33'])]
