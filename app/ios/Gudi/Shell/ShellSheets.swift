@@ -29,10 +29,23 @@ struct ShellSheetContent: View {
     private var detents: Set<PresentationDetent> {
         switch sheet {
         case .season: [.height(seasonH)]
-        case .gate, .lifts, .weather, .liveMode: [.medium, .large]
+        case .gate, .lifts, .weather, .liveMode, .liveShares: [.medium, .large]
         case .lift: [.medium]
         default: [.large]
         }
+    }
+
+    /// After joining or creating a group: that group's own card when it is due (`GL26`; groups already decided are never
+    /// re-asked), else nil.
+    private func liveCardOr(_ id: String, then: String) -> ShellSheet? {
+        LiveLoc.shared.cardGroups(only: id).isEmpty ? nil : .liveCard([id], asked: nil, next: then)
+    }
+
+    /// Where the card goes when it closes: "invite:<id>", "group:<id>", or nothing.
+    static func after(_ next: String?) -> ShellSheet? {
+        guard let next, let i = next.firstIndex(of: ":") else { return nil }
+        let id = String(next[next.index(after: i)...])
+        return next.hasPrefix("invite:") ? .invite(id) : .group(id)
     }
 
     /// Before the season: the planned opening as the first row of the lifts list.
@@ -71,7 +84,7 @@ struct ShellSheetContent: View {
             TripFormScreen(live: true, embedded: true).frame(maxHeight: .infinity, alignment: .top)
         case .newGroup:
             LiveNewGroup(onBack: { shell.sheet = .gate }, onCreated: { id in
-                Task { await LiveLoc.shared.refresh(); shell.sheet = LiveLoc.shared.cardDue(id) ? .liveCard(id, next: "invite") : .invite(id) }
+                Task { await LiveLoc.shared.refresh(); shell.sheet = liveCardOr(id, then: "invite:" + id) ?? .invite(id) }
             })
         case .me:
             MeView(onBack: { shell.sheet = nil },
@@ -83,7 +96,8 @@ struct ShellSheetContent: View {
                    onCreateGroup: { shell.sheet = .newGroup })
         case .settings:
             SettingsPane(onBack: { shell.sheet = nil }, onLanguage: onLang,
-                         onHintsAgain: { shell.sheet = nil; ShellState.clearHints() })
+                         onHintsAgain: { shell.sheet = nil; ShellState.clearHints() },
+                         onLiveShares: { shell.sheet = .liveShares })
         case .about:
             AboutPane(onBack: { shell.sheet = nil })
         case .gate:
@@ -112,21 +126,26 @@ struct ShellSheetContent: View {
             }
         case .group(let id):
             GroupSheet(groupId: id, onInvite: { shell.sheet = .invite(id) }, onClose: { shell.sheet = nil },
-                       onLiveCard: { LiveLoc.clearNotNow(id); shell.sheet = .liveCard(id, next: "group") },
-                       onLiveOpen: { LiveLoc.shared.modeGroup = id; shell.sheet = .liveMode })
+                       onLiveCard: { shell.sheet = .liveCard([id], asked: id, next: "group:" + id) },
+                       onLiveOpen: { LiveLoc.shared.modeGroup = id; shell.sheet = .liveMode },
+                       onLiveShares: { shell.sheet = .liveShares })
         case .invite(let id):
             InviteView(groupId: id, onBack: { shell.sheet = .group(id) })
         case .invitation(let code):
             Invitation(code: code, onBack: { shell.sheet = nil }, onRetype: { shell.sheet = .gate }, onJoined: { id in
-                Task { await LiveLoc.shared.refresh(); shell.sheet = LiveLoc.shared.cardDue(id) ? .liveCard(id, next: "group") : .group(id) }
+                Task { await LiveLoc.shared.refresh(); shell.sheet = liveCardOr(id, then: "group:" + id) ?? .group(id) }
             })
-        case .liveCard(let id, let next):
-            LiveCard(groupId: id, onDone: { shell.sheet = next == "invite" ? .invite(id) : .group(id) })
+        case .liveCard(let ids, let asked, let next):
+            LiveCard(groupIds: ids, asked: asked, onDone: { shell.sheet = Self.after(next) })
+        case .liveShares:
+            LiveSharesSheet(live: LiveLoc.shared, onCard: { id in shell.sheet = .liveCard([id], asked: id, next: nil) },
+                            onClose: { shell.sheet = nil })
         case .liveMode:
             LiveModeSheet(live: LiveLoc.shared, chosen: shell.liveChosen, onChoose: { shell.liveChosen = $0 },
                           onBoth: { shell.sheet = nil },
                           onMeet: { st in shell.sheet = nil; shell.liveChosen = nil; model.go(.meet(station: st)) },
-                          onClose: { shell.sheet = nil; shell.liveChosen = nil })
+                          onClose: { shell.sheet = nil; shell.liveChosen = nil },
+                          onShares: { shell.liveChosen = nil; shell.sheet = .liveShares })
         }
     }
 }

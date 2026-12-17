@@ -19,8 +19,8 @@ final class LiveLoc {
     /// The pill's one line under its words, at most one at a time.
     enum Line: Equatable {
         case none, noPerm, offline, outside
-        /// A new member, once (GL6).
-        case joined(String)
+        /// A new member, once (GL6): their user id (the circle's colour) and name.
+        case joined(String, String)
     }
 
     /// A member drawn on the mountain or listed: name, the returned point, and the group it came through.
@@ -36,6 +36,8 @@ final class LiveLoc {
     private(set) var groups: [TripGroup] = []
     private(set) var points: [LivePoint] = []
     private(set) var blocked: Set<String> = []
+    /// The groups whose shares the last read returned (the card never guesses from an unread group).
+    private(set) var sharesRead: Set<String> = []
     private(set) var line: Line = .none
     /// A once-only line for the top pill (trip over, left a group); the shell shows it and clears it.
     var notice: String?
@@ -102,9 +104,17 @@ final class LiveLoc {
         return g.members.filter { !$0.me && on.contains($0.userId) && !blocked.contains($0.userId) }
     }
 
-    /// The card is due for this group (GL4): no share or the consent ended, and "not now" was not said for this trip.
-    func cardDue(_ groupId: String) -> Bool {
-        LiveShare.cardDue(mine: mine[groupId], now: Date()) && !Self.saidNotNow(groupId)
+    /// The groups ONE card asks about now (round 3, GL22): every group whose shares were read, the trip not over, no share
+    /// or its consent ended, and no "not now" or decline on this phone that still holds (LiveAsk.groups).
+    func cardGroups(only: String? = nil) -> [String] {
+        LiveAsk.groups(cardInputs(only: only), marks: Self.marks, now: Date())
+    }
+
+    /// The card's rows as the rules read them (in my groups' order).
+    func cardInputs(only: String? = nil) -> [LiveAsk.Group] {
+        groups.filter { only == nil || $0.id == only }.map {
+            LiveAsk.Group(id: $0.id, mine: mine[$0.id], read: sharesRead.contains($0.id), tripOver: LiveAsk.tripEnded($0.endsOn, now: Date()))
+        }
     }
 
     // MARK: the shell's hooks
@@ -137,6 +147,7 @@ final class LiveLoc {
         var byGroup: [String: [LiveShareRow]] = [:]
         for r in rows { byGroup[r.groupId, default: []].append(r) }
         shares = byGroup
+        sharesRead = Set(full.map(\.id))
         mine = Dictionary(rows.filter { $0.userId == me.userId }.map { ($0.groupId, $0) }, uniquingKeysWith: { a, _ in a })
         blocked = Set((try? await server.blocks()) ?? [])
         let nowD = Date()
@@ -151,7 +162,7 @@ final class LiveLoc {
         // a new member in a group I share in: one line on the pill, a notice and not a question (GL6, M-15)
         for g in full where mine[g.id]?.state(nowD) == .active {
             guard let old = knownIds[g.id] else { continue }
-            if let n = g.members.first(where: { !old.contains($0.userId) && !$0.me }) { line = .joined(n.name) }
+            if let n = g.members.first(where: { !old.contains($0.userId) && !$0.me }) { line = .joined(n.userId, n.name) }
         }
         updatePermLine()
         gateChanged()
@@ -161,23 +172,46 @@ final class LiveLoc {
     private func knownName(_ gid: String) -> String { lastNames[gid] ?? "" }
 
     private func clear() {
-        mine = [:]; shares = [:]; groups = []; points = []; blocked = []; line = .none
+        mine = [:]; shares = [:]; sharesRead = []; groups = []; points = []; blocked = []; line = .none
         gateChanged()
     }
 
     // MARK: actions
 
-    /// Yes on the card (GL4): the server's consent, then the system's when-in-use question if it was never asked.
-    func consent(_ groupId: String) async throws {
-        _ = try await server.consent(groupId)
-        Self.clearNotNow(groupId)
+    /// The card's press (round 3, condition 3): one `live_share_consent` per checked group, each its own call and result;
+    /// the unchecked are declined on the phone only (no call). Returns the groups that failed, with the last error code.
+    /// Then the system's when-in-use question once, if anything took.
+    func consent(_ ids: [String], declined: [String]) async -> (failed: Set<String>, code: String?) {
+        var failed: Set<String> = [], code: String?
+        for id in ids {
+            do { _ = try await server.consent(id); Self.clearMarks(id) }
+            catch { failed.insert(id); code = (error as? ServerError)?.code ?? "offline" }
+        }
+        let at = Date()
+        for id in declined { UserDefaults.standard.set(at.timeIntervalSince1970, forKey: "live.declined." + id) }
         await refresh()
-        Telemetry.shared.event("loc_share_start", ["groups_count": max(1, activeGroups.count)])
-        location?.askForSharing()
+        let took = ids.count - failed.count
+        if took > 0 {
+            Telemetry.shared.event("loc_share_start", ["groups_count": max(1, activeGroups.count)])
+            location?.askForSharing()
+        }
+        return (failed, code)
     }
 
-    /// "Not now" (GL4): nothing is called; the card does not come back for this group until asked from its sheet.
-    func notNow(_ groupId: String) { UserDefaults.standard.set(true, forKey: "live.notnow." + groupId) }
+    /// "Not now" (condition 5): nothing is called; a mark on the phone keeps these groups off the card for this trip. The
+    /// group page box and the sharing sheet still offer sharing.
+    func notNow(_ ids: [String]) {
+        let at = Date().timeIntervalSince1970
+        for id in ids { UserDefaults.standard.set(at, forKey: "live.notnow." + id) }
+    }
+
+    /// The sharing sheet's switch (GL27) for one group: pause or resume there; a group never agreed opens its card instead
+    /// (the caller does that; never a silent consent).
+    func setPaused(_ groupId: String, _ p: Bool) async throws {
+        _ = try await server.pause(groupId, paused: p)
+        if p, activeGroups.count <= 1 { stopEvent("paused") } else if !p { Telemetry.shared.event("loc_share_start", ["groups_count": max(1, activeGroups.count + 1)]) }
+        await refresh()
+    }
 
     /// The pill's one pause for every group (GL3); resume skips shares whose consent ended (the server's rule).
     func setPaused(_ p: Bool) async throws {
@@ -251,10 +285,18 @@ final class LiveLoc {
         }
     }
 
-    // MARK: "not now", remembered on the phone per group
+    // MARK: "not now" and declines, remembered on the phone per group (seconds since 1970)
 
-    static func saidNotNow(_ groupId: String) -> Bool { UserDefaults.standard.bool(forKey: "live.notnow." + groupId) }
-    static func clearNotNow(_ groupId: String) { UserDefaults.standard.removeObject(forKey: "live.notnow." + groupId) }
+    nonisolated static func marks(_ groupId: String) -> LiveAsk.Marks {
+        let d = UserDefaults.standard
+        func at(_ k: String) -> Date? { d.object(forKey: k) == nil ? nil : Date(timeIntervalSince1970: d.double(forKey: k)) }
+        return LiveAsk.Marks(notNow: at("live.notnow." + groupId), declined: at("live.declined." + groupId))
+    }
+
+    static func clearMarks(_ groupId: String) {
+        UserDefaults.standard.removeObject(forKey: "live.notnow." + groupId)
+        UserDefaults.standard.removeObject(forKey: "live.declined." + groupId)
+    }
 
     // MARK: QA
 
@@ -263,7 +305,7 @@ final class LiveLoc {
         await refresh()
         if let p = try? await server.points() { points = p }
         if let s = UserDefaults.standard.string(forKey: "qa.live"), s.contains("joined"), let g = groups.first, let m = g.members.last(where: { !$0.me }) {
-            line = .joined(m.name)
+            line = .joined(m.userId, m.name)
         }
         if UserDefaults.standard.string(forKey: "qa.live")?.contains("noperm") == true { line = .noPerm }
         if UserDefaults.standard.string(forKey: "qa.live")?.contains("outside") == true { line = .outside }

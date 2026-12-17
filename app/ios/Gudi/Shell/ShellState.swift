@@ -90,9 +90,11 @@ enum ShellSheet: Hashable, Identifiable {
     case group(String)
     case invite(String)
     case invitation(String)
-    /// Group live location: the card for a group (GL4), then `next` ("invite" or "group"); the group on the mountain (GL7).
-    case liveCard(String, next: String)
+    /// Group live location: ONE card for the listed groups (round 3, GL22), `asked` when a group was switched on by hand, then
+    /// `next` ("invite:<id>", "group:<id>", or nil to close); the group on the mountain (GL7); the sharing sheet (GL27).
+    case liveCard([String], asked: String?, next: String?)
     case liveMode
+    case liveShares
     var id: String {
         switch self {
         case .skipass: "skipass"
@@ -109,7 +111,8 @@ enum ShellSheet: Hashable, Identifiable {
         case .group(let g): "group:" + g
         case .invite(let g): "invite:" + g
         case .invitation(let c): "invitation:" + c
-        case .liveCard(let g, _): "liveCard:" + g
+        case .liveCard(let g, _, _): "liveCard:" + g.joined(separator: ",")
+        case .liveShares: "liveShares"
         case .liveMode: "liveMode"
         }
     }

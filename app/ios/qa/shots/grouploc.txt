@@ -18,3 +18,17 @@ gl-mode-he-stale he day 1 shell:livemode+group=member+live=stale
 gl-person-he he day 1 shell:liveperson+group=member+live=on
 gl-box-off-he he day 1 shell:livegroup+group=member+live=card
 gl-box-on-he he day 1 shell:livegroup+group=member+live=on
+# Round 3 (canvas page `grp` v38, GL22 to GL28, GL33, GL40; docs/handoff/2026-12-17-group-location-card-3/BUILD-BRIEF.md)
+gl3-card-all-he he day 1 shell:livecard+group=two+live=card
+gl3-card-one-out-he he day 1 shell:livecard+group=two+live=card-uncheck
+gl3-card-zero-he he day 1 shell:livecard+group=two+live=card-zero
+gl3-card-fail-he he day 1 shell:livecard+group=two+live=card-press-fail
+gl3-card-later-he he day 1 shell:livecard+group=two+live=later
+gl3-card-all-ru ru day 1 shell:livecard+group=two+live=card
+gl3-card-xxxl-he he day 1 shell:livecard+group=two+live=card+text=xxxl
+gl3-box-map-he he day 1 shell:livegroup+group=two+live=on
+gl3-box-empty-he he night 1 shell:livegroup+group=member+live=paused
+gl3-joined-he he day 1 shell+group=member+live=joined
+gl3-joined-ru ru day 1 shell+group=member+live=joined
+gl3-shares-he he day 1 shell:liveshares+group=two+live=on
+gl3-members-ru ru day 0 people:g1:members+group=admin+live=on

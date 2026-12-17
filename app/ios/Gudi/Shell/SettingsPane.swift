@@ -8,6 +8,8 @@ struct SettingsPane: View {
     var onBack: () -> Void
     var onLanguage: () -> Void
     var onHintsAgain: () -> Void
+    /// Group live location: the sharing sheet (`GL27`), shown while I am in a group.
+    var onLiveShares: (() -> Void)? = nil
 
     @Environment(\.gudi) private var c
     @Environment(\.ski) private var ski
@@ -51,6 +53,18 @@ struct SettingsPane: View {
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
+                        }
+                        if let onLiveShares, !LiveLoc.shared.groups.isEmpty {
+                            box {
+                                Button(action: onLiveShares) {
+                                    PeopleRow(title: S.appLocSheetTitle, sub: S.appLocSheetSub(n: String(LiveLoc.shared.activeGroups.count), m: String(LiveLoc.shared.groups.count)),
+                                              lead: { icon("location") }) {
+                                        Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.ink2).flipsForRightToLeftLayoutDirection(true)
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                            }
                         }
                         box {
                             toggle(S.aboutAnalytics, analytics ? S.aboutAnalyticsOn : S.aboutAnalyticsOff, "chart.bar", $analytics, nil); PeopleDivider()

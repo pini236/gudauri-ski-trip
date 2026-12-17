@@ -332,13 +332,15 @@ struct MembersPane: View {
                 }
                 .padding(16).overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(c.line, lineWidth: 1))
             }
+            let onMapIds = Set(LiveLoc.shared.onMap(g.id).map(\.userId))
             VStack(spacing: 0) {
                 ForEach(g.members) { m in
-                    PeopleRow(title: m.name + (m.me ? " " + S.appGMeSuffix : ""), sub: sub(m), lead: { PersonCircle(userId: m.userId, name: m.name) }) {
-                        HStack(spacing: 4) {
-                            if m.role == .admin { RoleTag(text: S.appGRoleAdmin) }
-                            if g.admin && !m.me { menu(m) }
-                        }
+                    // round 3 (GL12, GL40): the role tag beside the name, the short key; on the map: a pin and the line
+                    let on = onMapIds.contains(m.userId)
+                    PeopleRow(title: "\u{2068}\(m.name)\u{2069}" + (m.me ? " " + S.appGMeSuffix : ""), sub: on ? S.appLocPeopleOnMap : sub(m),
+                              tag: m.role == .admin ? S.groupAdmin : nil, subPin: on,
+                              lead: { PersonCircle(userId: m.userId, name: m.name) }) {
+                        if g.admin && !m.me { menu(m) }
                     }
                     PeopleDivider()
                 }

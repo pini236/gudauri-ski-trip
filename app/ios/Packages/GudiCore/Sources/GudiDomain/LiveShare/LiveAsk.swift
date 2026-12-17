@@ -17,9 +17,10 @@ public enum LiveAsk {
         public var mine: LiveShareRow?
         /// The group's shares were read (never guess from an unread group).
         public var read: Bool
-        public var endsOn: Day?
-        public init(id: String, mine: LiveShareRow?, read: Bool = true, endsOn: Day? = nil) {
-            self.id = id; self.mine = mine; self.read = read; self.endsOn = endsOn
+        /// The group's trip is over (`tripEnded(endsOn, now:)`).
+        public var tripOver: Bool
+        public init(id: String, mine: LiveShareRow?, read: Bool = true, tripOver: Bool = false) {
+            self.id = id; self.mine = mine; self.read = read; self.tripOver = tripOver
         }
     }
 
@@ -47,7 +48,7 @@ public enum LiveAsk {
     /// The card is due for a group: read, the trip not over, no share or its consent ended, and no "not now" or decline
     /// that still holds.
     public static func due(_ g: Group, marks: Marks, now: Date) -> Bool {
-        guard g.read, !tripEnded(g.endsOn, now: now) else { return false }
+        guard g.read, !g.tripOver else { return false }
         if let m = g.mine, m.state(now) != .consent_ended { return false }
         return !holds(marks.notNow, mine: g.mine) && !holds(marks.declined, mine: g.mine)
     }
@@ -56,6 +57,9 @@ public enum LiveAsk {
     public static func groups(_ gs: [Group], marks: (String) -> Marks, now: Date) -> [String] {
         gs.filter { due($0, marks: marks($0.id), now: now) }.map(\.id)
     }
+
+    /// A later card's line (`GL26`): how many of my groups already share (an active share of mine).
+    public static func also(_ gs: [Group], now: Date) -> Int { gs.filter { $0.mine?.state(now) == .active }.count }
 
     /// The rows checked when the card opens: every listed group (Pini's A), except one declined at an earlier press that
     /// still holds (no-go 6). A group the person asked for by hand (its switch in the sharing sheet) starts checked.

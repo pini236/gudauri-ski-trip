@@ -14,6 +14,8 @@ struct LiveModeSheet: View {
     let onBoth: () -> Void
     let onMeet: (String) -> Void
     let onClose: () -> Void
+    /// The sharing sheet (`GL27`), from one row at the top (two groups or more).
+    var onShares: () -> Void = {}
     @Environment(\.gudi) private var g
     @Environment(\.openURL) private var openURL
     @State private var menu = false
@@ -35,6 +37,17 @@ struct LiveModeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             head
+            if live.groups.count >= 2 && chosen == nil {
+                Button(action: onShares) {
+                    HStack(spacing: 6) {
+                        GudiText(S.appLocSheetSub(n: String(live.activeGroups.count), m: String(live.groups.count)), 12.5, 400).foregroundStyle(g.ink2)
+                        GudiText(S.appLocChange, 12.5, 700).foregroundStyle(g.acc)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 16).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
             if live.groups.filter({ live.mine[$0.id]?.state(Date()) == .active }).count > 1 { groupChips }
             if let id = chosen, let p = live.people.first(where: { $0.id == id }) {
                 card(p)
@@ -57,8 +70,12 @@ struct LiveModeSheet: View {
     private var head: some View {
         let n = rows.count + 1
         return HStack(spacing: 8) {
-            GudiText(group.map { S.appLocModeBar(group: "\u{2068}\($0.name)\u{2069}", n: String(n)) } ?? S.appLocCardTitle, 17, 700)
-                .foregroundStyle(g.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 2) {
+                GudiText(S.appLocModeTitle, 17, 700).foregroundStyle(g.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
+                if let gr = group {
+                    GudiText(S.appLocModeBar(group: "\u{2068}\(gr.name)\u{2069}", n: String(n)), 13, 500).foregroundStyle(g.ink2).lineLimit(1)
+                }
+            }
             Spacer(minLength: 0)
             Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(g.ink).frame(width: 44, height: 44) }
                 .buttonStyle(.plain).accessibilityLabel(S.commonClose)

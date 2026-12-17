@@ -912,7 +912,7 @@ struct ShellView: View {
         guard let g = groups else { return "" }
         // group live location (GL1): who is on the mountain now, when anyone of my groups is
         let on = Set(g.flatMap { live.onMap($0.id).map(\.userId) })
-        if !on.isEmpty { return S.appLocMenuSub(n: String(on.count)) }
+        if !on.isEmpty { return S.appLocMenuSub(count: on.count) }
         switch g.count {
         case 0: return S.appMenuGrpNone
         case 1: return firstGroupMembers.map { S.appMenuGrpNoMeet(count: $0) } ?? g[0].name
@@ -1232,7 +1232,12 @@ struct ShellView: View {
             shell.run = k
         case "gate": shell.sheet = .gate
         // group live location (`+live=<words>`, see QALiveServer): the card, the group on the mountain, the group sheet's box
-        case "livecard": shell.sheet = .liveCard("g1", next: "group")
+        case "livecard":
+            // the round 3 card over every pretend group the stand-in leaves due (`+live=card`, `card2`, `cardfail`, ...)
+            await live.qaPrime()
+            let due = live.cardGroups()
+            shell.sheet = .liveCard(due.isEmpty ? ["g1"] : due, asked: nil, next: nil)
+        case "liveshares": await live.qaPrime(); shell.sheet = .liveShares
         case "livemode": await live.qaPrime(); shell.sheet = .liveMode
         case "liveperson": await live.qaPrime(); shell.liveChosen = "u2"; shell.sheet = .liveMode
         case "livegroup": await live.qaPrime(); shell.sheet = .group("g1")
