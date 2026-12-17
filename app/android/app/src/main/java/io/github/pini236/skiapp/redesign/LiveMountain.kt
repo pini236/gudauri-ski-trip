@@ -51,6 +51,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -184,6 +185,12 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     // P.25: the count is the top pill's wait ring now; no tile, no once-a-day opening
     // part 3 (R01 to R15): the people, the account and the settings over the mountain
     val people = remember { PeopleUi() }
+    // group live location (canvas page grp, M-15): the server's answer, aged by the clock; the card once per group
+    val liveUi = rememberLiveUi()
+    val liveS by liveUi.live.state.collectAsState()
+    val liveNow = rememberLiveNow()
+    var liveCardDone by remember { mutableStateOf(setOf<String>()) }
+    LaunchedEffect(LiveAsk.mode) { val m = LiveAsk.mode ?: return@LaunchedEffect; LiveAsk.mode = null; people.close(); liveUi.group = m; liveUi.mode = true }
     val pp = around?.people
     var meNow by remember { mutableStateOf(pp?.api?.me()) }
     LaunchedEffect(people.changes, people.open) { meNow = pp?.api?.me() }
@@ -636,6 +643,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         // (while the shelf is open it is drawn over the shelf's veil instead, below, so the lens's lines stand out)
         WnMountainLayer(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, chosen != null, night, !shelfOpen && riding == null && !foodOpen && !villageOpen)
         // my dot and its circle (S03), under everything drawn over the mountain
+        // the members on the map (GL5, GL11), under my dot's buttons and the sheets, over the mountain
+        if (!foodOpen && !tripOpen && !skipassOpen && !meet.open && riding == null) LivePeopleOnMountain(liveUi, liveS, liveNow, view, plan, night, haptics)
         WhereDot(where, view)
         if (!meet.open && !tripOpen && !skipassOpen && !people.open && !foodOpen) Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // the test build's tools (the light's clock, the painting, out to the app) are rows in "me" (the review of
@@ -686,6 +695,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // "me" at the pill's end (section 1): the account, the settings, the language and about
             if (pp != null) MeButton(meNow, night) { haptics.tick(.3f); liftsOpen = false; liftSel = null; people.go(PLayer.Me) }
             }
+            // group live location's pill (GL5): above the cameras chip; the only place the sender runs from
+            LiveSharePill(liveUi, liveS, liveNow, pillK, haptics)
             // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
             if (io.github.pini236.skiapp.services.LocalServices.current?.cams?.isNotEmpty() == true) CamsChip(false, camsState, pillK) {
                 haptics.tick(.3f); chosen = null; view.choose(null); foodFromMenu = false; foodFocus = null; svcMode = 2; foodOpen = true; Qa.log("redesign cams chip")
@@ -1214,7 +1225,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             }
         }
         // part 4 (S03, S04, S08): the location's box under the pill, the map's buttons, and S02 before the phone asks
-        val bare = chosen == null && wnCard == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open
+        val bare = chosen == null && wnCard == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open && !liveUi.mode
         // the Kobi side's compass (KB3) on the picture's side and on the live model's (round 2, L-2); not during a film
         val kobiCompass = riding == null && (kobiSide || (shows == StageRules.Shows.PICTURE && picture?.onKobi == true))
         val dens = androidx.compose.ui.platform.LocalDensity.current.density
@@ -1297,6 +1308,11 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             mountainBare = bare && !where.asking && mtnDrawn && lens == null && riding == null)
         if (where.asking) WhereAsk(night, onGo = locateGo, onLater = { where.asking = false; Qa.log("redesign where ask later") })
         androidx.activity.compose.BackHandler(enabled = where.asking) { where.asking = false }
+        // group live location: the group on the mountain (GL7 to GL15), then the card (GL4) once per group, never by default
+        LiveGroupMode(liveUi, liveS, liveNow, view, plan, night, haptics) { st -> meetOpen(true); meetPick(st) }
+        val liveCard = LiveAsk.card?.let { liveUi.live.group(it) }
+            ?: if (bare && mtnDrawn && !where.asking && riding == null) liveUi.live.cardFor(liveS, liveNow)?.takeIf { it.id !in liveCardDone } else null
+        if (liveCard != null && !people.open) LiveShareCard(liveCard, night, haptics) { liveCardDone = liveCardDone + liveCard.id; LiveAsk.card = null }
         // part 3 (R01 to R15) over everything of the mountain
         if (pp != null && (people.open || people.toast != null)) {
             val todayP = java.time.LocalDate.now(io.github.pini236.skiapp.meet.Meet.GUDAURI)

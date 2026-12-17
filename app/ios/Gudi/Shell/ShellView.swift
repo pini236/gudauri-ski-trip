@@ -93,6 +93,9 @@ struct ShellView: View {
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.scenePhase) private var scenePhase
+    /// Group live location (M-15): my shares, the members' points and the pill.
+    @State private var live = LiveLoc.shared
 
     var body: some View {
         stageEffects(sheetsAndAsks(layers))
@@ -150,6 +153,28 @@ struct ShellView: View {
                 .background(GeometryReader { geo in Color.clear
                     .onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y }
                     .onChange(of: geo.frame(in: .global).maxY, initial: true) { _, y in pillBottomGlobal = y } })
+                }
+                // group live location (GL5): the sharing pill, always on screen while the app sends; above the cameras chip
+                if live.hasPill, !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
+                    HStack {
+                        LivePill(live: live, night: scheme == .dark,
+                                 onOpen: { Fx.shared.tick(0.3); live.modeGroup = nil; shell.sheet = .liveMode },
+                                 onSettings: { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } })
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12).padding(.top, 4)
+                }
+                if let n = live.notice, !shell.food, !dayPage {
+                    HStack {
+                        Button { live.notice = nil } label: {
+                            GudiText(n, 13, 600).foregroundStyle(g.ink).padding(.horizontal, 14).frame(minHeight: 36)
+                                .background(Capsule().fill(g.surf)).overlay(Capsule().stroke(g.line, lineWidth: 1)).frame(minHeight: 44)
+                        }
+                        .buttonStyle(.plain)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 12).padding(.top, 4).transition(.opacity)
+                    .task { try? await Task.sleep(for: .seconds(8)); live.notice = nil }
                 }
                 // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
                 if !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil,
@@ -260,6 +285,15 @@ struct ShellView: View {
                     Fx.shared.tick(0.3)
                     if let path = GroupService.meetPath(station: f.station, at: f.at) { model.go(.meet(station: path)) }
                 }
+            }
+            // group live location (GL5, GL7, GL11): the members who share with me, as their circles with first names
+            if live.hasPill, !shell.food, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen, !dayPage {
+                LiveMembersLayer(live: live, stage: swapper.stage, screen: screen, topClear: max(pillBottomGlobal + 8, 100), bottomClear: 120,
+                                 chosen: shell.liveChosen,
+                                 onChoose: { p in shell.liveChosen = p.id; live.modeGroup = p.group; shell.sheet = .liveMode },
+                                 onStack: { shell.liveChosen = nil; shell.sheet = .liveMode })
+                    .ignoresSafeArea()
+                    .accessibilitySortPriority(1)
             }
             if swapper.kind == .picture, shell.temp == nil, !shell.food, runsData == nil || (shell.run == nil && !shell.shelf && shell.station == nil), !shell.menuOpen, !away {
                 ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
@@ -540,6 +574,7 @@ struct ShellView: View {
             }
         }
         .task { await qaStart() }
+        .modifier(LiveLocLife(live: live, phase: scenePhase))
     }
 
     // MARK: new this season, the chrome (WN2, WN7)
@@ -875,6 +910,9 @@ struct ShellView: View {
 
     private var groupLine: String {
         guard let g = groups else { return "" }
+        // group live location (GL1): who is on the mountain now, when anyone of my groups is
+        let on = Set(g.flatMap { live.onMap($0.id).map(\.userId) })
+        if !on.isEmpty { return S.appLocMenuSub(n: String(on.count)) }
         switch g.count {
         case 0: return S.appMenuGrpNone
         case 1: return firstGroupMembers.map { S.appMenuGrpNoMeet(count: $0) } ?? g[0].name
@@ -1004,7 +1042,12 @@ struct ShellView: View {
     private func load() async {
         if where_ == nil, let runs = model.runs, let url = model.terrainURL {
             let t = await Task.detached { (try? Data(contentsOf: url)).flatMap { try? Terrain.parse($0) } }.value
-            if let t { where_ = WhereAmI(runs: runs, terrain: t); runsData = RunsData(runs: runs, terrain: t) }
+            if let t {
+                let w = WhereAmI(runs: runs, terrain: t)
+                where_ = w; runsData = RunsData(runs: runs, terrain: t)
+                LiveText.stations = model.places?.stations ?? []
+                LiveLoc.shared.attach(w)
+            }
             if let u = Bundle.main.url(forResource: "videos-seed", withExtension: "json", subdirectory: "Data"), let d = try? Data(contentsOf: u) { videos = Video.parse(d) }
         }
         guard !stageReady, let url = Bundle.main.url(forResource: "peak", withExtension: "json", subdirectory: "Data"),
@@ -1188,6 +1231,11 @@ struct ShellView: View {
             shell.qaRide = QARoute.qa.arg == "film2" ? 0.7 : 0.2
             shell.run = k
         case "gate": shell.sheet = .gate
+        // group live location (`+live=<words>`, see QALiveServer): the card, the group on the mountain, the group sheet's box
+        case "livecard": shell.sheet = .liveCard("g1", next: "group")
+        case "livemode": await live.qaPrime(); shell.sheet = .liveMode
+        case "liveperson": await live.qaPrime(); shell.liveChosen = "u2"; shell.sheet = .liveMode
+        case "livegroup": await live.qaPrime(); shell.sheet = .group("g1")
         case "skipass": shell.sheet = .skipass
         case "season": shell.sheet = .season
         case "trip": shell.sheet = .trip
