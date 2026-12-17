@@ -925,6 +925,8 @@ lang() {
   adb shell settings put system font_scale 1.0; sleep 3
   adb shell cmd locale set-app-locales "$PKG" --locales ru > /dev/null 2>&1; sleep 5
   qa "--es qa.redesign live"; seen "redesign live drawn" 30 || note "live: the mountain did not draw again in ru"
+  # the language switch recreates the activity, which drops the seeded group ("people no group"): seed it again
+  mark; qa "--es qa.group admin"; waitlog "group seed admin" 10 || note "live: the group was not seeded again in ru"; sleep 2
   mark; qa "--es qa.redesign live:joined"; waitlog "redesign live joined" 15 || note "live: no new-member line in ru"; sleep 1; shot redesign-live-joined-ru
   qa "--es qa.redesign live:off"; sleep 1
   # the group is read a moment after the sheet opens; the Members tab only then (the first try shot Meetings)
