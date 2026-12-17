@@ -613,7 +613,7 @@ internal object LiveQa {
         LiveAsk.qaChecked = null; LiveAsk.qaResults = null; LiveAsk.sheet = false; LiveAsk.card = null; LiveAsk.qaGen++
         val until = now + 10 * 86_400_000L
         // the group page box (GL12, GL28) on the seeded group the emulator opens with people:group: its real id and members
-        if (c == "box" || c == "boxempty") {
+        if (c == "box" || c == "boxempty" || c.startsWith("box:")) {
             val gid = LiveAsk.shownGroup
             if (gid == null) { Qa.log("redesign live qa box none"); return }
             Live.qaMe = "qa-me"
@@ -623,8 +623,15 @@ internal object LiveQa {
                 Groups.Member("qa-tamar", "Tamar Avraham")))
             val ids = listOf("qa-me", "qa-noa", "qa-dubi", "qa-tamar")
             val shares = ids.map { Share(it, gid, now - 3_600_000, until, false) }
-            val spots = listOf(424712 to 444927, 424970 to 445075, 424817 to 444981, 424760 to 445010)
-            val pts = if (c == "box") ids.mapIndexed { i, u -> Pos(u, spots[i].first, spots[i].second, 20, now - 5_000) } else emptyList()
+            // me, Noa, Dubi, Tamar; the small map crop scenes (17.12.2026): the village, the Kobi side, village to the Kudebi top, me and one near me
+            val spots = when (c) {
+                "box:village" -> listOf(424621 to 444851, 424709 to 444874, 424672 to 444840, 424645 to 444890)
+                "box:kobi" -> listOf(425112 to 444928, 425317 to 444932, 425567 to 444975, 425440 to 444950)
+                "box:spread" -> listOf(424621 to 444851, 424970 to 445075, 424712 to 444922, 424815 to 444981)
+                "box:one" -> listOf(424711 to 444922, 424718 to 444930)
+                else -> listOf(424712 to 444927, 424970 to 445075, 424817 to 444981, 424760 to 445010)
+            }
+            val pts = if (c == "boxempty") emptyList() else spots.mapIndexed { i, (la, lo) -> Pos(ids[i], la, lo, 20, now - 5_000) }
             ui.live.qaState(LiveState(shares = mapOf(gid to shares, "qa-work" to emptyList()), positions = pts, readAtMs = now))
             Qa.log("redesign live qa $c")
             return

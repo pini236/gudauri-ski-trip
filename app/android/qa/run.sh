@@ -914,6 +914,12 @@ lang() {
   waitlog "redesign live box active" 15 || fail "live: the group page box (sharing) did not show"
   waitlog "redesign live smallmap" 10 || note "live: the small map logged nothing"; sleep 3.5; shot redesign-live-box
   mark; qa "--es qa.redesign live:boxempty"; sleep 3.5; shot redesign-live-box-empty
+  # the small map crop fits the members (17.12.2026): every member and my dot inside the tile, none under the label
+  for sc in village:"3 of 3 me in" kobi:"3 of 3 me in" spread:"3 of 3 me in" one:"1 of 1 me in"; do
+    mark; qa "--es qa.redesign live:box:${sc%%:*}"; waitlog "redesign live qa box:${sc%%:*}" 10 || note "live: box:${sc%%:*} not applied"
+    waitlog "redesign live smallmap ${sc#*:}" 10 || fail "live: the small map of box:${sc%%:*} did not hold every member (${sc#*:})"
+    sleep 2.5; shot "redesign-live-box-${sc%%:*}"
+  done
   # GL12, GL40: the role tag beside the name (Members tab); GL6 the new-member line; both in Russian too
   qa "--es qa.redesign people:tab:members"; sleep 1.5; shot redesign-live-members-tag
   qa "--es qa.redesign people:off"; sleep 1

@@ -1944,19 +1944,21 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
         .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }.clickable(onClick = onOpen),
         contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
         val wDp = maxWidth.value; val hDp = maxHeight.value
-        // the crop: 6.5 km tall around the middle of the ski area, in the site's projected metres; the width by the tile's aspect
-        val mPerDp = 6500f / hDp
-        val cx = io.github.pini236.skiapp.data.Geo.x(CROP_LON); val cy = io.github.pini236.skiapp.data.Geo.y(CROP_LAT)
-        fun dpOf(x: Float, y: Float) = ((x - cx) / mPerDp + wDp / 2f) to ((y - cy) / mPerDp + hDp / 2f)
+        // the crop: fitted to the members' own spread and mine (SmallMapFit), in the site's projected metres; nobody: the fixed crop
+        fun m(latE4: Int, lonE4: Int) = io.github.pini236.skiapp.data.Geo.x(lonE4 / 1e4) to io.github.pini236.skiapp.data.Geo.y(latE4 / 1e4)
+        val crop = remember(people, mine, wDp, hDp) {
+            SmallMapFit.fit(people.take(8).map { m(it.pos.latE4, it.pos.lonE4) } + listOfNotNull(mine?.let { m(it.latE4, it.lonE4) }), wDp, hDp)
+        }
+        val mPerDp = crop.mPerDp; val cx = crop.cx; val cy = crop.cy
         fun at(latE4: Int, lonE4: Int): Pair<Float, Float>? {
-            val (x, y) = dpOf(io.github.pini236.skiapp.data.Geo.x(lonE4 / 1e4), io.github.pini236.skiapp.data.Geo.y(latE4 / 1e4))
-            return if (x in 12f..(wDp - 12f) && y in 12f..(hDp - 48f)) x to y else null
+            val (x, y) = m(latE4, lonE4).let { (mx, my) -> SmallMapFit.dp(crop, mx, my, wDp, hDp) }
+            return if (x in 11.9f..(wDp - 11.9f) && y in 11.9f..(hDp - 47.9f)) x to y else null
         }
         val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF26364F)) else listOf(Color(0xFFE6EEF5), Color(0xFFF7F9FB))
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
             // the runs of the crop from the run data, thin, in their colours (no 3D pass, no second live model)
-            val pxPerM = size.height / 6500f
+            val pxPerM = size.height / (hDp * mPerDp)
             val ox = size.width / 2f - cx * pxPerM; val oy = size.height / 2f - cy * pxPerM
             runs?.pistes?.forEach { p ->
                 val col = when (p.color) { "green" -> Color(0xFF2E9E5B); "red" -> Color(0xFFD1342B); "black" -> Color(0xFF1B2330); else -> Color(0xFF2F6FD6) }
@@ -1990,7 +1992,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
         mine0?.let { xy ->
             Box(Modifier.absoluteOffset(x = (xy.first - 6f).dp, y = (xy.second - 6f).dp).size(12.dp).clip(CircleShape).background(Color(0xFF2F7DF6)).border(2.dp, Color.White, CircleShape))
         }
-        LaunchedEffect(inside, people.size) { Qa.log("redesign live smallmap $inside of ${people.size}${if (mine != null) " me" else ""} runs ${runs?.pistes?.size ?: 0}") }
+        LaunchedEffect(inside, people.size, crop) { Qa.log("redesign live smallmap $inside of ${people.size}${if (mine != null) " me${if (mine0 != null) " in" else " out"}" else ""} runs ${runs?.pistes?.size ?: 0} crop ${(hDp * mPerDp).toInt()} m") }
         Row(Modifier.align(Alignment.BottomStart).padding(8.dp).heightIn(min = 28.dp).clip(RoundedCornerShape(14.dp)).background(k.surf.copy(alpha = .94f))
             .padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink, maxLines = 1)
@@ -1998,9 +2000,6 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
         }
     }
 }
-
-private const val CROP_LAT = 42.4800
-private const val CROP_LON = 44.4930
 
 /**
  * The one consent card (round 3, GL21 to GL26; architect 17.12 conditions): every listed group is a row with a round
