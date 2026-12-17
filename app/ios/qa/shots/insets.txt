@@ -3,3 +3,4 @@ insets-plain-he he day 0 shell+insets=1
 insets-group-he he day 0 shell+insets=1+group=member
 insets-group-live-he he day 1 shell+insets=1+group=member+live=on
 insets-group-two-he he day 1 shell+insets=1+group=two
+insets-flag-he he day 0 shell:flag+insets=1
