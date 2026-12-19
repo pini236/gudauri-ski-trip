@@ -7,7 +7,7 @@
 import postgres from "postgres";
 import { handle, notifyAdmins, type Deps } from "../supabase/functions/api/actions.ts";
 import {
-  ApnsSender, FcmSender, realPushSender, type Env, type Platform, type PushMessage, type PushSender, type SendResult,
+  ApnsSender, FcmSender, parseServiceAccount, realPushSender, type Env, type Platform, type PushMessage, type PushSender, type SendResult,
 } from "../supabase/functions/api/push.ts";
 
 const sql = postgres(Deno.env.get("DB_URL") ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres", {
@@ -313,6 +313,39 @@ test("missing secrets: not ready, nothing fetched", async () => {
   const bad = realPushSender((n) => (n === "FCM_SERVICE_ACCOUNT_JSON" ? "{not json" : undefined), net.fetch);
   eq(bad.ready("android"), false, "an unreadable service account is not ready");
   eq(net.seen.length, 0, "nothing fetched");
+});
+
+test("FCM service account text: raw line breaks inside the private key are repaired, nothing else is loosened", async () => {
+  const keys = await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    true, ["sign", "verify"]);
+  const sa = {
+    type: "service_account", project_id: "gudi-test", private_key: await pem(keys.privateKey),
+    client_email: "push@example.iam.gserviceaccount.com",
+  };
+  const file = JSON.stringify(sa, null, 2); // as Firebase writes the file: the key's breaks are \n escapes
+  const pasted = file.replace(/\\n/g, "\n"); // what a form can do to it: the escapes become real line breaks
+  let refused = false;
+  try {
+    JSON.parse(pasted);
+  } catch {
+    refused = true;
+  }
+  eq(refused, true, "plain JSON.parse refuses the pasted text (the live failure)");
+  eq(parseServiceAccount(file)?.private_key, sa.private_key, "the file as it is");
+  eq(parseServiceAccount(pasted)?.private_key, sa.private_key, "line breaks pasted raw");
+  eq(parseServiceAccount(JSON.stringify(sa))?.client_email, sa.client_email, "one line");
+  eq(parseServiceAccount("\uFEFF" + file + "\n")?.project_id, "gudi-test", "a leading mark and trailing line");
+  eq(parseServiceAccount(JSON.stringify(pasted))?.project_id, "gudi-test", "wrapped in one more pair of quotes");
+  eq(parseServiceAccount(JSON.stringify({ ...sa, project_id: "" })), null, "a missing field is refused");
+  eq(parseServiceAccount("{not json"), null, "not JSON");
+  eq(parseServiceAccount("MIIEvgIBADANBg\\nabcd"), null, "only a key body");
+  const s = realPushSender((n) => (n === "FCM_SERVICE_ACCOUNT_JSON" ? pasted : undefined), network(() => new Response("", { status: 500 })).fetch);
+  eq(s.ready("android"), true, "the pasted text is a ready sender");
+  const signed = new FcmSender(parseServiceAccount(pasted)!, network((url) =>
+    url.startsWith("https://oauth2.googleapis.com/") ? Response.json({ access_token: "ya29.test", expires_in: 3599 }) : new Response("{}", { status: 200 })
+  ).fetch);
+  eq(await signed.send("tok", { kind: "join_request", groupId: "11111111-2222-3333-4444-555555555555" }), "ok", "the repaired key signs and sends");
 });
 
 test("APNs: signed ES256 token, the right host and headers, loc-key payload; 410 and BadDeviceToken are gone", async () => {

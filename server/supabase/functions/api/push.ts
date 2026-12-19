@@ -142,22 +142,60 @@ export class ApnsSender {
 // FCM HTTP v1 (Android)
 // ---------------------------------------------------------------------
 
-interface ServiceAccount {
+export interface ServiceAccount {
   client_email: string;
   private_key: string;
   project_id: string;
   token_uri?: string;
 }
 
+// A service account file pasted into a form can arrive with the private key's line breaks as real line breaks (the
+// file has the two characters \n there), which JSON.parse refuses. Inside string literals only, a raw line break is
+// turned back into its escape; everything outside strings is left as it is.
+function escapeRawBreaksInStrings(raw: string): string {
+  let out = "", inString = false, escaped = false;
+  for (const ch of raw) {
+    if (!inString) {
+      if (ch === '"') inString = true;
+      out += ch;
+    } else if (escaped) {
+      escaped = false;
+      out += ch;
+    } else if (ch === "\\") {
+      escaped = true;
+      out += ch;
+    } else if (ch === '"') {
+      inString = false;
+      out += ch;
+    } else if (ch === "\n") out += "\\n";
+    else if (ch === "\r") out += "\\r";
+    else if (ch === "\t") out += "\\t";
+    else out += ch;
+  }
+  return out;
+}
+
+function tryParse(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+// The service account from the secret's text: plain JSON, JSON with raw line breaks inside strings, or either one
+// wrapped in one more pair of quotes. Anything else (or a missing field) is null: push stays off and the join works.
+export function parseServiceAccount(raw: string): ServiceAccount | null {
+  const text = raw.replace(/^\uFEFF/, "").trim();
+  let v = tryParse(text) ?? tryParse(escapeRawBreaksInStrings(text));
+  if (typeof v === "string") v = tryParse(escapeRawBreaksInStrings(v));
+  const sa = v as Partial<ServiceAccount> | null | undefined;
+  return sa && typeof sa === "object" && sa.client_email && sa.private_key && sa.project_id ? (sa as ServiceAccount) : null;
+}
+
 function fcmConfig(env: GetEnv): ServiceAccount | null {
   const raw = env("FCM_SERVICE_ACCOUNT_JSON");
-  if (!raw) return null;
-  try {
-    const sa = JSON.parse(raw) as ServiceAccount;
-    return sa.client_email && sa.private_key && sa.project_id ? sa : null;
-  } catch {
-    return null;
-  }
+  return raw ? parseServiceAccount(raw) : null;
 }
 
 export class FcmSender {
@@ -235,7 +273,12 @@ export function realPushSender(env: GetEnv, fetchFn: Fetch = fetch): PushSender 
   return {
     ready(platform) {
       const ok = platform === "ios" ? apns !== null : fcm !== null;
-      if (!ok) logOnce(`missing:${platform}`, { push: "off", platform, reason: "missing_secret" });
+      if (!ok) {
+        // Told apart in the log (never a value): nothing set at all, or set but not readable or not complete.
+        const names = platform === "ios" ? ["APNS_KEY_P8", "APNS_KEY_ID", "APNS_TEAM_ID", "APNS_TOPIC"] : ["FCM_SERVICE_ACCOUNT_JSON"];
+        const anySet = names.some((n) => !!env(n));
+        logOnce(`missing:${platform}`, { push: "off", platform, reason: anySet ? "unreadable_or_incomplete_secret" : "missing_secret" });
+      }
       return ok;
     },
     async send(token, platform, env, msg) {
