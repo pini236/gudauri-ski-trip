@@ -1,5 +1,10 @@
 # Google Play Console: "Location permissions" declaration (19.12.2026)
 
+**ON HOLD (Pini, 19.12.2026): do nothing in the console yet. The declaration waits until after the Android version
+is uploaded.** The live `/privacy` page was deployed the same day (deployment `dpl_8RLE6tDDqX9rLgGuSxbDy4r9GKco`,
+`main` `b80f02d6`) and now carries the group location paragraph, so the policy part of Step 3 is done. Data safety and
+the content rating questionnaire are still to be updated before Production.
+
 Instructions for the agent that operates Pini's Play Console. Written by the manager session from the repo,
 checked against the code on `main` (`008e22ef`) and the live site on 19.12.2026. Pini does the final press on
 every submission; nothing is uploaded to Production by the agent.
