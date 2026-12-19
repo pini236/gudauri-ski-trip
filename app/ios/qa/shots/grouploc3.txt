@@ -1,0 +1,21 @@
+# Group live location round 3 (run alone with `shots=grouploc3`).
+# Round 3 (canvas page `grp` v38, GL22 to GL28, GL33, GL40; docs/handoff/2026-12-17-group-location-card-3/BUILD-BRIEF.md)
+gl3-card-all-he he day 1 shell:livecard+group=two+live=card
+gl3-card-one-out-he he day 1 shell:livecard+group=two+live=card-uncheck
+gl3-card-zero-he he day 1 shell:livecard+group=two+live=card-zero
+gl3-card-later-he he day 1 shell:livecard+group=two+live=later
+gl3-card-all-ru ru day 1 shell:livecard+group=two+live=card
+gl3-card-xxxl-he he day 1 shell:livecard+group=two+live=card+text=xxxl
+gl3-box-map-he he day 1 shell:livegroup+group=two+live=on
+gl3-box-empty-he he night 1 shell:livegroup+group=member+live=paused
+gl3-joined-he he day 1 shell+group=member+live=joined
+gl3-joined-ru ru day 1 shell+group=member+live=joined
+gl3-shares-he he day 1 shell:liveshares+group=two+live=on
+gl3-members-ru ru day 0 people:g1:members+group=admin
+gl3-members-he he day 0 people:g1:members+group=admin
+# RTL check: shell sheets now carry the layout direction
+gl3-rtl-lifts-he he day 0 shell:lifts
+gl3-rtl-weather-he he day 0 shell:weather
+gl3-rtl-settings-he he day 0 shell:settings
+# last: a press (it may leave the system location question up for the next shots)
+gl3-card-fail-he he day 1 shell:livecard+group=two+live=card-press-fail

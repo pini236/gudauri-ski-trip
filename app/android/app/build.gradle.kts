@@ -100,6 +100,35 @@ android {
 
 kotlin { jvmToolchain(21) }
 
+/**
+ * Firebase (push, M-16 f): google-services.json is a CI secret (GOOGLE_SERVICES_JSON_B64), written next to this file
+ * at build time and never committed. When it is there, its values for each build's package become the string resources
+ * Firebase reads when the app starts (what the Google services plugin would write), so no plugin is needed. When it is
+ * not there (a local build, or CI before the secret exists) nothing is added: Firebase does not start, the app registers
+ * no token, and everything else works.
+ */
+val googleServices = file("google-services.json")
+if (googleServices.exists()) {
+    @Suppress("UNCHECKED_CAST")
+    val gs = groovy.json.JsonSlurper().parse(googleServices) as Map<String, Any?>
+    val project = gs["project_info"] as Map<String, Any?>
+    val clients = gs["client"] as List<Map<String, Any?>>
+    fun clientFor(pkg: String): Map<String, Any?>? = clients.firstOrNull {
+        ((it["client_info"] as Map<String, Any?>)["android_client_info"] as Map<String, Any?>)["package_name"] == pkg
+    }
+    android.productFlavors.all {
+        val pkg = "io.github.pini236.skiapp" + (applicationIdSuffix ?: "")
+        val c = clientFor(pkg) ?: run { logger.warn("google-services.json has no app $pkg: no push in that build"); return@all }
+        val appId = (c["client_info"] as Map<String, Any?>)["mobilesdk_app_id"] as String
+        val apiKey = ((c["api_key"] as List<Map<String, Any?>>).first())["current_key"] as String
+        resValue("string", "google_app_id", appId)
+        resValue("string", "google_api_key", apiKey)
+        resValue("string", "gcm_defaultSenderId", project["project_number"].toString())
+        resValue("string", "project_id", project["project_id"].toString())
+        (project["storage_bucket"] as String?)?.let { resValue("string", "google_storage_bucket", it) }
+    }
+}
+
 // Read-only copy of the site's data, fonts stay in res/font. Never writes into site/.
 val copySiteData by tasks.registering(Exec::class) {
     val out = layout.buildDirectory.dir("generated/siteAssets").get().asFile
@@ -166,6 +195,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:5.1.0")
     // where an install from Google Play came from (the first app_open's source "store", docs/GROWTH.md)
     implementation("com.android.installreferrer:installreferrer:2.2")
+    // push to a group admin on a join request (push/, docs/ARCHITECTURE.md M-16): Firebase Cloud Messaging only, no Analytics
+    implementation("com.google.firebase:firebase-messaging:25.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
 }

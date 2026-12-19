@@ -11,6 +11,10 @@ struct GroupSheet: View {
     var initialTab: GroupTab? = nil
     var onInvite: () -> Void = {}
     var onClose: () -> Void = {}
+    /// Group live location (GL1, GL12): the card for this group, and the group on the mountain.
+    var onLiveCard: () -> Void = {}
+    var onLiveOpen: () -> Void = {}
+    var onLiveShares: () -> Void = {}
 
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
@@ -30,6 +34,9 @@ struct GroupSheet: View {
         let g = GudiColors(night: night)
         VStack(alignment: .leading, spacing: 0) {
             head(g)
+            if shown.group != nil, !GroupService.shared.fake || UserDefaults.standard.string(forKey: "qa.live") != nil {
+                LiveGroupBox(groupId: groupId, onCard: onLiveCard, onOpen: onLiveOpen, onShares: onLiveShares)
+            }
             tabs(g)
             notices(g)
             ScrollView {
@@ -61,6 +68,7 @@ struct GroupSheet: View {
                 if let g = s.group {
                     GroupService.shared.meetupsSeen(g, runs: model.runs)
                     PushCenter.shared.seen(groupId: g.id, admin: g.admin, requests: g.requests.count)
+                    Task { await LiveLoc.shared.refresh() }
                     if !picked {
                         // push (PU00 question 2, approved): a group with requests waiting opens on Members for its admin
                         let usual = PeopleRules.openingTab(start: g.startsOn, end: g.endsOn, today: Day.gOf(Date()))

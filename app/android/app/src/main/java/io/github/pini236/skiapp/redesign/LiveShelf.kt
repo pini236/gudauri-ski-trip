@@ -67,6 +67,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -169,7 +170,7 @@ internal fun shelfBack(r: ShelfRun): String = when {
  */
 @Composable
 internal fun BoxScope.Dock(night: Boolean, haptics: Haptics, onVillage: (() -> Unit)?, onFind: () -> Unit, onRecord: (() -> Unit)?,
-                           runs: RunsFace, flight: RunsFlight, runsHidden: Boolean) {
+                           runs: RunsFace, flight: RunsFlight, runsHidden: Boolean, pending: Int = 0) {
     val k = remember(night) { SheetInk(night) }
     // on a tablet 420 wide at the start side, the map's buttons above it (part 8)
     val tab = isTabletUi()
@@ -179,17 +180,27 @@ internal fun BoxScope.Dock(night: Boolean, haptics: Haptics, onVillage: (() -> U
         .border(1.dp, k.line, RoundedCornerShape(32.dp)).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (onVillage != null) {
-        val menu = stringResource(R.string.app_dock_menu)
-        Row(Modifier.height(48.dp).hintTarget("village").clip(RoundedCornerShape(24.dp)).background(k.ink).semantics { contentDescription = menu; role = Role.Button }
+        // push (PU11, PU12): the requests waiting for me, on the menu's icon; the button says it in words
+        val menu = if (pending > 0) androidx.compose.ui.res.pluralStringResource(R.plurals.app_push_dot_a11y, pending, pending.toString()) else stringResource(R.string.app_dock_menu)
+        val menuWord = stringResource(R.string.app_dock_menu)
+        Row(Modifier.height(48.dp).hintTarget("village").clip(RoundedCornerShape(24.dp)).background(k.ink).semantics { contentDescription = menu; role = Role.Button
+                if (pending > 0) liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
             .clickable { haptics.tick(.3f); onVillage() }.padding(start = 14.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             val ic = if (night) Color(0xFF0F1828) else Color.White
+            Box {
             Canvas(Modifier.size(20.dp)) { // four equal rounded squares, gap a third of a square, centred
                 val sq = 8.dp.toPx(); val gap = sq / 3f; val o = (size.width - 2 * sq - gap) / 2f
                 for (i in 0..1) for (j in 0..1)
                     drawRoundRect(ic, androidx.compose.ui.geometry.Offset(o + i * (sq + gap), o + j * (sq + gap)),
                         androidx.compose.ui.geometry.Size(sq, sq), androidx.compose.ui.geometry.CornerRadius(2.2.dp.toPx()))
             }
-            Text(menu, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ic, maxLines = 1)
+            // at the icon's top end corner, ringed in the button's colour (k.ink)
+            if (pending > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-10).dp)) {
+                LaunchedEffect(pending) { io.github.pini236.skiapp.qa.Qa.log("push dot $pending") }
+                PushCount(pending, k, ring = k.ink)
+            }
+            }
+            Text(menuWord, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ic, maxLines = 1)
         }
         }
         RunsButton(k, runs, runsHidden, flight, Modifier.weight(1f)) { haptics.tick(.3f); onFind() }

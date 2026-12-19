@@ -44,9 +44,10 @@ struct PersonStack: View {
 struct RoleTag: View {
     let text: String
     @Environment(\.gudi) private var g
+    /// Round 3 (`GL12`, `GL40`): a 22 high pill on the name's line, no border, the text centred; it never shrinks.
     var body: some View {
-        GudiText(text, 11, 700).foregroundStyle(g.ink2).lineLimit(1).fixedSize().padding(.horizontal, 8).frame(minHeight: 20)
-            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(g.line, lineWidth: 1))
+        GudiText(text, 11, 700).foregroundStyle(g.ink2).lineLimit(1).fixedSize().padding(.horizontal, 8)
+            .frame(height: 22).background(Capsule().fill(g.line))
     }
 }
 
@@ -55,6 +56,10 @@ struct PeopleRow<Lead: View, End: View>: View {
     let title: String
     var sub: String? = nil
     var danger = false
+    /// A role tag right after the title on its line (`GL12`): the title ellipsizes, the tag never.
+    var tag: String? = nil
+    /// A small pin at the start of the sub line (the member is on the map, `GL12`).
+    var subPin = false
     @ViewBuilder var lead: () -> Lead
     @ViewBuilder var end: () -> End
     @Environment(\.gudi) private var g
@@ -63,8 +68,16 @@ struct PeopleRow<Lead: View, End: View>: View {
         HStack(spacing: 12) {
             lead()
             VStack(alignment: .leading, spacing: 2) {
-                GudiText(title, 15.5, danger ? 700 : 500).foregroundStyle(danger ? g.red : g.ink)
-                if let sub { GudiText(sub, 12.5, 400).foregroundStyle(g.ink2) }
+                HStack(spacing: 6) {
+                    GudiText(title, 15.5, danger ? 700 : 500).foregroundStyle(danger ? g.red : g.ink).lineLimit(tag == nil ? nil : 1).truncationMode(.tail)
+                    if let tag { RoleTag(text: tag).layoutPriority(1) }
+                }
+                if let sub {
+                    HStack(spacing: 4) {
+                        if subPin { Image(systemName: "mappin").font(.system(size: 11, weight: .bold)).foregroundStyle(g.acc).frame(width: 14).accessibilityHidden(true) }
+                        GudiText(sub, 12.5, 400).foregroundStyle(g.ink2)
+                    }
+                }
             }
             Spacer(minLength: 0)
             end()

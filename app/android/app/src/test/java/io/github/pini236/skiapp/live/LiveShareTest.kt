@@ -109,21 +109,21 @@ class LiveShareTest {
     }
 
     @Test fun theCard() {
-        assertNull("not read yet: no card", live.cardFor(live.state.value))
+        assertNull("not read yet: no card", live.cardGroups(live.state.value).firstOrNull())
         api.shares = arrayListOf(share("b"))
         live.refresh()
-        assertEquals("no share: the card", "g1", live.cardFor(live.state.value)?.id)
+        assertEquals("no share: the card", "g1", live.cardGroups(live.state.value).firstOrNull()?.id)
         live.decline("g1")
-        assertNull("not now: no card", live.cardFor(live.state.value))
+        assertNull("not now: no card", live.cardGroups(live.state.value).firstOrNull())
         // a consent that ended after "not now" asks again (no-go 7)
         api.shares = arrayListOf(share("me", until = now + 1000))
         live.refresh()
-        assertNull(live.cardFor(live.state.value))
+        assertNull(live.cardGroups(live.state.value).firstOrNull())
         now += 2000
-        assertEquals("consent ended: the card again", "g1", live.cardFor(live.state.value)?.id)
+        assertEquals("consent ended: the card again", "g1", live.cardGroups(live.state.value).firstOrNull()?.id)
         // the trip is over: no card at all
         now = java.time.LocalDate.of(2027, 1, 15).atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
-        assertNull(live.cardFor(live.state.value))
+        assertNull(live.cardGroups(live.state.value).firstOrNull())
     }
 
     @Test fun consentSendsTheStartEventWithoutIds() {

@@ -661,6 +661,25 @@ body{margin:0}
 .H .zsw .zt{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
 .H .zsw .zt::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .H .zsw .zt.zon{background:var(--acc)}.H .zsw .zt.zon::after{inset-inline-start:24px}
+/* round 3 (17.12): the role tag sits right after the name, on the name's line, centred (the shipped one was a 20 dp bordered
+   box at the row end whose text sat high); the name gives way with an ellipsis, the tag never; members on the map get a pin
+   on their place line instead of a separate round badge */
+.H .zpr2 .zc .znl{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.H .zpr2 .zc .znm{overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:15.5px;font-weight:500;line-height:1.3}
+.H .zrt{height:22px;line-height:22px;border-radius:11px;padding:0 8px;background:var(--line);font-size:11.5px;font-weight:700;color:var(--ink2);flex:none;white-space:nowrap;font-style:normal}
+.H .zpr2 .zc .zplc{display:flex;align-items:center;gap:3px;color:var(--ink2)}
+.H .zpr2 .zc .zplc i{display:flex;color:var(--acc);flex:none;font-style:normal}
+/* the entry to the group on the map: C a small drawn map with the members' circles (recommended), A a text button, B faces */
+.H .zmap{position:relative;height:104px;border-radius:18px;overflow:hidden;border:1px solid var(--line);flex:none;display:block;width:100%;padding:0}
+.H .zmap>svg{position:absolute;inset:0}
+.H .zmap .zav{position:absolute;width:26px;height:26px;font-size:11px;border:2px solid #fff;box-shadow:0 1px 3px rgba(8,18,36,.35);transform:translate(-50%,-50%)}
+.H .zmap .zme3{position:absolute;width:12px;height:12px;border-radius:50%;background:#2F7BFF;border:2.5px solid #fff;box-shadow:0 0 0 5px rgba(47,123,255,.25);transform:translate(-50%,-50%)}
+.H .zmap .zml{position:absolute;bottom:8px;inset-inline-start:8px;height:34px;border-radius:17px;background:var(--surf);color:var(--acc);font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;padding:0 10px 0 14px;box-shadow:0 2px 6px rgba(8,18,36,.18);white-space:nowrap}
+.H .zmap .zml span{flex:none}
+.H [dir=rtl] .zmap .zml{padding:0 14px 0 10px}
+.H .zfrow{height:52px;border-radius:26px;border:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 10px 0 8px;font-size:15px;font-weight:700;color:var(--ink);flex:none;width:100%}
+.H [dir=rtl] .zfrow{padding:0 8px 0 10px}
+.H .zfrow .zc{flex:1;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* the dim of a PSheet */
 .H .zdim{position:absolute;inset:0;background:rgba(6,11,22,.38)}
 /* a status line (StatusLine): the sign and the words, in the sheet */
@@ -689,12 +708,58 @@ body{margin:0}
 .H .zax .ztt{font-size:30px}.H .zax .zsmall{font-size:18.5px}.H .zax .ztabs button{font-size:19px;height:56px}
 .H .zax .ztrio{flex-direction:column;gap:8px;align-items:stretch}.H .zax .ztrio div{flex-direction:row;width:auto;gap:12px;text-align:start}.H .zax .ztrio span{font-size:19.5px}
 .H .zax .zacc{font-size:23px;height:64px;border-radius:32px}.H .zax .zlink{font-size:21px}
+
+/* round 2 of the card: the explanation lines, the mini picture, the group rows (PBox), the two equal buttons */
+.H .yexp{display:flex;flex-direction:column;gap:9px;flex:none;margin-top:12px}
+.H .yexp div{display:flex;align-items:flex-start;gap:10px;font-size:14.5px;line-height:1.4;color:var(--ink)}
+.H .yexp i{width:22px;height:20px;display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none;font-style:normal;margin-top:1px}
+.H .ypic{position:relative;height:84px;border-radius:18px;overflow:hidden;flex:none;margin-top:12px;border:1px solid var(--line)}
+.H .ypic svg{position:absolute;inset:0}
+.H .ypic .zav{position:absolute;left:50%;top:22px;transform:translate(-50%,0);width:32px;height:32px;font-size:14px;border:2px solid #fff;box-shadow:0 1px 4px rgba(8,18,36,.35)}
+.H .ypic .ynm{position:absolute;left:50%;top:57px;transform:translate(-50%,0);font-size:12px;font-weight:700;color:#0E2233;background:rgba(255,255,255,.82);border-radius:8px;padding:0 6px;line-height:17px}
+.H .night .ypic .ynm{color:#EAF1F8;background:rgba(6,11,22,.72)}
+.H .yhd{font-size:12.5px;font-weight:700;color:var(--ink2);margin:14px 2px 6px;flex:none}
+.H .ybox{border:1px solid var(--line);border-radius:22px;padding:0 14px;flex:none;background:var(--surf)}
+.H .yrow{display:flex;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line);box-sizing:border-box;padding:8px 0}
+.H .yrow:last-child{border-bottom:0}
+.H .yrow .yc{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.H .yrow .yc b{font-size:15.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .yrow .yl{display:flex;align-items:center;gap:8px;min-width:0}
+.H .yrow .yl span{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.H .yfa{display:flex;flex:none}.H .yfa .zav{width:24px;height:24px;font-size:10.5px;border:2px solid var(--surf)}.H .yfa .zav+.zav{margin-inline-start:-7px}
+.H .yfa .ycnt{background:var(--line);color:var(--ink);font-size:10px}
+.H .yrow.yout .yc b,.H .yrow.yout .yfa{opacity:.42}
+.H .ypl{height:36px;min-width:44px;border-radius:18px;border:1px solid var(--line);padding:0 13px;font-size:13.5px;font-weight:500;color:var(--ink);display:flex;align-items:center;flex:none;white-space:nowrap}
+.H .ypl.yacc{color:var(--acc);font-weight:700}
+.H .ychk{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink2);box-sizing:border-box;flex:none;display:flex;align-items:center;justify-content:center}
+.H .ychk.zon{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.H .yok{color:var(--good);display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.H .ybad{color:var(--red);display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700}
+.H .ybtns{display:flex;flex-direction:column;gap:10px;margin-top:16px;flex:none}
+.H .ybtns .zsec{height:52px;border-radius:26px;font-weight:500}
+.H .zacc.yoff{opacity:.45}
+.H .yalso{display:flex;align-items:center;gap:8px;min-height:36px;border-radius:12px;background:var(--line);padding:6px 12px;font-size:13px;margin-top:10px;flex:none;color:var(--ink)}
+.H .ysw{display:flex;align-items:center;gap:10px;min-height:64px;border-bottom:1px solid var(--line);padding:8px 0;box-sizing:border-box}
+.H .ysw:last-child{border-bottom:0}
+.H .ysw .yc{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.H .ysw .yc b{font-size:15.5px;font-weight:500}.H .ysw .yc span{font-size:12.5px;color:var(--ink2)}
+.H .yfade{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(to bottom,transparent,var(--surf));pointer-events:none}
+.H .ybar{position:absolute;inset-inline-end:4px;width:4px;border-radius:2px;background:var(--ink2);opacity:.45}
+/* the Material switch of SwitchRow */
+.H .ytg{width:52px;height:32px;border-radius:16px;background:var(--line);position:relative;flex:none}
+.H .ytg::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.H .ytg.zon{background:var(--acc)}.H .ytg.zon::after{inset-inline-start:24px}
+/* large text (font scale 1.5) */
+.H .yax .ztt{font-size:31px}.H .yax .yexp div{font-size:21.5px}.H .yax .yrow .yc b{font-size:23px}.H .yax .yrow .yl span{font-size:18.5px}
+.H .yax .zacc{font-size:24px;height:70px;border-radius:35px}.H .yax .ybtns .zsec{font-size:22.5px;height:70px;border-radius:35px}.H .yax .yhd{font-size:18.5px}
+.H .yax .ypl{font-size:20px;height:48px;border-radius:24px}
+.H .yax .yrow .yl{flex-wrap:wrap}.H .yax .yrow .yl span{white-space:normal}
 </style>
 </helmet>
 <div class="H" style="width: 390px; height: 844px; position: relative; overflow: hidden">
 <div class="{{mode}}">
 <div class="scr" dir="rtl">
-<img class="d" alt="" src="/_blob/8291f0c93e6724c30699ccd389ba7cb2" style="position: absolute; left: 0; top: 0px; width: 390px; height: 844px"><img class="n" alt="" src="/_blob/36e41a202b0dd38fd4311b497503e110" style="position: absolute; left: 0; top: 0px; width: 390px; height: 844px"><span class="d"><span class="zav zmb zon " style="left: 321px; top: 262px; background: #7A5AE0" role="img" aria-label="נועה כהן">נ</span><span class="znt" style="left: 321px; top: 211px">נועה כהן</span></span><span class="n"><span class="zav zmb zon " style="left: 335px; top: 238px; background: #7A5AE0" role="img" aria-label="נועה כהן">נ</span><span class="znt" style="left: 335px; top: 187px">נועה כהן</span></span><span class="d"><span class="zav zmb  " style="left: 183px; top: 196px; background: #5C7A3A" role="img" aria-label="איתי לוי">א</span><span class="zmn " style="left: 183px; top: 215px">איתי</span></span><span class="n"><span class="zav zmb  " style="left: 166px; top: 176px; background: #5C7A3A" role="img" aria-label="איתי לוי">א</span><span class="zmn " style="left: 166px; top: 195px">איתי</span></span><span class="d"><span class="zav zmb  zst" style="left: 282px; top: 314px; background: #3B6FB8" role="img" aria-label="עומר פרץ">ע</span><span class="zmn zst" style="left: 282px; top: 333px">עומר</span></span><span class="n"><span class="zav zmb  zst" style="left: 292px; top: 298px; background: #3B6FB8" role="img" aria-label="עומר פרץ">ע</span><span class="zmn zst" style="left: 292px; top: 317px">עומר</span></span><span class="d"><span class="zme2" style="left: 163px; top: 332px" role="img" aria-label="אני"></span></span><span class="n"><span class="zme2" style="left: 163px; top: 314px" role="img" aria-label="אני"></span></span><div class="zhb"><span style="color: var(--acc); display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 8.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0"/><path d="M3 20c0-3.600 2.700-6 6-6s6 2.400 6 6"/><path d="M14.5 9.5 a2.5 2.5 0 1 0 5.0 0 a2.5 2.5 0 1 0 -5.0 0"/><path d="M16 14.200c3 .2 5 2.400 5 5.800"/></svg></span><span class="zht"><b>גודאורי 2027</b> · 4 על ההר</span><button class="zx4" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="zsh " style="height: 372px"><span class="zgb"></span><div class="zph"><span class="zav " style="width: 44px; height: 44px; font-size: 18px; background: #7A5AE0" aria-hidden="true">נ</span><span class="zc"><b>נועה כהן</b><span>ליד התחנה העליונה של <bdi>Kudebi</bdi></span></span><button class="zx4" aria-label="פעולות על נועה כהן"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="12" cy="19" r="1.600"/></svg></button><button class="zx4" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="zst"><div><b>1.6</b><span>ק״מ ממך</span></div><div><b style="font-size: 20px; line-height: 33px">עכשיו</b><span>עודכן</span></div></div><div class="zb2" style="margin-top: 18px"><button class="za"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg> שנינו על המפה</button><button class="zo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg> מפגש כאן</button></div></div>
+<img class="d" alt="" src="/_blob/8291f0c93e6724c30699ccd389ba7cb2" style="position: absolute; left: 0; top: 0px; width: 390px; height: 844px"><img class="n" alt="" src="/_blob/36e41a202b0dd38fd4311b497503e110" style="position: absolute; left: 0; top: 0px; width: 390px; height: 844px"><span class="d"><span class="zav zmb zon " style="left: 321px; top: 262px; background: #7A5AE0" role="img" aria-label="נועה כהן">נ</span><span class="znt" style="left: 321px; top: 211px">נועה כהן</span></span><span class="n"><span class="zav zmb zon " style="left: 335px; top: 238px; background: #7A5AE0" role="img" aria-label="נועה כהן">נ</span><span class="znt" style="left: 335px; top: 187px">נועה כהן</span></span><span class="d"><span class="zav zmb  " style="left: 183px; top: 196px; background: #5C7A3A" role="img" aria-label="איתי לוי">א</span><span class="zmn " style="left: 183px; top: 215px">איתי</span></span><span class="n"><span class="zav zmb  " style="left: 166px; top: 176px; background: #5C7A3A" role="img" aria-label="איתי לוי">א</span><span class="zmn " style="left: 166px; top: 195px">איתי</span></span><span class="d"><span class="zav zmb  zst" style="left: 282px; top: 314px; background: #3B6FB8" role="img" aria-label="עומר פרץ">ע</span><span class="zmn zst" style="left: 282px; top: 333px">עומר</span></span><span class="n"><span class="zav zmb  zst" style="left: 292px; top: 298px; background: #3B6FB8" role="img" aria-label="עומר פרץ">ע</span><span class="zmn zst" style="left: 292px; top: 317px">עומר</span></span><span class="d"><span class="zme2" style="left: 163px; top: 332px" role="img" aria-label="אני"></span></span><span class="n"><span class="zme2" style="left: 163px; top: 314px" role="img" aria-label="אני"></span></span><div class="zhb"><span style="color: var(--acc); display: flex"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.8 8.5 a3.2 3.2 0 1 0 6.4 0 a3.2 3.2 0 1 0 -6.4 0"/><path d="M3 20c0-3.600 2.700-6 6-6s6 2.400 6 6"/><path d="M14.5 9.5 a2.5 2.5 0 1 0 5.0 0 a2.5 2.5 0 1 0 -5.0 0"/><path d="M16 14.200c3 .2 5 2.400 5 5.800"/></svg></span><span class="zht"><b>גודאורי 2027</b> · 4 משתפים מיקום</span><button class="zx4" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="zsh " style="height: 372px"><span class="zgb"></span><div class="zph"><span class="zav " style="width: 44px; height: 44px; font-size: 18px; background: #7A5AE0" aria-hidden="true">נ</span><span class="zc"><b>נועה כהן</b><span>ליד התחנה העליונה של <bdi>Kudebi</bdi></span></span><button class="zx4" aria-label="פעולות על נועה כהן"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="12" cy="5" r="1.600"/><circle cx="12" cy="12" r="1.600"/><circle cx="12" cy="19" r="1.600"/></svg></button><button class="zx4" aria-label="סגירה"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="zst"><div><b>1.6</b><span>ק״מ ממך</span></div><div><b style="font-size: 20px; line-height: 33px">עכשיו</b><span>עודכן</span></div></div><div class="zb2" style="margin-top: 18px"><button class="za"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg> להראות את שנינו</button><button class="zo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg> מפגש כאן</button></div></div>
 </div>
 </div>
 </div>

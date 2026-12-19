@@ -8,3 +8,5 @@ local.properties
 *.aab
 .idea/
 captures/
+# push (M-16 f): a CI secret written at build time, never committed (public repo)
+google-services.json

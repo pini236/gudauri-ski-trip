@@ -17,6 +17,8 @@ final class GroupService {
     static let shared = GroupService()
 
     let api: GroupAPI
+    /// Group live location's door (M-15): the real server, or the screenshots' stand-in with made-up people.
+    let liveServer: LiveServer
     /// True with the pretend server (the screenshots).
     let fake: Bool
     private var live: LiveGroupAPI?
@@ -29,6 +31,7 @@ final class GroupService {
         if let seed = d.string(forKey: "qa.group") {
             let l = Lang(rawValue: d.string(forKey: "lang") ?? "") ?? Lang.auto(Locale.preferredLanguages)
             api = FakeGroupAPI(seed: seed, hebrew: l == .he)
+            liveServer = QALiveServer(seed: d.string(forKey: "qa.live") ?? "")
             fake = true
             return
         }
@@ -50,6 +53,7 @@ final class GroupService {
                              lang: { Strings.shared.lang.rawValue })
         live = l
         api = l
+        liveServer = LiveServerClient(server)
     }
 
     /// On launch and when the app comes back: what waits goes out.

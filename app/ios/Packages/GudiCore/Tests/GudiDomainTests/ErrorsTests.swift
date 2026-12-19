@@ -15,7 +15,7 @@ final class ErrorsTests: XCTestCase {
             if inTable && !line.hasPrefix("|") { inTable = false }
             guard inTable, line.hasPrefix("| `") else { continue }
             let cells = line.split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) }
-            guard cells.count >= 4, cells.last!.hasPrefix("כן") else { continue }
+            guard cells.count >= 4, (cells.last!.hasPrefix("כן") || cells.last!.hasPrefix("yes")) else { continue }
             own.append(cells[0].replacingOccurrences(of: "`", with: ""))
         }
         XCTAssertGreaterThan(own.count, 20, "the contract's table was read")

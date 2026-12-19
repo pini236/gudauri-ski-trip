@@ -50,6 +50,9 @@ class PeopleRulesTest {
         assertEquals(GroupTab.MEETUPS, PeopleRules.openingTab(d(10), d(15), d(15)))
         assertEquals(GroupTab.SCORES, PeopleRules.openingTab(d(10), d(15), d(16)))
         assertEquals(GroupTab.MEETUPS, PeopleRules.openingTab(null, null, d(9)))
+        // push (PU5, question 2): an admin with requests waiting opens on Members, whatever the dates; none waiting: as before
+        assertEquals(GroupTab.MEMBERS, io.github.pini236.skiapp.push.PushRules.openingTab(d(10), d(15), d(9), 2))
+        assertEquals(GroupTab.FLIGHTS, io.github.pini236.skiapp.push.PushRules.openingTab(d(10), d(15), d(9), 0))
         assertEquals(254, PeopleRules.sheetTop(GroupTab.FLIGHTS))
         assertEquals(254, PeopleRules.sheetTop(GroupTab.SCORES))
     }

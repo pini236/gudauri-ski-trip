@@ -7,6 +7,7 @@
     <!-- the group write queue is sent as soon as the network is back (server/Sync.kt, R-7); a normal permission, no prompt -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- the meetups' reminders (Q8, meet/Reminders.kt): a notification a quarter of an hour before, set again after a restart -->
+    <!-- also push to a group admin on a join request (push/Push.kt), asked only for an admin (PU1) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- "where am I" (round 19, m-7; the privacy line published 6.10.2026): foreground only, no background location and no
@@ -74,6 +75,15 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <!-- push to a group admin on a join request (push/, docs/ARCHITECTURE.md M-16): Firebase's data messages and new
+             tokens. Nothing arrives without a Firebase project in the build (google-services.json, a CI secret). -->
+        <service
+            android:name=".push.GudiMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
         <!-- the meeting point's picture, handed to the share sheet from the cache (meet/MeetImage.kt) -->
         <provider
             android:name="androidx.core.content.FileProvider"

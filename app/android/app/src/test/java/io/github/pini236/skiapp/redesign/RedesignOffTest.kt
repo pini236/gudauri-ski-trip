@@ -50,6 +50,7 @@ class RedesignOffTest {
         assertEquals("people:join:ABC123", Redesign.linkOf(io.github.pini236.skiapp.nav.Route.Join("ABC123")))
         assertEquals("people:group:g1", Redesign.linkOf(io.github.pini236.skiapp.nav.Route.Group("g1")))
         assertEquals("people:gate", Redesign.linkOf(io.github.pini236.skiapp.nav.Route.Group()))
+        assertEquals("people:requests:g1", Redesign.linkOf(io.github.pini236.skiapp.nav.Route.Group("g1", "members")))
         assertEquals(null, Redesign.linkOf(io.github.pini236.skiapp.nav.Route.Home))
         // nothing of the site's links leads to an old screen (Pini, 24.11.2026); only the games and the day stay routes
         assertEquals("people:join:ABC123", Redesign.linkOf(R.Reclaim("ABC123")))

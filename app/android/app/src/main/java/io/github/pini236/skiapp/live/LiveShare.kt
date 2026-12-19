@@ -104,18 +104,24 @@ class LiveShare(
         !sharing(s, now) && groups().any { myState(s, it.id, now) == LiveRules.ShareState.PAUSED }
 
     /**
-     * The group whose card should show now (GL4): I have no share there or its consent ended, the group's trip has
-     * not ended, and "not now" was not said on this phone since (a consent that ended after a "not now" asks again).
+     * The groups the one consent card lists now (round 3, GL22 to GL26; `cards` and `card_runs` in
+     * tools/fixtures/live-share.json): my share there was read (never guess), is missing or its consent ended, the
+     * group's trip has not ended, and no mark from this phone stands. A mark ("not now", or left unchecked at the press)
+     * stands until a consent of mine there ends after it (the next trip), so a group left out is never shown checked on
+     * a later card. Every listed group opens checked.
      */
-    fun cardFor(s: LiveState, now: Long = clock()): Groups.Group? = groups().firstOrNull { g ->
-        if (s.shares[g.id] == null) return@firstOrNull false // not read yet: never guess
-        if (tripEnded(g, now)) return@firstOrNull false
+    fun cardGroups(s: LiveState, now: Long = clock()): List<Groups.Group> = groups().filter { g ->
+        if (s.shares[g.id] == null) return@filter false
+        if (tripEnded(g, now)) return@filter false
         val mine = myShare(s, g.id)
         val ended = mine != null && mine.consentUntilMs <= now
-        if (mine != null && !ended) return@firstOrNull false
-        val declined = store.declinedAt(g.id) ?: return@firstOrNull true
+        if (mine != null && !ended) return@filter false
+        val declined = store.declinedAt(g.id) ?: return@filter true
         ended && mine!!.consentUntilMs > declined
     }
+
+    /** The later card's line (GL26): how many of my groups already share. */
+    fun alsoCount(s: LiveState, now: Long = clock()): Int = activeGroups(s, now).size
 
     /** Members of a group (not me) with an active share there and not hidden from me: "3 on the mountain now". */
     fun onMap(s: LiveState, groupId: String, now: Long = clock()): List<Groups.Member> {
@@ -147,6 +153,12 @@ class LiveShare(
 
     fun group(id: String): Groups.Group? = groups().firstOrNull { it.id == id }
 
+    /** My groups and a group's members, as the group copy on the phone has them (the card's rows, the sheet). */
+    fun myGroups(): List<Groups.Group> = groups()
+    /** My user id (the emulator's scenes build a share for it). */
+    fun meId(): String? = me()
+    fun groupMembers(groupId: String): List<Groups.Member> = members(groupId)
+
     fun myPos(s: LiveState): Pos? = me()?.let { id -> s.positions.firstOrNull { it.userId == id } }
 
     data class Person(val userId: String, val name: String, val groupId: String, val pos: Pos, val ageS: Long) {
@@ -165,16 +177,40 @@ class LiveShare(
     /** Read my groups' shares and my blocks (the card, the box in the group sheet); positions only while sharing. */
     fun refresh() = worker.execute { read(withPositions = visible && sharing(flow.value)) }
 
-    /** The card's yes (one per group). */
+    /** One group's yes (the `שיתוף מיקום` sheet's switch for a paused group never comes here: that is [pause]). */
     fun consent(groupId: String) = act {
         api.consent(groupId)
         read(withPositions = false)
-        events("loc_share_start", mapOf("groups_count" to activeGroups(flow.value).size.coerceAtLeast(1)))
+        events("loc_share_start", mapOf("groups_count" to 1))
         adjust()
     }
 
-    /** The card's "not now": the person stays in the group; the box in the group sheet can open the card again. */
-    fun decline(groupId: String) { store.decline(groupId, clock()); flow.update { it.copy(rev = it.rev + 1) } }
+    /**
+     * The card's press (architect 17.12, conditions 1 and 3): nothing was sent before it. One `live_share_consent` per
+     * still-checked group, each its own call and result; a phone mark for each unchecked group (there is no server
+     * decline). [done] gets each checked group's result (true: saved) on the worker thread; one `loc_share_start` with
+     * the count that took.
+     */
+    fun press(checked: List<String>, out: List<String>, done: (Map<String, Boolean>) -> Unit) {
+        val at = clock()
+        for (id in out) store.decline(id, at)
+        if (out.isNotEmpty()) flow.update { it.copy(rev = it.rev + 1) }
+        worker.execute {
+            val res = LinkedHashMap<String, Boolean>()
+            for (id in checked) res[id] = try { api.consent(id); true } catch (_: ServerError) { false } catch (_: Offline) { false }
+            runCatching { read(withPositions = false) }
+            val ok = res.values.count { it }
+            if (ok > 0) events("loc_share_start", mapOf("groups_count" to ok))
+            adjust()
+            done(res)
+        }
+    }
+
+    /** The card's "not now" (condition 5): a phone mark per listed group so the card does not come back this trip; nothing to the server. */
+    fun notNow(groupIds: List<String>) { val at = clock(); for (id in groupIds) store.decline(id, at); flow.update { it.copy(rev = it.rev + 1) } }
+
+    /** A single group's "not now" (kept for callers that close one group's card). */
+    fun decline(groupId: String) = notNow(listOf(groupId))
 
     /** The pill's pause and resume: every group at once. */
     fun pauseAll(paused: Boolean) = act {

@@ -269,7 +269,8 @@ class MainActivity : ComponentActivity() {
     private val rawGroupApi: GroupApi by lazy {
         DevServer.create() ?: LiveGroupApi(server, PrefsSessionStore(this), tripSync, { Lang.current(resources).tag },
             ready = GoogleSignIn.WEB_CLIENT_ID.isNotEmpty(), saved = accountPrefs.getString("me", null),
-            keep = { v -> accountPrefs.edit().apply { if (v == null) remove("me") else putString("me", v) }.apply(); if (v == null) getSharedPreferences("group_list_cache", MODE_PRIVATE).edit().clear().apply() }, sync = Sync.of(this, Bests.GAMES))
+            keep = { v -> accountPrefs.edit().apply { if (v == null) remove("me") else putString("me", v) }.apply(); if (v == null) getSharedPreferences("group_list_cache", MODE_PRIVATE).edit().clear().apply() }, sync = Sync.of(this, Bests.GAMES),
+            beforeSignOut = { io.github.pini236.skiapp.push.Push.signOut(this) })
     }
     private val groupApi: GroupApi by lazy { MeasuredGroupApi(rawGroupApi, getSharedPreferences("join_via", MODE_PRIVATE)) }
     private var justJoined by mutableStateOf(false)
@@ -701,6 +702,8 @@ class MainActivity : ComponentActivity() {
             "uncut" -> cutDay = null
             else -> if (a.startsWith("blocked:")) recBlocked = a.removePrefix("blocked:").ifEmpty { null }
         } }
+        // push (PU4): the alert as Firebase's message would make it, for the shot (qa.push <group id>)
+        i.getStringExtra("qa.push")?.let { g -> io.github.pini236.skiapp.push.Push.show(this, g) }
         i.getStringExtra("qa.remind")?.let { Reminders.armed(this).minByOrNull { it.at }?.let { r -> Reminders.show(this, r) } ?: Qa.log("no reminder armed") }
         i.getStringExtra("qa.sentry")?.let { Telemetry.testCrashReport(it); inBackground { Telemetry.flush(); Qa.log("telemetry ${if (Telemetry.hasKeys) "keys" else "no keys"}, flushed") } }
         i.getStringExtra("qa.mode")?.let { m -> DayNight.Mode.entries.firstOrNull { it.name.equals(m, true) }?.let { dnMode = it } }
@@ -765,6 +768,21 @@ class MainActivity : ComponentActivity() {
         ReplayController.contentShown(nav.top.path, window.decorView)
         if (backgrounded) { backgrounded = false; Telemetry.event("app_open", mapOf("source" to (warmSource ?: "direct"), "cold" to false, "first_open" to false)) }
         warmSource = null
+        pushStart()
+    }
+
+    /**
+     * Push to admins (M-16): on every start the counts of requests waiting in the groups I run, and the device token on
+     * the server while it should be there (push/Push.kt); without Firebase in the build only the counts.
+     */
+    private fun pushStart() {
+        if (!groupApi.ready) return
+        lifecycleScope.launch {
+            val m = groupApi.me() ?: run { io.github.pini236.skiapp.push.Push.clear(); return@launch }
+            val counts = runCatching { groupApi.adminPending() }.getOrNull()
+            counts?.let { io.github.pini236.skiapp.push.Push.setAll(it) }
+            withContext(Dispatchers.IO) { runCatching { io.github.pini236.skiapp.push.Push.refresh(this@MainActivity, m.registered, counts?.isNotEmpty() == true) } }
+        }
     }
 
     override fun onStop() { super.onStop(); ui.removeCallbacks(skyTick); if (!isChangingConfigurations) backgrounded = true }

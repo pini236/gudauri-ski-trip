@@ -42,6 +42,11 @@ public enum ErrorKeys {
         "cancelled": "app.err_cancelled",
         "offline": "app.err_offline",
         "network": "app.err_offline",
+        // live location (server/CONTRACT.md, "Live location")
+        "not_sharing": "app.loc_err_not_sharing",
+        "consent_ended": "app.loc_err_consent_ended",
+        "trip_ended": "app.loc_err_trip_ended",
+        "outside_area": "app.loc_outside",
     ]
 
     public static func key(_ code: String) -> String { byCode[code] ?? general }

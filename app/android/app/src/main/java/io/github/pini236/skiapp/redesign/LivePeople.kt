@@ -7,6 +7,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -61,6 +62,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -115,6 +117,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.absoluteOffset
 import java.time.Instant
 import java.time.LocalDate
 
@@ -128,7 +132,8 @@ internal sealed class PLayer(val tag: String) {
     object SignIn : PLayer("signin")
     object Gate : PLayer("gate")
     class Join(val code: String) : PLayer("join")
-    class Group(val id: String) : PLayer("group")
+    /** [requests]: opened from a request alert (push, PU5): the Members tab, the box ringed for 1.2 s. */
+    class Group(val id: String, val requests: Boolean = false) : PLayer("group")
     class Invite(val id: String) : PLayer("invite")
     object NewGroup : PLayer("new")
     object Settings : PLayer("settings")
@@ -213,7 +218,8 @@ private fun PBox(k: SheetInk, content: @Composable ColumnScope.() -> Unit) {
 /** A row (section 1): at least 54, a line under it but the last, the whole row is the button. */
 @Composable
 private fun PRow(title: String, k: SheetInk, sub: String? = null, end: String? = null, icon: ImageVector? = null, lead: (@Composable () -> Unit)? = null,
-                 danger: Boolean = false, last: Boolean = false, trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null) {
+                 danger: Boolean = false, last: Boolean = false, tag: String? = null, subIcon: ImageVector? = null,
+                 trailing: (@Composable () -> Unit)? = null, onClick: (() -> Unit)? = null) {
     Column {
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).let { m -> if (onClick != null) m.semantics { role = Role.Button }.clickable(onClick = onClick) else m }
             .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -222,8 +228,20 @@ private fun PRow(title: String, k: SheetInk, sub: String? = null, end: String? =
                 Icon(icon, null, Modifier.size(20.dp), tint = k.ink)
             }
             Column(Modifier.weight(1f)) {
-                Text(title, fontFamily = Gudi, fontWeight = if (danger) FontWeight.Bold else FontWeight.Medium, fontSize = 15.5.sp, color = if (danger) k.red else k.ink)
-                if (sub != null) Small(sub, k)
+                // GL12, GL40: the role tag right after the name on its line; the name ellipsizes, the tag never
+                if (tag != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink,
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                    Box(Modifier.height(22.dp).clip(RoundedCornerShape(11.dp)).background(k.line).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(tag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = k.ink2, maxLines = 1, softWrap = false)
+                    }
+                }
+                else Text(title, fontFamily = Gudi, fontWeight = if (danger) FontWeight.Bold else FontWeight.Medium, fontSize = 15.5.sp, color = if (danger) k.red else k.ink)
+                if (sub != null) {
+                    if (subIcon != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Icon(subIcon, null, Modifier.size(14.dp), tint = k.acc); Small(sub, k)
+                    } else Small(sub, k)
+                }
             }
             if (end != null) Text(end, fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             if (trailing != null) trailing()
@@ -454,7 +472,7 @@ internal fun BoxScope.LivePeople(p: People, ui: PeopleUi, night: Boolean, haptic
         PLayer.SignIn -> SignInSheet(p, ui, k)
         PLayer.Gate -> GateSheet(p, ui, k)
         is PLayer.Join -> JoinScreen(p, ui, k, l.code)
-        is PLayer.Group -> GroupSheet(p, ui, k, l.id, plan, trip, today, onOpenMeetup, onNewMeetup, haptics)
+        is PLayer.Group -> GroupSheet(p, ui, k, l.id, plan, trip, today, onOpenMeetup, onNewMeetup, haptics, fromAlert = l.requests)
         is PLayer.Invite -> InviteScreen(p, ui, k, l.id)
         PLayer.NewGroup -> NewGroupScreen(p, ui, k, trip, today, haptics)
         PLayer.Settings -> SettingsScreen(p, ui, k)
@@ -999,8 +1017,9 @@ private fun BoxScope.NewGroupScreen(p: People, ui: PeopleUi, k: SheetInk, trip: 
 
 @Composable
 private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String, plan: MeetPlan?, trip: Trip?, today: LocalDate,
-                                onOpenMeetup: (String, Meetup) -> Unit, onNewMeetup: (String) -> Unit, haptics: Haptics) {
+                                onOpenMeetup: (String, Meetup) -> Unit, onNewMeetup: (String) -> Unit, haptics: Haptics, fromAlert: Boolean = false) {
     val api = p.api
+    val ctx = LocalContext.current
     val watch = remember(id) { api.watch(id) }
     DisposableEffect(watch) { watch.open(); onDispose { watch.close() } }
     val real by watch.state.collectAsState(watch.now)
@@ -1018,8 +1037,16 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
     // GR4: the content arrives in a 150 ms cross-fade, where the skeleton stood
     val arrive by androidx.compose.animation.core.animateFloatAsState(if (g != null) 1f else 0f, androidx.compose.animation.core.tween(150), label = "arrive")
     LaunchedEffect(g?.meetups) { if (g != null) p.onMeetups() }
-    var tab by remember(id) { mutableStateOf<GroupTab?>(null) }
-    LaunchedEffect(g?.startsOn, g?.endsOn) { if (tab == null && g != null) tab = PeopleRules.openingTab(g.startsOn, g.endsOn, today) }
+    var tab by remember(id) { mutableStateOf<GroupTab?>(if (fromAlert) GroupTab.MEMBERS else null) }
+    // push (PU5, question 2): an admin with requests waiting opens on Members, where the box is
+    LaunchedEffect(g?.startsOn, g?.endsOn) {
+        if (tab == null && g != null) tab = io.github.pini236.skiapp.push.PushRules.openingTab(g.startsOn, g.endsOn, today, if (g.admin) g.requests.size else 0)
+    }
+    // the counts follow what this page has just read (a decision here, or another admin's), and its alert goes
+    val waitingHere = if (g?.admin == true) g.requests.size else 0
+    LaunchedEffect(g?.id, g?.admin, waitingHere) {
+        if (g != null) { io.github.pini236.skiapp.push.Push.setGroup(g.id, g.admin, waitingHere); io.github.pini236.skiapp.push.Push.cancel(ctx, g.id) }
+    }
     val t = tab ?: GroupTab.MEETUPS
     // the emulator's tabs (people:tab:meetups)
     LaunchedEffectQa { c -> if (c.startsWith("people:tab:")) GroupTab.of(c.removePrefix("people:tab:")).let { tab = it; if (g != null) Qa.log("redesign people group ${it.key}") } }
@@ -1049,9 +1076,15 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
                 for ((tb, label) in listOf(GroupTab.MEETUPS to R.string.app_g_tab_meetups, GroupTab.FLIGHTS to R.string.app_g_tab_flights,
                     GroupTab.SCORES to R.string.group_tab_scores, GroupTab.MEMBERS to R.string.app_g_tab_members)) {
                     val on = tb == t
+                    // push (PU5, PU13): the Members tab carries the count of requests waiting, said in words to a reader
+                    val count = if (tb == GroupTab.MEMBERS) waitingHere else 0
+                    val tabA11y = if (count > 0) pluralStringResource(R.plurals.app_push_tab_a11y, count, count.toString()) else null
                     Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).let { if (on) it.background(k.acc) else it }
-                        .semantics { role = Role.Tab; selected = on }.clickable { tab = tb }, contentAlignment = Alignment.Center) {
-                        Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
+                        .semantics { role = Role.Tab; selected = on; tabA11y?.let { contentDescription = it } }.clickable { tab = tb }, contentAlignment = Alignment.Center) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
+                            if (count > 0) PushCount(count, k, onAccent = on, size = 18)
+                        }
                     }
                 }
             }
@@ -1090,7 +1123,7 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
                         GroupTab.FLIGHTS -> Flights(g, k, trip, act, onSame = { tid -> act.run { p.onMyTrip(api.sameFlight(id, tid)); watch.refresh() } },
                             onShowMine = { act.run { api.showMyTrip(id, g.me?.name ?: "", trip); watch.refresh() } }, onAdd = { ui.go(PLayer.MyTrip) })
                         GroupTab.SCORES -> Scores(p, g, k)
-                        GroupTab.MEMBERS -> Members(p, ui, g, k, act, today, haptics, reload = { watch.refresh() })
+                        GroupTab.MEMBERS -> Members(p, ui, g, k, act, today, haptics, reload = { watch.refresh() }, ring = fromAlert)
                     }
                     // U07: under the list, while changes made here wait for signal
                     if (shown.waiting) Small(stringResource(R.string.app_g_waiting), k)
@@ -1366,8 +1399,9 @@ private fun Scores(p: People, g: Group, k: SheetInk) {
 /** R06: requests for admins, the members, and the group's actions; red ones ask twice. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
-private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, today: LocalDate, haptics: Haptics, reload: () -> Unit) {
+private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, today: LocalDate, haptics: Haptics, reload: () -> Unit, ring: Boolean = false) {
     val api = p.api
+    val push = rememberPushAsk(g.admin) { io.github.pini236.skiapp.push.Push.refresh(it, api.me()?.registered == true, true) }
     // a red action asks twice (T04, T06): the first tap turns its row into a red confirmation for four seconds
     var armed by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(armed) { if (armed != null) { Qa.log("redesign people armed $armed"); delay(4000); armed = null } }
@@ -1384,7 +1418,22 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
             "people:closemenu" -> { menuFor = null; editing = false; fillFor = null }
         }
     }
-    if (g.admin && g.requests.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp))
+    // push (PU14): opened from an alert, and another admin already decided: one status line instead of the box
+    if (ring && g.admin && g.requests.isEmpty()) {
+        LaunchedEffect(Unit) { Qa.log("push handled") }
+        StatusLine(stringResource(R.string.app_push_handled), k, EdgeIcon.CLOCK)
+    }
+    val row = push.row
+    // push (PU5): opened from an alert, the box carries a 3 dp accent ring for 1.2 s (reduced motion: none, the focus goes to it)
+    val ctx = LocalContext.current
+    val reduced = remember { io.github.pini236.skiapp.ui.Motion.reduced(ctx) }
+    var ringOn by remember { mutableStateOf(ring && !reduced && g.requests.isNotEmpty()) }
+    LaunchedEffect(ringOn) { if (ringOn) { Qa.log("push ring"); delay(1200); ringOn = false } }
+    val boxFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(Unit) { if (ring && reduced && g.requests.isNotEmpty()) runCatching { boxFocus.requestFocus() } }
+    if (g.admin && (g.requests.isNotEmpty() || row != io.github.pini236.skiapp.push.PushRules.Row.NONE)) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+        .border(if (ringOn) 3.dp else 1.dp, if (ringOn) k.acc else k.line, RoundedCornerShape(22.dp))
+        .focusRequester(boxFocus).focusable()
         .padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.app_g_requests), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
         for (q in g.requests) {
@@ -1396,11 +1445,13 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccButton(stringResource(R.string.group_approve), k, Modifier.weight(1f)) { act.run { api.decide(q.id, true); reload() } }
-                SecondaryButton(stringResource(R.string.app_g_reject), k, Modifier.weight(1f)) { act.run { api.decide(q.id, false); reload() } }
+                AccButton(stringResource(R.string.group_approve), k, Modifier.weight(1f)) { act.run { api.decide(q.id, true); reload(); push.decided() } }
+                SecondaryButton(stringResource(R.string.app_g_reject), k, Modifier.weight(1f)) { act.run { api.decide(q.id, false); reload(); push.decided() } }
             }
         }
+        PushRow(push, k)
     }
+    PushAskSheet(push, k)
     val meSuffix = stringResource(R.string.app_g_me_suffix)
     // GL12: members on the map carry a small line instead of their flight (from the server's shares; nothing else)
     val liveShare = io.github.pini236.skiapp.live.Live.of(LocalContext.current)
@@ -1415,10 +1466,10 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
         val leg = m.trip?.out
         val sub = if (leg != null) stringResource(R.string.app_grp_flight_line, stringResource(R.string.app_pass_out), io.github.pini236.skiapp.season.shortDate(leg.date),
             leg.flight.ifBlank { leg.toCode ?: "" }) else stringResource(R.string.group_no_flight)
-        PRow("⁨${m.name}⁩" + if (m.me) " $meSuffix" else "", k, sub = if (m.userId in onMapIds) onMapLabel else sub, lead = { Av(m.name, m.userId, 36) },
+        val onMap = m.userId in onMapIds
+        PRow("⁨${m.name}⁩" + if (m.me) " $meSuffix" else "", k, sub = if (onMap) onMapLabel else sub, lead = { Av(m.name, m.userId, 36) },
+            tag = if (m.role == GRole.ADMIN) stringResource(R.string.group_admin) else null, subIcon = if (onMap) Icons.pin else null,
             trailing = {
-                if (m.role == GRole.ADMIN) Text(stringResource(R.string.app_g_role_admin), Modifier.height(20.dp).border(1.dp, k.line, RoundedCornerShape(9.dp)).padding(horizontal = 7.dp),
-                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = k.ink2)
                 if (g.admin && !m.me) {
                     val label = stringResource(R.string.app_g_actions_on, m.name)
                     Box(Modifier.size(44.dp).semantics { contentDescription = label; role = Role.Button }.clickable { menuFor = m; Qa.log("redesign people member menu") }, contentAlignment = Alignment.Center) {
@@ -1661,6 +1712,11 @@ private fun BoxScope.SettingsScreen(p: People, ui: PeopleUi, k: SheetInk) {
             PRow(stringResource(R.string.about_language), k, sub = if (auto) stringResource(R.string.app_set_lang_auto) else null,
                 end = Lang.current(ctx.resources).name, icon = Icons.globe, last = true) { ui.swap(PLayer.Language) }
         }
+        // GL27: the `שיתוף מיקום` sheet from settings (privacy), when I am in a group
+        val liveSet = io.github.pini236.skiapp.live.Live.of(ctx)
+        if (liveSet.myGroups().isNotEmpty()) PBox(k) {
+            PRow(stringResource(R.string.app_loc_sheet_title), k, icon = Icons.pin, last = true) { LiveAsk.sheet = true; ui.close(); Qa.log("redesign live sheet open") }
+        }
         PBox(k) {
             SwitchRow(stringResource(R.string.about_analytics), stringResource(if (analytics) R.string.about_analytics_on else R.string.about_analytics_off), analytics, k, icon = Icons.chart) {
                 analytics = it; Telemetry.setEnabled(ctx, it, BuildConfig.FLAVOR)
@@ -1818,80 +1874,354 @@ internal fun TestRow(text: String, onClick: () -> Unit) {
  * same card), or, when I am on the map, "me and 3 more", the end date, "open on the mountain" and "stop".
  */
 @Composable
-private fun LiveGroupBox(groupId: String, others: List<Pair<String, String>>, k: SheetInk, haptics: Haptics, onOpen: () -> Unit) {
+private fun LiveGroupBox(groupId: String, @Suppress("UNUSED_PARAMETER") others: List<Pair<String, String>>, k: SheetInk, haptics: Haptics, onOpen: () -> Unit) {
     val live = io.github.pini236.skiapp.live.Live.of(LocalContext.current)
     val s by live.state.collectAsState()
     val now = rememberLiveNow()
     val st = live.myState(s, groupId, now)
     val on = live.onMap(s, groupId, now)
+    DisposableEffect(groupId) { LiveAsk.shownGroup = groupId; onDispose { if (LiveAsk.shownGroup == groupId) LiveAsk.shownGroup = null } }
     if (s.shares[groupId] == null) return
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.line).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { for (m in on.take(4)) Av(m.name, m.userId, 28, ring = k.surf.copy(alpha = 1f)) }
-            Column(Modifier.weight(1f)) {
-                val head = if (st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE) stringResource(R.string.app_loc_me_and, on.size.toString())
-                    else stringResource(R.string.app_loc_on_mountain, on.size.toString())
-                Text(head, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
-                if (st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE) live.myShare(s, groupId)?.let { sh ->
-                    Small(stringResource(R.string.app_loc_until, io.github.pini236.skiapp.season.shortDate(
-                        java.time.Instant.ofEpochMilli(sh.consentUntilMs).atZone(java.time.ZoneOffset.UTC).toLocalDate())), k)
-                } else if (on.isNotEmpty()) Small(on.joinToString(", ") { "⁨${it.name.substringBefore(' ')}⁩" }, k)
+        when (st) {
+            io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE -> {
+                // GL12: what is shared, until when and how many share too; then the small map (C) as the way in
+                Column {
+                    Text(stringResource(R.string.app_loc_box_on), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink)
+                    live.myShare(s, groupId)?.let { sh ->
+                        val date = io.github.pini236.skiapp.season.shortDate(java.time.Instant.ofEpochMilli(sh.consentUntilMs).atZone(java.time.ZoneOffset.UTC).toLocalDate())
+                        Small(pluralStringResource(R.plurals.app_loc_box_sub, on.size, date, on.size.toString()), k)
+                    }
+                }
+                LiveSmallMap(live, s, now, groupId, k) { haptics.tick(.3f); LiveAsk.mode = groupId; onOpen(); Qa.log("redesign live box open") }
+                SecondaryButton(stringResource(R.string.app_loc_pause), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pause(groupId, true); Qa.log("redesign live box stop") }
+            }
+            io.github.pini236.skiapp.live.LiveRules.ShareState.PAUSED -> {
+                Text(stringResource(R.string.app_loc_paused), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink)
+                SecondaryButton(stringResource(R.string.app_loc_resume), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pause(groupId, false) }
+            }
+            else -> {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (on.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { for (m in on.take(4)) Av(m.name, m.userId, 28, ring = k.surf.copy(alpha = 1f)) }
+                    Text(pluralStringResource(R.plurals.app_loc_on_mountain, on.size, on.size.toString()), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
+                }
+                AccButton(stringResource(R.string.app_loc_join), k) { haptics.tick(.3f); LiveAsk.card = groupId; onOpen(); Qa.log("redesign live box join") }
             }
         }
-        when (st) {
-            io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AccButton(stringResource(R.string.app_loc_open_mountain), k, Modifier.weight(1f)) { haptics.tick(.3f); LiveAsk.mode = groupId; onOpen(); Qa.log("redesign live box open") }
-                SecondaryButton(stringResource(R.string.app_loc_pause), k, Modifier.weight(1f)) { haptics.tick(.3f); live.pause(groupId, true); Qa.log("redesign live box stop") }
+        LiveShareLine(live, s, now, k) { haptics.tick(.3f); LiveAsk.sheet = true; onOpen(); Qa.log("redesign live sheet open") }
+    }
+    LaunchedEffect(st) { Qa.log("redesign live box ${st?.name?.lowercase() ?: "none"}") }
+}
+
+/** With two groups or more: `המיקום שלך משותף עם N מתוך M קבוצות · שינוי`, opening the `שיתוף מיקום` sheet (GL27, GL28). */
+@Composable
+internal fun LiveShareLine(live: io.github.pini236.skiapp.live.LiveShare, s: io.github.pini236.skiapp.live.LiveState, now: Long, k: SheetInk, onChange: () -> Unit) {
+    val all = live.myGroups()
+    if (all.size < 2) return
+    val n = live.activeGroups(s, now).size
+    val change = stringResource(R.string.app_loc_change)
+    val line = stringResource(R.string.app_loc_sheet_sub, n.toString(), all.size.toString())
+    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "$line. $change" }.clickable(onClick = onChange),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(line, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
+        Text("·", fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
+        Text(change, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.acc)
+    }
+}
+
+/**
+ * The small map (C, GL12, GL28): about 104 dp, a fixed crop around the ski area drawn flat (no 3D pass, no second
+ * live-model instance), the sharing members as their circles from the same read as the mountain, my blue dot, and the
+ * label `לראות את החברים במפה` with a chevron. The whole tile is the button. Nobody inside the crop: the empty tile.
+ */
+@Composable
+private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.github.pini236.skiapp.live.LiveState, now: Long, groupId: String, k: SheetInk, onOpen: () -> Unit) {
+    val people = remember(s, now, groupId) { live.people(s, now, groupId) }
+    val mine = live.myPos(s)
+    val label = stringResource(R.string.app_loc_open_mountain)
+    val night = k.night
+    val runs = LiveAsk.runs
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(18.dp))
+        .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }.clickable(onClick = onOpen),
+        contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
+        val wDp = maxWidth.value; val hDp = maxHeight.value
+        // the crop: fitted to the members' own spread and mine (SmallMapFit), in the site's projected metres; nobody: the fixed crop
+        fun m(latE4: Int, lonE4: Int) = io.github.pini236.skiapp.data.Geo.x(lonE4 / 1e4) to io.github.pini236.skiapp.data.Geo.y(latE4 / 1e4)
+        val crop = remember(people, mine, wDp, hDp) {
+            SmallMapFit.fit(people.take(8).map { m(it.pos.latE4, it.pos.lonE4) } + listOfNotNull(mine?.let { m(it.latE4, it.lonE4) }), wDp, hDp)
+        }
+        val mPerDp = crop.mPerDp; val cx = crop.cx; val cy = crop.cy
+        fun at(latE4: Int, lonE4: Int): Pair<Float, Float>? {
+            val (x, y) = m(latE4, lonE4).let { (mx, my) -> SmallMapFit.dp(crop, mx, my, wDp, hDp) }
+            val e = SmallMapFit.EDGE - .1f; val b = SmallMapFit.LABEL - .1f
+            return if (x in e..(wDp - e) && y in e..(hDp - b)) x to y else null
+        }
+        val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF26364F)) else listOf(Color(0xFFE6EEF5), Color(0xFFF7F9FB))
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
+            // the runs of the crop from the run data, thin, in their colours (no 3D pass, no second live model)
+            val pxPerM = size.height / (hDp * mPerDp)
+            val ox = size.width / 2f - cx * pxPerM; val oy = size.height / 2f - cy * pxPerM
+            // the runs stop above the label row's band (they used to run under the pill)
+            clipRect(bottom = size.height - SmallMapFit.LABEL_TOP.dp.toPx()) {
+            runs?.pistes?.forEach { p ->
+                val col = when (p.color) { "green" -> Color(0xFF2E9E5B); "red" -> Color(0xFFD1342B); "black" -> Color(0xFF1B2330); else -> Color(0xFF2F6FD6) }
+                    .copy(alpha = if (night) .75f else .6f)
+                for (ln in p.lines) {
+                    if (ln.size < 4) continue
+                    val path = androidx.compose.ui.graphics.Path()
+                    path.moveTo(ox + ln[0] * pxPerM, oy + ln[1] * pxPerM)
+                    var i = 2; while (i + 1 < ln.size) { path.lineTo(ox + ln[i] * pxPerM, oy + ln[i + 1] * pxPerM); i += 2 }
+                    drawPath(path, col, style = androidx.compose.ui.graphics.drawscope.Stroke(1.4.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
+                }
             }
-            io.github.pini236.skiapp.live.LiveRules.ShareState.PAUSED -> SecondaryButton(stringResource(R.string.app_loc_resume), k) { haptics.tick(.3f); live.pause(groupId, false) }
-            else -> AccButton(stringResource(R.string.app_loc_join), k) { haptics.tick(.3f); LiveAsk.card = groupId; onOpen(); Qa.log("redesign live box join") }
+            }
+        }
+        // the members' circles: one on top of another is pushed aside round its place (every circle legible); all above the label row
+        val placed = ArrayList<Pair<Float, Float>>()
+        val mine0 = mine?.let { m -> at(m.latE4, m.lonE4) }
+        if (mine0 != null) placed += mine0
+        var inside = 0
+        for (p in people.take(8)) {
+            val xy0 = at(p.pos.latE4, p.pos.lonE4) ?: continue
+            var xy = xy0; var k = 0
+            while (placed.any { (a, b) -> kotlin.math.hypot(a - xy.first, b - xy.second) < 22f } && k < 12) {
+                val ang = k * 1.0472f; val r = 22f + 8f * (k / 6)
+                xy = (xy0.first + r * kotlin.math.cos(ang)).coerceIn(SmallMapFit.EDGE, wDp - SmallMapFit.EDGE) to (xy0.second + r * kotlin.math.sin(ang)).coerceIn(SmallMapFit.EDGE, hDp - SmallMapFit.LABEL); k++
+            }
+            placed += xy; inside++
+            Box(Modifier.absoluteOffset(x = (xy.first - 12f).dp, y = (xy.second - 12f).dp).alpha(if (p.age is io.github.pini236.skiapp.live.LiveRules.Age.LastSeen) .5f else 1f)) {
+                Av(p.name, p.userId, 24, ring = Color.White)
+            }
+        }
+        mine0?.let { xy ->
+            Box(Modifier.absoluteOffset(x = (xy.first - 6f).dp, y = (xy.second - 6f).dp).size(12.dp).clip(CircleShape).background(Color(0xFF2F7DF6)).border(2.dp, Color.White, CircleShape))
+        }
+        LaunchedEffect(inside, people.size, crop) { Qa.log("redesign live smallmap $inside of ${people.size}${if (mine != null) " me${if (mine0 != null) " in" else " out"}" else ""} runs ${runs?.pistes?.size ?: 0} crop ${(hDp * mPerDp).toInt()} m") }
+        Row(Modifier.align(Alignment.BottomStart).padding(8.dp).heightIn(min = 28.dp).clip(RoundedCornerShape(14.dp)).background(k.surf.copy(alpha = .94f))
+            .padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink, maxLines = 1)
+            Icon(Icons.chevron, null, Modifier.size(14.dp), tint = k.ink)
         }
     }
 }
 
 /**
- * The card (GL4, M-15): its own sheet, never on by default and never inside the join form. "Not now" keeps the person in
- * the group. After the yes, the system's own "while using the app" prompt (no new permission, no "always").
+ * The one consent card (round 3, GL21 to GL26; architect 17.12 conditions): every listed group is a row with a round
+ * check, all checked when the card opens; the main button names the action and the checked count and is dead at zero;
+ * `לא עכשיו` is a full button of equal weight that records nothing on the server. Nothing is sent before the press.
+ * At the press: one consent per checked group, a phone mark for each unchecked one; a failure keeps the card with each
+ * row's result (GL25). Never inside the join or sign-in flow.
  */
 @Composable
-internal fun BoxScope.LiveShareCard(g: io.github.pini236.skiapp.server.Groups.Group, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
+internal fun BoxScope.LiveShareCard(gs: List<io.github.pini236.skiapp.server.Groups.Group>, night: Boolean, haptics: Haptics, onClose: () -> Unit) {
     val k = remember(night) { SheetInk(night) }
     val context = LocalContext.current
     val live = io.github.pini236.skiapp.live.Live.of(context)
+    val s by live.state.collectAsState()
     val ask = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions()) { _ -> live.setVisible(false); live.refresh() }
-    val big = context.resources.configuration.fontScale >= 1.5f
-    LaunchedEffect(g.id) { Qa.log("redesign live card") }
-    BackHandler { live.decline(g.id); onClose() }
-    PSheet(k, onDismiss = { live.decline(g.id); onClose(); Qa.log("redesign live card not now") }) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Title(stringResource(R.string.app_loc_card_title), k)
-            Text(g.name, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink2)
-        }
-        // what the others see: my circle and first name (no second 3D pass; dropped at large text, GL16)
-        if (!big) {
-            val me = live.myMember(g.id)
-            Box(Modifier.fillMaxWidth().height(96.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFDDE7F0)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Box(Modifier.size(34.dp).border(2.dp, Color.White, CircleShape).padding(2.dp)) { Av(me?.name, me?.userId, 30) }
-                    if (me != null) Text(me.name.substringBefore(' '), Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xD1FFFFFF)).padding(horizontal = 6.dp, vertical = 1.dp),
-                        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF0E2233))
-                }
+    val ids = remember(gs) { gs.map { it.id } }
+    var checked by remember(ids) { mutableStateOf(LiveAsk.qaChecked?.let { q -> ids.filter { it in q } }?.toSet() ?: ids.toSet()) }
+    var results by remember(ids) { mutableStateOf(LiveAsk.qaResults) }
+    var sending by remember(ids) { mutableStateOf(false) }
+    val many = gs.size > 1
+    val now = System.currentTimeMillis()
+    val also = remember(s) { live.alsoCount(s, now) }
+    val scale = context.resources.configuration.fontScale
+    val he = context.resources.configuration.locales[0].language.let { it == "iw" || it == "he" }
+    // the picture only when the card fits without scrolling (GL31 to GL33: ru and ka with four groups, large text drop it)
+    val picture = scale < 1.3f && (gs.size <= 2 || (gs.size <= 4 && (he || context.resources.configuration.locales[0].language == "en")))
+    val main = android.os.Handler(android.os.Looper.getMainLooper())
+    fun permission() {
+        val granted = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+            context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (!granted) ask.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+    fun send(yes: List<String>, out: List<String>) {
+        sending = true
+        live.press(yes, out) { res ->
+            main.post {
+                sending = false
+                Qa.log("redesign live card result ${res.values.count { it }} of ${res.size}")
+                if (res.values.all { it }) { permission(); onClose() } else results = (results.orEmpty() + res)
             }
         }
-        SignTrio(k, listOf(Icons.people to stringResource(R.string.app_loc_card_who), Icons.user to stringResource(R.string.app_loc_card_what),
-            Icons.phone to stringResource(R.string.app_loc_card_when)))
-        Small(stringResource(R.string.app_loc_card_until, io.github.pini236.skiapp.season.shortDate(io.github.pini236.skiapp.live.LiveShare.until(g, System.currentTimeMillis()))), k, center = true)
-        AccButton(stringResource(R.string.app_loc_join), k) {
-            haptics.tick(.3f)
-            live.consent(g.id)
-            Qa.log("redesign live card yes")
-            val granted = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
-                context.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            if (!granted) ask.launch(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION))
-            onClose()
+    }
+    val notNow = { live.notNow(ids); onClose(); Qa.log("redesign live card not now") }
+    LaunchedEffect(ids) { Qa.log("redesign live card ${gs.size} checked ${checked.size}${if (also > 0 && !many) " also $also" else ""}") }
+    LaunchedEffect(checked) { Qa.log("redesign live card checked ${checked.size}") }
+    BackHandler { if (results != null) onClose() else notNow() }
+    PSheet(k, onDismiss = { if (results != null) onClose() else notNow() }) {
+        Title(stringResource(if (many) R.string.app_loc_card_title_n else R.string.app_loc_card_title), k)
+        if (!many && also > 0) Small(pluralStringResource(R.plurals.app_loc_card_also, also, also.toString()), k)
+        if (picture) LiveCardPicture(live, gs, k)
+        // four plain lines (policy sentences 1 to 5), each with a small sign
+        val untils = remember(gs) { gs.map { io.github.pini236.skiapp.live.LiveShare.until(it, now) }.distinct() }
+        val lines = listOf(
+            Icons.people to stringResource(if (many) R.string.app_loc_card_see_n else R.string.app_loc_card_see),
+            Icons.phone to stringResource(R.string.app_loc_card_open),
+            Icons.clock to (if (untils.size == 1) stringResource(R.string.app_loc_card_end, io.github.pini236.skiapp.season.shortDate(untils[0]))
+                else stringResource(R.string.app_loc_card_end_each)),
+            Icons.pin to stringResource(R.string.app_loc_card_stop))
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((i, t) in lines) Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Icon(i, null, Modifier.padding(top = 1.dp).size(18.dp), tint = k.ink2)
+                Text(t, Modifier.weight(1f), fontFamily = Gudi, fontSize = 14.sp, color = k.ink)
+            }
         }
-        TextLink(stringResource(R.string.app_loc_not_now), k, color = k.ink2, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-            haptics.tick(.3f); live.decline(g.id); onClose(); Qa.log("redesign live card not now")
+        if (many) Text(stringResource(R.string.app_loc_card_groups), Modifier.padding(top = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(18.dp))) {
+            gs.forEachIndexed { i, g ->
+                val res = results?.get(g.id)
+                LiveCardRow(live, g, he, g.id in checked, res, toggle = if (results == null && !sending && many) ({
+                    haptics.tick(.2f); checked = if (g.id in checked) checked - g.id else checked + g.id
+                }) else null, k = k)
+                if (i < gs.size - 1) Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(k.line))
+            }
         }
+        val failed = results?.filterValues { !it }?.keys?.toList().orEmpty()
+        if (results != null && failed.isNotEmpty()) {
+            AccButton(stringResource(R.string.app_retry), k, enabled = !sending) { haptics.tick(.3f); send(failed, emptyList()); Qa.log("redesign live card retry") }
+            SecondaryButton(stringResource(R.string.app_loc_done), k, Modifier.fillMaxWidth()) { onClose() }
+        } else {
+            val n = checked.size
+            val label = if (n == 0 || !many && n == 1) stringResource(R.string.app_loc_join) else pluralStringResource(R.plurals.app_loc_join_n, n, n.toString())
+            AccButton(label, k, enabled = n > 0 && !sending) {
+                haptics.tick(.3f)
+                Qa.log("redesign live card yes $n")
+                send(ids.filter { it in checked }, ids.filter { it !in checked })
+            }
+            SecondaryButton(stringResource(R.string.app_loc_not_now), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); notNow() }
+        }
+    }
+}
+
+/** What the others see (GL21): my circle and first name on a piece of drawn mountain; no image, no 3D. */
+@Composable
+private fun LiveCardPicture(live: io.github.pini236.skiapp.live.LiveShare, gs: List<io.github.pini236.skiapp.server.Groups.Group>, k: SheetInk) {
+    // my name and colour from any group I am a member of (the first card took the member row of one group only: the `?`)
+    val me = remember(gs) { gs.firstNotNullOfOrNull { live.myMember(it.id) } ?: live.myGroups().firstNotNullOfOrNull { live.myMember(it.id) } }
+    val sky = if (k.night) listOf(Color(0xFF1B2A40), Color(0xFF2B3B55)) else listOf(Color(0xFFDCE8F3), Color(0xFFF4F7FA))
+    val ridge = if (k.night) Color(0xFF3C4E6B) else Color(0xFFC3D3E2)
+    Box(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(18.dp)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
+            val w = size.width; val h = size.height
+            drawPath(androidx.compose.ui.graphics.Path().apply {
+                moveTo(0f, h * .7f); lineTo(w * .25f, h * .45f); lineTo(w * .45f, h * .6f); lineTo(w * .65f, h * .3f); lineTo(w, h * .62f); lineTo(w, h); lineTo(0f, h); close()
+            }, ridge)
+        }
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Av(me?.name, me?.userId, 34, ring = Color.White)
+            if (me != null) Text(me.name.substringBefore(' '), Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xD1FFFFFF)).padding(horizontal = 6.dp, vertical = 1.dp),
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF0E2233))
+        }
+    }
+}
+
+/**
+ * One group on the card (GL22, GL23, GL25): the whole row is the 44 dp checkbox (architect condition 4), the round
+ * check, the name, up to five member circles and a `+N`, the first names that fit and `ועוד N`; taken out: faint. After
+ * a failed press: `משותף` with a green check or `לא נשמר` with a red sign (never red alone).
+ */
+@Composable
+private fun LiveCardRow(live: io.github.pini236.skiapp.live.LiveShare, g: io.github.pini236.skiapp.server.Groups.Group, he: Boolean, on: Boolean, res: Boolean?,
+                        toggle: (() -> Unit)?, k: SheetInk) {
+    val others = remember(g.id) { live.groupMembers(g.id).filter { it.userId != live.myMember(g.id)?.userId } }
+    val firsts = others.map { "⁨${it.name.trim().substringBefore(' ')}⁩" }
+    val fit = if (he) 3 else 2
+    val names = when {
+        others.isEmpty() -> stringResource(R.string.app_loc_card_alone)
+        others.size <= fit -> firsts.joinToString(", ")
+        else -> stringResource(R.string.app_loc_more_n, firsts.take(fit).joinToString(", "), (others.size - fit).toString())
+    }
+    val a11y = stringResource(if (on) R.string.app_loc_card_row_a11y else R.string.app_loc_card_row_out_a11y, "⁨${g.name}⁩", names) +
+        (when (res) { true -> ". " + stringResource(R.string.app_loc_saved); false -> ". " + stringResource(R.string.app_loc_failed); null -> "" })
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp)
+        .let { m -> if (toggle != null) m.toggleable(on, role = Role.Checkbox) { toggle() } else m }
+        .semantics(mergeDescendants = true) { contentDescription = a11y }
+        .padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f).alpha(if (on || res != null) 1f else .45f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("⁨${g.name}⁩", Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                if (res != null) Text(stringResource(if (res) R.string.app_loc_saved else R.string.app_loc_failed), fontFamily = Gudi, fontWeight = FontWeight.Bold,
+                    fontSize = 12.5.sp, color = if (res) k.good else k.red, maxLines = 1)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (others.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
+                    for (m in others.take(5)) Av(m.name, m.userId, 20, ring = k.surf.copy(alpha = 1f))
+                    if (others.size > 5) Box(Modifier.size(20.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) {
+                        Text("+${others.size - 5}", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 8.5.sp, color = k.ink)
+                    }
+                }
+                Text(names, Modifier.weight(1f), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            }
+        }
+        when (res) {
+            true -> Box(Modifier.size(24.dp).clip(CircleShape).background(k.good), contentAlignment = Alignment.Center) { Icon(Icons.check, null, Modifier.size(15.dp), tint = Color.White) }
+            false -> Box(Modifier.size(24.dp).clip(CircleShape).background(k.red), contentAlignment = Alignment.Center) { Text("!", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White) }
+            null -> if (toggle != null) Box(Modifier.size(24.dp).clip(CircleShape).let { m -> if (on) m.background(k.acc) else m.border(2.dp, k.ink2, CircleShape) },
+                contentAlignment = Alignment.Center) { if (on) Icon(Icons.check, null, Modifier.size(15.dp), tint = k.onAcc) }
+        }
+    }
+}
+
+/**
+ * The `שיתוף מיקום` sheet (GL27): a switch per group. Off: pause there. On for a paused group: resume. On for a group
+ * never agreed, left out or ended: that group's own card (never a silent consent). `עצירה בכל הקבוצות` at the bottom.
+ */
+@Composable
+internal fun BoxScope.LiveShareSheet(night: Boolean, haptics: Haptics, onClose: () -> Unit) {
+    val k = remember(night) { SheetInk(night) }
+    val live = io.github.pini236.skiapp.live.Live.of(LocalContext.current)
+    val s by live.state.collectAsState()
+    val now = rememberLiveNow()
+    val gs = live.myGroups()
+    val active = live.activeGroups(s, now)
+    LaunchedEffect(Unit) { live.refresh(); Qa.log("redesign live sheet ${gs.size}") }
+    BackHandler { onClose() }
+    PSheet(k, onDismiss = onClose) {
+        Column {
+            Title(stringResource(R.string.app_loc_sheet_title), k)
+            Small(stringResource(R.string.app_loc_sheet_sub, active.size.toString(), gs.size.toString()), k)
+        }
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
+            gs.forEachIndexed { i, g ->
+                val st = live.myState(s, g.id, now)
+                val sub = when (st) {
+                    io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE -> live.myShare(s, g.id)?.let { sh ->
+                        stringResource(R.string.app_loc_until, io.github.pini236.skiapp.season.shortDate(java.time.Instant.ofEpochMilli(sh.consentUntilMs).atZone(java.time.ZoneOffset.UTC).toLocalDate()))
+                    }
+                    io.github.pini236.skiapp.live.LiveRules.ShareState.PAUSED -> stringResource(R.string.app_loc_paused)
+                    else -> stringResource(R.string.app_loc_not_shared)
+                }
+                val on = st == io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE
+                val stD = stringResource(if (on) R.string.app_on else R.string.app_off)
+                val members = live.groupMembers(g.id).filter { it.userId != live.myMember(g.id)?.userId }
+                val flip = {
+                    haptics.tick(.3f)
+                    when (st) {
+                        io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE -> { live.pause(g.id, true); Qa.log("redesign live sheet off") }
+                        io.github.pini236.skiapp.live.LiveRules.ShareState.PAUSED -> { live.pause(g.id, false); Qa.log("redesign live sheet resume") }
+                        else -> { LiveAsk.card = g.id; onClose(); Qa.log("redesign live sheet card") }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).semantics(mergeDescendants = true) { role = Role.Switch; stateDescription = stD }
+                    .clickable { flip() }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.width(44.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) { for (m in members.take(3)) Av(m.name, m.userId, 22, ring = k.surf.copy(alpha = 1f)) }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text("⁨${g.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink, maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        if (sub != null) Small(sub, k)
+                    }
+                    Box(Modifier.clearAndSetSemantics { }) { PSwitch(on, k) { flip() } }
+                }
+                if (i < gs.size - 1) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+            }
+        }
+        if (active.isNotEmpty()) SecondaryButton(stringResource(R.string.app_loc_pause_all), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pauseAll(true); Qa.log("redesign live sheet pause all") }
     }
 }

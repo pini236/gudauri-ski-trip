@@ -1,0 +1,20 @@
+# Group live location (canvas page `grp`, GL1 to GL16; M-15): the pretend group (`+group=member`) and the live stand-in
+# (`+live=<words>`: on, card, paused, stale, over, crowd, joined, noperm, outside; Gudi/LiveLoc/QALiveServer.swift). Made-up people only.
+#   <name> <lang> <day|night|auto> <qaTrip 0|1> <route|->
+gl-card-he he day 1 shell:livecard+group=member+live=card
+gl-card-en-night en night 1 shell:livecard+group=member+live=card
+gl-card-he-xxxl he day 1 shell:livecard+group=member+live=card+text=xxxl
+gl-pill-he he day 1 shell+group=member+live=on
+gl-pill-he-night he night 1 shell+group=member+live=on
+gl-crowd-he he day 1 shell+group=member+live=crowd
+gl-stale-he he day 1 shell+group=member+live=stale
+gl-paused-he he day 1 shell+group=member+live=paused
+gl-joined-en en day 1 shell+group=member+live=joined
+gl-noperm-he he day 1 shell+group=member+live=noperm
+gl-outside-he he day 1 shell+group=member+live=outside
+gl-over-he he day 1 shell+group=member+live=over
+gl-mode-he he day 1 shell:livemode+group=member+live=on
+gl-mode-he-stale he day 1 shell:livemode+group=member+live=stale
+gl-person-he he day 1 shell:liveperson+group=member+live=on
+gl-box-off-he he day 1 shell:livegroup+group=member+live=card
+gl-box-on-he he day 1 shell:livegroup+group=member+live=on

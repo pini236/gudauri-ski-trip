@@ -193,11 +193,11 @@ commit;
 - **כתובת הרשת של הקורא** (לספירת ניחושים לפי כתובת, R-13): הקוד לוקח `cf-connecting-ip`, ואם אין `x-real-ip`, ואם אין את **האחרונה** ב-`x-forwarded-for` (זו שהפרוקסי הוסיף; הראשונה היא מה שהקורא שלח). בלי כתובת אמינה לא סופרים לפי כתובת, ורושמים ביומן. **תנאי אחרי הפריסה הראשונה של זה (הארכיטקט, 4.10.2026):** לשלוח שלוש בקשות עם כל אחת משלוש הכותרות מזויפת, ולוודא ש-`ip_key` ב-`private.invite_attempts` זהה בכולן. **אם הוא משתנה, להחזיר מיד את התקרה הכללית עד שיש תיקון.** **נוסה ב-5.10.2026 ונכשל:** `cf-connecting-ip` מזויפת נחסמת בשער, אבל `x-real-ip` מזויפת ו-`x-forwarded-for` מזויפת שינו את המפתח. המתג הוחזר לכבוי (גרסה 10). לפני הניסיון הבא: לגלות איזו כותרת השער באמת מוסיף ובאיזה סדר, ולתקן את `clientIp` בהתאם.
 - **השרת:** נפרס דרך החיבור של Claude לסופבייס (`api`, בלי בדיקת חיבור בשער, כי הפונקציה בודקת בעצמה). פריסה אוטומטית מ-GitHub דורשת אסימון גישה של פיני (`docs/ROADMAP.md`).
 
-## Live location (M-14, M-15; 15.12.2026, branch only, NOT deployed)
+## Live location (M-14, M-15; 15.12.2026; LIVE since 17.12.2026, `api` v15)
 
 What is in the repo: migration `20261215120000_live_share.sql` (`live_shares`, `live_positions`, `live_blocks`, the visibility function `private.can_see_live`, the position guard: own row, active share, Gudauri box, 5 s rate, accuracy rounded up to 10 m; a trigger that deletes my point with my last active share; `private.live_cleanup()` and its `pg_cron` job `live-cleanup-1min`, scheduled by the migration only where `pg_cron` exists), the five `live_*` actions in `functions/api/actions.ts`, the contract section "Live location" in `CONTRACT.md`, and `tests/live.test.ts` (every case of `tools/fixtures/live-share.json` on the real rules, the actions, the cascades, the row rules, the cleanup). The action rows are in the authorization matrix in `tests/api.test.ts`.
 
-**Deploy (only on Pini's word, after the architect reviewed this migration; the manager runs it):**
+**Deploy (done 17.12.2026 on Pini's word, after the architect reviewed this migration; the manager ran it. Deploy source: commit `d54bc4f0`, NOT `main` once push code is on it: `main`'s `api` touches `public.push_tokens` in `merge_guest` and the daily cleanup, so it must wait for the push migration):**
 1. Apply the migration through the Supabase connection, then set its version to `20261215120000` in `supabase_migrations.schema_migrations` (see "פריסה" above).
 2. Check: `select jobname, schedule from cron.job where jobname = 'live-cleanup-1min'` (one row, every minute); `select private.live_box()`.
 3. Deploy `api` with all its files (`deno.json`, `index.ts`, `actions.ts`, `weather.ts`, `mta_status.ts`, `trail_keys.ts`). Old apps are unaffected (nothing they call changed).

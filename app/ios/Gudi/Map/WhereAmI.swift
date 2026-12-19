@@ -64,6 +64,7 @@ final class WhereAmI: NSObject, CLLocationManagerDelegate {
         pending = true
         locator.reset()
         state = .waiting
+        lm.desiredAccuracy = kCLLocationAccuracyBest
         lm.startUpdatingLocation()
         lm.startUpdatingHeading()
     }
@@ -72,14 +73,48 @@ final class WhereAmI: NSObject, CLLocationManagerDelegate {
         let was = on // only a button that was really on says so (not after a refusal or no location)
         if was { Telemetry.shared.event("location_toggle", ["on": false]) }
         pending = false
-        lm.stopUpdatingLocation(); lm.stopUpdatingHeading()
+        lm.stopUpdatingHeading()
+        // group live location keeps the one manager running while its gate is open (the button's dot goes, nothing else)
+        if sharing { lm.desiredAccuracy = kCLLocationAccuracyNearestTenMeters } else { lm.stopUpdatingLocation() }
         locator.reset()
         state = .off
+    }
+
+    // MARK: group live location (M-15): one location source for "where am I" and the sender
+
+    /// The readings go to the live location sender while its gate is open (an active share, the map with the pill on screen,
+    /// the app in the foreground). Off: nothing reaches it. The readings are handed on as they come; nothing is kept here.
+    @ObservationIgnored var shareFeed: ((Double, Double, Double) -> Void)?
+    @ObservationIgnored private(set) var sharing = false
+
+    /// The system's answer for "while using the app" (the pill's no-permission line reads it).
+    var permission: CLAuthorizationStatus { lm.authorizationStatus }
+
+    func setSharing(_ v: Bool) {
+        guard v != sharing else { return }
+        sharing = v
+        if v {
+            guard lm.authorizationStatus == .authorizedWhenInUse || lm.authorizationStatus == .authorizedAlways else { return }
+            if !on { lm.desiredAccuracy = kCLLocationAccuracyNearestTenMeters; lm.startUpdatingLocation() }
+        } else if !on {
+            lm.stopUpdatingLocation()
+        }
+    }
+
+    /// After a yes on the group's card: the system's "while using the app" question, when it was never asked. Only
+    /// when-in-use; never "always".
+    func askForSharing() {
+        guard lm.authorizationStatus == .notDetermined else { return }
+        lm.requestWhenInUseAuthorization()
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
         let s = m.authorizationStatus
         Task { @MainActor in
+            if sharing, !on, s == .authorizedWhenInUse || s == .authorizedAlways {
+                lm.desiredAccuracy = kCLLocationAccuracyNearestTenMeters; lm.startUpdatingLocation()
+            }
+            LiveLoc.shared.permissionChanged()
             guard case .waiting = state else { return }
             switch s {
             case .authorizedWhenInUse, .authorizedAlways: start()
@@ -96,6 +131,7 @@ final class WhereAmI: NSObject, CLLocationManagerDelegate {
         let acc = l.horizontalAccuracy >= 0 ? l.horizontalAccuracy : 100
         let bearing = l.course >= 0 && l.speed > 1 ? l.course : nil
         Task { @MainActor in
+            if self.sharing { self.shareFeed?(lat, lon, acc) }
             guard self.on else { return }
             let x = Geo.x(lon), y = Geo.y(lat)
             let fix = locator.feed(x: x, y: y, accuracy: acc, approximate: approx)

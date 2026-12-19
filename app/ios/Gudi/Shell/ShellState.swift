@@ -20,6 +20,8 @@ final class ShellState {
     var food = false
     /// Which screen rides the food screen's state (canvas page `svc`): 0 food, 1 useful places, 2 the cameras mode.
     var svc = 0
+    /// Group live location: the member chosen on the mountain or in the list (GL8); nil: none.
+    var liveChosen: String?
     var run: String?
     var runFull = false
     /// The view before the shelf or a station's sheet opened, so closing without a pick flies back to it (Android's `layerFrom`).
@@ -88,6 +90,11 @@ enum ShellSheet: Hashable, Identifiable {
     case group(String)
     case invite(String)
     case invitation(String)
+    /// Group live location: ONE card for the listed groups (round 3, GL22), `asked` when a group was switched on by hand, then
+    /// `next` ("invite:<id>", "group:<id>", or nil to close); the group on the mountain (GL7); the sharing sheet (GL27).
+    case liveCard([String], asked: String?, next: String?)
+    case liveMode
+    case liveShares
     var id: String {
         switch self {
         case .skipass: "skipass"
@@ -104,6 +111,9 @@ enum ShellSheet: Hashable, Identifiable {
         case .group(let g): "group:" + g
         case .invite(let g): "invite:" + g
         case .invitation(let c): "invitation:" + c
+        case .liveCard(let g, _, _): "liveCard:" + g.joined(separator: ",")
+        case .liveShares: "liveShares"
+        case .liveMode: "liveMode"
         }
     }
 }

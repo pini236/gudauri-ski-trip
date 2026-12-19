@@ -109,6 +109,8 @@ struct InviteView: View {
                     .labelsHidden().tint(c.acc).disabled(r.busy)
             }
             .frame(minHeight: 54).accessibilityElement(children: .combine)
+            // group live location (M-15): one line where an invite is shared, while it needs no approval
+            if !needs { GudiText(S.appLocInviteHint, 12.5, 400).foregroundStyle(c.ink2) }
             PeopleDivider()
             VStack(alignment: .leading, spacing: 2) {
                 GudiText(S.appGValid, 15.5, 500).foregroundStyle(c.ink)

@@ -195,6 +195,16 @@ public actor ServerClient {
         try await post(table, row, "return=representation,resolution=ignore-duplicates")
     }
 
+    /// My own row of a one-row-per-person table (live_positions): insert, or merge into the row that is already mine.
+    /// Nothing comes back (return=minimal); a refusal throws its short code (outside_area, not_sharing, rate_limited).
+    public func upsertMine(_ table: String, onConflict: String, _ row: JSON) async throws {
+        let r = try await authorized { t in
+            var h = self.headers(t); h["Prefer"] = "resolution=merge-duplicates,return=minimal"
+            return HTTPRequest("POST", "\(self.url)/rest/v1/\(table)?on_conflict=\(Self.enc(onConflict))", h, row.text)
+        }
+        if !r.ok { throw ServerError(Self.code(r), r.status) }
+    }
+
     private func post(_ table: String, _ row: JSON, _ prefer: String) async throws -> JSON? {
         let r = try await authorized { t in
             var h = self.headers(t); h["Prefer"] = prefer
