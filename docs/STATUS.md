@@ -455,7 +455,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 19.12.2026: **Pini says the Google Play declarations are done: the Location permissions declaration, and the updated Data safety and content rating answers (per Pini; not checked in the Play Console, which the repo cannot see).**
+- 19.12.2026: **Google Play declarations (Location permissions, Data safety, content rating): status unclear. Pini's agent operates the Play Console (instructions in `docs/handoff/2026-12-19-play-location-declaration/INSTRUCTIONS.md`); an earlier line here said "done per Pini", but it is not confirmed that the agent did them. Not checked in the console.**
   The ON HOLD note on `docs/handoff/2026-12-19-play-location-declaration/INSTRUCTIONS.md` is therefore obsolete; the Apple privacy label and the Apple age-rating questions (before 15.1.2027) are still his.
 - 19.12.2026: **iPhone push merged to `main` (`claude/push-ios` merged with `main` first, four conflicts resolved; `iOS`, `tests`, `android`, `server` green on `3d51507c`; not on a device): token register, ask sheet, count on dock, tile and Members tab, tap opens Members; entitlement `aps-environment` production.**
   The branch run skips the app tests (main only), so the TestFlight gate waits for the `iOS` run on `main`; a real notification is unproven (server side is live since 19.12, secrets in place).
