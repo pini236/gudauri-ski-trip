@@ -803,4 +803,4 @@ Design: `design/handoff/2026-12-16-join-request-push/README.md` (rounds 1 and 2)
 
 | Capability | Site | Android | iPhone | Note |
 |---|---|---|---|---|
-| Board = every named lift that runs, both sides (Kobi, Truso included); with a fresh report a lift it does not mention (Khada) is on no board and in no count | not changed: the site's list keeps the main-side rule (no site work) | built (`LiftStatus.names`, `LiveLifts.board`) | to build | One definition for the sheet header, top pill, menu tile, `status_view` total and "opened since you checked" |
+| Board = every named lift that runs, both sides (Kobi, Truso included); with a fresh report a lift it does not mention (Khada) is on no board and in no count | not changed: the site's list keeps the main-side rule (no site work) | built (`LiftStatus.names`, `LiveLifts.board`) | built 20.12.2026 (`LiftStatus.names`, `LiftRules.board`; `testTheLiftBoardFixture` reads the fixture; not on a device) | One definition for the sheet header, top pill, menu tile, `status_view` total and "opened since you checked" |
