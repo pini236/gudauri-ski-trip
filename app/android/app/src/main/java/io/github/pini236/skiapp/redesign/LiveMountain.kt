@@ -371,7 +371,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             c == "lifts" -> { liftSel = null; nowTab = NowTab.LIFTS; liftsOpen = true }
             c == "weather" -> { liftSel = null; nowTab = NowTab.WEATHER; liftsOpen = true }
             c == "lifts:off" -> { liftSel = null; liftsOpen = false }
-            c.startsWith("lift:") -> LiveLifts.board(scene.runs).firstOrNull { it.name == c.removePrefix("lift:") }?.let { liftSel = it; liftsOpen = true }
+            c.startsWith("lift:") -> LiveLifts.board(scene.runs, status).firstOrNull { it.name == c.removePrefix("lift:") }?.let { liftSel = it; liftsOpen = true }
             // part 2 (Q04, Q05): the meeting point, open, on a preset or a lift's top, cleared, closed
             c == "meet" -> meetOpenQa = "where"
             c.startsWith("meet:") -> meetOpenQa = c.removePrefix("meet:")
@@ -600,7 +600,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         // part 8, section 2: the mountain is one item for the screen reader, with the next and previous run and the
         // opening view as its actions; "where to?" in the dock is the full way to choose a run without seeing it
         val srRuns = remember(scene) { scene.runs.pistes.filter { it.named && it.kind == "run" && it.name.isNotBlank() }.sortedBy { it.name } }
-        val srMountain = stringResource(R.string.app_sr_mountain, srRuns.size.toString(), LiveLifts.board(scene.runs).size.toString())
+        val srMountain = stringResource(R.string.app_sr_mountain, srRuns.size.toString(), LiveLifts.board(scene.runs, status).size.toString())
         val srNext = stringResource(R.string.app_sr_next_run); val srPrev = stringResource(R.string.app_sr_prev_run)
         val srFront = stringResource(R.string.poc_peak_front_aria)
         fun srStep(d: Int): Boolean {
@@ -738,7 +738,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         var mkMs by remember { mutableStateOf(0f) }
         LaunchedEffect(chosen) { if (chosen == null) { mk = null; return@LaunchedEffect }; while (true) { withFrameNanos { }; mk = view.marks(); mkMs = view.chosenMs() } }
         // the closed lifts' tags on the mountain (Q01): a red dot, the lift's name and "closed", 16 above its top station
-        val boardLifts = remember(scene) { LiveLifts.board(scene.runs) }
+        val boardLifts = remember(scene, status) { LiveLifts.board(scene.runs, status) }
         // OFF (Pini, 14.12.2026: no lift signs on the mountain; with the live status every closed lift got one and they covered the map).
         // The lifts list and the top pill still say what is closed.
         val closed = if (CLOSED_LIFT_TAGS && status?.fresh == true) boardLifts.filter { status.isOpen(it.name) == false } else emptyList()
@@ -997,7 +997,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 onPanel = { runsFlight.panel = it },
                 runOpen = status?.takeIf { it.fresh }?.let { st -> { key: String -> scene.runs.pistes.firstOrNull { it.key == key }?.let { p -> st.runOpen(p) } } },
                 snowCm = shelfSnow?.let { pts -> { r: ShelfRun -> LensRules.snowAt(r.top.toFloat(), pts) } },
-                openHint = stringResource(R.string.status_board_hint, status?.open?.toString() ?: "0", LiveLifts.board(scene.runs).size.toString()),
+                openHint = stringResource(R.string.status_board_hint, status?.open?.toString() ?: "0", LiveLifts.board(scene.runs, status).size.toString()),
                 onMode = { shelfMode = it })
         }
         AnimatedVisibility(chosen == null && wnCard == null && lens == null && !villageOpen && !menuOpen && !foodOpen && !shelfOpen && fromSt == null && !liftsOpen && !meet.open && !tripOpen && !skipassOpen && !seasonOn && !people.open, Modifier.fillMaxSize(),
@@ -1025,7 +1025,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             val goodauraLift = scene.runs.lifts.firstOrNull { it.name == "Goodaura" }
             val food = remember(places, scene) { foodItems(places, scene, null)?.size ?: 0 }
             val (lp, _) = LiftsPillText(status, inSeason)
-            val boardG = LiveLifts.board(scene.runs).firstOrNull { it.name == "Goodaura" }
+            val boardG = LiveLifts.board(scene.runs, status).firstOrNull { it.name == "Goodaura" }
             // the useful places tile's line: the nearest toilets from me, or what the screen has
             val svcMenu = io.github.pini236.skiapp.services.LocalServices.current
             val wFix = (where.where.state as? io.github.pini236.skiapp.map.WhereAmI.State.Fixed)?.takeIf { !where.away(it) }

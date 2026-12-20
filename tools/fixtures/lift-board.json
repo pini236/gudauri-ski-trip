@@ -1,0 +1,26 @@
+{
+ "note": "The lifts board (sheet header, top pill, tiles, status_view total, changes). Board = every lift with a name that is not inactive, both sides of the mountain. With a FRESH report (age under 30 min) a lift the report does not mention is not on the board and in no count; stale or no report: every board lift is listed, no counts. lifts: {name, kobi (Kobi side), status}; report: null or {ageMin, open: [names open], closed: [names closed]}. expect: {fresh, board (names, in data order), open, total}.",
+ "lifts": [
+  {"name": "Snow Park"}, {"name": "Pirveli"}, {"name": "Sadzele"}, {"name": "Khada"}, {"name": "Goodaura"},
+  {"name": "Soliko"}, {"name": "Zuma"}, {"name": "Shino"}, {"name": "Kudebi"}, {"name": "Firni"},
+  {"name": "Kobi", "kobi": true}, {"name": "Truso", "kobi": true}, {"name": "Kikilo"}, {"name": "New Goodaura"},
+  {"name": "", "status": "inactive"}, {"name": "Old Carpet", "status": "inactive"}, {"name": ""}
+ ],
+ "cases": [
+  {"name": "opening day 20.12 real report: 13 of 13 (Khada not reported)",
+   "report": {"ageMin": 3, "open": ["Kobi","Zuma","Firni","Shino","Truso","Kikilo","Kudebi","Soliko","Pirveli","Sadzele","Goodaura","Snow Park","New Goodaura"], "closed": []},
+   "expect": {"fresh": true, "open": 13, "total": 13, "board": ["Snow Park","Pirveli","Sadzele","Goodaura","Soliko","Zuma","Shino","Kudebi","Firni","Kobi","Truso","Kikilo","New Goodaura"]}},
+  {"name": "report omits one lift: it is not listed and not counted",
+   "report": {"ageMin": 1, "open": ["Goodaura","Kobi","Truso"], "closed": ["Sadzele"]},
+   "expect": {"fresh": true, "open": 3, "total": 4, "board": ["Sadzele","Goodaura","Kobi","Truso"]}},
+  {"name": "one lift closed: 12 of 13",
+   "report": {"ageMin": 5, "open": ["Kobi","Zuma","Firni","Shino","Truso","Kikilo","Kudebi","Soliko","Pirveli","Sadzele","Goodaura","Snow Park"], "closed": ["New Goodaura"]},
+   "expect": {"fresh": true, "open": 12, "total": 13, "board": ["Snow Park","Pirveli","Sadzele","Goodaura","Soliko","Zuma","Shino","Kudebi","Firni","Kobi","Truso","Kikilo","New Goodaura"]}},
+  {"name": "stale report: every board lift (Khada, Kobi side included), no counts",
+   "report": {"ageMin": 45, "open": ["Goodaura"], "closed": []},
+   "expect": {"fresh": false, "open": 0, "total": 14, "board": ["Snow Park","Pirveli","Sadzele","Khada","Goodaura","Soliko","Zuma","Shino","Kudebi","Firni","Kobi","Truso","Kikilo","New Goodaura"]}},
+  {"name": "no report: same list",
+   "report": null,
+   "expect": {"fresh": false, "open": 0, "total": 14, "board": ["Snow Park","Pirveli","Sadzele","Khada","Goodaura","Soliko","Zuma","Shino","Kudebi","Firni","Kobi","Truso","Kikilo","New Goodaura"]}}
+ ]
+}
