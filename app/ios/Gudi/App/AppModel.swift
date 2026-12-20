@@ -118,7 +118,7 @@ final class AppModel {
         Task.detached { await store.refresh() }
         #endif
         terrainURL = data("terrain")
-        let names = runs.map { LiftStatus.names($0.mainLifts) } ?? []
+        let names = runs.map { LiftStatus.names($0.lifts) } ?? []
         let now = Int64(Date().timeIntervalSince1970 * 1000)
         // the screenshots' screen and switches, one launch argument: "map:Tatra_2+status=fresh+sheet=status"
         // (DEBUG builds only; a Release build has no route, no flags and no switches)

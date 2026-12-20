@@ -7,6 +7,13 @@ public enum LiftRules {
     /// The board's lifts, in the data's order: named lifts that run.
     public static func board(_ lifts: [Lift]) -> [Lift] { lifts.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty && $0.status != "inactive" } }
 
+    /// The board as shown now: with a fresh report, only the lifts it mentions (the same set as `LiftStatus.names`).
+    public static func shown(_ board: [Lift], status: LiftStatus?) -> [Lift] {
+        guard let status else { return board }
+        let n = Set(status.names)
+        return board.filter { n.contains($0.name) }
+    }
+
     /// The runs that go down from a lift's top station: named pieces only (an unnamed map piece has no name to show, only its
     /// raw id), as Android's `LiveLifts` (`it.named && l.name in it.fromLifts`).
     public static func runsFrom(_ lift: String, pistes: [Piste]) -> [Piste] { pistes.filter { $0.named && $0.fromLifts.contains(lift) } }

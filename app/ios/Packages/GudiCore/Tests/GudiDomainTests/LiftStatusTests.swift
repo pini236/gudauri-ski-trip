@@ -65,14 +65,62 @@ final class LiftStatusTests: XCTestCase {
         XCTAssertEqual(c.map(\.0), ["Goodaura", "Kudebi"]); XCTAssertEqual(c.map(\.1), [true, false])
         let snap = s.snapshot()
         XCTAssertEqual(snap["Goodaura"], .some(true)); XCTAssertEqual(snap["Kudebi"], .some(false))
-        XCTAssertEqual(snap["Zuma"], .some(nil))
+        XCTAssertNil(snap["Zuma"] ?? nil); XCTAssertFalse(snap.keys.contains("Zuma"))
     }
 
     func testTheBoardHasTheSitesLifts() throws {
         let rl = try RunsAndLifts.decode(Data(contentsOf: Repo.root.appendingPathComponent("site/data/runs-and-lifts.json")))
-        let names = LiftStatus.names(rl.mainLifts)
-        XCTAssertEqual(names.count, 12)
+        let names = LiftStatus.names(rl.lifts)
+        XCTAssertEqual(names.count, LiftRules.board(rl.lifts).count)
+        XCTAssertTrue(names.count > rl.mainLifts.count - 1 && names.contains("Kobi") && names.contains("Truso"))
         XCTAssertTrue(["Goodaura", "New Goodaura", "Sadzele", "Kudebi", "Snow Park"].allSatisfy(names.contains))
         XCTAssertGreaterThanOrEqual(rl.pistes.filter { !$0.fromLifts.isEmpty }.count, 20)
+    }
+
+    /// One board for the sheet, pill and tiles: a fresh report that omits a lift drops it from the board and the counts.
+    func testTheBoardFollowsTheFreshReport() {
+        let board = ["Kobi", "Truso", "Goodaura", "Khada"]
+        let r = #"{"updated":"2027-01-12T08:00:00Z","lifts":{"Kobi":{"open":true},"Truso":{"open":true},"Goodaura":{"open":true}},"pistes":{}}"#
+        let fresh = LiftStatus(names: board, report: report(r), now: t0)
+        XCTAssertEqual(fresh.names, ["Kobi", "Truso", "Goodaura"])
+        XCTAssertEqual(fresh.open, 3)
+        let stale = LiftStatus(names: board, report: report(r), now: t0 + 31 * 60_000)
+        XCTAssertEqual(stale.names, board)
+        XCTAssertEqual(LiftStatus(names: board, report: nil, now: t0).names, board)
+    }
+
+    /// The shared fixture tools/fixtures/lift-board.json (owned by the Android builder), read as is.
+    func testTheLiftBoardFixture() throws {
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/lift-board.json"))) as? [String: Any])
+        let lifts = (root["lifts"] as? [[String: Any]]) ?? []
+        let data = try JSONSerialization.data(withJSONObject: lifts.map { l -> [String: Any] in
+            var o: [String: Any] = ["name": l["name"] as? String ?? ""]
+            if let st = l["status"] { o["status"] = st }
+            o["g"] = [[(l["kobi"] as? Bool) == true ? 42.52 : 42.50, 44.5], [(l["kobi"] as? Bool) == true ? 42.52 : 42.50, 44.51]]
+            return o
+        })
+        let board = LiftStatus.names(try JSONDecoder().decode([Lift].self, from: data))
+        let cases = (root["cases"] as? [[String: Any]]) ?? []
+        XCTAssertFalse(cases.isEmpty)
+        for c in cases {
+            let name = c["name"] as? String ?? "?"
+            let ex = try XCTUnwrap(c["expect"] as? [String: Any], name)
+            var report: Report?
+            var ageMin = 0
+            if let r = c["report"] as? [String: Any] {
+                ageMin = r["ageMin"] as? Int ?? 0
+                var ls: [String: Any] = [:]
+                for n in (r["open"] as? [String]) ?? [] { ls[n] = ["open": true] }
+                for n in (r["closed"] as? [String]) ?? [] { ls[n] = ["open": false] }
+                report = Report.parse(try JSONSerialization.data(withJSONObject: ["updated": "2027-01-12T08:00:00Z", "lifts": ls]))
+            }
+            let st = LiftStatus(names: board, report: report, now: t0 + Int64(ageMin) * 60_000)
+            XCTAssertEqual(st.fresh, ex["fresh"] as? Bool, name)
+            XCTAssertEqual(st.names, ex["board"] as? [String], name)
+            if st.fresh {
+                XCTAssertEqual(st.open, ex["open"] as? Int, name)
+                XCTAssertEqual(st.names.count, ex["total"] as? Int, name)
+            }
+        }
     }
 }
