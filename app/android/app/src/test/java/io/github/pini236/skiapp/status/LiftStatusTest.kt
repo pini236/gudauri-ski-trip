@@ -86,7 +86,7 @@ class LiftStatusTest {
         assertEquals(emptyList<Pair<String, Boolean>>(), s.changes(null))
         val before = mapOf("Goodaura" to false, "Sadzele" to false, "Kudebi" to true, "Zuma" to true)
         assertEquals(listOf("Goodaura" to true, "Kudebi" to false), s.changes(before))
-        assertEquals(mapOf("Goodaura" to true, "Sadzele" to false, "Kudebi" to false, "Zuma" to null), s.snapshot())
+        assertEquals("a lift the fresh report omits is off the board", mapOf("Goodaura" to true, "Sadzele" to false, "Kudebi" to false), s.snapshot())
     }
 
     @Test fun theBoardHasTheSitesLifts() {
