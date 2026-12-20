@@ -44,11 +44,19 @@ public struct LiftStatus: Sendable {
     public static let staleMs: Int64 = 30 * 60_000
     public static let everyMs: Int64 = 5 * 60_000
 
-    public let names: [String]
+    /// Every lift on the board (both sides), before the report is looked at.
+    public let board: [String]
     public let report: Report?
     public let now: Int64
 
-    public init(names: [String], report: Report?, now: Int64) { self.names = names; self.report = report; self.now = now }
+    public init(names: [String], report: Report?, now: Int64) { self.board = names; self.report = report; self.now = now }
+
+    /// The one board for the sheet, the pill, the tiles and the telemetry: with a fresh report, a lift the report does not
+    /// mention (Khada) is left out of the board and every count; without one, every board lift (no counts of open).
+    public var names: [String] {
+        guard fresh, let r = report else { return board }
+        return board.filter { r.lifts[$0] != nil }
+    }
 
     public var fresh: Bool { report.map { now - $0.updated < Self.staleMs } ?? false }
 
@@ -99,10 +107,8 @@ public struct LiftStatus: Sendable {
         return Int((Double(now - r.updated) / 60_000 + 0.5).rounded(.down))
     }
 
-    /// The lifts on the board: the main side's named lifts that run (the site's names).
-    public static func names(_ mainLifts: [Lift]) -> [String] {
-        mainLifts.filter { !$0.name.trimmingCharacters(in: .whitespaces).isEmpty && $0.status != "inactive" }.map(\.name)
-    }
+    /// The lifts on the board: every named lift that runs, on both sides of the mountain (pass all the data's lifts).
+    public static func names(_ lifts: [Lift]) -> [String] { LiftRules.board(lifts).map(\.name) }
 
     /// In season (December to April) "no current information"; out of it, the mountain sleeps.
     public static func inSeason(month: Int) -> Bool { [12, 1, 2, 3, 4].contains(month) }

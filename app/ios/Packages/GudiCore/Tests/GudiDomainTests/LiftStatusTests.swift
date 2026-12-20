@@ -70,9 +70,22 @@ final class LiftStatusTests: XCTestCase {
 
     func testTheBoardHasTheSitesLifts() throws {
         let rl = try RunsAndLifts.decode(Data(contentsOf: Repo.root.appendingPathComponent("site/data/runs-and-lifts.json")))
-        let names = LiftStatus.names(rl.mainLifts)
-        XCTAssertEqual(names.count, 12)
+        let names = LiftStatus.names(rl.lifts)
+        XCTAssertEqual(names.count, LiftRules.board(rl.lifts).count)
+        XCTAssertTrue(names.count > rl.mainLifts.count - 1 && names.contains("Kobi") && names.contains("Truso"))
         XCTAssertTrue(["Goodaura", "New Goodaura", "Sadzele", "Kudebi", "Snow Park"].allSatisfy(names.contains))
         XCTAssertGreaterThanOrEqual(rl.pistes.filter { !$0.fromLifts.isEmpty }.count, 20)
+    }
+
+    /// One board for the sheet, pill and tiles: a fresh report that omits a lift drops it from the board and the counts.
+    func testTheBoardFollowsTheFreshReport() {
+        let board = ["Kobi", "Truso", "Goodaura", "Khada"]
+        let r = #"{"updated":"2027-01-12T08:00:00Z","lifts":{"Kobi":{"open":true},"Truso":{"open":true},"Goodaura":{"open":true}},"pistes":{}}"#
+        let fresh = LiftStatus(names: board, report: report(r), now: t0)
+        XCTAssertEqual(fresh.names, ["Kobi", "Truso", "Goodaura"])
+        XCTAssertEqual(fresh.open, 3)
+        let stale = LiftStatus(names: board, report: report(r), now: t0 + 31 * 60_000)
+        XCTAssertEqual(stale.names, board)
+        XCTAssertEqual(LiftStatus(names: board, report: nil, now: t0).names, board)
     }
 }

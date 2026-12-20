@@ -103,8 +103,8 @@ struct ShellSheetContent: View {
         case .gate:
             GroupGate(onCreate: { shell.sheet = .newGroup }, onOpen: { shell.sheet = .invitation($0) })
         case .lifts, .weather:
-            let board = LiftRules.board(model.runs?.lifts ?? [])
             let st = model.status
+            let board = LiftRules.shown(LiftRules.board(model.runs?.lifts ?? []), status: st.report != nil ? st : nil)
             VStack(spacing: 0) {
                 NowHead(tab: sheet == .weather ? .weather : .lifts, onTab: { shell.sheet = $0 == .weather ? .weather : .lifts })
                 if sheet == .weather {

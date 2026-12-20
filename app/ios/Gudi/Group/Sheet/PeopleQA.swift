@@ -39,10 +39,11 @@ struct PeopleLiftsQAScreen: View {
         let g = GudiColors(night: ski.colors.dark)
         let lifts = LiftRules.board(model.runs?.lifts ?? [])
         let status = arg == "fresh" ? Self.report(lifts) : nil
+        let shown = LiftRules.shown(lifts, status: status)
         ZStack(alignment: .bottom) {
             ski.colors.snow.ignoresSafeArea()
             Group {
-                if kind == "lifts" { LiftsSheetView(lifts: lifts, status: status, rise: { Int($0.rise ?? "") }, forMe: $forMe) }
+                if kind == "lifts" { LiftsSheetView(lifts: shown, status: status, rise: { Int($0.rise ?? "") }, forMe: $forMe) }
                 else if kind == "lift", let l = lifts.first {
                     let runs = LiftRules.runsFrom(l.name, pistes: model.runs?.pistes ?? []).map { LiftRunItem(key: $0.key, title: $0.name, color: .gray) }
                     LiftPanelView(l: l, status: status, heights: nil, rise: Int(l.rise ?? ""), runs: runs, onMeet: {})
