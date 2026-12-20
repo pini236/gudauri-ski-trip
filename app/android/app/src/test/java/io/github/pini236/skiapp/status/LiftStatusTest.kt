@@ -91,9 +91,38 @@ class LiftStatusTest {
 
     @Test fun theBoardHasTheSitesLifts() {
         val runs = Runs.parse(File(site, "data/runs-and-lifts.json").readText())
-        val names = LiftStatus.names(runs.mainLifts)
-        assertEquals(12, names.size)
+        val names = LiftStatus.names(runs.lifts)
+        assertEquals("both sides, Kobi and Truso included", 14, names.size)
+        assertTrue(names.containsAll(listOf("Kobi", "Truso")))
         assertTrue(names.containsAll(listOf("Goodaura", "New Goodaura", "Sadzele", "Kudebi", "Snow Park")))
         assertTrue("runs know their lifts", runs.pistes.count { it.fromLifts.isNotEmpty() } >= 20)
+    }
+
+    /** tools/fixtures/lift-board.json: the board and the counts, every case (the iPhone suite reads the same file). */
+    @Test fun liftBoardFixture() {
+        val f = org.json.JSONObject(File(site.parentFile, "tools/fixtures/lift-board.json").readText())
+        val ls = f.getJSONArray("lifts")
+        val lifts = (0 until ls.length()).map { ls.getJSONObject(it) }.map { o ->
+            io.github.pini236.skiapp.data.Lift(o.getString("name"), "chair_lift", FloatArray(0), status = o.optString("status").ifBlank { null }, lat = if (o.optBoolean("kobi")) 42.6 else 42.4)
+        }
+        val cs = f.getJSONArray("cases")
+        for (i in 0 until cs.length()) {
+            val c = cs.getJSONObject(i); val e = c.getJSONObject("expect")
+            val r = c.optJSONObject("report")
+            val report = r?.let { rj ->
+                val upd = java.time.Instant.ofEpochMilli(t0).toString()
+                fun arr(k: String) = rj.getJSONArray(k).let { a -> (0 until a.length()).map { a.getString(it) } }
+                val body = (arr("open").map { "\"$it\":{\"open\":true}" } + arr("closed").map { "\"$it\":{\"open\":false}" }).joinToString(",")
+                report("""{"updated":"$upd","lifts":{$body}}""")
+            }
+            val now = t0 + (r?.getInt("ageMin") ?: 0) * 60_000L
+            val st = LiftStatus(LiftStatus.names(lifts), report, now)
+            val board = e.getJSONArray("board").let { a -> (0 until a.length()).map { a.getString(it) } }
+            val name = c.getString("name")
+            assertEquals(name, e.getBoolean("fresh"), st.fresh)
+            assertEquals(name, board, st.names)
+            assertEquals(name, e.getInt("total"), st.names.size)
+            assertEquals(name, e.getInt("open"), st.open)
+        }
     }
 }

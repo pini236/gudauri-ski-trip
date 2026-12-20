@@ -97,7 +97,7 @@ internal fun BoxScope.LensSheet(lens: LensKind, scene: MapScene, view: Stage, st
         LensKind.OPEN -> {
             if (status?.fresh != true) {
                 title = stringResource(R.string.app_lens_no_report)
-                sub = stringResource(R.string.status_board_hint, status?.open?.toString() ?: "0", LiveLifts.board(scene.runs).size.toString()).takeIf { inSeason }
+                sub = stringResource(R.string.status_board_hint, status?.open?.toString() ?: "0", LiveLifts.board(scene.runs, status).size.toString()).takeIf { inSeason }
             } else {
                 val (n, closed) = LensRules.openCount({ key -> counted.firstOrNull { it.key == key }?.let { status.runOpen(it) } }, counted.map { it.key })
                 num = n.toString(); title = pluralStringResource(R.plurals.app_lens_open_title, n)

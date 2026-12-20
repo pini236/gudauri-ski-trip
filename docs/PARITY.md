@@ -798,3 +798,9 @@ Design: `design/handoff/2026-12-16-join-request-push/README.md` (rounds 1 and 2)
 | The ask (PU1): our sheet, only for an admin, once, right after the first approve or decline; already allowed: no sheet, `already`; "not now": the quiet row (PU2); blocked in the phone: the struck bell row with settings (PU3) | not planned | built (`Members` in `LivePeople.kt`, `PushRules.ask` and `PushRules.row`) | to build | `notif_permission {state}` (`docs/GROWTH.md`) on both |
 | The count (PU11 to PU15): one rule `pendingForAdmin` over the groups I run, on the dock's menu button (9+ from 10), the group tile (line precedence: a meetup now, then requests) and the Members tab; works with push allowed, blocked or never asked; another admin's decision clears it on the next read, with `app.push_handled` if the tapped group has none left | not planned | built (`push/PushRules.kt`; counts from `GroupApi.adminPending`, two reads, no server field) | to build | Same rule cases in `push-rules.json` |
 | An admin with requests waiting opens the group on Members (question 2) | not planned | built (`PushRules.openingTab`) | to build | Cases `opening_tab_admin` in `push-rules.json` |
+
+## 30. Lifts board (20.12.2026, `tools/fixtures/lift-board.json`)
+
+| Capability | Site | Android | iPhone | Note |
+|---|---|---|---|---|
+| Board = every named lift that runs, both sides (Kobi, Truso included); with a fresh report a lift it does not mention (Khada) is on no board and in no count | not changed: the site's list keeps the main-side rule (no site work) | built (`LiftStatus.names`, `LiveLifts.board`) | to build | One definition for the sheet header, top pill, menu tile, `status_view` total and "opened since you checked" |

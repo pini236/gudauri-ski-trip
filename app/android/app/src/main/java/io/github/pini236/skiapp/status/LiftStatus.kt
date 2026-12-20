@@ -37,8 +37,13 @@ class Report(val updated: Long, val lifts: Map<String, Report.LiftState>, val pi
  * The state of the lifts now. No report, or one older than 30 minutes: "no current information", and the map stays
  * as it is. We never guess (the site's rule).
  */
-class LiftStatus(val names: List<String>, val report: Report?, val now: Long) {
+class LiftStatus(allNames: List<String>, val report: Report?, val now: Long) {
     val fresh: Boolean = report != null && now - report.updated < STALE_MS
+    /**
+     * The board: every named lift on both sides. With a fresh report a lift it does not mention (MTA no longer reports
+     * Khada) is left out of the board and of every count; without one the list is whole (tools/fixtures/lift-board.json).
+     */
+    val names: List<String> = if (fresh) allNames.filter { it in report!!.lifts } else allNames
     /** A fresh report where some lift or piste has `open: true` (any lift in the report, not only [names]); the season rule reads it. */
     val anyOpen: Boolean = fresh && (report!!.lifts.values.any { it.open } || report.pistes.values.any { it })
 
@@ -77,9 +82,9 @@ class LiftStatus(val names: List<String>, val report: Report?, val now: Long) {
         const val STALE_MS = 30 * 60_000L
         const val EVERY_MS = 5 * 60_000L
 
-        /** The lifts on the board: the main side's named lifts that run (the site's names). */
-        fun names(mainLifts: List<io.github.pini236.skiapp.data.Lift>): List<String> =
-            mainLifts.filter { it.name.isNotBlank() && it.status != "inactive" }.map { it.name }
+        /** The lifts that can be on the board: every named lift that runs, both sides of the mountain (the report narrows it). */
+        fun names(lifts: List<io.github.pini236.skiapp.data.Lift>): List<String> =
+            lifts.filter { it.name.isNotBlank() && it.status != "inactive" }.map { it.name }
 
         /** In season (December to April) "no current information"; out of it, the mountain sleeps. */
         fun inSeason(month: Int) = month in listOf(12, 1, 2, 3, 4)

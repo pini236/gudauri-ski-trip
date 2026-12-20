@@ -52,8 +52,9 @@ import kotlin.math.roundToInt
  * how they are shown is new. No report: the facts of each lift, never "closed" and never "no report" on every row.
  */
 internal object LiveLifts {
-    /** The board's lifts, in today's order (the main side's named lifts that run). */
-    fun board(runs: Runs?): List<Lift> = runs?.mainLifts.orEmpty().filter { it.name.isNotBlank() && it.status != "inactive" }
+    /** The board's lifts in data order: every named lift that runs on both sides; a fresh report leaves out a lift it does not mention. */
+    fun board(runs: Runs?, status: LiftStatus? = null): List<Lift> =
+        runs?.lifts.orEmpty().filter { it.name.isNotBlank() && it.status != "inactive" }.let { all -> if (status?.fresh == true) all.filter { it.name in status.names } else all }
 
     /** Bottom and top of a lift on the ground ([x0, y0, x1, y1], the top second), from its line's two ends. */
     fun ends(l: Lift, elev: (Float, Float) -> Float): FloatArray? {
