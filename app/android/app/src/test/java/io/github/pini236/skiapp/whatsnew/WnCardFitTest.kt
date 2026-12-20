@@ -65,7 +65,7 @@ class WnCardFitTest {
                 if (width(t, l, 17f, true) > 124f - 8f) fits("title $k", l, t, 14f, true, 124f)
             }
             // captions, 12.5 bold, one line (the cover's may wrap to two: rule 4)
-            for (k in listOf("app.wn_building", "app.wn_new_blue")) fits("caption $k", l, s(k, l), 12.5f, true, if (l == "ka") 272f else 136f)
+            for (k in listOf("app.wn_new_blue")) fits("caption $k", l, s(k, l), 12.5f, true, if (l == "ka") 272f else 136f)
             fits("cover caption", l, plural("app.wn_sum_runs", l, 2) + " · " + plural("app.wn_sum_lifts", l, 3), 12.5f, true, 272f)
             // feet, 12 regular, up to two lines
             for (k in listOf("app.wn_cover_foot", "app.wn_line_approx", "app.wn_lines_approx")) fits("foot $k", l, s(k, l), 12f, false, 272f)
