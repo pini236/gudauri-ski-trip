@@ -556,7 +556,7 @@ class MainActivity : ComponentActivity() {
         Qa.log("data runs from ${siteData.source("runs-and-lifts.json")}")
         val profiles = Profile.parse(asset("data/profiles.json"))
         Startup.dataMs = SystemClock.uptimeMillis() - t0
-        runOnUiThread { this.profiles = profiles; liftNames = LiftStatus.names(runs.mainLifts) }
+        runOnUiThread { this.profiles = profiles; liftNames = LiftStatus.names(runs.lifts) }
         val vids = runCatching { Video.parse(siteData.read("videos-seed.json")) }.getOrElse { Telemetry.handled(it); emptyList() }
         runOnUiThread { videos = vids }
         // "new this season" (WN): the list and the approximate routes, read like every site file

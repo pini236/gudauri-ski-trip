@@ -35,6 +35,7 @@ A pure rule's values live in `tools/fixtures/<rule>.json`. Every client's test s
 | `map-flags.json` | one placement rule for the lift name flag, the run tag and the edge chip (written by `tools/maplabels/test.js --write` from `tools/maplabels/rules.js`) | (the launch feedback builders A2, I2) |
 | `map-lines.json` | what is new: which run draws a line, how a no-line item is framed and marked, station points, the shelf with a run without geometry (written by `tools/check-map-data.py --write-fixture`) | (the what-is-new builders A-W, I-W) |
 | `map-baseline.json` | the map-data gate's grandfathered pistes: key, geometry hash, and the known rule 4 misses (written only by `tools/check-map-data.py --write-baseline` on a reviewed commit) | `tools/test_check_map_data.py` |
+| `lift-board.json` | the lifts board and its counts: both sides, a fresh report drops unreported lifts, stale or none lists all | `LiftStatusTest.liftBoardFixture` (Android); iPhone to read it |
 | `food-clusters.json` | the food map: counted clusters, plain pins, names, quiet dots, off-view places (same writer) | (the launch feedback builders A3, I3) |
 
 ## Map labels (decision 109, launch feedback L-1 to L-3)
