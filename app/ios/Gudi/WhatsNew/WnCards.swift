@@ -106,14 +106,14 @@ struct WnCardText {
         case .lift:
             if item.routes.count > 1 {
                 return WnCardText(title: item.title(lang), short: "app.wn_card_tbars", num: .rows(WnTour.liftRows(d, item)),
-                                  cap: S.appWnBuilding, foot: S.appWnLinesApprox)
+                                  cap: nil, foot: S.appWnLinesApprox)
             }
             let n = WnRules.liftNum(d, item)
             return WnCardText(title: item.title(lang), short: "app.wn_card_carpet", num: n.text.map { .one($0, S.appShelfMCap) } ?? .empty,
-                              cap: S.appWnBuilding, foot: S.appWnLineApprox)
+                              cap: nil, foot: S.appWnLineApprox)
         case .night:
             return WnCardText(title: S.appWnNight, short: "app.wn_card_night", num: WnTour.nightSlope(item).map { .facts($0) } ?? .empty,
-                              cap: S.appWnBuilding, foot: nil)
+                              cap: nil, foot: nil)
         default:
             let f = WnTour.snowFamilies(item)
             return WnCardText(title: S.appWnSnow, short: "app.wn_card_snow", num: .rows(WnTour.snowRows(item)), cap: nil,
@@ -477,9 +477,6 @@ struct WnItemCard: View {
                         if rows.count > 1, let n = r.name { GudiText(wnIso(n), 13, 700).foregroundStyle(g.ink) }
                     }
                 }
-                // WN18: being built, per MTA (never "open" or a ride time)
-                GudiText(S.appWnLiftRideTitle, 13, 700).foregroundStyle(g.ink)
-                GudiText(S.appWnLiftRideSub, 13, 400).foregroundStyle(g.ink2)
             }
             Spacer(minLength: 0)
             closeButton

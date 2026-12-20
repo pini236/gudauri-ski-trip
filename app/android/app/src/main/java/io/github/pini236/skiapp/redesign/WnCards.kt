@@ -122,7 +122,6 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
     val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language.let { if (it == "iw") "he" else it }
     val acc = Color(S.accent(k.night))
     val km = stringResource(R.string.app_shelf_km_cap); val m = stringResource(R.string.app_shelf_m_cap)
-    val building = stringResource(R.string.app_wn_building)
     val summary = remember(d) { io.github.pini236.skiapp.whatsnew.WhatsNewChromeRules.summary(d) }
     val runsW = androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_sum_runs, summary.runs, summary.runs.toString())
     val liftsW = androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_sum_lifts, summary.lifts, summary.lifts.toString())
@@ -138,9 +137,9 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
             title = stringResource(if (item.id == "carpet") R.string.app_wn_card_carpet else R.string.app_wn_card_tbars)
             rows = if (rs.size > 1) rs.mapNotNull { r -> r.mtaLenM?.let { NumRow(it.toString(), m, WnRules.liftName(r)) } }
                 else listOfNotNull((rs.firstOrNull()?.mtaLenM ?: item.mtaLenM)?.let { NumRow(it.toString(), m, null) })
-            cap = building; capCol = k.acc; foot = stringResource(if (rs.size > 1) R.string.app_wn_lines_approx else R.string.app_wn_line_approx); bar = k.acc }
+            cap = null; capCol = k.acc; foot = stringResource(if (rs.size > 1) R.string.app_wn_lines_approx else R.string.app_wn_line_approx); bar = k.acc }
         item.kind == WhatsNew.Kind.NIGHT -> { title = stringResource(R.string.app_wn_card_night); rows = emptyList(); facts = d.placeName(item)
-            cap = building; capCol = Color(0xFFB07A10); foot = null; bar = Color(0xFFB07A10) }
+            cap = null; capCol = Color(0xFFB07A10); foot = null; bar = Color(0xFFB07A10) }
         else -> { // snow: only the 7.5 km are new; the guns are never called new
             title = stringResource(R.string.app_wn_card_snow)
             val kmNew = item.extra["snowNewKm"]?.let { String.format(java.util.Locale.US, "%.1f", it) }
@@ -390,8 +389,6 @@ internal fun WnLiftCard(d: WhatsNew.Data, item: WhatsNew.Item, tapped: String?, 
                 if (at != null) Text(stringResource(at), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 2)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
-        LiftRow(Icons.lift, stringResource(R.string.app_wn_lift_ride_title), stringResource(R.string.app_wn_lift_ride_sub), k, null)
         Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
         LiftRow(null, stringResource(R.string.app_wn_approx), stringResource(R.string.app_wn_by_mta_map), k) {
             haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet")

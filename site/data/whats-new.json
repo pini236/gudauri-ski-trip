@@ -93,20 +93,16 @@
    },
    "text": {
     "he": {
-     "title": "מעליות גרירה",
-     "sub": "בהקמה, לפי MTA"
+     "title": "מעליות גרירה"
     },
     "en": {
-     "title": "T-bars",
-     "sub": "Being built, per MTA"
+     "title": "T-bars"
     },
     "ru": {
-     "title": "Бугельные подъёмники",
-     "sub": "Строится, по MTA"
+     "title": "Бугельные подъёмники"
     },
     "ka": {
-     "title": "ბუგელები",
-     "sub": "შენდება, MTA"
+     "title": "ბუგელები"
     }
    }
   },
@@ -127,20 +123,16 @@
    },
    "text": {
     "he": {
-     "title": "מסוע מקורה",
-     "sub": "בהקמה, לפי MTA"
+     "title": "מסוע מקורה"
     },
     "en": {
-     "title": "Covered carpet",
-     "sub": "Being built, per MTA"
+     "title": "Covered carpet"
     },
     "ru": {
-     "title": "Крытый траволатор",
-     "sub": "Строится, по MTA"
+     "title": "Крытый траволатор"
     },
     "ka": {
-     "title": "დახურული ტრავოლატორი",
-     "sub": "შენდება, MTA"
+     "title": "დახურული ტრავოლატორი"
     }
    }
   },
@@ -164,20 +156,16 @@
    },
    "text": {
     "he": {
-     "title": "תאורת לילה",
-     "sub": "בהקמה, לפי MTA"
+     "title": "תאורת לילה"
     },
     "en": {
-     "title": "Night lighting",
-     "sub": "Being built, per MTA"
+     "title": "Night lighting"
     },
     "ru": {
-     "title": "Ночное освещение",
-     "sub": "Строится, по MTA"
+     "title": "Ночное освещение"
     },
     "ka": {
-     "title": "ღამის განათება",
-     "sub": "შენდება, MTA"
+     "title": "ღამის განათება"
     }
    }
   },
