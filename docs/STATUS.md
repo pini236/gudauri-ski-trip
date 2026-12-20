@@ -174,7 +174,7 @@ Last updated: 17.12.2026 (group live location live on the server, `api` v15); ea
 
 **Part C: in December and in the field**
 
-- [~] 18. **Lift status (S-20):** **running on the live server since 12.12.2026 (Pini approved; everything reads closed, as planned for the off-season).** Still to learn on the first open day: what an open lift looks like on the page (`OPEN` was never seen), `PENDING_CONFIRMATION`, whether Khada has an asset; then the clients' display and the stale-`updated` alert (`docs/OPERATIONS.md`).
+- [~] 18. **Lift status (S-20):** **running on the live server since 12.12.2026 (Pini approved; everything reads closed, as planned for the off-season).** **(20.12.2026: `OPEN` seen and read correctly, lifts and trails; see the log.)** Still to learn: `PENDING_CONFIRMATION`, whether Khada has an asset; then the clients' display and the stale-`updated` alert (`docs/OPERATIONS.md`).
 - [ ] 19. **Ski day calibration in snow:** driving in a car first, then the testers and the trip (11 to 14.1.2027), and at the end the field test.
 - [ ] 20. **Places at stations in the field:** checking toilets, signs and restaurants near Bombora, and floors for buildings.
 
@@ -455,6 +455,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 20.12.2026: **Lift status seen open for the first time (opening day): the MTA page flipped all 21 lifts to `effectiveStatus` "OPEN" (reason still `PLANNED_OPEN_CLOSE`) at 05:14Z, and by 05:20Z `/api/status` showed all 13 of our lifts open and 20 of 24 trails open; the four closed (Kikilo 1, 2, Soliko 1, 2) match MTA's own closed trails. The parser reads `OPEN` correctly; the page's visible label still says "Unconfirmed" while the data says OPEN.**
+  The job (Supabase `pg_cron`, every 10 minutes 04:00 to 13:50 UTC) runs; GitHub only has the daily keepalive. Still not seen: `PENDING_CONFIRMATION`, Khada, the stale-`updated` alert. Item 18 below updated.
 - 19.12.2026: **`api` deployed live as version 24 from `main` `1ecc6d71` (Pini approved twice; a first attempt with five of seven files was blocked, nothing changed): all seven files byte-identical to the repo, `/api/status` and `/api/weather` answer 200, the function booted clean. It reads the FCM key whose line breaks arrived as real line breaks (Pini's stored value is unchanged); APNs key is fine since his re-save. NOT proven: no join request has been sent since the deploy, so no push has reached a phone.**
   Next: a new join request (fresh incognito window) and a look at `push_sent` and the log line `push: join_request`; the temporary function `push-diag` still exists and Pini must delete it in the dashboard (Edge Functions) when done. Rollback: v21 files (`6d441704`).
 - 19.12.2026: **Push secrets found in the wrong format on the live project (temporary function `push-diag`, answers shapes only, no values; Pini approved it): `FCM_SERVICE_ACCOUNT_JSON` exists (1676 characters) but is not JSON, it is only the private key body with literal `\n` separators (the whole Firebase JSON file is needed); `APNS_KEY_P8` exists, its key id, team id and topic are right, but it does not begin with the `-----BEGIN PRIVATE KEY-----` line and does not import as a PKCS#8 P-256 key. So neither Android nor iPhone push can send yet.**
