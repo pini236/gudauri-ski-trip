@@ -80,7 +80,7 @@
 
 ### Lift status stale (`/api/status`, written in English per CLAUDE.md, 12.12.2026)
 
-Rule (not built yet): between 04:00 and 13:50 UTC, December to April, `updated` of `/api/status` older than 30 minutes is the alert (the job `fetch-status-10min` runs every 10 minutes, so three misses). Check: `select status_code, content from net._http_response order by created desc limit 5` and the `api` logs for `fetch_status` (`nothing readable` means the MTA page changed shape or is unreachable from the edge). The stored answer is kept on failure; clients already treat a report older than 30 minutes as no information. Rollback in `server/README.md`.
+Rule (not built yet): in December to April, at any hour (the job runs all day since 21.12.2026, before that 04:00 to 13:50 UTC), `updated` of `/api/status` older than 30 minutes is the alert (the job `fetch-status-10min` runs every 10 minutes, so three misses). Check: `select status_code, content from net._http_response order by created desc limit 5` and the `api` logs for `fetch_status` (`nothing readable` means the MTA page changed shape or is unreachable from the edge). The stored answer is kept on failure; clients already treat a report older than 30 minutes as no information. Rollback in `server/README.md`.
 
 ### המשימה היומית נכשלה או לא רצה
 - **איך יודעים:** ריצה אדומה; או `beat_at` ישן מ-36 שעות. סשן השרת מוסיף (4.10.2026) issue בגיטהאב כשהריצה נכשלת, ותשובה `stale: true` כשעברו יותר מ-36 שעות מהדופק הקודם.

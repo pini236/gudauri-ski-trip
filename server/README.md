@@ -257,10 +257,10 @@ Without the four APNs secrets nothing goes to iPhones; without the FCM secret no
 
 ## מצב הרכבלים: חיבור בדצמבר (S-20)
 
-**Live (12.12.2026, deployed by the manager session with Pini's approval):** `api` v14 (from `main` `7e802cd4`, six files: `deno.json`, `index.ts`, `actions.ts`, `weather.ts`, `mta_status.ts`, `trail_keys.ts`). First manual run answered 200: 13 lifts and 24 trails, all closed. The job, exactly as it runs (jobid 2):
+**Live (12.12.2026, deployed by the manager session with Pini's approval):** `api` v14 (from `main` `7e802cd4`, six files: `deno.json`, `index.ts`, `actions.ts`, `weather.ts`, `mta_status.ts`, `trail_keys.ts`). First manual run answered 200: 13 lifts and 24 trails, all closed. The job, exactly as it runs (jobid 2; **since 21.12.2026 17:11Z it runs all hours: `cron.alter_job(2, schedule := '*/10 * * 12,1-4 *')`, Pini approved, so the evening and night report "all closed" instead of going stale at 13:50Z; it was `*/10 4-13 * 12,1-4 *`, which is also the rollback**):
 
 ```sql
-select cron.schedule('fetch-status-10min', '*/10 4-13 * 12,1-4 *', $$
+select cron.schedule('fetch-status-10min', '*/10 * * 12,1-4 *', $$
   select net.http_post(
     url := 'https://vanuhuzuhnljvcoihvys.supabase.co/functions/v1/api/fetch_status',
     headers := jsonb_build_object('content-type','application/json','x-fetch-secret',
@@ -270,7 +270,7 @@ select cron.schedule('fetch-status-10min', '*/10 4-13 * 12,1-4 *', $$
 $$);
 ```
 
-Only December to April, 04:00 to 13:50 UTC. Off season the page says all closed, so do not run it then. **Rollback:** deploy `main` at `121ae079` (four files: `deno.json`, `index.ts`, `actions.ts`, `weather.ts`; v13 equals it) and `select cron.unschedule('fetch-status-10min')`; the stored row stays and ages out (clients treat a report older than 30 minutes as no information). **Alert rule (to build, DevOps):** `updated` older than 30 minutes between 04:00 and 13:50 UTC is the alert (`docs/OPERATIONS.md`).
+Only December to April (every hour of the day since 21.12.2026; before that 04:00 to 13:50 UTC, which left the report older than 30 minutes, "no report", every evening). Off season the page says all closed, so do not run it then. **Rollback:** deploy `main` at `121ae079` (four files: `deno.json`, `index.ts`, `actions.ts`, `weather.ts`; v13 equals it) and `select cron.unschedule('fetch-status-10min')`; the stored row stays and ages out (clients treat a report older than 30 minutes as no information). **Alert rule (to build, DevOps):** `updated` older than 30 minutes, at any hour from 21.12.2026, is the alert (`docs/OPERATIONS.md`).
 
 **פעיל מ-12.12.2026 (api v14; עודכן 12.12.2026, `docs/handoff/2026-12-12-lift-status-source/REPORT.md`):** המקור הוא דף האתר החדש של MTA, `https://mta.ski/en/resorts/gudauri-kobi` (גודאורי וקובי בדף אחד, נגיש מהענן; הדף הישן `status.mta.ski` לא נגיש ולא בשימוש). `functions/api/mta_status.ts` (`extractPage`, `buildStatus`, `MTA_LIFT_TO_OURS`) קורא את `operationalInventory.assets[]` (רכבלים ומסלולים: `name`, `effectiveStatus`, `reason`) ואת `generatedAt` (הערך של `updated`). בדיקות: `tests/mta_status.test.ts` מול `tools/fixtures/mta-status-gudauri-kobi-2026-12-12.json`. `fetch_status` ב-`actions.ts` מחובר, ו-`/api/status` מחזיר את השורה השמורה (404 רק לפני ההבאה הראשונה). **רק מה שנצפה:** `CLOSED` הוא סגור (נצפה, 12.12.2026, הכול סגור); `OPEN` הוא פתוח לפי טבלת הטקסטים של הדף עצמו אבל לא נצפה בנתונים; כל ערך אחר (`DISRUPTED`, `PENDING_CONFIRMATION`, `UNKNOWN`) נשמט, לא פתוח ולא סגור. שני נכסים באותו שם חייבים להסכים, אחרת השם נשמט (למשל שני רכבלי `KOBI`). `Ski Way` לא ממופה.
 
