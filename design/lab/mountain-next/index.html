@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><title>Gudi: ההר הבא</title>
+<meta name="claude:search" content="A live 3D snow mountain of the Gudauri ski area, in Hebrew. Drag to move, two fingers to turn, choose a ski run, ride it, and slide the hour from sunrise to night. A design experiment for the Gudi ski app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>
+@font-face{font-family:Heebo;src:url(heebo.ttf);font-weight:100 900}
+:root{--bg:rgba(255,255,255,.86);--ink:#0E2233;--ink2:#40556A;--line:rgba(14,34,51,.12);--acc:#6B3FD4;--on:#fff;--solid:#0E2233;--son:#fff}
+.night{--bg:rgba(15,24,40,.84);--ink:#EAF0F7;--ink2:#A9B8CC;--line:rgba(255,255,255,.2);--acc:#B79CFF;--on:#1A0B3D;--solid:#EAF0F7;--son:#0F1828}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;height:100%;overflow:hidden;background:#9DB6D8;color:var(--ink);font:400 15px/1.35 Heebo,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.g{background:var(--bg);border:1px solid var(--line);box-shadow:0 10px 26px rgba(10,25,45,.18);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);transition:background .5s,color .5s}
+#ui{position:fixed;inset:0;pointer-events:none;max-width:560px;margin:auto}#ui>*{pointer-events:auto}
+#pill{position:absolute;top:calc(env(safe-area-inset-top) + 14px);inset-inline:12px;height:56px;border-radius:28px;display:flex;align-items:center;gap:12px;padding:0 9px 0 18px}
+#pill svg{width:40px;height:40px;flex:none}#pill b{font-weight:500;font-size:18px;display:block;line-height:1.2}#pill span{font-size:13px;color:var(--ink2)}#hr{margin-inline-start:auto;font-weight:300;font-size:30px;direction:ltr;font-variant-numeric:tabular-nums}
+#col{position:absolute;left:12px;bottom:calc(env(safe-area-inset-bottom) + 162px);display:grid;gap:10px;transition:bottom .35s}#col button{width:48px;height:48px;border-radius:24px;display:grid;place-items:center}#col svg{width:23px;height:23px}#col button[aria-pressed=true]{background:var(--solid);color:var(--son)}
+#dock{position:absolute;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 14px);border-radius:32px;padding:10px}
+#day{position:relative;height:44px;margin-bottom:8px}#day i{position:absolute;inset:6px 0;border-radius:16px;background:linear-gradient(90deg,#101A33 0,#33477F 9%,#E9A58E 15%,#A9CDF2 27%,#5D9BE4 48%,#8DBBEC 66%,#F0B07F 75%,#6A5E9C 80%,#1B2850 87%,#0B1226 100%)}
+#day input{position:absolute;inset:0;width:100%;margin:0;height:44px;appearance:none;-webkit-appearance:none;background:none;direction:ltr;cursor:pointer}#day input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:40px;border-radius:14px;background:#fff;border:3px solid #0E2233;box-shadow:0 3px 10px rgba(0,0,0,.3)}#day input::-moz-range-thumb{width:26px;height:34px;border-radius:14px;background:#fff;border:3px solid #0E2233}
+#row{display:flex;gap:8px}#row button{height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:17px;font-weight:500}#bR{flex:1;border:1px solid var(--line)!important}#bR small{color:var(--ink2);font-size:15px;font-weight:400}#bR svg{width:18px;transition:transform .3s}.open #bR svg{transform:rotate(180deg)}#bG{flex:1;background:var(--solid);color:var(--son)}
+#shelf{position:absolute;inset-inline:0;bottom:calc(env(safe-area-inset-bottom) + 150px);display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px calc(50% - 128px) 16px;scrollbar-width:none;opacity:0;transform:translateY(26px);pointer-events:none!important;transition:.35s}#shelf::-webkit-scrollbar{display:none}.open #shelf{opacity:1;transform:none;pointer-events:auto!important}.open #col{bottom:calc(env(safe-area-inset-bottom) + 330px)}
+.c{flex:0 0 256px;scroll-snap-align:center;border-radius:26px;padding:13px 15px 11px;text-align:start;transition:opacity .3s,background .5s;opacity:.72}.c.on{opacity:1}.c svg{width:100%;height:50px;display:block;margin-top:8px;direction:ltr}.c p{margin:9px 0 0;display:flex;gap:16px;font-size:14px;color:var(--ink2)}.c p b{font-weight:400;font-size:21px;color:var(--ink);margin-inline-end:3px}
+.t{display:inline-flex;height:28px;align-items:center;border-radius:8px;padding:0 10px;color:#fff;font-weight:600;font-size:15px;direction:ltr;white-space:nowrap}.green{background:#178A4A}.blue{background:#1B6FDB}.red{background:#D8362C}.black{background:#14171B}
+#tags{position:fixed;inset:0;pointer-events:none;overflow:hidden}#tags>*{position:absolute;left:0;top:0;will-change:transform;white-space:nowrap;transition:opacity .25s}
+.pk{font-size:14px;font-weight:500;text-align:center;line-height:1.12;color:#0E2233;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 8px #fff;direction:rtl}.pk small{display:block;font-size:12px;font-weight:400}.night .pk{color:#EAF1F8;text-shadow:0 0 3px #060B16,0 0 3px #060B16,0 0 8px #060B16}
+#flag{box-shadow:0 0 0 2px #fff,0 6px 14px rgba(10,25,45,.35)}#flag:after{content:"";position:absolute;left:calc(50% - 1px);top:30px;width:2px;height:16px;background:#fff}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#DCE8F5;color:#0E2233;font-size:17px;transition:opacity .8s;z-index:5;padding:24px;text-align:center}#load u{display:block;width:180px;height:4px;border-radius:2px;background:rgba(14,34,51,.14);overflow:hidden}#load u i{display:block;height:100%;width:0;background:#6B3FD4;transition:width .3s}
+#hint{position:absolute;inset-inline:0;bottom:calc(env(safe-area-inset-bottom) + 172px);display:grid;justify-items:center;pointer-events:none!important;transition:opacity .6s}#hint span{padding:9px 16px;border-radius:20px}.open #hint{opacity:0}
+.riding #shelf{opacity:0!important;pointer-events:none!important;transform:translateY(26px)}.riding #col{bottom:calc(env(safe-area-inset-bottom) + 162px)!important}
+.film #col,.film #dock,.film #hint{display:none}.film #shelf{bottom:26px;overflow:hidden}.film .c{opacity:0}.film .c.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.film *{transition:none!important}</style></head><body>
+<canvas id="cv" aria-label="ההר של גודאורי בתלת־ממד"></canvas><div id="tags"></div>
+<div id="ui">
+<div id="pill" class="g"><svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="17" stroke="currentColor" stroke-opacity=".14" stroke-width="3"/><circle id="arc" cx="20" cy="20" r="17" stroke="var(--acc)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 20 20)"/><g id="ic"></g></svg><div><b id="ti"></b><span id="su"></span></div><div id="hr"></div></div>
+<div id="hint"><span class="g">אצבע אחת מזיזה, שתיים מסובבות</span></div>
+<div id="col"><button class="g" id="bC" aria-pressed="false" aria-label="ים עננים בעמק"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 15h10a3.6 3.6 0 0 0 .5-7.2A5.5 5.5 0 0 0 7 8.6 3.3 3.3 0 0 0 7 15ZM4 19h9M16 19h4"/></svg></button><button class="g" id="bN" aria-label="חזרה למבט הפתיחה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path id="nd" d="M12 3l5 17-5-4-5 4z"/></svg></button></div>
+<div id="shelf"></div>
+<div id="dock" class="g"><div id="day"><i></i><input id="h" type="range" min="7" max="21" step="0.02" value="10.4" aria-label="שעה"></div><div id="row"><button id="bG">לרדת במסלול</button><button id="bR" aria-expanded="false">מסלולים <small id="n"></small><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button></div></div>
+</div>
+<div id="load"><div id="lt">טוען את ההר</div><u><i id="lb"></i></u></div>
+<script type="module" src="app.js"></script></body></html>
