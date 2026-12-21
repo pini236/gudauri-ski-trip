@@ -39,6 +39,10 @@ final class ShellRulesTests: XCTestCase {
     func testHintSequenceEnds() {
         XCTAssertEqual(HintRules.after(0, count: 6), 1)
         XCTAssertNil(HintRules.after(5, count: 6))
+        // GUDI-IOS-6: the finished marker (-1) and a step past the end have no next step, so a late tap cannot index the list
+        XCTAssertNil(HintRules.after(HintRules.finished, count: 6))
+        XCTAssertNil(HintRules.after(6, count: 6))
+        XCTAssertNil(HintRules.after(0, count: 0))
         XCTAssertEqual(HintRules.holdMs(recommendedMs: 12000), 12000)
         XCTAssertEqual(HintRules.holdMs(recommendedMs: nil), 9000)
     }

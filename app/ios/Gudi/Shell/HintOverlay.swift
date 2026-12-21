@@ -93,9 +93,16 @@ struct HintOverlay: View {
     private static func stored(_ key: String) -> Int { ShellState.next(key) }
 
     private func advance() {
+        // A tap or the hold timer can arrive after the sequence ended (`step` is the finished marker, -1, while the dim fades out):
+        // nothing is left to advance, and `live[step]` would trap (GUDI-IOS-6, store build 1.3.1+95).
+        guard step >= 0 else { return }
         Fx.shared.tick(0.3)
-        if let n = HintRules.after(step, count: live.count) {
-            if n < live.count { let a = live[step].rect, b = live[n].rect; glide = hypot(b.midX - a.midX, b.midY - a.midY) }
+        let items = live
+        if let n = HintRules.after(step, count: items.count) {
+            if items.indices.contains(step), items.indices.contains(n) {
+                let a = items[step].rect, b = items[n].rect
+                glide = hypot(b.midX - a.midX, b.midY - a.midY)
+            }
             step = n; started = Date(); ShellState.setNext(key, n) } else { finish() }
     }
 

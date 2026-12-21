@@ -17,8 +17,9 @@ public enum HintRules {
     /// The hold of one hint, ms: the larger of the base and the system's recommended timeout.
     public static func holdMs(recommendedMs: Int?) -> Int { max(hintMs, recommendedMs ?? 0) }
 
-    /// The step after `step`, or nil when the sequence ends (`count` steps).
-    public static func after(_ step: Int, count: Int) -> Int? { step + 1 < count ? step + 1 : nil }
+    /// The step after `step`, or nil when the sequence ends (`count` steps). A step that is not a step of the sequence (below 0, the
+    /// finished marker, or past the end) has no next one: a second tap while the dim fades out must not walk back to step 0 (GUDI-IOS-6).
+    public static func after(_ step: Int, count: Int) -> Int? { step >= 0 && step + 1 < count ? step + 1 : nil }
 
     /// A sequence starts only when the mountain is quiet: drawn, in the opening view, no sheet or dialog, not recording, and not an
     /// opening from a link or a notification (A-069).
