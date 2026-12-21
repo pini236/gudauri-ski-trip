@@ -459,6 +459,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 21.12.2026: **Capability test for Pini: an 18.5 s vertical video "the storm that builds the mountain", all code (`design/promo-video/storm/`), branch `claude/vigilant-cray-qft4lg` only; not merged, not posted, mp4 sent to Pini in the session.**
+  Real terrain (heights x1.3), run lines and colours; skier, light and synthesised sound are drawn or made in code; sources of each text in its README. Not played on a phone, sound not listened to.
 - 21.12.2026: **Lift status job now runs all hours (Pini approved, 17:11Z): `cron.alter_job(2, schedule := '*/10 * * 12,1-4 *')`, command unchanged; before it stopped at 13:50Z, so every evening the last report passed 30 minutes and the top pill said "opening was planned" and "no report yet" (Pini's screenshot 19:03 Israel). Server side only, no app or store change.**
   Rollback: `*/10 4-13 * 12,1-4 *`. Still wrong in the apps: the "opening was planned" text after the opening date and the cut line; a new wording (open / closed now / no fresh report) goes to the canvas first (rule 7), then both apps.
 - 21.12.2026: **Khada and old Snow Park re-check after the opening (scheduled): MTA's operational lift assets list no Khada lift (only a trail named Khada, open) and a `SNOW PARK` lift open; OSM watcher since 13.12: 0 edited ways, 0 notes, 0 alerts, and both old chairs (Khada way 158744063, Snow Park way 158744055) are still in OSM; lift status live: 13 of ours, 11 open (Kikilo and New Goodaura closed).**
