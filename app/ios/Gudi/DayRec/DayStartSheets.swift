@@ -44,7 +44,7 @@ private struct DayHead: View {
     }
 }
 
-/// L01: what the day records, that it stays on the phone, which permission is enough, all day or one descent.
+/// L01: what the day records, which permission is enough, all day or one descent.
 struct DayStartSheet: View {
     var single = false
     let onGo: (Bool) -> Void
@@ -57,7 +57,6 @@ struct DayStartSheet: View {
         DaySheetFrame {
             GudiText(S.appRecFirstTitle, 24, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
             line(S.appRecFirstText, "iphone.gen3", bold: false)
-            line(S.appRecPermLocal, "lock", bold: true)
             line(S.appRecPermOk, "mappin.and.ellipse", bold: true)
             HStack(spacing: 10) {
                 tile(false, S.appRecAll, S.appStartAllSub, "clock")

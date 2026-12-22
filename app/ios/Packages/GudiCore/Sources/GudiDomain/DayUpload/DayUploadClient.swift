@@ -15,14 +15,9 @@ public protocol DayUploadClient: Sendable {
 
 public struct ServerDayUploadClient: DayUploadClient {
     private let server: ServerClient
-    /// Whether a phone that never needed the server gets an anonymous identity for this. Off: nothing is sent
-    /// (`not_signed_in`). The product's call, the same on Android.
-    public static let createsGuest = false
-
     public init(_ server: ServerClient) { self.server = server }
 
     public func begin(recId: String, appVersion: String, startedAt: Int64, kb: Int) async throws -> [String: String] {
-        if Self.createsGuest { _ = try await server.currentOrGuest() }
         let a = try await server.call("dayrec_upload_begin", .obj([
             "rec_id": .string(recId), "platform": "ios", "app_version": .string(appVersion),
             "started_at": .string(ISO8601DateFormatter().string(from: Date(timeIntervalSince1970: Double(startedAt) / 1000))),

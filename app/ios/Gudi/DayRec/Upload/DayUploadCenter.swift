@@ -36,7 +36,7 @@ final class DayUploadCenter {
     func start(recorder: DayRecorder?) {
         Self.markSince()
         guard !Self.silent, uploader == nil, let server = GroupService.shared.serverClient else { return }
-        let env = Self.env(client: ServerDayUploadClient(server), recorder: recorder, net: net,
+        let env = Self.env(client: ServerDayUploadClient(server), server: server, recorder: recorder, net: net,
                            since: (UserDefaults.standard.object(forKey: Self.sinceKey) as? NSNumber)?.int64Value ?? Int64.max)
         uploader = DayUploader(dir: DayRecorder.folder, env: env)
         let m = NWPathMonitor()
@@ -47,11 +47,12 @@ final class DayUploadCenter {
     }
 
     /// Built outside the main actor: these run on the uploader's own executor.
-    private nonisolated static func env(client: ServerDayUploadClient, recorder: DayRecorder?, net: DayUploadNetwork,
-                                        since: Int64) -> DayUploader.Env {
+    private nonisolated static func env(client: ServerDayUploadClient, server: ServerClient, recorder: DayRecorder?,
+                                        net: DayUploadNetwork, since: Int64) -> DayUploader.Env {
         DayUploader.Env(
             client: client,
             isRecording: { await MainActor.run { recorder?.recording ?? false } },
+            signedIn: { server.userId() != nil },
             network: { net.value ?? DayUploadRules.Network.offline },
             gzip: { Gzip.compress($0) },
             event: { props in await send(props) },

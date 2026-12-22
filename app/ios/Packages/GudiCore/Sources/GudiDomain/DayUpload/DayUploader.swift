@@ -7,6 +7,8 @@ public actor DayUploader {
     public struct Env: Sendable {
         public var client: any DayUploadClient
         public var isRecording: @Sendable () async -> Bool
+        /// There is a session (a person or a guest): the upload never makes one.
+        public var signedIn: @Sendable () -> Bool
         public var network: @Sendable () async -> DayUploadRules.Network
         public var gzip: @Sendable (Data) -> Data?
         /// The `dayrec_upload` event (docs/GROWTH.md).
@@ -19,11 +21,12 @@ public actor DayUploader {
         public var since: Int64
 
         public init(client: any DayUploadClient, isRecording: @escaping @Sendable () async -> Bool,
+                    signedIn: @escaping @Sendable () -> Bool,
                     network: @escaping @Sendable () async -> DayUploadRules.Network, gzip: @escaping @Sendable (Data) -> Data?,
                     event: @escaping @Sendable ([String: DayUploader.Value]) async -> Void,
                     report: @escaping @Sendable (String) async -> Void, now: @escaping @Sendable () -> Int64,
                     appVersion: String, since: Int64) {
-            self.client = client; self.isRecording = isRecording; self.network = network; self.gzip = gzip
+            self.client = client; self.isRecording = isRecording; self.signedIn = signedIn; self.network = network; self.gzip = gzip
             self.event = event; self.report = report; self.now = now; self.appVersion = appVersion; self.since = since
         }
     }
@@ -33,7 +36,8 @@ public actor DayUploader {
     private struct Files { var parts: [(key: String, data: Data, type: String)] = []
         var kb: Int { (parts.reduce(0) { $0 + $1.data.count } + 1023) / 1024 } }
 
-    private enum Stop: Error { case recording, off }
+    /// What ends the whole pass: a recording began, or the next day would get the same answer.
+    private enum Stop: Error { case recording, pass }
 
     private let dir: URL
     private let marks: DayUploadStore
@@ -49,7 +53,7 @@ public actor DayUploader {
         guard !running else { return }
         running = true
         defer { running = false }
-        guard !(await env.isRecording()) else { return }
+        guard !(await env.isRecording()), env.signedIn() else { return }
         await sendDeletes()
         guard let store = try? DayStore(dir: dir) else { return }
         for e in store.days() {
@@ -89,7 +93,9 @@ public actor DayUploader {
 
         let network = await env.network()
         switch DayUploadRules.decide(sent: false, finished: true, beforeVersion: false, flag: .on, kb: files.kb, network: network) {
-        case .waitConn: await waiting(&mark, e.start, "no_conn", kb: files.kb)
+        case .waitConn:
+            await waiting(&mark, e.start, "no_conn", kb: files.kb)
+            throw Stop.pass
         case .waitWifi: await waiting(&mark, e.start, "wait_wifi", kb: files.kb)
         case .upload: try await send(&mark, e.start, files, wifiOnly: files.kb > DayUploadRules.mobileMaxKb)
         case .done, .skipActive, .skipOld, .skipOff: return
@@ -123,10 +129,11 @@ public actor DayUploader {
             let ms = Int(env.now() - began)
             switch e.code {
             case "off":
+                // nothing was wrong with the recording: the try does not count
                 mark.attempts -= 1
                 marks.save(mark, start)
-                await off()
-                throw Stop.off
+                await off(mark, kb: files.kb)
+                throw Stop.pass
             case "too_big":
                 mark.sent = true
                 marks.save(mark, start)
@@ -135,19 +142,23 @@ public actor DayUploader {
                 await failed(&mark, start, reason: "not_yours", kb: files.kb, ms: ms, newId: true)
             case "rate_limited":
                 await failed(&mark, start, reason: "rate", kb: files.kb, ms: ms, wait: 24 * 3_600_000)
+                throw Stop.pass
             case "no_session":
                 await failed(&mark, start, reason: "not_signed_in", kb: files.kb, ms: ms)
+                throw Stop.pass
             case "incomplete", "not_found":
                 await failed(&mark, start, reason: "incomplete", kb: files.kb, ms: ms)
             case "put":
                 await failed(&mark, start, reason: "put", kb: files.kb, ms: ms)
             default:
-                await failed(&mark, start, reason: e.status >= 500 ? "server" : "unknown", kb: files.kb, ms: ms)
+                await failed(&mark, start, reason: "server", kb: files.kb, ms: ms)
             }
         } catch let e as Offline {
             // URLError -1001: timed out
             let reason = e.reason.contains("-1001") ? "timeout" : "network"
             await failed(&mark, start, reason: reason, kb: files.kb, ms: Int(env.now() - began))
+            // no answer: the other days would get none either
+            throw Stop.pass
         } catch {
             await failed(&mark, start, reason: "unknown", kb: files.kb, ms: Int(env.now() - began))
         }
@@ -181,10 +192,10 @@ public actor DayUploader {
     }
 
     /// `off`: at most once a day per phone.
-    private func off() async {
+    private func off(_ mark: DayUploadStore.Mark, kb: Int) async {
         let today = env.now() / 86_400_000
         guard marks.offDay() != today else { return }
         marks.setOffDay(today)
-        await env.event(["result": .string("off")])
+        await env.event(props("off", mark, kb: kb))
     }
 }

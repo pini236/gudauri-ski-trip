@@ -25,6 +25,7 @@ final class DayUploadTests: XCTestCase {
         private var _calls: [String] = []
         private var _events: [[String: DayUploader.Value]] = []
         var recording = false
+        var signedIn = true
         var network = DayUploadRules.Network.wifi
         var time: Int64 = 1_000_000
         var beginError: Error?
@@ -58,7 +59,7 @@ final class DayUploadTests: XCTestCase {
     }
 
     private func uploader(_ dir: URL, _ fake: Fake, since: Int64 = 0) -> DayUploader {
-        DayUploader(dir: dir, env: .init(client: fake, isRecording: { fake.recording }, network: { fake.network },
+        DayUploader(dir: dir, env: .init(client: fake, isRecording: { fake.recording }, signedIn: { fake.signedIn }, network: { fake.network },
                                          gzip: { $0 }, event: { fake.add($0) }, report: { fake.log("report \($0)") },
                                          now: { fake.time }, appVersion: "1.3.2", since: since))
     }
@@ -159,7 +160,17 @@ final class DayUploadTests: XCTestCase {
         let up = uploader(dir, fake)
         await up.pass(); await up.pass()
         XCTAssertEqual(fake.results, [.string("off")])
+        XCTAssertEqual(fake.events.first?["attempts"], .int(0))
         XCTAssertFalse(fake.calls.contains { $0.hasPrefix("put") })
+    }
+
+    func testNoSessionNothingAtAll() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        fake.signedIn = false
+        await uploader(dir, fake).pass()
+        XCTAssertEqual(fake.calls, [])
+        XCTAssertEqual(fake.events.count, 0)
     }
 
     func testTooBigNeverAgain() async throws {

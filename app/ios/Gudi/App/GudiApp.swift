@@ -58,7 +58,10 @@ struct GudiApp: App {
                     }
                     if cold { Telemetry.shared.resolveChannel(); Telemetry.shared.screen("home") }
                     opened = true
-                case .background: Telemetry.shared.flush(); model.dayRecorder?.flush()
+                case .background:
+                    Telemetry.shared.flush(); model.dayRecorder?.flush()
+                    // also on the way out (as Android): a day just finished, with a little background time
+                    DayUploadCenter.shared.kick()
                 default: break
                 }
             }
