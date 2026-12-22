@@ -72,3 +72,9 @@ In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the
 - Old recordings on phones: ask Pini before any upload.
 - Retention period.
 - Whether the store forms are filled by Pini's agent (Play) and by Pini (Apple), as before.
+
+## Pini's decisions after the architect's verdict (22.12.2026)
+- **No sentence on the recording card (Pini, direct, about 20:10Z):** "I don't want to write the sentence at all, let's see if Google rejects it, let's move on." The architect's no-go on a silent upload (Google in-app prominent disclosure, Apple 5.1.1, privacy law, users told "stays on the phone") was put to him with the wording options. The architect's shortest compliant line, if he changes his mind: `המסלול נשמר גם אצלנו, כדי לשפר את האפליקציה`. The card line stays one string key, so adding it later is a text change. The manager asks him once more at the store-submission gate.
+- The four phone-only claims still go (`app.rec_perm_local`, `app.dayrec_text`, `app.days_empty`, `app.records_private`), the policy and the store forms say honestly that the route is collected (his approval), and the permission strings do not say it stays on the phone.
+- Server builder opened: `SERVER-BRIEF.md`. The Android and iPhone builders open when the contract is on the server branch.
+- **Pini, minutes later (about 20:20Z):** he is open to a generic line of the kind other apps use ("the data is saved for quality control and improvement") instead of no sentence at all. The wording goes to the architect for a check; until it is settled the card builders get the final text from the manager, and the server work does not depend on it.
