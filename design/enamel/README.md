@@ -22,14 +22,14 @@ Every piece is cells and wires in code; the renderer builds a height field (roun
 | line (wire on a light ground) | `#C5D4D2` | `#2B535B` | `line` |
 | lineStrong | `#7F989A` | `#6E979C` | `lineStrong` |
 | acc (links, small icons, selection text) | `#0A7A73` on white | `#63E0D2` on dark ink | `acc`, `onAcc` |
-| good | `#178A4A` | `#4FD893` | |
+| good | `#148046` | `#4FD893` | |
 | red (danger) | `#C4261D` | `#FF776A` | |
 | veil | `#8C07272D` | `#A6030F14` | |
 
 Same by day and night: **petrol** `#0B3840` (all chrome over the mountain, chosen tab), **wire** `#D9E5E4`, **saffron** `#FFC02E` with ink `#0A1F26` (the one main action of a screen, never two), **record** `#A5163B`.
 
 Section enamels (sheet head and menu cell): trip lapis `#2440A8`, ski pass turquoise `#0B7F77`, group persimmon `#F0702C` (dark ink), lifts and weather pomegranate `#A5163B`, food sky `#8FD0EA` (dark ink), games plum `#5E2470`, days petrol `#0B3F48`, useful fern `#2F8049`, cameras saffron `#FFC02E` (dark ink), new this season petrol with the `new` pin, account / settings / about / sign-in petrol with `village`.
-Run plates: green `#178A4A`, blue `#1B5FC9`, red `#C92A23`, black `#0A1F26`. **Run colours on the map and their meaning do not change** (accuracy rule 3).
+Run plates: green `#148046`, blue `#1B5FC9`, red `#C92A23`, black `#0A1F26`. **Run colours on the map and their meaning do not change** (accuracy rule 3).
 
 **Enamel surface** (the recipe): flat colour; a soft light from the upper left (radial, white 19 percent to 0 at 46 percent); rays from below the bottom edge every 3.2 degrees (white 5 percent / black 4 percent); an inner dark rim 14 to 20 px, black 40 percent; a 2 px wire border inside the edge. On light grounds a block is only the plate colour with a 2 px `line` border. No blur, no translucent glass, no grey drop-shadow cards.
 

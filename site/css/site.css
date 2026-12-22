@@ -3,49 +3,49 @@
 
 /* Gudauri 2027: one trail-sign language across the site. Snow ground, condensed display type, piste colours as the palette; night palette in dark mode. */
 :root{
-  --snow:#EEF2F5; --paper:#FFFFFF; --ink:#13233A; --muted:#4B5A6F; --rule:#CBD5DF; --glacier:#1F5FC4;
-  --grid:#DCE4EC; --lift:#3A4556; --casing:#FFFFFF;
-  --p-green:#198549; --p-blue:#1F5FC4; --p-red:#D1342B; --p-black:#13233A; --on-board:#FFFFFF;
+  --snow:#F1F6F5; --paper:#FFFFFF; --ink:#0A1F26; --muted:#3F5A61; --rule:#C5D4D2; --glacier:#0A7A73;
+  --grid:#DCE8E6; --lift:#2B444B; --casing:#FFFFFF;
+  --p-green:#148046; --p-blue:#1B5FC9; --p-red:#C92A23; --p-black:#0A1F26; --on-board:#FFFFFF;
   --p-route:#EE8E1C; --p-route-edge:#D1342B; --route-ink:#1A1206;
-  --accent:#1F5FC4; --on-accent:#FFFFFF; --dash:#77869A;
-  --sky1:#DCE8F1; --sky2:#EEF2F5;
-  --water:#8db6d8; --water-edge:#5f8fbb; --road:#a49a91; --road-main:#8a7c70; --vill:#e3d8cb; --contour:#8193a8; --contour-i:#62758c; --peak:#3d4a5c;
+  --accent:#0A7A73; --on-accent:#FFFFFF; --dash:#6A8387;
+  --sky1:#CFE6EA; --sky2:#F1F6F5;
+  --water:#7FC4D6; --water-edge:#4C9DB4; --road:#A39C90; --road-main:#877E70; --vill:#E6DCC8; --contour:#7F9A9C; --contour-i:#5C7A7E; --peak:#2F474E;
   --shadow:rgba(19,35,58,.18);
-  --ls-dark:#13233A;
+  --ls-dark:#0B3840;
   --mc-paper:#FFFFFF; --mc-head:#13233A;
-  --sn1:#FFFFFF; --sn2:#F1F5F9; --sn3:#D3DFEB; --sn-edge:#C3D0DD; --sn-shadow:rgba(13,21,34,.16);
-  --bp-paper:#FFFFFF; --bp-paper2:#F4F7FA; --bp-ink:#13233A; --bp-muted:#4B5A6F; --bp-strip:#1F5FC4; --bp-on-strip:#FFFFFF; --bp-acc:#1F5FC4; --bp-glow:none; --bp-glow-svg:none; --bp-dim:.10; --bp-fibre:rgba(19,35,58,.018); --bp-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sn1:#FFFFFF; --sn2:#EEF5F4; --sn3:#CBDCDB; --sn-edge:#B9CBCB; --sn-shadow:rgba(13,21,34,.16);
+  --bp-paper:#F1F6F5; --bp-paper2:#FFFFFF; --bp-ink:#0A1F26; --bp-muted:#3F5A61; --bp-strip:#2440A8; --bp-on-strip:#FFFFFF; --bp-acc:#2440A8; --bp-glow:none; --bp-glow-svg:none; --bp-dim:.10; --bp-fibre:rgba(19,35,58,.018); --bp-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   --f-display:"Karantina","Arial Narrow",sans-serif;
   --f-body:"IBM Plex Sans Hebrew",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:var(--f-body);
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --snow:#0D1522; --paper:#16223A; --ink:#EAF0F7; --muted:#A3B3C8; --rule:#2A3B55; --glacier:#8DB9FF;
-  --grid:#18263A; --lift:#C9D3E0; --casing:#0D1522;
-  --p-green:#3CC47C; --p-blue:#5B9BFF; --p-red:#FF6A5F; --p-black:#EAF0F7; --on-board:#0D1522;
+  --snow:#07222A; --paper:#0E3039; --ink:#EAF5F3; --muted:#A3C0C2; --rule:#2B535B; --glacier:#63E0D2;
+  --grid:#0F303A; --lift:#C6DADB; --casing:#07222A;
+  --p-green:#4FD893; --p-blue:#6CB4FF; --p-red:#FF776A; --p-black:#EAF5F3; --on-board:#07222A;
   --p-route:#F5A84B; --p-route-edge:#FF6A5F;
-  --accent:#F4B942; --on-accent:#0D1522; --dash:#6A7C99;
-  --sky1:#0B1320; --sky2:#16223A;
-  --water:#2c5a82; --water-edge:#4d82b3; --road:#6d6760; --road-main:#8f857b; --vill:#3a352f; --contour:#5a6d85; --contour-i:#7a90aa; --peak:#c9d3e0;
+  --accent:#FFC02E; --on-accent:#0A1F26; --dash:#6E979C;
+  --sky1:#051A21; --sky2:#0E3039;
+  --water:#1F6478; --water-edge:#4796AC; --road:#6C675E; --road-main:#8D8576; --vill:#37352E; --contour:#4C7078; --contour-i:#7198A0; --peak:#C6DADB;
   --shadow:rgba(0,0,0,.45);
-  --ls-dark:#34496E;
+  --ls-dark:#0B3840;
   --mc-paper:#1E2D4A; --mc-head:#0A111C;
-  --sn1:#E8EEF6; --sn2:#CAD6E5; --sn3:#9EB1C9; --sn-edge:transparent; --sn-shadow:rgba(0,0,0,.45);
-  --bp-paper:#16223A; --bp-paper2:#1B2944; --bp-ink:#FFD98A; --bp-muted:#C9B98F; --bp-strip:#F4B942; --bp-on-strip:#0D1522; --bp-acc:#FFD98A; --bp-glow:0 0 6px rgba(255,200,90,.65),0 0 18px rgba(244,185,66,.35); --bp-glow-svg:drop-shadow(0 0 3px rgba(255,200,90,.8)); --bp-dim:.28; --bp-fibre:rgba(255,255,255,.025); --bp-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sn1:#E6F1F0; --sn2:#C5D8D8; --sn3:#96B2B5; --sn-edge:transparent; --sn-shadow:rgba(0,0,0,.45);
+  --bp-paper:#0E3039; --bp-paper2:#123A44; --bp-ink:#EAF5F3; --bp-muted:#A3C0C2; --bp-strip:#3A55C4; --bp-on-strip:#FFFFFF; --bp-acc:#9FB2FF; --bp-glow:0 0 6px rgba(255,200,90,.65),0 0 18px rgba(244,185,66,.35); --bp-glow-svg:drop-shadow(0 0 3px rgba(255,200,90,.8)); --bp-dim:.28; --bp-fibre:rgba(255,255,255,.025); --bp-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:dark}}
 :root[data-theme="dark"]{
-  --snow:#0D1522; --paper:#16223A; --ink:#EAF0F7; --muted:#A3B3C8; --rule:#2A3B55; --glacier:#8DB9FF;
-  --grid:#18263A; --lift:#C9D3E0; --casing:#0D1522;
-  --p-green:#3CC47C; --p-blue:#5B9BFF; --p-red:#FF6A5F; --p-black:#EAF0F7; --on-board:#0D1522;
+  --snow:#07222A; --paper:#0E3039; --ink:#EAF5F3; --muted:#A3C0C2; --rule:#2B535B; --glacier:#63E0D2;
+  --grid:#0F303A; --lift:#C6DADB; --casing:#07222A;
+  --p-green:#4FD893; --p-blue:#6CB4FF; --p-red:#FF776A; --p-black:#EAF5F3; --on-board:#07222A;
   --p-route:#F5A84B; --p-route-edge:#FF6A5F;
-  --accent:#F4B942; --on-accent:#0D1522; --dash:#6A7C99;
-  --sky1:#0B1320; --sky2:#16223A;
-  --water:#2c5a82; --water-edge:#4d82b3; --road:#6d6760; --road-main:#8f857b; --vill:#3a352f; --contour:#5a6d85; --contour-i:#7a90aa; --peak:#c9d3e0;
+  --accent:#FFC02E; --on-accent:#0A1F26; --dash:#6E979C;
+  --sky1:#051A21; --sky2:#0E3039;
+  --water:#1F6478; --water-edge:#4796AC; --road:#6C675E; --road-main:#8D8576; --vill:#37352E; --contour:#4C7078; --contour-i:#7198A0; --peak:#C6DADB;
   --shadow:rgba(0,0,0,.45);
-  --ls-dark:#34496E;
+  --ls-dark:#0B3840;
   --mc-paper:#1E2D4A; --mc-head:#0A111C;
-  --sn1:#E8EEF6; --sn2:#CAD6E5; --sn3:#9EB1C9; --sn-edge:transparent; --sn-shadow:rgba(0,0,0,.45);
-  --bp-paper:#16223A; --bp-paper2:#1B2944; --bp-ink:#FFD98A; --bp-muted:#C9B98F; --bp-strip:#F4B942; --bp-on-strip:#0D1522; --bp-acc:#FFD98A; --bp-glow:0 0 6px rgba(255,200,90,.65),0 0 18px rgba(244,185,66,.35); --bp-glow-svg:drop-shadow(0 0 3px rgba(255,200,90,.8)); --bp-dim:.28; --bp-fibre:rgba(255,255,255,.025); --bp-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --sn1:#E6F1F0; --sn2:#C5D8D8; --sn3:#96B2B5; --sn-edge:transparent; --sn-shadow:rgba(0,0,0,.45);
+  --bp-paper:#0E3039; --bp-paper2:#123A44; --bp-ink:#EAF5F3; --bp-muted:#A3C0C2; --bp-strip:#3A55C4; --bp-on-strip:#FFFFFF; --bp-acc:#9FB2FF; --bp-glow:0 0 6px rgba(255,200,90,.65),0 0 18px rgba(244,185,66,.35); --bp-glow-svg:drop-shadow(0 0 3px rgba(255,200,90,.8)); --bp-dim:.28; --bp-fibre:rgba(255,255,255,.025); --bp-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme:dark}
 html,body{height:100%}
 body{background:var(--snow);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}

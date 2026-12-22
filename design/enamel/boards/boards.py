@@ -4,7 +4,7 @@ R = pathlib.Path(__file__).resolve().parents[3]; FONTS = pathlib.Path(sys.argv[1
 v = json.load(open(R/'site/data/peak.json'))['views'][0]; runs = {p['key']: p for p in json.load(open(R/'site/data/runs-and-lifts.json'))['pistes']}
 def path(a): return 'M' + ' L'.join(f'{a[i]},{a[i+1]}' for i in range(0, len(a), 2))
 def mountain(tod='morning', night=False, dim='', hot=None):
-    pal = dict(green='#4FD893', blue='#6CB4FF', red='#FF776A', black='#EEF2F6') if night else dict(green='#178A4A', blue='#1B6FDB', red='#D8362C', black='#14171B')
+    pal = dict(green='#4FD893', blue='#6CB4FF', red='#FF776A', black='#EEF2F6') if night else dict(green='#148046', blue='#1B6FDB', red='#D8362C', black='#14171B')
     s = ''
     for l in v['lifts']:
         s += ''.join(f'<path d="{path(w)}" stroke="{"#C9D5E2" if night else "#22303F"}" stroke-width=".9" fill="none"/>' for w in l['wire'])
@@ -49,7 +49,7 @@ def sc(k, code, col, deg, l, on=''):
     a = v['runs'][[r['key'] for r in v['runs']].index(k)]['l']; xs = [x for q in a for x in q[::2]]; ys = [y for q in a for y in q[1::2]]
     x0, y0, w, h = min(xs)-8, min(ys)-8, max(xs)-min(xs)+16, max(ys)-min(ys)+16
     return f'<div class="sc {on}" style="background-color:{col}"><svg viewBox="{x0} {y0} {w} {h}" preserveAspectRatio="xMidYMid meet">' + ''.join(f'<path d="{path(q)}" fill="none" stroke="#fff" stroke-width="{max(w,h)*.06}" stroke-linecap="round" stroke-linejoin="round"/>' for q in a) + f'</svg><em>{code}</em><h2>{k}</h2><p>{deg} · {l}</p></div>'
-SHELF = f'<div class="shelf"><div class="chips"><b class="on">לפי קושי</b><b>הארוכים</b><b>בשמש</b><b>חדש העונה</b></div><div class="scs">{sc("Baby","1","#178A4A","7°","160 מ׳")}{sc("Tatra 1","7","#1B5FC9","18°","2.6 ק״מ","on")}{sc("Kudebi 1","5","#C92A23","26°","1.9 ק״מ")}</div><div class="bars">' + ''.join(f'<i style="background:{c};height:{h}px"></i>' for c, h in [('#178A4A',10+i*2) for i in range(5)]+[('#1B5FC9',18+i) for i in range(15)]+[('#C92A23',30+i*2) for i in range(5)]+[('#0A1F26',40+i*2) for i in range(3)]) + '</div></div>'
+SHELF = f'<div class="shelf"><div class="chips"><b class="on">לפי קושי</b><b>הארוכים</b><b>בשמש</b><b>חדש העונה</b></div><div class="scs">{sc("Baby","1","#148046","7°","160 מ׳")}{sc("Tatra 1","7","#1B5FC9","18°","2.6 ק״מ","on")}{sc("Kudebi 1","5","#C92A23","26°","1.9 ק״מ")}</div><div class="bars">' + ''.join(f'<i style="background:{c};height:{h}px"></i>' for c, h in [('#148046',10+i*2) for i in range(5)]+[('#1B5FC9',18+i) for i in range(15)]+[('#C92A23',30+i*2) for i in range(5)]+[('#0A1F26',40+i*2) for i in range(3)]) + '</div></div>'
 L = lambda n, t, o=1: row('', n, t, f'<span class="st {"" if o else "off"}">{"פתוח" if o else "סגור"}</span>')
 NOW = sheet(250, '#A5163B', 'ההר עכשיו', 'lifts', '<div class="seg"><b class="on">רכבלים</b><b>מזג אוויר</b></div>'+L('Pirveli','רכבל כיסאות · 3 דק׳ · 178 מ׳ למעלה')+L('Soliko','גונדולה · 6 דק׳ · 541 מ׳ למעלה')+L('Goodaura','גונדולה · 6 דק׳ · 544 מ׳ למעלה')+L('Sadzele','רכבל כיסאות · 10 דק׳ · 481 מ׳ למעלה',0)+L('Kudebi','רכבל כיסאות · 6 דק׳ · 298 מ׳ למעלה')+L('Kobi','גונדולה · 9 דק׳ · 610 מ׳ למעלה'), '11 מתוך 13 פתוחים, עודכן לפני 4 דקות')
 def av(n, c): return f'<em class="avt" style="background:{c}">{n}</em>'
