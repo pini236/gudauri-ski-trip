@@ -197,12 +197,12 @@ struct MeetScreen: View {
                     if let p = u.1 { time = p.time }
                 } label: {
                     Text(S.meetUndo).font(ski.type.text(15, .bold)).foregroundStyle(Enamel.ink)
-                        .padding(.horizontal, 18).frame(minHeight: 44).background(Enamel.saffron)
+                        .padding(.horizontal, 18).frame(minHeight: 44).background(Enamel.saffron, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.press)
             }
             .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 8)
-            .background(Enamel.ink)
+            .enamel(radius: 16)
             .environment(\.layoutDirection, dir)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else if st == nil {
@@ -213,7 +213,7 @@ struct MeetScreen: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(Enamel.ink)
+            .enamel(radius: 16)
             .environment(\.layoutDirection, dir)
         }
     }

@@ -212,9 +212,7 @@ struct TripFormScreen: View {
             .buttonStyle(.press)
         }
         .padding(.leading, 14).padding(.trailing, 8).padding(.top, 12).padding(.bottom, 6)
-        .background(c.paper)
-        .overlay(alignment: .top) { Rectangle().fill(c.blue).frame(height: 6) }
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .plate(radius: 16)
     }
 
     // each picker says which field it fills: "Outbound · Departs"

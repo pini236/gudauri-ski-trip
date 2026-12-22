@@ -11,7 +11,9 @@ final class GameChrome {
     var forceDark = false
     /// Pages with a petrol head on screen now (`lightStatus`).
     var lights = 0
-    var light: Bool { forceDark || lights > 0 }
+    /// QA only: a bare scene lies over the page that asked.
+    var covered = false
+    var light: Bool { forceDark || (lights > 0 && !covered) }
 }
 
 /// The light status bar over a petrol head, by day too.

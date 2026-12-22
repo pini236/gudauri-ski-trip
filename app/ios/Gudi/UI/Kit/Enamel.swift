@@ -343,6 +343,8 @@ struct EnamelSheet<Content: View>: View {
         .presentationBackground(g.surf)
         .presentationCornerRadius(EnamelHead.corner)
         .presentationDragIndicator(.hidden)
+        // a presented sheet does not inherit the app's right-to-left
+        .environment(\.layoutDirection, Strings.shared.lang.rtl ? .rightToLeft : .leftToRight)
     }
 }
 

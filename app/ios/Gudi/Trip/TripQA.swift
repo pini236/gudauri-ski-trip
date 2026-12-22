@@ -15,6 +15,7 @@ struct TripQAScreen: View {
         let today = app.seasonToday(app.clock(Date()))
         ZStack {
             LinearGradient(colors: [g.bg, g.paper], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+                .onAppear { GameChrome.shared.covered = kind != "form" }
             switch kind.split(separator: ":").first.map(String.init) ?? "" {
             case "skipass": LiveSkipassView(prices: app.prices, trip: app.trip, today: today, onBack: {}, qa: kind.split(separator: ":").dropFirst().first.map(String.init))
             case "season":

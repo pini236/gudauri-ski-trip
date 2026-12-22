@@ -10,7 +10,9 @@ struct Screen<Content: View>: View {
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(ski.colors.snow)
+            // petrol reaches up behind the bar, so the glass of the back button is dark by day too
+            .background(ski.colors.snow, ignoresSafeAreaEdges: [.horizontal, .bottom])
+            .background(Enamel.petrol.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
