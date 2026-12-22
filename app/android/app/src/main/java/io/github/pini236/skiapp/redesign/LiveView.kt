@@ -210,7 +210,14 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         } else (latched ?: handed)?.let { return it }
         return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
     }
-    override fun onFrameSwapped() { if (renderer.swapped()) modelHanded = true; handed = renderer.shown; post { pending = true; poseTick.intValue++ } }
+    /** the number of the newest handed frame, and (UI thread) of the newest one the window has taken */
+    @Volatile private var handedNo = 0; private var latchedNo = 0
+    override fun onFrameSwapped() {
+        if (renderer.swapped()) modelHanded = true
+        handed = renderer.shown; val no = ++handedNo
+        // a frame the window already took (its own message ran first) is not waiting any more
+        post { if (no > latchedNo) pending = true; snapAt = -100L; poseTick.intValue++ }
+    }
 
     // ---- never a sky without a mountain ----
     /** a frame with the mountain was handed to the window since the last pause (or the start) */
@@ -234,9 +241,11 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      * window frame is drawn). If the marks of this frame took another, the next frame places them on it.
      */
     override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) {
-        pending = false; latched = handed
+        pending = false; latched = handed; latchedNo = handedNo
         if (modelHanded && (bare.value || cover.value != null)) { bare.value = false; cover.value = null }
-        if (snap !== latched) post { poseTick.intValue++ }
+        // (told now and not in a message: the next window frame may run before the message, with the pose changed and no
+        // mark placed again)
+        if (snap !== latched) poseTick.intValue++
     }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }

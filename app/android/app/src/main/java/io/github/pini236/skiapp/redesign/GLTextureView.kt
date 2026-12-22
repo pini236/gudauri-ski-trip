@@ -80,13 +80,16 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
     private val gateFree = gate.newCondition()
     /** the UI thread never blocks on [gate] (the GL thread may hold it inside a swap that waits on the window): it only sets this */
     @Volatile private var hold = false
+    private var waitedAt = 0L
     /**
      * UI thread: no frame of the model is handed to the window until this window frame is drawn (released by a message,
      * which runs after the frame). So the frame the TextureView takes in this window frame is known when the marks are
-     * placed. A frame being handed over right now is waited for, at most 6 ms (it is a few; longer, and this is skipped).
+     * placed. A frame being handed over right now is waited for, at most 6 ms and ten times a second (longer, and this is skipped).
      */
     fun holdSwaps() {
-        if (!(runCatching { gate.tryLock(6, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrDefault(false))) return
+        val now = android.os.SystemClock.uptimeMillis()
+        val got = gate.tryLock() || (now - waitedAt > 100 && runCatching { gate.tryLock(6, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrDefault(false).also { waitedAt = now })
+        if (!got) return
         try {
             if (!hold) { hold = true; post { hold = false } }
         } finally { gate.unlock() }
@@ -175,7 +178,7 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                 // a frame is not handed over while the window draws a frame whose marks took the shown pose ([holdSwaps])
                 gate.lock()
                 val swapped = try {
-                    var left = 50_000_000L
+                    var left = 250_000_000L // a slow window frame (the emulator's) included
                     while (hold && left > 0) { gateFree.awaitNanos(2_000_000L); left -= 2_000_000L }
                     // the window let the surface go (or paused) while this frame was drawn: it is not handed over
                     if (synchronized(lock) { st !== winOf || paused }) null

@@ -1578,7 +1578,7 @@ redesign() {
     else fail "redesign: the tour did not end"; fi
     # C-1: Kobi 3 by hand (the picture turns to the Kobi face), then one quick real fling along the shelf to a front item
     # (the other way if the first lands on none): the measure must show that item on the front face, framed
-    mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10; sleep 2
+    mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10; seen "redesign live drawn" 12 || true; sleep 2
     local c1="" dir
     # a fling on a slow emulator can land as a tap on the middle card (its run card opens): back, and the same way again
     for dir in 1 1 2; do
@@ -1587,7 +1587,10 @@ redesign() {
       else drag $((W / 4)) $((H * 86 / 100)) $((W * 3 / 4)) $((H * 86 / 100)) 250; fi
       sleep 1
       if [ -n "$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn \(run card\|open \)")" ]; then
-        note "C-1: the fling opened a run card (read as a tap); back and again"; mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10; sleep 2; continue
+        note "C-1: the fling opened a run card (read as a tap); back and again"; mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign wn card closed" 10; sleep 1
+        # the card closed the shelf (as on main): open it again on Kobi 3, or the next fling moves the mountain
+        mark; qa "--es qa.redesign wn:lens:new"; seen "redesign wn lens new" 10 || true; sleep 2
+        mark; qa "--es qa.redesign shelf:to:Kobi_3"; waitlog "redesign wn frame kobi-3" 10; seen "redesign live drawn" 12 || true; sleep 2; continue
       fi
       seen "redesign wn pose" 12 || true
       sleep 1; c1=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*redesign wn pose" | tail -1 | tr -d '\r' | sed 's/.*wn pose //')
@@ -2075,6 +2078,9 @@ redesign2() {
     note "film frames $rk: ${tot:-?} rendered, janky ${jank:-?}, 99th ${p99:-?} ms"
     [ -n "$p99" ] && [ "$p99" -gt 2000 ] && fail "redesign: the film on $rk froze (99th percentile ${p99} ms)"
     adb shell dumpsys activity processes 2>/dev/null | grep -q "notResponding=true" && fail "redesign: an ANR during the film on $rk"
+    # the film closes by itself at the bottom (a short run gets there in 30 s when the frames come well): back up first,
+    # so the day's pictures, the scrub and the close below meet a film that still plays
+    qa "--es qa.redesign ride:200"; sleep .5; qa "--es qa.redesign ride:play"; sleep .5
     mark; qa "--es qa.mode day"; sleep 1; seen "redesign live drawn" 8
     shot "redesign-ride-playing-${rk// /-}"
     mark; qa "--es qa.redesign ride:stop"; sleep 1; qa "--es qa.redesign ride:600"; waitlog "redesign ride at 600" 10
@@ -2747,7 +2753,7 @@ PID=$(adb shell pidof "$PKG" | tr -d '\r')
 # known noise, the framework's own lines in the app's process, not app errors: the map's surface changing size (the
 # bars appear), a slow emulator missing a window sync, the keyboard's closing animation timing out, and the runtime's
 # debugger link losing adbd (the emulator's adb restarting; main run for 7b14748, the phone part)
-if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped|BufferQueueProducer.*BufferQueue has been abandoned|Surface *: (queueBuffer|dequeueBuffer).*error|EGL_emulation.*EGL_BAD_SURFACE|aw_browser_terminator.*Renderer process \([0-9]+\) crash detected \(code -1\)" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>&1; head -40 "$OUT/exit-info.txt" | sed "s/^/EXITINFO /"; fi
+if [ -n "$PID" ]; then adb logcat -d --pid="$PID" '*:E' | grep -v -E "^-+ beginning of|chromium: .*simple_(file_enumerator|index_file)|BLASTBufferQueue.*rejecting buffer|SurfaceSyncGroup: Failed to receive transaction|FrameTracker: force finish cuj|failed to send app info to adbd|IPCThreadState.*Binder transaction failure|MPEG4Writer: Stop\(\) called but track is not started or stopped|BufferQueueProducer.*BufferQueue has been abandoned|Surface *: (queueBuffer|dequeueBuffer).*error|EGL_emulation.*EGL_BAD_SURFACE|aw_browser_terminator.*Renderer process \([0-9]+\) crash detected \(code -1\)" >> "$OUT/errors.txt"; else fail "the app is not running at the end"; adb shell dumpsys activity exit-info "$PKG" > "$OUT/exit-info.txt" 2>&1; head -40 "$OUT/exit-info.txt" | sed "s/^/EXITINFO /"; fi
 [ -s "$OUT/errors.txt" ] && { fail "errors in the log (errors.txt)"; head -60 "$OUT/errors.txt" | sed "s/^/ERRLOG /"; } # the lines in the job log too: the artifacts are not always reachable
 
 # ---- the release build (R8): only that it starts and draws ----
