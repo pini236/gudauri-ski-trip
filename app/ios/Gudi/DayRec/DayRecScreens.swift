@@ -479,7 +479,8 @@ extension DayStore {
     }
     @MainActor static func deleteAll() {
         guard let store = try? DayStore(dir: DayRecorder.folder) else { return }
-        for e in store.days() { DayUploadStore(dir: DayRecorder.folder).deleting(e.start) }
+        DayUploadStore(dir: DayRecorder.folder).deletingAll(store.days().map(\.start),
+                                                            hasSession: GroupService.shared.serverClient?.userId() != nil)
         store.deleteAll()
         DayUploadCenter.shared.kick()
     }

@@ -55,6 +55,21 @@ public struct DayUploadStore: Sendable {
         }
     }
 
+    /// The queue's entry for "delete all my recordings".
+    public static let all = "*"
+
+    /// Before every day is deleted: one deletion of everything, when the server may hold something of this phone's
+    /// (a session, or a day that was once begun), and the marks go.
+    public func deletingAll(_ starts: [Int64], hasSession: Bool) {
+        Self.lock.withLock {
+            let begun = starts.contains { mark($0)?.begun == true }
+            if hasSession || begun || !pendingDeletes().isEmpty { writeQueue([Self.all]) }
+            for s in starts { try? FileManager.default.removeItem(at: markURL(s)) }
+        }
+    }
+
+    public func allDeleted() { Self.lock.withLock { writeQueue([]) } }
+
     public func pendingDeletes() -> [String] {
         Self.lock.withLock {
             (try? Data(contentsOf: queueURL)).flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []

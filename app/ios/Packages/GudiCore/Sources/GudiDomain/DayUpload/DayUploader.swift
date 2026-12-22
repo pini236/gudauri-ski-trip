@@ -56,6 +56,8 @@ public actor DayUploader {
         defer { running = false }
         guard !(await env.isRecording()) else { return }
         await sendDeletes()
+        // a "delete all" still owed would also take what is sent now: send it first
+        guard !marks.pendingDeletes().contains(DayUploadStore.all) else { return }
         guard let store = try? DayStore(dir: dir) else { return }
         for e in store.days() {
             do { try await one(e) } catch { return }
@@ -65,7 +67,10 @@ public actor DayUploader {
     private func sendDeletes() async {
         for id in marks.pendingDeletes() {
             guard !(await env.isRecording()), await env.network() != .offline else { return }
-            do { try await env.client.delete(recId: id); marks.deleted(id) } catch { return }
+            do {
+                if id == DayUploadStore.all { try await env.client.deleteAll(); marks.allDeleted() }
+                else { try await env.client.delete(recId: id); marks.deleted(id) }
+            } catch { return }
         }
     }
 
@@ -180,8 +185,8 @@ public actor DayUploader {
     }
 
     private func props(_ result: String, _ mark: DayUploadStore.Mark, kb: Int, ms: Int? = nil) -> [String: Value] {
-        var p: [String: Value] = ["result": .string(result), "attempts": .int(mark.attempts), "kb": .int(kb),
-                                  "rec_id": .string(mark.recId)]
+        // no recording id, and the size only to the nearest 100 KB: the analytics stay unlinked (architect follow-up 4)
+        var p: [String: Value] = ["result": .string(result), "attempts": .int(mark.attempts), "kb": .int((kb + 50) / 100 * 100)]
         if let ms { p["ms"] = .int(ms) }
         return p
     }

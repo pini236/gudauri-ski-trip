@@ -46,6 +46,7 @@ final class DayUploadTests: XCTestCase {
         }
         func done(recId: String) async throws { log("done \(recId)") }
         func delete(recId: String) async throws { log("delete \(recId)") }
+        func deleteAll() async throws { log("delete_all") }
         func put(url: String, body: Data, contentType: String, wifiOnly: Bool) async throws -> Int {
             log("put \(url)")
             if failPut == url { failPut = nil; throw Offline("cut") }
@@ -197,6 +198,34 @@ final class DayUploadTests: XCTestCase {
         await up.pass(); await up.pass()
         XCTAssertEqual(fake.results, [.string("too_big")])
         XCTAssertEqual(fake.calls.count, 1)
+    }
+
+    func testDeleteAllIsOneServerCall() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        let up = uploader(dir, fake)
+        await up.pass()
+        let marks = DayUploadStore(dir: dir)
+        marks.deletingAll([5000], hasSession: true)
+        try DayStore(dir: dir).deleteAll()
+        XCTAssertNil(marks.mark(5000))
+        await up.pass()
+        XCTAssertEqual(fake.calls.last, "delete_all")
+        XCTAssertEqual(marks.pendingDeletes(), [])
+    }
+
+    func testEventsCarryNoRecordingIdAndARoundedSize() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        await uploader(dir, fake).pass()
+        XCTAssertNil(fake.events.last?["rec_id"])
+        XCTAssertEqual(fake.events.last?["kb"], .int(0))
+    }
+
+    func testAFileAlreadyThereCountsAsArrived() {
+        XCTAssertEqual(ServerDayUploadClient.putStatus(409, ""), 200)
+        XCTAssertEqual(ServerDayUploadClient.putStatus(400, #"{"error":"Duplicate","message":"The resource already exists"}"#), 200)
+        XCTAssertEqual(ServerDayUploadClient.putStatus(400, "bad"), 400)
     }
 
     func testDeletingASentDayQueuesTheServerDelete() async throws {
