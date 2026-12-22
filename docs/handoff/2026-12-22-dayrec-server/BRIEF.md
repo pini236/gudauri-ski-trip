@@ -8,6 +8,7 @@ Status: NOT built. Waits for the architect review (rule 11) and Pini's approvals
 - No new question to the user. On the recording card do not add "stored with us"; only drop the existing line `Everything stays on the phone`.
 - Update what the store submission needs. Ask him before uploading old recordings that sit on phones.
 - Wants an app in the stores with this as fast as possible.
+- After it is stored, he wants to see exactly what a user did that day: which runs, which speeds, the whole route of the day, as the user sees it in the app (22.12.2026, 19:00Z).
 
 ## Facts checked in the repo
 - Android keeps a day as `day-<startedAt>.jsonl` plus `<name>.analysis.json` and `<name>.moments.json`, in the app's own folder, excluded from backup (`dayrec/DayLog.kt`). The iPhone format was not checked.
@@ -30,6 +31,12 @@ In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the
 3. Android and iPhone builders: drop the four lines, add the upload step, event for the upload, parity row in `docs/PARITY.md`. iPhone merges the Android shared commit.
 4. Policy text in four languages (Pini approves), Play Data safety and location declaration, Apple App Privacy, store descriptions and notes that say "stays on your phone".
 5. New versions: TestFlight under decision 112 (Pini submits), Android store file (Pini uploads).
+
+## How Pini views a day (proposal, to be settled with the architect)
+- Store three things per recording, not only the raw track: the raw samples (`.jsonl`), the phone's own result (`.analysis.json`: runs, speeds, lifts) and the moments (`.moments.json`). The result file is what the app shows, so the viewer shows the same numbers without re-running the engine, and the raw file lets us check that the engine worked (the stated purpose).
+- No client can read these rows (service role only). No web admin page and no key in any page.
+- Pini asks the manager session for a user and a day; the manager reads the rows through the Supabase connection and draws a private artifact: the map with the route, the runs with their speeds, the lifts, the timeline, laid out like the app's day page. Fine for dozens of users. A real admin page is a separate decision, not part of this build.
+- Needs from the app: an install-level id on each recording (random id already used for analytics, or `auth.uid()`) so a user can be picked, and the platform and app version.
 
 ## Not decided
 - Old recordings on phones: ask Pini before any upload.
