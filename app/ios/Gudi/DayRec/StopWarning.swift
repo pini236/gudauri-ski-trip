@@ -25,15 +25,11 @@ struct StopWarningOverBreak: View {
                 GudiText(S.appRecAutoTitle(min: String(notMovedMin)), 17, 700).foregroundStyle(c.ink).multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 GudiText(S.appDayrecIdle(min: String(leftMin)), 14).foregroundStyle(c.muted).multilineTextAlignment(.center)
-                Button(action: onKeep) {
-                    GudiText(S.appRecAutoKeep, 16, 700).foregroundStyle(c.snow).frame(maxWidth: .infinity, minHeight: 52)
-                        .background(c.ink, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
-                }
-                .buttonStyle(.press)
+                Button(action: onKeep) { GudiText(S.appRecAutoKeep, 19, 700).frame(maxWidth: .infinity) }
+                    .buttonStyle(GudiButtonStyle(kind: .primary))
             }
             .padding(18).frame(maxWidth: 520)
-            .background(c.paper.opacity(0.96), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(c.rule, lineWidth: 1))
+            .plate(radius: 22)
             .padding(.horizontal, 16).padding(.bottom, 16)
             .accessibilityElement(children: .contain)
         }

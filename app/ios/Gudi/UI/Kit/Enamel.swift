@@ -34,21 +34,69 @@ enum Enamel {
     }
 }
 
-/// Rays engraved under the glass, from below the bottom edge: wedges of 1.6 degrees every 3.2.
-struct EnamelRays: Shape {
-    var second = false
-    func path(in r: CGRect) -> Path {
-        let c = CGPoint(x: r.midX, y: r.minY + r.height * 1.18)
-        let far = hypot(r.width, r.height * 1.2) + 4
-        var p = Path()
-        for i in 0..<57 {
-            let a = (-180 + Double(i) * 3.2 + (second ? 1.6 : 0)) * .pi / 180, b = a + 1.6 * .pi / 180
-            p.move(to: c)
-            p.addLine(to: CGPoint(x: c.x + far * cos(a), y: c.y + far * sin(a)))
-            p.addLine(to: CGPoint(x: c.x + far * cos(b), y: c.y + far * sin(b)))
-            p.closeSubpath()
+/// The enamel painted once into a picture for each size, shape and colour and kept: the rays, the light, the pooled rim, the wire and the
+/// shadow cost nothing afterwards, so the chrome never draws again while the mountain moves under it.
+@MainActor enum EnamelPaint {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let c = NSCache<NSString, UIImage>()
+        c.totalCostLimit = 48 << 20
+        return c
+    }()
+    /// Room round the picture for the shadow.
+    static let margin: CGFloat = 18
+
+    static func face(_ size: CGSize, path: CGPath, shape: String, color: Color, wire: CGFloat, rim: CGFloat, lift: Bool, scale: CGFloat) -> UIImage? {
+        guard size.width >= 1, size.height >= 1, size.width < 2000, size.height < 2000 else { return nil }
+        let ui = UIColor(color)
+        let key = "\(Int(size.width * 2))x\(Int(size.height * 2)) \(shape) \(ui.cgColor.components ?? []) \(wire) \(rim) \(lift) \(scale)" as NSString
+        if let i = cache.object(forKey: key) { return i }
+        let pad = lift ? margin : 0
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = scale; f.opaque = false
+        let full = CGSize(width: size.width + 2 * pad, height: size.height + 2 * pad)
+        let img = UIGraphicsImageRenderer(size: full, format: f).image { r in
+            let c = r.cgContext
+            c.translateBy(x: pad, y: pad)
+            c.saveGState()
+            if lift { c.setShadow(offset: CGSize(width: 0, height: 5), blur: 14, color: UIColor(red: 0.027, green: 0.153, blue: 0.176, alpha: 0.34).cgColor) }
+            c.addPath(path); c.setFillColor(ui.cgColor); c.fillPath()
+            c.restoreGState()
+            c.saveGState()
+            c.addPath(path); c.clip()
+            // rays from below the bottom edge: wedges of 1.6 degrees every 3.2, one light and one dark set
+            let o = CGPoint(x: size.width / 2, y: size.height * 1.18), far = hypot(size.width, size.height * 1.2) + 4
+            for (off, col) in [(0.0, UIColor(white: 1, alpha: 0.05)), (1.6, UIColor(white: 0, alpha: 0.04))] {
+                for k in 0..<57 {
+                    let a = (-180 + Double(k) * 3.2 + off) * .pi / 180, b = a + 1.6 * .pi / 180
+                    c.move(to: o)
+                    c.addLine(to: CGPoint(x: o.x + far * cos(a), y: o.y + far * sin(a)))
+                    c.addLine(to: CGPoint(x: o.x + far * cos(b), y: o.y + far * sin(b)))
+                    c.closePath()
+                }
+                c.setFillColor(col.cgColor); c.fillPath()
+            }
+            // the light from the upper corner, an ellipse as wide as the piece
+            if let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [UIColor(white: 1, alpha: 0.19).cgColor, UIColor(white: 1, alpha: 0).cgColor] as CFArray, locations: [0, 1]) {
+                c.saveGState()
+                c.translateBy(x: size.width * 0.26, y: 0); c.scaleBy(x: size.width * 0.7, y: max(size.height * 0.7, 1))
+                c.drawRadialGradient(g, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: 1, options: [])
+                c.restoreGState()
+            }
+            // the darker rim pooled along the wire: the shadow of everything outside the shape
+            if rim > 0 {
+                c.setShadow(offset: .zero, blur: rim * 1.6, color: UIColor(white: 0, alpha: 0.42).cgColor)
+                c.addRect(CGRect(x: -60, y: -60, width: size.width + 120, height: size.height + 120)); c.addPath(path)
+                c.setFillColor(UIColor.black.cgColor); c.fillPath(using: .evenOdd)
+            }
+            c.restoreGState()
+            if wire > 0 {
+                c.saveGState(); c.addPath(path); c.clip()
+                c.addPath(path); c.setStrokeColor(UIColor(Enamel.wire).cgColor); c.setLineWidth(wire * 2); c.strokePath()
+                c.restoreGState()
+            }
         }
-        return p
+        cache.setObject(img, forKey: key, cost: Int(full.width * full.height * scale * scale * 4))
+        return img
     }
 }
 
@@ -59,24 +107,26 @@ struct EnamelFace<S: InsettableShape>: View {
     let shape: S
     var wire: CGFloat = 2
     var rim: CGFloat = 8
+    var lift = false
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.displayScale) private var scale
 
     var body: some View {
         if reduceTransparency || contrast == .increased {
             shape.fill(color).overlay(shape.strokeBorder(Enamel.wire, lineWidth: wire))
         } else {
-            shape.fill(color.shadow(.inner(color: .black.opacity(0.42), radius: rim)))
-                .overlay {
-                    ZStack {
-                        EnamelRays().fill(Color.white.opacity(0.05))
-                        EnamelRays(second: true).fill(Color.black.opacity(0.04))
-                        EllipticalGradient(colors: [Color.white.opacity(0.19), Color.white.opacity(0)], center: UnitPoint(x: 0.26, y: 0),
-                                           startRadiusFraction: 0, endRadiusFraction: 0.7)
-                    }
-                    .clipShape(shape)
+            GeometryReader { p in
+                let cg = shape.path(in: CGRect(origin: .zero, size: p.size)).cgPath
+                if let i = EnamelPaint.face(p.size, path: cg, shape: "\(shape)", color: color, wire: wire, rim: rim, lift: lift, scale: scale) {
+                    // drawn left to right; the mirror is the shape's own mirror in Hebrew
+                    Image(uiImage: i).resizable().flipsForRightToLeftLayoutDirection(true)
+                        .frame(width: i.size.width, height: i.size.height).position(x: p.size.width / 2, y: p.size.height / 2)
+                } else {
+                    shape.fill(color)
                 }
-                .overlay { if wire > 0 { shape.strokeBorder(Enamel.wire, lineWidth: wire) } }
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
         }
     }
 }
@@ -86,10 +136,7 @@ extension View {
     func enamel(_ color: Color = Enamel.petrol, radius: CGFloat = 18, wire: CGFloat = 2, lift: Bool = true) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         return background {
-            ZStack {
-                if lift { shape.fill(color).shadow(color: Color(rgb: 0x07272D, opacity: 0.32), radius: 8, y: 5) }
-                EnamelFace(color: color, shape: shape, wire: wire)
-            }
+            EnamelFace(color: color, shape: shape, wire: wire, lift: lift)
         }
     }
 
@@ -165,14 +212,26 @@ struct PressStyle: ButtonStyle {
 }
 extension ButtonStyle where Self == PressStyle { static var press: PressStyle { PressStyle() } }
 
-/// The design's pictures, from the bundle (`Data/enamel`, made by tools/build-ios-data.py), decoded once each.
+/// The design's pictures, from the bundle (`Data/enamel`, made by tools/build-ios-data.py), painted once for each size with their shadow.
 @MainActor enum EnamelPins {
     private static var cache: [String: UIImage] = [:]
-    static func image(_ name: String) -> UIImage? {
-        if let i = cache[name] { return i }
-        guard let path = Bundle.main.path(forResource: name, ofType: "webp", inDirectory: "Data/enamel"), let raw = UIImage(contentsOfFile: path) else { return nil }
-        let i = raw.preparingForDisplay() ?? raw
-        cache[name] = i
+    /// Room round a pin for its shadow.
+    static let margin: CGFloat = 8
+    static func image(_ name: String, _ size: CGFloat, shadow: Bool, scale: CGFloat) -> UIImage? {
+        let key = "\(name) \(size) \(shadow) \(scale)"
+        if let i = cache[key] { return i }
+        guard let path = Bundle.main.path(forResource: name, ofType: "webp", inDirectory: "Data/enamel"), let raw = UIImage(contentsOfFile: path),
+              raw.size.width > 0, raw.size.height > 0 else { return nil }
+        let f = UIGraphicsImageRendererFormat()
+        f.scale = scale; f.opaque = false
+        let side = size + 2 * margin, k = size / max(raw.size.width, raw.size.height)
+        let w = raw.size.width * k, h = raw.size.height * k
+        let i = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: f).image { r in
+            if shadow { r.cgContext.setShadow(offset: CGSize(width: 0, height: 3), blur: 6, color: UIColor(red: 0.027, green: 0.153, blue: 0.176, alpha: 0.38).cgColor) }
+            r.cgContext.interpolationQuality = .high
+            raw.draw(in: CGRect(x: (side - w) / 2, y: (side - h) / 2, width: w, height: h))
+        }
+        cache[key] = i
         return i
     }
 }
@@ -182,15 +241,15 @@ struct EnamelPin: View {
     let name: String
     let size: CGFloat
     var shadow = true
+    @Environment(\.displayScale) private var scale
     init(_ name: String, _ size: CGFloat, shadow: Bool = true) { self.name = name; self.size = size; self.shadow = shadow }
     init(_ s: Enamel.Section, _ size: CGFloat, shadow: Bool = true) { self.init(s.rawValue, size, shadow: shadow) }
     var body: some View {
-        Group {
-            if let i = EnamelPins.image(name) { Image(uiImage: i).resizable().interpolation(.high).scaledToFit() } else { Color.clear }
-        }
-        .frame(width: size, height: size)
-        .shadow(color: shadow ? Color(rgb: 0x07272D, opacity: 0.35) : .clear, radius: shadow ? 3 : 0, y: shadow ? 3 : 0)
-        .allowsHitTesting(false).accessibilityHidden(true)
+        Color.clear.frame(width: size, height: size)
+            .overlay {
+                if let i = EnamelPins.image(name, size, shadow: shadow, scale: scale) { Image(uiImage: i).resizable().frame(width: i.size.width, height: i.size.height) }
+            }
+            .allowsHitTesting(false).accessibilityHidden(true)
     }
 }
 
@@ -218,10 +277,11 @@ struct EnamelHead: View {
     var onTitle: (() -> Void)? = nil
     /// A grab bar drawn on the enamel (a sheet), or none (a full page).
     var grab = true
-    var pin: CGFloat = 134
-    static let above: CGFloat = 34
+    var pin: CGFloat = 104
     @Environment(\.dynamicTypeSize) private var dts
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The sheet's own corner, so the wire follows it.
+    static let corner: CGFloat = 32
     @State private var landed = false
 
     private var heading: some View {
@@ -231,7 +291,7 @@ struct EnamelHead: View {
     var body: some View {
         let big = dts.isAccessibilitySize
         let p = big ? pin * 0.7 : pin
-        let shape = UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
+        let shape = UnevenRoundedRectangle(topLeadingRadius: Self.corner, topTrailingRadius: Self.corner, style: .continuous)
         HStack(spacing: 0) {
             if let onBack {
                 Button(action: onBack) { Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).frame(width: 44, height: 52).contentShape(Rectangle()) }
@@ -252,7 +312,7 @@ struct EnamelHead: View {
             if grab { Capsule().fill((section.dark ? Enamel.ink : Color.white).opacity(0.55)).frame(width: 40, height: 4).padding(.top, 9).accessibilityHidden(true) }
         }
         .overlay(alignment: .bottomTrailing) {
-            EnamelPin(section, p).padding(.trailing, 12).padding(.bottom, 4)
+            EnamelPin(section, p).padding(.trailing, 14).padding(.bottom, -8)
                 .scaleEffect(landed || reduceMotion ? 1 : 0.8)
         }
         .onAppear {
@@ -262,7 +322,7 @@ struct EnamelHead: View {
     }
 }
 
-/// A whole sheet: the head with room above it for its pin, and the ground under it.
+/// A whole sheet: the head from edge to edge at its top, and the ground under it.
 struct EnamelSheet<Content: View>: View {
     let section: Enamel.Section
     let title: String
@@ -278,10 +338,9 @@ struct EnamelSheet<Content: View>: View {
             content().frame(maxWidth: .infinity)
         }
         .frame(maxHeight: .infinity, alignment: .top)
-        .background { UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).fill(g.surf).ignoresSafeArea(edges: .bottom) }
-        .padding(.top, EnamelHead.above)
-        // inside a sheet: the pin stands above the panel, so the sheet itself is clear
-        .presentationBackground(.clear)
+        .background { UnevenRoundedRectangle(topLeadingRadius: EnamelHead.corner, topTrailingRadius: EnamelHead.corner, style: .continuous).fill(g.surf).ignoresSafeArea(edges: .bottom) }
+        .presentationBackground(g.surf)
+        .presentationCornerRadius(EnamelHead.corner)
         .presentationDragIndicator(.hidden)
     }
 }

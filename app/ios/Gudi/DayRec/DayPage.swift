@@ -10,12 +10,12 @@ struct SpeedRing: View {
     let unit: String
     let kmh: Double?
     let dayBest: Double?
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.ski) private var ski
 
     private static func fill(_ k: Double?) -> Double { guard let k, k > 0 else { return 0 }; return min(1, k / 80) }
 
     var body: some View {
-        let night = scheme == .dark
+        let night = ski.colors.dark
         let ramp = night ? DayPaint.night : DayPaint.day
         let f = Self.fill(kmh)
         let col = Color(rgb: ramp[min(4, Int(f * 5))])

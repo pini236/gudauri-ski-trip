@@ -36,10 +36,10 @@ final class LivePaint {
 struct DayPaintLayer: View {
     let stage: (any MountainStage)?
     let paint: LivePaint
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.ski) private var ski
 
     var body: some View {
-        let night = scheme == .dark
+        let night = ski.colors.dark
         let ramp = night ? DayPaint.night : DayPaint.day
         let caseColor = Color(rgb: night ? DayPaint.caseNight : DayPaint.caseDay)
         // 20 frames a second is enough for a path that moves with the camera, and it is drawn only while the page is up

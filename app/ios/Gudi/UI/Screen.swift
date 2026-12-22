@@ -20,6 +20,7 @@ struct Screen<Content: View>: View {
             .toolbarBackground(Enamel.petrol, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .lightStatus()
     }
 }
 

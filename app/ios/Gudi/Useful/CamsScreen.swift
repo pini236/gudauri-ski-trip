@@ -86,7 +86,7 @@ struct CamsLayer: View {
         .accessibilityElement(children: .contain)
         .sheet(item: $playing) { c in
             CamPlayerSheet(cam: c) { playing = nil }
-                .presentationDetents([.fraction(0.62)]).presentationDragIndicator(.hidden).presentationBackground(.clear)
+                .presentationDetents([.fraction(0.62)]).presentationDragIndicator(.hidden)
         }
     }
 

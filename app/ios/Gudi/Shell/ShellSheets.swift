@@ -20,7 +20,8 @@ struct ShellSheetContent: View {
         content
             .presentationDetents(detents)
             .presentationDragIndicator(.hidden)
-            .presentationBackground(.clear)
+            .presentationBackground(ski.colors.snow)
+            .presentationCornerRadius(EnamelHead.corner)
             // a place pushed on the navigation (a meetup's card, the meeting point) closes the sheet over it
             .onChange(of: model.path.count) { old, new in if new > old { shell.sheet = nil } }
     }

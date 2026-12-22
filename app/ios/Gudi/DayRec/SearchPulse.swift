@@ -17,11 +17,11 @@ enum SearchRules {
 
 struct SearchPulse: View {
     let began: Date
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.ski) private var ski
     @Environment(\.accessibilityReduceMotion) private var reduced
 
     var body: some View {
-        let night = scheme == .dark
+        let night = ski.colors.dark
         let ring = Color(rgb: 0xFFC02E)
         let glow = Color(rgb: 0x07272D, opacity: 0.45)
         let ink = Color.white

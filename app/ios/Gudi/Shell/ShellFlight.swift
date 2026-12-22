@@ -97,7 +97,7 @@ struct FlightGhost: View, @preconcurrency Animatable {
         let rect = CGRect(x: from.minX + (to.minX - from.minX) * p, y: from.minY + (to.minY - from.minY) * p,
                           width: from.width + (to.width - from.width) * p, height: from.height + (to.height - from.height) * p)
         ZStack(alignment: .trailing) {
-            EnamelFace(color: Enamel.petrol, shape: shape).opacity(1 - cover)
+            shape.fill(Enamel.petrol).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2)).opacity(1 - cover)
             shape.fill(Enamel.petrol).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2)).opacity(cover)
             HStack { GudiText(word, 19, 700).foregroundStyle(Color.white).lineLimit(1); Spacer(minLength: 0) }
                 .padding(.leading, 18).opacity(1 - cover)

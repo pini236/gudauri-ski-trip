@@ -82,8 +82,8 @@ struct LiveSkipassView: View {
                 let st = StrokeStyle(lineWidth: 7, lineCap: .butt)
                 var a = Path(); a.move(to: CGPoint(x: sz.width * 150 / 390, y: -20)); a.addLine(to: CGPoint(x: slot.x - 14, y: slot.y))
                 var b = Path(); b.move(to: CGPoint(x: sz.width * 262 / 390, y: -20)); b.addLine(to: CGPoint(x: slot.x + 14, y: slot.y))
-                ctx.stroke(a, with: .color(Enamel.saffron), style: st)
-                ctx.stroke(b, with: .color(Enamel.saffronFoot), style: st)
+                ctx.stroke(a, with: .color(Enamel.Section.group.color), style: st)
+                ctx.stroke(b, with: .color(Color(rgb: 0xB84A12)), style: st)
             }
             .frame(height: 150 + inset)
             .offset(y: -inset)

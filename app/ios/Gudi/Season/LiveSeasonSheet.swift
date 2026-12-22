@@ -131,31 +131,31 @@ struct LiveSeasonSheet: View {
 
     private func tile(icon: String, big: String?, bigSuffix: String? = nil, bigSize: CGFloat, label: String, accentLabel: Bool = false,
                       sub: String?, a11y: String, action: @escaping () -> Void) -> some View {
-        Button(action: { Fx.shared.tick(0.3); action() }) {
+        let sec: Enamel.Section = icon == "ticket" ? .skipass : .trip
+        return Button(action: { Fx.shared.tick(0.3); action() }) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    if icon == "plus" { Image(systemName: icon).font(.system(size: 18, weight: .bold)).foregroundStyle(g.acc).frame(width: 46, height: 46) }
-                    else { EnamelPin(icon == "ticket" ? .skipass : .trip, 46) }
+                    EnamelPin(sec, 58)
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(g.ink2.opacity(0.7))
+                    Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(sec.sub)
                 }
                 .accessibilityHidden(true)
                 Spacer(minLength: 8)
                 if let b = big {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        GudiNumber(b, bigSize, weight: 700).foregroundStyle(g.ink)
-                        if let x = bigSuffix { GudiText(x, 20, 400).foregroundStyle(g.ink) }
+                        GudiNumber(b, bigSize, weight: 700).foregroundStyle(sec.ink)
+                        if let x = bigSuffix { GudiText(x, 20, 400).foregroundStyle(sec.ink) }
                     }
                 }
-                GudiText(label, accentLabel ? 20 : 13.5, 700).foregroundStyle(accentLabel ? g.acc : g.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                if let s = sub { GudiText(s, 12.5, 400).foregroundStyle(g.ink2).lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 1) }
+                GudiText(label, accentLabel ? 20 : 13.5, 700).foregroundStyle(sec.ink).lineLimit(3).fixedSize(horizontal: false, vertical: true)
+                if let s = sub { GudiText(s, 12.5, 400).foregroundStyle(sec.sub).lineLimit(3).fixedSize(horizontal: false, vertical: true).padding(.top, 1) }
             }
             .padding(.top, 12).padding(.horizontal, 14).padding(.bottom, 13)
             .frame(maxWidth: .infinity, minHeight: 128, maxHeight: .infinity, alignment: .topLeading)
             #if DEBUG
             .background(GeometryReader { p in Color.clear.onAppear { print(String(format: "SEASON-H tile %@ %.1f", icon, p.size.height)) } })
             #endif
-            .plate(radius: 16)
+            .enamel(sec.color, radius: 16, lift: false)
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.press)

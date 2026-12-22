@@ -283,7 +283,7 @@ struct MyDaysScreen: View {
                        onRecords: { model.go(.records) }, onRecord: { model.go(.record) })
                 .foregroundStyle(ski.colors.ink)
         }
-        .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).escapeAction { showRecords = false }.environment(\.ski, ski).gudiColors(night: ski.colors.dark).presentationDetents([.fraction(0.62), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear) }
+        .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).escapeAction { showRecords = false }.environment(\.ski, ski).gudiColors(night: ski.colors.dark).presentationDetents([.fraction(0.62), .large]).presentationDragIndicator(.hidden) }
         .onAppear(perform: load)
     }
 

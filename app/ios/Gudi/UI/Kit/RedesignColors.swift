@@ -28,9 +28,10 @@ struct GudiColors {
     var onInk: Color { c(t.onInk) }
 }
 
-private struct GudiColorsKey: EnvironmentKey { static let defaultValue = GudiColors(night: false) }
+private struct GudiColorsKey: EnvironmentKey { static let defaultValue: GudiColors? = nil }
 extension EnvironmentValues {
-    var gudi: GudiColors { get { self[GudiColorsKey.self] } set { self[GudiColorsKey.self] = newValue } }
+    /// Where no view above set them, the day or night of the page's own palette (`ski`), so a card never keeps the day's white at night.
+    var gudi: GudiColors { get { self[GudiColorsKey.self] ?? GudiColors(night: ski.colors.dark) } set { self[GudiColorsKey.self] = newValue } }
 }
 extension View {
     /// Day or night tokens for the new parts below this view.

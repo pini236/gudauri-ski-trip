@@ -179,6 +179,7 @@ struct GamesScreen: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        .lightStatus()
         .onAppear { mid = Set(["yaniv", "alias"].filter(GamesInfo.inProgress)); started = GameRecords.started() }
     }
 

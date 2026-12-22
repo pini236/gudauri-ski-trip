@@ -462,7 +462,7 @@ private struct ShownCluster: Identifiable {
     var id: String { c.ids.joined(separator: ",") }
 }
 
-private func kindColor(_ k: String) -> Color { k == "cafe" ? Color(rgb: 0x7A4A2B) : Color(rgb: 0x0F5F86) }
+private func kindColor(_ k: String) -> Color { k == "cafe" ? Color(rgb: 0x7A4A2B) : Color(rgb: 0xC2540A) }
 private func kindIcon(_ k: String) -> String { k == "cafe" ? "cup.and.saucer.fill" : "fork.knife" }
 
 private func whereText(_ w: FoodWhere) -> String {
@@ -503,9 +503,13 @@ private struct Pin: View {
         }
         .overlay(alignment: .bottom) {
             if named && !on {
-                GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 11, 700).foregroundStyle(g.ink).lineLimit(1).truncationMode(.tail)
-                    .padding(.horizontal, 6).frame(maxWidth: 78).frame(height: 18)
-                    .background(Capsule().fill(g.surf.opacity(0.92))).fixedSize(horizontal: false, vertical: true)
+                // the whole name or none: a cut name says nothing
+                ViewThatFits(in: .horizontal) {
+                    GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 11, 700).foregroundStyle(g.ink).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 6).frame(height: 18).background(Capsule().fill(g.surf.opacity(0.92)))
+                    Color.clear.frame(width: 0, height: 18)
+                }
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge).frame(width: 96)
                     .offset(y: 16).allowsHitTesting(false).accessibilityHidden(true)
             }
         }

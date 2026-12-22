@@ -88,7 +88,6 @@ struct ShellView: View {
     @Environment(\.ski) private var ski
     @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.scenePhase) private var scenePhase
     /// Group live location (M-15): my shares, the members' points and the pill.
     @State private var live = LiveLoc.shared
@@ -155,7 +154,7 @@ struct ShellView: View {
                 // group live location (GL5): the sharing pill, always on screen while the app sends; above the cameras chip
                 if live.hasPill, !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
                     HStack {
-                        LivePill(live: live, night: scheme == .dark,
+                        LivePill(live: live, night: ski.colors.dark,
                                  onOpen: { Fx.shared.tick(0.3); live.modeGroup = nil; shell.sheet = .liveMode },
                                  onSettings: { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } })
                         Spacer(minLength: 0)
@@ -177,7 +176,7 @@ struct ShellView: View {
                 // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
                 if !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil,
                    let svc = model.services, !svc.shownCams.isEmpty {
-                    HStack { CamsChip(on: false, state: camsState, night: scheme == .dark) { Fx.shared.tick(0.3); shell.svc = 2; shell.food = true }; Spacer(minLength: 0) }
+                    HStack { CamsChip(on: false, state: camsState, night: ski.colors.dark) { Fx.shared.tick(0.3); shell.svc = 2; shell.food = true }; Spacer(minLength: 0) }
                         .padding(.horizontal, 12).padding(.top, 4)
                 }
                 if let far = shell.far {
@@ -401,7 +400,7 @@ struct ShellView: View {
                 .escapeAction { shell.menuOpen = false }
                 .presentationDetents([.fraction(0.86), .large])
                 .presentationDragIndicator(.hidden)
-                .presentationBackground(.clear)
+                .presentationBackground(Color(rgb: 0x07272D))
                 .presentationBackgroundInteraction(.disabled)
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }).environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.72), .large]) }
         }
@@ -440,7 +439,7 @@ struct ShellView: View {
         .sheet(isPresented: Binding(get: { where_?.asking == true || qaRec == "where" }, set: { if !$0 { where_?.asking = false; if qaRec == "where" { qaRec = nil } } })) {
             AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false })
                 .escapeAction { where_?.asking = false }
-                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.66), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear)
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.66), .large]).presentationDragIndicator(.hidden)
         }
         .sheet(isPresented: Binding(get: { recordStateSheet || ["start", "blocked", "cut"].contains(qaRec) }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
             Group {
@@ -463,13 +462,13 @@ struct ShellView: View {
                 }
                 }
             }
-            .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.72), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear)
+            .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.72), .large]).presentationDragIndicator(.hidden)
         }
         .sheet(item: $farRec) { far in
             DayFarSheet(lat: far.lat, lon: far.lon,
                         onSample: { farRec = nil; model.go(.daySample) },
                         onAnyway: { farRec = nil; model.dayRecorder?.start() })
-                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.6), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear)
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.6), .large]).presentationDragIndicator(.hidden)
         }
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
@@ -478,7 +477,7 @@ struct ShellView: View {
         }
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
-                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.62), .large]).presentationBackground(.clear)
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.62), .large])
         }
         .task(id: dayPage) {
             // the painted day: read again every five seconds while the recording page is up, and the view follows the dot

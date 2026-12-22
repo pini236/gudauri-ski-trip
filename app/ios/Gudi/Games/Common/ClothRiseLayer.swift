@@ -9,6 +9,22 @@ import GudiDomain
 final class GameChrome {
     static let shared = GameChrome()
     var forceDark = false
+    /// Pages with a petrol head on screen now (`lightStatus`).
+    var lights = 0
+    var light: Bool { forceDark || lights > 0 }
+}
+
+/// The light status bar over a petrol head, by day too.
+private struct LightStatus: ViewModifier {
+    @State private var on = false
+    func body(content: Content) -> some View {
+        content
+            .onAppear { if !on { on = true; GameChrome.shared.lights += 1 } }
+            .onDisappear { if on { on = false; GameChrome.shared.lights -= 1 } }
+    }
+}
+extension View {
+    func lightStatus() -> some View { modifier(LightStatus()) }
 }
 
 /// The light status bar for a game screen however it was opened (design review IC1): a game pushed without the cloth rise (a

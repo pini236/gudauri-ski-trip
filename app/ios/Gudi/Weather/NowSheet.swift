@@ -28,10 +28,10 @@ struct WeatherTab: View {
     let onLift: (Lift) -> Void
     @Environment(\.gudi) private var g
     @Environment(\.openURL) private var openURL
-    @Environment(\.colorScheme) private var scheme
+    @Environment(\.ski) private var ski
     @State private var later: NowRules.DayCard?
 
-    private var amber: Color { scheme == .dark ? Color(rgb: 0xF2B95A) : Color(rgb: 0x8A5300) }
+    private var amber: Color { ski.colors.dark ? Color(rgb: 0xF2B95A) : Color(rgb: 0x8A5300) }
 
     var body: some View {
         let f = w.usable

@@ -20,6 +20,7 @@ private struct DayBarModifier: ViewModifier {
             .toolbarBackground(Enamel.Section.days.color, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
+            .lightStatus()
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
