@@ -7,9 +7,9 @@ public actor DayUploader {
     public struct Env: Sendable {
         public var client: any DayUploadClient
         public var isRecording: @Sendable () async -> Bool
-        /// The one seam for who sends: the session's user (a person or a guest), or nil and nothing is sent. The upload
-        /// never makes an identity; if that is ever decided, it is made here.
-        public var identity: @Sendable () async -> String?
+        /// The one seam for who sends, asked only when a finished day is about to go (never at app start): the session's
+        /// user, or an anonymous one made then (docs/ARCHITECTURE.md, dayrec follow-up 2); nil and nothing is sent.
+        public var identity: @Sendable () async throws -> String?
         public var network: @Sendable () async -> DayUploadRules.Network
         public var gzip: @Sendable (Data) -> Data?
         /// The `dayrec_upload` event (docs/GROWTH.md).
@@ -22,7 +22,7 @@ public actor DayUploader {
         public var since: Int64
 
         public init(client: any DayUploadClient, isRecording: @escaping @Sendable () async -> Bool,
-                    identity: @escaping @Sendable () async -> String?,
+                    identity: @escaping @Sendable () async throws -> String?,
                     network: @escaping @Sendable () async -> DayUploadRules.Network, gzip: @escaping @Sendable (Data) -> Data?,
                     event: @escaping @Sendable ([String: DayUploader.Value]) async -> Void,
                     report: @escaping @Sendable (String) async -> Void, now: @escaping @Sendable () -> Int64,
@@ -54,7 +54,7 @@ public actor DayUploader {
         guard !running else { return }
         running = true
         defer { running = false }
-        guard !(await env.isRecording()), await env.identity() != nil else { return }
+        guard !(await env.isRecording()) else { return }
         await sendDeletes()
         guard let store = try? DayStore(dir: dir) else { return }
         for e in store.days() {
@@ -106,6 +106,20 @@ public actor DayUploader {
     private func send(_ mark: inout DayUploadStore.Mark, _ start: Int64, _ files: Files, wifiOnly: Bool) async throws {
         let began = env.now()
         mark.attempts += 1
+        // who sends, before anything is marked as possibly on the server
+        do {
+            guard try await env.identity() != nil else {
+                await failed(&mark, start, reason: "not_signed_in", kb: files.kb, ms: 0)
+                throw Stop.pass
+            }
+        } catch let e as ServerError {
+            await failed(&mark, start, reason: e.status == 429 ? "rate" : "server", kb: files.kb, ms: Int(env.now() - began))
+            throw Stop.pass
+        } catch is Offline {
+            await failed(&mark, start, reason: "network", kb: files.kb, ms: Int(env.now() - began))
+            throw Stop.pass
+        }
+        try await stopIfRecording()
         mark.begun = true
         guard marks.save(mark, start) else { return }
         do {

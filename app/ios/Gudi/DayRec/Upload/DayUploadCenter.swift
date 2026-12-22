@@ -52,7 +52,7 @@ final class DayUploadCenter {
         DayUploader.Env(
             client: client,
             isRecording: { await MainActor.run { recorder?.recording ?? false } },
-            identity: { server.userId() },
+            identity: identity(server),
             network: { net.value ?? DayUploadRules.Network.offline },
             gzip: { Gzip.compress($0) },
             event: { props in await send(props) },
@@ -60,6 +60,24 @@ final class DayUploadCenter {
             now: { Int64(Date().timeIntervalSince1970 * 1000) },
             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0",
             since: since)
+    }
+
+    /// The ONE place the upload's identity comes from. The stored session (in the Keychain) is used; with none, an
+    /// anonymous one is made by the app's own guest path, once per install, and the groups use that same one later. A
+    /// session that was there and is gone (signed out, deleted, dropped by the server) is never replaced. Called only
+    /// when a finished day is about to be sent.
+    private nonisolated static func identity(_ server: ServerClient) -> @Sendable () async throws -> String? {
+        {
+            let made = "dayrec.upload.identity"
+            if let id = server.userId() {
+                UserDefaults.standard.set(true, forKey: made)
+                return id
+            }
+            if UserDefaults.standard.bool(forKey: made) { return nil }
+            let s = try await server.currentOrGuest()
+            UserDefaults.standard.set(true, forKey: made)
+            return s.userId
+        }
     }
 
     private static func send(_ props: [String: DayUploader.Value]) {
