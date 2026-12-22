@@ -22,8 +22,30 @@ const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE
 // Supabase's runtime keeps the function alive for promises handed to waitUntil (the push after a join request).
 const runtime = (globalThis as { EdgeRuntime?: { waitUntil(p: Promise<unknown>): void } }).EdgeRuntime;
 
+const dayrec = () => admin.storage.from("dayrec");
+
 const deps = {
   sql,
+  storage: {
+    signUpload: async (path: string) => {
+      const { data, error } = await dayrec().createSignedUploadUrl(path, { upsert: true });
+      if (error) throw error;
+      return data.signedUrl;
+    },
+    list: async (dir: string) => {
+      const { data, error } = await dayrec().list(dir);
+      if (error) throw error;
+      return Object.fromEntries(data.map((f) => [f.name, Number(f.metadata?.size ?? 0)]));
+    },
+    move: async (from: string, to: string) => {
+      const { error } = await dayrec().move(from, to);
+      if (error) throw error;
+    },
+    remove: async (paths: string[]) => {
+      const { error } = await dayrec().remove(paths);
+      if (error) throw error;
+    },
+  },
   // APNs and FCM, each only when its secrets are set (push.ts); without them nothing is sent.
   push: realPushSender((name) => Deno.env.get(name)),
   waitUntil: runtime ? (p: Promise<unknown>) => runtime.waitUntil(p) : undefined,
@@ -128,11 +150,13 @@ Deno.serve(async (req) => {
     error = (r.body as { error?: string } | null)?.error;
     return reply(r.status, r.body, r.cache);
   } catch (e) {
-    console.error(JSON.stringify({ action, user, error: String(e) }));
+    // Recording actions log no user id, and no message that could carry a file path.
+    const dayrecAction = action.startsWith("dayrec_");
+    console.error(JSON.stringify({ action, user: dayrecAction ? undefined : user, error: dayrecAction ? (e as Error)?.name : String(e) }));
     error = "server_error";
     return reply(500, { error });
   } finally {
     // No names, codes or tokens in the log: the action, the user id, the result.
-    console.log(JSON.stringify({ action, user, status, error, ms: Date.now() - started }));
+    console.log(JSON.stringify({ action, user: action.startsWith("dayrec_") ? undefined : user, status, error, ms: Date.now() - started }));
   }
 });
