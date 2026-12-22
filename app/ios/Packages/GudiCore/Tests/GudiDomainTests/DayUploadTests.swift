@@ -34,6 +34,9 @@ final class DayUploadTests: XCTestCase {
         var beginError: Error?
         /// The key whose PUT fails once.
         var failPut: String?
+        /// A recording begins while this key's PUT is in the air, and the PUT would take long.
+        var recordDuringPut: String?
+        var cancelled = false
 
         var calls: [String] { lock.withLock { _calls } }
         var events: [[String: DayUploader.Value]] { lock.withLock { _events } }
@@ -57,6 +60,11 @@ final class DayUploadTests: XCTestCase {
         func put(url: String, body: Data, contentType: String, wifiOnly: Bool) async throws -> Int {
             log("put \(url)")
             if failPut == url { failPut = nil; throw Offline("cut") }
+            if recordDuringPut == url {
+                recordDuringPut = nil
+                recording = true
+                do { try await Task.sleep(nanoseconds: 20_000_000_000) } catch { cancelled = true; throw Offline("cancelled") }
+            }
             return 200
         }
     }
@@ -68,9 +76,11 @@ final class DayUploadTests: XCTestCase {
     }
 
     private func uploader(_ dir: URL, _ fake: Fake, since: Int64 = 0) -> DayUploader {
-        DayUploader(dir: dir, env: .init(client: fake, isRecording: { fake.recording }, identity: { fake.identityAsked += 1; return fake.signedIn ? "user" : nil }, network: { fake.network },
+        var env = DayUploader.Env(client: fake, isRecording: { fake.recording }, identity: { fake.identityAsked += 1; return fake.signedIn ? "user" : nil }, network: { fake.network },
                                          gzip: { $0 }, event: { fake.add($0) }, report: { fake.log("report \($0)") },
-                                         now: { fake.time }, appVersion: "1.3.2", since: since))
+                                         now: { fake.time }, appVersion: "1.3.2", since: since)
+        env.watchEvery = 2_000_000
+        return DayUploader(dir: dir, env: env)
     }
 
     /// A day of three readings; closed with its analysis beside it unless `open`.
@@ -138,6 +148,24 @@ final class DayUploadTests: XCTestCase {
         // the finished day goes; the open one does not
         XCTAssertEqual(fake.calls.filter { $0.hasPrefix("begin") }.count, 1)
         XCTAssertNil(DayUploadStore(dir: dir).mark(90_000))
+    }
+
+    func testRecordingThatBeginsCancelsTheRequestInTheAir() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        fake.recordDuringPut = "samples"
+        let up = uploader(dir, fake)
+        let began = Date()
+        await up.pass()
+        XCTAssertLessThan(Date().timeIntervalSince(began), 10)
+        XCTAssertTrue(fake.cancelled)
+        XCTAssertEqual(fake.calls.last, "put samples") // nothing after it: no second file, no done, no error report
+        XCTAssertEqual(fake.events.count, 0)
+        XCTAssertEqual(DayUploadStore(dir: dir).mark(5000)?.sent, false)
+        XCTAssertEqual(DayUploadStore(dir: dir).mark(5000)?.attempts, 0)
+        fake.recording = false
+        await up.pass()
+        XCTAssertEqual(fake.results, [.string("ok")])
     }
 
     func testCutRecordingSentOnceFinished() async throws {
