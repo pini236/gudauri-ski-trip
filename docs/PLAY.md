@@ -260,7 +260,7 @@ User-initiated activity tracking: recording the user's own ski day or a single s
 
 תיאור הפיצ'ר:
 ```
-Ski day recording. While the app is open, the user taps "Record" and chooses "All day" or "One descent". The app then starts a location foreground service that reads GPS location, speed and altitude once per second, including while the screen is off and the phone is in a pocket. This lets the app show live speed, recognise which lift and which ski run the user is on, and build a timeline and map of the day. A notification is shown the whole time, with a Stop button. Recording stops when the user taps Stop, when a single measured run ends, or automatically after 20 minutes without movement outside the ski resort (60 minutes inside it), with a warning first. Location is processed and stored only on the device. It is never sent to our servers or to anyone else. The app does not request background location (ACCESS_BACKGROUND_LOCATION) or a battery-optimisation exemption.
+Ski day recording. While the app is open, the user taps "Record" and chooses "All day" or "One descent". The app then starts a location foreground service that reads GPS location, speed and altitude once per second, including while the screen is off and the phone is in a pocket. This lets the app show live speed, recognise which lift and which ski run the user is on, and build a timeline and map of the day. A notification is shown the whole time, with a Stop button. Recording stops when the user taps Stop, when a single measured run ends, or automatically after 20 minutes without movement outside the ski resort (60 minutes inside it), with a warning first. Location is processed on the device. After the recording ends, the recorded route is sent to our server, linked to the user's account or guest ID, so we can analyse the data and check that recording works; it is deleted when the user deletes the recording or the account, and in any case on May 31, 2027. Nothing is sent while recording, and it is not used for advertising. The app does not request background location (ACCESS_BACKGROUND_LOCATION) or a battery-optimisation exemption.
 ```
 
 אם המערכת דוחה את המשימה:
@@ -303,7 +303,9 @@ If recording is interrupted, the day has gaps: runs and lifts during the gap are
 4. ליצור גרסה חדשה במסלול `Production` עם הקובץ שמכיל את ההרשאה, **בלי תיקונים דחופים בה**, ולשלוח לסקירה (`Publishing overview`).
 5. לכתוב ביומן למטה את תאריך ההגשה ואת התשובה.
 
-**טופס הנתונים: בלי שינוי.** לפי ההגדרות של גוגל (נבדק 30.10.2026):
+**(22.12.2026) מהגרסה שמעלה את ההקלטות לשרת:** הנוסחים המעודכנים ב-`docs/handoff/2026-12-22-dayrec-server/STORE-FORMS.md`. טופס הנתונים **משתנה**: מיקום מדויק נאסף. מה שכתוב כאן מתחת נכון לגרסאות שלפני כן.
+
+**טופס הנתונים בגרסאות שלפני ההעלאה: בלי שינוי.** לפי ההגדרות של גוגל (נבדק 30.10.2026):
 - **"נאסף"** פירושו שהאפליקציה שולחת את הנתון מהטלפון. נתון שמעובד רק בטלפון לא מוצהר. ההקלטה, המהירות וחיישני התנועה נשארים בטלפון, ולכן **מיקום מדויק ומשוער לא נאספים** (כמו "איפה אני" בסעיף ב למעלה).
 - **ייצוא קובץ המסלול** בגיליון השיתוף: לפי גוגל, העברה לאפליקציה אחרת באותו טלפון היא "שיתוף", אבל יש חריג מפורש: "Transferring user data to a third party based on a specific user-initiated action, where the user reasonably expects the data to be shared". אצלנו הקובץ יוצא רק בנגיעה, עם אזהרה לפני (תנאי 1 של הארכיטקט), ולכן **לא מצהירים לא איסוף ולא שיתוף.** נבדק בסשן המשפט (30.10.2026), עם התנאים: `docs/handoff/2026-10-30-dayrec-privacy/README.md`, "ייצוא קובץ המסלול".
 - **המדידה:** `dayrec_start` ו-`dayrec_stop` שולחים זמן ומספרים בלבד, בלי מיקום, ונכנסים ב"אינטראקציות באפליקציה" שכבר מוצהרות.
