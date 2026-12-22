@@ -7,7 +7,8 @@ Before submitting: the new `/privacy` must be live (manual deploy, after Pini ap
 ## Open before submitting
 
 1. **No sentence on the recording card.** The architect ruled a silent upload a no-go (Google prominent disclosure, Apple 5.1.1). Recommended line: `המסלול נשמר גם אצלנו, כדי לשפר את האפליקציה`. Pini decides at this gate.
-2. **Analytics link.** `dayrec_upload` carries `rec_id`, which is also on the server row next to the user ID. That makes those analytics events linkable to a user, while both forms and the policy call usage data not linked. Architect to decide: drop `rec_id` from the event, or declare Product Interaction as linked.
+2. **Deleting the app keeps the server copy** until 31.5.2027 unless deleted first; the policy says so.
+3. **Analytics link.** `dayrec_upload` carries `rec_id`, which is also on the server row next to the user ID. That makes those analytics events linkable to a user, while both forms and the policy call usage data not linked. Architect to decide: drop `rec_id` from the event, or declare Product Interaction as linked.
 
 ## 1. Google Play: Data safety
 
@@ -22,7 +23,9 @@ Console: `Policy and programs`, `App content`, `Data safety`. Change only these 
 | Required or optional | Required (part of the recording feature; there is no separate switch) |
 | Purposes | `App functionality`, `Analytics` |
 | Encrypted in transit | Yes (already declared) |
-| Deletion | In the app: delete a recording, or delete the account (Settings, Account). Web: `https://gudauri-ski-trip.vercel.app/account`, or by email to the support address |
+| Linked to the user | Yes (the account, or a random identifier the app creates; no name, no email). Play has no separate field for this: say it wherever the console or a reviewer asks |
+| Ages | 13 to 17: the same rules as everyone, no exception |
+| Deletion | In the app: delete a recording or all of them (server copies too), or delete the account (Settings, Account). Web: `https://gudauri-ski-trip.vercel.app/account`, or by email to the support address |
 
 - Group location sharing also sends an approximate position (rounded to about 10 m). Check what the console says today: if `Approximate location` or `Precise location` is not declared for it yet, this submission must cover it too.
 - Content rating questionnaire, `shares location with other users`: Yes because of group sharing, not because of this upload.

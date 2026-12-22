@@ -463,6 +463,15 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Policy branch updated with the manager's two additions: a random identifier the app creates (no name, no email), server copies stay until 31.5.2027 after the app is deleted, delete-all removes them; location is linked to the user. Still not merged or deployed.**
+- 22.12.2026: **Architect re-read the dayrec server branch (`claude/dayrec-server` `1963a82`): go with conditions** (`docs/ARCHITECTURE.md`): add the missing global daily cap and the Storage size alert and auto-off,
+  sweep unfinished uploads after 3 hours, put the anonymous sign-in rate limit in the live apply checklist; 30-day guest cleanup with the recording exemption accepted. No code changed.
+- 22.12.2026: **Architect: anonymous identity at first app open for everyone: not now** (`docs/ARCHITECTURE.md`): every install would reach the server with no feature needing it, new policy line and User ID labels for all, 60-day cleanup churn, shared hotel IP limits;
+  allowed later as its own decision when a named feature needs it; creation stays on demand in one function. No code changed.
+- 22.12.2026: **Ski-day recordings upload: Pini approved option A (every user gets an anonymous server identity, created when a finished day waits) and asked for creation at app open instead; that is with the architect (follow-up 3), builders keep his version. The architect accepted the 2 h signed upload URL with conditions; bucket file limit 4 MB.**
+  Facts read: 71 identities (47 signed in, 24 guests), database 17 MB, Storage 0. Nothing applied live.
+- 22.12.2026: **Architect: dayrec follow-up: the 2 h signed upload URL is accepted (bucket size cap, checks at `done`, purge); an anonymous identity per recorder (option A) accepted with conditions and recommended** (`docs/ARCHITECTURE.md`):
+  created only when a finished day waits, global caps and an anonymous sign-in rate limit, deletion and 60-day idle cleanup, policy and store forms say "linked to a random identifier". No code changed.
 - 22.12.2026: **Ski-day recordings upload: policy text (he, en, ru, ka) and `STORE-FORMS.md` on `claude/dayrec-policy`, not merged or deployed; the Hebrew waits for Pini; ru and ka unread by a speaker.**
   Open: guests are deleted after 30 days unless the server exempts those with recordings (the policy assumes it does); `rec_id` in `dayrec_upload` links analytics to the user; an iPhone permission text says the track stays on the phone.
 - 22.12.2026: **Ski-day recordings upload: Pini said start building everything; Android (`session_017QrNw7cbA9MwuRfnmM2hBs`), iPhone (`session_017QrNw8Kzo9QcnsHWAzaDFr`) and policy (`session_017QrNw6SuU5tBpZyyERacnZ`) builders opened (briefs `docs/handoff/2026-12-22-dayrec-server/APP-BRIEF.md` and `POLICY-BRIEF.md`, branches `claude/dayrec-android`, `-ios`, `-policy`, Sonnet medium, branches only).**
