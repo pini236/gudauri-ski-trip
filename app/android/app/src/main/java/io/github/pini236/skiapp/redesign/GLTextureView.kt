@@ -175,10 +175,13 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
                 if (fresh) { fresh = false; r.onSurfaceCreated(null, config); size = true }
                 if (size) r.onSurfaceChanged(null, w, h)
                 r.onDrawFrame(null)
+                // the drawing is done before the gate, so a hand-over is short and a window frame never starts in the middle of
+                // one (with a software GL the whole picture was drawn inside eglSwapBuffers, and the marks missed its pose)
+                android.opengl.GLES20.glFinish()
                 // a frame is not handed over while the window draws a frame whose marks took the shown pose ([holdSwaps])
                 gate.lock()
                 val swapped = try {
-                    var left = 250_000_000L // a slow window frame (the emulator's) included
+                    var left = 1_000_000_000L // a slow window frame (the emulator's) included
                     while (hold && left > 0) { gateFree.awaitNanos(2_000_000L); left -= 2_000_000L }
                     // the window let the surface go (or paused) while this frame was drawn: it is not handed over
                     if (synchronized(lock) { st !== winOf || paused }) null

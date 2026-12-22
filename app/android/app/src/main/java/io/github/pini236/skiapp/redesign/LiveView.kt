@@ -183,40 +183,37 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     }
     /** the newest frame handed to the window (GL thread) */
     @Volatile private var handed: LiveRenderer.Shown? = null
-    /** UI thread: a "frame available" message has run since the TextureView last took a frame (it then takes the newest) */
-    private var pending = false
-    /** UI thread: the pose of the frame the TextureView shows, and the one it will take in this window frame */
-    private var latched: LiveRenderer.Shown? = null
-    private var snap: LiveRenderer.Shown? = null; private var snapAt = -100L
-    /** read with every pose a mark takes, so a new frame of the model places the marks again in the same window frame */
-    private val poseTick = androidx.compose.runtime.mutableIntStateOf(0)
-    /**
-     * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, never the camera's.
-     * A TextureView takes the newest frame handed to it, in a window frame after its "frame available" message has run on
-     * the UI thread. So, once a window frame: no frame is handed over until this window frame is drawn ([holdSwaps]), and
-     * the marks take the newest handed frame's pose if a message ran since the last take, else the pose shown now. They
-     * may lag the finger when the model draws slowly (the emulator's software GL), but never disagree with the mountain.
-     */
-    private fun shown(): LiveRenderer.Shown {
-        if (Looper.myLooper() == Looper.getMainLooper()) {
-            poseTick.intValue
-            val now = AnimationUtils.currentAnimationTimeMillis()
-            if (now - snapAt >= 4 || now < snapAt) {
-                snapAt = now; holdSwaps()
-                val h = handed
-                snap = if (pending) h else latched ?: h
-            }
-            snap?.let { return it }
-        } else (latched ?: handed)?.let { return it }
-        return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
-    }
     /** the number of the newest handed frame, and (UI thread) of the newest one the window has taken */
     @Volatile private var handedNo = 0; private var latchedNo = 0
+    /** UI thread: the pose of the frame the TextureView shows */
+    private var latched: LiveRenderer.Shown? = null
+    /**
+     * The pose the marks are placed with, as snapshot state: it changes only at the start of a window frame ([takePose]),
+     * so whatever reads it (a pin's placement, a name's draw) is placed again in that same frame, and never in part.
+     */
+    private val poseNow = androidx.compose.runtime.mutableStateOf<LiveRenderer.Shown?>(null, androidx.compose.runtime.referentialEqualityPolicy())
+    private var poseAsked = false
+    private val poseCb = Choreographer.FrameCallback { poseAsked = false; takePose() }
+    private fun askPose() { if (!poseAsked) { poseAsked = true; Choreographer.getInstance().postFrameCallback(poseCb) } }
+    /**
+     * The start of a window frame that takes a frame of the model (L-6, fix 2): a TextureView takes the newest frame handed
+     * to it, in a window frame after its "frame available" message has run on the UI thread. No other is handed over until
+     * this window frame is drawn ([holdSwaps]), the marks take the newest one's pose, and Compose hears of it now, before
+     * its layout. They may lag the finger when the model draws slowly (the emulator's software GL), but never disagree
+     * with the mountain.
+     */
+    private fun takePose() {
+        holdSwaps()
+        val p = if (handedNo > latchedNo) handed else latched ?: handed
+        if (p !== poseNow.value) { poseNow.value = p; androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications() }
+    }
+    private fun shown(): LiveRenderer.Shown =
+        (if (Looper.myLooper() == Looper.getMainLooper()) poseNow.value else latched ?: handed) ?: LiveRenderer.Shown(camera.state(), renderer.shiftPx)
     override fun onFrameSwapped() {
         if (renderer.swapped()) modelHanded = true
         handed = renderer.shown; val no = ++handedNo
-        // a frame the window already took (its own message ran first) is not waiting any more
-        post { if (no > latchedNo) pending = true; snapAt = -100L; poseTick.intValue++ }
+        // a frame the window already took (its own message ran first) needs no other
+        post { if (no > latchedNo) askPose() }
     }
 
     // ---- never a sky without a mountain ----
@@ -241,11 +238,9 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      * window frame is drawn). If the marks of this frame took another, the next frame places them on it.
      */
     override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) {
-        pending = false; latched = handed; latchedNo = handedNo
+        latched = handed; latchedNo = handedNo
         if (modelHanded && (bare.value || cover.value != null)) { bare.value = false; cover.value = null }
-        // (told now and not in a message: the next window frame may run before the message, with the pose changed and no
-        // mark placed again)
-        if (snap !== latched) poseTick.intValue++
+        if (poseNow.value !== latched) askPose()
     }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
