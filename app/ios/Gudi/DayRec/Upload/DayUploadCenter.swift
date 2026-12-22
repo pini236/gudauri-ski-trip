@@ -15,7 +15,7 @@ final class DayUploadCenter {
     private let net = DayUploadNetwork()
     private var task = UIBackgroundTaskIdentifier.invalid
 
-    private static let sinceKey = "dayrec.upload.since"
+    private nonisolated static let sinceKey = "dayrec.upload.since"
 
     /// At launch, before any recording can start: days that began before the first version with the upload are never sent.
     nonisolated static func markSince() {
