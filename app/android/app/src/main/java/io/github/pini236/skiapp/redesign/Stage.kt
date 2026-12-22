@@ -22,6 +22,8 @@ internal interface Stage {
     fun onKobiSide(): Boolean
     /** Read only (new this season, 14.12.2026): how far the view is zoomed in from its opening, 1 = the fit or the opening view, 2 = twice as close. */
     fun zoomNow(): Float = 1f
+    /** Read only (the emulator's measures): the frame on the screen already has the camera's place, not one behind it. */
+    fun caughtUp(): Boolean = true
     /** Read only: the factor the stage widens its measured lines by now (picture: zoom^0.62, 1 at the fit; live: [LiveWidth]), so a layer drawn over it keeps their proportion. */
     fun lineScale(): Float = 1f
     /** The distance in px from ([x], [y]) to the named run a tap there would choose (the same [StagePick] the tap uses), or null */
@@ -185,6 +187,7 @@ internal class StageHost : Stage {
     override fun awayFromHome() = impl?.awayFromHome() == true
     override fun onKobiSide() = impl?.onKobiSide() == true
     override fun zoomNow() = impl?.zoomNow() ?: 1f
+    override fun caughtUp() = impl?.caughtUp() ?: false
     override fun lineScale() = impl?.lineScale() ?: 1f
     override fun runDistance(x: Float, y: Float) = impl?.runDistance(x, y)
     override fun choose(key: String?) { chosen = key; impl?.choose(key) }

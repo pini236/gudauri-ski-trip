@@ -222,6 +222,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        LiveCover(view)
         // your dot (board L03), on the last reading
         var dot by remember { mutableStateOf<Offset?>(null) }
         var pin by remember { mutableStateOf<Offset?>(null) }

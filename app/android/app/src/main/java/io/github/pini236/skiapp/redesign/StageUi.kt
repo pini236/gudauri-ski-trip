@@ -2,6 +2,7 @@ package io.github.pini236.skiapp.redesign
 
 import android.content.Context
 import android.graphics.Bitmap
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,6 +75,14 @@ internal object StageSnap {
             if (runCatching { v.getBitmap(b) }.getOrNull() != null) b.asImageBitmap() else { b.recycle(); null }
         }
     }
+}
+
+/** The last look of the mountain over [v] until it has drawn again: coming back to the app never shows a sky without it. */
+@Composable
+internal fun LiveCover(v: LiveView) {
+    v.cover.value?.let { b -> androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+        drawImage(b, dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()))
+    } }
 }
 
 private class StageInk(night: Boolean) {

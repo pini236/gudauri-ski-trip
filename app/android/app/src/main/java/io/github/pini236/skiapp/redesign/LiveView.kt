@@ -7,6 +7,7 @@ import android.os.Looper
 import android.view.Choreographer
 import android.view.ViewTreeObserver
 import android.view.animation.AnimationUtils
+import androidx.compose.ui.graphics.asImageBitmap
 import android.opengl.Matrix
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -72,6 +73,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
             for (i in intArrayOf(0, n - 1)) { val x = l[i * 3]; val z = l[i * 3 + 2]; out += x; out += scene.terrain.elev(x, z) + 4f; out += z } }
         out.toFloatArray()
     }
+    private val NOTHING = Overlay(emptyList(), FloatArray(0))
     private var ovLabels: List<PeakData.Label>? = null
     /** How far (pixels) the overlay shown now is from the one the camera has now: 0 when the names sit on their places. */
     fun overlayDrift(): Float {
@@ -89,6 +91,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      */
     override fun overlay(labels: List<PeakData.Label>): Overlay {
         ovLabels = labels
+        if (bare.value) return NOTHING
         val sw = shown(); val cs = sw.s; val sh = sw.shift
         lastOv?.let { if (cs == lastOvAt && width == lastOvW && sh == lastOvShift) return it }
         return overlayNow(labels).also { lastOv = it; lastOvAt = cs; lastOvW = width; lastOvShift = sh }
@@ -128,6 +131,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     private val tops = HashMap<String, FloatArray>()
     /** The top of a run on the screen now (pixels, x and y), for its sign (K10); null when behind the camera. */
     override fun screenTop(key: String): FloatArray? {
+        if (bare.value) return null
         val top = tops.getOrPut(key) {
             var best = floatArrayOf(0f, -1e9f, 0f)
             for (l in scene.draped[key] ?: return null) for (i in 0 until l.size / 3) if (l[i * 3 + 1] > best[1]) best = floatArrayOf(l[i * 3], l[i * 3 + 1], l[i * 3 + 2])
@@ -206,13 +210,32 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         } else (latched ?: handed)?.let { return it }
         return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
     }
-    override fun onFrameSwapped() { renderer.swapped(); handed = renderer.shown; post { pending = true; poseTick.intValue++ } }
+    override fun onFrameSwapped() { if (renderer.swapped()) modelHanded = true; handed = renderer.shown; post { pending = true; poseTick.intValue++ } }
+
+    // ---- never a sky without a mountain ----
+    /** a frame with the mountain was handed to the window since the last pause (or the start) */
+    @Volatile private var modelHanded = false
+    /** The mountain as it was when the screen paused, over the model until the model draws again ([LiveCover]). */
+    val cover = androidx.compose.runtime.mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null)
+    /** No frame of the mountain on the screen and no [cover] for it: nothing is placed over the sky. */
+    val bare = androidx.compose.runtime.mutableStateOf(true)
+    override fun onPause() {
+        // two thirds of the size, about 4 MB, and gone with the first frame after the return
+        if (!bare.value && cover.value == null && isAvailable && width > 0 && height > 0) {
+            val b: android.graphics.Bitmap? = try { getBitmap(width * 2 / 3, height * 2 / 3) } catch (e: RuntimeException) { null }
+            cover.value = b?.asImageBitmap()
+        }
+        super.onPause()
+        modelHanded = false
+        if (cover.value == null) bare.value = true
+    }
     /**
      * The TextureView took a frame for this window frame: always the newest handed one (no newer can be handed before this
      * window frame is drawn). If the marks of this frame took another, the next frame places them on it.
      */
     override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) {
         pending = false; latched = handed
+        if (modelHanded && (bare.value || cover.value != null)) { bare.value = false; cover.value = null }
         if (snap !== latched) post { poseTick.intValue++ }
     }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
@@ -256,7 +279,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         }
         worker.execute(decode)
         // a new GL context (the background, or a second surface) asks for them again
-        renderer.needTextures = { if (!worker.isShutdown) worker.execute(decode) }
+        renderer.needTextures = { post { if (cover.value == null && !modelHanded) bare.value = true }; if (!worker.isShutdown) worker.execute(decode) }
         // roads, water and the village on the snow (the map's Drape, without the contours), painted once; 1024 wide
         // (about 14 m a pixel) to stay inside the architect's 32 MB of GPU memory with the five textures
         worker.execute {
@@ -534,7 +557,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         }
     }
     /** Leaving the live model: the GPU's buffers and texture go now, not when the app's context dies. */
-    fun release() { worker.shutdownNow(); queueEvent { renderer.free() } }
+    fun release() { cover.value = null; worker.shutdownNow(); queueEvent { renderer.free() } }
 
     // ---- gestures ----
     private val slop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
@@ -810,6 +833,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     /** the opening distance over the camera's distance now (two field reads, no allocation) */
     override fun zoomNow(): Float = (data.camera.dist * LiveOpen.DIST / camera.dist.coerceAtLeast(1f)).coerceAtLeast(.05f)
     override fun lineScale(): Float = LiveWidth.of(camera.dist)
+    override fun caughtUp(): Boolean = !bare.value && cover.value == null && !renderer.cameraMoving() && shown().let { it.s == camera.state() && it.shift == renderer.shiftPx }
     override fun onKobiSide(): Boolean = abs(abs(yawNow()) - PI.toFloat()) <= Math.toRadians(60.0).toFloat()
 
     /**
@@ -1243,7 +1267,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      * a place outside the model: its height would be the rim's, and a far point would sit on the rim (UX part 7, bug B2).
      */
     override fun toScreen(x: Float, y: Float, up: Float): FloatArray? =
-        if (!scene.terrain.contains(x, y)) null else screenAt(x, y, up)
+        if (bare.value || !scene.terrain.contains(x, y)) null else screenAt(x, y, up)
 
     private fun screenAt(x: Float, y: Float, up: Float = 0f): FloatArray? =
         if (width == 0) null else shown().let { sw -> project(sw.s, floatArrayOf(x, scene.terrain.elev(x, y) + up, y), sw.shift) }

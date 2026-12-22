@@ -83,10 +83,10 @@ internal open class GLTextureView(context: Context) : TextureView(context), Text
     /**
      * UI thread: no frame of the model is handed to the window until this window frame is drawn (released by a message,
      * which runs after the frame). So the frame the TextureView takes in this window frame is known when the marks are
-     * placed. Skipped if the GL thread is handing one over right now (a rare, short race).
+     * placed. A frame being handed over right now is waited for, at most 6 ms (it is a few; longer, and this is skipped).
      */
     fun holdSwaps() {
-        if (!gate.tryLock()) return
+        if (!(runCatching { gate.tryLock(6, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrDefault(false))) return
         try {
             if (!hold) { hold = true; post { hold = false } }
         } finally { gate.unlock() }

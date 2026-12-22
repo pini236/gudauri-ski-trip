@@ -639,8 +639,8 @@ class LiveRenderer(
     private var drawing: Shown? = null
     /** the pose of the last frame handed to the window: the marks over the model are placed with it (LiveView.shown) */
     @Volatile var shown: Shown? = null
-    /** GL thread, once the frame is handed to the window */
-    fun swapped() { drawing?.let { shown = it } }
+    /** GL thread, once the frame is handed to the window: whether it has the mountain (not only the sky's colour) */
+    fun swapped(): Boolean { drawing?.let { shown = it }; return drawing != null }
 
     override fun onDrawFrame(gl: GL10?) {
         drawing = null

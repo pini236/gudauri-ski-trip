@@ -275,14 +275,17 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             if (shows == StageRules.Shows.LIVE) {
                 val made = live == null
                 if (made) {
-                    snap = picture?.snapshot(); snapA.snapTo(1f)
+                    // opening on the live model: the painted mountain first, so there is one to look at while the model is made
+                    var w = 0; var s = picture?.snapshot()
+                    while (s == null && w < 2500) { delay(50); w += 50; s = picture?.snapshot() }
+                    snap = s; snapA.snapTo(1f)
                     live = LiveView(context, scene).also { v -> v.onFail = { liveBroken = true; liveChosen = false; temp = null; Qa.log("redesign stage live failed") } }
                 }
                 view.impl = live
                 tempPick?.let { k -> tempPick = null; live?.pickKey(k) }
                 tempDo?.let { f -> tempDo = null; live?.let(f) }
-                // the picture's last frame stays over the model until the model has drawn (at most 3 s)
-                if (made) { var t = 0; while (live?.drawn == false && t < 3000) { delay(50); t += 50 } }
+                // the picture's last frame stays over the model until a frame of the model is on the screen
+                if (made) { var t = 0; while (live?.bare?.value == true && t < 15000) { delay(50); t += 50 } }
             } else {
                 val l = live
                 if (l != null) { snap = StageSnap.of(l); snapA.snapTo(1f) }
@@ -620,7 +623,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             )
             onDispose { ids.forEach { androidx.core.view.ViewCompat.removeAccessibilityAction(lv, it) } }
         }
-        if (lv != null) androidx.compose.runtime.key(lv) { AndroidView(factory = { lv }, modifier = Modifier.fillMaxSize()) }
+        if (lv != null) androidx.compose.runtime.key(lv) { AndroidView(factory = { lv }, modifier = Modifier.fillMaxSize()); LiveCover(lv) }
         else picture?.Draw(night, Modifier.semantics {
             contentDescription = srMountain
             customActions = listOf(

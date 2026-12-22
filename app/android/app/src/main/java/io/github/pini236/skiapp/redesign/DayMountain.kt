@@ -211,6 +211,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { view }, modifier = Modifier.fillMaxSize())
+        LiveCover(view)
 
         // "here you flew" at the top speed's place (board L06): a pin on the snow and its label above it
         val s = loaded?.day?.summary

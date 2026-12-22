@@ -701,7 +701,7 @@ internal suspend fun qaWnPose(view: Stage, scene: MapScene, d: WhatsNew.Data, it
         // P-20: the frame on the slow emulator's screen can trail the camera; the measure holds only when two samples 200 ms
         // apart agree (the stop on the night line read 0.68/0.47 on a trailing frame while its shot showed 0.47/0.38)
         val cxN = if (on == 0) -1f else sx / on / wPx; val cyN = if (on == 0) -1f else sy / on / hPx
-        val steady = abs(cxN - pcx) < .02f && abs(cyN - pcy) < .02f
+        val steady = view.caughtUp() && abs(cxN - pcx) < .02f && abs(cyN - pcy) < .02f
         pcx = cxN; pcy = cyN
         if ((span >= WN_POSE_SPAN && on * 2 >= n && steady) || ms >= 6000 || !still()) break
         delay(200)
