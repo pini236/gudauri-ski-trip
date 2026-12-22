@@ -16907,10 +16907,10 @@
    ]
   },
   "app.dayrec_text": {
-   "he": "{min} דק׳ · מסלול ומהירות נשמרים בטלפון",
-   "en": "{min} min · route and speed are kept on the phone",
-   "ru": "{min} мин · маршрут и скорость хранятся в телефоне",
-   "ka": "{min} წთ · მარშრუტი და სიჩქარე ინახება ტელეფონში",
+   "he": "{min} דק׳ · מקליט מסלול ומהירות",
+   "en": "{min} min · recording route and speed",
+   "ru": "{min} мин · записываются маршрут и скорость",
+   "ka": "{min} წთ · იწერება მარშრუტი და სიჩქარე",
    "where": "app/android",
    "note": "יום הגלישה (החלטה 76): the notification's text; {min} is the minutes recorded so far",
    "check": [
@@ -17069,18 +17069,6 @@
    "ka": "კაფე",
    "where": "site (round 31, places near the stations; the apps follow)",
    "note": "kind of a place without a name",
-   "check": [
-    "ru",
-    "ka"
-   ]
-  },
-  "app.rec_perm_local": {
-   "he": "הכל נשאר בטלפון",
-   "en": "Everything stays on the phone",
-   "ru": "Всё остаётся в телефоне",
-   "ka": "ყველაფერი ტელეფონში რჩება",
-   "where": "app/android",
-   "note": "יום הגלישה (סבב 29, החלטה 77): row 2 with an icon",
    "check": [
     "ru",
     "ka"
@@ -17572,17 +17560,17 @@
    "ru": "Мои дни",
    "ka": "ჩემი დღეები",
    "where": "app/android",
-   "note": "יום הגלישה (סבב 29, החלטה 77): the history of recorded days, kept on the phone only",
+   "note": "יום הגלישה (סבב 29, החלטה 77): the history of recorded days",
    "check": [
     "ru",
     "ka"
    ]
   },
   "app.days_empty": {
-   "he": "אין ימים שמורים. הקלטות נשמרות כאן, בטלפון בלבד.",
-   "en": "No saved days. Recordings are kept here, on the phone only.",
-   "ru": "Сохранённых дней нет. Записи хранятся здесь, только на телефоне.",
-   "ka": "შენახული დღეები არ არის. ჩანაწერები აქ ინახება, მხოლოდ ტელეფონში.",
+   "he": "אין ימים שמורים. הקלטות נשמרות כאן.",
+   "en": "No saved days. Recordings are kept here.",
+   "ru": "Сохранённых дней нет. Записи хранятся здесь.",
+   "ka": "შენახული დღეები არ არის. ჩანაწერები აქ ინახება.",
    "where": "app/android",
    "note": "יום הגלישה (סבב 29, החלטה 77): empty history",
    "check": [
@@ -18639,10 +18627,10 @@
    ]
   },
   "moment.offpiste.line.1": {
-   "he": "{drop} מ׳ למטה מחוץ למסלולים המסומנים, ב-{time}. הקו הזה נשאר רק אצלך.",
-   "en": "{drop} m down off the marked runs at {time}. This line stays with you.",
-   "ru": "{drop} м вниз вне трасс в {time}. Эта линия остаётся только у вас.",
-   "ka": "{drop} მ დაღმა მონიშნული ტრასების გარეთ, {time}-ზე. ეს ხაზი მხოლოდ თქვენთან რჩება.",
+   "he": "{drop} מ׳ למטה מחוץ למסלולים המסומנים, ב-{time}.",
+   "en": "{drop} m down off the marked runs at {time}.",
+   "ru": "{drop} м вниз вне трасс в {time}.",
+   "ka": "{drop} მ დაღმა მონიშნული ტრასების გარეთ, {time}-ზე.",
    "where": "app/android, app/ios (יום הגלישה)",
    "note": "calm: no praise of off-piste, no route advice; variant 1 of 2: the app picks seed % 2",
    "check": [
@@ -18651,10 +18639,10 @@
    ]
   },
   "moment.offpiste.line.2": {
-   "he": "{km} ק״מ מחוץ למסלולים. הקו שמור רק בטלפון שלך.",
-   "en": "{km} km off the marked runs. The line is kept on your phone only.",
-   "ru": "{km} км вне трасс. Линия хранится только в вашем телефоне.",
-   "ka": "{km} კმ მონიშნული ტრასების გარეთ. ხაზი მხოლოდ თქვენს ტელეფონშია.",
+   "he": "{km} ק״מ מחוץ למסלולים.",
+   "en": "{km} km off the marked runs.",
+   "ru": "{km} км вне трасс.",
+   "ka": "{km} კმ მონიშნული ტრასების გარეთ.",
    "where": "app/android, app/ios (יום הגלישה)",
    "note": "calm: no praise of off-piste, no route advice; variant 2 of 2: the app picks seed % 2",
    "check": [
@@ -20359,7 +20347,7 @@
    "ru": "Приложение само определяет подъёмники, спуски и остановки.",
    "ka": "აპი თავად ამოიცნობს ბაგირებს, ჩამოსვლებსა და შესვენებებს.",
    "where": "app/android",
-   "note": "יום הגלישה (סבב 4, החלטה 84, לוח L01): first-time sheet, body. Permission lines reuse app.rec_perm_local and app.rec_perm_ok",
+   "note": "יום הגלישה (סבב 4, החלטה 84, לוח L01): first-time sheet, body. Permission line: app.rec_perm_ok",
    "check": [
     "ru",
     "ka"
@@ -21050,10 +21038,10 @@
    ]
   },
   "app.records_private": {
-   "he": "רק מול עצמך. נשאר בטלפון, ולא נשלח לאף אחד.",
-   "en": "Only against yourself. Stays on the phone, sent to no one.",
-   "ru": "Только с самим собой. Остаётся в телефоне, никому не отправляется.",
-   "ka": "მხოლოდ საკუთარ თავთან. რჩება ტელეფონში და არავის ეგზავნება.",
+   "he": "רק מול עצמך.",
+   "en": "Only against yourself.",
+   "ru": "Только с самим собой.",
+   "ka": "მხოლოდ საკუთარ თავთან.",
    "where": "app/android",
    "note": "יום הגלישה (סבב ההשלמה, חלק 1): P05",
    "check": [
@@ -26093,10 +26081,10 @@
    ]
   },
   "app.md_private": {
-   "he": "רק מול עצמך. נשאר בטלפון.",
-   "en": "Only against yourself. Stays on your phone.",
-   "ru": "Только с самим собой. Остаётся на телефоне.",
-   "ka": "მხოლოდ საკუთარ თავთან. რჩება ტელეფონში.",
+   "he": "רק מול עצמך.",
+   "en": "Only against yourself.",
+   "ru": "Только с самим собой.",
+   "ka": "მხოლოდ საკუთარ თავთან.",
    "where": "app/android",
    "note": "my days / day pages 27.11.2026, approved",
    "check": [

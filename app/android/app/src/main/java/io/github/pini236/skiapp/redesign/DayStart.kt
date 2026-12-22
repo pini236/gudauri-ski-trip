@@ -73,8 +73,8 @@ internal fun DayStart(single: Boolean, haptics: Haptics, onGo: (Boolean) -> Unit
                 .padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(rule))
                 Text(stringResource(R.string.app_rec_first_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink)
-                // three lines, each with its sign (board L01): the pocket, the lock, the pin
-                for ((line, icon) in listOf(R.string.app_rec_first_text to 0, R.string.app_rec_perm_local to 1, R.string.app_rec_perm_ok to 2))
+                // two lines, each with its sign (board L01): the pocket, the pin
+                for ((line, icon) in listOf(R.string.app_rec_first_text to 0, R.string.app_rec_perm_ok to 2))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = if (night) .28f else .12f)), contentAlignment = Alignment.Center) {
                             StartSign(icon, if (night) Color(0xFFB99CFF) else accent, Modifier.size(18.dp))
