@@ -16,7 +16,6 @@ MAIL = 'pinisagent@gmail.com'
 # its full name for screen readers, and the label of the link back to the site's about page (common.about_settings)
 LANGS = [('he', 'עברית', 'עב', 'עברית', 'אודות'), ('en', 'English', 'EN', 'English', 'About'),
          ('ru', 'Русский', 'RU', 'Русский', 'О сайте'), ('ka', 'ქართული', 'KA', 'ქართული', 'შესახებ')]
-SEED = {'he': 5, 'en': 9, 'ru': 13, 'ka': 17}  # a different drift of snow for each language (drawn by site/js/snow.js)
 
 
 def inline(s):
@@ -76,7 +75,7 @@ def section_html(p, lang):
 <p class="pv-date">{p['date']}</p>
 <p class="pv-intro">{p['intro']}</p>
 <div class="pv-sign"><b>{p['uo_title']}</b><span>{p['uo_text']}</span></div>
-<section class="pv-short" data-snow="{SEED[lang]}" data-snow-pile><h2>{p['short'][0]}</h2>
+<section class="pv-short"><h2>{p['short'][0]}</h2>
 {p['short'][1]}</section>
 {rest}
 </article>'''
@@ -103,18 +102,16 @@ def build():
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מדיניות פרטיות · Privacy Policy · Gudi: Gudauri Ski Map</title>
 <meta name="description" content="מדיניות הפרטיות של האפליקציה והאתר. Privacy policy of the app and the website.">
-<meta name="theme-color" content="#EEF2F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B3840" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07222A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Oswald:wght@500;600;700&family=Noto+Sans+Georgian:wdth,wght@62.5..100,400..800&display=swap">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/enamel.css">
 <script src="js/prefs.js"></script>
 <script src="js/telemetry.js" data-screen="privacy"></script>
-<script src="js/snow.js" defer></script>
 </head>
 <body>
 <header class="pv-top">

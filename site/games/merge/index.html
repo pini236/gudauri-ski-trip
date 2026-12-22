@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#13233A">
+<meta name="theme-color" content="#0B3840">
 <link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
@@ -13,21 +13,17 @@
 <link rel="alternate" hreflang="ka" href="https://gudauri-ski-trip.vercel.app/games/merge/?lang=ka">
 <link rel="alternate" hreflang="x-default" href="https://gudauri-ski-trip.vercel.app/games/merge/">
 <style>[hidden]{display:none!important}</style>
-<style>.back-site{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;background:rgba(19,35,58,.88);color:#fff;font:700 14px "IBM Plex Sans Hebrew",system-ui,sans-serif;text-decoration:none;align-self:flex-start;flex:0 0 auto;box-sizing:border-box}.back-site:focus-visible{outline:3px solid #F4B942;outline-offset:2px}html[lang="en"]{--f-body:"IBM Plex Sans","IBM Plex Sans Hebrew",system-ui,-apple-system,"Segoe UI",sans-serif}html[lang="ru"]{--f-display:"Oswald","Arial Narrow",sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}html[lang="ka"]{--f-display:"Noto Sans Georgian","Arial Narrow",sans-serif;--f-body:"Noto Sans Georgian",system-ui,sans-serif}html:not([lang="he"]) .back-site{font-family:var(--f-body)}</style>
 <script src="../../js/i18n.js" data-base="../../i18n/" data-file="game-merge"></script>
 <script src="../../js/prefs.js"></script>
-<script src="../../js/canvas-fonts.js"></script>
 <script src="../../js/telemetry.js" data-game="merge"></script>
 <title data-i18n="game.merge.title">איחוד כדורי שלג</title>
 <meta name="description" data-i18n-attr="content:game.merge.meta_description" content="מחליקים, שני כדורים זהים מתאחדים לגדול יותר, עד איש השלג הענק">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=IBM+Plex+Sans+Hebrew:wght@400;600;700&display=swap">
 <style>
 /* One look: a cold blue evening on the slope, snow tiles on packed snow. */
-:root{ --bg:#16263A; --board:#25405E; --cell:#2E4E70; --ink:#0D1522; --paper:#F4F8FB; --accent:#F4B942; --f-display:"Karantina","Arial Narrow",sans-serif; --f-body:"IBM Plex Sans Hebrew",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+:root{ --bg:#07222A; --board:#0E3B45; --cell:#16525C; --ink:#07222A; --paper:#F4F8FB; --accent:#FFC02E; --f-display:"Gudi Display","Gudi Text",system-ui,sans-serif; --f-body:"Gudi Text",system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
 html,body{height:100%}
 [hidden]{display:none!important}
-body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#2C4A6C,var(--bg));color:var(--paper);font-family:var(--f-body);direction:rtl;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;gap:12px}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#14606A,var(--bg));color:var(--paper);font-family:var(--f-body);direction:rtl;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 14px);box-sizing:border-box;gap:12px}
 header{width:100%;max-width:440px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
 h1{margin:0;font-family:var(--f-display);font-size:clamp(26px,7.6vw,44px);white-space:nowrap;line-height:.9;min-width:0}
 .scores{display:flex;gap:6px}
@@ -59,14 +55,14 @@ h1{margin:0;font-family:var(--f-display);font-size:clamp(26px,7.6vw,44px);white-
 .plus{position:absolute;z-index:5;font-family:var(--f-display);font-size:calc(var(--cs) * .32);color:var(--accent);text-shadow:0 2px 0 rgba(0,0,0,.4);pointer-events:none;animation:up .8s ease-out forwards;white-space:nowrap}
 @keyframes up{from{opacity:1;transform:translate(-50%,-50%)}to{opacity:0;transform:translate(-50%,-150%)}}
 .toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;background:var(--paper);color:var(--ink);padding:12px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(0,0,0,.4);pointer-events:none;animation:toast 1.6s cubic-bezier(.3,1.4,.5,1) forwards}
-.toast b{font-family:var(--f-display);font-size:34px;line-height:1}.toast small{display:block;font-size:12px;color:#4B5A6F}
+.toast b{font-family:var(--f-display);font-size:34px;line-height:1}.toast small{display:block;font-size:12px;color:#3F5A61}
 .toast .ic{width:56px;height:56px;display:flex;align-items:center;justify-content:center}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}15%{opacity:1;transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
 .row{display:flex;gap:8px;width:100%;max-width:440px}
 .row button{flex:1;font:inherit;min-height:48px;border:0;background:var(--board);color:var(--paper);font-weight:700;cursor:pointer}
 .row button.snd{flex:0 0 52px}
 .row button:disabled{opacity:.4}
-.over{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:rgba(13,21,34,.82);padding:16px;text-align:center;z-index:7}
+.over{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:rgba(7,34,42,.82);padding:16px;text-align:center;z-index:7}
 .over h2{margin:0;font-family:var(--f-display);font-size:56px;line-height:.9}
 .over p{margin:0;max-width:30em;font-size:14px}
 .over button{font:inherit;min-height:56px;min-width:200px;border:0;background:var(--accent);color:var(--ink);font-family:var(--f-display);font-size:30px;cursor:pointer}
@@ -80,6 +76,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 html[dir=ltr] body{direction:ltr}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}.tile .in,.plus,.toast,#board{animation:none!important}}
 </style>
+<link rel="stylesheet" href="../../css/fonts.css">
+<link rel="stylesheet" href="../../css/enamel-games.css">
 <header><h1 data-i18n="game.merge.title">איחוד כדורי שלג</h1><div class="scores"><div class="sc"><small data-i18n="game.merge.score">ניקוד</small><b id="score">0</b></div><div class="sc"><small data-i18n="game.merge.best">שיא</small><b id="best">0</b></div></div></header>
 <div class="goal"><span id="goalTxt"></span><div class="bar"><i id="goalBar"></i></div></div>
 <div id="board" aria-label="לוח 4 על 4" data-i18n-attr="aria-label:game.merge.board_label"><canvas id="fx"></canvas></div>

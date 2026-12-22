@@ -20,18 +20,26 @@ GAMES = [
     ('merge', 'design/games/merge', ('<div class="row"><button id="undo"', 'inside-row', '')),
 ]
 
-STYLE = ('<style>.back-site{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;'
-         'background:rgba(19,35,58,.88);color:#fff;font:700 14px "IBM Plex Sans Hebrew",system-ui,sans-serif;'
-         'text-decoration:none;align-self:flex-start;flex:0 0 auto;box-sizing:border-box}'
-         '.back-site:focus-visible{outline:3px solid #F4B942;outline-offset:2px}'
-         # the fonts of the other scripts (decision 36, FT1), as in site/css/site.css: js/i18n.js loads them
-         'html[lang="en"]{--f-body:"IBM Plex Sans","IBM Plex Sans Hebrew",system-ui,-apple-system,"Segoe UI",sans-serif}'
-         'html[lang="ru"]{--f-display:"Oswald","Arial Narrow",sans-serif;--f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}'
-         'html[lang="ka"]{--f-display:"Noto Sans Georgian","Arial Narrow",sans-serif;--f-body:"Noto Sans Georgian",system-ui,sans-serif}'
-         'html:not([lang="he"]) .back-site{font-family:var(--f-body)}</style>')
+STYLE = '<link rel="stylesheet" href="../../css/fonts.css">\n<link rel="stylesheet" href="../../css/enamel-games.css">\n'
+# The games were drawn in the first design's fonts and colours (design/, kept as they were made). The site shows them in
+# Enamel (22.12.2026): the same drawing with the new fonts and palette here, the menus and signs in css/enamel-games.css.
+SKIN = [('"Karantina","Arial Narrow",sans-serif', '"Gudi Display","Gudi Text",system-ui,sans-serif'), ('Karantina', '"Gudi Display"'),
+        ('"IBM Plex Sans Hebrew"', '"Gudi Text"'), ('IBM Plex Sans Hebrew', 'Gudi Text'),
+        ('#13233A', '#0A1F26'), ('#F4B942', '#FFC02E'), ('#1F5FC4', '#1B5FC9'), ('#D1342B', '#C92A23'), ('#198549', '#148046'),
+        ('#4B5A6F', '#3F5A61'), ('#CBD5DF', '#C5D4D2'), ('#0D1522', '#07222A'), ('#16263A', '#07222A'), ('#25405E', '#0E3B45'),
+        ('#2E4E70', '#16525C'), ('#2C4A6C', '#14606A'), ('rgba(19,35,58,', 'rgba(11,56,64,'), ('rgba(13,21,34,', 'rgba(7,34,42,')]
+
+
+def skin(html):
+    html = re.sub(r'<link rel="(?:preconnect|stylesheet)" href="https://fonts\.googleapis[^>]*>\n?', '', html)
+    for a, b in SKIN:
+        html = html.replace(a, b)
+    return html.replace('""Gudi', '"Gudi').replace('Display""', 'Display"')
+
+
 HEAD = ('<!doctype html>\n<html lang="he" dir="rtl">\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-        '<meta name="theme-color" content="#13233A">\n'
+        '<meta name="theme-color" content="#0B3840">\n'
         '<link rel="icon" href="../../favicon-32.png" type="image/png" sizes="32x32">\n'
         '<link rel="icon" href="../../favicon.svg" type="image/svg+xml">\n'
         '<link rel="apple-touch-icon" href="../../apple-touch-icon.png">\n'
@@ -39,7 +47,6 @@ HEAD = ('<!doctype html>\n<html lang="he" dir="rtl">\n<meta charset="utf-8">\n'
         '<style>[hidden]{{display:none!important}}</style>\n'
         '<script src="../../js/i18n.js" data-base="../../i18n/" data-file="game-{key}"></script>\n'
         '<script src="../../js/prefs.js"></script>\n'
-        '<script src="../../js/canvas-fonts.js"></script>\n'
         '<script src="../../js/telemetry.js" data-game="{key}"></script>\n')
 LINK = '<a class="back-site" href="../../#games" style="{style}" data-i18n="game.{key}.back_to_games">→ לכל המשחקים</a>'
 # the language file of each game (tools/build-site-strings.py): game.<key>.* in i18n/strings.json
@@ -70,7 +77,7 @@ def build(slug, src, place):
     folder = root / src
     if (folder / 'build.py').exists():
         subprocess.run([sys.executable, 'build.py'], cwd=folder, check=True, stdout=subprocess.DEVNULL)
-    html = (folder / 'index.html').read_text()
+    html = skin((folder / 'index.html').read_text())
     find, how, style = place
     assert html.count(find) == 1, f'{slug}: the anchor for the back link was not found once'
     key = KEYS.get(slug, slug)
@@ -85,7 +92,8 @@ def build(slug, src, place):
     # a full document head: the games were written for the artifact viewer, which adds these itself
     html = HEAD.format(key=key, search=search_links(slug)) + html
     # the link's style goes right after the page's own styles, so the title stays in the first lines
-    html = html.replace('</style>', '</style>\n' + STYLE, 1)
+    i = html.rindex('</style>') + 8  # after the game's own style, so the Enamel layer wins
+    html = html[:i] + '\n' + STYLE.rstrip() + html[i:]
     dest = out / slug
     dest.mkdir(parents=True, exist_ok=True)
     # the game's own script goes into a file next to the page (R-3): the site's content security policy runs no

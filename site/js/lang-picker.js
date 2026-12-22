@@ -7,11 +7,7 @@
   var CODES={he:'HE',en:'EN',ru:'RU',ka:'KA'};
   var row=document.getElementById('abLang'),sheet=document.getElementById('langSheet');
   if(!sheet||!window.I18N)return;
-  var fonts=false;
   function open(){
-    // the other scripts' title fonts, only when the list opens
-    if(!fonts){fonts=true;var l=document.createElement('link');l.rel='stylesheet';
-      l.href='https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=Oswald:wght@600&family=Noto+Sans+Georgian:wdth,wght@62.5,800&display=swap';document.head.appendChild(l);}
     if(sheet.showModal)sheet.showModal();else sheet.setAttribute('open','');
   }
   // one button in each header: .in-top in the desktop top bar, .in-page in the header of a page on phones. On the home

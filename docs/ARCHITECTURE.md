@@ -97,7 +97,7 @@ flowchart TB
 | `relief.js` | `GudRelief`: מודל הגובה, שיפועים, `View3D` על three.js | ספי השיפוע במקום אחד (`GudRelief.SLOPE`) |
 | `app.js` | `main()`: טוען את שלושת קובצי הנתונים ואז בונה הכל (בית, מפה, מפגש, משחקים, אודות, מצב רכבלים) | `site/js/app.js:3-8`: לא מצייר כלום עד שכל הקבצים נטענו |
 | `account.js` | חשבון וקבוצה מול השרת, עם `supabase-js` מהאתר עצמו | נטען לשרת רק כשיש חיבור או הזמנה (`account.js:25-28`) |
-| `snow.js`, `lang-picker.js` | השלג על השלטים, בורר השפה | |
+| `lang-picker.js` | בורר השפה | |
 | `site/games/*` | חמישה משחקים, כל אחד בעמוד משלו | נבנים מ-`design/` (`tools/build-games.py`) |
 
 ### אנדרואיד

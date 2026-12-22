@@ -71,12 +71,12 @@ function groom(cx0,cy0,ang){ const half=24, ca=Math.cos(ang), sa=Math.sin(ang), 
 function catSound(m){ const a=ac(); const now=performance.now(); if(!a || now-lastG<60) return; lastG=now; const t=a.currentTime;
   grain(t,.09,.22,'lowpass',160+Math.random()*60,1.2); grain(t+.02,.06,.08+Math.min(.15,m*.01),'bandpass',700+Math.random()*400,.8); }
 function drawCat(){ if(!cat||cat.t<=0) return; const X=cat.x*CELL, Y=cat.y*CELL; cx.save(); cx.translate(X,Y); cx.rotate(cat.ang); cx.globalAlpha=Math.min(1,cat.t*2);
-  cx.fillStyle='rgba(19,35,58,.18)'; cx.fillRect(-46,-34,78,72);
+  cx.fillStyle='rgba(11,56,64,.18)'; cx.fillRect(-46,-34,78,72);
   cx.fillStyle='#2A3B55'; cx.fillRect(-44,-36,62,14); cx.fillRect(-44,22,62,14); // tracks
-  cx.fillStyle='#D1342B'; cx.fillRect(-40,-24,58,48); // body
+  cx.fillStyle='#C92A23'; cx.fillRect(-40,-24,58,48); // body
   cx.fillStyle='#9FC4E6'; cx.fillRect(2,-18,14,36); // cabin glass
-  cx.fillStyle='#F4B942'; cx.fillRect(20,-74,8,148); // the blade in front
-  cx.fillStyle='#4B5A6F'; cx.fillRect(-62,-72,14,144); // the tiller behind
+  cx.fillStyle='#FFC02E'; cx.fillRect(20,-74,8,148); // the blade in front
+  cx.fillStyle='#3F5A61'; cx.fillRect(-62,-72,14,144); // the tiller behind
   cx.restore(); }
 /* ---------- sound: grains of filtered noise, different for every kind of snow ---------- */
 let AC=null, lastG=0;
@@ -206,7 +206,7 @@ function lakeFrame(dt){ const W=lk.width, H=lk.height; chainT=Math.max(0,chainT-
   for(const s of shards){ s.t+=dt; const k=Math.min(1,s.t/1.1); lx.save(); lx.translate(s.x+s.w/2,s.y+s.h/2+k*10); lx.rotate(s.rot*k); lx.scale(1-.15*k,1-.6*k); lx.globalAlpha=1-k*.85; lx.drawImage(s.spr,-s.w/2,-s.h/2); lx.globalCompositeOperation='source-atop'; lx.fillStyle=`rgba(10,34,54,${k*.8})`; lx.fillRect(-s.w/2,-s.h/2,s.w,s.h); lx.restore(); }
   shards=shards.filter(s=>s.t<1.1);
   for(const c of chips){ c.vy+=400*dt; c.x+=c.vx*dt; c.y+=c.vy*dt; c.life-=dt; lx.fillStyle=c.water?'rgba(160,210,240,.9)':'rgba(255,255,255,.95)'; lx.globalAlpha=Math.max(0,c.life*2); lx.beginPath(); lx.arc(c.x,c.y,c.r,0,7); lx.fill(); } lx.globalAlpha=1; chips=chips.filter(c=>c.life>0);
-  if(bigT>0){ bigT-=dt; lx.globalAlpha=Math.min(1,bigT*2); lx.font='700 52px Karantina, "Arial Narrow", sans-serif'; lx.textAlign='center'; lx.fillStyle='#fff'; lx.strokeStyle='rgba(10,34,54,.6)'; lx.lineWidth=4; const y=H*.3-(1-bigT)*30; lx.strokeText(bigS,W/2,y); lx.fillText(bigS,W/2,y); lx.globalAlpha=1; } }
+  if(bigT>0){ bigT-=dt; lx.globalAlpha=Math.min(1,bigT*2); lx.font='700 52px "Gudi Display", "Arial Narrow", sans-serif'; lx.textAlign='center'; lx.fillStyle='#fff'; lx.strokeStyle='rgba(10,34,54,.6)'; lx.lineWidth=4; const y=H*.3-(1-bigT)*30; lx.strokeText(bigS,W/2,y); lx.fillText(bigS,W/2,y); lx.globalAlpha=1; } }
 /* switching between the snow and the lake */
 $('scenes').addEventListener('click',e=>{ const b=e.target.closest('[data-s]'); if(!b) return; if(b.dataset.s!==scene) gameEnd(); scene=b.dataset.s; document.querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   const lake=scene==='lake'; lk.hidden=!lake; cv.hidden=lake; $('kinds').hidden=lake; $('tools').hidden=lake; $('lakeRow').hidden=!lake;

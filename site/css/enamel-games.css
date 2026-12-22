@@ -1,0 +1,61 @@
+/* The five games in Enamel (22.12.2026): menus, signs and buttons over each game's own page. Loaded after the game's
+   styles (tools/build-games.py). The drawing inside the games is theirs; only its fonts and palette change. */
+:root{--e-petrol:#0B3840;--e-wire:#D9E5E4;--e-saf:#FFC02E;--e-ink:#0A1F26;
+  --e-glass:radial-gradient(120% 90% at 26% 0,#ffffff30,#fff0 46%),repeating-conic-gradient(from 0deg at 50% 118%,#ffffff0d 0 1.6deg,#0000000a 1.6deg 3.2deg);
+  --e-cell:inset 0 0 0 2px var(--e-wire),inset 0 0 14px #00000073}
+b,h1,h2,h3{font-weight:600!important}
+.back-site{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;box-sizing:border-box;align-self:flex-start;flex:0 0 auto;border-radius:14px;
+  color:#fff;background:var(--e-glass),var(--e-petrol);box-shadow:var(--e-cell);font:600 14.5px var(--f-body);text-decoration:none}
+:is(a,button):focus-visible{outline:3px solid var(--e-saf)!important;outline-offset:2px}
+/* the score, the wind, the name of the run: small petrol pins */
+.box,.tag,.count .mis,.hint,.tip,.coach span{border:0;border-radius:14px;color:#fff;background:var(--e-glass),var(--e-petrol);box-shadow:var(--e-cell)}
+.box{padding:9px 14px}
+.box small{color:var(--e-saf)}
+.box.over{background:var(--e-glass),#C92A23}
+.tag{border-radius:12px;padding:8px 13px;box-shadow:var(--e-cell),inset 0 6px 0 var(--c,#fff)}
+.hint,.tip,.coach span{padding:11px 15px}
+.coach span.good{background:var(--e-glass),#148046}.coach span.bad{background:var(--e-glass),#C92A23}
+.sign,html[dir=ltr] .sign{clip-path:none!important;padding:9px 16px!important;border-radius:12px;box-shadow:var(--e-cell);background-image:var(--e-glass)}
+.banner{clip-path:none!important;padding:9px 16px!important;border-radius:14px;box-shadow:0 0 0 2px var(--e-wire)}
+.wind,.stat,.task span,.checks span,.combo,.lvl{border-radius:10px}
+.lvl,.combo{padding:6px 14px;box-shadow:inset 0 0 0 2px #FFF0C4}
+.crew i{border-radius:50%}
+.pad,.wedge{border:0;border-radius:22px;overflow:visible;color:#fff;background:var(--e-glass),#0b3840d9;box-shadow:var(--e-cell)}
+.pad::before{border-radius:22px}
+.pad.on,.wedge.on{background:radial-gradient(120% 120% at 26% 0,#fff9,#fff0 50%) var(--e-saf);color:var(--e-ink);box-shadow:inset 0 0 0 2.5px #FFF0C4}
+.pad .tip{border-radius:12px;background:#fff;box-shadow:0 4px 12px #0a1f2655}
+.meter,.meter i,.goal .bar,.goal .bar i{border-radius:4px;overflow:hidden}
+/* the one main button */
+.go-btn{border-radius:18px!important;color:var(--e-ink)!important;background:radial-gradient(120% 120% at 26% 0,#fff9,#fff0 50%) var(--e-saf)!important;box-shadow:inset 0 0 0 2.5px #FFF0C4,inset 0 -6px 10px #c9790040,0 4px 0 #C98A00!important;transition:transform .09s,box-shadow .09s}
+.go-btn:active{transform:translateY(4px)!important;box-shadow:inset 0 0 0 2.5px #FFF0C4,0 0 0 #C98A00!important}
+.two button,.small-btns button,.chip,.snd{border:0!important;border-radius:14px;box-shadow:inset 0 0 0 2px #ffffff9c;background:#0b384066}
+.two button{color:var(--e-ink);background:#fff;box-shadow:inset 0 0 0 2px #C5D4D2}
+.chip[aria-pressed="true"]{background:#fff;color:var(--e-ink)}
+/* menus: plates in one silver frame, the wire between them */
+.friends,.lessons,.menu .ladder,.runs{gap:3px!important;padding:4px!important;border-radius:22px;background:linear-gradient(135deg,#fff,#B9C8C8 40%,#F4F8F8 60%,#A9BABA);box-shadow:0 10px 24px #07272d59}
+.runs::before{content:none!important}
+.friends button{border-radius:8px;border-top:0!important;background:radial-gradient(circle at 50% 13px,var(--c) 0 6px,#D9E5E4 6.5px 8px,#0000 8.5px) #fff!important;padding-top:20px;color:var(--e-ink)}
+.friends button:first-child{border-start-start-radius:18px}.friends button:nth-child(3){border-start-end-radius:18px}.friends button:nth-last-child(3){border-end-start-radius:18px}.friends button:last-child{border-end-end-radius:18px}
+.friends button[aria-pressed="true"]{outline:0!important;background:radial-gradient(circle at 50% 13px,var(--c) 0 6px,#fff 6.5px 8px,#0000 8.5px),radial-gradient(120% 120% at 26% 0,#fff9,#fff0 50%) var(--e-saf)!important}
+.runs button,html[dir="ltr"] .runs button{clip-path:none!important;align-self:stretch;width:auto!important;padding:9px 18px!important;border-radius:8px;background-image:var(--e-glass)!important;box-shadow:inset 0 0 14px #0006}
+.runs button[aria-pressed="true"],html[dir="ltr"] .runs button[aria-pressed="true"]{transform:none!important;box-shadow:inset 0 0 0 4px #fff}
+:is(.runs button,.les,.rung):first-child{border-radius:18px 18px 8px 8px}:is(.runs button,.les,.rung):last-child{border-radius:8px 8px 18px 18px}
+.les,.rung{border-radius:8px;border-inline-start-width:12px!important;padding:11px 14px!important}
+.les .st,.rung .st,.card .goals span.ok::before,.goals span.ok::before,.stars i.on{color:#C98A00!important}
+.rung[aria-pressed="true"]{outline:0!important;box-shadow:inset 0 0 0 4px var(--e-saf)}
+.how div{border-radius:14px;border-top:0!important;background:var(--e-glass),#0b3840cc;box-shadow:inset 0 0 0 1.5px #ffffff80}
+.card,.res{border:0!important;border-radius:24px;transform:none!important;padding:20px!important;box-shadow:0 0 0 2.5px var(--e-wire),0 14px 34px #07272d66!important}
+.card .ctrl{border-radius:12px;background:#E3EDEB}
+.card h3,.res .big{line-height:1!important}
+/* fresh snow and the snowballs */
+.row button,.sc,.stat{border-radius:14px}
+.row button{box-shadow:inset 0 0 0 2px #C5D4D2}
+.row button[aria-pressed="true"]{background:var(--e-glass),var(--e-petrol);box-shadow:var(--e-cell)}
+.bar>.row:not(.kind){flex-wrap:wrap}
+.sc{padding:8px 12px}
+#ladder span{border-radius:7px}
+#board{border-radius:22px;box-shadow:0 0 0 3px var(--e-wire),0 14px 34px #0008!important}
+.cell{border-radius:14px}.tile .lab{border-radius:0 0 12px 12px;background:#0b3840d9;color:#fff}
+#undo{white-space:nowrap;flex:0 0 auto}body>.row:has(#undo),header~.row:has(#undo){flex-wrap:wrap;justify-content:center}.row:has(#undo) button{white-space:nowrap}header~.row button,body>.row button{padding-inline:11px;font-size:13px;min-width:44px}
+.toast{border-radius:18px;box-shadow:0 0 0 2.5px var(--e-wire)}
+.task span{font-size:13px;line-height:1.3;padding:6px 12px}.coach{top:calc(env(safe-area-inset-top,0px) + 126px)}.checks{top:calc(env(safe-area-inset-top,0px) + 180px)!important}

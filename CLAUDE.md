@@ -75,7 +75,7 @@ The UI is Hebrew, RTL, phone first. (The Hebrew original of this file is `docs/a
   - `site/js/resort.js` and `site/data/resorts.json`: **several ski resorts** (prototype, decision 68, 6.10.2026; today Sölden and Sella Ronda). **A new resort is built only by the process in `.claude/skills/new-resort/SKILL.md`** (sources and an official list before code, a matching table, a self-check, and one report to Pini). Gudauri is the default and stays in `site/data/`; every other resort lives in `site/data/resorts/<id>/` in the same schema, built by `tools/build-resort.py` from the open map and an elevation model (the accuracy rules apply). `?resort=<id>` in the URL wins, and the choice is saved in the browser. **A resort marked `hidden` in the list (today Sölden and Sella Ronda) is in testing:** an outside visitor sees only Gudauri and no selector; it opens only with `?resort=`, or for everyone in the selector with `?preview=1` (saved in the browser; `?preview=0` cancels), and is always `noindex` (Pini, 25.10.2026). Capabilities of Gudauri only (trip, meeting, lift status, weather, Kobi) are marked in the page with `data-feature`, and in code with `has('<capability>')`.
   - `site/js/buildings3d.js` and `site/data/buildings.json`: buildings, roads and street lamps in 3D in New Gudauri, **a POC behind `?b3d=1`** (decision 77). The data is built with `python3 tools/build-buildings.py`; outlines from the open map, and every building has `hsrc` and `lsrc` (where the height and the look came from). The apps do not read the file before an architect review.
   - `site/js/account.js`: accounts and groups on the site (joining, group page, account deletion, `/account`), against the server. Loaded only when there is a connection, so a guest does not contact the server at all.
-  - `site/js/snow.js`: the snow on signs and cards, drawn to the width of each (`data-snow`), also on the privacy page. Details in `design/README.md`.
+  - `site/css/enamel.css`, `enamel-games.css`, `fonts.css`: the Enamel design (branch `claude/sleepy-cannon-irmhng`, 22.12.2026) over the older `site.css`; fonts are served from `site/fonts/`, art from `site/img/enamel/`. The drawn snow (`snow.js`) is gone. Spec: `design/enamel/README.md`.
   - `site/js/telemetry.js`: usage measurement (PostHog) and errors (Sentry), without identifying details and with a kill switch in settings (decisions 32 and 37). Events follow the contract in `docs/GROWTH.md`.
   - `site/app.html`: the short app link (`/app`, decision 75), for sharing: WhatsApp shows an image (a Google Play link does not), and the page redirects to the store. Details in `site/README.md`.
   - `site/support.html`: the support page (`/support`, round 33), built from the `support.*` keys in `i18n/strings.json` with `python3 tools/build-support.py`; a test fails if they do not match. The `Support URL` of the App Store.
@@ -121,9 +121,9 @@ No dependency on claude.ai. The map data and the videos are files in the repo, r
 
 Details in `design/README.md`. In short:
 
-- Fonts: Karantina (headings, 700) and IBM Plex Sans Hebrew (text, in Hebrew). In the other languages (decision 36, `FT1`): Russian headings in Oswald, Georgian in Noto Sans Georgian (also for text), and English and Russian text in IBM Plex Sans.
+- **Enamel (22.12.2026): `design/enamel/README.md` is in force** for language, colours and parts. Fonts: Fredoka (headings and numbers, Hebrew and Latin) and Rubik (text and Russian), Noto Sans Georgian for Georgian.
 - Tokens in `:root`. Dark mode is defined both in `@media (prefers-color-scheme: dark)` and in `:root[data-theme="dark"]`.
-- Components: sign (clip-path with a left arrow), sign post, chips (44px, straight corners), view switcher, a flight card tilted 2 degrees.
+- Components: enamel cells between bright wires, one saffron button per screen, run plates in the run's colour, chips (44px), a flight card tilted 2 degrees.
 - 3D terrain is always snowy, so the 3D labels have a fixed light palette (`.r3-labels`).
 - Touch targets of at least 44px. No sideways scroll on a phone.
 

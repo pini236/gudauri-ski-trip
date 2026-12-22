@@ -162,7 +162,6 @@ window.ACCOUNT=(function(){
     if(which!=='group'&&live){live.unsubscribe();live=null;}
     if(!which)return false;
     window.scrollTo(0,0);const pg=$(PAGES[which]);clearErr(pg);
-    SNOW.scan(pg);
     ({signin:openSignin,account:openAccount,del:openDelete,join:()=>openJoin(decodeURIComponent(m[2]||'')),group:()=>openGroup(m[2]||'')})[which]();
     return true;}
 
@@ -314,7 +313,7 @@ window.ACCOUNT=(function(){
     // without the server: what was kept, with the time, as a note and not an error (K-3, as the app's g_offline)
     const off=offlineAt?`<p class="ac-note ac-offline">${ic('wifioff',16)}<span>${esc(T('app.g_offline',{time:new Date(offlineAt).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}))}</span></p>`:'';
     $('grMain').innerHTML=off+({flights:drawFlights,meetups:drawMeetups,scores:drawScores,members:drawMembers})[tab]();
-    $('grSide').innerHTML=drawInvite();if(window.SNOW)SNOW.scan($('grSide'));}
+    $('grSide').innerHTML=drawInvite();}
   $('grTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;draw();if(tab==='scores'&&!(G&&G.scores))loadScores();});
   $('grTabs').addEventListener('keydown',e=>{const all=[...$('grTabs').querySelectorAll('[data-tab]')].filter(b=>!b.hidden),i=all.indexOf(document.activeElement);if(i<0)return;
     const fwd=I18N.ltr?'ArrowRight':'ArrowLeft',back=I18N.ltr?'ArrowLeft':'ArrowRight';
@@ -401,7 +400,7 @@ window.ACCOUNT=(function(){
   function drawInvite(){
     const v=G.invite;if(!v){const me=G.members.find(m=>m.user_id===state.uid);return me&&me.role==='admin'?`<p class="ac-note">${esc(T('group.no_invite'))}</p>`:'';}
     const link=location.origin+'/j/'+v.token,shared=link+'?utm_medium=share',msg=T('app.g_invite_message',{group:G.g.name,link:shared,code:v.code});
-    return `<div class="ac-inv"><div class="ac-inv-card" data-snow="41" data-snow-pile><div class="ac-inv-strip"><span>${esc(T('app.g_invite_strip'))}</span><span dir="auto">${esc(G.g.name)}</span></div>
+    return `<div class="ac-inv"><div class="ac-inv-card"><div class="ac-inv-strip"><span>${esc(T('app.g_invite_strip'))}</span><span dir="auto">${esc(G.g.name)}</span></div>
       <p class="ac-inv-how">${esc(T('app.g_invite_how'))}</p>
       <div class="ac-inv-code" dir="ltr" role="img" aria-label="${esc(T('app.g_code_aria',{code:v.code}))}">${[...v.code].map(ch=>`<b aria-hidden="true">${esc(ch)}</b>`).join('')}</div>
       <div class="ac-inv-link">${ic('link',18)}<span dir="ltr">${esc(link.replace(/^https?:\/\//,''))}</span><button type="button" data-copy="${esc(shared)}" aria-label="${esc(T('app.g_copy_link'))}">${ic('copy',20)}</button></div></div>

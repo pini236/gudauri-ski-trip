@@ -1,0 +1,10 @@
+/* The site's own fonts (the Enamel redesign, 22.12.2026), one family per role over four scripts; every face of a family must declare the same weights and widths, or the browser picks one of them; it takes only
+   the files whose letters are on the page. Display: Fredoka for Hebrew and Latin, Rubik for Russian, Noto Sans Georgian
+   for Georgian. Text: Rubik and Noto. All under the OFL, licences beside the files. */
+@font-face{font-family:"Gudi Display";src:url(../fonts/fredoka-88-600.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;size-adjust:89%;unicode-range:U+0-24F,U+590-5FF,U+2000-206F,U+20AA-20AC,U+2122,U+2190-2199,U+2212,U+FB1D-FB4F}
+@font-face{font-family:"Gudi Display";src:url(../fonts/rubik-cyrillic-wght-normal.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;size-adjust:76%;unicode-range:U+400-4FF,U+2116}
+@font-face{font-family:"Gudi Display";src:url(../fonts/noto-georgian.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;size-adjust:82%;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:"Gudi Text";src:url(../fonts/rubik-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+0-FF,U+131,U+152-153,U+2BB-2BC,U+2C6,U+2DA,U+2DC,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212,U+2215}
+@font-face{font-family:"Gudi Text";src:url(../fonts/rubik-hebrew-wght-normal.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+590-5FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Gudi Text";src:url(../fonts/rubik-cyrillic-wght-normal.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:"Gudi Text";src:url(../fonts/noto-georgian.woff2) format("woff2");font-weight:300 900;font-stretch:62.5% 100%;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}

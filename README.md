@@ -9,7 +9,7 @@
 
 | תיקייה | מה בה |
 |---|---|
-| [`site/`](site/) | האתר עצמו, בארבע שפות: `index.html`, `css/`, `js/` (`i18n.js` בוחר שפה ומתרגם, `telemetry.js` מדידה ושגיאות, `snow.js` השלג על השלטים והכרטיסים), `i18n/` (קבצי השפה, נוצרים מ-`i18n/strings.json`), `data/` (הנתונים כקבצי JSON; `data/resorts.json` היא רשימת אתרי הסקי, וכל אתר מלבד גודאורי בתיקייה `data/resorts/<id>/`, החלטה 68) ו-`img/pano/` (בתוכה `soelden/` לאתר השני) (הנוף מהכפר, שבע שעות ביום בשני רוחבים). `audio/` הם צלילי כרטיס הטיסה. `games/` הם המשחקים, שנבנים מ-`design/` (ראו למטה) |
+| [`site/`](site/) | האתר עצמו, בארבע שפות: `index.html`, `css/`, `js/` (`i18n.js` בוחר שפה ומתרגם, `telemetry.js` מדידה ושגיאות, `css/enamel.css` עיצוב האמייל, במקום השלג על השלטים והכרטיסים), `i18n/` (קבצי השפה, נוצרים מ-`i18n/strings.json`), `data/` (הנתונים כקבצי JSON; `data/resorts.json` היא רשימת אתרי הסקי, וכל אתר מלבד גודאורי בתיקייה `data/resorts/<id>/`, החלטה 68) ו-`img/pano/` (בתוכה `soelden/` לאתר השני) (הנוף מהכפר, שבע שעות ביום בשני רוחבים). `audio/` הם צלילי כרטיס הטיסה. `games/` הם המשחקים, שנבנים מ-`design/` (ראו למטה) |
 | [`app/android/`](app/android/) | אפליקציית האנדרואיד החדשה, נייטיב מלא (Kotlin עם Jetpack Compose, המפה ב-OpenGL ES 3). המפה, המשחק הראשון, דף הבית, "הטיול שלך", כניסה וקבוצות (מול השרת), בארבע שפות; נשארו המשחקים הנוספים, נקודת המפגש ומצב הרכבלים (`docs/STATUS.md`, שלב 13). משתמשת בנתוני האתר לקריאה בלבד. התכנון ב-[`docs/APP-NATIVE.md`](docs/APP-NATIVE.md); גרסת האייפון תהיה ב-`app/ios/` |
 | [`server/`](server/) | השרת (Supabase): מבנה הנתונים וההרשאות, והשרת עצמו, פונקציה אחת ב-`TypeScript` עם כל הפעולות של החשבונות והקבוצות (החלטה 40), והבדיקות. הפרויקט פועל. ההסבר ב-[`server/README.md`](server/README.md), ואיך מדברים איתו (לכל אפליקציה ולאתר) ב-[`server/CONTRACT.md`](server/CONTRACT.md) |
 | [`chatgpt/`](chatgpt/) | התיקייה שעליה עובד ChatGPT: אפליקציית האנדרואיד שלו (`chatgpt/android-native/`), להשוואה. Claude לא נוגע בה |
@@ -60,7 +60,7 @@ python3 tools/build-games.py
 ```
 
 - המודל התלת-ממדי טוען את three.js r128 מהאתר עצמו (`site/js/vendor/`). אם הוא לא נטען, האתר עובר אוטומטית למבט על.
-- הגופנים נטענים מ-Google Fonts: Karantina ו-IBM Plex Sans Hebrew בעברית, ובשפות האחרות Oswald (כותרות ברוסית), Noto Sans Georgian ו-IBM Plex Sans (החלטה 36).
+- הגופנים מוגשים מהאתר עצמו (`site/fonts/`): Fredoka לכותרות ולמספרים, Rubik לטקסט ולרוסית, ו-Noto Sans Georgian לגאורגית, כולם ברישיון OFL.
 
 ## פריסה ב-Vercel
 

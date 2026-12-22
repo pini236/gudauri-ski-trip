@@ -5,8 +5,8 @@ const PANO = "data:image/webp;base64,UklGRs5cAABXRUJQVlA4WAoAAAAQAAAACwMAHwMAQUx
 for(const r of PROFILES){ let i0=0; r.h.forEach((v,i)=>{ if(v>r.h[i0]) i0=i; }); let i1=i0; for(let i=i0;i<r.h.length;i++) if(r.h[i]<r.h[i1]) i1=i;
   r.h=r.h.slice(i0,i1+1); r.len=(r.h.length-1)*5; r.top=Math.round(r.h[0]); r.bot=Math.round(r.h[r.h.length-1]); }
 const FRIENDS = // the six skiers, no names (decision 55): a coat colour each
-  [{get n(){return L('game.descent.coat_red','אדום');}, c:'#D1342B'}, {get n(){return L('game.descent.coat_blue','כחול');}, c:'#1F5FC4'}, {get n(){return L('game.descent.coat_yellow','צהוב');}, c:'#F4B942'}, {get n(){return L('game.descent.coat_green','ירוק');}, c:'#198549'}, {get n(){return L('game.descent.coat_purple','סגול');}, c:'#7B4FC4'}, {get n(){return L('game.descent.coat_orange','כתום');}, c:'#F07A2E'}];
-const RUNCOL = {green:'#198549', blue:'#1F5FC4', red:'#D1342B', black:'#13233A'};
+  [{get n(){return L('game.descent.coat_red','אדום');}, c:'#C92A23'}, {get n(){return L('game.descent.coat_blue','כחול');}, c:'#1B5FC9'}, {get n(){return L('game.descent.coat_yellow','צהוב');}, c:'#FFC02E'}, {get n(){return L('game.descent.coat_green','ירוק');}, c:'#148046'}, {get n(){return L('game.descent.coat_purple','סגול');}, c:'#7B4FC4'}, {get n(){return L('game.descent.coat_orange','כתום');}, c:'#F07A2E'}];
+const RUNCOL = {green:'#148046', blue:'#1B5FC9', red:'#C92A23', black:'#0A1F26'};
 // the third star: a different challenge on every run
 const MISSION = {
   'Pirveli':   {get t(){return L('game.descent.mission_pirveli','3 סלטות בירידה אחת');},        ok:s=>s.flips>=3},
@@ -25,7 +25,7 @@ const fmtM = v => Math.round(v).toLocaleString('en-US');
 let me = store.get('me', 5), runIdx = store.get('run', 2), useAva = store.get('ava', true), useGhost = store.get('ghost', true);
 function starStr(n){ return '★'.repeat(n)+'☆'.repeat(3-n); }
 function drawMenus(){
-  $('friends').innerHTML = FRIENDS.map((f,i)=>`<button type="button" style="--c:${f.c}" aria-pressed="${i===me}" data-f="${i}"><svg width="30" height="30" viewBox="-15 -28 30 30" aria-hidden="true"><path d="M-8,-2 L-7,-15 Q0,-22 7,-15 L8,-2 Z" fill="${f.c}"/><circle cx="0" cy="-21" r="5.5" fill="#F4F7FB" stroke="#13233A" stroke-width="1.4"/><rect x="-5" y="-23" width="10" height="3" fill="#13233A"/><path d="M-13,0 L13,0" stroke="#13233A" stroke-width="3" stroke-linecap="round"/></svg>${f.n}</button>`).join('');
+  $('friends').innerHTML = FRIENDS.map((f,i)=>`<button type="button" style="--c:${f.c}" aria-pressed="${i===me}" data-f="${i}"><svg width="30" height="30" viewBox="-15 -28 30 30" aria-hidden="true"><path d="M-8,-2 L-7,-15 Q0,-22 7,-15 L8,-2 Z" fill="${f.c}"/><circle cx="0" cy="-21" r="5.5" fill="#F4F7FB" stroke="#0A1F26" stroke-width="1.4"/><rect x="-5" y="-23" width="10" height="3" fill="#0A1F26"/><path d="M-13,0 L13,0" stroke="#0A1F26" stroke-width="3" stroke-linecap="round"/></svg>${f.n}</button>`).join('');
   $('runs').innerHTML = PROFILES.map((r,i)=>{ const st=store.get('stars-'+r.key,0);
     return `<button type="button" style="background:${RUNCOL[r.color]};width:${100-i*5}%" aria-pressed="${i===runIdx}" data-r="${i}"><span class="top"><b dir="ltr">${r.key}</b><span class="stars" aria-label="${L('game.descent.stars_label','{n} כוכבים',{n:st})}">${starStr(st)}</span></span><span>${L('game.descent.run_card_stats','{km} ק״מ · ירידה {m} מ׳',{km:(r.len/1000).toFixed(1),m:r.top-r.bot})}${bestTxt(i)}</span><span>★ ${MISSION[r.key].t}</span></button>`; }).join('');
   $('optAva').setAttribute('aria-pressed', useAva); $('optGhost').setAttribute('aria-pressed', useGhost);
@@ -273,7 +273,7 @@ function update(dt){
     for(const zz of zones) if(!zz.warned && zz.x0-P.x<35 && zz.x1>P.x){ zz.warned=true;
       if(zz.kind==='wind'){ banner(L('game.descent.banner_wind','רוח ברכס'),L('game.descent.banner_wind_text','להחזיק את הכפתור: מתכופפים נגד הרוח')); coach('wind','jump',L('game.descent.coach_wind','להחזיק נגד הרוח'),true); } else if(zz.kind==='powder') banner(L('game.descent.powder','שלג עמוק'),L('game.descent.banner_powder_text','מאט. אפשר לקפוץ מעליו')); else banner(L('game.descent.ice','קרח'),L('game.descent.banner_ice_text','מהיר! תחזיקו חזק')); }
     // khachapuri
-    for(const c of coins){ if(c.got) continue; const cy=baseGround(c.x)+c.dy; if(Math.abs(P.x-c.x)<1.3 && Math.abs(P.y+0.9-cy)<1.5){ c.got=true; stats.coins++; score+=10*combo; tone(990+stats.coins%5*80,.07,.12,'triangle',1.2); particles.push({x:c.x,y:cy,vx:0,vy:3,life:.5,r:.25,col:'#F4B942'}); } }
+    for(const c of coins){ if(c.got) continue; const cy=baseGround(c.x)+c.dy; if(Math.abs(P.x-c.x)<1.3 && Math.abs(P.y+0.9-cy)<1.5){ c.got=true; stats.coins++; score+=10*combo; tone(990+stats.coins%5*80,.07,.12,'triangle',1.2); particles.push({x:c.x,y:cy,vx:0,vy:3,life:.5,r:.25,col:'#FFC02E'}); } }
     // friends: ski through one to pick them up
     for(const c of crewSpots){ if(c.got||c.lost) continue; if(Math.abs(P.x-c.x)<4 && hgt<12 && P.crash<=0){ c.got=true; c.joinT=0.7; crew.push({fi:c.fi, from:c.x}); score+=150; popText(L('game.descent.pop_joined','חבר הצטרף!')); setCombo(combo+1); buzz(20); tone(330,.1,.2); } }
     // a Gudauri dog joins for a while near the bottom
@@ -333,7 +333,7 @@ function skier(x,y,skiAng,bodyAng,col,o={}){
   const cr=o.crouch||0, h=1-0.32*cr, al=o.alpha==null?1:o.alpha, k=1.6, sq=o.squash||0;
   cx.save(); cx.translate(x,y); cx.globalAlpha=al; if(sq){ cx.rotate(skiAng); cx.scale(1-sq*.18, 1+sq*.3); cx.rotate(-skiAng); }
   cx.save(); cx.rotate(skiAng); cx.scale(k,k);
-  cx.strokeStyle='#13233A'; cx.lineCap='round'; cx.lineWidth=.13; cx.beginPath(); cx.moveTo(-.95,.04); cx.lineTo(1.0,.04); cx.quadraticCurveTo(1.22,.04,1.28,.2); cx.stroke();
+  cx.strokeStyle='#0A1F26'; cx.lineCap='round'; cx.lineWidth=.13; cx.beginPath(); cx.moveTo(-.95,.04); cx.lineTo(1.0,.04); cx.quadraticCurveTo(1.22,.04,1.28,.2); cx.stroke();
   cx.restore();
   cx.rotate(bodyAng); cx.scale(k,k);
   const kneeX = .18+.25*cr, hipY=.85*h;
@@ -349,13 +349,13 @@ function skier(x,y,skiAng,bodyAng,col,o={}){
   if(wave!=null){ cx.beginPath(); cx.moveTo(.08,.6); cx.lineTo(.35,.95+wave*.2); cx.lineTo(.5+wave*.15,1.25); cx.stroke(); }
   else if(o.grab){ /* the arm is drawn below, reaching for the ski */ }
   else { cx.beginPath(); cx.moveTo(.08,.58); cx.lineTo(.5,.3-.1*cr); cx.stroke(); cx.strokeStyle='#3A4556'; cx.lineWidth=.05; cx.beginPath(); cx.moveTo(.5,.3-.1*cr); cx.lineTo(-.25-.3*cr,-hipY+.08); cx.stroke(); } // arm and pole
-  cx.fillStyle='#F4F7FB'; cx.strokeStyle='#13233A'; cx.lineWidth=.06; cx.beginPath(); cx.arc(.12,1.0,.25,0,7); cx.fill(); cx.stroke(); // helmet
-  cx.fillStyle='#13233A'; cx.fillRect(.16,.93,.25,.1); cx.fillStyle=col; cx.fillRect(.18,.95,.2,.05); // goggles
+  cx.fillStyle='#F4F7FB'; cx.strokeStyle='#0A1F26'; cx.lineWidth=.06; cx.beginPath(); cx.arc(.12,1.0,.25,0,7); cx.fill(); cx.stroke(); // helmet
+  cx.fillStyle='#0A1F26'; cx.fillRect(.16,.93,.25,.1); cx.fillStyle=col; cx.fillRect(.18,.95,.2,.05); // goggles
   cx.restore();
-  if(o.grab){ cx.strokeStyle=col; cx.lineWidth=.17; cx.lineCap='round'; cx.beginPath(); cx.moveTo(.2,hipY+.45); cx.lineTo(.55,.45); cx.lineTo(.78,.1); cx.stroke(); cx.fillStyle='#13233A'; cx.beginPath(); cx.arc(.78,.1,.09,0,7); cx.fill(); }
+  if(o.grab){ cx.strokeStyle=col; cx.lineWidth=.17; cx.lineCap='round'; cx.beginPath(); cx.moveTo(.2,hipY+.45); cx.lineTo(.55,.45); cx.lineTo(.78,.1); cx.stroke(); cx.fillStyle='#0A1F26'; cx.beginPath(); cx.arc(.78,.1,.09,0,7); cx.fill(); }
   cx.restore();
-  if(o.label){ cx.save(); cx.globalAlpha=al; cx.scale(1,-1); cx.font='700 0.8px "IBM Plex Sans Hebrew",sans-serif'; cx.textAlign='center';
-    const w=cx.measureText(o.label).width+0.5; cx.fillStyle=o.labelBg||'#fff'; cx.fillRect(x-w/2,-(y+4.3),w,1.05); cx.fillStyle='#13233A'; cx.fillText(o.label,x,-(y+3.5)); cx.restore(); }
+  if(o.label){ cx.save(); cx.globalAlpha=al; cx.scale(1,-1); cx.font='700 0.8px "Gudi Text",sans-serif'; cx.textAlign='center';
+    const w=cx.measureText(o.label).width+0.5; cx.fillStyle=o.labelBg||'#fff'; cx.fillRect(x-w/2,-(y+4.3),w,1.05); cx.fillStyle='#0A1F26'; cx.fillText(o.label,x,-(y+3.5)); cx.restore(); }
 }
 function shadow(x,hgt){ const gy=ground(x); if(inGap(x)) return; const s=Math.max(.2,1-hgt/10); cx.save(); cx.fillStyle=`rgba(40,60,90,${.25*s})`; cx.translate(x,gy+.02); cx.rotate(slope(x)); cx.scale(1,.28); cx.beginPath(); cx.arc(0,0,1.3*s,0,7); cx.fill(); cx.restore(); }
 function tree(X,Y,h,col){ cx.fillStyle=col; for(let k=0;k<3;k++){ const w=h*(0.42-k*0.1), y=Y-h*(0.28+k*0.24); cx.beginPath(); cx.moveTo(X,y-h*0.34); cx.lineTo(X+w,y+h*0.06); cx.lineTo(X-w,y+h*0.06); cx.fill(); } cx.fillRect(X-h*0.04,Y-h*0.28,h*0.08,h*0.28);
@@ -407,17 +407,17 @@ function draw(){
   // piste markers every 25 m in the run's colour, kicker flags, warning signs
   for(let m=Math.ceil(x0/25)*25;m<x1;m+=25){ if(inGap(m)) continue; const X=sx(m),Y=sy(ground(m)); cx.fillStyle=RUNCOL[R.color]; cx.fillRect(X-2,Y-sc*1.6,4,sc*1.6); cx.fillStyle='#fff'; cx.fillRect(X-2,Y-sc*1.6,4,sc*.35); }
   for(const k of kickers){ if(k.x<x0||k.x>x1) continue; const X=sx(k.x),Y=sy(ground(k.x));
-    cx.strokeStyle='rgba(244,185,66,.9)'; cx.lineWidth=Math.max(3,sc*.3); cx.beginPath(); cx.moveTo(sx(k.x-3.2),sy(ground(k.x-3.2))+1); cx.lineTo(X,Y+1); cx.stroke(); /* the pop zone */ cx.fillStyle=k.gap?'#D1342B':'#F08A3C'; cx.beginPath(); cx.moveTo(X,Y-sc*2.4); cx.lineTo(X+sc*1,Y-sc*2.05); cx.lineTo(X,Y-sc*1.7); cx.fill(); cx.strokeStyle='#13233A'; cx.lineWidth=1.5; cx.beginPath(); cx.moveTo(X,Y); cx.lineTo(X,Y-sc*2.4); cx.stroke(); }
-  cx.textAlign='center'; cx.font=`700 ${Math.max(11,Math.round(sc*.75))}px "IBM Plex Sans Hebrew",sans-serif`;
+    cx.strokeStyle='rgba(244,185,66,.9)'; cx.lineWidth=Math.max(3,sc*.3); cx.beginPath(); cx.moveTo(sx(k.x-3.2),sy(ground(k.x-3.2))+1); cx.lineTo(X,Y+1); cx.stroke(); /* the pop zone */ cx.fillStyle=k.gap?'#C92A23':'#F08A3C'; cx.beginPath(); cx.moveTo(X,Y-sc*2.4); cx.lineTo(X+sc*1,Y-sc*2.05); cx.lineTo(X,Y-sc*1.7); cx.fill(); cx.strokeStyle='#0A1F26'; cx.lineWidth=1.5; cx.beginPath(); cx.moveTo(X,Y); cx.lineTo(X,Y-sc*2.4); cx.stroke(); }
+  cx.textAlign='center'; cx.font=`700 ${Math.max(11,Math.round(sc*.75))}px "Gudi Text",sans-serif`;
   for(const s of [...signs, {x:6,t:L('game.descent.sign_start','זינוק · {alt} מ׳',{alt:fmtM(R.top)})}]){ if(s.x<x0-10||s.x>x1+10) continue; const X=sx(s.x),Y=sy(ground(s.x)); const w=cx.measureText(s.t).width+sc*1.2, hh=sc*1.1;
-    cx.fillStyle='#13233A'; cx.fillRect(X-2,Y-sc*3.2,4,sc*3.2); cx.fillStyle=s.x<10?RUNCOL[R.color]:'#F08A3C';
+    cx.fillStyle='#0A1F26'; cx.fillRect(X-2,Y-sc*3.2,4,sc*3.2); cx.fillStyle=s.x<10?RUNCOL[R.color]:'#F08A3C';
     cx.beginPath(); cx.moveTo(X-w/2-hh*.4,Y-sc*3.2-hh/2); cx.lineTo(X-w/2,Y-sc*3.2-hh); cx.lineTo(X+w/2,Y-sc*3.2-hh); cx.lineTo(X+w/2,Y-sc*3.2); cx.lineTo(X-w/2,Y-sc*3.2); cx.closePath(); cx.fill();
-    cx.fillStyle=s.x<10?'#fff':'#13233A'; cx.fillText(s.t,X,Y-sc*3.2-hh*.28); }
+    cx.fillStyle=s.x<10?'#fff':'#0A1F26'; cx.fillText(s.t,X,Y-sc*3.2-hh*.28); }
   // the lift and the finish arch
-  const lx=R.len-3; if(lx>x0-20&&lx<x1+20){ const X=sx(lx),Y=sy(ground(lx)); cx.fillStyle='#13233A'; cx.fillRect(X-3,Y-sc*9,6,sc*9); cx.fillRect(X-sc*2.2,Y-sc*9,sc*4.4,sc*.8); cx.strokeStyle='#13233A'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X,Y-sc*8.6); cx.lineTo(X+W,Y-sc*8.6-W*.35); cx.stroke();
-    cx.fillStyle='#F4B942'; cx.font=`700 ${Math.round(sc*1.6)}px Karantina, sans-serif`; cx.fillText(R.lift?L('game.descent.lift_name','רכבל {lift}',{lift:R.lift}):L('game.descent.finish_sign','סיום'), X, Y-sc*10);
-    const fx=R.len-8; const FX=sx(fx), FY=sy(ground(fx)); cx.fillStyle='#D1342B'; cx.fillRect(FX-sc*3,FY-sc*4.2,sc*6,sc*.9); cx.fillStyle='#13233A'; cx.fillRect(FX-sc*3,FY-sc*4.2,3,sc*4.2); cx.fillRect(FX+sc*3-3,FY-sc*4.2,3,sc*4.2);
-    cx.fillStyle='#fff'; cx.font=`700 ${Math.round(sc*.8)}px "IBM Plex Sans Hebrew",sans-serif`; cx.fillText(L('game.descent.finish_sign','סיום'),FX,FY-sc*3.5); }
+  const lx=R.len-3; if(lx>x0-20&&lx<x1+20){ const X=sx(lx),Y=sy(ground(lx)); cx.fillStyle='#0A1F26'; cx.fillRect(X-3,Y-sc*9,6,sc*9); cx.fillRect(X-sc*2.2,Y-sc*9,sc*4.4,sc*.8); cx.strokeStyle='#0A1F26'; cx.lineWidth=2; cx.beginPath(); cx.moveTo(X,Y-sc*8.6); cx.lineTo(X+W,Y-sc*8.6-W*.35); cx.stroke();
+    cx.fillStyle='#FFC02E'; cx.font=`700 ${Math.round(sc*1.6)}px "Gudi Display", sans-serif`; cx.fillText(R.lift?L('game.descent.lift_name','רכבל {lift}',{lift:R.lift}):L('game.descent.finish_sign','סיום'), X, Y-sc*10);
+    const fx=R.len-8; const FX=sx(fx), FY=sy(ground(fx)); cx.fillStyle='#C92A23'; cx.fillRect(FX-sc*3,FY-sc*4.2,sc*6,sc*.9); cx.fillStyle='#0A1F26'; cx.fillRect(FX-sc*3,FY-sc*4.2,3,sc*4.2); cx.fillRect(FX+sc*3-3,FY-sc*4.2,3,sc*4.2);
+    cx.fillStyle='#fff'; cx.font=`700 ${Math.round(sc*.8)}px "Gudi Text",sans-serif`; cx.fillText(L('game.descent.finish_sign','סיום'),FX,FY-sc*3.5); }
   const toW=(fn)=>{ cx.save(); cx.translate(sx(camX),sy(camY)); cx.scale(sc,-sc); cx.translate(-camX,-camY); fn(); cx.restore(); };
   toW(()=>{
     // rocks
@@ -431,9 +431,9 @@ function draw(){
     for(const c of cats){ if(c.x<x0-6||c.x>x1+6) continue; const y=ground(c.x); cx.save(); cx.translate(c.x,y); cx.rotate(slope(c.x));
       cx.fillStyle='#2A2F38'; cx.beginPath(); cx.roundRect ? cx.roundRect(-2.2,0,4.4,.8,.35) : cx.rect(-2.2,0,4.4,.8); cx.fill();
       cx.fillStyle='#fff'; for(let w=-1.8;w<=1.8;w+=.9){ cx.beginPath(); cx.arc(w,.4,.22,0,7); cx.fill(); }
-      cx.fillStyle='#D1342B'; cx.fillRect(-1.9,.8,3.4,.8); cx.fillRect(-.3,1.6,1.7,.9); cx.fillStyle='#BFE3F5'; cx.fillRect(0,1.75,1.2,.6);
+      cx.fillStyle='#C92A23'; cx.fillRect(-1.9,.8,3.4,.8); cx.fillRect(-.3,1.6,1.7,.9); cx.fillStyle='#BFE3F5'; cx.fillRect(0,1.75,1.2,.6);
       cx.fillStyle='#8F99A6'; cx.beginPath(); cx.moveTo(-2.3,.1); cx.lineTo(-3,.1); cx.lineTo(-3.1,1.3); cx.lineTo(-2.3,1.1); cx.fill(); // blade
-      cx.fillStyle = (Math.sin(t*8)>0)?'#F4B942':'#8a6a1f'; cx.fillRect(.4,2.5,.4,.22); // beacon
+      cx.fillStyle = (Math.sin(t*8)>0)?'#FFC02E':'#8a6a1f'; cx.fillRect(.4,2.5,.4,.22); // beacon
       cx.restore(); }
     // friends waiting, facing you and waving, then pushing off into the line
     for(const c of crewSpots){ if(c.lost) continue; if(c.got && c.joinT<=0) continue; if(c.x<x0-5||c.x>x1+5) continue;
@@ -447,7 +447,7 @@ function draw(){
     // the dog
     if(dog.on){ const dx=P.x-SPACING*(crew.length+1)+Math.sin(dog.t*1.3)*1.5, dy=ground(dx)+Math.abs(Math.sin(dog.t*12))*.35; cx.save(); cx.translate(dx,dy); cx.rotate(slope(dx));
       cx.fillStyle='#C99A5B'; cx.beginPath(); cx.ellipse(0,.55,.6,.28,0,0,7); cx.fill(); cx.beginPath(); cx.ellipse(.62,.82,.25,.2,0,0,7); cx.fill(); cx.fillStyle='#8C6434'; cx.beginPath(); cx.ellipse(.62,1,.08,.13,-.4,0,7); cx.fill();
-      cx.strokeStyle='#C99A5B'; cx.lineWidth=.13; const ph=dog.t*14; cx.beginPath(); cx.moveTo(-.4,.4); cx.lineTo(-.4+Math.sin(ph)*.2,0); cx.moveTo(.35,.4); cx.lineTo(.35-Math.sin(ph)*.2,0); cx.moveTo(-.6,.6); cx.lineTo(-.9,.85+Math.sin(ph)*.1); cx.stroke(); cx.fillStyle='#13233A'; cx.beginPath(); cx.arc(.72,.86,.04,0,7); cx.fill(); cx.restore(); }
+      cx.strokeStyle='#C99A5B'; cx.lineWidth=.13; const ph=dog.t*14; cx.beginPath(); cx.moveTo(-.4,.4); cx.lineTo(-.4+Math.sin(ph)*.2,0); cx.moveTo(.35,.4); cx.lineTo(.35-Math.sin(ph)*.2,0); cx.moveTo(-.6,.6); cx.lineTo(-.9,.85+Math.sin(ph)*.1); cx.stroke(); cx.fillStyle='#0A1F26'; cx.beginPath(); cx.arc(.72,.86,.04,0,7); cx.fill(); cx.restore(); }
     // you
     const a=slope(P.x); if(P.air) shadow(P.x,hNow);
     const onSnow=!P.air&&P.crash<=0, body = onSnow ? a*.4 : P.ang;
@@ -469,10 +469,10 @@ function draw(){
 function miniMap(){
   const el=$('crew'); if(el.hidden) return; const r=el.getBoundingClientRect(); const top=r.bottom+10, h=26, left=12, w=W-24; const n=R.h.length;
   const px=x=>left+w*(x/R.len), py=v=>top+h*(1-(v-R.bot)/Math.max(1,R.top-R.bot));
-  cx.fillStyle='rgba(19,35,58,.38)'; cx.beginPath(); cx.moveTo(left,top+h); for(let i=0;i<n;i+=2) cx.lineTo(px(i*5),py(R.h[i])); cx.lineTo(left+w,top+h); cx.closePath(); cx.fill();
+  cx.fillStyle='rgba(11,56,64,.38)'; cx.beginPath(); cx.moveTo(left,top+h); for(let i=0;i<n;i+=2) cx.lineTo(px(i*5),py(R.h[i])); cx.lineTo(left+w,top+h); cx.closePath(); cx.fill();
   cx.save(); cx.beginPath(); cx.rect(left,top-4,px(P.x)-left,h+8); cx.clip(); cx.fillStyle='rgba(244,185,66,.85)'; cx.beginPath(); cx.moveTo(left,top+h); for(let i=0;i<n;i+=2) cx.lineTo(px(i*5),py(R.h[i])); cx.lineTo(left+w,top+h); cx.closePath(); cx.fill(); cx.restore();
   const mark=(x,col,s=4)=>{ cx.fillStyle=col; cx.fillRect(px(x)-s/2,py(realH(x))-s-2,s,s); };
-  for(const gp of gaps) mark(gp.x0,'#D1342B',5); for(const c of cats) mark(c.x,'#D1342B',6); for(const c of crewSpots) if(!c.got&&!c.lost) mark(c.x,FRIENDS[c.fi].c,6);
+  for(const gp of gaps) mark(gp.x0,'#C92A23',5); for(const c of cats) mark(c.x,'#C92A23',6); for(const c of crewSpots) if(!c.got&&!c.lost) mark(c.x,FRIENDS[c.fi].c,6);
   if(avalanche.on&&avalanche.x>0){ cx.fillStyle='#fff'; cx.fillRect(px(avalanche.x)-2,top-3,4,h+6); }
   cx.fillStyle=FRIENDS[me].c; cx.strokeStyle='#fff'; cx.lineWidth=2; cx.beginPath(); cx.arc(px(P.x),py(realH(P.x))-1,5,0,7); cx.fill(); cx.stroke();
 }
@@ -482,7 +482,7 @@ function drawLegend(){ $('legend').innerHTML = [
   ['<ellipse cx="12" cy="12" rx="10" ry="5" fill="#C9822E"/><ellipse cx="12" cy="11.5" rx="7" ry="3" fill="#F7E3A1"/><circle cx="12" cy="11.5" r="2" fill="#F4A11D"/>',L('game.descent.legend_khachapuri','חצ׳אפורי: נקודות, והרבה מעל הקפיצות')],
   ['<path d="M3,20 L6,9 L12,5 L18,8 L21,20Z" fill="#5B6675"/><path d="M6,9 L12,4 L18,8 L14,9 L9,9Z" fill="#fff"/>',L('game.descent.legend_rock','סלע: לקפוץ מעליו')],
   ['<rect x="2" y="6" width="20" height="12" fill="#6F88A3"/><rect x="2" y="14" width="20" height="4" fill="#3E6E9C"/>',L('game.descent.legend_gully','ערוץ: קופצים רגע לפני הקצה')],
-  ['<rect x="4" y="12" width="16" height="5" fill="#2A2F38"/><rect x="5" y="7" width="12" height="5" fill="#D1342B"/><rect x="11" y="3" width="5" height="4" fill="#D1342B"/>',L('game.descent.legend_snowcat','חתול שלג: עולה במסלול, קפיצה גבוהה')],
+  ['<rect x="4" y="12" width="16" height="5" fill="#2A2F38"/><rect x="5" y="7" width="12" height="5" fill="#C92A23"/><rect x="11" y="3" width="5" height="4" fill="#C92A23"/>',L('game.descent.legend_snowcat','חתול שלג: עולה במסלול, קפיצה גבוהה')],
   ['<circle cx="6" cy="16" r="5" fill="#fff" stroke="#8FA7C0"/><circle cx="13" cy="15" r="6" fill="#fff" stroke="#8FA7C0"/><circle cx="19" cy="16" r="4" fill="#fff" stroke="#8FA7C0"/>',L('game.descent.legend_snow','שלג עמוק מאט, קרח מאיץ')],
   ['<path d="M2,8 H16 M5,13 H22 M2,18 H14" stroke="#fff" stroke-width="2.4"/>',L('game.descent.legend_wind','רוח ברכס: להחזיק על השלג')]
 ].map(([svg,txt])=>`<span><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${txt}</span>`).join(''); }

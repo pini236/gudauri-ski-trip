@@ -20,16 +20,16 @@ function ballSVG(lv){ // more snow and more snowman with every level
   if(lv<7){ const s=28+lv*8; return `<div class="ball" style="width:${s}%;height:${s}%;margin-bottom:14%"></div>`; }
   const hat=lv>=8, scarf=lv>=9, big=lv>=10, gold=lv>=11;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
-   ${big?`<circle cx="50" cy="50" r="48" fill="${gold?'#F4B942':'#F4F8FB'}" opacity=".25"/>`:''}
+   ${big?`<circle cx="50" cy="50" r="48" fill="${gold?'#FFC02E':'#F4F8FB'}" opacity=".25"/>`:''}
    <circle cx="50" cy="74" r="22" fill="#EDF3F8" stroke="#B8CADB" stroke-width="2"/>
    <circle cx="50" cy="44" r="16" fill="#F4F8FB" stroke="#B8CADB" stroke-width="2"/>
    <circle cx="50" cy="20" r="12" fill="#fff" stroke="#B8CADB" stroke-width="2"/>
-   <circle cx="45" cy="18" r="1.8" fill="#0D1522"/><circle cx="55" cy="18" r="1.8" fill="#0D1522"/>
+   <circle cx="45" cy="18" r="1.8" fill="#07222A"/><circle cx="55" cy="18" r="1.8" fill="#07222A"/>
    <path d="M50 21 L62 23 L50 24Z" fill="#F07A2E"/>
-   <circle cx="50" cy="40" r="1.8" fill="#0D1522"/><circle cx="50" cy="48" r="1.8" fill="#0D1522"/>
-   ${scarf?`<path d="M37 31 Q50 37 63 31 L63 35 Q50 41 37 35Z" fill="#D1342B"/><rect x="56" y="33" width="5" height="13" fill="#D1342B"/>`:''}
-   ${hat&&!gold?`<rect x="40" y="2" width="20" height="9" fill="#0D1522"/><rect x="35" y="10" width="30" height="3" fill="#0D1522"/>`:''}
-   ${gold?`<path d="M40 6 L44 0 L50 5 L56 0 L60 6Z" fill="#F4B942"/>`:''}
+   <circle cx="50" cy="40" r="1.8" fill="#07222A"/><circle cx="50" cy="48" r="1.8" fill="#07222A"/>
+   ${scarf?`<path d="M37 31 Q50 37 63 31 L63 35 Q50 41 37 35Z" fill="#C92A23"/><rect x="56" y="33" width="5" height="13" fill="#C92A23"/>`:''}
+   ${hat&&!gold?`<rect x="40" y="2" width="20" height="9" fill="#07222A"/><rect x="35" y="10" width="30" height="3" fill="#07222A"/>`:''}
+   ${gold?`<path d="M40 6 L44 0 L50 5 L56 0 L60 6Z" fill="#FFC02E"/>`:''}
   </svg>`; }
 function mk(t,cls){ const el=document.createElement('div'); el.className='tile'+(cls?' '+cls:''); el.innerHTML=`<div class="in">${ballSVG(t.lv)}<span class="lab">${NAMES[t.lv]}</span></div>`; place(el,t.r,t.c); B.insertBefore(el,FX); tiles.set(t.id,el); return el; }
 
@@ -52,7 +52,7 @@ function puff(r,c,lv){ if(reduce) return; const cx0=X(c)+geo.cs/2, cy0=Y(r)+geo.
   if(!fxOn){ fxOn=true; requestAnimationFrame(fxStep); } }
 let fxLast=0;
 function fxStep(now){ const dt=fxLast?Math.min(.05,(now-fxLast)/1000):.016; fxLast=now; fx.clearRect(0,0,geo.bw,geo.bw);
-  for(const p of puffs){ p.vy+=geo.cs*2.2*dt; p.vx*=Math.exp(-3*dt); p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; fx.globalAlpha=Math.max(0,Math.min(1,p.life*2.5)); fx.fillStyle=p.gold?'#F4B942':'#fff'; fx.beginPath(); fx.arc(p.x,p.y,p.r,0,7); fx.fill(); }
+  for(const p of puffs){ p.vy+=geo.cs*2.2*dt; p.vx*=Math.exp(-3*dt); p.x+=p.vx*dt; p.y+=p.vy*dt; p.life-=dt; fx.globalAlpha=Math.max(0,Math.min(1,p.life*2.5)); fx.fillStyle=p.gold?'#FFC02E':'#fff'; fx.beginPath(); fx.arc(p.x,p.y,p.r,0,7); fx.fill(); }
   fx.globalAlpha=1; puffs=puffs.filter(p=>p.life>0); if(puffs.length) requestAnimationFrame(fxStep); else { fxOn=false; fxLast=0; fx.clearRect(0,0,geo.bw,geo.bw); } }
 function plus(r,c,n){ const el=document.createElement('div'); el.className='plus'; el.textContent='+'+n; el.style.left=(X(c)+geo.cs/2)+'px'; el.style.top=(Y(r)+geo.cs*.3)+'px'; B.appendChild(el); setTimeout(()=>el.remove(),850); }
 function toast(lv){ const el=document.createElement('div'); el.className='toast'; el.innerHTML=`<span class="ic" style="--cs:56px">${ballSVG(lv).replace('margin-bottom:14%','')}</span><span><small>${L('game.merge.toast_new','חדש!')}</small><b>${NAMES[lv]}</b></span>`; document.body.appendChild(el); setTimeout(()=>el.remove(),1700); }

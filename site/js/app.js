@@ -592,7 +592,6 @@ function overview(){
   <h3>${E('map.overview_source_heading')}</h3>
   <p class="hint">${RESORT.isDefault()?E('map.overview_source_text',{fetched:D.fetched,research_date:D.research?D.research.date:''}):E('resort.'+RS.id+'.sources',{fetched:D.fetched})}</p>
   <p class="hint">${E('map.overview_3d_controls_hint')}</p>`;
-  SNOW.scan(panel);
 }
 panel.addEventListener('input',e=>{if(e.target.id==='profRange'){profAt(+e.target.value);if(scrubbed!==current){scrubbed=current;track('run_profile_scrub',{run:current});}}});
 panel.addEventListener('click',e=>{
@@ -637,7 +636,7 @@ function ensure3d(){
   if(v3)return true;if(!can3d())return false;
   try{
     const kc=P([42.532,44.4945]);
-    v3=GudRelief.View3D({model:TM,host:m3,pistes:D.pistes,lifts:D.lifts,P,dispName,colors:{green:'#198549',blue:'#1F5FC4',red:'#D1342B',black:'#13233A',route:'#EE8E1C'},liftColor:'#3A4556',
+    v3=GudRelief.View3D({model:TM,host:m3,pistes:D.pistes,lifts:D.lifts,P,dispName,colors:{green:'#148046',blue:'#1B5FC9',red:'#C92A23',black:'#0A1F26',route:'#EE8E1C'},liftColor:'#3A4556',
       center:[(minX+maxX)/2,(minY+maxY)/2+250],homeDist:RS.view3d&&RS.view3d.dist||7000,homeAz:RS.view3d&&RS.view3d.az||0,homePol:RS.view3d&&RS.view3d.pol||0.44,
       onPick:k=>select(k,{via:'map'}),onLift:id=>showLift(id),
       onFly:f=>{flyProg=f;const k=document.getElementById('profRange');if(k){const i=Math.round(f*(+k.max));k.value=i;profAt(i);}},
@@ -796,7 +795,7 @@ const DN=(function(){
     if(typeof v3!=='undefined'&&v3){v3.setTheme(s.dark);const p=GudRelief.sun(s.g,s.h);v3.setLight({alt:p.alt,az:p.az,dark:s.dark,sky:[mix(a.sky[0],b.sky[0],f),mix(a.sky[1],b.sky[1],f)]});}
     if(!variant)return;
     sky.style.setProperty('--sky-top',mix(a.sky[0],b.sky[0],f));sky.style.setProperty('--sky-bot',mix(a.sky[1],b.sky[1],f));
-    root.style.setProperty('--sky-ink',s.dark?'#EAF0F7':'#13233A');root.style.setProperty('--sky-halo',s.dark?'rgba(13,21,34,.6)':'rgba(255,255,255,.6)');
+    root.style.setProperty('--sky-ink',s.dark?'#EAF0F7':'#0A1F26');root.style.setProperty('--sky-halo',s.dark?'rgba(13,21,34,.6)':'rgba(255,255,255,.6)');
     sky.style.setProperty('--sky-chip',s.dark?'rgba(13,21,34,.45)':'rgba(255,255,255,.55)');
     const g=document.getElementById('skyGlow');g.style.opacity=num('glow');g.style.left=s.morning?'96%':'4%';g.style.setProperty('--glow-c',(f<.5?a:b).glowC||'#fff');
     document.getElementById('skyStars').style.opacity=num('star');document.getElementById('skySnow').style.opacity=num('snow');
@@ -982,26 +981,27 @@ const makeMeet=()=>(function(){
     if(TM){const img=new Image();img.src=TM.hill.src;await img.decode().catch(()=>{});const d=TM.dem;x.globalAlpha=.55;x.drawImage(img,X(d.x0),Y(d.y0),TM.W*k,TM.Hm*k);x.globalAlpha=1;}
     x.lineCap=x.lineJoin='round';
     const line=(g,c,w)=>{x.strokeStyle=c;x.lineWidth=w;x.beginPath();g.forEach((q,i)=>{const[a,b]=P(q);i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b));});x.stroke();};
-    const COLS={green:'#198549',blue:'#1F5FC4',red:'#D1342B',black:'#13233A'};
+    const COLS={green:'#148046',blue:'#1B5FC9',red:'#C92A23',black:'#0A1F26'};
     mainPistes.filter(p=>p.named).forEach(p=>p.segs.filter(z=>!z.area).forEach(z=>{line(z.g,'#fff',11);line(z.g,COLS[p.color],6);}));
     mainLifts.filter(l=>l.name).forEach(l=>{line(l.g,'#fff',6);line(l.g,'#3A4556',3);});
-    const px=X(s.x),py=Y(s.y);x.fillStyle='#F4B942';x.strokeStyle='#13233A';x.lineWidth=6;
+    const px=X(s.x),py=Y(s.y);x.fillStyle='#FFC02E';x.strokeStyle='#0A1F26';x.lineWidth=6;
     x.beginPath();x.ellipse(px,py,46,18,0,0,7);x.stroke();
     x.beginPath();x.moveTo(px,py);x.bezierCurveTo(px,py,px-50,py-60,px-50,py-100);x.arc(px,py-100,50,Math.PI,0);x.bezierCurveTo(px+50,py-60,px,py,px,py);x.fill();x.stroke();
     x.fillStyle='#fff';x.beginPath();x.arc(px,py-100,19,0,7);x.fill();x.stroke();
-    const g=x.createLinearGradient(0,H-420,0,H);g.addColorStop(0,'rgba(19,35,58,0)');g.addColorStop(.45,'rgba(19,35,58,.85)');g.addColorStop(1,'rgba(19,35,58,.95)');x.fillStyle=g;x.fillRect(0,H-420,W,420);
+    const g=x.createLinearGradient(0,H-420,0,H);g.addColorStop(0,'rgba(11,56,64,0)');g.addColorStop(.45,'rgba(11,56,64,.85)');g.addColorStop(1,'rgba(11,56,64,.95)');x.fillStyle=g;x.fillRect(0,H-420,W,420);
     await document.fonts.ready.catch(()=>{});
-    // the fonts of the language (FT1): the same tokens as the page, so Russian and Georgian are not drawn in Karantina (S-15)
-    const cs=getComputedStyle(document.documentElement),DISP=cs.getPropertyValue('--f-display').trim()||'"Karantina","Arial Narrow",sans-serif',BODY=cs.getPropertyValue('--f-body').trim()||'"IBM Plex Sans Hebrew",sans-serif';
+    // the fonts of the language (FT1): the same tokens as the page, so every script is drawn in its own face (S-15)
+    const cs=getComputedStyle(document.documentElement),DISP=cs.getPropertyValue('--f-display').trim()||'"Gudi Display",sans-serif',BODY=cs.getPropertyValue('--f-body').trim()||'"Gudi Text",sans-serif';
     const fit=(t,max,px)=>{x.font=`700 ${px}px ${DISP}`;while(px>60&&x.measureText(t).width>max){px-=6;x.font=`700 ${px}px ${DISP}`;}return px;};
     x.direction='ltr';x.textAlign='left';
     const tw=Math.min(300,(fit(S.time,300,150),x.measureText(S.time).width)+50);
     const fs=fit(s.name,W-60-tw-30-110-40,150),nw=x.measureText(s.name).width+110;
-    x.fillStyle='#1F5FC4';x.beginPath();x.moveTo(60,H-170);x.lineTo(110,H-270);x.lineTo(60+nw,H-270);x.lineTo(60+nw,H-70);x.lineTo(110,H-70);x.closePath();x.fill();
-    x.fillStyle='#fff';x.font=`700 ${fs}px ${DISP}`;x.fillText(s.name,130,H-112);
-    x.fillStyle='#F4B942';x.fillRect(W-60-tw,H-270,tw,200);fit(S.time,tw-40,150);x.fillStyle='#13233A';x.textAlign='center';x.fillText(S.time,W-60-tw/2,H-112);
+    const cell=(cx,cy,cw,ch,c)=>{x.beginPath();x.roundRect(cx,cy,cw,ch,28);x.fillStyle=c;x.fill();x.strokeStyle='#D9E5E4';x.lineWidth=6;x.stroke();};
+    cell(60,H-270,nw,200,'#A5163B');
+    x.fillStyle='#fff';x.font=`700 ${fs}px ${DISP}`;x.fillText(s.name,115,H-122);
+    cell(W-60-tw,H-270,tw,200,'#FFC02E');fit(S.time,tw-40,150);x.fillStyle='#0A1F26';x.textAlign='center';x.fillText(S.time,W-60-tw/2,H-122);
     x.direction=I18N.ltr?'ltr':'rtl';x.textAlign='right';x.fillStyle='#fff';x.font=`600 40px ${BODY}`;x.fillText(T('meet.share_image_card_label',{day:dayLbl()}),W-60,H-330);
-    x.fillStyle='#13233A';x.fillRect(W-420,40,360,70);x.fillStyle='#fff';x.font=`700 34px ${BODY}`;x.fillText(T('common.site_name'),W-90,88);
+    x.font=`700 34px ${BODY}`;const bw=x.measureText(T('common.site_name')).width+60;x.beginPath();x.roundRect(W-60-bw,40,bw,70,20);x.fillStyle='#0B3840';x.fill();x.strokeStyle='#D9E5E4';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.fillText(T('common.site_name'),W-90,88);
     return new Promise(r=>cv.toBlob(r,'image/png'));
   }
   document.getElementById('meetShare').addEventListener('click',async e=>{const b=e.currentTarget,s=byId[S.sid];
@@ -1025,8 +1025,6 @@ const makeMeet=()=>(function(){
   return {open,station:id=>byId[id]&&byId[id].name,current:()=>S.sid?{sid:S.sid,day:S.day,time:S.time}:null};
 })();
 
-// the games page: fresh snow on top of every game sign (round 8); js/snow.js draws it to each sign's width
-document.querySelectorAll('.games-list .game-card').forEach((a,i)=>{a.dataset.snow=i+7;a.dataset.snowArrow=30;});SNOW.scan(document.getElementById('gamesPage'));
 
 // ---- lift status (design round 3, S1 to S3). Source: /api/status, a Vercel function that reads the MTA status page
 // (to be written when the page works again, in December). Format:
@@ -1049,7 +1047,7 @@ const LSTAT=(function(){
     if(!fresh()){const season=inSeason();
       return `<section class="lstat" aria-label="${E('status.heading_lift_status')}"><h3>${E(season?'status.no_recent_data':'status.mountain_asleep')}</h3>
       <p class="lead">${E(season?'status.lead_in_season':'status.lead_off_season')}</p>
-      <div class="lstat-post">${names.slice(0,6).map((n,i)=>`<div class="lsign s${i%2}" data-snow="${i}" data-snow-arrow="18" data-snow-low><div class="ls-face"><b dir="ltr">${esc(n)}</b><span>?</span></div></div>`).join('')}</div>
+      <div class="lstat-post">${names.slice(0,6).map((n,i)=>`<div class="lsign s${i%2}"><div class="ls-face"><b dir="ltr">${esc(n)}</b><span>?</span></div></div>`).join('')}</div>
       <p class="hint"><b>${E('status.no_guessing_bold')}</b> ${E('status.no_guessing_text')}</p></section>`;}
     const open=names.filter(n=>isOpen(n)).length;
     // "opened since you checked" (S-31, as in the app): against the board as it was before this visit, read once, so

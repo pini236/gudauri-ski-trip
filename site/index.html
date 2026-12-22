@@ -12,8 +12,8 @@
 <link rel="alternate" hreflang="ka" href="https://gudauri-ski-trip.vercel.app/?lang=ka">
 <link rel="alternate" hreflang="x-default" href="https://gudauri-ski-trip.vercel.app/">
 <meta name="google-site-verification" content="Gug1pbOYy6GSq7YIboKBZku9ckNssSUASa0k9w8auac">
-<meta name="theme-color" content="#EEF2F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B3840" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07222A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -23,21 +23,21 @@
 <meta property="og:title" data-i18n-attr="content:meta.title" content="מפת הסקי של גודאורי: מסלולים, רכבלים ותלת-ממד | Gudi">
 <meta property="og:description" data-i18n-attr="content:meta.og_description" content="מפת המסלולים והרכבלים של גודאורי בתלת-ממד: שיפוע לכל מסלול, מזג אוויר לפי גובה ונקודת מפגש לקבוצה.">
 <meta property="og:url" content="https://gudauri-ski-trip.vercel.app/">
-<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og.jpg?v=27">
+<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og.jpg?v=28">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&display=swap">
+<link rel="preload" href="fonts/fredoka-88-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/enamel.css">
 <script src="js/i18n.js"></script>
 <script src="js/prefs.js"></script>
 <script src="js/resort.js"></script>
 <script src="js/telemetry.js"></script>
 </head>
 <body>
-<div id="loading" role="status" data-i18n="common.loading">טוען את האתר…</div>
+<div id="loading" role="status"><span data-i18n="common.loading">טוען את האתר…</span></div>
 <div class="site">
 <header class="topbar">
   <a class="brand" href="#home" data-i18n="common.site_name">גודאורי</a>
@@ -49,7 +49,7 @@
     <a href="#about" data-nav="about" class="nav-about" aria-label="אודות והגדרות" data-i18n-attr="aria-label:common.about_settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M10.50 4.45 L10.70 1.68 L13.30 1.68 L13.50 4.45 L16.28 5.60 L18.37 3.78 L20.22 5.63 L18.40 7.72 L19.55 10.50 L22.32 10.70 L22.32 13.30 L19.55 13.50 L18.40 16.28 L20.22 18.37 L18.37 20.22 L16.28 18.40 L13.50 19.55 L13.30 22.32 L10.70 22.32 L10.50 19.55 L7.72 18.40 L5.63 20.22 L3.78 18.37 L5.60 16.28 L4.45 13.50 L1.68 13.30 L1.68 10.70 L4.45 10.50 L5.60 7.72 L3.78 5.63 L5.63 3.78 L7.72 5.60Z"/><circle cx="12" cy="12" r="3.2"/></svg></a>
   </nav>
   <span class="tb-count" id="tbCount" data-feature="trip" data-i18n-js="common.days_to_flight;common.nights_to_flight"><b class="num" id="tbDays"></b> <span data-days-word>ימים</span> לטיסה</span>
-  <div class="dn"><span class="dn-clock"><span data-i18n="nav.gudauri_time">השעה בגודאורי</span><b class="num" data-dn-clock>--:--</b></span><button type="button" class="dn-btn" data-dn aria-label="מצב תצוגה" data-i18n-attr="aria-label:nav.display_mode"><svg class="i-auto" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><svg class="i-day" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#F4B942"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#F4B942" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-night" width="24" height="24" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3A14 14 0 0 1 17 31A7.5 14 0 0 0 17 3Z" fill="currentColor"/></svg><span class="dn-lbl" data-dn-lbl data-i18n="common.mode_auto">אוטומטי</span></button></div>
+  <div class="dn"><span class="dn-clock"><span data-i18n="nav.gudauri_time">השעה בגודאורי</span><b class="num" data-dn-clock>--:--</b></span><button type="button" class="dn-btn" data-dn aria-label="מצב תצוגה" data-i18n-attr="aria-label:nav.display_mode"><svg class="i-auto" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><svg class="i-day" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FFC02E"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#FFC02E" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-night" width="24" height="24" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3A14 14 0 0 1 17 31A7.5 14 0 0 0 17 3Z" fill="currentColor"/></svg><span class="dn-lbl" data-dn-lbl data-i18n="common.mode_auto">אוטומטי</span></button></div>
 </header>
 
 <main class="page page-home" id="home">
@@ -63,7 +63,7 @@
     <span class="sky-phase" id="skyPhase"></span>
   </div>
   <div class="home-inner">
-    <div class="home-top"><h1 class="loc" data-i18n="home.location">גודאורי, גאורגיה</h1><div class="dn dn-home"><span class="dn-clock"><span data-i18n="nav.gudauri_time">השעה בגודאורי</span><b class="num" data-dn-clock>--:--</b></span><button type="button" class="dn-btn" data-dn aria-label="מצב תצוגה" data-i18n-attr="aria-label:nav.display_mode"><svg class="i-auto" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><svg class="i-day" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#F4B942"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#F4B942" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-night" width="24" height="24" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3A14 14 0 0 1 17 31A7.5 14 0 0 0 17 3Z" fill="currentColor"/></svg><span class="dn-lbl" data-dn-lbl data-i18n="common.mode_auto">אוטומטי</span></button></div></div>
+    <div class="home-top"><h1 class="loc" data-i18n="home.location">גודאורי, גאורגיה</h1><div class="dn dn-home"><span class="dn-clock"><span data-i18n="nav.gudauri_time">השעה בגודאורי</span><b class="num" data-dn-clock>--:--</b></span><button type="button" class="dn-btn" data-dn aria-label="מצב תצוגה" data-i18n-attr="aria-label:nav.display_mode"><svg class="i-auto" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg><svg class="i-day" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#FFC02E"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="#FFC02E" stroke-width="2" stroke-linecap="round"/></svg><svg class="i-night" width="24" height="24" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 3A14 14 0 0 1 17 31A7.5 14 0 0 0 17 3Z" fill="currentColor"/></svg><span class="dn-lbl" data-dn-lbl data-i18n="common.mode_auto">אוטומטי</span></button></div></div>
     <section class="ticket-wrap" data-feature="trip" aria-label="פרטי הטיסה" data-i18n-attr="aria-label:ticket.flight_details">
       <div class="bp-empty" id="bpEmpty" hidden>
         <div class="be-main"><div class="be-strip"><span data-i18n="trip.empty_title">הטיול שלך</span><span data-i18n="trip.empty_unset">עוד לא הוגדר</span></div>
@@ -154,7 +154,7 @@
 <main class="page page-acct" id="signinPage" hidden>
   <div class="ac">
     <div class="ac-head"><h1 data-i18n="acct.signin_title">כניסה</h1><a href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><span data-i18n="nav.home">בית</span></a></div>
-    <div class="ac-card ink" data-snow="21" data-snow-pile><h2 data-i18n="acct.why_title">למה להתחבר</h2>
+    <div class="ac-card ink"><h2 data-i18n="acct.why_title">למה להתחבר</h2>
       <ul class="ac-list"><li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.8.3 5 2.2 5 5.4"/></svg><span data-i18n="acct.why_group">קבוצה והזמנות</span></li>
         <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"/></svg><span data-i18n="acct.why_sync">גם באפליקציה</span></li></ul>
       <div class="ac-why"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/><path d="M3 3l18 18" stroke-width="2.2"/></svg><span data-i18n="acct.why_no_password">בלי סיסמה</span></span><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/><path d="M3 3l18 18" stroke-width="2.2"/></svg><span data-i18n="acct.why_no_email">בלי מיילים</span></span><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span data-i18n="acct.why_name_only">רק השם</span></span></div></div>
@@ -184,7 +184,7 @@
   <div class="ac">
     <div class="ac-head"><h1 data-i18n="acct.delete_title">מחיקת חשבון</h1><a href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><span data-i18n="nav.home">בית</span></a></div>
     <p class="ac-lead" data-i18n="acct.delete_lead">כאן מוחקים את החשבון של האתר ושל האפליקציה, גם בלי האפליקציה. נכנסים עם אותה דרך שבה נרשמת, ומאשרים.</p>
-    <div class="ac-card red" data-snow="5" data-snow-pile><h2 data-i18n="acct.delete_what">מה נמחק</h2>
+    <div class="ac-card red"><h2 data-i18n="acct.delete_what">מה נמחק</h2>
       <ul class="ac-list"><li class="ac-no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="acct.delete_1">החשבון, השם ודרכי הכניסה</span></li>
         <li class="ac-no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="acct.delete_2">הטיול שלך והשיאים שבשרת</span></li>
         <li class="ac-no"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="acct.delete_3">החברות בקבוצות והטיסות שהזנת. מפגשים שיצרת נשארים בקבוצה, בלי השם שלך.</span></li></ul>
@@ -200,7 +200,7 @@
 <main class="page page-acct" id="joinPage" hidden>
   <div class="ac">
     <div class="ac-head"><h1 data-i18n="join.title">הזמנה לקבוצה</h1><a href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><span data-i18n="nav.home">בית</span></a></div>
-    <div class="ac-card" id="joinCard" data-snow="12" data-snow-pile></div>
+    <div class="ac-card" id="joinCard"></div>
     <form class="ac-form" id="joinForm" hidden>
       <label class="ac-fld"><span data-i18n="join.name_label">איך קוראים לך בקבוצה?</span><input type="text" name="name" maxlength="40" autocomplete="nickname" placeholder="השם שהחבר׳ה יראו" data-i18n-attr="placeholder:join.name_ph"></label>
       <button type="submit" class="ac-btn blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.8.3 5 2.2 5 5.4"/></svg><span data-i18n="join.go">הצטרפות</span></button>
@@ -218,7 +218,7 @@
     <div class="ac-head"><h1 id="grTitle" data-i18n="group.empty_title">קבוצה</h1><a href="#home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg><span data-i18n="nav.home">בית</span></a></div>
     <div id="grNone" hidden>
       <div class="ac-why ac-why-top"><span><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-6z"/></svg><span data-i18n="group.empty_flights">הטיסות של כולם</span></span><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span data-i18n="group.tab_meetups">מפגשים</span></span><span><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8"/></svg><span data-i18n="group.tab_scores">שיאים</span></span></div>
-      <form class="ac-card ac-form" id="grCode" data-snow="3" data-snow-pile><h2 data-i18n="join.code_title">הצטרפות בקוד</h2>
+      <form class="ac-card ac-form" id="grCode"><h2 data-i18n="join.code_title">הצטרפות בקוד</h2>
         <label class="ac-fld"><span data-i18n="join.code_label">קוד הזמנה</span><input type="text" name="code" class="code" dir="ltr" maxlength="64" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
         <button type="submit" class="ac-btn blue" data-i18n="join.code_go">המשך</button></form>
       <form class="ac-card ink ac-form" id="grCreate"><h2 data-i18n="group.create">יצירת קבוצה</h2>
@@ -271,7 +271,7 @@
         <li><b data-i18n="about.credit_lifts_tirol_label">רכבלים ב-Sölden:</b> <span data-i18n="about.credit_lifts_tirol">קיבולת ושנת בנייה: Land Tirol, data.tirol.gv.at (Aufstiegshilfen), ברישיון CC BY 4.0.</span></li>
         <li><b data-i18n="about.credit_tear_label">צליל הקריעה בכרטיס:</b> <span data-i18n-tpl="about.credit_licensed"><a data-slot="link" data-i18n="about.credit_tear_link" href="https://freesound.org/people/everythingsounds/sounds/198233/" target="_blank" rel="noopener">everythingsounds ב-Freesound</a>, ברישיון <a data-slot="license" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</span></li>
         <li><b data-i18n="about.credit_cards_label">צלילי הקלפים:</b> <span data-i18n-tpl="about.credit_licensed" data-var-license="CC0"><a data-slot="link" href="https://kenney.nl/assets/casino-audio" target="_blank" rel="noopener">Kenney</a>, ברישיון CC0.</span></li>
-        <li><b data-i18n="about.credit_fonts_label">גופנים:</b> <span data-i18n="about.credit_fonts">Karantina, IBM Plex Sans Hebrew, IBM Plex Sans, Oswald ו-Noto Sans Georgian, ברישיון OFL.</span> <b data-i18n="about.credit_3d_label">תלת-ממד:</b> <span data-i18n="about.credit_3d">three.js, ברישיון MIT.</span> <span data-i18n="about.credit_accounts">חשבונות וקבוצות: supabase-js, ברישיון MIT.</span></li>
+        <li><b data-i18n="about.credit_fonts_label">גופנים:</b> <span data-i18n="about.credit_fonts">Fredoka, Rubik ו-Noto Sans Georgian, ברישיון OFL.</span> <b data-i18n="about.credit_3d_label">תלת-ממד:</b> <span data-i18n="about.credit_3d">three.js, ברישיון MIT.</span> <span data-i18n="about.credit_accounts">חשבונות וקבוצות: supabase-js, ברישיון MIT.</span></li>
         <li><b data-i18n="about.credit_videos_label">סרטונים:</b> <span data-i18n="about.credit_videos">שייכים ליוצרים שלהם ביוטיוב, ומוטמעים בלבד.</span></li>
         <li><span data-i18n-tpl="weather.credit">נתוני מזג האוויר: <a data-slot="source" href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a></span> (CC BY 4.0)</li>
         <li data-i18n="about.credit_mta">המפה הרשמית של MTA שימשה רק לזיהוי שמות וצבעים של מסלולים, ולא הועתקה.</li>
@@ -321,11 +321,11 @@
   <div class="games">
     <div class="games-head"><span class="games-sign" data-i18n-plural="games.count" data-n="5">5 משחקים</span></div>
     <ul class="games-list">
-      <li class="gc-feature"><a class="game-card" href="games/descent/" style="--gc:#1F5FC4"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/descent.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#13233A" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.descent_name">הירידה של החבר׳ה</b><span class="gc-long" data-i18n="games.descent_long">גולשים על הפרופיל האמיתי של מסלולי גודאורי, אוספים את החבר׳ה ובורחים מהמפולת. מחזיקים כדי להתכופף, משחררים כדי לקפוץ.</span></span></span></a></li>
-      <li><a class="game-card" href="games/school/" style="--gc:#198549"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/school.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#13233A" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.school_name">בית הספר לסקי</b><span class="gc-long" data-i18n="games.school_long">שבעה שיעורים. בכל שיעור עיקרון אחד ותרגיל שבנוי בשבילו, עם מאמן שאומר מה קורה.</span></span></span></a></li>
-      <li class="gc-ink"><a class="game-card" href="games/fresh-snow/" style="--gc:#5B9BFF"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/fresh-snow.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#13233A" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.fresh_name">שלג טרי</b><span class="gc-long" data-i18n="games.fresh_long">אצבע, מגף, מגלשיים או חתול שלג, עם הצליל של אבקה, קרום ושלג רטוב.</span></span></span></a></li>
-      <li class="gc-ink"><a class="game-card" href="games/merge/" style="--gc:#F4B942"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/merge.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#13233A" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.merge_name">איחוד כדורי שלג</b><span class="gc-long" data-i18n="games.merge_long">מחליקים, ושני כדורים זהים מתאחדים לגדול יותר.</span></span></span></a></li>
-      <li><a class="game-card" href="games/snowball/" style="--gc:#13233A"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/snowball.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#13233A" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.snowball_name">קרב כדורי שלג</b><span class="gc-long" data-i18n="games.snowball_long">מתכופפים מאחורי החומה, קמים, מכוונים וזורקים. כל הזירה תמיד מולכם.</span></span></span></a></li>
+      <li class="gc-feature"><a class="game-card" href="games/descent/" style="--gc:#1B5FC9"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/descent.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#0A1F26" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.descent_name">הירידה של החבר׳ה</b><span class="gc-long" data-i18n="games.descent_long">גולשים על הפרופיל האמיתי של מסלולי גודאורי, אוספים את החבר׳ה ובורחים מהמפולת. מחזיקים כדי להתכופף, משחררים כדי לקפוץ.</span></span></span></a></li>
+      <li><a class="game-card" href="games/school/" style="--gc:#148046"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/school.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#0A1F26" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.school_name">בית הספר לסקי</b><span class="gc-long" data-i18n="games.school_long">שבעה שיעורים. בכל שיעור עיקרון אחד ותרגיל שבנוי בשבילו, עם מאמן שאומר מה קורה.</span></span></span></a></li>
+      <li class="gc-ink"><a class="game-card" href="games/fresh-snow/" style="--gc:#5B9BFF"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/fresh-snow.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#0A1F26" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.fresh_name">שלג טרי</b><span class="gc-long" data-i18n="games.fresh_long">אצבע, מגף, מגלשיים או חתול שלג, עם הצליל של אבקה, קרום ושלג רטוב.</span></span></span></a></li>
+      <li class="gc-ink"><a class="game-card" href="games/merge/" style="--gc:#FFC02E"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/merge.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#0A1F26" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.merge_name">איחוד כדורי שלג</b><span class="gc-long" data-i18n="games.merge_long">מחליקים, ושני כדורים זהים מתאחדים לגדול יותר.</span></span></span></a></li>
+      <li><a class="game-card" href="games/snowball/" style="--gc:#0A1F26"><span class="gc-face"><span class="gc-thumb"><img src="games/thumbs/snowball.webp" alt="" width="540" height="360" loading="lazy"><svg class="gc-play" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#0A1F26" opacity=".82"/><path d="M21.5 11.5v11L12.5 17z" fill="#fff"/></svg></span><span class="gc-body"><b data-i18n="games.snowball_name">קרב כדורי שלג</b><span class="gc-long" data-i18n="games.snowball_long">מתכופפים מאחורי החומה, קמים, מכוונים וזורקים. כל הזירה תמיד מולכם.</span></span></span></a></li>
     </ul>
   </div>
 </main>
@@ -393,7 +393,6 @@
 <script src="js/relief.js"></script>
 <script src="js/locate.js"></script>
 <script src="js/weather.js"></script>
-<script src="js/snow.js"></script>
 <script src="js/labelfit.js"></script>
 <script src="js/app.js"></script>
 <script src="js/lang-picker.js"></script>

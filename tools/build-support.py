@@ -15,7 +15,6 @@ _spec = importlib.util.spec_from_file_location('build_privacy', root / 'tools/bu
 privacy = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(privacy)
 LANGS, MAIL = privacy.LANGS, privacy.MAIL
-SEED = {'he': 7, 'en': 11, 'ru': 15, 'ka': 19}  # a drift of snow of its own for each language (site/js/snow.js)
 FAQ = 5
 
 ICON = {
@@ -43,7 +42,7 @@ def doc(S, lang):
     return f'''<article class="pv-doc" id="{lang}" lang="{lang}" dir="{'rtl' if lang == 'he' else 'ltr'}">
 <h1>{t('title')}</h1>
 <p class="pv-intro">{t('intro')}</p>
-<section class="sp-mail" data-snow="{SEED[lang]}" data-snow-pile><h2>{t('mail_title')}</h2>
+<section class="sp-mail"><h2>{t('mail_title')}</h2>
 <a class="sp-addr" href="mailto:{MAIL}">{MAIL}</a><a class="sp-btn" href="mailto:{MAIL}">{ICON['mail']}<span>{t('mail_btn')}</span></a>
 <p class="sp-tip">{t('mail_tip')}</p></section>
 <div class="pv-sign"><b>{t('sign_title')}</b><span>{t('sign_text')}</span></div>
@@ -69,18 +68,16 @@ def build():
 <title>{esc(title)} · Gudi: Gudauri Ski Map</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="https://gudauri-ski-trip.vercel.app/support">
-<meta name="theme-color" content="#EEF2F5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D1522" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B3840" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07222A" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karantina:wght@700&family=IBM+Plex+Sans+Hebrew:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Oswald:wght@500;600;700&family=Noto+Sans+Georgian:wdth,wght@62.5..100,400..800&display=swap">
+<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/enamel.css">
 <script src="js/prefs.js"></script>
 <script src="js/telemetry.js" data-screen="support"></script>
-<script src="js/snow.js" defer></script>
 </head>
 <body>
 <header class="pv-top">

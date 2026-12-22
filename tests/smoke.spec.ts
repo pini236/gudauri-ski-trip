@@ -364,7 +364,7 @@ test('נקודת מפגש: בוחרים תחנה ושעה, כרטיס וקישו
   expect(errors).toEqual([]);
 });
 
-test('מצב רכבלים: בלי מידע שלטים מושלגים, עם מידע לוח רכבלים וסיכום', async ({ page }) => {
+test('מצב רכבלים: בלי מידע שלטים, עם מידע לוח רכבלים וסיכום', async ({ page }) => {
   const errors = watchErrors(page);
   // out of season the site asks once a day at most (P-D14); this test reloads to see each report, so every load asks
   await page.addInitScript(() => localStorage.removeItem('gud-lstat-asked'));
@@ -372,7 +372,6 @@ test('מצב רכבלים: בלי מידע שלטים מושלגים, עם מי�
   await loaded(page);
   await expect(page.locator('#mstat')).toHaveAttribute('data-state', 'none');
   await expect(page.locator('.lstat .lsign').first()).toBeVisible();
-  await expect(page.locator('.lstat .snowcap').first()).toBeAttached();
   // נתון עדכני מהפונקציה
   await page.route('**/api/status', r => r.fulfill({ contentType: 'application/json', body: JSON.stringify({
     updated: new Date(Date.now() - 5 * 60000).toISOString(),

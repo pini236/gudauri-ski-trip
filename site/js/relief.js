@@ -262,7 +262,7 @@ R.View3D=function(opts){
   }
   const css=getComputedStyle(document.documentElement);
   const col=n=>(css.getPropertyValue(n)||'').trim()||'#888';
-  const COL=Object.assign({green:'#1d9a52',blue:'#1f66d1',red:'#d4312a',black:'#11151c',route:'#EE8E1C',routeEdge:'#D1342B'},opts.colors||{});
+  const COL=Object.assign({green:'#1d9a52',blue:'#1f66d1',red:'#d4312a',black:'#11151c',route:'#EE8E1C',routeEdge:'#C92A23'},opts.colors||{});
   // the same kinds as on the map from above (round 24): a ski route is the light orange band of the official map with
   // dotted red edges, a route to a hut a thin dotted red line, a link way and an unnamed section dashed. Widths are the
   // map's pixels ×1.15; dashes are in screen pixels too, turned into metres at the camera's distance (place())
@@ -373,7 +373,7 @@ R.View3D=function(opts){
   function setChairs(list){if(chairs){scene.remove(chairs.pts);chairs.pts.geometry.dispose();chairs=null;}
     if(!list.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(list.length*9),3));
-    const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xF4B942,size:6*Math.min(2,devicePixelRatio||1),sizeAttenuation:false}));pts.renderOrder=6;pts.frustumCulled=false;
+    const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xFFC02E,size:6*Math.min(2,devicePixelRatio||1),sizeAttenuation:false}));pts.renderOrder=6;pts.frustumCulled=false;
     scene.add(pts);chairs={pts,list};}
   function moveChairs(){if(!chairs)return;const a=chairs.pts.geometry.attributes.position,now=performance.now()/1000;
     chairs.list.forEach((o,j)=>{const dur=Math.max(8,(o.l.len||1000)/60);for(let k=0;k<3;k++){const q=at(o,((now/dur)+k/3)%1);a.setXYZ(j*3+k,q[0],q[1],q[2]);}});
@@ -541,13 +541,13 @@ R.View3D=function(opts){
       po.raf=requestAnimationFrame(step);
     },
     // "where am I" (round 19): a blue dot on the terrain, apart from the profile's marker
-    me(x,y){if(!meObj){const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle='rgba(31,95,196,.25)';k.beginPath();k.arc(32,32,31,0,7);k.fill();k.fillStyle='#1F5FC4';k.strokeStyle='#fff';k.lineWidth=7;k.beginPath();k.arc(32,32,17,0,7);k.fill();k.stroke();
+    me(x,y){if(!meObj){const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle='rgba(31,95,196,.25)';k.beginPath();k.arc(32,32,31,0,7);k.fill();k.fillStyle='#1B5FC9';k.strokeStyle='#fff';k.lineWidth=7;k.beginPath();k.arc(32,32,17,0,7);k.fill();k.stroke();
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));
         meObj=new THREE.Points(g,new THREE.PointsMaterial({size:30,sizeAttenuation:false,map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false}));meObj.renderOrder=10;meObj.frustumCulled=false;scene.add(meObj);}
       if(x==null){meObj.visible=false;request();return;}
       meObj.visible=true;meObj.geometry.attributes.position.setXYZ(0,x,E3(x,y)+8,y);meObj.geometry.attributes.position.needsUpdate=true;request();},
     // a dot on the terrain, e.g. the point chosen on the elevation profile
-    marker(x,y){if(!markObj){const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle='rgba(255,255,255,.45)';k.beginPath();k.arc(32,32,31,0,7);k.fill();k.fillStyle='#13233A';k.strokeStyle='#fff';k.lineWidth=7;k.beginPath();k.arc(32,32,17,0,7);k.fill();k.stroke();
+    marker(x,y){if(!markObj){const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d');k.fillStyle='rgba(255,255,255,.45)';k.beginPath();k.arc(32,32,31,0,7);k.fill();k.fillStyle='#0A1F26';k.strokeStyle='#fff';k.lineWidth=7;k.beginPath();k.arc(32,32,17,0,7);k.fill();k.stroke();
         const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0],3));
         markObj=new THREE.Points(g,new THREE.PointsMaterial({size:30,sizeAttenuation:false,map:new THREE.CanvasTexture(c),transparent:true,depthTest:false,depthWrite:false}));markObj.renderOrder=9;markObj.frustumCulled=false;scene.add(markObj);}
       if(x==null){markObj.visible=false;request();return;}

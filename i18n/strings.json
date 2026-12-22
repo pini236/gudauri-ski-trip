@@ -105,10 +105,10 @@
    ]
   },
   "about.credit_fonts": {
-   "he": "Karantina, IBM Plex Sans Hebrew, IBM Plex Sans, Oswald ו-Noto Sans Georgian, ברישיון OFL.",
-   "en": "Karantina, IBM Plex Sans Hebrew, IBM Plex Sans, Oswald and Noto Sans Georgian, under the OFL license.",
-   "ru": "Karantina, IBM Plex Sans Hebrew, IBM Plex Sans, Oswald и Noto Sans Georgian, лицензия OFL.",
-   "ka": "Karantina, IBM Plex Sans Hebrew, IBM Plex Sans, Oswald და Noto Sans Georgian, ლიცენზია OFL.",
+   "he": "Fredoka, Rubik ו-Noto Sans Georgian, ברישיון OFL.",
+   "en": "Fredoka, Rubik and Noto Sans Georgian, under the OFL license.",
+   "ru": "Fredoka, Rubik и Noto Sans Georgian, лицензия OFL.",
+   "ka": "Fredoka, Rubik და Noto Sans Georgian, ლიცენზია OFL.",
    "where": "site/index.html",
    "check": [
     "ru",
@@ -481,10 +481,10 @@
    ]
   },
   "app.about_fonts": {
-   "he": "Karantina, IBM Plex Sans, IBM Plex Sans Hebrew, Oswald ו-Noto Sans Georgian, ברישיון OFL.",
-   "en": "Karantina, IBM Plex Sans, IBM Plex Sans Hebrew, Oswald and Noto Sans Georgian, under the OFL.",
-   "ru": "Karantina, IBM Plex Sans, IBM Plex Sans Hebrew, Oswald и Noto Sans Georgian, по лицензии OFL.",
-   "ka": "Karantina, IBM Plex Sans, IBM Plex Sans Hebrew, Oswald და Noto Sans Georgian, OFL ლიცენზიით.",
+   "he": "Fredoka, Rubik ו-Noto Sans Georgian, ברישיון OFL.",
+   "en": "Fredoka, Rubik and Noto Sans Georgian, under the OFL.",
+   "ru": "Fredoka, Rubik и Noto Sans Georgian, по лицензии OFL.",
+   "ka": "Fredoka, Rubik და Noto Sans Georgian, OFL ლიცენზიით.",
    "where": "app/android",
    "note": "about page, after the fonts label",
    "check": [

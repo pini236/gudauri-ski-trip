@@ -1,5 +1,7 @@
 # עיצוב
 
+> **22.12.2026: the language in force on this branch is Enamel, `design/enamel/README.md`.** What follows describes the first design (Karantina, arrow signs, drawn snow) and stays as history.
+
 קנבס העיצוב החי: https://claude.ai/artifact/TVdeDbFBhvFDZdhCKjcys4
 
 ## שלבים
