@@ -46,6 +46,12 @@ enum CrashReporting {
         SentrySDK.addBreadcrumb(b)
     }
 
+    /// The ski-day upload failed: one grouped error per reason code, with no file content. Safe from any thread.
+    static func dayUploadError(_ reason: String) {
+        guard SentrySDK.isEnabled else { return }
+        SentrySDK.capture(message: "dayrec_upload \(reason)") { $0.setFingerprint(["dayrec_upload", reason]) }
+    }
+
     /// Called first in `GudiApp.init`, and again when the settings switch changes.
     static func apply(enabled: Bool = UserDefaults.standard.object(forKey: "telemetry.on") as? Bool ?? true) {
         guard !silent, let dsn else { return }

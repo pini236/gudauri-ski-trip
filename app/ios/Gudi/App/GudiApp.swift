@@ -14,6 +14,7 @@ struct GudiApp: App {
 
     init() {
         CrashReporting.apply() // first: it must be up before anything that can crash
+        DayUploadCenter.markSince()
         if let url = Bundle.main.url(forResource: "strings", withExtension: "json", subdirectory: "Data"),
            let data = try? Data(contentsOf: url) {
             try? Strings.shared.load(data)
@@ -25,6 +26,8 @@ struct GudiApp: App {
             RootView(model: model)
                 .task {
                     Reminders.attach(model)
+                    // finished ski days to the server, apart from the recorder (GudiDomain's DayUploader)
+                    DayUploadCenter.shared.start(recorder: model.dayRecorder)
                     // a new record goes to the group's table (via the write queue when there is no signal)
                     Bests.onRecord = { _, _ in Task { await GroupService.shared.sendBests() } }
                     await GroupService.shared.sendBests()
@@ -45,6 +48,7 @@ struct GudiApp: App {
                     Task { await GroupService.shared.flush() }
                     // push (M-16): the permission, the requests waiting in my groups, and a fresh token while allowed
                     Task { await PushCenter.shared.refresh() }
+                    DayUploadCenter.shared.kick()
                     let cold = !opened
                     // a moment later, so the link or the reminder that opened the app has arrived (onOpenURL, the
                     // notification's delegate) and app_open carries it

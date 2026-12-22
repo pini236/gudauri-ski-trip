@@ -17,6 +17,8 @@ final class GroupService {
     static let shared = GroupService()
 
     let api: GroupAPI
+    /// The real server's door, for the ski-day upload (nil with the screenshots' pretend server).
+    let serverClient: ServerClient?
     /// Group live location's door (M-15): the real server, or the screenshots' stand-in with made-up people.
     let liveServer: LiveServer
     /// True with the pretend server (the screenshots).
@@ -33,6 +35,7 @@ final class GroupService {
             api = FakeGroupAPI(seed: seed, hebrew: l == .he)
             liveServer = QALiveServer(seed: d.string(forKey: "qa.live") ?? "")
             fake = true
+            serverClient = nil
             return
         }
         fake = false
@@ -53,6 +56,7 @@ final class GroupService {
                              lang: { Strings.shared.lang.rawValue })
         live = l
         api = l
+        serverClient = server
         liveServer = LiveServerClient(server)
     }
 

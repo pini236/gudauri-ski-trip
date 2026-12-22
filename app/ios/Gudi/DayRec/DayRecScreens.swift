@@ -473,8 +473,18 @@ extension DaysScreen {
 }
 
 extension DayStore {
-    @MainActor static func deleteDay(_ e: Entry) { (try? DayStore(dir: DayRecorder.folder))?.delete(e) }
-    @MainActor static func deleteAll() { (try? DayStore(dir: DayRecorder.folder))?.deleteAll() }
+    @MainActor static func deleteDay(_ e: Entry) {
+        // the server's copy, if any, is owed a deletion (queued, sent now or later)
+        DayUploadStore(dir: DayRecorder.folder).deleting(e.start)
+        (try? DayStore(dir: DayRecorder.folder))?.delete(e)
+        DayUploadCenter.shared.kick()
+    }
+    @MainActor static func deleteAll() {
+        guard let store = try? DayStore(dir: DayRecorder.folder) else { return }
+        for e in store.days() { DayUploadStore(dir: DayRecorder.folder).deleting(e.start) }
+        store.deleteAll()
+        DayUploadCenter.shared.kick()
+    }
 }
 
 // MARK: the end of the day
