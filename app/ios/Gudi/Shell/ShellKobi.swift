@@ -7,6 +7,8 @@ import GudiDomain
 struct ShellKobiTag: View {
     let stage: MountainStage?
     let width: CGFloat
+    /// The bottom of the pills over the mountain (the recording, the sharing), in this view's space: the tag stays under them.
+    var clear: CGFloat = 0
     let onTap: () -> Void
     private let g = GudiColors.chrome
     @State private var tw: CGFloat = 80
@@ -15,7 +17,7 @@ struct ShellKobiTag: View {
         if let stage {
             TimelineView(.animation) { _ in
                 let a0 = stage.kobiTag()
-                let c0 = a0.map { a in CGPoint(x: min(max(a.x, tw / 2 + 8), max(width - tw / 2 - 8, tw / 2 + 8)), y: max(a.y - 26, 112)) }
+                let c0 = a0.map { a in CGPoint(x: min(max(a.x, tw / 2 + 8), max(width - tw / 2 - 8, tw / 2 + 8)), y: max(a.y - 26, 112, clear + 24)) }
                 // WN round 4: a "new" mark keeps clear of the pill
                 let _ = WnBlockers.set("kobi", c0.map { MapLabels.Box(x: Double($0.x - tw / 2), y: Double($0.y) - 18, w: Double(tw), h: 36) })
                 if let a = a0 {

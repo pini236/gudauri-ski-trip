@@ -16,6 +16,7 @@ struct SoundKey: View {
                 .foregroundStyle(.white)
                 .frame(width: size.width, height: size.height)
                 .background(background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2))
         }
         .buttonStyle(.press)
         .accessibilityLabel(label)

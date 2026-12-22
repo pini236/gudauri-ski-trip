@@ -55,7 +55,7 @@ struct TopPillView: View {
 
     private func weatherPart(_ w: TopPill.Weather) -> some View {
         HStack(spacing: 8) {
-            WeatherIcon(cond: w.cond, size: 22).frame(width: 30, height: 30)
+            WeatherIcon(cond: w.cond, size: 22).environment(\.gudi, .chrome).frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 0) {
                 GudiNumber("\(w.temp)°", 18, weight: 700).foregroundStyle(g.ink)
                 if !compact, let l = Self.line(w) { GudiText(l, 12, 500).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }

@@ -5,6 +5,7 @@ import GudiDomain
 private let inkC = Color(rgb: 0x0A1F26), mutedC = Color(rgb: 0x3F5A61), ruleC = Color(rgb: 0xC5D4D2), accentC = Color(rgb: 0xFFC02E)
 private let greenC = Color(rgb: 0x198549), redC = Color(rgb: 0xD1342B), blueC = Color(rgb: 0x1F5FC4), pageC = Color(rgb: 0xF1F6F5)
 
+private func paperShape(_ r: CGFloat) -> RoundedRectangle { RoundedRectangle(cornerRadius: r, style: .continuous) }
 private func say(_ s: Say) -> String { s.text() }
 private func text(_ key: String) -> String { Strings.shared.text(key) }
 private func firstSentence(_ s: String) -> String { s.components(separatedBy: ".").first ?? s }
@@ -167,7 +168,8 @@ struct SchoolScreen: View {
         let l = LESSONS[i]
         return Button(action: action) {
             HStack(spacing: 12) {
-                Text("\(i + 1)").font(ski.type.display(36)).foregroundStyle(mutedC)
+                Text("\(i + 1)").font(ski.type.display(28)).foregroundStyle(.white).frame(width: 46, height: 46)
+                    .background { EnamelFace(color: Color(rgb: l.color), shape: RoundedRectangle(cornerRadius: 13, style: .continuous), wire: 2, rim: 5) }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack {
                         Text(text(l.title)).font(ski.type.display(25)).foregroundStyle(inkC).frame(maxWidth: .infinity, alignment: .leading)
@@ -176,10 +178,9 @@ struct SchoolScreen: View {
                     Text(firstSentence(text(l.drill)) + ".").font(ski.type.text(12.5)).foregroundStyle(mutedC).multilineTextAlignment(.leading)
                 }
             }
-            .padding(.leading, 22).padding(.trailing, 12).padding(.vertical, 10)
+            .padding(.leading, 12).padding(.trailing, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
-            .background(alignment: .leading) { Color.white.overlay(alignment: .leading) { Color(rgb: l.color).frame(width: 10) } }
-            .background(ruleC.offset(y: 2))
+            .background(paperShape(18).fill(.white)).overlay(paperShape(18).strokeBorder(ruleC, lineWidth: 2))
             .opacity(open ? 1 : 0.5)
         }
         .buttonStyle(.press)
@@ -201,13 +202,13 @@ struct SchoolScreen: View {
         VStack(alignment: .leading, spacing: 10) { c() }
             .padding(.horizontal, 16).padding(.top, 24).padding(.bottom, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(alignment: .top) { Color.white.overlay(alignment: .top) { color.frame(height: 8) } }
-            .background(ruleC.offset(y: 2))
+            .background(alignment: .top) { Color.white.overlay(alignment: .top) { color.frame(height: 12) } }
+            .clipShape(paperShape(22)).overlay(paperShape(22).strokeBorder(ruleC, lineWidth: 2))
     }
 
     private func box(_ label: String?, _ t: String) -> some View {
         Text((label.map { $0 + " " } ?? "") + t).font(ski.type.text(13.5)).foregroundStyle(inkC).lineSpacing(3)
-            .padding(.horizontal, 10).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).background(Color(rgb: 0xEEF2F5))
+            .padding(.horizontal, 10).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading).background(Color(rgb: 0xE6EFED), in: paperShape(12))
     }
 
     private func goals(_ l: Lesson, _ met: [Bool]?) -> some View {
@@ -317,21 +318,20 @@ struct SchoolScreen: View {
                     Text(S.gameSchoolKmh).font(ski.type.text(11)).foregroundStyle(.white.opacity(0.85))
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6).frame(minWidth: 76)
-                .background(m.over ? redC : inkC.opacity(0.86))
+                .background { EnamelFace(color: m.over ? redC : Enamel.petrol, shape: paperShape(14), wire: 2, rim: 5) }
                 .accessibilityElement(children: .combine)
             }
             // the drill, in short
             Text(firstSentence(text(l.drill))).font(ski.type.text(ski.type.lang.rtl ? 14 : 13, .bold)).foregroundStyle(inkC)
                 .lineLimit(2).multilineTextAlignment(.center)
                 .padding(.horizontal, 12).padding(.vertical, 5).background(Color.white.opacity(0.92), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                .background(inkC.opacity(0.15).offset(y: 2))
                 .padding(.top, 8)
             // the coach
             if let c = m.coachLine {
                 let tone = c.1
                 Text(say(c.0)).font(ski.type.text(15, .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
                     .padding(.horizontal, 12).padding(.vertical, 6).frame(maxWidth: 480)
-                    .background(tone == SchoolRun.good ? greenC : tone == SchoolRun.bad ? redC : inkC)
+                    .background(tone == SchoolRun.good ? greenC : tone == SchoolRun.bad ? redC : Enamel.petrol, in: paperShape(14))
                     .padding(.top, 8)
                     .accessibilityAddTraits(.updatesFrequently)
             }
@@ -368,7 +368,7 @@ struct SchoolScreen: View {
                 Text(S.gameSchoolSliderStraight).font(ski.type.text(11, .bold)).foregroundStyle(mutedC).fixedSize().offset(x: 44, y: -2)
                 Text(S.gameSchoolSliderWide).font(ski.type.text(11, .bold)).foregroundStyle(mutedC).fixedSize().offset(x: 44, y: h - 14)
                 Text(S.gameSchoolSliderPct(pct: String(pct))).font(ski.type.text(11, .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(width: 56, height: 30).background(inkC).offset(x: 4, y: h * CGFloat(pct) / 100 - 15)
+                    .frame(width: 56, height: 30).background(Enamel.petrol, in: paperShape(10)).offset(x: 4, y: h * CGFloat(pct) / 100 - 15)
             }
             .offset(x: 14, y: top)
         }
@@ -393,8 +393,8 @@ struct SchoolScreen: View {
                         Text(S.gameSchoolPressIt).font(ski.type.text(11.5)).foregroundStyle(inkC)
                     }
                     .frame(maxWidth: .infinity, minHeight: 96)
-                    .background(down ? accentC : Color.white.opacity(0.88))
-                    .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(down ? accentC : inkC, lineWidth: 2) }
+                    .background(down ? accentC : Color.white, in: paperShape(20))
+                    .overlay { paperShape(20).strokeBorder(down ? Color.white : ruleC, lineWidth: 2.5) }
                     .contentShape(Rectangle())
                     .gesture(hold { d in
                         guard d != (isRight ? m.skiR : m.skiL) else { return }
@@ -423,8 +423,8 @@ struct SchoolScreen: View {
                 }
                 .padding(6)
                 .frame(width: 170).frame(minHeight: 84)
-                .background(m.wedgeOn ? accentC : Color.white.opacity(0.85))
-                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(m.wedgeOn ? accentC : inkC, lineWidth: 2) }
+                .background(m.wedgeOn ? accentC : Color.white, in: paperShape(20))
+                .overlay { paperShape(20).strokeBorder(m.wedgeOn ? Color.white : ruleC, lineWidth: 2.5) }
                 .contentShape(Rectangle())
                 .gesture(hold { d in
                     guard d != m.wedgeOn else { return }

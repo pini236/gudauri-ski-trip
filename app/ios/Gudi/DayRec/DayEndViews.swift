@@ -32,8 +32,7 @@ struct NoDescentEnd: View {
         let c = ski.colors
         ScrollView {
             VStack(spacing: 18) {
-                Image(systemName: notSaved ? "xmark.circle" : "figure.skiing.downhill").font(.system(size: 40, weight: .light))
-                    .foregroundStyle(c.muted).padding(.top, 24).accessibilityHidden(true)
+                EnamelPin(.days, 116).padding(.top, 24).accessibilityHidden(true)
                 GudiText(S.appMdNorideTitle, 24, 700).foregroundStyle(c.ink).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
                 if notSaved { GudiText(S.appMdNosave, 15).foregroundStyle(c.muted).multilineTextAlignment(.center) }
                 else { GudiText(S.appEmptyWhen(time: endClock), 15).foregroundStyle(c.muted).multilineTextAlignment(.center) }
@@ -48,16 +47,14 @@ struct NoDescentEnd: View {
                         if let sampleLine { GudiText(sampleLine, 13.5).foregroundStyle(c.muted) }
                     }
                     .padding(14).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .background(c.paper.opacity(0.7), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .plate(radius: 16)
                 }
                 .buttonStyle(.press).accessibilityLabel(S.appEmptySampleA11y)
                 .task { sampleLine = await Self.sampleNumbers() }
                 Button(action: onBack) {
-                    GudiText(S.appVillBack, 16, 700).foregroundStyle(c.snow)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .background(c.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    GudiText(S.appVillBack, 17, 700).frame(maxWidth: .infinity, minHeight: 52)
                 }
-                .buttonStyle(.press)
+                .buttonStyle(GudiButtonStyle(kind: .primary))
             }
             .padding(.horizontal, 20).padding(.bottom, 24).frame(maxWidth: 520)
         }

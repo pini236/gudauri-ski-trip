@@ -180,12 +180,12 @@ struct RunShelfView: View {
                 withAnimation(.easeOut(duration: 0.2)) { midKey = flat[i].key }
             }
         }
-        // the first row and the ticks come in at 270 to 470 ms; the panel's glass fades in under the travelling surface
-        .flightRise(flightMs, delay: 270, dur: 200, reduce: reduceMotion)
+        // the first row, the ticks and their panel come in together under the travelling surface, never an empty box
+        .flightRise(flightMs, delay: 120, dur: 240, reduce: reduceMotion)
         .padding(.init(top: 10, leading: 14, bottom: 11, trailing: 14))
         .background {
             Color.clear.enamel(radius: 12)
-                .flightRise(flightMs, delay: 150, dur: 270, reduce: reduceMotion)
+                .flightRise(flightMs, delay: 120, dur: 240, reduce: reduceMotion)
         }
         .background(GeometryReader { geo in Color.clear.preference(key: FlightPanelKey.self, value: geo.frame(in: .global)) })
         .padding(.horizontal, 12)
@@ -465,12 +465,13 @@ struct ShelfCard: View {
 
     private var unit: String {
         switch ans.unit {
-        case .min: return S.appShelfUnitMin; case .deg: return "°"; case .km: return S.appShelfKmCap; case .m: return S.appShelfMCap
-        case .pct: return "%"; case .cm: return S.appShelfUnitCm; default: return ""
+        case .min: return S.appShelfUnitMin; case .deg: return ""; case .km: return S.appShelfKmCap; case .m: return S.appShelfMCap
+        case .pct: return ""; case .cm: return S.appShelfUnitCm; default: return ""
         }
     }
     private var big: String {
-        switch ans.unit { case .wordOpen: return S.appShelfWordOpen; case .wordClosed: return S.appShelfWordClosed; default: return ans.num }
+        switch ans.unit { case .wordOpen: return S.appShelfWordOpen; case .wordClosed: return S.appShelfWordClosed
+        case .deg: return "\u{2066}\(ans.num)°\u{2069}"; case .pct: return "\u{2066}\(ans.num)%\u{2069}"; default: return ans.num }
     }
     private var caption: String {
         switch ans.cap {

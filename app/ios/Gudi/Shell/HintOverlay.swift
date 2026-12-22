@@ -118,7 +118,7 @@ struct HintOverlay: View {
             let x = min(max(r.midX, 12 + w / 2), geo.size.width - 12 - w / 2)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 8) {
-                    GudiText(Self.text(id), 15.5, 600).foregroundStyle(Color.white).fixedSize(horizontal: false, vertical: true).lineLimit(3)
+                    GudiText(Self.text(id), 15.5, 600).foregroundStyle(Color.white).fixedSize(horizontal: false, vertical: true).lineLimit(5)
                     Spacer(minLength: 0)
                     closeRing
                 }

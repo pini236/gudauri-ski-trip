@@ -20,9 +20,9 @@ private struct GlassSheet<Content: View>: View {
         VStack(alignment: .leading, spacing: 12, content: content)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(ski.colors.snow, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            // the shadow is the ground's own, so no letter or button in the card casts one
+            .background { RoundedRectangle(cornerRadius: 22, style: .continuous).fill(ski.colors.snow).shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 12, y: 8) }
             .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2.5).allowsHitTesting(false))
-            .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 12, y: 8)
             .padding(.horizontal, 8)
     }
 }

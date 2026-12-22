@@ -101,6 +101,7 @@ struct DaySpeedPage: View {
                 GudiText(placeText, 18, 700).foregroundStyle(c.ink).lineLimit(1)
                 if probably { GudiText(S.appRecProbably, 14).foregroundStyle(c.muted) }
             }
+            .padding(.horizontal, 14).padding(.vertical, 8).plate(radius: 14)
             if outside { GudiText(S.appRecOutside + " · " + S.appRecOutsideNames, 14).foregroundStyle(c.muted).multilineTextAlignment(.center) }
             if weak {
                 HStack(spacing: 6) {

@@ -131,6 +131,39 @@ struct ShellView: View {
                                  including: shell.wnTour.playing ? .all : .none)
             .accessibilityHidden(shell.menuOpen)
 
+            // new this season (WN, decision 110): the approximate routes, the "new" marks and the chosen route's tag, on both stages
+            // I-W7 (Pini 15.12, Kobi 3 drawn wrong on the painted picture): while the swap's snapshot of the leaving stage is up, or the coming
+            // stage has not drawn, the stage's projection is not the picture under it, so nothing of the layer is drawn then
+            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, swapper.snapshot == nil, drawn, !shell.food, !shell.film.active {
+                WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
+                             lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil,
+                             screenW: Double(screen.width), freeBottom: wnFreeBottom,
+                             tour: shell.shelf && shell.wnLens == .new && shell.wnCard == nil ? shell.wnTour : nil)
+                    // I-W7 (Pini 15.12, Tatra 3 and the snow off their runs on the live model): both stages draw edge to edge and
+                    // answer `toScreen` in full-screen points; this layer drew from the safe area's top, so every line, star and
+                    // tag sat one top inset (59 to 62 pt) low. It now draws in the stages' own space.
+                    .ignoresSafeArea()
+                    .modifier(QAOrigin(y: $qaLayerY))
+                    .accessibilitySortPriority(2)
+                #if DEBUG
+                // QA `shell:wnprobe` / `wnliveprobe`: the real Tatra 1 drawn through this same space in thin red, to lie on the
+                // stage's own Tatra 1 (the proof that the layer and the stage share one space)
+                if QARoute.qa.arg.hasSuffix("probe"), let t1 = d.piste("Tatra 1") {
+                    Canvas { ctx, _ in
+                        for sg in t1.segs where sg.g.count >= 2 {
+                            var path = Path(), first = true
+                            for q in sg.g {
+                                guard let p = st.toScreen(x: Geo.x(q[1]), y: Geo.y(q[0]), up: 0) else { continue }
+                                if first { path.move(to: p); first = false } else { path.addLine(to: p) }
+                            }
+                            ctx.stroke(path, with: .color(.red), lineWidth: 1.5)
+                        }
+                    }
+                    .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
+                }
+                #endif
+            }
+
             // a veil under the menu sheet (day .22, night .36)
             if shell.menuOpen {
                 g.veil.ignoresSafeArea().onTapGesture { shell.menuOpen = false }
@@ -194,7 +227,8 @@ struct ShellView: View {
                 }
                 if !dayPage, let s = (ShellRecord.since(model.dayRecorder) ?? shell.recQA) {
                     HStack { ShellRecordPill(since: s) { shell.finishSheet = true }; Spacer(minLength: 0) }
-                        .padding(.horizontal, 12).padding(.top, 8).transition(.opacity)
+                        .padding(.horizontal, 12).padding(.top, 8)
+                        .background(GeometryReader { geo in Color.clear.onChange(of: geo.frame(in: .global).maxY, initial: true) { _, y in livePillBottom = y }.onDisappear { livePillBottom = 0 } }).transition(.opacity)
                 }
                 if rotateHint, swapper.kind == .picture, canLive {
                     StageRotateHint(onGo: { rotateHint = false; choosePhoto(false) }, onOff: { rotateHint = false })
@@ -220,38 +254,6 @@ struct ShellView: View {
                     .shadow(color: Enamel.you.opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
                     .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
-            }
-            // new this season (WN, decision 110): the approximate routes, the "new" marks and the chosen route's tag, on both stages
-            // I-W7 (Pini 15.12, Kobi 3 drawn wrong on the painted picture): while the swap's snapshot of the leaving stage is up, or the coming
-            // stage has not drawn, the stage's projection is not the picture under it, so nothing of the layer is drawn then
-            if let d = runsData, let wn = model.whatsNew, let st = swapper.stage, swapper.snapshot == nil, drawn, !shell.food, !shell.film.active {
-                WnRouteLayer(lines: WnLines(wn, runs: d), stage: st, selected: wnSelected,
-                             lit: shell.shelf && shell.wnCard == nil ? wnLit(wn, d) : nil, showTag: shell.shelf || shell.wnCard != nil,
-                             screenW: Double(screen.width), freeBottom: wnFreeBottom,
-                             tour: shell.shelf && shell.wnLens == .new && shell.wnCard == nil ? shell.wnTour : nil)
-                    // I-W7 (Pini 15.12, Tatra 3 and the snow off their runs on the live model): both stages draw edge to edge and
-                    // answer `toScreen` in full-screen points; this layer drew from the safe area's top, so every line, star and
-                    // tag sat one top inset (59 to 62 pt) low. It now draws in the stages' own space.
-                    .ignoresSafeArea()
-                    .modifier(QAOrigin(y: $qaLayerY))
-                    .accessibilitySortPriority(2)
-                #if DEBUG
-                // QA `shell:wnprobe` / `wnliveprobe`: the real Tatra 1 drawn through this same space in thin red, to lie on the
-                // stage's own Tatra 1 (the proof that the layer and the stage share one space)
-                if QARoute.qa.arg.hasSuffix("probe"), let t1 = d.piste("Tatra 1") {
-                    Canvas { ctx, _ in
-                        for sg in t1.segs where sg.g.count >= 2 {
-                            var path = Path(), first = true
-                            for q in sg.g {
-                                guard let p = st.toScreen(x: Geo.x(q[1]), y: Geo.y(q[0]), up: 0) else { continue }
-                                if first { path.move(to: p); first = false } else { path.addLine(to: p) }
-                            }
-                            ctx.stroke(path, with: .color(.red), lineWidth: 1.5)
-                        }
-                    }
-                    .ignoresSafeArea().allowsHitTesting(false).accessibilityHidden(true)
-                }
-                #endif
             }
             if let q = shell.qaTap {
                 Circle().stroke(Color.red, lineWidth: 2).frame(width: 18, height: 18).position(q)
@@ -300,7 +302,7 @@ struct ShellView: View {
                     .accessibilitySortPriority(1)
             }
             if swapper.kind == .picture, shell.temp == nil, !shell.food, runsData == nil || (shell.run == nil && !shell.shelf && shell.station == nil), !shell.menuOpen, !away {
-                ShellKobiTag(stage: swapper.stage, width: screen.width) { Fx.shared.tick(0.3); shell.temp = "kobi" }
+                ShellKobiTag(stage: swapper.stage, width: screen.width, clear: livePillBottom > 0 ? livePillBottom - (pillBottomGlobal - pillBottom) : 0) { Fx.shared.tick(0.3); shell.temp = "kobi" }
                     .accessibilitySortPriority(2)
             }
             if dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { DayPaintLayer(stage: swapper.stage, paint: livePaint) }

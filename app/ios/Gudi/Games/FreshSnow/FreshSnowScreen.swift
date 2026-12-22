@@ -98,7 +98,7 @@ struct FreshSnowScreen: View {
             // the first hint, gone at the first touch
             if !m.touched {
                 Text(S.gameFreshTip).font(ski.type.text(15, .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-                    .padding(.horizontal, 16).padding(.vertical, 10).background(Color(rgb: 0x0A1F26, opacity: 0.82))
+                    .padding(.horizontal, 18).padding(.vertical, 12).enamel(radius: 16)
                     .frame(maxWidth: 320).padding(.bottom, 60).allowsHitTesting(false)
             }
         }
@@ -122,10 +122,10 @@ struct FreshSnowScreen: View {
             .opacity(0.85)
             Spacer(minLength: 8)
             VStack(spacing: 0) {
-                Text("\(m.stat)%").font(ski.type.display(26)).foregroundStyle(inkC).monospacedDigit()
-                Text(m.lake ? S.gameFreshStatBroken : S.gameFreshStatTracks).font(ski.type.text(12.5, .bold)).foregroundStyle(inkC)
+                Text("\(m.stat)%").font(ski.type.display(26)).foregroundStyle(Color.white).monospacedDigit()
+                Text(m.lake ? S.gameFreshStatBroken : S.gameFreshStatTracks).font(ski.type.text(12.5, .bold)).foregroundStyle(Enamel.sub)
             }
-            .padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .padding(.horizontal, 14).padding(.vertical, 6).enamel(radius: 14)
             .accessibilityElement(children: .combine)
         }
         .padding(.horizontal, 12).padding(.top, 12)
@@ -137,7 +137,7 @@ struct FreshSnowScreen: View {
             HStack(spacing: 6) {
                 Button { dismiss() } label: {
                     Text(S.gameFreshBackToGames).font(ski.type.text(14, .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
-                        .padding(.horizontal, 14).frame(minHeight: 44).background(Color(rgb: 0x0A1F26, opacity: 0.88))
+                        .padding(.horizontal, 14).frame(minHeight: 44).enamel(radius: 14)
                 }
                 .buttonStyle(.plain)
                 pick(S.gameFreshSceneSnow, on: !m.lake, small: true) { m.scene(false) }
@@ -191,8 +191,11 @@ struct FreshSnowScreen: View {
             .foregroundStyle(on ? Color.white : inkC)
             .padding(.horizontal, wide ? 2 : 8).padding(.vertical, 2)
             .frame(minWidth: sub != nil ? 0 : 52, maxWidth: wide ? .infinity : nil, minHeight: small ? 44 : 52)
-            .background(on ? inkC : Color.white.opacity(0.88))
-            .shadow(color: .black.opacity(0.15), radius: 1, y: 1)
+            .background {
+                if on { EnamelFace(color: Enamel.petrol, shape: RoundedRectangle(cornerRadius: 14, style: .continuous), wire: 2, rim: 5) }
+                else { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.white).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color(rgb: 0xC5D4D2), lineWidth: 2)) }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(sub ?? text)

@@ -69,10 +69,9 @@ struct StationSheet: View {
             }
             .padding(.init(top: 6, leading: 18, bottom: 16, trailing: 18))
         }
-        .background(shape.fill(g.surf))
         .clipShape(shape)
+        .background { shape.fill(g.surf).shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 14, y: 10) }
         .overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2.5).allowsHitTesting(false))
-        .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 14, y: 10)
         .padding(.horizontal, 12)
         .gesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 50 { onClose() } })
         .accessibilityElement(children: .contain)

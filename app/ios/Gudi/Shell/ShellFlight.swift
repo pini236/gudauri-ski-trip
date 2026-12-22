@@ -90,7 +90,8 @@ struct FlightGhost: View, @preconcurrency Animatable {
 
     var body: some View {
         let p = FlightCurve.open.at(ms / ShellFlight.surface)
-        let gone = min(max((p - 0.75) / 0.25, 0), 1)
+        // it thins out as it travels, so what lands is the panel with its content
+        let gone = min(max((p - 0.15) / 0.6, 0), 1)
         let cover = min(max(p / 0.6, 0), 1)
         let r = 22 + (12 - 22) * p
         let shape = RoundedRectangle(cornerRadius: r, style: .continuous)
@@ -100,7 +101,7 @@ struct FlightGhost: View, @preconcurrency Animatable {
             shape.fill(Enamel.petrol).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2)).opacity(1 - cover)
             shape.fill(Enamel.petrol).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2)).opacity(cover)
             HStack { GudiText(word, 19, 700).foregroundStyle(Color.white).lineLimit(1); Spacer(minLength: 0) }
-                .padding(.leading, 18).opacity(1 - cover)
+                .padding(.leading, 18)
         }
         .frame(width: max(rect.width, 1), height: max(rect.height, 1))
         .clipShape(shape)
