@@ -129,16 +129,18 @@ struct Flow: Layout {
         var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
         for s in subviews {
             let z = s.sizeThatFits(.unspecified)
-            if x > 0 && x + z.width > w { y += row + spacing; x = 0; row = 0 }
+            if x > 0 && x + z.width > w + 0.5 { y += row + spacing; x = 0; row = 0 }
             x += z.width + spacing; row = max(row, z.height); widest = max(widest, x - spacing)
         }
         return CGSize(width: min(widest, w), height: y + row)
     }
     func placeSubviews(in b: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        // the width it was measured in, not the bounds': those are as tight as the widest row, and rounding would wrap once more
+        let w = max(proposal.width ?? 0, b.width)
         var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0
         for s in subviews {
             let z = s.sizeThatFits(.unspecified)
-            if x > 0 && x + z.width > b.width { y += row + spacing; x = 0; row = 0 }
+            if x > 0 && x + z.width > w + 0.5 { y += row + spacing; x = 0; row = 0 }
             s.place(at: CGPoint(x: b.minX + x, y: b.minY + y), proposal: ProposedViewSize(z))
             x += z.width + spacing; row = max(row, z.height)
         }

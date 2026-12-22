@@ -31,11 +31,12 @@ extension OpenLicense {
 /// The licences page: a row for each, and a tap opens its full text.
 struct LicensesScreen: View {
     @Environment(\.ski) private var ski
+    @Environment(\.dismiss) private var dismiss
     @State private var open: OpenLicense?
 
     var body: some View {
         let c = ski.colors
-        Screen(title: S.appLicensesTitle) {
+        EnamelSheet(section: .village, title: S.appLicensesTitle, onBack: { dismiss() }) {
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(OpenLicense.all) { l in
@@ -54,9 +55,10 @@ struct LicensesScreen: View {
                         AboutRule()
                     }
                 }
-                .padding(.horizontal, 16).padding(.bottom, 24)
+                .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 24)
             }
         }
+        .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(item: $open) { l in LicenseScreen(license: l).background(c.snow) }
     }
 }

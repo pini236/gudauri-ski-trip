@@ -115,7 +115,7 @@ struct ShareSheet: View {
     var body: some View {
         let c = ski.colors
         ZStack {
-            Color(rgb: 0x07272D).ignoresSafeArea()
+            Color(rgb: 0x07272D).ignoresSafeArea().lightStatus()
             VStack(spacing: 0) {
                 topPill
                 GeometryReader { geo in

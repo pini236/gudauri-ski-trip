@@ -92,7 +92,7 @@ struct TripCalendarSheet: View {
     @State private var ready = false
 
     /// The ski days' light blue in the calendar (the canvas's trip-2, Android's SKI_SHADE); at night a deep blue.
-    private var shade: Color { ski.colors.dark ? Color(rgb: ski.colors.p.blue, opacity: 0.32) : Color(rgb: 0xDCE8F6) }
+    private var shade: Color { ski.colors.dark ? Color(rgb: 0x2F45A0) : Color(rgb: 0xCFD7F5) }
 
     var body: some View {
         let c = ski.colors
@@ -110,14 +110,14 @@ struct TripCalendarSheet: View {
             .padding(.trailing, -10)
             let cal = calendar(lang)
             let symbols = cal.veryShortStandaloneWeekdaySymbols
-            HStack(spacing: 2) {
+            HStack(spacing: 4) {
                 ForEach(0..<7, id: \.self) { i in
                     Text(symbols[(cal.firstWeekday - 1 + i) % 7]).font(ski.type.text(12)).foregroundStyle(c.muted).frame(maxWidth: .infinity)
                 }
             }
             .padding(.top, 10).padding(.bottom, 4)
             ForEach(Array(weeks(cal).enumerated()), id: \.offset) { _, week in
-                HStack(spacing: 2) {
+                HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { i in
                         if let d = week[i] { cell(d, today: today, ski: skiDays, lang: lang) } else { Color.clear.frame(maxWidth: .infinity).frame(height: 44) }
                     }
@@ -126,7 +126,7 @@ struct TripCalendarSheet: View {
             }
             // the key: the two flights, and how many ski days
             HStack(spacing: 16) {
-                key(c.ink, S.tripLegendFlights)
+                key(Enamel.petrol, S.tripLegendFlights)
                 let n = skiDays.map { $0.upperBound.epochDay - $0.lowerBound.epochDay + 1 } ?? 0
                 if n > 0 { key(shade, S.tripLegendSki(count: n)) }
             }
@@ -163,9 +163,10 @@ struct TripCalendarSheet: View {
             Fx.shared.tick(0.4)
         } label: {
             Text(String(d.day)).font(ski.type.text(15, .bold))
-                .foregroundStyle(flight ? c.paper : shaded ? (c.dark ? c.ink : c.blue) : c.ink)
+                .foregroundStyle(flight ? Color.white : c.ink)
                 .frame(maxWidth: .infinity).frame(height: 44)
-                .background(flight ? c.ink : shaded ? shade : c.paper)
+                .background(flight ? Enamel.petrol : shaded ? shade : c.paper, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(flight ? Enamel.wire : shaded ? Color.clear : c.rule, lineWidth: flight ? 2 : 1.5) }
                 .opacity(past ? 0.35 : 1)
         }
         .buttonStyle(.press)
@@ -176,7 +177,7 @@ struct TripCalendarSheet: View {
 
     private func key(_ color: Color, _ text: String) -> some View {
         HStack(spacing: 6) {
-            Rectangle().fill(color).frame(width: 12, height: 12).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.rule, lineWidth: 1))
+            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(color).frame(width: 14, height: 14).overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(ski.colors.rule, lineWidth: 1))
             Text(text).font(ski.type.text(12.5)).foregroundStyle(ski.colors.muted)
         }
     }

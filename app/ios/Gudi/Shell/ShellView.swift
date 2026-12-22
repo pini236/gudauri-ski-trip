@@ -24,6 +24,7 @@ struct ShellView: View {
     @State private var pillBottom: CGFloat = 0
     /// The same edge from the window top: the picture stage ignores the safe area, so its points are window points.
     @State private var pillBottomGlobal: CGFloat = 0
+    @State private var livePillBottom: CGFloat = 0
     /// What the poll below reads from the stage (it is not observable: the live model draws on its own).
     @State private var away = false
     @State private var north = 0.0
@@ -124,7 +125,7 @@ struct ShellView: View {
                         .opacity(swapper.snapshotOpacity).ignoresSafeArea().allowsHitTesting(false)
                 }
             }
-            .environment(\.stageTopClear, pillBottomGlobal)
+            .environment(\.stageTopClear, max(pillBottomGlobal, livePillBottom))
             // round 5: any touch on the mountain pauses the "new this season" tour (the gesture is on only while it plays)
             .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in shell.wnTour.pause() },
                                  including: shell.wnTour.playing ? .all : .none)
@@ -159,7 +160,9 @@ struct ShellView: View {
                                  onSettings: { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } })
                         Spacer(minLength: 0)
                     }
-                    .padding(.horizontal, 12).padding(.top, 4)
+                    .padding(.horizontal, 12).padding(.top, 6)
+                    // no name of the mountain under the pill or its line
+                    .background(GeometryReader { geo in Color.clear.onChange(of: geo.frame(in: .global).maxY, initial: true) { _, y in livePillBottom = y }.onDisappear { livePillBottom = 0 } })
                 }
                 if let n = live.notice, !shell.food, !dayPage {
                     HStack {
@@ -174,10 +177,11 @@ struct ShellView: View {
                     .task { try? await Task.sleep(for: .seconds(8)); live.notice = nil }
                 }
                 // the cameras chip (SC10), under the pill at the start side: opens the cameras mode
-                if !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil,
+                // (a new member's one-time line takes its place while it is up)
+                if !shell.food, shell.sheet != .skipass, !dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !(live.hasPill && live.joinedLine),
                    let svc = model.services, !svc.shownCams.isEmpty {
                     HStack { CamsChip(on: false, state: camsState, night: ski.colors.dark) { Fx.shared.tick(0.3); shell.svc = 2; shell.food = true }; Spacer(minLength: 0) }
-                        .padding(.horizontal, 12).padding(.top, 4)
+                        .padding(.horizontal, 12).padding(.top, 6)
                 }
                 if let far = shell.far {
                     FarCard(seen: far) { shell.far = nil }

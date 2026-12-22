@@ -14,13 +14,12 @@ struct CamsChip: View {
     var body: some View {
         Button(action: tap) {
             HStack(spacing: 7) {
-                Image(systemName: "video.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(on ? Enamel.saffron : g.ink)
-                GudiText(S.appCamsTitle, 15, 600).foregroundStyle(on ? Color.white : g.ink).lineLimit(1).fixedSize()
+                Image(systemName: "video.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Enamel.saffron)
+                GudiText(S.appCamsTitle, 15, 600).foregroundStyle(Color.white).lineLimit(1).fixedSize()
                 if UsefulRules.camsLive(state) > 0 { Circle().fill(usefulRed).frame(width: 9, height: 9).overlay(Circle().stroke(.white, lineWidth: 1.5)) }
             }
             .padding(.horizontal, 14).frame(height: 40)
-            .enamelChip(on)
-            .shadow(color: Color(rgb: 0x07272D, opacity: 0.25), radius: 5, y: 3)
+            .enamel(radius: 13)
             .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.press)

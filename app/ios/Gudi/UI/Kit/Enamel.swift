@@ -180,7 +180,8 @@ private struct SegmentFrame: ViewModifier {
     @Environment(\.gudi) private var g
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        content.background(shape.fill(g.paper)).overlay(shape.strokeBorder(g.line, lineWidth: 2).allowsHitTesting(false))
+        // the frame lies under the segments, so a count on a tab's corner is never crossed by it
+        content.background { ZStack { shape.fill(g.paper); shape.strokeBorder(g.line, lineWidth: 2) } }
     }
 }
 

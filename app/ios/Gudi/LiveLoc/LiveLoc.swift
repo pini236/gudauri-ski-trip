@@ -39,6 +39,8 @@ final class LiveLoc {
     /// The groups whose shares the last read returned (the card never guesses from an unread group).
     private(set) var sharesRead: Set<String> = []
     private(set) var line: Line = .none
+    /// A new member's one-time line is up under the pill.
+    var joinedLine: Bool { if case .joined = line { true } else { false } }
     /// A once-only line for the top pill (trip over, left a group); the shell shows it and clears it.
     var notice: String?
     /// My last reading while sharing, in memory only, for "1.6 km from you".
