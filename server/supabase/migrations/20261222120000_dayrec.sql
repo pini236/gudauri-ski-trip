@@ -90,7 +90,7 @@ create or replace function private.limits() returns jsonb language sql immutable
     'fails_per_day', 20,
     'fails_per_ip_hour', 60,
     'guard_fails_per_hour', 1000,
-    'anon_cleanup_days', 60,
+    'anon_cleanup_days', 30,
     'audit_days', 180,
     'live_rate_s', 5,
     'live_gone_min', 10,
@@ -105,6 +105,7 @@ create or replace function private.limits() returns jsonb language sql immutable
     'dayrec_per_season', 60,
     'dayrec_global_per_day', 500,
     'dayrec_quota_mb', 1024, -- the free plan's file storage
+    'dayrec_quota_warn_percent', 70,
     'dayrec_quota_off_percent', 90,
     'dayrec_delete_after', '2027-05-31'
   )
@@ -133,18 +134,21 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------------
--- Quota guard: at 90 percent of the plan's file storage (all buckets together) uploads stop. Hourly with pg_cron.
+-- Quota guard, on the plan's file storage (all buckets together): a warning in the database log from 70 percent,
+-- uploads stop at 90 percent. Hourly with pg_cron.
 -- ---------------------------------------------------------------------
 
 create function private.dayrec_quota_guard() returns void
 language plpgsql security definer set search_path = '' as $$
-declare used bigint;
+declare used bigint; quota bigint := (private.limits() ->> 'dayrec_quota_mb')::bigint * 1048576;
 begin
   if to_regclass('storage.objects') is null then return; end if;
   select coalesce(sum((o.metadata ->> 'size')::bigint), 0) into used from storage.objects o;
-  if used * 100 >= (private.limits() ->> 'dayrec_quota_mb')::bigint * 1048576
-                   * (private.limits() ->> 'dayrec_quota_off_percent')::int then
+  if used * 100 >= quota * (private.limits() ->> 'dayrec_quota_off_percent')::int then
     insert into private.dayrec_quota_stop (id) values (1) on conflict do nothing;
+  end if;
+  if used * 100 >= quota * (private.limits() ->> 'dayrec_quota_warn_percent')::int then
+    raise warning 'dayrec: file storage at % percent of the quota', used * 100 / quota;
   end if;
 end $$;
 revoke all on function private.dayrec_quota_guard() from public, anon, authenticated;

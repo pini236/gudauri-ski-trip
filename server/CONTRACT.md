@@ -334,9 +334,9 @@ Added 22.12.2026 (docs/ARCHITECTURE.md "Ski-day recordings stored on the server"
 | `not_found` | 404 | `done` for a recording with no `begin` | Starts again from `begin` |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
-**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the header `Content-Type` (above). No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only and **never overwrites**: a `PUT` refused because the file already exists means that file arrived, so go on. An expired or failed upload: call `begin` again with the same `rec_id` (it removes what was there). An upload not finished with `done` within 2 hours of `begin` is removed. The bucket is private and has no client access: no app can list, read or delete a file.
+**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the headers `Content-Type` (above) and `x-upsert: true`. No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only. An expired or failed upload: call `begin` again with the same `rec_id`. An upload not finished with `done` within 2 hours of `begin` is removed. The bucket is private and has no client access: no app can list, read or delete a file.
 
-**Re-sending** a `rec_id` replaces it (idempotent): the same row, new URLs; it does not count against the limits again.
+**Re-sending** a `rec_id` overwrites (idempotent): the same row, new URLs; it does not count against the limits again.
 
 **When the app uploads** (the fixture): only a finished recording made from the first version that has this feature (older days are never uploaded); never while a recording is active; over 1536 KB only on Wi-Fi; one try per app open or connection change, with back-off, no polling.
 
@@ -459,7 +459,7 @@ wss://vanuhuzuhnljvcoihvys.supabase.co/realtime/v1/websocket?apikey=<המפתח 
 | חברים בקבוצה | 100 |
 | מפגשים בקבוצה | 300 |
 | ניסיונות קוד שגויים | 5 ב-15 דקות ו-20 ביום לאדם, 60 בשעה לכתובת רשת |
-| אורח שלא בשום קבוצה | נמחק אחרי 60 יום בלי פעילות (ובלי טיול, שיא או הקלטה) |
+| אורח שלא בשום קבוצה | נמחק אחרי 30 יום (לא אם יש לו טיול, שיא או הקלטה) |
 | יומן הפעולות | 180 יום |
 | Push devices per person | 10 (oldest dropped) |
 | Push to a group | one per 10 minutes |

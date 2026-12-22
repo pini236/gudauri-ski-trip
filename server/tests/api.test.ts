@@ -398,7 +398,7 @@ test("keepalive: open to anyone, cleans once a day", async () => {
   const pini = await user("pini");
   const oldGuest = await user("old_guest", true), newGuest = await user("new_guest", true);
   const member = await user("member_guest", true);
-  await sql`update auth.users set created_at = now() - interval '70 days', updated_at = now() - interval '70 days' where id in (${oldGuest}, ${member})`;
+  await sql`update auth.users set created_at = now() - interval '40 days' where id in (${oldGuest}, ${member})`;
   const g = await newGroup(pini);
   await call(member, "join_group", { code: (await invite(g)).code, display_name: "Guest" });
   await sql`insert into private.invite_attempts (user_id, ok, ip_key, at)

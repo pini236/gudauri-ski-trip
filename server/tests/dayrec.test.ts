@@ -229,14 +229,6 @@ test("measured over what was declared: too_big and nothing kept", () =>
     eq([await rows(u), filesOf(rec).length], [0, 0], "nothing kept");
   }));
 
-test("a begin over an earlier try removes its files first (a URL never overwrites)", () =>
-  withFlag(async () => {
-    const u = await user(), rec = id();
-    await upload(u, rec);
-    await call(u, "dayrec_upload_begin", begin(rec));
-    eq(filesOf(rec).length, 0, "cleared");
-  }));
-
 test("500 new recordings a day for everyone together", () =>
   withFlag(async () => {
     const u = await user(), filler = await user();
@@ -287,25 +279,24 @@ test("sweep: needs the secret; unfinished uploads and ownerless files go after 2
     await dropObjects(`${u}/%`);
   }));
 
-test("anonymous cleanup: 60 idle days, and never with a group, a trip, a score or a recording", () =>
+test("anonymous cleanup: after 30 days, and never with a group, a trip, a score or a recording", () =>
   withFlag(async () => {
     const make = async () => {
       const u = await user(true);
-      await sql`update auth.users set created_at = now() - interval '90 days', updated_at = now() - interval '90 days' where id = ${u}`;
+      await sql`update auth.users set created_at = now() - interval '40 days' where id = ${u}`;
       return u;
     };
     const idle = await make(), trip = await make(), score = await make(), rec = await make(), group = await make(),
-      active = await make(), young = await make(), owner = await user();
+      young = await make(), owner = await user();
     await sql`insert into public.trips (owner_id, out_date) values (${trip}, '2027-01-10')`;
     await sql`insert into public.scores (user_id, game, best) values (${score}, 'descent', 1)`;
     await upload(rec, id());
     const [g] = await sql`insert into public.groups (name, created_by) values ('x', ${owner}) returning id`;
     await sql`insert into public.group_members (group_id, user_id, display_name) values (${g.id}, ${group}, 'G')`;
-    await sql`insert into auth.sessions (id, user_id, updated_at) values (${id()}, ${active}, now() - interval '5 days')`;
-    await sql`update auth.users set created_at = now() - interval '59 days', updated_at = now() - interval '59 days' where id = ${young}`;
+    await sql`update auth.users set created_at = now() - interval '29 days' where id = ${young}`;
     await sql`update private.heartbeat set cleaned_at = null`;
     await handle(deps, null, "keepalive", {});
     const left = async (u: string) => (await sql`select 1 from auth.users where id = ${u}`).length;
-    eq(await left(idle), 0, "idle: removed");
-    for (const [name, u] of Object.entries({ trip, score, rec, group, active, young })) eq(await left(u), 1, name);
+    eq(await left(idle), 0, "removed");
+    for (const [name, u] of Object.entries({ trip, score, rec, group, young })) eq(await left(u), 1, name);
   }));

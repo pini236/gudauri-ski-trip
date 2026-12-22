@@ -28,7 +28,7 @@ const deps = {
   sql,
   storage: {
     signUpload: async (path: string) => {
-      const { data, error } = await dayrec().createSignedUploadUrl(path);
+      const { data, error } = await dayrec().createSignedUploadUrl(path, { upsert: true });
       if (error) throw error;
       return data.signedUrl;
     },

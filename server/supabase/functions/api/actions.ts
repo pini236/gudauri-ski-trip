@@ -26,7 +26,7 @@ type Body = Record<string, unknown>;
 
 // The private "dayrec" bucket (ski-day recordings), as much of it as the actions need. index.ts gives the real one.
 export interface DayStorage {
-  signUpload: (path: string) => Promise<string>; // a signed URL for one PUT to one path (2 hours, never overwrites)
+  signUpload: (path: string) => Promise<string>; // a signed URL for one PUT to one path (2 hours, overwrites)
   list: (dir: string) => Promise<Record<string, number>>; // file name to bytes
   move: (from: string, to: string) => Promise<void>;
   remove: (paths: string[]) => Promise<void>; // a missing path is not an error
@@ -640,8 +640,6 @@ const actions: Record<string, Action> = {
       await tx`insert into private.dayrec_trash (folder, rec_id) values (${row.folder}, ${rec}) on conflict do nothing`;
     }
     await tx`delete from private.dayrec_trash where folder = ${user} and rec_id = ${rec}`;
-    // A URL never overwrites, so what an earlier try left there goes first (this is what makes a re-send work).
-    await storage.remove(Object.values(DAYREC_FILES).map((f) => `${user}/${rec}/${f}`));
     const urls: Record<string, string> = {};
     for (const [key, name] of Object.entries(DAYREC_FILES)) urls[key] = await storage.signUpload(`${user}/${rec}/${name}`);
     return { urls, expires_in_s: 7200 };
@@ -1203,9 +1201,9 @@ function defaultFetchJson(url: string): Promise<unknown> {
 }
 
 // The daily keepalive (decision 28): open to anyone, it only bumps a
-// counter, and at most once a day cleans up. Anonymous identities with no
-// group, pending request, trip, score or recording, and no activity for
-// the limit, are removed (their own data stays on their phone); old invite
+// counter, and at most once a day cleans up. Anonymous identities older
+// than the limit with no group, pending request, trip, score or recording
+// are removed (their own data stays on their phone); old invite
 // attempts and audit entries go too.
 async function keepalive(d: Deps): Promise<Result> {
   let removed: string[] = [];
@@ -1240,12 +1238,6 @@ async function keepalive(d: Deps): Promise<Result> {
           and not exists (select 1 from public.trips t where t.owner_id = u.id)
           and not exists (select 1 from public.scores s where s.user_id = u.id)
           and not exists (select 1 from public.dayrec_uploads r where r.user_id = u.id)
-          -- activity: a sign-in or a session refresh within the limit (and the age test above)
-          and greatest(u.updated_at, u.last_sign_in_at, u.created_at)
-              < now() - make_interval(days => (private.limits() ->> 'anon_cleanup_days')::int)
-          and not exists (select 1 from auth.sessions s where s.user_id = u.id
-                          and greatest(s.updated_at, s.refreshed_at at time zone 'utc')
-                              > now() - make_interval(days => (private.limits() ->> 'anon_cleanup_days')::int))
         limit 500`).map((r) => r.id);
       pending = (await tx`select user_id from private.pending_deletions order by at limit 500`).map((r) => r.user_id);
     }

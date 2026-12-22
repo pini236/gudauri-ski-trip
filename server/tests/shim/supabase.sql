@@ -31,14 +31,6 @@ create table if not exists auth.users (
   last_sign_in_at timestamptz
 );
 
--- As much of the sessions table as the cleanup of anonymous identities reads.
-create table if not exists auth.sessions (
-  id uuid primary key default gen_random_uuid(),
-  user_id uuid not null references auth.users (id) on delete cascade,
-  updated_at timestamptz,
-  refreshed_at timestamp
-);
-
 -- Same bodies as Supabase's own functions.
 create or replace function auth.uid() returns uuid language sql stable as $$
   select coalesce(

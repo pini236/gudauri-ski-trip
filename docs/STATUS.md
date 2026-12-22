@@ -463,8 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
-- 22.12.2026: **Ski-day upload follow-up 2 and option A built on `claude/dayrec-server` (`server` CI green, not merged, nothing live): no-overwrite URLs, hourly sweep, 500 a day cap, 90% quota guard, 60-day idle anonymous cleanup, `dayrec_delete_all`.**
-  `docs/PRIVACY.md` still says a groupless anonymous identity is deleted after 30 days; it must change before the deploy. Live steps in `server/README.md`.
+- 22.12.2026: **Ski-day upload follow-up 2 and option A built on `claude/dayrec-server` (`server` CI green, not merged, nothing live): no-overwrite URLs, hourly sweep, 500 a day cap, 70/90% quota guard, `dayrec_delete_all`; then the architect re-read: URLs overwrite again, guest cleanup stays 30 days (recorders exempt), no `rec_id` in the event.**
+  Live steps in `server/README.md`.
 - 22.12.2026: **Ski-day upload, server part on `claude/dayrec-server` (not merged, NOT applied live, switch off): migration `20261222120000_dayrec.sql`, `dayrec_upload_begin` / `done` / `delete`, contract, `dayrec_upload` event row, fixture `dayrec-upload.json`; `server` CI green.**
   Open: signed URLs live 2 h (fixed by Storage); guests in no group are still removed after 30 days, with their recordings; Storage calls are first proven live.
 - 22.12.2026: **Architect: drop `rec_id` from the `dayrec_upload` event** (`docs/ARCHITECTURE.md`): it would link analytics to an identity and break the "not linked" policy and store answers; the server row already shows success; `kb` rounded to 100 KB. No code changed.
