@@ -44,6 +44,16 @@ In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the
   - Any doubt about touching the recorder: stop and ask Pini.
 - Battery and data: one upload per day file, only on a connection, no polling. Roaming data in Georgia is a real cost for users, so the architect may require Wi-Fi only or a size cap.
 
+## PostHog events for the upload (Pini, 22.12.2026, 19:07Z: "events and reports to PostHog so we know what happened")
+- Project 291066. The contract is `docs/GROWTH.md`, so the rows are written there first, with the architect's review (a change to the measurement contract). No location, no coordinates, no speeds, no run names, no times of day in any event (the policy sentence about analytics stays true).
+- Proposed events, one per recording, each with a random `rec_id` that is also stored on the server row (so a stored day can be matched to its events without any location):
+  - `dayrec_upload` with `result` (`ok`, `failed`, `off` when the flag is off, `no_conn`, `too_big`, `no_consent_state` if the build cannot upload), `attempts`, `kb`, `ms`, `reason` (a short code, never free text), `app_version`.
+  - `dayrec_upload_retry_scheduled` is not needed if `attempts` carries it.
+  - The existing `dayrec_start` and `dayrec_stop` stay as they are.
+- Failures of the upload also go to Sentry as one grouped error with the same reason code and no file content, so a bug in the upload shows up as an issue and not only as a count.
+- The PostHog analyst (standing role) adds the dashboard tiles after the first events arrive: uploads per day, success rate, failure reasons, uploads per version. The upload flag state is visible as `off` events.
+- The kill switch must itself be visible: when the flag is off, devices report `result: off` once a day, so we can confirm it took effect.
+
 ## How Pini views a day (proposal, to be settled with the architect)
 - Store three things per recording, not only the raw track: the raw samples (`.jsonl`), the phone's own result (`.analysis.json`: runs, speeds, lifts) and the moments (`.moments.json`). The result file is what the app shows, so the viewer shows the same numbers without re-running the engine, and the raw file lets us check that the engine worked (the stated purpose).
 - No client can read these rows (service role only). No web admin page and no key in any page.
