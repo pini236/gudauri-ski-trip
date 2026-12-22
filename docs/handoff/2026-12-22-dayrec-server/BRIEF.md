@@ -1,0 +1,37 @@
+# Ski-day recordings stored on the server (brief, 22.12.2026)
+
+Status: NOT built. Waits for the architect review (rule 11) and Pini's approvals. Nothing is merged, deployed or submitted before his word.
+
+## What Pini asked (via the data session, 22.12.2026)
+- Store every user's ski-day recording in Supabase, the track itself, not only its length.
+- Purpose, in his words: data analysis and checking that recording works as it should. This is the purpose the policy and the store forms must state.
+- No new question to the user. On the recording card do not add "stored with us"; only drop the existing line `Everything stays on the phone`.
+- Update what the store submission needs. Ask him before uploading old recordings that sit on phones.
+- Wants an app in the stores with this as fast as possible.
+
+## Facts checked in the repo
+- Android keeps a day as `day-<startedAt>.jsonl` plus `<name>.analysis.json` and `<name>.moments.json`, in the app's own folder, excluded from backup (`dayrec/DayLog.kt`). The iPhone format was not checked.
+- Today's analytics event `dayrec_stop` carries minutes and a reason only. No location (`docs/GROWTH.md`).
+- Guests exist and merge into accounts (`merge_guest`), so a recording can hang on `auth.uid()`.
+
+## Every line that says the recording stays on the phone (all would be false)
+In the app (`i18n/strings.json`, he/en/ru/ka):
+- `app.rec_perm_local` "Everything stays on the phone" (the card Pini named)
+- `app.dayrec_text` "route and speed are kept on the phone"
+- `app.days_empty` "Recordings are kept here, on the phone only"
+- `app.records_private` "Only against yourself. Stays on the phone, sent to no one"
+Pini asked only about the first. The other three must also lose the claim, with no replacement sentence about the server (his rule for the card).
+In the store texts (`docs/PLAY.md` line ~263 foreground service declaration, `docs/APPLE.md` lines ~460, ~681 description "Everything stays on your phone", ~711 reviewer notes): all say stored only on the device.
+In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the top: "never leaves your device unless you choose to share it with a group". Policy text changes only with Pini's approval.
+
+## Work, in order
+1. Architect (rule 11): table and contract, upload action, size and rate limits, retention, deletion with the recording, the account and a guest merge, who can read (service role only, no client read), the Google prominent-disclosure risk of a silent upload, the Apple review risk. Questions to settle: send the raw `.jsonl` or the analysed result, when to upload (end of recording, on wifi), what to do with a failed upload.
+2. Server (branch only, no live apply): one migration, one action, `server/CONTRACT.md`, tests. Live apply only on Pini's word.
+3. Android and iPhone builders: drop the four lines, add the upload step, event for the upload, parity row in `docs/PARITY.md`. iPhone merges the Android shared commit.
+4. Policy text in four languages (Pini approves), Play Data safety and location declaration, Apple App Privacy, store descriptions and notes that say "stays on your phone".
+5. New versions: TestFlight under decision 112 (Pini submits), Android store file (Pini uploads).
+
+## Not decided
+- Old recordings on phones: ask Pini before any upload.
+- Retention period.
+- Whether the store forms are filled by Pini's agent (Play) and by Pini (Apple), as before.
