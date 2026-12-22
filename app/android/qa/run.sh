@@ -69,9 +69,21 @@ timed() { # timed <step name> <command...>: record failures without hiding the c
   return "$result"
 }
 
+model_back() { # after a command the activity resumes with a new GL context, and the live model is the plain sky until its
+  # textures are up again (3 to 6 s here): a still waits for it, up to 12 s; the frames of a movement are never held
+  case "$1" in *moment*|*film*|*ride*|*moving*|*mid) return 0 ;; esac
+  local k a b
+  for k in $(seq 1 40); do
+    a=$(grep -n "SkiQa.*redesign live textures ok" "$OUT/logcat.txt" | tail -1 | cut -d: -f1); b=$(grep -n "SkiQa.*redesign live drawn" "$OUT/logcat.txt" | tail -1 | cut -d: -f1)
+    [ "${a:-0}" -le "${b:-0}" ] && { [ "$k" -gt 1 ] && sleep 1; return 0; }
+    sleep 0.3
+  done
+  return 0
+}
 shot() { # shot <name>: a numbered screenshot, and the screen's accessibility findings (qa-out/a11y.txt)
   n=$((n + 1))
   local f; f=$(printf "%s/shots/%02d-%s.png" "$OUT" "$n" "$1")
+  model_back "$1"
   adb exec-out screencap -p > "$f" || fail "screenshot $1"
   audit "$1"
   sheet_bottom "$1"
@@ -169,6 +181,8 @@ seen() { # seen <text> [seconds]: as waitlog, but a miss is no failure (the call
 }
 qa() { # qa <extras...>: one string for the device shell, values with spaces in single quotes
   mark
+  # the tester's line about the Kobi side stays out of the pictures (qa.stats off), unless a step asks for the meters
+  [ -n "${CLEAN:-}" ] && case "$*" in *qa.stats*) ;; *) set -- "$* --es qa.stats off" ;; esac
   # adb drops the device for a few seconds now and then (the command is lost and the app never gets it): wait for it
   # and send the command again, up to three times; any other answer from the app is not retried
   local k out
@@ -2705,6 +2719,7 @@ dayrecvideo() {
 
 # one scenario, several with commas (home,group), or all
 for sc in "${SCENARIOS[@]}"; do
+  case "$sc" in core|redesign*|lang|bigtext|gamesreview) CLEAN=1 ;; *) CLEAN= ;; esac
   case "$sc" in
     run) timed "$sc" runview ;;
     *) timed "$sc" "$sc" ;;

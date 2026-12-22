@@ -256,10 +256,12 @@ private fun Cell(m: MTile, mod: Modifier, haptics: Haptics, i: Int, tall: Boolea
         .clickable(src, androidx.compose.material3.ripple()) { haptics.tick(.3f); m.onTap() }) {
         // a pin gives way to a title (or a line) that would reach it: it goes up and smaller, the words are never over it
         val meets = maxOf(m.title.length * 9.2f, minOf((m.line ?: "").length * 6.4f, maxWidth.value - 22f)) + 12f + 96f > maxWidth.value
-        if (tall) PinArt(m.pin, (maxHeight - if (meets) 53.dp else 40.dp).coerceIn(46.dp, 96.dp), Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 6.dp))
+        var textPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val words = with(androidx.compose.ui.platform.LocalDensity.current) { textPx.toDp() }
+        if (tall) PinArt(m.pin, (maxHeight - if (meets) maxOf(words + 8.dp, 53.dp) else 40.dp).coerceIn(38.dp, 96.dp), Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 6.dp))
         else PinArt(m.pin, 76.dp, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp))
         m.end?.let { Box(Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 9.dp)) { it() } }
-        Column(Modifier.align(if (tall) Alignment.BottomStart else Alignment.CenterStart).fillMaxWidth().padding(start = 12.dp, end = if (tall) 10.dp else 96.dp, bottom = if (tall) 8.dp else 10.dp, top = if (tall) 0.dp else if (m.end != null) 50.dp else 10.dp)) {
+        Column(Modifier.align(if (tall) Alignment.BottomStart else Alignment.CenterStart).fillMaxWidth().onSizeChanged { textPx = it.height }.padding(start = 12.dp, end = if (tall) 10.dp else 96.dp, bottom = if (tall) 8.dp else 10.dp, top = if (tall) 0.dp else if (m.end != null) 50.dp else 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FitText(m.title, 18f, 13f, Enamel.on(c), Modifier.weight(1f, fill = false), maxLines = if (tall) 1 else 2)
                 if (m.count > 0) PushCount(m.count, SheetInk(true), ring = Enamel.WIRE)
@@ -267,7 +269,7 @@ private fun Cell(m: MTile, mod: Modifier, haptics: Haptics, i: Int, tall: Boolea
             // a changed line cross-fades in place (150 ms), the frame never moves
             androidx.compose.animation.Crossfade(m.line, animationSpec = androidx.compose.animation.core.tween(150), label = "line") { line ->
                 if (line == null) Box(Modifier.padding(vertical = 3.dp).size(90.dp, 10.dp).clip(CircleShape).background(Enamel.on(c).copy(alpha = .25f)))
-                else Text(line, fontFamily = Gudi, fontSize = 12.5.sp, lineHeight = 15.sp, color = Enamel.on2(c), maxLines = if (tall) 1 else 3, overflow = TextOverflow.Ellipsis)
+                else Text(line, fontFamily = Gudi, fontSize = 12.5.sp, lineHeight = 15.sp, color = Enamel.on2(c), maxLines = if (tall) 2 else 3, overflow = TextOverflow.Ellipsis)
             }
         }
     }

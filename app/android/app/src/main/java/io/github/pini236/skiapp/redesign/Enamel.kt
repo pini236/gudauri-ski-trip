@@ -55,6 +55,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -140,22 +147,52 @@ internal enum class Pin(@param:DrawableRes val art: Int, val c: Color) {
 
 /**
  * The enamel: flat [color], light from the upper left, fine rays cut in the metal under the glass, darker where it pools at
- * the wall, and the wire round it. Everything is made once per size and then only drawn. Clips to [shape].
+ * the wall, and the wire round it. The colour, the rays and the glass are one picture made once ([EnamelGlass]), so a window
+ * frame over the live mountain draws a picture and a line, not paths and gradients. Clips to [shape].
  */
 internal fun Modifier.enamel(color: Color, shape: Shape, wire: Dp = 2.dp, wireColor: Color = Enamel.WIRE, rays: Boolean = true, pool: Float = 1f): Modifier =
     this.clip(shape).drawWithCache {
-        val w = size.width; val h = size.height
-        val edge = Path().apply {
-            when (val o = shape.createOutline(size, layoutDirection, this@drawWithCache)) {
-                is Outline.Rectangle -> addRect(o.rect)
-                is Outline.Rounded -> addRoundRect(o.roundRect)
-                is Outline.Generic -> addPath(o.path)
-            }
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val glass = EnamelGlass.of(size.width, size.height, density, color, rays, pool)
+        val to = androidx.compose.ui.unit.IntSize(kotlin.math.ceil(size.width).toInt(), kotlin.math.ceil(size.height).toInt())
+        val rim = if (wire > 0.dp) Stroke(wire.toPx() * 2) else null
+        onDrawBehind {
+            if (glass != null) drawImage(glass, dstSize = to) else drawRect(color)
+            if (rim != null) drawOutline(outline, wireColor, style = rim)
         }
-        val light = Brush.radialGradient(0f to Color(0x30FFFFFF), .5f to Color(0x12FFFFFF), 1f to Color(0x00FFFFFF),
-            center = Offset(w * .26f, 0f), radius = maxOf(w * .62f, h * .5f).coerceAtLeast(1f))
+    }
+
+/**
+ * The pictures of the enamels, by size, colour and glass; the ones used last are kept, up to 10 MB. Sizes go in steps of
+ * 24 px and the picture is stretched the rest, so a surface that grows does not make a new one every frame; a large one
+ * (a sheet's or a page's head) is made at half the size.
+ */
+private object EnamelGlass {
+    private data class Key(val w: Int, val h: Int, val color: Color, val rays: Boolean, val pool: Float)
+    private val kept = object : android.util.LruCache<Key, ImageBitmap>(10 * 1024) {
+        override fun sizeOf(key: Key, value: ImageBitmap) = (value.width * value.height / 256).coerceAtLeast(1)
+    }
+    private const val STEP = 24
+
+    /** UI thread only. null: too small to be seen, or the colour is not solid. */
+    fun of(width: Float, height: Float, density: Float, color: Color, rays: Boolean, pool: Float): ImageBitmap? {
+        if (width < 2f || height < 2f || color.alpha < 1f) return null
+        fun step(v: Float) = kotlin.math.ceil(v / STEP).toInt() * STEP
+        val key = Key(step(width), step(height), color, rays, pool)
+        kept.get(key)?.let { return it }
+        val k = if (key.w * key.h > 260_000) .5f else 1f
+        val w = key.w * k; val h = key.h * k
+        val made = ImageBitmap(w.toInt(), h.toInt())
+        CanvasDrawScope().draw(Density(density * k), LayoutDirection.Ltr, Canvas(made), Size(w, h)) { paint(color, rays, pool) }
+        kept.put(key, made)
+        return made
+    }
+
+    private fun DrawScope.paint(color: Color, rays: Boolean, pool: Float) {
+        val w = size.width; val h = size.height
+        drawRect(color)
         // one path of every second ray, from a point under the bottom edge
-        val fan = if (rays) Path().apply {
+        if (rays) drawPath(Path().apply {
             val cx = w / 2; val cy = h * 1.18f; val far = w + h * 2
             var a = 180.0
             while (a < 360.0) {
@@ -163,23 +200,18 @@ internal fun Modifier.enamel(color: Color, shape: Shape, wire: Dp = 2.dp, wireCo
                 moveTo(cx, cy); lineTo(cx + far * cos(r0).toFloat(), cy + far * sin(r0).toFloat()); lineTo(cx + far * cos(r1).toFloat(), cy + far * sin(r1).toFloat()); close()
                 a += 3.2
             }
-        } else null
+        }, Color(0x0DFFFFFF))
+        drawRect(Brush.radialGradient(0f to Color(0x30FFFFFF), .5f to Color(0x12FFFFFF), 1f to Color(0x00FFFFFF),
+            center = Offset(w * .26f, 0f), radius = maxOf(w * .62f, h * .5f).coerceAtLeast(1f)))
         // the glass pools darker toward the wall: four soft edges, no steps
         val deep = minOf(15.dp.toPx(), h * .34f, w * .34f).coerceAtLeast(1f); val dark = Color.Black.copy(alpha = .20f * pool); val none = Color(0x00000000)
-        val sides = listOf(
-            Brush.verticalGradient(0f to dark, .4f to dark.copy(alpha = dark.alpha * .3f), 1f to none, startY = 0f, endY = deep),
-            Brush.verticalGradient(0f to none, .6f to dark.copy(alpha = dark.alpha * .3f), 1f to dark, startY = h - deep, endY = h),
-            Brush.horizontalGradient(0f to dark, .4f to dark.copy(alpha = dark.alpha * .3f), 1f to none, startX = 0f, endX = deep),
-            Brush.horizontalGradient(0f to none, .6f to dark.copy(alpha = dark.alpha * .3f), 1f to dark, startX = w - deep, endX = w))
-        val rim = if (wire > 0.dp) Stroke(wire.toPx() * 2) else null
-        onDrawBehind {
-            drawRect(color)
-            if (fan != null) drawPath(fan, Color(0x0DFFFFFF))
-            drawRect(light)
-            for (s in sides) drawRect(s)
-            if (rim != null) drawPath(edge, wireColor, style = rim)
-        }
+        val mid = dark.copy(alpha = dark.alpha * .3f)
+        drawRect(Brush.verticalGradient(0f to dark, .4f to mid, 1f to none, startY = 0f, endY = deep))
+        drawRect(Brush.verticalGradient(0f to none, .6f to mid, 1f to dark, startY = h - deep, endY = h))
+        drawRect(Brush.horizontalGradient(0f to dark, .4f to mid, 1f to none, startX = 0f, endX = deep))
+        drawRect(Brush.horizontalGradient(0f to none, .6f to mid, 1f to dark, startX = w - deep, endX = w))
     }
+}
 
 /** Presses in by three points, like a button in its cup. */
 @Composable
@@ -324,6 +356,9 @@ internal class Head(val pin: Pin, val title: String, val sub: String? = null, va
 
 internal const val PIN_OVER = 34
 
+/** Two lines of the same length, never one word alone on the second. */
+private val EVEN = androidx.compose.ui.text.TextStyle(lineBreak = androidx.compose.ui.text.style.LineBreak.Heading)
+
 /** The enamel top of a sheet; the pin stands at its far side, over the edge. Title and line keep clear of it. */
 @Composable
 internal fun SheetHead(h: Head, shape: Shape, modifier: Modifier = Modifier, grab: Boolean = true) {
@@ -333,7 +368,7 @@ internal fun SheetHead(h: Head, shape: Shape, modifier: Modifier = Modifier, gra
         Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 22.dp, end = if (big) 22.dp else 150.dp, top = 22.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(h.title, Modifier.semantics { heading() }.let { m -> h.onTitle?.let { go -> m.clickable(onClick = go) } ?: m }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (h.title.length > 15) 24.sp else 30.sp, lineHeight = 1.05.em, color = Enamel.on(h.color),
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (h.sub != null) Text(h.sub, if (h.subDesc != null) Modifier.semantics { contentDescription = h.subDesc } else Modifier, fontFamily = Gudi, fontSize = 13.5.sp, lineHeight = 1.25.em, color = Enamel.on2(h.color), maxLines = 3)
+            if (h.sub != null) Text(h.sub, if (h.subDesc != null) Modifier.semantics { contentDescription = h.subDesc } else Modifier, fontFamily = Gudi, fontSize = 13.5.sp, lineHeight = 1.25.em, style = EVEN, color = Enamel.on2(h.color), maxLines = 3)
             if (h.act != null) Row(Modifier.padding(top = 5.dp).height(36.dp).alpha(if (h.onAct == null) .5f else 1f).enamel(Enamel.PETROL, Enamel.TAG, 1.5.dp).semantics { role = Role.Button }
                 .clickable(enabled = h.onAct != null) { h.onAct?.invoke() }.padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (h.actIcon != null) Icon(h.actIcon, null, Modifier.size(17.dp), tint = Enamel.SAFFRON)
