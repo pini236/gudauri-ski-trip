@@ -48,16 +48,45 @@ object DayUpload {
     fun kick(c: Context) {
         val app = c.applicationContext
         since(app)
+        // an install that has ever had an identity never gets a second, anonymous one from the upload
+        if (Server.of(app).auth.userId() != null) rememberIdentity(app)
         report(app)
         enqueue(app, WORK, NetworkType.CONNECTED, ExistingWorkPolicy.KEEP)
     }
 
-    /** After the user deleted a day, or all of them: a pass that asks the server to delete them too. */
+    /** After "delete all": the server's copies go too, an anonymous identity's as well. */
+    fun deletedAll(c: Context) {
+        prefs(c.applicationContext).edit().putBoolean("delete_all", true).apply()
+        deleted(c)
+    }
+
+    private fun rememberIdentity(app: Context) {
+        val p = prefs(app)
+        if (!p.getBoolean("had_identity", false)) p.edit().putBoolean("had_identity", true).commit()
+    }
+
+    /**
+     * The one place the upload gets an identity (architect, "Follow-up 2"; Pini's option A): the session there is, else
+     * an anonymous one made by the app's own guest path, only for a finished day that is waiting (never at app start,
+     * never by the recorder), once per install. It is the same identity a later group join uses. Throws when the server
+     * cannot be asked.
+     */
+    @Synchronized private fun identity(app: Context): Boolean {
+        val auth = Server.of(app).auth
+        if (auth.userId() == null) {
+            if (prefs(app).getBoolean("had_identity", false)) return false
+            auth.currentOrGuest()
+        }
+        rememberIdentity(app)
+        return true
+    }
+
+    /** After the user deleted a day: a pass that asks the server to delete it too. */
     fun deleted(c: Context) = enqueue(c.applicationContext, WORK, NetworkType.CONNECTED, ExistingWorkPolicy.APPEND_OR_REPLACE)
 
     private fun enqueue(app: Context, name: String, network: NetworkType, policy: ExistingWorkPolicy) {
-        // nothing ever recorded here (no file in the folder): nothing to schedule
-        if (DayRec.store(app).dir.list().isNullOrEmpty()) return
+        // nothing ever recorded here (no file in the folder) and nothing to delete: nothing to schedule
+        if (DayRec.store(app).dir.list().isNullOrEmpty() && !prefs(app).getBoolean("delete_all", false)) return
         runCatching {
             val request = OneTimeWorkRequestBuilder<DayUploadWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(network).build()).build()
@@ -101,7 +130,11 @@ object DayUpload {
 
     private class PhoneEnv(private val app: Context) : Uploader.Env {
         override fun recording() = DayRec.recording
-        override fun signedIn() = Server.of(app).auth.userId() != null
+        override fun hasSession() = Server.of(app).auth.userId() != null
+        override fun identity() = this@DayUpload.identity(app)
+        override var deleteAllPending: Boolean
+            get() = prefs(app).getBoolean("delete_all", false)
+            set(v) = prefs(app).edit().putBoolean("delete_all", v).apply()
         override fun since() = since(app)
         override fun now() = System.currentTimeMillis()
         override fun tmpDir() = File(app.cacheDir, "dayrec-upload")
@@ -137,9 +170,14 @@ object DayUpload {
                 c.doOutput = true
                 c.setFixedLengthStreamingMode(file.length())
                 c.setRequestProperty("Content-Type", contentType)
-                c.setRequestProperty("x-upsert", "true")
                 c.outputStream.use { out -> file.inputStream().use { it.copyTo(out) } }
-                return c.responseCode
+                val status = c.responseCode
+                // a URL never overwrites: "already exists" means that file arrived (server/CONTRACT.md)
+                if (status == 400 || status == 409) {
+                    val body = runCatching { c.errorStream?.use { it.readBytes().decodeToString() } }.getOrNull().orEmpty()
+                    if (status == 409 || "Duplicate" in body || "already exists" in body) return 200
+                }
+                return status
             } catch (e: IOException) {
                 throw Offline(e)
             } finally {
@@ -149,6 +187,7 @@ object DayUpload {
 
         override fun done(recId: String) { server.call("dayrec_upload_done", JSONObject().put("rec_id", recId)) }
         override fun delete(recId: String) { server.call("dayrec_delete", JSONObject().put("rec_id", recId)) }
+        override fun deleteAll() { server.call("dayrec_delete_all") }
     }
 }
 

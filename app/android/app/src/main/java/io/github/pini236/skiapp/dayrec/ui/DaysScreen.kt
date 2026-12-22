@@ -120,7 +120,7 @@ fun DaysScreen(onOpen: (String) -> Unit, onBack: () -> Unit) {
             if (!list.isNullOrEmpty()) {
                 val all = sure == ALL
                 Text(stringResource(if (all) R.string.app_days_delete_all_sure else R.string.app_days_delete_all),
-                    Modifier.fillMaxWidth().clickable(role = Role.Button) { if (all) { DayRec.store(ctx).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deleted(ctx); sure = null; version++ } else sure = ALL }
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) { if (all) { DayRec.store(ctx).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deletedAll(ctx); sure = null; version++ } else sure = ALL }
                         .heightIn(min = 52.dp).padding(vertical = 14.dp),
                     style = Ski.type.bodyBold, color = c.red)
             }

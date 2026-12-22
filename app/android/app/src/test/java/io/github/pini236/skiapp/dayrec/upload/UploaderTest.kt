@@ -43,18 +43,29 @@ class UploaderTest {
         }
         override fun done(recId: String) { calls += "done" }
         override fun delete(recId: String) { calls += "delete $recId" }
+        override fun deleteAll() { calls += "delete all" }
     }
 
     private inner class FakePhone : Uploader.Env {
         var recording = false
-        var signedIn = true
+        var session = true
+        /** Whether an anonymous identity may still be made. */
+        var mayMake = true
+        var made = 0
+        override var deleteAllPending = false
         var since = 0L
         var network = UploadRules.Network.WIFI
         var now = 1_800_000_000_000L
         val events = ArrayList<Map<String, Any>>()
         override var offDay = 0L
         override fun recording() = recording
-        override fun signedIn() = signedIn
+        override fun hasSession() = session
+        override fun identity(): Boolean {
+            if (session) return true
+            if (!mayMake) return false
+            made++; mayMake = false; session = true
+            return true
+        }
         override fun since() = since
         override fun network() = network
         override fun now() = now
@@ -159,11 +170,45 @@ class UploaderTest {
         assertTrue(server.calls.isEmpty())
     }
 
-    @Test fun withoutASessionNothingIsSent() {
+    @Test fun anIdentityIsMadeOnlyWhenAFinishedDayWaits() {
+        phone.session = false
+        run()
+        day(cut = true)
+        run()
+        assertEquals(0, phone.made)
+        day(5000L)
+        run(); run()
+        assertEquals(1, phone.made)
+        assertEquals("done", server.calls.last())
+    }
+
+    @Test fun whereNoIdentityMayBeMadeNothingIsSent() {
         day()
-        phone.signedIn = false
+        phone.session = false
+        phone.mayMake = false
         run()
         assertTrue(server.calls.isEmpty())
+        assertEquals("not_signed_in", phone.events.single()["reason"])
+    }
+
+    @Test fun deleteAllGoesToTheServerBeforeAnythingElse() {
+        val f = day()
+        run()
+        store.delete(f)
+        day(5000L)
+        phone.deleteAllPending = true
+        server.calls.clear()
+        run()
+        assertEquals("delete all", server.calls.first())
+        assertFalse(phone.deleteAllPending)
+        assertFalse(UploadMark.of(f).exists())
+        assertEquals(1, server.calls.count { it == "begin" })
+    }
+
+    @Test fun eventsCarryNoRecordingId() {
+        day()
+        run()
+        assertEquals(setOf("result", "attempts", "kb", "ms"), phone.events.single().keys)
     }
 
     @Test fun theSwitchOffIsReportedOnceADayAndSendsNoFile() {

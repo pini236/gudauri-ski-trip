@@ -697,7 +697,7 @@ class MainActivity : ComponentActivity() {
                         "speed=${d.points.count { it.speed != null }} acc=${d.points.count { it.speedAcc != null }} motion=${d.points.count { it.motion != null }} bytes=${f.length()} result=${DayStore.resultOf(f).isFile}")
                 }
             }
-            "wipe" -> { DayRec.store(this).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deleted(this) }
+            "wipe" -> { DayRec.store(this).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deletedAll(this) }
             // the two windows for their shots (X01, X02), without a real cut day or a revoked permission
             "cut" -> cutDay = java.io.File(cacheDir, "qa-cut-day.jsonl")
             "uncut" -> cutDay = null

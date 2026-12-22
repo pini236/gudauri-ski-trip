@@ -28,13 +28,21 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         fun put(url: String, file: File, contentType: String): Int
         fun done(recId: String)
         fun delete(recId: String)
+        fun deleteAll()
     }
 
     interface Env {
         /** A recording is active (the recorder's own flag, only read). */
         fun recording(): Boolean
-        /** There is a session (a user or a guest): the upload never makes one. */
-        fun signedIn(): Boolean
+        /** There is a session now (stored; no request). Deletes go only with one. */
+        fun hasSession(): Boolean
+        /**
+         * The identity a finished, waiting day is sent under: the session there is, or an anonymous one made now (once
+         * per install). False: none, and none may be made. Asked only just before a `begin`.
+         */
+        fun identity(): Boolean
+        /** "Delete all" was tapped and the server has not yet answered. */
+        var deleteAllPending: Boolean
         /** When the first version with the upload first ran here: days started before it are never sent. */
         fun since(): Long
         fun network(): UploadRules.Network
@@ -51,8 +59,14 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
 
     fun run(): Outcome = synchronized(LOCK) {
         var waitsForWifi = false
-        if (env.recording() || !env.signedIn()) return Outcome(false)
-        deleteGone()
+        if (env.recording()) return Outcome(false)
+        // before any upload: a day recorded after "delete all" must not be caught by it
+        if (env.deleteAllPending) {
+            if (env.hasSession() && runCatching { api.deleteAll() }.isFailure) return Outcome(false)
+            env.deleteAllPending = false
+            marks().filter { !UploadMark.dayOf(it).exists() }.forEach { it.delete() }
+        }
+        if (env.hasSession()) deleteGone()
         for (day in store.days()) {
             if (env.recording()) break
             when (one(day)) {
@@ -64,10 +78,11 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         Outcome(waitsForWifi)
     }
 
+    private fun marks() = store.dir.listFiles { f -> f.isFile && f.name.endsWith(UploadMark.SUFFIX) }.orEmpty()
+
     /** A mark whose day is gone: the user deleted it. Asked until the server answers. */
     private fun deleteGone() {
-        val marks = store.dir.listFiles { f -> f.isFile && f.name.endsWith(UploadMark.SUFFIX) }.orEmpty()
-        for (m in marks) {
+        for (m in marks()) {
             if (env.recording()) return
             if (UploadMark.dayOf(m).exists()) continue
             val mark = UploadMark.read(m)
@@ -119,6 +134,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
     private fun send(markFile: File, m: UploadMark, startedAt: Long, kb: Int, gz: File, result: File, moments: File?): Step {
         val t0 = env.now()
         try {
+            if (!env.identity()) throw ServerError("no_session", 401)
             val urls = api.begin(m.recId, startedAt, kb)
             val files = listOfNotNull(
                 Triple("samples", gz, "application/gzip"),
@@ -153,7 +169,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
                 "not_yours" -> { failed(markFile, m.copy(recId = UploadMark.fresh().recId), kb, "not_yours", t0); Step.NEXT }
                 "incomplete", "not_found" -> failed(markFile, m, kb, "incomplete", t0)
                 "no_session" -> { failed(markFile, m, kb, "not_signed_in", t0); Step.STOP }
-                else -> failed(markFile, m, kb, "server", t0)
+                else -> failed(markFile, m, kb, if (e.status == 429) "rate" else "server", t0)
             }
         } catch (e: IOException) {
             val timeout = generateSequence<Throwable>(e) { it.cause }.any { it is SocketTimeoutException }
@@ -181,8 +197,9 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         m.copy(waitDay = today).write(markFile)
     }
 
+    /** No `rec_id`: an event must not be linkable to a person through the server's row (architect, follow-up 4). */
     private fun props(result: String, m: UploadMark, kb: Int): Map<String, Any> =
-        mapOf("result" to result, "attempts" to m.attempts, "kb" to kb, "rec_id" to m.recId)
+        mapOf("result" to result, "attempts" to m.attempts, "kb" to (kb + 50) / 100 * 100)
 
     private companion object {
         val LOCK = Any()

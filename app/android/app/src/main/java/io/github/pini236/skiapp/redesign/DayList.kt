@@ -261,7 +261,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 val all = sure == ALL
                 Text(stringResource(if (all) R.string.app_days_delete_all_sure else R.string.app_days_delete_all),
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) {
-                        if (all) { DayRec.store(ctx).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deleted(ctx); sure = null; version++ } else sure = ALL
+                        if (all) { DayRec.store(ctx).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deletedAll(ctx); sure = null; version++ } else sure = ALL
                     }.heightIn(min = 52.dp).padding(horizontal = 4.dp, vertical = 14.dp),
                     fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = red)
             }
