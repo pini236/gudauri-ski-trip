@@ -459,6 +459,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Architect: recording card line: "saved in your account" fails (misleading, false for guests); "also saved with us" needs the purpose:** `המסלול נשמר גם אצלנו, כדי לשפר את האפליקציה`, before the start button, normal size (`docs/ARCHITECTURE.md`). No code changed.
 - 22.12.2026: **Ski-day recordings, card line wording sent to the architect (Pini said send, 19:3xZ): two plain candidates, "the route is saved in your account" and "the route is also saved with us" (no "don't worry"); he decides which passes Google prominent disclosure and Apple 5.1.1, and whether the purpose must be in the line.**
   Nothing built, deployed or submitted; the wording is still Pini's to choose after the verdict.
 - 22.12.2026: **Architect: ski-day recordings on the server: with fixes** (`docs/ARCHITECTURE.md`): private Storage bucket and a service-role-only table, signed-URL upload, server-side kill switch, a worker that never touches the recorder, retention to 31.5.2027;
