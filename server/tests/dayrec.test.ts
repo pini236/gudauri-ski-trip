@@ -211,3 +211,93 @@ test("guest merge moves rows and files, and a failed move is finished later", ()
       eq(filesOf(rec).length, 0, "and deletable there");
     }
   }));
+
+test("measured over what was declared: too_big and nothing kept", () =>
+  withFlag(async () => {
+    const u = await user(), rec = id();
+    await call(u, "dayrec_upload_begin", begin(rec, { kb: 50 }));
+    put(u, rec, 80);
+    eq((await call(u, "dayrec_upload_done", { rec_id: rec }, 400)).error, "too_big", "more than declared");
+    eq([await rows(u), filesOf(rec).length], [0, 0], "nothing kept");
+  }));
+
+test("a begin over an earlier try removes its files first (a URL never overwrites)", () =>
+  withFlag(async () => {
+    const u = await user(), rec = id();
+    await upload(u, rec);
+    await call(u, "dayrec_upload_begin", begin(rec));
+    eq(filesOf(rec).length, 0, "cleared");
+  }));
+
+test("500 new recordings a day for everyone together", () =>
+  withFlag(async () => {
+    const u = await user(), filler = await user();
+    await sql`insert into private.dayrec_log (user_id, rec_id) select ${filler}, gen_random_uuid() from generate_series(1, 500)`;
+    eq((await call(u, "dayrec_upload_begin", begin(id()), 400)).error, "rate_limited", "the 501st");
+    await sql`delete from private.dayrec_log where user_id = ${filler}`;
+  }));
+
+test("quota guard: at 90 percent of the storage the uploads stop", () =>
+  withFlag(async () => {
+    const u = await user(), name = `quota/${id()}`;
+    await sql`insert into storage.objects (bucket_id, name, metadata) values ('dayrec', ${name}, ${sql.json({ size: 900 * 1048576 })})`;
+    await sql`select private.dayrec_quota_guard()`;
+    await call(u, "dayrec_upload_begin", begin(id())); // 88 percent: still on
+    await sql`update storage.objects set metadata = ${sql.json({ size: 922 * 1048576 })} where name = ${name}`;
+    await sql`select private.dayrec_quota_guard()`;
+    eq((await call(u, "dayrec_upload_begin", begin(id()), 409)).error, "off", "stopped");
+    await sql`delete from private.dayrec_quota_stop`;
+  }).finally(() => sql`delete from storage.objects where name like 'quota/%'`.then(() => {})));
+
+test("delete all: every recording of an anonymous identity", () =>
+  withFlag(async () => {
+    const u = await user(true), a = id(), b = id();
+    await upload(u, a);
+    await upload(u, b);
+    await call(u, "dayrec_delete_all");
+    eq([await rows(u), filesOf(a).length, filesOf(b).length], [0, 0, 0], "gone");
+  }));
+
+test("sweep: needs the secret; unfinished uploads and ownerless files go after 2 hours", () =>
+  withFlag(async () => {
+    const u = await user(), old = id(), fresh = id(), done = id();
+    await upload(u, done);
+    for (const rec of [old, fresh]) {
+      await call(u, "dayrec_upload_begin", begin(rec));
+      put(u, rec);
+    }
+    await sql`update public.dayrec_uploads set begun_at = now() - interval '3 hours' where rec_id in (${old}, ${done})`;
+    const orphan = `${u}/${id()}/samples.jsonl.gz`, young = `${u}/${id()}/samples.jsonl.gz`;
+    files.set(orphan, 1);
+    files.set(young, 1);
+    await sql`insert into storage.objects (bucket_id, name, created_at)
+              values ('dayrec', ${orphan}, now() - interval '3 hours'), ('dayrec', ${young}, now())`;
+    eq((await handle(deps, null, "sweep_dayrec", {})).status, 401, "no secret");
+    eq((await handle(deps, null, "sweep_dayrec", {}, { fetchAuthorized: true })).status, 200, "swept");
+    eq([filesOf(old).length, filesOf(fresh).length, filesOf(done).length], [0, 3, 3], "only the stale upload");
+    eq([files.has(orphan), files.has(young)], [false, true], "only the old orphan");
+    await sql`delete from storage.objects where name in (${orphan}, ${young})`;
+  }));
+
+test("anonymous cleanup: 60 idle days, and never with a group, a trip, a score or a recording", () =>
+  withFlag(async () => {
+    const make = async () => {
+      const u = await user(true);
+      await sql`update auth.users set created_at = now() - interval '90 days', updated_at = now() - interval '90 days' where id = ${u}`;
+      return u;
+    };
+    const idle = await make(), trip = await make(), score = await make(), rec = await make(), group = await make(),
+      active = await make(), young = await make(), owner = await user();
+    await sql`insert into public.trips (owner_id, out_date) values (${trip}, '2027-01-10')`;
+    await sql`insert into public.scores (user_id, game, best) values (${score}, 'descent', 1)`;
+    await upload(rec, id());
+    const [g] = await sql`insert into public.groups (name, created_by) values ('x', ${owner}) returning id`;
+    await sql`insert into public.group_members (group_id, user_id, display_name) values (${g.id}, ${group}, 'G')`;
+    await sql`insert into auth.sessions (user_id, updated_at) values (${active}, now() - interval '5 days')`;
+    await sql`update auth.users set created_at = now() - interval '59 days', updated_at = now() - interval '59 days' where id = ${young}`;
+    await sql`update private.heartbeat set cleaned_at = null`;
+    await handle(deps, null, "keepalive", {});
+    const left = async (u: string) => (await sql`select 1 from auth.users where id = ${u}`).length;
+    eq(await left(idle), 0, "idle: removed");
+    for (const [name, u] of Object.entries({ trip, score, rec, group, active, young })) eq(await left(u), 1, name);
+  }));

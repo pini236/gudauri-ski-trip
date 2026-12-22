@@ -22,6 +22,7 @@ create table public.dayrec_uploads (
   started_at timestamptz not null,
   kb integer not null check (kb > 0),
   done_at timestamptz,
+  begun_at timestamptz not null default now(), -- the latest begin: an upload not done 2 hours later is swept
   created_at timestamptz not null default now()
 );
 create index dayrec_uploads_user_idx on public.dayrec_uploads (user_id, started_at);
@@ -34,6 +35,7 @@ create table private.dayrec_log (
   at timestamptz not null default now(),
   primary key (user_id, rec_id)
 );
+create index dayrec_log_at_idx on private.dayrec_log (at); -- the cap for everyone together
 
 create table private.dayrec_trash (
   folder uuid not null,
@@ -41,6 +43,13 @@ create table private.dayrec_trash (
   at timestamptz not null default now(),
   primary key (folder, rec_id)
 );
+-- The quota guard tripped: a row here means "off", whatever the switch says. Removed by hand (server/README.md).
+create table private.dayrec_quota_stop (
+  id integer primary key default 1 check (id = 1),
+  at timestamptz not null default now()
+);
+alter table private.dayrec_quota_stop enable row level security;
+revoke all on private.dayrec_quota_stop from public, anon, authenticated;
 alter table private.dayrec_log enable row level security;
 alter table private.dayrec_trash enable row level security;
 revoke all on private.dayrec_log, private.dayrec_trash from public, anon, authenticated;
@@ -81,7 +90,7 @@ create or replace function private.limits() returns jsonb language sql immutable
     'fails_per_day', 20,
     'fails_per_ip_hour', 60,
     'guard_fails_per_hour', 1000,
-    'anon_cleanup_days', 30,
+    'anon_cleanup_days', 60,
     'audit_days', 180,
     'live_rate_s', 5,
     'live_gone_min', 10,
@@ -94,6 +103,9 @@ create or replace function private.limits() returns jsonb language sql immutable
     'dayrec_max_kb', 4096,
     'dayrec_per_day', 6,
     'dayrec_per_season', 60,
+    'dayrec_global_per_day', 500,
+    'dayrec_quota_mb', 1024, -- the free plan's file storage
+    'dayrec_quota_off_percent', 90,
     'dayrec_delete_after', '2027-05-31'
   )
 $$;
@@ -117,5 +129,29 @@ do $$
 begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
     perform cron.schedule('dayrec-retention-daily', '20 3 * * *', 'select private.dayrec_retention()');
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------------
+-- Quota guard: at 90 percent of the plan's file storage (all buckets together) uploads stop. Hourly with pg_cron.
+-- ---------------------------------------------------------------------
+
+create function private.dayrec_quota_guard() returns void
+language plpgsql security definer set search_path = '' as $$
+declare used bigint;
+begin
+  if to_regclass('storage.objects') is null then return; end if;
+  select coalesce(sum((o.metadata ->> 'size')::bigint), 0) into used from storage.objects o;
+  if used * 100 >= (private.limits() ->> 'dayrec_quota_mb')::bigint * 1048576
+                   * (private.limits() ->> 'dayrec_quota_off_percent')::int then
+    insert into private.dayrec_quota_stop (id) values (1) on conflict do nothing;
+  end if;
+end $$;
+revoke all on function private.dayrec_quota_guard() from public, anon, authenticated;
+
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.schedule('dayrec-quota-hourly', '40 * * * *', 'select private.dayrec_quota_guard()');
   end if;
 end $$;

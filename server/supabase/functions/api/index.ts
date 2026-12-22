@@ -28,7 +28,7 @@ const deps = {
   sql,
   storage: {
     signUpload: async (path: string) => {
-      const { data, error } = await dayrec().createSignedUploadUrl(path, { upsert: true });
+      const { data, error } = await dayrec().createSignedUploadUrl(path);
       if (error) throw error;
       return data.signedUrl;
     },
@@ -144,8 +144,8 @@ Deno.serve(async (req) => {
       error = "invalid_json";
       return reply(status, { error });
     }
-    user = action === "keepalive" || isRead || action.startsWith("fetch_") ? null : await caller(req);
-    const r = await handle(deps, user, action, body, { ipKey: await ipKey(req, action), fetchAuthorized: action.startsWith("fetch_") && fetchAuthorized(req) });
+    user = action === "keepalive" || isRead || action.startsWith("fetch_") || action === "sweep_dayrec" ? null : await caller(req);
+    const r = await handle(deps, user, action, body, { ipKey: await ipKey(req, action), fetchAuthorized: (action.startsWith("fetch_") || action === "sweep_dayrec") && fetchAuthorized(req) });
     status = r.status;
     error = (r.body as { error?: string } | null)?.error;
     return reply(r.status, r.body, r.cache);

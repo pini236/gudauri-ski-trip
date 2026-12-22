@@ -398,7 +398,7 @@ test("keepalive: open to anyone, cleans once a day", async () => {
   const pini = await user("pini");
   const oldGuest = await user("old_guest", true), newGuest = await user("new_guest", true);
   const member = await user("member_guest", true);
-  await sql`update auth.users set created_at = now() - interval '40 days' where id in (${oldGuest}, ${member})`;
+  await sql`update auth.users set created_at = now() - interval '70 days', updated_at = now() - interval '70 days' where id in (${oldGuest}, ${member})`;
   const g = await newGroup(pini);
   await call(member, "join_group", { code: (await invite(g)).code, display_name: "Guest" });
   await sql`insert into private.invite_attempts (user_id, ok, ip_key, at)
@@ -458,6 +458,7 @@ test("authorization matrix: every action against a stranger, a member and an adm
     dayrec_upload_begin: { who: "self", body: { rec_id: crypto.randomUUID(), platform: "ios", app_version: "1.0", started_at: "2027-01-11T09:00:00Z", kb: 1 } },
     dayrec_upload_done: { who: "self", body: { rec_id: crypto.randomUUID() } },
     dayrec_delete: { who: "self", body: { rec_id: crypto.randomUUID() } },
+    dayrec_delete_all: { who: "self", body: {} },
     create_merge_ticket: { who: "self", body: {} },
     merge_guest: { who: "self", body: { ticket: "x".repeat(32) } },
     create_group: { who: "self", body: { name: "Mine", display_name: "Me" } },

@@ -26,7 +26,7 @@ type Body = Record<string, unknown>;
 
 // The private "dayrec" bucket (ski-day recordings), as much of it as the actions need. index.ts gives the real one.
 export interface DayStorage {
-  signUpload: (path: string) => Promise<string>; // a signed URL for one PUT to one path (2 hours, overwrites)
+  signUpload: (path: string) => Promise<string>; // a signed URL for one PUT to one path (2 hours, never overwrites)
   list: (dir: string) => Promise<Record<string, number>>; // file name to bytes
   move: (from: string, to: string) => Promise<void>;
   remove: (paths: string[]) => Promise<void>; // a missing path is not an error
@@ -443,6 +443,23 @@ export async function purgeDayrec(d: Deps): Promise<void> {
   }
 }
 
+// Hourly (sweep_dayrec) and in the keepalive: uploads that were begun and not done within 2 hours, queued and unmoved
+// files, and files older than 2 hours that no row owns.
+export async function sweepDayrec(d: Deps): Promise<void> {
+  await d.sql`delete from public.dayrec_uploads where done_at is null and begun_at < now() - interval '2 hours'`;
+  await moveDayrec(d);
+  await purgeDayrec(d);
+  if (!d.storage) return;
+  const orphans = await d.sql`
+    select o.name from storage.objects o
+    where o.bucket_id = 'dayrec' and o.created_at < now() - interval '2 hours'
+      and not exists (select 1 from public.dayrec_uploads u
+                      where o.name like u.folder::text || '/' || u.rec_id::text || '/%'
+                         or o.name like u.user_id::text || '/' || u.rec_id::text || '/%')
+    limit 500`;
+  if (orphans.length) await d.storage.remove(orphans.map((o) => o.name));
+}
+
 // After a guest merge: the files follow their row into the account's folder. A failure leaves `folder` as it was, and
 // the daily keepalive tries again.
 export async function moveDayrec(d: Deps): Promise<void> {
@@ -592,6 +609,7 @@ const actions: Record<string, Action> = {
     if (l.dayrec_upload !== true || !storage || now.toISOString().slice(0, 10) >= l.dayrec_delete_after) {
       throw new ApiError("off", 409);
     }
+    if ((await tx`select 1 from private.dayrec_quota_stop`).length) throw new ApiError("off", 409);
     if (kb > l.dayrec_max_kb) throw new ApiError("too_big");
 
     // One person's begins one at a time, so two cannot both take the last free place.
@@ -602,14 +620,18 @@ const actions: Record<string, Action> = {
     if (!seen) {
       const [n] = await tx`select count(*) filter (where at > now() - interval '1 day')::int as day, count(*)::int as season
                            from private.dayrec_log where user_id = ${user}`;
-      if (n.day >= l.dayrec_per_day || n.season >= l.dayrec_per_season) throw new ApiError("rate_limited");
+      const [all] = await tx`select count(*)::int as day from private.dayrec_log where at > now() - interval '1 day'`;
+      if (n.day >= l.dayrec_per_day || n.season >= l.dayrec_per_season || all.day >= l.dayrec_global_per_day) {
+        throw new ApiError("rate_limited");
+      }
       await tx`insert into private.dayrec_log (user_id, rec_id) values (${user}, ${rec})`;
     }
     const [saved] = await tx`
       insert into public.dayrec_uploads (rec_id, user_id, folder, platform, app_version, started_at, kb)
       values (${rec}, ${user}, ${user}, ${platform}, ${version}, ${started}, ${kb})
       on conflict (rec_id) do update set folder = excluded.folder, platform = excluded.platform,
-        app_version = excluded.app_version, started_at = excluded.started_at, kb = excluded.kb, done_at = null
+        app_version = excluded.app_version, started_at = excluded.started_at, kb = excluded.kb, done_at = null,
+        begun_at = now()
         where public.dayrec_uploads.user_id = excluded.user_id
       returning 1`;
     if (!saved) throw new ApiError("not_yours", 403);
@@ -618,22 +640,26 @@ const actions: Record<string, Action> = {
       await tx`insert into private.dayrec_trash (folder, rec_id) values (${row.folder}, ${rec}) on conflict do nothing`;
     }
     await tx`delete from private.dayrec_trash where folder = ${user} and rec_id = ${rec}`;
+    // A URL never overwrites, so what an earlier try left there goes first (this is what makes a re-send work).
+    await storage.remove(Object.values(DAYREC_FILES).map((f) => `${user}/${rec}/${f}`));
     const urls: Record<string, string> = {};
     for (const [key, name] of Object.entries(DAYREC_FILES)) urls[key] = await storage.signUpload(`${user}/${rec}/${name}`);
     return { urls, expires_in_s: 7200 };
   },
 
-  // The files are measured here: a signed URL does not limit what is sent through it.
+  // The files are measured here: a signed URL does not limit what is sent through it. More than the row says (or than
+  // the cap) is removed.
   async dayrec_upload_done({ deps, tx, user, body, background }) {
     const rec = uuid(body, "rec_id");
-    const [row] = await tx`select folder from public.dayrec_uploads where rec_id = ${rec} and user_id = ${user} for update`;
+    const [row] = await tx`select folder, kb from public.dayrec_uploads
+                           where rec_id = ${rec} and user_id = ${user} for update`;
     if (!row) throw new ApiError("not_found", 404);
     if (!deps.storage) throw new ApiError("off", 409);
     const files = await deps.storage.list(`${row.folder}/${rec}`);
     if (!files[DAYREC_FILES.samples] || !files[DAYREC_FILES.analysis]) throw new ApiError("incomplete", 409);
     const kb = Math.ceil(Object.values(files).reduce((a, b) => a + b, 0) / 1024);
     const [{ max }] = await tx`select (private.limits() ->> 'dayrec_max_kb')::int as max`;
-    if (kb > max) {
+    if (kb > max || kb > row.kb) {
       await tx`delete from public.dayrec_uploads where rec_id = ${rec}`;
       background.push(() => purgeDayrec(deps));
       return new ApiError("too_big"); // returned, not thrown: the delete must be committed
@@ -645,6 +671,13 @@ const actions: Record<string, Action> = {
   async dayrec_delete({ deps, tx, user, body, background }) {
     const rec = uuid(body, "rec_id");
     await tx`delete from public.dayrec_uploads where rec_id = ${rec} and user_id = ${user}`;
+    background.push(() => purgeDayrec(deps));
+    return {};
+  },
+
+  // "Delete all": every recording of mine on the server, for an anonymous identity too.
+  async dayrec_delete_all({ deps, tx, user, background }) {
+    await tx`delete from public.dayrec_uploads where user_id = ${user}`;
     background.push(() => purgeDayrec(deps));
     return {};
   },
@@ -1170,9 +1203,10 @@ function defaultFetchJson(url: string): Promise<unknown> {
 }
 
 // The daily keepalive (decision 28): open to anyone, it only bumps a
-// counter, and at most once a day cleans up. Guests in no group, with no
-// pending request, older than the limit, are removed (their own data
-// stays on their phone); old invite attempts and audit entries go too.
+// counter, and at most once a day cleans up. Anonymous identities with no
+// group, pending request, trip, score or recording, and no activity for
+// the limit, are removed (their own data stays on their phone); old invite
+// attempts and audit entries go too.
 async function keepalive(d: Deps): Promise<Result> {
   let removed: string[] = [];
   let pending: string[] = [];
@@ -1203,6 +1237,15 @@ async function keepalive(d: Deps): Promise<Result> {
           and not exists (select 1 from public.group_members m where m.user_id = u.id)
           and not exists (select 1 from public.join_requests q where q.user_id = u.id and q.status = 'pending')
           and not exists (select 1 from private.merge_tickets t where t.anon_user_id = u.id)
+          and not exists (select 1 from public.trips t where t.owner_id = u.id)
+          and not exists (select 1 from public.scores s where s.user_id = u.id)
+          and not exists (select 1 from public.dayrec_uploads r where r.user_id = u.id)
+          -- activity: a sign-in or a session refresh within the limit (and the age test above)
+          and greatest(u.updated_at, u.last_sign_in_at, u.created_at)
+              < now() - make_interval(days => (private.limits() ->> 'anon_cleanup_days')::int)
+          and not exists (select 1 from auth.sessions s where s.user_id = u.id
+                          and greatest(s.updated_at, s.refreshed_at at time zone 'utc')
+                              > now() - make_interval(days => (private.limits() ->> 'anon_cleanup_days')::int))
         limit 500`).map((r) => r.id);
       pending = (await tx`select user_id from private.pending_deletions order by at limit 500`).map((r) => r.user_id);
     }
@@ -1220,10 +1263,9 @@ async function keepalive(d: Deps): Promise<Result> {
       console.error(JSON.stringify({ action: "keepalive", pending_deletion: id, error: String(e) }));
     }
   }
-  // Recordings: files a guest merge did not move yet, and files of deleted recordings and accounts.
+  // Recordings: the hourly sweep once more, in case its job did not run.
   try {
-    await moveDayrec(d);
-    await purgeDayrec(d);
+    await sweepDayrec(d);
   } catch (e) {
     dayrecError("keepalive", e);
   }
@@ -1250,6 +1292,11 @@ export async function handle(d: Deps, user: string | null, action: string, body:
   if (action === "fetch_weather" || action === "fetch_status") {
     if (!meta.fetchAuthorized) return { status: 401, body: { error: "not_signed_in" } };
     return action === "fetch_weather" ? await fetchWeather(d) : await fetchStatus(d);
+  }
+  if (action === "sweep_dayrec") {
+    if (!meta.fetchAuthorized) return { status: 401, body: { error: "not_signed_in" } };
+    await sweepDayrec(d);
+    return { status: 200, body: { ok: true } };
   }
   const fn = Object.hasOwn(actions, action) ? actions[action] : undefined;
   if (!fn) return { status: 404, body: { error: "unknown_action" } };

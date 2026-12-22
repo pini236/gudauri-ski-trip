@@ -312,12 +312,15 @@ Added 22.12.2026 (docs/ARCHITECTURE.md "Ski-day recordings stored on the server"
 | `analysis` | `analysis.json` | `application/json` | The phone's result (runs, speeds, lifts). Required |
 | `moments` | `moments.json` | `application/json` | The day's moments. Only when the phone has the file |
 
-**Actions** (`POST /functions/v1/api/<action>`, a signed-in person, a guest too):
+**Who:** anyone with a session. Someone who never signed in or joined gets an **anonymous identity from the upload worker** (Pini's option A, 22.12.2026): created only when a finished day is waiting (never at app start, never by the recorder), once per install, kept in the Keychain or Keystore, and reused by every later feature (a later group join is the same identity).
+
+**Actions** (`POST /functions/v1/api/<action>`):
 
 | Action | Fields | Answer | Errors |
 |---|---|---|---|
 | `dayrec_upload_begin` | `rec_id` (a uuid the phone picks once per recording and keeps for every retry), `platform` (`android` or `ios`), `app_version` (1 to 32 characters), `started_at` (ISO, when the recording began), `kb` (all files to be sent, as sent, in KB of 1024 bytes, rounded up) | `{urls: {samples, analysis, moments}, expires_in_s: 7200}` | `off`, `too_big`, `rate_limited`, `not_yours`, `invalid_input` |
 | `dayrec_upload_done` | `rec_id` | `{}`. Only after every `PUT` answered 200. The server measures what arrived | `incomplete`, `too_big`, `not_found`, `invalid_input` |
+| `dayrec_delete_all` | | `{}`. Every recording of mine on the server ("delete all" in the app, an anonymous identity too) | |
 | `dayrec_delete` | `rec_id` | `{}`. Removes the row and the files. Harmless when there is nothing (also for another person's `rec_id`: nothing happens) | `invalid_input` |
 
 **Errors** (`{"error": "<code>"}`). They belong to a background worker: none is shown to the person, so they are not in the errors table below.
@@ -325,19 +328,19 @@ Added 22.12.2026 (docs/ARCHITECTURE.md "Ski-day recordings stored on the server"
 | Code | HTTP | Meaning | The app |
 |---|---|---|---|
 | `off` | 409 | The server switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
-| `too_big` | 400 | More than 4096 KB (declared at begin, or measured at done). Nothing is kept | Marks the recording as never to be sent |
-| `rate_limited` | 400 | More than 6 new recordings in 24 hours, or 60 in the season | Tries again another day |
+| `too_big` | 400 | More than 4096 KB (declared at begin, or measured at done), or more arrived than `begin` declared. Nothing is kept | Marks the recording as never to be sent |
+| `rate_limited` | 400 | More than 6 new recordings in 24 hours or 60 in the season (or 500 a day from everyone together) | Tries again another day |
 | `incomplete` | 409 | `done` before `samples` and `analysis` arrived | Starts again from `begin` |
 | `not_found` | 404 | `done` for a recording with no `begin` | Starts again from `begin` |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
-**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the headers `Content-Type` (above) and `x-upsert: true`. No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only. An expired or failed upload: call `begin` again with the same `rec_id`. The bucket is private and has no client access: no app can list, read or delete a file.
+**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the header `Content-Type` (above). No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only and **never overwrites**: a `PUT` refused because the file already exists means that file arrived, so go on. An expired or failed upload: call `begin` again with the same `rec_id` (it removes what was there). An upload not finished with `done` within 2 hours of `begin` is removed. The bucket is private and has no client access: no app can list, read or delete a file.
 
-**Re-sending** a `rec_id` overwrites (idempotent): the same row, new URLs; it does not count against the limits again.
+**Re-sending** a `rec_id` replaces it (idempotent): the same row, new URLs; it does not count against the limits again.
 
 **When the app uploads** (the fixture): only a finished recording made from the first version that has this feature (older days are never uploaded); never while a recording is active; over 1536 KB only on Wi-Fi; one try per app open or connection change, with back-off, no polling.
 
-**Deletion:** deleting a recording in the app calls `dayrec_delete` (best effort, retried). Account deletion removes every row and file. Merging a guest into an account moves them. Everything is deleted on 31.5.2027.
+**Deletion:** deleting a recording in the app calls `dayrec_delete` (best effort, retried); "delete all" calls `dayrec_delete_all`. Account deletion removes every row and file. Merging a guest into an account moves them. Everything is deleted on 31.5.2027.
 
 **Who reads:** only the server side (service role). No client, admin page or key.
 
@@ -456,13 +459,15 @@ wss://vanuhuzuhnljvcoihvys.supabase.co/realtime/v1/websocket?apikey=<המפתח 
 | חברים בקבוצה | 100 |
 | מפגשים בקבוצה | 300 |
 | ניסיונות קוד שגויים | 5 ב-15 דקות ו-20 ביום לאדם, 60 בשעה לכתובת רשת |
-| אורח שלא בשום קבוצה | נמחק אחרי 30 יום |
+| אורח שלא בשום קבוצה | נמחק אחרי 60 יום בלי פעילות (ובלי טיול, שיא או הקלטה) |
 | יומן הפעולות | 180 יום |
 | Push devices per person | 10 (oldest dropped) |
 | Push to a group | one per 10 minutes |
 | Push token not registered again | deleted after 60 days |
 | Ski-day recording (all files) | 4096 KB |
 | New ski-day recordings per person | 6 in 24 hours, 60 in the season |
+| New ski-day recordings, everyone | 500 in 24 hours |
+| Ski-day uploads stop at | 90% of 1 GB file storage |
 | Ski-day recordings kept until | 31.5.2027 |
 
 ## מדידה (ד4)
