@@ -80,7 +80,7 @@ internal val HELP_RED = Color(0xFFE5352B)
 
 /** The useful places screen's sheet heights (dp): the food map's peek and half, a taller card for the facts strip. */
 internal object UsefulSheet {
-    const val CARD_DP = 330f
+    const val CARD_DP = 346f
     /** the village hub (Goodaura bottom station): "All" with no location frames the places within [VILLAGE_M] of it */
     const val HUB_LAT = 42.471213
     const val HUB_LON = 44.492689
@@ -108,11 +108,11 @@ internal fun UPin(fill: Color, on: Boolean, k: SheetInk, haptics: Haptics, a11y:
     val dens = LocalDensity.current
     val half = with(dens) { 22.dp.toPx() }
     val self by rememberUpdatedState(onTap)
-    val d = if (on) 40.dp else 26.dp
+    val d = if (on) 44.dp else 28.dp
     Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - half).roundToInt(), (o.y - half).roundToInt()) } }.size(44.dp)
         .let { m -> if (onTap == null) m else m.semantics { role = Role.Button; contentDescription = a11y; onClick { self?.invoke(); true } }.pointerInput(Unit) { detectTapGestures { haptics.tick(.3f); self?.invoke() } } },
         contentAlignment = Alignment.Center) {
-        Box(Modifier.size(d).let { m -> if (on) m.border(3.dp, k.acc, CircleShape) else m }.clip(CircleShape).background(fill)
+        Box(Modifier.size(d).let { m -> if (on) m.border(3.dp, Enamel.SAFFRON, CircleShape).padding(2.dp) else m }.clip(CircleShape).background(fill)
             .border(2.dp, if (k.night) Color(0xFF0A1F26) else Color.White, CircleShape), contentAlignment = Alignment.Center) { content(if (on) 22f else 14f) }
     }
 }
@@ -126,8 +126,8 @@ internal fun UNameTag(text: String, at: () -> Offset, k: SheetInk) {
     val edge = with(dens) { 8.dp.toPx() }
     val up = with(dens) { 38.dp.toPx() + 26.dp.toPx() }
     Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - w / 2f + PinRules.slide(o.x, w.toFloat(), screenW, edge)).roundToInt(), (o.y - up).roundToInt()) } }.onSizeChanged { w = it.width }
-        .height(26.dp).clip(RoundedCornerShape(13.dp)).background(k.ink).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = if (k.night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
+        .height(28.dp).enamel(Enamel.PETROL, RoundedCornerShape(8.dp), 1.5.dp, rays = false).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = Color.White, maxLines = 1)
     }
 }
 
@@ -146,12 +146,10 @@ private fun UQuiet(k: SheetInk, name: String, haptics: Haptics, at: () -> Offset
 private fun UCluster(k: SheetInk, n: Int, haptics: Haptics, at: () -> Offset, onTap: () -> Unit) {
     val px = with(LocalDensity.current) { 56.dp.toPx() }
     val label = androidx.compose.ui.res.pluralStringResource(R.plurals.app_food_cluster_a11y, n, n.toString())
-    Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - px / 2).roundToInt(), (o.y - px / 2).roundToInt()) } }.size(56.dp).clip(CircleShape).background(k.acc.copy(alpha = .30f))
+    Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - px / 2).roundToInt(), (o.y - px / 2).roundToInt()) } }.size(56.dp)
         .semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onTap() }, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(46.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(k.acc), contentAlignment = Alignment.Center) {
-                Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onAcc, maxLines = 1)
-            }
+        Box(Modifier.size(44.dp).shadow(4.dp, CircleShape).enamel(Enamel.PETROL, CircleShape, 2.5.dp, rays = false), contentAlignment = Alignment.Center) {
+            Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White, maxLines = 1)
         }
     }
 }
@@ -159,11 +157,7 @@ private fun UCluster(k: SheetInk, n: Int, haptics: Haptics, at: () -> Offset, on
 /** A chip of the sheet (the food map's FoodChipPill): 44 high; help in red (red line, red fill when on). */
 @Composable
 private fun UChip(text: String, on: Boolean, red: Boolean, k: SheetInk, onClick: () -> Unit) {
-    val col = if (red) HELP_RED else k.acc
-    Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).let { m -> if (on) m.background(col) else m.border(1.5.dp, if (red) HELP_RED else k.line, RoundedCornerShape(22.dp)) }
-        .semantics { role = Role.Tab; selected = on }.clickable(onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = if (on) (if (red) k.onRed else k.onAcc) else if (red) HELP_RED else k.ink, maxLines = 1)
-    }
+    PlateChip(text, on, k, color = if (red) HELP_RED else Enamel.PETROL, ink = if (red) k.red else k.ink, edge = if (red) k.red else k.line, onClick = onClick)
 }
 
 @Composable
@@ -326,11 +320,7 @@ internal fun UsefulScreen(
             }) { frameOn(members.map { all[it] }, sheetDp, FoodMap.ONE_PLACE_M) }
         }
         // back at the start corner, the compass at the end, where-am-I riding the sheet (the food screen's)
-        Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 8.dp).size(44.dp).shadow(8.dp, CircleShape, clip = false).clip(CircleShape)
-            .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, CircleShape).semantics { role = Role.Button }
-            .clickable { haptics.tick(.3f); if (sel != null) sel = null else onBack() }, contentAlignment = Alignment.Center) {
-            Icon(Icons.back, stringResource(R.string.app_vill_back), Modifier.size(22.dp), tint = k.ink)
-        }
+        MapBack(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 8.dp), stringResource(R.string.app_vill_back)) { haptics.tick(.3f); if (sel != null) sel = null else onBack() }
         if (canMove) {
             val north = stringResource(R.string.app_map_north_a11y)
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp, top = 8.dp)) {
@@ -341,7 +331,7 @@ internal fun UsefulScreen(
             if (where != null) {
                 val label = stringResource(R.string.loc_button)
                 val lit = where.lit
-                Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = (sheetDp + 12f).dp)) {
+                Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = (sheetDp + if (card) 12f else 46f).dp)) {
                     Round(k, Modifier.semantics { contentDescription = label; role = Role.Switch }.clickable { onLocate() }, fill = if (lit) YOU_BLUE else null) {
                         Canvas(Modifier.size(20.dp)) { locator(if (lit) Color.White else k.ink, filled = lit) }
                     }
@@ -349,22 +339,21 @@ internal fun UsefulScreen(
             }
         }
         // OSM's attribution on the map, this screen only: a small chip at the start corner above the sheet, riding it
-        Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = (sheetDp + 16f).dp).height(24.dp).clip(RoundedCornerShape(12.dp))
-            .background(k.surf).border(1.dp, k.line, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-            Text("© OpenStreetMap", fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 1)
+        Box(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = (sheetDp + 16f).dp).height(24.dp).clip(RoundedCornerShape(7.dp))
+            .background(k.surf).border(1.5.dp, k.line, RoundedCornerShape(7.dp)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+            Text("© OpenStreetMap", fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 1)
         }
-        val top = sheetShape()
+        val top = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         Column(Modifier.align(Alignment.BottomCenter).sheetWidth().height(sheetDp.dp)
-            .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+            .shadow(12.dp, top).clip(top).background(k.surf.copy(alpha = 1f))
             .pointerInput(Unit) { detectTapGestures { } }
-            .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 10.dp)) {
+            .navigationBarsPadding().padding(bottom = 10.dp)) {
             Column(Modifier.fillMaxWidth().draggable(rememberDraggableState { dd -> if (!card) drag = ((drag ?: base) - dd / dens.density).coerceIn(FoodMap.PEEK_DP, FoodMap.HALF_DP) },
                 Orientation.Vertical, enabled = !card, onDragStarted = { drag = base }, onDragStopped = { v -> val h = drag ?: base; base = FoodMap.settle(h, -v / dens.density); drag = null })) {
-                Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
                 if (chosen == null) {
-                    Text(stringResource(R.string.app_menu_useful), Modifier.padding(top = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
+                    MapSheetHead(stringResource(R.string.app_menu_useful), null, Enamel.FERN)
                     // one row of chips scrolling sideways inside the sheet: All first, help second in red (no count), then the kinds
-                    Row(Modifier.padding(top = 8.dp, bottom = 4.dp).fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.padding(top = 14.dp, bottom = 6.dp).fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (c in chips) {
                             val text = when (c) {
                                 UsefulChip.ALL -> stringResource(R.string.app_food_all, all.size.toString())
@@ -381,13 +370,14 @@ internal fun UsefulScreen(
             }
             if (chosen != null) UsefulCard(chosen, all, you?.let { kotlin.math.hypot(chosen.x - it.x, chosen.y - it.y) }, svc?.fetched, k, haptics, context,
                 onAnother = { sel = it.id }) { sel = null; base = FoodMap.PEEK_DP }
-            else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            else Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
                 if (chip == UsefulChip.HELP) EmergencyRow(k, haptics, context)
                 if (shown.isEmpty()) Text(stringResource(R.string.places_none), Modifier.padding(vertical = 14.dp), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
                 for (s in shown) UsefulRow(s, you?.let { kotlin.math.hypot(s.x - it.x, s.y - it.y) }, k) { haptics.tick(.3f); sel = s.id }
-                Text("© OpenStreetMap", Modifier.padding(top = 10.dp), fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2)
+                Text("© OpenStreetMap", Modifier.padding(top = 10.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
             }
         }
+        if (!card) MapSheetPin(Pin.USEFUL, sheetDp.dp)
     }
 }
 
@@ -407,16 +397,16 @@ private fun EmergencyRow(k: SheetInk, haptics: Haptics, context: android.content
     Column {
         Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).semantics(mergeDescendants = true) { role = Role.Button; contentDescription = a11y }
             .clickable { haptics.tick(.4f); dial112(context) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(HELP_RED), contentAlignment = Alignment.Center) { Icon(UsefulGlyphs.call, null, Modifier.size(19.dp), tint = k.onRed) }
+            Box(Modifier.size(42.dp).enamel(HELP_RED, CircleShape, rays = false, pool = .5f), contentAlignment = Alignment.Center) { Icon(UsefulGlyphs.call, null, Modifier.size(19.dp), tint = k.onRed) }
             Column(Modifier.weight(1f)) {
-                Text("112", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = HELP_RED, maxLines = 1)
-                Text(stringResource(R.string.app_useful_112_sub), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("112", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = k.red, maxLines = 1)
+                Text(stringResource(R.string.app_useful_112_sub), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Box(Modifier.height(46.dp).clip(RoundedCornerShape(23.dp)).background(HELP_RED).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.height(46.dp).enamel(HELP_RED, RoundedCornerShape(14.dp), rays = false).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
                 Text(stringResource(R.string.app_useful_call), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.onRed)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        LineH(k)
     }
 }
 
@@ -428,17 +418,17 @@ private fun dial112(context: android.content.Context) {
 @Composable
 private fun UsefulRow(s: Service, meters: Float?, k: SheetInk, onClick: () -> Unit) {
     Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick),
+        Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(usefulFill(s.kind, k)), contentAlignment = Alignment.Center) { KindMark(s.kind, usefulGlyphTint(s.kind, k), 19f) }
+            Box(Modifier.size(42.dp).enamel(usefulFill(s.kind, k), CircleShape, rays = false, pool = .5f), contentAlignment = Alignment.Center) { KindMark(s.kind, usefulGlyphTint(s.kind, k), 19f) }
             Column(Modifier.weight(1f)) {
-                Text(titleOf(s), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(titleOf(s), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 val sub = listOf(if (s.name != null) kindName(s.kind) else "", whereLine(s)).filter { it.isNotEmpty() }.joinToString(" · ")
-                if (sub.isNotEmpty()) Text(sub, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (sub.isNotEmpty()) Text(sub, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (meters != null) Text(distString(meters), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = k.ink2, maxLines = 1)
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        LineH(k)
     }
 }
 
@@ -448,31 +438,20 @@ private fun UsefulCard(s: Service, all: List<Service>, meters: Float?, fetched: 
     val title = titleOf(s)
     val plain = s.name ?: kindName(s.kind)
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-        Row(Modifier.padding(top = 8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(usefulFill(s.kind, k)), contentAlignment = Alignment.Center) { KindMark(s.kind, usefulGlyphTint(s.kind, k), 22f) }
-            Column(Modifier.weight(1f)) {
-                Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                val sub = listOfNotNull(if (s.name != null) kindName(s.kind) else null, whereLine(s).takeIf { it.isNotEmpty() }, s.operator?.let { "⁦$it⁩" }).joinToString(" · ")
-                if (sub.isNotEmpty()) Text(sub, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            }
-            Box(Modifier.size(44.dp).clip(CircleShape).semantics { role = Role.Button }.clickable(onClick = onClose), contentAlignment = Alignment.Center) { Icon(Icons.x, stringResource(R.string.app_vill_back), Modifier.size(20.dp), tint = k.ink) }
-        }
-        Row(Modifier.padding(top = 10.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).background(k.acc).semantics { role = Role.Button }.clickable {
+        val sub = listOfNotNull(if (s.name != null) kindName(s.kind) else null, whereLine(s).takeIf { it.isNotEmpty() }, s.operator?.let { "⁦$it⁩" }).joinToString(" · ")
+        MapSheetHead(title, sub, Enamel.FERN, medal = { Box(Modifier.size(44.dp).enamel(usefulFill(s.kind, k), CircleShape, rays = false, pool = .5f), contentAlignment = Alignment.Center) { KindMark(s.kind, usefulGlyphTint(s.kind, k), 24f) } },
+            onClose = onClose, closeLabel = stringResource(R.string.app_vill_back))
+        Column(Modifier.padding(horizontal = 16.dp)) {
+        Row(Modifier.padding(top = 14.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Cta(stringResource(R.string.app_food_navigate), Modifier.weight(1f), small = true, icon = Icons.forward) {
                 haptics.tick(.3f)
                 val uri = Uri.parse("geo:${s.lat},${s.lon}?q=${s.lat},${s.lon}(${Uri.encode(plain)})")
                 runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.forward, null, Modifier.size(18.dp), tint = k.onAcc)
-                Text(stringResource(R.string.app_food_navigate), Modifier.padding(start = 6.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.onAcc)
             }
-            Row(Modifier.weight(1f).height(46.dp).clip(RoundedCornerShape(23.dp)).border(1.dp, k.line, RoundedCornerShape(23.dp)).semantics { role = Role.Button }.clickable {
+            Second(stringResource(R.string.app_food_share), k, Modifier.weight(1f), icon = Icons.share, small = true) {
                 haptics.tick(.3f)
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "$plain\nhttps://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}")
                 runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                Icon(Icons.share, null, Modifier.size(18.dp), tint = k.ink)
-                Text(stringResource(R.string.app_food_share), Modifier.padding(start = 6.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
             }
         }
         // the lift panel's number row: the distance, the hours and the fee, only what OSM tags
@@ -492,14 +471,15 @@ private fun UsefulCard(s: Service, all: List<Service>, meters: Float?, fetched: 
         }
         val date = (s.date ?: fetched)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }?.let { "${it.dayOfMonth}.${it.monthValue}.${it.year}" }
         Text("© OpenStreetMap" + (date?.let { " · " + stringResource(R.string.app_useful_updated, it) } ?: ""), Modifier.padding(top = 12.dp),
-            fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2)
+            fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
+        }
     }
 }
 
 @Composable
 private fun Fact(value: String, label: String, k: SheetInk, small: Boolean = false) {
     Column {
-        Text(value, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = if (small) 19.sp else 26.sp, color = k.ink, maxLines = 1)
-        Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = k.ink2, maxLines = 1)
+        Text(value, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (small) 21.sp else 28.sp, color = k.ink, maxLines = 1)
+        Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.ink2, maxLines = 1)
     }
 }

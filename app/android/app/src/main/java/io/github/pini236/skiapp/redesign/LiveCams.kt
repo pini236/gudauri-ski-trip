@@ -197,7 +197,7 @@ internal fun CamsScreen(
         }
     }
     fun at(i: Int): Offset { moved.intValue; return toScreen(cams[i].x, cams[i].y) ?: Offset(Float.NaN, Float.NaN) }
-    val sheetDp = if (playing && vid != null) 440f else 318f
+    val sheetDp = if (playing && vid != null) 468f else 346f
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val maxH = maxHeight.value
         val dens = LocalDensity.current
@@ -219,8 +219,8 @@ internal fun CamsScreen(
             val about = stringResource(R.string.app_cam_about_here)
             Box(Modifier.atScreen { at(i).let { o -> IntOffset((o.x - ringPx).roundToInt(), (o.y - ringPx).roundToInt()) } }.size(68.dp)
                 .semantics { contentDescription = about }.drawBehind {
-                    drawCircle(k.acc.copy(alpha = .10f), size.minDimension / 2f)
-                    drawCircle(k.acc, size.minDimension / 2f - 1.dp.toPx(), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
+                    drawCircle(Enamel.SAFFRON.copy(alpha = .14f), size.minDimension / 2f)
+                    drawCircle(Enamel.SAFFRON, size.minDimension / 2f - 1.dp.toPx(), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
                 })
             UPin(if (c.id in live) HELP_RED else k.ink, on, k, haptics, a11y, { at(i) }, { sel = c.id; Qa.log("redesign cams sel ${c.id}") }) { sz ->
                 Icon(UsefulGlyphs.camera, null, Modifier.size(sz.dp), tint = if (c.id in live) k.onRed else if (k.night) Color(0xFF0A1F26) else Color.White)
@@ -231,26 +231,18 @@ internal fun CamsScreen(
         Box(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 8.dp)) {
             CamsChip(true, state, k) { haptics.tick(.3f); onBack() }
         }
-        val top = sheetShape()
+        val top = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         Column(Modifier.align(Alignment.BottomCenter).sheetWidth().height(sheetDp.dp)
-            .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+            .shadow(12.dp, top).clip(top).background(k.surf.copy(alpha = 1f))
             .pointerInput(Unit) { detectTapGestures { } }
-            .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 12.dp)) {
-            Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-            Row(Modifier.padding(top = 8.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.app_cams_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-                    val line = when (state) {
-                        CamsState.NoReading -> stringResource(R.string.app_cams_sheet_sub, cams.size.toString())
-                        CamsState.NoneLive -> stringResource(R.string.app_cams_off)
-                        is CamsState.SomeLive -> stringResource(R.string.app_cams_live_n, live.size.toString())
-                    }
-                    Text(line, fontFamily = Gudi, fontSize = 13.sp, color = if (state is CamsState.SomeLive) HELP_RED else k.ink2)
-                }
-                Box(Modifier.size(44.dp).clip(CircleShape).semantics { role = Role.Button }.clickable { haptics.tick(.3f); onBack() }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.x, stringResource(R.string.app_vill_back), Modifier.size(20.dp), tint = k.ink)
-                }
+            .navigationBarsPadding().padding(bottom = 12.dp)) {
+            val line = when (state) {
+                CamsState.NoReading -> stringResource(R.string.app_cams_sheet_sub, cams.size.toString())
+                CamsState.NoneLive -> stringResource(R.string.app_cams_off)
+                is CamsState.SomeLive -> stringResource(R.string.app_cams_live_n, live.size.toString())
             }
+            MapSheetHead(stringResource(R.string.app_cams_title), line, Enamel.SAFFRON, onClose = { haptics.tick(.3f); onBack() }, closeLabel = stringResource(R.string.app_vill_back))
+            Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
             if (playing && vid != null) {
                 // the stream in the sheet: 16:9 in the thumbnails' place, radius 12, then the open link under it in every state
                 Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(196.dp).clip(RoundedCornerShape(12.dp)).background(Color.Black), contentAlignment = Alignment.Center) {
@@ -267,7 +259,7 @@ internal fun CamsScreen(
                     val a11y = stringResource(R.string.app_cam_mark_a11y, c.name, nearLine(c))
                     Column(Modifier.width(84.dp).semantics(mergeDescendants = true) { role = Role.Button; selected = on; contentDescription = a11y }
                         .clickable { haptics.tick(.3f); sel = c.id; Qa.log("redesign cams sel ${c.id}") }, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.size(84.dp, 64.dp).let { if (on) it.border(3.dp, k.acc, RoundedCornerShape(14.dp)) else it }.padding(2.dp).clip(shape)
+                        Box(Modifier.size(84.dp, 64.dp).let { if (on) it.border(3.dp, Enamel.SAFFRON_FOOT, RoundedCornerShape(14.dp)) else it }.padding(2.dp).clip(shape)
                             .background(k.line), contentAlignment = Alignment.Center) {
                             val pic = pics[c.id]
                             if (pic != null) Image(pic, null, Modifier.fillMaxSize().alpha(if (off) .38f else 1f), contentScale = ContentScale.Crop,
@@ -284,19 +276,19 @@ internal fun CamsScreen(
                 }
             }
             chosen?.let { c ->
-                Text(c.name, Modifier.padding(top = 10.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1)
+                Text(c.name, Modifier.padding(top = 10.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = k.ink, maxLines = 1)
                 val st = when {
                     state is CamsState.NoReading -> null
                     c.id in live -> true
                     else -> false
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(nearLine(c) + (c.source?.let { " · \u2066$it\u2069" } ?: ""), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(nearLine(c) + (c.source?.let { " · \u2066$it\u2069" } ?: ""), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (st != null) {
-                        Text("·", fontSize = 12.5.sp, color = k.ink2)
+                        Text("·", fontSize = 13.sp, color = k.ink2)
                         if (st) Box(Modifier.size(8.dp).clip(CircleShape).background(HELP_RED))
                         else Box(Modifier.size(8.dp).clip(CircleShape).border(1.5.dp, k.ink2, CircleShape))
-                        Text(stringResource(if (st) R.string.app_cam_live else R.string.app_cam_off), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 12.5.sp,
+                        Text(stringResource(if (st) R.string.app_cam_live else R.string.app_cam_off), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 13.sp,
                             color = if (st) HELP_RED else k.ink2, maxLines = 1)
                     }
                 }
@@ -309,43 +301,16 @@ internal fun CamsScreen(
             if (vid != null) {
                 if (playing) {
                     // "open in YouTube" under the player, in every state (playing, offline, refused)
-                    Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).border(1.dp, k.line, RoundedCornerShape(24.dp))
-                        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign cams own ${ownCam?.id}"); openMta(context, "https://www.youtube.com/watch?v=$vid") },
-                        contentAlignment = Alignment.Center) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(stringResource(R.string.app_cam_open_youtube), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
-                            Icon(Icons.out, null, Modifier.size(17.dp), tint = k.ink)
-                        }
-                    }
+                    Second(stringResource(R.string.app_cam_open_youtube), k, Modifier.fillMaxWidth(), icon = Icons.out) { haptics.tick(.3f); Qa.log("redesign cams own ${ownCam?.id}"); openMta(context, "https://www.youtube.com/watch?v=$vid") }
                 } else {
                     val playLabel = stringResource(R.string.app_cam_play)
-                    Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc)
-                        .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = playLabel }
-                        .clickable { haptics.tick(.3f); playing = true }, contentAlignment = Alignment.Center) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Canvas(Modifier.size(14.dp)) {
-                                val path = androidx.compose.ui.graphics.Path().apply {
-                                    // a play triangle points the way video plays (right), in either direction
-                                    moveTo(size.width * .12f, 0f); lineTo(size.width, size.height / 2f); lineTo(size.width * .12f, size.height); close()
-                                }
-                                drawPath(path, k.onAcc)
-                            }
-                            Text(playLabel, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.onAcc)
-                        }
-                    }
+                    Cta("\u25B6  $playLabel", Modifier.fillMaxWidth(), desc = playLabel) { haptics.tick(.3f); playing = true }
                 }
             } else {
             val quiet = own == null && state is CamsState.NoneLive
-            Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp))
-                .let { if (quiet) it.border(1.dp, k.line, RoundedCornerShape(26.dp)) else it.background(k.acc) }
-                .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log(if (own != null) "redesign cams own ${ownCam?.id}" else "redesign cams mta"); openMta(context, own ?: url) },
-                contentAlignment = Alignment.Center) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (own != null) "\u2066${ownCam?.source ?: ownCam?.name}\u2069" else stringResource(if (quiet) R.string.app_cams_page else R.string.app_cam_watch),
-                        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp,
-                        color = if (quiet) k.ink else k.onAcc)
-                    Icon(Icons.out, null, Modifier.size(17.dp), tint = if (quiet) k.ink else k.onAcc)
-                }
+            val word = if (own != null) "\u2066${ownCam?.source ?: ownCam?.name}\u2069" else stringResource(if (quiet) R.string.app_cams_page else R.string.app_cam_watch)
+            val go = { haptics.tick(.3f); Qa.log(if (own != null) "redesign cams own ${ownCam?.id}" else "redesign cams mta"); openMta(context, own ?: url) }
+            if (quiet) Second(word, k, Modifier.fillMaxWidth(), icon = Icons.out) { go() } else Cta(word, Modifier.fillMaxWidth(), icon = Icons.out) { go() }
             }
             }
         }

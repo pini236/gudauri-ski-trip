@@ -49,10 +49,10 @@ object DayPaint {
     val NIGHT = intArrayOf(0x2F7F86, 0x63E0D2, 0xFFC02E, 0xFF8A4A, 0xFF5C7A)
     /** The case under the light: white by day, the night's deep blue at night (board L06). */
     const val CASE_DAY = 0xFFFFFF
-    const val CASE_NIGHT = 0x050A16
+    const val CASE_NIGHT = 0x030F14
     /** The lifts' dotted line. */
-    const val LIFT_DAY = 0x22303F
-    const val LIFT_NIGHT = 0xC9D5E2
+    const val LIFT_DAY = 0x2B444B
+    const val LIFT_NIGHT = 0xC6DADB
 
     const val GAP_MS = 10_000L
     /** Up to 20k vertices in the day's buffer (the architect): two per point. */

@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.border
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
@@ -103,7 +104,7 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
         if (!still) { swing.animateTo(5f, tween(150)); swing.animateTo(3f, tween(150)) }
     }
     val paper = if (night) Color(0xFF0E3039) else Color.White
-    val lanyard = k.acc
+    val lanyard = Enamel.PERSIMMON
 
     // fit: the pass (452 dp from the top with the lanyard) shrinks, top-anchored, to the room the sheet leaves
     val density = androidx.compose.ui.platform.LocalDensity.current
@@ -116,17 +117,19 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
     Canvas(Modifier.fillMaxWidth().height(150.dp).align(Alignment.TopCenter)) {
         val w = size.width
         val slotX = w / 2f; val slotY = 142.dp.toPx()
-        val stroke = 7.dp.toPx()
+        val stroke = 11.dp.toPx()
         drawLine(lanyard, Offset(w * 150f / 390f, -60f), Offset(slotX - 14.dp.toPx(), slotY), stroke)
         drawLine(lanyard.copy(alpha = .82f), Offset(w * 262f / 390f, -60f), Offset(slotX + 14.dp.toPx(), slotY), stroke)
     }
     Box(Modifier.align(Alignment.TopCenter).padding(top = 136.dp).size(232.dp, 316.dp)
         .graphicsLayer { rotationZ = swing.value; transformOrigin = TransformOrigin(.5f, 0f); shadowElevation = 0f }
-        .shadow(18.dp, RoundedCornerShape(22.dp), spotColor = Color(0x57_0A192D)).clip(RoundedCornerShape(22.dp)).background(paper)) {
-        Column(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(46.dp, 10.dp).clip(RoundedCornerShape(5.dp)).background(k.line))
-            Text(stringResource(R.string.app_skipass_season, stringResource(R.string.map_place_gudauri), prices?.season ?: ""), Modifier.padding(top = 10.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = k.ink2)
+        .shadow(18.dp, RoundedCornerShape(22.dp), spotColor = Color(0x57_0A192D)).clip(RoundedCornerShape(22.dp)).background(paper).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(22.dp))) {
+        // the head's enamel, with the slot of the lanyard
+        Box(Modifier.fillMaxWidth().height(62.dp).enamel(Enamel.TURQUOISE, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)))
+        Column(Modifier.fillMaxWidth().padding(top = 11.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(50.dp, 11.dp).clip(RoundedCornerShape(5.5.dp)).background(Color(0xFF07272D)).border(1.5.dp, Enamel.WIRE, RoundedCornerShape(5.5.dp)))
+            Text(stringResource(R.string.app_skipass_season, stringResource(R.string.map_place_gudauri), prices?.season ?: ""), Modifier.padding(top = 7.dp),
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White, maxLines = 1)
             Crossfade(Triple(valid, q?.total, days to child), animationSpec = tween(150), label = "skipass") { (ok, total, _) ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     when {
@@ -137,9 +140,9 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
                         else -> {
                             val big = stringResource(R.string.app_skipass_price, total.toString())
                             Row(Modifier.padding(top = 6.dp).clearAndSetSemantics { contentDescription = big }, verticalAlignment = Alignment.Bottom) {
-                                Text(total.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(76f), lineHeight = 84.sp, color = k.ink,
+                                Text(total.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(74f), lineHeight = 84.sp, color = k.ink,
                                     style = TextStyle(fontFeatureSettings = "tnum"))
-                                Text("₾", Modifier.padding(start = 3.dp, bottom = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(30f), color = k.ink)
+                                Text("₾", Modifier.padding(start = 3.dp, bottom = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(30f), color = k.ink)
                             }
                             Text(pluralStringResource(R.plurals.app_skipass_len, days, days.toString()) + " · " + who, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp,
                                 color = k.ink, textAlign = TextAlign.Center)
@@ -148,11 +151,11 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
                                 Text(stringResource(R.string.app_skipass_by_trip, dates), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, textAlign = TextAlign.Center)
                             }
                             if (q != null && q.parts.size == 2)
-                                Text(stringResource(R.string.app_skipass_two_tickets), Modifier.padding(top = 2.dp), fontFamily = Gudi, fontSize = 11.5.sp, lineHeight = 15.sp, color = k.ink2,
+                                Text(stringResource(R.string.app_skipass_two_tickets), Modifier.padding(top = 2.dp), fontFamily = Gudi, fontSize = 12.sp, lineHeight = 15.sp, color = k.ink2,
                                     textAlign = TextAlign.Center, maxLines = 3)
                             val daily = prices?.daily(child)
                             if (daily != null && daily * days > total)
-                                Box(Modifier.padding(top = 8.dp).heightIn(min = 26.dp).clip(RoundedCornerShape(13.dp))
+                                Box(Modifier.padding(top = 8.dp).heightIn(min = 26.dp).clip(RoundedCornerShape(8.dp))
                                     .background(if (night) Color(0x3346D08A) else Color(0xFFDDF2E5)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
                                     Text(stringResource(R.string.app_skipass_saves, gel(daily * days - total)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                                         color = if (night) Color(0xFF7BE3AC) else Color(0xFF0F5C31), textAlign = TextAlign.Center)
@@ -163,13 +166,7 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
             }
         }
         // the foot of the pass: the accent band with a two-layer mountain
-        Canvas(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(74.dp)) {
-            drawRect(k.acc)
-            val w = size.width; val h = size.height
-            val back = Path().apply { moveTo(0f, h); lineTo(0f, h * .55f); lineTo(w * .3f, h * .2f); lineTo(w * .52f, h * .5f); lineTo(w * .72f, h * .3f); lineTo(w, h * .6f); lineTo(w, h); close() }
-            val front = Path().apply { moveTo(0f, h); lineTo(0f, h * .8f); lineTo(w * .22f, h * .55f); lineTo(w * .5f, h * .85f); lineTo(w * .78f, h * .6f); lineTo(w, h * .82f); lineTo(w, h); close() }
-            drawPath(back, Color.White.copy(alpha = .18f)); drawPath(front, Color.White.copy(alpha = .22f))
-        }
+        PinArt(Pin.PASS, 84.dp, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
     }
     }
 
@@ -177,19 +174,11 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
     Box(Modifier.align(Alignment.BottomCenter).onSizeChanged { sheetPx = it.height }) {
         LiveSheet(k, opaque = true) {
             // 1. adult or child
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(k.line)) {
-                for (kid in listOf(false, true)) {
-                    val on = child == kid
-                    val t = if (!kid) stringResource(R.string.app_skipass_adult) else stringResource(R.string.app_skipass_child, (prices?.childFrom ?: 6).toString(), (prices?.childTo ?: 12).toString())
-                    Box(Modifier.weight(1f).heightIn(min = 44.dp).padding(3.dp).clip(RoundedCornerShape(19.dp)).background(if (on) k.acc else Color.Transparent)
-                        .semantics { role = Role.RadioButton; selected = on }.clickable { haptics.tick(.3f); child = kid }, contentAlignment = Alignment.Center) {
-                        Text(t, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 14.sp, color = if (on) k.onAcc else k.ink2, maxLines = 1)
-                    }
-                }
-            }
+            Segments(listOf(stringResource(R.string.app_skipass_adult), stringResource(R.string.app_skipass_child, (prices?.childFrom ?: 6).toString(), (prices?.childTo ?: 12).toString())),
+                if (child) 1 else 0, k) { n -> haptics.tick(.3f); child = n == 1 }
             // 2. how many days: the tiles are the control (none past `until`)
             if (valid) {
-                Text(stringResource(R.string.app_skipass_days_q), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+                Text(stringResource(R.string.app_skipass_days_q), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                 val scroll = rememberScrollState()
                 LaunchedEffect(days) { if (days > 6) scroll.animateScrollTo(((days - 6) * 58 * 3).coerceAtMost(scroll.maxValue)) }
                 Row(Modifier.fillMaxWidth().horizontalScroll(scroll), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -197,14 +186,14 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
                         val on = d == days
                         val pr = prices!!.price(d, child)?.total
                         val desc = pluralStringResource(R.plurals.app_skipass_len, d, d.toString()) + " · " + who + (pr?.let { ", " + stringResource(R.string.app_skipass_price, it.toString()) } ?: "")
-                        Column(Modifier.width(52.dp).heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(if (on) k.acc else k.line)
+                        Column(Modifier.width(54.dp).heightIn(min = 60.dp).let { m -> if (on) m.enamel(Enamel.TURQUOISE, RoundedCornerShape(14.dp)) else m.clip(RoundedCornerShape(14.dp)).background(k.plate).border(2.dp, k.line, RoundedCornerShape(14.dp)) }
                             .semantics(mergeDescendants = true) { role = Role.RadioButton; selected = on; contentDescription = desc }
                             .clickable { haptics.tick(.3f); days = d; fromTrip = false }.padding(vertical = 7.dp),
                             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(d.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (on) k.onAcc else k.ink)
-                            Text(pr?.toString() ?: "—", fontFamily = Gudi, fontSize = 11.sp, color = if (on) k.onAcc.copy(alpha = .9f) else k.ink2,
+                            Text(d.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = if (on) Color.White else k.ink)
+                            Text(pr?.toString() ?: "—", fontFamily = Gudi, fontSize = 12.sp, color = if (on) Color.White else k.ink2,
                                 style = TextStyle(fontFeatureSettings = "tnum"))
-                            if (d == 7 || d == 10) Box(Modifier.size(4.dp).clip(CircleShape).background(if (on) k.onAcc else k.acc))
+                            if (d == 7 || d == 10) Box(Modifier.size(4.dp).clip(CircleShape).background(if (on) Enamel.SAFFRON else k.acc))
                         }
                     }
                 }
@@ -229,7 +218,7 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
                     prices.vat -> stringResource(R.string.app_skipass_foot, prices.src, date)
                     else -> stringResource(R.string.app_skipass_checked, date, prices.src)
                 }
-                Text(foot, Modifier.fillMaxWidth(), fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, textAlign = TextAlign.Center)
+                Text(foot, Modifier.fillMaxWidth(), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, textAlign = TextAlign.Center)
             }
         }
     }
@@ -266,15 +255,15 @@ private fun RoundAction(k: SheetInk, aria: String, name: String, phone: Boolean,
     val hold = rememberNameHold()
     Box(Modifier.size(44.dp).nameHold(hold, k, withClickSemantics = false, onClick = onClick)
         .clearAndSetSemantics { contentDescription = aria; role = Role.Button; onClick { onClick(); true } }, contentAlignment = Alignment.Center) {
-        Box(Modifier.size(40.dp).clip(CircleShape).background(k.acc.copy(alpha = .13f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(42.dp).enamel(Enamel.PETROL, CircleShape, rays = false, pool = .5f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(19.dp)) {
                 val w = size.width; val st = Stroke(width = 1.8.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
                 if (phone) {
-                    drawRoundRect(k.acc, Offset(w * .27f, w * .05f), Size(w * .46f, w * .9f), CornerRadius(w * .1f), style = st)
-                    drawLine(k.acc, Offset(w * .43f, w * .8f), Offset(w * .57f, w * .8f), st.width, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                    drawRoundRect(Color.White, Offset(w * .27f, w * .05f), Size(w * .46f, w * .9f), CornerRadius(w * .1f), style = st)
+                    drawLine(Color.White, Offset(w * .43f, w * .8f), Offset(w * .57f, w * .8f), st.width, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                 } else {
                     val p = Path().apply { moveTo(w * .92f, w * .08f); lineTo(w * .1f, w * .45f); lineTo(w * .52f, w * .52f); lineTo(w * .6f, w * .92f); close() }
-                    drawPath(p, k.acc, style = st)
+                    drawPath(p, Color.White, style = st)
                 }
             }
         }
@@ -291,11 +280,11 @@ private fun InfoRow(icon: RowIcon, text: String, k: SheetInk, value: String? = n
     Column {
         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Canvas(Modifier.size(19.dp).clearAndSetSemantics { }) { drawRowIcon(icon, k.ink2) }
-            Text(text, Modifier.weight(1f), fontFamily = Gudi, fontSize = 14.sp, color = k.ink)
-            if (value != null) Text(value, fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, textAlign = TextAlign.End)
+            Text(text, Modifier.weight(1f), fontFamily = Gudi, fontSize = 15.5.sp, color = k.ink)
+            if (value != null) Text(value, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, textAlign = TextAlign.End)
             end?.invoke()
         }
-        if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        if (!last) LineH(k)
     }
 }
 

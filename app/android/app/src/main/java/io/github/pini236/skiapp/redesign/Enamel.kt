@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.setValue
 import androidx.annotation.DrawableRes
@@ -438,4 +439,50 @@ internal fun NumberRow(nums: List<Pair<String, String>>, k: SheetInk, modifier: 
 private fun NumberCell(n: Pair<String, String>, k: SheetInk, big: Float, modifier: Modifier) = Column(modifier) {
     FitText(n.first, big, 18f, k.ink)
     Text(n.second, fontFamily = Gudi, fontSize = 13.sp, lineHeight = 1.15.em, color = k.ink2, maxLines = 2)
+}
+
+/**
+ * The enamel top of a sheet that lives over the map (food, useful places, cameras, the village): the grabber, a medallion or
+ * nothing, the title and one line, and a close at the end. The section's pin stands beside it as [MapSheetPin].
+ */
+@Composable
+internal fun MapSheetHead(title: String, sub: String?, color: Color, medal: (@Composable () -> Unit)? = null, onClose: (() -> Unit)? = null, closeLabel: String? = null, pinRoom: Boolean = medal == null) {
+    val top = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp); val on = Enamel.on(color)
+    Box(Modifier.fillMaxWidth().heightIn(min = 76.dp).enamel(color, top, 2.5.dp)) {
+        Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp).size(40.dp, 4.dp).clip(CircleShape).background(on.copy(alpha = .72f)))
+        Row(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 18.dp, end = if (onClose != null) 6.dp else if (pinRoom && !bigText()) 124.dp else 18.dp, top = 18.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            medal?.invoke()
+            Column(Modifier.weight(1f)) {
+                FitText(title, 25f, 18f, on, Modifier.semantics { heading() }, maxLines = 2)
+                if (!sub.isNullOrEmpty()) Text(sub, fontFamily = Gudi, fontSize = 13.5.sp, lineHeight = 1.2.em, color = Enamel.on2(color), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (onClose != null) Box(Modifier.size(48.dp).clip(CircleShape).semantics { role = Role.Button }.clickable(onClick = onClose), contentAlignment = Alignment.Center) {
+                Icon(Icons.x, closeLabel, Modifier.size(24.dp), tint = on)
+            }
+        }
+    }
+}
+
+/** The pin beside a [MapSheetHead], standing over the sheet's edge; [sheet] is the sheet's height. */
+@Composable
+internal fun BoxScope.MapSheetPin(pin: Pin, sheet: Dp) {
+    if (!bigText()) PinArt(pin, 112.dp, Modifier.align(Alignment.BottomEnd).padding(end = 10.dp).offset(y = -(sheet - 84.dp)))
+}
+
+/** The round enamel button over the map (back, on the food map and its kin). */
+@Composable
+internal fun MapBack(modifier: Modifier, label: String, onClick: () -> Unit) =
+    Box(modifier.size(48.dp).shadow(8.dp, RoundedCornerShape(14.dp), clip = false).enamel(Enamel.PETROL, RoundedCornerShape(14.dp), rays = false).semantics { role = Role.Button }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        Icon(Icons.back, label, Modifier.size(24.dp), tint = Color.White)
+    }
+
+/** A filter chip on a sheet: petrol enamel when on, else a plate with a line. */
+@Composable
+internal fun PlateChip(text: String, on: Boolean, k: SheetInk, modifier: Modifier = Modifier, color: Color = Enamel.PETROL, ink: Color = k.ink, edge: Color = k.line, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Box(modifier.heightIn(min = 44.dp).let { m -> if (on) m.enamel(color, shape, rays = false) else m.clip(shape).background(k.plate).border(2.dp, edge, shape) }
+        .semantics { role = Role.Tab; this.selected0(on) }.clickable(onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (on) Enamel.on(color) else ink, maxLines = 1)
+    }
 }

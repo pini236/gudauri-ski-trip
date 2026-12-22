@@ -185,18 +185,18 @@ private fun stub(trip: Trip, now: LocalDateTime, night: Boolean): Pair<String?, 
 @Composable
 private fun Field(label: String, value: String?, add: String?, p: PassPaper, modifier: Modifier, night: Boolean, active: Boolean, onClick: (() -> Unit)?) {
     Column(modifier.heightIn(min = 44.dp).let { m -> if (onClick != null) m.semantics { role = Role.Button }.clickable(onClick = onClick) else m }) {
-        Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = p.ink2, maxLines = 2)
+        Text(label, fontFamily = Gudi, fontSize = 13.sp, color = p.ink2, maxLines = 2)
         val line = Modifier.fieldLine(p, night, active, onClick != null)
-        if (value == null && add != null) Text(add, line, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = p.acc, maxLines = 1)
-        else Text(value ?: "—", line, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = if (active) p.acc else p.ink, maxLines = 1,
+        if (value == null && add != null) Text(add, line, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = p.acc, maxLines = 1)
+        else Text(value ?: "—", line, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (active) p.acc else p.ink, maxLines = 1,
             style = TextStyle(fontFeatureSettings = "tnum"))
     }
 }
 
 @Composable
 private fun LegTag(text: String, p: PassPaper) {
-    Box(Modifier.height(24.dp).clip(RoundedCornerShape(12.dp)).border(1.dp, p.line, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = p.ink)
+    Box(Modifier.heightIn(min = 26.dp).border(1.5.dp, Color(0x99FFFFFF), RoundedCornerShape(8.dp)).padding(horizontal = 9.dp, vertical = 3.dp), contentAlignment = Alignment.Center) {
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White, maxLines = 1)
     }
 }
 
@@ -205,13 +205,13 @@ private fun LegTag(text: String, p: PassPaper) {
 private fun Codes(from: String?, fromCity: String, to: String?, toCity: String, p: PassPaper, toFaint: Boolean = false, night: Boolean = false, fromActive: Boolean = false, toActive: Boolean = false, onFrom: (() -> Unit)?, onTo: (() -> Unit)?) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
         Column(Modifier.weight(1f).let { m -> if (onFrom != null) m.clickable(onClick = onFrom) else m }) {
-            Text(from ?: "—", fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(54f), color = p.ink, maxLines = 1)
-            Text(fromCity, Modifier.fieldLine(p, night, fromActive, onFrom != null), fontFamily = Gudi, fontSize = 11.5.sp, color = if (fromActive) p.acc else p.ink2, maxLines = 2)
+            Text(from ?: "—", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(54f), color = p.ink, maxLines = 1)
+            Text(fromCity, Modifier.fieldLine(p, night, fromActive, onFrom != null), fontFamily = Gudi, fontSize = 13.sp, color = if (fromActive) p.acc else p.ink2, maxLines = 2)
         }
-        Icon(Icons.plane, null, Modifier.padding(top = 22.dp).size(28.dp), tint = p.acc)
+        PinArt(Pin.TRIP, 84.dp, Modifier.offset(y = (-6).dp))
         Column(Modifier.weight(1f).let { m -> if (onTo != null) m.clickable(onClick = onTo) else m }, horizontalAlignment = Alignment.End) {
-            Text(to ?: "—", Modifier.alpha(if (toFaint) .28f else 1f), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(54f), color = p.ink, maxLines = 1)
-            Text(toCity, Modifier.fieldLine(p, night, toActive, onTo != null), fontFamily = Gudi, fontSize = 11.5.sp, color = if (toActive) p.acc else p.ink2, maxLines = 2)
+            Text(to ?: "—", Modifier.alpha(if (toFaint) .28f else 1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(54f), color = p.ink, maxLines = 1)
+            Text(toCity, Modifier.fieldLine(p, night, toActive, onTo != null), fontFamily = Gudi, fontSize = 13.sp, color = if (toActive) p.acc else p.ink2, maxLines = 2)
         }
     }
 }
@@ -241,24 +241,24 @@ private fun TripCard(trip: Trip, isRet: Boolean, now: LocalDateTime, night: Bool
     fun act(e: PassEdit) = front && editing == e
     val shadow = Color(0x4D07272D)
     Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().shadow(22.dp, CardPaper(22.dp), ambientColor = shadow, spotColor = shadow).background(p.paper, CardPaper(22.dp))) {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.app_home_trip), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = p.ink2)
+        Column(Modifier.fillMaxWidth().shadow(22.dp, CardPaper(26.dp), ambientColor = shadow, spotColor = shadow).background(p.paper, CardPaper(26.dp))) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).enamel(Enamel.LAPIS, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).padding(start = 18.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(stringResource(R.string.app_home_trip), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, maxLines = 1)
                     LegTag(if (isRet) stringResource(R.string.app_pass_ret) + " · ${leg.date.dayOfMonth}.${leg.date.monthValue}" else stringResource(R.string.app_pass_out), p)
                     Spacer(Modifier.weight(1f))
                     // "edit" lives in the card, at the end of the first row (TR1): a chip, 32 high inside a 44 touch
                     if (front && onForm != null) {
                         val lbl = stringResource(R.string.trip_edit)
                         Box(Modifier.heightIn(min = 44.dp).semantics { role = Role.Button }.clickable(onClick = onForm), contentAlignment = Alignment.Center) {
-                            Row(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(p.skiDay).padding(horizontal = 12.dp),
+                            Row(Modifier.height(34.dp).border(1.5.dp, Color(0x99FFFFFF), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Icon(Icons.edit, null, Modifier.size(15.dp), tint = p.acc)
-                                Text(lbl, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = p.acc, maxLines = 1)
+                                Icon(Icons.edit, null, Modifier.size(15.dp), tint = Color.White)
+                                Text(lbl, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White, maxLines = 1)
                             }
                         }
                     }
                 }
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Codes(leg.fromCode, leg.fromCity, leg.toCode, leg.toCity, p, night = night, fromActive = act(PassEdit.Place(from = !isRet)), toActive = act(PassEdit.Place(from = isRet)),
                     onFrom = on(PassEdit.Place(from = !isRet)), onTo = on(PassEdit.Place(from = isRet)))
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -293,7 +293,7 @@ private fun TripCard(trip: Trip, isRet: Boolean, now: LocalDateTime, night: Bool
                 translationY = (if (reduced) 0f else 3.dp.toPx() * tear + 250.dp.toPx() * fall * fall + 34.dp.toPx() * (1f - rise))
                 alpha = (if (reduced) 1f - fall else 1f - (fall * 1.4f - .4f).coerceIn(0f, 1f)) * rise
             }
-            .shadow(10.dp, StubPaper(22.dp), ambientColor = shadow, spotColor = shadow).background(p.paper, StubPaper(22.dp))
+            .shadow(10.dp, StubPaper(26.dp), ambientColor = shadow, spotColor = shadow).background(p.paper, StubPaper(26.dp))
             .let { m -> if (front) m.semantics { role = Role.Button; contentDescription = tearLabel }.clickable(onClick = onTear) else m }) {
             Canvas(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(10.dp).align(Alignment.TopCenter)) {
                 val y = 1.dp.toPx()
@@ -305,12 +305,12 @@ private fun TripCard(trip: Trip, isRet: Boolean, now: LocalDateTime, night: Bool
                 }
             }
             Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (num != null) Text(num, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(66f), color = p.ink, style = TextStyle(fontFeatureSettings = "tnum"))
+                if (num != null) Text(num, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(72f), color = p.ink, style = TextStyle(fontFeatureSettings = "tnum"))
                 Column(Modifier.weight(1f)) {
-                    if (words != null) Text(words, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = p.ink, maxLines = 2)
+                    if (words != null) Text(words, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = p.ink, maxLines = 2)
                     val r = trip.skiDays()
                     (if (retDays != null && r != null) stringResource(R.string.app_trip_range, "${r.start.dayOfMonth}", "${r.endInclusive.dayOfMonth}.${r.endInclusive.monthValue}") else skiLine(trip))
-                        ?.let { Text(it, fontFamily = Gudi, fontSize = 12.5.sp, color = p.ink2, maxLines = 1) }
+                        ?.let { Text(it, fontFamily = Gudi, fontSize = 14.sp, color = p.ink2, maxLines = 2) }
                 }
             }
         }
@@ -400,9 +400,9 @@ internal fun BoxScope.LiveTripPass(around: Around, trip: Trip, now: LocalDateTim
 /** A secondary button on glass (52, round, the sheet's surface). */
 @Composable
 internal fun GlassButton(text: String, k: SheetInk, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.surf).border(1.dp, k.line, RoundedCornerShape(26.dp))
-        .semantics { role = Role.Button }.clickable(onClick = onClick).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink, maxLines = 2)
+    Box(modifier.heightIn(min = 54.dp).shadow(8.dp, Enamel.PLATE).enamel(Enamel.PETROL, Enamel.PLATE)
+        .semantics { role = Role.Button }.clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, maxLines = 2, textAlign = TextAlign.Center)
     }
 }
 
@@ -414,13 +414,13 @@ internal fun GlassButton(text: String, k: SheetInk, modifier: Modifier = Modifie
 internal fun LiveTripEmpty(night: Boolean, onTap: () -> Unit) {
     val p = remember(night) { PassPaper(night) }
     Column(Modifier.fillMaxWidth().padding(top = 56.dp).statusBarsPadding().padding(horizontal = 20.dp)) {
-        Column(Modifier.fillMaxWidth().shadow(22.dp, NotchedPaper(22.dp, 76.dp)).background(p.paper, NotchedPaper(22.dp, 76.dp))
+        Column(Modifier.fillMaxWidth().shadow(22.dp, NotchedPaper(26.dp, 76.dp)).background(p.paper, NotchedPaper(26.dp, 76.dp))
             .clickable(onClick = onTap)) {
-            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.app_home_trip), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = p.ink2)
-                    LegTag(stringResource(R.string.app_pass_out), p)
-                }
+            Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).enamel(Enamel.LAPIS, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.app_home_trip), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White)
+                LegTag(stringResource(R.string.app_pass_out), p)
+            }
+            Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 10.dp)) {
                 Codes("TLV", stringResource(R.string.ticket_city_tlv), "TBS", stringResource(R.string.trip_land_where), p, toFaint = true, onFrom = null, onTo = null)
             }
             Perforation(p)
@@ -453,7 +453,7 @@ internal fun LiveCalendar(trip: Trip?, today: LocalDate, k: SheetInk, haptics: H
     // the emulator taps a day as a finger would (cal:tap:2027-01-10), the month following it
     LaunchedEffectQa { c -> if (c.startsWith("cal:tap:")) runCatching { LocalDate.parse(c.removePrefix("cal:tap:")) }.getOrNull()?.let { d ->
         PassEdits.tap(out, ret, d).let { (o, r) -> out = o; ret = r }; month = YearMonth.from(d); Qa.log("redesign trip calendar tap $d") } }
-    LiveSheet(k) {
+    LiveSheet(k, head = Head(Pin.TRIP, stringResource(R.string.trip_when_fly))) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             val title = month.month.getDisplayName(JTextStyle.FULL_STANDALONE, locale).replaceFirstChar { it.titlecase(locale) } + " " + month.year
             Text(title, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = p.ink)
@@ -465,7 +465,7 @@ internal fun LiveCalendar(trip: Trip?, today: LocalDate, k: SheetInk, haptics: H
         val first = WeekFields.of(locale).firstDayOfWeek
         Row(Modifier.fillMaxWidth().height(24.dp), verticalAlignment = Alignment.CenterVertically) {
             for (i in 0 until 7) Text(first.plus(i.toLong()).getDisplayName(JTextStyle.NARROW_STANDALONE, locale), Modifier.weight(1f),
-                fontFamily = Gudi, fontSize = 11.5.sp, color = p.ink2, textAlign = TextAlign.Center)
+                fontFamily = Gudi, fontSize = 13.sp, color = p.ink2, textAlign = TextAlign.Center)
         }
         val lead = (month.atDay(1).dayOfWeek.value - first.value + 7) % 7
         val start = month.atDay(1).minusDays(lead.toLong())
@@ -482,9 +482,9 @@ internal fun LiveCalendar(trip: Trip?, today: LocalDate, k: SheetInk, haptics: H
                         .let { m -> if (past || !inMonth) m else m.clickable { haptics.tick(.2f); PassEdits.tap(out, ret, d).let { (o, r) -> out = o; ret = r } } }
                         .clearAndSetSemantics { selected = edge; contentDescription = DateTimeFormatter.ofPattern("EEEE d MMMM", locale).format(d) },
                         contentAlignment = Alignment.Center) {
-                        if (edge) Box(Modifier.size(42.dp).clip(CircleShape).background(acc))
+                        if (edge) Box(Modifier.size(42.dp).enamel(Enamel.LAPIS, CircleShape, 1.5.dp, rays = false, pool = .4f))
                         Text(d.dayOfMonth.toString(), Modifier.alpha(if (!inMonth || past) .45f else 1f), fontFamily = Gudi,
-                            fontWeight = if (edge) FontWeight.Bold else FontWeight.Normal, fontSize = 15.sp,
+                            fontWeight = if (edge) FontWeight.Bold else FontWeight.Normal, fontSize = 16.sp,
                             color = if (edge) Color.White else if (!inMonth) p.ink2 else p.ink)
                         if (skiD) Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 5.dp).size(5.dp).clip(CircleShape).background(acc))
                     }
@@ -500,10 +500,7 @@ internal fun LiveCalendar(trip: Trip?, today: LocalDate, k: SheetInk, haptics: H
                 fontFamily = Gudi, fontSize = 13.sp, color = p.ink2, style = TextStyle(fontFeatureSettings = "tnum"))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).heightIn(min = 52.dp).alpha(if (out == null) .4f else 1f).clip(RoundedCornerShape(26.dp)).background(acc)
-                .semantics { role = Role.Button }.clickable(enabled = out != null) { haptics.tick(.4f); out?.let { onSave(build(it, ret)) } }, contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.trip_save), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
-            }
+            Cta(stringResource(R.string.trip_save), Modifier.weight(1f), enabled = out != null) { haptics.tick(.4f); out?.let { onSave(build(it, ret)) } }
             SecondaryButton(stringResource(R.string.app_trip_no_return), k) { haptics.tick(.3f); out?.let { onSave(build(it, null)) } }
         }
     }
