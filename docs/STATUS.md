@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Pini approved the iPhone location permission text for the ski-day recording: the sentence `The track stays on this iPhone` is dropped (it stops being true once recordings are uploaded); final Hebrew `כדי להקליט את יום הגלישה צריך את המיקום המדויק שלך: ממיקום משוער אי אפשר לדעת מהירויות ומסלולים.`**
+  The iPhone builder changes `project.yml` on `claude/dayrec-ios`; ru and ka unread by a speaker; nothing live.
 - 22.12.2026: **Pini approved the Hebrew privacy paragraph for the ski-day upload; policy branch `claude/dayrec-policy` `fd21663f` (`tests` run 51162517705 green) merged to `main`: `docs/PRIVACY.md`, `site/privacy.html`, `docs/PLAY.md`, `docs/APPLE.md` and the store forms draft. NOT deployed: `/privacy` goes live by a manual deploy on his word before the store submission; ru and ka not read by a speaker.**
   The iPhone location permission text (drop the sentence `The track stays on this iPhone`) is still waiting for his answer; Pini asked if it is new, answered: it is the existing text minus one sentence that would become untrue.
 - 22.12.2026: **Policy branch: the random recording ID is out of the analytics sentence (architect follow-up 4); STORE-FORMS says analytics events are not linked to the user. Still not merged or deployed.**
