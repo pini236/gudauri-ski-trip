@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Architect: final re-read of `claude/dayrec-server` `343e278b`: GO with one small fix** (`docs/ARCHITECTURE.md`): the unfinished-upload sweep moves from 2 to 3 hours (it equals the URL lifetime now);
+  `dayrec_config` may be called on the Supabase function URL directly, no rewrite or site deploy. No code changed.
 - 22.12.2026: **Ski-day recordings upload: server branch `claude/dayrec-server` is green at `cb01a480` (global cap 500/day, quota guard, 2 h sweep, `dayrec_delete_all`, no `rec_id`; off, nothing live); the server builder now adds the public `dayrec_config` read the architect asked for, and both app builders were told to read it before creating an identity.**
   Android `claude/dayrec-android` `ee511cb` and iPhone `claude/dayrec-ios` are still being finished; the architect re-reads the server branch after `dayrec_config`; the Hebrew policy text and the iPhone permission text wait for Pini.
 - 22.12.2026: **Architect: dayrec follow-up 5: the existing guest session storage is fine (one identity, excluded from backup), and the app reads the upload flag before creating an identity** (`docs/ARCHITECTURE.md`):
