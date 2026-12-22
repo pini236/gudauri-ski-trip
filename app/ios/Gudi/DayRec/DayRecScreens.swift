@@ -203,7 +203,6 @@ private struct RecordScreen: View {
                 Text(S.appRecSign).font(ski.type.display(30)).frame(maxWidth: .infinity, minHeight: 64)
             }
             .buttonStyle(.borderedProminent).tint(c.red)
-            Text(S.appRecPermLocal).font(ski.type.text(13)).foregroundStyle(c.muted)
             Button(S.appDaysTitle) { model.go(.days) }.font(ski.type.text(16, .bold))
         }
     }
@@ -340,7 +339,7 @@ private struct Num: View {
     }
 }
 
-/// Before the system's question: what is recorded and where it stays (Android's explaining sheet).
+/// Before the system's question: what is recorded (Android's explaining sheet).
 struct PermissionSheet: View {
     let go: () -> Void
     @Environment(\.ski) private var ski
@@ -349,7 +348,6 @@ struct PermissionSheet: View {
             Text(S.appRecPermTitle).font(ski.type.display(34))
             Text(S.appRecPermOk).font(ski.type.text(16))
             Text(S.appRecPermPocket).font(ski.type.text(16))
-            Text(S.appRecPermLocal).font(ski.type.text(16, .bold))
             Spacer()
             Button(action: go) { Text(S.appRecPermGo).font(ski.type.display(26)).foregroundStyle(ski.colors.snow).frame(maxWidth: .infinity, minHeight: 52) }
                 .buttonStyle(.borderedProminent).tint(ski.colors.ink)
@@ -473,8 +471,19 @@ extension DaysScreen {
 }
 
 extension DayStore {
-    @MainActor static func deleteDay(_ e: Entry) { (try? DayStore(dir: DayRecorder.folder))?.delete(e) }
-    @MainActor static func deleteAll() { (try? DayStore(dir: DayRecorder.folder))?.deleteAll() }
+    @MainActor static func deleteDay(_ e: Entry) {
+        // the server's copy, if any, is owed a deletion (queued, sent now or later)
+        DayUploadStore(dir: DayRecorder.folder).deleting(e.start)
+        (try? DayStore(dir: DayRecorder.folder))?.delete(e)
+        DayUploadCenter.shared.kick()
+    }
+    @MainActor static func deleteAll() {
+        guard let store = try? DayStore(dir: DayRecorder.folder) else { return }
+        DayUploadStore(dir: DayRecorder.folder).deletingAll(store.days().map(\.start),
+                                                            hasSession: GroupService.shared.serverClient?.userId() != nil)
+        store.deleteAll()
+        DayUploadCenter.shared.kick()
+    }
 }
 
 // MARK: the end of the day

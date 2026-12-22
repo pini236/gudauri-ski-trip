@@ -74,7 +74,7 @@ targets:
         # the ski day (decision 76): the recorder keeps running with the screen off, and asks for the precise location when it starts
         UIBackgroundModes: [location]
         NSLocationTemporaryUsageDescriptionDictionary:
-          DayRecording: "Recording your ski day needs your precise location: speeds and runs cannot be told from an approximate one. The track stays on this iPhone."
+          DayRecording: "Recording your ski day needs your precise location: speeds and runs cannot be told from an approximate one."
         NSSupportsLiveActivities: true
         # the app's own four languages, so the system's own texts follow them (decision 47)
         CFBundleLocalizations: [en, he, ru, ka]

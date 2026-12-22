@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- The privacy manifest (docs/APPLE.md, 5.3): what the app collects, and why it uses the APIs Apple asks a reason for.
-     No tracking. Location is not collected ("where am I" never leaves the phone). Crash data: Sentry (gudi-ios, I11b), not linked to identity.
+     No tracking. Precise location: the route of a recorded ski day is sent to our server, linked to the account or a random id ("where am I" stays on the phone). Crash data: Sentry (gudi-ios, I11b), not linked to identity.
      The SDK's own privacy manifest comes with the package and lists the APIs it uses. -->
 <plist version="1.0">
 <dict>
@@ -11,6 +11,12 @@
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key><string>NSPrivacyCollectedDataTypePreciseLocation</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key><true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key><false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key><array><string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string><string>NSPrivacyCollectedDataTypePurposeAnalytics</string></array>
+		</dict>
 		<dict>
 			<key>NSPrivacyCollectedDataType</key><string>NSPrivacyCollectedDataTypeName</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key><true/>
