@@ -85,7 +85,7 @@ fun RecDot(modifier: Modifier = Modifier) {
     Box(modifier.border(BorderStroke(2.dp, Color(0x88E5322D)), CircleShape).padding(5.dp).background(Color(0xFFE5322D), CircleShape))
 }
 
-/** What the system's location question is about, before it comes (round 29, a-perm): three lines with an icon. */
+/** What the system's location question is about, before it comes (round 29, a-perm): two lines with an icon. */
 @Composable
 fun PermissionSheet(onGo: () -> Unit, onDismiss: () -> Unit) {
     val c = Ski.colors
@@ -93,7 +93,6 @@ fun PermissionSheet(onGo: () -> Unit, onDismiss: () -> Unit) {
         Column(Modifier.fillMaxWidth().background(c.paper).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Text(stringResource(R.string.app_rec_perm_title), style = Ski.type.title.copy(fontSize = Ski.type.title.fontSize * (32f / 44f)), color = c.ink)
             PermRow(Icons.phone, stringResource(R.string.app_rec_perm_pocket))
-            PermRow(Icons.lock, stringResource(R.string.app_rec_perm_local))
             PermRow(Icons.check, stringResource(R.string.app_rec_perm_ok))
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth().background(c.blue).clickable(role = Role.Button, onClick = onGo).heightIn(min = 52.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
