@@ -7,8 +7,9 @@ public actor DayUploader {
     public struct Env: Sendable {
         public var client: any DayUploadClient
         public var isRecording: @Sendable () async -> Bool
-        /// There is a session (a person or a guest): the upload never makes one.
-        public var signedIn: @Sendable () -> Bool
+        /// The one seam for who sends: the session's user (a person or a guest), or nil and nothing is sent. The upload
+        /// never makes an identity; if that is ever decided, it is made here.
+        public var identity: @Sendable () async -> String?
         public var network: @Sendable () async -> DayUploadRules.Network
         public var gzip: @Sendable (Data) -> Data?
         /// The `dayrec_upload` event (docs/GROWTH.md).
@@ -21,12 +22,12 @@ public actor DayUploader {
         public var since: Int64
 
         public init(client: any DayUploadClient, isRecording: @escaping @Sendable () async -> Bool,
-                    signedIn: @escaping @Sendable () -> Bool,
+                    identity: @escaping @Sendable () async -> String?,
                     network: @escaping @Sendable () async -> DayUploadRules.Network, gzip: @escaping @Sendable (Data) -> Data?,
                     event: @escaping @Sendable ([String: DayUploader.Value]) async -> Void,
                     report: @escaping @Sendable (String) async -> Void, now: @escaping @Sendable () -> Int64,
                     appVersion: String, since: Int64) {
-            self.client = client; self.isRecording = isRecording; self.signedIn = signedIn; self.network = network; self.gzip = gzip
+            self.client = client; self.isRecording = isRecording; self.identity = identity; self.network = network; self.gzip = gzip
             self.event = event; self.report = report; self.now = now; self.appVersion = appVersion; self.since = since
         }
     }
@@ -53,7 +54,7 @@ public actor DayUploader {
         guard !running else { return }
         running = true
         defer { running = false }
-        guard !(await env.isRecording()), env.signedIn() else { return }
+        guard !(await env.isRecording()), await env.identity() != nil else { return }
         await sendDeletes()
         guard let store = try? DayStore(dir: dir) else { return }
         for e in store.days() {

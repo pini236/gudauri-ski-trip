@@ -52,7 +52,7 @@ final class DayUploadCenter {
         DayUploader.Env(
             client: client,
             isRecording: { await MainActor.run { recorder?.recording ?? false } },
-            signedIn: { server.userId() != nil },
+            identity: { server.userId() },
             network: { net.value ?? DayUploadRules.Network.offline },
             gzip: { Gzip.compress($0) },
             event: { props in await send(props) },

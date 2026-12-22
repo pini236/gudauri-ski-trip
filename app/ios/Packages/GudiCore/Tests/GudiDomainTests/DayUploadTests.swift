@@ -59,7 +59,7 @@ final class DayUploadTests: XCTestCase {
     }
 
     private func uploader(_ dir: URL, _ fake: Fake, since: Int64 = 0) -> DayUploader {
-        DayUploader(dir: dir, env: .init(client: fake, isRecording: { fake.recording }, signedIn: { fake.signedIn }, network: { fake.network },
+        DayUploader(dir: dir, env: .init(client: fake, isRecording: { fake.recording }, identity: { fake.signedIn ? "user" : nil }, network: { fake.network },
                                          gzip: { $0 }, event: { fake.add($0) }, report: { fake.log("report \($0)") },
                                          now: { fake.time }, appVersion: "1.3.2", since: since))
     }
