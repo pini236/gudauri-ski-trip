@@ -295,7 +295,7 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
 
 /** "Here you flew" (board L06): the pin on the snow and, above it, its label on a navy pill; one form of the number everywhere. */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.flewPin(p: Offset, label: String?, measurer: androidx.compose.ui.text.TextMeasurer) {
-    drawCircle(Color.White, 5.5f * density, p); drawCircle(Color(0xFFE0246E), 5.5f * density, p, style = androidx.compose.ui.graphics.drawscope.Stroke(2.2f * density))
+    drawCircle(Color.White, 5.5f * density, p); drawCircle(Color(0xFFB5173F), 5.5f * density, p, style = androidx.compose.ui.graphics.drawscope.Stroke(2.2f * density))
     if (label == null) return
     val tl = measurer.measure(label, androidx.compose.ui.text.TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White))
     val w = tl.size.width + 20 * density; val h = tl.size.height + 10 * density

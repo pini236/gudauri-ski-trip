@@ -1,5 +1,7 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.zIndex
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -196,22 +198,22 @@ private fun Modifier.graphicsAlpha(a: Float) = this.alpha(a)
 @Composable
 internal fun TextLink(text: String, k: SheetInk, color: Color = k.acc, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(modifier.heightIn(min = 44.dp).semantics { role = Role.Button }.clickable(onClick = onClick).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = color)
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = color)
     }
 }
 
 @Composable
 internal fun Small(text: String, k: SheetInk, modifier: Modifier = Modifier, center: Boolean = false, color: Color = k.ink2) =
-    Text(text, modifier, fontFamily = Gudi, fontSize = 12.5.sp, color = color, textAlign = if (center) TextAlign.Center else null)
+    Text(text, modifier, fontFamily = Gudi, fontSize = 13.sp, lineHeight = 17.sp, color = color, textAlign = if (center) TextAlign.Center else null)
 
 @Composable
-private fun Title(text: String, k: SheetInk) = Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
+private fun Title(text: String, k: SheetInk) = Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = k.ink)
 
 /** A box of rows (section 1): 12 from the sides, radius 22, the sheet's surface (opaque on Android). */
 @Composable
 private fun PBox(k: SheetInk, content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(k.surf.copy(alpha = 1f))
-        .border(1.dp, k.line, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 4.dp), content = content)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp).clip(Enamel.PLATE).background(k.plate)
+        .border(2.dp, k.line, Enamel.PLATE).padding(horizontal = 14.dp, vertical = 3.dp), content = content)
 }
 
 /** A row (section 1): at least 54, a line under it but the last, the whole row is the button. */
@@ -223,19 +225,17 @@ private fun PRow(title: String, k: SheetInk, sub: String? = null, end: String? =
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).let { m -> if (onClick != null) m.semantics { role = Role.Button }.clickable(onClick = onClick) else m }
             .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (lead != null) lead()
-            else if (icon != null) Box(Modifier.size(36.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(20.dp), tint = k.ink)
-            }
+            else if (icon != null) Medal(icon, size = 36.dp)
             Column(Modifier.weight(1f)) {
                 // GL12, GL40: the role tag right after the name on its line; the name ellipsizes, the tag never
                 if (tag != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink,
+                    Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink,
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    Box(Modifier.height(22.dp).clip(RoundedCornerShape(11.dp)).background(k.line).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-                        Text(tag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = k.ink2, maxLines = 1, softWrap = false)
+                    Box(Modifier.height(24.dp).border(1.5.dp, k.line2, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                        Text(tag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.ink2, maxLines = 1, softWrap = false)
                     }
                 }
-                else Text(title, fontFamily = Gudi, fontWeight = if (danger) FontWeight.Bold else FontWeight.Medium, fontSize = 15.5.sp, color = if (danger) k.red else k.ink)
+                else Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (danger) k.red else k.ink)
                 if (sub != null) {
                     if (subIcon != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Icon(subIcon, null, Modifier.size(14.dp), tint = k.acc); Small(sub, k)
@@ -247,14 +247,14 @@ private fun PRow(title: String, k: SheetInk, sub: String? = null, end: String? =
             // a row that goes somewhere ends in an arrow (R13, R15; the review of part 3)
             else if (onClick != null && !danger) Icon(Icons.chevron, null, Modifier.size(18.dp), tint = k.ink2)
         }
-        if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        if (!last) LineH(k)
     }
 }
 
 @Composable
-private fun PSwitch(on: Boolean, k: SheetInk, onChange: (Boolean) -> Unit) =
-    Switch(on, onChange, colors = SwitchDefaults.colors(checkedTrackColor = k.acc, checkedThumbColor = Color.White, uncheckedTrackColor = k.line,
-        uncheckedBorderColor = k.line, uncheckedThumbColor = Color.White))
+internal fun PSwitch(on: Boolean, k: SheetInk, onChange: (Boolean) -> Unit) =
+    Switch(on, onChange, colors = SwitchDefaults.colors(checkedTrackColor = Enamel.SAFFRON, checkedThumbColor = Enamel.INK, checkedBorderColor = Enamel.SAFFRON_FOOT, uncheckedTrackColor = k.surf,
+        uncheckedBorderColor = k.line2, uncheckedThumbColor = k.line2))
 
 /** A setting with a switch (R13): the whole row toggles; read as its name and "on" or "off". */
 @Composable
@@ -263,47 +263,50 @@ private fun SwitchRow(title: String, sub: String?, on: Boolean, k: SheetInk, las
     Column {
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).semantics(mergeDescendants = true) { role = Role.Switch; stateDescription = st }
             .clickable { onChange(!on) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (icon != null) Box(Modifier.size(36.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(20.dp), tint = k.ink)
-            }
+            if (icon != null) Medal(icon, size = 36.dp)
             Column(Modifier.weight(1f)) {
-                Text(title, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink)
+                Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                 if (sub != null) Small(sub, k)
             }
             Box(Modifier.clearAndSetSemantics { }) { PSwitch(on, k, onChange) }
         }
-        if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        if (!last) LineH(k)
     }
 }
 
 /** A full screen over the dimmed mountain (R02, R07, R09, R10, R13, R15): the back arrow at the start, a title. */
 @Composable
 private fun BoxScope.FullScreen(k: SheetInk, title: String?, onBack: () -> Unit, top: (@Composable ColumnScope.() -> Unit)? = null,
-                                sheet: (@Composable ColumnScope.() -> Unit)? = null, ime: Boolean = false,
+                                sheet: (@Composable ColumnScope.() -> Unit)? = null, ime: Boolean = false, pin: Pin = Pin.VILLAGE,
                                 content: @Composable ColumnScope.() -> Unit = {}) {
-    Box(Modifier.matchParentSize().background(k.veil).clickable(enabled = false) { })
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(44.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)).semantics { contentDescription = back; role = Role.Button }
-                .clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                Icon(Icons.back, null, Modifier.size(22.dp), tint = k.ink)
+    Box(Modifier.matchParentSize().background(k.surf).clickable(enabled = false) { })
+    Column(Modifier.fillMaxSize()) {
+        // the page's enamel, from under the status bar down; what the page is about stands in it ([top])
+        val shape = RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
+        val on = Enamel.on(pin.c)
+        Box(Modifier.fillMaxWidth().zIndex(1f)) {
+            Column(Modifier.fillMaxWidth().enamel(pin.c, shape, 2.5.dp).statusBarsPadding().padding(bottom = 14.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(start = 8.dp, end = if (bigText()) 12.dp else 112.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val back = stringResource(R.string.app_g_back)
+                    Box(Modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = back; role = Role.Button }.clickable(onClick = onBack), contentAlignment = Alignment.Center) {
+                        Icon(Icons.back, null, Modifier.size(26.dp), tint = on)
+                    }
+                    if (title != null) Text(title, Modifier.padding(start = 6.dp).semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (title.length > 14) 23.sp else 28.sp, lineHeight = 30.sp, color = on, maxLines = 2)
+                }
+                if (top != null) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp), content = top)
             }
-            if (title != null) Text(title, Modifier.padding(start = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
+            if (!bigText()) PinArt(pin, 92.dp, if (top == null) Modifier.align(Alignment.BottomEnd).padding(end = 14.dp).offset(y = 12.dp)
+                else Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp).offset(y = (-4).dp))
         }
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).let { if (sheet == null) it.navigationBarsPadding() else it }
-            .padding(bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            if (top != null) Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp), content = top)
+        if (sheet == null) Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()
+            .padding(top = 20.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             content()
         }
-        // a sheet under the head (R02, R07, the new group): down to the screen's bottom, under the system's bar, its top
-        // corners only (the boards; Pini, 25.11.2026: "the card is cut at the bottom"); a long one scrolls inside, at
-        // most three quarters of the screen
+        // a form page (R02, R07, the new group): it follows the head and scrolls inside what is left of the screen
         if (sheet != null) {
-            val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .75f).dp
-            Box(Modifier.fillMaxWidth().heightIn(max = maxH).let { if (ime) it.imePadding() else it }) {
-                LiveSheet(k) { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = sheet) }
+            Box(Modifier.fillMaxWidth().weight(1f).let { if (ime) it.imePadding() else it }) {
+                Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = sheet)
             }
         }
     }
@@ -314,10 +317,10 @@ private fun BoxScope.FullScreen(k: SheetInk, title: String?, onBack: () -> Unit,
  * edge under the pill reads as a line); a tap on the dim closes.
  */
 @Composable
-private fun BoxScope.PSheet(k: SheetInk, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(onClick = onDismiss))
+private fun BoxScope.PSheet(k: SheetInk, onDismiss: () -> Unit, head: Head, content: @Composable ColumnScope.() -> Unit) {
+    Box(Modifier.matchParentSize().background(k.veil).clickable(onClick = onDismiss))
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().pullSheet(onDown = onDismiss)) {
-        LiveSheet(k) { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
+        LiveSheet(k, head = head) { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
     }
 }
 
@@ -326,7 +329,7 @@ private fun BoxScope.PSheet(k: SheetInk, onDismiss: () -> Unit, content: @Compos
 private fun SignTrio(k: SheetInk, items: List<Pair<ImageVector, String>>) {
     val big = LocalContext.current.resources.configuration.fontScale >= 1.5f
     @Composable fun one(m: Modifier, i: ImageVector, t: String) = Column(m, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { Icon(i, null, Modifier.size(22.dp), tint = k.ink) }
+        Medal(i, Enamel.TURQUOISE, 48.dp)
         Text(t, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = k.ink, textAlign = TextAlign.Center)
     }
     if (big) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { for ((i, t) in items) one(Modifier.fillMaxWidth(), i, t) }
@@ -350,7 +353,7 @@ private fun CodeBoxes(code: String, k: SheetInk, bad: Boolean, enabled: Boolean,
                     for (i in 0 until 6) {
                         val active = i == code.length.coerceAtMost(5) && enabled
                         val border = when { bad -> k.red; active -> k.acc; else -> k.line }
-                        Box(Modifier.size(46.dp, 56.dp).clip(RoundedCornerShape(14.dp)).border(if (bad || active) 2.dp else 1.dp, border, RoundedCornerShape(14.dp)),
+                        Box(Modifier.size(46.dp, 56.dp).clip(RoundedCornerShape(12.dp)).background(k.plate).border(if (bad || active) 3.dp else 2.dp, border, RoundedCornerShape(12.dp)),
                             contentAlignment = Alignment.Center) {
                             Text(code.getOrNull(i)?.toString() ?: "", fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 27.sp, color = k.ink)
                         }
@@ -367,8 +370,8 @@ private fun PField(value: String, hint: String, k: SheetInk, onChange: (String) 
     var focus by remember { mutableStateOf(false) }
     BasicTextField(value, onChange, Modifier.fillMaxWidth().onFocusChanged0 { focus = it }, singleLine = true,
         textStyle = TextStyle(fontFamily = Gudi, fontSize = 16.sp, color = k.ink), cursorBrush = SolidColor(k.acc)) { inner ->
-        Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).background(k.surf)
-            .border(if (focus) 2.dp else 1.dp, if (focus) k.acc else k.line, RoundedCornerShape(16.dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+        Box(Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp)).background(k.plate)
+            .border(if (focus) 3.dp else 2.dp, if (focus) k.acc else k.line, RoundedCornerShape(14.dp)).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
             if (value.isEmpty()) Text(hint, fontFamily = Gudi, fontSize = 16.sp, color = k.ink2)
             inner()
         }
@@ -381,19 +384,19 @@ private fun Modifier.onFocusChanged0(f: (Boolean) -> Unit) = this.onFocusChanged
 @Composable
 private fun Labeled(label: String, k: SheetInk, content: @Composable () -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+        Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2)
         content()
     }
 
 /** A date pill (part 5, section 1): two in a row, 52 high, its label small and the date under it, or "pick a date". */
 @Composable
 private fun DatePill(label: String, date: LocalDate?, k: SheetInk, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(16.dp))
+    Column(modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(k.plate).border(2.dp, k.line, RoundedCornerShape(14.dp))
         .semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.Center) {
         Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 2)
         Text(date?.let { io.github.pini236.skiapp.season.shortDate(it) } ?: stringResource(R.string.app_trip_pick_date), fontFamily = Gudi,
-            fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = if (date == null) k.ink2 else k.ink, maxLines = 1)
+            fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (date == null) k.ink2 else k.ink, maxLines = 1)
     }
 }
 
@@ -406,9 +409,9 @@ private fun RadioDot(on: Boolean, k: SheetInk) =
 /** The red button (part 5, section 1): as the main one, on red; a spinner while it works. */
 @Composable
 private fun RedButton(text: String, k: SheetInk, busy: Boolean, onClick: () -> Unit) =
-    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.red).semantics { role = Role.Button }
+    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(Enamel.PLATE).background(k.red).border(2.dp, Color(0x66FFFFFF), Enamel.PLATE).semantics { role = Role.Button }
         .clickable(enabled = !busy, onClick = onClick), contentAlignment = Alignment.Center) {
-        if (busy) androidx.compose.material3.CircularProgressIndicator(Modifier.size(22.dp), color = k.onRed, strokeWidth = 2.dp)
+        if (busy) Borjgali(26.dp, k.onRed)
         else Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onRed)
     }
 
@@ -527,10 +530,10 @@ private fun BoxScope.MeScreen(p: People, ui: PeopleUi, k: SheetInk) {
     val act = rememberAct()
     var renaming by remember { mutableStateOf(false) }
     var ways by remember { mutableStateOf(false) }
-    FullScreen(k, stringResource(R.string.app_me_title), { ui.back() }) {
+    FullScreen(k, stringResource(R.string.app_me_title), { ui.back() }, top = {
         // the head: 64, the name (27 bold), how I am in, and "change"
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (kind == PeopleRules.MeKind.ACCOUNT) Av(me?.name, me?.userId, 64) else GuestAv(k, 64)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            if (kind == PeopleRules.MeKind.ACCOUNT) Av(me?.name, me?.userId, 60, ring = Enamel.WIRE) else GuestAv(k.onDark(), 60)
             Column(Modifier.weight(1f)) {
                 val name = when (kind) {
                     PeopleRules.MeKind.NOBODY -> stringResource(R.string.acct_no_account)
@@ -554,13 +557,13 @@ private fun BoxScope.MeScreen(p: People, ui: PeopleUi, k: SheetInk) {
             if (kind == PeopleRules.MeKind.ACCOUNT && !renaming) SecondaryButton(stringResource(R.string.app_a_change), k.onDark()) { renaming = true }
         }
         ErrLine(act.error, k.onDark())
+    }) {
         // my days (S10): the first row, in a box of its own with the accent's edge, only once there is a day (the sample not counted)
         val ctx = LocalContext.current
         val days by androidx.compose.runtime.produceState(0) { value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { io.github.pini236.skiapp.dayrec.DayRec.store(ctx).days().size }.getOrDefault(0) } }
         LaunchedEffect(days) { Qa.log("redesign people me days $days") }
-        if (days > 0) Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp).clip(RoundedCornerShape(22.dp)).background(k.surf.copy(alpha = 1f))
-            .border(1.5.dp, k.acc, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp, vertical = 4.dp)) {
+        if (days > 0) PBox(k) {
             PRow(stringResource(R.string.app_days_title), k, sub = pluralStringResource(R.plurals.app_me_days_sub, days, days), icon = Icons.calendar, last = true) { p.onDays() }
         }
         // a guest in a group: keep the place (R10)
@@ -581,7 +584,7 @@ private fun BoxScope.MeScreen(p: People, ui: PeopleUi, k: SheetInk) {
         }
         // my groups
         if (kind != PeopleRules.MeKind.NOBODY) PBox(k) {
-            Text(stringResource(R.string.acct_my_groups), Modifier.padding(top = 12.dp, bottom = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+            Text(stringResource(R.string.acct_my_groups), Modifier.padding(top = 12.dp, bottom = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2)
             val gs = groups.orEmpty()
             // first load: two rows of the real height, never "no groups" before the answer
             if (groups == null) for (i in 0 until 2) Row(Modifier.fillMaxWidth().height(64.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -624,7 +627,7 @@ private fun BoxScope.MeScreen(p: People, ui: PeopleUi, k: SheetInk) {
                 }
                 PRow(stringResource(R.string.app_a_delete), k, danger = true, last = true) { ui.go(PLayer.Delete) }
             }
-            Small(stringResource(R.string.acct_sync_note), k.onDark(), Modifier.padding(horizontal = 24.dp))
+            Small(stringResource(R.string.acct_sync_note), k, Modifier.padding(horizontal = 24.dp))
         }
     }
 }
@@ -635,8 +638,8 @@ private fun SheetInk.onDark(): SheetInk = SheetInk(true)
 /** Google's button (section 1): white, the official G, the same by day and night; at least 52. */
 @Composable
 private fun GoogleWide(text: String, k: SheetInk, busy: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).graphicsAlpha(if (busy) .6f else 1f).clip(RoundedCornerShape(26.dp)).background(Color.White)
-        .border(1.dp, Color(0xFF747775), RoundedCornerShape(26.dp)).semantics { role = Role.Button }.clickable(enabled = !busy, onClick = onClick)
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).graphicsAlpha(if (busy) .6f else 1f).clip(Enamel.PLATE).background(Color.White)
+        .border(2.dp, Color(0xFF747775), Enamel.PLATE).semantics { role = Role.Button }.clickable(enabled = !busy, onClick = onClick)
         .padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)) {
         Image(painterResource(R.drawable.ic_google_g), null, Modifier.size(20.dp))
         Text(if (busy) stringResource(R.string.app_loading) else text, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 16.sp, color = Color(0xFF1F1F1F))
@@ -687,9 +690,7 @@ private fun BoxScope.DeleteScreen(p: People, ui: PeopleUi, k: SheetInk) {
 private fun BoxScope.SignInSheet(p: People, ui: PeopleUi, k: SheetInk) {
     val act = rememberAct()
     val cancelled = stringResource(R.string.app_err_cancelled)
-    PSheet(k, { ui.back() }) {
-        Title(stringResource(R.string.acct_signin_title), k)
-        Small(stringResource(R.string.app_signin_sub), k)
+    PSheet(k, { ui.back() }, Head(Pin.VILLAGE, stringResource(R.string.acct_signin_title), stringResource(R.string.app_signin_sub))) {
         SignTrio(k, listOf(Icons.user to stringResource(R.string.acct_why_name_only), Icons.noMail to stringResource(R.string.acct_why_no_email),
             Icons.noKey to stringResource(R.string.acct_why_no_password)))
         GoogleWide(stringResource(R.string.app_a_google_continue), k, act.busy) {
@@ -728,11 +729,7 @@ private fun BoxScope.GateSheet(p: People, ui: PeopleUi, k: SheetInk) {
         } catch (e: ApiException) { err = e.code } catch (e: java.io.IOException) { err = "offline" }
         checking = false
     }
-    PSheet(k, { ui.back() }) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Title(stringResource(R.string.app_gate_title), k)
-            Small(stringResource(R.string.app_gate_sub), k)
-        }
+    PSheet(k, { ui.back() }, Head(Pin.GROUP, stringResource(R.string.app_gate_title), stringResource(R.string.app_gate_sub))) {
         WhyRow(k, listOf(0 to stringResource(R.string.app_gate_why_flights), 1 to stringResource(R.string.app_gate_why_meet),
             2 to stringResource(R.string.app_gate_why_scores)))
         if (!codeMode) {
@@ -765,8 +762,8 @@ private fun BoxScope.GateSheet(p: People, ui: PeopleUi, k: SheetInk) {
 @Composable
 private fun WhyRow(k: SheetInk, items: List<Pair<Int, String>>) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        for ((kind, t) in items) Column(Modifier.weight(1f).heightIn(min = 108.dp).clip(RoundedCornerShape(18.dp)).background(k.line.copy(alpha = .5f))
-            .border(1.dp, k.line, RoundedCornerShape(18.dp)).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        for ((kind, t) in items) Column(Modifier.weight(1f).heightIn(min = 108.dp).clip(Enamel.PLATE).background(k.plate)
+            .border(2.dp, k.line, Enamel.PLATE).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             androidx.compose.foundation.Canvas(Modifier.height(52.dp).fillMaxWidth()) { drawWhy(kind, k) }
             Spacer(Modifier.height(8.dp))
             Text(t, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, color = k.ink, textAlign = TextAlign.Center)
@@ -852,25 +849,24 @@ private fun BoxScope.JoinScreen(p: People, ui: PeopleUi, k: SheetInk, code: Stri
         val stop = if (pending) api.watchMine { approved -> v?.groupId?.let { g -> if (g in approved) { ui.changes++; ui.swap(PLayer.Group(g)) } } } else ({})
         onDispose { stop() }
     }
-    FullScreen(k, null, { ui.back() }, top = {
-        Spacer(Modifier.height(24.dp))
+    FullScreen(k, null, { ui.back() }, pin = Pin.GROUP, top = {
         if (v != null && v.status == JoinStatus.OK) {
-            Text(stringResource(if (reclaim && !pending) R.string.app_g_back_to else R.string.app_g_invited_to), fontFamily = Gudi, fontSize = 15.sp, color = Color.White)
-            Text(v.name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (v.name.length > 14) 34.sp else 44.sp, color = Color.White,
+            Text(stringResource(if (reclaim && !pending) R.string.app_g_back_to else R.string.app_g_invited_to), fontFamily = Gudi, fontSize = 15.sp, color = Enamel.INK)
+            Text(v.name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (v.name.length > 14) 34.sp else 44.sp, color = Enamel.INK,
                 textAlign = TextAlign.Center, maxLines = 2, lineHeight = if (v.name.length > 14) 38.sp else 48.sp)
             if (v.startsOn != null && v.endsOn != null) Text(stringResource(R.string.app_trip_range, io.github.pini236.skiapp.season.shortDate(v.startsOn),
-                io.github.pini236.skiapp.season.shortDate(v.endsOn)), fontFamily = Gudi, fontSize = 15.sp, color = Color.White)
+                io.github.pini236.skiapp.season.shortDate(v.endsOn)), fontFamily = Gudi, fontSize = 15.sp, color = Enamel.INK)
             if (!pending && !v.requiresApproval && v.members.isNotEmpty()) {
                 val (n, more) = PeopleRules.circles(v.members.size)
                 Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-                    for ((id, name) in v.members.take(n)) Av(name, id, 28, ring = k.surf.copy(alpha = 1f))
-                    if (more > 0) Box(Modifier.size(28.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) {
-                        Text("+$more", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White)
+                    for ((id, name) in v.members.take(n)) Av(name, id, 28, ring = Color.White)
+                    if (more > 0) Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
+                        Text("+$more", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Enamel.INK)
                     }
                 }
             }
             if (v.members.isNotEmpty()) Text(pluralStringResource(R.plurals.app_g_members, v.members.size, v.members.size), Modifier.clip(RoundedCornerShape(14.dp))
-                .background(Color(0x33FFFFFF)).padding(horizontal = 12.dp, vertical = 4.dp), fontFamily = Gudi, fontSize = 13.sp, color = Color.White)
+                .background(Color(0x40FFFFFF)).padding(horizontal = 12.dp, vertical = 4.dp), fontFamily = Gudi, fontSize = 13.sp, color = Enamel.INK)
         }
     }, sheet = {
                 when {
@@ -884,7 +880,7 @@ private fun BoxScope.JoinScreen(p: People, ui: PeopleUi, k: SheetInk, code: Stri
                     pending -> Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         // T03: the hourglass in a 52 circle, the title, the line, and "cancel the request"
                         LaunchedEffect(Unit) { Qa.log("redesign people pending") }
-                        Box(Modifier.size(52.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { Icon(Icons.hourglass, null, Modifier.size(26.dp), tint = k.ink) }
+                        Medal(Icons.hourglass, Enamel.TURQUOISE, 60.dp)
                         Text(stringResource(R.string.join_pending_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink, textAlign = TextAlign.Center)
                         Small(stringResource(R.string.join_st_pending), k, center = true)
                         TextLink(stringResource(R.string.join_cancel_request), k) { act.run { v.groupId?.let { api.cancelRequest(it) }; pending = false; reclaim = false } }
@@ -939,7 +935,7 @@ private fun Reclaim(p: People, ui: PeopleUi, k: SheetInk, code: String, v: Previ
             Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).selectable(sel, role = Role.RadioButton) { picked = id; signIn = null; gone = false },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Av(name, id, 36)
-                Text("⁨$name⁩", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink)
+                Text("⁨$name⁩", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                 RadioDot(sel, k)
             }
             if (sel && signIn == id) Small(stringResource(R.string.app_g_sign_in_instead), k, Modifier.padding(start = 48.dp, bottom = 6.dp))
@@ -979,7 +975,7 @@ private fun BoxScope.NewGroupScreen(p: People, ui: PeopleUi, k: SheetInk, trip: 
     var which by remember { mutableStateOf(0) }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    FullScreen(k, stringResource(R.string.app_g_new_title), { ui.back() }, sheet = {
+    FullScreen(k, stringResource(R.string.app_g_new_title), { ui.back() }, pin = Pin.GROUP, sheet = {
                 Labeled(stringResource(R.string.app_g_group_name), k) {
                     Box(Modifier.focusRequester(focus)) { PField(name, stringResource(R.string.app_g_group_name_hint), k) { name = it.take(60) } }
                 }
@@ -1052,41 +1048,21 @@ private fun BoxScope.GroupSheet(p: People, ui: PeopleUi, k: SheetInk, id: String
     LaunchedEffect(t, g != null) { if (g != null) Qa.log("redesign people group ${t.key}") }
     val act = rememberAct()
     Box(Modifier.matchParentSize().clickable { ui.back() })
-    Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = (PeopleRules.sheetTop(t) - 44).dp)) {
-        LiveSheet(k, fill = true) {
-            // the head: the name, the members and the dates; "invite" at the end
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).let { m -> if (g?.admin == true) m.clickable { ui.go(PLayer.Invite(id)) } else m }) {
-                    if (g == null && !shown.gone && !shown.offline) Column(Modifier.height(48.dp), verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically)) {
-                        SkeletonBar(k, 150, 22); SkeletonBar(k, 110, 13)
-                    } else Text(g?.name ?: "…", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (g != null) Small(listOfNotNull(pluralStringResource(R.plurals.app_g_members, g.members.size, g.members.size),
-                        if (g.startsOn != null && g.endsOn != null) stringResource(R.string.app_trip_range, io.github.pini236.skiapp.season.shortDate(g.startsOn),
-                            io.github.pini236.skiapp.season.shortDate(g.endsOn)) else null).joinToString(" · "), k)
-                }
-                Row(Modifier.heightIn(min = 44.dp).alpha(if (g == null) .45f else 1f).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp)).semantics { role = Role.Button }
-                    .clickable(enabled = g != null) { ui.go(PLayer.Invite(id)) }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Icon(Icons.plus, null, Modifier.size(18.dp), tint = k.acc)
-                    Text(stringResource(R.string.app_g_invite_short), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.acc)
-                }
-            }
-            // the tabs: one picker, 44 a tab
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.line)) {
-                for ((tb, label) in listOf(GroupTab.MEETUPS to R.string.app_g_tab_meetups, GroupTab.FLIGHTS to R.string.app_g_tab_flights,
-                    GroupTab.SCORES to R.string.group_tab_scores, GroupTab.MEMBERS to R.string.app_g_tab_members)) {
-                    val on = tb == t
-                    // push (PU5, PU13): the Members tab carries the count of requests waiting, said in words to a reader
-                    val count = if (tb == GroupTab.MEMBERS) waitingHere else 0
-                    val tabA11y = if (count > 0) pluralStringResource(R.plurals.app_push_tab_a11y, count, count.toString()) else null
-                    Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).let { if (on) it.background(k.acc) else it }
-                        .semantics { role = Role.Tab; selected = on; tabA11y?.let { contentDescription = it } }.clickable { tab = tb }, contentAlignment = Alignment.Center) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
-                            if (count > 0) PushCount(count, k, onAccent = on, size = 18)
-                        }
-                    }
-                }
-            }
+    Box(Modifier.fillMaxSize().statusBarsPadding().padding(top = (PeopleRules.sheetTop(t) - 44 - PIN_OVER).coerceAtLeast(0).dp)) {
+        // the head: the name, the members and the dates (an admin's touch on it opens the invite), and "invite"
+        val sub = g?.let { listOfNotNull(pluralStringResource(R.plurals.app_g_members, it.members.size, it.members.size),
+            if (it.startsOn != null && it.endsOn != null) stringResource(R.string.app_trip_range, io.github.pini236.skiapp.season.shortDate(it.startsOn),
+                io.github.pini236.skiapp.season.shortDate(it.endsOn)) else null).joinToString(" · ") }
+        val invite = { ui.go(PLayer.Invite(id)) }
+        LiveSheet(k, fill = true, head = Head(Pin.GROUP, g?.name ?: "…", sub, onTitle = if (g?.admin == true) invite else null,
+            act = stringResource(R.string.app_g_invite_short), actIcon = Icons.plus, onAct = if (g != null) invite else null)) {
+            val tabs = listOf(GroupTab.MEETUPS to R.string.app_g_tab_meetups, GroupTab.FLIGHTS to R.string.app_g_tab_flights,
+                GroupTab.SCORES to R.string.group_tab_scores, GroupTab.MEMBERS to R.string.app_g_tab_members)
+            // push (PU5, PU13): the Members tab carries the count of requests waiting, said in words to a reader
+            val tabA11y = if (waitingHere > 0) pluralStringResource(R.plurals.app_push_tab_a11y, waitingHere, waitingHere.toString()) else null
+            Segments(tabs.map { stringResource(it.second) }, tabs.indexOfFirst { it.first == t }, k, size = 14.sp,
+                each = { n -> if (tabs[n].first == GroupTab.MEMBERS && tabA11y != null) Modifier.semantics { contentDescription = tabA11y } else Modifier },
+                badge = { n -> if (tabs[n].first == GroupTab.MEMBERS && waitingHere > 0) PushCount(waitingHere, k, size = 18) }) { n -> tab = tabs[n].first }
             // part 6 (U07 to U09, U11): the state of the group says itself in a line in the sheet, never over the mountain
             when {
                 g == null && shown.gone -> Small(stringResource(R.string.app_g_gone), k)
@@ -1176,14 +1152,10 @@ private fun Meetups(g: Group, k: SheetInk, plan: MeetPlan?, onOpen: (Meetup) -> 
         allowed = Reminders.allowed(ctx); Qa.log("notifications ${if (ok) "allowed" else "refused"}"); onRemind()
     }
     asking?.let { m ->
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { asking = null; Qa.log("redesign edge notif later") }, containerColor = k.surf.copy(alpha = 1f)) {
-            Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(52.dp).clip(CircleShape).background(k.acc.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.bell, null, Modifier.size(26.dp), tint = k.acc)
-                }
-                Text(stringResource(R.string.app_notif_ask_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
+        EnamelModal(k, Head(Pin.MEET, stringResource(R.string.app_notif_ask_title)), { asking = null; Qa.log("redesign edge notif later") }) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Small(stringResource(R.string.app_notif_ask_text), k)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(k.line).padding(horizontal = 14.dp, vertical = 10.dp),
+                Row(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE).padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(hm(m), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 26.sp, color = k.ink)
                     Text("⁦${where(m)?.name ?: m.station}⁩ · ${g.name}", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = k.ink, maxLines = 2)
@@ -1199,10 +1171,10 @@ private fun Meetups(g: Group, k: SheetInk, plan: MeetPlan?, onOpen: (Meetup) -> 
     }
     if (next != null) {
         val st = where(next)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp)).semantics { role = Role.Button }
+        Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE).semantics { role = Role.Button }
             .clickable { onOpen(next) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_grp_next_meetup), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+                Text(stringResource(R.string.app_grp_next_meetup), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2)
                 val mins = java.time.Duration.between(now, next.at).toMinutes()
                 Text(stringResource(R.string.app_g_in, inWords0(mins, ctx)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.acc)
             }
@@ -1243,7 +1215,7 @@ private fun Meetups(g: Group, k: SheetInk, plan: MeetPlan?, onOpen: (Meetup) -> 
         Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).semantics { role = Role.Button }
             .androidxLongClick({ onOpen(m) }, { armed = m.id }), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text("$day · ${hm(m)} · ⁦${st?.name ?: m.station}⁩", fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink)
+                Text("$day · ${hm(m)} · ⁦${st?.name ?: m.station}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                 // U07: made here with no signal, not sent yet
                 if (m.id.startsWith("local:")) WaitTag(k)
                 Small(listOfNotNull(st?.let { stationSub(it) }, m.byName?.let { stringResource(R.string.app_g_set_by, it) }).joinToString(" · "), k)
@@ -1286,9 +1258,9 @@ private fun Flights(g: Group, k: SheetInk, trip: Trip?, act: Act, onSame: (Strin
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((r, label) in listOf(false to R.string.app_pass_out, true to R.string.app_pass_ret)) {
             val on = r == ret
-            Box(Modifier.heightIn(min = 44.dp).padding(vertical = 4.dp).clip(RoundedCornerShape(18.dp)).background(if (on) k.acc else k.line)
+            Box(Modifier.heightIn(min = 44.dp).padding(vertical = 4.dp).let { m -> if (on) m.enamel(Enamel.PETROL, RoundedCornerShape(12.dp)) else m.clip(RoundedCornerShape(12.dp)).background(k.plate).border(2.dp, k.line, RoundedCornerShape(12.dp)) }
                 .semantics { role = Role.Tab; selected = on }.clickable { ret = r }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = if (on) k.onAcc else k.ink)
+                Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (on) Color.White else k.ink)
             }
         }
         Spacer(Modifier.weight(1f))
@@ -1307,14 +1279,14 @@ private fun Flights(g: Group, k: SheetInk, trip: Trip?, act: Act, onSame: (Strin
         val a11y = listOfNotNull(stringResource(if (ret) R.string.app_pass_ret else R.string.app_pass_out), io.github.pini236.skiapp.season.shortDate(l.date),
             "${l.fromCode ?: l.fromCity} ${l.toCode ?: l.toCity}", l.departs?.toString(), l.flight.takeIf { it.isNotBlank() }?.let { stringResource(R.string.ticket_flight) + " " + it },
             pluralStringResource(R.plurals.app_grp_on_flight_n, c.members.size, c.members.size)).joinToString(", ")
-        Column(Modifier.fillMaxWidth().shadow(6.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(paper.paper)
-            .border(1.dp, k.line, RoundedCornerShape(18.dp)).semantics(mergeDescendants = true) { contentDescription = a11y }.clickable { open = !open }
+        Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(paper.paper)
+            .border(2.dp, k.line, Enamel.PLATE).semantics(mergeDescendants = true) { contentDescription = a11y }.clickable { open = !open }
             .padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CompositionLocalProvider(LocalLayoutDirection provides LocalLayoutDirection.current) {
                     Column { Text(l.fromCode ?: l.fromCity.ifBlank { "—" }, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = paper.ink)
                         l.departs?.let { Text(it.toString(), fontFamily = Gudi, fontSize = 12.sp, color = paper.ink2) } }
-                    Icon(Icons.plane, null, Modifier.padding(horizontal = 10.dp).size(20.dp), tint = k.acc)
+                    PinArt(Pin.TRIP, 40.dp, Modifier.padding(horizontal = 10.dp))
                     Column { Text(l.toCode ?: l.toCity.ifBlank { "—" }, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = paper.ink)
                         l.arrives?.let { Text(it.toString(), fontFamily = Gudi, fontSize = 12.sp, color = paper.ink2) } }
                 }
@@ -1363,9 +1335,9 @@ private fun Scores(p: People, g: Group, k: SheetInk) {
     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for ((key, name) in games) {
             val on = key == game
-            Box(Modifier.heightIn(min = 44.dp).padding(vertical = 4.dp).clip(RoundedCornerShape(18.dp)).background(if (on) k.acc else k.line)
+            Box(Modifier.heightIn(min = 44.dp).padding(vertical = 4.dp).let { m -> if (on) m.enamel(Enamel.PETROL, RoundedCornerShape(12.dp)) else m.clip(RoundedCornerShape(12.dp)).background(k.plate).border(2.dp, k.line, RoundedCornerShape(12.dp)) }
                 .semantics { role = Role.Tab; selected = on }.clickable { game = key }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(name), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = if (on) k.onAcc else k.ink)
+                Text(stringResource(name), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (on) Color.White else k.ink)
             }
         }
     }
@@ -1383,7 +1355,7 @@ private fun Scores(p: People, g: Group, k: SheetInk) {
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(places[i].toString(), Modifier.widthIn(min = 26.dp), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 23.sp, color = k.ink)
                     Av(s.name, s.userId, 36)
-                    Text("⁨${s.name}⁩" + if (s.me) " $meSuffix" else "", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink)
+                    Text("⁨${s.name}⁩" + if (s.me) " $meSuffix" else "", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                         Text("%,d".format(s.best), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 25.sp, color = k.ink)
                     }
@@ -1430,16 +1402,16 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
     LaunchedEffect(ringOn) { if (ringOn) { Qa.log("push ring"); delay(1200); ringOn = false } }
     val boxFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { if (ring && reduced && g.requests.isNotEmpty()) runCatching { boxFocus.requestFocus() } }
-    if (g.admin && (g.requests.isNotEmpty() || row != io.github.pini236.skiapp.push.PushRules.Row.NONE)) Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
-        .border(if (ringOn) 3.dp else 1.dp, if (ringOn) k.acc else k.line, RoundedCornerShape(22.dp))
+    if (g.admin && (g.requests.isNotEmpty() || row != io.github.pini236.skiapp.push.PushRules.Row.NONE)) Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate)
+        .border(if (ringOn) 4.dp else 2.dp, if (ringOn) Enamel.SAFFRON else k.line, Enamel.PLATE)
         .focusRequester(boxFocus).focusable()
         .padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(stringResource(R.string.app_g_requests), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+        Text(stringResource(R.string.app_g_requests), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2)
         for (q in g.requests) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Av(q.name, q.userId, 36)
                 Column(Modifier.weight(1f)) {
-                    Text(stringResource(if (q.reclaim) R.string.app_g_request_reclaim else R.string.app_g_request_join, q.name), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink)
+                    Text(stringResource(if (q.reclaim) R.string.app_g_request_reclaim else R.string.app_g_request_join, q.name), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                     Small(stringResource(if (q.reclaim) R.string.app_g_request_reclaim_sub else R.string.app_g_request_join_sub), k)
                 }
             }
@@ -1492,9 +1464,8 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
         TextLink(stringResource(R.string.group_claim_admin), k) { act.run { api.claimAdmin(g.id); reload() } }
     // T04: the three dots, Android's bottom sheet of the member's actions, rows of 54
     menuFor?.let { m ->
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { menuFor = null }, containerColor = k.surf.copy(alpha = 1f)) {
-            Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding()) {
-                Text("⁨${m.name}⁩", Modifier.padding(bottom = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
+        EnamelModal(k, Head(Pin.GROUP, "⁨${m.name}⁩"), { menuFor = null }) {
+            Column {
                 if (m.role == GRole.MEMBER) PRow(stringResource(R.string.app_g_make_admin), k) {
                     menuFor = null
                     if (!m.registered) ui.toast = mustRegister else act.run { api.setRole(g.id, m.userId, GRole.ADMIN); reload() }
@@ -1510,9 +1481,8 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
     }
     // "fill for him": the flights already in the group, and "another flight" (the trip form for him)
     fillFor?.let { m ->
-        androidx.compose.material3.ModalBottomSheet(onDismissRequest = { fillFor = null }, containerColor = k.surf.copy(alpha = 1f)) {
-            Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.app_g_fill_for), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
+        EnamelModal(k, Head(Pin.TRIP, stringResource(R.string.app_g_fill_for)), { fillFor = null }) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Small(stringResource(R.string.app_g_fill_sub), k)
                 for (c in PeopleRules.cards(g.members, ret = false)) {
                     val src = c.members.firstNotNullOfOrNull { it.trip } ?: continue
@@ -1526,14 +1496,13 @@ private fun Members(p: People, ui: PeopleUi, g: Group, k: SheetInk, act: Act, to
         }
     }
     // T05: name and dates, a plain sheet (the whole screen dims)
-    if (editing) androidx.compose.material3.ModalBottomSheet(onDismissRequest = { editing = false }, containerColor = k.surf.copy(alpha = 1f)) {
+    if (editing) EnamelModal(k, Head(Pin.GROUP, stringResource(R.string.app_g_name_dates)), { editing = false }) {
         var name by remember { mutableStateOf(g.name) }
         var from by remember { mutableStateOf(g.startsOn) }
         var to by remember { mutableStateOf(g.endsOn) }
         var cal by remember { mutableStateOf(false) }
         val edit = rememberAct()
-        Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(stringResource(R.string.app_g_name_dates), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink)
+        Column(Modifier.imePadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (cal) LiveCalendar(from?.let { Trip(io.github.pini236.skiapp.trip.Leg(it), to?.let { r -> io.github.pini236.skiapp.trip.Leg(r) }) }, today, k, haptics) { nt ->
                 from = nt.out.date; to = nt.ret?.date; cal = false
             } else {
@@ -1604,22 +1573,22 @@ private fun BoxScope.InviteScreen(p: People, ui: PeopleUi, k: SheetInk, id: Stri
     val inv = gg?.invite
     val copied = stringResource(R.string.app_g_code_copied)
     val linkCopied = stringResource(R.string.common_link_copied)
-    FullScreen(k, stringResource(R.string.app_g_invite_title), { ui.back() }, top = {
+    FullScreen(k, stringResource(R.string.app_g_invite_title), { ui.back() }, pin = Pin.GROUP, top = {
         if (gg != null) {
-            Text(stringResource(R.string.app_g_to_group), fontFamily = Gudi, fontSize = 15.sp, color = Color.White)
-            Text("⁨${gg.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = Color.White, textAlign = TextAlign.Center)
+            Text(stringResource(R.string.app_g_to_group), fontFamily = Gudi, fontSize = 15.sp, color = Enamel.INK)
+            Text("⁨${gg.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = Enamel.INK, textAlign = TextAlign.Center)
             if (inv != null) {
                 val aria = stringResource(R.string.app_g_code_aria, inv.code.toList().joinToString(" "))
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Row(Modifier.semantics(mergeDescendants = true) { contentDescription = aria; role = Role.Button }.clickable {
                         copyText(ctx, inv.code); ui.toast = copied; Qa.log("redesign people invite copied")
                     }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        for (ch in inv.code) Box(Modifier.size(50.dp, 64.dp).clip(RoundedCornerShape(14.dp)).background(k.surf.copy(alpha = 1f)), contentAlignment = Alignment.Center) {
-                            Text(ch.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 33.sp, color = k.ink)
+                        for (ch in inv.code) Box(Modifier.size(50.dp, 64.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).border(2.dp, Enamel.WIRE, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                            Text(ch.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 33.sp, color = Enamel.INK)
                         }
                     }
                 }
-                Text(stringResource(R.string.app_g_invite_how), fontFamily = Gudi, fontSize = 13.5.sp, color = Color.White, textAlign = TextAlign.Center)
+                Text(stringResource(R.string.app_g_invite_how), fontFamily = Gudi, fontSize = 13.5.sp, color = Enamel.INK, textAlign = TextAlign.Center)
             }
         }
     }, sheet = {
@@ -1657,7 +1626,7 @@ private fun BoxScope.InviteScreen(p: People, ui: PeopleUi, k: SheetInk, id: Stri
 
 @Composable
 private fun RoundIcon(icon: ImageVector, label: String, k: SheetInk, onClick: () -> Unit) =
-    Box(Modifier.size(52.dp).clip(CircleShape).border(1.dp, k.line, CircleShape).semantics { contentDescription = label; role = Role.Button }
+    Box(Modifier.size(52.dp).clip(Enamel.PLATE).border(2.dp, k.line, Enamel.PLATE).semantics { contentDescription = label; role = Role.Button }
         .clickable(onClick = onClick), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(22.dp), tint = k.ink) }
 
 private fun copyText(ctx: android.content.Context, text: String) {
@@ -1690,20 +1659,12 @@ private fun BoxScope.SettingsScreen(p: People, ui: PeopleUi, k: SheetInk) {
         PBox(k) {
             Column(Modifier.padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(36.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { Icon(Icons.dayNight, null, Modifier.size(20.dp), tint = k.ink) }
-                    Text(stringResource(R.string.about_display), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink)
+                    Medal(Icons.dayNight, size = 36.dp)
+                    Text(stringResource(R.string.about_display), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                 }
                 if (mode == DayNight.Mode.AUTO) Small(stringResource(R.string.app_set_display_auto), k)
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.line)) {
-                    for ((m, label) in listOf(DayNight.Mode.AUTO to R.string.daynight_mode_auto, DayNight.Mode.DAY to R.string.daynight_mode_day, DayNight.Mode.NIGHT to R.string.daynight_mode_night)) {
-                        val on = m == mode
-                        Box(Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).let { if (on) it.background(k.acc) else it }
-                            .semantics { role = Role.RadioButton; selected = on }.clickable { mode = m; p.onMode(m); Qa.log("redesign people mode ${m.name.lowercase()}") },
-                            contentAlignment = Alignment.Center) {
-                            Text(stringResource(label), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = if (on) k.onAcc else k.ink)
-                        }
-                    }
-                }
+                val modes = listOf(DayNight.Mode.AUTO to R.string.daynight_mode_auto, DayNight.Mode.DAY to R.string.daynight_mode_day, DayNight.Mode.NIGHT to R.string.daynight_mode_night)
+                Segments(modes.map { stringResource(it.second) }, modes.indexOfFirst { it.first == mode }, k, size = 14.5.sp) { n -> val m = modes[n].first; mode = m; p.onMode(m); Qa.log("redesign people mode ${m.name.lowercase()}") }
             }
         }
         PBox(k) {
@@ -1750,22 +1711,21 @@ private fun BoxScope.LanguageSheet(p: People, ui: PeopleUi, k: SheetInk) {
     val ctx = LocalContext.current
     val auto = Lang.chosen(ctx) == null
     val cur = Lang.current(ctx.resources)
-    PSheet(k, { ui.swap(PLayer.Settings) }) {
-        Title(stringResource(R.string.about_language), k)
+    PSheet(k, { ui.swap(PLayer.Settings) }, Head(Pin.VILLAGE, stringResource(R.string.about_language))) {
         for (l in Lang.ALL) {
             val on = !auto && l.tag == cur.tag
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { role = Role.RadioButton; selected = on }.clickable { p.onLang(l.tag) },
                 verticalAlignment = Alignment.CenterVertically) {
-                Text(l.name, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 19.sp, color = k.ink)
+                Text(l.name, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink)
                 if (on) Icon(Icons.check, null, Modifier.size(22.dp), tint = k.acc)
             }
             // a line between the languages (R14; the review of part 3)
-            Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+            LineH(k)
         }
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { role = Role.RadioButton; selected = auto }.clickable { p.onLang(null) },
             verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.app_lang_phone), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 19.sp, color = k.ink)
+                Text(stringResource(R.string.app_lang_phone), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink)
                 Small(stringResource(R.string.app_lang_auto_note), k)
             }
             if (auto) Icon(Icons.check, null, Modifier.size(22.dp), tint = k.acc)
@@ -1797,7 +1757,7 @@ private fun BoxScope.AboutScreen(p: People, ui: PeopleUi, k: SheetInk) {
                 end = "GitHub", last = true) { uri.openUri("https://github.com/pini236") }
         }
         PBox(k) {
-            Text(stringResource(R.string.app_about_data_title), Modifier.padding(top = 12.dp, bottom = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
+            Text(stringResource(R.string.app_about_data_title), Modifier.padding(top = 12.dp, bottom = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2)
             PRow(stringResource(R.string.about_credit_osm_label), k, sub = stringResource(R.string.about_credit_osm_link) + " · ODbL") { uri.openUri("https://www.openstreetmap.org/copyright") }
             PRow(stringResource(R.string.about_credit_terrain_label), k, sub = stringResource(R.string.about_credit_terrain))
             PRow(stringResource(R.string.about_credit_weather_label), k, sub = "Open-Meteo · CC BY 4.0") { uri.openUri("https://open-meteo.com/") }
@@ -1828,7 +1788,7 @@ private fun BoxScope.LicensesScreen(ui: PeopleUi, k: SheetInk) {
         val fonts = io.github.pini236.skiapp.home.OPEN_LICENSES.filter { it.license.startsWith("SIL") }
         val libs = io.github.pini236.skiapp.home.OPEN_LICENSES - fonts.toSet()
         for ((head, list) in listOf(R.string.app_licenses_fonts to fonts, R.string.app_licenses_libs to libs)) {
-            Text(stringResource(head), Modifier.padding(horizontal = 28.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = Color(0xE6FFFFFF))
+            Text(stringResource(head), Modifier.padding(horizontal = 28.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = k.ink2)
             PBox(k) {
                 for ((i, l) in list.withIndex()) PRow("⁨${l.name}⁩", k, sub = l.license.ifEmpty { stringResource(R.string.app_licenses_android_sdk) },
                     last = i == list.lastIndex, trailing = { if (l.file == null) Icon(Icons.forward, null, Modifier.size(18.dp), tint = k.ink2) }) {
@@ -1881,7 +1841,7 @@ private fun LiveGroupBox(groupId: String, @Suppress("UNUSED_PARAMETER") others: 
     val on = live.onMap(s, groupId, now)
     DisposableEffect(groupId) { LiveAsk.shownGroup = groupId; onDispose { if (LiveAsk.shownGroup == groupId) LiveAsk.shownGroup = null } }
     if (s.shares[groupId] == null) return
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.line).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE).padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         when (st) {
             io.github.pini236.skiapp.live.LiveRules.ShareState.ACTIVE -> {
                 // GL12: what is shared, until when and how many share too; then the small map (C) as the way in
@@ -1940,7 +1900,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
     val label = stringResource(R.string.app_loc_open_mountain)
     val night = k.night
     val runs = LiveAsk.runs
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(18.dp))
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(12.dp)).border(2.dp, k.line, RoundedCornerShape(12.dp))
         .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = label }.clickable(onClick = onOpen),
         contentAlignment = androidx.compose.ui.AbsoluteAlignment.TopLeft) {
         val wDp = maxWidth.value; val hDp = maxHeight.value
@@ -1997,10 +1957,10 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
             Box(Modifier.absoluteOffset(x = (xy.first - 6f).dp, y = (xy.second - 6f).dp).size(12.dp).clip(CircleShape).background(Color(0xFF2F7DF6)).border(2.dp, Color.White, CircleShape))
         }
         LaunchedEffect(inside, people.size, crop) { Qa.log("redesign live smallmap $inside of ${people.size}${if (mine != null) " me${if (mine0 != null) " in" else " out"}" else ""} runs ${runs?.pistes?.size ?: 0} crop ${(hDp * mPerDp).toInt()} m") }
-        Row(Modifier.align(Alignment.BottomStart).padding(8.dp).heightIn(min = 28.dp).clip(RoundedCornerShape(14.dp)).background(k.surf.copy(alpha = .94f))
+        Row(Modifier.align(Alignment.BottomStart).padding(8.dp).heightIn(min = 28.dp).clip(RoundedCornerShape(9.dp)).background(Enamel.PETROL).border(1.5.dp, Enamel.WIRE, RoundedCornerShape(9.dp))
             .padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink, maxLines = 1)
-            Icon(Icons.chevron, null, Modifier.size(14.dp), tint = k.ink)
+            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White, maxLines = 1)
+            Icon(Icons.chevron, null, Modifier.size(14.dp), tint = Color.White)
         }
     }
 }
@@ -2050,9 +2010,8 @@ internal fun BoxScope.LiveShareCard(gs: List<io.github.pini236.skiapp.server.Gro
     LaunchedEffect(ids) { Qa.log("redesign live card ${gs.size} checked ${checked.size}${if (also > 0 && !many) " also $also" else ""}") }
     LaunchedEffect(checked) { Qa.log("redesign live card checked ${checked.size}") }
     BackHandler { if (results != null) onClose() else notNow() }
-    PSheet(k, onDismiss = { if (results != null) onClose() else notNow() }) {
-        Title(stringResource(if (many) R.string.app_loc_card_title_n else R.string.app_loc_card_title), k)
-        if (!many && also > 0) Small(pluralStringResource(R.plurals.app_loc_card_also, also, also.toString()), k)
+    PSheet(k, { if (results != null) onClose() else notNow() }, Head(Pin.GROUP, stringResource(if (many) R.string.app_loc_card_title_n else R.string.app_loc_card_title),
+        if (!many && also > 0) pluralStringResource(R.plurals.app_loc_card_also, also, also.toString()) else null)) {
         if (picture) LiveCardPicture(live, gs, k)
         // four plain lines (policy sentences 1 to 5), each with a small sign
         val untils = remember(gs) { gs.map { io.github.pini236.skiapp.live.LiveShare.until(it, now) }.distinct() }
@@ -2064,18 +2023,18 @@ internal fun BoxScope.LiveShareCard(gs: List<io.github.pini236.skiapp.server.Gro
             Icons.pin to stringResource(R.string.app_loc_card_stop))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((i, t) in lines) Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Icon(i, null, Modifier.padding(top = 1.dp).size(18.dp), tint = k.ink2)
+                Icon(i, null, Modifier.padding(top = 1.dp).size(20.dp), tint = k.acc)
                 Text(t, Modifier.weight(1f), fontFamily = Gudi, fontSize = 14.sp, color = k.ink)
             }
         }
-        if (many) Text(stringResource(R.string.app_loc_card_groups), Modifier.padding(top = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(18.dp))) {
+        if (many) Text(stringResource(R.string.app_loc_card_groups), Modifier.padding(top = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2)
+        Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE)) {
             gs.forEachIndexed { i, g ->
                 val res = results?.get(g.id)
                 LiveCardRow(live, g, he, g.id in checked, res, toggle = if (results == null && !sending && many) ({
                     haptics.tick(.2f); checked = if (g.id in checked) checked - g.id else checked + g.id
                 }) else null, k = k)
-                if (i < gs.size - 1) Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp).height(1.dp).background(k.line))
+                if (i < gs.size - 1) LineH(k, Modifier.padding(horizontal = 14.dp))
             }
         }
         val failed = results?.filterValues { !it }?.keys?.toList().orEmpty()
@@ -2102,7 +2061,7 @@ private fun LiveCardPicture(live: io.github.pini236.skiapp.live.LiveShare, gs: L
     val me = remember(gs) { gs.firstNotNullOfOrNull { live.myMember(it.id) } ?: live.myGroups().firstNotNullOfOrNull { live.myMember(it.id) } }
     val sky = if (k.night) listOf(Color(0xFF0B2C36), Color(0xFF123A44)) else listOf(Color(0xFFCFE6EA), Color(0xFFF1F6F5))
     val ridge = if (k.night) Color(0xFF2B535B) else Color(0xFFB9CDCC)
-    Box(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(18.dp)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxWidth().height(88.dp).clip(Enamel.PLATE).border(2.dp, k.line, Enamel.PLATE).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
             val w = size.width; val h = size.height
@@ -2180,12 +2139,8 @@ internal fun BoxScope.LiveShareSheet(night: Boolean, haptics: Haptics, onClose: 
     val active = live.activeGroups(s, now)
     LaunchedEffect(Unit) { live.refresh(); Qa.log("redesign live sheet ${gs.size}") }
     BackHandler { onClose() }
-    PSheet(k, onDismiss = onClose) {
-        Column {
-            Title(stringResource(R.string.app_loc_sheet_title), k)
-            Small(stringResource(R.string.app_loc_sheet_sub, active.size.toString(), gs.size.toString()), k)
-        }
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp)) {
+    PSheet(k, onClose, Head(Pin.GROUP, stringResource(R.string.app_loc_sheet_title), stringResource(R.string.app_loc_sheet_sub, active.size.toString(), gs.size.toString()))) {
+        Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE).padding(horizontal = 14.dp)) {
             gs.forEachIndexed { i, g ->
                 val st = live.myState(s, g.id, now)
                 val sub = when (st) {
@@ -2212,13 +2167,13 @@ internal fun BoxScope.LiveShareSheet(night: Boolean, haptics: Haptics, onClose: 
                         Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) { for (m in members.take(3)) Av(m.name, m.userId, 22, ring = k.surf.copy(alpha = 1f)) }
                     }
                     Column(Modifier.weight(1f)) {
-                        Text("⁨${g.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.5.sp, color = k.ink, maxLines = 1,
+                        Text("⁨${g.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         if (sub != null) Small(sub, k)
                     }
                     Box(Modifier.clearAndSetSemantics { }) { PSwitch(on, k) { flip() } }
                 }
-                if (i < gs.size - 1) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+                if (i < gs.size - 1) LineH(k)
             }
         }
         if (active.isNotEmpty()) SecondaryButton(stringResource(R.string.app_loc_pause_all), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); live.pauseAll(true); Qa.log("redesign live sheet pause all") }

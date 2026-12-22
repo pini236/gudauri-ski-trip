@@ -1,5 +1,7 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -103,22 +105,23 @@ internal fun LiftsSheet(lifts: List<Lift>, s: LiftStatus?, scene: MapScene, forM
                         head: (@Composable () -> Unit)? = null, other: (@Composable () -> Unit)? = null) {
     val fresh = s?.fresh == true
     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
-    LiveSheet(k) {
+    val weather = other != null
+    val sub = when {
+        weather -> null
+        fresh -> stringResource(R.string.status_bar_summary, s!!.open.toString(), lifts.size.toString(), agoText(s))
+        else -> stringResource(R.string.status_no_report)
+    }
+    LiveSheet(k, head = Head(if (weather) Pin.WEATHER else Pin.LIFTS, stringResource(if (head != null) R.string.app_mtn_now_title else R.string.app_lifts_title), sub)) {
         // "the mountain now" (S05): its heading and tabs above; the weather tab instead of the lifts
         head?.invoke()
         if (other != null) { other(); return@LiveSheet }
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.app_lifts_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-            Text(if (fresh) stringResource(R.string.app_lifts_count, s!!.open.toString(), lifts.size.toString()) else lifts.size.toString(),
-                Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 23.sp, color = k.ink)
-            if (fresh) {
-                val on = forMe
-                Box(Modifier.heightIn(min = 44.dp).semantics { role = Role.Switch }.clickable { haptics.tick(.2f); onForMe(!on) }, contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.status_only_open_for_me), Modifier.clip(RoundedCornerShape(18.dp)).background(if (on) k.acc else Color.Transparent)
-                        .border(1.dp, if (on) k.acc else k.line, RoundedCornerShape(18.dp)).padding(horizontal = 13.dp, vertical = 8.dp),
-                        fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = if (on) Color.White else k.ink)
-                }
-            } else Text(stringResource(R.string.status_no_report), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
+        if (fresh) {
+            val on = forMe
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) { role = Role.Switch }.clickable { haptics.tick(.2f); onForMe(!on) }, verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.status_only_open_for_me), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
+                Box(Modifier.clearAndSetSemantics { }) { PSwitch(on, k) { haptics.tick(.2f); onForMe(!on) } }
+            }
+            LineH(k)
         }
         // before the season (Q02, handoff section 14.7): the planned opening is the first row; a tap opens the count
         if (opening != null) Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) { role = Role.Button }
@@ -128,7 +131,7 @@ internal fun LiftsSheet(lifts: List<Lift>, s: LiftStatus?, scene: MapScene, forM
         }
         Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState())) {
             lifts.forEachIndexed { i, l ->
-                if (i > 0) Box(Modifier.fillMaxWidth().padding(vertical = 0.dp).heightIn(min = 1.dp).background(k.line))
+                if (i > 0) LineH(k)
                 val open = s?.isOpen(l.name)
                 val kind = liftKind(l.kind)
                 val kt = l.dur?.let { stringResource(R.string.app_lift_kind_time, kind, it) } ?: kind
@@ -139,16 +142,14 @@ internal fun LiftsSheet(lifts: List<Lift>, s: LiftStatus?, scene: MapScene, forM
                     else -> LiveLifts.rise(l, scene.terrain::elev)?.let { stringResource(R.string.app_lift_rise_up, nf.format(it)) }
                 }
                 val a11y = stringResource(R.string.app_lift_a11y_row, l.name, kind, l.dur ?: "", end ?: "")
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }
-                    .clickable { haptics.tick(.25f); onLift(l) }.padding(vertical = 6.dp),
+                Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }
+                    .clickable { haptics.tick(.25f); onLift(l) }.padding(vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (fresh) StateDot(open, k)
                     Column(Modifier.weight(1f)) {
-                        Text("⁦${l.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink, maxLines = 1)
-                        Text(kt, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
+                        Text("⁦${l.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, maxLines = 1)
+                        Text(kt, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 2)
                     }
-                    end?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.5.sp,
-                        color = when { !fresh -> k.ink2; open == false -> k.red; else -> k.good }) }
+                    end?.let { if (fresh) StatusLabel(it, open == true, k, Modifier.widthIn(max = 170.dp)) else Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2) }
                 }
             }
         }
@@ -168,40 +169,22 @@ internal fun LiftPanel(l: Lift, s: LiftStatus?, scene: MapScene, k: SheetInk, ha
     val open = s?.isOpen(l.name)
     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
     val elev = scene.terrain::elev
-    LiveSheet(k, opaque = true) {
+    val facts = listOfNotNull(liftKind(l.kind), l.year?.let { stringResource(R.string.app_lift_built_in, it) },
+        if (!fresh) stringResource(R.string.status_no_report) else null).joinToString(" · ")
+    LiveSheet(k, opaque = true, head = Head(Pin.LIFTS, "⁦${l.name}⁩", facts)) {
         // the facts scroll (the places near the stations make it long); the two buttons stay at the bottom, always whole
         // the panel opens to 46 % of the screen at most (handoff section 14.6): the facts scroll within it, the buttons below
-        val maxFacts = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .46f - 150f).coerceAtLeast(160f).dp
+        val maxFacts = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * .46f - 190f).coerceAtLeast(160f).dp
         Column(Modifier.heightIn(max = maxFacts).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { LiftSign(k.ink) }
-                Column(Modifier.weight(1f)) {
-                    Text("⁦${l.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink, maxLines = 1)
-                    val sub = listOfNotNull(liftKind(l.kind), l.year?.let { stringResource(R.string.app_lift_built_in, it) }).joinToString(" · ")
-                    Text(sub, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
-                }
-                when {
-                    fresh && open != null -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        StateDot(open, k)
-                        val t = if (open) stringResource(R.string.status_lift_open)
-                            else reasonText(s!!.reason(l.name))?.let { stringResource(R.string.app_lift_closed_why, it) } ?: stringResource(R.string.status_lift_closed)
-                        Text(t, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = if (open) k.good else k.red)
-                    }
-                    !fresh -> Text(stringResource(R.string.status_no_report), fontFamily = Gudi, fontSize = 14.5.sp, color = k.ink2)
-                }
-            }
+            if (fresh && open != null) StatusLabel(if (open) stringResource(R.string.status_lift_open)
+                else reasonText(s!!.reason(l.name))?.let { stringResource(R.string.app_lift_closed_why, it) } ?: stringResource(R.string.status_lift_closed), open, k)
             // three numbers, those in the data only, side by side
             val nums = listOfNotNull(
                 l.dur?.let { it to stringResource(R.string.app_lift_cap_min) },
                 LiveLifts.rise(l, elev)?.let { nf.format(it) to stringResource(R.string.app_lift_cap_rise) },
                 l.len.takeIf { it > 0 }?.let { "%.1f".format(java.util.Locale.getDefault(), it / 1000.0) to stringResource(R.string.app_lift_cap_km) },
             )
-            if (nums.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                for ((v, c) in nums) Column {
-                    Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = k.ink)
-                    Text(c, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
-                }
-            }
+            NumberRow(nums, k)
             LiveLifts.ends(l, elev)?.let { e ->
                 Row(Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.lift_stations_label), Modifier.weight(1f), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
@@ -223,10 +206,7 @@ internal fun LiftPanel(l: Lift, s: LiftStatus?, scene: MapScene, k: SheetInk, ha
             LiftPlacesLine(l, k, onPlace, placesFirst)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (onMeet != null) Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc)
-                .semantics { role = Role.Button }.clickable { haptics.tick(.4f); onMeet() }, contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.app_lift_meet_here), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
-            }
+            if (onMeet != null) Cta(stringResource(R.string.app_lift_meet_here), Modifier.weight(1f)) { haptics.tick(.4f); onMeet() }
             SecondaryButton(stringResource(R.string.app_lift_runs_btn), k, if (onMeet == null) Modifier.weight(1f) else Modifier) { haptics.tick(.3f); onRuns() }
         }
     }
@@ -278,15 +258,13 @@ private fun LiftPlacesLine(l: Lift, k: SheetInk, onPlace: (io.github.pini236.ski
 private fun PlacesSheet(st: io.github.pini236.skiapp.places.Station, near: List<io.github.pini236.skiapp.places.Near>, bottom: Boolean, l: Lift, k: SheetInk,
                         onPlace: (io.github.pini236.skiapp.places.Place) -> Unit, onDismiss: () -> Unit) {
     androidx.compose.runtime.LaunchedEffect(st.id) { io.github.pini236.skiapp.qa.Qa.log("redesign places ${st.id} ${near.size}") }
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = k.surf.copy(alpha = 1f)) {
-        Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(if (bottom) R.string.places_near_bottom else R.string.places_near_top), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink)
-            Text(androidx.compose.ui.res.pluralStringResource(R.plurals.app_places_head_n, near.size, "⁦${l.name}⁩", near.size.toString(), "250"),
-                fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
+    EnamelModal(k, Head(Pin.LIFTS, stringResource(if (bottom) R.string.places_near_bottom else R.string.places_near_top),
+        androidx.compose.ui.res.pluralStringResource(R.plurals.app_places_head_n, near.size, "⁦${l.name}⁩", near.size.toString(), "250")), onDismiss) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             val nf = remember { java.text.NumberFormat.getIntegerInstance() }
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 for ((i, n) in near.withIndex()) {
-                    if (i > 0) Box(Modifier.fillMaxWidth().heightIn(min = 1.dp).background(k.line))
+                    if (i > 0) LineH(k)
                     val kind = kindWord(n.place.kind)
                     val title = n.place.name ?: kind
                     val sub = when {

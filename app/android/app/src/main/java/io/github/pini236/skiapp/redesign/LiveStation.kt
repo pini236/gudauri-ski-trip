@@ -70,26 +70,22 @@ internal fun FromStationSheet(st: Station, runs: List<ShelfRun>, scene: MapScene
     val km = remember { java.text.NumberFormat.getNumberInstance().apply { minimumFractionDigits = 1; maximumFractionDigits = 1 } }
     androidx.activity.compose.BackHandler { onClose() }
     Box(Modifier.pullSheet(onDown = onClose)) {
-        LiveSheet(k) {
-            val first = st.topOf.firstOrNull() ?: st.name
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(R.string.app_station_title, "⁦$first⁩"), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-                val h = st.h ?: scene.terrain.elev(st.x, st.y).toInt()
-                Text(pluralStringResource(R.plurals.app_station_sub, runs.size, nf.format(h), runs.size.toString()), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
-            }
-            Column(Modifier.heightIn(max = (46 * 5 + 8).dp).verticalScroll(rememberScrollState())) {
+        val first = st.topOf.firstOrNull() ?: st.name
+        val h = st.h ?: scene.terrain.elev(st.x, st.y).toInt()
+        LiveSheet(k, head = Head(Pin.LIFTS, stringResource(R.string.app_station_title, "⁦$first⁩"), pluralStringResource(R.plurals.app_station_sub, runs.size, nf.format(h), runs.size.toString()))) {
+            Column(Modifier.heightIn(max = (52 * 5 + 8).dp).verticalScroll(rememberScrollState())) {
                 for (r in runs) {
                     val (len, isKm) = Shelf.length(r.len)
                     val lenShown = (if (isKm) km.format(r.len / 1000.0) + " " + stringResource(R.string.app_shelf_km_cap) else stringResource(R.string.common_unit_m, nf.format(len.toInt())))
                     val end = lenShown + " · " + (if (r.kind == "beginner-area") stringResource(R.string.app_shelf_beginner) else shelfBack(r))
-                    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "${r.title}, $end" }
+                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) { role = Role.Button; contentDescription = "${r.title}, $end" }
                         .clickable { haptics.tick(.4f); onPick(r.key) }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(Modifier.size(width = 6.dp, height = 22.dp).clip(RoundedCornerShape(3.dp)).background(plate(r.color)))
-                        Text("⁦${r.title}⁩", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Box(Modifier.size(width = 14.dp, height = 26.dp).enamel(plate(r.color), RoundedCornerShape(5.dp), 1.5.dp, k.line, rays = false, pool = .3f))
+                        Text("⁦${r.title}⁩", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(end, Modifier.width(190.dp), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
                             textAlign = androidx.compose.ui.text.style.TextAlign.End)
                     }
-                    Box(Modifier.fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(k.line))
+                    LineH(k)
                 }
             }
         }

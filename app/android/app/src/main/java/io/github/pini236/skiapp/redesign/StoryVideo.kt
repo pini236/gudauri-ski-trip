@@ -213,7 +213,7 @@ internal object StoryVideo {
             pin?.let { pt ->
                 val px = x(pt[0]); val py = y(pt[1])
                 c.drawCircle(px, py, 4.6f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1 })
-                c.drawCircle(px, py, 4.6f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * u; color = 0xFFE0246E.toInt() })
+                c.drawCircle(px, py, 4.6f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * u; color = 0xFFB5173F.toInt() })
             }
             drawWords(c)
         }
@@ -241,7 +241,7 @@ internal object StoryVideo {
                 if (!q[0].isNaN()) {
                     val px = ox + q[0] * k; val py = oy + q[1] * k
                     c.drawCircle(px, py, 4.6f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1 })
-                    c.drawCircle(px, py, 4.6f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * u; color = 0xFFE0246E.toInt() })
+                    c.drawCircle(px, py, 4.6f * u, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.2f * u; color = 0xFFB5173F.toInt() })
                 }
             }
         }

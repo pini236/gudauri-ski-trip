@@ -298,7 +298,7 @@ private fun MomentWindow(item: org.json.JSONObject, size: androidx.compose.ui.un
         }
         val here = Offset(ox + atOn[0] * k, oy + atOn[1] * k)
         drawCircle(Color.White, 5f * dens, here)
-        drawCircle(Color(0xFFE0246E), 5f * dens, here, style = androidx.compose.ui.graphics.drawscope.Stroke(2f * dens))
+        drawCircle(Color(0xFFB5173F), 5f * dens, here, style = androidx.compose.ui.graphics.drawscope.Stroke(2f * dens))
         pin?.let { drawPin(measurer, it, here, dens) }
     } else Canvas(box.clip(RoundedCornerShape(radius)).background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
         val half = 320f   // metres from the centre to the window's edge

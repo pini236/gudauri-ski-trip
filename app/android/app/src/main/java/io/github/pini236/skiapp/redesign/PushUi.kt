@@ -180,22 +180,17 @@ internal fun PushAskSheet(a: PushAsk, k: SheetInk) {
     val title = androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_push_title)
     val body = androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_push_body)
     val preview = androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_push_ask_preview_a11y, "$title. $body")
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = { a.later() }, containerColor = k.surf.copy(alpha = 1f)) {
-        Column(Modifier.padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 8.dp).verticalScroll(rememberScrollState()),
+    EnamelModal(k, Head(Pin.GROUP, androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_push_ask_title)), { a.later() }) {
+        Column(Modifier.verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(52.dp).clip(CircleShape).background(k.acc.copy(alpha = .14f)), contentAlignment = Alignment.Center) {
-                androidx.compose.material3.Icon(io.github.pini236.skiapp.ui.Icons.bell, null, Modifier.size(26.dp), tint = k.acc)
-            }
-            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_push_ask_title),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
             Small(androidx.compose.ui.res.stringResource(io.github.pini236.skiapp.R.string.app_push_ask_text), k)
             // the alert as the phone will show it: the app's small icon, the title and the line; one image to a reader
-            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(k.line)
+            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE)
                 .clearAndSetSemantics { contentDescription = preview }.padding(horizontal = 14.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(36.dp).clip(RoundedCornerShape(9.dp)).background(k.acc), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).enamel(Enamel.PETROL, RoundedCornerShape(9.dp), 1.5.dp, rays = false), contentAlignment = Alignment.Center) {
                     androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(io.github.pini236.skiapp.R.drawable.ic_notify), null, Modifier.size(22.dp),
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(k.onAcc))
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(androidx.compose.ui.graphics.Color.White))
                 }
                 Column(Modifier.weight(1f)) {
                     androidx.compose.material3.Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2)

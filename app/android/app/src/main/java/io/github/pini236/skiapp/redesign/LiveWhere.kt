@@ -329,16 +329,15 @@ private fun runColor(c: String) = when (c) {
 internal fun BoxScope.WhereAsk(night: Boolean, onGo: () -> Unit, onLater: () -> Unit) {
     LaunchedEffect(Unit) { Qa.log("redesign where ask") }
     val k = remember(night) { SheetInk(night) }
-    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(onClick = onLater))
+    Box(Modifier.matchParentSize().background(k.veil).clickable(onClick = onLater))
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        LiveSheet(k) {
-            Text(stringResource(R.string.loc_ask_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
+        LiveSheet(k, head = Head(Pin.MEET, stringResource(R.string.loc_ask_title), color = Enamel.PETROL)) {
             for ((icon, title, sub) in listOf(Triple(Icons.lock, stringResource(R.string.loc_ask_stays_b), stringResource(R.string.loc_ask_stays)),
                 Triple(Icons.cloud, stringResource(R.string.loc_ask_offline), null), Triple(Icons.pin, stringResource(R.string.app_loc_ask_mountain), null))) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.size(36.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(20.dp), tint = k.ink) }
+                    Medal(icon, Enamel.TURQUOISE)
                     Column(Modifier.weight(1f)) {
-                        Text(title, fontFamily = Gudi, fontWeight = if (sub != null) FontWeight.Bold else FontWeight.Normal, fontSize = 14.5.sp, color = k.ink)
+                        Text(title, fontFamily = Gudi, fontWeight = if (sub != null) FontWeight.Bold else FontWeight.Normal, fontSize = 16.sp, color = k.ink)
                         if (sub != null) Text(sub, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
                     }
                 }

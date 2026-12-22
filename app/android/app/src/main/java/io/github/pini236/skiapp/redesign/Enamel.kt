@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.setValue
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
@@ -294,7 +295,9 @@ internal fun WireV(modifier: Modifier = Modifier, color: Color = Enamel.WIRE) = 
 internal fun LineH(k: SheetInk, modifier: Modifier = Modifier) = Box(modifier.fillMaxWidth().height(1.5.dp).background(k.line))
 
 /** What a sheet or a page is about: its pin, a title and one line. [side]: something of its own at the title's side. */
-internal class Head(val pin: Pin, val title: String, val sub: String? = null, val color: Color = pin.c, val subDesc: String? = null)
+internal class Head(val pin: Pin, val title: String, val sub: String? = null, val color: Color = pin.c, val subDesc: String? = null,
+                    /** a touch on the title, and one small action under it (its sign and word) */
+                    val onTitle: (() -> Unit)? = null, val act: String? = null, val actIcon: ImageVector? = null, val onAct: (() -> Unit)? = null)
 
 internal const val PIN_OVER = 34
 
@@ -305,9 +308,14 @@ internal fun SheetHead(h: Head, shape: Shape, modifier: Modifier = Modifier, gra
     Box(modifier.fillMaxWidth().heightIn(min = 104.dp).enamel(h.color, shape, 2.5.dp)) {
         if (grab) Box(Modifier.align(Alignment.TopCenter).padding(top = 9.dp).size(40.dp, 4.dp).clip(CircleShape).background(Enamel.on(h.color).copy(alpha = .72f)))
         Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 22.dp, end = if (big) 22.dp else 150.dp, top = 22.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(h.title, Modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (h.title.length > 15) 24.sp else 30.sp, lineHeight = 1.05.em, color = Enamel.on(h.color),
+            Text(h.title, Modifier.semantics { heading() }.let { m -> h.onTitle?.let { go -> m.clickable(onClick = go) } ?: m }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (h.title.length > 15) 24.sp else 30.sp, lineHeight = 1.05.em, color = Enamel.on(h.color),
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (h.sub != null) Text(h.sub, if (h.subDesc != null) Modifier.semantics { contentDescription = h.subDesc } else Modifier, fontFamily = Gudi, fontSize = 13.5.sp, lineHeight = 1.25.em, color = Enamel.on2(h.color), maxLines = 3)
+            if (h.act != null) Row(Modifier.padding(top = 5.dp).height(36.dp).alpha(if (h.onAct == null) .5f else 1f).enamel(Enamel.PETROL, Enamel.TAG, 1.5.dp).semantics { role = Role.Button }
+                .clickable(enabled = h.onAct != null) { h.onAct?.invoke() }.padding(horizontal = 11.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (h.actIcon != null) Icon(h.actIcon, null, Modifier.size(17.dp), tint = Enamel.SAFFRON)
+                Text(h.act, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = Color.White, maxLines = 1)
+            }
         }
     }
 }
@@ -391,4 +399,43 @@ internal fun FitText(text: String, from: Float, to: Float, color: Color, modifie
     var size by remember(text, from) { androidx.compose.runtime.mutableFloatStateOf(from) }
     Text(text, modifier, fontFamily = Gudi, fontWeight = weight, fontSize = size.sp, lineHeight = 1.08.em, color = color, maxLines = maxLines, softWrap = maxLines > 1, textAlign = align,
         overflow = if (size > to) TextOverflow.Clip else TextOverflow.Ellipsis, onTextLayout = { if (it.hasVisualOverflow && size > to) size = (size - 1f).coerceAtLeast(to) })
+}
+
+/** A small sheet over everything (a member's actions, a permission asked): the system's own sheet, with the section's enamel on top. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+internal fun EnamelModal(k: SheetInk, head: Head, onDismiss: () -> Unit, gap: Dp = 12.dp, content: @Composable ColumnScope.() -> Unit) {
+    val top = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = k.surf.copy(alpha = 1f), shape = top, dragHandle = null, scrimColor = k.veil) {
+        Box(Modifier.fillMaxWidth()) {
+            SheetHead(head, top)
+            if (!bigText()) PinArt(head.pin, 92.dp, Modifier.align(Alignment.CenterEnd).padding(end = 18.dp))
+        }
+        Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(gap), content = content)
+    }
+}
+
+/** A sign in a small medallion of enamel, at a row's start. */
+@Composable
+internal fun Medal(icon: ImageVector, color: Color = Enamel.PETROL, size: Dp = 40.dp) =
+    Box(Modifier.size(size).enamel(color, CircleShape, 1.5.dp, rays = false, pool = .5f), contentAlignment = Alignment.Center) { Icon(icon, null, Modifier.size(size * .54f), tint = Enamel.on(color)) }
+
+/** The small words over a group of rows. */
+@Composable
+internal fun GroupTitle(text: String, k: SheetInk, modifier: Modifier = Modifier) = Text(text, modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = k.ink2)
+
+/** The numbers of a thing side by side, big, a wire between them (the run, a lift, a descent, a day). */
+@Composable
+internal fun NumberRow(nums: List<Pair<String, String>>, k: SheetInk, modifier: Modifier = Modifier, big: Float = 34f) {
+    if (nums.isEmpty()) return
+    if (bigText()) { Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) { for (n in nums) NumberCell(n, k, big, Modifier) }; return }
+    Row(modifier.fillMaxWidth()) {
+        for ((i, n) in nums.withIndex()) NumberCell(n, k, big, Modifier.weight(1f).let { m -> if (i > 0) m.wireStart(k.line).padding(start = 14.dp, end = 4.dp) else m.padding(end = 6.dp) })
+    }
+}
+
+@Composable
+private fun NumberCell(n: Pair<String, String>, k: SheetInk, big: Float, modifier: Modifier) = Column(modifier) {
+    FitText(n.first, big, 18f, k.ink)
+    Text(n.second, fontFamily = Gudi, fontSize = 13.sp, lineHeight = 1.15.em, color = k.ink2, maxLines = 2)
 }

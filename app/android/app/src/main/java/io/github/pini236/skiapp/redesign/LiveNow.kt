@@ -75,17 +75,8 @@ internal enum class NowTab { LIFTS, WEATHER }
 /** The sheet's heading and the switch between the tabs (the same bar as "all day / one descent"). */
 @Composable
 internal fun NowHead(tab: NowTab, k: SheetInk, onTab: (NowTab) -> Unit) {
-    Text0(stringResource(R.string.app_mtn_now_title), k.ink, 21f, FontWeight.Bold)
-    Row(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(k.line).padding(3.dp)) {
-        for ((t, key) in listOf(NowTab.LIFTS to R.string.app_lifts_title, NowTab.WEATHER to R.string.weather_button)) {
-            val on = t == tab
-            Box(Modifier.weight(1f).fillMaxSize().clip(RoundedCornerShape(21.dp)).background(if (on) k.acc else Color.Transparent)
-                .semantics { role = Role.Tab; selected = on }.clickable { if (!on) { onTab(t); Qa.log("redesign now ${t.name.lowercase()}") } },
-                contentAlignment = Alignment.Center) {
-                Text0(stringResource(key), if (on) Color.White else k.ink, 14f, FontWeight.Bold)
-            }
-        }
-    }
+    val tabs = listOf(NowTab.LIFTS to R.string.app_lifts_title, NowTab.WEATHER to R.string.weather_button)
+    Segments(tabs.map { stringResource(it.second) }, tabs.indexOfFirst { it.first == tab }, k) { n -> val t = tabs[n].first; if (t != tab) { onTab(t); Qa.log("redesign now ${t.name.lowercase()}") } }
 }
 
 @Composable
@@ -127,10 +118,10 @@ internal fun WeatherTab(lifts: List<Lift>, status: LiftStatus?, trip: io.github.
             val sentence = listOfNotNull(name, altS, if (v?.temp != null) deg(v.temp) else stringResource(R.string.weather_none), wind.takeIf { v != null }, snowS).joinToString(", ")
             Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).clearAndSetSemantics { contentDescription = sentence },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text0(deg(v?.temp), if (v?.temp == null) k.ink2 else k.ink, 27f, FontWeight.Light, Modifier.widthIn(min = 58.dp))
+                Text0(deg(v?.temp), if (v?.temp == null) k.ink2 else k.ink, 32f, FontWeight.SemiBold, Modifier.widthIn(min = 70.dp))
                 Column(Modifier.weight(1f)) {
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Text0("⁨$name⁩", k.ink, 15f, FontWeight.Bold, lines = 1)
+                        Text0("⁨$name⁩", k.ink, 17f, FontWeight.Bold, lines = 1)
                         Text0(altS, k.ink2, 13f, lines = 1)
                     }
                     if (v == null) Text0(stringResource(R.string.weather_none), k.ink2, 13f)
@@ -141,10 +132,10 @@ internal fun WeatherTab(lifts: List<Lift>, status: LiftStatus?, trip: io.github.
                 }
                 if (v?.snow24 != null) Column(Modifier.widthIn(min = 54.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text0(stringResource(R.string.app_wx_snow_n, n.format(v.snow24)), k.ink, 15f, FontWeight.Bold)
-                    Text0(stringResource(R.string.app_wx_snow_cap), k.ink2, 11.5f)
+                    Text0(stringResource(R.string.app_wx_snow_cap), k.ink2, 12f)
                 }
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+            LineH(k)
         }
         if (f == null) Text0(stringResource(R.string.weather_sub_none), k.ink2, 13f)
         else {
@@ -154,7 +145,7 @@ internal fun WeatherTab(lifts: List<Lift>, status: LiftStatus?, trip: io.github.
             val tags = NowRules.tags(Forecast.RISK_LIFTS.filter { f.hasRisk(it) }.associateWith { f.risk(it, today) },
                 if (fresh) Forecast.RISK_LIFTS.associateWith { status!!.isOpen(it) } else emptyMap())
             if (tags.isNotEmpty()) {
-                Text0(stringResource(R.string.today_risk_title), k.ink, 15f, FontWeight.Bold)
+                Text0(stringResource(R.string.today_risk_title), k.ink, 17f, FontWeight.Bold)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (t in tags) {
                         val (bg, fg) = tagColors(t, k, night)
@@ -165,8 +156,8 @@ internal fun WeatherTab(lifts: List<Lift>, status: LiftStatus?, trip: io.github.
                         val lift = lifts.firstOrNull { it.name == t.lift }
                         Box(Modifier.heightIn(min = 44.dp).semantics { role = Role.Button }.clickable(enabled = lift != null) { lift?.let(onLift) },
                             contentAlignment = Alignment.Center) {
-                            Text0("⁦${t.lift}⁩ · $word", fg, 12.5f, FontWeight.Bold,
-                                Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(bg).padding(horizontal = 10.dp, vertical = 4.dp), lines = 1)
+                            Text0("⁦${t.lift}⁩ · $word", fg, 13.5f, FontWeight.Bold,
+                                Modifier.heightIn(min = 30.dp).clip(RoundedCornerShape(8.dp)).background(bg).border(1.5.dp, fg.copy(alpha = .55f), RoundedCornerShape(8.dp)).padding(horizontal = 10.dp, vertical = 5.dp), lines = 1)
                         }
                     }
                 }
@@ -181,7 +172,7 @@ internal fun WeatherTab(lifts: List<Lift>, status: LiftStatus?, trip: io.github.
             val ski = trip?.skiDays()?.let { r -> generateSequence(r.start) { it.plusDays(1) }.takeWhile { it <= r.endInclusive }.toList() }.orEmpty()
             val cards = NowRules.days(ski, f.point("goodaura")?.days.orEmpty(), today)
             if (cards != null) {
-                Text0(stringResource(if (NowRules.during(ski, today)) R.string.today_title else R.string.today_ahead_title), k.ink, 15f, FontWeight.Bold)
+                Text0(stringResource(if (NowRules.during(ski, today)) R.string.today_title else R.string.today_ahead_title), k.ink, 17f, FontWeight.Bold)
                 DayCards(cards, f, k)
             }
         }
@@ -210,11 +201,11 @@ private fun DayCards(cards: List<NowRules.DayCard>, f: Forecast, k: SheetInk) {
         for (c in cards) {
             val d = f.day("goodaura", c.date)
             val head = c.date.dayOfWeek.getDisplayName(TextStyle.SHORT, lang) + " " + DateTimeFormatter.ofPattern("d.M").format(c.date)
-            Column(Modifier.width(cw).heightIn(min = 44.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, k.line, RoundedCornerShape(14.dp))
+            Column(Modifier.width(cw).heightIn(min = 44.dp).clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE)
                 .clickable(enabled = !c.inForecast) { later = c }.padding(horizontal = 4.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text0(head, k.ink2, 12f, lines = 1)
-                Text0(if (c.inForecast) deg(d?.tmax) else "—", k.ink, 19f, FontWeight.Light)
+                Text0(if (c.inForecast) deg(d?.tmax) else "—", k.ink, 22f, FontWeight.Bold)
                 Text0(when {
                     !c.inForecast -> " "
                     (d?.snow ?: 0) > 0 -> stringResource(R.string.app_wx_snow_n, d!!.snow.toString())
@@ -239,9 +230,9 @@ internal fun BoxScope.TempTags(view: Stage, w: WeatherNow, night: Boolean) {
     val dens = LocalDensity.current
     for ((t, p) in at) {
         Box(Modifier.atScreen { IntOffset((p.x - with(dens) { 26.dp.toPx() }).toInt(), (p.y - with(dens) { 48.dp.toPx() }).toInt()) }
-            .height(30.dp).shadow(6.dp, RoundedCornerShape(15.dp), clip = false).clip(RoundedCornerShape(15.dp)).background(k.surf.copy(alpha = 1f))
+            .height(32.dp).shadow(6.dp, Enamel.TAG, clip = false).enamel(Enamel.PETROL, Enamel.TAG, 1.5.dp, rays = false)
             .padding(horizontal = 11.dp), contentAlignment = Alignment.Center) {
-            Text0(t, k.ink, 15f, FontWeight.Bold)
+            Text0(t, Color.White, 16f, FontWeight.Bold)
         }
     }
 }

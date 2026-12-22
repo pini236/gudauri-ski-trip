@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.draw.shadow
@@ -118,14 +119,8 @@ internal fun BoxScope.LiveSeason(around: Around, night: Boolean, haptics: Haptic
     val tripLine = trip?.let { skiLine(it) }
     // the sheet: pulled down, the usual mountain
     Box(Modifier.align(Alignment.BottomCenter).pullSheet(onDown = { Qa.log("redesign season closed pull"); onClose() })) {
-        LiveSheet(k, opaque = true) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                SeasonRing(progress, days, k, ringLabel)
-                Column(Modifier.weight(1f)) {
-                    Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink, maxLines = 2)
-                    Text(sub, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            }
+        LiveSheet(k, opaque = true, head = Head(Pin.LIFTS, title, sub, color = Enamel.PETROL)) {
+            if (days != null) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { SeasonRing(progress, days, k, ringLabel) }
             val flightN = dFlight?.takeIf { it > 0 }
             val whenFly = stringResource(R.string.trip_when_fly)
             val whenSub = stringResource(R.string.app_season_tile_when_sub)
@@ -160,15 +155,17 @@ private fun SeasonRing(progress: Float, days: Int?, k: SheetInk, label: String) 
     val reduced = remember { Motion.reduced(ctx) }
     val grow = remember { Animatable(if (reduced) 1f else 0.45f) }
     LaunchedEffect(Unit) { if (!reduced) grow.animateTo(1f, tween(250)) }
-    Box(Modifier.size(84.dp).graphicsLayer { scaleX = grow.value; scaleY = grow.value }
-        .semantics { contentDescription = label }, contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(84.dp)) {
-            val w = 5.dp.toPx(); val r = (size.minDimension - w) / 2
-            val tl = Offset(w / 2, w / 2); val sz = Size(2 * r, 2 * r)
-            drawArc(k.line, 0f, 360f, false, tl, sz, style = Stroke(w))
-            drawArc(k.acc, -90f, 360f * progress, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+    // a saffron arc for the time passed, between two wires, the days big inside
+    Box(Modifier.size(128.dp).graphicsLayer { scaleX = grow.value; scaleY = grow.value }
+        .semantics { contentDescription = label }.enamel(Enamel.PETROL, CircleShape, 0.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val w = 9.dp.toPx(); val r = (size.minDimension - w) / 2 - 2.dp.toPx()
+            val tl = Offset(center.x - r, center.y - r); val sz = Size(2 * r, 2 * r)
+            drawArc(Color(0x40D9E5E4), 0f, 360f, false, tl, sz, style = Stroke(w))
+            drawArc(Enamel.SAFFRON, -90f, 360f * progress, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+            drawCircle(Enamel.WIRE, r + w / 2, style = Stroke(1.5.dp.toPx())); drawCircle(Enamel.WIRE, r - w / 2, style = Stroke(1.5.dp.toPx()))
         }
-        if (days != null) Text(days.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = if (days >= 100) 26.sp else 32.sp, color = k.ink,
+        if (days != null) Text(days.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (days >= 100) 40.sp else 52.sp, color = Color.White,
             style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
     }
 }
@@ -176,23 +173,20 @@ private fun SeasonRing(progress: Float, days: Int?, k: SheetInk, label: String) 
 @Composable
 private fun SeasonTile(modifier: Modifier, k: SheetInk, icon: androidx.compose.ui.graphics.vector.ImageVector, a11y: String, big: String?,
                        bigText: String?, price: Boolean = false, label: String?, sub: String?, go: () -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
-    val fill = if (k.night) Color(0x0FFFFFFF) else Color(0x0F0B3840)
-    Box(modifier.heightIn(min = 128.dp).clip(shape).background(fill).border(1.dp, k.line, shape)
+    val enamel = if (icon == Icons.ticket) Enamel.TURQUOISE else Enamel.LAPIS
+    Box(modifier.heightIn(min = 128.dp).enamel(enamel, RoundedCornerShape(20.dp), 2.5.dp)
         .clearAndSetSemantics { contentDescription = a11y; role = Role.Button; onClick { go(); true } }.clickable(onClick = go)) {
         Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Box(Modifier.size(30.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, Modifier.size(16.dp), tint = k.acc)
-            }
-            Spacer(Modifier.height(6.dp))
-            if (bigText != null) Text(bigText, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = k.acc, maxLines = 2)
+            PinArt(if (icon == Icons.ticket) Pin.PASS else Pin.TRIP, 46.dp)
+            Spacer(Modifier.height(2.dp))
+            if (bigText != null) Text(bigText, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, maxLines = 2)
             else if (big != null) Row(verticalAlignment = Alignment.Bottom) {
-                Text(big, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = k.ink, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
-                if (price) Text("\u20BE", fontFamily = Gudi, fontWeight = FontWeight.Normal, fontSize = 20.sp, color = k.ink, modifier = Modifier.padding(start = 2.dp, bottom = 5.dp))
+                Text(big, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = Color.White, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
+                if (price) Text("\u20BE", fontFamily = Gudi, fontWeight = FontWeight.Normal, fontSize = 20.sp, color = Color.White, modifier = Modifier.padding(start = 2.dp, bottom = 5.dp))
             }
-            if (label != null) Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = k.ink, maxLines = 3)
-            if (sub != null) Text(sub, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 3)
+            if (label != null) Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = Color.White, maxLines = 3)
+            if (sub != null) Text(sub, fontFamily = Gudi, fontSize = 13.sp, color = Color(0xEBFFFFFF), maxLines = 3)
         }
-        Icon(Icons.chevron, null, Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(16.dp), tint = k.ink2.copy(alpha = .7f))
+        Icon(Icons.chevron, null, Modifier.align(Alignment.TopEnd).padding(top = 10.dp, end = 10.dp).size(16.dp), tint = Color.White)
     }
 }

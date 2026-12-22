@@ -12,18 +12,20 @@ class GudiFontTest {
     private val root = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "app/android/licenses").isDirectory }
 
     @Test fun theNewFontsAreWithinTheBudget() {
-        val new = listOf(File(root, "app/android/app/src/main/res/font/heebo.ttf"))
+        val new = listOf("fredoka", "rubik").map { File(root, "app/android/app/src/main/res/font/$it.ttf") }
         val total = new.sumOf { it.length() }
         assertTrue("the new fonts are $total bytes, over 600 KB", total in 1..600_000L)
     }
 
-    @Test fun heeboCarriesItsLicence() {
-        val ofl = File(root, "app/android/licenses/OFL-Heebo.txt")
-        assertTrue(ofl.isFile && ofl.readText().contains("SIL Open Font License"))
-        assertTrue(File(root, "app/android/licenses/NOTICE.txt").readText().contains("Heebo"))
+    @Test fun theFontsCarryTheirLicences() {
+        for (f in listOf("Fredoka", "Rubik")) {
+            val ofl = File(root, "app/android/licenses/OFL-$f.txt")
+            assertTrue(f, ofl.isFile && ofl.readText().contains("SIL Open Font License", ignoreCase = true))
+            assertTrue(f, File(root, "app/android/licenses/NOTICE.txt").readText().contains(f))
+        }
     }
 
     @Test fun everyWeightOfTheBoardIsMade() {
-        assertTrue(GudiFont.WEIGHTS.toList() == listOf(300, 400, 500, 700, 900))
+        assertTrue(GudiFont.WEIGHTS.toList() == listOf(300, 400, 500, 600, 700, 900))
     }
 }

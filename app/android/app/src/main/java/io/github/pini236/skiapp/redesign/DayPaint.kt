@@ -45,8 +45,8 @@ object DayPaint {
 
     val BANDS = doubleArrayOf(20.0, 35.0, 50.0, 62.0)
     /** The light by day and at night (the designer's RAMP), slow to fast, as 0xRRGGBB. */
-    val DAY = intArrayOf(0xCFC2F4, 0xA98BEE, 0x7C4FE0, 0xB02FC4, 0xE0246E)
-    val NIGHT = intArrayOf(0x5B46A8, 0x8A6BE6, 0xB99CFF, 0xF3A6F0, 0xFFF2FA)
+    val DAY = intArrayOf(0x9FD0D2, 0x2C9A97, 0xF2AE12, 0xF0702C, 0xB5173F)
+    val NIGHT = intArrayOf(0x2F7F86, 0x63E0D2, 0xFFC02E, 0xFF8A4A, 0xFF5C7A)
     /** The case under the light: white by day, the night's deep blue at night (board L06). */
     const val CASE_DAY = 0xFFFFFF
     const val CASE_NIGHT = 0x050A16

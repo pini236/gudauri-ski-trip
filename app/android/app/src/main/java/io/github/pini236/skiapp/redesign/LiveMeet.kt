@@ -235,19 +235,18 @@ internal fun MeetPill(text: String, closeLabel: String, onClose: () -> Unit) {
 /** Q04's sheet: "or in one tap" and the group's three spots, each a row of 52 with its time, name, station and an arrow. */
 @Composable
 internal fun MeetWhereSheet(plan: MeetPlan, k: SheetInk, haptics: Haptics, onPreset: (Preset, Station) -> Unit) {
-    LiveSheet(k) {
-        Text(stringResource(R.string.meet_one_tap), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink)
+    LiveSheet(k, head = Head(Pin.MEET, stringResource(R.string.meet_one_tap))) {
         Column {
             for ((i, p) in Preset.entries.withIndex()) {
                 val s = plan.preset(p) ?: continue
                 val name = stringResource(when (p) { Preset.MORNING -> R.string.meet_preset_morning_lift; Preset.NOON -> R.string.meet_preset_noon; Preset.END -> R.string.meet_preset_end_of_day })
                 val where = stringResource(if (p.top) R.string.meet_where_top_station else R.string.meet_where_bottom_station, "⁦${p.lift}⁩")
-                if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+                if (i > 0) LineH(k)
                 Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { role = Role.Button; contentDescription = "${p.time} $name, $where" }
                     .clickable { haptics.tick(.3f); onPreset(p, s) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.width(66.dp).height(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) {
-                        Text(p.time, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink, style = TextStyle(fontFeatureSettings = "tnum"))
+                    Box(Modifier.width(70.dp).height(44.dp).enamel(Enamel.PETROL, Enamel.TAG, rays = false), contentAlignment = Alignment.Center) {
+                        Text(p.time, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White, style = TextStyle(fontFeatureSettings = "tnum"))
                     }
                     Column(Modifier.weight(1f)) {
                         Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink)
@@ -263,8 +262,8 @@ internal fun MeetWhereSheet(plan: MeetPlan, k: SheetInk, haptics: Haptics, onPre
 /** A chip of a day or a time (section 1): 44 high, at least 62 wide, a border; chosen in the accent, bold. */
 @Composable
 private fun Chip(text: String, on: Boolean, k: SheetInk, desc: String = text, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 44.dp).widthIn(min = 62.dp).clip(RoundedCornerShape(22.dp))
-        .then(if (on) Modifier.background(k.acc) else Modifier.border(1.dp, k.line, RoundedCornerShape(22.dp)))
+    Box(Modifier.heightIn(min = 44.dp).widthIn(min = 62.dp)
+        .then(if (on) Modifier.enamel(Enamel.PETROL, RoundedCornerShape(12.dp), rays = false) else Modifier.clip(RoundedCornerShape(12.dp)).background(k.plate).border(2.dp, k.line, RoundedCornerShape(12.dp)))
         .semantics { role = Role.Button; contentDescription = desc }.clickable(onClick = onClick).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
         Text(text, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 15.sp, color = if (on) Color.White else k.ink,
             maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
@@ -282,18 +281,14 @@ internal fun MeetSetSheet(here: MeetHere, s: Station, day: LocalDate, time: Loca
     val lang = Lang.current(context.resources)
     val hhmm = "%02d:%02d".format(time.hour, time.minute)
     var askTime by remember { mutableStateOf(false) }
-    LiveSheet(k) {
+    LiveSheet(k, head = Head(Pin.MEET, "⁦${s.name}⁩", stationSub(s))) {
         offlineAt?.let { at ->
             val hm = Instant.ofEpochMilli(at).atOffset(Meet.GUDAURI).toLocalTime().let { "%02d:%02d".format(it.hour, it.minute) }
             Text(stringResource(R.string.app_g_offline, hm), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("⁦${s.name}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink, maxLines = 1)
-                Text(stationSub(s), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
-            }
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                Text(hhmm, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(44f), color = k.ink, style = TextStyle(fontFeatureSettings = "tnum"))
+                Text(hhmm, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(52f), color = k.ink, style = TextStyle(fontFeatureSettings = "tnum"))
             }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,13 +324,10 @@ private fun MeetShareRow(s: Station, day: LocalDate, time: LocalTime, lang: Lang
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) { if (copied) { delay(2200); copied = false } }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc)
-            .semantics { role = Role.Button }.clickable {
-                haptics.tick(.4f)
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/?text=" + Uri.encode(message)))) }
-                    .onSuccess { Telemetry.event("meet_share", mapOf("method" to "whatsapp")) }
-            }, contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.meet_send_wa), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, maxLines = 2)
+        Cta(stringResource(R.string.meet_send_wa), Modifier.weight(1f), small = true) {
+            haptics.tick(.4f)
+            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/?text=" + Uri.encode(message)))) }
+                .onSuccess { Telemetry.event("meet_share", mapOf("method" to "whatsapp")) }
         }
         // the picture (Q06): its own screen
         SecondaryButton(stringResource(R.string.app_meet_btn_image), k) { haptics.tick(.3f); onImage() }
@@ -366,7 +358,7 @@ private fun MeetSaveButton(save: io.github.pini236.skiapp.meet.MeetSave, s: Stat
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp))
+        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(Enamel.PLATE).border(2.dp, k.line, Enamel.PLATE)
             .semantics { role = Role.Button }.clickable(enabled = !saved) {
                 haptics.tick(.3f)
                 if (gs.size == 1) go(gs[0].id) else choose = !choose
@@ -384,10 +376,10 @@ private fun MeetSaveButton(save: io.github.pini236.skiapp.meet.MeetSave, s: Stat
 /** The undo bar after a clear (as today): "the choice was cleared", "undo", 5 seconds. */
 @Composable
 internal fun MeetUndo(onUndo: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF0B3840)).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+    Row(Modifier.fillMaxWidth().enamel(Enamel.PETROL, Enamel.PLATE).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.meet_cleared), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Color.White)
-        Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF4B942)).semantics { role = Role.Button }
+        Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp)).background(Enamel.SAFFRON).semantics { role = Role.Button }
             .clickable(onClick = onUndo).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
             Text(stringResource(R.string.meet_undo), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF0A1F26))
         }

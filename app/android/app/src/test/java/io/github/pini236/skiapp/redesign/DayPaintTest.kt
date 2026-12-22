@@ -13,7 +13,7 @@ class DayPaintTest {
         assertEquals(0, DayPaint.band(19.9)); assertEquals(1, DayPaint.band(20.0)); assertEquals(2, DayPaint.band(35.0))
         assertEquals(3, DayPaint.band(50.0)); assertEquals(4, DayPaint.band(62.0)); assertEquals(4, DayPaint.band(120.0))
         assertEquals(5, DayPaint.DAY.size); assertEquals(5, DayPaint.NIGHT.size)
-        assertEquals(0xE0246E, DayPaint.DAY[4]); assertEquals(0xFFF2FA, DayPaint.NIGHT[4])
+        assertEquals(0xB5173F, DayPaint.DAY[4]); assertEquals(0xFF5C7A, DayPaint.NIGHT[4])
     }
 
     @Test fun onlyDescentsAreLightAndAGapBreaksTheLine() {

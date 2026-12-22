@@ -12,10 +12,10 @@ import java.io.File
 /**
  * C-2 (D4 round 5, "Text fit"): every string of the tour's shelf cards, laid out with the app's fonts at the card's own
  * sizes in he, en, ru and ka, fits its slot of the 136 dp text column; nothing is cut and nothing gets an ellipsis.
- * Measured with the JVM's text layout (not HarfBuzz) at density 1, so a 3% allowance is kept (4% for bold, see below); Cyrillic is measured with
- * IBM Plex Sans (the app's Roboto is the system font and not in the repo; Plex is the wider of the two). The JVM bolds a
- * variable font synthetically (about 8% wider than the real bold), so bold is the regular width plus 4% (the allowance included). Georgian captions
- * may take a second line (ka `ახალი ლურჯი ტრასა` is at the budget's edge); nothing is ever cut.
+ * Measured with the JVM's text layout (not HarfBuzz) at density 1, so a 3% allowance is kept. Hebrew and Latin bold is
+ * Fredoka, whose file is the very weight and width that is drawn; Cyrillic bold and all regular text is Rubik, which the JVM
+ * measures at its lightest, so bold there is 12% wider (allowance included); Georgian bold is the regular width plus 4%, the
+ * budget's edge as before. Georgian captions may take a second line; nothing is ever cut.
  */
 class WnCardFitTest {
     private fun up(rel: String): File {
@@ -26,18 +26,18 @@ class WnCardFitTest {
 
     private val strings = JSONObject(up("i18n/strings.json").readText()).getJSONObject("strings")
     private val fontDir = up("app/android/app/src/main/res/font")
-    private val heebo = Font.createFont(Font.TRUETYPE_FONT, File(fontDir, "heebo.ttf"))
-    private val plex = Font.createFont(Font.TRUETYPE_FONT, File(fontDir, "plex_sans.ttf"))
+    private val fredoka = Font.createFont(Font.TRUETYPE_FONT, File(fontDir, "fredoka.ttf"))
+    private val rubik = Font.createFont(Font.TRUETYPE_FONT, File(fontDir, "rubik.ttf"))
     private val geo = Font.createFont(Font.TRUETYPE_FONT, File(fontDir, "noto_sans_georgian.ttf"))
     private val frc = FontRenderContext(null, true, true)
 
-    private fun font(lang: String) = when (lang) { "ru" -> plex; "ka" -> geo; else -> heebo }
+    private fun font(lang: String, bold: Boolean) = when (lang) { "ka" -> geo; "ru" -> rubik; else -> if (bold) fredoka else rubik }
 
     /** the width in dp of [text] in [lang] at [sp], bold or not (Latin inside ru and ka is measured in that language's font too) */
     private fun width(text: String, lang: String, sp: Float, bold: Boolean): Float {
-        val f = font(lang).deriveFont(mapOf(TextAttribute.SIZE to sp, TextAttribute.WEIGHT to TextAttribute.WEIGHT_REGULAR))
+        val f = font(lang, bold).deriveFont(mapOf(TextAttribute.SIZE to sp, TextAttribute.WEIGHT to TextAttribute.WEIGHT_REGULAR))
         val clean = text.replace(Regex("[⁦-⁩]"), "")
-        return TextLayout(clean, f, frc).advance * (if (bold) 1.04f else 1.03f)
+        return TextLayout(clean, f, frc).advance * (if (!bold) 1.05f else when (lang) { "ru" -> 1.12f; "ka" -> 1.04f; else -> 1.03f })
     }
 
     private fun s(key: String, lang: String): String = strings.getJSONObject(key).getString(lang)
@@ -70,14 +70,14 @@ class WnCardFitTest {
             // feet, 12 regular, up to two lines
             for (k in listOf("app.wn_cover_foot", "app.wn_line_approx", "app.wn_lines_approx")) fits("foot $k", l, s(k, l), 12f, false, 272f)
             fits("snow foot", l, s("app.wn_snow_where", l).replace("{a}", "Soliko").replace("{b}", "Kikilo"), 12f, false, 272f)
-            // two-row numbers: 26 light number, then unit and name at 13
+            // two-row numbers: 25 bold number, then unit and name at 13
             val m = s("app.shelf_m_cap", l); val km = s("app.shelf_km_cap", l)
             for ((num, tail) in listOf("800" to "$m Snow Park", "7.5" to "$km ${s("app.wn_snow_new_w", l)}", "75" to plural("app.wn_guns_unit", l, 75))) {
-                val w = width(num, "en", 26f, false) + 4f + width(tail, l, 13f, true)
+                val w = width(num, "en", 25f, true) + 4f + width(tail, l, 13f, true)
                 if (w > 136f) bad += "$l row \"$num $tail\" ${"%.1f".format(w)} > 136"
             }
-            // the one-row number: 42 light, unit 13
-            val w1 = width("26/27", "en", 42f, false)
+            // the one-row number: 38 bold, unit 13
+            val w1 = width("26/27", "en", 38f, true)
             if (w1 > 136f) bad += "$l number 26/27 $w1"
             // the panel labels, 13 bold, in the 48 of the panel
             for (k in listOf("app.wn_tour_play", "app.wn_tour_again")) fits("panel $k", l, s(k, l), 13f, true, 48f)
@@ -85,7 +85,7 @@ class WnCardFitTest {
             val wf = 22f + width("New Goodaura", "en", 16f, true)
             if (wf > 136f) bad += "$l facts $wf"
             // the lit line's place (architect 15.12.2026): wider than the column at 16 (about 145), so the row steps down to
-            // 14 (WnCards, only when 16 overflows); pinned for every language: a Latin name is drawn in Heebo in all four
+            // 14 (WnCards, only when 16 overflows); pinned for every language: a Latin name is drawn in Fredoka in all four
             // (GudiFont's chain picks the face by the letter, API 29 and up)
             val wp = 22f + width("New Goodaura 3", "en", 14f, true)
             if (wp > 136f) bad += "$l facts place $wp"

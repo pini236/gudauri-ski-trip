@@ -192,9 +192,8 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
             else -> null
         } ?: return
         LaunchedEffect(notice) { Qa.log("redesign live notice ${if (notice is LiveState.Notice.Left) "left" else "over"}"); delay(6_000); live.clearNotice() }
-        Row(Modifier.heightIn(min = 36.dp).shadow(6.dp, RoundedCornerShape(18.dp), clip = false).clip(RoundedCornerShape(18.dp)).background(k.surf.copy(alpha = 1f))
-            .border(1.dp, k.line, RoundedCornerShape(18.dp)).semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text(line, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = k.ink)
+        Row(Modifier.heightIn(min = 36.dp).shadow(6.dp, Enamel.TAG, clip = false).enamel(Enamel.PETROL, Enamel.TAG, rays = false).semantics { liveRegion = LiveRegionMode.Polite }.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Text(line, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.5.sp, color = Color.White)
         }
         return
     }
@@ -225,24 +224,23 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
         else -> stringResource(R.string.app_loc_pill, "⁦${active.firstOrNull()?.name.orEmpty()}⁩")
     }
     LaunchedEffect(text) { Qa.log("redesign live pill ${s.send.name.lowercase()}${if (paused) " paused" else ""}") }
-    val shape = RoundedCornerShape(22.dp)
-    val bg = if (dashed) k.surf.copy(alpha = 1f) else k.ink
-    val fg = if (dashed) k.ink else (if (k.night) Color(0xFF0A1F26) else Color.White)
+    val shape = Enamel.TAG
+    val fg = Color.White
     val pillA = stringResource(R.string.app_loc_pill_a11y, text)
     DisposableEffect(Unit) { onDispose { LiveAsk.pillBox = null } }
     Column(Modifier.onGloballyPositioned { LiveAsk.pillBox = it.boundsInRoot() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-    Row(Modifier.heightIn(min = 44.dp).shadow(6.dp, shape, clip = false).clip(shape).background(bg)
-        .let { m -> if (dashed) m.dashedBorder(k.ink2, 22.dp) else m },
+    Row(Modifier.heightIn(min = 44.dp).shadow(6.dp, shape, clip = false).enamel(Enamel.PETROL, shape, if (dashed) 0.dp else 2.dp, rays = false)
+        .let { m -> if (dashed) m.dashedBorder(Enamel.WIRE, 11.dp) else m },
         verticalAlignment = Alignment.CenterVertically) {
         // the body opens the group on the mountain
         Row(Modifier.heightIn(min = 44.dp).semantics(mergeDescendants = true) { contentDescription = pillA; role = Role.Button }
             .clickable { haptics.tick(.3f); ui.mode = true; ui.group = ui.group ?: active.firstOrNull()?.id; Qa.log("redesign live mode open") }
             .padding(start = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(if (dashed) k.ink2 else YOU_BLUE).border(1.5.dp, Color.White, CircleShape))
-            Text(text, Modifier.widthIn(max = 220.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.size(10.dp).clip(CircleShape).background(if (dashed) Color(0xFF8FA3A8) else YOU_BLUE).border(1.5.dp, Color.White, CircleShape))
+            Text(text, Modifier.widthIn(max = 220.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = fg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Box(Modifier.width(1.dp).height(20.dp).background(if (dashed) k.line else fg.copy(alpha = .3f)))
+        Box(Modifier.width(1.5.dp).height(26.dp).background(Color(0x99D9E5E4)))
         when {
             s.send == LiveState.Send.NO_PERMISSION && !paused -> {
                 val st = stringResource(R.string.app_loc_settings)
@@ -252,7 +250,7 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
                             android.net.Uri.fromParts("package", context.packageName, null)))
                     }
                 }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(st, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.acc)
+                    Text(st, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.SAFFRON)
                 }
             }
             paused -> {
@@ -260,7 +258,7 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
                 Box(Modifier.heightIn(min = 44.dp).semantics { role = Role.Button; contentDescription = r }.clickable {
                     haptics.tick(.3f); live.pauseAll(false); Qa.log("redesign live resume")
                 }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(r, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.acc)
+                    Text(r, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.SAFFRON)
                 }
             }
             else -> {
@@ -280,12 +278,11 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
     // GL6: the new member is no longer the pill's text but one line under it (two lines in ru and ka), once
     if (joined != null && !paused) {
         val jm = live.groupMembers(joined.groupId).firstOrNull { it.name == joined.name }
-        Row(Modifier.widthIn(max = 300.dp).shadow(4.dp, RoundedCornerShape(16.dp), clip = false).clip(RoundedCornerShape(16.dp)).background(k.surf.copy(alpha = 1f))
-            .border(1.dp, k.line, RoundedCornerShape(16.dp)).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
+        Row(Modifier.widthIn(max = 300.dp).shadow(4.dp, Enamel.TAG, clip = false).enamel(Enamel.PETROL, Enamel.TAG, 1.5.dp, rays = false).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Av(joined.name, jm?.userId, 22)
-            Text(stringResource(R.string.app_loc_joined, "⁦${joined.name}⁩"), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 12.5.sp,
-                color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.app_loc_joined, "⁦${joined.name}⁩"), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp,
+                color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
     }
@@ -362,14 +359,14 @@ internal fun BoxScope.LivePeopleOnMountain(ui: LiveUi, s: LiveState, now: Long, 
             val chip = MapLabels.chip(w, chipTopDp, h - 84f, 140f, 40f, 0f, q.x / dens, q.y / dens)
             if (chip != null) {
                 val a = stringResource(R.string.app_loc_off_screen_a11y, sel.name)
-                Row(Modifier.absoluteOffset { IntOffset((chip.x * dens).roundToInt(), (chip.y * dens).roundToInt()) }.height(40.dp).shadow(6.dp, RoundedCornerShape(20.dp), clip = false)
-                    .clip(RoundedCornerShape(20.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(20.dp))
+                Row(Modifier.absoluteOffset { IntOffset((chip.x * dens).roundToInt(), (chip.y * dens).roundToInt()) }.height(40.dp).shadow(6.dp, Enamel.TAG, clip = false)
+                    .enamel(Enamel.PETROL, Enamel.TAG, rays = false)
                     .semantics(mergeDescendants = true) { contentDescription = a; role = Role.Button }
                     .clickable { haptics.tick(.3f); val g = geo[sel.userId]; if (g != null) view.framePoints(g, .25f, .55f, 400f) }
                     .padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Av(sel.name, sel.userId, 24)
-                    Text(sel.firstName, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink, maxLines = 1)
-                    Text("➜", Modifier.rotate(chip.arrowDeg.toFloat()), fontSize = 13.sp, color = k.ink)
+                    Text(sel.firstName, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White, maxLines = 1)
+                    Text("➜", Modifier.rotate(chip.arrowDeg.toFloat()), fontSize = 13.sp, color = Enamel.SAFFRON)
                 }
             }
         }
@@ -443,13 +440,13 @@ internal fun BoxScope.LiveGroupMode(ui: LiveUi, s: LiveState, now: Long, view: S
     androidx.activity.compose.BackHandler { if (ui.report != null) ui.report = null else if (ui.actions != null) ui.actions = null else if (ui.person != null) ui.person = null else ui.close() }
     // the head bar (the meetup mode's pattern): "{group} · {n} on the mountain" and X
     Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).heightIn(min = 52.dp)
-        .shadow(10.dp, RoundedCornerShape(26.dp), clip = false).clip(RoundedCornerShape(26.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(26.dp))
+        .shadow(10.dp, Enamel.STRIP, clip = false).enamel(Enamel.PERSIMMON, Enamel.STRIP, 2.5.dp)
         .padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.app_loc_mode_bar, "⁦${g.name}⁩", (people.size + 1).toString()), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
-            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Enamel.INK, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val close = stringResource(R.string.common_close)
         Box(Modifier.size(52.dp).semantics { contentDescription = close; role = Role.Button }.clickable { haptics.tick(.3f); ui.close(); Qa.log("redesign live mode close") },
-            contentAlignment = Alignment.Center) { Text("✕", fontFamily = Gudi, fontSize = 16.sp, color = k.ink) }
+            contentAlignment = Alignment.Center) { Text("✕", fontFamily = Gudi, fontSize = 18.sp, color = Enamel.INK) }
     }
     val chosen = ui.person?.let { id -> people.firstOrNull { it.userId == id } }
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = 420.dp)) {
@@ -462,9 +459,9 @@ internal fun BoxScope.LiveGroupMode(ui: LiveUi, s: LiveState, now: Long, view: S
                     if (active.size > 1) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (x in active) {
                             val on = x.id == gid
-                            Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(if (on) k.acc else k.line)
+                            Box(Modifier.heightIn(min = 44.dp).let { m -> if (on) m.enamel(Enamel.PETROL, RoundedCornerShape(12.dp)) else m.clip(RoundedCornerShape(12.dp)).border(2.dp, k.line, RoundedCornerShape(12.dp)) }
                                 .semantics { role = Role.Tab }.clickable { ui.group = x.id }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                                Text(x.name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = if (on) k.onAcc else k.ink, maxLines = 1)
+                                Text(x.name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (on) Color.White else k.ink, maxLines = 1)
                             }
                         }
                     }
@@ -513,9 +510,9 @@ private fun PersonCard(ui: LiveUi, p: LiveShare.Person, plan: MeetPlan?, mine: P
     }
     Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         metresBetween(mine, p.pos)?.let { d ->
-            Column { Text(distText(d), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.ink); Small(stringResource(R.string.app_loc_from_you), k) }
+            Column { Text(distText(d), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = k.ink); Small(stringResource(R.string.app_loc_from_you), k) }
         }
-        Column { Text(agoText(p.age, p.ageS), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.ink); Small(stringResource(R.string.app_loc_updated), k) }
+        Column { Text(agoText(p.age, p.ageS), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = k.ink); Small(stringResource(R.string.app_loc_updated), k) }
     }
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         SecondaryButton(stringResource(R.string.app_loc_both), k, Modifier.weight(1f)) {
@@ -533,11 +530,10 @@ private fun PersonCard(ui: LiveUi, p: LiveShare.Person, plan: MeetPlan?, mine: P
 @Composable
 private fun BoxScope.LiveMemberActions(ui: LiveUi, p: LiveShare.Person, k: SheetInk, haptics: Haptics) {
     var confirm by remember(p.userId) { mutableStateOf(false) }
-    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable { ui.actions = null })
+    Box(Modifier.matchParentSize().background(k.veil).clickable { ui.actions = null })
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        LiveSheet(k) {
+        LiveSheet(k, head = Head(Pin.GROUP, p.name)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(p.name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
                 ActionRow(if (confirm) stringResource(R.string.app_loc_hide_confirm) else stringResource(R.string.app_loc_hide, "⁦${p.firstName}⁩"),
                     stringResource(R.string.app_loc_hide_sub), k, danger = confirm) {
                     haptics.tick(.3f)
@@ -568,11 +564,10 @@ private fun BoxScope.LiveReport(ui: LiveUi, p: LiveShare.Person, g: Groups.Group
     var hide by remember(p.userId) { mutableStateOf(true) }
     val reasons = listOf(R.string.app_loc_r_harass, R.string.app_loc_r_unknown, R.string.app_loc_r_other).map { stringResource(it) }
     val subject = stringResource(R.string.app_loc_report_mail_subject)
-    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable { ui.report = null })
+    Box(Modifier.matchParentSize().background(k.veil).clickable { ui.report = null })
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-        LiveSheet(k) {
+        LiveSheet(k, head = Head(Pin.GROUP, stringResource(R.string.app_loc_report, "⁦${p.firstName}⁩"))) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(stringResource(R.string.app_loc_report, "⁦${p.firstName}⁩"), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
                 Small(stringResource(R.string.app_loc_report_sub, "⁦${p.firstName}⁩"), k)
                 reasons.forEachIndexed { i, r ->
                     val on = reason == i
