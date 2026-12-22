@@ -87,6 +87,14 @@ async function withFlag(fn: () => Promise<void>) {
   }
 }
 
+// Test rows only. The real Storage blocks a direct delete unless the transaction says it means it.
+async function dropObjects(like: string) {
+  await sql.begin(async (tx) => {
+    await tx`select set_config('storage.allow_delete_query', 'true', true)`;
+    await tx`delete from storage.objects where name like ${like}`;
+  });
+}
+
 function test(name: string, fn: () => Promise<void>) {
   Deno.test({ name, fn, sanitizeOps: false, sanitizeResources: false });
 }
@@ -247,7 +255,7 @@ test("quota guard: at 90 percent of the storage the uploads stop", () =>
     await sql`select private.dayrec_quota_guard()`;
     eq((await call(u, "dayrec_upload_begin", begin(id()), 409)).error, "off", "stopped");
     await sql`delete from private.dayrec_quota_stop`;
-  }).finally(() => sql`delete from storage.objects where name like 'quota/%'`.then(() => {})));
+  }).finally(() => dropObjects("quota/%")));
 
 test("delete all: every recording of an anonymous identity", () =>
   withFlag(async () => {
@@ -276,7 +284,7 @@ test("sweep: needs the secret; unfinished uploads and ownerless files go after 2
     eq((await handle(deps, null, "sweep_dayrec", {}, { fetchAuthorized: true })).status, 200, "swept");
     eq([filesOf(old).length, filesOf(fresh).length, filesOf(done).length], [0, 3, 3], "only the stale upload");
     eq([files.has(orphan), files.has(young)], [false, true], "only the old orphan");
-    await sql`delete from storage.objects where name in (${orphan}, ${young})`;
+    await dropObjects(`${u}/%`);
   }));
 
 test("anonymous cleanup: 60 idle days, and never with a group, a trip, a score or a recording", () =>
@@ -293,7 +301,7 @@ test("anonymous cleanup: 60 idle days, and never with a group, a trip, a score o
     await upload(rec, id());
     const [g] = await sql`insert into public.groups (name, created_by) values ('x', ${owner}) returning id`;
     await sql`insert into public.group_members (group_id, user_id, display_name) values (${g.id}, ${group}, 'G')`;
-    await sql`insert into auth.sessions (user_id, updated_at) values (${active}, now() - interval '5 days')`;
+    await sql`insert into auth.sessions (id, user_id, updated_at) values (${id()}, ${active}, now() - interval '5 days')`;
     await sql`update auth.users set created_at = now() - interval '59 days', updated_at = now() - interval '59 days' where id = ${young}`;
     await sql`update private.heartbeat set cleaned_at = null`;
     await handle(deps, null, "keepalive", {});
