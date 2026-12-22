@@ -26,6 +26,15 @@ function expect(ok: boolean, what: string, got: unknown) {
 const keep = await post("/functions/v1/api/keepalive", {});
 expect(keep.status === 200 && keep.json.ok === true, "keepalive works without a session", keep);
 
+const config = await fetch(`${api}/functions/v1/api/dayrec_config`, { headers: { apikey: key } });
+const configBody = await config.json();
+expect(
+  config.status === 200 && JSON.stringify(configBody) === '{"upload":false}' &&
+    config.headers.get("cache-control") === "public, max-age=300, s-maxage=300",
+  "the recordings' switch reads without a session, off, cached five minutes",
+  { status: config.status, configBody, cache: config.headers.get("cache-control") },
+);
+
 const none = await post("/functions/v1/api/my_account", {});
 expect(none.status === 401 && none.json.error === "not_signed_in", "an action needs a session", none);
 

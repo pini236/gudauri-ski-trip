@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Ski-day upload, follow-up 5 on `claude/dayrec-server`: public `GET dayrec_config` answers `{upload}` (cached 5 minutes, off on any error, not logged), read by the apps before they create an identity; not merged, nothing live.**
+  Through the site address it would need a third rewrite in `site/vercel.json` (not edited).
 - 22.12.2026: **Ski-day upload follow-up 2 and option A built on `claude/dayrec-server` (`server` CI green, not merged, nothing live): no-overwrite URLs, hourly sweep, 500 a day cap, 70/90% quota guard, `dayrec_delete_all`; then the architect re-read: URLs overwrite again, guest cleanup stays 30 days (recorders exempt), no `rec_id` in the event.**
   Live steps in `server/README.md`.
 - 22.12.2026: **Ski-day upload, server part on `claude/dayrec-server` (not merged, NOT applied live, switch off): migration `20261222120000_dayrec.sql`, `dayrec_upload_begin` / `done` / `delete`, contract, `dayrec_upload` event row, fixture `dayrec-upload.json`; `server` CI green.**

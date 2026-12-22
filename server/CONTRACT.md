@@ -318,6 +318,7 @@ Added 22.12.2026 (docs/ARCHITECTURE.md "Ski-day recordings stored on the server"
 
 | Action | Fields | Answer | Errors |
 |---|---|---|---|
+| `GET dayrec_config` (no session) | | `{"upload": true or false}` and nothing else; `Cache-Control: public, max-age=300, s-maxage=300`. The switch `begin` checks. **Ask it before creating an anonymous identity:** `false`, an error or an unknown answer means no identity and no upload; while `false`, ask again at most once a day | none |
 | `dayrec_upload_begin` | `rec_id` (a uuid the phone picks once per recording and keeps for every retry), `platform` (`android` or `ios`), `app_version` (1 to 32 characters), `started_at` (ISO, when the recording began), `kb` (all files to be sent, as sent, in KB of 1024 bytes, rounded up) | `{urls: {samples, analysis, moments}, expires_in_s: 7200}` | `off`, `too_big`, `rate_limited`, `not_yours`, `invalid_input` |
 | `dayrec_upload_done` | `rec_id` | `{}`. Only after every `PUT` answered 200. The server measures what arrived | `incomplete`, `too_big`, `not_found`, `invalid_input` |
 | `dayrec_delete_all` | | `{}`. Every recording of mine on the server ("delete all" in the app, an anonymous identity too) | |

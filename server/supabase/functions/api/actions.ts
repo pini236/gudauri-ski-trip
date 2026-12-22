@@ -443,6 +443,25 @@ export async function purgeDayrec(d: Deps): Promise<void> {
   }
 }
 
+// Whether uploads are on: the switch in private.limits(), not past the deletion date, and the quota guard not tripped.
+// dayrec_upload_begin refuses with "off" otherwise, and dayrec_config tells the apps the same before they create an
+// identity. Takes the pool or a transaction.
+async function dayrecOn(q: Sql | Tx, now: Date): Promise<boolean> {
+  const [{ l, stopped }] = await q`
+    select private.limits() as l, exists (select 1 from private.dayrec_quota_stop) as stopped`;
+  return l.dayrec_upload === true && !stopped && now.toISOString().slice(0, 10) < l.dayrec_delete_after;
+}
+
+// GET, no session: {upload} and nothing else. Any failure reads as off, and is not cached.
+async function dayrecConfig(d: Deps): Promise<Result> {
+  try {
+    const upload = await dayrecOn(d.sql, d.now?.() ?? new Date());
+    return { status: 200, body: { upload }, cache: "public, max-age=300, s-maxage=300" };
+  } catch {
+    return { status: 200, body: { upload: false } };
+  }
+}
+
 // Hourly (sweep_dayrec) and in the keepalive: uploads that were begun and not done within 2 hours, queued and unmoved
 // files, and files older than 2 hours that no row owns.
 export async function sweepDayrec(d: Deps): Promise<void> {
@@ -604,12 +623,8 @@ const actions: Record<string, Action> = {
     ) throw new ApiError("invalid_input");
 
     const [{ l }] = await tx`select private.limits() as l`;
-    const now = deps.now?.() ?? new Date();
     const storage = deps.storage;
-    if (l.dayrec_upload !== true || !storage || now.toISOString().slice(0, 10) >= l.dayrec_delete_after) {
-      throw new ApiError("off", 409);
-    }
-    if ((await tx`select 1 from private.dayrec_quota_stop`).length) throw new ApiError("off", 409);
+    if (!storage || !(await dayrecOn(tx, deps.now?.() ?? new Date()))) throw new ApiError("off", 409);
     if (kb > l.dayrec_max_kb) throw new ApiError("too_big");
 
     // One person's begins one at a time, so two cannot both take the last free place.
@@ -1277,6 +1292,8 @@ export const ACTION_NAMES = Object.keys(actions);
 
 export async function handle(d: Deps, user: string | null, action: string, body: Body, meta: Meta = {}): Promise<Result> {
   if (action === "keepalive") return await keepalive(d);
+  // The recordings' switch, for the apps to read before they create an identity.
+  if (action === "dayrec_config") return await dayrecConfig(d);
   // Public reads of a stored answer: no session, no body.
   if (action === "weather" || action === "status") return await readStored(d, action);
   // The scheduled fetches: only with the secret (index.ts compares it). `fetch_status` reads the MTA resort page

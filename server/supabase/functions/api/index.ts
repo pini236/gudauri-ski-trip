@@ -80,8 +80,8 @@ function fetchAuthorized(req: Request): boolean {
   return diff === 0;
 }
 
-// The two public reads are GET, with no session; every other action is POST.
-const PUBLIC_READS = ["weather", "status"];
+// The public reads are GET, with no session; every other action is POST.
+const PUBLIC_READS = ["weather", "status", "dayrec_config"];
 
 // The caller's network address as a keyed hash that changes every day: enough to count wrong code guesses per address
 // (R-13), and nothing that can be turned back into the address, or linked across days. The key is derived from the
@@ -156,7 +156,7 @@ Deno.serve(async (req) => {
     error = "server_error";
     return reply(500, { error });
   } finally {
-    // No names, codes or tokens in the log: the action, the user id, the result.
-    console.log(JSON.stringify({ action, user: action.startsWith("dayrec_") ? undefined : user, status, error, ms: Date.now() - started }));
+    // No names, codes or tokens in the log: the action, the user id, the result. The recordings' switch is not logged.
+    if (action !== "dayrec_config") console.log(JSON.stringify({ action, user: action.startsWith("dayrec_") ? undefined : user, status, error, ms: Date.now() - started }));
   }
 });

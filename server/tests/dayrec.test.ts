@@ -300,3 +300,19 @@ test("anonymous cleanup: after 30 days, and never with a group, a trip, a score 
     eq(await left(idle), 0, "removed");
     for (const [name, u] of Object.entries({ trip, score, rec, group, young })) eq(await left(u), 1, name);
   }));
+
+test("dayrec_config: the switch and nothing else, without a session; off on any doubt", async () => {
+  const config = async (d: Deps = deps) => await handle(d, null, "dayrec_config", {});
+  const on = { status: 200, body: { upload: true }, cache: "public, max-age=300, s-maxage=300" };
+  const off = { ...on, body: { upload: false } };
+  eq(await config(), off, "the switch starts off");
+  await withFlag(async () => {
+    eq(await config(), on, "on");
+    eq(await config({ ...deps, now: () => new Date("2027-05-31T01:00:00Z") }), off, "after the deletion date");
+    await sql`insert into private.dayrec_quota_stop (id) values (1)`;
+    eq(await config(), off, "quota guard tripped");
+    await sql`delete from private.dayrec_quota_stop`;
+  });
+  const broken = (() => Promise.reject(new Error("no database"))) as unknown as Deps["sql"];
+  eq(await config({ ...deps, sql: broken }), { status: 200, body: { upload: false } }, "an error: false, not cached");
+});

@@ -241,7 +241,8 @@ Files are removed only by the function (SQL cannot): after a delete, by the hour
 3. Schedule the hourly sweep (`pg_cron` and `pg_net`, as `fetch-weather-hourly`; the secret comes from Vault, never as text in the command): copy that job's command from `select command from cron.job where jobname = 'fetch-weather-hourly'`, change the action to `sweep_dayrec`, and `select cron.schedule('dayrec-sweep-hourly', '15 * * * *', $job$...$job$)`. Run it once and check 200 in `net._http_response`.
 4. Dashboard, Authentication, Rate Limits: "anonymous sign-ins" to **10 per hour per IP** (today the default 30; this also limits guests joining a group from one Wi-Fi).
 5. Dashboard, organization Usage page: watch Storage, the alert line is **70% (700 MB)**. No configurable alert was found in Supabase's docs (on the free plan it emails the billing address when a quota is passed), so this is a periodic look (`docs/OPERATIONS.md`).
-6. With the switch off every `begin` answers `off`.
+6. `GET /functions/v1/api/dayrec_config` answers `{"upload":false}`. It is on the Supabase function URL, which the apps already use for their actions, so nothing else is needed for that. Through the site address (`/api/weather` and `/api/status` are `rewrites` in `site/vercel.json`) it needs a third rewrite, `/api/dayrec_config`, and a manual site deploy.
+7. With the switch off every `begin` answers `off`.
 
 **The switch** (a separate step, on Pini's word; off again the same way with `false`): run in the SQL editor
 `do $$ declare d text := pg_get_functiondef('private.limits()'::regprocedure); begin execute replace(d, '''dayrec_upload'', false', '''dayrec_upload'', true'); end $$;`
