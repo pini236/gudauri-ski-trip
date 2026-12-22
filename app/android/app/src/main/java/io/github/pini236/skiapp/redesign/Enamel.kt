@@ -163,13 +163,19 @@ internal fun Modifier.enamel(color: Color, shape: Shape, wire: Dp = 2.dp, wireCo
                 a += 3.2
             }
         } else null
-        val pools = listOf(5f, 11f, 19f, 29f).map { Stroke(it * density) }
+        // the glass pools darker toward the wall: four soft edges, no steps
+        val deep = minOf(15.dp.toPx(), h * .34f, w * .34f).coerceAtLeast(1f); val dark = Color.Black.copy(alpha = .20f * pool); val none = Color(0x00000000)
+        val sides = listOf(
+            Brush.verticalGradient(0f to dark, .4f to dark.copy(alpha = dark.alpha * .3f), 1f to none, startY = 0f, endY = deep),
+            Brush.verticalGradient(0f to none, .6f to dark.copy(alpha = dark.alpha * .3f), 1f to dark, startY = h - deep, endY = h),
+            Brush.horizontalGradient(0f to dark, .4f to dark.copy(alpha = dark.alpha * .3f), 1f to none, startX = 0f, endX = deep),
+            Brush.horizontalGradient(0f to none, .6f to dark.copy(alpha = dark.alpha * .3f), 1f to dark, startX = w - deep, endX = w))
         val rim = if (wire > 0.dp) Stroke(wire.toPx() * 2) else null
         onDrawBehind {
             drawRect(color)
             if (fan != null) drawPath(fan, Color(0x0DFFFFFF))
             drawRect(light)
-            for (s in pools) drawPath(edge, Color.Black, alpha = .075f * pool, style = s)
+            for (s in sides) drawRect(s)
             if (rim != null) drawPath(edge, wireColor, style = rim)
         }
     }

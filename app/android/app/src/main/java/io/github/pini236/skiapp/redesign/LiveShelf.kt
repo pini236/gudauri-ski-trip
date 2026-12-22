@@ -659,10 +659,10 @@ private fun ShelfCard(scene: MapScene, r: ShelfRun, k: SheetInk, closed: Boolean
     val col = plate(r.color)
     val reduced = io.github.pini236.skiapp.ui.Motion.reduced(LocalContext.current)
     val unitText = when (ans.unit) {
-        AUnit.MIN -> stringResource(R.string.app_shelf_unit_min); AUnit.DEG -> "°"; AUnit.KM -> stringResource(R.string.app_shelf_km_cap); AUnit.M -> stringResource(R.string.app_shelf_m_cap)
-        AUnit.PCT -> "%"; AUnit.CM -> stringResource(R.string.app_shelf_unit_cm); else -> ""
+        AUnit.MIN -> stringResource(R.string.app_shelf_unit_min); AUnit.DEG -> ""; AUnit.KM -> stringResource(R.string.app_shelf_km_cap); AUnit.M -> stringResource(R.string.app_shelf_m_cap)
+        AUnit.PCT -> ""; AUnit.CM -> stringResource(R.string.app_shelf_unit_cm); else -> ""
     }
-    val big = when (ans.unit) { AUnit.WORD_OPEN -> stringResource(R.string.app_shelf_word_open); AUnit.WORD_CLOSED -> stringResource(R.string.app_shelf_word_closed); else -> ans.num }
+    val big = when (ans.unit) { AUnit.WORD_OPEN -> stringResource(R.string.app_shelf_word_open); AUnit.WORD_CLOSED -> stringResource(R.string.app_shelf_word_closed); AUnit.DEG -> "\u2066${ans.num}°\u2069"; AUnit.PCT -> "\u2066${ans.num}%\u2069"; else -> ans.num }
     val caption = when (ans.cap) {
         Cap.BACK -> stringResource(R.string.app_shelf_cap_back, ans.a); Cap.STEEP -> stringResource(R.string.app_shelf_cap_steep)
         Cap.RANK -> stringResource(R.string.app_shelf_cap_rank, ans.a, ans.b); Cap.SUN -> stringResource(R.string.app_shelf_cap_sun)

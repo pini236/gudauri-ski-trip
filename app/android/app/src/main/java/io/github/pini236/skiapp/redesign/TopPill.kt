@@ -149,7 +149,7 @@ private fun LiftsPart(l: TopPillModel.Lifts, offline: Boolean, k: SheetInk, modi
         // X1: at large text the title may take two lines; the subtitle goes before the title is cut
         var titleWraps by remember { mutableStateOf(false) }
         Column(Modifier.weight(1f, fill = false).padding(vertical = if (big) 8.dp else 0.dp)) {
-            Text(l1, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 19.sp, color = k.ink, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis,
+            Text(l1, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (l1.length > 20) 14.5.sp else 17.sp, lineHeight = if (l1.length > 20) 16.sp else 19.sp, color = k.ink, maxLines = if (big || l1.length > 20) 2 else 1, overflow = TextOverflow.Ellipsis,
                 onTextLayout = { titleWraps = it.lineCount > 1 })
             if (!(big && titleWraps)) Text(l2, fontFamily = Gudi, fontSize = 12.5.sp, color = l2Color, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
         }

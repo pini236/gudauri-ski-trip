@@ -159,8 +159,8 @@ internal fun BoxScope.MenuSheet(
         val tripPrice = around?.let { tripSkipass(it, t) }
         val passLine = when {
             pr == null -> stringResource(R.string.weather_none)
-            tripPrice != null && t != null -> t.skiDayCount().let { n -> pluralStringResource(R.plurals.app_vill_pass_trip, n, n.toString(), "${nf.format(tripPrice)} ₾") }
-            else -> pr.daily(false)?.let { stringResource(R.string.app_vill_pass_day, "${nf.format(it)} ₾") } ?: stringResource(R.string.weather_none)
+            tripPrice != null && t != null -> t.skiDayCount().let { n -> pluralStringResource(R.plurals.app_vill_pass_trip, n, n.toString(), "\u2066${nf.format(tripPrice)} ₾\u2069") }
+            else -> pr.daily(false)?.let { stringResource(R.string.app_vill_pass_day, "\u2066${nf.format(it)} ₾\u2069") } ?: stringResource(R.string.weather_none)
         }
         val g = groups
         // push (PU6, PU13): the requests waiting in the groups I run, after a meetup now and before today's lines
@@ -254,7 +254,9 @@ private fun Cell(m: MTile, mod: Modifier, haptics: Haptics, i: Int, tall: Boolea
         .onSizeChanged { if (Qa.enabled) Qa.log("redesign menu tile h=" + it.height + " " + m.title) }
         .semantics(mergeDescendants = true) { role = Role.Button; m.a11y?.let { contentDescription = it } }
         .clickable(src, androidx.compose.material3.ripple()) { haptics.tick(.3f); m.onTap() }) {
-        if (tall) PinArt(m.pin, (maxHeight - 40.dp).coerceIn(56.dp, 96.dp), Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 6.dp))
+        // a pin gives way to a title (or a line) that would reach it: it goes up and smaller, the words are never over it
+        val meets = maxOf(m.title.length * 9.2f, minOf((m.line ?: "").length * 6.4f, maxWidth.value - 22f)) + 12f + 96f > maxWidth.value
+        if (tall) PinArt(m.pin, (maxHeight - if (meets) 53.dp else 40.dp).coerceIn(46.dp, 96.dp), Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 6.dp))
         else PinArt(m.pin, 76.dp, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp))
         m.end?.let { Box(Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 9.dp)) { it() } }
         Column(Modifier.align(if (tall) Alignment.BottomStart else Alignment.CenterStart).fillMaxWidth().padding(start = 12.dp, end = if (tall) 10.dp else 96.dp, bottom = if (tall) 8.dp else 10.dp, top = if (tall) 0.dp else if (m.end != null) 50.dp else 10.dp)) {

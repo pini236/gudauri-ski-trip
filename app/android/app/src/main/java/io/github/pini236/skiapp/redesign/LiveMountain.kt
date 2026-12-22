@@ -975,7 +975,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // drawn BEFORE the shelf so the cards hide them
             if (veilA > .5f) shelfMode?.ranks?.let { rk -> RankDiscs(view, scene, rk, shelfMid?.key, night) }
             // L-2: the middle card's name pill (placed by the flag rule, crossfading card to card) and the edge chip after a hand pan
-            val shelfTopDp = scrHdp - 270f
+            val shelfTopDp = scrHdp - 386f // the lens chips' top
             // no run name pill or edge chip in the "new" lens: its cards are not runs, so shelfMid would still hold the run
             // lens's last card (the stray `Baby` flag; the iPhone's fix of 15.12.2026)
             val runLabels = veilA > .5f && wnLens != io.github.pini236.skiapp.whatsnew.WnLens.NEW
@@ -1279,7 +1279,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         // C-7: while the tour plays the compass is hidden (the tour turns the camera itself); with the shelf open it floats
         // above the shelf head, not over its counter
         val tourPlays = shelfOpen && wnLens == io.github.pini236.skiapp.whatsnew.WnLens.NEW && io.github.pini236.skiapp.whatsnew.WnTour.playing
-        val shelfHeadTop = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 336f
+        val shelfHeadTop = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp - 386f
         if (!bare && !tourPlays) KobiCompassFloating(kobiCompass, night, if (run != null && pd != null) with(androidx.compose.ui.platform.LocalDensity.current) { (cardTopPx / density).toFloat() }
             else if (shelfOpen) shelfHeadTop else null) { haptics.tick(.3f); io.github.pini236.skiapp.whatsnew.WnTour.pause("compass"); view.backToFront() }
         if (kobiWait && shows == StageRules.Shows.PICTURE) KobiWait(night) { kobiWait = false }

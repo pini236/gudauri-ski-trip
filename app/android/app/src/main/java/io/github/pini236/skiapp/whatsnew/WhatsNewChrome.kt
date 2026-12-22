@@ -246,5 +246,5 @@ private fun WnDiscovery(d: WhatsNew.Data, k: SheetInk, haptics: Haptics, onTour:
 
 @Composable
 private fun WnButton(text: String, k: SheetInk, primary: Boolean, haptics: Haptics, mod: Modifier, onTap: () -> Unit) {
-    if (primary) Cta(text, mod, small = true) { haptics.tick(.3f); onTap() } else Second(text, k, mod, small = true) { haptics.tick(.3f); onTap() }
+    if (primary) Cta(text, mod, small = true) { haptics.tick(.3f); onTap() } else Second(text, k, mod, edge = Color(0x99D9E5E4), small = true) { haptics.tick(.3f); onTap() }
 }
