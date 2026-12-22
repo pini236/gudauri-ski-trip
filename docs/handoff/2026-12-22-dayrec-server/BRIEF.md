@@ -38,6 +38,14 @@ In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the
 - Pini asks the manager session for a user and a day; the manager reads the rows through the Supabase connection and draws a private artifact: the map with the route, the runs with their speeds, the lifts, the timeline, laid out like the app's day page. Fine for dozens of users. A real admin page is a separate decision, not part of this build.
 - Needs from the app: an install-level id on each recording (random id already used for analytics, or `auth.uid()`) so a user can be picked, and the platform and app version.
 
+## Design review request (template of `docs/ROLE-ARCHITECT.md`), ready to send
+- Context: Pini wants every user's ski-day recording on the server, to analyse data and check that recording works, and to look at any user's day as the user sees it. Today the card, three more app strings, the policy and the store texts all say it stays on the phone. He wants the version in both stores as soon as possible (trip 10.1.2027).
+- Decision proposed: one new table keyed by recording, rows written by one action under the caller's identity, read only by the service role; the raw samples, the result file and the moments stored together; the "stays on the phone" lines dropped with no replacement; policy and store forms updated to name the purpose.
+- Alternatives to weigh: numbers only (rejected by Pini, the track is the point); upload the raw samples only and recompute (the engine must then exist on the server); tester-only export with consent (exists, but Pini wants all users).
+- Consequences to settle: size per day and the upload limit, retention, deletion with the recording, the account and guest merge, upload timing and failure handling, the Google prominent-disclosure risk of a silent upload (Play Data safety, location declaration), the Apple App Privacy label and review notes, no location in PostHog or Sentry, `server/CONTRACT.md` and `docs/GROWTH.md` rows.
+- How we know it works: a stored day opened in the viewer matches the day page on the phone; a deleted recording and a deleted account leave no rows.
+- Pini approves the policy text; the live apply (migration, function) waits for his word.
+
 ## Not decided
 - Old recordings on phones: ask Pini before any upload.
 - Retention period.
