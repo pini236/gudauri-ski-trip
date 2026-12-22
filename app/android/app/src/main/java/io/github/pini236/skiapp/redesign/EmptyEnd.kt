@@ -83,13 +83,13 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
                                onDelete: () -> Unit, onBack: () -> Unit) {
     val context = LocalContext.current
     val zone = ZoneId.of(DayParams.TZ)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
-    val accent = if (night) Color(0xFFB79CFF) else Color(0xFF6B3FD4)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
+    val accent = if (night) Color(0xFF63E0D2) else Color(0xFF0A7A73)
     val warn = if (night) Color(0xFFFFB454) else Color(0xFFB45F06)
-    val red = if (night) Color(0xFFFF7468) else Color(0xFFD1342B)
+    val red = if (night) Color(0xFFFF7468) else Color(0xFFC92A23)
     // the sample day's numbers (the same day as "my days" shows), computed off the main thread
     var sample by remember { mutableStateOf<DayModel.Summary?>(null) }
     LaunchedEffect(Unit) {
@@ -171,8 +171,8 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
 
         // the sample day: a touch opens it
         val sa = stringResource(R.string.app_empty_sample_a11y)
-        val tint = if (night) Color(0x1FB79CFF) else Color(0x176B3FD4)
-        val tintLine = if (night) Color(0x47B79CFF) else Color(0x386B3FD4)
+        val tint = if (night) Color(0x1F63E0D2) else Color(0x170A7A73)
+        val tintLine = if (night) Color(0x4763E0D2) else Color(0x380A7A73)
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tint).border(1.dp, tintLine, RoundedCornerShape(18.dp))
             .semantics { contentDescription = sa; role = Role.Button }.clickable { haptics.tick(.3f); onSample() }.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -192,7 +192,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(accent).semantics { role = Role.Button }
                 .clickable { haptics.tick(.4f); onBack() }, contentAlignment = Alignment.Center) {
-                Text(back, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+                Text(back, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
             }
             if (!notSaved) Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).border(BorderStroke(1.5.dp, rule), RoundedCornerShape(26.dp)).semantics { role = Role.Button }
                 .clickable { haptics.tick(.4f); if (sure) onDelete() else sure = true }, contentAlignment = Alignment.Center) {

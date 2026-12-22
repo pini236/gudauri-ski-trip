@@ -168,12 +168,15 @@ internal class PeopleUi {
 /** The person's circle (section 1): the first letter on their colour, white; no profile pictures. */
 @Composable
 internal fun Av(name: String?, id: String?, size: Int = 36, ring: Color? = null, group: Boolean = false) {
-    val c = if (group) Color(PeopleRules.GROUP_COLOR) else Color(PeopleRules.COLORS[PeopleRules.colorIndex(id ?: name ?: "")])
+    // the person's place in the shared list, on an enamel of its own (the colours of design/enamel, all under white letters)
+    val c = if (group) Enamel.DEEP else AV_ENAMELS[PeopleRules.colorIndex(id ?: name ?: "") % AV_ENAMELS.size]
     Box(Modifier.size(size.dp).let { m -> if (ring != null) m.border(2.dp, ring, CircleShape) else m }.padding(if (ring != null) 2.dp else 0.dp)
         .clip(CircleShape).background(c).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
         Text(PeopleRules.initial(name), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = (size * .42f).sp, color = Color.White)
     }
 }
+
+private val AV_ENAMELS = listOf(Enamel.PLUM, Enamel.TURQUOISE, Enamel.POMEGRANATE, Enamel.LAPIS, Color(0xFF8A6000), Enamel.FERN, Color(0xFF34596A))
 
 /** The guest's circle: a person on the line colour. */
 @Composable
@@ -184,12 +187,8 @@ private fun GuestAv(k: SheetInk, size: Int) =
 
 /** The main button (52, round, the accent). Half see-through and dead until [enabled]. */
 @Composable
-internal fun AccButton(text: String, k: SheetInk, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(modifier.fillMaxWidth().heightIn(min = 52.dp).graphicsAlpha(if (enabled) 1f else .45f).clip(RoundedCornerShape(26.dp)).background(k.acc)
-        .semantics { role = Role.Button }.clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onAcc, maxLines = 2)
-    }
-}
+internal fun AccButton(text: String, k: SheetInk, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) =
+    Cta(text, modifier.fillMaxWidth(), enabled = enabled, onClick = onClick)
 
 private fun Modifier.graphicsAlpha(a: Float) = this.alpha(a)
 
@@ -316,7 +315,7 @@ private fun BoxScope.FullScreen(k: SheetInk, title: String?, onBack: () -> Unit,
  */
 @Composable
 private fun BoxScope.PSheet(k: SheetInk, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    Box(Modifier.matchParentSize().background(Color(0x61060B16)).clickable(onClick = onDismiss))
+    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(onClick = onDismiss))
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().pullSheet(onDown = onDismiss)) {
         LiveSheet(k) { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
     }
@@ -489,7 +488,7 @@ internal fun BoxScope.LivePeople(p: People, ui: PeopleUi, night: Boolean, haptic
         LaunchedEffect(t) { delay(4000); ui.toast = null }
         Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 96.dp, start = 16.dp, end = 16.dp)
             .clip(RoundedCornerShape(22.dp)).background(k.ink).padding(horizontal = 18.dp, vertical = 12.dp)) {
-            Text(t, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = if (night) Color(0xFF0E2233) else Color.White)
+            Text(t, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = if (night) Color(0xFF0A1F26) else Color.White)
         }
     }
 }
@@ -501,10 +500,10 @@ internal fun MeButton(me: Me?, night: Boolean, onClick: () -> Unit) {
     // part 8, section 2: "Me, {name}. Button." or "Me, guest." (the words say button, so no role is added)
     val aria = me?.name?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.app_sr_me, it) } ?: stringResource(R.string.app_sr_me_guest)
     val hold = rememberNameHold()
-    Box(Modifier.size(44.dp).hintTarget("me").shadow(10.dp, CircleShape, clip = false).clip(CircleShape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, CircleShape)
+    Box(Modifier.size(48.dp).hintTarget("me").clip(CircleShape)
         .nameHold(hold, k, withClickSemantics = false, onClick = onClick).clearAndSetSemantics { contentDescription = aria; onClick { onClick(); true } }, contentAlignment = Alignment.Center) {
         val name = me?.name
-        if (name.isNullOrBlank()) GuestAv(k, 36) else Av(name, me?.userId, 36)
+        Box(Modifier.border(2.dp, Enamel.WIRE, CircleShape).padding(2.dp)) { if (name.isNullOrBlank()) GuestAv(SheetInk(true), 32) else Av(name, me?.userId, 32) }
         NamePill(hold, stringResource(R.string.app_pass_me), k)
     }
 }
@@ -1003,7 +1002,7 @@ private fun BoxScope.NewGroupScreen(p: People, ui: PeopleUi, k: SheetInk, trip: 
                 ErrLine(act.error, k)
             }, ime = true)
     if (cal) {
-        Box(Modifier.matchParentSize().background(Color(0x61060B16)).clickable { cal = false })
+        Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable { cal = false })
         Box(Modifier.align(Alignment.BottomCenter)) {
             val f0 = from
             LiveCalendar(f0?.let { Trip(io.github.pini236.skiapp.trip.Leg(it), to?.let { r -> io.github.pini236.skiapp.trip.Leg(r) }) }, today, k, haptics) { nt ->
@@ -1300,7 +1299,7 @@ private fun Flights(g: Group, k: SheetInk, trip: Trip?, act: Act, onSame: (Strin
         else SecondaryButton(stringResource(R.string.group_add_my_trip), k, Modifier.fillMaxWidth(), onAdd)
     }
     if (cards.isEmpty()) Small(stringResource(R.string.group_no_flights), k)
-    val paper = PassPaper(k.acc == Color(0xFFB79CFF))
+    val paper = PassPaper(k.acc == Color(0xFF63E0D2))
     val dash = k.line
     for (c in cards) {
         var open by remember(c.key) { mutableStateOf(false) }
@@ -1956,7 +1955,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
             val e = SmallMapFit.EDGE - .1f; val b = SmallMapFit.LABEL - .1f
             return if (x in e..(wDp - e) && y in e..(hDp - b)) x to y else null
         }
-        val sky = if (night) listOf(Color(0xFF1B2A40), Color(0xFF26364F)) else listOf(Color(0xFFE6EEF5), Color(0xFFF7F9FB))
+        val sky = if (night) listOf(Color(0xFF0B2C36), Color(0xFF123A44)) else listOf(Color(0xFFDCE8E6), Color(0xFFF1F6F5))
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
             // the runs of the crop from the run data, thin, in their colours (no 3D pass, no second live model)
@@ -1965,7 +1964,7 @@ private fun LiveSmallMap(live: io.github.pini236.skiapp.live.LiveShare, s: io.gi
             // the runs stop above the label row's band (they used to run under the pill)
             clipRect(bottom = size.height - SmallMapFit.LABEL_TOP.dp.toPx()) {
             runs?.pistes?.forEach { p ->
-                val col = when (p.color) { "green" -> Color(0xFF2E9E5B); "red" -> Color(0xFFD1342B); "black" -> Color(0xFF1B2330); else -> Color(0xFF2F6FD6) }
+                val col = when (p.color) { "green" -> Color(0xFF2E9E5B); "red" -> Color(0xFFC92A23); "black" -> Color(0xFF0A1F26); else -> Color(0xFF1B5FC9) }
                     .copy(alpha = if (night) .75f else .6f)
                 for (ln in p.lines) {
                     if (ln.size < 4) continue
@@ -2101,8 +2100,8 @@ internal fun BoxScope.LiveShareCard(gs: List<io.github.pini236.skiapp.server.Gro
 private fun LiveCardPicture(live: io.github.pini236.skiapp.live.LiveShare, gs: List<io.github.pini236.skiapp.server.Groups.Group>, k: SheetInk) {
     // my name and colour from any group I am a member of (the first card took the member row of one group only: the `?`)
     val me = remember(gs) { gs.firstNotNullOfOrNull { live.myMember(it.id) } ?: live.myGroups().firstNotNullOfOrNull { live.myMember(it.id) } }
-    val sky = if (k.night) listOf(Color(0xFF1B2A40), Color(0xFF2B3B55)) else listOf(Color(0xFFDCE8F3), Color(0xFFF4F7FA))
-    val ridge = if (k.night) Color(0xFF3C4E6B) else Color(0xFFC3D3E2)
+    val sky = if (k.night) listOf(Color(0xFF0B2C36), Color(0xFF123A44)) else listOf(Color(0xFFCFE6EA), Color(0xFFF1F6F5))
+    val ridge = if (k.night) Color(0xFF2B535B) else Color(0xFFB9CDCC)
     Box(Modifier.fillMaxWidth().height(88.dp).clip(RoundedCornerShape(18.dp)).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(sky))
@@ -2114,7 +2113,7 @@ private fun LiveCardPicture(live: io.github.pini236.skiapp.live.LiveShare, gs: L
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Av(me?.name, me?.userId, 34, ring = Color.White)
             if (me != null) Text(me.name.substringBefore(' '), Modifier.clip(RoundedCornerShape(8.dp)).background(Color(0xD1FFFFFF)).padding(horizontal = 6.dp, vertical = 1.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF0E2233))
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color(0xFF0A1F26))
         }
     }
 }

@@ -83,11 +83,11 @@ internal fun RunFilm(d: DayModel.Descent, seg: org.json.JSONObject?, segs: List<
     val dens = context.resources.displayMetrics.density
     val zone = ZoneId.of(io.github.pini236.skiapp.dayrec.DayParams.TZ)
     val hhmm = remember { DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT) }
-    val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
@@ -191,7 +191,7 @@ internal fun RunFilm(d: DayModel.Descent, seg: org.json.JSONObject?, segs: List<
             var n = 0
             // by day the line is saturated on the snow (round 4, the designer's point 5): a thin dark case under it, and the
             // scale from its second step, so a slow stretch is lilac and not near white; at night as on the mountain
-            val case = if (night) Color(0xFF050A16) else Color(0x8C0E2233)
+            val case = if (night) Color(0xFF061B22) else Color(0x8C0A1F26)
             var prevEnd: Offset? = null
             for (l in parts) {
                 val first = at(l.xy[0], l.xy[1])

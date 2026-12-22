@@ -89,7 +89,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun CamsChip(on: Boolean, state: CamsState, k: SheetInk, onClick: () -> Unit) {
     val title = stringResource(R.string.app_cams_title)
-    val fg = if (on) (if (k.night) Color(0xFF0F1828) else Color.White) else k.ink
+    val fg = if (on) (if (k.night) Color(0xFF0A1F26) else Color.White) else k.ink
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { WnBlockers.clear(WnBlockers.CAMS) } }
     // its box for the "new" marks' rule (the stars keep off it, as off the Kobi side pill)
     Box(Modifier.heightIn(min = 44.dp).onGloballyPositioned { c -> val b = c.boundsInRoot(); WnBlockers.set(WnBlockers.CAMS, b.left, b.top, b.right, b.bottom) }
@@ -223,7 +223,7 @@ internal fun CamsScreen(
                     drawCircle(k.acc, size.minDimension / 2f - 1.dp.toPx(), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 5.dp.toPx()))))
                 })
             UPin(if (c.id in live) HELP_RED else k.ink, on, k, haptics, a11y, { at(i) }, { sel = c.id; Qa.log("redesign cams sel ${c.id}") }) { sz ->
-                Icon(UsefulGlyphs.camera, null, Modifier.size(sz.dp), tint = if (c.id in live) k.onRed else if (k.night) Color(0xFF0F1828) else Color.White)
+                Icon(UsefulGlyphs.camera, null, Modifier.size(sz.dp), tint = if (c.id in live) k.onRed else if (k.night) Color(0xFF0A1F26) else Color.White)
             }
             if (on) UNameTag(c.name, { at(i) }, k)
         }

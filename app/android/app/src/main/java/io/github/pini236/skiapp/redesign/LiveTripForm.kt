@@ -213,7 +213,7 @@ internal fun BoxScope.LiveTripForm(initial: Trip?, today: LocalDate, night: Bool
     when (pick) {
         // the calendar of Q08, with the draft's dates: it gives the way out and the way back
         "cal" -> {
-            Box(Modifier.matchParentSize().background(Color(0x61060B16)).clickable(onClick = close))
+            Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(onClick = close))
             Box(Modifier.align(Alignment.BottomCenter)) {
                 LiveCalendar(f.flights(), today, k, haptics) { t -> f = f.withDates(t.out.date, t.ret?.date); pick = null; Qa.log("redesign trip form dates") }
             }

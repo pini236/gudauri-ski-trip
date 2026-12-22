@@ -58,7 +58,7 @@ class RedesignOffTest {
         assertEquals("people:me", Redesign.linkOf(R.Account))
         assertEquals("people:about", Redesign.linkOf(R.About))
         assertEquals("people:licenses", Redesign.linkOf(R.Licenses))
-        assertEquals("people:license:heebo", Redesign.linkOf(R.License("heebo")))
+        assertEquals("people:license:fredoka", Redesign.linkOf(R.License("fredoka")))
         assertEquals("people:new", Redesign.linkOf(R.GroupNew))
         assertEquals("people:invite:g1", Redesign.linkOf(R.GroupInvite("g1")))
         assertEquals("people:tripfor:g1:u2", Redesign.linkOf(R.TripFor("g1", "u2")))

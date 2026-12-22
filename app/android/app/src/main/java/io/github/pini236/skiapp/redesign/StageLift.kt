@@ -23,8 +23,8 @@ internal object StageLift {
      */
     const val QUIET = .4f
     /** the colours (ARGB): ink, casing and the accent of the halo, by day and at night (section 1, ui/Tokens.kt's accent) */
-    const val INK_DAY = 0xFF0E2233.toInt(); const val INK_NIGHT = 0xFFEAF1F8.toInt()
-    const val CASE_DAY = 0xFFFFFFFF.toInt(); const val CASE_NIGHT = 0xFF0B1220.toInt()
+    const val INK_DAY = 0xFF0A1F26.toInt(); const val INK_NIGHT = 0xFFEAF5F3.toInt()
+    const val CASE_DAY = 0xFFFFFFFF.toInt(); const val CASE_NIGHT = 0xFF07222A.toInt()
     const val ACCENT_DAY = 0xFF1F5FC4.toInt(); const val ACCENT_NIGHT = 0xFFF4B942.toInt()
 
     /** a lift's id as the stage calls know it: the data id, or its name for a lift without one */

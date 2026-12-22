@@ -163,7 +163,7 @@ internal fun BoxScope.Village(
         val kk = wPx / view.w
         val hPx = view.h * kk
         val pl = Place(kk, 0f, 0f)
-        Box(Modifier.fillMaxSize().background(if (night) Color(0xFF0B1424) else Color(0xFFE9EEF3)))
+        Box(Modifier.fillMaxSize().background(if (night) Color(0xFF061B22) else Color(0xFFF1F6F5)))
         // the pins: tickets, food (its count from places.json now), parking (no tap); a meeting today at a station here
         val places = LocalPlaces.current
         val food = remember(places, scene) {
@@ -244,7 +244,7 @@ internal fun BoxScope.Village(
 
 @Composable
 private fun Pin(text: String, at: Offset, k: SheetInk, night: Boolean, onTap: (() -> Unit)?, bg: Color = k.ink) {
-    val fg = if (night) Color(0xFF0F1828) else Color.White
+    val fg = if (night) Color(0xFF0A1F26) else Color.White
     var w by remember { mutableStateOf(0) }
     var h by remember { mutableStateOf(0) }
     val dens = LocalDensity.current

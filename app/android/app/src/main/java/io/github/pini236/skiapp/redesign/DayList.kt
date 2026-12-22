@@ -119,9 +119,9 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
     val zone = ZoneId.of(DayParams.TZ)
     val night = remember(mode) { Sky.at(DayNight.lightTime(System.currentTimeMillis(), mode)).dark }
     val k = remember(night) { SheetInk(night) }
-    val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val red = Color(0xFFD1342B)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val red = Color(0xFFC92A23)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var version by remember { mutableStateOf(0) }
@@ -166,7 +166,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
             val cover = maxOf(size.width / vw, size.height / vh)
             drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - vw * cover) / 2).toInt(), 0),
                 dstSize = androidx.compose.ui.unit.IntSize((vw * cover).toInt(), (vh * cover).toInt()))
-            drawRect(if (night) Color(0xCC0A1322) else Color(0xCCF2F5F9))
+            drawRect(if (night) Color(0xCC07222A) else Color(0xCCF1F6F5))
         }
         val empty = list != null && list.isEmpty()
         LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 72.dp, bottom = if (empty) 96.dp else 32.dp),
@@ -179,7 +179,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                     Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp))
                         .semantics { contentDescription = sa; role = Role.Button }.clickable { haptics.tick(.3f); onOpen(SampleDay.ID) }) {
                         MountainWindow(mountain, sampleWin, night, Modifier.fillMaxSize(), ramp, line = 3.6f)
-                        Text(stringResource(R.string.app_day_sample), Modifier.padding(12.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x9E080E1C)).padding(horizontal = 10.dp, vertical = 4.dp),
+                        Text(stringResource(R.string.app_day_sample), Modifier.padding(12.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x9E072027)).padding(horizontal = 10.dp, vertical = 4.dp),
                             fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White)
                     }
                     Text(stringResource(R.string.app_md_sample_note), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)

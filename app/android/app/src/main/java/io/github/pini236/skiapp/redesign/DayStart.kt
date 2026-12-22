@@ -57,16 +57,16 @@ import io.github.pini236.skiapp.qa.Qa
 internal fun DayStart(single: Boolean, haptics: Haptics, onGo: (Boolean) -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val night = remember { Sky.at(DayNight.lightTime(System.currentTimeMillis(), DayNight.Mode.AUTO)).dark }
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xF20F1828) else Color(0xFAFFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
-    val accent = Color(0xFF7C4FE0)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFAFFFFFF)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
+    val accent = Color(0xFF0A7A73)
     var one by remember { mutableStateOf(single) }
     LaunchedEffect(Unit) { Qa.log("redesign rec first") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BackHandler { onDismiss() }
-        Box(Modifier.fillMaxSize().background(Color(0x66050A16)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss() }) {
+        Box(Modifier.fillMaxSize().background(Color(0x66061B22)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss() }) {
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(10.dp).fillMaxWidth()
                 .shadow(18.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(28.dp))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
@@ -77,7 +77,7 @@ internal fun DayStart(single: Boolean, haptics: Haptics, onGo: (Boolean) -> Unit
                 for ((line, icon) in listOf(R.string.app_rec_first_text to 0, R.string.app_rec_perm_local to 1, R.string.app_rec_perm_ok to 2))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = if (night) .28f else .12f)), contentAlignment = Alignment.Center) {
-                            StartSign(icon, if (night) Color(0xFFB99CFF) else accent, Modifier.size(18.dp))
+                            StartSign(icon, if (night) Color(0xFF63E0D2) else accent, Modifier.size(18.dp))
                         }
                         Text(stringResource(line), Modifier.weight(1f), fontFamily = Gudi, fontWeight = if (icon == 0) FontWeight.Normal else FontWeight.Bold, fontSize = 14.sp, color = ink)
                     }

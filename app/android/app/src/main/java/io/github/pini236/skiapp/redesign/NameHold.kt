@@ -69,7 +69,7 @@ internal fun Modifier.nameHold(hold: NameHold, k: SheetInk, enabled: Boolean = t
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val click by rememberUpdatedState(onClick)
-    val tint = if (k.night) Color(0x38EAF1F8) else Color(0x290E2233)
+    val tint = if (k.night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     return this
         .drawBehind { if (hold.down) drawCircle(tint) }
         .pointerInput(enabled) {
@@ -118,7 +118,7 @@ internal fun NamePill(hold: NameHold, name: String, k: SheetInk, above: Boolean 
             val shape = RoundedCornerShape(16.dp)
             Box(Modifier.clearAndSetSemantics {}.shadow(8.dp, shape, clip = false).height(32.dp).clip(shape).background(k.ink).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center) {
-                Text(name, fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = if (k.night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+                Text(name, fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = if (k.night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
             }
         }
     }

@@ -53,7 +53,7 @@ import java.util.Locale
 /** The colours a row draws with, by the page's day or night. */
 internal class TlColors(val ink: Color, val muted: Color, val rule: Color, val glass: Color, val night: Boolean) {
     val amber = Color(0xFFE2B13C)
-    val acc = Color(0xFF7C5BD8)
+    val acc = Color(0xFF0A7A73)
 }
 
 /** The width of the time column: wider in large text (board DT3, 55 against 42). */
@@ -213,7 +213,7 @@ internal fun DescentRowView(r: DayTimelineRules.Descent, at: String, gapAt: Stri
             if (strip.isNotEmpty()) Canvas(Modifier.fillMaxWidth().padding(top = 8.dp).height(10.dp).clip(RoundedCornerShape(5.dp))) {
                 val n = strip.size
                 for (i in 0 until n) drawRect(Color(0xFF000000.toInt() or ramp[strip[i].coerceIn(0, ramp.size - 1)]), Offset(size.width * i / n, 0f), androidx.compose.ui.geometry.Size(size.width / n + 1f, size.height))
-                if (topBin in 0 until n) { val x = size.width * (topBin + .5f) / n; drawCircle(Color.White, 5.dp.toPx(), Offset(x, size.height / 2)); drawCircle(Color(0xFF0E2233), 5.dp.toPx(), Offset(x, size.height / 2), style = Stroke(1.5.dp.toPx())) }
+                if (topBin in 0 until n) { val x = size.width * (topBin + .5f) / n; drawCircle(Color.White, 5.dp.toPx(), Offset(x, size.height / 2)); drawCircle(Color(0xFF0A1F26), 5.dp.toPx(), Offset(x, size.height / 2), style = Stroke(1.5.dp.toPx())) }
             }
             Text(stringResource(R.string.app_tl_run_meta, String.format(Locale.ROOT, "%.1f", d.distM / 1000.0), metres(d.dropM), LiveNumbers.maxKmh(d.maxKmh)),
                 Modifier.padding(top = 6.dp), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)

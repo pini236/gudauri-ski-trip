@@ -89,7 +89,7 @@ internal object UsefulSheet {
 
 /** A pin's colours: ordinary kinds in the ink (the ticket office pin's), help in the record red; the glyph on it. */
 internal fun usefulFill(kind: String, k: SheetInk) = if (kind in io.github.pini236.skiapp.services.Services.HELP) HELP_RED else k.ink
-internal fun usefulGlyphTint(kind: String, k: SheetInk) = if (kind in io.github.pini236.skiapp.services.Services.HELP) k.onRed else if (k.night) Color(0xFF0F1828) else Color.White
+internal fun usefulGlyphTint(kind: String, k: SheetInk) = if (kind in io.github.pini236.skiapp.services.Services.HELP) k.onRed else if (k.night) Color(0xFF0A1F26) else Color.White
 
 /** A kind's glyph or letter, centred, [size] dp. */
 @Composable
@@ -113,7 +113,7 @@ internal fun UPin(fill: Color, on: Boolean, k: SheetInk, haptics: Haptics, a11y:
         .let { m -> if (onTap == null) m else m.semantics { role = Role.Button; contentDescription = a11y; onClick { self?.invoke(); true } }.pointerInput(Unit) { detectTapGestures { haptics.tick(.3f); self?.invoke() } } },
         contentAlignment = Alignment.Center) {
         Box(Modifier.size(d).let { m -> if (on) m.border(3.dp, k.acc, CircleShape) else m }.clip(CircleShape).background(fill)
-            .border(2.dp, if (k.night) Color(0xFF0F1828) else Color.White, CircleShape), contentAlignment = Alignment.Center) { content(if (on) 22f else 14f) }
+            .border(2.dp, if (k.night) Color(0xFF0A1F26) else Color.White, CircleShape), contentAlignment = Alignment.Center) { content(if (on) 22f else 14f) }
     }
 }
 
@@ -127,7 +127,7 @@ internal fun UNameTag(text: String, at: () -> Offset, k: SheetInk) {
     val up = with(dens) { 38.dp.toPx() + 26.dp.toPx() }
     Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - w / 2f + PinRules.slide(o.x, w.toFloat(), screenW, edge)).roundToInt(), (o.y - up).roundToInt()) } }.onSizeChanged { w = it.width }
         .height(26.dp).clip(RoundedCornerShape(13.dp)).background(k.ink).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = if (k.night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = if (k.night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
     }
 }
 

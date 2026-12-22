@@ -37,7 +37,7 @@ app/src/main/java/io/github/pini236/skiapp/
   ```
   tools/build-app-data.py
   ```
-- **גופנים:** Karantina ו-IBM Plex Sans Hebrew, ולשפות האחרות IBM Plex Sans, Oswald ו-Noto Sans Georgian, ב-`res/font`, ברישיון OFL (`licenses/`).
+- **גופנים:** Fredoka (כותרות ומספרים) ו-Rubik (טקסט, וגם קירילית), ו-Noto Sans Georgian, ב-`res/font`, ברישיון OFL (`licenses/`).
 - **שתי גרסאות:** `preview` (גרסת הבדיקה, המזהה `io.github.pini236.skiapp.test`, השם "סקי בדיקה") ו-`store` (גרסת החנות, `io.github.pini236.skiapp`). אפשר להתקין את שתיהן באותו טלפון.
 
 ## בנייה

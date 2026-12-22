@@ -56,7 +56,7 @@ import io.github.pini236.skiapp.qa.Qa
  * "before recording". The mountain stays behind under an even dim (#060B16 at .38); a glass sheet at the bottom, full
  * width with its top corners 28 (Android); a head in the middle (a 52 circle with a 26 sign), the buttons the sheet's width.
  */
-private val DIM = Color(0x61060B16)
+private val DIM = Color(0x8C07272D)
 
 @Composable
 private fun DayDialog(night: Boolean, onDismiss: (() -> Unit)?, title: String, sign: @Composable (Color) -> Unit, body: @Composable ColumnScope.(SheetInk) -> Unit) {

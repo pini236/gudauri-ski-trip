@@ -130,18 +130,18 @@ import kotlin.math.pow
 
 private val Ease = CubicBezierEasing(.2f, 0f, 0f, 1f)
 private const val REVEAL = 600f
-internal val ACCENT_DAY = Color(0xFF6B3FD4)
-private val ACCENT_NIGHT = Color(0xFFB79CFF)
+internal val ACCENT_DAY = Color(0xFF0A7A73)
+private val ACCENT_NIGHT = Color(0xFF63E0D2)
 private val SHEET_DP = 236.dp
 
 internal class Glass(val night: Boolean) {
-    val bg = if (night) Color(0xD70F1828) else Color(0xDBFFFFFF)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val ink2 = if (night) Color(0xFFA9B8CC) else Color(0xFF40556A)
-    val line = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val bg = if (night) Color(0xFF07222A) else Color(0xDBFFFFFF)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val ink2 = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val line = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     val acc = if (night) ACCENT_NIGHT else ACCENT_DAY
     /** the sheet: the board's glass blurs what is behind (18); Compose cannot blur a backdrop, so it is nearly opaque */
-    val sheet = if (night) Color(0xEB0F1828) else Color(0xEBFFFFFF)
+    val sheet = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
 }
 
 
@@ -162,7 +162,7 @@ private class Pictures(private val context: android.content.Context) {
 
     private companion object {
         val SKY_FILL: ImageBitmap = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
-            .apply { eraseColor(0xFF9DB6D8.toInt()) }.asImageBitmap()
+            .apply { eraseColor(0xFFA9CDD4.toInt()) }.asImageBitmap()
     }
 }
 
@@ -184,9 +184,9 @@ fun PeakScreen(mode: DayNight.Mode, haptics: Haptics, onLive: (() -> Unit)? = nu
     if (d == null) {
         // loading, or the data did not load: the sky's colour, and then "no recent data" with a retry and the way back
         if (onLeave != null) BackHandler { onLeave() }
-        Box(Modifier.fillMaxSize().background(Color(0xFF9DB6D8)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Color(0xFFA9CDD4)), contentAlignment = Alignment.Center) {
             if (noData) Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(stringResource(R.string.status_no_recent_data), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 17.sp, color = Color(0xFF14213A))
+                Text(stringResource(R.string.status_no_recent_data), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 17.sp, color = Color(0xFF0A1F26))
                 Spacer(Modifier.height(16.dp))
                 SecondaryButton(stringResource(R.string.app_retry), SheetInk(false)) { attempt++; Qa.log("redesign retry data") }
             }
@@ -246,7 +246,7 @@ fun PeakScreen(mode: DayNight.Mode, haptics: Haptics, onLive: (() -> Unit)? = nu
         img.keys.filter { it !in keep }.forEach { img.remove(it) }
     }
 
-    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF9DB6D8))) {
+    BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFFA9CDD4))) {
         val W = constraints.maxWidth.toFloat(); val H = constraints.maxHeight.toFloat()
         val dp = density.density
         val sheetPx = if (sheetMeasured > 0f) sheetMeasured else SHEET_DP.value * dp
@@ -487,7 +487,7 @@ fun PeakScreen(mode: DayNight.Mode, haptics: Haptics, onLive: (() -> Unit)? = nu
             }
             // hidden with a chosen run, like the hour bar: in the close view it sat on the run's top (the designer)
             AnimatedVisibility(key == null, enter = fadeIn(), exit = fadeOut()) {
-                Text(stringResource(R.string.poc_peak_badge), Modifier.clip(RoundedCornerShape(11.dp)).background(Color(0x66081A33)).padding(horizontal = 10.dp, vertical = 3.dp),
+                Text(stringResource(R.string.poc_peak_badge), Modifier.clip(RoundedCornerShape(11.dp)).background(Color(0x660B3840)).padding(horizontal = 10.dp, vertical = 3.dp),
                     fontFamily = Gudi, fontSize = 11.5.sp, color = Color.White)
             }
         }
@@ -550,8 +550,8 @@ internal fun DrawScope.layer(
         if (dm > 0f) {
             // 2 (chosen). the corridor: shade over everything but a soft band ~250 m wide around the run
             val toCorridor = ((ms - REVEAL) / 200f).coerceIn(0f, 1f)
-            if (toCorridor < 1f) drawRect(if (night) Color(0xFF020612) else Color(0xFF364E80), Offset(-20000f, -20000f), Size(40000f, 40000f), alpha = .42f * a * dm * (1f - toCorridor))
-            if (sel != null && toCorridor > 0f) corridor(sel, v.s, if (night) Color(0x9E020612) else Color(0x80364E80), a * dm * toCorridor)
+            if (toCorridor < 1f) drawRect(if (night) Color(0xFF030F14) else Color(0xFF07272D), Offset(-20000f, -20000f), Size(40000f, 40000f), alpha = .42f * a * dm * (1f - toCorridor))
+            if (sel != null && toCorridor > 0f) corridor(sel, v.s, if (night) Color(0x9E030F14) else Color(0x8007272D), a * dm * toCorridor)
             for (p in v.pistes) if (p.key != key) drawPath(p.path, pal.run(p.color), alpha = a * dm * (if (p.named) .55f else .35f), style = st(1.5f * zr, if (p.dashed) dots(zr) else null))
         }
         // 4. the lifts (dim with a chosen run: no cabins, no shadows of cabins)
@@ -639,7 +639,7 @@ private fun DrawScope.chosen(d: PeakData, sel: PeakData.Sel, a: Float, ms: Float
         // on the main piece: a bead every 500 m, the start and the end
         var b = 500f
         while (b < m.length) {
-            if (m.vis[m.index(b)]) { val q = m.at(b); drawCircle(Color.White, 3.1f * pw, q, alpha = fa); drawCircle(Color(0xFF0E2233), 3.1f * pw, q, alpha = fa, style = Stroke(1.2f * pw)) }
+            if (m.vis[m.index(b)]) { val q = m.at(b); drawCircle(Color.White, 3.1f * pw, q, alpha = fa); drawCircle(Color(0xFF0A1F26), 3.1f * pw, q, alpha = fa, style = Stroke(1.2f * pw)) }
             b += 500f
         }
         if (m.vis[0]) { val q = Offset(m.x[0], m.y[0]); drawCircle(Color.White, 4.6f * pw, q, alpha = fa); drawCircle(ACCENT_DAY, 4.6f * pw, q, alpha = fa, style = Stroke(2f * pw)) }
@@ -674,8 +674,8 @@ private fun DrawScope.slopeLine(d: PeakData, g: PeakData.Seg, to: Float, w: Floa
 
 private fun DrawScope.labels(v: PeakData.View, pl: Place, night: Boolean, a: Float, measurer: TextMeasurer, unitM: String, nf: NumberFormat, pinch: Float,
                              reserved: List<androidx.compose.ui.geometry.Rect> = emptyList(), block: Boolean = false) {
-    val ink = if (night) Color(0xFFEAF1F8) else Color(0xFF0E2233)
-    val halo = if (night) Color(0xF2060B16) else Color(0xF2FFFFFF)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val halo = if (night) Color(0xF2030F14) else Color(0xF2FFFFFF)
     val sc = pl.k / pinch / density   // the label sizes are in picture points at the unpinched size: a pinch does not grow them
     val name = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = (11.5f * sc).sp, color = ink)
     val sub = TextStyle(fontFamily = Gudi, fontSize = (10.5f * sc).sp, color = ink)
@@ -719,7 +719,7 @@ private fun DrawScope.kmNumbers(m: PeakData.Seg, pl: Place, a: Float, measurer: 
             val tl = Offset(c.x - t.size.width / 2f, c.y - t.size.height * .72f)
             // the dark outline under the letters (the designer: rgba(10,25,50,.8), 2.4 wide): the text stroke of Compose came
             // out light on the emulator, so a dark copy in eight directions, 1.2 out
-            val o = measurer.measure(("%.1f".format(b / 1000f)).trimEnd('0').trimEnd('.'), style.copy(color = Color(0xFF0A1932)))
+            val o = measurer.measure(("%.1f".format(b / 1000f)).trimEnd('0').trimEnd('.'), style.copy(color = Color(0xFF0A1F26)))
             val r = 1.2f * sc * density
             for (i in 0 until 8) {
                 val an = i * Math.PI / 4
@@ -735,11 +735,11 @@ private fun DrawScope.kmNumbers(m: PeakData.Seg, pl: Place, a: Float, measurer: 
 
 @Composable
 private fun Pill(g: Glass, modifier: Modifier = Modifier, h: Int = 44, content: @Composable () -> Unit) {
-    Box(modifier.height(h.dp).shadow(10.dp, RoundedCornerShape(22.dp), clip = false, ambientColor = Color(0x2E0A192D), spotColor = Color(0x2E0A192D))
+    Box(modifier.height(h.dp).shadow(10.dp, RoundedCornerShape(22.dp), clip = false, ambientColor = Color(0x2E07272D), spotColor = Color(0x2E07272D))
         .clip(RoundedCornerShape(22.dp)).background(g.bg).border(1.dp, g.line, RoundedCornerShape(22.dp)), contentAlignment = Alignment.Center) { content() }
 }
 
-internal fun plate(c: String) = when (c) { "green" -> Color(0xFF178A4A); "blue" -> Color(0xFF1B6FDB); "red" -> Color(0xFFD8362C); else -> Color(0xFF14171B) }
+internal fun plate(c: String) = when (c) { "green" -> Color(0xFF178A4A); "blue" -> Color(0xFF1B5FC9); "red" -> Color(0xFFC92A23); else -> Color(0xFF0A1F26) }
 
 /**
  * The sign (the handoff, "השלט"): a plate 24 high, padding 8, corner 6, in the run's day colour, a white outline 1.5,
@@ -770,7 +770,7 @@ internal fun RunSheet(r: PeakData.Run, d: PeakData, g: Glass, onClose: () -> Uni
     val nf = remember { NumberFormat.getIntegerInstance() }
     val shape = sheetShape()
     Column(Modifier.sheetWidth().pointerInput(Unit) { detectTapGestures { } }
-        .shadow(30.dp, shape, ambientColor = Color(0x2E0A192D), spotColor = Color(0x2E0A192D))
+        .shadow(30.dp, shape, ambientColor = Color(0x2E07272D), spotColor = Color(0x2E07272D))
         .clip(shape).background(g.sheet).navigationBarsPadding()
         .padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Box(Modifier.align(Alignment.CenterHorizontally).width(38.dp).height(5.dp).clip(CircleShape).background(g.line))

@@ -3,6 +3,7 @@ package io.github.pini236.skiapp.ui
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import io.github.pini236.skiapp.R
 
@@ -25,8 +26,11 @@ object Palette {
     fun run(color: String) = DayColors.run(color)
 }
 
-val Karantina = FontFamily(Font(R.font.karantina_bold, FontWeight.Bold))
-val Plex = FontFamily(
-    Font(R.font.plex_hebrew_regular, FontWeight.Normal),
-    Font(R.font.plex_hebrew_bold, FontWeight.Bold),
+/** The title face, Enamel's: Fredoka in one cut (weight 600, width 88). Hebrew and Latin only (i18n/Lang.kt for the others). */
+val TitleFace = FontFamily(Font(R.font.fredoka, FontWeight.Bold))
+/** The text face: Rubik, for Hebrew, Latin and Cyrillic. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+val TextFace = FontFamily(
+    Font(R.font.rubik, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
+    Font(R.font.rubik, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(600))),
 )

@@ -13,8 +13,8 @@ import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import io.github.pini236.skiapp.R
-import io.github.pini236.skiapp.ui.Karantina
-import io.github.pini236.skiapp.ui.Plex
+import io.github.pini236.skiapp.ui.TitleFace
+import io.github.pini236.skiapp.ui.TextFace
 import java.util.Locale
 
 /**
@@ -53,25 +53,21 @@ object Lang {
     fun current(res: Resources): Language = byTag(res.getString(R.string.lang))
 
     /**
-     * Fonts per language, as approved in the canvas (FT1, decision 36): Hebrew Karantina and IBM Plex Sans Hebrew;
-     * English Karantina and IBM Plex Sans; Russian Oswald 600 and IBM Plex Sans; Georgian Noto Sans Georgian, narrow
-     * (width 62.5%) and 800 for headings, regular for text. All OFL, packed in the app (licences in app/android/licenses).
+     * Fonts per language (design/enamel/README.md, "Type"): titles in Fredoka for Hebrew and English, Rubik 700 for
+     * Russian and Noto Sans Georgian (width 88%) for Georgian; text in Rubik, and Noto Sans Georgian for Georgian. All
+     * OFL, packed in the app (licences in app/android/licenses).
      */
     @OptIn(ExperimentalTextApi::class)
     fun display(l: Language): FontFamily = when (l.script) {
-        Script.HEBREW, Script.LATIN -> Karantina
-        Script.CYRILLIC -> FontFamily(Font(R.font.oswald, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(600))))
+        Script.HEBREW, Script.LATIN -> TitleFace
+        Script.CYRILLIC -> FontFamily(Font(R.font.rubik, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))))
         Script.GEORGIAN -> FontFamily(Font(R.font.noto_sans_georgian, FontWeight.Bold,
-            variationSettings = FontVariation.Settings(FontVariation.weight(800), FontVariation.width(62.5f))))
+            variationSettings = FontVariation.Settings(FontVariation.weight(700), FontVariation.width(88f))))
     }
 
     @OptIn(ExperimentalTextApi::class)
     fun body(l: Language): FontFamily = when (l.script) {
-        Script.HEBREW -> Plex
-        Script.LATIN, Script.CYRILLIC -> FontFamily(
-            Font(R.font.plex_sans, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
-            Font(R.font.plex_sans, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
-        )
+        Script.HEBREW, Script.LATIN, Script.CYRILLIC -> TextFace
         Script.GEORGIAN -> FontFamily(
             Font(R.font.noto_sans_georgian, FontWeight.Normal, variationSettings = FontVariation.Settings(FontVariation.weight(400))),
             Font(R.font.noto_sans_georgian, FontWeight.Bold, variationSettings = FontVariation.Settings(FontVariation.weight(700))),
@@ -80,22 +76,24 @@ object Lang {
 
     /** The same faces as [display] and [body] (bold), for text drawn outside Compose: the map's labels. */
     fun typeface(context: Context, l: Language, display: Boolean): android.graphics.Typeface? {
+        io.github.pini236.skiapp.redesign.GudiFont.typeface(context, title = true)?.let { return it }
         val res = when (l.script) {
-            Script.CYRILLIC -> if (display) R.font.oswald else R.font.plex_sans
+            Script.CYRILLIC -> R.font.rubik
             Script.GEORGIAN -> R.font.noto_sans_georgian
-            // English text in IBM Plex Sans, as the site (A-28): the map's labels and the meetup picture too
-            Script.LATIN -> if (display) R.font.karantina_bold else R.font.plex_sans
-            else -> if (display) R.font.karantina_bold else R.font.plex_hebrew_bold
+            else -> if (display) R.font.fredoka else R.font.rubik
         }
         val tf = androidx.core.content.res.ResourcesCompat.getFont(context, res) ?: return null
-        if (res == R.font.karantina_bold || res == R.font.plex_hebrew_bold) return tf
+        if (res == R.font.fredoka) return tf
         // the variable fonts: their bold weight (the old phones get a drawn bold)
-        return if (Build.VERSION.SDK_INT >= 28) android.graphics.Typeface.create(tf, if (display && l.script == Script.CYRILLIC) 600 else 700, false)
+        return if (Build.VERSION.SDK_INT >= 28) android.graphics.Typeface.create(tf, 700, false)
         else android.graphics.Typeface.create(tf, android.graphics.Typeface.BOLD)
     }
 
-    /** Display sizes per language: Oswald and the narrow Georgian are bigger than Karantina at the same size (FT1, LT2, LT3). */
-    fun displayScale(l: Language): Float = when (l.script) { Script.CYRILLIC -> 0.85f; Script.GEORGIAN -> 0.9f; else -> 1f }
+    /**
+     * The title sizes of the screens that take their type from [io.github.pini236.skiapp.ui.SkiType] were set for a very
+     * narrow face; the wider ones are drawn smaller there, so a title keeps its line.
+     */
+    fun displayScale(l: Language): Float = when (l.script) { Script.CYRILLIC -> 0.66f; Script.GEORGIAN -> 0.68f; else -> 0.74f }
 
     private const val PREFS = "lang"
 

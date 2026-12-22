@@ -121,7 +121,7 @@ internal fun rememberWhere(scene: MapScene): WhereUi {
 /** The column of the map's buttons (section 1): the compass (only once turned) and "where am I", at the screen's end. */
 @Composable
 internal fun BoxScope.MapColumn(ui: WhereUi, view: Stage, night: Boolean, recording: Boolean, onLocate: () -> Unit, onHome: () -> Unit,
-                                 bottom: androidx.compose.ui.unit.Dp = 84.dp,
+                                 bottom: androidx.compose.ui.unit.Dp = 94.dp,
                                  photo: Boolean? = null, onPhoto: (Boolean) -> Unit = {},
                                  kobiBack: Boolean = false, onKobiBack: () -> Unit = {}) {
     val k = remember(night) { SheetInk(night) }
@@ -137,7 +137,7 @@ internal fun BoxScope.MapColumn(ui: WhereUi, view: Stage, night: Boolean, record
             val home = stringResource(R.string.app_map_home_view_a11y)
             val hold = rememberNameHold()
             Round(k, Modifier.semantics { contentDescription = home; role = Role.Button }.nameHold(hold, k, onClick = onHome)) {
-                Canvas(Modifier.size(20.dp).rotate(north)) { compass(k.ink, Color(0xFFE5352B)) }
+                Canvas(Modifier.size(20.dp).rotate(north)) { compass(Color.White, Color(0xFFFF776A)) }
                 NamePill(hold, home, k)
             }
         }
@@ -147,7 +147,7 @@ internal fun BoxScope.MapColumn(ui: WhereUi, view: Stage, night: Boolean, record
         val whereHold = rememberNameHold()
         Round(k, Modifier.semantics { contentDescription = label; stateDescription = st; role = Role.Switch }
             .nameHold(whereHold, k, enabled = !recording, onClick = onLocate), fill = if (on) YOU_BLUE else null) {
-            Canvas(Modifier.size(20.dp)) { locator(if (on) Color.White else k.ink, filled = on) }
+            Canvas(Modifier.size(20.dp)) { locator(Color.White, filled = on) }
             NamePill(whereHold, label, k)
         }
     }
@@ -171,13 +171,13 @@ internal fun KobiCompass(visible: Boolean, night: Boolean, onBack: () -> Unit) {
         LaunchedEffect(Unit) { kotlinx.coroutines.delay(LabelTiming.KOBI_LABEL); label = false }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AnimatedVisibility(label, enter = fadeIn(tween(150)), exit = fadeOut(tween(250))) {
-                val shape = RoundedCornerShape(22.dp)
-                Box(Modifier.height(44.dp).shadow(8.dp, shape, clip = false).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                    Text(side, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink, maxLines = 1)
+                val shape = Enamel.TAG
+                Box(Modifier.height(44.dp).shadow(6.dp, shape, clip = false).enamel(Enamel.PETROL, shape).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                    Text(side, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = Color.White, maxLines = 1)
                 }
             }
             Round(k, Modifier.semantics { contentDescription = aria; role = Role.Button }.nameHold(hold, k, onClick = onBack)) {
-                Canvas(Modifier.size(20.dp).rotate(needle.value)) { compass(k.ink, Color(0xFFE5352B)) }
+                Canvas(Modifier.size(20.dp).rotate(needle.value)) { compass(Color.White, Color(0xFFFF776A)) }
                 NamePill(hold, aria, k)
             }
         }
@@ -196,18 +196,19 @@ internal fun BoxScope.KobiCompassFloating(visible: Boolean, night: Boolean, card
 /** OP1: the picture above, the live model below, in one glass of 44 wide; a tap on a cell only (no swipe, no gesture). */
 @Composable
 private fun StageSwitch(k: SheetInk, night: Boolean, photo: Boolean, onPhoto: (Boolean) -> Unit) {
-    val shape = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
-    Column(Modifier.width(44.dp).hintTarget("mode").shadow(8.dp, shape, clip = false).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
+    val shape = Enamel.PLATE
+    Column(Modifier.width(48.dp).hintTarget("mode").shadow(6.dp, shape, clip = false).enamel(Enamel.PETROL, shape)
         .selectableGroup()) {
         for (pic in listOf(true, false)) {
             val on = photo == pic
             val name = stringResource(if (pic) R.string.app_mode_photo else R.string.app_mode_live)
-            val bgc = if (night) Color(0xFF0F1828) else Color.White
             val hold = rememberNameHold()
-            Box(Modifier.size(44.dp).clip(CircleShape).background(if (on) k.ink else Color.Transparent)
+            if (!pic) Box(Modifier.fillMaxWidth().height(2.dp).background(Enamel.WIRE))
+            Box(Modifier.size(48.dp)
                 .semantics { contentDescription = name; role = Role.RadioButton; selected = on }
                 .nameHold(hold, k) { if (!on) onPhoto(pic) }, contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(19.dp)) { if (pic) pictureMark(if (on) bgc else k.ink) else cubeMark(if (on) bgc else k.ink) }
+                val ic = if (on) Enamel.SAFFRON else Color.White
+                Canvas(Modifier.size(21.dp)) { if (pic) pictureMark(ic) else cubeMark(ic) }
                 NamePill(hold, name, k)
             }
         }
@@ -233,8 +234,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.cubeMark(c: Color) 
 
 @Composable
 internal fun Round(k: SheetInk, modifier: Modifier, fill: Color? = null, content: @Composable () -> Unit) {
-    Box(Modifier.size(44.dp).shadow(8.dp, CircleShape, clip = false).clip(CircleShape).background(fill ?: k.surf.copy(alpha = 1f))
-        .let { if (fill == null) it.border(1.dp, k.line, CircleShape) else it }.then(modifier), contentAlignment = Alignment.Center) { content() }
+    Box(Modifier.size(48.dp).shadow(6.dp, Enamel.PLATE, clip = false).enamel(fill ?: Enamel.PETROL, Enamel.PLATE).then(modifier), contentAlignment = Alignment.Center) { content() }
 }
 
 /** A compass: a needle, the north half red. */
@@ -293,7 +293,7 @@ internal fun BoxScope.WhereBox(ui: WhereUi, night: Boolean, onRun: (String) -> U
     // outside: the far card says it (UX part 7), never this box
     val words = if (s is WhereAmI.State.Fixed && ui.away(s)) null else whereWords(s)
     AnimatedVisibility(words != null, // under the lenses' chips (K08) it moves down to 150 from the top
-        Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = if (below) 106.dp else 62.dp, start = 12.dp, end = 12.dp),
+        Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = if (below) 116.dp else 74.dp, start = 12.dp, end = 12.dp),
         enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
         val w = words ?: return@AnimatedVisibility
         val run = ((s as? WhereAmI.State.Fixed)?.fix as? Locator.Fix.OnRun)?.piste
@@ -321,7 +321,7 @@ internal fun BoxScope.WhereBox(ui: WhereUi, night: Boolean, onRun: (String) -> U
 }
 
 private fun runColor(c: String) = when (c) {
-    "green" -> Color(0xFF198549); "blue" -> Color(0xFF2F6FD6); "red" -> Color(0xFFD1342B); else -> Color(0xFF1A1A1A)
+    "green" -> Color(0xFF148046); "blue" -> Color(0xFF1B5FC9); "red" -> Color(0xFFC92A23); else -> Color(0xFF0A1F26)
 }
 
 /** S02: before the phone asks, the first time ever: three lines, "continue", "not now", and the line under them. */
@@ -329,7 +329,7 @@ private fun runColor(c: String) = when (c) {
 internal fun BoxScope.WhereAsk(night: Boolean, onGo: () -> Unit, onLater: () -> Unit) {
     LaunchedEffect(Unit) { Qa.log("redesign where ask") }
     val k = remember(night) { SheetInk(night) }
-    Box(Modifier.matchParentSize().background(Color(0x61060B16)).clickable(onClick = onLater))
+    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(onClick = onLater))
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
         LiveSheet(k) {
             Text(stringResource(R.string.loc_ask_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)

@@ -82,7 +82,7 @@ import io.github.pini236.skiapp.telemetry.Telemetry
 import io.github.pini236.skiapp.trip.PassEdit
 import io.github.pini236.skiapp.trip.Trip
 import io.github.pini236.skiapp.ui.Icons
-import io.github.pini236.skiapp.ui.Karantina
+import io.github.pini236.skiapp.ui.TitleFace
 import io.github.pini236.skiapp.ui.Ski
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -132,13 +132,13 @@ val LocalPassenger = compositionLocalOf<Passenger?> { null }
         color = p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
 
 /**
- * An airport code in the display face (Latin, so Karantina in every language), at the site's size (.bp-code: 54, and 48
+ * An airport code in the display face (Latin, so TitleFace in every language), at the site's size (.bp-code: 54, and 48
  * on a phone up to 420 wide); a place saved without a code, from before K-5, shows smaller.
  */
 @Composable private fun Code(code: String?, place: String, p: PassInk, color: Color = p.ink, size: Int? = null) {
     val t = code ?: place.ifBlank { "—" }
     val big = size ?: if (LocalConfiguration.current.screenWidthDp <= 420) 48 else 54
-    Text(t, style = TextStyle(fontFamily = if (code != null) Karantina else Ski.type.display, fontWeight = FontWeight.Bold, fontSize = if (code != null) big.sp else 30.sp,
+    Text(t, style = TextStyle(fontFamily = if (code != null) TitleFace else Ski.type.display, fontWeight = FontWeight.Bold, fontSize = if (code != null) big.sp else 30.sp,
         lineHeight = .8.em, shadow = p.glow, textDirection = TextDirection.Ltr), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
@@ -455,7 +455,7 @@ private fun PassCard(trip: Trip, isRet: Boolean, now: LocalDateTime, p: PassInk,
                     Label(pluralStringResource(R.plurals.app_pass_ski_days, if (n > 0) n else 5), p, lines = 2)
                 }
                 if (leg.fromCode != null && leg.toCode != null)
-                    Text("${leg.fromCode} › ${leg.toCode}", Modifier.padding(top = 4.dp), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 20.sp,
+                    Text("${leg.fromCode} › ${leg.toCode}", Modifier.padding(top = 4.dp), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 20.sp,
                         lineHeight = 1.em, shadow = p.glow, textDirection = TextDirection.Ltr), color = p.ink)
                 Spacer(Modifier.weight(1f))
                 Ridge(p.ink)
@@ -465,7 +465,7 @@ private fun PassCard(trip: Trip, isRet: Boolean, now: LocalDateTime, p: PassInk,
 }
 
 @Composable private fun Big(t: String, p: PassInk, color: Color = p.acc) =
-    Text(t, style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 60.sp, lineHeight = .8.em, shadow = p.glow), color = color)
+    Text(t, style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 60.sp, lineHeight = .8.em, shadow = p.glow), color = color)
 
 /**
  * No trip yet (H1, round 20): the same pass, already from Tel Aviv to Tbilisi (dashed: not set yet), and one question,

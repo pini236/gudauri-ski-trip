@@ -1,5 +1,11 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.unit.em
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -104,7 +110,7 @@ internal fun BoxScope.MenuSheet(
     androidx.activity.compose.BackHandler { onClose() }
     LaunchedEffect(Unit) { if (Hints.next(ctx, Hints.VILLAGE) == -1 && Hints.next(ctx, Hints.MENU) == 0) Hints.setNext(ctx, Hints.MENU, -1) }
     // the veil over the mountain; a touch on it closes the menu
-    Box(Modifier.fillMaxSize().alpha(enter.value).background(if (night) Color(0x5C020612) else Color(0x38283E6E))
+    Box(Modifier.fillMaxSize().alpha(enter.value).background(if (night) Color(0x73030F14) else Color(0x6607272D))
         .pointerInput(Unit) { detectTapGestures { onClose() } })
     val groups by produceState<List<io.github.pini236.skiapp.group.GroupSummary>?>(
         GroupListCache.read(ctx)?.map { r -> GroupListCache.dates(ctx)[r.id].let { io.github.pini236.skiapp.group.GroupSummary(r.id, r.name, it?.first, it?.second) } }, around?.people) {
@@ -140,19 +146,14 @@ internal fun BoxScope.MenuSheet(
     val me = remember(around?.people) { runCatching { around?.people?.api?.me() }.getOrNull()?.takeIf { it.registered || it.name != null } }
     val wx = io.github.pini236.skiapp.weather.LocalWeather.current
     val temp = wx.usable?.now("goodaura", wx.local)?.temp
-    val top = sheetShape()
-    val tile = if (night) Color(0x12FFFFFF) else Color(0xBDFFFFFF)
-    val tint = k.acc.copy(alpha = if (night) .17f else .11f)
     val menuName = stringResource(R.string.app_dock_menu)
     var acted by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     Column(Modifier.align(Alignment.BottomCenter).sheetWidth().alpha(enter.value)
         .semantics { contentDescription = menuName }
         .pointerInput(Unit) { detectVerticalDragGestures(onDragStart = { acted = 0 }) { _, dy -> if (acted == 0 && dy > 18f) { acted = 1; onClose() } } }
-        .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
-        .navigationBarsPadding().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 16.dp)
-        .heightIn(max = 760.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-        Box(Modifier.hintTarget("trip")) { TripTile(around, k, haptics, actions.onTrip) }
+        .navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 10.dp)
+        .shadow(16.dp, MOSAIC, clip = false).clip(MOSAIC).background(Enamel.METAL).padding(4.dp).clip(RoundedCornerShape(26.dp))
+        .heightIn(max = 760.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         val t = around?.trip
         val pr = around?.prices?.takeIf { it.valid(around.today) }
         val tripPrice = around?.let { tripSkipass(it, t) }
@@ -188,151 +189,149 @@ internal fun BoxScope.MenuSheet(
             status != null && status.fresh -> stringResource(R.string.app_menu_lifts_now, status.open.toString(), status.names.size.toString(), io.github.pini236.skiapp.weather.deg(temp))
             else -> liftsLine
         }
-        val tiles = buildList<MTile> {
-            add(MTile(Icons.map, stringResource(R.string.app_skipass_title), passLine, null, actions.onSkipass))
-            add(MTile(Icons.people, stringResource(R.string.app_grp_title), groupLine, "group", { if (g == null && around?.people != null) groupWaiting = true else actions.onGroup(g) }, busy = groupWaiting,
-                end = if (FoodMap.meetPillShown(g?.size ?: 0, actions.onMeet != null)) ({ MeetPill(k, haptics, actions.onMeet!!) }) else null,
-                count = waitingN, a11y = if (waitingN > 0) pluralStringResource(R.plurals.app_push_tile_a11y, waitingN, waitingN.toString()) else null))
-            if (actions.onFood != null && food > 0) add(MTile(Icons.pin, stringResource(R.string.app_vill_food),
-                pluralStringResource(R.plurals.app_menu_food_n, food, food.toString()), null, actions.onFood))
-            actions.onGames?.let { go -> add(MTile(Icons.trophy, stringResource(R.string.app_cabin_title),
-                pluralStringResource(R.plurals.app_menu_games_n, around?.games ?: 0, (around?.games ?: 0).toString()), null, go,
-                end = { GameThumbs(k) })) }
-            actions.onDays?.let { go -> add(MTile(Icons.calendar, stringResource(R.string.app_days_title),
-                if (days > 0) pluralStringResource(R.plurals.app_menu_days_n, days, io.github.pini236.skiapp.dayrec.ui.LiveNumbers.km(daysInfo.second), days.toString()) else stringResource(R.string.app_menu_days_none), null, go)) }
-            add(MTile(Icons.lift, stringResource(R.string.app_menu_lifts), liftsText, null, actions.onLifts))
-            // useful places and live cameras (SC1): one new row of two tiles
-            actions.onUseful?.let { go -> add(MTile(Icons.pin, stringResource(R.string.app_menu_useful), actions.usefulLine, null, go)) }
-            actions.onCams?.let { go -> add(MTile(UsefulGlyphs.camera, stringResource(R.string.app_cams_title), actions.camsLine, null, go)) }
+        val requests = if (waitingN > 0) pluralStringResource(R.plurals.app_push_tile_a11y, waitingN, waitingN.toString()) else null
+        val pass = MTile(Pin.PASS, stringResource(R.string.app_skipass_title), passLine, null, actions.onSkipass)
+        val group = MTile(Pin.GROUP, stringResource(R.string.app_grp_title), groupLine, "group", { if (g == null && around?.people != null) groupWaiting = true else actions.onGroup(g) }, busy = groupWaiting,
+            end = if (FoodMap.meetPillShown(g?.size ?: 0, actions.onMeet != null)) ({ MeetPill(haptics, actions.onMeet!!) }) else null, count = waitingN, a11y = requests)
+        val lifts = MTile(Pin.LIFTS, stringResource(R.string.app_menu_lifts), liftsText, null, actions.onLifts)
+        val foodT = actions.onFood?.takeIf { food > 0 }?.let { MTile(Pin.FOOD, stringResource(R.string.app_vill_food), pluralStringResource(R.plurals.app_menu_food_n, food, food.toString()), null, it) }
+        val games = actions.onGames?.let { MTile(Pin.GAMES, stringResource(R.string.app_cabin_title), pluralStringResource(R.plurals.app_menu_games_n, around?.games ?: 0, (around?.games ?: 0).toString()), null, it) }
+        val daysT = actions.onDays?.let { MTile(Pin.DAYS, stringResource(R.string.app_days_title),
+            if (days > 0) pluralStringResource(R.plurals.app_menu_days_n, days, io.github.pini236.skiapp.dayrec.ui.LiveNumbers.km(daysInfo.second), days.toString()) else stringResource(R.string.app_menu_days_none), null, it) }
+        val useful = actions.onUseful?.let { MTile(Pin.USEFUL, stringResource(R.string.app_menu_useful), actions.usefulLine, null, it) }
+        val cams = actions.onCams?.let { MTile(Pin.CAMS, stringResource(R.string.app_cams_title), actions.camsLine, null, it) }
+        val big = bigText()
+        // the mosaic: rows of a two-column and a four-column part, the enamels held by the metal between them; a part that is off
+        // leaves its room to its neighbour. The rows share the screen's height, 134 on a tall phone and never under 104
+        val h = ((LocalConfiguration.current.screenHeightDp - 150 - 24 - 48 - 60) / 5).coerceIn(104, 134).dp
+        var at = 0
+        @Composable fun row(vararg cells: Pair<MTile?, Float>) {
+            val on = cells.filter { it.first != null }
+            if (big) { for ((m, _) in on) { Cell(m!!, Modifier.fillMaxWidth().heightIn(min = 92.dp), haptics, at++, tall = false) }; return }
+            if (on.isEmpty()) return
+            Row(Modifier.fillMaxWidth().height(h), horizontalArrangement = Arrangement.spacedBy(3.dp)) { for ((m, w) in on) Cell(m!!, Modifier.weight(w).fillMaxHeight(), haptics, at++, tall = true) }
         }
-        // WN13: "new this season", a wide tile above the grid; opens the shelf on its lens
-        io.github.pini236.skiapp.whatsnew.WhatsNewMenuTile(k, tile, tint, haptics) { io.github.pini236.skiapp.whatsnew.WhatsNewChrome.openLens(); onClose() }
-        // from font scale 1.3 the grid is one column (part 1)
-        tiles.chunked(if (bigText()) 1 else 2).forEach { row ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { m -> Box(Modifier.weight(1f).let { if (m.hint != null) it.hintTarget(m.hint) else it }) { Tile(m, k, tile, tint, haptics) } }
-                if (row.size == 1) Box(Modifier.weight(1f))
-            }
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            actions.onAccount?.let { Foot(Icons.user, stringResource(R.string.app_menu_account), k, haptics, Modifier.weight(1f), it,
-                lead = me?.let { m -> ({ Av(m.name, m.userId, 22) }) }) }
-            actions.onSettings?.let { Foot(Icons.gear, stringResource(R.string.about_settings), k, haptics, Modifier.weight(1f), it) }
-            actions.onLanguage?.let { Foot(Icons.globe, io.github.pini236.skiapp.i18n.Lang.current(ctx.resources).name, k, haptics, Modifier.weight(1f), it) }
+        // WN13: "new this season", the first row while something is announced; opens the shelf on its lens
+        io.github.pini236.skiapp.whatsnew.WhatsNewMenuTile(haptics) { io.github.pini236.skiapp.whatsnew.WhatsNewChrome.openLens(); onClose() }
+        TripCells(around, haptics, if (big) null else h, actions.onTrip); at += 2
+        row(pass to 3f, group to 3f)
+        row(lifts to 4f, foodT to 2f)
+        row(games to 3f, daysT to 3f)
+        row(useful to 3f, cams to 3f)
+        Row(Modifier.fillMaxWidth().height(if (big) 60.dp else 48.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            actions.onAccount?.let { Foot(Icons.user, stringResource(R.string.app_menu_account), haptics, Modifier.weight(1f), it,
+                lead = me?.let { m -> ({ Av(m.name, m.userId, 24) }) }) }
+            actions.onSettings?.let { Foot(Icons.gear, stringResource(R.string.about_settings), haptics, Modifier.weight(1f), it) }
+            actions.onLanguage?.let { Foot(Icons.globe, io.github.pini236.skiapp.i18n.Lang.current(ctx.resources).name, haptics, Modifier.weight(1f), it) }
         }
     }
     HintSequence(Hints.MENU, listOf(HintStep("trip", R.string.app_hint_trip, 16f), HintStep("group", R.string.app_hint_group, 16f)), ready = true, night = night, again = Hints.again)
 }
 
-private class MTile(val icon: ImageVector, val title: String, val line: String?, val hint: String?, val onTap: () -> Unit, val busy: Boolean = false,
+private val MOSAIC = RoundedCornerShape(30.dp)
+private val CELL = RoundedCornerShape(7.dp)
+
+private class MTile(val pin: Pin, val title: String, val line: String?, val hint: String?, val onTap: () -> Unit, val busy: Boolean = false,
                     val end: (@Composable () -> Unit)? = null,
-                    /** push (PU6): the requests waiting, on the icon circle; [a11y] says it in words instead */
+                    /** push (PU6): the requests waiting, at the title; [a11y] says it in words instead */
                     val count: Int = 0, val a11y: String? = null)
 
+/** A cell comes up in its turn, 24 ms after the one before (nothing moves with reduced motion). */
 @Composable
-private fun Tile(m: MTile, k: SheetInk, bg: Color, tint: Color, haptics: Haptics) {
-    val big = bigText()
-    Column(Modifier.fillMaxWidth().alpha(if (m.busy) .6f else 1f).heightIn(min = if (big) 124.dp else 104.dp).clip(RoundedCornerShape(22.dp)).background(bg)
-        .border(1.dp, k.line, RoundedCornerShape(22.dp))
+private fun Modifier.turn(i: Int): Modifier {
+    val reduced = still()
+    val a = remember { Animatable(if (reduced) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!reduced) { kotlinx.coroutines.delay(24L * i); a.animateTo(1f, tween(240)) } }
+    return graphicsLayer { alpha = a.value; val s = .94f + .06f * a.value; scaleX = s; scaleY = s }
+}
+
+/** One enamel of the mosaic: its pin at the end's top, the title and the live line at the start's foot, never over one another. */
+@Composable
+private fun Cell(m: MTile, mod: Modifier, haptics: Haptics, i: Int, tall: Boolean) {
+    val c = m.pin.c
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    BoxWithConstraints(mod.let { if (m.hint != null) it.hintTarget(m.hint) else it }.turn(i).sink(src, 2.dp).alpha(if (m.busy) .7f else 1f).enamel(c, CELL, 0.dp)
         .onSizeChanged { if (Qa.enabled) Qa.log("redesign menu tile h=" + it.height + " " + m.title) }
-        .semantics(mergeDescendants = true) { role = Role.Button; m.a11y?.let { contentDescription = it } }.clickable { haptics.tick(.3f); m.onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Box {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) { Icon(m.icon, null, Modifier.size(20.dp), tint = k.acc) }
-                if (m.count > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp)) { PushCount(m.count, k, ring = k.surf.copy(alpha = 1f)) }
+        .semantics(mergeDescendants = true) { role = Role.Button; m.a11y?.let { contentDescription = it } }
+        .clickable(src, androidx.compose.material3.ripple()) { haptics.tick(.3f); m.onTap() }) {
+        if (tall) PinArt(m.pin, (maxHeight - 40.dp).coerceIn(56.dp, 96.dp), Modifier.align(Alignment.TopEnd).padding(top = 5.dp, end = 6.dp))
+        else PinArt(m.pin, 76.dp, Modifier.align(Alignment.CenterEnd).padding(end = 10.dp))
+        m.end?.let { Box(Modifier.align(Alignment.TopStart).padding(start = 9.dp, top = 9.dp)) { it() } }
+        Column(Modifier.align(if (tall) Alignment.BottomStart else Alignment.CenterStart).fillMaxWidth().padding(start = 12.dp, end = if (tall) 10.dp else 96.dp, bottom = if (tall) 8.dp else 10.dp, top = if (tall) 0.dp else if (m.end != null) 50.dp else 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FitText(m.title, 18f, 13f, Enamel.on(c), Modifier.weight(1f, fill = false), maxLines = if (tall) 1 else 2)
+                if (m.count > 0) PushCount(m.count, SheetInk(true), ring = Enamel.WIRE)
             }
-            m.end?.invoke()
-        }
-        Column {
-            Text(m.title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // a changed line cross-fades in place (150 ms), the frame never moves
             androidx.compose.animation.Crossfade(m.line, animationSpec = androidx.compose.animation.core.tween(150), label = "line") { line ->
-                if (line == null) SkeletonBar(k, 90, 12, Modifier.padding(top = 4.dp))
-                else Text(line, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
+                if (line == null) Box(Modifier.padding(vertical = 3.dp).size(90.dp, 10.dp).clip(CircleShape).background(Enamel.on(c).copy(alpha = .25f)))
+                else Text(line, fontFamily = Gudi, fontSize = 12.5.sp, lineHeight = 15.sp, color = Enamel.on2(c), maxLines = if (tall) 1 else 3, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
-/** P.28: "+ מפגש", a 36 dp pill at the group tile's top end corner with a 44 dp touch area; opens the existing meetup flow. */
+/** P.28: "+ מפגש" at the group cell's top; opens the existing meetup flow. */
 @Composable
-private fun MeetPill(k: SheetInk, haptics: Haptics, onMeet: () -> Unit) {
+private fun MeetPill(haptics: Haptics, onMeet: () -> Unit) {
     val a11y = stringResource(R.string.app_menu_meet_btn_a11y)
-    // 36 dp of layout only: Compose widens the pointer hit area of a clickable to the 48 dp minimum by itself, so the 44 dp target stays
-    // without the pill stretching the tile's top row (and its whole grid row) by 8 dp
-    Box(Modifier.height(36.dp).clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) { haptics.tick(.3f); onMeet() }
-        .semantics { contentDescription = a11y; role = Role.Button }, contentAlignment = Alignment.Center) {
-        Box(Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(k.acc).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-            Text("+ " + stringResource(R.string.app_menu_meet_btn), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc, maxLines = 1)
-        }
-    }
-}
-
-/** Up to four circles of my first group's members, 28, overlapping a little (the group tile's end slot). */
-@Composable
-private fun MemberCircles(members: List<Pair<String, String>>, k: SheetInk) {
-    val ring = k.surf.copy(alpha = 1f)
-    Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
-        for ((id, name) in members.take(4)) Av(name, id, 28, ring = ring)
-    }
-}
-
-/** Three game thumbnails, 28, in the games tile's end slot (decoded once; a missing file leaves its place out). */
-@Composable
-private fun GameThumbs(k: SheetInk) {
-    val ctx = LocalContext.current
-    val imgs = remember { GamesRules.ALL.take(3).mapNotNull { g -> runCatching { ctx.assets.open("thumbs/$g.webp").use { android.graphics.BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull() } }
-    Row(horizontalArrangement = Arrangement.spacedBy((-6).dp)) {
-        for (b in imgs) androidx.compose.foundation.Image(b, null, Modifier.size(28.dp).clip(CircleShape).border(2.dp, k.surf.copy(alpha = 1f), CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    // 34 dp of layout only: Compose widens the pointer area of a clickable to the 48 dp minimum by itself
+    Box(Modifier.height(34.dp).enamel(Enamel.PETROL, Enamel.TAG, 1.5.dp).clickable { haptics.tick(.3f); onMeet() }
+        .semantics { contentDescription = a11y; role = Role.Button }.padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
+        Text("+ " + stringResource(R.string.app_menu_meet_btn), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = Color.White, maxLines = 1)
     }
 }
 
 @Composable
-private fun Foot(icon: ImageVector, text: String, k: SheetInk, haptics: Haptics, mod: Modifier, onTap: () -> Unit, lead: (@Composable () -> Unit)? = null) {
-    Row(mod.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp))
-        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); onTap() }.padding(horizontal = 10.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-        if (lead != null) lead() else Icon(icon, null, Modifier.size(18.dp), tint = k.ink)
-        Text(text, Modifier.padding(start = 6.dp), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.5.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+private fun Foot(icon: ImageVector, text: String, haptics: Haptics, mod: Modifier, onTap: () -> Unit, lead: (@Composable () -> Unit)? = null) {
+    Row(mod.fillMaxHeight().enamel(Enamel.PETROL, CELL, 0.dp)
+        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); onTap() }.padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally)) {
+        if (lead != null) lead() else Icon(icon, null, Modifier.size(20.dp), tint = Color.White)
+        FitText(text, 15f, 11.5f, Color.White, Modifier.weight(1f, fill = false))
     }
 }
 
-/** The trip as a small boarding pass (MN2): no trip, or the two airports and the dates with the count on the stub. */
+/** The trip: lapis with the plane, and beside it, in saffron, how many days are left (or which ski day this is). One touch, one name. */
 @Composable
-private fun TripTile(around: Around?, k: SheetInk, haptics: Haptics, onTap: () -> Unit) {
+private fun TripCells(around: Around?, haptics: Haptics, h: androidx.compose.ui.unit.Dp?, onTap: () -> Unit) {
     val t = around?.trip
-    val paper = if (k.night) Color(0xFF1B2638) else Color(0xFFFFFDF7)
-    val shape = RoundedCornerShape(22.dp)
-    Row(Modifier.fillMaxWidth().heightIn(min = 112.dp).shadow(6.dp, shape, clip = false).clip(shape).background(paper)
-        .semantics(mergeDescendants = true) { role = Role.Button }.clickable { haptics.tick(.3f); onTap() }) {
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.Center) {
-            Text(stringResource(R.string.app_home_trip), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2)
-            if (t == null) {
-                Text(stringResource(R.string.trip_when_fly), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-                Box(Modifier.padding(top = 6.dp).heightIn(min = 28.dp).clip(RoundedCornerShape(14.dp)).background(k.acc).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text("+ " + stringResource(R.string.app_menu_trip_add), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc)
+    val c = Pin.TRIP.c
+    val stage = t?.stage(java.time.LocalDateTime.now(io.github.pini236.skiapp.meet.Meet.GUDAURI))
+    val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    Row(Modifier.fillMaxWidth().hintTarget("trip").let { if (h != null) it.height(h) else it.height(IntrinsicSize.Min).heightIn(min = 120.dp) }.turn(1).sink(src, 2.dp)
+        .semantics(mergeDescendants = true) { role = Role.Button }.clickable(src, null) { haptics.tick(.3f); onTap() }, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        Box(Modifier.weight(4f).fillMaxHeight().enamel(c, CELL, 0.dp)) {
+            if (h != null) PinArt(Pin.TRIP, (h - 34.dp).coerceIn(64.dp, 104.dp), Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 3.dp))
+            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 12.dp, end = 10.dp, bottom = 8.dp, top = 8.dp)) {
+                if (t == null) {
+                    Text(stringResource(R.string.app_home_trip), fontFamily = Gudi, fontSize = 12.5.sp, color = Enamel.on2(c))
+                    FitText(stringResource(R.string.trip_when_fly), 18f, 14f, Color.White)
+                    Box(Modifier.padding(top = 6.dp).clip(Enamel.TAG).background(Enamel.SAFFRON).padding(horizontal = 12.dp, vertical = 5.dp)) {
+                        Text("+ " + stringResource(R.string.app_menu_trip_add), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.INK)
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        Text(t.out.fromCode ?: t.out.from, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, maxLines = 1)
+                        Icon(Icons.forward, null, Modifier.size(17.dp), tint = Color.White)
+                        Text(t.out.toCode ?: t.out.to, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, maxLines = 1)
+                    }
+                    Text(pluralStringResource(R.plurals.app_vill_trip_dates, t.skiDayCount(), tripSpan(t.out.date, t.ret?.date), t.skiDayCount().toString()),
+                        fontFamily = Gudi, fontSize = 12.5.sp, lineHeight = 15.sp, color = Enamel.on2(c), maxLines = if (h == null) 3 else 1, overflow = TextOverflow.Ellipsis)
                 }
-            } else {
-                Text("⁦${t.out.fromCode ?: t.out.from}⁩ ✈ ⁦${t.out.toCode ?: t.out.to}⁩", fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 25.sp, color = k.ink, maxLines = 1)
-                Text(pluralStringResource(R.plurals.app_vill_trip_dates, t.skiDayCount(), tripSpan(t.out.date, t.ret?.date), t.skiDayCount().toString()),
-                    fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        // the dashed seam, then the stub
-        Box(Modifier.width(2.dp).fillMaxSize().padding(vertical = 10.dp).background(k.line))
-        Column(Modifier.width(112.dp).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            if (t == null) Text("✈", fontSize = 30.sp, color = k.ink2)
-            else when (val st = t.stage(java.time.LocalDateTime.now(io.github.pini236.skiapp.meet.Meet.GUDAURI))) {
-                is Trip.Stage.Before -> {
-                    Text(st.days.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 44.sp, color = k.ink)
-                    Text(pluralStringResource(R.plurals.app_pass_days, st.days), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
-                }
-                is Trip.Stage.SkiDay -> {
-                    Text(st.n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 44.sp, color = k.ink)
-                    Text(stringResource(R.string.trip_ski_day_of, st.n.toString(), st.of.toString()), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
-                }
-                else -> Icon(Icons.check, null, Modifier.size(34.dp), tint = k.good)
+        val num: Int?; val word: String?
+        when (stage) {
+            is Trip.Stage.Before -> { num = stage.days; word = pluralStringResource(R.plurals.app_pass_days, stage.days) }
+            is Trip.Stage.SkiDay -> { num = stage.n; word = stringResource(R.string.trip_ski_day_of, stage.n.toString(), stage.of.toString()) }
+            else -> { num = null; word = null }
+        }
+        if (stage != null) Box(Modifier.weight(2f).fillMaxHeight().enamel(Enamel.SAFFRON, CELL, 0.dp)) {
+            if (num == null) Icon(Icons.check, null, Modifier.align(Alignment.Center).size(38.dp), tint = Enamel.INK)
+            else Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                Text(num.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(50f), lineHeight = 1.em, color = Enamel.INK, maxLines = 1)
+                Text(word!!, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 12.5.sp, lineHeight = 14.sp, color = Enamel.on2(Enamel.SAFFRON), maxLines = 2)
             }
         }
     }

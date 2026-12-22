@@ -88,7 +88,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
     val zone = ZoneId.of(DayParams.TZ)
     val night = remember(mode) { Sky.at(DayNight.lightTime(System.currentTimeMillis(), mode)).dark }
     val k = remember(night) { SheetInk(night) }
-    val bg = if (night) Color(0xFF0B1220) else Color(0xFFEEF3F8)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     var rows by remember { mutableStateOf<List<Records.Row>?>(null) }
     var tiles by remember { mutableStateOf<Map<String, Tile>>(emptyMap()) }
@@ -163,7 +163,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
                 .semantics(mergeDescendants = true) { contentDescription = headA11y; if (top?.day != null) role = Role.Button }) {
                 MountainWindow(mountain, if (empty) null else topTile?.win, night, Modifier.fillMaxSize(), ramp, line = 3.6f) { p, _ -> flewPin(p, flew, measurer) }
                 if (top?.value != null && !empty) {
-                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC080E1C))))
+                    Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC072027))))
                         .padding(horizontal = 16.dp, vertical = 14.dp)) {
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("%.1f".format(Locale.ROOT, top.value), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 52.sp, color = Color.White)
@@ -258,7 +258,7 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
         when {
             v == null -> Box(draw.background(k.line.copy(alpha = .5f)))
             r.what == "longest_m" -> MountainWindow(mountain, t?.win, night, draw, ramp, line = 2.6f)
-            r.what == "drop_m" -> Canvas(draw.background(if (night) Color(0xFF0E1A2C) else Color(0xFFE4EAF1))) {
+            r.what == "drop_m" -> Canvas(draw.background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
                 // the day's ridge: the ground it was skied over, as a filled profile
                 val p = t?.profile ?: return@Canvas
                 if (p.size < 2) return@Canvas
@@ -272,7 +272,7 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
                 val line = Path().apply { for (i in p.indices) { val x = i.toFloat() / (p.size - 1) * size.width; val y = size.height - 6.dp.toPx() - (p[i] - lo) / (hi - lo) * (size.height - 14.dp.toPx()); if (i == 0) moveTo(x, y) else lineTo(x, y) } }
                 drawPath(line, k.acc, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
             }
-            r.what == "descents" -> Canvas(draw.background(if (night) Color(0xFF0E1A2C) else Color(0xFFE4EAF1))) {
+            r.what == "descents" -> Canvas(draw.background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
                 // one bar for every descent, its height the drop
                 val b = t?.bars.orEmpty()
                 if (b.isEmpty()) return@Canvas
@@ -280,7 +280,7 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
                 for (i in b.indices) drawRect(k.acc, Offset(gap + i * (w + gap), size.height - 6.dp.toPx() - b[i] * (size.height - 12.dp.toPx())),
                     androidx.compose.ui.geometry.Size(w, b[i] * (size.height - 12.dp.toPx())))
             }
-            else -> Canvas(draw.background(if (night) Color(0xFF0E1A2C) else Color(0xFFE4EAF1))) {
+            else -> Canvas(draw.background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
                 // the wedge at the true angle of the steepest section
                 val w = MyDaysRules.wedge(r.value ?: 0.0)
                 val base = size.width * .5f; val rise = (base * w[1]).coerceAtMost(size.height - 12.dp.toPx())
@@ -301,7 +301,7 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.flewPin(p: Offset,
     val w = tl.size.width + 20 * density; val h = tl.size.height + 10 * density
     val x = p.x.coerceIn(w / 2 + 4 * density, size.width - w / 2 - 4 * density)
     val top = (p.y - 14 * density - h).coerceAtLeast(4 * density)
-    drawLine(Color(0xFF0E2233), Offset(p.x, p.y - 5.5f * density), Offset(p.x, top + h), 1.5f * density)
-    drawRoundRect(Color(0xFF0E2233), Offset(x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
+    drawLine(Color(0xFF0A1F26), Offset(p.x, p.y - 5.5f * density), Offset(p.x, top + h), 1.5f * density)
+    drawRoundRect(Color(0xFF0A1F26), Offset(x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
     drawText(tl, topLeft = Offset(x - tl.size.width / 2f, top + 5 * density))
 }

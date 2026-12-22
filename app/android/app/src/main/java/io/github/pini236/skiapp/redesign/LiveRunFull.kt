@@ -310,7 +310,7 @@ private fun VideoRow(v: Video, k: SheetInk, onClick: () -> Unit) {
     }
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Box(Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Color(0xFF2B3440), Color(0xFF55616F)))),
+        Box(Modifier.size(96.dp, 54.dp).clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Color(0xFF123A44), Color(0xFF3F5A61)))),
             contentAlignment = Alignment.Center) {
             val b = bmp
             if (b != null) Image(b.asImageBitmap(), null, Modifier.size(96.dp, 54.dp), contentScale = ContentScale.Crop)
@@ -375,7 +375,7 @@ private fun VideoThumb(v: Video, w: androidx.compose.ui.unit.Dp, h: androidx.com
             runCatching { URL("https://i.ytimg.com/vi/$id/mqdefault.jpg").openStream().use { BitmapFactory.decodeStream(it) } }.getOrNull()?.also { THUMBS[id] = it }
         }
     }
-    Box(Modifier.size(w, h).background(Brush.linearGradient(listOf(Color(0xFF2B3440), Color(0xFF55616F))))) {
+    Box(Modifier.size(w, h).background(Brush.linearGradient(listOf(Color(0xFF123A44), Color(0xFF3F5A61))))) {
         bmp?.let { Image(it.asImageBitmap(), null, Modifier.size(w, h), contentScale = ContentScale.Crop) }
     }
 }

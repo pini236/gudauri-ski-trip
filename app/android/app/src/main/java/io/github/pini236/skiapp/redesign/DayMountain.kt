@@ -202,10 +202,10 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
     // a tap on the mountain stops the film or lets it run on
     LaunchedEffect(filming) { view.onTap = { _, _ -> if (filming) { playing = !playing; haptics.tick(.3f); Qa.log("redesign day film ${if (playing) "play" else "pause"}") } } }
 
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     // the button's violet: the scale's own (DayPaint), by day its third step, at night its second
     val accent = Color(0xFF000000.toInt() or (if (night) DayPaint.NIGHT[1] else DayPaint.DAY[2]))
 
@@ -251,8 +251,8 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             val tl = measurer.measure(pinText, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White))
             val w = tl.size.width + 20 * dens; val h = tl.size.height + 10 * dens
             val top = p.y - 14 * dens - h
-            drawLine(Color(0xFF0E2233), Offset(p.x, p.y - 5.5f * dens), Offset(p.x, top + h), 1.5f * dens)
-            drawRoundRect(Color(0xFF0E2233), Offset(p.x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
+            drawLine(Color(0xFF0A1F26), Offset(p.x, p.y - 5.5f * dens), Offset(p.x, top + h), 1.5f * dens)
+            drawRoundRect(Color(0xFF0A1F26), Offset(p.x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
             drawText(tl, topLeft = Offset(p.x - tl.size.width / 2f, top + 5 * dens))
         }
 
@@ -314,7 +314,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                 val ramp = if (lineNight) DayPaint.NIGHT else DayPaint.DAY
                 val lo = remember(l) { el.minOrNull() ?: 0f }; val hi = remember(l) { el.maxOrNull() ?: 1f }
                 val span = (l.paint.t1 - l.paint.t0).coerceAtLeast(1).toFloat()
-                Canvas(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(if (lineNight) Color(0x1FFFFFFF) else Color(0xFFF6F3FD))
+                Canvas(Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp)).background(if (lineNight) Color(0x1FFFFFFF) else Color(0xFFE6F2F0))
                     .pointerInput(film) {
                         detectTapGestures { playing = !playing; haptics.tick(.3f) }
                     }
@@ -336,7 +336,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                         if (tr.t[i] > filmT) break
                         val a = Offset(px(tr.t[i]), py(el[i])); val b = Offset(px(tr.t[i + 1]), py(el[i + 1]))
                         if (tr.down[i]) drawLine(Color(0xFF000000.toInt() or ramp[tr.band[i]]), a, b, 2.2f * dens)
-                        else drawLine(if (lineNight) Color(0xFFC9D5E2) else Color(0xFF22303F), a, b, 1f * dens, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(1.5f * dens, 3f * dens)), alpha = .7f)
+                        else drawLine(if (lineNight) Color(0xFFC6DADB) else Color(0xFF2B444B), a, b, 1f * dens, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(1.5f * dens, 3f * dens)), alpha = .7f)
                     }
                     val cx = px(filmT)
                     drawLine(ink, Offset(cx, 0f), Offset(cx, size.height), 1.6f * dens)
@@ -418,7 +418,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
         // the field testers' export of this day (test build only, once unlocked; nothing in the store build), over the ridge
         if (ridge && lr != null && !sample) Box(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp)) {
             io.github.pini236.skiapp.fieldtools.FieldTools.DayExtras(file) { t, c ->
-                Text(t, Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xE60E2233)).clickable(role = Role.Button, onClick = c)
+                Text(t, Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF0B3840)).clickable(role = Role.Button, onClick = c)
                     .padding(horizontal = 16.dp, vertical = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
             }
         }

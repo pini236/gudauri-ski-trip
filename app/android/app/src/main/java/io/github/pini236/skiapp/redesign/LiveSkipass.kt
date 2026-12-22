@@ -102,7 +102,7 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
         if (first) { first = false; return@LaunchedEffect }
         if (!still) { swing.animateTo(5f, tween(150)); swing.animateTo(3f, tween(150)) }
     }
-    val paper = if (night) Color(0xFF16213A) else Color.White
+    val paper = if (night) Color(0xFF0E3039) else Color.White
     val lanyard = k.acc
 
     // fit: the pass (452 dp from the top with the lanyard) shrinks, top-anchored, to the room the sheet leaves

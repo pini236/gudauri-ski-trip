@@ -104,11 +104,11 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xF20F1828) else Color(0xFAFFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
-    val accent = Color(0xFF7C4FE0)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFAFFFFFF)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
+    val accent = Color(0xFF0A7A73)
     var video by remember { mutableStateOf(startVideo) }
     var pic by remember { mutableStateOf(pre) }
     var making by remember { mutableStateOf<Float?>(null) }
@@ -192,14 +192,14 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     LaunchedEffect(RedesignQa.seq) {
         if (RedesignQa.cmd == "share:video") { video = true; withVideo { f -> scope.launch { val ok = withContext(Dispatchers.IO) { saveVideo(ctx, f) != null }; Qa.log("redesign share saved video $ok") } } }
     }
-    Box(Modifier.fillMaxSize().background(Color(0xFF0B1220)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onBack() }) {
+    Box(Modifier.fillMaxSize().background(Color(0xFF07222A)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onBack() }) {
         // the screen's title (L11), then the picture as it will leave; in the video's mode the same frame with a play sign
         // (the video is the day's lines filling in on the mountain, under the same words)
         // the top pill is the share's own (board L11, the designer 23.11.2026): drawn over the dimming, fully opaque, where
         // the story's pill is, so it covers it; back closes the share, then "picture to share", and "example" at its end
         Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp).fillMaxWidth().height(48.dp)
             .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
-            .background(if (night) Color(0xFF0F1828) else Color.White).border(1.dp, rule, RoundedCornerShape(24.dp))
+            .background(if (night) Color(0xFF0E3039) else Color.White).border(1.dp, rule, RoundedCornerShape(24.dp))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
             verticalAlignment = Alignment.CenterVertically) {
             val back = stringResource(R.string.app_g_back)
@@ -209,7 +209,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
             }
             Text(stringResource(R.string.app_meet_share_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = ink, maxLines = 2)
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0x33A98BEE)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
+                .background(Color(0x3363E0D2)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
         }
         val panelDp = with(LocalDensity.current) { panelPx.toDp() }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.align(Alignment.TopCenter).statusBarsPadding()
@@ -221,7 +221,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                 // a tap on the card never reaches the dismiss layer; in video mode it plays the video inside the card, then
                 // toggles play and pause (DV1-DV3)
                 Box(Modifier.width(cw.dp).height(ch.dp).shadow(18.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp))
-                    .background(Color(0xFF0B1220))
+                    .background(Color(0xFF07222A))
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
                         if (video && !started) startFilm() else if (video) toggleFilm()
                     }, contentAlignment = Alignment.Center) {
@@ -235,7 +235,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                         }
                     }
                     if (video && started) scene?.let { _ ->
-                        val glassDark = Color(0x99080E1C)
+                        val glassDark = Color(0x99072027)
                         val pauseLabel = stringResource(if (film == StoryRules.Film.PLAYING) R.string.app_ds_pause else R.string.app_ds_play)
                         if (film != StoryRules.Film.ENDED) Box(Modifier.align(Alignment.TopStart).padding(10.dp).size(44.dp).clip(CircleShape).background(glassDark)
                             .clickable(role = Role.Button) { haptics.tick(.2f); toggleFilm() }.semantics { contentDescription = pauseLabel }, contentAlignment = Alignment.Center) {
@@ -265,7 +265,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                         }
                     }
                     if (video && !started) androidx.compose.foundation.Canvas(Modifier.size(64.dp)) {
-                        drawCircle(Color(0x99080E1C))
+                        drawCircle(Color(0x99072027))
                         val r = size.minDimension / 2
                         drawPath(androidx.compose.ui.graphics.Path().apply {
                             moveTo(center.x - r * .28f, center.y - r * .38f); lineTo(center.x + r * .42f, center.y); lineTo(center.x - r * .28f, center.y + r * .38f); close()
@@ -334,7 +334,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                 for ((kind, primary) in listOf("share" to true, "save" to false)) {
                     val st = StoryRules.button(kind, pressed, saved, failKind)
                     val busy = st == StoryRules.Btn.BUSY
-                    val good = Color(0xFF198549); val warn = Color(0xFFB8741A)
+                    val good = Color(0xFF148046); val warn = Color(0xFFB8741A)
                     val edge = when (st) { StoryRules.Btn.SAVED -> good; StoryRules.Btn.FAILED -> warn; else -> if (queued == kind) accent else if (primary) Color.Transparent else rule }
                     val label = when (st) {
                         StoryRules.Btn.BUSY -> stringResource(if (kind == "share") R.string.app_ds_preparing else R.string.app_ds_saving) +
@@ -387,14 +387,9 @@ private fun makeVideo(ctx: Context, out: File, story: StoryData, sm: DayModel.Su
     }
 }
 
-/** The text's regular face (the app's helper gives the bold one): Plex Hebrew, Plex Sans or Noto Sans Georgian at 400. */
-private fun regular(ctx: Context, lang: Language): Typeface? = runCatching {
-    when (lang.script) {
-        Script.GEORGIAN -> variable(ctx, R.font.noto_sans_georgian, 400)
-        Script.LATIN, Script.CYRILLIC -> variable(ctx, R.font.plex_sans, 400)
-        else -> ResourcesCompat.getFont(ctx, R.font.plex_hebrew_regular)
-    }
-}.getOrNull()
+/** The text's regular face (the app's helper gives the title one): Rubik or Noto Sans Georgian at 400, going on by the letter. */
+private fun regular(ctx: Context, lang: Language): Typeface? = GudiFont.typeface(ctx, title = false)
+    ?: runCatching { variable(ctx, if (lang.script == Script.GEORGIAN) R.font.noto_sans_georgian else R.font.rubik, 400) }.getOrNull()
 
 private fun variable(ctx: Context, res: Int, weight: Int): Typeface? {
     val tf = ResourcesCompat.getFont(ctx, res) ?: return null
@@ -410,9 +405,9 @@ private fun shareWords(ctx: Context, story: StoryData, sm: DayModel.Summary): St
         metres(sm.dropM) to ctx.getString(R.string.app_rec_m_down),
         String.format(Locale.ROOT, "%.1f", sm.distM / 1000) to ctx.getString(R.string.app_run_km)) +
         listOfNotNull(sm.maxKmh?.let { io.github.pini236.skiapp.dayrec.ui.LiveNumbers.maxKmh(it) to ctx.getString(R.string.app_rec_kmh_max) })
-    // the numbers are digits in every language: Plex Sans light, as on the board
+    // the numbers are digits in every language: the title face
     return StoryVideo.Words(head, numbers, "Gudi", ctx.getString(R.string.common_site_name) + " · " + date,
-        runCatching { variable(ctx, R.font.plex_sans, 300) }.getOrNull())
+        runCatching { ResourcesCompat.getFont(ctx, R.font.fredoka) }.getOrNull())
 }
 
 private fun shareVideo(ctx: Context, f: File) {

@@ -85,13 +85,13 @@ object WhatsNewStyle {
     const val CORE_NIGHT = 0xFF081020L
 
     // ---- the "new" mark
-    const val ACCENT_DAY = 0xFF6B3FD4L
-    const val ACCENT_NIGHT = 0xFFB79CFFL
+    const val ACCENT_DAY = 0xFF0A7A73L
+    const val ACCENT_NIGHT = 0xFF63E0D2L
     const val ON_ACCENT_DAY = 0xFFFFFFFFL
-    const val ON_ACCENT_NIGHT = 0xFF0F1828L
+    const val ON_ACCENT_NIGHT = 0xFF0A1F26L
     /** the far disc's 1 dp hairline (the sheets' `line`) */
-    const val LINE_DAY = 0x240E2233L
-    const val LINE_NIGHT = 0x2EEAF1F8L
+    const val LINE_DAY = 0xFFC5D4D2L
+    const val LINE_NIGHT = 0xFF2B535BL
     const val MARK_HAIRLINE = 1f
     /** far view: a casing-colour disc with an accent star */
     const val MARK_DISC = 16f
@@ -124,7 +124,7 @@ object WhatsNewStyle {
     const val SNOW_BLUE = 0xFF2A8FD8L
 
     fun runColour(color: String?, night: Boolean): Long = when (color) {
-        "green" -> 0xFF178A4AL; "red" -> 0xFFD8362CL; "black" -> if (night) 0xFFEAF1F8L else 0xFF14171BL
+        "green" -> 0xFF178A4AL; "red" -> 0xFFD8362CL; "black" -> if (night) 0xFFEAF5F3L else 0xFF14171BL
         else -> if (night) BLUE_NIGHT else BLUE_DAY
     }
     fun casing(night: Boolean) = if (night) CASING_NIGHT else CASING_DAY

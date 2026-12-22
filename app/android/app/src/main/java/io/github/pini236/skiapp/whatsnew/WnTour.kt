@@ -31,7 +31,7 @@ object WnTourRules {
     const val CASCADE_MS = 120L
     const val VEIL_MS = 900
     /** the night veil (night `veil` token) */
-    const val VEIL = 0x94060B16.toInt()
+    const val VEIL = 0xA6030F14.toInt()
 
     /** the tour's stops present in [d], in mountain order (only items the file has) */
     fun stops(d: WhatsNew.Data): List<String> = ORDER.filter { id -> d.item(id)?.announced == true }

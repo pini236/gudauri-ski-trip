@@ -77,9 +77,9 @@ internal object StageSnap {
 }
 
 private class StageInk(night: Boolean) {
-    val bg = if (night) Color(0xEB0F1828) else Color(0xF2FFFFFF)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val line = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val bg = Enamel.PETROL
+    val ink = Color.White
+    val line = Enamel.WIRE
 }
 
 /** Z03: turning or tilting is the live model's; one line under the pill, with "switch to live". Gone by itself after 6 s. */
@@ -87,15 +87,15 @@ private class StageInk(night: Boolean) {
 internal fun BoxScope.StageHint(night: Boolean, onGo: () -> Unit, onOff: () -> Unit) {
     val k = StageInk(night)
     LaunchedEffect(Unit) { delay(6000); onOff() }
-    val shape = RoundedCornerShape(22.dp)
-    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp).fillMaxWidth()
-        .shadow(10.dp, shape, clip = false).clip(shape).background(k.bg).border(1.dp, k.line, shape)
+    val shape = Enamel.PLATE
+    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 74.dp, start = 12.dp, end = 12.dp).fillMaxWidth()
+        .shadow(10.dp, shape, clip = false).enamel(k.bg, shape)
         .padding(start = 14.dp, end = 6.dp, top = 6.dp, bottom = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         Canvas(Modifier.size(16.dp)) { cube(k.ink) }
         Text(stringResource(R.string.app_mode_live_hint), Modifier.weight(1f), fontFamily = Gudi, fontSize = 14.sp, color = k.ink, maxLines = 2)
-        Box(Modifier.height(44.dp).clip(RoundedCornerShape(22.dp)).background(k.ink).clickable(onClick = onGo).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.app_mode_live_go), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+        Box(Modifier.height(44.dp).clip(Enamel.TAG).background(Enamel.SAFFRON).clickable(onClick = onGo).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+            Text(stringResource(R.string.app_mode_live_go), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.INK, maxLines = 1)
         }
     }
 }
@@ -104,9 +104,9 @@ internal fun BoxScope.StageHint(night: Boolean, onGo: () -> Unit, onOff: () -> U
 @Composable
 internal fun BoxScope.TempTag(night: Boolean) {
     val k = StageInk(night)
-    val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 60.dp, end = 12.dp)
-        .shadow(8.dp, shape, clip = false).clip(shape).background(k.bg).border(1.dp, k.line, shape).padding(horizontal = 12.dp, vertical = 7.dp)
+    val shape = Enamel.TAG
+    Row(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 74.dp, end = 12.dp)
+        .shadow(8.dp, shape, clip = false).enamel(k.bg, shape).padding(horizontal = 12.dp, vertical = 7.dp)
         .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         Canvas(Modifier.size(14.dp)) { cube(k.ink) }
@@ -138,7 +138,7 @@ internal fun BoxScope.KobiTag(picture: PictureStage, night: Boolean, onTap: () -
     var tw by remember { mutableStateOf(0) }
     val density = LocalDensity.current
     val screenW = LocalConfiguration.current.screenWidthDp * density.density
-    val topMin = WindowInsets.statusBars.getTop(density) + with(density) { 72.dp.toPx() }
+    val topMin = WindowInsets.statusBars.getTop(density) + with(density) { 80.dp.toPx() }
     // the pill's box (36 high inside the 44 touch area) for the "new" marks' rule
     androidx.compose.runtime.SideEffect {
         if (tw > 0) with(density) {
@@ -149,11 +149,11 @@ internal fun BoxScope.KobiTag(picture: PictureStage, night: Boolean, onTap: () -
     }
     val label = stringResource(R.string.map_kobi_side)
     val aria = stringResource(R.string.map_kobi_side_aria)
-    val shape = RoundedCornerShape(18.dp)
+    val shape = Enamel.TAG
     Box(Modifier.atScreen { IntOffset((a.x - tw / 2f).coerceIn(8.dp.toPx(), (screenW - tw - 8.dp.toPx()).coerceAtLeast(8.dp.toPx())).toInt(), (a.y - 48.dp.toPx()).coerceAtLeast(topMin).toInt()) }
         .height(44.dp).widthIn(min = 44.dp).onSizeChanged { tw = it.width }
         .semantics { contentDescription = aria; role = Role.Button }.clickable(onClick = onTap), contentAlignment = Alignment.Center) {
-        Row(Modifier.height(36.dp).shadow(8.dp, shape, clip = false).clip(shape).background(k.bg).border(1.dp, k.line, shape).padding(horizontal = 12.dp),
+        Row(Modifier.height(36.dp).shadow(8.dp, shape, clip = false).enamel(k.bg, shape).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Canvas(Modifier.size(16.dp)) { overRidge(k.ink) }
             Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink, maxLines = 1)
@@ -166,9 +166,9 @@ internal fun BoxScope.KobiTag(picture: PictureStage, night: Boolean, onTap: () -
 internal fun BoxScope.KobiWait(night: Boolean, onOff: () -> Unit) {
     val k = StageInk(night)
     LaunchedEffect(Unit) { delay(4000); onOff() }
-    val shape = RoundedCornerShape(16.dp)
-    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 60.dp, start = 12.dp, end = 12.dp)
-        .shadow(8.dp, shape, clip = false).clip(shape).background(k.bg).border(1.dp, k.line, shape).padding(horizontal = 14.dp, vertical = 9.dp)
+    val shape = Enamel.TAG
+    Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 74.dp, start = 12.dp, end = 12.dp)
+        .shadow(8.dp, shape, clip = false).enamel(k.bg, shape).padding(horizontal = 14.dp, vertical = 9.dp)
         .semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.app_kobi_side_wait), fontFamily = Gudi, fontSize = 14.sp, color = k.ink, maxLines = 2)
     }

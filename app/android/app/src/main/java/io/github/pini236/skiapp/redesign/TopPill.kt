@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -58,7 +59,7 @@ import io.github.pini236.skiapp.weather.deg
 import kotlin.math.cos
 import kotlin.math.sin
 
-private val Amber = Color(0xFFF0A020)
+private val Amber = Enamel.PERSIMMON
 
 /**
  * P.25, the top pill's content (handoff 2026-11-27-redesign-top-pill, TP1 to TP7): the lifts part, a ring with the gondola
@@ -67,16 +68,18 @@ private val Amber = Color(0xFFF0A020)
  */
 @Composable
 internal fun TopPillContent(lifts: TopPillModel.Lifts, weather: TopPillModel.Weather?, offline: Boolean, k: SheetInk, reduced: Boolean,
-                            onLifts: () -> Unit, onWeather: () -> Unit) {
+                            onLifts: () -> Unit, onWeather: () -> Unit, me: (@Composable () -> Unit)? = null) {
     val big = bigText()
     // X1/X2: the pill grows with the font (min height from the Pill's box); the weather half drops its word so the lifts half keeps the room
     val compact = TopPillModel.compactWeather(LocalDensity.current.fontScale, TopPillModel.liftsChars(lifts))
-    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
         LiftsPart(lifts, offline, k, Modifier.weight(1f), big, onLifts)
         if (weather != null) {
-            Box(Modifier.padding(vertical = 12.dp).width(1.dp).fillMaxHeight().background(k.line))
+            WireV()
             WeatherPart(weather, k, reduced, compact, onWeather)
         }
+        // "me" closes the strip
+        if (me != null) { WireV(); Box(Modifier.fillMaxHeight().width(58.dp), contentAlignment = Alignment.Center) { me() } }
     }
 }
 
@@ -114,39 +117,41 @@ private fun LiftsPart(l: TopPillModel.Lifts, offline: Boolean, k: SheetInk, modi
         TopPillModel.LiftsKind.LIVE, TopPillModel.LiftsKind.ALL_OPEN -> stringResource(R.string.app_tp_sr_lifts, l.open.toString(), l.total.toString())
         else -> "${l1.text}. $l2"
     }
-    Row(modifier.fillMaxHeight().clearAndSetSemantics { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick).padding(start = 4.dp, end = 8.dp),
+    Row(modifier.fillMaxHeight().clearAndSetSemantics { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick).padding(start = 12.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
         Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(38.dp)) {
-                val w = 3.2.dp.toPx(); val r = (size.minDimension - w) / 2
+                val w = 5.dp.toPx(); val r = (size.minDimension - w) / 2
                 val tl = Offset(w / 2, w / 2); val sz = Size(2 * r, 2 * r)
-                drawArc(k.line, 0f, 360f, false, tl, sz, style = Stroke(w))
+                drawArc(Color(0x33FFFFFF), 0f, 360f, false, tl, sz, style = Stroke(w))
                 when (l.kind) {
                     TopPillModel.LiftsKind.LIVE, TopPillModel.LiftsKind.ALL_OPEN -> if (l.total > 0) {
                         val g = l.open.toFloat() / l.total
                         val a = (l.windStopped.toFloat() / l.total).coerceAtMost(1f - g)
-                        if (g > 0f) drawArc(k.good, -90f, 360f * g, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+                        if (g > 0f) drawArc(Enamel.SAFFRON, -90f, 360f * g, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
                         if (a > 0f) drawArc(Amber, -90f + 360f * g, 360f * a, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
                     }
                     TopPillModel.LiftsKind.COUNT, TopPillModel.LiftsKind.TODAY, TopPillModel.LiftsKind.LATE ->
-                        drawArc(k.acc, -90f, 360f * l.progress, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
+                        drawArc(Enamel.SAFFRON, -90f, 360f * l.progress, false, tl, sz, style = Stroke(w, cap = StrokeCap.Round))
                     else -> {}
                 }
                 when (l.kind) {
                     TopPillModel.LiftsKind.COUNT -> {}
                     TopPillModel.LiftsKind.LATE -> clock(k.ink, center)
+                    TopPillModel.LiftsKind.LIVE, TopPillModel.LiftsKind.ALL_OPEN -> {}
                     else -> gondola(k.ink, center)
                 }
             }
-            if (count) Text(l.days.toString(), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = if (l.days >= 100) 14.sp else 17.sp,
+            if (l.kind == TopPillModel.LiftsKind.LIVE || l.kind == TopPillModel.LiftsKind.ALL_OPEN) Text(l.open.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
+            if (count) Text(l.days.toString(), fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = if (l.days >= 100) 13.sp else 15.sp,
                 color = k.ink, style = TextStyle(fontFeatureSettings = "tnum"), maxLines = 1)
         }
         // X1: at large text the title may take two lines; the subtitle goes before the title is cut
         var titleWraps by remember { mutableStateOf(false) }
         Column(Modifier.weight(1f, fill = false).padding(vertical = if (big) 8.dp else 0.dp)) {
-            Text(l1, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis,
+            Text(l1, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 19.sp, color = k.ink, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis,
                 onTextLayout = { titleWraps = it.lineCount > 1 })
-            if (!(big && titleWraps)) Text(l2, fontFamily = Gudi, fontSize = 12.sp, color = l2Color, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
+            if (!(big && titleWraps)) Text(l2, fontFamily = Gudi, fontSize = 12.5.sp, color = l2Color, maxLines = if (big) 2 else 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -161,7 +166,7 @@ private fun openOf(open: Int, total: Int, k: SheetInk): androidx.compose.ui.text
     val i = full.indexOf(open.toString()).let { if (it < 0) full.length else it + open.toString().length }
     return buildAnnotatedString {
         append(full.substring(0, i))
-        withStyle(SpanStyle(fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = k.ink2)) { append(full.substring(i)) }
+        withStyle(SpanStyle()) { append(full.substring(i)) }
     }
 }
 
@@ -186,16 +191,16 @@ private fun WeatherPart(w: TopPillModel.Weather, k: SheetInk, reduced: Boolean, 
     // a soft pulse around the flake after fresh snow, off when the system asks for less motion
     val pulse = if (w.line == TopPillModel.Line.FRESH_SNOW && !reduced) rememberInfiniteTransition(label = "tp-pulse").animateFloat(0f, 1f,
         infiniteRepeatable(tween(1800), RepeatMode.Restart), label = "tp-pulse-v").value else 0f
-    Row(Modifier.fillMaxHeight().clearAndSetSemantics { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick).padding(start = 10.dp, end = 8.dp),
+    Row(Modifier.fillMaxHeight().clearAndSetSemantics { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick).padding(start = 10.dp, end = 11.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(k.ink.copy(alpha = .07f)), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(30.dp)) {
-                if (pulse > 0f) drawCircle(k.acc.copy(alpha = .45f * (1f - pulse)), radius = size.minDimension / 2 * (.8f + .35f * pulse), style = Stroke(1.5.dp.toPx()))
-                condIcon(w.cond, k.ink, center)
+        Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(28.dp)) {
+                if (pulse > 0f) drawCircle(Enamel.WIRE.copy(alpha = .45f * (1f - pulse)), radius = size.minDimension / 2 * (.8f + .35f * pulse), style = Stroke(1.5.dp.toPx()))
+                condIcon(w.cond, if (w.cond == TopPillModel.Cond.SUN || w.cond == TopPillModel.Cond.CLEAR) Enamel.SAFFRON else Color.White, center)
             }
         }
         Column {
-            Text(t, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+            Text(t, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, lineHeight = 19.sp, color = k.ink, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
             if (!compact) Text(word, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -219,7 +224,7 @@ private fun DrawScope.condIcon(cond: TopPillModel.Cond, c: Color, ctr: Offset) {
     fun ray(a: Double, r0: Float, r1: Float, cc: Offset = ctr) =
         drawLine(c, Offset(cc.x + (r0 * cos(a)).toFloat(), cc.y + (r0 * sin(a)).toFloat()), Offset(cc.x + (r1 * cos(a)).toFloat(), cc.y + (r1 * sin(a)).toFloat()), s, StrokeCap.Round)
     when (cond) {
-        TopPillModel.Cond.SUN -> { drawCircle(c, 3.6f * u, ctr, style = Stroke(s)); for (i in 0 until 8) ray(i * Math.PI / 4, 6f * u, 8.2f * u) }
+        TopPillModel.Cond.SUN -> { drawCircle(c, 4.4f * u, ctr); for (i in 0 until 8) ray(i * Math.PI / 4, 6f * u, 8.2f * u) }
         TopPillModel.Cond.CLEAR -> { drawCircle(c, 3.6f * u, ctr, style = Stroke(s)); for (i in 0 until 4) ray(i * Math.PI / 2, 6f * u, 8.2f * u) }
         TopPillModel.Cond.MOON -> { drawArc(c, 60f, 220f, false, Offset(ctr.x - 6f * u, ctr.y - 6f * u), Size(12f * u, 12f * u), style = Stroke(s, cap = StrokeCap.Round)) }
         TopPillModel.Cond.SNOW -> for (i in 0 until 3) ray(i * Math.PI / 3, -7.5f * u, 7.5f * u)

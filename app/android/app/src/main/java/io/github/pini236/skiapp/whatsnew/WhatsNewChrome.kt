@@ -1,5 +1,12 @@
 package io.github.pini236.skiapp.whatsnew
 
+import io.github.pini236.skiapp.redesign.Second
+import io.github.pini236.skiapp.redesign.Cta
+import io.github.pini236.skiapp.redesign.Pin
+import io.github.pini236.skiapp.redesign.PinArt
+import io.github.pini236.skiapp.redesign.FitText
+import io.github.pini236.skiapp.redesign.enamel
+import io.github.pini236.skiapp.redesign.Enamel
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -139,26 +146,20 @@ private fun summaryLine(d: WhatsNew.Data?, n: Int): String {
 
 /** WN13: the wide tile above the menu's grid (the menu's own tile kind); hidden while nothing is announced. */
 @Composable
-internal fun WhatsNewMenuTile(k: SheetInk, bg: Color, tint: Color, haptics: Haptics, onTap: () -> Unit) {
+internal fun WhatsNewMenuTile(haptics: Haptics, onTap: () -> Unit) {
     val d = rememberWnData()
     val n = WhatsNewChromeRules.count(d)
     if (n <= 0) return
-    val title = stringResource(R.string.app_wn_title)
-    val line = summaryLine(d, n)
-    Column(Modifier.fillMaxWidth().heightIn(min = 104.dp).clip(RoundedCornerShape(22.dp)).background(bg)
-        .border(1.dp, k.line, RoundedCornerShape(22.dp))
+    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).enamel(Enamel.PETROL, RoundedCornerShape(7.dp), 0.dp)
         .semantics(mergeDescendants = true) { role = Role.Button }
-        .clickable { haptics.tick(.3f); Qa.log("redesign wn menu tile"); onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Box(Modifier.size(36.dp).clip(CircleShape).background(tint), contentAlignment = Alignment.Center) { WnStar(k.acc, 20.dp) }
-            Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.acc, maxLines = 1,
-                style = TextStyle(fontFeatureSettings = "tnum"))
+        .clickable { haptics.tick(.3f); Qa.log("redesign wn menu tile"); onTap() }.padding(start = 12.dp, end = 8.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+        Column(Modifier.weight(1f)) {
+            FitText(stringResource(R.string.app_wn_title), 18f, 13f, Color.White)
+            Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 12.5.sp, lineHeight = 15.sp, color = Enamel.ON_PETROL2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Column {
-            Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(line, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
+        PinArt(Pin.NEW, 48.dp)
     }
 }
 
@@ -170,19 +171,17 @@ internal fun WhatsNewSeasonTile(k: SheetInk, haptics: Haptics, onTap: () -> Unit
     val d = rememberWnData()
     val n = WhatsNewChromeRules.count(d)
     if (n <= 0) return
-    val shape = RoundedCornerShape(20.dp)
-    val fill = if (k.night) Color(0x0FFFFFFF) else Color(0x09141E32)
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(shape).background(fill).border(1.dp, k.line, shape)
+    Row(Modifier.fillMaxWidth().heightIn(min = 68.dp).enamel(Enamel.PETROL, Enamel.PLATE)
         .semantics(mergeDescendants = true) { role = Role.Button }
-        .clickable { haptics.tick(.3f); Qa.log("redesign wn season tile"); onTap() }.padding(horizontal = 14.dp, vertical = 12.dp),
+        .clickable { haptics.tick(.3f); Qa.log("redesign wn season tile"); onTap() }.padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) { WnStar(k.acc, 24.dp) }
+        PinArt(Pin.NEW, 50.dp)
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.app_wn_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
+            Text(stringResource(R.string.app_wn_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 12.5.sp, color = Enamel.ON_PETROL2, maxLines = 2)
         }
-        Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = k.acc, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
-        Icon(Icons.chevron, null, Modifier.size(18.dp), tint = k.ink2)
+        Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+        Icon(Icons.chevron, null, Modifier.size(18.dp), tint = Color.White)
     }
 }
 
@@ -229,17 +228,17 @@ private fun WnDiscovery(d: WhatsNew.Data, k: SheetInk, haptics: Haptics, onTour:
     Box(Modifier.fillMaxSize()) {
         val shape = RoundedCornerShape(26.dp)
         Column(Modifier.align(Alignment.BottomCenter).sheetWidth().navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 14.dp)
-            .shadow(10.dp, shape).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
+            .shadow(10.dp, shape).enamel(Enamel.PETROL, shape, 2.5.dp)
             .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.heightIn(min = 40.dp)) {
-                WnMarkCapsule(k.night, ring = false)
-                Text(stringResource(R.string.app_wn_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.acc, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+                PinArt(Pin.NEW, 54.dp)
+                Text(stringResource(R.string.app_wn_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
             }
-            Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 14.sp, color = k.ink2, maxLines = 2)
+            Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 15.sp, color = Enamel.ON_PETROL2, maxLines = 2)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 WnButton(stringResource(R.string.app_wn_tour), k, true, haptics, Modifier.weight(1f), onTour)
-                WnButton(stringResource(R.string.app_wn_later), k, false, haptics, Modifier.weight(1f), onLater)
+                WnButton(stringResource(R.string.app_wn_later), remember { SheetInk(true) }, false, haptics, Modifier.weight(1f), onLater)
             }
         }
     }
@@ -247,10 +246,5 @@ private fun WnDiscovery(d: WhatsNew.Data, k: SheetInk, haptics: Haptics, onTour:
 
 @Composable
 private fun WnButton(text: String, k: SheetInk, primary: Boolean, haptics: Haptics, mod: Modifier, onTap: () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
-    Box(mod.heightIn(min = 48.dp).clip(shape).background(if (primary) k.acc else Color.Transparent)
-        .let { if (primary) it else it.border(1.dp, k.line, shape) }
-        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); onTap() }.padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (primary) k.onAcc else k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
+    if (primary) Cta(text, mod, small = true) { haptics.tick(.3f); onTap() } else Second(text, k, mod, small = true) { haptics.tick(.3f); onTap() }
 }

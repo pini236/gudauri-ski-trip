@@ -96,11 +96,11 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     val locale = ctx.resources.configuration.locales[0]
     val zone = ZoneId.of(DayParams.TZ)
     val dens = ctx.resources.displayMetrics.density
-    val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // run names are isolated so a Latin name with a number reads whole inside a Hebrew sentence ("Sadzele 1", not "1 Sadzele")
@@ -142,7 +142,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     var playStart by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<Int?>(null) }
     var playSingle by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<Int?>(null) }
     var shareVideo by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    val accent = Color(0xFF7C4FE0)
+    val accent = Color(0xFF0A7A73)
     val chevron = if (rtl) "‹" else "›"
     val windowPaint = MomentWindowPaint(paint, mountain, mImg, night, ramp, dens)
     Box(Modifier.fillMaxSize().background(bg)) {
@@ -234,7 +234,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
             val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(zone))
             Text(stringResource(R.string.app_day_story_title) + " · " + date, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0x33A98BEE)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
+                .background(Color(0x3363E0D2)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
         }
         playStart?.let { start ->
             val deck = playSingle?.let { listOf(it) } ?: cardIdx
@@ -292,7 +292,7 @@ private fun MomentWindow(item: org.json.JSONObject, size: androidx.compose.ui.un
                 if (q[i * 2].isNaN() || q[i * 2 + 2].isNaN()) continue
                 val a0 = Offset(ox + q[i * 2] * k, oy + q[i * 2 + 1] * k); val b0 = Offset(ox + q[i * 2 + 2] * k, oy + q[i * 2 + 3] * k)
                 if (kotlin.math.abs(a0.x - this.size.width / 2) > this.size.width || kotlin.math.abs(a0.y - this.size.height / 2) > this.size.height) continue
-                if (pass == 0) drawLine(if (night) Color(0xFF050A16) else Color.White, a0, b0, 4.4f * dens, cap = StrokeCap.Round)
+                if (pass == 0) drawLine(if (night) Color(0xFF061B22) else Color.White, a0, b0, 4.4f * dens, cap = StrokeCap.Round)
                 else drawLine(Color(0xFF000000.toInt() or ramp[l.band[i]]), a0, b0, 2.6f * dens, cap = StrokeCap.Round)
             }
         }
@@ -300,7 +300,7 @@ private fun MomentWindow(item: org.json.JSONObject, size: androidx.compose.ui.un
         drawCircle(Color.White, 5f * dens, here)
         drawCircle(Color(0xFFE0246E), 5f * dens, here, style = androidx.compose.ui.graphics.drawscope.Stroke(2f * dens))
         pin?.let { drawPin(measurer, it, here, dens) }
-    } else Canvas(box.clip(RoundedCornerShape(radius)).background(if (night) Color(0xFF0E1A2C) else Color(0xFFE9EEF4))) {
+    } else Canvas(box.clip(RoundedCornerShape(radius)).background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
         val half = 320f   // metres from the centre to the window's edge
         val k = this.size.minDimension / 2 / half
         val cx = if (atFrom != null) StoryRules.lerp(atFrom[0], at[0], glide) else at[0]
@@ -310,7 +310,7 @@ private fun MomentWindow(item: org.json.JSONObject, size: androidx.compose.ui.un
             val ax = l.xy[i * 2]; val ay = l.xy[i * 2 + 1]
             if (kotlin.math.abs(ax - cx) > half * 1.5f || kotlin.math.abs(ay - cy) > half * 1.5f) continue
             val a = p(ax, ay); val b = p(l.xy[i * 2 + 2], l.xy[i * 2 + 3])
-            drawLine(if (night) Color(0xFF050A16) else Color.White, a, b, 4.4f * dens, cap = StrokeCap.Round)
+            drawLine(if (night) Color(0xFF061B22) else Color.White, a, b, 4.4f * dens, cap = StrokeCap.Round)
             drawLine(Color(0xFF000000.toInt() or ramp[l.band[i]]), a, b, 2.6f * dens, cap = StrokeCap.Round)
         }
         val here = p(at[0], at[1])
@@ -325,8 +325,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPin(measurer: a
     val tl = measurer.measure(label, androidx.compose.ui.text.TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White))
     val pw = tl.size.width + 18 * dens; val ph = tl.size.height + 8 * dens
     val left = (at.x - pw / 2).coerceIn(0f, (size.width - pw).coerceAtLeast(0f)); val top = (at.y - 14 * dens - ph).coerceAtLeast(0f)
-    drawLine(Color(0xFF0E2233), at, Offset(at.x, top + ph), 1.4f * dens)
-    drawRoundRect(Color(0xFF0E2233), Offset(left, top), androidx.compose.ui.geometry.Size(pw, ph), androidx.compose.ui.geometry.CornerRadius(ph / 2))
+    drawLine(Color(0xFF0A1F26), at, Offset(at.x, top + ph), 1.4f * dens)
+    drawRoundRect(Color(0xFF0A1F26), Offset(left, top), androidx.compose.ui.geometry.Size(pw, ph), androidx.compose.ui.geometry.CornerRadius(ph / 2))
     drawText(tl, topLeft = Offset(left + 9 * dens, top + 4 * dens))
 }
 
@@ -367,9 +367,9 @@ private fun StoryPlayer(deck: List<Int>, start: Int, story: StoryData, texts: Li
             }
         }
     }
-    val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
-    val accent = Color(0xFF7C4FE0)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val accent = Color(0xFF0A7A73)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     Box(Modifier.fillMaxSize().background(bg)
         .pointerInput(count, rtl) {
             detectTapGestures(onPress = { held = true; tryAwaitRelease(); held = false },

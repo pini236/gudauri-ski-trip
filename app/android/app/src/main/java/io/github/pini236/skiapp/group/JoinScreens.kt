@@ -63,7 +63,7 @@ import io.github.pini236.skiapp.home.Hero
 import io.github.pini236.skiapp.home.dayRange
 import io.github.pini236.skiapp.ui.Field
 import io.github.pini236.skiapp.ui.Icons
-import io.github.pini236.skiapp.ui.Karantina
+import io.github.pini236.skiapp.ui.TitleFace
 import io.github.pini236.skiapp.ui.Note
 import io.github.pini236.skiapp.ui.PrimaryButton
 import io.github.pini236.skiapp.ui.QuietButton
@@ -154,7 +154,7 @@ fun CodeScreen(initial: String, onBack: () -> Unit, onContinue: (String) -> Unit
                         for (i in 0 until 6) {
                             val ch = code.getOrNull(i)
                             Box(Modifier.weight(1f).height(64.dp).background(c.paper).border(2.dp, if (ch != null || i == code.length) c.ink else c.rule), contentAlignment = Alignment.Center) {
-                                Text(ch?.toString() ?: "", style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 44.sp), color = c.ink)
+                                Text(ch?.toString() ?: "", style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 44.sp), color = c.ink)
                             }
                         }
                     }

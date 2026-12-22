@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -74,35 +75,41 @@ import java.util.Locale
 internal class SheetInk(val night: Boolean) {
     /** Text on red (part 5, section 1): white by day, dark at night, where red is light. */
     val onRed get() = if (night) Color(0xFF1B0705) else Color.White
-    val ink = if (night) Color(0xFFEAF1F8) else Color(0xFF0E2233)
-    val ink2 = if (night) Color(0xFFA9B9CC) else Color(0xFF40556A)
-    val line = if (night) Color(0x2EEAF1F8) else Color(0x240E2233)
-    val surf = if (night) Color(0xEB0F1828) else Color(0xEBF7FAFD)
-    val good = if (night) Color(0xFF46D08A) else Color(0xFF198549)
-    val acc = if (night) Color(0xFFB79CFF) else Color(0xFF6B3FD4)
-    /** The words on the accent (a chosen tab or chip, R03, R13): white on the day's purple, dark on the night's light one (contrast). */
-    val onAcc = if (night) Color(0xFF0F1828) else Color.White
-    val veil = if (night) Color(0x94060B16) else Color(0x705C7294)
-    val halo = if (night) Color(0xF2060B16) else Color(0xF2FFFFFF)
-    val red = Color(0xFFE5352B)
-    val ridgeFill = if (night) Color(0x24B79CFF) else Color(0x1A6B3FD4)
-    val ridgeLift = if (night) Color(0xFFA9B9CC) else Color(0xFF40556A)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val ink2 = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val line = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
+    val surf = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val good = if (night) Color(0xFF4FD893) else Color(0xFF148046)
+    val acc = if (night) Color(0xFF63E0D2) else Color(0xFF0A7A73)
+    /** The words on the accent (a chosen tab or chip, R03, R13): white by day, dark at night on the light one (contrast). */
+    val onAcc = if (night) Color(0xFF0A1F26) else Color.White
+    val veil = if (night) Color(0xA6030F14) else Color(0x8C07272D)
+    val halo = if (night) Color(0xF2030F14) else Color(0xF2FFFFFF)
+    val red = if (night) Color(0xFFFF776A) else Color(0xFFC4261D)
+    /** A block standing on the ground ([surf]), and the stronger line of a box that is typed in. */
+    val plate = if (night) Color(0xFF0E3039) else Color.White
+    val line2 = if (night) Color(0xFF6E979C) else Color(0xFF7F989A)
+    val ridgeFill = if (night) Color(0x2963E0D2) else Color(0x290A7A73)
+    val ridgeLift = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
 }
 
 @Composable
-internal fun LiveSheet(k: SheetInk, opaque: Boolean = false, fill: Boolean = false, content: @Composable () -> Unit) {
+internal fun LiveSheet(k: SheetInk, opaque: Boolean = false, fill: Boolean = false, head: Head? = null, content: @Composable () -> Unit) {
     val top = sheetShape()
     val tab = isTabletUi()
-    // fully opaque on Android: no line, tag or name of the mountain shows through (the designer, 24.11.2026, handoff
-    // 2026-11-21-redesign-around section 14.5); [opaque] is kept for the callers that asked for it before. On a tablet
-    // the side panel (part 8)
+    val stands = head != null && !bigText()
+    // opaque: no line, tag or name of the mountain shows through (the designer, 24.11.2026); [opaque] is kept for the callers
+    // that asked for it before. On a tablet the side panel (part 8). [head]: the section's enamel, its pin over the edge
     SheetPlace { m ->
+    Box(m.let { if (fill && !tab) it.fillMaxHeight() else it }) {
     // [fill]: down to the screen's bottom from where it starts (the group, R03 to R06: no mountain under it)
-    Column(m.let { if (fill && !tab) it.fillMaxHeight() else it }.shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
-        .let { if (tab) it else it.navigationBarsPadding() }.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-        content()
+    Column(Modifier.fillMaxWidth().padding(top = if (stands) PIN_OVER.dp else 0.dp).let { if (fill && !tab) it.fillMaxHeight() else it }.shadow(12.dp, top).clip(top).background(k.surf)
+        .let { if (tab) it else it.navigationBarsPadding() }) {
+        if (head != null) SheetHead(head, top)
+        else Box(Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp).size(40.dp, 4.dp).clip(CircleShape).background(k.line2))
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = if (head != null) 14.dp else 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+    }
+    if (stands) HeadPin(head!!.pin)
     }
     }
 }
@@ -120,9 +127,9 @@ internal fun DayFour(stats: Analyzer.Stats?, k: SheetInk) {
     val speed = stats?.maxKmh?.takeIf { stats.descents > 0 }?.let { stringResource(R.string.app_sr_speed_max, LiveNumbers.maxKmh(it)) }
     @Composable fun cell(i: Int, m: Modifier) {
         val (v, l) = cells[i]
-        Column(m.clearAndSetSemantics { contentDescription = if (i == 3 && speed != null) speed else "$v $l" }) {
-            Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(27f), color = k.ink, maxLines = 1)
-            Text(l, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, modifier = Modifier.padding(top = 4.dp), maxLines = 2)
+        Column(m.let { if (i > 0 && !(i == 2 && bigText())) it.wireStart(k.line) else it }.clearAndSetSemantics { contentDescription = if (i == 3 && speed != null) speed else "$v $l" }) {
+            Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(27f), color = k.ink, maxLines = 1)
+            Text(l, fontFamily = Gudi, fontSize = 12.5.sp, lineHeight = 14.sp, color = k.ink2, modifier = Modifier.padding(top = 2.dp), maxLines = 2)
         }
     }
     // in large text the four numbers go to two rows of two (part 8, section 1)
@@ -167,14 +174,14 @@ internal fun MiniRidge(paint: DayPaint.Day?, elev: FloatArray?, night: Boolean, 
     }
 }
 
+/** The wire at a cell's start, between it and the one before; the words stand 9 from it. */
+internal fun Modifier.wireStart(c: Color): Modifier = this.drawBehind {
+    val w = 2.dp.toPx(); drawRect(c, Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f, 2.dp.toPx()), androidx.compose.ui.geometry.Size(w, size.height - 4.dp.toPx()))
+}.padding(start = 9.dp)
+
 /** A secondary button (52 high, a border on [k]'s line). */
 @Composable
-internal fun SecondaryButton(text: String, k: SheetInk, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 52.dp).widthIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).border(1.dp, k.line, RoundedCornerShape(26.dp))
-        .semantics { role = Role.Button }.clickable(onClick = onClick).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink, maxLines = 2)
-    }
-}
+internal fun SecondaryButton(text: String, k: SheetInk, modifier: Modifier = Modifier, onClick: () -> Unit) = Second(text, k, modifier.widthIn(min = 52.dp), onClick = onClick)
 
 /**
  * "Finish" outside a descent (section 2): held for a second, the fill growing right to left; let go before and nothing
@@ -185,7 +192,7 @@ internal fun HoldStop(k: SheetInk, haptics: Haptics, onStop: () -> Unit) {
     val scope = rememberCoroutineScope()
     val hold = remember { Animatable(0f) }
     val label = stringResource(R.string.app_rec_stop)
-    Box(Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).border(1.dp, k.line, RoundedCornerShape(26.dp))
+    Box(Modifier.heightIn(min = 52.dp).clip(Enamel.PLATE).border(2.dp, k.line, Enamel.PLATE)
         // a quick tap does nothing (it must be held); a screen reader's double tap is the action
         .semantics { role = Role.Button; contentDescription = label; onClick(label) { Qa.log("redesign rec sheet stop a11y"); onStop(); true } }
         .pointerInput(Unit) {
@@ -202,7 +209,7 @@ internal fun HoldStop(k: SheetInk, haptics: Haptics, onStop: () -> Unit) {
         }
         Row(Modifier.align(Alignment.Center).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(13.dp).clip(RoundedCornerShape(3.dp)).background(k.red))
-            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink)
+            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
         }
     }
 }
@@ -243,13 +250,13 @@ internal fun NearLiftSheet(lift: io.github.pini236.skiapp.data.Lift, name: Strin
                            k: SheetInk, haptics: Haptics, onSee: () -> Unit, onStop: () -> Unit) {
     LiveSheet(k) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { LiftSign(k.ink) }
+            Box(Modifier.size(48.dp).enamel(Enamel.POMEGRANATE, CircleShape), contentAlignment = Alignment.Center) { LiftSign(Color.White) }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.app_rec_near_lift), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
                 Text("⁦$name⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink, maxLines = 1)
             }
             Column(horizontalAlignment = Alignment.End) {
-                Text(LiveNumbers.elapsed(standingS * 1000), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 23.sp, color = k.ink)
+                Text(LiveNumbers.elapsed(standingS * 1000), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = k.ink)
                 Text(stringResource(R.string.app_rec_here_for), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
             }
         }
@@ -283,11 +290,11 @@ internal fun BreakScreen(minutes: Long, stats: Analyzer.Stats?, paint: DayPaint.
                          haptics: Haptics, onSee: () -> Unit, onRidge: () -> Unit, onStop: () -> Unit) {
     Box(Modifier.fillMaxSize().background(k.veil)) {
         Column(Modifier.align(Alignment.TopCenter).padding(top = 190.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(56.dp).clip(CircleShape).background(k.surf), contentAlignment = Alignment.Center) { CupSign(k.ink) }
+            Box(Modifier.size(60.dp).enamel(Enamel.PETROL, CircleShape), contentAlignment = Alignment.Center) { CupSign(Color.White) }
             Text(stringResource(R.string.app_rec_break), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink,
                 style = TextStyle(shadow = androidx.compose.ui.graphics.Shadow(k.halo, Offset.Zero, 16f)))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(minutes.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(64f), color = k.ink,
+                Text(minutes.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(64f), color = k.ink,
                     style = TextStyle(shadow = androidx.compose.ui.graphics.Shadow(k.halo, Offset.Zero, 20f)))
                 Text(stringResource(R.string.app_rec_minutes, minutes.toInt()).replace(minutes.toString(), "").trim(), fontFamily = Gudi, fontWeight = FontWeight.Medium,
                     fontSize = 17.sp, color = k.ink, modifier = Modifier.padding(bottom = 12.dp))

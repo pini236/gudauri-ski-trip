@@ -85,11 +85,11 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
     val places = io.github.pini236.skiapp.places.LocalPlaces.current
     val zone = ZoneId.of(io.github.pini236.skiapp.dayrec.DayParams.TZ)
     val dens = context.resources.displayMetrics.density
-    val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val hhmm = remember { DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT) }
@@ -184,9 +184,9 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                     for (i in 0 until tr.t.size - 1) {
                         val a = Offset(px(tr.t[i]), py(elev[i])); val b = Offset(px(tr.t[i + 1]), py(elev[i + 1]))
                         if (tr.down[i]) {
-                            drawLine(if (night) Color(0xFF050A16) else Color.White, a, b, 4.6f * dens)
+                            drawLine(if (night) Color(0xFF061B22) else Color.White, a, b, 4.6f * dens)
                             drawLine(Color(0xFF000000.toInt() or ramp[tr.band[i]]), a, b, 2.6f * dens)
-                        } else drawLine(if (night) Color(0xFFC9D5E2) else Color(0xFF22303F), a, b, 1.2f * dens,
+                        } else drawLine(if (night) Color(0xFFC6DADB) else Color(0xFF2B444B), a, b, 1.2f * dens,
                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(1.5f * dens, 3.5f * dens)), alpha = .75f)
                     }
                     // the hours
@@ -206,8 +206,8 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                         val tl = measurer.measure(bubble, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White))
                         val w = tl.size.width + 16 * dens; val bh = tl.size.height + 6 * dens
                         val left = (p.x - w / 2).coerceIn(0f, (size.width - w).coerceAtLeast(0f)); val y = (p.y - 10 * dens - bh).coerceAtLeast(0f)
-                        drawLine(Color(0xFF0E2233), p, Offset(p.x, y + bh), 1.2f * dens)
-                        drawRoundRect(Color(0xFF0E2233), Offset(left, y), Size(w, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2))
+                        drawLine(Color(0xFF0A1F26), p, Offset(p.x, y + bh), 1.2f * dens)
+                        drawRoundRect(Color(0xFF0A1F26), Offset(left, y), Size(w, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2))
                         drawText(tl, topLeft = Offset(left + 8 * dens, y + 3 * dens))
                         drawCircle(Color.White, 3.5f * dens, p); drawCircle(Color(0xFF000000.toInt() or ramp[4]), 3.5f * dens, p, style = androidx.compose.ui.graphics.drawscope.Stroke(1.6f * dens))
                     }
@@ -260,7 +260,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
             Text(share, Modifier.padding(end = 6.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onShare() }
                 .padding(horizontal = 12.dp, vertical = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0x33A98BEE)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
+                .background(Color(0x3363E0D2)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
         }
         // the scrolled ridge: the card collapses into a strip under the pill, a tap scrolls to that time (board DT2)
         if (stripAlpha > 0.01f && film == null) RidgeStrip(paint, elev, ramp, TlColors(ink, muted, rule, glass, night), window,
@@ -284,7 +284,7 @@ internal fun liftTitle(runs: Runs?, o: org.json.JSONObject): String {
 internal fun segOf(segs: List<org.json.JSONObject>, d: DayModel.Descent) = segs.firstOrNull { it.optString("type") == "descent" && it.optLong("t0") == d.t0 }
 
 /** A run's sign colour, as on the trail signs (board L07). */
-internal fun signColor(c: String?) = when (c) { "green" -> Color(0xFF178A4A); "red" -> Color(0xFFD8362C); "black" -> Color(0xFF14171B); "blue" -> Color(0xFF1B6FDB); else -> Color(0xFF8A96A3) }
+internal fun signColor(c: String?) = when (c) { "green" -> Color(0xFF178A4A); "red" -> Color(0xFFC92A23); "black" -> Color(0xFF0A1F26); "blue" -> Color(0xFF1B5FC9); else -> Color(0xFF8A96A3) }
 
 /**
  * The start of a gap of about a minute (30 to 90 s) between the day's lines inside [t0, t1], or null: the words say

@@ -162,7 +162,7 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     val ctx = LocalContext.current
     val night = remember(mode) { Sky.at(DayNight.lightTime(System.currentTimeMillis(), mode)).dark }
     val k = remember(night) { SheetInk(night) }
-    val bg = if (night) Color(0xFF0A1322) else Color(0xFFE9EFF6)
+    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
     val tile = if (night) Color(0x12FFFFFF) else Color(0xBDFFFFFF)
     val prefs = remember { ctx.getSharedPreferences("games_page", android.content.Context.MODE_PRIVATE) }
     var version by remember { mutableStateOf(0) }

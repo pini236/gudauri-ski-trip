@@ -202,10 +202,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     var qaFlags by remember { mutableStateOf<GroupMeets?>(null) }
     val time = scrub?.let { PeakLight.janAt(it) } ?: DayNight.lightTime(now, mode)
     val night = remember(time) { Sky.at(time).dark }
-    // the "מסלולים" button of the bar (run button v4, A): the picture of the hour's light, the count, and the opening's flight
-    val runsRtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val runsLight = remember(data, time / 300_000) { data?.let { d -> PeakLight.pick(d.lights, time, DayNight.Mode.AUTO).name } }
-    val runsFace = RunsFace(rememberRunsPicture(data, runsLight, runsRtl), remember(scene) { scene.runs.pistes.count { it.named } })
+    // the runs cell of the bar: the count, and the opening's flight
+    val runsFace = remember(scene) { RunsFace(scene.runs.pistes.count { it.named }) }
     val runsFlight = remember { RunsFlight() }
     val runsSink = with(androidx.compose.ui.platform.LocalDensity.current) { 10.dp.roundToPx() }
     val runsReduced = io.github.pini236.skiapp.ui.Motion.reduced(context)
@@ -573,14 +571,13 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
     }
     LaunchedEffect(data, night) { data?.let { view.setPal(it.pal[if (night) "night" else "day"]) } }
 
-    val bg = if (night) Color(0xD70F1828) else Color(0xDBFFFFFF)
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val line = if (night) Color(0x33FFFFFF) else Color(0x220E2233)
-    val acc = if (night) Color(0xFFFFD873) else Color(0xFF6B4FD8)
+    val ink = Color.White
+    val line = Color(0x40FFFFFF)
+    val acc = Enamel.SAFFRON
     @Composable fun Pill(modifier: Modifier = Modifier, h: Int = 44, content: @Composable () -> Unit) {
         // X1: the pill is at least h tall and grows with large text (it used to be fixed and cut the second line)
-        Box(modifier.heightIn(min = h.dp).shadow(10.dp, RoundedCornerShape((h / 2).dp), clip = false)
-            .clip(RoundedCornerShape((h / 2).dp)).background(bg).border(1.dp, line, RoundedCornerShape((h / 2).dp)), contentAlignment = Alignment.Center) { content() }
+        Box(modifier.heightIn(min = h.dp).shadow(10.dp, Enamel.PLATE, clip = false)
+            .enamel(Enamel.PETROL, Enamel.PLATE), contentAlignment = Alignment.Center) { content() }
     }
 
     val lightNow = PeakLight.clock(PeakLight.localHour(time))
@@ -631,7 +628,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 androidx.compose.ui.semantics.CustomAccessibilityAction(srPrev) { srStepNow(-1) },
                 androidx.compose.ui.semantics.CustomAccessibilityAction(srFront) { view.backToFront(); true },
             )
-        }) ?: Box(Modifier.fillMaxSize().background(Color(0xFF9DB6D8)))
+        }) ?: Box(Modifier.fillMaxSize().background(Color(0xFFA9CDD4)))
         // the leaving stage's last frame, fading over the coming one
         snap?.let { b -> Canvas(Modifier.fillMaxSize()) { drawImage(b, alpha = snapA.value) } }
         placeMark?.let { pl ->
@@ -678,10 +675,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 TopPillModel.weather(f.now("goodaura", tpAt), f.code("goodaura", tpAt), tpAt, preSeason, f.snowAhead("goodaura", tpAt.toLocalDate(), 7))
             }
             val tpReduced = io.github.pini236.skiapp.ui.Motion.reduced(context)
-            val pillK = remember(night) { SheetInk(night) }
+            val pillK = remember { SheetInk(true) } // the strip is petrol day and night
             // on a tablet the pill is 360 wide at the start side, by "me" (part 8)
             Row(if (isTabletUi()) Modifier.width((TabletUi.PILL + 52).dp) else Modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Pill(Modifier.weight(1f), h = 52) {
+            Box(Modifier.weight(1f).shadow(8.dp, Enamel.STRIP, clip = false).enamel(Enamel.PETROL, Enamel.STRIP)) {
                 TopPillContent(tpLifts, tpWeather, offlinePill, pillK, tpReduced,
                     onLifts = {
                         haptics.tick(.3f)
@@ -692,10 +689,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                             Qa.log("redesign lifts ${if (liftsOpen) "open" else "closed"} ${if (pillLive) "live" else "none"}")
                         }
                     },
-                    onWeather = { haptics.tick(.3f); liftSel = null; nowTab = NowTab.WEATHER; liftsOpen = true; Qa.log("redesign lifts open weather") })
+                    onWeather = { haptics.tick(.3f); liftSel = null; nowTab = NowTab.WEATHER; liftsOpen = true; Qa.log("redesign lifts open weather") },
+                    // "me" at the strip's end (section 1): the account, the settings, the language and about
+                    me = if (pp != null) ({ MeButton(meNow, night) { haptics.tick(.3f); liftsOpen = false; liftSel = null; people.go(PLayer.Me) } }) else null)
             }
-            // "me" at the pill's end (section 1): the account, the settings, the language and about
-            if (pp != null) MeButton(meNow, night) { haptics.tick(.3f); liftsOpen = false; liftSel = null; people.go(PLayer.Me) }
             }
             // group live location's pill (GL5): above the cameras chip; the only place the sender runs from
             LiveSharePill(liveUi, liveS, liveNow, pillK, haptics)
@@ -786,8 +783,8 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // (each drawn name's box goes to the "new" marks' rule, WnBlockers; the slots left over are cleared)
             var nameSlot = 0
             if (o != null && chosen == null && !kobiSide && !tripOpen && !skipassOpen && !seasonOn && !people.open) {
-                val ink = if (night) Color(0xFFEAF1F8) else Color(0xFF0E2233)
-                val halo = if (night) Color(0xF2060B16) else Color(0xF2FFFFFF)
+                val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+                val halo = if (night) Color(0xF2030F14) else Color(0xF2FFFFFF)
                 val name = androidx.compose.ui.text.TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = ink)
                 val sub = androidx.compose.ui.text.TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 10.5.sp, color = ink)
                 for ((l, x, y) in o.names) {
@@ -837,10 +834,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 // "Goodaura, closed." (the red dot is not read)
                 .clearAndSetSemantics { contentDescription = closedSr; onClick { liftSel = l; liftsOpen = true; true } },
                 verticalAlignment = Alignment.CenterVertically) {
-                Row(Modifier.height(22.dp).clip(RoundedCornerShape(11.dp)).background(bg).border(1.dp, line, RoundedCornerShape(11.dp)).padding(horizontal = 8.dp),
+                Row(Modifier.height(28.dp).enamel(Enamel.PETROL, Enamel.TAG).padding(horizontal = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(sk.red))
-                    Text(stringResource(R.string.app_lift_closed_tag, l.name), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = ink, maxLines = 1)
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFFF776A)))
+                    Text(stringResource(R.string.app_lift_closed_tag, l.name), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = ink, maxLines = 1)
                 }
             }
         }
@@ -912,7 +909,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         val shelfShift by androidx.compose.animation.core.animateFloatAsState(if (shelfOpen) with(androidx.compose.ui.platform.LocalDensity.current) { 120.dp.toPx() } else 0f, tween(300), label = "shelf")
         LaunchedEffect(shelfShift) { view.setShift(shelfShift) }
         val veilA by androidx.compose.animation.core.animateFloatAsState(if (shelfOpen) 1f else 0f, tween(250), label = "veil")
-        if (veilA > 0f) Box(Modifier.fillMaxSize().background((if (night) Color(0x5C020612) else Color(0x42283E6E)).copy(alpha = (if (night) .36f else .26f) * veilA)))
+        if (veilA > 0f) Box(Modifier.fillMaxSize().background((if (night) Color(0x73030F14) else Color(0x6607272D)).copy(alpha = (if (night) .36f else .26f) * veilA)))
         WnMountainLayer(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, chosen != null, night, shelfOpen && riding == null && !foodOpen && !villageOpen)
         WnMountain(view, scene, wnData, wnLines, shelfOpen, shelfMid?.key, wnLens, wnCard, wnRoute, night, haptics, riding == null && !foodOpen && !villageOpen,
             scrHdp, scope, open = { wnOpen(it) }, lens = { l -> chosen = null; view.choose(null); wnCard = null; wnLens = l; shelfOpen = true }, closeCard = { wnCard = null })
@@ -951,7 +948,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             else if (!shelfOpen) view.setFocus(null)
         }
         if (st != null) {
-            Box(Modifier.fillMaxSize().background((if (night) Color(0xFF020612) else Color(0xFF283E6E)).copy(alpha = if (night) .40f else .30f)))
+            Box(Modifier.fillMaxSize().background((if (night) Color(0xFF030F14) else Color(0xFF07272D)).copy(alpha = if (night) .40f else .30f)))
             StationRing(view, st, night)
             for (r in stRuns) if (r.kind != "beginner-area") RunTag(view, scene, r.key, r.title, r.color, night, side = 0f) { haptics.tick(.4f); fromSt = null; view.pickKey(r.key) }
             Box(Modifier.align(Alignment.BottomCenter)) {
@@ -1012,7 +1009,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                     pending = io.github.pini236.skiapp.push.Push.total)
             }
         }
-        RunsGhost(SheetInk(night), runsFace, runsFlight)
+        RunsGhost(runsFlight)
         // push (PU11 to PU15): the counts read again when a request alert arrives, and when the group screens or the menu close
         LaunchedEffect(io.github.pini236.skiapp.push.Push.dirty, people.open, menuOpen) {
             if (!people.open) io.github.pini236.skiapp.push.Push.load(around?.people?.api)
@@ -1161,7 +1158,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 val nowI = java.time.Instant.ofEpochMilli(now)
                 val text = if (st != null && d0 != null && t0 != null) countdownText(io.github.pini236.skiapp.meet.Meet.left(io.github.pini236.skiapp.meet.Meet.at(d0, t0), nowI))
                     else stringResource(R.string.app_meet_where)
-                MeetPill(text, sk, bg, line, stringResource(if (st != null) R.string.meet_clear else R.string.common_close)) {
+                MeetPill(text, stringResource(if (st != null) R.string.meet_clear else R.string.common_close)) {
                     haptics.tick(.3f); if (st != null) meetClear("button") else meetOpen(false)
                 }
             }
@@ -1375,7 +1372,7 @@ private fun DrawScope.chosenMarks(m: LiveView.Marks, a: Float, night: Boolean, m
         }
         return
     }
-    val navy = Color(0xFF0E2233)
+    val navy = Color(0xFF0A1F26)
     for (li in m.xs.indices) {
         val x = m.xs[li]; val y = m.ys[li]; val ok = m.seen[li]; val al = d.along[li]
         var acc = 0f
@@ -1407,7 +1404,7 @@ private fun DrawScope.chosenMarks(m: LiveView.Marks, a: Float, night: Boolean, m
             var ax = x[j + 1] - x[j]; var ay = y[j + 1] - y[j]; val n = kotlin.math.hypot(ax, ay).coerceAtLeast(.01f); ax /= n; ay /= n
             val c = Offset(q.x + 13f * dp * ay, q.y - 13f * dp * ax)
             val s = ("%.1f".format(b / 1000f)).trimEnd('0').trimEnd('.')
-            val (t, o) = kmWords.getOrPut(s) { measurer.measure(s, style) to measurer.measure(s, style.copy(color = Color(0xFF0A1932))) }
+            val (t, o) = kmWords.getOrPut(s) { measurer.measure(s, style) to measurer.measure(s, style.copy(color = Color(0xFF0A1F26))) }
             val tl = Offset(c.x - t.size.width / 2f, c.y - t.size.height * .72f)
             val r = 1.2f * dp
             for (k in 0 until 8) { val an = k * Math.PI / 4; drawText(o, topLeft = Offset(tl.x + r * kotlin.math.cos(an).toFloat(), tl.y + r * kotlin.math.sin(an).toFloat()), alpha = a * .8f / 2.2f) }

@@ -58,7 +58,7 @@ internal fun savedDays(files: List<File>): List<Records.SavedDay> = files.filter
 @Composable
 internal fun MountainWindow(m: StoryVideo.Mountain?, win: WinData?, night: Boolean, modifier: Modifier, ramp: IntArray, line: Float = 3f, faintOn: Boolean = true,
                             overDraw: androidx.compose.ui.graphics.drawscope.DrawScope.(Offset, Float) -> Unit = { _, _ -> }) {
-    val bg = if (night) Color(0xFF0E1A2C) else Color(0xFFE4EAF1)
+    val bg = if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6)
     val img = remember(m) { m?.img?.asImageBitmap() }
     Canvas(modifier.background(bg).clipToBounds()) {
         if (m == null || img == null) return@Canvas
@@ -71,7 +71,7 @@ internal fun MountainWindow(m: StoryVideo.Mountain?, win: WinData?, night: Boole
             if (q[i * 2].isNaN() || q[i * 2 + 2].isNaN()) continue
             drawLine(Color.White.copy(alpha = .38f), at(q, i), at(q, i + 1), 1.1f * density, cap = StrokeCap.Round)
         }
-        val case = if (night) Color(0xFF050A16) else Color.White
+        val case = if (night) Color(0xFF061B22) else Color.White
         for (pass in 0..1) for ((q, b) in win.lines) for (i in 0 until q.size / 2 - 1) {
             if (q[i * 2].isNaN() || q[i * 2 + 2].isNaN()) continue
             if (pass == 0) drawLine(case, at(q, i), at(q, i + 1), (line + 1.8f) * density, cap = StrokeCap.Round)

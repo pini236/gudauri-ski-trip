@@ -41,7 +41,7 @@ internal fun LightScale(night: Boolean, muted: Color, width: Dp = 44.dp, lift: B
         Text(stringResource(R.string.app_speed_fast), fontFamily = Gudi, fontSize = 11.sp, color = muted)
         if (lift) {
             Canvas(Modifier.padding(start = 4.dp).width(22.dp).height(6.dp)) {
-                drawLine(if (night) Color(0xFFC9D5E2) else Color(0xFF22303F), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.2f * density,
+                drawLine(if (night) Color(0xFFC6DADB) else Color(0xFF2B444B), Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 1.2f * density,
                     pathEffect = PathEffect.dashPathEffect(floatArrayOf(1.5f * density, 3.5f * density)))
             }
             Text(stringResource(R.string.app_ridge_legend_lift), fontFamily = Gudi, fontSize = 11.sp, color = muted)

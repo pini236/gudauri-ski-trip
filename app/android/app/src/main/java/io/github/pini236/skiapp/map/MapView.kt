@@ -335,7 +335,7 @@ class MapView(context: Context, refreshHz: Float, val stats: FrameStats) : Frame
     private fun inBackground(work: () -> Unit) { if (!worker.isShutdown) worker.execute(work) }
 
     private fun buildLabels(s: MapScene): List<MapLabel> {
-        // the language's faces: Karantina and Plex have no Russian or Georgian letters
+        // the language's faces: TitleFace and TextFace have no Russian or Georgian letters
         val lang = io.github.pini236.skiapp.i18n.Lang.current(resources)
         val display = io.github.pini236.skiapp.i18n.Lang.typeface(context, lang, display = true)
         val body = io.github.pini236.skiapp.i18n.Lang.typeface(context, lang, display = false)

@@ -61,14 +61,14 @@ internal object MeetShareImage {
             line.color = io.github.pini236.skiapp.game.runColor(p.color).toInt(); line.alpha = 128; c.drawPath(pa, line)
         }
         // only this station's lifts
-        val wire = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f * S; color = if (night) 0xFFEAF1F8.toInt() else 0xFF0E2233.toInt() }
+        val wire = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.6f * S; color = if (night) 0xFFEAF5F3.toInt() else 0xFF0A1F26.toInt() }
         for (e in s.ends) path(e.lift.pts)?.let { c.drawPath(it, wire) }
         c.restore()
         // the flag: the pole 3 by 50 its foot on the station, the cloth 26 high in the accent with the time
         if (!st[0].isNaN() && !st[1].isNaN()) {
             val fx = ox + st[0] * k; val fy = oy + st[1] * k
-            val acc = if (night) 0xFFB79CFF.toInt() else 0xFF6B3FD4.toInt()
-            val pole = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0E2233.toInt() }
+            val acc = if (night) 0xFF63E0D2.toInt() else 0xFF0A7A73.toInt()
+            val pole = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0A1F26.toInt() }
             c.drawRoundRect(RectF(fx - 1.5f * S, fy - 50 * S, fx + 1.5f * S, fy), 2 * S, 2 * S, pole)
             val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(body, Typeface.BOLD); textSize = 13.5f * S; color = 0xFFFFFFFF.toInt(); fontFeatureSettings = "tnum" }
             val w = tp.measureText(words.time) + 22 * S; val top = fy - 50 * S; val h = 26 * S; val x0 = fx + 1.5f * S
@@ -76,11 +76,11 @@ internal object MeetShareImage {
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = acc })
             c.drawText(words.time, x0 + 8 * S, top + h / 2 - (tp.ascent() + tp.descent()) / 2, tp)
             c.drawCircle(fx, fy, 7 * S, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt() })
-            c.drawCircle(fx, fy, 7 * S, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0E2233.toInt(); style = Paint.Style.STROKE; strokeWidth = 3 * S })
+            c.drawCircle(fx, fy, 7 * S, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0A1F26.toInt(); style = Paint.Style.STROKE; strokeWidth = 3 * S })
         }
         // the dark fall at the bottom, and the words on it
         c.drawRect(0f, H - fall, W.toFloat(), H.toFloat(), Paint().apply {
-            shader = LinearGradient(0f, H - fall, 0f, H.toFloat(), intArrayOf(0x00081020, 0xD1081020.toInt(), 0xD1081020.toInt()), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, H - fall, 0f, H.toFloat(), intArrayOf(0x00072027, 0xD1072027.toInt(), 0xD1072027.toInt()), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP)
         })
         val pad = 20 * S
         fun text(t: String, size: Float, face: Typeface?, bold: Boolean, alpha: Int, y: Float, atEnd: Boolean = false) {

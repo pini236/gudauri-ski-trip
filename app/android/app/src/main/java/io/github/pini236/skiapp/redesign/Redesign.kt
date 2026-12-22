@@ -302,10 +302,10 @@ object Redesign {
         } else {
             // over the sky of home, under the top row, where nothing is (the designer: at the bottom it covered a sign)
             AnimatedVisibility(home, Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 84.dp, end = 16.dp), enter = fadeIn(), exit = fadeOut()) {
-                Row(Modifier.height(44.dp).shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color(0xF00E2233))
+                Row(Modifier.height(44.dp).shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(Color(0xFF0B3840))
                     .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(24.dp)).clickable { haptics.tick(.4f); open = true }.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFFB79CFF)))
+                    Box(Modifier.size(8.dp).clip(CircleShape).background(Color(0xFF63E0D2)))
                     Text(stringResource(R.string.poc_peak_enter), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
                 }
             }

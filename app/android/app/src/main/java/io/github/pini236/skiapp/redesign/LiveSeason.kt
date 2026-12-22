@@ -177,7 +177,7 @@ private fun SeasonRing(progress: Float, days: Int?, k: SheetInk, label: String) 
 private fun SeasonTile(modifier: Modifier, k: SheetInk, icon: androidx.compose.ui.graphics.vector.ImageVector, a11y: String, big: String?,
                        bigText: String?, price: Boolean = false, label: String?, sub: String?, go: () -> Unit) {
     val shape = RoundedCornerShape(20.dp)
-    val fill = if (k.night) Color(0x0FFFFFFF) else Color(0x09141E32)
+    val fill = if (k.night) Color(0x0FFFFFFF) else Color(0x0F0B3840)
     Box(modifier.heightIn(min = 128.dp).clip(shape).background(fill).border(1.dp, k.line, shape)
         .clearAndSetSemantics { contentDescription = a11y; role = Role.Button; onClick { go(); true } }.clickable(onClick = go)) {
         Column(Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 13.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

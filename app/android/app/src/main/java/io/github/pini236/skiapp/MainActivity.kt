@@ -136,7 +136,7 @@ import io.github.pini236.skiapp.ui.BackLink
 import io.github.pini236.skiapp.ui.Ski
 import io.github.pini236.skiapp.ui.SkiTheme
 import io.github.pini236.skiapp.ui.Palette
-import io.github.pini236.skiapp.ui.Plex
+import io.github.pini236.skiapp.ui.TextFace
 import kotlinx.coroutines.delay
 import java.util.concurrent.Executors
 
@@ -1173,6 +1173,6 @@ class MainActivity : ComponentActivity() {
             }
         }
         Text(line, modifier.statusBarsPadding().padding(4.dp).background(Color(0xB313233A)).padding(horizontal = 6.dp, vertical = 2.dp),
-            fontFamily = Plex, fontSize = 11.sp, lineHeight = 14.sp, color = Color.White)
+            fontFamily = TextFace, fontSize = 11.sp, lineHeight = 14.sp, color = Color.White)
     }
 }

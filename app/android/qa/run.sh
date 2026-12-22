@@ -716,7 +716,7 @@ home() {
     drag $((W * 7 / 100)) $((H * 80 / 100)) $((W * 7 / 100)) $((H * 45 / 100)) 1000; sleep 1
     if tapText "רישיונות קוד פתוח"; then
       sleep 1.2; shot home-licenses
-      tapText "Karantina" && sleep 1.2 && shot home-license-text && adb shell input keyevent KEYCODE_BACK && sleep 0.8
+      tapText "Rubik" && sleep 1.2 && shot home-license-text && adb shell input keyevent KEYCODE_BACK && sleep 0.8
       adb shell input keyevent KEYCODE_BACK && sleep 0.8
     fi
     adb shell input keyevent KEYCODE_BACK && sleep 1
@@ -1945,7 +1945,7 @@ PY
   if tapText "מחיקת החשבון שלי"; then waitlog "redesign people delete armed" 10 && { sleep 1; shot redesign-delete-armed; }; fi
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
   mark; qa "--es qa.redesign people:licenses"; waitlog "redesign people licenses" 10; rd_settled; shot redesign-licenses
-  mark; qa "--es qa.redesign people:license:karantina"; waitlog "redesign people license karantina" 10 || fail "redesign: a licence's text did not show"; sleep 1; shot redesign-license-text
+  mark; qa "--es qa.redesign people:license:rubik"; waitlog "redesign people license rubik" 10 || fail "redesign: a licence's text did not show"; sleep 1; shot redesign-license-text
   mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
   # T02, T03 with nobody signed in: "I'm already in the group" on the seeded code
   mark; qa "--es qa.group invited --es qa.redesign people:join:KZBQRM"; waitlog "redesign people join" 15; rd_settled; shot redesign-join

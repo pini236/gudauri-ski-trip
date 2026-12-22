@@ -87,7 +87,7 @@ internal val AIRPORTS = listOf(
     Airport("MUC", R.string.app_city_muc), Airport("LHR", R.string.app_city_lon),
 )
 
-/** The app's look for Material's own pieces (the date and time pickers): tokens, Plex, square corners. */
+/** The app's look for Material's own pieces (the date and time pickers): tokens, TextFace, square corners. */
 @Composable
 internal fun PickerTheme(content: @Composable () -> Unit) {
     val c = Ski.colors

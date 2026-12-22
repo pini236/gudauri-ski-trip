@@ -694,7 +694,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
         ) {
             if (tick < 0) return@Canvas
             w = size.width; h = size.height
-            val c0 = cur ?: run { drawRect(Color(0xFF9DB6D8)); return@Canvas }
+            val c0 = cur ?: run { drawRect(Color(0xFFA9CDD4)); return@Canvas }
             lastDm = dim.value; tools = Triple(measurer, unitM, nf)
             paint(c0, dim.value, measurer, unitM, nf)
             if (!drawnOnce) { drawnOnce = true; Qa.log("redesign picture drawn ${c0.name}") }
@@ -799,7 +799,7 @@ internal class PictureStage(private val context: Context, private val scene: Map
         for (r in v.runs) if (r.key in f.lit) {
             val col = scene.runs.pistes.firstOrNull { it.key == r.key }?.let { plate(it.color) } ?: Color.White
             // two passes: every case first, then every core, so a later case never cuts an earlier core into beads
-            val caseC = if (dark) Color(0xFF081020) else Color.White
+            val caseC = if (dark) Color(0xFF061B22) else Color.White
             for (pass in 0..1) for (l in r.l) for (i in 0 until l.size / 2 - 1) {
                 val a = pl.on(Offset(l[i * 2], l[i * 2 + 1])); val b = pl.on(Offset(l[i * 2 + 2], l[i * 2 + 3]))
                 if (pass == 0) drawLine(caseC, a, b, f.case * density, StrokeCap.Round) else drawLine(col, a, b, f.core * density, StrokeCap.Round)

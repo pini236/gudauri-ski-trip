@@ -95,10 +95,10 @@ private fun Text0(s: String, c: Color, size: Float, w: FontWeight = FontWeight.N
 /** The risk tag's colours (section 1): low green, medium amber, high red; a report's open or closed in the lift colours. */
 private fun tagColors(t: NowRules.Tag, k: SheetInk, night: Boolean): Pair<Color, Color> = when {
     t.open == true -> Color(0x291B8A4C) to k.good
-    t.open == false -> Color(0x29D8362C) to k.red
+    t.open == false -> Color(0x29C92A23) to k.red
     t.level == "low" -> Color(0x291B8A4C) to k.good
     t.level == "medium" -> Color(0x2EC77700) to if (night) Color(0xFFF2B95A) else Color(0xFF8A5300)
-    else -> Color(0x29D8362C) to k.red
+    else -> Color(0x29C92A23) to k.red
 }
 
 /**

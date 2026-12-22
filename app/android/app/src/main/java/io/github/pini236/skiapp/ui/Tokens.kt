@@ -75,13 +75,13 @@ val NightColors = SkiColors(
     dark = true,
 )
 
-/** Type: Karantina for display (700, the trail-sign voice), IBM Plex Sans Hebrew for text. Sizes as on the site. */
+/** Type: TitleFace for display (700, the trail-sign voice), IBM Plex Sans Hebrew for text. Sizes as on the site. */
 @Immutable
 data class SkiType(
-    /** per language (i18n/Lang.kt): Karantina and Plex have Hebrew and Latin only */
-    val display: FontFamily = Karantina,
-    val text: FontFamily = Plex,
-    /** Oswald and the narrow Georgian set bigger than Karantina at the same size (i18n/Lang.kt) */
+    /** per language (i18n/Lang.kt): TitleFace and TextFace have Hebrew and Latin only */
+    val display: FontFamily = TitleFace,
+    val text: FontFamily = TextFace,
+    /** Oswald and the narrow Georgian set bigger than TitleFace at the same size (i18n/Lang.kt) */
     val displayScale: Float = 1f,
     val brand: TextStyle = TextStyle(fontFamily = display, fontWeight = FontWeight.Bold, fontSize = (34 * displayScale).sp, lineHeight = 1.em),
     val sign: TextStyle = TextStyle(fontFamily = display, fontWeight = FontWeight.Bold, fontSize = (26 * displayScale).sp, lineHeight = 1.em),

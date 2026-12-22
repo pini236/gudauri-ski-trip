@@ -106,12 +106,12 @@ import kotlin.math.floor
  * stub with the number of the stage; the calendar as a sheet.
  */
 internal class PassPaper(night: Boolean) {
-    val paper = if (night) Color(0xFF16213A) else Color.White
-    val ink = if (night) Color(0xFFEAF1F8) else Color(0xFF0E2233)
-    val ink2 = if (night) Color(0xFFA9B9CC) else Color(0xFF40556A)
-    val line = if (night) Color(0x2EEAF1F8) else Color(0x240E2233)
-    val acc = if (night) Color(0xFFB79CFF) else Color(0xFF6B3FD4)
-    val skiDay = if (night) Color(0x33B79CFF) else Color(0x246B3FD4)
+    val paper = if (night) Color(0xFF0E3039) else Color.White
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val ink2 = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val line = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
+    val acc = if (night) Color(0xFF63E0D2) else Color(0xFF0A7A73)
+    val skiDay = if (night) Color(0x3363E0D2) else Color(0x240A7A73)
 }
 
 /** The paper with a round notch of [r] at both ends of the line [stubFromBottom] above its foot (section 1). */
@@ -239,7 +239,7 @@ private fun TripCard(trip: Trip, isRet: Boolean, now: LocalDateTime, night: Bool
     val leg = if (isRet) trip.ret!! else trip.out
     fun on(e: PassEdit): (() -> Unit)? = if (front && onField != null) ({ onField(e) }) else null
     fun act(e: PassEdit) = front && editing == e
-    val shadow = Color(0x4D0A192D)
+    val shadow = Color(0x4D07272D)
     Column(Modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().shadow(22.dp, CardPaper(22.dp), ambientColor = shadow, spotColor = shadow).background(p.paper, CardPaper(22.dp))) {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -301,7 +301,7 @@ private fun TripCard(trip: Trip, isRet: Boolean, now: LocalDateTime, night: Bool
                 // the holes punch from the start side to the end side, 43 ms apart
                 for (i in 0 until holes.coerceAtMost(HOLES)) {
                     val t = (i + .5f) / HOLES; val x = if (sx > 0) size.width * t else size.width * (1 - t)
-                    drawCircle(Color(0x8C28385A), 4.dp.toPx(), Offset(x, y))
+                    drawCircle(Color(0x8C0A1F26), 4.dp.toPx(), Offset(x, y))
                 }
             }
             Row(Modifier.fillMaxSize().padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -510,7 +510,7 @@ internal fun LiveCalendar(trip: Trip?, today: LocalDate, k: SheetInk, haptics: H
 }
 
 /** A ski day's shade in the calendar (section 1). */
-private fun SheetInk.skiDayOf(): Color = if (acc == Color(0xFFB79CFF)) Color(0x33B79CFF) else Color(0x246B3FD4)
+private fun SheetInk.skiDayOf(): Color = if (acc == Color(0xFF63E0D2)) Color(0x3363E0D2) else Color(0x240A7A73)
 
 @Composable
 internal fun MonthArrow(sign: String, label: String, enabled: Boolean, k: SheetInk, onClick: () -> Unit) {

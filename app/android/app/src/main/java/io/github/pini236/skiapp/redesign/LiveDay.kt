@@ -212,12 +212,12 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
     val stage = qaStage ?: liveStage(act, actSince, now, actBefore, nearLift != null)
     // also on each emulator hold, so a hold of the stage already shown is told in the log
     LaunchedEffect(stage, RedesignQa.seq) { Qa.log("redesign rec stage ${stage.name.lowercase()}") }
-    val ink = if (night) Color(0xFFEAF0F7) else Color(0xFF0E2233)
-    val muted = if (night) Color(0xB3EAF0F7) else Color(0xFF5B6B7B)
-    val glass = if (night) Color(0xEB0F1828) else Color(0xF5FFFFFF)
-    val rule = if (night) Color(0x33FFFFFF) else Color(0x1F0E2233)
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
+    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     val red = Color(0xFFE5322D)
-    val halo = if (night) Color(0xE6060B16) else Color(0xE6FFFFFF)
+    val halo = if (night) Color(0xE6030F14) else Color(0xE6FFFFFF)
     val dens = context.resources.displayMetrics.density
 
     Box(Modifier.fillMaxSize()) {
@@ -241,8 +241,8 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
                 drawCircle(Color.White, 5f * dens, p); drawCircle(ring, 5f * dens, p, style = androidx.compose.ui.graphics.drawscope.Stroke(2f * dens))
                 val tl = measurer.measure(pinText, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White))
                 val w = tl.size.width + 18 * dens; val h = tl.size.height + 8 * dens; val top = p.y - 12 * dens - h
-                drawLine(Color(0xFF0E2233), Offset(p.x, p.y - 5 * dens), Offset(p.x, top + h), 1.4f * dens)
-                drawRoundRect(Color(0xFF0E2233), Offset(p.x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
+                drawLine(Color(0xFF0A1F26), Offset(p.x, p.y - 5 * dens), Offset(p.x, top + h), 1.4f * dens)
+                drawRoundRect(Color(0xFF0A1F26), Offset(p.x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))
                 drawText(tl, topLeft = Offset(p.x - tl.size.width / 2f, top + 4 * dens))
             }
             dot?.let { d -> drawCircle(Color(0x553B7BF0), 13f * dens, d); drawCircle(Color.White, 7.5f * dens, d); drawCircle(Color(0xFF2F6FE4), 5.2f * dens, d) }
@@ -293,7 +293,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
         }
         }
         // finding the location (version 3 of the search): only the pulsing rings, no clock
-        if (searching) SearchPulse(night, SearchRules.showHint(now, began), ink, halo, Color(0xE6FFFFFF).let { if (night) Color(0xCC0F1828) else it })
+        if (searching) SearchPulse(night, SearchRules.showHint(now, began), ink, halo, Color(0xE6FFFFFF).let { if (night) Color(0xE607222A) else it })
         val fixSr = stringResource(R.string.app_sr_fix_found)
         var wasSearching by remember { mutableStateOf(false) }
         LaunchedEffect(searching) { if (wasSearching && !searching) hostView.announceForAccessibility(fixSr); wasSearching = searching }
@@ -303,7 +303,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
             val big = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(120f), color = ink, shadow = Shadow(halo, Offset.Zero, 24f))
             // over the mountain the small words take the board's second ink by day (#40556A): the grey of the sheets falls
             // under 4.5:1 on the snow (the designer's point 4, measured on the search's shot: about 3.9:1)
-            val small = TextStyle(fontFamily = Gudi, fontSize = 14.sp, color = if (night) muted else Color(0xFF40556A), shadow = Shadow(halo, Offset.Zero, 12f))
+            val small = TextStyle(fontFamily = Gudi, fontSize = 14.sp, color = if (night) muted else Color(0xFF3F5A61), shadow = Shadow(halo, Offset.Zero, 12f))
             val bold = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = ink, shadow = Shadow(halo, Offset.Zero, 12f))
             when {
                 onLift && ride != null -> LiftCard(ride, painted, night, ink, muted, glass, rule, liftName, runName, onSee = { haptics.tick(.3f); seeRide = ride }, onStop = onStop, haptics = haptics,
@@ -323,7 +323,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
                 else -> {
                     // the plain speed ring (GD1, GD2): the number inside, the day's best as a tick
                     SpeedRing(LiveNumbers.speedText(DayRec.liveSpeed), stringResource(R.string.app_rec_unit), DayRec.liveSpeed?.let { it * 3.6 },
-                        DayRec.sofar?.stats?.maxKmh, night, ink, if (night) muted else Color(0xFF40556A), glass, halo)
+                        DayRec.sofar?.stats?.maxKmh, night, ink, if (night) muted else Color(0xFF3F5A61), glass, halo)
                     val live = DayRec.live
                     val where = when (live?.act) {
                         "lift" -> stringResource(R.string.app_rec_on_lift, live?.lift?.let(liftName) ?: "")
@@ -430,7 +430,7 @@ private fun LiftCard(ride: io.github.pini236.skiapp.dayrec.DayEngine.Ride, paint
         head?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink, modifier = Modifier.padding(bottom = 6.dp)) }
         Text(stringResource(R.string.app_rec_just_ran), style = label, modifier = Modifier.padding(bottom = 8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Canvas(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(if (night) Color(0xFF0A1322) else Color(0xFFEEF2F5))) {
+            Canvas(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(if (night) Color(0xFF07222A) else Color(0xFFF1F6F5))) {
                 if (lines.isEmpty()) return@Canvas
                 var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
                 for ((xs, ys, _) in lines) { xs.forEach { x0 = minOf(x0, it); x1 = maxOf(x1, it) }; ys.forEach { y0 = minOf(y0, it); y1 = maxOf(y1, it) } }

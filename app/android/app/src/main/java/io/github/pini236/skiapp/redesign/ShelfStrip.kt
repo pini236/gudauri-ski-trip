@@ -103,7 +103,7 @@ internal fun RunStrip(ticks: List<TickSpec>, colourOf: (String) -> Color, mid: I
             val r = a.w / 2f
             if (i == mid) {
                 // the ring: 2 of the background's colour, then 2 of the ink
-                drawRoundRect(if (k.night) Color(0xFF0F1828) else Color.White, Offset(x - 4.dp.toPx(), base - h - 4.dp.toPx()), Size(a.w + 8.dp.toPx(), h + 8.dp.toPx()), CornerRadius(r + 4.dp.toPx()), style = Stroke(2.dp.toPx()))
+                drawRoundRect(Enamel.PETROL, Offset(x - 4.dp.toPx(), base - h - 4.dp.toPx()), Size(a.w + 8.dp.toPx(), h + 8.dp.toPx()), CornerRadius(r + 4.dp.toPx()), style = Stroke(2.dp.toPx()))
                 drawRoundRect(k.ink, Offset(x - 2.dp.toPx(), base - h - 2.dp.toPx()), Size(a.w + 4.dp.toPx(), h + 4.dp.toPx()), CornerRadius(r + 2.dp.toPx()), style = Stroke(2.dp.toPx()))
                 val cx = x + a.w / 2f
                 drawPath(Path().apply { moveTo(cx - 3.dp.toPx(), size.height - 1.dp.toPx()); lineTo(cx + 3.dp.toPx(), size.height - 1.dp.toPx()); lineTo(cx, size.height - 6.dp.toPx()); close() }, k.ink)
@@ -134,21 +134,13 @@ private fun mirror(x: Float, w: Float, total: Float, rtl: Boolean) = if (rtl) to
 /** The chip of the shelf (handoff version 2): 38 high, an icon (16) and the word; the lit one takes the colour of what it paints. */
 @Composable
 internal fun ShelfChip(sort: ShelfSort, label: String, on: Boolean, enabled: Boolean, k: SheetInk, a11y: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(19.dp)
-    val darkText = Color(0xFF0F1828)
-    val (fill, text) = when {
-        !on -> k.surf.copy(alpha = 1f) to k.ink
-        sort == ShelfSort.SUN -> Color(0xFFFFC93A) to Color(0xFF3B2A00)
-        sort == ShelfSort.OPEN -> k.good to (if (k.night) darkText else Color.White)
-        sort == ShelfSort.SNOW -> k.acc to k.onAcc
-        else -> k.ink to (if (k.night) darkText else Color.White)
-    }
+    val shape = RoundedCornerShape(12.dp)
+    val text = if (on) Color.White else k.ink
     Box(modifier.heightIn44().alpha(if (enabled) 1f else .4f).semantics { role = Role.Tab; selected = on; contentDescription = a11y }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Row(Modifier.height(38.dp).let { if (on) it.shadow(8.dp, shape, clip = false, ambientColor = Color(0x400A192D), spotColor = Color(0x400A192D)) else it }
-            .clip(shape).background(fill).let { if (on) it else it.border(1.dp, k.line, shape) }.padding(start = 12.dp, end = 14.dp),
+        Row(Modifier.height(40.dp).shadow(5.dp, shape, clip = false).let { if (on) it.enamel(Enamel.PETROL, shape) else it.clip(shape).background(k.plate).border(2.dp, if (k.night) k.line else Enamel.WIRE, shape) }.padding(start = 11.dp, end = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
-            Canvas(Modifier.size(16.dp)) { chipIcon(sort, text) }
-            Text(label, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 13.5.sp, color = text, maxLines = 1, overflow = TextOverflow.Clip)
+            Canvas(Modifier.size(16.dp)) { chipIcon(sort, if (on) Enamel.SAFFRON else text) }
+            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = text, maxLines = 1, overflow = TextOverflow.Clip)
         }
     }
 }

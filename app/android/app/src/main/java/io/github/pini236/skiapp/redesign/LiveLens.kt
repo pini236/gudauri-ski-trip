@@ -118,7 +118,7 @@ internal fun BoxScope.LensSheet(lens: LensKind, scene: MapScene, view: Stage, st
                     num = (top ?: 0).toString(); title = stringResource(R.string.app_lens_snow_title)
                     sub = stringResource(R.string.app_lens_snow_sub, (mid ?: 0).toString(), stringResource(R.string.weather_point_goodaura), (low ?: 0).toString())
                     legend = listOf(k.acc to stringResource(R.string.app_lens_snow_leg_1), Color(0xFF7FB2FF) to stringResource(R.string.app_lens_snow_leg_2),
-                        Color(0xFF9AA7B8) to stringResource(R.string.app_lens_snow_leg_3))
+                        Color(0xFF8FA8AB) to stringResource(R.string.app_lens_snow_leg_3))
                 }
                 note = stringResource(R.string.app_lens_snow_note) + " Open-Meteo" +
                     (if (f.state(java.time.Instant.now()) == io.github.pini236.skiapp.weather.Forecast.State.STALE) " · " + stringResource(R.string.weather_stale) else "")

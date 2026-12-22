@@ -227,7 +227,7 @@ internal fun LiveSharePill(ui: LiveUi, s: LiveState, now: Long, k: SheetInk, hap
     LaunchedEffect(text) { Qa.log("redesign live pill ${s.send.name.lowercase()}${if (paused) " paused" else ""}") }
     val shape = RoundedCornerShape(22.dp)
     val bg = if (dashed) k.surf.copy(alpha = 1f) else k.ink
-    val fg = if (dashed) k.ink else (if (k.night) Color(0xFF0F1828) else Color.White)
+    val fg = if (dashed) k.ink else (if (k.night) Color(0xFF0A1F26) else Color.White)
     val pillA = stringResource(R.string.app_loc_pill_a11y, text)
     DisposableEffect(Unit) { onDispose { LiveAsk.pillBox = null } }
     Column(Modifier.onGloballyPositioned { LiveAsk.pillBox = it.boundsInRoot() },
@@ -411,12 +411,12 @@ private fun PersonMark(ui: LiveUi, m: PeopleMarks.Mark, p: LiveShare.Person, pla
             }
             if (more > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-6).dp).size(20.dp).clip(CircleShape).background(k.ink).border(1.5.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center) {
-                Text("\u2066+$more\u2069", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = if (k.night) Color(0xFF0F1828) else Color.White)
+                Text("\u2066+$more\u2069", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 10.sp, color = if (k.night) Color(0xFF0A1F26) else Color.White)
             }
         }
         if (m.named || chosen) {
             val tagBg = if (chosen) k.ink else k.halo
-            val tagFg = if (chosen) (if (k.night) Color(0xFF0F1828) else Color.White) else if (stale) k.ink2 else k.ink
+            val tagFg = if (chosen) (if (k.night) Color(0xFF0A1F26) else Color.White) else if (stale) k.ink2 else k.ink
             Text(name, Modifier.padding(top = 2.dp).clip(RoundedCornerShape(8.dp)).background(tagBg.copy(alpha = if (chosen) 1f else .82f)).padding(horizontal = 6.dp, vertical = 1.dp),
                 fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tagFg, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -533,7 +533,7 @@ private fun PersonCard(ui: LiveUi, p: LiveShare.Person, plan: MeetPlan?, mine: P
 @Composable
 private fun BoxScope.LiveMemberActions(ui: LiveUi, p: LiveShare.Person, k: SheetInk, haptics: Haptics) {
     var confirm by remember(p.userId) { mutableStateOf(false) }
-    Box(Modifier.matchParentSize().background(Color(0x61060B16)).clickable { ui.actions = null })
+    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable { ui.actions = null })
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
         LiveSheet(k) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -568,7 +568,7 @@ private fun BoxScope.LiveReport(ui: LiveUi, p: LiveShare.Person, g: Groups.Group
     var hide by remember(p.userId) { mutableStateOf(true) }
     val reasons = listOf(R.string.app_loc_r_harass, R.string.app_loc_r_unknown, R.string.app_loc_r_other).map { stringResource(it) }
     val subject = stringResource(R.string.app_loc_report_mail_subject)
-    Box(Modifier.matchParentSize().background(Color(0x61060B16)).clickable { ui.report = null })
+    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable { ui.report = null })
     Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
         LiveSheet(k) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {

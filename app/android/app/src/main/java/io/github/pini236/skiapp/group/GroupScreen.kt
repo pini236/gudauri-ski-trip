@@ -83,7 +83,7 @@ import io.github.pini236.skiapp.trip.DateDialog
 import io.github.pini236.skiapp.ui.BackLink
 import io.github.pini236.skiapp.ui.Field
 import io.github.pini236.skiapp.ui.Icons
-import io.github.pini236.skiapp.ui.Karantina
+import io.github.pini236.skiapp.ui.TitleFace
 import io.github.pini236.skiapp.ui.Note
 import io.github.pini236.skiapp.ui.PrimaryButton
 import io.github.pini236.skiapp.ui.QuietButton
@@ -185,7 +185,7 @@ fun GroupScreen(
                     val days = g?.startsOn?.let { s -> Duration.between(now, s.atStartOfDay()).toHours().let { h -> if (h <= 0) 0 else ((h + 23) / 24).toInt() } }
                     if (days != null) Column(Modifier.width(84.dp).fillMaxHeight().background(c.blue), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center) {
-                        Text(days.toString(), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 40.sp), color = c.onBoard)
+                        Text(days.toString(), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 44.sp, lineHeight = 40.sp), color = c.onBoard)
                         Text(pluralStringResource(if (c.dark) R.plurals.app_pass_nights else R.plurals.app_pass_days, days), style = Ski.type.label.copy(fontSize = 11.sp), color = c.onBoard)
                     }
                 }
@@ -323,9 +323,9 @@ private fun Tabs(tab: GroupTab, onTab: (GroupTab) -> Unit) {
 private fun LegLine(l: Leg, size: Float) {
     val c = Ski.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(l.fromCode ?: l.fromCity.ifBlank { "—" }, style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = size.sp), color = c.ink)
+        Text(l.fromCode ?: l.fromCity.ifBlank { "—" }, style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = size.sp), color = c.ink)
         Icon(Icons.plane, null, Modifier.size((size * .6f).dp), tint = c.glacier)
-        Text(l.toCode ?: l.toCity.ifBlank { "—" }, style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = size.sp), color = c.ink)
+        Text(l.toCode ?: l.toCity.ifBlank { "—" }, style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = size.sp, lineHeight = size.sp), color = c.ink)
         if (l.flight.isNotBlank()) Text(l.flight, Modifier.padding(start = 6.dp), style = Ski.type.small.copy(fontSize = 12.5.sp, textDirection = TextDirection.Ltr), color = c.muted)
     }
 }
@@ -396,7 +396,7 @@ private fun Flights(g: Group, myTrip: Trip?, onSame: () -> Unit, onShowMine: () 
                 val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - 1.dp.toPx() else 1.dp.toPx()
                 drawLine(c.dash, Offset(x, 0f), Offset(x, size.height), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
             }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Text(rows.size.toString(), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 30.sp), color = c.ink)
+                Text(rows.size.toString(), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 30.sp), color = c.ink)
                 Text(stringResource(R.string.app_g_on_flight), style = Ski.type.label.copy(fontSize = 11.sp), color = c.muted)
             }
         }
@@ -454,7 +454,7 @@ private fun Meetups(g: Group, now: LocalDateTime, station: (String) -> Station?,
                 .let { if (m == next) it.border(2.dp, c.blue) else it }.clickable(role = A11y.Button) { onOpen(m) }) {
                 Column(Modifier.width(76.dp).fillMaxHeight().padding(vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Muted(shortDate(at.toLocalDate()), size = 12f)
-                    Text("%02d:%02d".format(at.hour, at.minute), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 32.sp), color = c.ink)
+                    Text("%02d:%02d".format(at.hour, at.minute), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 32.sp), color = c.ink)
                 }
                 Column(Modifier.weight(1f).padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = if (m in ahead) 2.dp else 10.dp)) {
                     val place = station(m.station)?.let { stationWhere(it) } ?: m.station
@@ -530,9 +530,9 @@ private fun Scores(api: GroupApi, g: Group) {
         for ((i, s) in list.withIndex()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).background(if (i == 0) Color(0x33F4B942) else c.paper).padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text((i + 1).toString(), Modifier.width(28.dp), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 30.sp), color = if (i == 0) Color(0xFFF4B942) else c.ink)
+                Text((i + 1).toString(), Modifier.width(28.dp), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 30.sp), color = if (i == 0) Color(0xFFF4B942) else c.ink)
                 Text(s.name + if (s.me) " " + stringResource(R.string.app_g_me_suffix) else "", Modifier.weight(1f), style = Ski.type.bodyBold, color = c.ink)
-                Text("%,d".format(s.best), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 30.sp, textDirection = TextDirection.Ltr), color = c.ink)
+                Text("%,d".format(s.best), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 30.sp, textDirection = TextDirection.Ltr), color = c.ink)
             }
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.rule))
         }

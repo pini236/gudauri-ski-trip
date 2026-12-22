@@ -204,10 +204,10 @@ internal fun BoxScope.HintSequence(prefKey: String, steps: List<HintStep>, ready
     Box(Modifier.fillMaxSize().onSizeChanged { size = it })
     if (!on || rect == null || cur == null) return
     BackHandler { finish() }
-    val ink = if (night) Color(0xFFEAF1F8) else Color(0xFF0E2233)
-    val bg = if (night) Color(0xFF0F1828) else Color(0xFFF7FAFD)
-    val dim = if (night) Color(0x57000000) else Color(0x4208101E)
-    val outer = if (night) Color(0xBF060B16) else Color.White
+    val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
+    val bg = if (night) Color(0xFF0E3039) else Color(0xFFF1F6F5)
+    val dim = if (night) Color(0x57000000) else Color(0x5907272D)
+    val outer = if (night) Color(0xBF030F14) else Color.White
     val hole by animateRectAsState(rect, when {
         reduced -> snap<Rect>()
         cur.id == "run" -> spring<Rect>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 400f)
@@ -277,7 +277,7 @@ internal fun BoxScope.HintSequence(prefKey: String, steps: List<HintStep>, ready
     }
     Column(Modifier.atScreen { IntOffset(bx.toInt(), by.toInt()) }.widthIn(max = 300.dp).onSizeChanged { bw = it.width; bh = it.height }
         .graphicsLayer { alpha = if (bw == 0) 0f else bubbleA.value; translationY = if (beside) 0f else slide }
-        .shadow(22.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x4D0A192D), spotColor = Color(0x4D0A192D))
+        .shadow(22.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x4D07272D), spotColor = Color(0x4D07272D))
         .clip(RoundedCornerShape(16.dp)).background(ink)
         .semantics(mergeDescendants = true) {
             contentDescription = a11y

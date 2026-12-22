@@ -1,5 +1,7 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -164,55 +166,53 @@ internal fun shelfBack(r: ShelfRun): String = when {
 }
 
 /**
- * The bottom bar (design/handoff/2026-11-27-redesign-run-button-v4, "The bar"): 10 from the sides, 12 from the bottom,
- * 64 high, radius 32, an opaque surface on Android; from the start: "the menu", the "מסלולים" button (A, the window, in the
- * middle), the record button. The menu and record are 48 high. [runsHidden]: the opening's surface is drawn in the button's place.
+ * The bottom bar (design/enamel, boards home and home-night): petrol under the wire, 64 high, 12 from the sides; at the start the menu, at
+ * the end the runs with their count, and in the middle, standing over the bar, the record pin. [runsHidden]: the opening's
+ * surface is drawn in the runs cell's place.
  */
 @Composable
 internal fun BoxScope.Dock(night: Boolean, haptics: Haptics, onVillage: (() -> Unit)?, onFind: () -> Unit, onRecord: (() -> Unit)?,
                            runs: RunsFace, flight: RunsFlight, runsHidden: Boolean, pending: Int = 0) {
-    val k = remember(night) { SheetInk(night) }
+    val k = remember { SheetInk(true) }
     // on a tablet 420 wide at the start side, the map's buttons above it (part 8)
     val tab = isTabletUi()
-    Row((if (tab) Modifier.align(Alignment.BottomStart).width(TabletUi.DOCK.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth())
-        .navigationBarsPadding().padding(start = if (tab) 12.dp else 10.dp, end = 10.dp, bottom = 12.dp).height(64.dp)
-        .shadow(18.dp, RoundedCornerShape(32.dp), clip = false).clip(RoundedCornerShape(32.dp)).background(k.surf.copy(alpha = 1f))
-        .border(1.dp, k.line, RoundedCornerShape(32.dp)).padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (onVillage != null) {
-        // push (PU11, PU12): the requests waiting for me, on the menu's icon; the button says it in words
-        val menu = if (pending > 0) androidx.compose.ui.res.pluralStringResource(R.plurals.app_push_dot_a11y, pending, pending.toString()) else stringResource(R.string.app_dock_menu)
-        val menuWord = stringResource(R.string.app_dock_menu)
-        Row(Modifier.height(48.dp).hintTarget("village").clip(RoundedCornerShape(24.dp)).background(k.ink).semantics { contentDescription = menu; role = Role.Button
-                if (pending > 0) liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
-            .clickable { haptics.tick(.3f); onVillage() }.padding(start = 14.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            val ic = if (night) Color(0xFF0F1828) else Color.White
-            Box {
-            Canvas(Modifier.size(20.dp)) { // four equal rounded squares, gap a third of a square, centred
-                val sq = 8.dp.toPx(); val gap = sq / 3f; val o = (size.width - 2 * sq - gap) / 2f
-                for (i in 0..1) for (j in 0..1)
-                    drawRoundRect(ic, androidx.compose.ui.geometry.Offset(o + i * (sq + gap), o + j * (sq + gap)),
-                        androidx.compose.ui.geometry.Size(sq, sq), androidx.compose.ui.geometry.CornerRadius(2.2.dp.toPx()))
+    val shape = RoundedCornerShape(22.dp)
+    Box((if (tab) Modifier.align(Alignment.BottomStart).width(TabletUi.DOCK.dp) else Modifier.align(Alignment.BottomCenter).fillMaxWidth())
+        .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, bottom = 14.dp), contentAlignment = Alignment.BottomCenter) {
+        Row(Modifier.fillMaxWidth().height(64.dp).shadow(12.dp, shape, clip = false).enamel(Enamel.PETROL, shape), verticalAlignment = Alignment.CenterVertically) {
+            if (onVillage != null) {
+                // push (PU11, PU12): the requests waiting for me, on the menu's icon; the button says it in words
+                val menu = if (pending > 0) androidx.compose.ui.res.pluralStringResource(R.plurals.app_push_dot_a11y, pending, pending.toString()) else stringResource(R.string.app_dock_menu)
+                Row(Modifier.weight(1f).fillMaxHeight().hintTarget("village").semantics { contentDescription = menu; role = Role.Button
+                        if (pending > 0) liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite }
+                    .clickable { haptics.tick(.3f); onVillage() }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp, Alignment.CenterHorizontally)) {
+                    Box {
+                        Canvas(Modifier.size(22.dp)) { // the mosaic: four cells of unequal width
+                            val st = Stroke(2.dp.toPx(), join = StrokeJoin.Round); val g = 2.6.dp.toPx(); val a = size.width; val r = androidx.compose.ui.geometry.CornerRadius(1.6.dp.toPx())
+                            val w1 = a * .5f; val w2 = a - w1 - g - 2 * st.width / 2; val h1 = a * .5f; val o = st.width / 2
+                            fun cell(x: Float, y: Float, w: Float, h: Float) = drawRoundRect(Color.White, Offset(x, y), androidx.compose.ui.geometry.Size(w, h), r, style = st)
+                            cell(o, o, w1 - o, h1 - o); cell(w1 + g + o, o, w2 - o, h1 - o); cell(o, h1 + g + o, w2 - o, w2 - o); cell(w2 + g + o, h1 + g + o, w1 - o, w2 - o)
+                        }
+                        if (pending > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 11.dp, y = (-11).dp)) {
+                            LaunchedEffect(pending) { io.github.pini236.skiapp.qa.Qa.log("push dot $pending") }
+                            PushCount(pending, k, ring = Enamel.PETROL)
+                        }
+                    }
+                    FitText(stringResource(R.string.app_dock_menu), 19f, 13f, Color.White, Modifier.weight(1f, fill = false))
+                }
             }
-            // at the icon's top end corner, ringed in the button's colour (k.ink)
-            if (pending > 0) Box(Modifier.align(Alignment.TopEnd).offset(x = 10.dp, y = (-10).dp)) {
-                LaunchedEffect(pending) { io.github.pini236.skiapp.qa.Qa.log("push dot $pending") }
-                PushCount(pending, k, ring = k.ink)
-            }
-            }
-            Text(menuWord, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ic, maxLines = 1)
+            if (onRecord != null) androidx.compose.foundation.layout.Spacer(Modifier.width(92.dp))
+            else Box(Modifier.width(2.dp).fillMaxHeight().background(Enamel.WIRE))
+            RunsButton(runs, runsHidden, flight, Modifier.weight(1f)) { haptics.tick(.3f); onFind() }
         }
-        }
-        RunsButton(k, runs, runsHidden, flight, Modifier.weight(1f)) { haptics.tick(.3f); onFind() }
         if (onRecord != null) RecordButton(k, haptics, onRecord)
     }
 }
 
 /**
- * The record button (RX3, handoff 2026-11-25-redesign-record-button): inside the bar, 44 high, like a camera's. Before a
- * recording a red disc in a ring, nothing inside; while recording a red square in the ring, and the time beside it (from
- * the first reading of the location; none before it) in a pill. A touch opens the sheet, or the live screen while
- * recording; it never stops the recording by itself.
+ * The record pin (design/enamel): pomegranate enamel under the wire, standing over the bar, a white dome in its middle.
+ * While recording the dome is a square, the rim breathes, and the time (from the first reading of the location) is a tag
+ * over it. A touch opens the sheet, or the live screen while recording; it never stops the recording by itself.
  */
 @Composable
 private fun RecordButton(k: SheetInk, haptics: Haptics, onRecord: () -> Unit) {
@@ -221,28 +221,38 @@ private fun RecordButton(k: SheetInk, haptics: Haptics, onRecord: () -> Unit) {
     LaunchedEffect(recording) { while (recording) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
     val first = io.github.pini236.skiapp.dayrec.DayRec.since
     val time = if (recording && first > 0L) io.github.pini236.skiapp.dayrec.ui.LiveNumbers.elapsed(SearchRules.sinceFix(now, first)) else null
-    val red = Color(0xFFE5352B)
     val label = if (recording) stringResource(R.string.app_sr_rec_live, time ?: "0:00") else stringResource(R.string.app_rec_sign)
-    val tint = if (k.night) Color(0x29FF7468) else Color(0x1FE5352B)
     val hold = rememberNameHold()
     val reduced = io.github.pini236.skiapp.ui.Motion.reduced(androidx.compose.ui.platform.LocalContext.current)
     val square by androidx.compose.animation.core.animateFloatAsState(if (recording) 1f else 0f, if (reduced) tween(0) else tween(200), label = "rec-square")
-    Row(Modifier.height(48.dp).hintTarget("rec").then(if (reduced) Modifier else Modifier.animateContentSize(tween(200))).clip(RoundedCornerShape(24.dp))
-        .background(if (recording) tint else Color.Transparent)
-        .semantics { contentDescription = label; role = Role.Button }.nameHold(hold, k) { haptics.tick(.4f); onRecord() },
-        verticalAlignment = Alignment.CenterVertically) {
-        NamePill(hold, stringResource(R.string.app_rec_sign), k, above = true)
-        Canvas(Modifier.size(48.dp)) {
-            val c = center
-            drawCircle(k.ink, 21.75.dp.toPx(), c, style = Stroke(2.5.dp.toPx()))
-            // the disc (30) turns into the square (16, corners 3)
-            val side = (30f + (16f - 30f) * square).dp.toPx()
-            val r = (15f + (3f - 15f) * square).dp.toPx()
-            drawRoundRect(red, androidx.compose.ui.geometry.Offset(c.x - side / 2, c.y - side / 2), androidx.compose.ui.geometry.Size(side, side),
-                androidx.compose.ui.geometry.CornerRadius(r))
+    val breath = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(recording, reduced) {
+        if (!recording || reduced) breath.snapTo(0f)
+        else while (true) { breath.animateTo(1f, tween(1300)); breath.animateTo(0f, tween(1300)) }
+    }
+    Box(contentAlignment = Alignment.BottomCenter) {
+        if (time != null) Box(Modifier.padding(bottom = 98.dp).shadow(4.dp, Enamel.TAG, clip = false).enamel(Enamel.RECORD, Enamel.TAG).padding(horizontal = 12.dp, vertical = 5.dp).clearAndSetSemantics { }) {
+            Text("\u2066$time\u2069", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
         }
-        if (time != null) Text("\u2066$time\u2069", Modifier.padding(start = 0.dp, end = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-            color = k.ink, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+        Box(Modifier.offset(y = 8.dp).size(96.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.size(96.dp)) {
+                drawCircle(Color(0x4007272D), 47.dp.toPx(), center + Offset(0f, 4.dp.toPx()))
+                drawCircle(Enamel.WIRE, 48.dp.toPx())
+                drawCircle(Enamel.PETROL, 46.dp.toPx())
+                if (breath.value > 0f) drawCircle(Enamel.SAFFRON.copy(alpha = breath.value), 43.5.dp.toPx(), style = Stroke(4.dp.toPx()))
+            }
+            Box(Modifier.size(82.dp).hintTarget("rec").enamel(Enamel.RECORD, CircleShape, 4.dp)
+                .semantics { contentDescription = label; role = Role.Button }.nameHold(hold, k) { haptics.tick(.4f); onRecord() }, contentAlignment = Alignment.Center) {
+                NamePill(hold, stringResource(R.string.app_rec_sign), k, above = true)
+                Canvas(Modifier.size(34.dp)) {
+                    // the dome (28) turns into the square (22, corners 5)
+                    val side = (28f + (22f - 28f) * square).dp.toPx(); val r = (14f + (5f - 14f) * square).dp.toPx()
+                    val o = Offset(center.x - side / 2, center.y - side / 2); val z = androidx.compose.ui.geometry.Size(side, side); val c = androidx.compose.ui.geometry.CornerRadius(r)
+                    drawRoundRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color.White, Color(0xFFDFE8E7)), Offset(center.x - side * .15f, center.y - side * .2f), side * .8f), o, z, c)
+                    drawRoundRect(Enamel.WIRE, o, z, c, style = Stroke(2.5.dp.toPx()))
+                }
+            }
+        }
     }
 }
 
@@ -261,12 +271,11 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.glass(c: Color) {
 /** A chip (section 1): 36 high (44 to touch), radius 18; on: ink behind, the background's colour in bold. */
 @Composable
 internal fun Chip(text: String, on: Boolean, k: SheetInk, enabled: Boolean = true, a11y: String? = null, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 44.dp).alpha(if (enabled) 1f else .4f).semantics { role = Role.Tab; selected = on; a11y?.let { contentDescription = it } }
+    val shape = RoundedCornerShape(12.dp)
+    Box(Modifier.heightIn(min = 44.dp).alpha(if (enabled) 1f else .45f).semantics { role = Role.Tab; selected = on; a11y?.let { contentDescription = it } }
         .clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Box(Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(if (on) k.ink else k.surf.copy(alpha = 1f))
-            .let { if (on) it else it.border(1.dp, k.line, RoundedCornerShape(18.dp)) }.padding(horizontal = 13.dp), contentAlignment = Alignment.Center) {
-            Text(text, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp,
-                color = if (on) (if (k.night) Color(0xFF0F1828) else Color.White) else k.ink, maxLines = 1)
+        Box(Modifier.height(38.dp).let { if (on) it.enamel(Enamel.PETROL, shape) else it.clip(shape).background(k.plate).border(2.dp, k.line, shape) }.padding(horizontal = 13.dp), contentAlignment = Alignment.Center) {
+            Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = if (on) Color.White else k.ink, maxLines = 1)
         }
     }
 }
@@ -502,7 +511,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
     }
     val runColour: (String) -> Color = { key -> byKey[key]?.let { plate(it.color) } ?: Color.Gray }
     val chipName = wnLens?.let { stringResource(wnLabel(it)) } ?: stringResource(sortLabel(sort))
-    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 22.dp)) {
+    Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().navigationBarsPadding().padding(bottom = 12.dp)) {
         // the strip panel: the chip's name, the group or the count, the position, and the ticks
         val g = group
         val groupTitle: String? = when {
@@ -521,10 +530,13 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
         }
         val pos = if (flat.isEmpty()) "" else stringResource(R.string.app_shelf_pos, (mid + 1).toString(), flat.size.toString())
         val noSnow = sort == ShelfSort.SNOW && !snowAny
-        val shape = RoundedCornerShape(22.dp)
+        val panel: @Composable () -> Unit = {
+        val shape = Enamel.STRIP
+        // petrol under the wire, as everything over the mountain (design/enamel)
+        val k = remember { SheetInk(true) }
         Column(Modifier.padding(horizontal = 12.dp).fillMaxWidth().onGloballyPositioned { onPanel(it.boundsInWindow()) }
-            .graphicsLayer { alpha = rise(270f, 200f) }.shadow(10.dp, shape, clip = false).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
-            .padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 12.dp)) {
+            .graphicsLayer { alpha = rise(270f, 200f) }.shadow(10.dp, shape, clip = false).enamel(Enamel.PETROL, shape)
+            .padding(start = 14.dp, end = 14.dp, top = 9.dp, bottom = 8.dp)) {
             if (tourOn) WnTourHead(tourStops, k, view.onKobiSide(), haptics) { WnTour.toggle(mid) } else {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.animation.Crossfade(notice ?: (if (noSnow) stringResource(R.string.app_shelf_snow_none) else if (Shelf.groupTitleLeads(g)) (groupTitle ?: chipName) else chipName + (groupTitle?.let { " · $it" } ?: "")), animationSpec = tween(150), label = "strip-row") { t ->
@@ -534,14 +546,16 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 Text(pos, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = k.ink2, maxLines = 1,
                     style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
             }
-            androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+            androidx.compose.foundation.layout.Spacer(Modifier.height(4.dp))
             val name = flat.getOrNull(mid)?.first?.let { byKey[it]?.title } ?: ""
-            RunStrip(tickSpecs, runColour, mid, k, stringResource(R.string.app_shelf_tick_a11y, name, (mid + 1).toString(), flat.size.toString())) { i, tap ->
+            RunStrip(tickSpecs, { key -> if (byKey[key]?.color == "black") Color.White else runColour(key) }, mid, k, stringResource(R.string.app_shelf_tick_a11y, name, (mid + 1).toString(), flat.size.toString())) { i, tap ->
                 if (i != mid && i in flat.indices) { haptics.tick(.2f); scope.launch { if (tap) list.animateScrollToItem(i) else list.scrollToItem(i) } }
             }
             }
         }
-        androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
+        }
+        // the tour leads with its own head; the runs' strip is the shelf's foot, under the cards
+        if (tourOn) { panel(); androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp)) }
         // the chips: the row scrolls and the lit chip is always fully in view
         val chipScroll = rememberScrollState()
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
@@ -577,17 +591,18 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                 if (!wnFirst) wnChip(io.github.pini236.skiapp.whatsnew.WnLens.NEW)
             }
         }
-        androidx.compose.foundation.layout.Spacer(Modifier.height(10.dp))
-        val side = ((screenW - 232.dp) / 2).coerceAtLeast(12.dp)
+        androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
+        // the first and the last card reach the middle whatever their width (a run's plate, or a wider "new" card)
+        val sideOf = { key: String? -> ((screenW - (if (key != null && WnRules.isWn(key)) 232.dp else RUN_CARD)) / 2).coerceAtLeast(12.dp) }
         val rankOf = remember(flat) { flat.withIndex().associate { it.value.first to it.index + 1 } }
         LazyRow(Modifier.fillMaxWidth().pointerInput(Unit) { detectVerticalDragGestures { _, dy -> if (dy > 18f) onClose() } },
-            state = list, contentPadding = PaddingValues(horizontal = side), horizontalArrangement = Arrangement.spacedBy(19.dp),
+            state = list, contentPadding = PaddingValues(start = sideOf(flat.firstOrNull()?.first), end = sideOf(flat.lastOrNull()?.first)), horizontalArrangement = Arrangement.spacedBy(if (wnKeys != null) 12.dp else 0.dp), verticalAlignment = Alignment.Bottom,
             flingBehavior = rememberSnapFlingBehavior(list)) {
             itemsIndexed(flat, key = { _, it -> it.first }) { i, (key, _) ->
                 val r = byKey[key] ?: return@itemsIndexed
                 val cardMod = Modifier.graphicsLayer {
                     val e = rise(160f + 45f * minOf(kotlin.math.abs(i - startMid), 5), 390f)
-                    alpha = e * (if (i == mid) 1f else .72f); if (!reduced) translationY = (1f - e) * 46.dp.toPx()
+                    alpha = e; if (!reduced) translationY = (1f - e) * 46.dp.toPx()
                 }
                 val click = { if (i == mid) { haptics.tick(.5f); onPick(key) } else scope.launch { list.animateScrollToItem(i) }; Unit }
                 if (WnRules.isWn(key)) {
@@ -598,9 +613,12 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
                     return@itemsIndexed
                 }
                 val ans = ShelfAnswers.answer(sort, r, rankOf[key] ?: 1, flat.size, sun?.get(key), runOpen?.invoke(key), snowOf?.get(key))
-                ShelfCard(scene, r, k, closed(key), sort, ans, cardMod, click)
+                // the middle card stands forward, the others a step back on the same foot
+                val near by androidx.compose.animation.core.animateFloatAsState(if (i == mid) 1f else .82f, tween(if (reduced) 0 else 180), label = "card")
+                ShelfCard(scene, r, k, closed(key), sort, ans, cardMod.graphicsLayer { scaleX = near; scaleY = near; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(.5f, 1f) }, click)
             }
         }
+        if (!tourOn) { androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp)); panel() }
         // the sources, only while the sun or snow chip is on (one line under the cards)
         val source = if (wnKeys != null) null else when (sort) {
             ShelfSort.SUN -> stringResource(R.string.app_lens_sun_note)
@@ -622,6 +640,8 @@ private fun sortLabel(s: ShelfSort): Int = when (s) {
     ShelfSort.LIFT -> R.string.app_shelf_by_lift; ShelfSort.EASY -> R.string.app_shelf_by_diff; ShelfSort.LONG -> R.string.app_shelf_longest
     ShelfSort.SUN -> R.string.app_shelf_sun; ShelfSort.OPEN -> R.string.app_shelf_open; ShelfSort.SNOW -> R.string.app_wx_snow_cap
 }
+
+internal val RUN_CARD = 186.dp
 
 /**
  * One card (version 2): 232 by 172, radius 24, padding 14 / 16. At the start a panel 52 wide, the run's colour at 12%, with its
@@ -653,51 +673,57 @@ private fun ShelfCard(scene: MapScene, r: ShelfRun, k: SheetInk, closed: Boolean
     val dropFoot = nf.format(r.drop) + " " + stringResource(R.string.app_shelf_drop_cap)
     val steepFoot = stringResource(R.string.app_shelf_foot_steep, r.steep.toString())
     val colourFoot = colourWord(r.color)
-    val foot = (if (sort == ShelfSort.LONG) listOf(dropFoot, steepFoot, colourFoot) else listOf(lenFoot, dropFoot, colourFoot)).joinToString(" · ")
-    val shape = RoundedCornerShape(24.dp)
-    Row(modifier.width(232.dp).height(172.dp).shadow(14.dp, shape, clip = false).clip(shape)
-        .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
+    val foot = (if (sort == ShelfSort.LONG) listOf(dropFoot, steepFoot) else listOf(lenFoot, dropFoot)).joinToString(" · ")
+    val shape = RoundedCornerShape(22.dp)
+    val base = Enamel.run(r.color)
+    // the run's own line, white, its start a dot, over the plate's upper part; the MTA number on its tile at the start corner
+    val pic = remember(r.key) { ShelfData.shape(scene, r.key, 104f, 92f, 5f) }
+    val num = remember(r.key) { scene.runs.pistes.firstOrNull { it.key == r.key }?.refs?.firstOrNull() }
+    Box(modifier.width(RUN_CARD).height(196.dp).shadow(12.dp, shape, clip = false).enamel(base, shape, 2.5.dp)
         .semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick)
-        .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        val pic = remember(r.key) { ShelfData.shape(scene, r.key, 40f, 110f, 4f) }
-        Box(Modifier.width(52.dp).fillMaxHeight().clip(RoundedCornerShape(16.dp)).background(col.copy(alpha = .12f)), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.width(40.dp).height(110.dp)) {
-                val s = density
-                for (l in pic) {
-                    if (l.size < 4) continue
-                    val p = Path().apply { moveTo(l[0] * s, l[1] * s); for (i in 1 until l.size / 2) lineTo(l[i * 2] * s, l[i * 2 + 1] * s) }
-                    drawPath(p, col, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
-                }
-                pic.firstOrNull()?.takeIf { it.size >= 2 }?.let { l ->
-                    val o = Offset(l[0] * s, l[1] * s)
-                    drawCircle(Color.White, 2.6.dp.toPx(), o); drawCircle(col, 2.6.dp.toPx(), o, style = Stroke(1.6.dp.toPx()))
-                }
+        .padding(12.dp)) {
+        Canvas(Modifier.align(Alignment.TopEnd).padding(top = 2.dp).size(104.dp, 92.dp)) {
+            val s = density
+            for (l in pic) {
+                if (l.size < 4) continue
+                val p = Path().apply { moveTo(l[0] * s, l[1] * s); for (i in 1 until l.size / 2) lineTo(l[i * 2] * s, l[i * 2 + 1] * s) }
+                drawPath(p, Color.White, style = Stroke(6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            pic.firstOrNull()?.takeIf { it.size >= 2 }?.let { l ->
+                val o = Offset(l[0] * s, l[1] * s)
+                drawCircle(Color.White, 6.dp.toPx(), o); drawCircle(base, 2.6.dp.toPx(), o)
             }
         }
-        Column(Modifier.weight(1f).fillMaxHeight()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Box(Modifier.height(20.dp).width(6.dp).clip(RoundedCornerShape(3.dp)).background(col))
-                Text(r.title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, maxLines = 1,
-                    overflow = TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
-                if (closed) Text(stringResource(R.string.app_lens_closed_leg), Modifier.clip(RoundedCornerShape(9.dp)).background(k.red.copy(alpha = .14f)).padding(horizontal = 7.dp, vertical = 2.dp),
-                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = k.red)
-            }
-            androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
-            // the big number: digits slide 12 up in 200 ms when the chip changes
-            androidx.compose.animation.AnimatedContent(big to unitText, transitionSpec = {
+        Column(Modifier.align(Alignment.TopStart), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            if (num != null) NumberTile(num, 32.dp, 17.sp)
+            if (closed) Text(stringResource(R.string.app_lens_closed_leg), Modifier.clip(RoundedCornerShape(8.dp)).background(Enamel.INK).border(1.dp, Color(0x80FFFFFF), RoundedCornerShape(8.dp)).padding(horizontal = 7.dp, vertical = 3.dp),
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White)
+        }
+        Column(Modifier.align(Alignment.BottomStart).fillMaxWidth()) {
+            FitText(r.title, 25f, 17f, Color.White, Modifier.fillMaxWidth(), align = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) androidx.compose.ui.text.style.TextAlign.Right else null)
+            // the chip's answer: the digits slide in 200 ms when the chip changes
+            androidx.compose.animation.AnimatedContent(Triple(big, unitText, caption), transitionSpec = {
                 if (reduced) androidx.compose.animation.fadeIn(tween(150)) togetherWith androidx.compose.animation.fadeOut(tween(150))
                 else (androidx.compose.animation.slideInVertically(tween(200)) { it / 3 } + androidx.compose.animation.fadeIn(tween(200))) togetherWith
                     (androidx.compose.animation.slideOutVertically(tween(200)) { -it / 3 } + androidx.compose.animation.fadeOut(tween(120)))
-            }, label = "answer") { (num, unit) ->
-                Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(num, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 42.sp, color = k.ink, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
-                    if (unit.isNotEmpty()) Text(unit, Modifier.padding(bottom = 7.dp), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink2, maxLines = 1)
+            }, label = "answer") { (num, unit, cap) ->
+                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(num, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color.White, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+                    if (unit.isNotEmpty()) Text(unit, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color.White, maxLines = 1)
+                    if (cap.isNotEmpty()) Text(cap, Modifier.weight(1f).padding(start = 3.dp), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 13.sp, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (caption.isNotEmpty()) Text(caption, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.acc, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            Text(foot, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(foot, fontFamily = Gudi, fontSize = 12.sp, lineHeight = 14.sp, color = Color(0xEBFFFFFF), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+/** A run's number as MTA signs it: ink on a white tile. */
+@Composable
+internal fun NumberTile(num: String, size: androidx.compose.ui.unit.Dp, text: androidx.compose.ui.unit.TextUnit, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(size * .28f)
+    Box(modifier.heightIn(min = size).widthIn(min = size).clip(shape).background(Color.White).border(1.dp, Color(0x330A1F26), shape).padding(horizontal = size * .16f), contentAlignment = Alignment.Center) {
+        Text(num, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = text, color = Enamel.INK, maxLines = 1, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
     }
 }
 
@@ -724,12 +750,12 @@ internal fun RunTag(view: Stage, scene: MapScene, key: String, title: String, co
     // [onLine]: the whole pill is centred on the line's middle point (the line passes through it), kept 8 dp inside the screen
     val edge = with(LocalDensity.current) { 8.dp.toPx() }
     val left = if (onLine) (p.x - tagW / 2f).coerceIn(edge, maxOf(edge, w - tagW - edge)) else if (flip) p.x - dx - tagW else p.x + dx
-    Row(Modifier.atScreen { IntOffset(left.toInt(), (p.y - 11.dp.toPx()).toInt()) }.onSizeChanged { tagW = it.width }
-        .height(22.dp).clip(RoundedCornerShape(11.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(11.dp))
-        .let { if (onTap != null) it.clickable(onClick = onTap) else it }.padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(8.dp).clip(CircleShape).background(plate(color)))
-        Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = k.ink, maxLines = 1,
+    Row(Modifier.atScreen { IntOffset(left.toInt(), (p.y - 15.dp.toPx()).toInt()) }.onSizeChanged { tagW = it.width }
+        .height(30.dp).enamel(Enamel.PETROL, Enamel.TAG)
+        .let { if (onTap != null) it.clickable(onClick = onTap) else it }.padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(Color.White).padding(1.5.dp).clip(CircleShape).background(plate(color)))
+        Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = Color.White, maxLines = 1,
             style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
     }
 }
@@ -771,12 +797,11 @@ internal fun RankDiscs(view: Stage, scene: MapScene, keys: List<String>, selecte
     for (ix in keys.indices.sortedByDescending { if (keys[it] == selected) -1 else it }) {   // the selected last
         val p = at.getOrNull(ix) ?: continue
         if (p.y < guard) continue
-        Box(Modifier.atScreen { IntOffset((p.x - r).toInt(), (p.y - r).toInt()) }.size(22.dp).border(2.dp, if (night) Color(0xFF0F1828) else Color.White, CircleShape)
-            .clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
-            Text((ix + 1).toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+        Box(Modifier.atScreen { IntOffset((p.x - r).toInt(), (p.y - r).toInt()) }.size(22.dp).enamel(Enamel.PETROL, CircleShape, 1.5.dp, rays = false, pool = .4f), contentAlignment = Alignment.Center) {
+            Text((ix + 1).toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White, maxLines = 1)
         }
     }
 }
 
 /** How far down the top pill reaches (with the status bar): nothing of the mountain's is drawn over it. */
-internal const val TOP_GUARD_DP = 112
+internal const val TOP_GUARD_DP = 120

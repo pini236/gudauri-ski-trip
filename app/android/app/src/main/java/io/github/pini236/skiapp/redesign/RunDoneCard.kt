@@ -108,7 +108,7 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
     }
     val l = loaded
 
-    Box(Modifier.fillMaxSize().background(if (night) Color(0xFF0B1220) else Color(0xFFEEF3F8))) {
+    Box(Modifier.fillMaxSize().background(if (night) Color(0xFF07222A) else Color(0xFFF1F6F5))) {
         // the mountain: the whole painting, enlarged 1.7 around the descent (no close view of its own on Android yet)
         val mt = l?.mountain
         if (mt != null && l.line.isEmpty()) {
@@ -127,7 +127,7 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
                 val pl = OnMountain.place(mt.view, l.line.map { it.first }, size.width, size.height, size.minDimension * .12f, size.height * .5f, maxZoom = 1.7f)
                 val kk = pl[0]; val ox = pl[1]; val oy = pl[2]
                 drawImage(img, dstOffset = IntOffset(ox.toInt(), oy.toInt()), dstSize = IntSize((mt.view.w * kk).toInt(), (mt.view.h * kk).toInt()))
-                val case = if (night) Color(0xFF050A16) else Color.White
+                val case = if (night) Color(0xFF061B22) else Color.White
                 for (pass in 0..1) for ((q, b) in l.line) for (i in 0 until q.size / 2 - 1) {
                     if (q[i * 2].isNaN() || q[i * 2 + 2].isNaN()) continue
                     val a = Offset(ox + q[i * 2] * kk, oy + q[i * 2 + 1] * kk); val c = Offset(ox + q[i * 2 + 2] * kk, oy + q[i * 2 + 3] * kk)
@@ -210,7 +210,7 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
                     Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc).semantics { role = Role.Button }
                         .clickable { haptics.tick(.3f); Qa.log("redesign run done again"); onAgain() }, verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.Center) {
-                        val on = if (night) Color(0xFF1A0B3D) else Color.White
+                        val on = if (night) Color(0xFF0A1F26) else Color.White
                         Box(Modifier.size(12.dp).clip(CircleShape).background(on))
                         Text(again, Modifier.padding(start = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = on)
                     }
@@ -241,7 +241,7 @@ private fun MiniFilm(lines: List<Pair<FloatArray, IntArray>>, ramp: IntArray, ni
         val pad = 6f * density
         val kk = minOf((size.width - pad * 2) / (x1 - x0).coerceAtLeast(1f), (size.height - pad * 2) / (y1 - y0).coerceAtLeast(1f))
         val ox = (size.width - (x1 - x0) * kk) / 2 - x0 * kk; val oy = (size.height - (y1 - y0) * kk) / 2 - y0 * kk
-        val case = if (night) Color(0xFF050A16) else Color.White
+        val case = if (night) Color(0xFF061B22) else Color.White
         for (pass in 0..1) for ((xy, b) in lines) for (i in 0 until xy.size / 2 - 1) {
             val (ax, ay) = rot(xy[i * 2], xy[i * 2 + 1]); val (bx, by) = rot(xy[i * 2 + 2], xy[i * 2 + 3])
             val a = Offset(ox + ax * kk, oy + ay * kk); val e = Offset(ox + bx * kk, oy + by * kk)

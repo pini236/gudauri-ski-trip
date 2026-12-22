@@ -58,7 +58,7 @@ import io.github.pini236.skiapp.trip.Trip
 import io.github.pini236.skiapp.trip.TripText
 import io.github.pini236.skiapp.ui.Field
 import io.github.pini236.skiapp.ui.Icons
-import io.github.pini236.skiapp.ui.Karantina
+import io.github.pini236.skiapp.ui.TitleFace
 import io.github.pini236.skiapp.ui.Note
 import io.github.pini236.skiapp.ui.PrimaryButton
 import io.github.pini236.skiapp.ui.QuietButton
@@ -194,7 +194,7 @@ private fun InviteCard(groupName: String, inv: Invite, onCopy: () -> Unit) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = codeLabel }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     for (ch in inv.code) Box(Modifier.weight(1f).height(64.dp).background(c.bpPaper2).paperGrain(c.dark), contentAlignment = Alignment.Center) {
-                        Text(ch.toString(), style = TextStyle(fontFamily = Karantina, fontWeight = FontWeight.Bold, fontSize = 46.sp), color = c.ink)
+                        Text(ch.toString(), style = TextStyle(fontFamily = TitleFace, fontWeight = FontWeight.Bold, fontSize = 46.sp), color = c.ink)
                         Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(3.dp).background(c.accent))
                     }
                 }

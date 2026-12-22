@@ -195,7 +195,7 @@ internal fun DrawScope.meetFlag(at: Offset, time: String, drop: Float, acc: Colo
     val d = density
     val y0 = at.y - (1f - drop) * 18 * d
     val pole = Path().apply { addRoundRect(androidx.compose.ui.geometry.RoundRect(at.x - 1.5f * d, y0 - 50 * d, at.x + 1.5f * d, y0, 2 * d, 2 * d)) }
-    drawPath(pole, Color(0xFF0E2233))
+    drawPath(pole, Color(0xFF0A1F26))
     drawPath(pole, Color(0xB3FFFFFF), style = Stroke(1 * d))
     val tx = measurer.measure(time, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = onAcc, fontFeatureSettings = "tnum"))
     val w = tx.size.width + 22 * d; val top = y0 - 50 * d; val h = 26 * d
@@ -203,7 +203,7 @@ internal fun DrawScope.meetFlag(at: Offset, time: String, drop: Float, acc: Colo
     drawPath(cloth, acc)
     drawText(tx, topLeft = Offset(at.x + 1.5f * d + 8 * d, top + (h - tx.size.height) / 2))
     // the foot on the station: a white disc with the pole's ring
-    drawCircle(Color.White, 7 * d, at); drawCircle(Color(0xFF0E2233), 7 * d, at, style = Stroke(3 * d))
+    drawCircle(Color.White, 7 * d, at); drawCircle(Color(0xFF0A1F26), 7 * d, at, style = Stroke(3 * d))
 }
 
 /** A pin on a station (section 1): 14 across, white, a ring of 3 in the accent; the chosen 18 with a dark ring. */
@@ -216,11 +216,12 @@ internal fun DrawScope.meetPin(at: Offset, acc: Color, alpha: Float) {
 
 /** Q04's pill: the flag, "where do we meet? Tap a station", and an X that closes. Q05's: the countdown, an X that clears. */
 @Composable
-internal fun MeetPill(text: String, k: SheetInk, bg: Color, line: Color, closeLabel: String, onClose: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(bg).border(1.dp, line, RoundedCornerShape(26.dp))
+internal fun MeetPill(text: String, closeLabel: String, onClose: () -> Unit) {
+    val k = remember { SheetInk(true) }
+    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).enamel(Enamel.PETROL, Enamel.STRIP)
         .padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         FlagIcon(k.ink)
-        Text(text, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 15.sp, color = k.ink, maxLines = 2)
+        Text(text, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, maxLines = 2)
         Box(Modifier.size(44.dp).clip(CircleShape).semantics { contentDescription = closeLabel; role = Role.Button }.clickable(onClick = onClose),
             contentAlignment = Alignment.Center) {
             Canvas(Modifier.size(14.dp)) {
@@ -383,12 +384,12 @@ private fun MeetSaveButton(save: io.github.pini236.skiapp.meet.MeetSave, s: Stat
 /** The undo bar after a clear (as today): "the choice was cleared", "undo", 5 seconds. */
 @Composable
 internal fun MeetUndo(onUndo: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xF00E2233)).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(Color(0xFF0B3840)).padding(start = 16.dp, end = 6.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.meet_cleared), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = Color.White)
         Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFFF4B942)).semantics { role = Role.Button }
             .clickable(onClick = onUndo).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.meet_undo), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF13233A))
+            Text(stringResource(R.string.meet_undo), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF0A1F26))
         }
     }
 }
@@ -459,7 +460,7 @@ internal fun MeetShareScreen(s: Station, day: LocalDate, time: LocalTime, night:
     val context = LocalContext.current
     val lang = Lang.current(context.resources)
     val k = remember(night) { SheetInk(night) }
-    val page = if (night) Color(0xFF0B1220) else Color(0xFFEEF2F7)
+    val page = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
     val hhmm = "%02d:%02d".format(time.hour, time.minute)
     val at = stringResource(R.string.app_meet_share_at, hhmm)
     val place = "${s.name}, ${stationSub(s)}"

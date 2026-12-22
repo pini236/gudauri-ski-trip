@@ -145,18 +145,18 @@ internal object StoryVideo {
         private val u = w / 318f // the board's card is 318 wide
         private val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
         private val bg = Paint().apply {
-            shader = LinearGradient(0f, 0f, 0f, h.toFloat(), if (night) 0xFF0C1730.toInt() else 0xFFDCE6F1.toInt(),
-                if (night) 0xFF1B2B52.toInt() else 0xFFF4F7FA.toInt(), Shader.TileMode.CLAMP)
+            shader = LinearGradient(0f, 0f, 0f, h.toFloat(), if (night) 0xFF051A21.toInt() else 0xFFCFE6EA.toInt(),
+                if (night) 0xFF0E3039.toInt() else 0xFFF1F6F5.toInt(), Shader.TileMode.CLAMP)
         }
-        private val case = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; strokeWidth = 5.2f * u; color = if (night) 0xFF050A16.toInt() else 0xFFFFFFFF.toInt(); alpha = 230 }
+        private val case = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; strokeWidth = 5.2f * u; color = if (night) 0xFF061B22.toInt() else 0xFFFFFFFF.toInt(); alpha = 230 }
         private val light = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; strokeWidth = 3f * u }
         private val lift = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            strokeWidth = 1.4f * u; strokeCap = Paint.Cap.ROUND; color = if (night) 0xCCB8C4D6.toInt() else 0xCC22303F.toInt()
+            strokeWidth = 1.4f * u; strokeCap = Paint.Cap.ROUND; color = if (night) 0xCCB8CFD0.toInt() else 0xCC2B444B.toInt()
             pathEffect = android.graphics.DashPathEffect(floatArrayOf(.01f, 4f * u), 0f)
         }
         private val veilTop = h - 190f / 398f * h
         private val veil = Paint().apply {
-            shader = LinearGradient(0f, veilTop, 0f, h.toFloat(), intArrayOf(0x00080E1C, 0xDB080E1C.toInt(), 0xDB080E1C.toInt()),
+            shader = LinearGradient(0f, veilTop, 0f, h.toFloat(), intArrayOf(0x00072027, 0xDB072027.toInt(), 0xDB072027.toInt()),
                 floatArrayOf(0f, .62f, 1f), Shader.TileMode.CLAMP)
         }
         private val title = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = -1; textSize = 25f * u; typeface = Typeface.create(display ?: body ?: Typeface.DEFAULT, Typeface.BOLD) }

@@ -118,9 +118,13 @@ private class NumRow(val num: String, val unit: String, val name: String?)
  * The number counts up while the tour plays this card ([WnTour.count]).
  */
 @Composable
-internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, modifier: Modifier, end: Boolean = false, current: Boolean = false, onClick: () -> Unit) {
+internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, day: SheetInk, modifier: Modifier, end: Boolean = false, current: Boolean = false, onClick: () -> Unit) {
     val lang = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language.let { if (it == "iw") "he" else it }
-    val acc = Color(S.accent(k.night))
+    // the card is an enamel plate, so its words are light by day too: a new run in its run's colour, the night's in plum, the rest petrol
+    val k = remember { SheetInk(true) }
+    val acc = Enamel.SAFFRON
+    val base = when (item?.kind) { WhatsNew.Kind.RUN -> Enamel.run(item.routes.firstNotNullOfOrNull { d.route(it)?.color } ?: "blue")
+        WhatsNew.Kind.NIGHT -> Enamel.PLUM; WhatsNew.Kind.LIFT -> Enamel.POMEGRANATE; else -> Enamel.PETROL }
     val km = stringResource(R.string.app_shelf_km_cap); val m = stringResource(R.string.app_shelf_m_cap)
     val summary = remember(d) { io.github.pini236.skiapp.whatsnew.WhatsNewChromeRules.summary(d) }
     val runsW = androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_sum_runs, summary.runs, summary.runs.toString())
@@ -128,33 +132,32 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
     val title: String; val rows: List<NumRow>; val cap: String?; val capCol: Color; val foot: String?; val bar: Color
     var facts: String? = null
     when {
-        item == null -> { title = stringResource(R.string.app_wn_card_cover); rows = listOf(NumRow("26/27", "", null)); cap = "$runsW · $liftsW"; capCol = k.acc
-            foot = stringResource(R.string.app_wn_cover_foot); bar = k.acc }
+        item == null -> { title = stringResource(R.string.app_wn_card_cover); rows = listOf(NumRow("26/27", "", null)); cap = "$runsW · $liftsW"; capCol = acc
+            foot = stringResource(R.string.app_wn_cover_foot); bar = acc }
         item.kind == WhatsNew.Kind.RUN -> { title = item.title(lang); rows = listOfNotNull(WnRules.runNum(d, item).text?.let { NumRow(it, km, null) })
-            cap = stringResource(R.string.app_wn_new_blue); capCol = k.acc; foot = stringResource(R.string.app_wn_line_approx); bar = itemColour(d, item, k.night) }
+            cap = stringResource(R.string.app_wn_new_blue); capCol = acc; foot = stringResource(R.string.app_wn_line_approx); bar = Color.White }
         item.kind == WhatsNew.Kind.LIFT -> {
             val rs = item.routes.mapNotNull { d.route(it) }
             title = stringResource(if (item.id == "carpet") R.string.app_wn_card_carpet else R.string.app_wn_card_tbars)
             rows = if (rs.size > 1) rs.mapNotNull { r -> r.mtaLenM?.let { NumRow(it.toString(), m, WnRules.liftName(r)) } }
                 else listOfNotNull((rs.firstOrNull()?.mtaLenM ?: item.mtaLenM)?.let { NumRow(it.toString(), m, null) })
-            cap = null; capCol = k.acc; foot = stringResource(if (rs.size > 1) R.string.app_wn_lines_approx else R.string.app_wn_line_approx); bar = k.acc }
+            cap = null; capCol = acc; foot = stringResource(if (rs.size > 1) R.string.app_wn_lines_approx else R.string.app_wn_line_approx); bar = acc }
         item.kind == WhatsNew.Kind.NIGHT -> { title = stringResource(R.string.app_wn_card_night); rows = emptyList(); facts = d.placeName(item)
-            cap = null; capCol = Color(0xFFB07A10); foot = null; bar = Color(0xFFB07A10) }
+            cap = null; capCol = acc; foot = null; bar = acc }
         else -> { // snow: only the 7.5 km are new; the guns are never called new
             title = stringResource(R.string.app_wn_card_snow)
             val kmNew = item.extra["snowNewKm"]?.let { String.format(java.util.Locale.US, "%.1f", it) }
             val guns = item.extra["guns"]?.toInt()
             rows = listOfNotNull(kmNew?.let { NumRow(it, km, stringResource(R.string.app_wn_snow_new_w)) },
                 guns?.let { NumRow(it.toString(), androidx.compose.ui.res.pluralStringResource(R.plurals.app_wn_guns_unit, it), null) })
-            cap = null; capCol = k.acc
-            foot = stringResource(R.string.app_wn_snow_where, iso("Soliko"), iso("Kikilo")); bar = Color(0xFF2A8FD8) }
+            cap = null; capCol = acc
+            foot = stringResource(R.string.app_wn_snow_where, iso("Soliko"), iso("Kikilo")); bar = acc }
     }
     val countF = if (current && WnTour.playing) WnTour.count.floatValue else 1f
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(22.dp)
     val a11y = listOfNotNull(item?.title(lang) ?: stringResource(R.string.app_wn_title), *rows.map { listOfNotNull(it.num, it.unit, it.name).joinToString(" ") }.toTypedArray(), facts, cap, foot).joinToString(", ")
     Box(modifier.width(232.dp).height(172.dp)) {
-        Row(Modifier.fillMaxSize().shadow(14.dp, shape, clip = false).clip(shape)
-            .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
+        Row(Modifier.fillMaxSize().shadow(14.dp, shape, clip = false).enamel(base, shape, 2.5.dp)
             .semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }.clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             CardPanel(d, item, k, end, Modifier.fillMaxHeight(), if (current && WnTour.playing) WnTour.snowT.floatValue else -1f)
@@ -165,7 +168,7 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
                 }
                 Spacer(Modifier.height(4.dp))
                 if (facts != null) Row(Modifier.heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MoonIcon(Color(0xFFB07A10), k.surf.copy(alpha = 1f), 16.dp)
+                    MoonIcon(acc, Enamel.PLUM, 16.dp)
                     // the place's proper name (New Goodaura 3, 145 dp at 16) steps down to 14 only when 16 does not fit the column
                     var factsSp by remember(facts) { mutableFloatStateOf(16f) }
                     Text(facts!!, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = factsSp.sp, color = k.ink, maxLines = 1, softWrap = false,
@@ -174,20 +177,20 @@ internal fun WnShelfCard(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, mo
                 for (r in rows) {
                     val two = rows.size > 1
                     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(WnTourRules.count(r.num, countF), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = if (two) 26.sp else 42.sp, color = k.ink,
+                        Text(WnTourRules.count(r.num, countF), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (two) 25.sp else 38.sp, color = k.ink,
                             maxLines = 1, softWrap = false, style = TextStyle(fontFeatureSettings = "tnum", textDirection = TextDirection.Ltr))
                         val tail = listOfNotNull(r.unit.ifEmpty { null }, r.name?.let { if (it.any { c -> c in 'A'..'z' }) iso(it) else it }).joinToString(" ")
                         if (tail.isNotEmpty()) Text(tail, Modifier.padding(bottom = if (two) 4.dp else 7.dp), fontFamily = Gudi,
-                            fontWeight = if (r.name != null) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, color = if (r.name != null) k.ink else k.ink2, maxLines = 1, softWrap = false)
+                            fontWeight = if (r.name != null) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, color = k.ink, maxLines = 1, softWrap = false)
                     }
                 }
                 if (cap != null) Text(cap, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = capCol, maxLines = 2)
                 Spacer(Modifier.weight(1f))
-                if (foot != null) Text(foot, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2)
+                if (foot != null) Text(foot, fontFamily = Gudi, fontSize = 12.sp, color = Color(0xEBFFFFFF), maxLines = 2)
             }
         }
         // fit rule 1: the star in the card's top corner over the panel, a 22 paper disc
-        Box(Modifier.padding(start = 8.dp, top = 6.dp).size(22.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, CircleShape),
+        Box(Modifier.padding(start = 8.dp, top = 6.dp).size(22.dp).clip(CircleShape).background(Enamel.PETROL).border(1.5.dp, Enamel.WIRE, CircleShape),
             contentAlignment = Alignment.Center) { io.github.pini236.skiapp.whatsnew.WnStar(acc, 13.dp) }
     }
 }
@@ -209,28 +212,28 @@ private fun FitTitle(title: String, ink: Color) {
 @Composable
 private fun CardPanel(d: WhatsNew.Data, item: WhatsNew.Item?, k: SheetInk, end: Boolean, modifier: Modifier, snowT: Float = -1f) {
     when {
-        item == null -> Column(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(k.acc), verticalArrangement = Arrangement.Center,
+        item == null -> Column(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Enamel.SAFFRON), verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(34.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(14.dp)) {
-                    if (end) drawArc(k.acc, 40f, 290f, false, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
-                    else drawPath(Path().apply { moveTo(size.width * .2f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * .2f, size.height); close() }, k.acc)
+                    if (end) drawArc(Enamel.INK, 40f, 290f, false, style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round))
+                    else drawPath(Path().apply { moveTo(size.width * .2f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * .2f, size.height); close() }, Enamel.INK)
                 }
             }
             Text(stringResource(if (end) R.string.app_wn_tour_again else R.string.app_wn_tour_play), Modifier.padding(top = 6.dp), fontFamily = Gudi,
-                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc, maxLines = 1, softWrap = false)
+                fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Enamel.INK, maxLines = 1, softWrap = false)
         }
-        item.kind == WhatsNew.Kind.RUN || item.kind == WhatsNew.Kind.LIFT -> ShapePanel(d, item, itemColour(d, item, k.night), k.night, modifier)
-        item.kind == WhatsNew.Kind.NIGHT -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF0F1828)), contentAlignment = Alignment.Center) {
+        item.kind == WhatsNew.Kind.RUN || item.kind == WhatsNew.Kind.LIFT -> ShapePanel(d, item, Color.White, k.night, modifier)
+        item.kind == WhatsNew.Kind.NIGHT -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0xFF0A1F26)), contentAlignment = Alignment.Center) {
             Canvas(Modifier.width(40.dp).height(110.dp)) {
                 val lamp = Color(S.LAMP)
                 drawCircle(Color(0xFFF2E6C4), 9.dp.toPx(), Offset(size.width * .55f, 22.dp.toPx()))
-                drawCircle(Color(0xFF0F1828), 8.dp.toPx(), Offset(size.width * .55f + 5.dp.toPx(), 19.dp.toPx()))
+                drawCircle(Color(0xFF0A1F26), 8.dp.toPx(), Offset(size.width * .55f + 5.dp.toPx(), 19.dp.toPx()))
                 for (i in 0 until 5) drawCircle(lamp, 2.dp.toPx(), Offset(size.width * (.3f + .1f * i), 52.dp.toPx() + i * 11.dp.toPx()))
             }
         }
-        else -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x332A8FD8)), contentAlignment = Alignment.Center) {
-            SnowGun(Color(0xFF2A8FD8), Modifier.width(40.dp).height(60.dp), snowT)
+        else -> Box(modifier.width(52.dp).clip(RoundedCornerShape(16.dp)).background(Color(0x26FFFFFF)), contentAlignment = Alignment.Center) {
+            SnowGun(Color.White, Modifier.width(40.dp).height(60.dp), snowT)
         }
     }
 }
@@ -478,7 +481,7 @@ internal fun BoxScope.WnCard(d: WhatsNew.Data, itemId: String, tapped: String?, 
 internal fun WnShelfChip(label: String, on: Boolean, star: Boolean, k: SheetInk, a11y: String, onClick: () -> Unit) {
     val shape = RoundedCornerShape(19.dp)
     val fill = if (on) k.ink else k.surf.copy(alpha = 1f)
-    val text = if (!on) k.ink else if (k.night) Color(0xFF0F1828) else Color.White
+    val text = if (!on) k.ink else if (k.night) Color(0xFF0A1F26) else Color.White
     Box(Modifier.height(44.dp).semantics { role = Role.Tab; contentDescription = a11y }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         Row(Modifier.height(38.dp).clip(shape).background(fill).let { if (on) it else it.border(1.dp, k.line, shape) }.padding(start = 12.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -536,7 +539,7 @@ internal fun WnTourHead(stops: List<String>, k: SheetInk, kobi: Boolean, haptics
             Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = label }.clickable { haptics.tick(.3f); onButton() }, contentAlignment = Alignment.CenterEnd) {
                 // the 36 disc flush with the panel's inner padding at the end edge; the touch target stays 44
                 Box(Modifier.size(36.dp).clip(CircleShape).background(k.ink), contentAlignment = Alignment.Center) {
-                    val on = if (k.night) Color(0xFF0F1828) else Color.White
+                    val on = if (k.night) Color(0xFF0A1F26) else Color.White
                     Canvas(Modifier.size(13.dp)) {
                         when (ph) {
                             WnTour.Phase.PLAYING -> { val bw = size.width * .32f

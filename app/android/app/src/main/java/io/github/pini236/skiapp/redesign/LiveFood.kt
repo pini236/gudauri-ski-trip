@@ -136,7 +136,7 @@ private fun NameTag(text: String, at: () -> Offset, k: SheetInk, night: Boolean)
     val up = with(dens) { 38.dp.toPx() + 26.dp.toPx() }
     Box(Modifier.atScreen { at().let { o -> IntOffset((o.x - w / 2f + PinRules.slide(o.x, w.toFloat(), screenW, edge)).roundToInt(), (o.y - up).roundToInt()) } }.onSizeChanged { w = it.width }
         .height(26.dp).clip(RoundedCornerShape(13.dp)).background(k.ink).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
-        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = if (night) Color(0xFF0F1828) else Color.White, maxLines = 1)
+        Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = if (night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
     }
 }
 

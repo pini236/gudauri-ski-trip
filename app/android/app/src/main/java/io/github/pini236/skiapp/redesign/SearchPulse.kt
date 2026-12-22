@@ -127,7 +127,7 @@ internal fun SearchPulse(night: Boolean, hintShown: Boolean, ink: Color, halo: C
 /** The plain speed ring (GD1/GD2): a 270 degree arc from the bottom left, filled by the speed on a 0 to 80 scale, the day's best as a tick. */
 @Composable
 internal fun SpeedRing(kmhText: String, unit: String, kmh: Double?, dayBest: Double?, night: Boolean, ink: Color, secondary: Color, glass: Color, halo: Color, modifier: Modifier = Modifier) {
-    val ramp = if (night) listOf(0xFF5B46A8, 0xFF8A6BE6, 0xFFB99CFF, 0xFFF3A6F0, 0xFFFFF2FA) else listOf(0xFFCFC2F4, 0xFFA98BEE, 0xFF7C4FE0, 0xFFB02FC4, 0xFFE0246E)
+    val ramp = if (night) listOf(0xFF0E5F66, 0xFF1C9A93, 0xFF63E0D2, 0xFFFFD873, 0xFFFFF6DE) else listOf(0xFFBFE6E2, 0xFFA98BEE, 0xFF0A7A73, 0xFFB02FC4, 0xFFE0246E)
     val track = if (night) Color(0x29FFFFFF) else Color(0x8CFFFFFF)
     val fill = SearchRules.fill(kmh)
     val color = Color(ramp[min(4, (fill * 5).toInt())])
