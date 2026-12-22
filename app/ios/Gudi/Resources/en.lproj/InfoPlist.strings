@@ -1,2 +1,4 @@
 /* The location permission text (group live location, M-15). Waits for Pini's approval; not merged before it. */
 "NSLocationWhenInUseUsageDescription" = "Shows where you are on the trail map. If you choose to share your location with your group, its members see it only while the app is open in Gudauri.";
+/* The precise location for a ski day (NSLocationTemporaryUsageDescriptionDictionary, purpose key DayRecording). */
+"DayRecording" = "Recording your ski day needs your precise location: speeds and runs cannot be told from an approximate one.";

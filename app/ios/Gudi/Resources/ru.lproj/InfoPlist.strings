@@ -1,2 +1,4 @@
 /* The location permission text (group live location, M-15). Waits for Pini's approval; not merged before it. */
 "NSLocationWhenInUseUsageDescription" = "Показывает, где вы на карте трасс. Если вы решите делиться геопозицией с группой, её участники видят её, только пока приложение открыто в Гудаури.";
+/* The precise location for a ski day (NSLocationTemporaryUsageDescriptionDictionary, purpose key DayRecording) (ru and ka not read by a speaker). */
+"DayRecording" = "Для записи дня катания нужна точная геопозиция: по приблизительной нельзя определить скорость и трассы.";

@@ -1,2 +1,4 @@
 /* The location permission text (group live location, M-15). Waits for Pini's approval; not merged before it. */
 "NSLocationWhenInUseUsageDescription" = "מציגה את המיקום שלך במפת המסלולים. אם בחרת לשתף את המיקום עם הקבוצה, חברי הקבוצה רואים אותו רק כשהאפליקציה פתוחה בגודאורי.";
+/* The precise location for a ski day (NSLocationTemporaryUsageDescriptionDictionary, purpose key DayRecording). */
+"DayRecording" = "כדי להקליט את יום הגלישה צריך את המיקום המדויק שלך: ממיקום משוער אי אפשר לדעת מהירויות ומסלולים.";
