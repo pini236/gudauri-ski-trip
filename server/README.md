@@ -229,6 +229,27 @@ Without the four APNs secrets nothing goes to iPhones; without the FCM secret no
 
 **Rollback before any app uses it:** deploy `api` from the previous `main` (the actions disappear; the apps' calls answer `unknown_action`, which they ignore), then `drop table public.push_tokens, public.push_sent` and restore the previous `private.limits()` from `20261215120000_live_share.sql` (a deletion: Pini pastes it in the SQL editor). Unsetting the secrets alone stops every send.
 
+## Ski-day recordings (22.12.2026, branch only, NOT deployed)
+
+What is in the repo: migration `20261222120000_dayrec.sql` (private bucket `dayrec`; `public.dayrec_uploads` with no grants to apps; `private.dayrec_log` for the day and season limits; `private.dayrec_trash`, filled by a delete trigger, for the files; `private.dayrec_retention()` and its daily `pg_cron` job; the recording numbers and the switch in `private.limits()`), the actions `dayrec_upload_begin`, `dayrec_upload_done`, `dayrec_delete`, `dayrec_delete_all`, `sweep_dayrec` (secret) with `moveDayrec` and `purgeDayrec` in `functions/api/actions.ts`, the Storage calls in `index.ts`, the contract section "Ski-day recordings upload", `tests/dayrec.test.ts` (Storage is a stand-in) and `supabase/tests/03_dayrec.test.sql`. **Not tried against a real Storage service:** the signed URL upload, list, move and remove are first proven live.
+
+Files are removed only by the function (SQL cannot): after a delete, by the hourly `sweep_dayrec` (uploads not done after 3 hours, ownerless files, unfinished guest merges) and again by the daily `keepalive`. At 90% of the free plan's 1 GB file storage the hourly guard stops uploads (`begin` answers `off`); after freeing room, `delete from private.dayrec_quota_stop` (Pini pastes it). The keepalive still removes a groupless anonymous identity after 30 days, but never one with a trip, a score or a recording.
+
+**Deploy (only on Pini's word; the manager runs it):**
+1. Apply the migration, then set its version to `20261222120000` in `supabase_migrations.schema_migrations`. Check: `select public, file_size_limit from storage.buckets where id = 'dayrec'` (`false`, `4194304`); `select private.limits() ->> 'dayrec_upload'` is `false`; `select jobname from cron.job where jobname = 'dayrec-retention-daily'` (one row).
+2. Deploy `api` with all its files. The migration must be first: account deletion and guest merge use the new tables.
+3. Schedule the hourly sweep (`pg_cron` and `pg_net`, as `fetch-weather-hourly`; the secret comes from Vault, never as text in the command): copy that job's command from `select command from cron.job where jobname = 'fetch-weather-hourly'`, change the action to `sweep_dayrec`, and `select cron.schedule('dayrec-sweep-hourly', '15 * * * *', $job$...$job$)`. Run it once and check 200 in `net._http_response`.
+4. Dashboard, Authentication, Rate Limits: "anonymous sign-ins" to **10 per hour per IP** (today the default 30; this also limits guests joining a group from one Wi-Fi).
+5. Dashboard, organization Usage page: watch Storage, the alert line is **70% (700 MB)**. No configurable alert was found in Supabase's docs (on the free plan it emails the billing address when a quota is passed), so this is a periodic look (`docs/OPERATIONS.md`).
+6. `GET /functions/v1/api/dayrec_config` answers `{"upload":false}`. It is on the Supabase function URL, which the apps already use for their actions, so nothing else is needed for that. Through the site address (`/api/weather` and `/api/status` are `rewrites` in `site/vercel.json`) it needs a third rewrite, `/api/dayrec_config`, and a manual site deploy.
+7. With the switch off every `begin` answers `off`.
+
+**The switch** (a separate step, on Pini's word; off again the same way with `false`): run in the SQL editor
+`do $$ declare d text := pg_get_functiondef('private.limits()'::regprocedure); begin execute replace(d, '''dayrec_upload'', false', '''dayrec_upload'', true'); end $$;`
+and check `select private.limits() ->> 'dayrec_upload'`. **A later migration that replaces `private.limits()` must keep the live value.**
+
+**Rollback:** turn the switch off. To remove: `select cron.unschedule('dayrec-retention-daily')`, delete the files in the dashboard (Storage, `dayrec`), deploy the previous `api`, then unschedule `dayrec-quota-hourly` and `dayrec-sweep-hourly`, then drop the four tables and the `private.dayrec_*` functions (a deletion: Pini pastes it in the SQL editor).
+
 ## מזג אוויר ומצב רכבלים (החלטה 58)
 
 מה בריפו: מיגרציה `20261005120000_weather_status.sql` (שתי טבלאות שמורות בשרת, וספי הסיכון בטבלה עם רישום ביומן הפעולות), `functions/api/weather.ts` (המרה וחישוב), הפעולות `weather`, `status` (קריאה ציבורית) ו-`fetch_weather`, `fetch_status` (רק עם סוד), ו-`tests/weather.test.ts`. **פריסה, באישור פיני בלבד, בסדר הזה:** (1) המיגרציה; (2) הסוד `FETCH_SECRET` בלוח הבקרה (Edge Functions, Secrets); (3) הפונקציה `api`; (4) משימה מתוזמנת בעורך השאילתות (`pg_cron` ו-`pg_net`, פעם בשעה ל-`fetch_weather`), והרצה ידנית ראשונה. **הסוד נשמר ב-Vault של סופבייס, והפקודה קוראת אותו משם (`vault.decrypted_secrets`) ושולחת אותו בכותרת `x-fetch-secret`; הוא אף פעם לא כתוב כטקסט בפקודה, כי פקודות `pg_cron` נשמרות גלויות ב-`cron.job`** (הערת סשן המנהל, 5.10.2026); (5) הפניה `/api/weather` ו-`/api/status` ב-`site/vercel.json` (סשן האתר), ובדיקה בתצוגה מקדימה ש-`x-vercel-cache` הוא `HIT` ושהשער של סופבייס לא דורש `apikey` לפונקציה בלי בדיקת חיבור. התרעה אם `updated` ישן משלוש שעות: `docs/OPERATIONS.md`.

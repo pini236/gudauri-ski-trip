@@ -1,0 +1,241 @@
+{
+ "schema": 1,
+ "note": "Ski-day recording upload, the decision for one day file (server/CONTRACT.md, \"Ski-day recordings upload\"), written by tools/dayrecupload/test.js --write from tools/dayrecupload/rules.js. Rules in words: tools/fixtures/README.md, \"Ski-day upload\".",
+ "mobile_max_kb": 1536,
+ "cases": [
+  {
+   "name": "a finished day on Wi-Fi",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "upload"
+  },
+  {
+   "name": "a finished day on mobile, small",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 800,
+    "network": "mobile",
+    "attempts": 0
+   },
+   "expect": "upload"
+  },
+  {
+   "name": "mobile, exactly 1536 KB: sent",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 1536,
+    "network": "mobile",
+    "attempts": 0
+   },
+   "expect": "upload"
+  },
+  {
+   "name": "mobile, over 1536 KB: waits for Wi-Fi",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 1537,
+    "network": "mobile",
+    "attempts": 0
+   },
+   "expect": "wait_wifi"
+  },
+  {
+   "name": "Wi-Fi, over 1536 KB",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 3000,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "upload"
+  },
+  {
+   "name": "over the server cap: begin is still asked, and answers too_big before any byte",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 5000,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "upload"
+  },
+  {
+   "name": "no connection",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 800,
+    "network": "none",
+    "attempts": 0
+   },
+   "expect": "wait_conn"
+  },
+  {
+   "name": "no connection, large",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 3000,
+    "network": "none",
+    "attempts": 0
+   },
+   "expect": "wait_conn"
+  },
+  {
+   "name": "a recording is being written",
+   "input": {
+    "sent": false,
+    "finished": false,
+    "before_version": false,
+    "flag": "on",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "skip_active"
+  },
+  {
+   "name": "active beats everything but sent",
+   "input": {
+    "sent": false,
+    "finished": false,
+    "before_version": true,
+    "flag": "off",
+    "kb": 800,
+    "network": "none",
+    "attempts": 0
+   },
+   "expect": "skip_active"
+  },
+  {
+   "name": "recorded before this version: never",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": true,
+    "flag": "on",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "skip_old"
+  },
+  {
+   "name": "old, on mobile and large: still never",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": true,
+    "flag": "on",
+    "kb": 3000,
+    "network": "mobile",
+    "attempts": 0
+   },
+   "expect": "skip_old"
+  },
+  {
+   "name": "the server said off",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "off",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "skip_off"
+  },
+  {
+   "name": "the server gave no readable answer",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "unreadable",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "skip_off"
+  },
+  {
+   "name": "off and no connection",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "off",
+    "kb": 800,
+    "network": "none",
+    "attempts": 0
+   },
+   "expect": "skip_off"
+  },
+  {
+   "name": "already sent",
+   "input": {
+    "sent": true,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 0
+   },
+   "expect": "done"
+  },
+  {
+   "name": "already sent, whatever else",
+   "input": {
+    "sent": true,
+    "finished": true,
+    "before_version": true,
+    "flag": "off",
+    "kb": 800,
+    "network": "none",
+    "attempts": 0
+   },
+   "expect": "done"
+  },
+  {
+   "name": "many tries: still tried",
+   "input": {
+    "sent": false,
+    "finished": true,
+    "before_version": false,
+    "flag": "on",
+    "kb": 800,
+    "network": "wifi",
+    "attempts": 20
+   },
+   "expect": "upload"
+  }
+ ]
+}
