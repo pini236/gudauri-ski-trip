@@ -37,6 +37,11 @@ In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the
 - The file on the phone stays the master. A failed or missing upload loses nothing and is retried later (next app open, or the next connection). It never delays, restarts or stops the recorder, and the recording screen never waits for it.
 - No upload code runs inside the foreground service or the iPhone recorder. A separate small worker reads the finished files.
 - Tests required: a recording made offline and in airplane mode; an upload that fails half way; a second recording started while the first is still waiting to upload; a recording cut by the phone closing the app (a cut file uploads once finished, as `finishCut` handles it).
+- Pini, 19:05Z: "it must not affect the ski recording in any way, it is the most sensitive and important feature in the app." Treated as a no-go line for the builders and the reviewers:
+  - Builders do not edit the recorder, its foreground service, the engine or the analysis (Android `dayrec/DayRecService.kt`, `DayLog.kt`, `DayEngine.kt`, `DayAnalysis.kt`; the iPhone `DayRecorder.swift` and its engine) except for one call after a finished day if the architect agrees it is needed. Upload code lives in new files.
+  - The existing recording QA parts and unit tests pass unchanged, and the recording QA runs on the final commit before any build goes out.
+  - A way to switch the upload off without a store release (a flag the app reads, with the upload off when the flag cannot be read), so a problem found after release can be stopped the same day. Architect to choose the mechanism.
+  - Any doubt about touching the recorder: stop and ask Pini.
 - Battery and data: one upload per day file, only on a connection, no polling. Roaming data in Georgia is a real cost for users, so the architect may require Wi-Fi only or a size cap.
 
 ## How Pini views a day (proposal, to be settled with the architect)
