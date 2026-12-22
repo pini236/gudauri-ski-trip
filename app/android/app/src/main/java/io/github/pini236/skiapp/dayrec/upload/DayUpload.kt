@@ -13,8 +13,10 @@ import androidx.work.WorkerParameters
 import io.github.pini236.skiapp.BuildConfig
 import io.github.pini236.skiapp.dayrec.DayRec
 import io.github.pini236.skiapp.server.Offline
+import io.github.pini236.skiapp.server.Request
 import io.github.pini236.skiapp.server.Server
 import io.github.pini236.skiapp.server.ServerError
+import io.github.pini236.skiapp.server.UrlTransport
 import io.github.pini236.skiapp.telemetry.Telemetry
 import org.json.JSONArray
 import org.json.JSONObject
@@ -152,6 +154,13 @@ object DayUpload {
     }
 
     private class ServerApi(private val server: Server) : Uploader.Api {
+        override fun enabled(): Boolean {
+            val r = UrlTransport.send(Request("GET", "${server.url}/functions/v1/api/dayrec_config",
+                mapOf("apikey" to server.key, "Accept" to "application/json", "x-region" to Server.REGION)))
+            if (!r.ok) throw ServerError("config", r.status)
+            return JSONObject(r.body).getBoolean("upload")
+        }
+
         override fun begin(recId: String, startedAt: Long, kb: Int): Map<String, String> {
             val urls = server.call("dayrec_upload_begin", JSONObject().put("rec_id", recId).put("platform", "android")
                 .put("app_version", BuildConfig.VERSION_NAME.take(32)).put("started_at", Instant.ofEpochMilli(startedAt).toString())
@@ -170,14 +179,9 @@ object DayUpload {
                 c.doOutput = true
                 c.setFixedLengthStreamingMode(file.length())
                 c.setRequestProperty("Content-Type", contentType)
+                c.setRequestProperty("x-upsert", "true")
                 c.outputStream.use { out -> file.inputStream().use { it.copyTo(out) } }
-                val status = c.responseCode
-                // a URL never overwrites: "already exists" means that file arrived (server/CONTRACT.md)
-                if (status == 400 || status == 409) {
-                    val body = runCatching { c.errorStream?.use { it.readBytes().decodeToString() } }.getOrNull().orEmpty()
-                    if (status == 409 || "Duplicate" in body || "already exists" in body) return 200
-                }
-                return status
+                return c.responseCode
             } catch (e: IOException) {
                 throw Offline(e)
             } finally {

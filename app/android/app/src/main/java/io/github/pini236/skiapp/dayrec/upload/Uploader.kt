@@ -22,6 +22,11 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
 
     /** The server, as server/CONTRACT.md has it. [ServerError] is an answer; [IOException] is no readable answer. */
     interface Api {
+        /**
+         * The public switch (`GET dayrec_config`, no session): asked before anything that would make an identity.
+         * Throws when there is no readable answer: nothing is sent then.
+         */
+        fun enabled(): Boolean
         /** The signed upload URLs by key (`samples`, `analysis`, `moments`). */
         fun begin(recId: String, startedAt: Long, kb: Int): Map<String, String>
         /** The HTTP status of the PUT. */
@@ -49,7 +54,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         fun now(): Long
         /** Where the gzipped samples are put for the time of the upload. */
         fun tmpDir(): File
-        /** The last epoch day the `off` event was sent. */
+        /** The last epoch day the switch was found off (and the `off` event sent): not asked again that day. */
         var offDay: Long
         /** A `dayrec_upload` event; a `failed` one is also an error report by its reason. */
         fun event(props: Map<String, Any>)
@@ -67,6 +72,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
             marks().filter { !UploadMark.dayOf(it).exists() }.forEach { it.delete() }
         }
         if (env.hasSession()) deleteGone()
+        if (env.offDay == env.now() / DAY_MS) return Outcome(false)
         for (day in store.days()) {
             if (env.recording()) break
             when (one(day)) {
@@ -134,6 +140,8 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
     private fun send(markFile: File, m: UploadMark, startedAt: Long, kb: Int, gz: File, result: File, moments: File?): Step {
         val t0 = env.now()
         try {
+            // fail closed: no identity and no upload unless the switch says yes; `begin` still has the last word
+            if (!api.enabled()) throw ServerError("off", 409)
             if (!env.identity()) throw ServerError("no_session", 401)
             val urls = api.begin(m.recId, startedAt, kb)
             val files = listOfNotNull(

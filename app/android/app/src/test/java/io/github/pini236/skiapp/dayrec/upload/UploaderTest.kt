@@ -24,11 +24,13 @@ class UploaderTest {
     private class FakeServer : Uploader.Api {
         val calls = ArrayList<String>()
         var beginError: Exception? = null
+        var on: Boolean? = true
         /** The PUT of this key fails once. */
         var breakPut: String? = null
         var onPut: (() -> Unit)? = null
         val ids = ArrayList<String>()
 
+        override fun enabled(): Boolean = on ?: throw Offline(IOException("no answer"))
         override fun begin(recId: String, startedAt: Long, kb: Int): Map<String, String> {
             calls += "begin"; ids += recId
             beginError?.let { throw it }
@@ -215,8 +217,28 @@ class UploaderTest {
         day(1000L); day(2000L)
         server.beginError = ServerError("off", 409)
         run(); run()
-        assertEquals(listOf("begin", "begin"), server.calls)
+        assertEquals(listOf("begin"), server.calls) // asked again only the next day
         assertEquals(listOf("off"), phone.results())
+        phone.now += 86_400_000
+        run()
+        assertEquals(2, server.calls.size)
+    }
+
+    @Test fun noIdentityIsMadeUnlessTheSwitchSaysYes() {
+        day()
+        phone.session = false
+        server.on = false
+        run()
+        phone.now += 86_400_000
+        server.on = null
+        run()
+        assertEquals(0, phone.made)
+        assertTrue(server.calls.isEmpty())
+        phone.now += 86_400_000
+        server.on = true
+        run()
+        assertEquals(1, phone.made)
+        assertEquals("done", server.calls.last())
     }
 
     @Test fun tooBigIsNeverTriedAgain() {
