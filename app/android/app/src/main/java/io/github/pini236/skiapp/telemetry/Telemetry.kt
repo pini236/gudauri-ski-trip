@@ -150,6 +150,17 @@ object Telemetry {
     /** An error the app got over (it did not crash), so it still shows in Sentry. */
     fun handled(e: Throwable) { if (crashes) Sentry.captureException(e) }
 
+    /** Whether usage or crash reporting is running in this process (a background pass can run before any screen). */
+    val started: Boolean get() = usage || crashes
+
+    /** A failure the app lives with, as one grouped issue per [what] and [reason]: a code from a fixed list, never content. */
+    fun problem(what: String, reason: String) {
+        if (crashes) Sentry.withScope { scope ->
+            scope.fingerprint = listOf(what, reason)
+            Sentry.captureMessage("$what failed: $reason")
+        }
+    }
+
     fun testCrashReport(note: String) { if (crashes) Sentry.captureMessage("qa check: $note") }
 
     /** Send what is queued now (the emulator run checks arrival right after). */

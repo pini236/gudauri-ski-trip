@@ -610,6 +610,7 @@ class MainActivity : ComponentActivity() {
     /** The tick runs only while the app is on screen (15.11.2026): a phone in a pocket does not work out the sun. */
     override fun onStart() {
         super.onStart()
+        io.github.pini236.skiapp.dayrec.upload.DayUpload.kick(this) // finished ski days, if any (never while recording)
         if (scene == null || clockMs != null) return
         ui.removeCallbacks(skyTick)
         ui.postDelayed(skyTick, (SKY_EVERY_MS - (SystemClock.uptimeMillis() - lastSkyMs)).coerceIn(0L, SKY_EVERY_MS))
@@ -696,7 +697,7 @@ class MainActivity : ComponentActivity() {
                         "speed=${d.points.count { it.speed != null }} acc=${d.points.count { it.speedAcc != null }} motion=${d.points.count { it.motion != null }} bytes=${f.length()} result=${DayStore.resultOf(f).isFile}")
                 }
             }
-            "wipe" -> DayRec.store(this).deleteAll()
+            "wipe" -> { DayRec.store(this).deleteAll(); io.github.pini236.skiapp.dayrec.upload.DayUpload.deleted(this) }
             // the two windows for their shots (X01, X02), without a real cut day or a revoked permission
             "cut" -> cutDay = java.io.File(cacheDir, "qa-cut-day.jsonl")
             "uncut" -> cutDay = null
@@ -785,7 +786,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    override fun onStop() { super.onStop(); ui.removeCallbacks(skyTick); if (!isChangingConfigurations) backgrounded = true }
+    override fun onStop() { super.onStop(); ui.removeCallbacks(skyTick); if (!isChangingConfigurations) { backgrounded = true; io.github.pini236.skiapp.dayrec.upload.DayUpload.kick(this) } }
 
     /** A language from the sheet (home or settings; null: by the phone): the app comes back in it (the phone recreates the screen). */
     private fun setLang(tag: String?) {

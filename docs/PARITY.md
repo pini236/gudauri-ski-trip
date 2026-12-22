@@ -326,6 +326,7 @@
 | יכולת `dayrec` ב-`site/data/resorts.json` | יש (רק הנתון, לגודאורי; האתר מתעלם, עם בדיקה) | הקורא ממוזג (`resorts.json` נארז ומתעדכן בלי גרסה חדשה) | **ב-`main`:** `AppModel` יוצר את המקליט רק כשהיכולת קיימת | — | הפיצ'ר גלוי רק כשהיכולת קיימת |
 | שורה במדיניות הפרטיות, טופס הנתונים ותווית הפרטיות | — | — | — | — | לאישור פיני; המיקום "נשמר בטלפון על פי בקשתך" |
 | `dayrec_start` ו-`dayrec_stop` במדידה (בלי מיקום ומהירות) | — | ממוזג (`minutes` ו-`reason` בלי `runs` ו-`lifts` עד המנתח) | אין | — | `docs/GROWTH.md` |
+| Ski-day recordings upload (route stored on the server, `dayrec_upload`) | — | **branch `claude/dayrec-android` (22.12.2026), not on a phone:** `dayrec/upload/` (WorkManager, apart from the recorder), shared fixture `dayrec-upload.json`, phone-only claims removed from the strings | not built yet (`claude/dayrec-ios`) | branch `claude/dayrec-server`, not applied, switch off | only people who already have a session; days from before this version are never sent; no line on the recording card yet (Pini) |
 
 ## 14. מבנים בתלת-ממד ב-New Gudauri (POC, החלטה 77)
 

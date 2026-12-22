@@ -197,6 +197,8 @@ dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
     // push to a group admin on a join request (push/, docs/ARCHITECTURE.md M-16): Firebase Cloud Messaging only, no Analytics
     implementation("com.google.firebase:firebase-messaging:25.0.0")
+    // the upload of finished ski days, apart from the recorder (dayrec/upload/, docs/ARCHITECTURE.md)
+    implementation("androidx.work:work-runtime-ktx:2.11.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
 }
