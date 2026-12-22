@@ -304,7 +304,9 @@ internal fun Segments(labels: List<String>, chosen: Int, k: SheetInk, modifier: 
     Row(modifier.fillMaxWidth().clip(shape).drawBehind { drawRoundRect(k.line, cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(4.dp.toPx())) }) {
         for ((i, t) in labels.withIndex()) {
             val on = i == chosen
-            Row(Modifier.weight(1f).heightIn(min = 46.dp).let { if (on) it.enamel(Enamel.PETROL, shape, pool = .7f) else it.clip(shape) }.then(each(i))
+            // four and more: a longer word gets a wider place, so it keeps its size
+            val part = if (labels.size < 4) 1f else t.length.coerceIn(6, 12) + if (badge != null && i == labels.lastIndex) 3f else 0f
+            Row(Modifier.weight(part).heightIn(min = 46.dp).let { if (on) it.enamel(Enamel.PETROL, shape, pool = .7f) else it.clip(shape) }.then(each(i))
                 .semantics { role = Role.Tab; this.selected0(on) }.clickable { onPick(i) }.padding(horizontal = 5.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
                 // a long word (Russian, large text) gets smaller, never broken in two
