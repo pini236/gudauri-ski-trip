@@ -53,7 +53,7 @@ import java.util.Locale
 /** The colours a row draws with, by the page's day or night. */
 internal class TlColors(val ink: Color, val muted: Color, val rule: Color, val glass: Color, val night: Boolean) {
     val amber = Color(0xFFE2B13C)
-    val acc = Color(0xFF0A7A73)
+    val acc = if (night) Color(0xFF63E0D2) else Color(0xFF0A7A73)
 }
 
 /** The width of the time column: wider in large text (board DT3, 55 against 42). */
@@ -71,8 +71,8 @@ internal fun FourNumbers(descents: Int, distM: Double, dropM: Double, hours: Str
             metres(dropM) to stringResource(R.string.app_rec_m_down),
             hours to stringResource(R.string.app_dt_hours),
         )) Column {
-            Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 26.sp, color = c.ink)
-            Text(cap, fontFamily = Gudi, fontSize = 12.sp, color = c.muted)
+            Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = c.ink)
+            Text(cap, fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
         }
     }
 }
@@ -88,9 +88,9 @@ internal fun WhereBar(w: DayTimelineRules.Where, ramp: IntArray, c: TlColors) {
         Triple(R.string.app_dt_queues, w.queue, c.amber),
         Triple(R.string.app_dt_breaks, w.rest, c.rule),
     )
-    Text(stringResource(R.string.app_dt_where), Modifier.padding(top = 4.dp, bottom = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.ink)
-    Row(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(7.dp))) {
-        for ((_, s, col) in parts) if (s > 0) Box(Modifier.weight(s.toFloat().coerceAtLeast(0.001f)).height(14.dp)
+    Text(stringResource(R.string.app_dt_where), Modifier.padding(top = 4.dp, bottom = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = c.ink)
+    Row(Modifier.fillMaxWidth().height(20.dp).clip(RoundedCornerShape(8.dp)).border(2.dp, Enamel.WIRE, RoundedCornerShape(8.dp))) {
+        for ((_, s, col) in parts) if (s > 0) Box(Modifier.weight(s.toFloat().coerceAtLeast(0.001f)).height(20.dp)
             .let { m -> if (col != null) m.background(col) else m.drawBehind {
                 // skiing takes the speed light, slow to fast
                 val n = ramp.size
@@ -241,7 +241,7 @@ internal fun RidgeStrip(paint: DayPaint.Day, elev: FloatArray, ramp: IntArray, c
     val tr = paint.track
     val lo = elev.minOrNull() ?: 0f; val hi = elev.maxOrNull() ?: 1f
     val span = (paint.t1 - paint.t0).coerceAtLeast(1).toFloat()
-    Box(modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(16.dp)).background(c.glass).border(1.dp, c.rule, RoundedCornerShape(16.dp))
+    Box(modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp)).background(c.glass).border(2.dp, c.rule, RoundedCornerShape(14.dp))
         .semantics { contentDescription = title }
         .pointerInput(paint) { detectTapGestures { o -> onTap(DayTimelineRules.tapTime(o.x, size.width.toFloat(), paint.t0, paint.t1)) } }) {
         Canvas(Modifier.fillMaxWidth().height(52.dp)) {

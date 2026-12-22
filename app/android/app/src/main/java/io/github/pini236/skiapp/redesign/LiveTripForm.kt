@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.ui.zIndex
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -122,19 +123,12 @@ internal fun BoxScope.LiveTripForm(initial: Trip?, today: LocalDate, night: Bool
     }
     androidx.activity.compose.BackHandler(enabled = true) { if (pick != null) pick = null else onBack() }
 
-    Box(Modifier.matchParentSize().background(k.veil).clickable(enabled = false) { })
-    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(44.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)).semantics { contentDescription = back; role = Role.Button }
-                .clickable { haptics.tick(.2f); onBack() }, contentAlignment = Alignment.Center) {
-                Icon(Icons.back, null, Modifier.size(22.dp), tint = k.ink)
-            }
-            Text(title ?: stringResource(R.string.app_home_trip), Modifier.padding(start = 12.dp).semantics { this.liveRegion = LiveRegionMode.Polite },
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (night) Color.White else k.ink)
-        }
+    Box(Modifier.matchParentSize().background(k.surf.copy(alpha = 1f)).clickable(enabled = false) { })
+    Column(Modifier.fillMaxSize().imePadding()) {
+        PageHead(Head(Pin.TRIP, title ?: stringResource(R.string.app_home_trip)), onBack = { haptics.tick(.2f); onBack() },
+            modifier = Modifier.zIndex(1f).semantics { this.liveRegion = LiveRegionMode.Polite })
         Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()).navigationBarsPadding()
-            .padding(start = 16.dp, end = 16.dp, bottom = 24.dp).widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            .padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 24.dp).widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             if (intro != null) Card(k) { Small(intro, k) }
             // the way out
             Card(k) {
@@ -155,10 +149,10 @@ internal fun BoxScope.LiveTripForm(initial: Trip?, today: LocalDate, night: Bool
             }
             // the way back: one line, "add the return", until it has a date
             if (f.rDate == null) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(22.dp)).background(k.surf.copy(alpha = 1f))
-                    .border(1.dp, k.line, RoundedCornerShape(22.dp)).semantics { role = Role.Button }.clickable { haptics.tick(.3f); pick = "cal" }
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(Enamel.PLATE).background(k.plate)
+                    .border(2.dp, k.line, Enamel.PLATE).semantics { role = Role.Button }.clickable { haptics.tick(.3f); pick = "cal" }
                     .padding(horizontal = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(R.string.app_trip_btn_add_return), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.acc)
+                    Text(stringResource(R.string.app_trip_btn_add_return), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.acc)
                     Text(stringResource(R.string.trip_back_optional), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
                 }
             } else Card(k) {
@@ -183,7 +177,7 @@ internal fun BoxScope.LiveTripForm(initial: Trip?, today: LocalDate, night: Bool
                     Column(Modifier.weight(1f)) {
                         Text(if (days == null) stringResource(R.string.app_trip_ski_none)
                             else pluralStringResource(R.plurals.app_trip_ski_value, days.second, "⁦" + dayRange(days.first) + "⁩", days.second),
-                            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, style = TextStyle(textDirection = TextDirection.Content))
+                            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink, style = TextStyle(textDirection = TextDirection.Content))
                         Small(stringResource(if (f.ski != null) R.string.trip_ski_manual else R.string.app_trip_ski_calc), k)
                     }
                     if (f.ski != null) TextLink(stringResource(R.string.app_trip_ski_auto), k) { haptics.tick(.2f); f = f.copy(ski = null) }
@@ -197,10 +191,10 @@ internal fun BoxScope.LiveTripForm(initial: Trip?, today: LocalDate, night: Bool
             }
             if (initial != null && onDelete != null) {
                 val text = stringResource(if (armed) R.string.trip_delete_confirm else R.string.trip_delete)
-                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(if (armed) k.red else Color.Transparent)
-                    .border(1.dp, k.red, RoundedCornerShape(26.dp)).semantics { role = Role.Button; if (armed) liveRegion = LiveRegionMode.Assertive }
+                Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(Enamel.PLATE).background(if (armed) k.red else Color.Transparent)
+                    .border(2.dp, k.red, Enamel.PLATE).semantics { role = Role.Button; if (armed) liveRegion = LiveRegionMode.Assertive }
                     .clickable { haptics.tick(.4f); if (armed) { armed = false; onDelete() } else armed = true }, contentAlignment = Alignment.Center) {
-                    Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = if (armed) k.onRed else k.red)
+                    Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (armed) k.onRed else k.red)
                 }
             }
             if (localNote) Small(stringResource(R.string.app_trip_local_note), k, center = true, modifier = Modifier.fillMaxWidth())
@@ -213,7 +207,7 @@ internal fun BoxScope.LiveTripForm(initial: Trip?, today: LocalDate, night: Bool
     when (pick) {
         // the calendar of Q08, with the draft's dates: it gives the way out and the way back
         "cal" -> {
-            Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(onClick = close))
+            Box(Modifier.matchParentSize().background(k.veil).clickable(onClick = close))
             Box(Modifier.align(Alignment.BottomCenter)) {
                 LiveCalendar(f.flights(), today, k, haptics) { t -> f = f.withDates(t.out.date, t.ret?.date); pick = null; Qa.log("redesign trip form dates") }
             }
@@ -242,14 +236,14 @@ private fun TripDraft.skiDaysNow(): ClosedRange<LocalDate>? = ski ?: flights()?.
 /** A glass card (section 7): the sheet's surface, radius 22, 16 inside. */
 @Composable
 private fun Card(k: SheetInk, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(22.dp))
+    Column(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE)
         .padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
 }
 
 @Composable
 private fun CardHead(title: String, note: String, k: SheetInk) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(title, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
+        Text(title, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink)
         Text(note, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
     }
 }
@@ -278,8 +272,8 @@ private fun Code(code: String?, place: String, k: SheetInk, onClick: () -> Unit)
     val city = Leg(LocalDate.MIN, from = place).fromCity
     Column(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp)).semantics(mergeDescendants = true) { role = Role.Button }
         .clickable(onClick = onClick).padding(horizontal = 4.dp, vertical = 2.dp)) {
-        Text(code ?: "???", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = if (code == null) k.red else k.ink)
-        if (city.isNotBlank()) Text(city, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 2)
+        Text(code ?: "???", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 38.sp, color = if (code == null) k.red else k.ink)
+        if (city.isNotBlank()) Text(city, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2)
     }
 }
 
@@ -295,15 +289,15 @@ private fun DetailPill(value: String?, add: String, k: SheetInk, label: String? 
         role = Role.Button
         if (value != null && onClear != null) onLongClick(clearLabel) { onClear(); true }
     }.combinedClickable(onClick = onClick, onLongClick = if (value != null) onClear else null), contentAlignment = Alignment.Center) {
-        val shape = RoundedCornerShape(18.dp)
+        val shape = RoundedCornerShape(12.dp)
         val m = Modifier.heightIn(min = 36.dp).clip(shape)
-        Row(if (value != null) m.background(k.line).padding(horizontal = 12.dp)
+        Row(if (value != null) m.background(k.surf.copy(alpha = 1f)).border(2.dp, k.line, shape).padding(horizontal = 12.dp)
             else m.drawBehind {
-                drawRoundRect(k.ink2, cornerRadius = CornerRadius(18.dp.toPx()), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))))
+                drawRoundRect(k.ink2, cornerRadius = CornerRadius(12.dp.toPx()), style = Stroke(1.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f))))
             }.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (value != null && label != null) Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2)
+            if (value != null && label != null) Text(label, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
             Text(value ?: if (label != null) "$add · $label" else add, fontFamily = Gudi, fontWeight = if (value != null) FontWeight.Medium else FontWeight.Normal,
-                fontSize = 14.sp, color = if (value != null) k.ink else k.ink2, style = TextStyle(fontFeatureSettings = "tnum"))
+                fontSize = 15.sp, color = if (value != null) k.ink else k.ink2, style = TextStyle(fontFeatureSettings = "tnum"))
         }
     }
 }
@@ -319,7 +313,7 @@ private fun NumberPill(value: String, k: SheetInk, editing: Boolean, onOpen: () 
     Box(Modifier.heightIn(min = 44.dp), contentAlignment = Alignment.Center) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             BasicTextField(value, { onChange(it.uppercase().take(12)) },
-                Modifier.widthIn(min = 120.dp, max = 180.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).border(1.5.dp, k.acc, RoundedCornerShape(18.dp))
+                Modifier.widthIn(min = 120.dp, max = 180.dp).heightIn(min = 36.dp).clip(RoundedCornerShape(12.dp)).border(2.dp, k.acc, RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp).focusRequester(focus).semantics { contentDescription = hint },
                 singleLine = true, textStyle = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = k.ink),
                 cursorBrush = SolidColor(k.acc),

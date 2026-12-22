@@ -305,49 +305,40 @@ internal fun WnRunCard(d: WhatsNew.Data, item: WhatsNew.Item, night: Boolean, ha
     val route = item.routes.firstNotNullOfOrNull { d.route(it) }
     val col = Color(S.runColour(route?.color ?: "blue", night))
     val atOpening = stringResource(R.string.app_wn_at_opening)
-    val top = RoundedCornerShape(28.dp)
-    Column(Modifier.sheetWidth().navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)
-        .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+    val top = RoundedCornerShape(26.dp)
+    Column(Modifier.sheetWidth().navigationBarsPadding().padding(horizontal = 12.dp).padding(bottom = 14.dp)
+        .shadow(14.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(2.5.dp, Enamel.WIRE, top)
         .pullSheet(onDown = onClose, onUp = null, closes = true)
-        .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(14.dp).clip(RoundedCornerShape(3.dp)).background(col))
+        .padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().enamel(Enamel.run(route?.color ?: "blue"), Enamel.STRIP, 2.dp).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Column(Modifier.weight(1f)) {
-                Text(route?.name ?: item.id, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = k.ink, style = TextStyle(textDirection = TextDirection.Ltr))
-                Row(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Row(Modifier.height(22.dp).clip(RoundedCornerShape(11.dp)).background(k.line).padding(horizontal = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Box(Modifier.size(9.dp).clip(CircleShape).background(col))
-                        Text(stringResource(R.string.app_wn_new_blue), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = k.ink, maxLines = 1)
-                    }
-                    WnMarkChip(night)
-                }
+                FitText("\u2066${route?.name ?: item.id}\u2069", 32f, 20f, Color.White)
+                Text(stringResource(R.string.app_wn_new_blue), fontFamily = Gudi, fontSize = 14.sp, color = Color(0xEBFFFFFF), maxLines = 1)
             }
+            WnMarkChip(true)
         }
         // the profile area (WN8): the same 104 as the run card, a quiet panel of the sheet's ink with the star and the words
         // instead of a profile, and the "based on MTA's map" line inside it
-        Column(Modifier.fillMaxWidth().height(104.dp).clip(RoundedCornerShape(16.dp)).background(k.ink.copy(alpha = .05f)),
+        Column(Modifier.fillMaxWidth().height(104.dp).clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE),
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 io.github.pini236.skiapp.whatsnew.WnStar(k.acc, 12.dp)
-                Text(stringResource(R.string.app_wn_profile_later), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink)
+                Text(stringResource(R.string.app_wn_profile_later), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
             }
             MtaLine(k) { haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet") }
         }
         val n = WnRules.runNum(d, item)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // the number big, "at the opening" as words
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.Bottom) {
             for ((v, c) in listOf((n.text ?: atOpening) to stringResource(R.string.app_wn_km_mta),
                 atOpening to stringResource(R.string.app_shelf_drop_cap), atOpening to stringResource(R.string.run_stat_steep_label))) Column {
-                Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = if (v == atOpening) 20.sp else 26.sp, color = if (v == atOpening) k.ink2 else k.ink, maxLines = 1)
-                Text(c, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
+                Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (v == atOpening) 18.sp else 34.sp, color = if (v == atOpening) k.ink2 else k.ink, maxLines = 1)
+                Text(c, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
             }
         }
         // the fly-over: the real button, dimmed, "· at the opening" (no film over an approximate line)
-        Box(Modifier.fillMaxWidth().height(50.dp).clip(RoundedCornerShape(25.dp)).background(k.acc.copy(alpha = .35f))
-            .semantics { role = Role.Button }, contentAlignment = Alignment.Center) {
-            Text("▶ " + stringResource(R.string.app_run_ride) + " · " + stringResource(R.string.app_wn_at_season_opening),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onAcc.copy(alpha = .8f))
-        }
+        Cta("▶ " + stringResource(R.string.app_run_ride) + " · " + stringResource(R.string.app_wn_at_season_opening), Modifier.fillMaxWidth(), enabled = false) { }
         Text(stringResource(R.string.app_wn_no_videos), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
     }
     if (sheet) WnMtaSheet(night, haptics) { sheet = false }
@@ -374,25 +365,23 @@ internal fun WnLiftCard(d: WhatsNew.Data, item: WhatsNew.Item, tapped: String?, 
         "carpet-covered" -> R.string.app_wn_lift_at_carpet
         else -> null
     }
-    val top = RoundedCornerShape(28.dp)
-    Column(Modifier.sheetWidth().navigationBarsPadding().padding(horizontal = 18.dp).padding(bottom = 18.dp)
-        .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+    val top = RoundedCornerShape(26.dp)
+    Column(Modifier.sheetWidth().navigationBarsPadding().padding(horizontal = 12.dp).padding(bottom = 14.dp)
+        .shadow(14.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(2.5.dp, Enamel.WIRE, top)
         .pullSheet(onDown = onClose, onUp = null, closes = true)
-        .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 6.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-        Row(Modifier.padding(top = 10.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            LiftPanel(r, night, k)
+        .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 6.dp)) {
+        Row(Modifier.padding(bottom = 10.dp).fillMaxWidth().enamel(Enamel.POMEGRANATE, Enamel.STRIP, 2.dp).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            LiftPanel(r, true, k)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink, maxLines = 2)
-                    WnMarkChip(night)
+                    Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 26.sp, color = Color.White, maxLines = 2)
+                    WnMarkChip(true)
                 }
                 Text(r.mtaLenM?.let { stringResource(R.string.app_wn_lift_len, nf.format(it)) } ?: stringResource(R.string.app_wn_at_season_opening),
-                    fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 1)
-                if (at != null) Text(stringResource(at), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 2)
+                    fontFamily = Gudi, fontSize = 14.sp, color = Color(0xEBFFFFFF), maxLines = 1)
+                if (at != null) Text(stringResource(at), fontFamily = Gudi, fontSize = 14.sp, color = Color(0xEBFFFFFF), maxLines = 2)
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
         LiftRow(null, stringResource(R.string.app_wn_approx), stringResource(R.string.app_wn_by_mta_map), k) {
             haptics.tick(.25f); sheet = true; Qa.log("redesign wn mta sheet")
         }
@@ -410,7 +399,7 @@ private fun LiftPanel(r: WhatsNew.Route, night: Boolean, k: SheetInk) {
         }
     }
     val wire = Color(S.wire(night))
-    Box(Modifier.size(width = 52.dp, height = 104.dp).clip(RoundedCornerShape(16.dp)).background(k.ink.copy(alpha = .06f)), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(width = 52.dp, height = 104.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x66030F14)), contentAlignment = Alignment.Center) {
         if (pts != null && pts.size >= 4) Canvas(Modifier.size(width = 40.dp, height = 92.dp)) {
             val s = density
             val x0 = pts[0] * s; val y0 = pts[1] * s; val x1 = pts[pts.size - 2] * s; val y1 = pts[pts.size - 1] * s
@@ -431,12 +420,12 @@ private fun LiftRow(icon: androidx.compose.ui.graphics.vector.ImageVector?, titl
     Row(Modifier.fillMaxWidth().heightIn(min = 60.dp)
         .let { if (onTap != null) it.semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onTap) else it.semantics(mergeDescendants = true) { } }
         .padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.size(36.dp).clip(CircleShape).background(k.acc.copy(alpha = if (k.night) .18f else .12f)), contentAlignment = Alignment.Center) {
-            if (icon != null) androidx.compose.material3.Icon(icon, null, Modifier.size(18.dp), tint = k.acc)
-            else io.github.pini236.skiapp.whatsnew.WnStar(k.acc, 14.dp)
+        Box(Modifier.size(36.dp).enamel(Enamel.PETROL, CircleShape, 1.5.dp, rays = false), contentAlignment = Alignment.Center) {
+            if (icon != null) androidx.compose.material3.Icon(icon, null, Modifier.size(18.dp), tint = Color.White)
+            else io.github.pini236.skiapp.whatsnew.WnStar(Enamel.SAFFRON, 15.dp)
         }
         Column(Modifier.weight(1f)) {
-            Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (onTap != null) androidx.compose.material3.Icon(Icons.out, null, Modifier.size(16.dp), tint = k.ink2)
@@ -450,14 +439,11 @@ internal fun WnMtaSheet(night: Boolean, haptics: Haptics, onClose: () -> Unit) {
     val ctx = LocalContext.current
     Box(Modifier.fillMaxSize().background(k.veil).clickable(onClick = onClose)) {
         val top = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
-        Column(Modifier.align(Alignment.BottomCenter).sheetWidth().clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
-            .clickable(enabled = false) {}.navigationBarsPadding().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.app_wn_by_mta_map), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
-            Text(stringResource(R.string.app_wn_sheet_body), fontFamily = Gudi, fontSize = 14.sp, color = k.ink2)
-            Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).border(1.5.dp, k.acc, RoundedCornerShape(24.dp))
-                .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign wn mta link"); openLink(ctx, WnRules.MTA_MAP_URL) },
-                contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.app_wn_open_mta_map), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.acc)
+        Column(Modifier.align(Alignment.BottomCenter).sheetWidth().clip(top).background(k.surf.copy(alpha = 1f)).clickable(enabled = false) {}.navigationBarsPadding()) {
+            MapSheetHead(stringResource(R.string.app_wn_by_mta_map), null, Enamel.PETROL, medal = { PinArt(Pin.NEW, 56.dp) })
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(stringResource(R.string.app_wn_sheet_body), fontFamily = Gudi, fontSize = 15.sp, lineHeight = 21.sp, color = k.ink)
+                Second(stringResource(R.string.app_wn_open_mta_map), k, Modifier.fillMaxWidth()) { haptics.tick(.3f); Qa.log("redesign wn mta link"); openLink(ctx, WnRules.MTA_MAP_URL) }
             }
         }
     }
@@ -479,14 +465,13 @@ internal fun BoxScope.WnCard(d: WhatsNew.Data, itemId: String, tapped: String?, 
 /** A WN lens chip on the shelf: the shelf chip's look (38 high, radius 19), lit in ink; the star icon for the new lens. */
 @Composable
 internal fun WnShelfChip(label: String, on: Boolean, star: Boolean, k: SheetInk, a11y: String, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(19.dp)
-    val fill = if (on) k.ink else k.surf.copy(alpha = 1f)
-    val text = if (!on) k.ink else if (k.night) Color(0xFF0A1F26) else Color.White
+    val shape = RoundedCornerShape(12.dp)
+    val text = if (on) Color.White else k.ink
     Box(Modifier.height(44.dp).semantics { role = Role.Tab; contentDescription = a11y }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Row(Modifier.height(38.dp).clip(shape).background(fill).let { if (on) it else it.border(1.dp, k.line, shape) }.padding(start = 12.dp, end = 14.dp),
+        Row(Modifier.height(38.dp).let { if (on) it.enamel(Enamel.PETROL, shape) else it.clip(shape).background(k.plate).border(2.dp, k.line, shape) }.padding(start = 11.dp, end = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (star) io.github.pini236.skiapp.whatsnew.WnStar(if (on) text else Color(S.accent(k.night)), 14.dp)
-            Text(label, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 13.5.sp, color = text, maxLines = 1)
+            if (star) io.github.pini236.skiapp.whatsnew.WnStar(if (on || k.night) Enamel.SAFFRON else k.acc, 14.dp)
+            Text(label, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = text, maxLines = 1)
         }
     }
 }

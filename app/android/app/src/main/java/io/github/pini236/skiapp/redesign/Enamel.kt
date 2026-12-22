@@ -486,3 +486,21 @@ internal fun PlateChip(text: String, on: Boolean, k: SheetInk, modifier: Modifie
         Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (on) Enamel.on(color) else ink, maxLines = 1)
     }
 }
+
+/** The strip at the top of a page over the mountain or a day: back, the words, and what stands at its end. 54 high. */
+@Composable
+internal fun BackStrip(title: String, modifier: Modifier = Modifier, color: Color = Enamel.PETROL, onBack: () -> Unit, tail: (@Composable RowScope.() -> Unit)? = null) {
+    val back = stringResource(R.string.app_g_back)
+    Row(modifier.statusBarsPadding().padding(8.dp).fillMaxWidth().heightIn(min = 54.dp).shadow(10.dp, Enamel.STRIP, clip = false).enamel(color, Enamel.STRIP), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(50.dp).clip(CircleShape).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
+            Icon(Icons.back, null, Modifier.size(24.dp), tint = Enamel.on(color))
+        }
+        FitText(title, 18f, 13.5f, Enamel.on(color), Modifier.weight(1f).padding(end = 12.dp), maxLines = 2)
+        tail?.invoke(this)
+    }
+}
+
+/** A small word on a strip ("example"). */
+@Composable
+internal fun StripTag(text: String, modifier: Modifier = Modifier) = Text(text, modifier.clip(RoundedCornerShape(8.dp)).background(Enamel.SAFFRON).padding(horizontal = 9.dp, vertical = 3.dp),
+    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Enamel.INK, maxLines = 1)

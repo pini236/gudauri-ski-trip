@@ -301,20 +301,19 @@ internal fun BoxScope.WhereBox(ui: WhereUi, night: Boolean, onRun: (String) -> U
         val sub = if (s is WhereAmI.State.Fixed && (s.fix is Locator.Fix.OnRun || s.fix == Locator.Fix.Free))
             stringResource(R.string.loc_accuracy, roundAcc(s.accuracy).toString()) else w.sub
         val free = s is WhereAmI.State.Fixed && s.fix == Locator.Fix.Free
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).shadow(10.dp, RoundedCornerShape(18.dp), clip = false).clip(RoundedCornerShape(18.dp))
-            .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(18.dp))
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).shadow(10.dp, Enamel.STRIP, clip = false).enamel(Enamel.PETROL, Enamel.STRIP)
             .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }
             .let { m -> if (run != null) m.clickable { onRun(run.key) } else m }.padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (run != null) Box(Modifier.size(10.dp).clip(CircleShape).background(runColor(run.color)))
+            if (run != null) Box(Modifier.size(16.dp).clip(CircleShape).background(runColor(run.color)).border(2.dp, Color.White, CircleShape))
             Column(Modifier.weight(1f)) {
                 // not on a run nor a lift: only the accuracy, as the title (section 3)
-                if (!free) Text(w.title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
-                Text(sub, fontFamily = Gudi, fontWeight = if (free) FontWeight.Bold else FontWeight.Normal, fontSize = if (free) 15.sp else 13.sp, color = if (free) k.ink else k.ink2)
+                if (!free) Text(w.title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+                Text(sub, fontFamily = Gudi, fontWeight = if (free) FontWeight.Bold else FontWeight.Normal, fontSize = if (free) 17.sp else 14.sp, color = if (free) Color.White else Enamel.ON_PETROL2)
             }
-            if (w.action != null) Box(Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, k.line, RoundedCornerShape(18.dp))
+            if (w.action != null) Box(Modifier.heightIn(min = 44.dp).clip(Enamel.TAG).border(2.dp, Color(0x8CD9E5E4), Enamel.TAG)
                 .semantics { role = Role.Button }.clickable(onClick = onAction).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                Text(w.action, fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = k.ink)
+                Text(w.action, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
             }
         }
     }

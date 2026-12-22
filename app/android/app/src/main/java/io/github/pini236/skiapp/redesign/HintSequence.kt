@@ -205,7 +205,7 @@ internal fun BoxScope.HintSequence(prefKey: String, steps: List<HintStep>, ready
     if (!on || rect == null || cur == null) return
     BackHandler { finish() }
     val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
-    val bg = if (night) Color(0xFF0E3039) else Color(0xFFF1F6F5)
+    val bg = Color.White
     val dim = if (night) Color(0x57000000) else Color(0x5907272D)
     val outer = if (night) Color(0xBF030F14) else Color.White
     val hole by animateRectAsState(rect, when {
@@ -225,7 +225,7 @@ internal fun BoxScope.HintSequence(prefKey: String, steps: List<HintStep>, ready
         val r = cur.radiusDp?.dp?.toPx() ?: (minOf(w, h) / 2f)
         drawRoundRect(Color.Black, tl, Size(w, h), CornerRadius(r), blendMode = BlendMode.Clear)
         if (isRun) drawRoundRect(Color.White.copy(alpha = .3f), tl, Size(w, h), CornerRadius(r))
-        drawRoundRect(ink, tl, Size(w, h), CornerRadius(r), style = Stroke(2.5.dp.toPx()))
+        drawRoundRect(if (night) Enamel.SAFFRON else ink, tl, Size(w, h), CornerRadius(r), style = Stroke(2.5.dp.toPx()))
         val o = 2.5.dp.toPx()
         drawRoundRect(outer, Offset(tl.x - o, tl.y - o), Size(w + 2 * o, h + 2 * o), CornerRadius(r + o), style = Stroke(2.5.dp.toPx()))
         val bz = breath.value
@@ -273,25 +273,25 @@ internal fun BoxScope.HintSequence(prefKey: String, steps: List<HintStep>, ready
             p.moveTo(px - half, baseY); p.lineTo(px + half, baseY); p.lineTo(px, tipY)
         }
         p.close()
-        drawPath(p, ink)
+        drawPath(p, Enamel.PETROL)
     }
     Column(Modifier.atScreen { IntOffset(bx.toInt(), by.toInt()) }.widthIn(max = 300.dp).onSizeChanged { bw = it.width; bh = it.height }
         .graphicsLayer { alpha = if (bw == 0) 0f else bubbleA.value; translationY = if (beside) 0f else slide }
         .shadow(22.dp, RoundedCornerShape(16.dp), ambientColor = Color(0x4D07272D), spotColor = Color(0x4D07272D))
-        .clip(RoundedCornerShape(16.dp)).background(ink)
+        .enamel(Enamel.PETROL, RoundedCornerShape(16.dp), rays = false)
         .semantics(mergeDescendants = true) {
             contentDescription = a11y
             customActions = listOf(CustomAccessibilityAction(nextLabel) { advance(); true }, CustomAccessibilityAction(skipLabel) { finish(); true })
         }
         .padding(start = 14.dp, end = 8.dp, top = 6.dp, bottom = 10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(text, Modifier.weight(1f).padding(top = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 19.6.sp, color = bg)
+            Text(text, Modifier.weight(1f).padding(top = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, color = bg)
             // the X in its ring: 32 to see, 44 to touch; the ring drains over the hint's time
             Box(Modifier.size(44.dp).clickable(onClickLabel = skipLabel, role = Role.Button) { finish() }, contentAlignment = Alignment.Center) {
                 Canvas(Modifier.size(32.dp)) {
                     val c = center; val rr = 14.dp.toPx()
                     drawCircle(bg.copy(alpha = .22f), rr, c, style = Stroke(2.dp.toPx()))
-                    drawArc(bg, -90f, 360f * progress.value, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
+                    drawArc(Enamel.SAFFRON, -90f, 360f * progress.value, false, Offset(c.x - rr, c.y - rr), Size(rr * 2, rr * 2), style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
                     val x = 6.dp.toPx(); val sw = 1.8.dp.toPx()
                     drawLine(bg, Offset(c.x - x, c.y - x), Offset(c.x + x, c.y + x), sw, StrokeCap.Round)
                     drawLine(bg, Offset(c.x - x, c.y + x), Offset(c.x + x, c.y - x), sw, StrokeCap.Round)
@@ -302,7 +302,7 @@ internal fun BoxScope.HintSequence(prefKey: String, steps: List<HintStep>, ready
         Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
             for (i in steps.indices) {
                 Box(Modifier.size(if (i == steps.indexOf(sh)) 16.dp else 6.dp, 6.dp).clip(RoundedCornerShape(3.dp))
-                    .background(bg.copy(alpha = if (i == steps.indexOf(sh)) 1f else if (i < steps.indexOf(sh)) .6f else .32f)))
+                    .background((if (i == steps.indexOf(sh)) Enamel.SAFFRON else bg).copy(alpha = if (i == steps.indexOf(sh)) 1f else if (i < steps.indexOf(sh)) .6f else .32f)))
             }
         }
     }

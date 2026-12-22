@@ -133,21 +133,21 @@ internal fun BoxScope.LensSheet(lens: LensKind, scene: MapScene, view: Stage, st
     }
     Column(Modifier.align(Alignment.BottomCenter).sheetWidth().navigationBarsPadding().padding(start = 8.dp, end = 8.dp, bottom = 8.dp)
         .pullSheet(onDown = onOff)
-        .shadow(14.dp, RoundedCornerShape(28.dp), clip = false).clip(RoundedCornerShape(28.dp)).background(k.surf.copy(alpha = 1f))
-        .border(1.dp, k.line, RoundedCornerShape(28.dp)).padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp),
+        .shadow(14.dp, RoundedCornerShape(28.dp), clip = false).clip(RoundedCornerShape(26.dp)).background(k.surf.copy(alpha = 1f))
+        .border(2.5.dp, Enamel.WIRE, RoundedCornerShape(26.dp)).padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
+        Box(Modifier.align(Alignment.CenterHorizontally).size(40.dp, 4.dp).clip(RoundedCornerShape(3.dp)).background(k.line2))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            num?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = k.ink) }
+            num?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 40.sp, color = k.ink) }
             Column {
-                Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
+                Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = k.ink)
                 sub?.let { Text(it, fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2) }
             }
         }
         if (legend.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             for ((c, t) in legend) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                 Canvas(Modifier.size(14.dp, 5.dp)) { drawLine(c, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), size.height, StrokeCap.Round) }
-                Text(t, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2)
+                Text(t, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
             }
         }
         note?.let { Text(it, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2) }

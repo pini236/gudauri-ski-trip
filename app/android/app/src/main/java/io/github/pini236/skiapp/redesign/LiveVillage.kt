@@ -213,10 +213,9 @@ internal fun BoxScope.Village(
             val dy = stDy[i]
             // atScreen: the picture is drawn the same in Hebrew, so the tags are not mirrored with the layout
             val box = stBoxes0[i]
-            Row(Modifier.atScreen { IntOffset(box.left.toInt(), (box.top + dy).toInt()) }.heightIn(min = 22.dp).clip(RoundedCornerShape(11.dp))
-                .background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, RoundedCornerShape(11.dp)).semantics { role = Role.Button }
+            Row(Modifier.atScreen { IntOffset(box.left.toInt(), (box.top + dy).toInt()) }.heightIn(min = 24.dp).enamel(Enamel.PETROL, RoundedCornerShape(9.dp), 1.5.dp, rays = false).semantics { role = Role.Button }
                 .clickable { haptics.tick(.3f); onLift(lift) }.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stLabel(m), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = k.ink, maxLines = 1)
+                Text(stLabel(m), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White, maxLines = 1)
             }
         }
         for ((i, m) in shown.withIndex()) {
@@ -226,14 +225,13 @@ internal fun BoxScope.Village(
         }
         // a meeting today at a station in the picture (the mountain's flag rule, Q05): on its station, in the accent
         if (meetNow != null) marks.stations.firstOrNull { it.lift in meetLifts }?.let { m ->
-            Pin(stringResource(R.string.app_vill_pin_meet, meetNow.first), Offset(m.x * kk, m.y * kk), k, night, onMeet?.let { t -> { haptics.tick(.3f); t() } }, bg = k.acc)
+            Pin(stringResource(R.string.app_vill_pin_meet, meetNow.first), Offset(m.x * kk, m.y * kk), k, night, onMeet?.let { t -> { haptics.tick(.3f); t() } }, bg = Enamel.PERSIMMON)
         }
         // back to the mountain, by "me" (the pill's place)
         Row(Modifier.align(Alignment.TopStart).statusBarsPadding().padding(start = 12.dp, top = 8.dp).height(44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.height(32.dp).shadow(8.dp, RoundedCornerShape(16.dp), clip = false).clip(RoundedCornerShape(16.dp)).background(k.surf.copy(alpha = 1f))
-                .border(1.dp, k.line, RoundedCornerShape(16.dp)).semantics { role = Role.Button }.clickable { haptics.tick(.3f); onBack() }.padding(horizontal = 12.dp),
+            Row(Modifier.height(38.dp).shadow(8.dp, Enamel.TAG, clip = false).enamel(Enamel.PETROL, Enamel.TAG, rays = false).semantics { role = Role.Button }.clickable { haptics.tick(.3f); onBack() }.padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
-                Text("↑ " + stringResource(R.string.app_vill_back), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.ink)
+                Text("↑ " + stringResource(R.string.app_vill_back), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = Color.White)
             }
         }
         VillageSheet(scene, around, k, haptics, food, places != null, meetNow, onTrip, onSkipass, onFood, onPeople, onBack)
@@ -243,8 +241,8 @@ internal fun BoxScope.Village(
 }
 
 @Composable
-private fun Pin(text: String, at: Offset, k: SheetInk, night: Boolean, onTap: (() -> Unit)?, bg: Color = k.ink) {
-    val fg = if (night) Color(0xFF0A1F26) else Color.White
+private fun Pin(text: String, at: Offset, k: SheetInk, night: Boolean, onTap: (() -> Unit)?, bg: Color = Enamel.PETROL) {
+    val fg = Enamel.on(bg)
     var w by remember { mutableStateOf(0) }
     var h by remember { mutableStateOf(0) }
     val dens = LocalDensity.current
@@ -261,10 +259,10 @@ private fun Pin(text: String, at: Offset, k: SheetInk, night: Boolean, onTap: ((
         .onGloballyPositioned { c -> if (!logged && w > 0) { logged = true; Qa.log("redesign village pin $text at ${(c.positionInWindow().x + c.size.width / 2f).toInt()} of ${screenW.toInt()} wanted ${at.x.toInt()}") } },
         horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.absoluteOffset { IntOffset(shift.toInt(), 0) }.let { if (onTap != null) it.semantics { role = Role.Button }.clickable(onClick = onTap) else it }
-            .heightIn(min = 24.dp).clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
-            Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = fg, maxLines = 1)
+            .heightIn(min = 26.dp).enamel(bg, RoundedCornerShape(9.dp), 1.5.dp, rays = false).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
+            Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = fg, maxLines = 1)
         }
-        Box(Modifier.size(2.dp, 10.dp).background(bg))
+        Box(Modifier.size(2.5.dp, 10.dp).background(Enamel.WIRE))
     }
 }
 
@@ -297,7 +295,7 @@ private fun BoxScope.VillageSheet(
     LaunchedEffect(RedesignQa.seq) { when (RedesignQa.cmd) { "village:full" -> full = true; "village:low" -> full = false } }
     var acted by remember { mutableStateOf(false) }
     Column(Modifier.align(Alignment.BottomCenter).sheetWidth()
-        .then(if (full) Modifier.padding(top = 120.dp).fillMaxHeight() else Modifier.heightIn(max = 296.dp + 34.dp))
+        .then(if (full) Modifier.padding(top = 120.dp).fillMaxHeight() else Modifier.heightIn(max = 320.dp + 34.dp))
         .animateContentSize(tween(220))
         .pointerInput(Unit) {
             detectVerticalDragGestures(onDragStart = { acted = false }) { _, dy ->
@@ -309,12 +307,11 @@ private fun BoxScope.VillageSheet(
                 }
             }
         }
-        .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
-        .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 14.dp)) {
-        Box(Modifier.align(Alignment.CenterHorizontally).size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-        Text(stringResource(R.string.app_dock_village), Modifier.padding(top = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-        if (h != null) Text(stringResource(R.string.app_vill_sub, "New Gudauri", nf.format(h)), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
-        Column(Modifier.padding(top = 6.dp).verticalScroll(rememberScrollState())) {
+        .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f))
+        .navigationBarsPadding()) {
+        MapSheetHead(stringResource(R.string.app_dock_village), h?.let { stringResource(R.string.app_vill_sub, "New Gudauri", nf.format(it)) }, Enamel.PETROL,
+            medal = { PinArt(Pin.VILLAGE, 58.dp) })
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp).verticalScroll(rememberScrollState())) {
             val t = around?.trip
             val tripEnd = when {
                 t == null -> stringResource(R.string.trip_when_fly)
@@ -352,13 +349,13 @@ private fun BoxScope.VillageSheet(
 @Composable
 private fun VRow(title: String, end: String, k: SheetInk, onClick: (() -> Unit)?) {
     Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).let { if (onClick != null) it.semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick) else it },
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).let { if (onClick != null) it.semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick) else it },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(title, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(end, Modifier.weight(1.4f, fill = false), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Text(title, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = k.ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(end, Modifier.weight(1.4f, fill = false), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textAlign = androidx.compose.ui.text.style.TextAlign.End)
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+        LineH(k)
     }
 }
 

@@ -137,15 +137,15 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
             }
         }
         // the pill: saved, and close
-        Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(44.dp).shadow(2.dp, RoundedCornerShape(22.dp))
-            .clip(RoundedCornerShape(22.dp)).background(k.surf).padding(start = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+        Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(54.dp).shadow(8.dp, Enamel.STRIP, clip = false)
+            .enamel(Enamel.PETROL, Enamel.STRIP).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             // nothing measured: just "one descent", no tick and no "saved" (the designer, 24.11.2026)
             val measured = l?.d != null
-            if (measured) Text("✓", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.good)
-            Text(stringResource(if (measured) R.string.app_run_saved else R.string.app_rec_one), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = k.ink)
+            if (measured) Text("✓", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color(0xFF4FD893))
+            Text(stringResource(if (measured) R.string.app_run_saved else R.string.app_rec_one), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White)
             val close = stringResource(R.string.common_close)
-            Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = close }.clickable { haptics.tick(.3f); onClose() }, contentAlignment = Alignment.Center) {
-                Text("✕", fontSize = 16.sp, color = k.ink)
+            Box(Modifier.size(50.dp).semantics { role = Role.Button; contentDescription = close }.clickable { haptics.tick(.3f); onClose() }, contentAlignment = Alignment.Center) {
+                androidx.compose.material3.Icon(io.github.pini236.skiapp.ui.Icons.x, null, Modifier.size(22.dp), tint = Color.White)
             }
         }
         // the sheet
@@ -172,9 +172,9 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
                             }
                         })
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(if (d.isNull("max_kmh")) "—" else LiveNumbers.maxKmh(d.optDouble("max_kmh")), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(64f), color = k.ink)
+                            Text(if (d.isNull("max_kmh")) "—" else LiveNumbers.maxKmh(d.optDouble("max_kmh")), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(68f), color = k.ink)
                             Column(Modifier.padding(bottom = 12.dp)) {
-                                Text(stringResource(R.string.app_rec_kmh_max), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink)
+                                Text(stringResource(R.string.app_rec_kmh_max), fontFamily = Gudi, fontSize = 14.sp, color = k.ink)
                                 Text(stringResource(R.string.app_run_estimate), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
                             }
                         }
@@ -182,8 +182,8 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
                         val dist = d.optDouble("dist_m", 0.0)
                         val avg = if (s > 0) dist / s * 3.6 else null
                         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            @Composable fun cell(v: String, label: String) = Column { Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 25.sp, color = k.ink)
-                                Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2) }
+                            @Composable fun cell(v: String, label: String) = Column { Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink)
+                                Text(label, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2) }
                             cell("%d:%02d".format(Locale.ROOT, s / 60, s % 60), stringResource(R.string.app_run_min))
                             cell(metres(d.optDouble("drop_m", 0.0)), stringResource(R.string.app_rec_m_down))
                             cell("%.1f".format(Locale.ROOT, dist / 1000), stringResource(R.string.app_run_km))
@@ -202,18 +202,12 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
                     else -> null
                 }
                 if (why != null) Column {
-                    Box(Modifier.fillMaxWidth().height(1.dp).background(k.line))
+                    LineH(k)
                     Text(why, Modifier.padding(top = 10.dp), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val again = stringResource(R.string.app_run_again)
-                    Row(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc).semantics { role = Role.Button }
-                        .clickable { haptics.tick(.3f); Qa.log("redesign run done again"); onAgain() }, verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center) {
-                        val on = if (night) Color(0xFF0A1F26) else Color.White
-                        Box(Modifier.size(12.dp).clip(CircleShape).background(on))
-                        Text(again, Modifier.padding(start = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = on)
-                    }
+                    Cta(again, Modifier.weight(1f)) { haptics.tick(.3f); Qa.log("redesign run done again"); onAgain() }
                     if (d != null) {
                         SecondaryButton(stringResource(R.string.app_run_film), k) { haptics.tick(.3f); sub = 1 }
                         SecondaryButton(stringResource(R.string.app_day_share), k) { haptics.tick(.3f); sub = 2 }

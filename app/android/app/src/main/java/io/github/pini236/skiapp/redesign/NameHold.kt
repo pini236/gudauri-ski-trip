@@ -115,10 +115,10 @@ internal fun NamePill(hold: NameHold, name: String, k: SheetInk, above: Boolean 
         AnimatedVisibility(ts,
             enter = if (reduced) EnterTransition.None else fadeIn(tween(150)) + scaleIn(tween(150), initialScale = .92f),
             exit = if (reduced) ExitTransition.None else fadeOut(tween(150)) + scaleOut(tween(150), targetScale = .92f)) {
-            val shape = RoundedCornerShape(16.dp)
-            Box(Modifier.clearAndSetSemantics {}.shadow(8.dp, shape, clip = false).height(32.dp).clip(shape).background(k.ink).padding(horizontal = 12.dp),
+            val shape = RoundedCornerShape(10.dp)
+            Box(Modifier.clearAndSetSemantics {}.shadow(8.dp, shape, clip = false).height(36.dp).enamel(Enamel.PETROL, shape, rays = false).padding(horizontal = 12.dp),
                 contentAlignment = Alignment.Center) {
-                Text(name, fontFamily = Gudi, fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = if (k.night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
+                Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White, maxLines = 1)
             }
         }
     }

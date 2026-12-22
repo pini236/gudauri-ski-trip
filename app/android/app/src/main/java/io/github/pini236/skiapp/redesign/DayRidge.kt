@@ -159,9 +159,9 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                     val top = 34 * dens; val bottom = size.height - 18 * dens
                     fun px(t: Long) = ((t - paint.t0) / span) * size.width
                     fun py(e: Float) = bottom - (e - lo) / (hi - lo).coerceAtLeast(1f) * (bottom - top)
-                    val small = TextStyle(fontFamily = Gudi, fontSize = 11.sp, color = muted)
+                    val small = TextStyle(fontFamily = Gudi, fontSize = 12.5.sp, color = muted)
                     // the altitude grid (2,200 / 2,600 / 3,000 m) with its labels in a halo of the page's colour
-                    val halo = TextStyle(fontFamily = Gudi, fontSize = 11.sp, color = muted, shadow = Shadow(bg, Offset.Zero, 6f))
+                    val halo = TextStyle(fontFamily = Gudi, fontSize = 12.5.sp, color = muted, shadow = Shadow(bg, Offset.Zero, 6f))
                     for (g in DayTimelineRules.gridLines(lo, hi)) {
                         val y = py(g.toFloat())
                         drawLine(rule, Offset(0f, y), Offset(size.width, y), 1f * dens)
@@ -217,7 +217,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                     LightScale(night, muted, width = 120.dp, lift = true)
                     if (breakWords.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Box(Modifier.size(width = 18.dp, height = 10.dp).clip(RoundedCornerShape(3.dp)).background(Color(0x2EF2C13D)).border(1.dp, Color(0x66E2B13C), RoundedCornerShape(3.dp)))
-                        Text(stringResource(R.string.app_rec_break), fontFamily = Gudi, fontSize = 11.sp, color = muted)
+                        Text(stringResource(R.string.app_rec_break), fontFamily = Gudi, fontSize = 12.5.sp, color = muted)
                     }
                 }
             }
@@ -246,25 +246,16 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
             }
         }
         // the top pill: back, the day and its date, and the sample's badge
-        Row(Modifier.statusBarsPadding().padding(horizontal = 8.dp, vertical = 8.dp).fillMaxWidth().height(48.dp)
-            .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp)),
-            verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(48.dp).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            }
-            val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(day.summary.start).atZone(zone))
-            Text(stringResource(R.string.app_ridge_title) + " · " + date, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
+        val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(day.summary.start).atZone(zone))
+        BackStrip(stringResource(R.string.app_ridge_title) + " · " + date, onBack = onBack) {
             // the story of the day and its picture (board L10)
-            val share = stringResource(R.string.app_day_share)
-            Text(share, Modifier.padding(end = 6.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onShare() }
-                .padding(horizontal = 12.dp, vertical = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
-            if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0x3363E0D2)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
+            Text(stringResource(R.string.app_day_share), Modifier.padding(end = 6.dp).clip(Enamel.TAG).clickable(role = Role.Button) { onShare() }
+                .padding(horizontal = 12.dp, vertical = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = Enamel.SAFFRON)
+            if (sample) StripTag(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp))
         }
         // the scrolled ridge: the card collapses into a strip under the pill, a tap scrolls to that time (board DT2)
         if (stripAlpha > 0.01f && film == null) RidgeStrip(paint, elev, ramp, TlColors(ink, muted, rule, glass, night), window,
-            Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 64.dp).graphicsLayer { alpha = stripAlpha; translationY = -8.dp.toPx() * (1f - stripAlpha) }) { t ->
+            Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 72.dp).graphicsLayer { alpha = stripAlpha; translationY = -8.dp.toPx() * (1f - stripAlpha) }) { t ->
             DayTimelineRules.scrollTarget(rowTimes, t)?.let { i -> haptics.tick(.2f); scope.launch { listState.animateScrollToItem(i, -(52 * dens).toInt()) } }
         }
         film?.let { f -> RunFilm(f, segOf(segs, f), segs, paint, runs, night, haptics) { film = null } }

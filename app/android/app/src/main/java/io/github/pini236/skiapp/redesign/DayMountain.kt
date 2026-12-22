@@ -261,9 +261,9 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             val words = androidx.compose.ui.res.pluralStringResource(R.plurals.app_day_kobi_side, n, n)
             LaunchedEffect(n) { Qa.log("redesign day kobi tag $n") }
             Text("$words ›", Modifier.atScreen { androidx.compose.ui.unit.IntOffset(at.x.toInt() - 24.dp.roundToPx(), at.y.toInt() - 18.dp.roundToPx()) }
-                .heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(18.dp))
+                .heightIn(min = 38.dp).enamel(Enamel.PETROL, Enamel.TAG, rays = false)
                 .clickable(role = Role.Button) { haptics.tick(.3f); view.toKobi() }.padding(horizontal = 12.dp, vertical = 8.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ink)
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.5.sp, color = Color.White)
         }
 
         // the top: back, "your day", the date and the hours, and "example" for the sample day (board L06)
@@ -271,11 +271,11 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
         // a recording with no descents ends in its own sheet, which draws its own top (the X and the example tag): this bar stays
         // away there, or the two stack and the tag covers the start of the date (the design reviewer's X7, 30.11.2026)
         val endSheet = !live && loaded != null && noRuns
-        if (!endSheet) Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(44.dp)
-            .shadow(10.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(22.dp))
+        if (!endSheet) Row(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth().height(54.dp)
+            .shadow(10.dp, Enamel.STRIP, clip = false).enamel(Enamel.PETROL, Enamel.STRIP)
             .clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
+            androidx.compose.material3.Icon(io.github.pini236.skiapp.ui.Icons.back, null, Modifier.size(24.dp), tint = Color.White)
             val dateS = s?.let { x -> DateTimeFormatter.ofPattern("d.M.yyyy").format(Instant.ofEpochMilli(x.start).atZone(zone)) }
             val rangeS = s?.let { x ->
                 val hm = DateTimeFormatter.ofPattern("HH:mm")
@@ -284,11 +284,10 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             val dayWord = stringResource(R.string.app_day_title)
             // one line, the date is never cut: on overflow the time range goes first, then the title word
             var tier by remember(dateS, rangeS, dayWord) { mutableIntStateOf(0) }
-            Text(DayTitleRules.text(dayWord, dateS, rangeS, tier), Modifier.weight(1f).padding(start = 44.dp), fontFamily = Gudi, fontSize = 14.sp, color = ink,
+            Text(DayTitleRules.text(dayWord, dateS, rangeS, tier), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White,
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
                 onTextLayout = { r -> val n = DayTitleRules.next(tier, r.hasVisualOverflow); if (n != tier) tier = n })
-            if (sample) Text(stringResource(R.string.app_day_sample), Modifier.border(1.dp, rule, RoundedCornerShape(10.dp)).padding(horizontal = 8.dp, vertical = 2.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = ink)
+            if (sample) StripTag(stringResource(R.string.app_day_sample))
         }
 
         // the film's panel (board L08): the clock, the descents and metres down so far, and the ridge of the day under it,
@@ -301,13 +300,13 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
             val drop = desc.sumOf { d -> if (filmT >= d.t1) d.dropM else if (filmT <= d.t0) 0.0 else d.dropM * (filmT - d.t0) / (d.t1 - d.t0).coerceAtLeast(1) }
             val nf = remember { java.text.NumberFormat.getIntegerInstance() }
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(8.dp).fillMaxWidth()
-                .shadow(16.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp))
+                .shadow(16.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(glass).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(26.dp))
                 .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    Text(DateTimeFormatter.ofPattern("HH:mm").format(zoneT), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = ink)
+                    Text(DateTimeFormatter.ofPattern("HH:mm").format(zoneT), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = ink)
                     // the label beside a number in its plural form (part 7, section 6: "2 спуска", "1 descent")
                     for ((v, k) in listOf(nf.format(n) to pluralStringResource(R.plurals.app_day_sum_descents_n, n), metres(drop) to stringResource(R.string.app_rec_m_down))) {
-                        Column { Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ink); Text(k, fontFamily = Gudi, fontSize = 12.sp, color = muted) }
+                        Column { Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ink); Text(k, fontFamily = Gudi, fontSize = 13.sp, color = muted) }
                     }
                 }
                 val tr = l.paint.track; val el = l.elev
@@ -354,7 +353,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                 notSaved = unsaved, onSample = onSample, onDelete = { io.github.pini236.skiapp.dayrec.DayRec.store(context).delete(file); onBack() }, onBack = onBack)
         }
         if (!filming && !(!live && emptyL != null && noRuns)) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(8.dp).fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp))
+            .shadow(16.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(glass).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(26.dp))
             .clickable(role = Role.Button, enabled = !noRuns) { haptics.tick(.3f); ridge = true }.padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(rule))
@@ -376,14 +375,14 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                         val h = MomentText.head(l.story?.theme, sm.descents, sm.dropM, sm.distM, locale)
                         MomentText.Words(context, locale, group = true).render(h, Moments.seed("story.head", sm.start)).first
                     }
-                    Text(head ?: stringResource(R.string.app_day_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink, maxLines = 2)
+                    Text(head ?: stringResource(R.string.app_day_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 27.sp, lineHeight = 29.sp, color = ink, maxLines = 2)
                     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
                         for ((v, k) in listOf(nf.format(sm.descents) to pluralStringResource(R.plurals.app_day_sum_descents_n, sm.descents), metres(sm.dropM) to stringResource(R.string.app_rec_m_down),
                             "%.1f".format(locale, sm.distM / 1000.0) to stringResource(R.string.app_rec_km_ski))) {
                             Column {
-                                Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = ink)
-                                Text(k, fontFamily = Gudi, fontSize = 12.sp, color = muted)
+                                Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = ink)
+                                Text(k, fontFamily = Gudi, fontSize = 13.sp, color = muted)
                             }
                         }
                         Box(Modifier.weight(1f))
@@ -392,21 +391,9 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                     }
                     // board L06: "the day in a minute" with its play sign, the story, and the share
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(accent)
-                            .clickable(role = Role.Button) { haptics.tick(.4f); fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                            Canvas(Modifier.size(12.dp)) {
-                                // the play sign points forward in time, left to right in every language
-                                drawPath(androidx.compose.ui.graphics.Path().apply { moveTo(size.width * .1f, 0f); lineTo(size.width, size.height / 2); lineTo(size.width * .1f, size.height); close() }, Color.White)
-                            }
-                            Text(stringResource(R.string.app_day_minute), Modifier.padding(start = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, maxLines = 1)
-                        }
-                        if (l.story != null) {
-                            for ((k, only) in listOf(R.string.app_day_story to false, R.string.app_day_share to true))
-                                Text(stringResource(k), Modifier.height(52.dp).clip(RoundedCornerShape(26.dp)).border(1.5.dp, ink, RoundedCornerShape(26.dp))
-                                    .clickable(role = Role.Button) { haptics.tick(.3f); shareOnly = only; story = true }.padding(horizontal = 16.dp).padding(top = 14.dp),
-                                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1)
-                        }
+                        Cta("\u25B6 " + stringResource(R.string.app_day_minute), Modifier.weight(1f)) { haptics.tick(.4f); fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") }
+                        if (l.story != null) for ((k, only) in listOf(R.string.app_day_story to false, R.string.app_day_share to true))
+                            Second(stringResource(k), SheetInk(night)) { haptics.tick(.3f); shareOnly = only; story = true }
                     }
                 }
                 failed -> Text(stringResource(R.string.app_day_empty), fontFamily = Gudi, fontSize = 14.sp, color = muted)
@@ -418,7 +405,7 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
         // the field testers' export of this day (test build only, once unlocked; nothing in the store build), over the ridge
         if (ridge && lr != null && !sample) Box(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp)) {
             io.github.pini236.skiapp.fieldtools.FieldTools.DayExtras(file) { t, c ->
-                Text(t, Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(22.dp)).background(Color(0xFF0B3840)).clickable(role = Role.Button, onClick = c)
+                Text(t, Modifier.heightIn(min = 44.dp).enamel(Enamel.PETROL, Enamel.TAG).clickable(role = Role.Button, onClick = c)
                     .padding(horizontal = 16.dp, vertical = 12.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
             }
         }

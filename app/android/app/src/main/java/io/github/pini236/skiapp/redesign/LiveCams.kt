@@ -89,16 +89,15 @@ import kotlin.math.roundToInt
 @Composable
 internal fun CamsChip(on: Boolean, state: CamsState, k: SheetInk, onClick: () -> Unit) {
     val title = stringResource(R.string.app_cams_title)
-    val fg = if (on) (if (k.night) Color(0xFF0A1F26) else Color.White) else k.ink
+    val fg = if (on) Enamel.INK else Color.White
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { WnBlockers.clear(WnBlockers.CAMS) } }
     // its box for the "new" marks' rule (the stars keep off it, as off the Kobi side pill)
     Box(Modifier.heightIn(min = 44.dp).onGloballyPositioned { c -> val b = c.boundsInRoot(); WnBlockers.set(WnBlockers.CAMS, b.left, b.top, b.right, b.bottom) }
         .semantics { role = Role.Switch; selected = on; contentDescription = title }.clickable(onClick = onClick), contentAlignment = Alignment.Center) {
-        Row(Modifier.height(36.dp).shadow(6.dp, RoundedCornerShape(18.dp), clip = false).clip(RoundedCornerShape(18.dp)).background(if (on) k.ink else k.surf.copy(alpha = 1f))
-            .let { if (on) it else it.border(1.dp, k.line, RoundedCornerShape(18.dp)) }.padding(horizontal = 12.dp),
+        Row(Modifier.height(38.dp).shadow(6.dp, Enamel.TAG, clip = false).enamel(if (on) Enamel.SAFFRON else Enamel.PETROL, Enamel.TAG, rays = false).padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(UsefulGlyphs.camera, null, Modifier.size(16.dp), tint = fg)
-            Text(title, fontFamily = Gudi, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, fontSize = 13.sp, color = fg, maxLines = 1)
+            Icon(UsefulGlyphs.camera, null, Modifier.size(18.dp), tint = fg)
+            Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = fg, maxLines = 1)
             if (UsefulRules.camsLive(state) > 0) Box(Modifier.size(8.dp).clip(CircleShape).background(HELP_RED))
         }
     }

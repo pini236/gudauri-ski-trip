@@ -111,29 +111,20 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
     // the top: the example tag, and the X
     Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(44.dp).clip(CircleShape).background(glass).border(1.dp, rule, CircleShape).semantics { contentDescription = back; role = Role.Button }
-            .clickable { haptics.tick(.3f); onBack() }, contentAlignment = Alignment.Center) {
-            Canvas(Modifier.size(16.dp)) {
-                val s = Stroke(2.dp.toPx(), cap = StrokeCap.Round)
-                drawLine(ink, Offset(0f, 0f), Offset(size.width, size.height), s.width, StrokeCap.Round)
-                drawLine(ink, Offset(size.width, 0f), Offset(0f, size.height), s.width, StrokeCap.Round)
-            }
-        }
+        RoundPin(io.github.pini236.skiapp.ui.Icons.x, back) { haptics.tick(.3f); onBack() }
         Box(Modifier.weight(1f))
-        Row(Modifier.height(32.dp).clip(RoundedCornerShape(16.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(16.dp)).padding(horizontal = 12.dp),
+        Row(Modifier.height(40.dp).enamel(Enamel.PETROL, Enamel.TAG, rays = false).padding(horizontal = 13.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.app_empty_sample_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ink)
-            Text(exampleTag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = accent)
+            Text(stringResource(R.string.app_empty_sample_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color.White)
+            Text(exampleTag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.SAFFRON)
         }
     }
 
     // the sheet
     Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().shadow(16.dp, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(glass).navigationBarsPadding()
-        .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 30.dp), horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Box(Modifier.width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(rule))
-        Text(title, Modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink, textAlign = TextAlign.Center)
+        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(glass).navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        MapSheetHead(title, if (notSaved) null else whenText, Enamel.DEEP, medal = { PinArt(Pin.DAYS, 62.dp) })
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (notSaved) {
             // NS: a crossed-save icon and "not saved" under the title
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -149,7 +140,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
                 }
                 Text(stringResource(R.string.app_md_nosave), fontFamily = Gudi, fontSize = 15.sp, color = muted, textAlign = TextAlign.Center)
             }
-        } else Text(whenText, fontFamily = Gudi, fontSize = 15.sp, color = muted, textAlign = TextAlign.Center)
+        }
 
         // three facts in one frame
         val where = EmptyRules.where(located, anyInside)
@@ -158,47 +149,40 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
             Triple(stringResource(if (located) R.string.app_empty_loc_found else R.string.app_empty_loc_none), stringResource(R.string.app_empty_loc), if (located) ink else warn),
             Triple(when (where) { true -> stringResource(R.string.app_empty_where_in); false -> stringResource(R.string.app_empty_where_out); null -> "—" }, stringResource(R.string.app_empty_where), ink),
         )
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(18.dp)).border(1.dp, rule, RoundedCornerShape(18.dp))) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(Enamel.PLATE).background(SheetInk(night).plate).border(2.dp, rule, Enamel.PLATE)) {
             facts.forEachIndexed { i, (v, label, c) ->
-                if (i > 0) Box(Modifier.fillMaxHeightPx().width(1.dp).background(rule))
+                if (i > 0) Box(Modifier.fillMaxHeightPx().width(2.dp).background(rule))
                 Column(Modifier.weight(1f).padding(vertical = 12.dp, horizontal = 6.dp).clearAndSetSemantics { contentDescription = "$v, $label" },
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c, textAlign = TextAlign.Center)
-                    Text(label, fontFamily = Gudi, fontSize = 12.5.sp, color = muted, textAlign = TextAlign.Center)
+                    Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 20.sp, color = c, textAlign = TextAlign.Center)
+                    Text(label, fontFamily = Gudi, fontSize = 13.sp, color = muted, textAlign = TextAlign.Center)
                 }
             }
         }
 
         // the sample day: a touch opens it
         val sa = stringResource(R.string.app_empty_sample_a11y)
-        val tint = if (night) Color(0x1F63E0D2) else Color(0x170A7A73)
-        val tintLine = if (night) Color(0x4763E0D2) else Color(0x380A7A73)
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(tint).border(1.dp, tintLine, RoundedCornerShape(18.dp))
+        Column(Modifier.fillMaxWidth().enamel(Enamel.PETROL, Enamel.PLATE)
             .semantics { contentDescription = sa; role = Role.Button }.clickable { haptics.tick(.3f); onSample() }.padding(horizontal = 14.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(stringResource(R.string.app_empty_sample_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = ink)
-                Text(exampleTag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = accent)
+                Text(stringResource(R.string.app_empty_sample_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+                Text(exampleTag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.SAFFRON)
             }
             sample?.let { sm ->
                 val kmh = EmptyRules.roundKmh(sm.maxKmh); val m = java.text.NumberFormat.getIntegerInstance().format(EmptyRules.roundTens(sm.dropM))
                 // the arguments by the order of the placeholders in the Hebrew text: {kmh}, {m}, {n}
                 Text(pluralStringResource(R.plurals.app_empty_sample_line, sm.descents, kmh.toString(), m, sm.descents.toString()),
-                    fontFamily = Gudi, fontSize = 13.5.sp, color = muted)
+                    fontFamily = Gudi, fontSize = 14.5.sp, lineHeight = 19.sp, color = Enamel.ON_PETROL2)
             }
         }
 
         // the buttons: back to the mountain, delete (two touches)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(accent).semantics { role = Role.Button }
-                .clickable { haptics.tick(.4f); onBack() }, contentAlignment = Alignment.Center) {
-                Text(back, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (night) Color(0xFF0A1F26) else Color.White, maxLines = 1)
-            }
-            if (!notSaved) Box(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).border(BorderStroke(1.5.dp, rule), RoundedCornerShape(26.dp)).semantics { role = Role.Button }
-                .clickable { haptics.tick(.4f); if (sure) onDelete() else sure = true }, contentAlignment = Alignment.Center) {
-                Text(stringResource(if (sure) R.string.app_empty_delete_confirm else R.string.app_days_delete), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = red, maxLines = 1)
-            }
+            Cta(back, Modifier.weight(1.3f)) { haptics.tick(.4f); onBack() }
+            if (!notSaved) Second(stringResource(if (sure) R.string.app_empty_delete_confirm else R.string.app_days_delete), SheetInk(night), Modifier.weight(1f), color = red, edge = red) { haptics.tick(.4f); if (sure) onDelete() else sure = true }
         }
+    }
     }
 }
 

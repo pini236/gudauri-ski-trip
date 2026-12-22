@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.ui.zIndex
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -143,13 +144,9 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
     }
 
     Box(Modifier.fillMaxSize().background(bg)) {
-        Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
-            Row(Modifier.padding(top = 6.dp).heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                val back = stringResource(R.string.app_g_back)
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)).semantics { role = Role.Button; contentDescription = back }.clickable { haptics.tick(.3f); onBack() },
-                    contentAlignment = Alignment.Center) { Text("‹", fontFamily = Gudi, fontSize = 26.sp, color = k.ink) }
-                Text(stringResource(R.string.app_day_records), Modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink)
-            }
+        Column(Modifier.fillMaxSize()) {
+        PageHead(Head(Pin.DAYS, stringResource(R.string.app_day_records)), onBack = { haptics.tick(.3f); onBack() }, modifier = Modifier.zIndex(1f))
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 14.dp)) {
             // the headline: the top speed on a window of the mountain, the number over the picture (RS1)
             val topTile = tiles["max_kmh"]
             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -158,7 +155,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
                 listOfNotNull(stringResource(R.string.app_md_rt_speed), "${"%.1f".format(Locale.ROOT, top.value)} ${stringResource(R.string.app_md_unit_kmh)}",
                     top.runs.firstOrNull()?.let(::runName), dateOf(top), stringResource(R.string.app_run_estimate),
                     if (top.fresh) stringResource(R.string.app_records_new) else null).joinToString(", ")
-            Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(260.dp).clip(RoundedCornerShape(22.dp)).alpha(if (empty) .55f else 1f)
+            Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(260.dp).clip(RoundedCornerShape(20.dp)).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(20.dp)).alpha(if (empty) .55f else 1f)
                 .then(if (top?.day != null) Modifier.clickable { haptics.tick(.3f); onOpenDay(top.day.id) } else Modifier)
                 .semantics(mergeDescendants = true) { contentDescription = headA11y; if (top?.day != null) role = Role.Button }) {
                 MountainWindow(mountain, if (empty) null else topTile?.win, night, Modifier.fillMaxSize(), ramp, line = 3.6f) { p, _ -> flewPin(p, flew, measurer) }
@@ -166,10 +163,10 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC072027))))
                         .padding(horizontal = 16.dp, vertical = 14.dp)) {
                         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("%.1f".format(Locale.ROOT, top.value), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 52.sp, color = Color.White)
+                            Text("%.1f".format(Locale.ROOT, top.value), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 60.sp, color = Color.White)
                             Text(stringResource(R.string.app_md_unit_kmh), Modifier.padding(bottom = 10.dp), fontFamily = Gudi, fontSize = 14.sp, color = Color(0xE6FFFFFF))
-                            if (top.fresh) Text(stringResource(R.string.app_records_new), Modifier.padding(bottom = 12.dp).clip(RoundedCornerShape(8.dp)).background(k.acc).padding(horizontal = 6.dp, vertical = 2.dp),
-                                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, color = k.onAcc)
+                            if (top.fresh) Text(stringResource(R.string.app_records_new), Modifier.padding(bottom = 12.dp).clip(RoundedCornerShape(8.dp)).background(Enamel.SAFFRON).padding(horizontal = 6.dp, vertical = 2.dp),
+                                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Enamel.INK)
                         }
                         Text(listOfNotNull(top.runs.firstOrNull()?.let(::runName), dateOf(top), stringResource(R.string.app_run_estimate)).joinToString(" · "),
                             fontFamily = Gudi, fontSize = 13.sp, color = Color(0xE6FFFFFF), maxLines = 2)
@@ -179,7 +176,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
             if (list != null) {
                 if (empty) {
                     Text(stringResource(R.string.app_records_empty_title), Modifier.fillMaxWidth().padding(top = 22.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold,
-                        fontSize = 21.sp, color = k.ink, textAlign = TextAlign.Center)
+                        fontSize = 25.sp, color = k.ink, textAlign = TextAlign.Center)
                     Text(stringResource(R.string.app_records_empty_text), Modifier.fillMaxWidth().padding(top = 6.dp), fontFamily = Gudi, fontSize = 14.5.sp, color = k.ink2, textAlign = TextAlign.Center)
                 }
                 // the four tiles, two by two; ghosts with a dash when empty (RS3)
@@ -199,15 +196,13 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
             if (empty) {
                 Text(stringResource(R.string.app_records_sample_note), Modifier.fillMaxWidth(), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, textAlign = TextAlign.Center)
                 val rec = stringResource(R.string.app_md_record)
-                Box(Modifier.padding(top = 12.dp).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc)
-                    .semantics { role = Role.Button }.clickable { haptics.tick(.3f); onRecord() }, contentAlignment = Alignment.Center) {
-                    Text(rec, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onAcc)
-                }
+                Cta(rec, Modifier.padding(top = 12.dp).fillMaxWidth()) { haptics.tick(.3f); onRecord() }
             } else Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("\uD83D\uDD12", fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics { })
                 Text(stringResource(R.string.app_md_private), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
             }
             Box(Modifier.navigationBarsPadding().height(18.dp))
+        }
         }
     }
 }
@@ -238,27 +233,27 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
     }
     val newWord = stringResource(R.string.app_records_new)
     val said = listOfNotNull(title, "$num $unit".trim(), detail, if (r.fresh && v != null) newWord else null).joinToString(", ")
-    Column(modifier.clip(RoundedCornerShape(20.dp)).background(k.surf).border(1.dp, k.line, RoundedCornerShape(20.dp)).alpha(if (ghost) .5f else 1f)
+    Column(modifier.clip(Enamel.STRIP).background(k.plate).border(2.dp, k.line, Enamel.STRIP).alpha(if (ghost) .5f else 1f)
         .then(if (v != null) Modifier.clickable(onClick = onClick) else Modifier)
         .clearAndSetSemantics { contentDescription = said; if (v != null) role = Role.Button }.padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             androidx.compose.material3.Icon(when (r.what) { "longest_m" -> RecIcons.ruler; "drop_m" -> RecIcons.down; "descents" -> RecIcons.mtn; else -> RecIcons.slope },
                 null, Modifier.size(15.dp), tint = k.ink2)
-            Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 13.sp, color = k.ink2, maxLines = 1)
-            if (r.fresh && v != null) Text(newWord, Modifier.clip(RoundedCornerShape(8.dp)).background(k.acc).padding(horizontal = 6.dp, vertical = 1.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 10.5.sp, color = k.onAcc)
+            Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink2, maxLines = 1)
+            if (r.fresh && v != null) Text(newWord, Modifier.clip(RoundedCornerShape(8.dp)).background(Enamel.SAFFRON).padding(horizontal = 6.dp, vertical = 1.dp),
+                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Enamel.INK)
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(num, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = k.ink, maxLines = 1)
-            if (unit.isNotEmpty()) Text(unit, Modifier.padding(bottom = 5.dp), fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 1)
+            Text(num, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = k.ink, maxLines = 1)
+            if (unit.isNotEmpty()) Text(unit, Modifier.padding(bottom = 5.dp), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1)
         }
         // the drawing of this record
         val draw = Modifier.fillMaxWidth().height(72.dp).clip(RoundedCornerShape(12.dp))
         when {
             v == null -> Box(draw.background(k.line.copy(alpha = .5f)))
             r.what == "longest_m" -> MountainWindow(mountain, t?.win, night, draw, ramp, line = 2.6f)
-            r.what == "drop_m" -> Canvas(draw.background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
+            r.what == "drop_m" -> Canvas(draw.background(if (night) Color(0xFF123F49) else Color(0xFFD6E4E1))) {
                 // the day's ridge: the ground it was skied over, as a filled profile
                 val p = t?.profile ?: return@Canvas
                 if (p.size < 2) return@Canvas
@@ -272,7 +267,7 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
                 val line = Path().apply { for (i in p.indices) { val x = i.toFloat() / (p.size - 1) * size.width; val y = size.height - 6.dp.toPx() - (p[i] - lo) / (hi - lo) * (size.height - 14.dp.toPx()); if (i == 0) moveTo(x, y) else lineTo(x, y) } }
                 drawPath(line, k.acc, style = Stroke(2.dp.toPx(), cap = StrokeCap.Round))
             }
-            r.what == "descents" -> Canvas(draw.background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
+            r.what == "descents" -> Canvas(draw.background(if (night) Color(0xFF123F49) else Color(0xFFD6E4E1))) {
                 // one bar for every descent, its height the drop
                 val b = t?.bars.orEmpty()
                 if (b.isEmpty()) return@Canvas
@@ -280,7 +275,7 @@ private fun RecordTile(r: Records.Row, t: Tile?, mountain: StoryVideo.Mountain?,
                 for (i in b.indices) drawRect(k.acc, Offset(gap + i * (w + gap), size.height - 6.dp.toPx() - b[i] * (size.height - 12.dp.toPx())),
                     androidx.compose.ui.geometry.Size(w, b[i] * (size.height - 12.dp.toPx())))
             }
-            else -> Canvas(draw.background(if (night) Color(0xFF0E3039) else Color(0xFFDCE8E6))) {
+            else -> Canvas(draw.background(if (night) Color(0xFF123F49) else Color(0xFFD6E4E1))) {
                 // the wedge at the true angle of the steepest section
                 val w = MyDaysRules.wedge(r.value ?: 0.0)
                 val base = size.width * .5f; val rise = (base * w[1]).coerceAtMost(size.height - 12.dp.toPx())

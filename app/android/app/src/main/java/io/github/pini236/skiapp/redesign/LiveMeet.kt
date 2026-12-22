@@ -480,12 +480,12 @@ internal fun MeetShareScreen(s: Station, day: LocalDate, time: LocalTime, night:
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             val back = stringResource(R.string.app_g_back)
             Box(Modifier.size(44.dp).semantics { role = Role.Button; contentDescription = back }.clickable { haptics.tick(.2f); onBack() }, contentAlignment = Alignment.Center) {
-                Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "›" else "‹", fontFamily = Gudi, fontSize = 24.sp, color = k.ink)
+                androidx.compose.material3.Icon(io.github.pini236.skiapp.ui.Icons.back, null, Modifier.size(26.dp), tint = k.ink)
             }
             Text(stringResource(R.string.app_meet_share_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink)
         }
         Spacer(Modifier.height(20.dp))
-        Box(Modifier.width(326.dp).height(407.5.dp).clip(RoundedCornerShape(18.dp)).background(k.line)
+        Box(Modifier.width(326.dp).height(407.5.dp).clip(Enamel.STRIP).background(k.line).border(2.5.dp, Enamel.WIRE, Enamel.STRIP)
             .semantics { contentDescription = "$at. $place. $dayText" }) {
             bmp?.let { androidx.compose.foundation.Image(it.asImageBitmap(), null, Modifier.matchParentSize()) }
         }
@@ -493,7 +493,7 @@ internal fun MeetShareScreen(s: Station, day: LocalDate, time: LocalTime, night:
             textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc).semantics { role = Role.Button }
+            Box(Modifier.weight(1f).heightIn(min = 52.dp).clip(Enamel.PLATE).background(Enamel.SAFFRON).border(2.5.dp, Enamel.SAFFRON_RIM, Enamel.PLATE).semantics { role = Role.Button }
                 .clickable(enabled = bmp != null) {
                     haptics.tick(.4f)
                     val b = bmp ?: return@clickable
@@ -507,7 +507,7 @@ internal fun MeetShareScreen(s: Station, day: LocalDate, time: LocalTime, night:
                             .onSuccess { Telemetry.event("meet_share", mapOf("method" to "image")) }
                     }
                 }, contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.app_meet_share_btn), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+                Text(stringResource(R.string.app_meet_share_btn), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Enamel.INK)
             }
             if (android.os.Build.VERSION.SDK_INT >= 29) SecondaryButton(stringResource(R.string.app_meet_share_save), k) {
                 haptics.tick(.3f)

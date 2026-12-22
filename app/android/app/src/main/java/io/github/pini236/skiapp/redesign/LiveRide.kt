@@ -239,19 +239,19 @@ internal fun BoxScope.RideFilm(key: String, title: String, sign: @Composable () 
     val altWords = stringResource(R.string.app_ride_alt_cap)
     val slopeWords = stringResource(R.string.app_ride_slope_cap)
     val stopWords = stringResource(R.string.app_run_film_stop)
-    val strip = RoundedCornerShape(28.dp)
+    val strip = RoundedCornerShape(20.dp)
     // the end of the run brings the card back (a moment after the dot reaches the bottom)
     LaunchedEffect(atEnd, playing) { if (atEnd && !playing && started == 0L && d > 0f) { kotlinx.coroutines.delay(500); close() } }
     var shown by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     androidx.compose.animation.AnimatedVisibility(shown, Modifier.align(Alignment.BottomCenter),
         enter = androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(300)) { it } + androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(200))) {
-    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 18.dp, end = 18.dp, bottom = 28.dp).height(76.dp)
-        .shadow(8.dp, strip).clip(strip).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, strip).padding(start = 14.dp, end = 12.dp),
+    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 10.dp, end = 10.dp, bottom = 20.dp).height(80.dp)
+        .shadow(10.dp, strip, clip = false).enamel(Enamel.PETROL, strip).padding(start = 14.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         sign()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("\u2066$title\u2069", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink, maxLines = 1)
+            Text("\u2066$title\u2069", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = Color.White, maxLines = 1)
             Box(Modifier.fillMaxWidth().height(24.dp)
                 .semantics {
                     contentDescription = railA11y
@@ -276,17 +276,17 @@ internal fun BoxScope.RideFilm(key: String, title: String, sign: @Composable () 
                     val cy = size.height / 2; val bh = 6.dp.toPx(); val r = 7.dp.toPx()
                     val x0 = if (rtl) size.width - r else r; val x1 = if (rtl) r else size.width - r
                     val px = x0 + (x1 - x0) * f
-                    drawRoundRect(k.line, Offset(0f, cy - bh / 2), androidx.compose.ui.geometry.Size(size.width, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2))
+                    drawRoundRect(Color(0x4DFFFFFF), Offset(0f, cy - bh / 2), androidx.compose.ui.geometry.Size(size.width, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2))
                     val fl = if (rtl) px - r else 0f; val fw = if (rtl) size.width - fl else px + r
-                    drawRoundRect(k.acc, Offset(fl, cy - bh / 2), androidx.compose.ui.geometry.Size(fw, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2))
-                    drawCircle(k.acc, r, Offset(px, cy))
-                    drawCircle(Color.White, r - 3.dp.toPx(), Offset(px, cy))
+                    drawRoundRect(Enamel.SAFFRON, Offset(fl, cy - bh / 2), androidx.compose.ui.geometry.Size(fw, bh), androidx.compose.ui.geometry.CornerRadius(bh / 2))
+                    drawCircle(Color.White, r + 1.dp.toPx(), Offset(px, cy))
+                    drawCircle(Enamel.SAFFRON, r - 2.dp.toPx(), Offset(px, cy))
                 }
             }
         }
-        Box(Modifier.size(52.dp).clip(CircleShape).background(k.ink).semantics { role = Role.Button; contentDescription = stopWords }
+        Box(Modifier.size(52.dp).enamel(Enamel.POMEGRANATE, CircleShape, rays = false).semantics { role = Role.Button; contentDescription = stopWords }
             .clickable { haptics.tick(.3f); Qa.log("redesign ride stopped"); close() }, contentAlignment = Alignment.Center) {
-            Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(k.surf.copy(alpha = 1f)))
+            Box(Modifier.size(16.dp).clip(RoundedCornerShape(3.dp)).background(Color.White))
         }
     }
     }

@@ -120,8 +120,8 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
     val night = remember(mode) { Sky.at(DayNight.lightTime(System.currentTimeMillis(), mode)).dark }
     val k = remember(night) { SheetInk(night) }
     val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
-    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
-    val red = Color(0xFFC92A23)
+    val glass = k.plate
+    val red = k.red
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     var version by remember { mutableStateOf(0) }
@@ -166,21 +166,21 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
             val cover = maxOf(size.width / vw, size.height / vh)
             drawImage(img, dstOffset = androidx.compose.ui.unit.IntOffset(((size.width - vw * cover) / 2).toInt(), 0),
                 dstSize = androidx.compose.ui.unit.IntSize((vw * cover).toInt(), (vh * cover).toInt()))
-            drawRect(if (night) Color(0xCC07222A) else Color(0xCCF1F6F5))
+            drawRect(if (night) Color(0xE607222A) else Color(0xE6F1F6F5))
         }
         val empty = list != null && list.isEmpty()
-        LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 72.dp, bottom = if (empty) 96.dp else 32.dp),
+        LazyColumn(Modifier.fillMaxSize().statusBarsPadding(), contentPadding = PaddingValues(start = 14.dp, end = 14.dp, top = 112.dp, bottom = if (empty) 96.dp else 32.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             // MY3: before the first day, the sample day in a large window that opens it
             if (empty) item {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(stringResource(R.string.app_md_empty), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = k.ink)
+                    Text(stringResource(R.string.app_md_empty), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink)
                     val sa = stringResource(R.string.app_empty_sample_a11y)
-                    Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, k.line, RoundedCornerShape(22.dp))
+                    Box(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(20.dp)).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(20.dp))
                         .semantics { contentDescription = sa; role = Role.Button }.clickable { haptics.tick(.3f); onOpen(SampleDay.ID) }) {
                         MountainWindow(mountain, sampleWin, night, Modifier.fillMaxSize(), ramp, line = 3.6f)
-                        Text(stringResource(R.string.app_day_sample), Modifier.padding(12.dp).clip(RoundedCornerShape(12.dp)).background(Color(0x9E072027)).padding(horizontal = 10.dp, vertical = 4.dp),
-                            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White)
+                        Text(stringResource(R.string.app_day_sample), Modifier.padding(12.dp).enamel(Enamel.PETROL, Enamel.TAG, 1.5.dp, rays = false).padding(horizontal = 11.dp, vertical = 5.dp),
+                            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
                     }
                     Text(stringResource(R.string.app_md_sample_note), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
                 }
@@ -190,9 +190,9 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 val newest = real.first().d.date
                 val month = DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(newest)
                 val cap = k.ink2
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(glass).border(1.dp, k.line, RoundedCornerShape(22.dp)).padding(16.dp),
+                Column(Modifier.fillMaxWidth().clip(Enamel.STRIP).background(glass).border(2.dp, k.line, Enamel.STRIP).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text(stringResource(R.string.app_md_trip_title, month), Modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = k.ink)
+                    Text(stringResource(R.string.app_md_trip_title, month), Modifier.semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink)
                     val dayLabel = pluralStringResource(R.plurals.app_md_days, sum.days, sum.days)
                     val runLabel = pluralStringResource(R.plurals.app_md_runs, sum.descents, sum.descents)
                     val stats = listOf<Pair<String, String>>(
@@ -213,14 +213,14 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                         chrono.forEachIndexed { i, c ->
                             val newestCol = i == chrono.size - 1
                             Box(Modifier.weight(1f).fillMaxHeight(bars[i]).clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                .background(if (newestCol) k.acc else k.acc.copy(alpha = .38f)))
+                                .background(if (newestCol) Enamel.SAFFRON else k.acc.copy(alpha = .6f)))
                         }
                     }
                     // the two headline records, and the way to the records page
                     val rec = recRows.filter { it.value != null }
                     val top = recRows.firstOrNull { it.what == "max_kmh" && it.value != null }
                     val drop = recRows.firstOrNull { it.what == "drop_m" && it.value != null }
-                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, k.line, RoundedCornerShape(16.dp))
+                    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).border(2.dp, k.line, RoundedCornerShape(14.dp))
                         .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign records card"); records = true }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(stringResource(R.string.app_day_records), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
@@ -248,7 +248,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 val sa = stringResource(R.string.app_empty_sample_a11y)
                 Column(Modifier.fillMaxWidth().alpha(.72f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(stringResource(R.string.app_md_sample_note), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
-                    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass).border(1.dp, k.line, RoundedCornerShape(20.dp))
+                    Row(Modifier.fillMaxWidth().clip(Enamel.STRIP).background(glass).border(2.dp, k.line, Enamel.STRIP)
                         .semantics { contentDescription = sa; role = Role.Button }.clickable { haptics.tick(.3f); onOpen(SampleDay.ID) }.padding(10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         MountainWindow(mountain, sampleWin, night, Modifier.size(72.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.4f)
@@ -269,21 +269,10 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
         // MY3: "record a ski day" at the thumb
         if (empty) {
             val rec = stringResource(R.string.app_md_record)
-            Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(k.acc)
-                .semantics { role = Role.Button }.clickable { haptics.tick(.4f); onRecord() }, contentAlignment = Alignment.Center) {
-                Text(rec, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onAcc)
-            }
+            Cta(rec, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(16.dp).fillMaxWidth()) { haptics.tick(.4f); onRecord() }
         }
-        // the pill: back and the title
-        Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth().height(48.dp)
-            .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, k.line, RoundedCornerShape(24.dp)),
-            verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(48.dp).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = k.ink)
-            }
-            Text(stringResource(R.string.app_md_title), Modifier.weight(1f).semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2)
-        }
+        // the page's head: back, the title and the days' pin
+        PageHead(Head(Pin.DAYS, stringResource(R.string.app_md_title)), onBack = onBack)
     }
 }
 
@@ -293,17 +282,17 @@ private const val ALL = "*"
 private fun Stat(value: String, label: String, k: SheetInk, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
         // X3: a number is never cut: it scales down until it fits (the digits are the data)
-        var size by remember(value) { mutableStateOf(26f) }
-        Text(value, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = size.sp, color = k.ink, maxLines = 1, softWrap = false,
+        var size by remember(value) { mutableStateOf(30f) }
+        Text(value, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = size.sp, color = k.ink, maxLines = 1, softWrap = false,
             onTextLayout = { if (it.hasVisualOverflow && size > 12f) size = MyDaysRules.shrink(size) })
-        Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 2)
+        Text(label, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 2)
     }
 }
 
 @Composable
 private fun RecChip(text: String, k: SheetInk) {
-    Text(text, Modifier.clip(RoundedCornerShape(12.dp)).background(k.acc.copy(alpha = .14f)).padding(horizontal = 8.dp, vertical = 3.dp),
-        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.acc, maxLines = 1)
+    Text(text, Modifier.clip(RoundedCornerShape(8.dp)).background(Enamel.SAFFRON).padding(horizontal = 8.dp, vertical = 3.dp),
+        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Enamel.INK, maxLines = 1)
 }
 
 /** One day's card (MY1): a 104 window on the mountain, the date and hours, three numbers, the speed strip and a tag; a swipe shows its delete. */
@@ -327,7 +316,7 @@ private fun DayCard(c: Card, mountain: StoryVideo.Mountain?, night: Boolean, k: 
                 fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = red)
         }
         Row(Modifier.offset { IntOffset((dir * drag).roundToInt(), 0) }.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass)
-            .border(1.dp, k.line, RoundedCornerShape(20.dp))
+            .border(2.dp, k.line, RoundedCornerShape(20.dp))
             .draggable(rememberDraggableState { dx -> drag = (drag + dir * dx).coerceIn(0f, reveal) }, Orientation.Horizontal,
                 onDragStopped = { val o = drag > reveal / 2; drag = if (o) reveal else 0f; onSwipe(o) })
             .semantics(mergeDescendants = true) { contentDescription = a11y; role = Role.Button }
@@ -335,13 +324,13 @@ private fun DayCard(c: Card, mountain: StoryVideo.Mountain?, night: Boolean, k: 
             .padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             MountainWindow(mountain, c.win, night, Modifier.size(104.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                Text(dayText, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink, maxLines = 1)
-                if (hours != null) Text(hours, fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1)
+                Text(dayText, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = k.ink, maxLines = 1)
+                if (hours != null) Text(hours, fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1)
                 if (sm != null && sm.descents > 0) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
-                        Text(sm.descents.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.ink)
-                        Text(metres(sm.dropM) + " " + stringResource(R.string.app_rec_m_down), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1)
-                        Text("%.1f".format(Locale.ROOT, sm.distM / 1000) + " " + stringResource(R.string.app_run_km), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2, maxLines = 1)
+                        Text(sm.descents.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = k.ink)
+                        Text(metres(sm.dropM) + " " + stringResource(R.string.app_rec_m_down), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1)
+                        Text("%.1f".format(Locale.ROOT, sm.distM / 1000) + " " + stringResource(R.string.app_run_km), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2, maxLines = 1)
                     }
                     SpeedStrip(c.strip, ramp)
                 } else if (sm != null) Text(stringResource(R.string.app_day_empty), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
@@ -359,7 +348,7 @@ private fun DayCard(c: Card, mountain: StoryVideo.Mountain?, night: Boolean, k: 
 @Composable
 private fun Tag(text: String, colour: Color, k: SheetInk) {
     Text(text, Modifier.clip(RoundedCornerShape(10.dp)).background(colour.copy(alpha = .14f)).padding(horizontal = 8.dp, vertical = 2.dp),
-        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp, color = colour, maxLines = 1)
+        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.5.sp, color = colour, maxLines = 1)
 }
 
 /** One strip over the descents only (no lifts): each cell in the speed light of its band. */

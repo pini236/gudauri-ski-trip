@@ -1,5 +1,7 @@
 package io.github.pini236.skiapp.redesign
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.layer.drawLayer
@@ -113,7 +115,6 @@ private fun tagOf(game: String): Int = when (game) {
     "merge" -> R.string.games_merge_tag; "descent" -> R.string.games_descent_tag; "school" -> R.string.games_school_tag
     "snowball" -> R.string.games_snowball_tag; else -> R.string.games_fresh_tag
 }
-private fun thumbOf(game: String) = if (game == "fresh") "fresh-snow" else game
 
 /** A game of the two new ones in the middle: Yaniv's file in the app's private folder, or the explaining game's saved game. */
 private fun midGame(ctx: android.content.Context, game: String): Boolean = when (game) {
@@ -162,8 +163,6 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     val ctx = LocalContext.current
     val night = remember(mode) { Sky.at(DayNight.lightTime(System.currentTimeMillis(), mode)).dark }
     val k = remember(night) { SheetInk(night) }
-    val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
-    val tile = if (night) Color(0x12FFFFFF) else Color(0xBDFFFFFF)
     val prefs = remember { ctx.getSharedPreferences("games_page", android.content.Context.MODE_PRIVATE) }
     var version by remember { mutableStateOf(0) }
     LaunchedEffect(Unit) { version++ }
@@ -185,144 +184,125 @@ internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -
     }
     val back = stringResource(R.string.app_g_back)
 
-    // the veiled mountain: the sunset picture by day, the night picture at night, under the sheet's veil
-    val hero = remember(night) {
-        runCatching { ctx.assets.open("redesign/img/hero-${if (night) "night" else "sunset"}.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull()
-    }
-    Box(Modifier.fillMaxSize().drawWithContent { pageLayer.record { this@drawWithContent.drawContent() }; drawLayer(pageLayer) }.background(bg)) {
-        if (hero != null) Image(hero, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        Box(Modifier.fillMaxSize().background(k.veil))
+    Box(Modifier.fillMaxSize().drawWithContent { pageLayer.record { this@drawWithContent.drawContent() }; drawLayer(pageLayer) }.background(GROUND)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(44.dp).clip(CircleShape).background(k.surf.copy(alpha = 1f)).semantics { contentDescription = back; role = Role.Button }
+            Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 16.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(48.dp).clip(CircleShape).semantics { contentDescription = back; role = Role.Button }
                     .clickable { haptics.tick(.2f); onBack() }, contentAlignment = Alignment.Center) {
-                    Icon(Icons.back, null, Modifier.size(22.dp), tint = k.ink)
+                    Icon(Icons.back, null, Modifier.size(26.dp), tint = Color.White)
                 }
-                Text(stringResource(R.string.app_cabin_title), Modifier.padding(start = 12.dp).weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = Color.White)
-                Box(Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(k.surf).border(1.dp, k.line, RoundedCornerShape(18.dp)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(stringResource(R.string.app_games_offline), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2)
-                }
+                FitText(stringResource(R.string.app_cabin_title), 40f, 26f, Color.White, Modifier.padding(start = 4.dp).weight(1f).semantics { heading() })
+                Text(stringResource(R.string.app_games_offline), Modifier.widthIn(max = 150.dp).padding(start = 8.dp), fontFamily = Gudi, fontSize = 13.sp, color = Enamel.ON_PETROL2, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.End)
             }
             Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding()
-                .padding(start = 16.dp, end = 16.dp, bottom = 24.dp).widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                FirstCard(lay.card, last != null, version, openedNew, k, tile, open)
-                if (lay.columns == 1) lay.grid.forEach { g -> GridTile(g, TileKind.ROW, lay, version, openedNew, k, tile, open) }
-                else {
-                    val pairs = if (lay.wideTail != null) lay.grid.dropLast(1) else lay.grid
-                    pairs.chunked(2).forEach { row ->
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            row.forEach { g -> Box(Modifier.weight(1f)) { GridTile(g, TileKind.GRID, lay, version, openedNew, k, tile, open) } }
+                .padding(start = 10.dp, end = 10.dp, top = 2.dp, bottom = 24.dp).widthIn(max = 560.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                // the mosaic: enamels held in one metal frame
+                Column(Modifier.fillMaxWidth().clip(FRAME).background(Enamel.METAL).padding(4.dp).clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    FirstCard(lay.card, last != null, version, openedNew, open)
+                    if (lay.columns == 1) lay.grid.forEach { g -> GridTile(g, TileKind.ROW, lay, version, openedNew, open) }
+                    else {
+                        val pairs = if (lay.wideTail != null) lay.grid.dropLast(1) else lay.grid
+                        pairs.chunked(2).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                                row.forEach { g -> Box(Modifier.weight(1f)) { GridTile(g, TileKind.GRID, lay, version, openedNew, open) } }
+                            }
                         }
-                    }
-                    lay.wideTail?.let { GridTile(it, TileKind.ROW, lay, version, openedNew, k, tile, open) }
-                }
-                if (onTable != null && tableName != null) {
-                    Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(48.dp).clip(RoundedCornerShape(24.dp)).background(k.surf).border(1.dp, k.line, RoundedCornerShape(24.dp))
-                        .semantics { role = Role.Button }.clickable { haptics.tick(.3f); onTable() }, contentAlignment = Alignment.Center) {
-                        Text(stringResource(R.string.app_cabin_table, tableName), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
+                        lay.wideTail?.let { GridTile(it, TileKind.ROW, lay, version, openedNew, open) }
                     }
                 }
+                if (onTable != null && tableName != null)
+                    Second(stringResource(R.string.app_cabin_table, tableName), k, Modifier.fillMaxWidth(), color = Color.White, edge = Color(0x8CD9E5E4)) { haptics.tick(.3f); onTable() }
             }
         }
     }
 }
 
+private val GROUND = Color(0xFF07272D)
+private val FRAME = RoundedCornerShape(28.dp)
+
+/** Each game's pin and its enamel. */
+private fun pinOf(game: String): Pair<Int, Color> = when (game) {
+    "yaniv" -> R.drawable.en_g_yaniv to Enamel.LAPIS; "alias" -> R.drawable.en_g_alias to Enamel.POMEGRANATE
+    "descent" -> R.drawable.en_g_descent to Enamel.TURQUOISE; "school" -> R.drawable.en_g_school to Enamel.SAFFRON
+    "merge" -> R.drawable.en_g_merge to Enamel.SKY; "snowball" -> R.drawable.en_g_snowball to Enamel.PERSIMMON
+    else -> R.drawable.en_g_fresh to Enamel.PLUM
+}
+
 private enum class TileKind { GRID, ROW }
 
-/**
- * A tile's picture, clipped to its own box with a clean edge (the boards' `.pic{overflow:hidden}`), the one rule for all seven
- * tiles. G-16: the two pictures drawn in code (Yaniv, אליאס) cover their box by cropping and their vignette reaches past it; with
- * no clip that dark edge lay on the pale card as a grey or brown band under the text.
- */
+/** The `חדש` stamp: saffron with ink, tilted 5 degrees, at the end-top corner of the tile. */
 @Composable
-private fun Thumb(game: String, box: Modifier) {
-    val ctx = LocalContext.current
-    val modifier = box.clipToBounds()
-    if (game == "yaniv") { ArtYaniv(modifier); return }
-    if (game == "alias") { ArtAlias(modifier); return }
-    val img = remember(game) { runCatching { ctx.assets.open("thumbs/${thumbOf(game)}.webp").use { BitmapFactory.decodeStream(it) }?.asImageBitmap() }.getOrNull() }
-    if (img != null) Image(img, null, modifier, contentScale = ContentScale.Crop) else Box(modifier.background(Color(0x22000000)))
+private fun NewStamp(modifier: Modifier, on: Color) {
+    val c = if (on == Enamel.SAFFRON) Color.White else Enamel.SAFFRON
+    Text(stringResource(R.string.app_games_new), modifier.rotate(5f).clip(RoundedCornerShape(8.dp)).background(c)
+        .padding(horizontal = 8.dp, vertical = 3.dp).clearAndSetSemantics { }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Enamel.INK)
 }
 
-/** The `חדש` stamp: cream with ink, tilted 5 degrees, at the end-top corner of the picture. */
+/** A tile's second line; a game in the middle has a bright dot and bold words. */
 @Composable
-private fun NewStamp(modifier: Modifier) {
-    Text(stringResource(R.string.app_games_new), modifier.rotate(5f).clip(RoundedCornerShape(4.dp)).background(Color(0xFFF7EFD9)).border(1.dp, Color(0xFF1A1B25), RoundedCornerShape(4.dp))
-        .padding(horizontal = 6.dp, vertical = 2.dp).clearAndSetSemantics { }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = Color(0xFF1A1B25))
-}
-
-/** The live line is amber; on the day tile a darker amber (about 5:1, design review 2 P1), the dot keeps the bright amber. */
-@Composable
-private fun StatusLine(st: Status, k: SheetInk, modifier: Modifier = Modifier) {
+private fun StatusLine(st: Status, on: Color, modifier: Modifier = Modifier) {
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-        if (st.live) Box(Modifier.padding(end = 5.dp).size(7.dp).clip(CircleShape).background(Color(0xFFB8741A)))
-        Text(st.text, fontFamily = Gudi, fontSize = 12.sp, color = if (st.live) (if (k.night) Color(0xFFB8741A) else Color(0xFF8A5600)) else k.ink2, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (st.live) Box(Modifier.padding(end = 6.dp).size(9.dp).clip(CircleShape).background(if (Enamel.on(on) == Color.White) Enamel.SAFFRON else Enamel.POMEGRANATE))
+        Text(st.text, fontFamily = Gudi, fontWeight = if (st.live) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp, color = if (st.live) Enamel.on(on) else Enamel.on2(on), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
 /** A tile is one item: the name, then the status ("יניב, משחק באמצע"); the picture is not read; a press shrinks it to 98 percent. */
 @Composable
-private fun Modifier.tileFrame(tile: Color, k: SheetInk, a11y: String, onClick: () -> Unit): Modifier {
+private fun Modifier.tileFrame(color: Color, a11y: String, onClick: () -> Unit): Modifier {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val sc by animateFloatAsState(if (pressed) .98f else 1f, label = "press")
-    return this.scale(sc).clip(RoundedCornerShape(20.dp)).background(tile).border(1.dp, k.line, RoundedCornerShape(20.dp))
+    return this.scale(sc).enamel(color, RoundedCornerShape(8.dp), wire = 0.dp)
         .semantics(mergeDescendants = true) { role = Role.Button; contentDescription = a11y }.clickable(src, null) { onClick() }
 }
 
 @Composable
-private fun FirstCard(game: String, hasLast: Boolean, version: Int, openedNew: Set<String>, k: SheetInk, tile: Color, open: (String) -> Unit) {
+private fun FirstCard(game: String, hasLast: Boolean, version: Int, openedNew: Set<String>, open: (String) -> Unit) {
     val name = stringResource(nameOf(game))
     val st = statusOf(game, version, openedNew)
     val sub = if (hasLast || game == "yaniv" || game == "alias") st.text else stringResource(tagOf(game))
     val line = stringResource(if (hasLast) R.string.app_games_last else R.string.app_games_start_here)
     val going = hasLast && st.live
-    Row(Modifier.fillMaxWidth().height(140.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(tile, k, "$name. $sub") { open(game) }) {
-        // the picture at the start side; mirrored with the layout direction
-        Box(Modifier.width(150.dp).fillMaxSize()) {
-            Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
-            if ((game == "yaniv" || game == "alias") && game !in openedNew) NewStamp(Modifier.align(Alignment.TopEnd).padding(8.dp))
-        }
-        Column(Modifier.weight(1f).fillMaxSize().padding(14.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.Center) {
-            Text(line, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.acc)
-            Text(name, Modifier.padding(top = 2.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (going) StatusLine(st, k, Modifier.padding(top = 2.dp)) else Text(sub, Modifier.padding(top = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.padding(top = 8.dp).height(32.dp).clip(RoundedCornerShape(16.dp)).background(k.acc).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text(stringResource(if (going) R.string.app_games_continue else R.string.app_games_play), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = k.onAcc)
+    val (art, c) = pinOf(game)
+    Box(Modifier.fillMaxWidth().heightIn(min = 220.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(c, "$name. $sub") { open(game) }) {
+        ArtPic(art, Modifier.align(Alignment.CenterEnd).padding(end = 8.dp).size(if (bigText()) 96.dp else 172.dp))
+        if ((game == "yaniv" || game == "alias") && game !in openedNew) NewStamp(Modifier.align(Alignment.TopEnd).padding(12.dp), c)
+        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(.56f).padding(start = 18.dp, top = 14.dp, bottom = 14.dp).clearAndSetSemantics { }, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text(line, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Enamel.on2(c), maxLines = 2)
+            FitText(name, 34f, 22f, Enamel.on(c), maxLines = 2)
+            if (going) StatusLine(st, c) else Text(sub, fontFamily = Gudi, fontSize = 14.sp, lineHeight = 18.sp, color = Enamel.on2(c), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.padding(top = 9.dp).heightIn(min = 40.dp).widthIn(min = 96.dp).let { m -> if (c == Enamel.SAFFRON) m.enamel(Enamel.PETROL, RoundedCornerShape(13.dp), rays = false) else m.clip(RoundedCornerShape(13.dp)).background(Enamel.SAFFRON).border(2.dp, Enamel.SAFFRON_RIM, RoundedCornerShape(13.dp)) }
+                .padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                Text(stringResource(if (going) R.string.app_games_continue else R.string.app_games_play), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = if (c == Enamel.SAFFRON) Color.White else Enamel.INK, maxLines = 1)
             }
         }
     }
 }
 
 @Composable
-private fun GridTile(game: String, kind: TileKind, lay: GamesTiles.Layout, version: Int, openedNew: Set<String>, k: SheetInk, tile: Color, open: (String) -> Unit) {
+private fun GridTile(game: String, kind: TileKind, lay: GamesTiles.Layout, version: Int, openedNew: Set<String>, open: (String) -> Unit) {
     val name = stringResource(nameOf(game))
     val st = statusOf(game, version, openedNew)
     val stamp = game in lay.newStamp
     val a11y = if (stamp && !st.live) "$name. ${stringResource(R.string.app_games_new)}" else "$name. ${st.text}"
+    val (art, c) = pinOf(game)
     if (kind == TileKind.GRID) {
-        Column(Modifier.fillMaxWidth().onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(tile, k, a11y) { open(game) }) {
-            Box(Modifier.fillMaxWidth().height(96.dp)) {
-                Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
-                if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(6.dp))
-            }
-            Column(Modifier.padding(12.dp).clearAndSetSemantics { }) {
-                Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                StatusLine(st, k, Modifier.padding(top = 2.dp))
+        Box(Modifier.fillMaxWidth().height(192.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(c, a11y) { open(game) }) {
+            ArtPic(art, Modifier.align(Alignment.TopCenter).padding(top = 10.dp).size(112.dp))
+            if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(8.dp), c)
+            Column(Modifier.align(Alignment.BottomStart).padding(start = 13.dp, end = 13.dp, bottom = 11.dp).clearAndSetSemantics { }) {
+                FitText(name, 20f, 14f, Enamel.on(c), maxLines = 1)
+                StatusLine(st, c, Modifier.padding(top = 1.dp))
             }
         }
-    } else {
-        // a full-width row: 88 high with a 128 wide picture, or 104 wide in the one-column page
-        val one = lay.columns == 1
-        Row(Modifier.fillMaxWidth().height(88.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(tile, k, a11y) { open(game) }, verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.width(if (one) 104.dp else 128.dp).fillMaxSize()) {
-                Thumb(game, Modifier.fillMaxSize().clearAndSetSemantics { })
-                if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(6.dp))
-            }
-            Column(Modifier.weight(1f).padding(horizontal = 14.dp).clearAndSetSemantics { }) {
-                Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                StatusLine(st, k, Modifier.padding(top = 2.dp))
-            }
+    } else Box(Modifier.fillMaxWidth().heightIn(min = 112.dp).onGloballyPositioned { ClothRiseHandoff.bounds[game] = it.boundsInWindow() }.tileFrame(c, a11y) { open(game) }) {
+        // a full-width tile: the words at the start, the pin at the end
+        ArtPic(art, Modifier.align(Alignment.CenterEnd).padding(end = 12.dp).size(98.dp))
+        if (stamp) NewStamp(Modifier.align(Alignment.TopEnd).padding(8.dp), c)
+        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(start = 16.dp, end = 122.dp, top = 10.dp, bottom = 10.dp).clearAndSetSemantics { }) {
+            FitText(name, 23f, 15f, Enamel.on(c), maxLines = 2)
+            StatusLine(st, c, Modifier.padding(top = 2.dp))
         }
     }
 }

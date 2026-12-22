@@ -99,7 +99,8 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
     val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
     val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
-    val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
+    val ks = remember(night) { SheetInk(night) }
+    val glass = ks.plate
     val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     val ramp = if (night) DayPaint.NIGHT else DayPaint.DAY
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -142,7 +143,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     var playStart by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<Int?>(null) }
     var playSingle by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf<Int?>(null) }
     var shareVideo by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
-    val accent = Color(0xFF0A7A73)
+    val accent = if (night) Color(0xFF63E0D2) else Color(0xFF0A7A73)
     val chevron = if (rtl) "‹" else "›"
     val windowPaint = MomentWindowPaint(paint, mountain, mImg, night, ramp, dens)
     Box(Modifier.fillMaxSize().background(bg)) {
@@ -150,14 +151,12 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
             verticalArrangement = Arrangement.spacedBy(9.dp)) {
             item {
                 Column(Modifier.padding(horizontal = 4.dp).padding(bottom = 2.dp)) {
-                    head.first?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = ink) }
-                    head.second.forEach { Text(it, fontFamily = Gudi, fontSize = 14.sp, color = muted) }
+                    head.first?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 32.sp, lineHeight = 34.sp, color = ink) }
+                    head.second.forEach { Text(it, fontFamily = Gudi, fontSize = 15.sp, color = muted) }
                 }
             }
             if (cards.isNotEmpty()) item {
-                Text(stringResource(R.string.app_ds_watch), Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(accent)
-                    .clickable(role = Role.Button) { haptics.tick(.4f); playSingle = null; playStart = 0 }.padding(vertical = 15.dp),
-                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White, textAlign = TextAlign.Center)
+                Cta(stringResource(R.string.app_ds_watch), Modifier.fillMaxWidth()) { haptics.tick(.4f); playSingle = null; playStart = 0 }
             }
             itemsIndexed(cardIdx) { n, ix ->
                 val item = story.items[ix]
@@ -165,22 +164,22 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                 val soft = item.getString("key") == "tomorrow"
                 if (StoryRules.solo(cardIdx.size)) {
                     // DS5: one moment is the big card, the window over the card's words
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp))
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(glass).border(2.dp, rule, RoundedCornerShape(22.dp))
                         .clickable(role = Role.Button) { haptics.tick(.3f); playSingle = null; playStart = n }.padding(8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         MomentWindow(item, 362.dp, 70f, 18.dp, windowPaint, h = 210.dp, pin = pinOf(item))
                         Column(Modifier.padding(horizontal = 8.dp).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            t?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = if (soft) muted else ink) }
+                            t?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = if (soft) muted else ink) }
                             ls.forEach { Text(it, fontFamily = Gudi, fontSize = 14.5.sp, color = muted) }
                         }
                     }
                     return@itemsIndexed
                 }
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(20.dp))
+                Row(Modifier.fillMaxWidth().clip(Enamel.STRIP).background(glass).border(2.dp, rule, Enamel.STRIP)
                     .clickable(role = Role.Button) { haptics.tick(.3f); playSingle = null; playStart = n }
                     .padding(horizontal = 14.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     MomentWindow(item, 76.dp, 46f, 14.dp, windowPaint)
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        t?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.5.sp, color = if (soft) muted else ink) }
+                        t?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = if (soft) muted else ink) }
                         ls.forEach { Text(it, fontFamily = Gudi, fontSize = 13.5.sp, color = muted) }
                     }
                     Text(chevron, fontFamily = Gudi, fontSize = 22.sp, color = muted)
@@ -190,7 +189,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                 WhereBar(whereData, ramp, TlColors(ink, muted, rule, glass, night))
             }
             if (moreIdx.isNotEmpty()) {
-                item { Text(stringResource(R.string.app_ds_more), Modifier.padding(horizontal = 4.dp).padding(top = 10.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink) }
+                item { Text(stringResource(R.string.app_ds_more), Modifier.padding(horizontal = 4.dp).padding(top = 10.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = ink) }
                 items(moreIdx) { ix ->
                     val (t, ls) = texts[ix] ?: return@items
                     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(role = Role.Button) { haptics.tick(.3f); playSingle = ix; playStart = 0 }
@@ -207,35 +206,21 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
             // the end of the page: the share picture's own section (DS4): the picture 150 x 188, "share" and "save" beside it
             item {
                 Column(Modifier.fillMaxWidth().padding(top = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(stringResource(R.string.app_ds_picture), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink)
+                    Text(stringResource(R.string.app_ds_picture), Modifier.padding(horizontal = 4.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = ink)
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         PicturePreview(previewImg, rule)
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            for ((label, primary) in listOf(R.string.app_day_share to true, R.string.app_share_save to false)) {
-                                Text(stringResource(label), Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp))
-                                    .background(if (primary) accent else Color.Transparent).border(1.5.dp, if (primary) Color.Transparent else rule, RoundedCornerShape(18.dp))
-                                    .clickable(role = Role.Button) { haptics.tick(.4f); Qa.log("redesign day story share ${storyKind(cards.firstOrNull()?.getString("key") ?: "other")}"); shareVideo = false; sharing = true }
-                                    .padding(vertical = 17.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp,
-                                    color = if (primary) Color.White else ink, textAlign = TextAlign.Center)
-                            }
+                            val go = { haptics.tick(.4f); Qa.log("redesign day story share ${storyKind(cards.firstOrNull()?.getString("key") ?: "other")}"); shareVideo = false; sharing = true }
+                            Cta(stringResource(R.string.app_day_share), Modifier.fillMaxWidth(), glint = false, onClick = go)
+                            Second(stringResource(R.string.app_share_save), ks, Modifier.fillMaxWidth(), onClick = go)
                         }
                     }
                 }
             }
         }
         // the pill: back, the day and its date, and the sample's badge
-        Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth().height(48.dp)
-            .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp)),
-            verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(48.dp).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            }
-            val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(zone))
-            Text(stringResource(R.string.app_day_story_title) + " · " + date, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
-            if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0x3363E0D2)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
-        }
+        val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(zone))
+        BackStrip(stringResource(R.string.app_day_story_title) + " · " + date, onBack = onBack) { if (sample) StripTag(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp)) }
         playStart?.let { start ->
             val deck = playSingle?.let { listOf(it) } ?: cardIdx
             StoryPlayer(deck, start, story, texts, windowPaint, night, rtl, ink, muted, glass, haptics, previewImg,
@@ -249,7 +234,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
 /** The share picture's small preview (DS4, DS3): 150 x 188; a quiet box while it is being drawn. */
 @Composable
 private fun PicturePreview(img: androidx.compose.ui.graphics.ImageBitmap?, rule: Color) {
-    Box(Modifier.size(150.dp, 188.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, rule, RoundedCornerShape(14.dp)).background(rule), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(150.dp, 188.dp).clip(RoundedCornerShape(14.dp)).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(14.dp)).background(rule), contentAlignment = Alignment.Center) {
         if (img != null) Image(img, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }
@@ -368,7 +353,7 @@ private fun StoryPlayer(deck: List<Int>, start: Int, story: StoryData, texts: Li
         }
     }
     val bg = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
-    val accent = Color(0xFF0A7A73)
+    val accent = if (night) Color(0xFF63E0D2) else Color(0xFF0A7A73)
     val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
     Box(Modifier.fillMaxSize().background(bg)
         .pointerInput(count, rtl) {
@@ -384,13 +369,13 @@ private fun StoryPlayer(deck: List<Int>, start: Int, story: StoryData, texts: Li
             val item = story.items[ix]
             val (t, ls) = texts[ix] ?: Pair<String?, List<String>>(null, emptyList())
             Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 64.dp, start = 16.dp, end = 16.dp, bottom = 24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(24.dp)).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(24.dp)), contentAlignment = Alignment.Center) {
                     MomentWindow(item, 340.dp, 110f, 24.dp, w, Modifier.fillMaxSize(), from = fromIx?.let { story.items.getOrNull(it) }, glide = glide.value, pin = pinOf(item))
                 }
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp)).padding(18.dp),
+                Column(Modifier.fillMaxWidth().enamel(Enamel.PETROL, RoundedCornerShape(24.dp), 2.5.dp).padding(horizontal = 20.dp, vertical = 18.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    t?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 22.sp, color = ink) }
-                    ls.forEach { Text(it, fontFamily = Gudi, fontSize = 15.sp, color = muted) }
+                    t?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 32.sp, color = Color.White) }
+                    ls.forEach { Text(it, fontFamily = Gudi, fontSize = 16.5.sp, lineHeight = 22.sp, color = Enamel.ON_PETROL2) }
                 }
             }
         } else {
@@ -399,29 +384,25 @@ private fun StoryPlayer(deck: List<Int>, start: Int, story: StoryData, texts: Li
                 Text(stringResource(R.string.app_ds_picture), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink, textAlign = TextAlign.Center)
                 PicturePreview(previewImg, rule)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for ((label, primary) in listOf(R.string.app_day_share to true, R.string.app_share_save to false)) {
-                        Text(stringResource(label), Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp))
-                            .background(if (primary) accent else Color.Transparent).border(1.5.dp, if (primary) Color.Transparent else rule, RoundedCornerShape(18.dp))
-                            .clickable(role = Role.Button) { haptics.tick(.4f); onShare(false) }.padding(vertical = 17.dp),
-                            fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (primary) Color.White else ink, textAlign = TextAlign.Center)
-                    }
+                    Cta(stringResource(R.string.app_day_share), Modifier.weight(1f)) { haptics.tick(.4f); onShare(false) }
+                    Second(stringResource(R.string.app_share_save), SheetInk(night), Modifier.weight(1f)) { haptics.tick(.4f); onShare(false) }
                 }
                 Text(stringResource(R.string.app_share_video), Modifier.clip(RoundedCornerShape(14.dp)).clickable(role = Role.Button) { onShare(true) }.padding(12.dp),
-                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = accent)
+                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = accent)
             }
         }
         // segments: they follow the layout direction (Row starts at the reading start), each filling toward the reading end
         Column(Modifier.statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (s in 0 until count) Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(rule)) {
-                    Box(Modifier.fillMaxHeight().fillMaxWidth(StoryRules.segmentFill(s, cur, frac)).background(ink))
+                for (s in 0 until count) Box(Modifier.weight(1f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(rule)) {
+                    Box(Modifier.fillMaxHeight().fillMaxWidth(StoryRules.segmentFill(s, cur, frac)).background(if (night) Enamel.SAFFRON else Enamel.PETROL))
                 }
             }
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_ds_i_of_n, cur + 1, count), Modifier.weight(1f), fontFamily = Gudi, fontSize = 13.sp, color = muted)
+                Text(stringResource(R.string.app_ds_i_of_n, cur + 1, count), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = muted)
                 val close = stringResource(R.string.app_g_back)
                 Box(Modifier.size(44.dp).clickable(role = Role.Button) { onClose() }.semantics { contentDescription = close }, contentAlignment = Alignment.Center) {
-                    Text("✕", fontFamily = Gudi, fontSize = 18.sp, color = ink)
+                    androidx.compose.material3.Icon(io.github.pini236.skiapp.ui.Icons.x, null, Modifier.size(24.dp), tint = ink)
                 }
             }
         }

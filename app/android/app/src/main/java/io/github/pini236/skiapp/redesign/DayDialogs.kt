@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,17 +71,21 @@ private fun DayDialog(night: Boolean, onDismiss: (() -> Unit)?, title: String, s
             val focus = remember { FocusRequester() }
             LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().pullSheet(onDown = onDismiss)
-                .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+                .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .semantics { paneTitle = title }
-                .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // a handle only on the one that closes by a pull
-                if (onDismiss != null) Box(Modifier.size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line)) else Box(Modifier.height(4.dp))
-                Box(Modifier.size(52.dp).clip(CircleShape).background(k.line), contentAlignment = Alignment.Center) { sign(k.ink) }
-                Text(title, Modifier.focusRequester(focus).focusable().semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp,
-                    color = k.ink, textAlign = TextAlign.Center)
+                .navigationBarsPadding()) {
+                // the enamel top: the sign in its medallion and the title; a handle only on the one that closes by a pull
+                Box(Modifier.fillMaxWidth().heightIn(min = 92.dp).enamel(Enamel.DEEP, top, 2.5.dp)) {
+                    if (onDismiss != null) Box(Modifier.align(Alignment.TopCenter).padding(top = 8.dp).size(40.dp, 4.dp).clip(CircleShape).background(Color(0xB8FFFFFF)))
+                    Row(Modifier.align(Alignment.CenterStart).padding(start = 18.dp, end = 18.dp, top = 20.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Box(Modifier.size(52.dp).enamel(Enamel.SAFFRON, CircleShape, rays = false), contentAlignment = Alignment.Center) { sign(Enamel.INK) }
+                        Text(title, Modifier.weight(1f).focusRequester(focus).focusable().semantics { heading() }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, lineHeight = 26.sp, color = Color.White)
+                    }
+                }
+                Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 body(k)
+                }
             }
         }
     }
@@ -88,14 +93,11 @@ private fun DayDialog(night: Boolean, onDismiss: (() -> Unit)?, title: String, s
 
 @Composable
 private fun Line(text: String, k: SheetInk) =
-    Text(text, Modifier.widthIn(max = 300.dp), fontFamily = Gudi, fontSize = 14.5.sp, lineHeight = 20.sp, color = k.ink2, textAlign = TextAlign.Center)
+    Text(text, Modifier.widthIn(max = 340.dp), fontFamily = Gudi, fontSize = 16.sp, lineHeight = 22.sp, color = k.ink, textAlign = TextAlign.Center)
 
 @Composable
 private fun Main(text: String, k: SheetInk, onClick: () -> Unit) =
-    Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(k.acc).clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center) {
-        Text(text, Modifier.padding(horizontal = 16.dp, vertical = 14.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.onAcc, textAlign = TextAlign.Center)
-    }
+    Cta(text, Modifier.fillMaxWidth(), onClick = onClick)
 
 /** X01: a day the phone cut short; go on with it, or close it. No handle, no tap outside, no back: both answers always seen. */
 @Composable
@@ -111,11 +113,7 @@ internal fun CutDay(night: Boolean, onResume: () -> Unit, onClose: () -> Unit) {
         Line(stringResource(R.string.app_rec_cut_text), k)
         Box(Modifier.height(2.dp))
         Main(stringResource(R.string.app_rec_cut_go), k) { Qa.log("redesign day cut go"); onResume() }
-        Box(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).border(1.dp, k.line, RoundedCornerShape(26.dp))
-            .clickable(role = Role.Button) { Qa.log("redesign day cut close"); onClose() }, contentAlignment = Alignment.Center) {
-            Text(stringResource(R.string.app_rec_cut_close), Modifier.padding(horizontal = 16.dp, vertical = 14.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold,
-                fontSize = 16.sp, color = k.ink, textAlign = TextAlign.Center)
-        }
+        Second(stringResource(R.string.app_rec_cut_close), k, Modifier.fillMaxWidth()) { Qa.log("redesign day cut close"); onClose() }
     }
 }
 

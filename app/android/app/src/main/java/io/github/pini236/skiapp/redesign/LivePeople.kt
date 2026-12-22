@@ -812,7 +812,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawWhy(kind: Int, 
             val flag = androidx.compose.ui.graphics.Path().apply {
                 moveTo(cx - 6 * u, 3 * u); lineTo(cx + 12 * u, 8 * u); lineTo(cx - 6 * u, 14 * u); close()
             }
-            drawPath(flag, k.acc)
+            drawPath(flag, Enamel.PERSIMMON)
         }
         else -> {
             val w = 14 * u
@@ -1157,7 +1157,7 @@ private fun Meetups(g: Group, k: SheetInk, plan: MeetPlan?, onOpen: (Meetup) -> 
                 Small(stringResource(R.string.app_notif_ask_text), k)
                 Row(Modifier.fillMaxWidth().clip(Enamel.PLATE).background(k.plate).border(2.dp, k.line, Enamel.PLATE).padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(hm(m), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 26.sp, color = k.ink)
+                    Text(hm(m), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = k.ink)
                     Text("⁦${where(m)?.name ?: m.station}⁩ · ${g.name}", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = k.ink, maxLines = 2)
                 }
                 AccButton(stringResource(R.string.app_notif_ask_go), k) {
@@ -1179,7 +1179,7 @@ private fun Meetups(g: Group, k: SheetInk, plan: MeetPlan?, onOpen: (Meetup) -> 
                 Text(stringResource(R.string.app_g_in, inWords0(mins, ctx)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = k.acc)
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(hm(next), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(40f), color = k.ink)
+                Text(hm(next), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(40f), color = k.ink)
                 Column {
                     Text("⁦${st?.name ?: next.station}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = k.ink)
                     if (st != null) Small(stationSub(st), k)
@@ -1284,10 +1284,10 @@ private fun Flights(g: Group, k: SheetInk, trip: Trip?, act: Act, onSame: (Strin
             .padding(horizontal = 14.dp, vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 CompositionLocalProvider(LocalLayoutDirection provides LocalLayoutDirection.current) {
-                    Column { Text(l.fromCode ?: l.fromCity.ifBlank { "—" }, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = paper.ink)
+                    Column { Text(l.fromCode ?: l.fromCity.ifBlank { "—" }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = paper.ink)
                         l.departs?.let { Text(it.toString(), fontFamily = Gudi, fontSize = 12.sp, color = paper.ink2) } }
                     PinArt(Pin.TRIP, 40.dp, Modifier.padding(horizontal = 10.dp))
-                    Column { Text(l.toCode ?: l.toCity.ifBlank { "—" }, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = paper.ink)
+                    Column { Text(l.toCode ?: l.toCity.ifBlank { "—" }, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 30.sp, color = paper.ink)
                         l.arrives?.let { Text(it.toString(), fontFamily = Gudi, fontSize = 12.sp, color = paper.ink2) } }
                 }
                 Spacer(Modifier.weight(1f))
@@ -1353,11 +1353,11 @@ private fun Scores(p: People, g: Group, k: SheetInk) {
                 Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).let { if (s.me) it.offset(x = 0.dp).clip(RoundedCornerShape(14.dp)).background(k.ridgeFill) else it }
                     .semantics(mergeDescendants = true) { contentDescription = a11y }.padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(places[i].toString(), Modifier.widthIn(min = 26.dp), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 23.sp, color = k.ink)
+                    Text(places[i].toString(), Modifier.widthIn(min = 26.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 23.sp, color = k.ink)
                     Av(s.name, s.userId, 36)
                     Text("⁨${s.name}⁩" + if (s.me) " $meSuffix" else "", Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
                     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                        Text("%,d".format(s.best), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 25.sp, color = k.ink)
+                        Text("%,d".format(s.best), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = k.ink)
                     }
                 }
             }
@@ -1584,7 +1584,7 @@ private fun BoxScope.InviteScreen(p: People, ui: PeopleUi, k: SheetInk, id: Stri
                         copyText(ctx, inv.code); ui.toast = copied; Qa.log("redesign people invite copied")
                     }, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         for (ch in inv.code) Box(Modifier.size(50.dp, 64.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).border(2.dp, Enamel.WIRE, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                            Text(ch.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 33.sp, color = Enamel.INK)
+                            Text(ch.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 33.sp, color = Enamel.INK)
                         }
                     }
                 }

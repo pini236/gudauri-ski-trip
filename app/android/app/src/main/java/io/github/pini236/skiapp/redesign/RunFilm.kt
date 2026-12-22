@@ -228,26 +228,18 @@ internal fun RunFilm(d: DayModel.Descent, seg: org.json.JSONObject?, segs: List<
             drawNotes()
         }
         // the pill: back and the runs
-        Row(Modifier.statusBarsPadding().padding(8.dp).fillMaxWidth().height(48.dp)
-            .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(24.dp)),
-            verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(48.dp).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            }
-            Text(names, Modifier.weight(1f).padding(end = 14.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 1)
-        }
+        BackStrip(names, onBack = onBack)
         // the card: distance, metres down, minutes moving, and the scale without words
         Row(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(12.dp).fillMaxWidth()
-            .shadow(14.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(20.dp))
+            .shadow(14.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp)).background(glass).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(24.dp))
             .padding(horizontal = 16.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.Bottom) {
             val ms = d.movingS.toInt()
             for ((v, key) in listOf(String.format(Locale.ROOT, "%.1f", d.distM / 1000.0) to R.string.app_run_km,
                 metres(d.dropM) to R.string.app_rec_m_down,
                 String.format(Locale.ROOT, "%d:%02d", ms / 60, ms % 60) to R.string.app_film_moving_min)) {
                 Column {
-                    Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = ink)
-                    Text(stringResource(key), fontFamily = Gudi, fontSize = 12.sp, color = muted)
+                    Text(v, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = ink)
+                    Text(stringResource(key), fontFamily = Gudi, fontSize = 13.sp, color = muted)
                 }
             }
             Box(Modifier.weight(1f))

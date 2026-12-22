@@ -216,7 +216,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
     val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
     val glass = if (night) Color(0xFF07222A) else Color(0xFFF1F6F5)
     val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
-    val red = Color(0xFFE5322D)
+    val red = Enamel.RECORD
     val halo = if (night) Color(0xE6030F14) else Color(0xE6FFFFFF)
     val dens = context.resources.displayMetrics.density
 
@@ -250,17 +250,16 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
 
         Column(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // the top: recording and the time from the tap; a touch goes back (the recording goes on)
-            if (!searching) Row(Modifier.fillMaxWidth().height(44.dp).shadow(10.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(glass)
-                .border(1.dp, rule, RoundedCornerShape(22.dp)).clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
+            if (!searching) Row(Modifier.fillMaxWidth().height(54.dp).shadow(10.dp, Enamel.STRIP, clip = false).enamel(Enamel.POMEGRANATE, Enamel.STRIP).clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (recording) Box(Modifier.size(12.dp).clip(CircleShape).background(red))
+                if (recording) Box(Modifier.size(13.dp).clip(CircleShape).background(Color.White))
                 val clock = LiveNumbers.elapsed(SearchRules.sinceFix(now, DayRec.since))
                 Text(stringResource(R.string.app_rec_now, clock), Modifier.weight(1f),
-                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
+                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White, maxLines = 1)
                 // P.16: the mode is fixed while recording (no switch); to change it, finish and start again
-                Text(stringResource(if (single) R.string.app_rec_one else R.string.app_rec_all), Modifier.height(26.dp).clip(RoundedCornerShape(13.dp)).background(rule)
+                Text(stringResource(if (single) R.string.app_rec_one else R.string.app_rec_all), Modifier.height(28.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x40000000))
                     .padding(horizontal = 10.dp).wrapContentHeight(Alignment.CenterVertically),
-                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = ink)
+                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = Color.White, maxLines = 1)
             }
         }
 
@@ -300,11 +299,11 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
         // the speed, large, and where you probably are (or the search, or the weak signal); the hold to finish under them
         if (!sheet) Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp).fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            val big = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(120f), color = ink, shadow = Shadow(halo, Offset.Zero, 24f))
+            val big = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = bigSp(120f), color = ink, shadow = Shadow(halo, Offset.Zero, 24f))
             // over the mountain the small words take the board's second ink by day (#40556A): the grey of the sheets falls
             // under 4.5:1 on the snow (the designer's point 4, measured on the search's shot: about 3.9:1)
-            val small = TextStyle(fontFamily = Gudi, fontSize = 14.sp, color = if (night) muted else Color(0xFF3F5A61), shadow = Shadow(halo, Offset.Zero, 12f))
-            val bold = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = ink, shadow = Shadow(halo, Offset.Zero, 12f))
+            val small = TextStyle(fontFamily = Gudi, fontSize = 15.sp, color = if (night) muted else Color(0xFF3F5A61), shadow = Shadow(halo, Offset.Zero, 12f))
+            val bold = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink, shadow = Shadow(halo, Offset.Zero, 12f))
             when {
                 onLift && ride != null -> LiftCard(ride, painted, night, ink, muted, glass, rule, liftName, runName, onSee = { haptics.tick(.3f); seeRide = ride }, onStop = onStop, haptics = haptics,
                     head = DayRec.live?.lift?.let { id ->
@@ -382,8 +381,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
 private fun HoldToFinish(scope: kotlinx.coroutines.CoroutineScope, haptics: Haptics, red: Color, ink: Color, glass: Color, rule: Color, onStop: () -> Unit) {
             val hold = remember { Animatable(0f) }
             val holdLabel = stringResource(R.string.app_rec_hold)
-            Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(56.dp).shadow(12.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(glass)
-                .border(1.dp, rule, RoundedCornerShape(28.dp))
+            Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(60.dp).shadow(12.dp, Enamel.STRIP, clip = false).enamel(Enamel.PETROL, Enamel.STRIP)
                 .semantics { role = Role.Button; contentDescription = holdLabel }
                 .pointerInput(Unit) {
                     awaitEachGesture {
@@ -397,10 +395,10 @@ private fun HoldToFinish(scope: kotlinx.coroutines.CoroutineScope, haptics: Hapt
                         if (hold.value < 1f) { job.cancel(); scope.launch { hold.animateTo(0f, tween(200)) } }
                     }
                 }, contentAlignment = Alignment.Center) {
-                Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxWidth(hold.value.coerceAtLeast(0.0001f)).height(56.dp).background(red.copy(alpha = .22f))) }
+                Box(Modifier.fillMaxSize()) { Box(Modifier.fillMaxWidth(hold.value.coerceAtLeast(0.0001f)).height(60.dp).background(Color(0xFFD02452))) }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Box(Modifier.size(14.dp).clip(RoundedCornerShape(3.dp)).background(red))
-                    Text(holdLabel, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ink)
+                    Box(Modifier.size(16.dp).clip(RoundedCornerShape(4.dp)).background(Color.White))
+                    Text(holdLabel, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
                 }
             }
 }
@@ -422,12 +420,12 @@ private fun LiftCard(ride: io.github.pini236.skiapp.dayrec.DayEngine.Ride, paint
         }
     }
     val so = DayRec.sofar?.stats
-    val num = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 36.sp, color = ink)
-    val label = TextStyle(fontFamily = Gudi, fontSize = 12.sp, color = muted)
-    Column(Modifier.padding(top = 8.dp).fillMaxWidth().shadow(14.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)).background(glass)
-        .border(1.dp, rule, RoundedCornerShape(20.dp)).padding(16.dp)) {
+    val num = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 36.sp, color = ink)
+    val label = TextStyle(fontFamily = Gudi, fontSize = 13.sp, color = muted)
+    Column(Modifier.padding(top = 8.dp).fillMaxWidth().shadow(14.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(glass)
+        .border(2.5.dp, Enamel.WIRE, RoundedCornerShape(26.dp)).padding(14.dp)) {
         // the lift and about how long to its top (board L04: an estimate by the lift's travel time in the data)
-        head?.let { Text(it, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink, modifier = Modifier.padding(bottom = 6.dp)) }
+        head?.let { Box(Modifier.padding(bottom = 10.dp).fillMaxWidth().enamel(Enamel.POMEGRANATE, RoundedCornerShape(14.dp)).padding(horizontal = 14.dp, vertical = 9.dp)) { FitText(it, 18f, 14f, Color.White, maxLines = 2) } }
         Text(stringResource(R.string.app_rec_just_ran), style = label, modifier = Modifier.padding(bottom = 8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Canvas(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(if (night) Color(0xFF07222A) else Color(0xFFF1F6F5))) {
@@ -446,7 +444,7 @@ private fun LiftCard(ride: io.github.pini236.skiapp.dayrec.DayEngine.Ride, paint
             }
             Column(Modifier.weight(1f)) {
                 val names = ride.runs.joinToString(" · ") { runName(it) }.ifEmpty { stringResource(R.string.app_rec_off) }
-                Text(names, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = ink, maxLines = 2)
+                Text(names, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = ink, maxLines = 2)
             }
         }
         Row(Modifier.padding(top = 12.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -461,7 +459,7 @@ private fun LiftCard(ride: io.github.pini236.skiapp.dayrec.DayEngine.Ride, paint
             Text(stringResource(R.string.app_rec_waited), style = label)
             Text(stringResource(R.string.app_rec_minutes, waited), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = ink)
         }
-        Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(1.dp).background(rule))
+        Box(Modifier.padding(vertical = 12.dp).fillMaxWidth().height(2.dp).background(rule))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.app_rec_day_so_far), style = label)
@@ -469,11 +467,7 @@ private fun LiftCard(ride: io.github.pini236.skiapp.dayrec.DayEngine.Ride, paint
                     "%.1f".format(java.util.Locale.ROOT, so.skiDistM / 1000)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
             }
             val see = stringResource(R.string.app_rec_see_run)
-            Box(Modifier.padding(end = 8.dp).height(44.dp).clip(RoundedCornerShape(22.dp)).border(1.dp, rule, RoundedCornerShape(22.dp))
-                .semantics { role = Role.Button; contentDescription = see }
-                .clickable { Qa.log("redesign rec lift see"); onSee() }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
-                Text(see, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
-            }
+            Second(see, remember(night) { SheetInk(night) }, Modifier.padding(end = 8.dp), small = true) { Qa.log("redesign rec lift see"); onSee() }
             // held for a second, as everywhere outside a descent (completion part 1, section 2)
             HoldStop(remember(night) { SheetInk(night) }, haptics, onStop)
         }

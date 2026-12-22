@@ -209,14 +209,14 @@ internal fun SkeletonBar(k: SheetInk, w: Int, h: Int, modifier: Modifier = Modif
 internal fun GroupSkeletonBody(k: SheetInk) {
     val loadingText = stringResource(R.string.app_loading)
     Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite; contentDescription = loadingText }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, k.line, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, k.line, RoundedCornerShape(16.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SkeletonBar(k, 150, 14); SkeletonBar(k, 220, 12); SkeletonBar(k, 110, 12)
         }
-        for (i in 0 until 2) Column(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(14.dp)).border(1.dp, k.line, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        for (i in 0 until 2) Column(Modifier.fillMaxWidth().height(60.dp).clip(RoundedCornerShape(14.dp)).border(2.dp, k.line, RoundedCornerShape(14.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SkeletonBar(k, listOf(160, 130)[i], 12); SkeletonBar(k, listOf(100, 120)[i], 10)
         }
         // the bottom button, at 45% until the group arrives
-        Box(Modifier.fillMaxWidth().height(52.dp).alpha(.45f).clip(RoundedCornerShape(26.dp)).background(k.acc))
+        Box(Modifier.fillMaxWidth().height(52.dp).alpha(.45f).clip(Enamel.PLATE).background(Enamel.SAFFRON))
     }
 }
 

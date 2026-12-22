@@ -197,23 +197,11 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
         // (the video is the day's lines filling in on the mountain, under the same words)
         // the top pill is the share's own (board L11, the designer 23.11.2026): drawn over the dimming, fully opaque, where
         // the story's pill is, so it covers it; back closes the share, then "picture to share", and "example" at its end
-        Row(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(8.dp).fillMaxWidth().height(48.dp)
-            .shadow(10.dp, RoundedCornerShape(24.dp)).clip(RoundedCornerShape(24.dp))
-            .background(if (night) Color(0xFF0E3039) else Color.White).border(1.dp, rule, RoundedCornerShape(24.dp))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
-            verticalAlignment = Alignment.CenterVertically) {
-            val back = stringResource(R.string.app_g_back)
-            Box(Modifier.size(48.dp).clickable(role = Role.Button) { haptics.tick(.2f); onBack() }
-                .semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
-                Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
-            }
-            Text(stringResource(R.string.app_meet_share_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Medium, fontSize = 14.sp, color = ink, maxLines = 2)
-            if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
-                .background(Color(0x3363E0D2)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
-        }
+        BackStrip(stringResource(R.string.app_meet_share_title), Modifier.align(Alignment.TopCenter).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+            onBack = { haptics.tick(.2f); onBack() }) { if (sample) StripTag(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp)) }
         val panelDp = with(LocalDensity.current) { panelPx.toDp() }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.align(Alignment.TopCenter).statusBarsPadding()
-            .padding(top = 8.dp + 48.dp + 16.dp, start = 36.dp, end = 36.dp, bottom = panelDp + 30.dp).fillMaxSize()) {
+            .padding(top = 8.dp + 54.dp + 16.dp, start = 36.dp, end = 36.dp, bottom = panelDp + 30.dp).fillMaxSize()) {
           val linkDp = if (video && onSeeMountain != null) 58.dp else 0.dp
           val (cw, ch) = StoryRules.cardSize(maxWidth.value, (maxHeight - linkDp).value, video)
           Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -289,19 +277,14 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
         }
         Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(10.dp).fillMaxWidth()
             .onSizeChanged { panelPx = it.height }
-            .shadow(18.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(28.dp))
+            .shadow(18.dp, RoundedCornerShape(26.dp)).clip(RoundedCornerShape(26.dp)).background(glass).border(2.5.dp, Enamel.WIRE, RoundedCornerShape(26.dp))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
             .padding(horizontal = 18.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // what to send: two tiles, then two buttons; all four 56 high, radius 18, border 1.5, two equal columns (DV, fixes of 27.11)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for ((on, key) in listOf(false to R.string.app_share_photo, true to R.string.app_share_video)) {
-                    val sel = video == on
-                    Text(stringResource(key), Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp))
-                        .background(if (sel) accent.copy(alpha = .1f) else Color.Transparent).border(1.5.dp, if (sel) accent else rule, RoundedCornerShape(18.dp))
-                        .clickable(role = Role.Button) { haptics.tick(.2f); video = on; if (!on) { started = false; scene = null; posMs = 0L }; Qa.log("redesign share ${if (on) "video" else "photo"}") }
-                        .padding(vertical = 17.dp),
-                        fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = if (sel) accent else ink, textAlign = TextAlign.Center)
-                }
+            val sk = remember(night) { SheetInk(night) }
+            Segments(listOf(stringResource(R.string.app_share_photo), stringResource(R.string.app_share_video)), if (video) 1 else 0, sk, Modifier.fillMaxWidth()) { i ->
+                val on = i == 1
+                haptics.tick(.2f); video = on; if (!on) { started = false; scene = null; posMs = 0L }; Qa.log("redesign share ${if (on) "video" else "photo"}")
             }
             fun press(kind: String) {
                 when (StoryRules.press(kind, pressed, queued)) {
@@ -343,16 +326,16 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                         StoryRules.Btn.FAILED -> "↻ " + stringResource(if (kind == "share") R.string.app_ds_share_fail else R.string.app_ds_save_fail)
                         else -> stringResource(if (kind == "share") R.string.app_day_share else R.string.app_share_save)
                     }
-                    Box(Modifier.weight(1f).heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp))
-                        .background(if (primary && st == StoryRules.Btn.IDLE) accent else Color.Transparent)
-                        .border(1.5.dp, edge, RoundedCornerShape(18.dp))
+                    Box(Modifier.weight(1f).heightIn(min = 56.dp).clip(Enamel.PLATE)
+                        .background(if (primary && st == StoryRules.Btn.IDLE) Enamel.SAFFRON else Color.Transparent)
+                        .border(if (primary && st == StoryRules.Btn.IDLE) 2.5.dp else 2.dp, if (primary && st == StoryRules.Btn.IDLE) Enamel.SAFFRON_RIM else edge, Enamel.PLATE)
                         .clickable(role = Role.Button) { haptics.tick(if (primary) .4f else .3f); if (st == StoryRules.Btn.SAVED && savedUri != null) openGallery() else press(kind) }, contentAlignment = Alignment.Center) {
                         if (busy) Box(Modifier.matchParentSize(), contentAlignment = Alignment.CenterStart) {
                             // the fill grows from the reading start
                             Box(Modifier.fillMaxHeight().fillMaxWidth(StoryRules.fill(video, making)).background(if (primary) accent.copy(alpha = .55f) else accent.copy(alpha = .16f)))
                         }
-                        Text(label, Modifier.padding(vertical = 17.dp, horizontal = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, maxLines = 2,
-                            color = when { st == StoryRules.Btn.SAVED -> good; st == StoryRules.Btn.FAILED -> warn; primary && (st == StoryRules.Btn.IDLE) -> Color.White; else -> ink },
+                        Text(label, Modifier.padding(vertical = 17.dp, horizontal = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, maxLines = 2,
+                            color = when { st == StoryRules.Btn.SAVED -> good; st == StoryRules.Btn.FAILED -> warn; primary && (st == StoryRules.Btn.IDLE) -> Enamel.INK; else -> ink },
                             textAlign = TextAlign.Center)
                     }
                 }

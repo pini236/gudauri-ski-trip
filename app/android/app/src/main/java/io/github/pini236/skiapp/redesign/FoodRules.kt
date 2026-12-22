@@ -52,7 +52,7 @@ internal object FoodRules {
  * Heights are dp; the mountain above the sheet takes the gestures, the sheet keeps its own.
  */
 internal object FoodMap {
-    const val PEEK_DP = 234f
+    const val PEEK_DP = 228f
     const val HALF_DP = 452f
     /** the place card (and the ticket office's): the sheet's height once a place is chosen */
     const val CARD_DP = 192f

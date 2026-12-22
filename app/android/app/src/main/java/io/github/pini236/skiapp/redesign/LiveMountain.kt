@@ -1120,7 +1120,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             var at by remember { mutableStateOf<List<Pair<io.github.pini236.skiapp.meet.MeetFlags.In, Offset>>>(emptyList()) }
             LaunchedEffect(flags) { while (true) { withFrameNanos { }; at = flags.mapNotNull { f -> plan.byId[f.station]?.let { s -> view.toScreen(s.x, s.y, 4f)?.let { f to Offset(it[0], it[1]) } } } } }
             fun hm(f: io.github.pini236.skiapp.meet.MeetFlags.In) = f.at.atOffset(io.github.pini236.skiapp.meet.Meet.GUDAURI).toLocalTime().let { "%02d:%02d".format(it.hour, it.minute) }
-            Canvas(Modifier.fillMaxSize()) { for ((f, p) in at) meetFlag(p, hm(f), 1f, sk.acc, Color.White, measurer) }
+            Canvas(Modifier.fillMaxSize()) { for ((f, p) in at) meetFlag(p, hm(f), 1f, Enamel.PERSIMMON, Enamel.INK, measurer) }
             for ((f, p) in at) {
                 val s = plan.byId[f.station] ?: continue
                 MeetFlagTarget(p, stringResource(R.string.app_meet_flag_a11y, hm(f), s.name)) {
@@ -1145,10 +1145,10 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
                 for (c in clusters) {
                     val (s, p) = c.first()
                     if (c.any { it.first.id == st?.id }) continue
-                    meetPin(p, sk.acc, if (st != null) .55f else 1f)
+                    meetPin(p, Enamel.PERSIMMON, if (st != null) .55f else 1f)
                 }
                 val at = st?.let { s -> meetPts.firstOrNull { it.first.id == s.id }?.second }
-                if (at != null) meetFlag(at, hhmm, drop.value, sk.acc, Color.White, measurer)
+                if (at != null) meetFlag(at, hhmm, drop.value, Enamel.PERSIMMON, Enamel.INK, measurer)
             }
             if (st == null) MeetPinTargets(clusters, null) { s -> meetPick(s) }
             else meetPts.firstOrNull { it.first.id == st.id }?.second?.let { at ->

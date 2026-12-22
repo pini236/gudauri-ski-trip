@@ -181,12 +181,6 @@ private fun FarArrow(lat: Double, lon: Double, color: Color, size: androidx.comp
     }
 }
 
-/** The veil over the mountain under the sheet: rgba(8,16,30,.28). */
-private val VEIL = Color(0x08, 0x10, 0x1E, 0x47)
-
-/** The tint of the card's circle: the accent at 11% (night 17%). */
-private fun tint(k: SheetInk) = k.acc.copy(alpha = if (k.night) .17f else .11f)
-
 /** The distance with its number isolated, so "1,430" reads whole inside a Hebrew sentence. */
 @Composable
 private fun kmText(lat: Double, lon: Double): String {
@@ -209,7 +203,7 @@ internal fun BoxScope.FarCard(seen: FarSeen?, night: Boolean, below: Boolean, on
     if (seen != null) Box(Modifier.matchParentSize().pointerInput(seen) {
         awaitPointerEventScope { awaitPointerEvent(PointerEventPass.Initial); onGone() }
     })
-    AnimatedVisibility(seen != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = if (below) 106.dp else 62.dp, start = 12.dp, end = 12.dp),
+    AnimatedVisibility(seen != null, Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = if (below) 116.dp else 74.dp, start = 12.dp, end = 12.dp),
         enter = fadeIn(tween(150)), exit = fadeOut(tween(150))) {
         val s = seen ?: return@AnimatedVisibility
         val resort = stringResource(R.string.common_site_name)
@@ -217,14 +211,14 @@ internal fun BoxScope.FarCard(seen: FarSeen?, night: Boolean, below: Boolean, on
         val sr = stringResource(R.string.app_sr_far, resort, km)
         val host = LocalView.current
         LaunchedEffect(s) { host.announceForAccessibility(sr) }
-        val shape = RoundedCornerShape(22.dp)
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).shadow(10.dp, shape, clip = false).clip(shape).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, shape)
+        val shape = Enamel.STRIP
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).shadow(10.dp, shape, clip = false).enamel(Enamel.PETROL, shape)
             .clearAndSetSemantics { contentDescription = sr }.padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(CircleShape).background(tint(k)), contentAlignment = Alignment.Center) { FarArrow(s.lat, s.lon, k.acc, 22.dp) }
+            Box(Modifier.size(46.dp).enamel(Enamel.SAFFRON, CircleShape, rays = false), contentAlignment = Alignment.Center) { FarArrow(s.lat, s.lon, Enamel.INK, 23.dp) }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.app_far_title, resort, km), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
-                Text(stringResource(R.string.app_far_where_sub), fontFamily = Gudi, fontSize = 13.sp, color = k.ink2)
+                Text(stringResource(R.string.app_far_title, resort, km), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White)
+                Text(stringResource(R.string.app_far_where_sub), fontFamily = Gudi, fontSize = 14.sp, color = Enamel.ON_PETROL2)
             }
         }
     }
@@ -245,21 +239,20 @@ internal fun FarSheet(night: Boolean, lat: Double, lon: Double, onSample: () -> 
     Dialog(onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = true, dismissOnClickOutside = false)) {
         BackHandler { onDismiss() }
-        Box(Modifier.fillMaxSize().background(VEIL)
+        Box(Modifier.fillMaxSize().background(k.veil)
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss() }) {
             val top = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
             Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().pullSheet(onDown = onDismiss)
-                .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f)).border(1.dp, k.line, top)
+                .shadow(8.dp, top).clip(top).background(k.surf.copy(alpha = 1f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
                 .semantics { paneTitle = title }
-                .navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 18.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(38.dp, 5.dp).clip(RoundedCornerShape(3.dp)).background(k.line))
-                Box(Modifier.size(56.dp).clip(CircleShape).background(tint(k)), contentAlignment = Alignment.Center) { FarArrow(lat, lon, k.acc, 26.dp) }
-                Text(title, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 21.sp, color = k.ink, textAlign = TextAlign.Center)
-                Text(stringResource(R.string.app_far_rec_sub), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2, textAlign = TextAlign.Center)
+                .navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+                MapSheetHead(title, null, Enamel.PETROL, medal = { Box(Modifier.size(56.dp).enamel(Enamel.SAFFRON, CircleShape, rays = false), contentAlignment = Alignment.Center) { FarArrow(lat, lon, Enamel.INK, 28.dp) } })
+                Column(Modifier.padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.app_far_rec_sub), fontFamily = Gudi, fontSize = 16.sp, lineHeight = 22.sp, color = k.ink, textAlign = TextAlign.Center)
                 AccButton(stringResource(R.string.app_far_sample), k) { Qa.log("redesign rec far sample"); onSample() }
                 TextLink(stringResource(R.string.app_far_rec_anyway), k) { Qa.log("redesign rec far anyway"); onAnyway() }
+                }
             }
         }
     }

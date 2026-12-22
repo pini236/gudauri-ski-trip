@@ -59,38 +59,37 @@ internal fun DayStart(single: Boolean, haptics: Haptics, onGo: (Boolean) -> Unit
     val night = remember { Sky.at(DayNight.lightTime(System.currentTimeMillis(), DayNight.Mode.AUTO)).dark }
     val ink = if (night) Color(0xFFEAF5F3) else Color(0xFF0A1F26)
     val muted = if (night) Color(0xFFA3C0C2) else Color(0xFF3F5A61)
-    val glass = if (night) Color(0xFF07222A) else Color(0xFAFFFFFF)
-    val rule = if (night) Color(0xFF2B535B) else Color(0xFFC5D4D2)
-    val accent = Color(0xFF0A7A73)
+    val k = remember(night) { SheetInk(night) }
+    val accent = k.acc
     var one by remember { mutableStateOf(single) }
     LaunchedEffect(Unit) { Qa.log("redesign rec first") }
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         BackHandler { onDismiss() }
-        Box(Modifier.fillMaxSize().background(Color(0x66061B22)).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss() }) {
-            Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(10.dp).fillMaxWidth()
-                .shadow(18.dp, RoundedCornerShape(28.dp)).clip(RoundedCornerShape(28.dp)).background(glass).border(1.dp, rule, RoundedCornerShape(28.dp))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                .padding(horizontal = 20.dp, vertical = 18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.align(Alignment.CenterHorizontally).width(40.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(rule))
-                Text(stringResource(R.string.app_rec_first_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink)
+        Box(Modifier.fillMaxSize().background(k.veil).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { onDismiss() }) {
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .shadow(18.dp, sheetShape()).clip(sheetShape()).background(k.surf.copy(alpha = 1f))
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}) {
+                MapSheetHead(stringResource(R.string.app_rec_first_title), null, Enamel.DEEP, medal = { PinArt(Pin.DAYS, 66.dp) })
+                Column(Modifier.navigationBarsPadding().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // three lines, each with its sign (board L01): the pocket, the lock, the pin
                 for ((line, icon) in listOf(R.string.app_rec_first_text to 0, R.string.app_rec_perm_local to 1, R.string.app_rec_perm_ok to 2))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(34.dp).clip(CircleShape).background(accent.copy(alpha = if (night) .28f else .12f)), contentAlignment = Alignment.Center) {
-                            StartSign(icon, if (night) Color(0xFF63E0D2) else accent, Modifier.size(18.dp))
+                        Box(Modifier.size(40.dp).enamel(Enamel.PETROL, CircleShape, 1.5.dp, rays = false), contentAlignment = Alignment.Center) {
+                            StartSign(icon, if (icon == 0) Enamel.SAFFRON else Color.White, Modifier.size(20.dp))
                         }
-                        Text(stringResource(line), Modifier.weight(1f), fontFamily = Gudi, fontWeight = if (icon == 0) FontWeight.Normal else FontWeight.Bold, fontSize = 14.sp, color = ink)
+                        Text(stringResource(line), Modifier.weight(1f), fontFamily = Gudi, fontWeight = if (icon == 0) FontWeight.Normal else FontWeight.Bold, fontSize = 15.5.sp, lineHeight = 20.sp, color = ink)
                     }
                 // P.16: all day or one descent, two tiles side by side, chosen before the start only (boards RM1-RM4)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for ((on, key, sub) in listOf(Triple(false, R.string.app_rec_all, R.string.app_start_all_sub), Triple(true, R.string.app_rec_one, R.string.app_start_one_sub))) {
                         val sel = one == on
-                        val shape = RoundedCornerShape(18.dp)
-                        Column(Modifier.weight(1f).clip(shape).background(if (sel) accent.copy(alpha = .08f) else Color.Transparent)
-                            .border(1.5.dp, if (sel) accent else rule, shape)
+                        val shape = Enamel.PLATE
+                        val on1 = if (sel) Color.White else ink
+                        Column(Modifier.weight(1f).let { if (sel) it.enamel(Enamel.PETROL, shape) else it.clip(shape).background(k.plate).border(2.dp, k.line, shape) }
                             .semantics { selected = sel }.clickable(role = Role.RadioButton) { haptics.tick(.2f); one = on }.padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            androidx.compose.foundation.Canvas(Modifier.size(22.dp)) {
+                            androidx.compose.foundation.Canvas(Modifier.size(24.dp)) {
+                                val accent = if (sel) Enamel.SAFFRON else k.acc
                                 val w = size.width; val st = androidx.compose.ui.graphics.drawscope.Stroke(w * .09f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                 if (!on) { // all day: a clock
                                     drawCircle(accent, w * .45f, style = st)
@@ -101,20 +100,16 @@ internal fun DayStart(single: Boolean, haptics: Haptics, onGo: (Boolean) -> Unit
                                     drawLine(accent, androidx.compose.ui.geometry.Offset(w * .2f, w * .92f), androidx.compose.ui.geometry.Offset(w * .9f, w * .92f), st.width, cap = androidx.compose.ui.graphics.StrokeCap.Round)
                                 }
                             }
-                            Text(stringResource(key), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = ink)
-                            Text(stringResource(sub), fontFamily = Gudi, fontSize = 12.5.sp, color = muted)
+                            Text(stringResource(key), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = on1)
+                            Text(stringResource(sub), fontFamily = Gudi, fontSize = 13.sp, color = if (sel) Color(0xEBFFFFFF) else muted)
                         }
                     }
                 }
                 // "start" with the recording's dot (board L01)
-                Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(26.dp)).background(accent)
-                    .clickable(role = Role.Button) { haptics.tick(.5f); Qa.log("redesign rec first go ${if (one) "run" else "day"}"); onGo(one) }.padding(vertical = 15.dp),
-                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    Box(Modifier.size(12.dp).clip(CircleShape).background(Color.White).padding(2.dp).clip(CircleShape).background(Color(0xFFE5322D)))
-                    Text(stringResource(R.string.app_rec_first_go), Modifier.padding(start = 10.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
+                Cta(stringResource(R.string.app_rec_first_go), Modifier.fillMaxWidth()) { haptics.tick(.5f); Qa.log("redesign rec first go ${if (one) "run" else "day"}"); onGo(one) }
+                Text(stringResource(R.string.app_rec_first_later), Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { onDismiss() }.padding(vertical = 12.dp),
+                    fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = muted, textAlign = TextAlign.Center)
                 }
-                Text(stringResource(R.string.app_rec_first_later), Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).clickable(role = Role.Button) { onDismiss() }.padding(vertical = 10.dp),
-                    fontFamily = Gudi, fontSize = 15.sp, color = muted, textAlign = TextAlign.Center)
             }
         }
     }
