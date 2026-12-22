@@ -154,7 +154,7 @@ struct RecordsPage: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 24).frame(maxWidth: 560, alignment: .leading)
         }
-        .frame(maxWidth: .infinity).background(c.snow)
+        .frame(maxWidth: .infinity).background(c.snow, ignoresSafeAreaEdges: [.horizontal, .bottom])
         .dayBar(title: S.appDayRecords)
     }
 

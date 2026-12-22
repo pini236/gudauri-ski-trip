@@ -179,7 +179,7 @@ struct StoryPage: View {
         let head = MomentText.render(MomentText.head(theme: story.theme, descents: summary.descents, dropM: summary.dropM, distM: summary.distM),
                                      seed: DayRec.seed("story.head", summary.start))
         ZStack(alignment: .top) {
-            c.snow.ignoresSafeArea()
+            c.snow.ignoresSafeArea(edges: [.horizontal, .bottom])
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -332,7 +332,7 @@ struct StoryPlayer: View {
         let c = ski.colors
         GeometryReader { geo in
             ZStack(alignment: .top) {
-                c.snow.ignoresSafeArea()
+                c.snow.ignoresSafeArea(edges: [.horizontal, .bottom])
                 if cur < deck.count { moment(deck[cur]) } else { finale }
                 segments
             }

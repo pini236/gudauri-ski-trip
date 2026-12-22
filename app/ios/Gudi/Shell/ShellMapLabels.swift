@@ -229,8 +229,9 @@ struct ShelfKobiCompass: View {
     let stage: MountainStage
     let bottom: Double
     var onTurn: () -> Void = {}
-    /// 10 above the shelf's head: the layer's 8, the shelf's 22, the cards' 200, the gaps 10 and 8, the chips' 44, the head's 66, 10
-    static let aboveHead = 8.0 + 22 + 200 + 10 + 8 + 44 + 66 + 10
+    /// 10 above the shelf's head, from the screen's bottom edge: the home bar's 34, the layer's 8, the shelf's 22, the cards' 200, the gaps
+    /// 10 and 8, the chips' 44, the head's 78, 10
+    static let aboveHead = 34.0 + 8 + 22 + 200 + 10 + 8 + 44 + 78 + 10
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.12)) { _ in

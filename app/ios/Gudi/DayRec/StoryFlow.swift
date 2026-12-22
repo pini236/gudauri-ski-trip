@@ -42,6 +42,8 @@ struct StoryFlow: View {
                                    startVideo: sharing ?? false, onSeeMountain: onSeeMountain, onBack: { sharing = nil })
                             // a cover is its own presentation: pass the size on (S2, the AX2 share sheet kept the normal size)
                             .dynamicTypeSize(dts)
+                            // and its own status bar: light on the petrol (the root's scheme does not reach an open cover)
+                            .preferredColorScheme(.dark)
                     }
             } else if failed {
                 VStack { GudiText(S.appDayEmpty, 16).foregroundStyle(c.ink); Button(S.appGBack, action: onBack).padding() }

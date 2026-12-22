@@ -456,7 +456,6 @@ private struct MeetCard: View {
     var body: some View {
         let c = ski.colors
         let (c1, c2, c3) = slots
-        let rtl = dir == .rightToLeft
         ZStack(alignment: .topTrailing) {
             VStack(spacing: 0) {
                 HStack {
@@ -502,7 +501,8 @@ private struct MeetCard: View {
                     .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
             }
             .buttonStyle(.press)
-            .offset(x: rtl ? -6 : 6, y: -8)
+            // `offset` follows the reading direction: 6 past the trailing edge in every language, clear of the words
+            .offset(x: 6, y: -8)
             .accessibilityLabel(S.meetCancel)
         }
         .padding(.top, 6).padding(.bottom, 4)

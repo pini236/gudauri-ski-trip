@@ -16,6 +16,8 @@ private struct DayBarModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // the head's colour reaches up behind the bar: the clock stays on it and the glass buttons are dark by day too
+            .background(Enamel.Section.days.color.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Enamel.Section.days.color, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)

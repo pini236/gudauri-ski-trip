@@ -96,7 +96,7 @@ struct DayRidgePage: View {
         let entries = self.entries(rows)
         let times = rows.map(\.t0)
         ZStack(alignment: .top) {
-            c.snow.ignoresSafeArea()
+            c.snow.ignoresSafeArea(edges: [.horizontal, .bottom])
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0) {
