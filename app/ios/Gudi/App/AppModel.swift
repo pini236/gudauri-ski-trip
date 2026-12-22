@@ -130,6 +130,8 @@ final class AppModel {
         // a switch lives for one launch only: clear the last launch's
         for k in UserDefaults.standard.dictionaryRepresentation().keys where k.hasPrefix("qa.") { UserDefaults.standard.removeObject(forKey: k) }
         for (k, v) in flags where k != "status" && k != "sheet" { UserDefaults.standard.set(v, forKey: "qa." + k) }
+        // the hint scenes start the sequence over: the scenes shot before them (any bare mountain) had walked it to its end
+        if qa.first?.hasPrefix("shell:hint") == true { UserDefaults.standard.removeObject(forKey: HintRules.mountainKey) }
         #endif
         // the screenshots' own report (fresh, old, none), never the site's
         qaStatus = flags["status"]
