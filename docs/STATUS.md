@@ -459,6 +459,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Capability test video, version 2 (19.5 s) after Pini's notes on the opening snow and the skier: new storm at a person's scale, rebuilt skier, calmer turns and camera; same branch `claude/vigilant-cray-qft4lg` only, not merged, not posted, mp4 sent to Pini in the session.**
+  Checked on still frames and consecutive frames; not watched in real time, sound not listened to, not on a phone.
 - 21.12.2026: **Capability test for Pini: an 18.5 s vertical video "the storm that builds the mountain", all code (`design/promo-video/storm/`), branch `claude/vigilant-cray-qft4lg` only; not merged, not posted, mp4 sent to Pini in the session.**
   Real terrain (heights x1.3), run lines and colours; skier, light and synthesised sound are drawn or made in code; sources of each text in its README. Not played on a phone, sound not listened to.
 - 21.12.2026: **Lift status job now runs all hours (Pini approved, 17:11Z): `cron.alter_job(2, schedule := '*/10 * * 12,1-4 *')`, command unchanged; before it stopped at 13:50Z, so every evening the last report passed 30 minutes and the top pill said "opening was planned" and "no report yet" (Pini's screenshot 19:03 Israel). Server side only, no app or store change.**
