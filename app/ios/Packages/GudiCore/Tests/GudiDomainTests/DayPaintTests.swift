@@ -10,7 +10,7 @@ final class DayPaintTests: XCTestCase {
     func testBandsAreCutAt20_35_50And62() {
         XCTAssertEqual(DayPaint.band(19.9), 0); XCTAssertEqual(DayPaint.band(20), 1); XCTAssertEqual(DayPaint.band(35), 2)
         XCTAssertEqual(DayPaint.band(50), 3); XCTAssertEqual(DayPaint.band(62), 4); XCTAssertEqual(DayPaint.band(120), 4)
-        XCTAssertEqual(DayPaint.day[4], 0xE0246E); XCTAssertEqual(DayPaint.night[4], 0xFFF2FA)
+        XCTAssertEqual(DayPaint.day[4], 0xB5173F); XCTAssertEqual(DayPaint.night[4], 0xFF5C7A)
     }
 
     func testOnlyDescentsAreLightAndAGapBreaksTheLine() {

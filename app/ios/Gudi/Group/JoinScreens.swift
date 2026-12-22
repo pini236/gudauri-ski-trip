@@ -231,8 +231,8 @@ struct ReclaimScreen: View {
                                     Spacer()
                                 }
                                 .padding(.horizontal, 12).frame(minHeight: 52)
-                                .background(sel ? c.grid : c.paper)
-                                .overlay(Rectangle().inset(by: sel ? 1 : 0.5).stroke(sel ? c.blue : c.rule, lineWidth: sel ? 2 : 1))
+                                .background(sel ? c.grid : c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(sel ? c.glacier : c.rule, lineWidth: sel ? 3 : 2))
                             }
                             .buttonStyle(.press)
                             .accessibilityAddTraits(sel ? .isSelected : [])

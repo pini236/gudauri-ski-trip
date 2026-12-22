@@ -3,12 +3,12 @@ import UIKit
 import GudiDomain
 
 // The pieces the account and group screens share (design/round10/build.py, Android's group/GroupUi.kt and ui/Widgets.kt):
-// the snowy cards, the switch, the buttons, the fields. Square corners, touch targets of at least 44, the tokens'
+// the cards, the switch, the buttons, the fields, in the enamel language. Touch targets of at least 44, the tokens'
 // colours. Named with a G so they never meet another part's.
 
-let gGold = Color(rgb: 0xF4B942)
+let gGold = Color(rgb: 0xFFC02E)
 
-/// A paper card with a coloured top edge and fresh snow on it (A1, Q3; the site's .ac-card with data-snow-pile).
+/// A white plate with a coloured enamel edge along its top (A1, Q3).
 struct GSnowCard<Content: View>: View {
     let edge: Color
     let seed: Int
@@ -20,11 +20,10 @@ struct GSnowCard<Content: View>: View {
             .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(ski.colors.paper)
-            .overlay(alignment: .top) { Rectangle().fill(edge).frame(height: 6) }
-            .snow(seed: seed, kind: .pile, border: 6)
-            .shadow(color: Color(rgb: 0x13233A, opacity: 0.1), radius: 6, y: 2)
-            // the pile rises above the card: room for it, so it never covers what is above
-            .padding(.top, 26)
+            .overlay(alignment: .top) { Rectangle().fill(edge).frame(height: 8) }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(ski.colors.rule, lineWidth: 2))
+            .shadow(color: Color(rgb: 0x07272D, opacity: 0.18), radius: 8, y: 5)
     }
 }
 
@@ -61,7 +60,7 @@ struct GNote: View {
     }
 }
 
-/// The main action: blue with the page's on-board text, 52 high.
+/// The main action: the one saffron button, 52 high.
 struct GPrimary: View {
     let text: String
     var icon: String? = nil
@@ -75,13 +74,9 @@ struct GPrimary: View {
                 if let icon { Image(systemName: icon).font(.system(size: 18, weight: .semibold)).accessibilityHidden(true) }
                 Text(text).font(ski.type.text(16.5, .bold)).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .foregroundStyle(ski.colors.onBoard)
-            .padding(.horizontal, 20).frame(minHeight: 52)
             .frame(maxWidth: full ? .infinity : nil)
-            .background(ski.colors.blue)
-            .opacity(enabled ? 1 : 0.5)
         }
-        .buttonStyle(.press)
+        .buttonStyle(GudiButtonStyle(kind: .primary))
         .disabled(!enabled)
     }
 }
@@ -117,10 +112,10 @@ struct GButton: View {
     var body: some View {
         let c = ski.colors
         let (bg, fg, line): (Color, Color, Color?) = switch look {
-        case .ink: (c.ink, c.paper, nil)
+        case .ink: (Enamel.petrol, .white, Enamel.wire)
         case .ghost: (.clear, c.ink, c.ink)
         case .danger: (.clear, c.red, c.red)
-        case .gold: (gGold, Color(rgb: 0x13233A), nil)
+        case .gold: (gGold, Color(rgb: 0x0A1F26), nil)
         }
         Button(action: action) {
             HStack(spacing: 8) {
@@ -130,7 +125,7 @@ struct GButton: View {
             .foregroundStyle(fg.opacity(enabled ? 1 : 0.5))
             .padding(.horizontal, 18).frame(minHeight: small ? 44 : 52)
             .frame(maxWidth: full ? .infinity : nil)
-            .background(bg)
+            .background(bg, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay { if let line { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(line, lineWidth: 2) } }
             .contentShape(Rectangle())
         }
@@ -139,7 +134,7 @@ struct GButton: View {
     }
 }
 
-/// A labelled text field (the canvas's .fld): 48 high, a 1.5 border, square.
+/// A labelled text field (the canvas's .fld): 48 high.
 struct GField: View {
     let label: String
     @Binding var text: String
@@ -160,8 +155,8 @@ struct GField: View {
                 .autocorrectionDisabled(ltr)
                 .focused($focused)
                 .padding(.horizontal, 12).frame(height: 48)
-                .background(c.paper)
-                .overlay(Rectangle().inset(by: focused ? 1 : 0.75).stroke(focused ? c.accent : c.rule, lineWidth: focused ? 2 : 1.5))
+                .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(focused ? c.glacier : c.rule, lineWidth: focused ? 3 : 2))
                 .environment(\.layoutDirection, ltr ? .leftToRight : ski.type.lang.rtl ? .rightToLeft : .leftToRight)
                 .accessibilityLabel(label)
                 .onChange(of: text) { _, v in if v.count > max { text = String(v.prefix(max)) } }
@@ -189,8 +184,8 @@ struct GToggle: View {
                     }
                     Spacer(minLength: 0)
                     ZStack(alignment: on ? .trailing : .leading) {
-                        Rectangle().fill(on ? c.green : c.rule).frame(width: 52, height: 30)
-                        Rectangle().fill(c.paper).frame(width: 24, height: 24).padding(3).shadow(radius: 1)
+                        Capsule().fill(on ? Enamel.good : c.rule).frame(width: 52, height: 30)
+                        Circle().fill(Color.white).frame(width: 24, height: 24).padding(3).shadow(radius: 1)
                     }
                     .animation(.easeOut(duration: 0.2), value: on)
                 }
@@ -218,7 +213,7 @@ struct GAppleButton: View {
             }
             .foregroundStyle(ski.colors.dark ? .black : .white)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(ski.colors.dark ? Color.white : Color.black)
+            .background(ski.colors.dark ? Color.white : Color.black, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
         .buttonStyle(.press)
         .accessibilityLabel(text)
@@ -261,7 +256,7 @@ struct GoogleG: View {
     }
 }
 
-/// A person's first letter in a square (A4, Q10): ink for admins, pale for members.
+/// A person's first letter in a disc (A4, Q10): enamel for admins, pale for members.
 struct GAvatar: View {
     let name: String
     let strong: Bool
@@ -269,9 +264,9 @@ struct GAvatar: View {
     @Environment(\.ski) private var ski
     var body: some View {
         Text(String(name.trimmingCharacters(in: .whitespaces).prefix(1)))
-            .font(ski.type.display(size * 0.66)).foregroundStyle(strong ? ski.colors.paper : ski.colors.ink)
+            .font(ski.type.display(size * 0.66)).foregroundStyle(strong ? Color.white : ski.colors.ink)
             .frame(width: size, height: size)
-            .background(strong ? ski.colors.ink : ski.colors.grid)
+            .background(strong ? Enamel.petrol : ski.colors.grid, in: Circle()).overlay(Circle().strokeBorder(Enamel.wire, lineWidth: 2))
             .accessibilityHidden(true)
     }
 }
@@ -315,9 +310,7 @@ struct GPendingCard: View {
             Spacer(minLength: 0)
         }
         .padding(.leading, 22).padding(.trailing, 16).padding(.vertical, 14)
-        .background(c.paper)
-        .overlay(alignment: .leading) { Rectangle().fill(gGold).frame(width: 6) }
-        .shadow(color: Color(rgb: 0x0D1522, opacity: 0.1), radius: 4, y: 1)
+        .plate(radius: 18)
         .padding(.vertical, 6)
     }
 }

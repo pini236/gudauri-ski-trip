@@ -42,6 +42,7 @@ struct SeasonBoard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(c.paper)
         .overlay(alignment: .top) { Rectangle().fill(live ? c.green : c.dash).frame(height: 6) }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.1), radius: 6, y: 2)
         .opacity(live ? 1 : 0.62)
         .contentShape(Rectangle())

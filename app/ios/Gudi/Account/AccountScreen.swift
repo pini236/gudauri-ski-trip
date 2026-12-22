@@ -39,8 +39,7 @@ struct AccountScreen: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 14)
-                    .background(c.paper)
-                    .overlay(alignment: .top) { Rectangle().fill(c.glacier).frame(height: 6) }
+                    .plate(radius: 20)
                     if naming {
                         GField(label: S.acctNameHint, text: $name, max: 40)
                         GPrimary(text: S.appSave, icon: "checkmark", enabled: !name.trimmingCharacters(in: .whitespaces).isEmpty) {

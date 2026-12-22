@@ -115,13 +115,12 @@ private struct SnowySigns: View {
                 .padding(.leading, 14).padding(.trailing, 30).padding(.top, 12)
                 .frame(maxWidth: .infinity, minHeight: 52, maxHeight: 52)
                 .background(i % 2 == 0 ? ski.colors.blue : Color(rgb: ski.colors.p.lsDark), in: SignShape(arrow: 18, rtl: dir == .rightToLeft))
-                .snow(seed: i, kind: .low, arrow: 18)
             }
         }
         .padding(.leading, 27).padding(.top, 34).padding(.bottom, 30)
         .background(alignment: .leading) {
             // the post at the start side, a little out from the signs, past the first and the last one
-            Rectangle().fill(Color(rgb: 0x0A1F26)).frame(width: 7).padding(.leading, 6).padding(.top, 22)
+            Rectangle().fill(Enamel.petrol).frame(width: 7).padding(.leading, 6).padding(.top, 22)
         }
     }
 }

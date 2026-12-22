@@ -217,7 +217,7 @@ struct InviteCard: View {
             .foregroundStyle(Color(rgb: c.p.onAccent))
             .padding(.horizontal, 16).padding(.vertical, 7)
             .background(c.accent)
-            .padding(.horizontal, -16).padding(.top, -16)
+            .padding(.horizontal, -16).padding(.top, -22)
             GMuted(S.appGInviteHow, 13).padding(.top, 14).padding(.bottom, 12)
             HStack(spacing: 6) {
                 ForEach(Array(invite.code.enumerated()), id: \.offset) { _, ch in

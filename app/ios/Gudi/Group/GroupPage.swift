@@ -125,21 +125,19 @@ struct GroupPage: View {
         let names: [GroupTab: String] = [.flights: S.appGTabFlights, .meetups: S.appGTabMeetups, .scores: S.groupTabScores, .members: S.appGTabMembers]
         // the site's .ac-tabs (round 18): each as wide as its word, in the sign voice at 24, a blue line under the chosen one
         return ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 0) {
+            HStack(spacing: 8) {
                 ForEach(GroupTab.allCases, id: \.self) { t in
                     let on = t == tab
                     Button { Fx.shared.tick(); model.replaceTop(.groups(.page(groupId, t))) } label: {
-                        Text(names[t]!).font(ski.type.display(24)).foregroundStyle(on ? c.ink : c.muted).lineLimit(1)
-                            .padding(.horizontal, 14).frame(minHeight: 46)
-                            .overlay(alignment: .bottom) { if on { Rectangle().fill(c.blue).frame(height: 4) } }
+                        Text(names[t]!).font(ski.type.display(19)).foregroundStyle(on ? Color.white : c.ink).lineLimit(1)
+                            .padding(.horizontal, 14).frame(minHeight: 46).enamelChip(on)
                     }
                     .buttonStyle(.press)
                     .accessibilityAddTraits(on ? [.isSelected, .isHeader] : [])
                 }
             }
         }
-        .overlay(alignment: .bottom) { Rectangle().fill(c.rule).frame(height: 2) }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 16).padding(.vertical, 6)
     }
 
     @ViewBuilder private var content: some View {
@@ -378,8 +376,8 @@ struct FlightPickSheet: View {
                             if sel { Image(systemName: "checkmark").foregroundStyle(c.glacier) }
                         }
                         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 64)
-                        .background(c.bpPaper2)
-                        .overlay(Rectangle().inset(by: sel ? 1 : 0.5).stroke(sel ? c.blue : c.rule, lineWidth: sel ? 2 : 1))
+                        .background(c.bpPaper2, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(sel ? c.glacier : c.rule, lineWidth: sel ? 3 : 2))
                     }
                     .buttonStyle(.press)
                     .accessibilityAddTraits(sel ? .isSelected : [])
@@ -614,10 +612,8 @@ struct ScoresTab: View {
                     ForEach(GroupService.games, id: \.self) { k in
                         let on = k == game
                         Button { game = k } label: {
-                            Text(name(k)).font(ski.type.text(14, .bold)).foregroundStyle(on ? c.onBoard : c.ink)
-                                .padding(.horizontal, 14).frame(minHeight: 44)
-                                .background(on ? c.blue : c.paper)
-                                .overlay { if !on { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.5).stroke(c.rule, lineWidth: 1) } }
+                            Text(name(k)).font(ski.type.text(14, .bold)).foregroundStyle(on ? Color.white : c.ink)
+                                .padding(.horizontal, 14).frame(minHeight: 44).enamelChip(on)
                         }
                         .buttonStyle(.press)
                         .accessibilityAddTraits(on ? .isSelected : [])

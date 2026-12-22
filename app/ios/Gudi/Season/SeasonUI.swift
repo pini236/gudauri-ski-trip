@@ -77,6 +77,7 @@ struct OpeningBoard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(c.paper)
         .overlay(alignment: .top) { Rectangle().fill(c.dash).frame(height: 6) }
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.1), radius: 6, y: 2)
         // the countdown reads as one thing; the ski-pass row stays its own button inside it
         .accessibilityElement(children: .contain)
