@@ -1,7 +1,7 @@
 import SwiftUI
 import GudiDomain
 
-private let inkC = Color(rgb: 0x13233A)
+private let inkC = Color(rgb: 0x0A1F26)
 
 @MainActor
 @Observable
@@ -98,7 +98,7 @@ struct FreshSnowScreen: View {
             // the first hint, gone at the first touch
             if !m.touched {
                 Text(S.gameFreshTip).font(ski.type.text(15, .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-                    .padding(.horizontal, 16).padding(.vertical, 10).background(Color(rgb: 0x13233A, opacity: 0.82))
+                    .padding(.horizontal, 16).padding(.vertical, 10).background(Color(rgb: 0x0A1F26, opacity: 0.82))
                     .frame(maxWidth: 320).padding(.bottom, 60).allowsHitTesting(false)
             }
         }
@@ -125,7 +125,7 @@ struct FreshSnowScreen: View {
                 Text("\(m.stat)%").font(ski.type.display(26)).foregroundStyle(inkC).monospacedDigit()
                 Text(m.lake ? S.gameFreshStatBroken : S.gameFreshStatTracks).font(ski.type.text(12.5, .bold)).foregroundStyle(inkC)
             }
-            .padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.85))
+            .padding(.horizontal, 10).padding(.vertical, 5).background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .accessibilityElement(children: .combine)
         }
         .padding(.horizontal, 12).padding(.top, 12)
@@ -137,12 +137,12 @@ struct FreshSnowScreen: View {
             HStack(spacing: 6) {
                 Button { dismiss() } label: {
                     Text(S.gameFreshBackToGames).font(ski.type.text(14, .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.8)
-                        .padding(.horizontal, 14).frame(minHeight: 44).background(Color(rgb: 0x13233A, opacity: 0.88))
+                        .padding(.horizontal, 14).frame(minHeight: 44).background(Color(rgb: 0x0A1F26, opacity: 0.88))
                 }
                 .buttonStyle(.plain)
                 pick(S.gameFreshSceneSnow, on: !m.lake, small: true) { m.scene(false) }
                 pick(S.gameFreshSceneLake, on: m.lake, small: true) { m.scene(true) }
-                SoundKey(label: S.gameFreshSound, background: Color(rgb: 0x13233A, opacity: 0.88))
+                SoundKey(label: S.gameFreshSound, background: Color(rgb: 0x0A1F26, opacity: 0.88))
             }
             if m.lake {
                 HStack { pick("🧊", on: false, sub: S.gameFreshRefreeze) { m.view.refreeze() } }
@@ -161,7 +161,7 @@ struct FreshSnowScreen: View {
             }
         }
         .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 12)
-        .background(LinearGradient(colors: [Color(rgb: 0x13233A, opacity: 0), Color(rgb: 0x13233A, opacity: 0.35)], startPoint: .top, endPoint: .bottom)
+        .background(LinearGradient(colors: [Color(rgb: 0x0A1F26, opacity: 0), Color(rgb: 0x0A1F26, opacity: 0.35)], startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea())
     }
 

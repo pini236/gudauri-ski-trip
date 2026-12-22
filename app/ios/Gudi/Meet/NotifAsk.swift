@@ -48,19 +48,23 @@ struct NotifAskSheet: View {
     var go: String? = nil
     var after: String? = nil
     var preview: AnyView? = nil
+    var section: Enamel.Section = .meet
     @Environment(\.gudi) private var g
 
     var body: some View {
-        VStack(spacing: 12) {
-            Image(systemName: "bell.fill").font(.system(size: 26)).foregroundStyle(g.acc).frame(width: 56, height: 56).background(Circle().fill(g.line)).accessibilityHidden(true)
-            GudiText(title ?? S.appNotifAskTitle, 19, 700).foregroundStyle(g.ink).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
+        EnamelSheet(section: section, title: title ?? S.appNotifAskTitle) {
+        ScrollView {
+        VStack(spacing: 14) {
             GudiText(text ?? S.appNotifAskText, 14.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center)
             if let preview { preview }
             Button(action: onGo) { GudiText(go ?? S.appNotifAskGo, 16, 600).frame(maxWidth: .infinity) }.buttonStyle(GudiButtonStyle(kind: .primary))
-            Button(action: onLater) { GudiText(S.appANotNow, 15, 600).foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.plain)
+            Button(action: onLater) { GudiText(S.appANotNow, 15, 600).foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 44) }.buttonStyle(.press)
             GudiText(after ?? S.appNotifAskAfter, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center)
         }
-        .padding(20)
+        .padding(18)
+        }
+        .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
+        }
     }
 }
 
@@ -76,7 +80,7 @@ struct NotifOffRow: View {
                 GudiText(S.appNotifOffSub, 12.5, 400).foregroundStyle(g.ink2)
             }
             Spacer(minLength: 0)
-            Button { ReminderPermission.openSettings() } label: { GudiText(S.aboutSettings, 14.5, 700).foregroundStyle(g.acc).frame(minHeight: 44) }.buttonStyle(.plain)
+            Button { ReminderPermission.openSettings() } label: { GudiText(S.aboutSettings, 14.5, 700).foregroundStyle(g.acc).frame(minHeight: 44) }.buttonStyle(.press)
         }
         .accessibilityElement(children: .combine)
     }

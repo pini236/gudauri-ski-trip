@@ -52,7 +52,7 @@ struct RunsQAScreen: View {
                                      line: line, d: line.length * 0.45, onScrub: { _ in }, onStop: {}).padding(.bottom, 28)
                     }
                 case "button":
-                    RunsButton(count: d.shelfRuns.count, image: hero, light: night ? "night" : "noon", night: night) {}.padding(.horizontal, 60).padding(.bottom, 80)
+                    RunsButton(count: d.shelfRuns.count) {}.enamel(radius: 22).padding(.horizontal, 60).padding(.bottom, 80)
                 case "station":
                     let lift = d.runs.lifts.first { !d.fromStation(topOf: [$0.name]).isEmpty }
                     StationSheet(liftName: lift?.name ?? "", height: lift.flatMap { d.top(of: $0) }.map { Int(d.terrain.elev(Double($0.x), Double($0.y))) } ?? 0,

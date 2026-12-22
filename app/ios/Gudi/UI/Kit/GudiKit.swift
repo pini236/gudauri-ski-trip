@@ -7,39 +7,34 @@ enum GudiButtonKind { case primary, secondary, pill }
 struct GudiButtonStyle: ButtonStyle {
     var kind: GudiButtonKind = .primary
     @Environment(\.gudi) private var g
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .body) private var tall: CGFloat = 52
 
     func makeBody(configuration: Configuration) -> some View {
         let h = max(44, kind == .pill ? tall * 0.85 : tall)
+        let r: CGFloat = kind == .pill ? 14 : 16
+        let down = configuration.isPressed && !reduceMotion
+        let shape = RoundedRectangle(cornerRadius: r, style: .continuous)
         configuration.label
             .frame(minHeight: h)
             .padding(.horizontal, kind == .pill ? 16 : 22)
-            .foregroundStyle(kind == .primary ? g.onAcc : g.ink)
-            .background(shape.fill(kind == .primary ? g.acc : kind == .pill ? g.surf : Color.clear))
-            .overlay(shape.stroke(kind == .primary ? Color.clear : g.line, lineWidth: 1))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .foregroundStyle(kind == .primary ? Enamel.ink : g.ink)
+            .background {
+                if kind == .primary { SaffronFace(radius: r, pressed: down) } else {
+                    shape.fill(kind == .pill ? g.paper : Color.clear).overlay(shape.strokeBorder(g.line, lineWidth: 2))
+                }
+            }
+            .offset(y: down ? 3 : 0)
+            .opacity(enabled ? (configuration.isPressed && reduceMotion ? 0.8 : 1) : 0.5)
             .contentShape(shape)
-    }
-    private var shape: some Shape { RoundedRectangle(cornerRadius: kind == .pill ? 999 : 16, style: .continuous) }
-}
-
-/// The glass surface: translucent `surf` with a hairline; opaque `paper` with a darker `line` under reduced
-/// transparency or increased contrast.
-struct GlassSurface: ViewModifier {
-    var radius: CGFloat = 20
-    @Environment(\.gudi) private var g
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    @Environment(\.colorSchemeContrast) private var contrast
-
-    func body(content: Content) -> some View {
-        let solid = reduceTransparency || contrast == .increased
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        content
-            .background(shape.fill(solid ? g.paper : g.surf))
-            .overlay(shape.stroke(solid ? g.lineStrong : g.line, lineWidth: 1))
+            .animation(.easeOut(duration: 0.09), value: configuration.isPressed)
     }
 }
-extension View { func glassSurface(radius: CGFloat = 20) -> some View { modifier(GlassSurface(radius: radius)) } }
+
+/// A piece of the chrome over the mountain: petrol enamel with a wire (`EnamelFace` is flat under reduced transparency or increased
+/// contrast). What stands on it takes its colours from `GudiColors.chrome`.
+extension View { func glassSurface(radius: CGFloat = 18) -> some View { enamel(radius: radius) } }
 
 /// A skeleton bar of the real size, with a light sweeping over it (reduced motion: no sweep).
 struct SkeletonBar: View {
@@ -71,7 +66,7 @@ struct SkeletonBar: View {
     }
 }
 
-/// B10: a long press on an icon-only button shows its name in a pill (32 high, radius 16, `ink` background, `bg` text
+/// B10: a long press on an icon-only button shows its name in a pill (32 high, an enamel tag, white text
 /// 13.5/600, 10 from the button, 150 ms in and out). The button's action does not run on the long press; the pill stays
 /// while the finger is down and 1.5 s after. `onLongPressGesture`, not `.contextMenu`, not `.help`.
 struct NameHoldModifier: ViewModifier {
@@ -93,10 +88,10 @@ struct NameHoldModifier: ViewModifier {
             .overlay(alignment: above ? .top : .bottom) {
                 if shown {
                     GudiText(name, 13.5, 600)
-                        .foregroundStyle(g.onInk)
+                        .foregroundStyle(Color.white)
                         .lineLimit(1)
                         .padding(.horizontal, 12).frame(height: 32)
-                        .background(Capsule().fill(g.ink))
+                        .enamel(radius: 11, lift: false)
                         .fixedSize()
                         .offset(y: above ? -(32 + 10) : (32 + 10))
                         .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.92)))

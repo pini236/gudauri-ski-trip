@@ -161,7 +161,7 @@ struct RunCardView: View {
     }
 
     private var cardStack: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
         return VStack(spacing: 0) {
             ZStack {
                 if next != nil { neighbour(shape).offset(x: nextSign * (width + gap)) }
@@ -181,7 +181,7 @@ struct RunCardView: View {
     }
 
     private func neighbour(_ shape: RoundedRectangle) -> some View {
-        shape.fill(g.paper).overlay(shape.stroke(g.line, lineWidth: 1)).opacity(0.72).frame(height: 120).allowsHitTesting(false)
+        shape.fill(g.surf).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2.5)).opacity(0.8).frame(height: 120).allowsHitTesting(false)
     }
 
     // MARK: gesture
@@ -239,7 +239,7 @@ struct RunCardView: View {
         return HStack(spacing: 6) {
             if at >= 0 {
                 ForEach(Array(CardNav.window(count: order.count, at: at)), id: \.self) { i in
-                    Capsule().fill(i == at ? g.ink : g.ink.opacity(0.32)).frame(width: i == at ? 18 : 6, height: 6)
+                    Capsule().fill(i == at ? Enamel.saffron : Color.white.opacity(0.75)).overlay(Capsule().strokeBorder(Enamel.petrol.opacity(0.55), lineWidth: 1)).frame(width: i == at ? 20 : 8, height: 8)
                 }
             }
         }
@@ -254,8 +254,9 @@ struct RunCardView: View {
         let r = data.byKey[key]
         let facts = data.facts(key)
         return ScrollView(showsIndicators: false) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 if let piste, let r { head(piste, r) }
+                VStack(alignment: .leading, spacing: 14) {
                 if let facts, facts.points.count > 1 { RunProfileView(facts: facts) }
                 if let r { numbers(r) }
                 if activeFilm != nil || onRide != nil { rideButton(startRide) }
@@ -265,48 +266,44 @@ struct RunCardView: View {
                     if let facts { conditions(facts) }
                     videosList(r?.title ?? "")
                 }
+                }
+                .padding(.init(top: 14, leading: 16, bottom: 16, trailing: 16))
             }
-            .padding(.init(top: 8, leading: 16, bottom: 14, trailing: 16))
         }
         .scrollDisabled(!full)
         // open: 112 from the top (+44 from the bottom, +38 for the dots), grown in 300 ms; low: the card's own height
         .frame(maxHeight: full ? CGFloat(RunCardRules.openMaxHeight(screen: Double(UIScreen.main.bounds.height))) : nil)
         .fixedSize(horizontal: false, vertical: !full)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: full)
-        .background(shape.fill(g.paper))
-        .overlay(shape.stroke(g.line, lineWidth: 1))
+        .background(shape.fill(g.surf))
         .clipShape(shape)
-        .shadow(color: .black.opacity(0.16), radius: 8, y: 2)
+        .overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2.5).allowsHitTesting(false))
+        .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 14, y: 10)
     }
 
     private func head(_ p: Piste, _ r: ShelfRun) -> some View {
         let from = p.fromLifts.first, to = p.toLifts.first
         return HStack(alignment: .center, spacing: 12) {
-            // a run with no number: a small square of its colour, not an empty plate
-            if let ref = p.refs.first, !ref.isEmpty {
-                GudiText(ref, 17, 700).foregroundStyle(.white).lineLimit(1).padding(.horizontal, 7).frame(minWidth: 40, minHeight: 30)
-                    .background(RoundedRectangle(cornerRadius: 7).fill(runPlate(r.color)))
-            } else {
-                RoundedRectangle(cornerRadius: 3).fill(runPlate(r.color)).frame(width: 14, height: 14)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                GudiText(r.title, 23, 700).foregroundStyle(g.ink).lineLimit(1).environment(\.layoutDirection, .leftToRight)
-                HStack(spacing: 6) {
-                    Circle().fill(runPlate(r.color)).frame(width: 9, height: 9)
-                    GudiText(RunWords.colour(r.color) + " · " + RunWords.cardLevel(r.color), 12.5, 700).foregroundStyle(g.ink).lineLimit(1)
-                }
-                .padding(.horizontal, 9).frame(height: 22).background(Capsule().fill(g.line))
+            // a run with no number shows its name alone
+            if let ref = p.refs.first, !ref.isEmpty { RefTile(ref: ref, size: 28) }
+            VStack(alignment: .leading, spacing: 1) {
+                GudiText(r.title, 33, 700).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.55).environment(\.layoutDirection, .leftToRight)
+                GudiText(RunWords.colour(r.color) + " · " + RunWords.cardLevel(r.color), 14, 600).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.8)
                 if let from, let to {
-                    GudiText("\(from) \u{2193} \(to)", 13, 400).foregroundStyle(g.ink2).lineLimit(1).environment(\.layoutDirection, .leftToRight)
+                    GudiText("\(from) \u{2193} \(to)", 13, 400).foregroundStyle(Color.white.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.8).environment(\.layoutDirection, .leftToRight)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             ShareLink(item: runLink(key), subject: Text(S.runShareTitle(run: r.title)), message: Text(S.runShareTitle(run: r.title))) {
-                Image(systemName: "square.and.arrow.up").font(.system(size: 18)).foregroundStyle(g.ink)
-                    .frame(width: 44, height: 44).overlay(Circle().stroke(g.line, lineWidth: 1))
+                Image(systemName: "square.and.arrow.up").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.white)
+                    .frame(width: 44, height: 44).background(Circle().fill(.black.opacity(0.18))).overlay(Circle().strokeBorder(Color.white.opacity(0.75), lineWidth: 2))
             }
             .accessibilityLabel(S.runShareButton)
         }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .frame(minHeight: 84)
+        .background(EnamelFace(color: runPlate(r.color), shape: Rectangle(), wire: 0))
+        .overlay(alignment: .bottom) { Rectangle().fill(Enamel.wire).frame(height: 2.5) }
     }
 
     private func numbers(_ r: ShelfRun) -> some View {
@@ -315,28 +312,18 @@ struct RunCardView: View {
             (km, S.appShelfKmCap + " " + S.commonLengthLabel),
             (String(r.drop), S.appShelfDropCap),
             ("\(r.steep)°", S.runStatSteepLabel)]
-        return HStack(alignment: .top, spacing: 16) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, it in
-                VStack(alignment: .leading, spacing: 0) {
-                    GudiNumber(it.0, 26, weight: 300).foregroundStyle(g.ink)
-                    GudiText(it.1, 12, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            Spacer(minLength: 0)
-        }
+        return EnamelNumbers(items: items)
     }
 
     private func rideButton(_ go: @escaping () -> Void) -> some View {
         Button { Fx.shared.tick(0.3); go() } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "play.fill").font(.system(size: 13, weight: .bold))
-                GudiText(S.appRunRide, 16, 700)
+            HStack(spacing: 9) {
+                Image(systemName: "play.fill").font(.system(size: 15, weight: .bold))
+                GudiText(S.appRunRide, 19, 700)
             }
-            .foregroundStyle(g.onAcc).frame(maxWidth: .infinity).frame(height: 50)
-            .background(Capsule().fill(g.acc))
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GudiButtonStyle(kind: .primary))
     }
 
     /// The foot row of the low card: up to three video frames overlapping, the count, the temperature now, and a chevron.
@@ -350,7 +337,7 @@ struct RunCardView: View {
                         ForEach(0..<frames, id: \.self) { i in
                             VideoThumb(video: runVideos[i]).frame(width: 52, height: 34)
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
-                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(g.paper, lineWidth: 1.5))
+                                .overlay(RoundedRectangle(cornerRadius: 8).stroke(g.paper, lineWidth: 2))
                                 .offset(x: CGFloat(i) * 30)
                         }
                     }
@@ -362,12 +349,12 @@ struct RunCardView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.up").font(.system(size: 13, weight: .bold)).foregroundStyle(g.ink)
-                    .frame(width: 32, height: 32).background(Circle().fill(g.paper))
+                    .frame(width: 32, height: 32)
             }
             .padding(.horizontal, 10).padding(.vertical, 8).frame(minHeight: 48)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(g.line))
+            .plate(radius: 14)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     @Environment(\.openURL) private var openURL
@@ -388,7 +375,7 @@ struct RunCardView: View {
                     }
                     .frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(S.runCondTitle)
             }
             if condNote, let f, let w { GudiText(S.runCondNote(ago: ago(f.updated, w.now)), 12.5, 400).foregroundStyle(g.ink2) }
@@ -397,7 +384,7 @@ struct RunCardView: View {
                     let v = f?.at(alt: Double(alt), at: w?.local ?? "")
                     let card = RunCardRules.conditionLines(temp: v?.temp, wind: v?.wind)
                     VStack(alignment: .leading, spacing: 0) {
-                        GudiNumber(deg(card.temp), 23, weight: 300).foregroundStyle(card.temp == nil ? g.ink2 : g.ink)
+                        GudiNumber(deg(card.temp), 26, weight: 700).foregroundStyle(card.temp == nil ? g.ink2 : g.ink)
                         GudiText(title, 13, 700).foregroundStyle(g.ink).fixedSize(horizontal: false, vertical: true)
                         GudiText(card.wind.map { S.appRunCondWind(wind: Fmt.n($0)) } ?? S.weatherNone, 12.5, 400).foregroundStyle(g.ink2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -405,7 +392,7 @@ struct RunCardView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(g.line, lineWidth: 1))
+                    .plate(radius: 14)
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -428,7 +415,7 @@ struct RunCardView: View {
             }
             ForEach(Array((showAll ? vids : Array(vids.prefix(3))).enumerated()), id: \.element.id) { i, v in
                 if i > 0 { Rectangle().fill(g.line).frame(height: 1) }
-                Button { Fx.shared.tick(0.25); if let u = URL(string: v.url) { openURL(u) } } label: { videoRow(v) }.buttonStyle(.plain)
+                Button { Fx.shared.tick(0.25); if let u = URL(string: v.url) { openURL(u) } } label: { videoRow(v) }.buttonStyle(.press)
             }
             if !showAll && vids.count > 3 {
                 Button { showAll = true } label: {
@@ -521,11 +508,11 @@ struct RunProfileView: View {
                 }
                 var line = Path()
                 for (i, p) in pts.enumerated() { let pt = CGPoint(x: x(p.d), y: y(p.h)); if i == 0 { line.move(to: pt) } else { line.addLine(to: pt) } }
-                ctx.stroke(line, with: .color(g.paper), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
+                ctx.stroke(line, with: .color(g.surf), style: StrokeStyle(lineWidth: 11, lineCap: .round, lineJoin: .round))
                 for s in segs {
                     var sp = Path()
                     for i in s.from...s.to { let pt = CGPoint(x: x(pts[i].d), y: y(pts[i].h)); if i == s.from { sp.move(to: pt) } else { sp.addLine(to: pt) } }
-                    ctx.stroke(sp, with: .color(Self.slope[s.cls]), style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
+                    ctx.stroke(sp, with: .color(Self.slope[s.cls]), style: StrokeStyle(lineWidth: 7, lineCap: .round, lineJoin: .round))
                 }
                 var b = Path(); b.move(to: CGPoint(x: 0, y: base)); b.addLine(to: CGPoint(x: size.width, y: base))
                 ctx.stroke(b, with: .color(g.line), lineWidth: 1)
@@ -539,7 +526,7 @@ struct RunProfileView: View {
                     let ts = label.measure(in: CGSize(width: 200, height: 40))
                     let w = ts.width + 14, h: CGFloat = 22
                     let left = min(max(px - w / 2, 0), size.width - w), top = max(py - h - 8, 0)
-                    ctx.fill(Path(roundedRect: CGRect(x: left, y: top, width: w, height: h), cornerRadius: 11), with: .color(g.ink))
+                    ctx.fill(Path(roundedRect: CGRect(x: left, y: top, width: w, height: h), cornerRadius: 8), with: .color(g.ink))
                     ctx.draw(label, at: CGPoint(x: left + w / 2, y: top + h / 2), anchor: .center)
                 }
             }

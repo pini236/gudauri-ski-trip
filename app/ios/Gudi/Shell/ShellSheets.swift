@@ -11,7 +11,6 @@ struct ShellSheetContent: View {
     @Bindable var shell: ShellState
     let date: Date
     let onLang: () -> Void
-    @Environment(\.gudi) private var g
     @Environment(\.ski) private var ski
     @State private var forMe = false
     /// The pre-season sheet is as tall as its content (I-13).
@@ -20,8 +19,8 @@ struct ShellSheetContent: View {
     var body: some View {
         content
             .presentationDetents(detents)
-            .presentationDragIndicator(sheet == .season ? .hidden : .visible)
-            .presentationBackground(sheet == .season ? Color.clear : g.surf)
+            .presentationDragIndicator(.hidden)
+            .presentationBackground(.clear)
             // a place pushed on the navigation (a meetup's card, the meeting point) closes the sheet over it
             .onChange(of: model.path.count) { old, new in if new > old { shell.sheet = nil } }
     }
@@ -29,8 +28,8 @@ struct ShellSheetContent: View {
     private var detents: Set<PresentationDetent> {
         switch sheet {
         case .season: [.height(seasonH)]
-        case .gate, .lifts, .weather, .liveMode, .liveShares: [.medium, .large]
-        case .lift: [.medium]
+        case .gate, .lifts, .weather, .liveMode, .liveShares: [.fraction(0.66), .large]
+        case .lift: [.fraction(0.62), .large]
         default: [.large]
         }
     }
@@ -78,6 +77,7 @@ struct ShellSheetContent: View {
         case .trip:
             // a scroll view: at a large text size the two tickets are taller than the sheet and must not be cut
             ScrollView { LiveTripPassView(trip: model.trip, now: LocalMoment.now(date), onForm: { shell.sheet = .tripForm }).padding(.top, 40).padding(.bottom, 24) }
+                .scrollIndicators(.hidden)
                 .scrollClipDisabled()
                 .frame(maxHeight: .infinity, alignment: .top)
         case .tripForm:
@@ -105,7 +105,7 @@ struct ShellSheetContent: View {
         case .lifts, .weather:
             let st = model.status
             let board = LiftRules.shown(LiftRules.board(model.runs?.lifts ?? []), status: st.report != nil ? st : nil)
-            VStack(spacing: 0) {
+            EnamelSheet(section: sheet == .weather ? .weather : .lifts, title: S.appMtnNowTitle) {
                 NowHead(tab: sheet == .weather ? .weather : .lifts, onTab: { shell.sheet = $0 == .weather ? .weather : .lifts })
                 if sheet == .weather {
                     WeatherTab(w: model.weather(date), status: st, trip: model.trip, lifts: board, onLift: { shell.sheet = .lift($0.name) })
@@ -116,7 +116,6 @@ struct ShellSheetContent: View {
                                    onOpening: { shell.sheet = .season })
                 }
             }
-            .frame(maxHeight: .infinity, alignment: .top)
         case .lift(let name):
             if let l = (model.runs?.lifts ?? []).first(where: { $0.name == name }) {
                 let st = model.status

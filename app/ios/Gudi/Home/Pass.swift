@@ -47,7 +47,7 @@ struct PassCode: View {
     let color: Color
     var size: CGFloat = 46
     var body: some View {
-        Text(code).font(.custom("Karantina-Bold", fixedSize: size)).foregroundStyle(color).lineLimit(1)
+        Text(code).font(.display(size)).foregroundStyle(color).lineLimit(1)
             .environment(\.layoutDirection, .leftToRight)
     }
 }
@@ -155,7 +155,7 @@ struct EmptyPass: View {
                     .background(c.blue.opacity(0.08))
                     .overlay(Rectangle().inset(by: 1).stroke(c.blue, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 6)
                 .accessibilityLabel(S.tripWhenFly)
@@ -163,7 +163,7 @@ struct EmptyPass: View {
             PassStub(p: p) {
                 Spacer()
                 PassLabel(text: S.appPassMore, p: p)
-                Text("?").font(.custom("Karantina-Bold", fixedSize: 60)).foregroundStyle(c.rule)
+                Text("?").font(.display(60)).foregroundStyle(c.rule)
                 PassLabel(text: S.appPassDays(count: 5), p: p, lines: 2)
                 Spacer()
             }

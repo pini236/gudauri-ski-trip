@@ -34,8 +34,8 @@ struct StageTextLayer: View {
     @Environment(\.stageTopClear) private var topClear
 
     var body: some View {
-        let ink = t.night ? Color(red: 0xEA / 255, green: 0xF1 / 255, blue: 0xF8 / 255) : Color(red: 0x0E / 255, green: 0x22 / 255, blue: 0x33 / 255)
-        let halo = t.night ? Color(red: 6 / 255, green: 11 / 255, blue: 22 / 255, opacity: 0.95) : Color.white.opacity(0.95)
+        let ink = t.night ? Color(rgb: 0xEAF5F3) : Enamel.ink
+        let halo = t.night ? Color(rgb: 0x051A21, opacity: 0.95) : Color.white.opacity(0.95)
         let sc = t.fit
         ZStack(alignment: .topLeading) {
             ForEach(Array(t.names.enumerated()), id: \.offset) { _, n in
@@ -53,8 +53,8 @@ struct StageTextLayer: View {
             ForEach(Array(t.km.enumerated()), id: \.offset) { _, k in
                 StageLabelFont.text(k.text, size: 9.5 * sc, weight: 700)
                     .foregroundStyle(.white)
-                    .shadow(color: Color(red: 10 / 255, green: 25 / 255, blue: 50 / 255, opacity: 0.9), radius: 1.2 * sc)
-                    .shadow(color: Color(red: 10 / 255, green: 25 / 255, blue: 50 / 255, opacity: 0.9), radius: 1.2 * sc)
+                    .shadow(color: Color(rgb: 0x07272D, opacity: 0.9), radius: 1.2 * sc)
+                    .shadow(color: Color(rgb: 0x07272D, opacity: 0.9), radius: 1.2 * sc)
                     .fixedSize()
                     .position(x: k.x, y: k.y)
                     .opacity(t.kmAlpha)
@@ -75,12 +75,7 @@ struct StageSign: View {
     let width: Double
 
     private var plate: Color {
-        switch sign.color {
-        case "green": Color(red: 0x17 / 255, green: 0x8A / 255, blue: 0x4A / 255)
-        case "blue": Color(red: 0x1B / 255, green: 0x6F / 255, blue: 0xDB / 255)
-        case "red": Color(red: 0xD8 / 255, green: 0x36 / 255, blue: 0x2C / 255)
-        default: Color(red: 0x14 / 255, green: 0x17 / 255, blue: 0x1B / 255)
-        }
+        runPlate(sign.color)
     }
 
     var body: some View {

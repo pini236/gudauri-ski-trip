@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A screen's frame, iPhone style: the system's navigation bar with its back button and edge swipe, the title in the
-/// sign voice (Karantina, or the language's display face), and the page's snow behind.
+/// display face on petrol enamel, and the page's snow behind.
 struct Screen<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
@@ -14,10 +14,12 @@ struct Screen<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(title).font(ski.type.display(26)).foregroundStyle(ski.colors.ink).lineLimit(1)
+                    Text(title).font(ski.type.display(26)).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.7)
                 }
             }
-            .toolbarBackground(ski.colors.snow, for: .navigationBar)
+            .toolbarBackground(Enamel.petrol, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
     }
 }
 

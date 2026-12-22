@@ -55,17 +55,17 @@ struct LiftsSheetView: View {
         let fresh = status?.fresh == true
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                GudiText(S.appLiftsTitle, 21, 700).foregroundStyle(g.ink)
-                GudiText(fresh ? S.appLiftsCount(open: "\(status!.open)", total: "\(lifts.count)") : "\(lifts.count)", 23, 300).foregroundStyle(g.ink)
+                if fresh { GudiNumber(S.appLiftsCount(open: "\(status!.open)", total: "\(lifts.count)"), 24, weight: 700).foregroundStyle(g.ink) }
+                else { GudiText(S.statusNoReport, 14, 500).foregroundStyle(g.ink2) }
                 Spacer(minLength: 0)
                 if fresh {
                     Button { Fx.shared.select(); forMe.toggle() } label: {
-                        GudiText(S.statusOnlyOpenForMe, 13, 500).foregroundStyle(forMe ? g.onAcc : g.ink).padding(.horizontal, 13).frame(minHeight: 36)
-                            .background(Capsule().fill(forMe ? g.acc : Color.clear)).overlay(Capsule().stroke(forMe ? g.acc : g.line, lineWidth: 1))
+                        GudiText(S.statusOnlyOpenForMe, 14, 600).foregroundStyle(forMe ? Color.white : g.ink).padding(.horizontal, 13).frame(minHeight: 38)
+                            .enamelChip(forMe)
                             .frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain).accessibilityAddTraits(.isToggle).accessibilityValue(forMe ? S.appOn : S.appOff)
-                } else { GudiText(S.statusNoReport, 13.5, 400).foregroundStyle(g.ink2) }
+                    .buttonStyle(.press).accessibilityAddTraits(.isToggle).accessibilityValue(forMe ? S.appOn : S.appOff)
+                }
             }
             if let opening {
                 Button(action: onOpening) {
@@ -74,9 +74,9 @@ struct LiftsSheetView: View {
                         Spacer(minLength: 0)
                         GudiText(opening.1, 15, 700).foregroundStyle(g.acc)
                     }
-                    .frame(minHeight: 52).contentShape(Rectangle())
+                    .padding(.horizontal, 14).frame(minHeight: 52).plate(radius: 14).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             ScrollView {
                 VStack(spacing: 0) {
@@ -86,7 +86,7 @@ struct LiftsSheetView: View {
                     }
                 }
             }
-            .frame(maxHeight: 380)
+            .scrollIndicators(.hidden)
         }
         .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 8)
     }
@@ -103,17 +103,16 @@ struct LiftsSheetView: View {
         }()
         return Button { Fx.shared.tick(0.25); onLift(l) } label: {
             HStack(spacing: 10) {
-                if fresh { StateDot(open: open) }
                 VStack(alignment: .leading, spacing: 2) {
-                    GudiText("\u{2066}\(l.name)\u{2069}", 15.5, 700).foregroundStyle(g.ink).lineLimit(1)
-                    GudiText(kt, 12.5, 400).foregroundStyle(g.ink2).lineLimit(2)
+                    GudiText("\u{2066}\(l.name)\u{2069}", 17, 700).foregroundStyle(g.ink).lineLimit(1)
+                    GudiText(kt, 13, 400).foregroundStyle(g.ink2).lineLimit(2)
                 }
                 Spacer(minLength: 0)
-                if let end { GudiText(end, 13.5, 500).foregroundStyle(!fresh ? g.ink2 : open == false ? g.red : g.good) }
+                if let end { if fresh { StatusTag(end, open == false ? .off : .open) } else { GudiText(end, 13.5, 500).foregroundStyle(g.ink2) } }
             }
-            .frame(minHeight: 48).contentShape(Rectangle())
+            .padding(.vertical, 8).frame(minHeight: 58).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appLiftA11yRow(lift: l.name, kind: kind, min: l.dur ?? "", state: end ?? ""))
         .accessibilityAddTraits(.isButton)
@@ -138,36 +137,29 @@ struct LiftPanelView<Places: View>: View {
     var onRuns: () -> Void = {}
     @ViewBuilder var places: () -> Places
 
+    private var numbers: [(String, String)] {
+        var out: [(String, String)] = []
+        if let d = l.dur { out.append((d, S.appLiftCapMin)) }
+        if let rise { out.append((rise.formatted(), S.appLiftCapRise)) }
+        if l.len > 0 { out.append((String(format: "%.1f", l.len / 1000), S.appLiftCapKm)) }
+        return out
+    }
+
     @Environment(\.gudi) private var g
 
     var body: some View {
         let fresh = status?.fresh == true
         let open = status?.isOpen(l.name)
+        EnamelSheet(section: .lifts, title: "\u{2066}\(l.name.isEmpty ? S.liftUnnamed : l.name)\u{2069}",
+                    sub: [liftKindWord(l.kind), l.year.map { S.appLiftBuiltIn(year: $0) }].compactMap { $0 }.joined(separator: " · ")) {
         VStack(alignment: .leading, spacing: 14) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    HStack(spacing: 12) {
-                        Image(systemName: "arrow.up.right").font(.system(size: 18, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                            .background(Circle().fill(g.line)).accessibilityHidden(true)
-                        VStack(alignment: .leading, spacing: 2) {
-                            GudiText("\u{2066}\(l.name.isEmpty ? S.liftUnnamed : l.name)\u{2069}", 25, 700).foregroundStyle(g.ink).lineLimit(1)
-                            GudiText([liftKindWord(l.kind), l.year.map { S.appLiftBuiltIn(year: $0) }].compactMap { $0 }.joined(separator: " · "), 12.5, 400).foregroundStyle(g.ink2)
-                        }
-                        Spacer(minLength: 0)
-                        if fresh, let open {
-                            HStack(spacing: 6) {
-                                StateDot(open: open)
-                                GudiText(open ? S.statusLiftOpen : (liftReasonWord(status?.reason(l.name)).map { S.appLiftClosedWhy(reason: $0) } ?? S.statusLiftClosed), 14.5, 700)
-                                    .foregroundStyle(open ? g.good : g.red)
-                            }
-                        } else if !fresh { GudiText(S.statusNoReport, 14.5, 400).foregroundStyle(g.ink2) }
-                    }
+                VStack(alignment: .leading, spacing: 16) {
+                    if fresh, let open {
+                        StatusTag(open ? S.statusLiftOpen : (liftReasonWord(status?.reason(l.name)).map { S.appLiftClosedWhy(reason: $0) } ?? S.statusLiftClosed), open ? .open : .off)
+                    } else if !fresh { GudiText(S.statusNoReport, 14, 400).foregroundStyle(g.ink2) }
                     // three numbers, those in the data only
-                    HStack(alignment: .top, spacing: 24) {
-                        if let d = l.dur { number(d, S.appLiftCapMin) }
-                        if let rise { number(rise.formatted(), S.appLiftCapRise) }
-                        if l.len > 0 { number(String(format: "%.1f", l.len / 1000), S.appLiftCapKm) }
-                    }
+                    EnamelNumbers(items: numbers)
                     if let h = heights {
                         HStack {
                             GudiText(S.liftStationsLabel, 13.5, 400).foregroundStyle(g.ink2)
@@ -182,12 +174,12 @@ struct LiftPanelView<Places: View>: View {
                                 ForEach(runs) { r in
                                     Button { Fx.shared.tick(0.3); onRun(r.key) } label: {
                                         HStack(spacing: 6) {
-                                            RoundedRectangle(cornerRadius: 3).fill(r.color).frame(width: 11, height: 11)
+                                            RoundedRectangle(cornerRadius: 4).fill(r.color).frame(width: 14, height: 14)
                                             GudiText("\u{2066}\(r.title)\u{2069}", 13.5, 500).foregroundStyle(g.ink)
                                         }
                                         .frame(minHeight: 44)
                                     }
-                                    .buttonStyle(.plain)
+                                    .buttonStyle(.press)
                                 }
                             }
                         }
@@ -205,12 +197,6 @@ struct LiftPanelView<Places: View>: View {
             }
         }
         .padding(16)
-    }
-
-    private func number(_ v: String, _ caption: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            GudiNumber(v, 34).foregroundStyle(g.ink)
-            GudiText(caption, 12.5, 400).foregroundStyle(g.ink2)
         }
     }
 }
@@ -254,7 +240,7 @@ struct StationSheetView: View {
                             }
                             .frame(minHeight: 46).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityElement(children: .ignore).accessibilityLabel("\(r.title), \(r.detail)").accessibilityAddTraits(.isButton)
                         PeopleDivider()
                     }

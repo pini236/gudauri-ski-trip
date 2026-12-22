@@ -33,9 +33,9 @@ struct LiveCard: View {
     private var big: Bool { dts.isAccessibilitySize || dts >= .xxxLarge }
 
     var body: some View {
+        EnamelSheet(section: .group, title: many ? S.appLocCardTitleN : S.appLocCardTitle) {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                GudiText(many ? S.appLocCardTitleN : S.appLocCardTitle, 24, 700).foregroundStyle(g.ink).accessibilityAddTraits(.isHeader)
                 // the picture only when the card fits without scrolling (measured on the canvas: up to three groups, normal text)
                 if !big && groupIds.count <= 3 { preview }
                 lines
@@ -49,9 +49,10 @@ struct LiveCard: View {
                 if let error { GudiText(error, 13.5, 700).foregroundStyle(g.red) }
                 buttons
             }
-            .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 24)
+            .padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 24)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehavior(.basedOnSize).scrollIndicators(.hidden)
+        }
         .onAppear {
             guard !opened else { return }
             opened = true
@@ -83,14 +84,15 @@ struct LiveCard: View {
         let name = api.me()?.name ?? groups.first?.me?.name ?? ""
         let first = name.split(separator: " ").first.map(String.init) ?? name
         return ZStack {
-            LinearGradient(colors: [Color(red: 0.86, green: 0.91, blue: 0.96), Color(red: 0.97, green: 0.98, blue: 1)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(colors: [Color(rgb: 0xCFE6EA), Color(rgb: 0xF8FCFB)], startPoint: .top, endPoint: .bottom)
             VStack(spacing: 6) {
                 PersonCircle(userId: meId, name: name, size: 34)
                     .overlay(Circle().stroke(.white, lineWidth: 2)).shadow(color: .black.opacity(0.2), radius: 3, y: 1)
-                GudiText(first, 13, 700).foregroundStyle(Color(red: 0.07, green: 0.11, blue: 0.17)).shadow(color: .white, radius: 2)
+                GudiText(first, 13, 700).foregroundStyle(Enamel.ink).shadow(color: .white, radius: 2)
             }
         }
         .frame(height: 96).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(g.line, lineWidth: 2))
         .accessibilityHidden(true)
     }
 
@@ -135,13 +137,14 @@ struct LiveCard: View {
         let content = HStack(spacing: 12) {
             if many && failed == nil {
                 ZStack {
-                    Circle().stroke(on ? g.acc : g.lineStrong, lineWidth: 2).frame(width: 24, height: 24)
-                    if on { Circle().fill(g.acc).frame(width: 24, height: 24); Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).foregroundStyle(g.onAcc) }
+                    let box = RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    box.fill(on ? Enamel.petrol : g.paper).overlay(box.strokeBorder(on ? Enamel.wire : g.lineStrong, lineWidth: 2)).frame(width: 26, height: 26)
+                    if on { Image(systemName: "checkmark").font(.system(size: 13, weight: .heavy)).foregroundStyle(Enamel.saffron) }
                 }
-                .frame(width: 24, height: 24)
+                .frame(width: 26, height: 26)
             }
             VStack(alignment: .leading, spacing: 4) {
-                GudiText("\u{2068}\(gr.name)\u{2069}", 15.5, 700).foregroundStyle(g.ink).lineLimit(1).truncationMode(.tail)
+                GudiText("\u{2068}\(gr.name)\u{2069}", 17, 700).foregroundStyle(g.ink).lineLimit(1).truncationMode(.tail)
                 HStack(spacing: 8) {
                     if others.isEmpty {
                         if let me = gr.me { PersonCircle(userId: me.userId, name: me.name, size: 22) }
@@ -166,7 +169,7 @@ struct LiveCard: View {
         .contentShape(Rectangle())
         if many && failed == nil {
             Button { toggle(gr.id) } label: { content }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(label)
                 .accessibilityAddTraits(.isToggle)
@@ -213,20 +216,13 @@ struct LiveCard: View {
     }
 
     private func mainButton(_ t: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            GudiText(t, 16, 700).foregroundStyle(g.onAcc).multilineTextAlignment(.center).frame(maxWidth: .infinity, minHeight: 52).padding(.horizontal, 12)
-                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.acc))
-        }
-        .buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.45)
+        Button(action: action) { GudiText(t, 17, 700).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
+            .buttonStyle(GudiButtonStyle(kind: .primary)).disabled(!enabled)
     }
 
     private func secondButton(_ t: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            GudiText(t, 16, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 52)
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(g.lineStrong, lineWidth: 1.5))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+        Button(action: action) { GudiText(t, 17, 700).multilineTextAlignment(.center).frame(maxWidth: .infinity) }
+            .buttonStyle(GudiButtonStyle(kind: .secondary))
     }
 
     private func toggle(_ id: String) {

@@ -61,9 +61,9 @@ struct DayPaintLayer: View {
                     }
                 }
                 if let q = paint.last, let d = stage.toScreen(x: Double(q.x), y: Double(q.y), up: 4) {
-                    ctx.fill(Path(ellipseIn: CGRect(x: d.x - 13, y: d.y - 13, width: 26, height: 26)), with: .color(Color(red: 0.23, green: 0.48, blue: 0.94).opacity(0.33)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: d.x - 13, y: d.y - 13, width: 26, height: 26)), with: .color(Enamel.you.opacity(0.33)))
                     ctx.fill(Path(ellipseIn: CGRect(x: d.x - 7.5, y: d.y - 7.5, width: 15, height: 15)), with: .color(.white))
-                    ctx.fill(Path(ellipseIn: CGRect(x: d.x - 5.2, y: d.y - 5.2, width: 10.4, height: 10.4)), with: .color(Color(red: 0.18, green: 0.44, blue: 0.89)))
+                    ctx.fill(Path(ellipseIn: CGRect(x: d.x - 5.2, y: d.y - 5.2, width: 10.4, height: 10.4)), with: .color(Enamel.you))
                 }
             }
         }
@@ -81,9 +81,9 @@ struct DayPaintLayerQA: View {
             ctx.stroke(p, with: .color(.white), style: StrokeStyle(lineWidth: 5, lineCap: .round))
             ctx.stroke(p, with: .color(Color(rgb: DayPaint.day[3])), style: StrokeStyle(lineWidth: 3, lineCap: .round))
             let d = CGPoint(x: size.width * 0.62, y: size.height * 0.5)
-            ctx.fill(Path(ellipseIn: CGRect(x: d.x - 13, y: d.y - 13, width: 26, height: 26)), with: .color(Color(red: 0.23, green: 0.48, blue: 0.94).opacity(0.33)))
+            ctx.fill(Path(ellipseIn: CGRect(x: d.x - 13, y: d.y - 13, width: 26, height: 26)), with: .color(Enamel.you.opacity(0.33)))
             ctx.fill(Path(ellipseIn: CGRect(x: d.x - 7.5, y: d.y - 7.5, width: 15, height: 15)), with: .color(.white))
-            ctx.fill(Path(ellipseIn: CGRect(x: d.x - 5.2, y: d.y - 5.2, width: 10.4, height: 10.4)), with: .color(Color(red: 0.18, green: 0.44, blue: 0.89)))
+            ctx.fill(Path(ellipseIn: CGRect(x: d.x - 5.2, y: d.y - 5.2, width: 10.4, height: 10.4)), with: .color(Enamel.you))
         }
         .allowsHitTesting(false)
     }

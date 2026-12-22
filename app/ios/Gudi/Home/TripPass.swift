@@ -72,7 +72,7 @@ struct TripPass: View {
                     Label(S.appEdit, systemImage: "pencil").font(ski.type.text(13.5, .bold)).foregroundStyle(ink.acc)
                         .frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
         }
         .sheet(item: $edit) { PassEditor(edit: $0) }
@@ -211,7 +211,7 @@ struct TripPass: View {
             PassLabel(text: S.appPassSkiDays(count: n > 0 ? n : 5), p: p, lines: 2)
         }
         if let f = leg.fromCode, let t = leg.toCode {
-            Text("\(f) › \(t)").font(.custom("Karantina-Bold", fixedSize: 20)).foregroundStyle(p.ink)
+            Text("\(f) › \(t)").font(.display(20)).foregroundStyle(p.ink)
                 .environment(\.layoutDirection, .leftToRight).padding(.top, 4)
         }
         Spacer(minLength: 0)
@@ -219,7 +219,7 @@ struct TripPass: View {
     }
 
     private func big(_ t: String, _ p: PassInk) -> some View {
-        Text(t).font(.custom("Karantina-Bold", fixedSize: 60)).foregroundStyle(p.acc)
+        Text(t).font(.display(60)).foregroundStyle(p.acc)
     }
 
     private func grid<C: View>(_ p: PassInk, @ViewBuilder _ content: () -> C) -> some View {

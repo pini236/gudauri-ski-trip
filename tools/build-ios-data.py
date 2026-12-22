@@ -38,6 +38,7 @@ def descent_profiles():
 # they are the right ones). WebP is decoded by ImageIO. Sizes are gated so the app does not grow past the architect's number.
 ANDROID_PEAK = ROOT / "app/android/app/src/main/assets/redesign"
 PICTURES_MAX = int(1.2 * 1024 * 1024)   # the seven hero pictures packed
+ENAMEL_MAX = 450 * 1024                 # the design's pins
 ADDITION_MAX = 4 * 1024 * 1024          # the whole addition (peak.json, pictures, near set, live textures)
 
 
@@ -116,6 +117,13 @@ def main():
     (out / "audio").mkdir(exist_ok=True)
     for snd in sorted((SITE / "audio").glob("*.wav")):
         shutil.copyfile(snd, out / "audio" / snd.name)
+    # the enamel pins of the design (design/enamel, drawn in code; 384 px, transparent)
+    (out / "enamel").mkdir(exist_ok=True)
+    pins = sorted((ROOT / "design/enamel/out").glob("*.webp"))
+    if sum(f.stat().st_size for f in pins) > ENAMEL_MAX:
+        raise SystemExit(f"enamel: the pins are over {ENAMEL_MAX} bytes")
+    for f in pins:
+        shutil.copyfile(f, out / "enamel" / f.name)
     # the games page's pictures (site/games/thumbs), as Android's assets/thumbs
     (out / "thumbs").mkdir(exist_ok=True)
     for img in sorted((SITE / "games/thumbs").glob("*.webp")):

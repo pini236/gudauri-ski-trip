@@ -77,7 +77,7 @@ struct OpeningBoard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(c.paper)
         .overlay(alignment: .top) { Rectangle().fill(c.dash).frame(height: 6) }
-        .shadow(color: Color(rgb: 0x13233A, opacity: 0.1), radius: 6, y: 2)
+        .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.1), radius: 6, y: 2)
         // the countdown reads as one thing; the ski-pass row stays its own button inside it
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
@@ -110,7 +110,7 @@ private struct LiftLine: View {
             // the drawing is made in a 340 x 150 box
             let sx = size.width / 340, sy = size.height / 150
             func pt(_ x: Double, _ y: Double) -> CGPoint { CGPoint(x: (rtl ? 340 - x : x) * sx, y: y * sy) }
-            let ridge = c.dark ? Color(rgb: 0x33507A) : Color(rgb: 0x9FB4CC)
+            let ridge = c.dark ? Color(rgb: 0x1B5A66) : Color(rgb: 0x8FBFC4)
             let snow = c.dark ? Color(rgb: 0xDCE6F5) : Color.white
             var m = Path()
             m.move(to: pt(0, 150)); m.addLine(to: pt(0, 118)); m.addLine(to: pt(60, 96)); m.addLine(to: pt(110, 108)); m.addLine(to: pt(170, 56))
@@ -165,7 +165,7 @@ struct SkipassRow: View {
             .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(.isButton)
     }
 }

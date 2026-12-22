@@ -115,21 +115,21 @@ struct TripPickField: View {
                     }
                     .frame(maxHeight: .infinity).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(label + ", " + (value ?? hint))
                 if value != nil, let onClear {
                     Button(action: onClear) {
                         Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.muted)
                             .frame(width: 40, height: 44).contentShape(Rectangle().inset(by: -2)) // a 44-wide hit area, drawn as before
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.appTripClear + ", " + label)
                 }
             }
             .padding(.leading, 12).padding(.trailing, value != nil && onClear != nil ? 2 : 12)
             .frame(height: 48)
-            .background(c.paper)
-            .overlay(Rectangle().inset(by: 0.75).stroke(error != nil ? c.red : c.rule, lineWidth: 1.5))
+            .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.75).stroke(error != nil ? c.red : c.rule, lineWidth: 2))
             if let error { Text(error).font(ski.type.text(12.5)).foregroundStyle(c.red).fixedSize(horizontal: false, vertical: true) }
         }
     }
@@ -148,7 +148,7 @@ struct TripFlightField: View {
         VStack(alignment: .leading, spacing: 5) {
             if showLabel { Text(label).font(ski.type.text(13, .semibold)).foregroundStyle(c.muted).lineLimit(1) }
             field
-                .font(.custom("IBM Plex Sans", fixedSize: 16).weight(.semibold))
+                .font(Font(GudiFace.uiFont(.heebo, size: 16, weight: 500)))
                 .foregroundStyle(c.ink)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
@@ -160,8 +160,8 @@ struct TripFlightField: View {
                 }
                 .padding(.horizontal, 12)
                 .frame(height: 48)
-                .background(c.paper)
-                .overlay(Rectangle().inset(by: 0.75).stroke(c.rule, lineWidth: 1.5))
+                .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.75).stroke(c.rule, lineWidth: 2))
                 .environment(\.layoutDirection, .leftToRight)
                 .accessibilityLabel(label)
         }
@@ -187,12 +187,9 @@ struct TripButton: View {
                 if let icon { Image(systemName: icon).font(.system(size: 16, weight: .bold)).accessibilityHidden(true) }
                 Text(title).font(ski.type.text(16, .bold))
             }
-            .foregroundStyle(Color(rgb: c.p.onAccent))
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(c.accent)
-            .opacity(enabled ? 1 : 0.5)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GudiButtonStyle(kind: .primary))
     }
 }
 
@@ -207,9 +204,9 @@ struct TripQuietButton: View {
         Button(action: action) {
             Text(title).font(ski.type.text(15, .bold)).foregroundStyle(danger ? c.red : c.ink)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(Rectangle().inset(by: 0.75).stroke(danger ? c.red : c.rule, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.75).stroke(danger ? c.red : c.rule, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -325,8 +322,8 @@ struct TripPlaceSheet: View {
                     .onChange(of: q) { _, v in if v.count > 40 { q = String(v.prefix(40)) } }
             }
             .padding(.horizontal, 12).frame(height: 48)
-            .background(c.paper)
-            .overlay(Rectangle().inset(by: 0.75).stroke(c.rule, lineWidth: 1.5))
+            .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.75).stroke(c.rule, lineWidth: 2))
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(shown, id: \.self) { code in
@@ -342,7 +339,7 @@ struct TripPlaceSheet: View {
                             .background(on ? Color(rgb: c.p.grid) : c.paper)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityAddTraits(on ? .isSelected : [])
                         Rectangle().fill(c.rule).frame(height: 1)
                     }
@@ -357,7 +354,7 @@ struct TripPlaceSheet: View {
                             }
                             .padding(.horizontal, 12).frame(minHeight: 52).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                     }
                 }
             }
@@ -386,7 +383,7 @@ struct TripPlaceCode: View {
     let code: String
     let color: Color
     var body: some View {
-        Text(code).font(.custom("Karantina-Bold", fixedSize: 28)).foregroundStyle(color)
+        Text(code).font(.display(28)).foregroundStyle(color)
             .frame(width: 56, alignment: .leading)
             .environment(\.layoutDirection, .leftToRight)
     }

@@ -106,7 +106,7 @@ struct GroupPage: View {
                     let hours = (Double(s.epochDay) * 86400 - Date().timeIntervalSince1970 - Double(TimeZone.current.secondsFromGMT())) / 3600
                     let days = hours <= 0 ? 0 : Int((hours + 23) / 24)
                     VStack(spacing: 0) {
-                        Text("\(days)").font(.custom("Karantina-Bold", fixedSize: 44)).foregroundStyle(c.onBoard)
+                        Text("\(days)").font(.display(44)).foregroundStyle(c.onBoard)
                         Text(c.dark ? S.appPassNights(count: days) : S.appPassDays(count: days)).font(ski.type.text(11, .semibold)).foregroundStyle(c.onBoard)
                     }
                     .frame(width: 84).frame(maxHeight: .infinity).background(c.blue)
@@ -133,7 +133,7 @@ struct GroupPage: View {
                             .padding(.horizontal, 14).frame(minHeight: 46)
                             .overlay(alignment: .bottom) { if on { Rectangle().fill(c.blue).frame(height: 4) } }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityAddTraits(on ? [.isSelected, .isHeader] : [])
                 }
             }
@@ -217,9 +217,9 @@ struct GLegLine: View {
     var body: some View {
         let c = ski.colors
         HStack(spacing: 6) {
-            Text(leg.fromCode ?? (leg.fromCity.isEmpty ? "—" : leg.fromCity)).font(.custom("Karantina-Bold", fixedSize: size)).foregroundStyle(c.ink)
+            Text(leg.fromCode ?? (leg.fromCity.isEmpty ? "—" : leg.fromCity)).font(.display(size)).foregroundStyle(c.ink)
             Image(systemName: "airplane").font(.system(size: size * 0.5)).foregroundStyle(c.glacier).flipsForRightToLeftLayoutDirection(true).accessibilityHidden(true)
-            Text(leg.toCode ?? (leg.toCity.isEmpty ? "—" : leg.toCity)).font(.custom("Karantina-Bold", fixedSize: size)).foregroundStyle(c.ink)
+            Text(leg.toCode ?? (leg.toCity.isEmpty ? "—" : leg.toCity)).font(.display(size)).foregroundStyle(c.ink)
             if !leg.flight.isEmpty {
                 Text(leg.flight).font(ski.type.text(12.5)).foregroundStyle(c.muted).environment(\.layoutDirection, .leftToRight).padding(.leading, 6)
             }
@@ -289,7 +289,7 @@ struct FlightsTab: View {
                                 }
                                 .padding(.horizontal, 10).frame(minHeight: 30)
                                 .background(c.bpPaper2)
-                                .overlay { if m.me { Rectangle().inset(by: 1).stroke(c.blue, lineWidth: 2) } }
+                                .overlay { if m.me { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.blue, lineWidth: 2) } }
                             }
                         }
                         .padding(.top, 4)
@@ -304,7 +304,7 @@ struct FlightsTab: View {
                     .padding(.horizontal, 14).padding(.top, 10).padding(.bottom, 12)
                     Spacer(minLength: 0)
                     VStack(spacing: 0) {
-                        Text("\(rows.count)").font(.custom("Karantina-Bold", fixedSize: 34)).foregroundStyle(c.ink)
+                        Text("\(rows.count)").font(.display(34)).foregroundStyle(c.ink)
                         Text(S.appGOnFlight).font(ski.type.text(11, .semibold)).foregroundStyle(c.muted).multilineTextAlignment(.center)
                     }
                     .frame(width: 64).frame(maxHeight: .infinity)
@@ -334,7 +334,7 @@ struct FlightsTab: View {
                     }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
-                .overlay(Rectangle().inset(by: 1).stroke(c.dash, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.dash, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
             }
             GNote(S.appGFlightsPrivate, "lock")
         }
@@ -381,7 +381,7 @@ struct FlightPickSheet: View {
                         .background(c.bpPaper2)
                         .overlay(Rectangle().inset(by: sel ? 1 : 0.5).stroke(sel ? c.blue : c.rule, lineWidth: sel ? 2 : 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityAddTraits(sel ? .isSelected : [])
                 }
             }
@@ -496,7 +496,7 @@ struct MeetupsTab: View {
                             HStack(spacing: 0) {
                                 VStack(spacing: 0) {
                                     GMuted(shortDate(day), 12)
-                                    Text(String(format: "%02d:%02d", t.hour!, t.minute!)).font(.custom("Karantina-Bold", fixedSize: 36)).foregroundStyle(c.ink)
+                                    Text(String(format: "%02d:%02d", t.hour!, t.minute!)).font(.display(36)).foregroundStyle(c.ink)
                                 }
                                 .frame(width: 76).environment(\.layoutDirection, .leftToRight)
                                 VStack(alignment: .leading, spacing: 3) {
@@ -514,7 +514,7 @@ struct MeetupsTab: View {
                             }
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         Button {
                             if armed == m.id { armed = nil; onDelete(m) } else { armed = m.id; Fx.shared.tick() }
                         } label: {
@@ -544,14 +544,14 @@ struct MeetupsTab: View {
                             }
                             .padding(.horizontal, 14).frame(minHeight: 44).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityLabel(S.appGRemind)
                         .accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
                         .overlay(alignment: .top) { Rectangle().fill(c.rule).frame(height: 1) }
                     }
                     }
                     .background(c.bpPaper)
-                    .overlay { if m == next { Rectangle().inset(by: 1).stroke(c.blue, lineWidth: 2) } }
+                    .overlay { if m == next { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.blue, lineWidth: 2) } }
                     .shadow(color: Color(rgb: 0x13233A, opacity: 0.12), radius: 5, y: 2)
                 }
             }
@@ -617,9 +617,9 @@ struct ScoresTab: View {
                             Text(name(k)).font(ski.type.text(14, .bold)).foregroundStyle(on ? c.onBoard : c.ink)
                                 .padding(.horizontal, 14).frame(minHeight: 44)
                                 .background(on ? c.blue : c.paper)
-                                .overlay { if !on { Rectangle().inset(by: 0.5).stroke(c.rule, lineWidth: 1) } }
+                                .overlay { if !on { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.5).stroke(c.rule, lineWidth: 1) } }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
@@ -630,10 +630,10 @@ struct ScoresTab: View {
                     VStack(spacing: 0) {
                         ForEach(Array(list.enumerated()), id: \.offset) { i, s in
                             HStack(spacing: 12) {
-                                Text("\(i + 1)").font(.custom("Karantina-Bold", fixedSize: 30)).foregroundStyle(i == 0 ? gGold : c.ink).frame(width: 28)
+                                Text("\(i + 1)").font(.display(30)).foregroundStyle(i == 0 ? gGold : c.ink).frame(width: 28)
                                 Text(s.name + (s.me ? " " + S.appGMeSuffix : "")).font(ski.type.text(15, .bold)).foregroundStyle(c.ink)
                                 Spacer()
-                                Text(s.best.formatted()).font(.custom("Karantina-Bold", fixedSize: 30)).foregroundStyle(c.ink).environment(\.layoutDirection, .leftToRight)
+                                Text(s.best.formatted()).font(.display(30)).foregroundStyle(c.ink).environment(\.layoutDirection, .leftToRight)
                             }
                             .padding(.horizontal, 12).frame(minHeight: 54)
                             .background(i == 0 ? gGold.opacity(0.2) : c.paper)

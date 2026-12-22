@@ -149,7 +149,7 @@ struct ShareScene: @unchecked Sendable {
     }
 
     private func drawFromAbove(_ c: CGContext, _ now: Int64) {
-        c.setFillColor(rgb(night ? 0x13233A : 0xE8EEF5)); c.fill(CGRect(x: 0, y: 0, width: w, height: h))
+        c.setFillColor(rgb(night ? 0x0A1F26 : 0xE8EEF5)); c.fill(CGRect(x: 0, y: 0, width: w, height: h))
         func x(_ v: Float) -> CGFloat { fit[3] + (CGFloat(v) - fit[0]) * fit[2] }
         func y(_ v: Float) -> CGFloat { fit[4] + (fit[1] - CGFloat(v)) * fit[2] }
         c.saveGState(); dotted(c)
@@ -175,7 +175,7 @@ struct ShareScene: @unchecked Sendable {
     private func dot(_ c: CGContext, _ at: CGPoint) {
         let r = 4.6 * u
         c.setFillColor(rgb(0xFFFFFF)); c.fillEllipse(in: CGRect(x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r))
-        c.setStrokeColor(rgb(0xE0246E)); c.setLineWidth(2.2 * u); c.strokeEllipse(in: CGRect(x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r))
+        c.setStrokeColor(rgb(0xA5163B)); c.setLineWidth(2.2 * u); c.strokeEllipse(in: CGRect(x: at.x - r, y: at.y - r, width: 2 * r, height: 2 * r))
     }
 
     // MARK: the words
@@ -198,7 +198,7 @@ struct ShareScene: @unchecked Sendable {
     private func drawWords(_ c: CGContext) {
         let veilTop = h - 190.0 / 398.0 * h
         let grad = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
-                              colors: [rgb(0x080E1C, 0), rgb(0x080E1C, 0.86), rgb(0x080E1C, 0.86)] as CFArray, locations: [0, 0.62, 1])!
+                              colors: [rgb(0x07272D, 0), rgb(0x07272D, 0.86), rgb(0x07272D, 0.86)] as CFArray, locations: [0, 0.62, 1])!
         c.saveGState(); c.clip(to: CGRect(x: 0, y: veilTop, width: w, height: h - veilTop))
         c.drawLinearGradient(grad, start: CGPoint(x: 0, y: veilTop), end: CGPoint(x: 0, y: h), options: []); c.restoreGState()
         UIGraphicsPushContext(c); defer { UIGraphicsPopContext() }

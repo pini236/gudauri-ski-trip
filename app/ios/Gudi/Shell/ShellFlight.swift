@@ -85,41 +85,21 @@ struct FlightGhost: View, @preconcurrency Animatable {
     var ms: Double
     let from: CGRect
     let to: CGRect
-    let crop: CGImage?
-    let night: Bool
     let word: String
     var animatableData: Double { get { ms } set { ms = newValue } }
-    @Environment(\.gudi) private var g
-    @Environment(\.layoutDirection) private var dir
 
     var body: some View {
         let p = FlightCurve.open.at(ms / ShellFlight.surface)
         let gone = min(max((p - 0.75) / 0.25, 0), 1)
         let cover = min(max(p / 0.6, 0), 1)
-        let r = 24 + (22 - 24) * p
+        let r = 22 + (12 - 22) * p
         let shape = RoundedRectangle(cornerRadius: r, style: .continuous)
         let rect = CGRect(x: from.minX + (to.minX - from.minX) * p, y: from.minY + (to.minY - from.minY) * p,
                           width: from.width + (to.width - from.width) * p, height: from.height + (to.height - from.height) * p)
-        let rtl = dir == .rightToLeft
         ZStack(alignment: .trailing) {
-            shape.fill(LinearGradient(colors: night ? [Color(red: 0.11, green: 0.17, blue: 0.28), Color(red: 0.07, green: 0.11, blue: 0.19)]
-                                                     : [.white, Color(red: 0.93, green: 0.96, blue: 0.98)], startPoint: .top, endPoint: .bottom))
-                .opacity(1 - cover)
-            shape.fill(g.paper).overlay(shape.stroke(g.line, lineWidth: 1)).opacity(cover)
-            if let crop {
-                Image(decorative: crop, scale: 1).resizable().scaledToFill()
-                    .frame(width: 132).clipped()
-                    .scaleEffect(1 + 1.1 * p)
-                    .brightness(night ? 0.2 : 0)
-                    // the same fade toward the word as the button's window
-                    .mask(LinearGradient(stops: rtl
-                        ? [.init(color: .black, location: 0), .init(color: .black, location: 0.46), .init(color: .clear, location: 0.96), .init(color: .clear, location: 1)]
-                        : [.init(color: .clear, location: 0), .init(color: .clear, location: 0.04), .init(color: .black, location: 0.54), .init(color: .black, location: 1)],
-                                         startPoint: .leading, endPoint: .trailing))
-                    .opacity(1 - cover)
-                    .environment(\.layoutDirection, .leftToRight)
-            }
-            HStack { GudiText(word, 17, 700).foregroundStyle(g.ink).lineLimit(1); Spacer(minLength: 0) }
+            EnamelFace(color: Enamel.petrol, shape: shape).opacity(1 - cover)
+            shape.fill(Enamel.petrol).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2)).opacity(cover)
+            HStack { GudiText(word, 19, 700).foregroundStyle(Color.white).lineLimit(1); Spacer(minLength: 0) }
                 .padding(.leading, 18).opacity(1 - cover)
         }
         .frame(width: max(rect.width, 1), height: max(rect.height, 1))

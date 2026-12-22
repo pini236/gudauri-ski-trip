@@ -70,7 +70,7 @@ private struct PlacesBlock: View {
                         Text(S.placesAllN(n: String(near.count))).font(ski.type.text(14, .bold)).foregroundStyle(ski.colors.glacier)
                             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                     }
-                    .buttonStyle(.plain).accessibilityAddTraits(all ? .isSelected : [])
+                    .buttonStyle(.press).accessibilityAddTraits(all ? .isSelected : [])
                     if all { ForEach(Array(near.dropFirst(3).enumerated()), id: \.offset) { PlaceRow(n: $0.element) } }
                 }
                 Text(S.placesCheck).font(ski.type.text(13)).foregroundStyle(ski.colors.muted).padding(.top, 6)
@@ -126,9 +126,9 @@ struct PlacesKey: View {
                 Text(S.placesChip).font(ski.type.text(14, .bold))
             }
             .foregroundStyle(fg).padding(.horizontal, 14).frame(minHeight: 44)
-            .background(on ? ski.colors.ink : ski.colors.paper).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
+            .background(on ? ski.colors.ink : ski.colors.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.ink, lineWidth: 2))
         }
-        .buttonStyle(.plain).accessibilityLabel(S.placesChipAria).accessibilityAddTraits(on ? .isSelected : [])
+        .buttonStyle(.press).accessibilityLabel(S.placesChipAria).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -169,7 +169,7 @@ struct PlacesLayer: View {
                     if s.tag { Text(String(s.count)).font(ski.type.text(12, .bold)).foregroundStyle(ski.colors.ink) }
                 }
                 .padding(.horizontal, s.tag ? 7 : 0).padding(.vertical, s.tag ? 3 : 0)
-                .background(s.tag ? ski.colors.paper : Color.clear).overlay { if s.tag { Rectangle().stroke(ski.colors.ink, lineWidth: 1.5) } }
+                .background(s.tag ? ski.colors.paper : Color.clear).overlay { if s.tag { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.ink, lineWidth: 2) } }
                 .fixedSize().position(x: s.p.x + (s.tag ? 24 : 12), y: s.p.y - (s.tag ? 0 : 5))
             }
             ForEach(places.onSlope(), id: \.id) { p in
@@ -179,7 +179,7 @@ struct PlacesLayer: View {
                         .position(q)
                     if tags {
                         Text(p.name ?? "").font(ski.type.text(12)).foregroundStyle(ski.colors.ink).padding(.horizontal, 6).padding(.vertical, 2)
-                            .background(ski.colors.paper).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5)).fixedSize()
+                            .background(ski.colors.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.ink, lineWidth: 2)).fixedSize()
                             .position(x: q.x + 10 + 30, y: q.y - 9)
                     }
                 }

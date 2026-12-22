@@ -1,17 +1,17 @@
 import SwiftUI
 
-/// The "me" button (A-094, hint 6): a 52 glass circle, the pill's height, at the end side, top row, opens the account and Settings. Long press shows its name.
+/// The top strip's last cell: "me" (account and settings), a plum enamel disc with a wire.
 struct MeButton: View {
     let signedIn: Bool
     let action: () -> Void
-    @Environment(\.gudi) private var g
 
     var body: some View {
-        Image(systemName: signedIn ? "person.crop.circle.fill" : "person.crop.circle")
-            .font(.system(size: 24)).foregroundStyle(g.ink)
-            // I-36: as tall as the top pill, whatever its height (the row is fixed to its ideal height, so this stretches to the pill), on its centre line
-            .frame(width: 52).frame(minHeight: 52, maxHeight: .infinity)
-            .glassSurface(radius: 26)
+        Image(systemName: "person.fill")
+            .font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
+            .frame(width: 34, height: 34)
+            .background(EnamelFace(color: Enamel.Section.games.color, shape: Circle(), wire: 2, rim: 4))
+            .frame(width: 56).frame(minHeight: 58, maxHeight: .infinity)
+            .contentShape(Rectangle())
             .nameHold(S.appMeTitle, above: false, action: action)
             .accessibilityLabel(S.appMeButtonA11y)
     }

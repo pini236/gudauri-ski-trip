@@ -4,8 +4,8 @@ import GudiDomain
 
 /// The meeting point's fixed colours, the same by day and by night (the site's and Android's NAVY, GOLD, FOG).
 enum MeetInk {
-    static let navy = Color(rgb: 0x13233A)
-    static let gold = Color(rgb: 0xF4B942)
+    static let navy = Color(rgb: 0x0A1F26)
+    static let gold = Color(rgb: 0xFFC02E)
     static let fog = Color(rgb: 0xA3B3C8)
 }
 

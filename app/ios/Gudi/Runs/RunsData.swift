@@ -92,10 +92,10 @@ struct RunsData {
 /// A run's plate colour (Android's `plate`).
 func runPlate(_ c: String) -> Color {
     switch c {
-    case "green": return Color(red: 0x17 / 255, green: 0x8A / 255, blue: 0x4A / 255)
-    case "blue": return Color(red: 0x1B / 255, green: 0x6F / 255, blue: 0xDB / 255)
-    case "red": return Color(red: 0xD8 / 255, green: 0x36 / 255, blue: 0x2C / 255)
-    default: return Color(red: 0x14 / 255, green: 0x17 / 255, blue: 0x1B / 255)
+    case "green": return Color(rgb: 0x148046)
+    case "blue": return Color(rgb: 0x1B5FC9)
+    case "red": return Color(rgb: 0xC92A23)
+    default: return Color(rgb: 0x0A1F26)
     }
 }
 

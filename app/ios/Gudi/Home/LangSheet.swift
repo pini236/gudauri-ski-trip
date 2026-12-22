@@ -14,7 +14,7 @@ struct LangTag: View {
                 .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
                 .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.appLangButton(name: ski.type.lang.name))
     }
 }
@@ -28,46 +28,40 @@ struct LangSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let c = ski.colors
         let current = ski.type.lang
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text(S.aboutLanguage + (current == .en ? "" : " · \u{2068}Language\u{2069}"))
-                    .font(ski.type.display(32)).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(S.commonClose)
-            }
-            Text(S.aboutLanguageHint).font(ski.type.text(13)).foregroundStyle(c.muted).padding(.top, 2).padding(.bottom, 14)
-            VStack(spacing: 8) {
-                ForEach(Lang.allCases, id: \.self) { l in
-                    let on = l == current
-                    Button { onPick(l) } label: {
-                        HStack {
-                            Text(l.name).font(SkiType(lang: l).display(l == .he || l == .en ? 28 : 26)).foregroundStyle(c.ink)
-                            Spacer()
-                            Rectangle().stroke(c.ink, lineWidth: 2).frame(width: 22, height: 22)
-                                .overlay { if on { Rectangle().fill(c.ink).frame(width: 12, height: 12) } }
-                        }
-                        .padding(.horizontal, 14).frame(minHeight: 56)
-                        .background(c.paper)
-                        .overlay(Rectangle().stroke(on ? c.ink : c.rule, lineWidth: 2))
-                        // each row in its own direction, whatever the app's language is now
-                        .environment(\.layoutDirection, l.rtl ? .rightToLeft : .leftToRight)
+        EnamelSheet(section: .village, title: S.aboutLanguage + (current == .en ? "" : " · \u{2068}Language\u{2069}"), sub: S.aboutLanguageHint, onBack: { dismiss() }) {
+            ScrollView {
+                VStack(spacing: 8) {
+                    ForEach(Lang.allCases, id: \.self) { l in row(l, on: l == current) }
+                    Button { onPick(nil) } label: {
+                        GudiText(S.appLangPhone, 15, 700).foregroundStyle(g.acc).frame(minHeight: 48)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .buttonStyle(.press).padding(.top, 6)
                 }
+                .padding(16)
             }
-            Button { onPick(nil) } label: {
-                Text(S.appLangPhone).font(ski.type.text(14)).underline().foregroundStyle(c.glacier).padding(.vertical, 12)
-            }
-            .buttonStyle(.plain).padding(.top, 14)
-            Spacer(minLength: 0)
+            .scrollIndicators(.hidden)
         }
-        .padding(16)
-        .background(c.snow)
+        .gudiColors(night: ski.colors.dark)
+        .environment(\.layoutDirection, current.rtl ? .rightToLeft : .leftToRight)
+    }
+
+    private var g: GudiColors { GudiColors(night: ski.colors.dark) }
+
+    private func row(_ l: Lang, on: Bool) -> some View {
+        Button { onPick(l) } label: {
+            HStack {
+                Text(l.name).font(SkiType(lang: l).display(30)).foregroundStyle(on ? Color.white : g.ink)
+                Spacer()
+                if on { Image(systemName: "checkmark").font(.system(size: 18, weight: .heavy)).foregroundStyle(Enamel.saffron) }
+            }
+            .padding(.horizontal, 18).frame(minHeight: 60)
+            .enamelChip(on, radius: 16)
+            .contentShape(Rectangle())
+            // each row in its own direction, whatever the app's language is now
+            .environment(\.layoutDirection, l.rtl ? .rightToLeft : .leftToRight)
+        }
+        .buttonStyle(.press)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

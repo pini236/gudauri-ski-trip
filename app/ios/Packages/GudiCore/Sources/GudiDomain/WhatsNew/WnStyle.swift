@@ -26,7 +26,7 @@ public enum WnStyle {
     /// close up the chosen widths grow by this, on top of the stage's own line scale
     public static let runSelNear: Float = 1.35
 
-    public static let blueDay: UInt32 = 0xFF1B6FDB
+    public static let blueDay: UInt32 = 0xFF1B5FC9
     public static let blueNight: UInt32 = 0xFF6CB4FF
     public static let casingDay: UInt32 = 0xFFFFFFFF
     public static let casingNight: UInt32 = 0xFF081020
@@ -52,16 +52,16 @@ public enum WnStyle {
     public static let stationW: Float = 6.8
     public static let stationH: Float = 5
     public static let stationR: Float = 1.4
-    public static let wireDay: UInt32 = 0xFF22303F
+    public static let wireDay: UInt32 = 0xFF0A1F26
     public static let wireNight: UInt32 = 0xFFC9D5E2
     public static let coreDay: UInt32 = 0xFFFFFFFF
     public static let coreNight: UInt32 = 0xFF081020
 
     // ---- the "new" mark
-    public static let accentDay: UInt32 = 0xFF6B3FD4
-    public static let accentNight: UInt32 = 0xFFB79CFF
-    public static let onAccentDay: UInt32 = 0xFFFFFFFF
-    public static let onAccentNight: UInt32 = 0xFF0F1828
+    public static let accentDay: UInt32 = 0xFF0B3840
+    public static let accentNight: UInt32 = 0xFFFFC02E
+    public static let onAccentDay: UInt32 = 0xFFFFC02E
+    public static let onAccentNight: UInt32 = 0xFF0A1F26
     /// the far disc's 1 pt hairline (the sheets' `line`)
     public static let lineDay: UInt32 = 0x240E2233
     public static let lineNight: UInt32 = 0x2EEAF1F8

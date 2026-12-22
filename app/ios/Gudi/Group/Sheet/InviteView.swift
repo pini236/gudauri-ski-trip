@@ -19,21 +19,11 @@ struct InviteView: View {
     private var api: GroupAPI { GroupService.shared.api }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            LinearGradient(colors: [c.ink.opacity(0.88), c.ink.opacity(0.55)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.onInk).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                        .accessibilityLabel(S.appGBack)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
-                top
-                Spacer(minLength: 0)
-                ScrollView { sheet.padding(20) }
-                    .frame(maxHeight: 460)
-                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(c.paper).ignoresSafeArea(edges: .bottom))
+        EnamelSheet(section: .group, title: group?.name ?? S.appGInviteTitle, sub: group == nil ? nil : S.appGInviteTitle, onBack: onBack) {
+            ScrollView {
+                VStack(spacing: 18) { top; sheet }.padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 24)
             }
+            .scrollIndicators(.hidden)
         }
         .task { load.run { group = try await api.group(groupId) } }
         .task(id: copied) { if copied != nil { try? await Task.sleep(for: .seconds(2)); copied = nil } }
@@ -42,27 +32,23 @@ struct InviteView: View {
 
     @ViewBuilder private var top: some View {
         VStack(spacing: 12) {
-            GudiText(S.appGInviteTitle, 15, 500).foregroundStyle(c.onInk.opacity(0.9))
             if let g = group {
-                GudiText(g.name, g.name.count > 16 ? 34 : 44, 700).foregroundStyle(c.onInk).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                 if let inv = g.invite {
                     Button { UIPasteboard.general.string = inv.code; Fx.shared.tick(); copied = S.commonLinkCopied } label: {
                         HStack(spacing: 6) {
                             ForEach(Array(inv.code.enumerated()), id: \.offset) { _, ch in
-                                GudiNumber(String(ch), 33).foregroundStyle(c.onInk).frame(width: 50, height: 64)
-                                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(c.onInk.opacity(0.5), lineWidth: 1))
+                                GudiNumber(String(ch), 33).foregroundStyle(c.ink).frame(maxWidth: 52, minHeight: 64).plate(radius: 14)
                             }
                         }
                         .environment(\.layoutDirection, .leftToRight)
                     }
-                    .buttonStyle(.plain).accessibilityLabel(S.appGCodeAria(code: inv.code))
-                    GudiText(copied ?? S.appGInviteHow, 13.5, 500).foregroundStyle(c.onInk.opacity(0.9))
+                    .buttonStyle(.press).accessibilityLabel(S.appGCodeAria(code: inv.code))
+                    GudiText(copied ?? S.appGInviteHow, 13.5, 500).foregroundStyle(c.ink2)
                 } else {
-                    GudiText(S.groupNoInvite, 15, 500).foregroundStyle(c.onInk)
+                    GudiText(S.groupNoInvite, 15, 500).foregroundStyle(c.ink)
                 }
             } else if load.error == nil { SkeletonBar(width: 200, height: 40) }
         }
-        .padding(.top, 20).padding(.horizontal, 20)
     }
 
     @ViewBuilder private var sheet: some View {
@@ -85,11 +71,10 @@ struct InviteView: View {
     }
 
     private func round(_ icon: String, _ label: String, _ a: @escaping () -> Void) -> some View {
-        Button(action: a) { roundLabel(icon) }.buttonStyle(.plain).accessibilityLabel(label)
+        Button(action: a) { roundLabel(icon) }.buttonStyle(.press).accessibilityLabel(label)
     }
     private func roundLabel(_ icon: String) -> some View {
-        Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink).frame(width: 52, height: 52)
-            .overlay(Circle().stroke(c.line, lineWidth: 1))
+        Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink).frame(width: 52, height: 52).plate(radius: 16)
     }
 
     @ViewBuilder private func settings(_ g: TripGroup, _ inv: Invite?) -> some View {
@@ -127,7 +112,7 @@ struct InviteView: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
     }
 }

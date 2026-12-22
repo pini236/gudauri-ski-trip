@@ -32,12 +32,14 @@ struct GroupSheet: View {
     var body: some View {
         let night = ski.colors.dark
         let g = GudiColors(night: night)
-        VStack(alignment: .leading, spacing: 0) {
-            head(g)
+        let grp = shown.group
+        EnamelSheet(section: .group, title: grp?.name ?? S.appGrpTitle,
+                    sub: grp.map { x in [S.appGMembers(count: x.members.count), dates(x)].compactMap { $0 }.joined(separator: " · ") },
+                    onTitle: grp?.admin == true ? { sheet = .edit } : nil) {
+            tabs(g)
             if shown.group != nil, !GroupService.shared.fake || UserDefaults.standard.string(forKey: "qa.live") != nil {
                 LiveGroupBox(groupId: groupId, onCard: onLiveCard, onOpen: onLiveOpen, onShares: onLiveShares)
             }
-            tabs(g)
             notices(g)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) { pane(g) }.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 24)
@@ -47,7 +49,6 @@ struct GroupSheet: View {
                 PushAskSheet().environment(\.ski, ski).gudiColors(night: night).presentationDetents([.medium, .large])
             }
         }
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(g.paper).ignoresSafeArea(edges: .bottom))
         .gudiColors(night: night)
         .gesture(DragGesture(minimumDistance: 30).onEnded { v in
             // a sideways swipe on the content moves between tabs; the start side is the first tab
@@ -94,28 +95,6 @@ struct GroupSheet: View {
 
     // MARK: head and tabs
 
-    private func head(_ g: GudiColors) -> some View {
-        let grp = shown.group
-        return HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                if let grp {
-                    Button { if grp.admin { sheet = .edit } } label: { GudiText(grp.name, 21, 700).foregroundStyle(g.ink).multilineTextAlignment(.leading) }
-                        .buttonStyle(.plain).disabled(!grp.admin)
-                    GudiText([S.appGMembers(count: grp.members.count), dates(grp)].compactMap { $0 }.joined(separator: " · "), 12.5, 400).foregroundStyle(g.ink2)
-                } else {
-                    SkeletonBar(width: 160, height: 21); SkeletonBar(width: 110, height: 12).padding(.top, 4)
-                }
-            }
-            Spacer(minLength: 0)
-            Button(action: onInvite) {
-                HStack(spacing: 4) { Image(systemName: "plus").font(.system(size: 14, weight: .bold)); GudiText(S.appGInviteShort, 14, 700) }
-                    .foregroundStyle(g.acc).frame(minHeight: 44)
-            }
-            .buttonStyle(.plain).disabled(grp == nil).accessibilityLabel(S.appGInviteTitle)
-        }
-        .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 6)
-    }
-
     private func dates(_ grp: TripGroup) -> String? {
         guard let a = grp.startsOn, let b = grp.endsOn else { return nil }
         return "\u{2066}\(dayRange(a...max(a, b))).\(b.year)\u{2069}"
@@ -123,25 +102,28 @@ struct GroupSheet: View {
 
     private func tabs(_ g: GudiColors) -> some View {
         let names: [GroupTab: String] = [.flights: S.appGTabFlights, .meetups: S.appGTabMeetups, .scores: S.groupTabScores, .members: S.appGTabMembers]
-        return HStack(spacing: 4) {
-            ForEach(GroupTab.allCases, id: \.self) { t in
-                let on = t == tab
-                // PU5: the Members tab carries the count of requests waiting, for an admin (after the label in reading order)
-                let waiting = t == .members && shown.group?.admin == true ? shown.group?.requests.count ?? 0 : 0
-                Button { pick(t) } label: {
-                    HStack(spacing: 4) {
-                        GudiText(names[t]!, 13.5, on ? 700 : 500).lineLimit(1).minimumScaleFactor(0.7)
-                        if waiting > 0 { PushCount(n: waiting, ring: on ? g.ink : g.paper) }
+        return HStack(spacing: 8) {
+            HStack(spacing: 0) {
+                ForEach(GroupTab.allCases, id: \.self) { t in
+                    let on = t == tab
+                    // PU5: the Members tab carries the count of requests waiting, for an admin (after the label in reading order)
+                    let waiting = t == .members && shown.group?.admin == true ? shown.group?.requests.count ?? 0 : 0
+                    Button { pick(t) } label: {
+                        SegmentLabel(text: names[t]!, on: on, size: 14.5)
+                            .overlay(alignment: .topTrailing) { if waiting > 0 { PushCount(n: waiting, ring: on ? Enamel.petrol : g.paper).offset(x: -1, y: -7) } }
                     }
-                    .padding(.horizontal, 6)
-                    .foregroundStyle(on ? g.onInk : g.ink).frame(maxWidth: .infinity, minHeight: 44)
-                    .background(Capsule().fill(on ? g.ink : Color.clear))
+                    .buttonStyle(.press).accessibilityAddTraits(on ? .isSelected : [])
+                    .accessibilityLabel(waiting > 0 ? S.appPushTabA11y(count: waiting) : names[t]!)
                 }
-                .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-                .accessibilityLabel(waiting > 0 ? S.appPushTabA11y(count: waiting) : names[t]!)
             }
+            .segmentFrame()
+            Button(action: onInvite) {
+                Image(systemName: "person.badge.plus").font(.system(size: 18, weight: .semibold)).foregroundStyle(g.ink)
+                    .frame(width: 48, height: 46).plate(radius: 14).contentShape(Rectangle())
+            }
+            .buttonStyle(.press).disabled(shown.group == nil).accessibilityLabel(S.appGInviteTitle)
         }
-        .padding(.horizontal, 12).padding(.vertical, 4)
+        .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 8)
     }
 
     /// Under the tabs, one line at a time: no signal, changes waiting, a refusal until closed.

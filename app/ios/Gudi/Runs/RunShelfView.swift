@@ -169,9 +169,9 @@ struct RunShelfView: View {
         let name = flat.indices.contains(mid) ? (data.byKey[flat[mid].key]?.title ?? "") : ""
         return VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .center) {
-                GudiText(head, 15.5, 700).foregroundStyle(g.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                GudiText(head, 16.5, 700).foregroundStyle(Color.white).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                     .animation(.easeInOut(duration: 0.15), value: head)
-                GudiText(pos, 13, 500).foregroundStyle(g.ink2).lineLimit(1)
+                GudiText(pos, 13.5, 500).foregroundStyle(Enamel.sub).lineLimit(1)
             }
             RunStrip(specs: specs, selected: mid, rtl: dir == .rightToLeft, colour: { data.byKey[$0].map { runPlate($0.color) } ?? .gray },
                      a11y: S.appShelfTickA11y(run: name, i: String(mid + 1), n: String(flat.count))) { i in
@@ -182,11 +182,9 @@ struct RunShelfView: View {
         }
         // the first row and the ticks come in at 270 to 470 ms; the panel's glass fades in under the travelling surface
         .flightRise(flightMs, delay: 270, dur: 200, reduce: reduceMotion)
-        .padding(.init(top: 11, leading: 14, bottom: 12, trailing: 14))
+        .padding(.init(top: 10, leading: 14, bottom: 11, trailing: 14))
         .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper)
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+            Color.clear.enamel(radius: 12)
                 .flightRise(flightMs, delay: 150, dur: 270, reduce: reduceMotion)
         }
         .background(GeometryReader { geo in Color.clear.preference(key: FlightPanelKey.self, value: geo.frame(in: .global)) })
@@ -263,16 +261,12 @@ struct RunShelfView: View {
         }()
         let mid = keys.firstIndex(of: wnMid ?? "") ?? 0
         return HStack(alignment: .center, spacing: 8) {
-            if lens == .new { WnStarShape().fill(wnColor(WnStyle.accent(g.t.night))).frame(width: 14, height: 14) }
-            GudiText(head, 15.5, 700).foregroundStyle(g.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-            GudiText(keys.isEmpty ? "" : S.appShelfPos(i: String(mid + 1), n: String(keys.count)), 13, 500).foregroundStyle(g.ink2).lineLimit(1)
+            if lens == .new { EnamelPin(.new, 24, shadow: false) }
+            GudiText(head, 16.5, 700).foregroundStyle(Color.white).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+            GudiText(keys.isEmpty ? "" : S.appShelfPos(i: String(mid + 1), n: String(keys.count)), 13.5, 500).foregroundStyle(Enamel.sub).lineLimit(1)
         }
-        .padding(.init(top: 11, leading: 14, bottom: 12, trailing: 14))
-        .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.paper)
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
-                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
-        }
+        .padding(.init(top: 10, leading: 14, bottom: 11, trailing: 14))
+        .enamel(radius: 12)
         .padding(.horizontal, 12)
         .accessibilityElement(children: .combine)
     }
@@ -379,7 +373,7 @@ struct RunShelfView: View {
 
 // MARK: pieces
 
-/// A chip: 36 high (44 to touch), radius 18; on: ink behind, the background's colour in bold.
+/// A chip: 40 high (44 to touch), an enamel piece on the mountain; chosen it is petrol with a wire.
 struct ShelfChip: View {
     let text: String
     let on: Bool
@@ -390,15 +384,14 @@ struct ShelfChip: View {
 
     var body: some View {
         Button(action: action) {
-            GudiText(text, 13, on ? 700 : 500).foregroundStyle(on ? g.onInk : g.ink).lineLimit(1)
-                .padding(.horizontal, 13).frame(height: 36)
-                .background(Capsule().fill(on ? g.ink : g.paper))
-                .overlay(Capsule().stroke(on ? Color.clear : g.line, lineWidth: 1))
+            GudiText(text, 15, 600).foregroundStyle(on ? Color.white : g.ink).lineLimit(1)
+                .padding(.horizontal, 14).frame(minHeight: 40)
+                .enamelChip(on)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .opacity(enabled ? 1 : 0.4)
+        .buttonStyle(.press)
+        .opacity(enabled ? 1 : 0.55)
         .accessibilityLabel(a11y ?? text)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
@@ -412,18 +405,18 @@ struct RunStrip: View {
     let colour: (String) -> Color
     let a11y: String
     let onPick: (Int) -> Void
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
 
     private func tone(_ t: Tone, _ key: String) -> Color {
         switch t {
         case .run: return colour(key)
-        case .sun: return g.acc
+        case .sun: return Enamel.saffron
         case .shade: return g.ink2.opacity(0.45)
         case .open: return g.good
         case .closed: return g.red
         case .unknown: return g.line
-        case .snowHi: return g.acc
-        case .snowLo: return g.acc.opacity(0.5)
+        case .snowHi: return Color.white
+        case .snowLo: return Color.white.opacity(0.5)
         case .none: return g.line
         }
     }
@@ -432,7 +425,8 @@ struct RunStrip: View {
         GeometryReader { geo in
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(Array(specs.enumerated()), id: \.element.key) { i, t in
-                    Capsule().fill(tone(t.tone, t.key).opacity(i == selected ? 1 : 0.6))
+                    RoundedRectangle(cornerRadius: 3, style: .continuous).fill(tone(t.tone, t.key))
+                        .overlay(RoundedRectangle(cornerRadius: 3, style: .continuous).strokeBorder(Color.white.opacity(i == selected ? 1 : 0.45), lineWidth: i == selected ? 2 : 1))
                         .frame(height: CGFloat(t.h) + (i == selected ? 4 : 0))
                         .padding(.leading, t.groupStart ? 5 : 0)
                 }
@@ -457,8 +451,8 @@ struct RunStrip: View {
     }
 }
 
-/// One card (version 2): 232 by 172, radius 24; the run's shape in a panel at the start, the sign and the name, the chip's
-/// answer as the big number with its unit and a caption in the accent, and a foot line.
+/// One card, a ski pin of the run: its colour as enamel with a white wire, the run's own line in white, the number of the map on a white
+/// tile, the name at the bottom, and the chip's answer as the big number with its unit and what it means.
 struct ShelfCard: View {
     let data: RunsData
     let r: ShelfRun
@@ -503,42 +497,47 @@ struct ShelfCard: View {
     private var cardH: CGFloat { 172 * min(scale, 1.9) }
     private var cardW: CGFloat { 232 * min(scale, 1.3) }
 
+    private static let sub = Color.white.opacity(0.88)
+
     var body: some View {
-        let col = runPlate(r.color)
+        let ref = data.piste(r.key)?.refs.first ?? ""
         Button(action: action) {
-            HStack(alignment: .top, spacing: 12) {
-                RunShapePanel(lines: data.shape(r.key, w: 40, h: 110, m: 4), colour: col)
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 6) {
-                        RoundedRectangle(cornerRadius: 3).fill(col).frame(width: 6, height: 20)
-                        GudiText(r.title, 17, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
-                            .environment(\.layoutDirection, .leftToRight).layoutPriority(0)
-                        if closed {
-                            GudiText(S.appLensClosedLeg, 11, 700).foregroundStyle(g.red).lineLimit(1).fixedSize().layoutPriority(1)
-                                .padding(.horizontal, 7).padding(.vertical, 2).background(Capsule().fill(g.red.opacity(0.14)))
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 8) {
+                    RunShapePanel(lines: data.shape(r.key, w: 74, h: 78, m: 6), colour: .white)
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 6) {
+                            HStack(alignment: .lastTextBaseline, spacing: 4) {
+                                GudiNumber(big, 36, weight: 700).foregroundStyle(Color.white).minimumScaleFactor(0.6)
+                                if !unit.isEmpty { GudiText(unit, 14, 600).foregroundStyle(Self.sub).lineLimit(1).fixedSize() }
+                            }
+                            .id(big + unit)
+                            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
+                            Spacer(minLength: 0)
+                            if !ref.isEmpty { RefTile(ref: ref, size: 16) }
                         }
+                        if !caption.isEmpty { GudiText(caption, 12.5, 500).foregroundStyle(Self.sub).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
                     }
-                    Spacer().frame(height: 6)
-                    HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        GudiNumber(big, 42, weight: 300).foregroundStyle(g.ink)
-                        if !unit.isEmpty { GudiText(unit, 15, 500).foregroundStyle(g.ink2).lineLimit(1) }
-                    }
-                    .id(big + unit)
-                    .transition(reduceMotion ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 12)), removal: .opacity))
-                    if !caption.isEmpty { GudiText(caption, 12.5, 700).foregroundStyle(g.acc).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
-                    Spacer(minLength: 0)
-                    GudiText(foot, 12, 400).foregroundStyle(g.ink2).lineLimit(3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                Spacer(minLength: 0)
+                HStack(spacing: 7) {
+                    GudiText(r.title, 24, 700).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.6)
+                        .environment(\.layoutDirection, .leftToRight).layoutPriority(0)
+                    if closed {
+                        GudiText(S.appLensClosedLeg, 12, 700).foregroundStyle(Enamel.ink).lineLimit(1).fixedSize().layoutPriority(1)
+                            .padding(.horizontal, 8).padding(.vertical, 2).background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(.white))
+                    }
+                }
+                GudiText(foot, 12.5, 400).foregroundStyle(Self.sub).lineLimit(2).minimumScaleFactor(0.85)
             }
-            .padding(.horizontal, 16).padding(.vertical, 14)
-            .frame(width: cardW, height: cardH)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(g.paper))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(g.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.14), radius: 14, y: 4)
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 11)
+            .frame(width: cardW, height: cardH, alignment: .topLeading)
+            .background(EnamelFace(color: runPlate(r.color), shape: RoundedRectangle(cornerRadius: 22, style: .continuous), wire: 3))
+            .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 10, y: 7)
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .animation(.easeOut(duration: 0.2), value: big + unit)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appShelfCardA11y(run: r.title, color: RunWords.colour(r.color),
@@ -548,28 +547,40 @@ struct ShelfCard: View {
     }
 }
 
-/// The run's shape in a 52 wide panel: the run's colour at 12 per cent behind it, the line 3 wide, a ring at the start.
+/// The run's own line, white and round, with a ring where it starts.
 struct RunShapePanel: View {
     let lines: [[CGPoint]]
     let colour: Color
+    var width: CGFloat = 74
+    var height: CGFloat = 78
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(colour.opacity(0.12))
-            Canvas { ctx, _ in
-                for l in lines where l.count >= 2 {
-                    var p = Path(); p.move(to: l[0]); for pt in l.dropFirst() { p.addLine(to: pt) }
-                    ctx.stroke(p, with: .color(colour), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                }
-                if let o = lines.first?.first {
-                    let c = Path(ellipseIn: CGRect(x: o.x - 2.6, y: o.y - 2.6, width: 5.2, height: 5.2))
-                    ctx.fill(c, with: .color(.white)); ctx.stroke(c, with: .color(colour), lineWidth: 1.6)
-                }
+        Canvas { ctx, _ in
+            for l in lines where l.count >= 2 {
+                var p = Path(); p.move(to: l[0]); for pt in l.dropFirst() { p.addLine(to: pt) }
+                ctx.stroke(p, with: .color(.black.opacity(0.2)), style: StrokeStyle(lineWidth: 9, lineCap: .round, lineJoin: .round))
             }
-            .frame(width: 40, height: 110)
+            for l in lines where l.count >= 2 {
+                var p = Path(); p.move(to: l[0]); for pt in l.dropFirst() { p.addLine(to: pt) }
+                ctx.stroke(p, with: .color(colour), style: StrokeStyle(lineWidth: 6, lineCap: .round, lineJoin: .round))
+            }
+            if let o = lines.first?.first {
+                ctx.fill(Path(ellipseIn: CGRect(x: o.x - 5, y: o.y - 5, width: 10, height: 10)), with: .color(colour))
+                ctx.fill(Path(ellipseIn: CGRect(x: o.x - 2.4, y: o.y - 2.4, width: 4.8, height: 4.8)), with: .color(Enamel.ink))
+            }
         }
-        .frame(width: 52)
-        .frame(maxHeight: .infinity)
+        .frame(width: width, height: height)
         .accessibilityHidden(true)
+    }
+}
+
+/// The run's number on the official map: dark on a white tile.
+struct RefTile: View {
+    let ref: String
+    var size: CGFloat = 16
+    var body: some View {
+        GudiText(ref, size, 700).foregroundStyle(Enamel.ink).lineLimit(1).fixedSize()
+            .padding(.horizontal, size * 0.45).frame(minWidth: size * 2, minHeight: size * 1.65)
+            .background(RoundedRectangle(cornerRadius: size * 0.42, style: .continuous).fill(LinearGradient(colors: [.white, Color(rgb: 0xE4EEEC)], startPoint: .top, endPoint: .bottom)))
     }
 }

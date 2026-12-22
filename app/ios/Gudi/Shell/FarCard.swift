@@ -8,7 +8,7 @@ import GudiDomain
 struct FarCard: View {
     let seen: ShellState.FarSeen
     let onGone: () -> Void
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     @Environment(\.locale) private var locale
     @State private var heading = HeadingSource()
 
@@ -30,9 +30,7 @@ struct FarCard: View {
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
         .frame(maxWidth: .infinity, minHeight: 60)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.surf))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
-        .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+        .glassSurface(radius: 18)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sr)
         .onAppear { heading.start(); UIAccessibility.post(notification: .announcement, argument: sr) }

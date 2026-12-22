@@ -35,8 +35,8 @@ struct LiveModeSheet: View {
     }
 
     var body: some View {
+        EnamelSheet(section: .group, title: S.appLocModeTitle, sub: group.map { S.appLocModeBar(group: "\u{2068}\($0.name)\u{2069}", n: String(rows.count + 1)) }, onBack: onClose) {
         VStack(alignment: .leading, spacing: 0) {
-            head
             if live.groups.count >= 2 && chosen == nil {
                 Button(action: onShares) {
                     HStack(spacing: 6) {
@@ -46,7 +46,7 @@ struct LiveModeSheet: View {
                     }
                     .padding(.horizontal, 16).frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             if live.groups.filter({ live.mine[$0.id]?.state(Date()) == .active }).count > 1 { groupChips }
             if let id = chosen, let p = live.people.first(where: { $0.id == id }) {
@@ -55,7 +55,8 @@ struct LiveModeSheet: View {
                 list
             }
         }
-        .background(g.surf)
+        .padding(.top, 8)
+        }
         .confirmationDialog("", isPresented: $menu, titleVisibility: .hidden) {
             if let id = chosen, let p = live.people.first(where: { $0.id == id }) {
                 Button(S.appLocHide(name: p.name), role: .destructive) { hideArmed = true }
@@ -65,23 +66,7 @@ struct LiveModeSheet: View {
         }
     }
 
-    // MARK: head
-
-    private var head: some View {
-        let n = rows.count + 1
-        return HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                GudiText(S.appLocModeTitle, 17, 700).foregroundStyle(g.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
-                if let gr = group {
-                    GudiText(S.appLocModeBar(group: "\u{2068}\(gr.name)\u{2069}", n: String(n)), 13, 500).foregroundStyle(g.ink2).lineLimit(1)
-                }
-            }
-            Spacer(minLength: 0)
-            Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(g.ink).frame(width: 44, height: 44) }
-                .buttonStyle(.plain).accessibilityLabel(S.commonClose)
-        }
-        .padding(.leading, 16).padding(.trailing, 6).padding(.top, 10)
-    }
+    // MARK: the groups
 
     private var groupChips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
@@ -89,11 +74,11 @@ struct LiveModeSheet: View {
                 ForEach(live.groups.filter { live.mine[$0.id]?.state(Date()) == .active }) { gr in
                     let on = gr.id == groupId
                     Button { Fx.shared.select(); live.modeGroup = gr.id; onChoose(nil) } label: {
-                        GudiText(gr.name, 13, on ? 700 : 500).foregroundStyle(on ? g.onInk : g.ink).padding(.horizontal, 12).frame(minHeight: 36)
-                            .background(Capsule().fill(on ? g.ink : g.surf)).overlay(Capsule().stroke(on ? .clear : g.line, lineWidth: 1))
+                        GudiText(gr.name, 15, 600).foregroundStyle(on ? Color.white : g.ink).padding(.horizontal, 14).frame(minHeight: 40)
+                            .enamelChip(on)
                             .frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                    .buttonStyle(.press).accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 16)
@@ -106,7 +91,7 @@ struct LiveModeSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows) { p in
-                    Button { Fx.shared.tick(0.3); onChoose(p.id) } label: { row(p) }.buttonStyle(.plain)
+                    Button { Fx.shared.tick(0.3); onChoose(p.id) } label: { row(p) }.buttonStyle(.press)
                     PeopleDivider()
                 }
                 let quiet = quietCount
@@ -161,7 +146,7 @@ struct LiveModeSheet: View {
                 Button { Fx.shared.tick(0.3); menu = true } label: {
                     Image(systemName: "ellipsis").font(.system(size: 17, weight: .bold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
                 }
-                .buttonStyle(.plain).accessibilityLabel(S.appLocReport(name: p.name))
+                .buttonStyle(.press).accessibilityLabel(S.appLocReport(name: p.name))
             }
             HStack(alignment: .firstTextBaseline, spacing: 24) {
                 if let d = LiveText.distance(live, p.point) { number(d, S.appLocFromYou) }
@@ -173,7 +158,7 @@ struct LiveModeSheet: View {
                 big(S.appLocMeetHere, filled: true) { if let s = nearestStation(p.point) { onMeet(s) } }
             }
             Button { onChoose(nil) } label: { Image(systemName: "chevron.backward").font(.system(size: 15, weight: .bold)).foregroundStyle(g.ink2).frame(width: 44, height: 44) }
-                .buttonStyle(.plain).accessibilityLabel(S.appGBack)
+                .buttonStyle(.press).accessibilityLabel(S.appGBack)
         }
         .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 16)
         .sheet(isPresented: $report) { reportSheet(p).presentationDetents([.medium, .large]) }
@@ -181,7 +166,7 @@ struct LiveModeSheet: View {
 
     private func number(_ v: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            GudiText(v, 26, 300).foregroundStyle(g.ink)
+            GudiText(v, 28, 700).foregroundStyle(g.ink)
             GudiText(label, 12, 500).foregroundStyle(g.ink2)
         }
         .accessibilityElement(children: .combine)
@@ -189,11 +174,9 @@ struct LiveModeSheet: View {
 
     private func big(_ t: String, filled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            GudiText(t, 15, 700).foregroundStyle(filled ? g.onAcc : g.ink).frame(maxWidth: .infinity, minHeight: 46)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(filled ? g.acc : g.surf))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(filled ? .clear : g.line, lineWidth: 1))
+            GudiText(t, 16, 700).multilineTextAlignment(.center).frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GudiButtonStyle(kind: filled ? .primary : .secondary))
     }
 
     /// `RedConfirm`: the first tap arms, the second hides both ways in every group.
@@ -207,7 +190,7 @@ struct LiveModeSheet: View {
                 GudiText(S.appLocHideConfirm, 15, 700).foregroundStyle(g.onRed).frame(maxWidth: .infinity, minHeight: 46)
                     .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(g.red))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
     }
 
@@ -222,8 +205,8 @@ struct LiveModeSheet: View {
 
     private func reportSheet(_ p: LiveLoc.Person) -> some View {
         let reasons = [S.appLocRHarass, S.appLocRUnknown, S.appLocROther]
-        return VStack(alignment: .leading, spacing: 12) {
-            GudiText(S.appLocReport(name: p.name), 19, 700).foregroundStyle(g.ink).padding(.top, 20)
+        return EnamelSheet(section: .group, title: S.appLocReport(name: p.name)) {
+        VStack(alignment: .leading, spacing: 12) {
             GudiText(S.appLocReportTitle, 14, 700).foregroundStyle(g.ink2)
             ForEach(reasons.indices, id: \.self) { i in
                 Button { Fx.shared.select(); reason = i } label: {
@@ -234,7 +217,7 @@ struct LiveModeSheet: View {
                     }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityAddTraits(reason == i ? .isSelected : [])
+                .buttonStyle(.press).accessibilityAddTraits(reason == i ? .isSelected : [])
             }
             Toggle(isOn: $alsoHide) { GudiText(S.appLocReportHide, 15, 500).foregroundStyle(g.ink) }.tint(g.acc).frame(minHeight: 44)
             GudiText(S.appLocReportSub(name: p.name), 12.5, 400).foregroundStyle(g.ink2)
@@ -246,11 +229,11 @@ struct LiveModeSheet: View {
                 GudiText(S.appLocReportSend, 16, 700).foregroundStyle(g.onRed).frame(maxWidth: .infinity, minHeight: 50)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.red))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20)
-        .background(g.surf)
+        .padding(.horizontal, 18).padding(.top, 14)
+        }
     }
 
     /// The email to the support address: the name, the group and the reason, never a position (M-14 section 4).

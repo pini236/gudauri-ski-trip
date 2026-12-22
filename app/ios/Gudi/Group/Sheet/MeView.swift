@@ -32,18 +32,11 @@ struct MeView: View {
     private var api: GroupAPI { GroupService.shared.api }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            c.bg.ignoresSafeArea()
+        Group {
             if delete { deletePage } else {
-                VStack(spacing: 0) {
-                    HStack {
-                        Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                            .accessibilityLabel(S.appGBack)
-                        GudiText(S.appMeTitle, 21, 700).foregroundStyle(c.ink)
-                        Spacer()
-                    }
-                    .padding(.horizontal, 8)
-                    ScrollView { content.padding(.horizontal, 12).padding(.bottom, 24) }
+                EnamelSheet(section: .village, title: S.appMeTitle, onBack: onBack) {
+                    ScrollView { content.padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 24) }
+                        .scrollIndicators(.hidden)
                 }
             }
         }
@@ -77,7 +70,7 @@ struct MeView: View {
     }
 
     private func box<V: View>(@ViewBuilder _ body: () -> V) -> some View {
-        VStack(spacing: 0) { body() }.padding(.horizontal, 16).padding(.vertical, 4).glassSurface(radius: 22)
+        VStack(spacing: 0) { body() }.padding(.horizontal, 16).padding(.vertical, 4).plate(radius: 18)
     }
 
     // MARK: head
@@ -87,15 +80,15 @@ struct MeView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 14) {
                 if let me, kind != .nobody { PersonCircle(userId: me.userId, name: n ?? "?", size: 64) }
-                else { Circle().fill(c.line).frame(width: 64, height: 64).overlay(Image(systemName: "person").font(.system(size: 28)).foregroundStyle(c.ink2)).accessibilityHidden(true) }
+                else { Circle().fill(c.paper).overlay(Circle().strokeBorder(c.line, lineWidth: 2)).frame(width: 64, height: 64).overlay(Image(systemName: "person").font(.system(size: 28)).foregroundStyle(c.ink2)).accessibilityHidden(true) }
                 VStack(alignment: .leading, spacing: 2) {
                     GudiText(n ?? (kind == .nobody ? S.acctNoAccount : S.appANoName), 27, 700).foregroundStyle(c.ink)
                     GudiText(me?.apple == true ? S.acctSignedApple : me?.google == true ? S.acctSignedGoogle : kind == .account ? "" : S.acctSignedGuest, 13.5, 400).foregroundStyle(c.ink2)
                 }
                 Spacer(minLength: 0)
                 if kind != .nobody {
-                    Button { naming.toggle(); name = n ?? "" } label: { GudiText(S.appAChange, 14, 600).foregroundStyle(c.ink).padding(.horizontal, 14).frame(minHeight: 44) }
-                        .buttonStyle(.plain).overlay(Capsule().stroke(c.line, lineWidth: 1))
+                    Button { naming.toggle(); name = n ?? "" } label: { GudiText(S.appAChange, 14, 600).foregroundStyle(c.ink).padding(.horizontal, 14).frame(minHeight: 44).plate(radius: 12) }
+                        .buttonStyle(.press)
                 }
             }
             if naming {
@@ -119,7 +112,7 @@ struct MeView: View {
             GAppleButton(text: S.appASaveApple) { signInWith("apple") }
             if SignIn.googleReady || GroupService.shared.fake { GGoogleButton(text: S.appASaveGoogle) { signInWith("google") } }
         }
-        .padding(16).glassSurface(radius: 22)
+        .padding(16).plate(radius: 18)
     }
 
     private var signInRow: some View { navRow(S.acctSigninTitle, nil, "person.badge.key", { signIn = true }) }
@@ -137,7 +130,7 @@ struct MeView: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     PeopleDivider()
                 }
                 if gs.isEmpty { navRow(S.appGCreate, nil, "plus", { if let f = onCreateGroup { f() } else { model.go(.groups(.new)) } }) }
@@ -151,7 +144,7 @@ struct MeView: View {
                 PeopleRow(title: S.appAWaysIn, sub: waysSub, lead: { icon("key") }) { Image(systemName: ways ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(c.ink2) }
                     .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             if ways {
                 GudiText(S.appAWaysInSub, 12.5, 400).foregroundStyle(c.ink2).frame(maxWidth: .infinity, alignment: .leading)
                 wayRow(S.appAApple, me?.apple == true, "apple")
@@ -161,12 +154,12 @@ struct MeView: View {
             Button { r.run { await PushCenter.shared.forget(); try await api.signOut(); Telemetry.shared.event("sign_out"); GroupService.shared.forgetReminders(); onSignedOut() } } label: {
                 PeopleRow(title: S.appASignOut, lead: { icon("rectangle.portrait.and.arrow.right") }) { EmptyView() }.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             PeopleDivider()
             Button { delete = true } label: {
                 PeopleRow(title: S.appADelete, danger: true, lead: { icon("trash") }) { EmptyView() }.contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
     }
 
@@ -175,7 +168,7 @@ struct MeView: View {
     private func wayRow(_ name: String, _ on: Bool, _ provider: String) -> some View {
         PeopleRow(title: name, lead: { icon(provider == "apple" ? "applelogo" : "g.circle") }) {
             if on { GudiText(S.acctConnected, 13.5, 500).foregroundStyle(c.good) }
-            else { Button { signInWith(provider) } label: { GudiText(S.appAConnect, 14.5, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.plain) }
+            else { Button { signInWith(provider) } label: { GudiText(S.appAConnect, 14.5, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.press) }
         }
     }
 
@@ -193,7 +186,7 @@ struct MeView: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func signInWith(_ p: String) { r.run { try await SignIn.run(p, model: model); me = api.me(); changes += 1 } }
@@ -201,13 +194,8 @@ struct MeView: View {
     // MARK: delete the account (App Store 5.1.1(v): in the app, two taps)
 
     private var deletePage: some View {
+        EnamelSheet(section: .village, title: S.acctDeleteTitle, onBack: { delete = false; armed = false }) {
         VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Button { delete = false; armed = false } label: { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                    .accessibilityLabel(S.appGBack)
-                Spacer()
-            }
-            GudiText(S.acctDeleteTitle, 21, 700).foregroundStyle(c.ink)
             GudiText(S.acctDeleteWhat, 15, 400).foregroundStyle(c.ink2)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach([S.acctDelete1, S.acctDelete2, S.acctDelete3], id: \.self) { t in
@@ -223,6 +211,7 @@ struct MeView: View {
             GErrorLine(runner: r)
         }
         .padding(16)
+        }
     }
 }
 
@@ -238,9 +227,9 @@ struct SignInPanel: View {
     @State private var busy: String?
 
     var body: some View {
+        EnamelSheet(section: .village, title: S.acctSigninTitle, sub: S.appSigninSub) {
+        ScrollView {
         VStack(alignment: .leading, spacing: 12) {
-            GudiText(S.acctSigninTitle, 21, 700).foregroundStyle(c.ink)
-            GudiText(S.appSigninSub, 14, 400).foregroundStyle(c.ink2)
             HStack(alignment: .top, spacing: 0) { why("key.slash", S.acctWhyNoPassword); why("envelope.badge.shield.half.filled", S.acctWhyNoEmail); why("person", S.acctWhyNameOnly) }
             GAppleButton(text: busy == "apple" ? S.appLoading : S.acctApple) { go("apple") }.disabled(busy != nil).opacity(busy == "google" ? 0.45 : 1)
             if SignIn.googleReady || GroupService.shared.fake { GGoogleButton(text: busy == "google" ? S.appLoading : S.appAGoogleContinue) { go("google") }.disabled(busy != nil).opacity(busy == "apple" ? 0.45 : 1) }
@@ -248,14 +237,16 @@ struct SignInPanel: View {
             HStack { Spacer(); PeopleLink(text: S.appANotNow) { onDone() }; Spacer() }
             GudiText(S.appAMovesOver, 12.5, 400).foregroundStyle(c.ink2).frame(maxWidth: .infinity)
         }
-        .padding(20)
-        .background(c.paper.ignoresSafeArea())
+        .padding(18)
+        }
+        .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
+        }
         .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
     }
 
     private func why(_ symbol: String, _ text: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 20)).foregroundStyle(c.ink).frame(width: 44, height: 44).background(Circle().fill(c.line)).accessibilityHidden(true)
+            Image(systemName: symbol).font(.system(size: 20)).foregroundStyle(c.ink).frame(width: 48, height: 48).plate(radius: 24).accessibilityHidden(true)
             GudiText(text, 13, 500).foregroundStyle(c.ink).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).accessibilityElement(children: .combine)

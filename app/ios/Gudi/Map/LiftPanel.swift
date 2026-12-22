@@ -50,7 +50,7 @@ struct LiftBody: View {
                 Button { if let u = URL(string: "https://www.openstreetmap.org/way/\(l.id)") { openURL(u) } } label: {
                     Text("OSM: \(l.id)").font(ski.type.text(13)).underline().foregroundStyle(ski.colors.glacier).frame(minHeight: 44)
                 }
-                .buttonStyle(.plain).environment(\.layoutDirection, .leftToRight).padding(.top, 6)
+                .buttonStyle(.press).environment(\.layoutDirection, .leftToRight).padding(.top, 6)
             }
         }
     }
@@ -91,7 +91,7 @@ struct RunList: View {
                         .background(on ? ski.colors.paper : ski.colors.snow)
                         .overlay(Rectangle().stroke(on ? ski.colors.ink : ski.colors.rule, lineWidth: 1.5))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
@@ -108,7 +108,7 @@ struct RunList: View {
                         }
                         .frame(minHeight: 48).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                 }
             }
             let partial = model.runs.pistes.filter { $0.research?.partial != nil }

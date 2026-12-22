@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Finding the location (GS1, B9; Android's `SearchPulse.kt`): three rings growing from a glass circle with an aim, the
-/// title in a glass pill, and after 30 seconds the hint in the same frame. No timer, no steps. Reduced motion: three fixed rings.
+/// Finding the location (GS1, B9; Android's `SearchPulse.kt`): three rings growing from an enamel circle with an aim, the
+/// title in an enamel pill, and after 30 seconds the hint in the same frame. No timer, no steps. Reduced motion: three fixed rings.
 enum SearchRules {
     static let hintAfterMs: Int64 = 30_000
     static let periodMs: Double = 2400
@@ -17,16 +17,15 @@ enum SearchRules {
 
 struct SearchPulse: View {
     let began: Date
-    @Environment(\.ski) private var ski
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduced
 
     var body: some View {
         let night = scheme == .dark
-        let ring = night ? Color(red: 0.69, green: 0.81, blue: 1).opacity(0.9) : Color.white.opacity(0.95)
-        let glow = night ? Color(red: 0.47, green: 0.6, blue: 1).opacity(0.45) : Color.white.opacity(0.55)
-        let ink = ski.colors.ink
-        let glass = night ? Color(red: 0.06, green: 0.09, blue: 0.16).opacity(0.8) : Color.white.opacity(0.9)
+        let ring = Color(rgb: 0xFFC02E)
+        let glow = Color(rgb: 0x07272D, opacity: 0.45)
+        let ink = Color.white
+        let glass = Color(rgb: 0x0B3840)
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduced)) { tl in
             let ms = tl.date.timeIntervalSinceReferenceDate * 1000
             let hint = SearchRules.showHint(now: Int64(tl.date.timeIntervalSince1970 * 1000), began: Int64(began.timeIntervalSince1970 * 1000))
@@ -62,6 +61,7 @@ struct SearchPulse: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 18).padding(.vertical, 10).frame(minHeight: 40).frame(maxWidth: 300)
                     .background(glass, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(rgb: 0xD9E5E4), lineWidth: 2))
                     .position(x: c.x, y: c.y + 132 + (hint ? 20 : 0))
                     .animation(reduced ? nil : .easeInOut(duration: 0.25), value: hint)
                     .accessibilityElement(children: .combine)

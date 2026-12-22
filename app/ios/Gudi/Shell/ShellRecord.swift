@@ -21,7 +21,7 @@ struct ShellRecordPill: View {
     let onTap: () -> Void
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { t in
-            Button(action: onTap) { RecordingPill(elapsed: ShellRecord.elapsed(since: since, now: t.date)) }.buttonStyle(.plain)
+            Button(action: onTap) { RecordingPill(elapsed: ShellRecord.elapsed(since: since, now: t.date)) }.buttonStyle(.press)
         }
     }
 }

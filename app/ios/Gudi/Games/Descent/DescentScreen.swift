@@ -277,7 +277,7 @@ private struct DescentCoat: View {
             DescentCoatIcon(color: Arcade.coat(i)).frame(width: 36, height: 36)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 .background(on ? Color.white : Color.white.opacity(0.9))
-                .overlay { if on { Rectangle().strokeBorder(Arcade.accent, lineWidth: 3) } }
+                .overlay { if on { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Arcade.accent, lineWidth: 3) } }
                 .padding(.top, 8)
                 .background(alignment: .top) { Arcade.coat(i).frame(height: 8) }
         }
@@ -356,7 +356,7 @@ private struct DescentChip: View {
             Text(text).font(ski.type.text(15, .bold)).foregroundStyle(on ? Arcade.ink : .white)
                 .padding(.horizontal, 14).frame(minHeight: 44)
                 .background(on ? Color.white : .clear)
-                .overlay(Rectangle().stroke(Color.white, lineWidth: 2))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white, lineWidth: 2))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? [.isSelected] : [])
@@ -515,7 +515,7 @@ private struct DescentHud: View {
                 ForEach(g.c.spots.indices, id: \.self) { k in
                     let sp = g.c.spots[k]
                     let got = g.crew.contains { $0.coat == sp.coat }
-                    Arcade.coat(sp.coat).frame(width: 14, height: 14).overlay(Rectangle().strokeBorder(.white, lineWidth: 2))
+                    Arcade.coat(sp.coat).frame(width: 14, height: 14).overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.white, lineWidth: 2))
                         .opacity(sp.lost ? 0.12 : got ? 1 : 0.35)
                 }
                 Text("\(g.stats.coins) 🥟").font(ski.type.text(13, .bold)).foregroundStyle(.white).shadow(color: Arcade.ink.opacity(0.6), radius: 1, y: 1).padding(.leading, 6)
@@ -527,7 +527,7 @@ private struct DescentHud: View {
                 SoundKey(label: S.gameDescentSound).padding(.top, 120).padding(.leading, 12)
                 ArcadeExitKey(label: S.gameDescentToMenu) { m.toMenu() }.padding(.top, 172).padding(.leading, 12)
                 Text(S.gameDescentCombo(n: "\(m.comboNow)")).font(ski.type.display(24)).foregroundStyle(Arcade.ink)
-                    .padding(.horizontal, 10).padding(.vertical, 3).background(Arcade.accent)
+                    .padding(.horizontal, 10).padding(.vertical, 3).background(Arcade.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .scaleEffect(bump).opacity(m.comboNow > 1 ? 1 : 0.45)
                     .padding(.top, 128).padding(.leading, 64)
                     .accessibilityHidden(true)
@@ -625,7 +625,7 @@ private struct DescentPad: View {
                 }
                 .environment(\.layoutDirection, .leftToRight)
             }
-            .overlay(Rectangle().strokeBorder(down || (coaching && pulse) ? Arcade.accent : Color.white.opacity(0.75), lineWidth: 2))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(down || (coaching && pulse) ? Arcade.accent : Color.white.opacity(0.75), lineWidth: 2))
             .background { if coaching { Arcade.accent.opacity(pulse ? 0.45 : 0.1).padding(-6) } }
             .scaleEffect(down ? 0.97 : 1)
             .contentShape(Rectangle())

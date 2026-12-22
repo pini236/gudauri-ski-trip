@@ -25,21 +25,12 @@ struct Invitation: View {
     private var api: GroupAPI { GroupService.shared.api }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            LinearGradient(colors: [c.ink.opacity(0.88), c.ink.opacity(0.55)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.onInk).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                        .accessibilityLabel(S.appGBack)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
-                top
-                Spacer(minLength: 0)
-                ScrollView { bottom.padding(20) }
-                    .frame(maxHeight: 420)
-                    .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(c.paper).ignoresSafeArea(edges: .bottom))
+        let ok = preview?.status == .ok ? preview : nil
+        EnamelSheet(section: .group, title: ok?.name ?? S.appGrpTitle, sub: ok == nil ? nil : S.appGInvitedTo, onBack: onBack) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) { top; bottom }.padding(.horizontal, 18).padding(.top, 18).padding(.bottom, 24)
             }
+            .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
         }
         .task {
             name = api.me()?.name ?? ""
@@ -57,26 +48,25 @@ struct Invitation: View {
     // MARK: the top: the group
 
     @ViewBuilder private var top: some View {
-        VStack(spacing: 10) {
-            if let p = preview, p.status == .ok {
-                GudiText(S.appGInvitedTo, 15, 500).foregroundStyle(c.onInk.opacity(0.9))
-                GudiText(p.name, p.name.count > 16 ? 34 : 44, 700).foregroundStyle(c.onInk).multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
-                if let a = p.startsOn, let b = p.endsOn {
-                    GudiText(S.appTripRange(from: shortDate(a), to: shortDate(max(a, b))), 15, 500).foregroundStyle(c.onInk.opacity(0.9)).environment(\.layoutDirection, .leftToRight)
-                }
+        if let p = preview, p.status == .ok {
+            HStack(spacing: 10) {
                 // an invitation that needs approval gives no names (the server does not send them before the admin lets you in)
                 if !p.requiresApproval, !p.members.isEmpty {
-                    PersonStack(people: p.members.map { (id: $0.0, name: $0.1) }, ring: c.ink)
+                    PersonStack(people: p.members.map { (id: $0.0, name: $0.1) }, ring: c.surf)
                 }
-                GudiText(S.appGMembers(count: p.members.count), 12.5, 700).foregroundStyle(c.onInk)
-                    .padding(.horizontal, 12).frame(height: 28).background(Capsule().fill(c.onInk.opacity(0.18)))
-            } else if load.error != nil {
-                GudiText(errorText(load.error!), 15, 700).foregroundStyle(c.onInk)
-            } else if preview == nil {
-                SkeletonBar(width: 200, height: 40)
+                VStack(alignment: .leading, spacing: 1) {
+                    GudiText(S.appGMembers(count: p.members.count), 15, 700).foregroundStyle(c.ink)
+                    if let a = p.startsOn, let b = p.endsOn {
+                        GudiText(S.appTripRange(from: shortDate(a), to: shortDate(max(a, b))), 13.5, 400).foregroundStyle(c.ink2).environment(\.layoutDirection, .leftToRight)
+                    }
+                }
+                Spacer(minLength: 0)
             }
+        } else if load.error != nil {
+            GudiText(errorText(load.error!), 15, 700).foregroundStyle(c.red)
+        } else if preview == nil {
+            SkeletonBar(width: 200, height: 40)
         }
-        .padding(.top, 24).padding(.horizontal, 24)
     }
 
     // MARK: the sheet
@@ -137,7 +127,7 @@ struct Invitation: View {
                     }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).accessibilityAddTraits(sel ? .isSelected : [])
+                .buttonStyle(.press).accessibilityAddTraits(sel ? .isSelected : [])
                 PeopleDivider()
             }
         }

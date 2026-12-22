@@ -81,7 +81,7 @@ struct GPrimary: View {
             .background(ski.colors.blue)
             .opacity(enabled ? 1 : 0.5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!enabled)
     }
 }
@@ -97,7 +97,7 @@ struct GQuiet: View {
             Text(text).font(ski.type.text(16.5, .bold)).foregroundStyle(danger ? ski.colors.red : ski.colors.glacier)
                 .frame(maxWidth: .infinity, minHeight: 52)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -131,10 +131,10 @@ struct GButton: View {
             .padding(.horizontal, 18).frame(minHeight: small ? 44 : 52)
             .frame(maxWidth: full ? .infinity : nil)
             .background(bg)
-            .overlay { if let line { Rectangle().inset(by: 1).stroke(line, lineWidth: 2) } }
+            .overlay { if let line { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(line, lineWidth: 2) } }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!enabled)
     }
 }
@@ -196,7 +196,7 @@ struct GToggle: View {
                 }
                 .padding(.vertical, 8).frame(minHeight: 52).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .disabled(!enabled)
             .accessibilityAddTraits(.isToggle)
             .accessibilityValue(on ? S.appOn : S.appOff)
@@ -220,7 +220,7 @@ struct GAppleButton: View {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(ski.colors.dark ? Color.white : Color.black)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(text)
     }
 }
@@ -236,10 +236,10 @@ struct GGoogleButton: View {
                 Text(text).font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Color(rgb: 0x1F1F1F))
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(Color.white)
-            .overlay(Rectangle().inset(by: 0.5).stroke(Color(rgb: 0x747775), lineWidth: 1))
+            .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.5).stroke(Color(rgb: 0x747775), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -309,7 +309,7 @@ struct GPendingCard: View {
                     Button(action: onCancel) {
                         Text(S.joinCancelRequest).font(ski.type.text(14, .bold)).foregroundStyle(c.glacier).frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                 }
             }
             Spacer(minLength: 0)

@@ -53,12 +53,12 @@ struct SkipassScreen: View {
                     Text(text).font(ski.type.text(14, .bold)).foregroundStyle(on ? c.paper : c.muted)
                         .frame(maxWidth: .infinity, minHeight: 44).background(on ? c.ink : c.snow)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(text)
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
-        .overlay(Rectangle().stroke(c.rule, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.rule, lineWidth: 1))
     }
 
     private func card(_ c: SkiColors) -> some View {
@@ -87,8 +87,8 @@ struct SkipassScreen: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(c.paper)
-        .overlay(Rectangle().stroke(c.rule, lineWidth: 1))
+        .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.rule, lineWidth: 1))
     }
 
     @ViewBuilder private func answer(_ p: Prices, _ q: Quote, _ c: SkiColors) -> some View {
@@ -127,9 +127,9 @@ struct SkipassScreen: View {
             // the resort's own app, opened as it is: no referrer, no campaign (this app is not what its pass app counts)
             Button { openURL(link) } label: {
                 Text(S.appSkipassApp(store: "App Store") + " ↗").font(ski.type.text(14, .bold)).foregroundStyle(c.ink)
-                    .frame(maxWidth: .infinity, minHeight: 48).overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
+                    .frame(maxWidth: .infinity, minHeight: 48).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.ink, lineWidth: 2))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
         Text(S.appSkipassChecked(date: shortDateText(p.checked, ski.type.lang), src: p.src)).font(ski.type.text(11.5)).foregroundStyle(c.muted)
     }
@@ -148,9 +148,9 @@ struct SkipassScreen: View {
         let c = ski.colors
         return Button(action: action) {
             Text(sign).font(ski.type.text(24, .bold)).foregroundStyle(on ? c.ink : c.rule)
-                .frame(width: 48, height: 48).overlay(Rectangle().stroke(on ? c.ink : c.rule, lineWidth: 1.5))
+                .frame(width: 48, height: 48).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(on ? c.ink : c.rule, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!on)
         .accessibilityLabel(label)
     }
@@ -172,6 +172,6 @@ struct SkipassScreen: View {
         let bg = c.dark ? Color(rgb: 0x3A2E10) : Color(rgb: 0xFFF3D6)
         return Text(text).font(ski.type.text(13)).foregroundStyle(amber)
             .padding(.horizontal, 10).padding(.vertical, 8).frame(maxWidth: .infinity, alignment: .leading)
-            .background(bg).overlay(Rectangle().stroke(amber, lineWidth: 1))
+            .background(bg, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(amber, lineWidth: 1))
     }
 }

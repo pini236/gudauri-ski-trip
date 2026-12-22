@@ -3,40 +3,39 @@ import UIKit
 import CoreText
 import GudiDomain
 
-/// The new design's type (part I1b, A-441): one chain by character, not by language. Heebo for Hebrew and Latin, the
-/// system font for Cyrillic (Android uses its system Roboto: a platform difference, nothing packed), Noto Sans
-/// Georgian for Georgian. Weights (300 to 900) go on the variable font's `wght` axis. Sizes are Android's sp sizes and
-/// follow Dynamic Type through the nearest text style; numbers of 40 and up stop at 130 percent (TypeScale).
+/// The Enamel type (design/enamel/README.md): one chain by character, not by language. Fredoka (wdth 88, wght 600) for every
+/// title, name, number, button and tab in Hebrew and Latin; Rubik for reading text (400, 500) and for Cyrillic at every weight;
+/// Noto Sans Georgian for Georgian. The callers keep the weights of their role: 300, 600, 700 and 900 are the title voice.
+/// Sizes are Android's sp sizes and follow Dynamic Type through the nearest text style; numbers of 40 and up stop at 130
+/// percent (TypeScale).
 enum GudiFace {
-    /// The `wght` axis of a variable font (`kCTFontVariationAttribute`, axis 0x77676874).
-    static let wght: NSNumber = 0x7767_6874
+    /// The axes of a variable font (`kCTFontVariationAttribute`).
+    static let wght: NSNumber = 0x7767_6874, wdth: NSNumber = 0x7764_7468
+
+    /// Reading text (400, 500) or the title voice.
+    static func reads(_ weight: CGFloat) -> Bool { weight > 350 && weight < 550 }
 
     static func uiFont(_ script: FontScript, size: CGFloat, weight: CGFloat, tabular: Bool = false) -> UIFont {
         switch script {
         case .system:
-            return .systemFont(ofSize: size, weight: systemWeight(weight))
+            // Cyrillic: the light big numbers are gone, so 300 is a title too
+            return variable("Rubik-Light", size, [wght: reads(weight) ? weight : 600], tabular: tabular)
         case .heebo:
-            return variable("Heebo-Regular", size, weight, tabular: tabular)
+            return reads(weight) ? variable("Rubik-Light", size, [wght: weight], tabular: tabular) : fredoka(size)
         case .georgian:
-            return variable("NotoSansGeorgian-Regular", size, weight, tabular: tabular)
+            return variable("NotoSansGeorgian-Regular", size, [wght: reads(weight) ? weight : 700], tabular: tabular)
         }
     }
 
-    static func systemWeight(_ w: CGFloat) -> UIFont.Weight {
-        switch w {
-        case ..<350: .light
-        case ..<450: .regular
-        case ..<550: .medium
-        case ..<650: .semibold
-        case ..<800: .bold
-        default: .black
-        }
-    }
+    /// Fredoka at the design's one cut.
+    static func fredoka(_ size: CGFloat) -> UIFont { variable("Fredoka-Light", size, [wght: 600, wdth: 88], tabular: false) }
 
-    private static func variable(_ name: String, _ size: CGFloat, _ weight: CGFloat, tabular: Bool) -> UIFont {
+    static func rubik(_ size: CGFloat, _ weight: CGFloat) -> UIFont { variable("Rubik-Light", size, [wght: weight], tabular: false) }
+
+    private static func variable(_ name: String, _ size: CGFloat, _ axes: [NSNumber: CGFloat], tabular: Bool) -> UIFont {
         var attrs: [UIFontDescriptor.AttributeName: Any] = [
             .name: name,
-            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [wght: weight],
+            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): axes,
         ]
         if tabular {
             attrs[.featureSettings] = [[
@@ -93,8 +92,8 @@ extension DynamicTypeSize {
     }
 }
 
-/// Text of the new design: each run of a mixed string in its own face ("Tatra 2 · מסלול" is Heebo, "Тетра · ტატრა" is
-/// the system font and Noto Sans Georgian), at an Android sp size, following Dynamic Type.
+/// Text of the design: each run of a mixed string in its own face ("Tatra 2 · מסלול" is Fredoka or Rubik, "Тетра · ტატრა" is
+/// Rubik and Noto Sans Georgian), at an Android sp size, following Dynamic Type.
 struct GudiText: View {
     let text: String
     let size: CGFloat
@@ -116,7 +115,7 @@ struct GudiText: View {
     }
 }
 
-/// A big number: weight 300, tabular, always Heebo; from 40 up it grows to 130 percent at most.
+/// A big number in the title voice (Fredoka); from 40 up it grows to 130 percent at most.
 struct GudiNumber: View {
     let text: String
     let size: CGFloat

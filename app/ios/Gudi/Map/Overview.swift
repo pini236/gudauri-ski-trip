@@ -219,7 +219,7 @@ struct OverviewMap: View {
                 let f = (t / dur + Double(k) / 3).truncatingRemainder(dividingBy: 1)
                 let q = along(line, len, f), r = 3.6 * u
                 let dot = Path(ellipseIn: CGRect(x: q.x - r, y: q.y - r, width: 2 * r, height: 2 * r))
-                m.fill(dot, with: .color(Color(rgb: 0xF4B942))); m.stroke(dot, with: .color(ski.colors.ink), lineWidth: u)
+                m.fill(dot, with: .color(Color(rgb: 0xFFC02E))); m.stroke(dot, with: .color(ski.colors.ink), lineWidth: u)
             }
         }
         // the peaks' marks

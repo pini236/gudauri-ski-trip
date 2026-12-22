@@ -13,19 +13,11 @@ struct AboutPane: View {
     @State private var licenses = false
 
     var body: some View {
-        ZStack(alignment: .top) {
-            c.bg.ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                        .accessibilityLabel(S.appGBack)
-                    GudiText(S.appAboutTitle, 21, 700).foregroundStyle(c.ink)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
+        EnamelSheet(section: .village, title: S.appAboutTitle, onBack: onBack) {
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 14) {
                         VStack(spacing: 4) {
+                            EnamelPin(.village, 112)
                             GudiText("Gudi", 44, 700).foregroundStyle(c.ink)
                             GudiText(S.appAboutVersion(v: Self.version), 13.5, 400).foregroundStyle(c.ink2)
                                 // hidden: marks this phone as internal for the measurement (is_internal), no visible text
@@ -56,9 +48,9 @@ struct AboutPane: View {
                             row(S.appLicensesRow, S.appLicensesSub) { licenses = true }
                         }
                     }
-                    .padding(.horizontal, 12).padding(.bottom, 24)
+                    .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 24)
                 }
-            }
+                .scrollIndicators(.hidden)
         }
         .sheet(isPresented: $licenses) {
             NavigationStack { LicensesScreen().background(ski.colors.snow) }
@@ -70,7 +62,7 @@ struct AboutPane: View {
     }
 
     private func box<V: View>(@ViewBuilder _ body: () -> V) -> some View {
-        VStack(spacing: 0) { body() }.padding(.horizontal, 16).padding(.vertical, 4).glassSurface(radius: 22)
+        VStack(spacing: 0) { body() }.padding(.horizontal, 16).padding(.vertical, 4).plate(radius: 18)
     }
 
     private func link(_ title: String, _ sub: String, _ end: String?, _ url: String?) -> some View {
@@ -80,7 +72,7 @@ struct AboutPane: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).disabled(url == nil)
+        .buttonStyle(.press).disabled(url == nil)
     }
 
     private func row(_ title: String, _ sub: String?, _ action: @escaping () -> Void) -> some View {
@@ -90,7 +82,7 @@ struct AboutPane: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     /// "0.1 (123)": the version and the build (the build number never resets, R-8).

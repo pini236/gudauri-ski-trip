@@ -8,10 +8,10 @@ import GudiDomain
 
 /// The games' own look: a bright winter day, the same in both themes (the site's game pages).
 enum Arcade {
-    static let ink = Color(rgb: 0x13233A)
-    static let muted = Color(rgb: 0x4B5A6F)
-    static let rule = Color(rgb: 0xCBD5DF)
-    static let accent = Color(rgb: 0xF4B942)
+    static let ink = Color(rgb: 0x0A1F26)
+    static let muted = Color(rgb: 0x3F5A61)
+    static let rule = Color(rgb: 0xC5D4D2)
+    static let accent = Color(rgb: 0xFFC02E)
     static let warn = Color(rgb: 0xF08A3C)
 
     /// The phone's "reduce motion": the camera does not shake, nothing pulses.
@@ -55,7 +55,7 @@ struct ArcadeExitKey: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
-                .frame(width: 44, height: 44).background(Arcade.ink.opacity(0.7))
+                .frame(width: 44, height: 44).background(Arcade.ink.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -71,8 +71,8 @@ struct ArcadeShade<Content: View>: View {
     var body: some View {
         ZStack {
             LinearGradient(stops: [.init(color: Color(rgb: top, opacity: 0.25), location: 0),
-                                   .init(color: Color(rgb: 0x0D1522, opacity: 0.75), location: 0.58),
-                                   .init(color: Color(rgb: 0x0D1522, opacity: 0.75), location: 1)],
+                                   .init(color: Color(rgb: 0x07272D, opacity: 0.75), location: 0.58),
+                                   .init(color: Color(rgb: 0x07272D, opacity: 0.75), location: 1)],
                            startPoint: .top, endPoint: .bottom)
                 .ignoresSafeArea()
             ScrollView {
@@ -112,7 +112,7 @@ struct ArcadeHow: View {
         }
         .padding(.horizontal, 8).padding(.top, 11).padding(.bottom, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.white.opacity(0.14))
+        .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(alignment: .top) { Arcade.accent.frame(height: 3) }
     }
 }
@@ -126,8 +126,8 @@ struct ArcadeGo: View {
         Button(action: action) {
             Text(text).font(ski.type.display(34)).foregroundStyle(Arcade.ink)
                 .frame(maxWidth: .infinity, minHeight: 60)
-                .background(Arcade.accent)
-                .background(Arcade.ink.offset(y: 5))
+                .background(Arcade.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(rgb: 0xC98A00)).offset(y: 5))
         }
         .buttonStyle(.plain)
         .padding(.bottom, 5)
@@ -142,7 +142,7 @@ struct ArcadeOutline: View {
         Button(action: action) {
             Text(text).font(ski.type.text(15, .bold)).foregroundStyle(.white).multilineTextAlignment(.center)
                 .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(Rectangle().stroke(Color.white, lineWidth: 2))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white, lineWidth: 2))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

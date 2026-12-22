@@ -102,7 +102,7 @@ struct MomentWindowView: View {
                     }
                 }
             }
-            if let h = here(size) { dot(ctx, h, Color(rgb: 0xE0246E)) }
+            if let h = here(size) { dot(ctx, h, Color(rgb: 0xB5173F)) }
             return
         }
         // from above: the day's lines around the place, when the picture is missing
@@ -121,7 +121,7 @@ struct MomentWindowView: View {
                 }
             }
         }
-        if let h = here(size) { dot(ctx, h, Color(rgb: 0x2F6FE4)) }
+        if let h = here(size) { dot(ctx, h, Color(rgb: 0x1B5FC9)) }
     }
 
     private func dot(_ ctx: GraphicsContext, _ at: CGPoint, _ c: Color) {
@@ -133,7 +133,7 @@ struct MomentWindowView: View {
     @ViewBuilder private func pinView(_ at: CGPoint, _ size: CGSize) -> some View {
         if let pin {
             GudiText(pin, 13, 700).foregroundStyle(.white).padding(.horizontal, 9).padding(.vertical, 4)
-                .background(Color(rgb: 0x0E2233), in: Capsule())
+                .background(Enamel.petrol, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 .position(x: min(max(at.x, 24), max(size.width - 24, 24)), y: max(at.y - 28, 14))
         }
     }
@@ -172,7 +172,6 @@ struct StoryPage: View {
         let t = texts
         return StoryRules.fill(keys: story.items.map(\.key), story: story.story) { t[$0] != nil }
     }
-    private var accent: Color { Color(rgb: 0x7C4FE0) }
 
     var body: some View {
         let c = ski.colors
@@ -184,14 +183,13 @@ struct StoryPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
                     VStack(alignment: .leading, spacing: 2) {
-                        if let h = head.title { GudiText(h, 27, 700).foregroundStyle(c.ink) }
+                        if let h = head.title { GudiText(h, 31, 700).foregroundStyle(c.ink) }
                         ForEach(Array(head.lines.enumerated()), id: \.offset) { _, l in GudiText(l, 14).foregroundStyle(c.muted) }
                     }.padding(.horizontal, 4)
                     if !sp.cards.isEmpty {
                         Button { Fx.shared.tick(0.4); playSingle = nil; playStart = 0 } label: {
-                            GudiText(S.appDsWatch, 16, 700).foregroundStyle(.white)
-                                .frame(maxWidth: .infinity, minHeight: 52).background(accent, in: Capsule())
-                        }.buttonStyle(.plain)
+                            GudiText(S.appDsWatch, 18, 700).frame(maxWidth: .infinity)
+                        }.buttonStyle(GudiButtonStyle(kind: .primary)).padding(.vertical, 6)
                     }
                     ForEach(Array(sp.cards.enumerated()), id: \.offset) { n, ix in card(n, ix, t[ix], solo: StoryRules.solo(cards: sp.cards.count)) }
                     if !sp.more.isEmpty {
@@ -239,8 +237,7 @@ struct StoryPage: View {
                     }.padding(.horizontal, 8).padding(.bottom, 8)
                 }
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                .background(c.paper.opacity(0.96), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(c.rule, lineWidth: 1))
+                .plate(radius: 18)
             } else {
                 HStack(spacing: 12) {
                     MomentWindowView(item: item, w: window, pts: 46, radius: 14).frame(width: 76, height: 76)
@@ -251,10 +248,9 @@ struct StoryPage: View {
                     Image(systemName: "chevron.forward").foregroundStyle(c.muted)
                 }
                 .padding(.horizontal, 14).padding(.vertical, 12)
-                .background(c.paper.opacity(0.96), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(c.rule, lineWidth: 1))
+                .plate(radius: 18)
             }
-        }.buttonStyle(.plain)
+        }.buttonStyle(.press)
     }
 
     private func moreRow(_ ix: Int, _ w: Words?) -> some View {
@@ -268,7 +264,7 @@ struct StoryPage: View {
                 }.frame(maxWidth: .infinity, alignment: .leading)
                 Image(systemName: "chevron.forward").foregroundStyle(c.muted)
             }.padding(.horizontal, 4).padding(.vertical, 6).frame(minHeight: 44)
-        }.buttonStyle(.plain)
+        }.buttonStyle(.press)
     }
 
     /// The end of the page: the picture 150 by 188, "share" and "save" beside it.
@@ -281,11 +277,8 @@ struct StoryPage: View {
                 VStack(spacing: 8) {
                     ForEach([(S.appDayShare, true), (S.appShareSave, false)], id: \.0) { label, primary in
                         Button { Fx.shared.tick(0.4); onShare(false) } label: {
-                            GudiText(label, 16, 700).foregroundStyle(primary ? Color.white : c.ink)
-                                .frame(maxWidth: .infinity, minHeight: 56)
-                                .background(primary ? accent : .clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(primary ? .clear : c.rule, lineWidth: 1.5))
-                        }.buttonStyle(.plain)
+                            GudiText(label, 17, 700).frame(maxWidth: .infinity)
+                        }.buttonStyle(GudiButtonStyle(kind: primary ? .primary : .secondary))
                     }
                 }
             }
@@ -394,8 +387,7 @@ struct StoryPlayer: View {
                 ForEach(Array(t.1.enumerated()), id: \.offset) { _, l in GudiText(l, 15).foregroundStyle(c.muted) }
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-            .background(c.paper.opacity(0.96), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(c.rule, lineWidth: 1))
+            .plate(radius: 18)
         }
         .padding(.top, 76).padding(.horizontal, 16).padding(.bottom, 24)
         .accessibilityElement(children: .combine)
@@ -410,15 +402,12 @@ struct StoryPlayer: View {
             HStack(spacing: 8) {
                 ForEach([(S.appDayShare, true), (S.appShareSave, false)], id: \.0) { label, primary in
                     Button { Fx.shared.tick(0.4); onShare(false) } label: {
-                        GudiText(label, 16, 700).foregroundStyle(primary ? Color.white : c.ink)
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(primary ? Color(rgb: 0x7C4FE0) : .clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(primary ? .clear : c.rule, lineWidth: 1.5))
-                    }.buttonStyle(.plain)
+                        GudiText(label, 17, 700).frame(maxWidth: .infinity)
+                    }.buttonStyle(GudiButtonStyle(kind: primary ? .primary : .secondary))
                 }
             }
-            Button { onShare(true) } label: { GudiText(S.appShareVideo, 15, 700).foregroundStyle(Color(rgb: 0x7C4FE0)).frame(minHeight: 44).padding(.horizontal, 12) }
-                .buttonStyle(.plain)
+            Button { onShare(true) } label: { GudiText(S.appShareVideo, 15, 700).foregroundStyle(c.glacier).frame(minHeight: 44).padding(.horizontal, 12) }
+                .buttonStyle(.press)
             Spacer()
         }.padding(.horizontal, 16).padding(.top, 64)
     }
@@ -432,7 +421,7 @@ struct StoryPlayer: View {
                     GeometryReader { g in
                         ZStack(alignment: .leading) {
                             Capsule().fill(c.rule)
-                            Capsule().fill(c.ink).frame(width: g.size.width * CGFloat(StoryRules.segmentFill(seg: s, cur: cur, frac: frac)))
+                            Capsule().fill(c.dark ? Enamel.saffron : Enamel.petrol).frame(width: g.size.width * CGFloat(StoryRules.segmentFill(seg: s, cur: cur, frac: frac)))
                         }
                     }.frame(height: 4)
                 }

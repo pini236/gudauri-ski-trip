@@ -14,11 +14,7 @@ extension OpenLicense {
     static let ofl = "SIL Open Font License 1.1"
     /// The rows, in the board's order: the fonts.
     static let all: [OpenLicense] = [
-        OpenLicense(id: "heebo", name: "Heebo", license: ofl, file: "OFL-Heebo"),
-        OpenLicense(id: "karantina", name: "Karantina", license: ofl, file: "OFL-Karantina"),
-        OpenLicense(id: "plex-hebrew", name: "IBM Plex Sans Hebrew", license: ofl, file: "OFL-IBMPlexSansHebrew"),
-        OpenLicense(id: "plex", name: "IBM Plex Sans", license: ofl, file: "OFL-IBMPlexSans"),
-        OpenLicense(id: "oswald", name: "Oswald", license: ofl, file: "OFL-Oswald"),
+        OpenLicense(id: "fredoka", name: "Fredoka", license: ofl, file: "OFL-Fredoka"),
         OpenLicense(id: "noto-georgian", name: "Noto Sans Georgian", license: ofl, file: "OFL-NotoSansGeorgian"),
         OpenLicense(id: "rubik", name: "Rubik", license: ofl, file: "OFL-Rubik"),
         OpenLicense(id: "suez-one", name: "Suez One", license: ofl, file: "OFL-SuezOne"),
@@ -54,7 +50,7 @@ struct LicensesScreen: View {
                             }
                             .padding(.vertical, 6).frame(minHeight: 56).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         AboutRule()
                     }
                 }
@@ -75,7 +71,7 @@ struct LicenseScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(license.license).font(ski.type.text(13)).foregroundStyle(c.muted)
-                    Text(license.text).font(.custom("IBM Plex Sans", fixedSize: 13)).lineSpacing(4).foregroundStyle(c.ink)
+                    Text(license.text).font(Font(GudiFace.uiFont(.heebo, size: 13, weight: 400))).lineSpacing(4).foregroundStyle(c.ink)
                         .multilineTextAlignment(.leading).textSelection(.enabled)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

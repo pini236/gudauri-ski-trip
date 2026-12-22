@@ -169,13 +169,13 @@ struct GameArt: View {
     }
 }
 
-/// The `חדש` stamp: cream with ink, tilted 5 degrees, at the end-top corner of the picture (Suez One 13; other languages use their shout face).
+/// The `חדש` stamp: a small saffron tag with ink, tilted, on the pin's shoulder.
 struct NewStamp: View {
     var body: some View {
-        Text(S.appGamesNew).font(YanivStyle.shout(13, Strings.shared.lang)).foregroundStyle(Color(rgb: 0x1A1B25))
-            .padding(.horizontal, 8).padding(.vertical, 3)
-            .background(RoundedRectangle(cornerRadius: 4).fill(Color(rgb: 0xF7EFD9)))
-            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Color(rgb: 0x1A1B25), lineWidth: 1.2).padding(2))
+        GudiText(S.appGamesNew, 13, 700).foregroundStyle(Enamel.ink).lineLimit(1).fixedSize()
+            .padding(.horizontal, 8).padding(.vertical, 2)
+            .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.white))
+            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).strokeBorder(Enamel.ink, lineWidth: 1.5))
             .rotationEffect(.degrees(5))
             .accessibilityHidden(true)
     }

@@ -99,9 +99,9 @@ struct ShellFilmDot: View {
             if film.active, let line = film.line, let st = stageNow() {
                 let p = line.at(film.d)
                 if let sp = st.toScreen(x: Double(p[0]), y: Double(p[2]), up: 3) {
-                    Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
+                    Circle().fill(Enamel.you).frame(width: 16, height: 16)
                         .overlay(Circle().stroke(.white, lineWidth: 3))
-                        .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
+                        .shadow(color: Enamel.you.opacity(0.35), radius: 7)
                         .position(sp)
                 }
             }

@@ -37,9 +37,9 @@ struct StoryCard: View {
             Button(action: share) {
                 Text(S.appDayShare).font(ski.type.text(16, .bold)).foregroundStyle(c.ink)
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
+                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.ink, lineWidth: 2))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .padding(.top, 4)
         }
         .sheet(isPresented: Binding(get: { sharing != nil }, set: { if !$0 { sharing = nil } })) {

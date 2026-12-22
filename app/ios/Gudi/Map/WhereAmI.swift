@@ -190,7 +190,7 @@ struct LocateKey: View {
                 .frame(width: 52, height: 52).background(on ? ski.colors.glacier : ski.colors.paper)
                 .overlay(Rectangle().stroke(on ? ski.colors.glacier : ski.colors.rule, lineWidth: 1.5))
         }
-        .buttonStyle(.plain).accessibilityLabel(S.locButton).accessibilityValue(on ? S.appOn : S.appOff)
+        .buttonStyle(.press).accessibilityLabel(S.locButton).accessibilityValue(on ? S.appOn : S.appOff)
     }
 }
 
@@ -213,7 +213,7 @@ struct WhereLine: View {
                     Text(a).font(ski.type.text(13, .bold)).foregroundStyle(ski.colors.glacier).padding(.horizontal, 10).frame(minHeight: 44)
                         .background(ski.colors.paper).overlay(Rectangle().stroke(ski.colors.rule, lineWidth: 1.5))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
         }
         .padding(.horizontal, 12).padding(.vertical, 8).frame(minHeight: 48)
@@ -257,46 +257,36 @@ struct AskSheet: View {
     let onLater: () -> Void
     @Environment(\.ski) private var ski
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Capsule().fill(ski.colors.redesignInk2.opacity(0.25)).frame(width: 38, height: 5)
-                .frame(maxWidth: .infinity).accessibilityHidden(true)
-            Text(S.locAskTitle)
-                .font(ski.type.display(30)).foregroundStyle(ski.colors.redesignInk)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 10) {
-                bullet("lock.fill", Text(S.locAskStaysB).bold() + Text(" " + S.locAskStays))
-                bullet("location.north", Text(S.appLocAskMountain))
-                bullet("location.slash", Text(S.locAskOffline))
+        let night = ski.colors.dark
+        EnamelSheet(section: .village, title: S.locAskTitle) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    bullet("lock.fill", S.locAskStaysB + " " + S.locAskStays, 700)
+                    bullet("location.north.fill", S.appLocAskMountain)
+                    bullet("location.slash.fill", S.locAskOffline)
+                    Button(action: onGo) { GudiText(S.locAskGo, 17, 700).frame(maxWidth: .infinity) }
+                        .buttonStyle(GudiButtonStyle(kind: .primary)).padding(.top, 4)
+                        .accessibilityHint(S.locAskAfterPhone)
+                    Button(action: onLater) { GudiText(S.locAskLater, 15, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()) }
+                        .buttonStyle(.press)
+                    GudiText(S.locAskAfterPhone, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
+                }
+                .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 16)
             }
-            Button(action: onGo) {
-                Text(S.locAskGo).font(ski.type.text(16, .bold)).foregroundStyle(ski.colors.redesignOnAccent)
-                    .frame(maxWidth: .infinity).frame(height: 52)
-                    .background(ski.colors.redesignAccent, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(S.locAskAfterPhone)
-            Button(action: onLater) {
-                Text(S.locAskLater).font(ski.type.text(15, .bold)).foregroundStyle(ski.colors.redesignAccent)
-                    .frame(maxWidth: .infinity).frame(minHeight: 44)
-            }
-            .buttonStyle(.plain)
-            Text(S.locAskAfterPhone)
-                .font(ski.type.text(12.5)).foregroundStyle(ski.colors.redesignInk2)
-                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            .scrollIndicators(.hidden).scrollBounceBehavior(.basedOnSize)
         }
-        .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 16)
-        .background(ski.colors.redesignSheet)
+        .gudiColors(night: night)
         .accessibilityElement(children: .contain)
     }
 
-    private func bullet(_ icon: String, _ text: Text) -> some View {
+    private var g: GudiColors { GudiColors(night: ski.colors.dark) }
+
+    private func bullet(_ icon: String, _ text: String, _ weight: Double = 400) -> some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: icon).font(.system(size: 17, weight: .medium)).foregroundStyle(ski.colors.redesignInk)
-                .frame(width: 36, height: 36)
-                .background(ski.colors.redesignIconSurface, in: Circle())
+            Image(systemName: icon).font(.system(size: 17, weight: .semibold)).foregroundStyle(g.ink)
+                .frame(width: 40, height: 40).plate(radius: 12)
                 .accessibilityHidden(true)
-            text.font(ski.type.text(15)).foregroundStyle(ski.colors.redesignInk)
+            GudiText(text, 15, weight).foregroundStyle(g.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

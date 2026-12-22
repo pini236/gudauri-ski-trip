@@ -276,7 +276,7 @@ enum StageLayerDrawer {
                     c.stroke(p, with: .color(color(white, al)), style: st(1.3 * pw))
                 }
             }
-            let ink = StagePalette.RGB(hex: 0x0E2233), accent = StagePalette.RGB(hex: 0x6B3FD4)
+            let ink = StagePalette.RGB(hex: 0x0A1F26), accent = StagePalette.RGB(hex: 0x0B3840)
             for b in StageBeads.km(m) {
                 c.fill(circle(b.x, b.y, 3.1 * pw), with: .color(color(white, fa)))
                 c.stroke(circle(b.x, b.y, 3.1 * pw), with: .color(color(ink, fa)), lineWidth: 1.2 * pw)

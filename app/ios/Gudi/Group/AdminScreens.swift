@@ -89,10 +89,10 @@ struct GroupDates: View {
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, 12).frame(height: 48)
-                .background(c.paper)
-                .overlay(Rectangle().inset(by: 0.75).stroke(c.rule, lineWidth: 1.5))
+                .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.75).stroke(c.rule, lineWidth: 2))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .accessibilityLabel(label)
         }
         .frame(maxWidth: .infinity)
@@ -163,7 +163,7 @@ struct InviteScreen: View {
                                     Text(S.appGShare).font(ski.type.text(16.5, .bold))
                                 }
                                 .foregroundStyle(c.ink).frame(maxWidth: .infinity, minHeight: 52)
-                                .overlay(Rectangle().inset(by: 1).stroke(c.ink, lineWidth: 2))
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.ink, lineWidth: 2))
                             }
                         }
                     }
@@ -221,7 +221,7 @@ struct InviteCard: View {
             GMuted(S.appGInviteHow, 13).padding(.top, 14).padding(.bottom, 12)
             HStack(spacing: 6) {
                 ForEach(Array(invite.code.enumerated()), id: \.offset) { _, ch in
-                    Text(String(ch)).font(.custom("Karantina-Bold", fixedSize: 46)).foregroundStyle(c.ink)
+                    Text(String(ch)).font(.display(46)).foregroundStyle(c.ink)
                         .frame(maxWidth: .infinity, minHeight: 64)
                         .background(c.bpPaper2)
                         .overlay(alignment: .bottom) { Rectangle().fill(c.accent).frame(height: 3) }
@@ -242,7 +242,7 @@ struct InviteCard: View {
             }
             .environment(\.layoutDirection, .leftToRight)
             .padding(.leading, 12)
-            .overlay(Rectangle().inset(by: 0.75).stroke(c.dash, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 0.75).stroke(c.dash, lineWidth: 2))
             .padding(.top, 12)
         }
         .rotationEffect(.degrees(-1.2))

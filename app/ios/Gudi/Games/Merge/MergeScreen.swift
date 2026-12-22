@@ -2,8 +2,8 @@ import SwiftUI
 import GudiDomain
 
 // one look: a cold blue evening on the slope, snow tiles on packed snow (the site's palette), by day and by night
-private let bgTop = Color(rgb: 0x2C4A6C), bg = Color(rgb: 0x16263A), boardC = Color(rgb: 0x25405E), cellC = Color(rgb: 0x2E4E70)
-private let inkC = Color(rgb: 0x0D1522), paperC = Color(rgb: 0xF4F8FB), accentC = Color(rgb: 0xF4B942), softC = Color(rgb: 0xA9C1D8)
+private let bgTop = Color(rgb: 0x1B5A66), bg = Color(rgb: 0x0B3840), boardC = Color(rgb: 0x124751), cellC = Color(rgb: 0x1B5A66)
+private let inkC = Color(rgb: 0x07272D), paperC = Color(rgb: 0xF1F6F5), accentC = Color(rgb: 0xFFC02E), softC = Color(rgb: 0xC9DEDD)
 private let lineC = Color(rgb: 0xC7D7E6)
 
 private func mergeName(_ lv: Int) -> String { Strings.shared.text("game.merge.name_\(lv + 1)") }
@@ -312,7 +312,7 @@ struct MergeScreen: View {
                 Text(mergeName(i)).font(ski.type.text(11)).foregroundStyle(i <= got ? inkC : Color(rgb: 0x7F98B2))
                     .padding(.horizontal, 6).padding(.vertical, 3)
                     .background(i <= got ? paperC : boardC)
-                    .overlay { if i == m.maxLv { Rectangle().stroke(accentC, lineWidth: 2) } }
+                    .overlay { if i == m.maxLv { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(accentC, lineWidth: 2) } }
             }
         }
     }
@@ -321,11 +321,11 @@ struct MergeScreen: View {
         HStack(spacing: 12) {
             TileFace(lv: lv, labelled: false).frame(width: 56, height: 56)
             VStack(alignment: .leading, spacing: 0) {
-                Text(S.gameMergeToastNew).font(ski.type.text(12)).foregroundStyle(Color(rgb: 0x4B5A6F))
+                Text(S.gameMergeToastNew).font(ski.type.text(12)).foregroundStyle(Color(rgb: 0x3F5A61))
                 Text(mergeName(lv)).font(ski.type.display(34)).foregroundStyle(inkC)
             }
         }
-        .padding(.horizontal, 18).padding(.vertical, 12).background(paperC)
+        .padding(.horizontal, 18).padding(.vertical, 12).background(paperC, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .allowsHitTesting(false)
     }
 
@@ -336,20 +336,20 @@ struct MergeScreen: View {
                 .font(ski.type.text(14)).foregroundStyle(paperC).multilineTextAlignment(.center)
             Button { if kind == "won" { m.goOn() } else { withAnimation { m.newGame() } } } label: {
                 Text(kind == "won" ? S.gameMergeContinue : S.gameMergeAgain).font(ski.type.display(30)).foregroundStyle(inkC)
-                    .padding(.horizontal, 24).frame(minWidth: 200, minHeight: 56).background(accentC)
+                    .padding(.horizontal, 24).frame(minWidth: 200, minHeight: 56).background(accentC, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(rgb: 0xC98A00)).offset(y: 4))
             }
             .buttonStyle(.plain)
             if kind == "over" && m.game.canUndo {
                 Button { m.over = nil; m.undo() } label: {
                     Text(S.gameMergeUndoLast).font(ski.type.text(16, .bold)).foregroundStyle(paperC)
-                        .padding(.horizontal, 16).frame(minWidth: 200, minHeight: 48).overlay { Rectangle().stroke(paperC, lineWidth: 2) }
+                        .padding(.horizontal, 16).frame(minWidth: 200, minHeight: 48).overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(paperC, lineWidth: 2) }
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(rgb: 0x0D1522, opacity: 0.82).ignoresSafeArea())
+        .background(Color(rgb: 0x07272D, opacity: 0.82).ignoresSafeArea())
     }
 }
 
@@ -390,7 +390,7 @@ private struct TileFace: View {
                 if labelled {
                     Text(mergeName(lv)).font(ski.type.text(g.size.width * 0.13, .bold)).foregroundStyle(Color(rgb: 0xE3ECF4))
                         .lineLimit(1).minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity).background(Color(rgb: 0x2E4E70, opacity: 0.85))
+                        .frame(maxWidth: .infinity).background(Color(rgb: 0x1B5A66, opacity: 0.85))
                 }
             }
         }

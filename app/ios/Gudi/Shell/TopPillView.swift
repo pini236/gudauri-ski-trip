@@ -1,7 +1,7 @@
 import SwiftUI
 import GudiDomain
 
-/// A-139 to A-142: the one glass pill at the top, two taps: the lifts part (a ring with the lifts, "11 of 14") and the weather part
+/// The top strip's first two cells (one enamel strip with the "me" cell, `ShellView`), two taps: the lifts part (a ring with the lifts, "11 of 14") and the weather part
 /// (an icon, the temperature and one line). Reads `TopPill` (the shared rules); nothing is decided here.
 struct TopPillView: View {
     let lifts: TopPill.Lifts
@@ -11,61 +11,59 @@ struct TopPillView: View {
     let compact: Bool
     let onLifts: () -> Void
     let onWeather: () -> Void
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     @Environment(\.dynamicTypeSize) private var dts
 
     var body: some View {
         HStack(spacing: 0) {
             // the lifts part takes the free width (Android `weight(1f)`): the ring at the start edge, the weather at the end edge
             Button(action: onLifts) { liftsPart.frame(maxWidth: .infinity, alignment: .leading).contentShape(Rectangle()) }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(liftsLabel)
             if let w = weather {
-                Rectangle().fill(g.line).frame(width: 1, height: 28)
+                Rectangle().fill(Enamel.wire).frame(width: 2)
                 Button(action: onWeather) { weatherPart(w) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.appTpSrWeather(temp: "\(w.temp)°"))
             }
         }
-        .padding(.horizontal, 6).padding(.vertical, 4)
-        .frame(minHeight: 52)
+        .frame(minHeight: 58)
         .frame(maxWidth: .infinity)
-        .glassSurface(radius: 26)
     }
 
     private var liftsPart: some View {
         HStack(spacing: 10) {
             ZStack {
-                Circle().stroke(g.line, lineWidth: 3)
+                Circle().stroke(Color.white.opacity(0.22), lineWidth: 4)
                 if lifts.kind == .count || lifts.kind == .today || lifts.kind == .late {
-                    Circle().trim(from: 0, to: CGFloat(lifts.progress)).stroke(g.acc, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
-                    if lifts.kind == .count { GudiNumber("\(lifts.days)", 13, weight: 600).foregroundStyle(g.ink) }
+                    Circle().trim(from: 0, to: CGFloat(lifts.progress)).stroke(g.acc, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+                    if lifts.kind == .count { GudiNumber("\(lifts.days)", 14, weight: 600).foregroundStyle(g.ink) }
                 } else if lifts.total > 0 {
-                    Circle().trim(from: 0, to: CGFloat(lifts.open) / CGFloat(lifts.total)).stroke(lifts.windStopped > 0 ? Color.orange : g.acc, style: StrokeStyle(lineWidth: 3, lineCap: .round)).rotationEffect(.degrees(-90))
-                    Image(systemName: "cablecar").font(.system(size: 14)).foregroundStyle(g.ink)
+                    Circle().trim(from: 0, to: CGFloat(lifts.open) / CGFloat(lifts.total)).stroke(lifts.windStopped > 0 ? Color.orange : g.acc, style: StrokeStyle(lineWidth: 4, lineCap: .round)).rotationEffect(.degrees(-90))
+                    GudiNumber("\(lifts.open)", 14, weight: 600).foregroundStyle(g.ink)
                 }
             }
-            .frame(width: 38, height: 38)
+            .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 0) {
                 // a long line (the Russian "Подъёмники заработают 20 декабря") wraps to a second line and shrinks a little, never "..."
-                GudiText(title, 15, 700).foregroundStyle(g.ink).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                 if let s = sub { GudiText(s, 12, 500).foregroundStyle(g.ink2).lineLimit(3).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
             }
         }
-        .frame(minHeight: 44)
-        .padding(.trailing, 6)
+        .padding(.leading, 11).padding(.trailing, 8).padding(.vertical, 6)
     }
 
     private func weatherPart(_ w: TopPill.Weather) -> some View {
         HStack(spacing: 8) {
             WeatherIcon(cond: w.cond, size: 22).frame(width: 30, height: 30)
             VStack(alignment: .leading, spacing: 0) {
-                GudiNumber("\(w.temp)°", 17, weight: 700).foregroundStyle(g.ink)
+                GudiNumber("\(w.temp)°", 18, weight: 700).foregroundStyle(g.ink)
                 if !compact, let l = Self.line(w) { GudiText(l, 12, 500).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true) }
             }
         }
-        .frame(minHeight: 44)
-        .padding(.leading, 8)
+        .padding(.horizontal, 11).padding(.vertical, 6)
+        .frame(maxHeight: .infinity)
+        .contentShape(Rectangle())
     }
 
     private var title: String {

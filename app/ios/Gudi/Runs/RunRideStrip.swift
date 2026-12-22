@@ -14,11 +14,10 @@ struct RunRideStrip: View {
     let onScrub: (Float) -> Void
     let onStop: () -> Void
 
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     @Environment(\.layoutDirection) private var dir
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         let km = { (m: Float) in String(format: "%.1f", Double(m) / 1000) }
         HStack(spacing: 12) {
             sign
@@ -36,29 +35,25 @@ struct RunRideStrip: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             Button { Fx.shared.tick(0.3); onStop() } label: {
                 ZStack {
-                    Circle().fill(g.ink).frame(width: 52, height: 52)
-                    RoundedRectangle(cornerRadius: 3).fill(g.paper).frame(width: 16, height: 16)
+                    EnamelFace(color: Enamel.record, shape: Circle(), wire: 3, rim: 6).frame(width: 52, height: 52)
+                    RoundedRectangle(cornerRadius: 4).fill(Color.white).frame(width: 17, height: 17)
                 }
                 .frame(width: 52, height: 52)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .accessibilityLabel(S.appRunFilmStop)
         }
         .padding(.leading, 14).padding(.trailing, 12)
         .frame(height: 76)
-        .background(shape.fill(g.paper))
-        .overlay(shape.stroke(g.line, lineWidth: 1))
-        .clipShape(shape)
-        .shadow(color: .black.opacity(0.16), radius: 8, y: 2)
+        .enamel(radius: 22)
         .padding(.horizontal, 18)
     }
 
     @ViewBuilder private var sign: some View {
         if let ref, !ref.isEmpty {
-            GudiText(ref, 17, 700).foregroundStyle(.white).lineLimit(1).padding(.horizontal, 7).frame(minWidth: 40, minHeight: 30)
-                .background(RoundedRectangle(cornerRadius: 7).fill(runPlate(color)))
+            RefTile(ref: ref, size: 17)
         } else {
-            RoundedRectangle(cornerRadius: 3).fill(runPlate(color)).frame(width: 14, height: 14)
+            RoundedRectangle(cornerRadius: 4).fill(runPlate(color)).overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(.white, lineWidth: 1.5)).frame(width: 18, height: 18)
         }
     }
 
@@ -74,8 +69,7 @@ struct RunRideStrip: View {
                 Capsule().fill(g.line).frame(width: w, height: 6).offset(y: 9)
                 Capsule().fill(g.acc).frame(width: rtl ? w - (px - r) : px + r, height: 6)
                     .offset(x: rtl ? px - r : 0, y: 9)
-                Circle().fill(g.acc).frame(width: 14, height: 14).offset(x: px - r, y: 5)
-                Circle().fill(.white).frame(width: 8, height: 8).offset(x: px - 4, y: 8)
+                Circle().fill(Enamel.ink).overlay(Circle().strokeBorder(Color.white, lineWidth: 3)).frame(width: 14, height: 14).offset(x: px - r, y: 5)
             }
             // drawn in absolute coordinates: the start side is chosen by `rtl`, never by the layout
             .environment(\.layoutDirection, .leftToRight)

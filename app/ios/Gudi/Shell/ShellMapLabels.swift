@@ -71,7 +71,6 @@ struct LiftNameFlag: View {
     var body: some View {
         let night = g.t.night
         let fill = Color(rgb: night ? LiftFocus.inkNight : LiftFocus.inkDay)
-        let casing = Color(rgb: night ? LiftFocus.caseNight : LiftFocus.caseDay)
         TimelineView(.animation) { _ in
             let line = MapLabels.sample(lift.line).compactMap { stage.toScreen(x: $0.x, y: $0.y, up: 0) }.map { MapLabels.Point(x: Double($0.x), y: Double($0.y)) }
             let a = stage.toScreen(x: Double(top.x), y: Double(top.y), up: 0)
@@ -88,12 +87,10 @@ struct LiftNameFlag: View {
                         Image(systemName: icon).font(.system(size: 13, weight: .semibold)).frame(width: 16)
                         StageLabelFont.text(lift.name, size: 15, weight: 700).lineLimit(1).fixedSize()
                     }
-                    .foregroundStyle(casing)
+                    .foregroundStyle(Color.white)
                     .padding(.leading, 12).padding(.trailing, 14)
                     .frame(width: f.flag.w, height: f.flag.h)
-                    .background(Capsule().fill(fill))
-                    .overlay(Capsule().strokeBorder(casing, lineWidth: 2))
-                    .shadow(color: .black.opacity(0.18), radius: 4, y: 2)
+                    .enamel(radius: 11)
                     .position(x: f.flag.x + f.flag.w / 2, y: f.flag.y + f.flag.h / 2)
                 }
             }
@@ -118,7 +115,6 @@ struct ShelfNamePill: View {
     let title: String
     let screen: CGSize
     let sheetTop: Double
-    @Environment(\.gudi) private var g
 
     static let h = 26.0
     private var width: Double { (10 + 8 + 5 + StageLabelFont.width(title, size: 12.5, weight: 700) * 1.04 + 10).rounded(.up) }
@@ -139,14 +135,12 @@ struct ShelfNamePill: View {
                         Rectangle().fill(col).frame(width: 2, height: s.y2 - s.y1).position(x: s.x, y: (s.y1 + s.y2) / 2)
                     }
                     HStack(spacing: 5) {
-                        Circle().fill(col).frame(width: 8, height: 8)
-                        StageLabelFont.text(title, size: 12.5, weight: 700).foregroundStyle(g.ink).lineLimit(1).fixedSize()
+                        Circle().fill(.white).frame(width: 8, height: 8)
+                        StageLabelFont.text(title, size: 12.5, weight: 700).foregroundStyle(.white).lineLimit(1).fixedSize()
                     }
                     .padding(.leading, 10).padding(.trailing, 10)
                     .frame(width: f.flag.w, height: f.flag.h)
-                    .background(Capsule().fill(g.paper))
-                    .overlay(Capsule().strokeBorder(col, lineWidth: 1.5))
-                    .shadow(color: .black.opacity(0.14), radius: 4, y: 2)
+                    .enamel(col, radius: 9)
                     .position(x: f.flag.x + f.flag.w / 2, y: f.flag.y + f.flag.h / 2)
                 }
             }
@@ -171,7 +165,7 @@ struct ShelfEdgeChip: View {
     let title: String
     let screen: CGSize
     let sheetTop: Double
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     /// The shelf's flight (a turn to the other side is about 1 s, then 900 ms) must end before the chip may judge the view.
     @State private var calmAt = Date().addingTimeInterval(ShelfEdgeChip.settleS)
     static let settleS = 2.2
@@ -205,11 +199,10 @@ struct ShelfEdgeChip: View {
                         .foregroundStyle(g.ink)
                         .padding(.leading, 14).padding(.trailing, 16)
                         .frame(width: c.chip.w, height: c.chip.h)
-                        .glassSurface(radius: 22)
-                        .overlay(Capsule().strokeBorder(col, lineWidth: 2))
-                        .contentShape(Capsule())
+                        .enamel(col, radius: 14)
+                        .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.appMapBackToA11y(name: title))
                     .position(x: c.chip.x + c.chip.w / 2, y: c.chip.y + c.chip.h / 2)
                     .transition(.opacity)

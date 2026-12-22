@@ -137,23 +137,24 @@ struct LiveTripPassView: View {
     // MARK: pieces
 
     private var lang: Lang { ski.type.lang }
-    private var shadow: Color { Color(red: 10 / 255, green: 25 / 255, blue: 45 / 255).opacity(0.30) }
+    private var shadow: Color { Color(rgb: 0x07272D, opacity: 0.34) }
 
     private var emptyCard: some View {
         Button { edit = .dates } label: {
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack { GudiText(S.appHomeTrip, 12.5, 700).foregroundStyle(g.ink2); Spacer() }
+                VStack(spacing: 0) {
+                    passHead(S.appHomeTrip, nil) { EmptyView() }
                     HStack {
-                        GudiText("TLV", 54, 300).foregroundStyle(g.ink)
+                        GudiText("TLV", 54, 700).foregroundStyle(lapis)
                         Spacer()
-                        Image(systemName: "airplane").font(.system(size: 26)).foregroundStyle(g.acc).flipsForRightToLeftLayoutDirection(true)
+                        planePin
                         Spacer()
-                        GudiText("TBS", 54, 300).foregroundStyle(g.ink.opacity(0.28))
+                        GudiText("TBS", 54, 700).foregroundStyle(lapis.opacity(0.3))
                     }
+                    .padding(.horizontal, 20).padding(.vertical, 14)
                 }
-                .padding(.horizontal, 20).padding(.top, 18).padding(.bottom, 12)
                 .frame(maxWidth: .infinity)
+                .clipShape(TripCardPaper())
                 .background(TripCardPaper().fill(g.paper).shadow(color: shadow, radius: 11, y: 8))
                 HStack(spacing: 14) {
                     GudiText(S.tripWhenFly, 25, 700).foregroundStyle(g.ink)
@@ -163,20 +164,16 @@ struct LiveTripPassView: View {
                 .background(TripStubPaper().fill(g.paper).shadow(color: shadow, radius: 5, y: 4))
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.tripWhenFly)
     }
 
     private func card(_ t: Trip, isRet: Bool, front: Bool) -> some View {
         let leg = isRet ? t.ret! : t.out
         return VStack(spacing: 0) {
+            VStack(spacing: 0) {
+            passHead(isRet ? S.appPassRet : S.appPassOut, tripDayText(leg.date, lang)) { if front { editChip } }
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    GudiText(S.appHomeTrip, 12.5, 700).foregroundStyle(g.ink2)
-                    legTag(isRet ? S.appPassRet + " · \(leg.date.day).\(leg.date.month)" : S.appPassOut)
-                    Spacer()
-                    if front { editChip }
-                }
                 codes(leg, isRet: isRet, front: front)
                 VStack(spacing: 10) {
                     Weighted(weights: [1.5, 1, 1]) {
@@ -191,8 +188,10 @@ struct LiveTripPassView: View {
                     }
                 }
             }
-            .padding(.leading, 20).padding(.trailing, 20).padding(.top, 18).padding(.bottom, 14)
+            .padding(.leading, 20).padding(.trailing, 20).padding(.top, 14).padding(.bottom, 16)
+            }
             .frame(maxWidth: .infinity)
+            .clipShape(TripCardPaper())
             .background(TripCardPaper().fill(g.paper).shadow(color: shadow, radius: 11, y: 8))
             stub(t, isRet: isRet, front: front)
         }
@@ -200,9 +199,29 @@ struct LiveTripPassView: View {
         .zIndex(front ? 1 : 0)
     }
 
-    private func legTag(_ text: String) -> some View {
-        GudiText(text, 12, 700).foregroundStyle(g.ink).padding(.horizontal, 10).frame(height: 24)
-            .overlay(Capsule().stroke(g.line, lineWidth: 1))
+    /// The airport codes' blue: lapis by day, its light by night.
+    private var lapis: Color { ski.colors.dark ? Color(rgb: 0x9FB2FF) : Color(rgb: 0x2440A8) }
+
+    /// The pass's enamel head: which leg, its day, and "edit" at the end.
+    private func passHead<V: View>(_ title: String, _ sub: String?, @ViewBuilder _ end: () -> V) -> some View {
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 0) {
+                GudiText(title, 21, 700).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.7)
+                if let sub { GudiText(sub, 13.5, 500).foregroundStyle(Color.white.opacity(0.9)).lineLimit(1).minimumScaleFactor(0.7) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            end()
+        }
+        .padding(.horizontal, 20).padding(.vertical, 8).frame(minHeight: 64)
+        .background(EnamelFace(color: Enamel.Section.trip.color, shape: Rectangle(), wire: 0))
+        .overlay(alignment: .bottom) { Rectangle().fill(Enamel.wire).frame(height: 2.5) }
+    }
+
+    private var planePin: some View {
+        Image(systemName: "airplane").font(.system(size: 19, weight: .bold)).foregroundStyle(Color.white)
+            .flipsForRightToLeftLayoutDirection(true)
+            .frame(width: 46, height: 46).background(EnamelFace(color: Enamel.Section.trip.color, shape: Circle(), wire: 2.5, rim: 5))
+            .accessibilityHidden(true)
     }
 
     /// "Edit" inside the card, at the end of its first row: a chip 32 high inside a 44 touch (TR1).
@@ -212,12 +231,13 @@ struct LiveTripPassView: View {
                 Image(systemName: "pencil").font(.system(size: 13, weight: .semibold))
                 GudiText(S.tripEdit, 13, 700)
             }
-            .foregroundStyle(g.acc).padding(.horizontal, 12).frame(height: 32)
-            .background(Capsule().fill(g.acc.opacity(0.12)))
+            .foregroundStyle(Color.white).padding(.horizontal, 12).frame(height: 34)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.16)))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.75), lineWidth: 1.5))
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.tripEdit)
     }
 
@@ -225,16 +245,15 @@ struct LiveTripPassView: View {
         let fromEdit: PassEdit = .place(from: !isRet), toEdit: PassEdit = .place(from: isRet)
         return HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 0) {
-                GudiText(leg.fromCode ?? "—", 54, 300).foregroundStyle(g.ink).lineLimit(1)
+                GudiText(leg.fromCode ?? "—", 54, 700).foregroundStyle(lapis).lineLimit(1)
                 underlined(GudiText(leg.fromCity, 11.5, 400).foregroundStyle(edit == fromEdit && front ? g.acc : g.ink2).lineLimit(2), active: front && edit == fromEdit, on: front)
             }
             .contentShape(Rectangle()).onTapGesture { if front { Fx.shared.tick(0.3); edit = fromEdit } }
             Spacer(minLength: 0)
-            Image(systemName: "airplane").font(.system(size: 24)).foregroundStyle(g.acc).padding(.top, 22)
-                .flipsForRightToLeftLayoutDirection(true).accessibilityHidden(true)
+            planePin.padding(.top, 12)
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 0) {
-                GudiText(leg.toCode ?? "—", 54, 300).foregroundStyle(g.ink).lineLimit(1)
+                GudiText(leg.toCode ?? "—", 54, 700).foregroundStyle(lapis).lineLimit(1)
                 underlined(GudiText(leg.toCity, 11.5, 400).foregroundStyle(edit == toEdit && front ? g.acc : g.ink2).lineLimit(2), active: front && edit == toEdit, on: front)
             }
             .contentShape(Rectangle()).onTapGesture { if front { Fx.shared.tick(0.3); edit = toEdit } }
@@ -248,7 +267,7 @@ struct LiveTripPassView: View {
         return VStack(alignment: .leading, spacing: 0) {
             GudiText(label, 11.5, 400).foregroundStyle(g.ink2).lineLimit(2)
             let empty = value == nil && add != nil
-            underlined(GudiText(value ?? add ?? "—", 15.5, 500).foregroundStyle(empty || active ? g.acc : g.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true), active: active, on: tappable)
+            underlined(GudiText(value ?? add ?? "—", 18, 700).foregroundStyle(empty || active ? g.acc : g.ink).lineLimit(2).fixedSize(horizontal: false, vertical: true), active: active, on: tappable)
         }
         .frame(minHeight: 44, alignment: .topLeading)
         .contentShape(Rectangle())
@@ -303,9 +322,9 @@ struct LiveTripPassView: View {
             TripStubPaper().fill(g.paper).shadow(color: shadow, radius: 5, y: 4)
             holesLine(sx: sx)
             HStack(spacing: 14) {
-                if let n = w.num { GudiNumber(n, 66, weight: 300).foregroundStyle(g.ink) }
+                if let n = w.num { GudiNumber(n, 72, weight: 700).foregroundStyle(g.ink) }
                 VStack(alignment: .leading, spacing: 2) {
-                    if let words = w.words { GudiText(words, 17, 700).foregroundStyle(g.ink).lineLimit(2) }
+                    if let words = w.words { GudiText(words, 21, 700).foregroundStyle(g.ink).lineLimit(2) }
                     if let s = w.sub { GudiText(s, 12.5, 400).foregroundStyle(g.ink2).lineLimit(2) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -328,11 +347,11 @@ struct LiveTripPassView: View {
     private func holesLine(sx: CGFloat) -> some View {
         Canvas { ctx, sz in
             var p = Path(); p.move(to: CGPoint(x: 0, y: 1)); p.addLine(to: CGPoint(x: sz.width, y: 1))
-            ctx.stroke(p, with: .color(g.line), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+            ctx.stroke(p, with: .color(g.line), style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 7]))
             for i in 0..<min(holes, Self.holeCount) {
                 let t = (CGFloat(i) + 0.5) / CGFloat(Self.holeCount)
                 let x = sx > 0 ? sz.width * t : sz.width * (1 - t)
-                ctx.fill(Path(ellipseIn: CGRect(x: x - 4, y: 1 - 4, width: 8, height: 8)), with: .color(Color(red: 40 / 255, green: 56 / 255, blue: 90 / 255).opacity(0.55)))
+                ctx.fill(Path(ellipseIn: CGRect(x: x - 4, y: 1 - 4, width: 8, height: 8)), with: .color(Enamel.petrol.opacity(0.6)))
             }
         }
         .padding(.horizontal, 14).frame(height: 10).accessibilityHidden(true)

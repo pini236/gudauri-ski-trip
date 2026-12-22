@@ -211,7 +211,7 @@ private struct SnowballMenu: View {
                             SnowballCharacters(coats: [i], metre: 26).frame(width: 48, height: 56)
                                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .bottom)
                                 .background(i == m.me ? Color.white : Color.white.opacity(0.9))
-                                .overlay { if i == m.me { Rectangle().strokeBorder(Arcade.accent, lineWidth: 3) } }
+                                .overlay { if i == m.me { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Arcade.accent, lineWidth: 3) } }
                                 .padding(.top, 8)
                                 .background(alignment: .top) { Arcade.coat(i).frame(height: 8) }
                         }
@@ -271,7 +271,7 @@ private struct SnowballRungRow: View {
             .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
             .background(Color.white)
             .overlay(alignment: .leading) { Arcade.coat(foes.first ?? 0).frame(width: 10) }
-            .overlay { if on { Rectangle().strokeBorder(Arcade.accent, lineWidth: 3) } }
+            .overlay { if on { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Arcade.accent, lineWidth: 3) } }
             .opacity(open ? 1 : 0.55)
         }
         .buttonStyle(.plain)
@@ -337,11 +337,11 @@ private struct SnowballPlay: View {
                 SnowballTag(coat: g.me, hp: g.myHp, max: 3).frame(maxWidth: .infinity, alignment: .leading)
                 VStack(spacing: 4) {
                     Text("\(g.rungIndex + 1) · \(SnowballText.word(g.rung.arena))").font(ski.type.display(24)).foregroundStyle(Arcade.ink).lineLimit(1)
-                        .padding(.horizontal, 12).padding(.vertical, 3).background(Arcade.accent)
+                        .padding(.horizontal, 12).padding(.vertical, 3).background(Arcade.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     let w = g.wind
                     Text(abs(w) < 0.25 ? S.gameSnowballNoWind : S.gameSnowballWind(n: Self.fmt(abs(w)), arrow: w > 0 ? "⟶" : "⟵"))
                         .font(ski.type.text(12.5, .bold)).foregroundStyle(Arcade.ink)
-                        .padding(.horizontal, 10).padding(.vertical, 3).background(Color.white.opacity(0.88))
+                        .padding(.horizontal, 10).padding(.vertical, 3).background(Color.white.opacity(0.88), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .fixedSize()
                 VStack(alignment: .trailing, spacing: 4) {

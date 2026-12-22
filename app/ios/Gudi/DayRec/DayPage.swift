@@ -10,7 +10,6 @@ struct SpeedRing: View {
     let unit: String
     let kmh: Double?
     let dayBest: Double?
-    @Environment(\.ski) private var ski
     @Environment(\.colorScheme) private var scheme
 
     private static func fill(_ k: Double?) -> Double { guard let k, k > 0 else { return 0 }; return min(1, k / 80) }
@@ -20,18 +19,19 @@ struct SpeedRing: View {
         let ramp = night ? DayPaint.night : DayPaint.day
         let f = Self.fill(kmh)
         let col = Color(rgb: ramp[min(4, Int(f * 5))])
-        let track = night ? Color.white.opacity(0.16) : Color.white.opacity(0.55)
-        let glass = night ? Color(red: 0.06, green: 0.09, blue: 0.16).opacity(0.8) : Color.white.opacity(0.9)
-        let ink = ski.colors.ink
+        let track = Enamel.petrol
+        let glass = Enamel.petrol
         ZStack {
+            // the dial is a round pin: petrol enamel, a wire, the speed light round it
+            EnamelFace(color: glass, shape: Circle(), wire: 3, rim: 14).frame(width: 190, height: 190)
             Canvas { ctx, size in
                 let c = CGPoint(x: size.width / 2, y: size.height / 2)
-                ctx.fill(Path(ellipseIn: CGRect(x: c.x - 96, y: c.y - 96, width: 192, height: 192)), with: .color(glass))
                 let r: CGFloat = 104
                 func arc(_ sweep: Double) -> Path {
                     var p = Path(); p.addArc(center: c, radius: r, startAngle: .degrees(135), endAngle: .degrees(135 + sweep), clockwise: false); return p
                 }
-                let st = StrokeStyle(lineWidth: 12, lineCap: .round)
+                let st = StrokeStyle(lineWidth: 11, lineCap: .round)
+                ctx.stroke(arc(270), with: .color(Enamel.wire), style: StrokeStyle(lineWidth: 17, lineCap: .round))
                 ctx.stroke(arc(270), with: .color(track), style: st)
                 if f > 0 { ctx.stroke(arc(270 * f), with: .color(col), style: st) }
                 if let b = dayBest {
@@ -39,13 +39,13 @@ struct SpeedRing: View {
                     var t = Path()
                     t.move(to: CGPoint(x: c.x + (r - 9) * cos(a), y: c.y + (r - 9) * sin(a)))
                     t.addLine(to: CGPoint(x: c.x + (r + 9) * cos(a), y: c.y + (r + 9) * sin(a)))
-                    ctx.stroke(t, with: .color(ink), lineWidth: 4)
+                    ctx.stroke(t, with: .color(.white), lineWidth: 4)
                 }
             }
             .accessibilityHidden(true)
             HStack(alignment: .lastTextBaseline, spacing: 4) {
-                GudiNumber(text, 72).foregroundStyle(ink)
-                GudiText(unit, 14).foregroundStyle(ski.colors.muted)
+                GudiNumber(text, 72, weight: 700).foregroundStyle(Color.white)
+                GudiText(unit, 14).foregroundStyle(Enamel.sub)
             }
         }
         .frame(width: 236, height: 236)
@@ -60,19 +60,16 @@ struct DayTopRow: View {
     let oneDescent: Bool
     @Environment(\.ski) private var ski
     var body: some View {
-        let c = ski.colors
         TimelineView(.periodic(from: .now, by: 1)) { t in
             HStack(spacing: 10) {
-                Circle().fill(recordRed).frame(width: 12, height: 12)
+                Circle().fill(Color(rgb: 0xFF5A4D)).overlay(Circle().stroke(.white, lineWidth: 1.5)).frame(width: 13, height: 13)
                 Text(S.appRecNow(time: DayRec.LiveNumbers.elapsed(ms: Int64(max(0, t.date.timeIntervalSince(since)) * 1000))))
-                    .font(ski.type.text(14, .bold)).monospacedDigit().foregroundStyle(c.ink).frame(maxWidth: .infinity, alignment: .leading)
-                GudiText(oneDescent ? S.appRecOne : S.appRecAll, 12, 700).foregroundStyle(c.ink)
-                    .padding(.horizontal, 10).frame(height: 26).background(c.ink.opacity(0.1), in: Capsule())
+                    .font(ski.type.text(14, .bold)).monospacedDigit().foregroundStyle(Color.white).frame(maxWidth: .infinity, alignment: .leading)
+                GudiText(oneDescent ? S.appRecOne : S.appRecAll, 12, 700).foregroundStyle(Color.white)
+                    .padding(.horizontal, 10).frame(height: 26).background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
-            .padding(.horizontal, 16).frame(height: 44)
-            .background(.ultraThinMaterial, in: Capsule())
-            .overlay(Capsule().stroke(c.ink.opacity(0.12), lineWidth: 1))
-            .shadow(color: .black.opacity(0.1), radius: 8, y: 3)
+            .padding(.horizontal, 16).frame(height: 48)
+            .enamel(radius: 16)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appRecNow(time: ""))
@@ -107,7 +104,7 @@ struct DaySpeedPage: View {
             if outside { GudiText(S.appRecOutside + " · " + S.appRecOutsideNames, 14).foregroundStyle(c.muted).multilineTextAlignment(.center) }
             if weak {
                 HStack(spacing: 6) {
-                    Circle().fill(Color(rgb: 0xE0A21B)).frame(width: 8, height: 8)
+                    Circle().fill(Enamel.saffronFoot).frame(width: 8, height: 8)
                     GudiText(S.appRecWeakTitle + " · " + S.appRecWeakHint, 14).foregroundStyle(c.muted)
                 }
             }
@@ -135,11 +132,12 @@ struct DayLiftCard: View {
                 GudiText(S.appRecDayLine(n: String(numbers.descents), m: DayRec.LiveNumbers.metres(numbers.dropM), km: DayRec.LiveNumbers.km(numbers.distM)), 14, 700).foregroundStyle(c.ink)
                 Button(action: onSee) {
                     GudiText(S.appRecSeeRun, 14, 700).foregroundStyle(c.ink).padding(.horizontal, 14).frame(minHeight: 44)
-                        .overlay(Capsule().stroke(c.ink.opacity(0.2), lineWidth: 1))
-                }.buttonStyle(.plain)
+                        .plate(radius: 12)
+                }.buttonStyle(.press)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(c.snow, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2.5).allowsHitTesting(false))
             HoldToFinish(onFinish: onFinish)
         }
         .padding(.horizontal, 16).padding(.bottom, 24)

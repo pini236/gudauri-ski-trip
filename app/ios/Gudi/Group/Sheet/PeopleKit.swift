@@ -17,7 +17,7 @@ struct PersonCircle: View {
         Circle().fill(Color(rgb: hex))
             .frame(width: size, height: size)
             .overlay { GudiText(PeopleRules.initial(name), size * 0.42, 700).foregroundStyle(.white) }
-            .overlay { if let ring { Circle().stroke(ring, lineWidth: 2) } }
+            .overlay { Circle().strokeBorder(ring ?? Color.white.opacity(0.55), lineWidth: 2) }
             .accessibilityHidden(true)
     }
 }
@@ -40,14 +40,13 @@ struct PersonStack: View {
     }
 }
 
-/// The role tag (height 20, radius 9, border 1, text 11/700 in `ink2`).
+/// The role tag: an outlined label on the name's line, never shrinking.
 struct RoleTag: View {
     let text: String
     @Environment(\.gudi) private var g
-    /// Round 3 (`GL12`, `GL40`): a 22 high pill on the name's line, no border, the text centred; it never shrinks.
     var body: some View {
-        GudiText(text, 11, 700).foregroundStyle(g.ink2).lineLimit(1).fixedSize().padding(.horizontal, 8)
-            .frame(height: 22).background(Capsule().fill(g.line))
+        GudiText(text, 12, 700).foregroundStyle(g.ink).lineLimit(1).fixedSize().padding(.horizontal, 9)
+            .frame(height: 24).overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(g.line, lineWidth: 1.5))
     }
 }
 
@@ -69,7 +68,7 @@ struct PeopleRow<Lead: View, End: View>: View {
             lead()
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    GudiText(title, 15.5, danger ? 700 : 500).foregroundStyle(danger ? g.red : g.ink).lineLimit(tag == nil ? nil : 1).truncationMode(.tail)
+                    GudiText(title, 17, 700).foregroundStyle(danger ? g.red : g.ink).lineLimit(tag == nil ? nil : 1).truncationMode(.tail)
                     if let tag { RoleTag(text: tag).layoutPriority(1) }
                 }
                 if let sub {
@@ -82,7 +81,7 @@ struct PeopleRow<Lead: View, End: View>: View {
             Spacer(minLength: 0)
             end()
         }
-        .frame(minHeight: 54)
+        .padding(.vertical, 6).frame(minHeight: 58)
         .accessibilityElement(children: .combine)
     }
 }
@@ -90,7 +89,7 @@ struct PeopleRow<Lead: View, End: View>: View {
 /// The hairline between rows.
 struct PeopleDivider: View {
     @Environment(\.gudi) private var g
-    var body: some View { Rectangle().fill(g.line).frame(height: 1) }
+    var body: some View { Rectangle().fill(g.line).frame(height: 1.5) }
 }
 
 /// A switch-like bell for a meetup's reminder: filled when on, outline when off; the whole 44 x 44 is the target.
@@ -103,7 +102,7 @@ struct BellButton: View {
         Button(action: action) {
             Image(systemName: on ? "bell.fill" : "bell").font(.system(size: 17)).foregroundStyle(on ? g.acc : g.ink2).frame(width: 44, height: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label).accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
     }
 }
@@ -123,8 +122,8 @@ struct PeopleField: View {
             .font(Font(GudiFace.uiFont(.heebo, size: 16, weight: 400)))
             .foregroundStyle(g.ink).focused($focused)
             .padding(.horizontal, 16).frame(height: 52)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.surf))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(focused ? g.acc : g.line, lineWidth: focused ? 2 : 1))
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.paper))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(focused ? g.acc : g.line, lineWidth: focused ? 3 : 2))
             .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
             .accessibilityLabel(label)
             .onChange(of: text) { _, v in if v.count > max { text = String(v.prefix(max)) } }
@@ -138,6 +137,6 @@ struct PeopleLink: View {
     let action: () -> Void
     @Environment(\.gudi) private var g
     var body: some View {
-        Button(action: action) { GudiText(text, 14.5, 700).foregroundStyle(danger ? g.red : g.acc).frame(minHeight: 44) }.buttonStyle(.plain)
+        Button(action: action) { GudiText(text, 14.5, 700).foregroundStyle(danger ? g.red : g.acc).frame(minHeight: 44) }.buttonStyle(.press)
     }
 }

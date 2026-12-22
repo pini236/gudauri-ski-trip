@@ -26,30 +26,38 @@ struct StationSheet: View {
     }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
-        VStack(alignment: .leading, spacing: 8) {
-            Capsule().fill(g.line).frame(width: 36, height: 4).frame(maxWidth: .infinity).padding(.top, 2)
-            VStack(alignment: .leading, spacing: 2) {
-                GudiText(S.appStationTitle(lift: "\u{2066}\(liftName)\u{2069}"), 21, 700).foregroundStyle(g.ink)
-                GudiText(S.appStationSub(count: runs.count, m: String(height)), 13.5, 400).foregroundStyle(g.ink2)
+        let shape = RoundedRectangle(cornerRadius: 26, style: .continuous)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    GudiText(S.appStationTitle(lift: "\u{2066}\(liftName)\u{2069}"), 24, 700).foregroundStyle(Color.white).lineLimit(2).minimumScaleFactor(0.7)
+                    GudiText(S.appStationSub(count: runs.count, m: String(height)), 13.5, 400).foregroundStyle(Color.white.opacity(0.88))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                EnamelPin(.lifts, 74)
             }
+            .padding(.leading, 18).padding(.trailing, 12).padding(.top, 14).padding(.bottom, 8)
+            .background(EnamelFace(color: Enamel.Section.lifts.color, shape: Rectangle(), wire: 0))
+            .overlay(alignment: .top) { Capsule().fill(Color.white.opacity(0.55)).frame(width: 40, height: 4).padding(.top, 8) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Enamel.wire).frame(height: 2.5) }
+            VStack(alignment: .leading, spacing: 8) {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     ForEach(runs, id: \.key) { r in
                         Button { Fx.shared.tick(0.4); onPick(r.key) } label: {
                             HStack(spacing: 10) {
-                                RoundedRectangle(cornerRadius: 3).fill(runPlate(r.color)).frame(width: 6, height: 22)
-                                GudiText("\u{2066}\(r.title)\u{2069}", 15, 700).foregroundStyle(g.ink).lineLimit(1)
+                                RoundedRectangle(cornerRadius: 5, style: .continuous).fill(runPlate(r.color)).frame(width: 20, height: 20)
+                                GudiText("\u{2066}\(r.title)\u{2069}", 17, 700).foregroundStyle(g.ink).lineLimit(1)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 GudiText(end(r), 13, 400).foregroundStyle(g.ink2).lineLimit(1).frame(width: 190, alignment: .trailing)
                             }
                             .frame(minHeight: 46).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(r.title), \(end(r))")
                         .accessibilityAddTraits(.isButton)
-                        Rectangle().fill(g.line).frame(height: 1)
+                        Rectangle().fill(g.line).frame(height: 1.5)
                     }
                 }
             }
@@ -58,11 +66,13 @@ struct StationSheet: View {
                 Button { Fx.shared.tick(0.4); onMeet() } label: { GudiText(S.appLiftMeetHere, 16, 700).frame(maxWidth: .infinity, minHeight: 44) }
                     .buttonStyle(GudiButtonStyle(kind: .primary))
             }
+            }
+            .padding(.init(top: 6, leading: 18, bottom: 16, trailing: 18))
         }
-        .padding(.init(top: 8, leading: 18, bottom: 14, trailing: 18))
-        .background(shape.fill(g.paper))
-        .overlay(shape.stroke(g.line, lineWidth: 1))
-        .shadow(color: .black.opacity(0.16), radius: 10, y: 2)
+        .background(shape.fill(g.surf))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2.5).allowsHitTesting(false))
+        .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 14, y: 10)
         .padding(.horizontal, 12)
         .gesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 50 { onClose() } })
         .accessibilityElement(children: .contain)

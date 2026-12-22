@@ -81,13 +81,9 @@ struct ShellView: View {
     /// The runs part's data (I4): the shelf's runs, lift bottoms, run shapes; built once the terrain is parsed.
     @State private var runsData: RunsData?
     @State private var videos: [Video] = []
-    /// The runs button's window: the crop of the hero picture of the light now (only the crop is kept, never the whole picture).
     /// The meetup flags shown now (the phone's copy of my groups' meetups, read again every half minute).
     @State private var rotateHint = false
     @State private var flagInputs: [MeetFlags.In] = []
-    @State private var heroCrop: CGImage?
-    @State private var heroNight = false
-    private let heroPictures = StagePictures()
     @Environment(\.openURL) private var openURL
     @Environment(\.ski) private var ski
     @Environment(\.gudi) private var g
@@ -137,18 +133,20 @@ struct ShellView: View {
 
             // a veil under the menu sheet (day .22, night .36)
             if shell.menuOpen {
-                Color.black.opacity(scheme == .dark ? 0.36 : 0.22).ignoresSafeArea().onTapGesture { shell.menuOpen = false }
+                g.veil.ignoresSafeArea().onTapGesture { shell.menuOpen = false }
                     .transition(.opacity)
             }
 
             VStack(spacing: 0) {
                 if !shell.food, shell.sheet != .skipass, !dayPage {
-                HStack(alignment: .center, spacing: 8) {
+                HStack(alignment: .center, spacing: 0) {
                     TopPillView(lifts: lifts, liftsDate: model.opening(date).map { shortDateText($0.open, lang) }, weather: weather, compact: compactWeather,
                                 onLifts: { if lifts.kind == .count, model.season != nil { shell.sheet = .season } else { shell.sheet = .lifts } }, onWeather: { shell.sheet = .weather })
+                    Rectangle().fill(Enamel.wire).frame(width: 2).accessibilityHidden(true)
                     MeButton(signedIn: false) { Fx.shared.tick(0.3); shell.sheet = .me }.hintTarget("me")
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                .enamel(radius: 18)
                 .padding(.horizontal, 12).padding(.top, 8)
                 .background(GeometryReader { geo in Color.clear
                     .onChange(of: geo.frame(in: .named("shell")).maxY, initial: true) { _, y in pillBottom = y }
@@ -167,10 +165,10 @@ struct ShellView: View {
                 if let n = live.notice, !shell.food, !dayPage {
                     HStack {
                         Button { live.notice = nil } label: {
-                            GudiText(n, 13, 600).foregroundStyle(g.ink).padding(.horizontal, 14).frame(minHeight: 36)
-                                .background(Capsule().fill(g.surf)).overlay(Capsule().stroke(g.line, lineWidth: 1)).frame(minHeight: 44)
+                            GudiText(n, 13.5, 600).foregroundStyle(Color.white).padding(.horizontal, 14).frame(minHeight: 36)
+                                .enamel(radius: 11).frame(minHeight: 44)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 12).padding(.top, 4).transition(.opacity)
@@ -214,9 +212,9 @@ struct ShellView: View {
 
             // the dot: only inside the model, never a marker stuck to the rim (A-064)
             if let w = where_, case let .fixed(fix, x, y, _, _, _) = w.state, fix != .outside, let st = swapper.stage, let p = st.toScreen(x: x, y: y, up: 0) {
-                Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
+                Circle().fill(Enamel.you).frame(width: 16, height: 16)
                     .overlay(Circle().stroke(.white, lineWidth: 3))
-                    .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
+                    .shadow(color: Enamel.you.opacity(0.35), radius: 7)
                     .position(p).allowsHitTesting(false).accessibilityHidden(true)
                     .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
             }
@@ -277,7 +275,7 @@ struct ShellView: View {
             // A-121: the button's own surface travels into the shelf's strip panel (nothing travels with reduced motion)
             if !reduceMotion, shell.shelf || shell.flight.ms > 0, shell.run == nil, shell.station == nil, !shell.menuOpen,
                let from = shell.flight.button, let to = shell.flight.panel {
-                FlightGhost(ms: shell.flight.ms, from: drawn(from), to: drawn(to), crop: heroCrop, night: heroNight, word: S.appRunsButton)
+                FlightGhost(ms: shell.flight.ms, from: drawn(from), to: drawn(to), word: S.appRunsButton)
             }
             if let d = runsData, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen {
                 ShellMeetFlagLayer(data: d, flags: MeetFlags.pick(flagInputs, now: date, known: ShellMeetFlags.known(flagInputs.map(\.station), data: d)),
@@ -308,7 +306,7 @@ struct ShellView: View {
             case .unsaved(let u)?:
                 NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
                              onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
-                    .background(.ultraThinMaterial).transition(.opacity)
+                    .background(g.surf.ignoresSafeArea()).transition(.opacity)
                     .escapeAction { shell.dayEnd = nil }
             case .runDone(let r)?:
                 // normal size: a scroll view anchored at the bottom (130 pt keeps clear of the pill). At large text the buttons are pinned
@@ -359,7 +357,7 @@ struct ShellView: View {
                 }
                 if !runLayerUp, shell.sheet != .skipass, !dayPage {
                 Dock(runsCount: namedRuns, recording: isRecording,
-                     onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton, runsView: runsButton,
+                     onMenu: openMenu, onRuns: openShelf, onRecord: { recordTap() }, recordView: recordButton,
                      menuCount: PushCenter.shared.total)
                     .padding(.horizontal, 12).padding(.bottom, 8)
                     .background(GeometryReader { geo in Color.clear.onChange(of: geo.size.height, initial: true) { _, h in dockHeight = h } })
@@ -399,12 +397,13 @@ struct ShellView: View {
                       newCount: WnRules.count(model.whatsNew), newSum: wnSumLine(model.whatsNew))
                 // a sheet is hosted apart: hand it the size the app follows (the shots pin one), or its text stays at the system's
                 .environment(\.dynamicTypeSize, dts)
+                .environment(\.layoutDirection, layoutDir)
                 .escapeAction { shell.menuOpen = false }
-                .presentationDetents([.fraction(0.68), .large])
-                .presentationDragIndicator(.visible)
-                .presentationBackground(g.surf)
+                .presentationDetents([.fraction(0.86), .large])
+                .presentationDragIndicator(.hidden)
+                .presentationBackground(.clear)
                 .presentationBackgroundInteraction(.disabled)
-                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }).environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.72), .large]) }
         }
         // new this season (WN2, WN7): the one-time discovery card over the quiet mountain, and the before-you-go card over a veil
         .overlay(alignment: .bottom) { wnChrome }
@@ -429,7 +428,7 @@ struct ShellView: View {
                 .environment(\.layoutDirection, layoutDir)
                 .escapeAction { shell.sheet = nil }
                 .environment(model)
-                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
+                .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }).environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.72), .large]) }
         }
         .onChange(of: where_?.state) { _, st in
             // outside the model: no dot, no camera move, only how far and which way (NM1); anything else clears the card
@@ -439,9 +438,9 @@ struct ShellView: View {
             } else { shell.far = nil }
         }
         .sheet(isPresented: Binding(get: { where_?.asking == true || qaRec == "where" }, set: { if !$0 { where_?.asking = false; if qaRec == "where" { qaRec = nil } } })) {
-            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false }).frame(maxHeight: .infinity, alignment: .top).background(ski.colors.redesignSheet)
+            AskSheet(onGo: { where_?.ask() }, onLater: { where_?.asking = false })
                 .escapeAction { where_?.asking = false }
-                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(ski.colors.redesignSheet)
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.66), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear)
         }
         .sheet(isPresented: Binding(get: { recordStateSheet || ["start", "blocked", "cut"].contains(qaRec) }, set: { if !$0, model.dayRecorder?.isCut != true { model.dayRecorder?.dismissState() } })) {
             Group {
@@ -464,13 +463,13 @@ struct ShellView: View {
                 }
                 }
             }
-            .environment(\.dynamicTypeSize, dts).presentationDetents([.medium, .large]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
+            .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.72), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear)
         }
         .sheet(item: $farRec) { far in
             DayFarSheet(lat: far.lat, lon: far.lon,
                         onSample: { farRec = nil; model.go(.daySample) },
                         onAnyway: { farRec = nil; model.dayRecorder?.start() })
-                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationDragIndicator(.hidden).presentationBackground(g.surf)
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.6), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear)
         }
         .sheet(isPresented: $shell.finishSheet) {
             ShellFinishSheet(onFinish: { model.dayRecorder?.stop(); shell.finishSheet = false })
@@ -479,7 +478,7 @@ struct ShellView: View {
         }
         .sheet(isPresented: Binding(get: { askMeetup != nil }, set: { if !$0 { askMeetup = nil } })) {
             NotifAskSheet(onGo: { answerAsk(go: true) }, onLater: { answerAsk(go: false) })
-                .environment(\.dynamicTypeSize, dts).presentationDetents([.medium]).presentationBackground(g.surf)
+                .environment(\.dynamicTypeSize, dts).presentationDetents([.fraction(0.62), .large]).presentationBackground(.clear)
         }
         .task(id: dayPage) {
             // the painted day: read again every five seconds while the recording page is up, and the view follows the dot
@@ -536,7 +535,6 @@ struct ShellView: View {
         .onChange(of: mode) { _, m in
             swapper.picture?.setMode(m)
             swapper.live?.setTime(Self.liveEpoch(m))
-            Task { await loadHeroCrop() }
         }
         // I-W7: while the "new" lens is up (the tour) the stage's own runs and lifts step back so the new items stand out, as on
         // Android; everything else leaves them at full strength
@@ -585,7 +583,6 @@ struct ShellView: View {
             swapper.stage?.frameRunAbove(k, free: full ? min(max(236 / max(Double(screen.height), 400), 0.2), 0.5) : nil)
         }
         .task { await load() }
-        .task(id: stageReady) { if stageReady { await loadHeroCrop() } }
         .task {
             while !Task.isCancelled {
                 if !GroupService.shared.fake { flagInputs = GroupService.shared.flagInputs + qaFlags }
@@ -847,26 +844,6 @@ struct ShellView: View {
         AnyView(ShellDockRecord(since: (ShellRecord.since(model.dayRecorder) ?? shell.recQA)) { recordTap() })
     }
 
-    /// The dock's runs button with the hero-picture window (A-118 to A-120).
-    private var runsButton: AnyView {
-        AnyView(RunsButton(count: namedRuns, image: nil, heroWidth: max(screen.width, 1), night: heroNight, hidden: false, cropped: heroCrop, action: openShelf))
-    }
-
-    /// Cuts the window out of the hero picture of the light now, then lets the picture go.
-    private func loadHeroCrop() async {
-        guard let c = contract, let v = c.view("front") else { return }
-        let lights = PeakLight.lights(v)
-        guard !lights.isEmpty else { return }
-        let l = PeakLight.pick(lights, epochMs: Int64(date.timeIntervalSince1970 * 1000), mode: mode)
-        let rtl = UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft
-        heroNight = l.night
-        // the packaged thumb of the light first (20 KB, no hero picture in memory); the cut from the hero picture is the fallback
-        if let t = await RunsThumb.packaged(light: l.name, endOnLeft: rtl) { heroCrop = t; return }
-        guard let f = v.images.first(where: { $0.light == l.name })?.file, let hero = await heroPictures.get(f) else { return }
-        heroCrop = RunsThumb.crop(hero: hero, heroWidth: max(screen.width, 1), endOnLeft: rtl)
-        heroPictures.release()
-    }
-
     /// The shots' made-up meetup: one flag at the first lift's bottom station, an hour from now (DEBUG only).
     private var qaFlags: [MeetFlags.In] { shell.flagQA }
 
@@ -922,6 +899,13 @@ struct ShellView: View {
     private var compactWeather: Bool { TopPill.compactWeather(fontScale: dts.isAccessibilitySize ? 1.4 : 1, liftsChars: TopPill.liftsChars(lifts)) }
 
     /// The trip tile's line: the flight and the ski days, or nothing (then the tile asks to add the flight).
+    /// Days to the flight, for the menu's cell; nil on the day itself, after it, and with no trip.
+    private var tripDays: Int? {
+        guard let t = model.trip else { return nil }
+        let d = t.out.date.epochDay - model.seasonToday(date).epochDay
+        return d > 0 ? d : nil
+    }
+
     private var tripLine: String? {
         guard let t = model.trip else { return nil }
         let dates = shortDateText(t.out.date, lang) + (t.ret.map { " – " + shortDateText($0.date, lang) } ?? "")
@@ -1059,7 +1043,7 @@ struct ShellView: View {
         } else { liftsLine = S.statusBarNoRecent }
         let entry = model.skipassEntry(date)
         let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
-        return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, groupPending: PushCenter.shared.total, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
+        return MenuSheet.Info(tripLine: tripLine, tripDays: tripDays, groupLine: groupLine, groupPending: PushCenter.shared.total, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
                               showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name,
                               showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup,
                               showUseful: model.services != nil, usefulLine: usefulLine,

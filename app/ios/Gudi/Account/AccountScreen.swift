@@ -33,7 +33,7 @@ struct AccountScreen: View {
                                 Button { naming.toggle(); name = m.name ?? "" } label: {
                                     Text(S.appAChange).font(ski.type.text(13, .bold)).foregroundStyle(c.glacier).frame(minHeight: 44)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.press)
                             }
                         }
                         Spacer(minLength: 0)
@@ -127,7 +127,7 @@ struct AccountScreen: View {
             .overlay(alignment: .bottom) { Rectangle().fill(c.rule).frame(height: 1) }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func way(_ name: String, _ on: Bool, mark: AnyView, connect: @escaping () -> Void) -> some View {

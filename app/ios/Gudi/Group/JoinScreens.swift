@@ -30,10 +30,10 @@ struct CodeScreen: View {
                     HStack(spacing: 6) {
                         ForEach(0..<6, id: \.self) { i in
                             let ch = i < code.count ? String(Array(code)[i]) : ""
-                            Text(ch).font(.custom("Karantina-Bold", fixedSize: 44)).foregroundStyle(c.ink)
+                            Text(ch).font(.display(44)).foregroundStyle(c.ink)
                                 .frame(maxWidth: .infinity, minHeight: 64)
-                                .background(c.paper)
-                                .overlay(Rectangle().inset(by: 1).stroke(!ch.isEmpty || i == code.count ? c.ink : c.rule, lineWidth: 2))
+                                .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(!ch.isEmpty || i == code.count ? c.ink : c.rule, lineWidth: 2))
                         }
                     }
                     .environment(\.layoutDirection, .leftToRight)
@@ -234,7 +234,7 @@ struct ReclaimScreen: View {
                                 .background(sel ? c.grid : c.paper)
                                 .overlay(Rectangle().inset(by: sel ? 1 : 0.5).stroke(sel ? c.blue : c.rule, lineWidth: sel ? 2 : 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             .accessibilityAddTraits(sel ? .isSelected : [])
                         }
                     }

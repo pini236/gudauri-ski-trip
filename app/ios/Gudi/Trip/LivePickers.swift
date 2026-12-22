@@ -11,12 +11,12 @@ struct TripPickBar: View {
     var body: some View {
         HStack(spacing: 12) {
             Button(action: onCancel) { GudiText(S.appCancel, 16, 500).foregroundStyle(g.ink2).frame(minHeight: 44) }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             Spacer()
             GudiText(title, 21, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
             Spacer()
             Button(action: onSave) { GudiText(S.appSave, 16, 700).foregroundStyle(g.acc).frame(minHeight: 44) }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
         }
     }
 }

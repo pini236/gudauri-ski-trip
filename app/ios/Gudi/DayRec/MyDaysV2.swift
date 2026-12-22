@@ -54,9 +54,9 @@ struct MyDaysList: View {
                                 Spacer(minLength: 8)
                                 Image(systemName: "chevron.forward").foregroundStyle(c.muted)
                             }
-                            .padding(14).frame(minHeight: 52).background(c.paper.opacity(0.8), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            .padding(14).frame(minHeight: 52).plate(radius: 16)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                     }
                     ForEach(days) { d in DayCard(d: d, windows: windows) { onDay(d.start) } }
                 }
@@ -71,20 +71,18 @@ struct MyDaysList: View {
             Button(action: onSample) {
                 MountainWindow(mountain: windows.mountain, win: windows.sample, night: ski.colors.dark, line: 3.6)
                     .frame(maxWidth: .infinity).frame(height: 300)
-                    .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .modifier(MetalFrame(radius: 22))
                     .overlay(alignment: .topLeading) {
                         GudiText(S.appDaySample, 12, 700).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 4)
-                            .background(Color(rgb: 0x080E1C).opacity(0.62), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).padding(12)
+                            .background(Enamel.petrol.opacity(0.92), in: RoundedRectangle(cornerRadius: 9, style: .continuous)).padding(12)
                     }
             }
-            .buttonStyle(.plain).accessibilityLabel(S.appEmptySampleA11y)
+            .buttonStyle(.press).accessibilityLabel(S.appEmptySampleA11y)
             GudiText(S.appMdEmpty, 20, 700).foregroundStyle(ski.colors.ink).multilineTextAlignment(.center)
             Button(action: onRecord) {
-                GudiText(S.appMdRecord, 16, 700).foregroundStyle(ski.colors.snow)
-                    .frame(maxWidth: .infinity, minHeight: 52)
-                    .background(ski.colors.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                GudiText(S.appMdRecord, 18, 700).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(GudiButtonStyle(kind: .primary))
         }
         .padding(.vertical, 24).frame(maxWidth: .infinity)
     }
@@ -105,10 +103,9 @@ struct MyDaysList: View {
                 }
             }
             .padding(10).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(ski.colors.paper.opacity(0.5), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .opacity(0.8)
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(ski.colors.dash, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
         }
-        .buttonStyle(.plain).accessibilityLabel(S.appEmptySampleA11y)
+        .buttonStyle(.press).accessibilityLabel(S.appEmptySampleA11y)
     }
 }
 
@@ -138,7 +135,7 @@ private struct TripCard: View {
                 HStack(alignment: .bottom, spacing: 4) {
                     ForEach(0..<bars.count, id: \.self) { i in
                         UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
-                            .fill(i == bars.count - 1 ? c.accent : c.accent.opacity(0.38))
+                            .fill(i == bars.count - 1 ? Enamel.saffron : Enamel.petrol.opacity(c.dark ? 1 : 0.8))
                             .frame(maxWidth: .infinity).frame(height: 56 * CGFloat(bars[i]))
                     }
                 }
@@ -146,12 +143,12 @@ private struct TripCard: View {
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(c.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .plate(radius: 18)
     }
 
     private func cell(_ x: (String, String)) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            GudiNumber(x.0, 28).foregroundStyle(ski.colors.ink)
+            GudiNumber(x.0, 28, weight: 700).foregroundStyle(ski.colors.ink)
             GudiText(x.1, 12).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -171,7 +168,7 @@ private struct DayCard: View {
             let win = MountainWindow(mountain: windows.mountain, win: windows.wins[d.start], night: c.dark, line: 2.6)
             let info = VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .firstTextBaseline) {
-                    GudiText(d.dateText, 16, 700).foregroundStyle(c.ink)
+                    GudiText(d.dateText, 19, 700).foregroundStyle(c.ink)
                     Spacer(minLength: 8)
                     switch d.tag {
                     case .record: GudiText(S.appMdRtSpeed, 11.5, 700).foregroundStyle(c.accent)
@@ -202,17 +199,17 @@ private struct DayCard: View {
                 }
             }
             .padding(10).frame(maxWidth: .infinity, alignment: .leading)
-            .background(c.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .plate(radius: 18)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
     private func mini(_ v: String, _ l: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            GudiNumber(v, 20).foregroundStyle(ski.colors.ink)
+            GudiNumber(v, 21, weight: 700).foregroundStyle(ski.colors.ink)
             GudiText(l, 11).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,9 +240,9 @@ struct RecordsSheet: View {
     @Environment(\.ski) private var ski
     var body: some View {
         let c = ski.colors
+        EnamelSheet(section: .days, title: S.appDayRecords) {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                GudiText(S.appDayRecords, 24, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
                 if rows.isEmpty {
                     GudiText(S.appRecordsEmptyTitle, 17, 700).foregroundStyle(c.ink)
                     GudiText(S.appRecordsEmptyText, 14).foregroundStyle(c.muted)
@@ -255,16 +252,17 @@ struct RecordsSheet: View {
                             GudiText(r.title, 15).foregroundStyle(c.ink).frame(maxWidth: .infinity, alignment: .leading)
                             GudiNumber(r.value, 18, weight: 700).foregroundStyle(c.ink)
                         }
-                        .padding(14).background(c.paper.opacity(0.85), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        .padding(14).plate(radius: 14)
                         .accessibilityElement(children: .combine)
                     }
                 }
                 GudiText(S.appRecordsPrivate, 13).foregroundStyle(c.muted).padding(.top, 6)
                 GudiText(S.appRecordsSampleNote, 13).foregroundStyle(c.muted)
             }
-            .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(c.snow)
+        .scrollIndicators(.hidden)
+        }
     }
 }
 
@@ -285,7 +283,7 @@ struct MyDaysScreen: View {
                        onRecords: { model.go(.records) }, onRecord: { model.go(.record) })
                 .foregroundStyle(ski.colors.ink)
         }
-        .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).escapeAction { showRecords = false }.environment(\.ski, ski).presentationDetents([.medium, .large]) }
+        .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).escapeAction { showRecords = false }.environment(\.ski, ski).gudiColors(night: ski.colors.dark).presentationDetents([.fraction(0.62), .large]).presentationDragIndicator(.hidden).presentationBackground(.clear) }
         .onAppear(perform: load)
     }
 

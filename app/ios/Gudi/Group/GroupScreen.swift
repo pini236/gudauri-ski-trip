@@ -127,7 +127,7 @@ struct SignInSheet: View {
                 Button { openURL(Site.privacy(ski.type.lang)) } label: {
                     Text(S.appAboutPrivacy).font(ski.type.text(13, .bold)).foregroundStyle(c.glacier).frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             .padding(.top, 14)
         }

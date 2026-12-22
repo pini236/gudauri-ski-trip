@@ -8,7 +8,7 @@ public enum LiftFocus {
     // the look (the board's `sf_boards.py`: halo, casing, line, then a ring at the bottom station and a filled top station)
     public static let haloWidth = 20.0, caseWidth = 9.0, lineWidth = 4.5
     public static let bottomRing = 7.0, topDot = 8.0, stationStroke = 3.0
-    public static let haloDay: UInt32 = 0x6B3FD4, haloDayAlpha = 0.30
+    public static let haloDay: UInt32 = 0x0B3840, haloDayAlpha = 0.30
     public static let haloNight: UInt32 = 0xB79CFF, haloNightAlpha = 0.34
     public static let caseDay: UInt32 = 0xFFFFFF, caseNight: UInt32 = 0x0B1220
     public static let inkDay: UInt32 = 0x0E2233, inkNight: UInt32 = 0xEAF1F8

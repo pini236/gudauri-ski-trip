@@ -20,9 +20,9 @@ struct GroupGate: View {
     enum Phase: Equatable { case typing, checking, bad, tooMany, full, offline }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            GudiText(S.appGrpTitle, 21, 700).foregroundStyle(c.ink)
-            GudiText(S.appGrpSub, 14, 400).foregroundStyle(c.ink2)
+        EnamelSheet(section: .group, title: S.appGrpTitle, sub: S.appGrpSub) {
+        ScrollView {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top, spacing: 0) {
                 why("airplane", S.groupEmptyFlights); why("flag", S.appGrpWhyMeet); why("trophy", S.appGrpWhyScores)
             }
@@ -37,11 +37,14 @@ struct GroupGate: View {
             GudiText(S.appGRestWorks, 12.5, 400).foregroundStyle(c.ink2)
         }
         .padding(16)
+        }
+        .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
+        }
     }
 
     private func why(_ icon: String, _ text: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 20)).foregroundStyle(c.ink).frame(width: 44, height: 44).background(Circle().fill(c.line)).accessibilityHidden(true)
+            Image(systemName: icon).font(.system(size: 20)).foregroundStyle(c.ink).frame(width: 48, height: 48).plate(radius: 24).accessibilityHidden(true)
             GudiText(text, 13, 500).foregroundStyle(c.ink).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).accessibilityElement(children: .combine)
@@ -64,8 +67,9 @@ struct GroupGate: View {
                 ForEach(0..<6, id: \.self) { i in
                     let ch = i < code.count ? String(Array(code)[i]) : ""
                     GudiText(ch, 27, 500).foregroundStyle(c.ink).frame(maxWidth: .infinity, minHeight: 56)
+                        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(c.paper))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(bad ? c.red : (i == code.count && focused ? c.acc : c.line), lineWidth: bad || (i == code.count && focused) ? 2 : 1))
+                            .strokeBorder(bad ? c.red : (i == code.count && focused ? c.acc : c.line), lineWidth: bad || (i == code.count && focused) ? 3 : 2))
                 }
             }
             .environment(\.layoutDirection, .leftToRight)

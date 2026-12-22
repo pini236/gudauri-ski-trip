@@ -45,44 +45,41 @@ struct SkiColors {
     var bpAccent: Color { Color(rgb: p.bpAccent) }
 }
 
-/// Fonts per language, as approved in the canvas (FT1, decision 36) and as Android's i18n/Lang.kt: Hebrew and English
-/// in Karantina for display; Russian Oswald 600; Georgian Noto Sans Georgian. Text in IBM Plex Sans Hebrew (Hebrew),
-/// IBM Plex Sans (English, Russian) and Noto Sans Georgian.
+/// Fonts per language for the parts that set a face by language: Hebrew and English in Fredoka for display (wdth 88, wght 600),
+/// Russian in Rubik 600, Georgian in Noto Sans Georgian; text in Rubik and Noto Sans Georgian (design/enamel/README.md, "Type").
 struct SkiType {
     let lang: Lang
 
-    /// Oswald and the narrow Georgian set bigger than Karantina at the same size.
-    var displayScale: CGFloat { lang == .ru ? 0.85 : lang == .ka ? 0.9 : 1 }
+    /// The display sizes were drawn for a very narrow face; these keep the same measure in the new ones.
+    static func scale(_ lang: Lang) -> CGFloat { switch lang { case .he, .en: 0.72; case .ru: 0.64; case .ka: 0.72 } }
+    var displayScale: CGFloat { SkiType.scale(lang) }
+    /// The scaled size, but text that was readable stays at 12 or more.
+    static func shown(_ size: CGFloat, _ k: CGFloat) -> CGFloat { max(min(size, 12), size * k) }
 
     func display(_ size: CGFloat) -> Font {
-        let s = size * displayScale
+        let s = SkiType.shown(size, displayScale)
         switch lang {
-        case .he, .en: return .custom("Karantina-Bold", fixedSize: s)
-        case .ru: return variable("Oswald-Regular", s, weight: 600)
-        // narrow (width 62.5%) and 800 for headings, as Android
-        case .ka: return variable("NotoSansGeorgian-Regular", s, weight: 800, width: 62.5)
+        case .he, .en: return Font(GudiFace.fredoka(s))
+        case .ru: return Font(GudiFace.rubik(s, 600))
+        case .ka: return Font(GudiFace.uiFont(.georgian, size: s, weight: 700))
         }
     }
 
-    /// A variable font at an exact weight (and width), through its axes ('wght', 'wdth'), as Android's FontVariation.
-    private func variable(_ name: String, _ size: CGFloat, weight: CGFloat, width: CGFloat? = nil) -> Font {
-        var axes: [NSNumber: CGFloat] = [0x7767_6874: weight] // 'wght'
-        if let width { axes[0x7764_7468] = width } // 'wdth'
-        let d = UIFontDescriptor(fontAttributes: [.name: name, UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): axes])
-        return Font(UIFont(descriptor: d, size: size))
-    }
-
-    /// TEMPORARILY fixed size (text growth with Dynamic Type made the group screen larger than main at the default size, cause unknown; see STATUS 1.11.2026). Intended: body text follows the phone's text size from the size the canvas drew at the default ("Large"),
-    /// so nothing changes at the default. The app caps it at the largest size before the accessibility sizes, and the
-    /// parts drawn as art (home, the boarding pass, the games, the maps) keep the default size (`fixedType()`).
-    /// The display face (signs, big numbers) stays fixed.
+    /// Fixed size (see STATUS 1.11.2026): the older screens draw their text at the sizes the canvas gave.
     func text(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        let bold = weight != .regular && weight != .medium
+        let w: CGFloat = bold ? 700 : weight == .medium ? 500 : 400
         switch lang {
-        case .he: return .custom(weight == .regular ? "IBMPlexSansHebrew-Regular" : "IBMPlexSansHebrew-Bold", fixedSize: size)
-        case .en, .ru: return .custom("IBM Plex Sans", fixedSize: size).weight(weight)
-        case .ka: return .custom("Noto Sans Georgian", fixedSize: size).weight(weight)
+        case .he, .en: return Font(GudiFace.uiFont(.heebo, size: size, weight: w))
+        case .ru: return Font(GudiFace.uiFont(.system, size: size, weight: w))
+        case .ka: return Font(GudiFace.uiFont(.georgian, size: size, weight: w))
         }
     }
+}
+
+extension Font {
+    /// Codes and big numbers of the older parts, always in the title face, at the narrow face's old size.
+    static func display(_ size: CGFloat) -> Font { Font(GudiFace.fredoka(SkiType.shown(size, 0.72))) }
 }
 
 extension View {

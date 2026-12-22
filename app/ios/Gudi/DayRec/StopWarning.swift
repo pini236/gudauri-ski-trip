@@ -29,7 +29,7 @@ struct StopWarningOverBreak: View {
                     GudiText(S.appRecAutoKeep, 16, 700).foregroundStyle(c.snow).frame(maxWidth: .infinity, minHeight: 52)
                         .background(c.ink, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             .padding(18).frame(maxWidth: 520)
             .background(c.paper.opacity(0.96), in: RoundedRectangle(cornerRadius: 22, style: .continuous))

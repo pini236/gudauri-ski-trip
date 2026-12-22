@@ -110,12 +110,12 @@ struct ShareSheet: View {
     @State private var shareDone: (@Sendable (Bool) -> Void)?
     @State private var waiters: [(URL?) -> Void] = []
     private let durMs = Int64(ShareVideo.seconds * 1000)
-    private let accent = Color(rgb: 0x7C4FE0)
+    private let accent = Enamel.saffronFoot
 
     var body: some View {
         let c = ski.colors
         ZStack {
-            Color(rgb: 0x0B1220).ignoresSafeArea()
+            Color(rgb: 0x07272D).ignoresSafeArea()
             VStack(spacing: 0) {
                 topPill
                 GeometryReader { geo in
@@ -128,10 +128,10 @@ struct ShareSheet: View {
                         if video, let see = onSeeMountain {
                             Button { Fx.shared.tick(0.3); see() } label: {
                                 HStack(spacing: 8) {
-                                    Image(systemName: "mountain.2.fill").foregroundStyle(accent)
+                                    Image(systemName: "mountain.2.fill").foregroundStyle(Enamel.saffron)
                                     GudiText(S.appDsSeeMtn, 15, 700).foregroundStyle(.white)
                                 }.frame(minHeight: 44).padding(.horizontal, 12)
-                            }.buttonStyle(.plain).padding(.top, 12)
+                            }.buttonStyle(.press).padding(.top, 12)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top).padding(.top, 16)
                 }
@@ -158,16 +158,16 @@ struct ShareSheet: View {
     private var topPill: some View {
         HStack(spacing: 0) {
             Button { Fx.shared.tick(0.2); onBack() } label: {
-                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color(rgb: 0x0E2233)).frame(width: 48, height: 48)
+                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.white).frame(width: 48, height: 48)
             }.accessibilityLabel(S.appGBack)
-            GudiText(S.appMeetShareTitle, 14, 500).foregroundStyle(Color(rgb: 0x0E2233)).lineLimit(2)
+            GudiText(S.appMeetShareTitle, 17, 700).foregroundStyle(Color.white).lineLimit(2)
             Spacer(minLength: 8)
             if sample {
-                GudiText(S.appDaySample, 12).foregroundStyle(Color(rgb: 0x0E2233)).padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(Color(rgb: 0xA98BEE, opacity: 0.2), in: RoundedRectangle(cornerRadius: 10)).padding(.trailing, 14)
+                GudiText(S.appDaySample, 12).foregroundStyle(Color.white).padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(Color.white.opacity(0.16), in: RoundedRectangle(cornerRadius: 10)).padding(.trailing, 14)
             }
         }
-        .frame(minHeight: 48).background(Color.white, in: Capsule()).padding(8)
+        .frame(minHeight: 48).enamel(radius: 16, lift: false).padding(8)
     }
 
     // MARK: the card
@@ -175,7 +175,7 @@ struct ShareSheet: View {
     @ViewBuilder private var card: some View {
         if video {
             ZStack {
-                Color(rgb: 0x0B1220)
+                Color(rgb: 0x07272D)
                 if let s = videoScene { ShareSceneView(scene: s, now: film0(s)) }
                 else if let pic { Image(uiImage: pic).resizable().scaledToFill() }
                 if started, videoScene != nil { controls }
@@ -188,7 +188,7 @@ struct ShareSheet: View {
             .accessibilityLabel(S.appShareVideo)
         } else if let pic {
             Image(uiImage: pic).resizable().scaledToFit().accessibilityHidden(true)
-        } else { Color(rgb: 0x1B3050) }
+        } else { Color(rgb: 0x123A44) }
     }
 
     /// The day's time at the card's clock; before the tap the settled frame (the whole day drawn).
@@ -199,12 +199,12 @@ struct ShareSheet: View {
     }
 
     private var playSign: some View {
-        Circle().fill(Color(rgb: 0x080E1C, opacity: 0.6)).frame(width: 64, height: 64)
+        Circle().fill(Enamel.petrol.opacity(0.85)).frame(width: 64, height: 64)
             .overlay(Image(systemName: "play.fill").foregroundStyle(.white))
     }
 
     private var controls: some View {
-        let glass = Color(rgb: 0x080E1C, opacity: 0.6)
+        let glass = Enamel.petrol.opacity(0.85)
         return ZStack {
             VStack {
                 HStack {
@@ -216,7 +216,7 @@ struct ShareSheet: View {
                     Spacer()
                     // "0:25 / 1:00", always left to right
                     Text("\u{2066}" + StoryRules.clockPair(posMs: posMs, totalMs: durMs) + "\u{2069}").font(ski.type.text(12, .medium)).monospacedDigit().foregroundStyle(.white)
-                        .padding(.horizontal, 10).padding(.vertical, 6).background(glass, in: Capsule())
+                        .padding(.horizontal, 10).padding(.vertical, 6).background(glass, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }.padding(10)
                 Spacer()
                 // the progress line along the bottom edge, filling in the reading direction
@@ -293,7 +293,7 @@ struct ShareSheet: View {
 
     private func panel(_ c: SkiColors) -> some View {
         VStack(spacing: 12) {
-            HStack(spacing: 8) {
+            HStack(spacing: 0) {
                 ForEach([(false, S.appSharePhoto), (true, S.appShareVideo)], id: \.0) { on, label in
                     let sel = video == on
                     Button {
@@ -301,24 +301,22 @@ struct ShareSheet: View {
                         video = on
                         if !on { started = false; videoScene = nil; posMs = 0 } else { buildScene() }
                     } label: {
-                        GudiText(label, 15, 700).foregroundStyle(sel ? accent : c.ink).multilineTextAlignment(.center)
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .background(sel ? accent.opacity(0.1) : .clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(sel ? accent : c.rule, lineWidth: 1.5))
-                    }.buttonStyle(.plain)
+                        SegmentLabel(text: label, on: sel)
+                    }.buttonStyle(.press)
                 }
             }
+            .segmentFrame()
             HStack(spacing: 8) { ForEach(["share", "save"], id: \.self) { button($0, c) } }
         }
         .padding(.horizontal, 18).padding(.vertical, 16)
-        .background(c.paper.opacity(0.97), in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .background(c.snow, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
         .padding(10)
     }
 
     private func button(_ kind: String, _ c: SkiColors) -> some View {
         let st = StoryRules.button(kind: kind, pressed: pressed, saved: saved, failKind: failKind)
         let primary = kind == "share"
-        let good = Color(rgb: 0x198549), warn = Color(rgb: 0xB8741A)
+        let good = Color(rgb: 0x148046), warn = Color(rgb: 0xB8741A)
         let edge: Color = switch st {
         case .saved: good
         case .failed: warn
@@ -330,12 +328,12 @@ struct ShareSheet: View {
         case .failed: "\u{21BB} " + (kind == "share" ? S.appDsShareFail : S.appDsSaveFail)
         case .idle: kind == "share" ? S.appDayShare : S.appShareSave
         }
-        let fg: Color = st == .saved ? good : st == .failed ? warn : (primary && st == .idle ? .white : c.ink)
+        let fg: Color = st == .saved ? good : st == .failed ? warn : (primary && st == .idle ? Enamel.ink : c.ink)
         return Button {
             Fx.shared.tick(primary ? 0.4 : 0.3)
             if st == .saved { if let u = URL(string: "photos-redirect://") { UIApplication.shared.open(u) } } else { press(kind) }
         } label: {
-            GudiText(label, 15, 700).foregroundStyle(fg).multilineTextAlignment(.center).padding(.horizontal, 8).padding(.vertical, 8)
+            GudiText(label, 17, 700).foregroundStyle(fg).multilineTextAlignment(.center).padding(.horizontal, 8).padding(.vertical, 8)
                 .frame(maxWidth: .infinity, minHeight: 56)
                 // the progress fill is a background of the label, so it can never size the button (I-21)
                 .background(alignment: .leading) {
@@ -346,10 +344,10 @@ struct ShareSheet: View {
                         }
                     }
                 }
-            .background(primary && st == .idle ? accent : .clear)
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(edge, lineWidth: 1.5))
-        }.buttonStyle(.plain)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .background { if primary && st == .idle { SaffronFace(radius: 16, pressed: false) } }
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(edge, lineWidth: 2))
+        }.buttonStyle(.press)
     }
 
     private func finish(_ kind: String, ok: Bool) {

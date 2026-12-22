@@ -37,11 +37,11 @@ struct MeetShareView: View {
         let tx = W / 2, ty = H / 2 - 70 * S
         let ox = clampOffset(station.map { tx - $0.x * k } ?? (W - viewSize.width * k) / 2, W - viewSize.width * k)
         let oy = clampOffset(station.map { ty - $0.y * k } ?? (H - viewSize.height * k) / 2, H - viewSize.height * k)
-        let acc = night ? Color(rgb: 0xB79CFF) : Color(rgb: 0x6B3FD4)
-        let ink = Color(rgb: 0x0E2233)
+        let acc = Color(rgb: 0xA5163B)
+        let ink = Color(rgb: 0x0A1F26)
         ZStack(alignment: .topLeading) {
             Canvas { ctx, _ in
-                ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: H)), with: .color(night ? Color(rgb: 0x0B1220) : Color(rgb: 0xEEF2F7)))
+                ctx.fill(Path(CGRect(x: 0, y: 0, width: W, height: H)), with: .color(night ? Color(rgb: 0x07272D) : Color(rgb: 0xEEF2F7)))
                 if let background { ctx.draw(Image(decorative: background, scale: 1), in: CGRect(x: ox, y: oy, width: viewSize.width * k, height: viewSize.height * k)) }
                 func path(_ pts: [CGPoint?]) -> Path? {
                     var p = Path(); var on = false; var any = false
@@ -79,8 +79,8 @@ struct MeetShareView: View {
                 }
             }
             // the dark fall at the bottom, and the words on it
-            LinearGradient(stops: [.init(color: Color(rgb: 0x081020).opacity(0), location: 0), .init(color: Color(rgb: 0x081020).opacity(0.82), location: 0.45),
-                                   .init(color: Color(rgb: 0x081020).opacity(0.82), location: 1)], startPoint: .top, endPoint: .bottom)
+            LinearGradient(stops: [.init(color: Color(rgb: 0x07272D).opacity(0), location: 0), .init(color: Color(rgb: 0x07272D).opacity(0.82), location: 0.45),
+                                   .init(color: Color(rgb: 0x07272D).opacity(0.82), location: 1)], startPoint: .top, endPoint: .bottom)
                 .frame(width: W, height: fall).offset(y: H - fall)
             VStack(alignment: rtl ? .trailing : .leading, spacing: 8 * S) {
                 GudiText(words.at, 31 * S, 700).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.5)

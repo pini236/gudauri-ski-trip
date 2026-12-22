@@ -5,7 +5,7 @@ import GudiDomain
 /// the run-done card, the recording pill and "hold to finish". Every view here is a pure function of the values it is
 /// given (no recorder, no clock, no position), so the QA routes can draw each state from a made-up value.
 /// The mountain behind them is the shell's stage; here the sheets sit on whatever is behind.
-let recordRed = Color(rgb: 0xE5352B)
+let recordRed = Color(rgb: 0xC4261D)
 
 /// The day so far, as the four numbers of a quiet screen.
 struct LiveDayNumbers: Equatable {
@@ -20,8 +20,9 @@ private struct GlassSheet<Content: View>: View {
         VStack(alignment: .leading, spacing: 12, content: content)
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .background(ski.colors.paper.opacity(0.78), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background(ski.colors.snow, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2.5).allowsHitTesting(false))
+            .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 12, y: 8)
             .padding(.horizontal, 8)
     }
 }
@@ -32,7 +33,7 @@ private struct LiveNum: View {
     @Environment(\.ski) private var ski
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            GudiNumber(value, 30)
+            GudiNumber(value, 30, weight: 700)
             GudiText(label, 12).foregroundStyle(ski.colors.muted).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -75,22 +76,21 @@ private struct SheetButton: View {
     @Environment(\.ski) private var ski
     var body: some View {
         let c = ski.colors
-        // Android's RunDoneCard: the main one filled with the record dot (white on day, deep violet on night), the others outlined
-        let on: Color = c.dark ? Color(red: 0.102, green: 0.043, blue: 0.239) : .white
         Button(action: action) {
             HStack(spacing: 8) {
                 if finish { RoundedRectangle(cornerRadius: 2).fill(recordRed).frame(width: 12, height: 12) }
-                if kind == .primary { Circle().fill(on).frame(width: 12, height: 12) }
-                GudiText(title, 16, 700).foregroundStyle(kind == .primary ? on : c.ink).multilineTextAlignment(.center)
+                if kind == .primary { Circle().fill(Enamel.record).overlay(Circle().stroke(.white, lineWidth: 1.5)).frame(width: 12, height: 12) }
+                GudiText(title, 16, 700).foregroundStyle(kind == .primary ? Enamel.ink : c.ink).multilineTextAlignment(.center)
             }
             .padding(.horizontal, kind == .plain ? 0 : 18)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(kind == .primary ? c.accent : Color.clear, in: RoundedRectangle(cornerRadius: kind == .plain ? 14 : 26, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: kind == .plain ? 14 : 26, style: .continuous)
-                .stroke(kind == .primary ? Color.clear : (kind == .secondary ? c.muted : c.rule), lineWidth: 1.5))
+            .background {
+                let shape = RoundedRectangle(cornerRadius: 15, style: .continuous)
+                if kind == .primary { SaffronFace(radius: 15, pressed: false) } else { shape.fill(c.paper).overlay(shape.strokeBorder(c.rule, lineWidth: 2)) }
+            }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -165,13 +165,13 @@ struct BreakCard: View {
         let c = ski.colors
         VStack(spacing: 14) {
             Image(systemName: "cup.and.saucer").font(.system(size: 30, weight: .light)).foregroundStyle(c.ink)
-                .frame(width: 64, height: 64).background(Circle().fill(c.paper.opacity(0.85))).accessibilityHidden(true)
+                .frame(width: 68, height: 68).plate(radius: 34).accessibilityHidden(true)
             GudiText(S.appRecBreak, 22, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-            GudiNumber(S.appRecMinutes(min: String(minutes)), 40).foregroundStyle(c.ink)
+            GudiNumber(S.appRecMinutes(min: String(minutes)), 40, weight: 700).foregroundStyle(c.ink)
             GudiText(S.appRecBreakNote, 14).foregroundStyle(c.muted).multilineTextAlignment(.center)
         }
         .padding(24).frame(maxWidth: .infinity)
-        .background(c.snow.opacity(0.72))
+        .background(c.snow.opacity(0.86))
         .accessibilityElement(children: .combine)
     }
 }
@@ -201,7 +201,7 @@ struct RunDoneCard: View {
             GudiText(S.appRunSaved, 13, 700).foregroundStyle(c.green)
             GudiText(runName, 24, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                GudiNumber(String(kmh), 56).foregroundStyle(c.ink)
+                GudiNumber(String(kmh), 60, weight: 700).foregroundStyle(c.ink)
                 GudiText(S.appRecUnit, 14).foregroundStyle(c.muted)
                 GudiText(S.appRunEstimate, 12).foregroundStyle(c.muted)
             }
@@ -271,16 +271,14 @@ struct RunDoneCard: View {
 struct RecordingPill: View {
     let elapsed: String
     var oneDescent = false
-    @Environment(\.ski) private var ski
     var body: some View {
-        let c = ski.colors
         HStack(spacing: 8) {
-            Circle().fill(recordRed).frame(width: 10, height: 10).padding(3).overlay(Circle().stroke(recordRed.opacity(0.5), lineWidth: 1.5))
-            GudiNumber(elapsed, 15, weight: 700).environment(\.layoutDirection, .leftToRight).foregroundStyle(c.ink)
-            GudiText(oneDescent ? S.appRecOne : S.appRecSign, 13).foregroundStyle(c.muted)
+            Circle().fill(Color(rgb: 0xFF5A4D)).frame(width: 10, height: 10).padding(3).overlay(Circle().stroke(Color.white, lineWidth: 1.5))
+            GudiNumber(elapsed, 15, weight: 700).environment(\.layoutDirection, .leftToRight).foregroundStyle(Color.white)
+            GudiText(oneDescent ? S.appRecOne : S.appRecSign, 13).foregroundStyle(Enamel.sub)
         }
         .padding(.horizontal, 12).frame(minHeight: 44)
-        .background(.ultraThinMaterial, in: Capsule())
+        .enamel(radius: 14)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appSrRecLive(time: elapsed))
     }
@@ -309,14 +307,14 @@ struct HoldToFinish: View {
             GudiText(S.appRecHold, 16, 700).foregroundStyle(c.ink).multilineTextAlignment(.center)
         }
         .padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 52)
-        .background(c.paper.opacity(0.9), in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(c.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .background(alignment: .trailing) {
             GeometryReader { g in
                 recordRed.opacity(0.22).frame(width: g.size.width * fill).frame(maxWidth: .infinity, alignment: .trailing)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).stroke(recordRed.opacity(0.5), lineWidth: 1.5))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(recordRed, lineWidth: 2))
         .contentShape(Rectangle())
         .onLongPressGesture(minimumDuration: 1.0, maximumDistance: 40, perform: {
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
@@ -345,7 +343,7 @@ struct DescentQuiet: View {
         let c = ski.colors
         VStack(spacing: 6) {
             Spacer()
-            GudiNumber(speed, 120).foregroundStyle(c.ink)
+            GudiNumber(speed, 120, weight: 700).foregroundStyle(c.ink)
             GudiText(S.appRecUnit, 16).foregroundStyle(c.muted)
             if !runName.isEmpty {
                 GudiText(runName, 22, 700).foregroundStyle(c.ink).multilineTextAlignment(.center).padding(.top, 6)

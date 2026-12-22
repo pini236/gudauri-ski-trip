@@ -68,7 +68,10 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         # crash reports: the gudi-ios address (public by design); empty = off (CrashReporting.swift)
         SentryDSN: $(SENTRY_DSN)
-        UILaunchScreen: {}
+        # the app's pin on petrol enamel (LaunchPin, LaunchGround in Assets.xcassets)
+        UILaunchScreen:
+          UIColorName: LaunchGround
+          UIImageName: LaunchPin
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIRequiresFullScreen: true
         # the ski day (decision 76): the recorder keeps running with the screen off, and asks for the precise location when it starts
@@ -82,17 +85,12 @@ targets:
         NSLocationWhenInUseUsageDescription: "Shows where you are on the trail map. If you choose to share your location with your group, its members see it only while the app is open in Gudauri."
         # the share sheet of the day saves a picture or a video to Photos, add-only (I9; the text is app.perm_photos_add)
         NSPhotoLibraryAddUsageDescription: "Saves the picture or video of your day to your photos. The app only adds: it does not read your photo library."
-        # the app's fonts (FT1, decision 36), the same files as Android's res/font; licences in app/ios/licenses
+        # the app's fonts (design/enamel/README.md, "Type"; Suez One is the card games' stamp); licences in app/ios/licenses
         UIAppFonts:
-          - Fonts/karantina_bold.ttf
-          - Fonts/plex_hebrew_regular.ttf
-          - Fonts/plex_hebrew_bold.ttf
-          - Fonts/plex_sans.ttf
-          - Fonts/oswald.ttf
-          - Fonts/noto_sans_georgian.ttf
+          - Fonts/fredoka.ttf
           - Fonts/rubik.ttf
+          - Fonts/noto_sans_georgian.ttf
           - Fonts/suez_one.ttf
-          - Fonts/heebo.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.pini236.skiapp

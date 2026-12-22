@@ -209,7 +209,7 @@ struct TripFormScreen: View {
                 Text(manual ? S.appTripSkiAuto : S.appTripSkiChange).font(ski.type.text(13.5, .bold)).foregroundStyle(c.glacier)
                     .padding(.horizontal, 8).frame(minHeight: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
         .padding(.leading, 14).padding(.trailing, 8).padding(.top, 12).padding(.bottom, 6)
         .background(c.paper)
@@ -375,20 +375,9 @@ private struct FormFrame<Content: View>: View {
     let title: String
     let onBack: () -> Void
     @ViewBuilder let content: Content
-    @Environment(\.gudi) private var c
     var body: some View {
         if embedded {
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                        .accessibilityLabel(S.appGBack)
-                    GudiText(title, 21, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
-                content
-            }
-            .background(c.bg.ignoresSafeArea())
+            EnamelSheet(section: .trip, title: title, onBack: onBack) { content }
         } else {
             Screen(title: title) { content }
         }
@@ -430,7 +419,7 @@ extension TripFormScreen {
                         }
                         .padding(.horizontal, 18).frame(minHeight: 56).modifier(Glass())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                 } else {
                     VStack(alignment: .leading, spacing: 12) {
                         cardHead(S.appPassRet, S.tripBackOptional)
@@ -463,7 +452,7 @@ extension TripFormScreen {
                                     manual = true; pick = .sFrom
                                 }
                             } label: { GudiText(manual ? S.appTripSkiAuto : S.appTripSkiChange, 14, 700).foregroundStyle(g.acc).frame(minHeight: 44) }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                         }
                     }
                     if manual, let a = sFrom, let b = sTo, b < a { err(S.tripSkiOutside) }
@@ -477,7 +466,7 @@ extension TripFormScreen {
                 }
                 GudiText(S.appTripLocalNote, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.center).frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, 16).padding(.bottom, 24)
+            .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 24)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
         }
         .scrollDismissesKeyboard(.interactively)
@@ -516,7 +505,7 @@ extension TripFormScreen {
             }
             .frame(minHeight: 44, alignment: .topLeading).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(place)
     }
 
@@ -529,10 +518,10 @@ extension TripFormScreen {
                     .foregroundStyle(value != nil ? g.ink : g.ink2).monospacedDigit()
             }
             .padding(.horizontal, 12).frame(minHeight: 36)
-            .background { if value != nil { Capsule().fill(g.line) } else { Capsule().strokeBorder(g.ink2, style: StrokeStyle(lineWidth: 1, dash: [6, 5])) } }
+            .background { if value != nil { RoundedRectangle(cornerRadius: 11, style: .continuous).fill(g.surf).overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(g.line, lineWidth: 2)) } else { RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(g.ink2, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])) } }
             .frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .onLongPressGesture { if value != nil, let onClear { onClear(); Fx.shared.tick(0.4) } }
         .accessibilityLabel((label.map { $0 + ", " } ?? "") + (value ?? add))
         .accessibilityAction(named: S.appTripClear) { onClear?() }
@@ -557,14 +546,14 @@ private struct FlightNumberPill: View {
     @Environment(\.gudi) private var g
     var body: some View {
         TextField("", text: $text, prompt: Text(S.appTripFlightHint).foregroundColor(g.ink2.opacity(0.7)))
-            .font(.custom("IBM Plex Sans", fixedSize: 14).weight(.medium))
+            .font(Font(GudiFace.uiFont(.heebo, size: 14, weight: 500)))
             .foregroundStyle(g.ink).focused($focus)
             .textInputAutocapitalization(.characters).autocorrectionDisabled().keyboardType(.asciiCapable).submitLabel(.done)
             .onSubmit(done)
             .onChange(of: text) { _, v in let u = String(v.uppercased().prefix(12)); if u != v { text = u } }
             .environment(\.layoutDirection, .leftToRight)
             .padding(.horizontal, 12).frame(minWidth: 120, maxWidth: 180, minHeight: 36)
-            .overlay(Capsule().stroke(g.acc, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).strokeBorder(g.acc, lineWidth: 2))
             .frame(minHeight: 44)
             .onAppear { focus = true }
             .onChange(of: focus) { _, f in if !f { done() } }
@@ -574,9 +563,7 @@ private struct FlightNumberPill: View {
 
 /// A glass card: the sheet's surface, radius 22.
 private struct Glass: ViewModifier {
-    @Environment(\.gudi) private var g
     func body(content: Content) -> some View {
-        content.background(g.surf, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+        content.plate(radius: 18)
     }
 }

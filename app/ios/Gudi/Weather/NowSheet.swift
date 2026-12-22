@@ -9,26 +9,10 @@ enum NowTab { case lifts, weather }
 struct NowHead: View {
     let tab: NowTab
     let onTab: (NowTab) -> Void
-    @Environment(\.gudi) private var g
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            GudiText(S.appMtnNowTitle, 21, 700).foregroundStyle(g.ink).accessibilityAddTraits(.isHeader)
-            HStack(spacing: 0) {
-                ForEach([(NowTab.lifts, S.appLiftsTitle), (NowTab.weather, S.weatherButton)], id: \.0) { t, label in
-                    let on = t == tab
-                    Button { if !on { Fx.shared.select(); onTab(t) } } label: {
-                        GudiText(label, 14, 700).foregroundStyle(on ? g.onAcc : g.ink)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
-                            .background(Capsule().fill(on ? g.acc : Color.clear))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-                }
-            }
-            .padding(3).frame(height: 48).background(Capsule().fill(g.line))
-        }
-        .padding(.horizontal, 16).padding(.top, 14)
+        EnamelSegments(items: [(NowTab.lifts, S.appLiftsTitle), (NowTab.weather, S.weatherButton)], chosen: tab, size: 16) { Fx.shared.select(); onTab($0) }
+            .padding(.horizontal, 16).padding(.top, 14)
     }
 }
 
@@ -85,7 +69,7 @@ struct WeatherTab: View {
         let sentence = ([name, Fmt.metres(alt), v?.temp != nil ? deg(v!.temp) : S.weatherNone] + (v != nil ? [wind] : [])
             + (v?.snow24.map { [S.weatherNewSnow(n: Fmt.n($0))] } ?? [])).joined(separator: ", ")
         return HStack(spacing: 12) {
-            GudiText(deg(v?.temp), 27, 300).foregroundStyle(v?.temp == nil ? g.ink2 : g.ink).frame(minWidth: 58, alignment: .leading)
+            GudiText(deg(v?.temp), 30, 700).foregroundStyle(v?.temp == nil ? g.ink2 : g.ink).frame(minWidth: 58, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .lastTextBaseline, spacing: 6) {
                     GudiText("\u{2068}\(name)\u{2069}", 15, 700).foregroundStyle(g.ink).lineLimit(1)
@@ -139,7 +123,7 @@ struct WeatherTab: View {
                             .padding(.horizontal, 10).frame(height: 26).background(Capsule().fill(bg))
                             .frame(minHeight: 44)
                     }
-                    .buttonStyle(.plain).disabled(lift == nil)
+                    .buttonStyle(.press).disabled(lift == nil)
                 }
             }
             GudiText({
@@ -176,13 +160,13 @@ struct WeatherTab: View {
         return Button { if !c.inForecast { later = c } } label: {
             VStack(spacing: 2) {
                 GudiText(dayLabel(c.date), 12, 400).foregroundStyle(g.ink2).lineLimit(1)
-                GudiText(c.inForecast ? deg(d?.tmax) : "—", 19, 300).foregroundStyle(g.ink)
+                GudiText(c.inForecast ? deg(d?.tmax) : "—", 21, 700).foregroundStyle(g.ink)
                 GudiText(c.inForecast ? snow : " ", 12, 400).foregroundStyle(g.ink2).lineLimit(1)
             }
             .padding(.horizontal, 4).padding(.vertical, 8).frame(width: (UIScreen.main.bounds.width - 50) / 4, alignment: .center).frame(minHeight: 44)
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(g.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(g.line, lineWidth: 2))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }

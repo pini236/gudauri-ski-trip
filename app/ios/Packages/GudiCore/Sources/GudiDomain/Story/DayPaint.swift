@@ -52,12 +52,12 @@ public enum DayPaint {
     public static let trackMax = 1200
     public static let bands: [Double] = [20, 35, 50, 62]
     /// The light by day and at night, slow to fast, as 0xRRGGBB.
-    public static let day: [UInt32] = [0xCFC2F4, 0xA98BEE, 0x7C4FE0, 0xB02FC4, 0xE0246E]
-    public static let night: [UInt32] = [0x5B46A8, 0x8A6BE6, 0xB99CFF, 0xF3A6F0, 0xFFF2FA]
+    public static let day: [UInt32] = [0x9FD0D2, 0x2C9A97, 0xF2AE12, 0xF0702C, 0xB5173F]
+    public static let night: [UInt32] = [0x2F7F86, 0x63E0D2, 0xFFC02E, 0xFF8A4A, 0xFF5C7A]
     public static let caseDay: UInt32 = 0xFFFFFF
     public static let caseNight: UInt32 = 0x050A16
-    public static let liftDay: UInt32 = 0x22303F
-    public static let liftNight: UInt32 = 0xC9D5E2
+    public static let liftDay: UInt32 = 0x2B444B
+    public static let liftNight: UInt32 = 0xC6DADB
     public static let gapMs: Int64 = 10_000
     /// Up to 20k vertices in the day's buffer (the architect): two per point.
     public static let maxPoints = 10_000

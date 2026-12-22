@@ -47,8 +47,8 @@ struct NodeGlyph: View {
 
 /// The amber of queues and breaks, the purple of descents (Android's `TlColors`).
 enum TlTone {
-    static let amber = Color(rgb: 0xE2B13C)
-    static let acc = Color(rgb: 0x7C5BD8)
+    static let amber = Color(rgb: 0xF0A500)
+    static let acc = Color(rgb: 0x0A7A73)
 }
 
 /// Four numbers over the ridge (board DT1): runs, km skied, metres down, hours on the mountain. They wrap in large text.
@@ -66,7 +66,7 @@ struct FourNumbers: View {
         ]
         let cell = { (i: Int) in
             VStack(alignment: .leading, spacing: 0) {
-                GudiNumber(items[i].0, 26).foregroundStyle(c.ink)
+                GudiNumber(items[i].0, 30, weight: 700).foregroundStyle(c.ink)
                 GudiText(items[i].1, 12).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -80,7 +80,7 @@ struct FourNumbers: View {
                     HStack(alignment: .top, spacing: 20) { cell(2); cell(3) }
                 }
             } else {
-                HStack(alignment: .top, spacing: 20) { ForEach(0..<4, id: \.self) { cell($0) } }
+                HStack(alignment: .top, spacing: 12) { ForEach(0..<4, id: \.self) { i in if i > 0 { Rectangle().fill(c.rule).frame(width: 2) }; cell(i) } }.fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
@@ -100,7 +100,7 @@ struct WhereBar: View {
             (S.appDtSkiing, w.ski, nil), (S.appDtLifts, w.lift, c.muted), (S.appDtQueues, w.queue, TlTone.amber), (S.appDtBreaks, w.rest, c.rule),
         ]
         VStack(alignment: .leading, spacing: 8) {
-            GudiText(S.appDtWhere, 15, 700).foregroundStyle(c.ink).padding(.top, 4).accessibilityAddTraits(.isHeader)
+            GudiText(S.appDtWhere, 19, 700).foregroundStyle(c.ink).padding(.top, 4).accessibilityAddTraits(.isHeader)
             GeometryReader { geo in
                 HStack(spacing: 0) {
                     ForEach(0..<4, id: \.self) { i in
@@ -142,7 +142,7 @@ struct ChapterHead: View {
     @Environment(\.ski) private var ski
     var body: some View {
         HStack(alignment: .lastTextBaseline, spacing: 8) {
-            GudiText(title, 13, 700).foregroundStyle(ski.colors.muted).accessibilityAddTraits(.isHeader)
+            GudiText(title, 19, 700).foregroundStyle(ski.colors.ink).accessibilityAddTraits(.isHeader)
             GudiText(S.appDayNDescents(n: String(descents)), 12).foregroundStyle(ski.colors.muted)
         }
         .padding(.top, 14).padding(.bottom, 4)
@@ -168,8 +168,8 @@ struct TimelineLine<Content: View>: View {
                     var p = Path(); p.move(to: CGPoint(x: size.width / 2, y: 0)); p.addLine(to: CGPoint(x: size.width / 2, y: size.height))
                     ctx.stroke(p, with: .color(spine), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: dotted ? [2, 5] : []))
                 }
-                ZStack { Circle().fill(nodeColor); NodeGlyph(node: node).frame(width: 18, height: 18) }
-                    .frame(width: 30, height: 30).padding(.top, 4)
+                ZStack { EnamelFace(color: nodeColor, shape: Circle(), wire: 2, rim: 0); NodeGlyph(node: node).frame(width: 18, height: 18) }
+                    .frame(width: 34, height: 34).padding(.top, 2)
             }
             .frame(width: 38).frame(maxHeight: .infinity)
             VStack(alignment: .leading, spacing: 0) { content }
@@ -186,7 +186,7 @@ struct LiftRowView: View {
     @Environment(\.ski) private var ski
     var body: some View {
         let c = ski.colors
-        TimelineLine(time: at, node: .lift, nodeColor: c.muted, spine: c.muted, dotted: true) {
+        TimelineLine(time: at, node: .lift, nodeColor: Enamel.Section.lifts.color, spine: c.muted, dotted: true) {
             GudiText(S.appTlLiftHead(lift: name), 15.5, 700).foregroundStyle(c.ink)
             GudiText(S.appTlLiftMeta(min: String(minutes), m: riseM.map { DayRec.LiveNumbers.metres($0) } ?? "\u{2014}"), 13).foregroundStyle(c.muted)
             if queueMin > 0 {
@@ -204,7 +204,7 @@ struct QueueRowView: View {
     @Environment(\.ski) private var ski
     var body: some View {
         let c = ski.colors
-        TimelineLine(time: at, node: .queue, nodeColor: TlTone.amber, spine: c.muted, dotted: true) {
+        TimelineLine(time: at, node: .queue, nodeColor: Color(rgb: 0xB36B00), spine: c.muted, dotted: true) {
             GudiText(S.appDayQueue(min: String(minutes)), 13).foregroundStyle(c.muted).padding(.top, 4)
         }
         .accessibilityElement(children: .combine)
@@ -216,7 +216,7 @@ struct WalkRowView: View {
     @Environment(\.ski) private var ski
     var body: some View {
         let c = ski.colors
-        TimelineLine(time: at, node: .walk, nodeColor: c.muted, spine: c.muted, dotted: true) {
+        TimelineLine(time: at, node: .walk, nodeColor: Color(rgb: 0x3F5A61), spine: c.muted, dotted: true) {
             GudiText(S.appTlWalk(m: DayRec.LiveNumbers.metres(distM)), 13).foregroundStyle(c.muted).padding(.top, 4)
         }
         .accessibilityElement(children: .combine)
@@ -238,7 +238,7 @@ struct BreakRowView: View {
     var body: some View {
         let c = ski.colors
         let l = look
-        TimelineLine(time: from, node: l.node, nodeColor: TlTone.amber, spine: c.muted, dotted: true) {
+        TimelineLine(time: from, node: l.node, nodeColor: Color(rgb: 0xB36B00), spine: c.muted, dotted: true) {
             VStack(alignment: .leading, spacing: 0) {
                 GudiText(S.appDayLunch(min: String(minutes)), 15, 700).foregroundStyle(c.ink)
                 GudiText(from + "\u{2013}" + to + (l.place.map { " \u{00B7} " + $0 } ?? ""), 13).foregroundStyle(c.muted)
@@ -266,7 +266,7 @@ struct DescentRowView: View {
 
     var body: some View {
         let c = ski.colors
-        TimelineLine(time: at, node: .descent, nodeColor: TlTone.acc, spine: TlTone.acc.opacity(0.55), dotted: false) {
+        TimelineLine(time: at, node: .descent, nodeColor: Enamel.Section.skipass.color, spine: TlTone.acc.opacity(0.55), dotted: false) {
             Button(action: onOpen) {
                 VStack(alignment: .leading, spacing: 0) {
                     if d.runs.isEmpty {
@@ -299,10 +299,10 @@ struct DescentRowView: View {
                     }
                 }
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(c.paper.opacity(c.dark ? 0.92 : 0.96), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .plate(radius: 16)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
         }
         .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     }
@@ -329,7 +329,7 @@ struct StripBar: View {
             if topBin >= 0 && topBin < n {
                 let x = size.width * (CGFloat(topBin) + 0.5) / CGFloat(n), r: CGFloat = 5
                 let dot = Path(ellipseIn: CGRect(x: x - r, y: size.height / 2 - r, width: r * 2, height: r * 2))
-                ctx.fill(dot, with: .color(.white)); ctx.stroke(dot, with: .color(Color(rgb: 0x0E2233)), lineWidth: 1.5)
+                ctx.fill(dot, with: .color(.white)); ctx.stroke(dot, with: .color(Enamel.ink), lineWidth: 1.5)
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
@@ -374,8 +374,8 @@ struct RidgeStrip: View {
             }
         }
         .frame(height: 52).frame(maxWidth: .infinity)
-        .background(c.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(c.rule, lineWidth: 1))
+        .background(c.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2))
         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
         .environment(\.layoutDirection, .leftToRight)
         .overlay(GeometryReader { g in

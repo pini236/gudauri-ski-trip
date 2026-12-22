@@ -350,14 +350,14 @@ struct FoodLayer: View {
         VStack {
             HStack(alignment: .top) {
                 Button { Fx.shared.tick(0.3); if sel != nil { sel = nil } else { onBack() } } label: {
-                    Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                        .background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
+                    Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.white).frame(width: 48, height: 48)
+                        .enamel(radius: 16)
                 }
                 .accessibilityLabel(S.appVillBack)
                 Spacer(minLength: 0)
                 Button { Fx.shared.tick(0.3); onNorth() } label: {
-                    CompassMark(ink: g.ink).rotationEffect(.degrees(-(tick >= 0 ? stage?.northDeg() ?? 0 : 0)))
-                        .frame(width: 44, height: 44).background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
+                    CompassMark(ink: .white).rotationEffect(.degrees(-(tick >= 0 ? stage?.northDeg() ?? 0 : 0)))
+                        .frame(width: 48, height: 48).enamel(radius: 16)
                 }
                 .accessibilityLabel(S.appMapNorthA11y)
             }
@@ -371,8 +371,8 @@ struct FoodLayer: View {
         VStack { Spacer(minLength: 0)
             HStack { Spacer(minLength: 0)
                 Button { locate() } label: {
-                    Image(systemName: "location").font(.system(size: 18)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                        .background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
+                    Image(systemName: "location").font(.system(size: 18)).foregroundStyle(Color.white).frame(width: 48, height: 48)
+                        .enamel(radius: 16)
                 }
                 .accessibilityLabel(S.locButton)
             }
@@ -386,15 +386,15 @@ struct FoodLayer: View {
     private func sheet(shown: [FoodItem], counts: [FoodChip: Int], chosen: FoodItem?, sheetH: Double, bottomInset: CGFloat) -> some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                Capsule().fill(g.line).frame(width: 38, height: 5).padding(.top, 10)
-                if let c = chosen { PlaceHead(item: c) { sel = nil; base = FoodMap.peak } }
-                else {
-                    GudiText(S.appVillFood, 21, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
-                        .accessibilityAddTraits(.isHeader)
-                    chips(counts).padding(.top, 8).padding(.bottom, 4)
+                if let c = chosen {
+                    Capsule().fill(g.line).frame(width: 38, height: 5).padding(.top, 10)
+                    PlaceHead(item: c) { sel = nil; base = FoodMap.peak }.padding(.horizontal, 18)
+                } else {
+                    MapSheetHead(section: .food, title: S.appVillFood)
+                    chips(counts).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 4)
                 }
             }
-            .padding(.horizontal, 18).contentShape(Rectangle())
+            .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 4).onChanged { v in
                 drag = min(max(base - v.translation.height, FoodMap.peak), FoodMap.half)
             }.onEnded { v in
@@ -415,8 +415,7 @@ struct FoodLayer: View {
             Spacer(minLength: 0)
         }
         .padding(.bottom, bottomInset).frame(maxWidth: .infinity).frame(height: sheetH, alignment: .top)
-        .background(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24).fill(g.surf).ignoresSafeArea(edges: .bottom))
-        .overlay(UnevenRoundedRectangle(topLeadingRadius: 24, topTrailingRadius: 24).stroke(g.line, lineWidth: 1))
+        .modifier(MapSheetFrame())
         .animation(drag != nil || reduceMotion ? nil : .easeOut(duration: 0.25), value: sheetH)
         .accessibilityElement(children: .contain)
     }
@@ -463,7 +462,7 @@ private struct ShownCluster: Identifiable {
     var id: String { c.ids.joined(separator: ",") }
 }
 
-private func kindColor(_ k: String) -> Color { k == "cafe" ? Color(rgb: 0x7A4A2B) : Color(rgb: 0xC2540A) }
+private func kindColor(_ k: String) -> Color { k == "cafe" ? Color(rgb: 0x7A4A2B) : Color(rgb: 0x0F5F86) }
 private func kindIcon(_ k: String) -> String { k == "cafe" ? "cup.and.saucer.fill" : "fork.knife" }
 
 private func whereText(_ w: FoodWhere) -> String {
@@ -491,15 +490,15 @@ private struct Pin: View {
         let d: CGFloat = on ? 40 : 26
         Image(systemName: kindIcon(item.place.kind)).font(.system(size: on ? 18 : 12, weight: .bold)).foregroundStyle(.white)
             .frame(width: d, height: d).background(Circle().fill(kindColor(item.place.kind)))
-            .overlay(Circle().stroke(.white, lineWidth: 2)).overlay(Circle().stroke(on ? g.acc : .clear, lineWidth: 3).padding(-3))
+            .overlay(Circle().stroke(.white, lineWidth: 2)).overlay(Circle().stroke(on ? Enamel.saffron : .clear, lineWidth: 3).padding(-3))
             .frame(minWidth: 44, minHeight: 44).contentShape(Circle())
             .gesture(SpatialTapGesture(coordinateSpace: .named(FoodLayer.marksSpace)).onEnded { v in
                 if let tapAt { tapAt(v.location) } else { tap() }
             })
         .overlay(alignment: .top) {
             if on {
-                GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 12.5, 700).foregroundStyle(g.onInk).lineLimit(1).padding(.horizontal, 10).frame(height: 26)
-                    .background(Capsule().fill(g.ink)).fixedSize().offset(y: -38 - 8)
+                GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 13, 700).foregroundStyle(Color.white).lineLimit(1).padding(.horizontal, 10).frame(height: 28)
+                    .enamel(radius: 9).fixedSize().offset(y: -38 - 8)
             }
         }
         .overlay(alignment: .bottom) {
@@ -526,11 +525,11 @@ private struct QuietDot: View {
     @Environment(\.gudi) private var g
     var body: some View {
         Button(action: tap) {
-            Circle().fill(g.acc.opacity(0.45)).frame(width: 10, height: 10)
-                .overlay(Circle().stroke(night ? Color(rgb: 0x0B1220) : .white, lineWidth: 1.5))
+            Circle().fill(Enamel.petrol.opacity(0.5)).frame(width: 10, height: 10)
+                .overlay(Circle().stroke(night ? Color(rgb: 0x07222A) : .white, lineWidth: 1.5))
                 .frame(width: 44, height: 44).contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(placeLabel(item.place)).accessibilityAddTraits(.isButton)
     }
 }
@@ -542,13 +541,12 @@ private struct ClusterMark: View {
     @Environment(\.gudi) private var g
     var body: some View {
         Button(action: tap) {
-            GudiText("\(n)", 15, 700).foregroundStyle(g.onAcc).monospacedDigit()
-                .frame(width: 40, height: 40).background(Circle().fill(g.acc))
-                .overlay(Circle().stroke(.white, lineWidth: 2))
-                .background(Circle().fill(g.acc.opacity(0.25)).padding(-6))
+            GudiText("\(n)", 16, 700).foregroundStyle(Color.white).monospacedDigit()
+                .frame(width: 40, height: 40).background(EnamelFace(color: Enamel.petrol, shape: Circle(), wire: 2.5, rim: 0))
+                .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                 .frame(width: 52, height: 52).contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.appFoodClusterA11y(count: n)).accessibilityAddTraits(.isButton)
     }
 }
@@ -559,12 +557,12 @@ private struct ChipCell: View {
     @Environment(\.gudi) private var g
     var body: some View {
         Button(action: tap) {
-            GudiText(text, 14, 700).foregroundStyle(on ? g.onAcc : g.ink).lineLimit(1).fixedSize()
+            GudiText(text, 15, 600).foregroundStyle(on ? Color.white : g.ink).lineLimit(1).fixedSize()
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(Capsule().fill(on ? g.acc : .clear)).overlay(Capsule().stroke(on ? .clear : g.line, lineWidth: 1))
-                .contentShape(Capsule())
+                .enamelChip(on)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .buttonStyle(.press).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
 
@@ -576,20 +574,20 @@ private struct FoodRow: View {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     Image(systemName: kindIcon(item.place.kind)).font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
-                        .frame(width: 36, height: 36).background(Circle().fill(kindColor(item.place.kind)))
+                        .frame(width: 40, height: 40).background(EnamelFace(color: kindColor(item.place.kind), shape: Circle(), wire: 2, rim: 0))
                     VStack(alignment: .leading, spacing: 2) {
-                        GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 15.5, 700).foregroundStyle(g.ink).lineLimit(1)
+                        GudiText("\u{2068}\(placeLabel(item.place))\u{2069}", 17.5, 700).foregroundStyle(g.ink).lineLimit(1)
                         GudiText(line(item), 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold)).foregroundStyle(g.ink2)
                 }
-                .frame(minHeight: 58)
-                Rectangle().fill(g.line).frame(height: 1)
+                .frame(minHeight: 62)
+                Rectangle().fill(g.line).frame(height: 1.5)
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore).accessibilityLabel(placeLabel(item.place) + ", " + line(item)).accessibilityAddTraits(.isButton)
     }
 }
@@ -605,7 +603,7 @@ private struct PlaceHead: View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: kindIcon(item.place.kind)).font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 44, height: 44).background(Circle().fill(kindColor(item.place.kind)))
+                    .frame(width: 48, height: 48).background(EnamelFace(color: kindColor(item.place.kind), shape: Circle(), wire: 2, rim: 0))
                 VStack(alignment: .leading, spacing: 2) {
                     GudiText("\u{2068}\(name)\u{2069}", 21, 700).foregroundStyle(g.ink).lineLimit(2)
                     GudiText(line(item), 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
@@ -623,11 +621,11 @@ private struct PlaceHead: View {
                     if let u = c.url { openURL(u) }
                 } label: {
                     HStack(spacing: 6) { Image(systemName: "arrow.triangle.turn.up.right.diamond"); GudiText(S.appFoodNavigate, 15, 700) }
-                        .foregroundStyle(g.onAcc).frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(g.acc))
+                        .foregroundStyle(Enamel.ink).frame(maxWidth: .infinity, minHeight: 48).saffron(radius: 15)
                 }
                 ShareLink(item: URL(string: "https://maps.apple.com/?ll=\(item.place.lat),\(item.place.lon)&q=\(name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")")!, message: Text(name)) {
                     HStack(spacing: 6) { Image(systemName: "square.and.arrow.up"); GudiText(S.appFoodShare, 15, 700) }
-                        .foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 46).overlay(Capsule().stroke(g.line, lineWidth: 1))
+                        .foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 48).plate(radius: 15)
                 }
             }
         }

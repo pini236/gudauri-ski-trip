@@ -60,14 +60,16 @@ struct LiveSkipassView: View {
     // MARK: the pass on its lanyard
 
     private func header(_ back: @escaping () -> Void) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 0) {
             Button(action: back) {
-                Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(g.ink)
-                    .frame(width: 44, height: 44).glassSurface(radius: 22)
+                HStack(spacing: 8) {
+                    Image(systemName: "chevron.backward").font(.system(size: 17, weight: .bold))
+                    GudiText(S.appSkipassTitle, 19, 700).lineLimit(1).accessibilityHidden(true)
+                }
+                .foregroundStyle(Color.white).padding(.horizontal, 14).frame(height: 48).glassSurface(radius: 16)
             }
+            .buttonStyle(.press)
             .accessibilityLabel(S.appGBack)
-            GudiText(S.appSkipassTitle, 21, 700).foregroundStyle(g.ink)
-                .padding(.horizontal, 16).frame(height: 44).glassSurface(radius: 22)
             Spacer()
         }
         .padding(.horizontal, 16).padding(.top, 8)
@@ -80,8 +82,8 @@ struct LiveSkipassView: View {
                 let st = StrokeStyle(lineWidth: 7, lineCap: .butt)
                 var a = Path(); a.move(to: CGPoint(x: sz.width * 150 / 390, y: -20)); a.addLine(to: CGPoint(x: slot.x - 14, y: slot.y))
                 var b = Path(); b.move(to: CGPoint(x: sz.width * 262 / 390, y: -20)); b.addLine(to: CGPoint(x: slot.x + 14, y: slot.y))
-                ctx.stroke(a, with: .color(g.acc), style: st)
-                ctx.stroke(b, with: .color(g.acc.opacity(0.82)), style: st)
+                ctx.stroke(a, with: .color(Enamel.saffron), style: st)
+                ctx.stroke(b, with: .color(Enamel.saffronFoot), style: st)
             }
             .frame(height: 150 + inset)
             .offset(y: -inset)
@@ -104,19 +106,27 @@ struct LiveSkipassView: View {
     private var card: some View {
         let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return VStack(spacing: 0) {
-            RoundedRectangle(cornerRadius: 5).fill(g.line).frame(width: 46, height: 10).padding(.top, 12)
-            GudiText(S.appSkipassSeason(resort: S.mapPlaceGudauri, season: prices?.season ?? ""), 11.5, 700)
-                .foregroundStyle(g.ink2).padding(.top, 10)
+            VStack(spacing: 0) {
+                RoundedRectangle(cornerRadius: 5).fill(Color(rgb: 0x07272D)).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Enamel.wire, lineWidth: 2)).frame(width: 50, height: 12).padding(.top, 10)
+                HStack(spacing: 6) {
+                    GudiText(S.appSkipassSeason(resort: S.mapPlaceGudauri, season: prices?.season ?? ""), 14, 700)
+                        .foregroundStyle(Color.white).lineLimit(2).minimumScaleFactor(0.8).frame(maxWidth: .infinity, alignment: .leading)
+                    EnamelPin(.village, 50)
+                }
+                .padding(.horizontal, 14).padding(.top, 4).padding(.bottom, 8)
+            }
+            .background(EnamelFace(color: Enamel.Section.skipass.color, shape: Rectangle(), wire: 0))
+            .overlay(alignment: .bottom) { Rectangle().fill(Enamel.wire).frame(height: 2) }
             content
                 .padding(.horizontal, 14)
                 .animation(still ? nil : .easeInOut(duration: 0.15), value: days)
                 .animation(still ? nil : .easeInOut(duration: 0.15), value: child)
             Spacer(minLength: 0)
-            mountain.frame(height: 74)
         }
-        .frame(width: 232, height: 316)
+        .frame(width: 244, height: 316)
         .background(shape.fill(g.paper))
         .clipShape(shape)
+        .overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2.5))
         .shadow(color: Color(red: 10 / 255, green: 25 / 255, blue: 45 / 255).opacity(0.34), radius: 17, x: 0, y: 18)
     }
 
@@ -129,8 +139,8 @@ struct LiveSkipassView: View {
         case .price(let total, let parts):
             VStack(spacing: 2) {
                 HStack(alignment: .lastTextBaseline, spacing: 3) {
-                    GudiNumber(String(total), 76, weight: 300).foregroundStyle(g.ink)
-                    GudiNumber("₾", 30, weight: 300).foregroundStyle(g.ink)
+                    GudiNumber(String(total), 72, weight: 700).foregroundStyle(g.ink)
+                    GudiNumber("₾", 30, weight: 700).foregroundStyle(g.ink)
                 }
                 .padding(.top, 6)
                 .environment(\.layoutDirection, .leftToRight)
@@ -145,32 +155,14 @@ struct LiveSkipassView: View {
                 }
                 if let save = SkipassRules.saving(prices, days: days, child: child, total: total) {
                     GudiText(S.appSkipassSaves(amount: gel(save)), 12, 700)
-                        .foregroundStyle(ski.colors.dark ? Color(rgb: 0x7BE3AC) : Color(rgb: 0x0F5C31))
+                        .foregroundStyle(Color.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 10).frame(minHeight: 26)
-                        .background(Capsule().fill(ski.colors.dark ? Color(rgb: 0x46D08A).opacity(0.2) : Color(rgb: 0xDDF2E5)))
+                        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Enamel.good))
                         .padding(.top, 8)
                 }
             }
         }
-    }
-
-    private var mountain: some View {
-        Canvas { ctx, sz in
-            let w = sz.width, h = sz.height
-            ctx.fill(Path(CGRect(origin: .zero, size: sz)), with: .color(g.acc))
-            var back = Path()
-            back.move(to: CGPoint(x: 0, y: h)); back.addLine(to: CGPoint(x: 0, y: h * 0.55)); back.addLine(to: CGPoint(x: w * 0.3, y: h * 0.2))
-            back.addLine(to: CGPoint(x: w * 0.52, y: h * 0.5)); back.addLine(to: CGPoint(x: w * 0.72, y: h * 0.3)); back.addLine(to: CGPoint(x: w, y: h * 0.6))
-            back.addLine(to: CGPoint(x: w, y: h)); back.closeSubpath()
-            var front = Path()
-            front.move(to: CGPoint(x: 0, y: h)); front.addLine(to: CGPoint(x: 0, y: h * 0.8)); front.addLine(to: CGPoint(x: w * 0.22, y: h * 0.55))
-            front.addLine(to: CGPoint(x: w * 0.5, y: h * 0.85)); front.addLine(to: CGPoint(x: w * 0.78, y: h * 0.6)); front.addLine(to: CGPoint(x: w, y: h * 0.82))
-            front.addLine(to: CGPoint(x: w, y: h)); front.closeSubpath()
-            ctx.fill(back, with: .color(.white.opacity(0.18)))
-            ctx.fill(front, with: .color(.white.opacity(0.22)))
-        }
-        .accessibilityHidden(true)
     }
 
     // MARK: the sheet
@@ -181,34 +173,18 @@ struct LiveSkipassView: View {
             if valid { tiles }
             if let p = prices { rows(p); foot(p) }
         }
-        .padding(.top, 10).padding(.horizontal, 16).padding(.bottom, 14)
+        .padding(.top, 16).padding(.horizontal, 16).padding(.bottom, 14)
         .frame(maxWidth: .infinity)
-        .background(
-            UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
-                .fill(g.paper).overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1))
-                .ignoresSafeArea(edges: .bottom)
-        )
+        .background {
+            let shape = UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
+            shape.fill(g.surf).overlay(shape.strokeBorder(Enamel.wire, lineWidth: 2.5)).ignoresSafeArea(edges: .bottom)
+        }
     }
 
     private var whoPicker: some View {
-        HStack(spacing: 0) {
-            ForEach([false, true], id: \.self) { kid in
-                let on = child == kid
-                let text = kid ? S.appSkipassChild(from: String(prices?.childFrom ?? 6), to: String(prices?.childTo ?? 12)) : S.appSkipassAdult
-                Button { Fx.shared.tick(0.3); child = kid } label: {
-                    GudiText(text, 14, on ? 700 : 500).foregroundStyle(on ? g.onAcc : g.ink2).lineLimit(1)
-                        .frame(maxWidth: .infinity, minHeight: 38)
-                        .background(Capsule().fill(on ? g.acc : Color.clear))
-                        .padding(3)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(text)
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-            }
+        EnamelSegments(items: [(false, S.appSkipassAdult), (true, S.appSkipassChild(from: String(prices?.childFrom ?? 6), to: String(prices?.childTo ?? 12)))], chosen: child, size: 15) {
+            Fx.shared.tick(0.3); child = $0
         }
-        .background(Capsule().fill(g.line))
     }
 
     private var tiles: some View {
@@ -233,15 +209,15 @@ struct LiveSkipassView: View {
         let on = t.days == days
         return Button { pick(t.days) } label: {
             VStack(spacing: 2) {
-                GudiNumber(String(t.days), 17, weight: 700).foregroundStyle(on ? g.onAcc : g.ink)
-                GudiNumber(t.price.map(String.init) ?? "—", 11, weight: 400).foregroundStyle(on ? g.onAcc.opacity(0.9) : g.ink2)
-                if t.dot { Circle().fill(on ? g.onAcc : g.acc).frame(width: 4, height: 4) }
+                GudiNumber(String(t.days), 20, weight: 700).foregroundStyle(on ? Color.white : g.ink)
+                GudiNumber(t.price.map(String.init) ?? "—", 12, weight: 500).foregroundStyle(on ? Enamel.sub : g.ink2)
+                if t.dot { Circle().fill(on ? Enamel.saffron : g.acc).frame(width: 5, height: 5) }
             }
-            .frame(width: 52, height: 56)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(on ? g.acc : g.line))
+            .frame(width: 54, height: 58)
+            .enamelChip(on, radius: 14)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .id(t.days)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appSkipassLen(count: t.days) + " · " + who + (t.price.map { ", " + gel($0) } ?? ""))

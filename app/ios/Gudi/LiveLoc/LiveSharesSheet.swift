@@ -13,18 +13,9 @@ struct LiveSharesSheet: View {
     @State private var busy: String?
 
     var body: some View {
+        EnamelSheet(section: .group, title: S.appLocSheetTitle, sub: S.appLocSheetSub(n: String(live.activeGroups.count), m: String(live.groups.count)), onBack: onClose) {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        GudiText(S.appLocSheetTitle, 22, 700).foregroundStyle(g.ink).accessibilityAddTraits(.isHeader)
-                        GudiText(S.appLocSheetSub(n: String(live.activeGroups.count), m: String(live.groups.count)), 13, 400).foregroundStyle(g.ink2)
-                    }
-                    Spacer(minLength: 0)
-                    Button(action: onClose) { Image(systemName: "xmark").font(.system(size: 15, weight: .bold)).foregroundStyle(g.ink).frame(width: 44, height: 44) }
-                        .buttonStyle(.plain).accessibilityLabel(S.commonClose)
-                }
-                .padding(.bottom, 12)
                 ForEach(live.groups, id: \.id) { gr in
                     row(gr)
                     PeopleDivider()
@@ -36,12 +27,14 @@ struct LiveSharesSheet: View {
                         Task { try? await live.setPaused(true); busy = nil }
                     } label: {
                         GudiText(S.appLocPauseAll, 15, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 48)
-                            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(g.lineStrong, lineWidth: 1.5))
+                            .plate(radius: 14)
                     }
-                    .buttonStyle(.plain).padding(.top, 16)
+                    .buttonStyle(.press).padding(.top, 16)
                 }
             }
-            .padding(.horizontal, 20).padding(.top, 24).padding(.bottom, 24)
+            .padding(.horizontal, 18).padding(.top, 14).padding(.bottom, 24)
+        }
+        .scrollIndicators(.hidden)
         }
     }
 

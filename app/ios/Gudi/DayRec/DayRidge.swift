@@ -166,7 +166,7 @@ struct DayRidgePage: View {
         return VStack(alignment: .leading, spacing: 0) {
             if sample && dts.isAccessibilitySize {
                 GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(Color(rgb: 0xA98BEE).opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.bottom, 8)
+                    .background(Enamel.saffron.opacity(0.35), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.bottom, 8)
             }
             FourNumbers(descents: sm.descents, distM: sm.distM, dropM: sm.dropM, hours: TL.hours(startMs: sm.start, endMs: sm.end))
             RidgeChart(data: data, ramp: ramp, breaks: breakBands)

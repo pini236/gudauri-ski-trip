@@ -8,7 +8,7 @@ struct ShellKobiTag: View {
     let stage: MountainStage?
     let width: CGFloat
     let onTap: () -> Void
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     @State private var tw: CGFloat = 80
 
     var body: some View {
@@ -22,15 +22,15 @@ struct ShellKobiTag: View {
                     Button(action: onTap) {
                         HStack(spacing: 6) {
                             Image(systemName: "mountain.2").font(.system(size: 13, weight: .semibold))
-                            GudiText(S.mapKobiSide, 14, 700).lineLimit(1)
+                            GudiText(S.mapKobiSide, 14.5, 700).lineLimit(1)
                         }
                         .foregroundStyle(g.ink)
                         .padding(.horizontal, 12).frame(height: 36)
-                        .glassSurface(radius: 18)
+                        .glassSurface(radius: 11)
                         .background(GeometryReader { geo in Color.clear.onAppear { tw = geo.size.width } })
                         .frame(minWidth: 44, minHeight: 44)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.mapKobiSideAria)
                     .position(c0 ?? a)
                 }

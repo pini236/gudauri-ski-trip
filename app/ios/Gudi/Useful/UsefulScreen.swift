@@ -197,14 +197,14 @@ struct UsefulLayer: View {
         VStack {
             HStack(alignment: .top) {
                 Button { Fx.shared.tick(0.3); if sel != nil { sel = nil } else { onBack() } } label: {
-                    Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                        .background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
+                    Image(systemName: "chevron.backward").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.white).frame(width: 48, height: 48)
+                        .enamel(radius: 16)
                 }
                 .accessibilityLabel(S.appVillBack)
                 Spacer(minLength: 0)
                 Button { Fx.shared.tick(0.3); onNorth() } label: {
-                    CompassMark(ink: g.ink).rotationEffect(.degrees(-(tick >= 0 ? stage?.northDeg() ?? 0 : 0)))
-                        .frame(width: 44, height: 44).background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
+                    CompassMark(ink: .white).rotationEffect(.degrees(-(tick >= 0 ? stage?.northDeg() ?? 0 : 0)))
+                        .frame(width: 48, height: 48).enamel(radius: 16)
                 }
                 .accessibilityLabel(S.appMapNorthA11y)
             }
@@ -218,8 +218,8 @@ struct UsefulLayer: View {
         VStack { Spacer(minLength: 0)
             HStack { Spacer(minLength: 0)
                 Button { locate() } label: {
-                    Image(systemName: "location").font(.system(size: 18)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                        .background(Circle().fill(g.surf)).overlay(Circle().stroke(g.line, lineWidth: 1))
+                    Image(systemName: "location").font(.system(size: 18)).foregroundStyle(Color.white).frame(width: 48, height: 48)
+                        .enamel(radius: 16)
                 }
                 .accessibilityLabel(S.locButton)
             }
@@ -233,7 +233,7 @@ struct UsefulLayer: View {
         VStack { Spacer(minLength: 0)
             HStack {
                 GudiText("© OpenStreetMap", 11.5, 400).foregroundStyle(g.ink2).lineLimit(1).padding(.horizontal, 8).frame(height: 24)
-                    .background(Capsule().fill(g.surf)).overlay(Capsule().stroke(g.line, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(g.surf))
                     .accessibilityLabel("© OpenStreetMap contributors")
                 Spacer(minLength: 0)
             }
@@ -247,14 +247,12 @@ struct UsefulLayer: View {
     private func sheet(shown: [Service], chosen: Service?, sheetH: Double) -> some View {
         VStack(spacing: 0) {
             VStack(spacing: 0) {
-                Capsule().fill(g.line).frame(width: 38, height: 5).padding(.top, 10)
                 if chosen == nil {
-                    GudiText(S.appMenuUseful, 21, 700).foregroundStyle(g.ink).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
-                        .accessibilityAddTraits(.isHeader)
-                    chipRow.padding(.top, 8).padding(.bottom, 4)
-                }
+                    MapSheetHead(section: .useful, title: S.appMenuUseful)
+                    chipRow.padding(.top, 12).padding(.bottom, 4)
+                } else { Capsule().fill(g.line).frame(width: 38, height: 5).padding(.top, 10) }
             }
-            .padding(.horizontal, chosen == nil ? 18 : 0).contentShape(Rectangle())
+            .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 4).onChanged { v in
                 drag = min(max(base - v.translation.height, FoodMap.peak), FoodMap.half)
             }.onEnded { v in
@@ -284,8 +282,7 @@ struct UsefulLayer: View {
             Spacer(minLength: 0)
         }
         .padding(.bottom, Self.insets.bottom).frame(maxWidth: .infinity).frame(height: sheetH, alignment: .top)
-        .background(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).fill(g.surf).ignoresSafeArea(edges: .bottom))
-        .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).stroke(g.line, lineWidth: 1))
+        .modifier(MapSheetFrame())
         .animation(drag != nil || reduceMotion ? nil : .easeOut(duration: 0.25), value: sheetH)
         .accessibilityElement(children: .contain)
     }
@@ -298,6 +295,7 @@ struct UsefulLayer: View {
                     UsefulChipCell(text: chipText(c), on: chip == c, red: c == .help) { Fx.shared.tick(0.3); sel = nil; chip = c }
                 }
             }
+            .padding(.horizontal, 16)
         }
     }
 
@@ -313,9 +311,9 @@ struct UsefulLayer: View {
 // MARK: shared by the places screen and the cameras mode
 
 /// The record red of help (round 3: rescue, pharmacy, police; the 112 row) and of a live camera.
-let usefulRed = Color(rgb: 0xE5352B)
+let usefulRed = Color(rgb: 0xC4261D)
 /// The pins' border and the glyph on an ink pin at night (the ink is light then).
-let usefulNightInk = Color(rgb: 0x0F1828)
+let usefulNightInk = Color(rgb: 0x07222A)
 
 func usefulKindName(_ kind: String) -> String {
     switch kind {
@@ -380,8 +378,8 @@ func usefulDist(_ m: Double) -> String {
 }
 
 /// A pin's fill: ordinary kinds in the ink (the ticket office pin's), help (and a live camera) in the record red.
-func usefulFill(help: Bool, _ g: GudiColors) -> Color { help ? usefulRed : g.ink }
-func usefulTint(help: Bool, night: Bool, _ g: GudiColors) -> Color { help ? g.onRed : (night ? usefulNightInk : .white) }
+func usefulFill(help: Bool, _ g: GudiColors) -> Color { help ? usefulRed : Enamel.Section.useful.color }
+func usefulTint(help: Bool, night: Bool, _ g: GudiColors) -> Color { .white }
 
 /// The food map's pin (round 3): a 26 circle with a 2 border, the glyph 14; chosen 40 with the 3 accent ring and its name 38 above
 /// in an ink tag. A name the collision rule gives (`name`) sits under the pin. A 44 touch.
@@ -402,16 +400,16 @@ struct UsefulPin: View {
         let red = Services.help.contains(kind) || live
         Image(systemName: usefulGlyph(kind)).font(.system(size: on ? 19 : 13, weight: .bold)).foregroundStyle(usefulTint(help: red, night: night, g))
             .frame(width: d, height: d).background(Circle().fill(usefulFill(help: red, g)))
-            .overlay(Circle().stroke(night ? usefulNightInk : .white, lineWidth: 2))
-            .overlay(Circle().stroke(on ? g.acc : .clear, lineWidth: 3).padding(-3))
+            .overlay(Circle().stroke(Enamel.wire, lineWidth: 2))
+            .overlay(Circle().stroke(on ? Enamel.saffron : .clear, lineWidth: 3).padding(-3))
             .frame(minWidth: 44, minHeight: 44).contentShape(Circle())
             .gesture(SpatialTapGesture(coordinateSpace: .named(UsefulLayer.marksSpace)).onEnded { v in
                 if let tapAt { tapAt(v.location) } else { tap() }
             })
             .overlay(alignment: .top) {
                 if on, let tag {
-                    GudiText(tag, 12.5, 700).foregroundStyle(night ? usefulNightInk : .white).lineLimit(1).padding(.horizontal, 10).frame(height: 26)
-                        .background(Capsule().fill(g.ink)).fixedSize().offset(y: -38 - 8).allowsHitTesting(false)
+                    GudiText(tag, 13, 700).foregroundStyle(Color.white).lineLimit(1).padding(.horizontal, 10).frame(height: 28)
+                        .enamel(radius: 9).fixedSize().offset(y: -38 - 8).allowsHitTesting(false)
                 }
             }
             .overlay(alignment: .bottom) {
@@ -437,11 +435,11 @@ private struct UsefulQuietDot: View {
     @Environment(\.gudi) private var g
     var body: some View {
         Button(action: tap) {
-            Circle().fill(g.ink.opacity(0.5)).frame(width: 10, height: 10)
-                .overlay(Circle().stroke(night ? usefulNightInk : .white, lineWidth: 1.5))
+            Circle().fill(Enamel.petrol.opacity(0.5)).frame(width: 10, height: 10)
+                .overlay(Circle().stroke(Enamel.wire, lineWidth: 1.5))
                 .frame(width: 44, height: 44).contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label).accessibilityAddTraits(.isButton)
     }
 }
@@ -458,13 +456,12 @@ private struct UsefulClusterMark: View {
     @Environment(\.gudi) private var g
     var body: some View {
         Button(action: tap) {
-            GudiText("\(n)", 16, 700).foregroundStyle(g.onAcc).monospacedDigit()
-                .frame(width: 40, height: 40).background(Circle().fill(g.acc))
-                .background(Circle().fill(g.surf).padding(-3))
-                .background(Circle().fill(g.acc.opacity(0.30)).padding(-8))
+            GudiText("\(n)", 16, 700).foregroundStyle(Color.white).monospacedDigit()
+                .frame(width: 40, height: 40).background(EnamelFace(color: Enamel.petrol, shape: Circle(), wire: 2.5, rim: 0))
+                .shadow(color: .black.opacity(0.25), radius: 4, y: 2)
                 .frame(width: 56, height: 56).contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.appFoodClusterA11y(count: n)).accessibilityAddTraits(.isButton)
     }
 }
@@ -474,14 +471,15 @@ private struct UsefulChipCell: View {
     let text: String, on: Bool, red: Bool, tap: () -> Void
     @Environment(\.gudi) private var g
     var body: some View {
-        let col = red ? usefulRed : g.acc
+        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
         Button(action: tap) {
-            GudiText(text, 15, 600).foregroundStyle(on ? (red ? g.onRed : g.onAcc) : (red ? usefulRed : g.ink)).lineLimit(1).fixedSize()
+            GudiText(text, 15, 600).foregroundStyle(on ? Color.white : (red ? g.red : g.ink)).lineLimit(1).fixedSize()
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(Capsule().fill(on ? col : .clear)).overlay(Capsule().stroke(on ? .clear : (red ? usefulRed : g.line), lineWidth: 1.5))
-                .contentShape(Capsule())
+                .background(shape.fill(on ? (red ? usefulRed : Enamel.petrol) : g.paper))
+                .overlay(shape.strokeBorder(on ? Enamel.wire : (red ? g.red : g.line), lineWidth: 2))
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .buttonStyle(.press).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
 
@@ -494,20 +492,20 @@ private struct EmergencyRow: View {
         VStack(spacing: 0) {
             Button { Fx.shared.tick(0.4); if let u = URL(string: "tel:112") { openURL(u) } } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: "phone.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(g.onRed)
+                    Image(systemName: "phone.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(Color.white)
                         .frame(width: 36, height: 36).background(Circle().fill(usefulRed))
                     VStack(alignment: .leading, spacing: 2) {
-                        GudiText("112", 19, 700).foregroundStyle(usefulRed).lineLimit(1)
+                        GudiText("112", 19, 700).foregroundStyle(g.red).lineLimit(1)
                         GudiText(S.appUseful112Sub, 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
                     }
                     Spacer(minLength: 0)
-                    GudiText(S.appUsefulCall, 15, 700).foregroundStyle(g.onRed).padding(.horizontal, 18).frame(height: 46).background(Capsule().fill(usefulRed))
+                    GudiText(S.appUsefulCall, 15, 700).foregroundStyle(Color.white).padding(.horizontal, 18).frame(height: 46).enamel(usefulRed, radius: 13, lift: false)
                 }
                 .frame(minHeight: 62).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .accessibilityElement(children: .ignore).accessibilityLabel(S.appUseful112A11y).accessibilityAddTraits(.isButton)
-            Rectangle().fill(g.line).frame(height: 1)
+            Rectangle().fill(g.line).frame(height: 1.5)
         }
     }
 }
@@ -522,20 +520,20 @@ private struct UsefulRow: View {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     Image(systemName: usefulGlyph(s.kind)).font(.system(size: 16, weight: .bold)).foregroundStyle(usefulTint(help: s.help, night: night, g))
-                        .frame(width: 36, height: 36).background(Circle().fill(usefulFill(help: s.help, g)))
+                        .frame(width: 40, height: 40).background(EnamelFace(color: usefulFill(help: s.help, g), shape: Circle(), wire: 2, rim: 0))
                     VStack(alignment: .leading, spacing: 2) {
-                        GudiText(usefulTitle(s), 15.5, 700).foregroundStyle(g.ink).lineLimit(1)
+                        GudiText(usefulTitle(s), 17.5, 700).foregroundStyle(g.ink).lineLimit(1)
                         if !sub.isEmpty { GudiText(sub, 12.5, 400).foregroundStyle(g.ink2).lineLimit(1) }
                     }
                     Spacer(minLength: 0)
                     if let meters { GudiText(usefulDist(meters), 13.5, 600).foregroundStyle(g.ink2).lineLimit(1).fixedSize() }
                 }
                 .frame(minHeight: 58)
-                Rectangle().fill(g.line).frame(height: 1)
+                Rectangle().fill(g.line).frame(height: 1.5)
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([usefulTitle(s), sub, meters.map(usefulDist) ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
         .accessibilityAddTraits(.isButton)
@@ -567,7 +565,7 @@ private struct UsefulCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 Image(systemName: usefulGlyph(s.kind)).font(.system(size: 20, weight: .bold)).foregroundStyle(usefulTint(help: s.help, night: night, g))
-                    .frame(width: 44, height: 44).background(Circle().fill(usefulFill(help: s.help, g)))
+                    .frame(width: 48, height: 48).background(EnamelFace(color: usefulFill(help: s.help, g), shape: Circle(), wire: 2, rim: 0))
                 VStack(alignment: .leading, spacing: 2) {
                     GudiText(usefulTitle(s), 21, 700).foregroundStyle(g.ink).lineLimit(2)
                     if !sub.isEmpty { GudiText(sub, 12.5, 400).foregroundStyle(g.ink2).lineLimit(2) }
@@ -580,13 +578,13 @@ private struct UsefulCard: View {
             HStack(spacing: 10) {
                 Button { Fx.shared.tick(0.3); if let u = mapsURL { openURL(u) } } label: {
                     HStack(spacing: 6) { Image(systemName: "arrow.triangle.turn.up.right.diamond"); GudiText(S.appFoodNavigate, 15, 700) }
-                        .foregroundStyle(g.onAcc).frame(maxWidth: .infinity, minHeight: 46).background(Capsule().fill(g.acc))
+                        .foregroundStyle(Enamel.ink).frame(maxWidth: .infinity, minHeight: 48).saffron(radius: 15)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 if let u = mapsURL {
                     ShareLink(item: u, message: Text(s.name ?? usefulKindName(s.kind))) {
                         HStack(spacing: 6) { Image(systemName: "square.and.arrow.up"); GudiText(S.appFoodShare, 15, 700) }
-                            .foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 46).overlay(Capsule().stroke(g.line, lineWidth: 1))
+                            .foregroundStyle(g.ink).frame(maxWidth: .infinity, minHeight: 48).plate(radius: 15)
                     }
                 }
             }
@@ -613,7 +611,7 @@ private struct UsefulCard: View {
                     }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).padding(.top, 12)
+                .buttonStyle(.press).padding(.top, 12)
             }
             GudiText("© OpenStreetMap" + (dateText.map { " · " + S.appUsefulUpdated(date: $0) } ?? ""), 11.5, 400).foregroundStyle(g.ink2).padding(.top, 12)
         }
@@ -621,7 +619,7 @@ private struct UsefulCard: View {
 
     private func fact(_ value: String, _ label: String, small: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            GudiText(value, small ? 19 : 26, 300).foregroundStyle(g.ink).lineLimit(1)
+            GudiText(value, small ? 19 : 28, 700).foregroundStyle(g.ink).lineLimit(1)
             GudiText(label, 11.5, 700).foregroundStyle(g.ink2).lineLimit(1)
         }
         .accessibilityElement(children: .combine)

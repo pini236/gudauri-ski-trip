@@ -58,7 +58,7 @@ struct HintOverlay: View {
                 let r = cur.rect.insetBy(dx: -6, dy: -6)
                 // the hole is a shape whose rectangle animates: the ring glides to the next target (HintRules.glideMs)
                 HintDim(hole: r)
-                    .fill(Color.black.opacity(0.55), style: FillStyle(eoFill: true))
+                    .fill(Color(rgb: 0x07272D).opacity(0.62), style: FillStyle(eoFill: true))
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { advance() }
@@ -118,19 +118,19 @@ struct HintOverlay: View {
             let x = min(max(r.midX, 12 + w / 2), geo.size.width - 12 - w / 2)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .top, spacing: 8) {
-                    GudiText(Self.text(id), 14, 500).foregroundStyle(g.onInk).fixedSize(horizontal: false, vertical: true).lineLimit(3)
+                    GudiText(Self.text(id), 15.5, 600).foregroundStyle(Color.white).fixedSize(horizontal: false, vertical: true).lineLimit(3)
                     Spacer(minLength: 0)
                     closeRing
                 }
                 HStack(spacing: 5) {
                     ForEach(0..<live.count, id: \.self) { i in
-                        Capsule().fill(g.onInk.opacity(i == step ? 1 : 0.4)).frame(width: i == step ? 16 : 6, height: 6)
+                        Capsule().fill(i == step ? Enamel.saffron : Color.white.opacity(0.45)).frame(width: i == step ? 16 : 6, height: 6)
                     }
                 }
                 .accessibilityHidden(true)
             }
             .padding(14).frame(width: w)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.ink))
+            .enamel(radius: 16)
             .position(x: x, y: below ? min(r.maxY + 16 + 50, geo.size.height - 70) : max(r.minY - 16 - 50, 70))
             .accessibilityElement(children: .combine)
             .accessibilityLabel(S.appHintStepA11y(n: "\(step + 1)", total: "\(live.count)") + ". " + Self.text(id))
@@ -146,9 +146,9 @@ struct HintOverlay: View {
         TimelineView(.animation(minimumInterval: 1 / 20)) { t in
             let left = UIAccessibility.isVoiceOverRunning ? 1 : HintTiming.left(elapsedMs: Int64(t.date.timeIntervalSince(started) * 1000), totalMs: HintRules.holdMs(recommendedMs: nil))
             ZStack {
-                Circle().stroke(g.onInk.opacity(0.25), lineWidth: 2)
-                Circle().trim(from: 0, to: CGFloat(left)).stroke(g.onInk, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
-                Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(g.onInk)
+                Circle().stroke(Color.white.opacity(0.25), lineWidth: 2)
+                Circle().trim(from: 0, to: CGFloat(left)).stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round)).rotationEffect(.degrees(-90))
+                Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white)
             }
             .frame(width: 28, height: 28)
             .frame(width: 44, height: 44)

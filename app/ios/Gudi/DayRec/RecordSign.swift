@@ -21,7 +21,7 @@ struct RecordSign: View {
             .frame(maxWidth: .infinity, minHeight: 64)
             .background(c.ink)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.appRecSign)
     }
 }

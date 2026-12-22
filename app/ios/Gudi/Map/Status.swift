@@ -33,7 +33,7 @@ struct StatusBar: View {
             .padding(.horizontal, 12).padding(.vertical, 6).frame(minHeight: 44)
             .background(ski.colors.paper.opacity(0.94)).overlay(Rectangle().stroke(ski.colors.rule, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .onAppear { withAnimation(.easeOut(duration: 2).repeatForever(autoreverses: false)) { pulse = true } }
     }
 
@@ -78,8 +78,8 @@ struct StatusBoard: View {
                             Text(open ? S.statusChangeOpened(lift: n) : S.statusChangeClosed(lift: n)).font(ski.type.text(14, .bold))
                         }
                     }
-                    .foregroundStyle(Color(rgb: 0x13233A)).padding(.horizontal, 12).padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, alignment: .leading).background(Color(rgb: 0xF4B942)).padding(.top, 10)
+                    .foregroundStyle(Color(rgb: 0x0A1F26)).padding(.horizontal, 12).padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading).background(Color(rgb: 0xFFC02E)).padding(.top, 10)
                 }
                 DepartureBoard(s: s).padding(.top, 10)
                 // "only what's open for me": the site's chip (.fchip), square, 44 high
@@ -88,7 +88,7 @@ struct StatusBoard: View {
                         .padding(.horizontal, 14).frame(minHeight: 44).background(forMe ? ski.colors.ink : ski.colors.paper)
                         .overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
                 }
-                .buttonStyle(.plain).padding(.top, 10)
+                .buttonStyle(.press).padding(.top, 10)
                 .accessibilityAddTraits(.isToggle).accessibilityValue(forMe ? S.appOn : S.appOff)
                 Text(S.statusBoardHint(open: String(s.open), total: String(s.names.count))).font(ski.type.text(13)).foregroundStyle(ski.colors.muted).padding(.top, 10)
             }
@@ -121,7 +121,7 @@ private struct SnowySigns: View {
         .padding(.leading, 27).padding(.top, 34).padding(.bottom, 30)
         .background(alignment: .leading) {
             // the post at the start side, a little out from the signs, past the first and the last one
-            Rectangle().fill(Color(rgb: 0x13233A)).frame(width: 7).padding(.leading, 6).padding(.top, 22)
+            Rectangle().fill(Color(rgb: 0x0A1F26)).frame(width: 7).padding(.leading, 6).padding(.top, 22)
         }
     }
 }

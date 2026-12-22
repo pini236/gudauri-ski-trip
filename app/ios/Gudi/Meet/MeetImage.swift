@@ -30,13 +30,13 @@ struct MeetImageView: View {
                     var l = g; l.opacity = 0.55
                     l.draw(Image(decorative: img, scale: 1), in: art.box)
                 }
-                let cols: [String: UInt32] = ["green": 0x198549, "blue": 0x1F5FC4, "red": 0xD1342B, "black": 0x13233A]
+                let cols: [String: UInt32] = ["green": 0x148046, "blue": 0x1B5FC9, "red": 0xC92A23, "black": 0x0A1F26]
                 for (color, path) in lines.runs {
                     g.stroke(path, with: .color(.white), style: StrokeStyle(lineWidth: 11 / k, lineCap: .round, lineJoin: .round))
-                    g.stroke(path, with: .color(Color(rgb: cols[color] ?? 0x13233A)), style: StrokeStyle(lineWidth: 6 / k, lineCap: .round, lineJoin: .round))
+                    g.stroke(path, with: .color(Color(rgb: cols[color] ?? 0x0A1F26)), style: StrokeStyle(lineWidth: 6 / k, lineCap: .round, lineJoin: .round))
                 }
                 g.stroke(lines.lifts, with: .color(.white), style: StrokeStyle(lineWidth: 6 / k, lineCap: .round, lineJoin: .round))
-                g.stroke(lines.lifts, with: .color(Color(rgb: 0x3A4556)), style: StrokeStyle(lineWidth: 3 / k, lineCap: .round, lineJoin: .round))
+                g.stroke(lines.lifts, with: .color(Color(rgb: 0x2B444B)), style: StrokeStyle(lineWidth: 3 / k, lineCap: .round, lineJoin: .round))
 
                 // the pin
                 let px = (station.x - ox) * k, py = (station.y - oy) * k
@@ -63,7 +63,7 @@ struct MeetImageView: View {
                 HStack(spacing: 30) {
                     Text(station.name).font(type.display(150)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.4)
                         .padding(.leading, 70).padding(.trailing, 40).frame(height: 200)
-                        .background(Color(rgb: 0x1F5FC4), in: MeetSign())
+                        .background(Color(rgb: 0x1B5FC9), in: MeetSign())
                     Spacer(minLength: 0)
                     Text(time).font(type.display(150)).foregroundStyle(MeetInk.navy).lineLimit(1).minimumScaleFactor(0.4)
                         .padding(.horizontal, 25).frame(minWidth: 220, maxWidth: 300).frame(height: 200)

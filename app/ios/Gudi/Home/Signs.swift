@@ -21,8 +21,8 @@ struct SignShape: Shape {
 
 /// The trail colours of the day, for what keeps them at night too (the meeting point's gold sign).
 enum SignColors {
-    static let gold = Color(rgb: 0xF4B942)
-    static let ink = Color(rgb: 0x13233A)
+    static let gold = Color(rgb: 0xFFC02E)
+    static let ink = Color(rgb: 0x0A1F26)
 }
 
 struct SignSpec: Identifiable {
@@ -77,8 +77,8 @@ private struct Sign: View {
             .frame(minHeight: 64)
             .background(s.color, in: shape)
             .contentShape(shape)
-            .shadow(color: Color(rgb: 0x13233A, opacity: 0.16), radius: 5, y: 2)
+            .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.16), radius: 5, y: 2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }

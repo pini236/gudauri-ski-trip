@@ -50,14 +50,14 @@ struct NoDescentEnd: View {
                     .padding(14).frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                     .background(c.paper.opacity(0.7), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                .buttonStyle(.plain).accessibilityLabel(S.appEmptySampleA11y)
+                .buttonStyle(.press).accessibilityLabel(S.appEmptySampleA11y)
                 .task { sampleLine = await Self.sampleNumbers() }
                 Button(action: onBack) {
                     GudiText(S.appVillBack, 16, 700).foregroundStyle(c.snow)
                         .frame(maxWidth: .infinity, minHeight: 52)
                         .background(c.ink, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             .padding(.horizontal, 20).padding(.bottom, 24).frame(maxWidth: 520)
         }
@@ -89,37 +89,41 @@ struct NoDescentEnd: View {
     }
 }
 
-/// RX3: the record button of the dock. Idle: a red filled circle in a ring. Recording: a red square and the running time
-/// in a pill (the time starts at the first location reading; a square alone before). No pulse; the change is 200 ms
-/// (instant with reduced motion). Never stops a recording: a tap opens the live screen.
+/// RX3: the record pin of the dock: pomegranate enamel in two rings, 82 round, with a white dome. Recording: the dome is a square and
+/// the outer ring breathes (still with Reduce Motion). Never stops a recording: a tap opens the live screen.
 struct RecordDockButton: View {
     /// nil: not recording. "": recording but no reading yet.
     var elapsed: String?
     let action: () -> Void
-    @Environment(\.ski) private var ski
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var breath = false
+
     var body: some View {
-        let c = ski.colors
+        let on = elapsed != nil
         Button(action: action) {
-            HStack(spacing: 8) {
-                ZStack {
-                    if elapsed == nil {
-                        Circle().stroke(recordRed.opacity(0.55), lineWidth: 2).frame(width: 34, height: 34)
-                        Circle().fill(recordRed).frame(width: 24, height: 24)
-                    } else {
-                        RoundedRectangle(cornerRadius: 4).fill(recordRed).frame(width: 20, height: 20)
-                    }
-                }
-                .frame(width: 44, height: 44)
-                if let t = elapsed, !t.isEmpty {
-                    GudiNumber(t, 15, weight: 700).environment(\.layoutDirection, .leftToRight).foregroundStyle(c.ink).padding(.trailing, 6)
+            ZStack {
+                Circle().fill(Color(rgb: 0x07272D)).frame(width: 90, height: 90).shadow(color: Color(rgb: 0x07272D, opacity: 0.5), radius: 9, y: 7)
+                Circle().fill(on ? Color(rgb: 0xFF776A) : Enamel.wire).frame(width: 96, height: 96)
+                    .scaleEffect(on && breath && !reduceMotion ? 1.05 : 1)
+                Circle().fill(Enamel.petrol).frame(width: 92, height: 92)
+                EnamelFace(color: Enamel.record, shape: Circle(), wire: 4, rim: 10).frame(width: 82, height: 82)
+                if on {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous).fill(LinearGradient(colors: [.white, Color(rgb: 0xDFE9E8)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                        .frame(width: 26, height: 26)
+                } else {
+                    Circle().fill(Enamel.wire).frame(width: 33, height: 33)
+                    Circle().fill(RadialGradient(colors: [.white, .white, Color(rgb: 0xDFE9E8)], center: UnitPoint(x: 0.35, y: 0.25), startRadius: 0, endRadius: 24)).frame(width: 28, height: 28)
                 }
             }
-            .frame(minWidth: 44, minHeight: 44)
-            .background(Capsule().fill(elapsed == nil ? Color.clear : c.paper.opacity(0.85)))
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: elapsed == nil)
+            .frame(width: 96, height: 96)
+            .contentShape(Circle())
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: on)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(elapsed.map { S.appSrRecLive(time: $0) } ?? S.appRecSign)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.3).repeatForever(autoreverses: true)) { breath = true }
+        }
     }
 }

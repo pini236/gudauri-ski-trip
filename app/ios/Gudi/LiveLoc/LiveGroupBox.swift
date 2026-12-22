@@ -28,7 +28,7 @@ struct LiveGroupBox: View {
                     }
                 }
                 Button(action: onOpen) { LiveMiniMapTile(live: live, groupId: groupId) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.appLocOpenMountain)
                 Button {
                     guard !busy else { return }
@@ -36,10 +36,9 @@ struct LiveGroupBox: View {
                     Task { try? await live.setPaused(groupId, state != .paused); busy = false }
                 } label: {
                     GudiText(state == .paused ? S.appLocResume : S.appLocPause, 14.5, 700).foregroundStyle(g.ink).padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 44)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(g.surf))
-                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(g.line, lineWidth: 1))
+                        .plate(radius: 12)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 if live.groups.count >= 2 { sharesLine }
             } else {
                 HStack(spacing: 10) {
@@ -56,16 +55,15 @@ struct LiveGroupBox: View {
                     Spacer(minLength: 0)
                 }
                 Button(action: onCard) {
-                    GudiText(S.appLocJoin, 14.5, 700).foregroundStyle(g.onAcc).padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 44)
-                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(g.acc))
+                    GudiText(S.appLocJoin, 16, 700).foregroundStyle(Enamel.ink).padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 46).saffron(radius: 14)
+                        .padding(.bottom, 3)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 if live.groups.count >= 2 && !live.activeGroups.isEmpty { sharesLine }
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(g.bg))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(g.line, lineWidth: 1))
+        .plate(radius: 16)
         .padding(.horizontal, 16).padding(.bottom, 6)
         .accessibilityElement(children: .contain)
     }
@@ -81,7 +79,7 @@ struct LiveGroupBox: View {
             }
             .frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -114,7 +112,7 @@ struct LiveMiniMapTile: View {
                                 let q = crop.draw(x: p.x, y: p.y, width: w, height: h)
                                 if i == 0 { path.move(to: CGPoint(x: q.x, y: q.y)) } else { path.addLine(to: CGPoint(x: q.x, y: q.y)) }
                             }
-                            ctx.stroke(path, with: .color(Color(red: 0.42, green: 0.52, blue: 0.66).opacity(0.5)), lineWidth: 1.4)
+                            ctx.stroke(path, with: .color(Color(rgb: 0x5C8C93).opacity(0.7)), lineWidth: 1.6)
                         }
                     }
                     ForEach(people) { p in
@@ -126,7 +124,7 @@ struct LiveMiniMapTile: View {
                         }
                     }
                     if let me = live.myFix, let at = crop.place(x: Geo.x(me.lon), y: Geo.y(me.lat), width: w, height: h, inset: 8) {
-                        Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 12, height: 12)
+                        Circle().fill(Enamel.you).frame(width: 12, height: 12)
                             .overlay(Circle().stroke(.white, lineWidth: 2.5)).position(x: at.x, y: at.y)
                     }
                 }
@@ -136,7 +134,7 @@ struct LiveMiniMapTile: View {
         }
         .frame(height: Self.height)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(g.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(g.line, lineWidth: 2))
         .contentShape(Rectangle())
     }
 

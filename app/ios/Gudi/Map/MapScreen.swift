@@ -161,14 +161,14 @@ private struct MapContent: View {
                     if let w = where_, let words = whereWords(w.state, runs: model.runs) {
                         WhereLine(w: words) { whereAction() }
                     } else {
-                    Text(S.appMapHint).font(ski.type.text(13)).foregroundStyle(Color(rgb: 0x13233A))
+                    Text(S.appMapHint).font(ski.type.text(13)).foregroundStyle(Color(rgb: 0x0A1F26))
                         .padding(10).frame(maxWidth: .infinity, alignment: .leading).background(Color.white.opacity(0.9))
                     }
                     Button { model.list = true } label: {
                         Text(S.mapOverviewHeading).font(ski.type.text(15, .bold)).foregroundStyle(.white)
-                            .padding(.horizontal, 16).frame(minHeight: 44).background(Color(rgb: 0x13233A))
+                            .padding(.horizontal, 16).frame(minHeight: 44).background(Color(rgb: 0x0A1F26))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                 }
                 }
                 .padding(12)
@@ -384,7 +384,7 @@ private struct MapContent: View {
                         .padding(.horizontal, 14).frame(minHeight: 44)
                         .background(on ? ski.colors.ink : .clear, in: RoundedRectangle(cornerRadius: 4))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(label).accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -406,7 +406,7 @@ private struct MapContent: View {
             .frame(width: 44, height: 44).background(ski.colors.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 4))
             .overlay(RoundedRectangle(cornerRadius: 4).stroke(ski.colors.rule, lineWidth: 1))
         }
-        .buttonStyle(.plain).accessibilityLabel(S.mapCompass)
+        .buttonStyle(.press).accessibilityLabel(S.mapCompass)
     }
 
     private var kobiKey: some View {
@@ -418,7 +418,7 @@ private struct MapContent: View {
                     .padding(.horizontal, 12).frame(minHeight: 44).background(ski.colors.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 4))
                     .overlay(RoundedRectangle(cornerRadius: 4).stroke(ski.colors.rule, lineWidth: 1))
                 }
-                .buttonStyle(.plain).accessibilityLabel(S.mapKobiSideAria)
+                .buttonStyle(.press).accessibilityLabel(S.mapKobiSideAria)
     }
 
     private func key(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
@@ -427,7 +427,7 @@ private struct MapContent: View {
                 .frame(width: 44, height: 44).background(ski.colors.paper.opacity(0.94), in: RoundedRectangle(cornerRadius: 4))
                 .overlay(RoundedRectangle(cornerRadius: 4).stroke(ski.colors.rule, lineWidth: 1))
         }
-        .buttonStyle(.plain).accessibilityLabel(label)
+        .buttonStyle(.press).accessibilityLabel(label)
     }
 
     /// The round length that is at least 70 points long (the site's scale).

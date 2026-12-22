@@ -40,9 +40,9 @@ struct LiveMembersLayer: View {
                 ZStack {
                     // my dot while sharing (LiveWhere: 16, the blue, white ring 3, halo), on top of everyone
                     if let p = me {
-                        Circle().fill(Color(red: 0.18, green: 0.48, blue: 1)).frame(width: 16, height: 16)
+                        Circle().fill(Enamel.you).frame(width: 16, height: 16)
                             .overlay(Circle().stroke(.white, lineWidth: 3))
-                            .shadow(color: Color(red: 0.18, green: 0.48, blue: 1).opacity(0.35), radius: 7)
+                            .shadow(color: Enamel.you.opacity(0.35), radius: 7)
                             .position(p).zIndex(10).allowsHitTesting(false).accessibilityHidden(true)
                     }
                     ForEach(out.order.filter { $0 != "me" }, id: \.self) { id in
@@ -77,26 +77,26 @@ struct LiveMembersLayer: View {
                 ZStack {
                     PersonCircle(userId: p.id, name: p.name, size: d)
                         .overlay(Circle().stroke(.white, style: StrokeStyle(lineWidth: 2, dash: m.stale ? [3, 3] : [])))
-                        .overlay { if isChosen { Circle().stroke(g.acc, lineWidth: 3).padding(-3) } }
+                        .overlay { if isChosen { Circle().stroke(Enamel.saffron, lineWidth: 3).padding(-3) } }
                         .opacity(m.stale ? 0.5 : 1)
                         .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
                     if m.n > 1 {
-                        Circle().fill(g.ink).frame(width: 18, height: 18).overlay(Circle().stroke(.white, lineWidth: 1.5))
+                        Circle().fill(Enamel.ink).frame(width: 18, height: 18).overlay(Circle().stroke(.white, lineWidth: 1.5))
                             .overlay { GudiNumber("\(m.n)", 10, weight: 700).foregroundStyle(.white) }
                             .offset(x: d / 2 - 2, y: -d / 2 + 2)
                     }
                 }
                 .frame(width: 44, height: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .accessibilityLabel(a11y(p, m))
             if m.named || isChosen {
                 Group {
                     if isChosen {
                         GudiText(p.name, 13, 700).foregroundStyle(.white).padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Capsule().fill(g.ink))
+                            .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Enamel.petrol))
                     } else {
-                        GudiText(name, 12.5, 700).foregroundStyle(m.stale ? Color(white: 0.45) : g.ink)
+                        GudiText(name, 12.5, 700).foregroundStyle(m.stale ? Color(white: 0.45) : Enamel.ink)
                             .shadow(color: .white, radius: 2).shadow(color: .white, radius: 2)
                     }
                 }
@@ -118,10 +118,10 @@ struct LiveMembersLayer: View {
                     Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).frame(width: 18).rotationEffect(.degrees(Double(c.arrowDeg)))
                     StageLabelFont.text(first, size: 14, weight: 700).lineLimit(1).fixedSize()
                 }
-                .foregroundStyle(g.ink).padding(.leading, 14).padding(.trailing, 16)
-                .frame(width: c.chip.w, height: c.chip.h).glassSurface(radius: 22)
+                .foregroundStyle(Color.white).padding(.leading, 14).padding(.trailing, 16)
+                .frame(width: c.chip.w, height: c.chip.h).enamel(radius: 14)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .position(x: c.chip.x + c.chip.w / 2, y: c.chip.y + c.chip.h / 2)
             .accessibilityLabel(S.appLocOffScreenA11y(name: p.name))
         }

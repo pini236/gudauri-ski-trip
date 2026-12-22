@@ -25,18 +25,9 @@ struct SettingsPane: View {
     private var mode: DayNight.Mode { DayNight.Mode(rawValue: modeRaw) ?? .auto }
 
     var body: some View {
-        ZStack(alignment: .top) {
-            c.bg.ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                        .accessibilityLabel(S.appGBack)
-                    GudiText(S.aboutSettings, 21, 700).foregroundStyle(c.ink)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
+        EnamelSheet(section: .village, title: S.aboutSettings, onBack: onBack) {
                 ScrollView {
-                    VStack(spacing: 20) {
+                    VStack(spacing: 14) {
                         box {
                             toggle(S.aboutSound, S.aboutSoundSub, "speaker.wave.2", $sound, "sound"); PeopleDivider()
                             toggle(S.aboutHaptics, nil, "iphone.radiowaves.left.and.right", $haptics, "haptics")
@@ -52,7 +43,7 @@ struct SettingsPane: View {
                                 }
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                         }
                         if let onLiveShares, !LiveLoc.shared.groups.isEmpty {
                             box {
@@ -63,7 +54,7 @@ struct SettingsPane: View {
                                     }
                                     .contentShape(Rectangle())
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.press)
                             }
                         }
                         box {
@@ -74,24 +65,24 @@ struct SettingsPane: View {
                                 }
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                         }
                         box {
                             Button(action: onHintsAgain) {
                                 PeopleRow(title: S.appHintsAgain, lead: { icon("lightbulb") }) { EmptyView() }.contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                             PeopleDivider()
                             Button(action: reset) {
                                 PeopleRow(title: done ? S.aboutResetDone : armed ? S.aboutResetConfirm : S.aboutReset, danger: armed, lead: { EmptyView() }) { EmptyView() }
                                     .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                         }
                     }
-                    .padding(.horizontal, 12).padding(.bottom, 24)
+                    .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 24)
                 }
-            }
+                .scrollIndicators(.hidden)
         }
         .onAppear { analytics = Telemetry.enabled }
         .onChange(of: analytics) { _, v in if v != Telemetry.enabled { Telemetry.shared.setEnabled(v) } }
@@ -105,22 +96,10 @@ struct SettingsPane: View {
                 GudiText(S.aboutDisplay, 15.5, 500).foregroundStyle(c.ink)
             }
             if mode == .auto { GudiText(S.appSetDisplayAuto, 12.5, 400).foregroundStyle(c.ink2) }
-            HStack(spacing: 0) {
-                ForEach([(DayNight.Mode.auto, S.daynightModeAuto), (.day, S.daynightModeDay), (.night, S.daynightModeNight)], id: \.0) { m, label in
-                    let on = m == mode
-                    Button {
-                        modeRaw = m.rawValue
-                        Telemetry.shared.event("theme_set", ["mode": m.rawValue])
-                    } label: {
-                        GudiText(label, 13.5, 700).foregroundStyle(on ? c.onAcc : c.ink)
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .background(Capsule().fill(on ? c.acc : .clear))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
+            EnamelSegments(items: [(DayNight.Mode.auto, S.daynightModeAuto), (.day, S.daynightModeDay), (.night, S.daynightModeNight)], chosen: mode, size: 14.5) { m in
+                modeRaw = m.rawValue
+                Telemetry.shared.event("theme_set", ["mode": m.rawValue])
             }
-            .background(Capsule().fill(c.line))
         }
         .padding(.vertical, 10)
     }
@@ -145,7 +124,7 @@ struct SettingsPane: View {
     }
 
     private func box<V: View>(@ViewBuilder _ body: () -> V) -> some View {
-        VStack(spacing: 0) { body() }.padding(.horizontal, 16).padding(.vertical, 4).glassSurface(radius: 22)
+        VStack(spacing: 0) { body() }.padding(.horizontal, 16).padding(.vertical, 4).plate(radius: 18)
     }
 
     private func reset() {

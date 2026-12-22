@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 import GudiDomain
 
-/// The games page of the new design (UX pass part 6, boards GA1 and GA2; Android `redesign/LiveGames.kt`): the veiled
-/// mountain behind, the first card the game last played (or the merge game, to start), then the other four in a grid with
-/// my best. Only the entry and the list are new; the games and their end screens do not change. The choices are plain
+/// The games page: a mosaic of enamel in one silver frame on deep petrol, a colour and a pin for every game. The wide first cell is the
+/// game last played (or the one to start with), then the others in pairs with
+/// my best. The choices are plain
 /// functions in `GamesRules` (as Android's), so a test can hold them.
 enum GamesRules {
     static let lastKey = "games_page.last_played"
@@ -51,7 +51,18 @@ private enum GamesInfo {
         default: S.gamesFreshTag
         }
     }
-    static func thumb(_ g: String) -> String { g == "fresh" ? "fresh-snow" : g }
+    /// The game's enamel and whether its words are dark on it.
+    static func look(_ g: String) -> (color: Color, dark: Bool) {
+        switch g {
+        case "yaniv": (Color(rgb: 0x2440A8), false)
+        case "alias": (Color(rgb: 0xA5163B), false)
+        case "descent": (Color(rgb: 0x0B7F77), false)
+        case "school": (Color(rgb: 0xFFC02E), true)
+        case "merge": (Color(rgb: 0x8FD0EA), true)
+        case "fresh": (Color(rgb: 0x2F8049), false)
+        default: (Color(rgb: 0x5E2470), false)
+        }
+    }
     /// A game waiting to be continued (Yaniv and אליאס keep one).
     static func inProgress(_ g: String) -> Bool {
         switch g {
@@ -90,10 +101,8 @@ private enum GamesInfo {
 
 struct GamesScreen: View {
     @Environment(AppModel.self) private var app
-    @Environment(\.ski) private var ski
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dts
-    @State private var hero: CGImage?
     @State private var last: String? = UserDefaults.standard.string(forKey: GamesRules.lastKey)
     @State private var started = GameRecords.started()
     @State private var mid: Set<String> = []
@@ -103,9 +112,6 @@ struct GamesScreen: View {
     private struct Rise: Equatable { let game: String; let tile: CGRect }
 
     var body: some View {
-        let night = ski.colors.dark
-        let k = GudiColors(night: night)
-        let tile = night ? Color.white.opacity(0.07) : Color.white.opacity(0.74)
         // the rule is one pure function held by the shared fixture; an accessibility size is the "font scale above 1.3" of the board
         let big = dts.isAccessibilitySize || dts >= .accessibility1
         let lay = GamesPage.layout(lang: Strings.shared.lang.rawValue, last: last, played: started, fontScale: big ? 1.5 : 1)
@@ -121,50 +127,47 @@ struct GamesScreen: View {
         }
         let place: (String) -> (CGRect) -> Void = { g in { f in frames[g] = f } }
         ZStack {
-            (night ? Color(rgb: 0x0A1322) : Color(rgb: 0xE9EFF6)).ignoresSafeArea()
-            // the picture fills the screen but must not size the stack: as a sibling of the header it made the stack taller than the screen
-            // and pushed the header into the status bar (design review G1, I-42); in an overlay of a flexible clear view it only paints
-            if let hero { Color.clear.overlay { Image(decorative: hero, scale: 1).resizable().scaledToFill() }.clipped().ignoresSafeArea() }
-            k.veil.ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack(spacing: 12) {
-                    Button { GameHaptics.tick(0.2); dismiss() } label: {
-                        Image(systemName: "chevron.backward").font(.system(size: 17, weight: .semibold)).foregroundStyle(k.ink)
-                            .frame(width: 44, height: 44).background(Circle().fill(k.surf))
+            Color(rgb: 0x07272D).ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        GudiText(S.appCabinTitle, 40, 700).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
+                        GudiText(S.appGamesOffline, 14.5, 400).foregroundStyle(Enamel.sub).fixedSize(horizontal: false, vertical: true)
                     }
-                    .accessibilityLabel(S.appGBack)
-                    GudiText(S.appCabinTitle, 21, 700).foregroundStyle(.white).frame(maxWidth: .infinity, alignment: .leading)
-                    GudiText(S.appGamesOffline, 12, 400).foregroundStyle(k.ink2).padding(.horizontal, 12).frame(height: 36)
-                        .background(Capsule().fill(k.surf)).overlay(Capsule().stroke(k.line, lineWidth: 1))
-                }
-                .padding(.horizontal, 12).padding(.vertical, 8)
-                ScrollView {
-                    VStack(spacing: 10) {
-                        FirstCard(game: lay.card, hasLast: last != nil, mid: mid.contains(lay.card), stamp: lay.newStamp.contains(lay.card), k: k, tile: tile) { open(lay.card) }
+                    .padding(.horizontal, 4)
+                    VStack(spacing: 3) {
+                        FirstCell(game: lay.card, hasLast: last != nil, mid: mid.contains(lay.card), stamp: lay.newStamp.contains(lay.card), column: lay.columns == 1) { open(lay.card) }
                             .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(lay.card))
                         if lay.columns == 1 {
-                            ForEach(lay.grid, id: \.self) { g in
-                                RowTile(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), wide: false, k: k, tile: tile) { open(g) }
-                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g))
-                            }
+                            ForEach(lay.grid, id: \.self) { g in row(g, lay.newStamp.contains(g), open, place) }
                         } else {
-                            let body = lay.wideTail.map { w in lay.grid.filter { $0 != w } } ?? lay.grid
-                            let grid = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 2)
-                            LazyVGrid(columns: grid, spacing: 10) {
-                                ForEach(body, id: \.self) { g in GridCard(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g), k: k, tile: tile) { open(g) }
-                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g)) }
+                            let pairs = lay.wideTail.map { w in lay.grid.filter { $0 != w } } ?? lay.grid
+                            ForEach(Array(stride(from: 0, to: pairs.count, by: 2)), id: \.self) { i in
+                                EnamelRow(weights: [1, 1]) {
+                                    ForEach(pairs[i..<min(i + 2, pairs.count)], id: \.self) { g in
+                                        GridCell(game: g, mid: mid.contains(g), stamp: lay.newStamp.contains(g)) { open(g) }
+                                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g))
+                                    }
+                                }
                             }
-                            if let w = lay.wideTail {
-                                RowTile(game: w, mid: mid.contains(w), stamp: lay.newStamp.contains(w), wide: true, k: k, tile: tile) { open(w) }
-                            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(w))
-                            }
+                            if let w = lay.wideTail { row(w, lay.newStamp.contains(w), open, place) }
                         }
                     }
-                    .frame(maxWidth: 560)
-                    .padding(.horizontal, 16).padding(.bottom, 24)
-                    .frame(maxWidth: .infinity)
+                    .modifier(MetalFrame())
                 }
+                .frame(maxWidth: 560)
+                .padding(.horizontal, 12).padding(.top, 62).padding(.bottom, 28)
+                .frame(maxWidth: .infinity)
             }
+            .scrollIndicators(.hidden)
+        }
+        .overlay(alignment: .topLeading) {
+            Button { GameHaptics.tick(0.2); dismiss() } label: {
+                Image(systemName: "chevron.backward").font(.system(size: 18, weight: .bold)).foregroundStyle(Color.white)
+                    .frame(width: 48, height: 48).enamel(radius: 16)
+            }
+            .buttonStyle(.press).padding(.leading, 12).padding(.top, 4)
+            .accessibilityLabel(S.appGBack)
         }
         .overlay {
             if let r = rise {
@@ -177,32 +180,25 @@ struct GamesScreen: View {
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { mid = Set(["yaniv", "alias"].filter(GamesInfo.inProgress)); started = GameRecords.started() }
-        .task(id: night) {
-            // the veiled mountain: the sunset picture by day, the night picture at night
-            hero = await Task.detached(priority: .userInitiated) {
-                StagePictures.url(night ? "hero-night.webp" : "hero-sunset.webp").flatMap(StagePictures.decode)
-            }.value
-        }
+    }
+
+    private func row(_ g: String, _ stamp: Bool, _ open: @escaping (String) -> Void, _ place: (String) -> (CGRect) -> Void) -> some View {
+        RowCell(game: g, mid: mid.contains(g), stamp: stamp) { open(g) }
+            .onGeometryChange(for: CGRect.self, of: { $0.frame(in: .global) }, action: place(g))
     }
 }
 
-/// The status line of a tile: a game in progress (amber dot), the last result, or not played.
+/// The status line of a cell: a game in progress (a dot), the last result, or not played.
 private struct Status: View {
     let game: String
     let mid: Bool
-    let k: GudiColors
     var body: some View {
-        if mid {
-            // the day amber is #8A5600 for contrast on the paper tile (design review 2, P1; Android LiveGames), #B8741A at night
-            let amber = Color(rgb: k.t.ink == RedesignTokens.night.ink ? 0xB8741A : 0x8A5600)
-            HStack(spacing: 5) {
-                Circle().fill(amber).frame(width: 7, height: 7)
-                GudiText(GamesInfo.status(game), 12, 700).foregroundStyle(amber).lineLimit(2)
-            }
-        } else {
-            GudiText(GamesInfo.status(game), 12, 400)
-                .foregroundStyle(k.ink2).lineLimit(2)
+        let look = GamesInfo.look(game)
+        HStack(spacing: 6) {
+            if mid { Circle().fill(look.dark ? Enamel.record : Enamel.saffron).overlay(Circle().stroke(.white, lineWidth: 1.5)).frame(width: 9, height: 9) }
+            GudiText(GamesInfo.status(game), 13, mid ? 700 : 400).lineLimit(2).minimumScaleFactor(0.85).multilineTextAlignment(.leading)
         }
+        .foregroundStyle(look.dark ? Enamel.ink.opacity(0.86) : Color.white.opacity(0.9))
     }
 }
 
@@ -211,148 +207,115 @@ private struct Status: View {
     return "\(GamesInfo.name(game)), \(status)"
 }
 
-/// A tile's picture: a drawn picture for the new games, the stored thumbnail for the old five; the `חדש` stamp at the end-top corner.
-private struct TilePicture: View {
+private let gameCell = RoundedRectangle(cornerRadius: 7, style: .continuous)
+
+/// The game's pin, with the `new` stamp on its shoulder.
+private struct GamePin: View {
     let game: String
+    let size: CGFloat
     let stamp: Bool
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            switch game {
-            case "yaniv": GameArt(kind: .yaniv)
-            case "alias": GameArt(kind: .alias)
-            default: Thumb(name: GamesInfo.thumb(game))
-            }
-            if stamp { NewStamp().padding(6) }
+        EnamelPin("g_" + game, size).overlay(alignment: .topTrailing) { if stamp { NewStamp().offset(x: 14, y: 0) } }
+    }
+}
+
+private struct GameName: View {
+    let game: String
+    var size: CGFloat = 20
+    var lines = 2
+    var body: some View {
+        GudiText(GamesInfo.name(game), size, 700).foregroundStyle(GamesInfo.look(game).dark ? Enamel.ink : Color.white)
+            .lineLimit(lines).minimumScaleFactor(0.75).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct CellButton<V: View>: View {
+    let game: String, mid: Bool, stamp: Bool
+    let action: () -> Void
+    @ViewBuilder let content: V
+    var body: some View {
+        Button(action: action) {
+            content.background(EnamelFace(color: GamesInfo.look(game).color, shape: gameCell, wire: 0)).contentShape(Rectangle())
         }
-        .clipped().accessibilityHidden(true)
+        .buttonStyle(.press)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(label(game, mid, stamp))
+        .accessibilityAddTraits(.isButton)
     }
 }
 
-private struct PressShrink: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.scaleEffect(configuration.isPressed ? 0.98 : 1)
-    }
-}
-
-private extension View {
-    func tileFrame(_ k: GudiColors, _ tile: Color) -> some View {
-        self.background(RoundedRectangle(cornerRadius: 20).fill(tile))
-            .clipShape(RoundedRectangle(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).stroke(k.line, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 20))
-    }
-}
-
-private struct FirstCard: View {
+/// The wide first cell: what it is, the game, its line and the one saffron button.
+private struct FirstCell: View {
     let game: String
     let hasLast: Bool
     let mid: Bool
     let stamp: Bool
-    let k: GudiColors
-    let tile: Color
+    let column: Bool
     let action: () -> Void
 
     var body: some View {
-        let name = GamesInfo.name(game)
-        Button(action: action) {
-            HStack(spacing: 0) {
-                Color.clear.frame(width: 150)
-                VStack(alignment: .leading, spacing: 2) {
-                    GudiText(hasLast ? S.appGamesLast : S.appGamesStartHere, 12, 700).foregroundStyle(k.acc)
-                    GudiText(name, 18, 700).foregroundStyle(k.ink).lineLimit(2)
-                    if hasLast { Status(game: game, mid: mid, k: k) } else { GudiText(GamesInfo.tag(game), 12, 400).foregroundStyle(k.ink2).lineLimit(2) }
-                    GudiText(hasLast || mid ? S.appGamesContinue : S.appGamesPlay, 13, 700).foregroundStyle(k.onAcc)
-                        .padding(.horizontal, 14).frame(height: 32).background(Capsule().fill(k.acc)).padding(.top, 8)
+        let look = GamesInfo.look(game)
+        let go = GudiText(hasLast || mid ? S.appGamesContinue : S.appGamesPlay, 17, 700).lineLimit(1).minimumScaleFactor(0.7)
+            .padding(.horizontal, 20).frame(minHeight: 44)
+        CellButton(game: game, mid: mid, stamp: stamp, action: action) {
+            HStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 3) {
+                    GudiText(hasLast ? S.appGamesLast : S.appGamesStartHere, 13.5, 600).foregroundStyle(look.dark ? Enamel.ink.opacity(0.86) : Color.white.opacity(0.9))
+                    GameName(game: game, size: 29, lines: 3)
+                    if hasLast { Status(game: game, mid: mid) }
+                    else { GudiText(GamesInfo.tag(game), 13, 400).foregroundStyle(look.dark ? Enamel.ink.opacity(0.86) : Color.white.opacity(0.9)).lineLimit(3) }
+                    Spacer(minLength: 8)
+                    Group {
+                        // saffron on every enamel but the saffron one itself
+                        if game == "school" { go.foregroundStyle(Color.white).enamel(radius: 14, lift: false) } else { go.foregroundStyle(Enamel.ink).saffron(radius: 14) }
+                    }
+                    .padding(.bottom, 4)
                 }
-                .padding(14).frame(maxWidth: .infinity, minHeight: 140, alignment: .leading).accessibilityHidden(true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                GamePin(game: game, size: column ? 110 : 168, stamp: stamp)
             }
-            // at least 140 high: a two-line English subtitle (IP2) and larger text grow the card instead of cutting it; the
-            // picture is the card's start-side background, so it always fills the card's height and never runs under the text (IP1)
-            .background(alignment: .leading) { TilePicture(game: game, stamp: stamp).frame(width: 150).frame(maxHeight: .infinity).clipped() }
-            .tileFrame(k, tile)
+            .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 14)
+            .frame(maxWidth: .infinity, minHeight: 208)
         }
-        .buttonStyle(PressShrink())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label(game, mid, stamp))
-        .accessibilityAddTraits(.isButton)
     }
 }
 
-private struct GridCard: View {
+private struct GridCell: View {
     let game: String
     let mid: Bool
     let stamp: Bool
-    let k: GudiColors
-    let tile: Color
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 0) {
-                TilePicture(game: game, stamp: stamp).frame(height: 96).frame(maxWidth: .infinity).clipped()
-                VStack(alignment: .leading, spacing: 2) {
-                    GudiText(GamesInfo.name(game), 15, 700).foregroundStyle(k.ink).lineLimit(2)
-                    Status(game: game, mid: mid, k: k)
-                }
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+        CellButton(game: game, mid: mid, stamp: stamp, action: action) {
+            VStack(spacing: 4) {
+                GamePin(game: game, size: 108, stamp: stamp).frame(maxWidth: .infinity)
+                Spacer(minLength: 0)
+                VStack(alignment: .leading, spacing: 1) { GameName(game: game, size: 19); Status(game: game, mid: mid) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .tileFrame(k, tile)
+            .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 11)
+            .frame(maxWidth: .infinity, minHeight: 186, maxHeight: .infinity)
         }
-        .buttonStyle(PressShrink())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label(game, mid, stamp))
-        .accessibilityAddTraits(.isButton)
     }
 }
 
-/// A full-width row: the odd tail of the grid (88 high, picture 128 wide) or every tile at an accessibility size (picture 104 wide).
-private struct RowTile: View {
+/// A full-width cell: the odd one out of the pairs, or every game at an accessibility size.
+private struct RowCell: View {
     let game: String
     let mid: Bool
     let stamp: Bool
-    let wide: Bool
-    let k: GudiColors
-    let tile: Color
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
-            HStack(spacing: 0) {
-                TilePicture(game: game, stamp: stamp).frame(width: wide ? 128 : 104).frame(minHeight: wide ? 88 : 96).frame(maxHeight: .infinity).clipped()
-                VStack(alignment: .leading, spacing: 2) {
-                    GudiText(GamesInfo.name(game), 15, 700).foregroundStyle(k.ink).lineLimit(3)
-                    Status(game: game, mid: mid, k: k)
-                }
-                .padding(12).frame(maxWidth: .infinity, alignment: .leading).accessibilityHidden(true)
+        CellButton(game: game, mid: mid, stamp: stamp, action: action) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) { GameName(game: game, size: 20, lines: 3); Status(game: game, mid: mid) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                GamePin(game: game, size: 88, stamp: stamp)
             }
-            .frame(minHeight: wide ? 88 : 96)
-            .tileFrame(k, tile)
+            .padding(.leading, 14).padding(.trailing, 18).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 108)
         }
-        .buttonStyle(PressShrink())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label(game, mid, stamp))
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// The game's picture (Data/thumbs), without a mark on it.
-private struct Thumb: View {
-    let name: String
-
-    var body: some View {
-        // the picture only paints: as a ZStack child its fill size sized the tile picture past its frame, so it ran under the
-        // card's text (design review IP1); an overlay of a flexible colour keeps it inside the frame it is given
-        Color.black.opacity(0.13)
-            .overlay { if let img = Thumb.image(name) { Image(uiImage: img).resizable().scaledToFill() } }
-            .clipped()
-    }
-
-    @MainActor private static var cache: [String: UIImage] = [:]
-    @MainActor static func image(_ name: String) -> UIImage? {
-        if let i = cache[name] { return i }
-        guard let url = Bundle.main.url(forResource: name, withExtension: "webp", subdirectory: "Data/thumbs"),
-              let d = try? Data(contentsOf: url), let i = UIImage(data: d) else { return nil }
-        cache[name] = i
-        return i
     }
 }

@@ -23,16 +23,7 @@ struct LiveNewGroup: View {
     var body: some View {
         let trip = model.trip
         let ok = !name.trimmingCharacters(in: .whitespaces).isEmpty && !me.trimmingCharacters(in: .whitespaces).isEmpty && from != nil && !r.busy
-        ZStack(alignment: .top) {
-            c.bg.ignoresSafeArea()
-            VStack(spacing: 0) {
-                HStack {
-                    Button(action: onBack) { Image(systemName: "chevron.backward").foregroundStyle(c.ink).frame(width: 44, height: 44).flipsForRightToLeftLayoutDirection(true) }
-                        .accessibilityLabel(S.appGBack)
-                    GudiText(S.appGNewTitle, 21, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
+        EnamelSheet(section: .group, title: S.appGNewTitle, onBack: onBack) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         label(S.appGGroupName) { PeopleField(label: S.appGGroupName, text: $name, hint: S.appGGroupNameHint, max: 60) }
@@ -61,10 +52,9 @@ struct LiveNewGroup: View {
                         }
                         GErrorLine(runner: r)
                     }
-                    .padding(.horizontal, 16).padding(.bottom, 24)
+                    .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 24)
                 }
                 .scrollDismissesKeyboard(.interactively)
-            }
         }
         .sheet(item: Binding(get: { pick.map(PickId.init) }, set: { pick = $0?.id })) { p in
             LiveDateSheet(title: p.id == "from" ? S.appGFromDate : S.appGToDate, initial: p.id == "from" ? from : to,

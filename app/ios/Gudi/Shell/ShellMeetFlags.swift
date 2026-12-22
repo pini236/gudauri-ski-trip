@@ -38,8 +38,7 @@ struct MeetFlagShape: Shape {
 /// One flag, its foot at the origin of its own frame; the cloth is always left to right, the pole on the left.
 struct MeetFlagView: View {
     let time: String
-    @Environment(\.gudi) private var g
-    private let pole = Color(red: 0.055, green: 0.133, blue: 0.2)
+    private let pole = Enamel.ink
 
     var body: some View {
         let w = CGFloat(time.count) * 8.2 + 22
@@ -47,7 +46,7 @@ struct MeetFlagView: View {
             RoundedRectangle(cornerRadius: 2).fill(pole).frame(width: 3, height: 50)
                 .overlay(RoundedRectangle(cornerRadius: 2).stroke(.white.opacity(0.7), lineWidth: 1))
                 .offset(x: -1.5, y: -50)
-            MeetFlagShape(width: w).fill(g.acc).frame(width: w, height: 26).offset(x: 1.5, y: -50)
+            MeetFlagShape(width: w).fill(Enamel.record).overlay(MeetFlagShape(width: w).stroke(Enamel.wire, lineWidth: 1.5)).frame(width: w, height: 26).offset(x: 1.5, y: -50)
             GudiNumber(time, 13.5, weight: 700).foregroundStyle(.white).offset(x: 9.5, y: -50 + 4.5)
             Circle().fill(.white).overlay(Circle().stroke(pole, lineWidth: 3)).frame(width: 14, height: 14).offset(x: -7, y: -7)
         }
@@ -73,7 +72,7 @@ struct ShellMeetFlagLayer: View {
                             let _ = WnBlockers.set("meet:\(f.id)", MapLabels.Box(x: Double(p.x) - 12, y: Double(p.y) - 58, w: 76, h: 64))
                             MeetFlagView(time: ShellMeetFlags.hm(f.at)).position(p)
                             Button { onTap(f) } label: { Color.clear.frame(width: 76, height: 64) }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.press)
                                 .position(x: p.x + 26, y: p.y - 26)
                                 .accessibilityLabel(S.appMeetFlagA11y(time: ShellMeetFlags.hm(f.at), place: GroupService.stationName(f.station, data.runs)))
                         }

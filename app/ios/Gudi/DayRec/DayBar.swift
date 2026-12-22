@@ -12,22 +12,21 @@ private struct DayBarModifier: ViewModifier {
     let title: String
     let sample: Bool
     let share: (() -> Void)?
-    @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
 
     func body(content: Content) -> some View {
-        let c = ski.colors
         content
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(c.paper, for: .navigationBar)
+            .toolbarBackground(Enamel.Section.days.color, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     VStack(spacing: 1) {
-                        GudiText(title, 15, 700).foregroundStyle(c.ink).lineLimit(1).minimumScaleFactor(0.7)
+                        GudiText(title, 18, 700).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.7)
                             .accessibilityAddTraits(.isHeader)
                         if sample && !dts.isAccessibilitySize {
-                            GudiText(S.appDaySample, 10.5).foregroundStyle(c.muted).lineLimit(1)
+                            GudiText(S.appDaySample, 10.5).foregroundStyle(Enamel.sub).lineLimit(1)
                         }
                     }
                 }
@@ -35,9 +34,9 @@ private struct DayBarModifier: ViewModifier {
                     if let share {
                         Button(action: share) {
                             if dts.isAccessibilitySize {
-                                Image(systemName: "square.and.arrow.up").font(.system(size: 18, weight: .semibold)).foregroundStyle(c.ink)
+                                Image(systemName: "square.and.arrow.up").font(.system(size: 18, weight: .semibold)).foregroundStyle(Color.white)
                             } else {
-                                GudiText(S.appDayShare, 14, 700).foregroundStyle(c.ink).frame(minHeight: 44)
+                                GudiText(S.appDayShare, 14, 700).foregroundStyle(Color.white).frame(minHeight: 44)
                             }
                         }
                         .accessibilityLabel(S.appDayShare)

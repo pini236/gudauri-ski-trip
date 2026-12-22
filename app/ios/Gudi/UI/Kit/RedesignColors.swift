@@ -1,10 +1,13 @@
 import SwiftUI
 import GudiDomain
 
-/// The redesign's colours for the new parts (I3 to I9); the old `SkiColors` keeps working untouched.
+/// The Enamel colours (design/enamel/README.md) as SwiftUI colours; the older screens read the same palette through `SkiColors`.
 struct GudiColors {
     let t: RedesignTokens
     init(night: Bool) { t = night ? .night : .day }
+    init(_ t: RedesignTokens) { self.t = t }
+    /// On petrol enamel: white ink and wires, by day and by night.
+    static let chrome = GudiColors(.chrome)
     private func c(_ v: UInt32) -> Color {
         Color(.sRGB, red: Double((v >> 16) & 255) / 255, green: Double((v >> 8) & 255) / 255, blue: Double(v & 255) / 255, opacity: Double((v >> 24) & 255) / 255)
     }

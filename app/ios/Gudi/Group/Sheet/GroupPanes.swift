@@ -70,13 +70,13 @@ struct MeetupsPane: View {
                     }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(S.appGRemind).accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
                 if on && notifOff { NotifOffRow() }
             }
         }
         .padding(16)
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(c.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(c.line, lineWidth: 2))
         .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         .onTapGesture { onOpen(m) }
         .accessibilityAddTraits(.isButton)
@@ -96,14 +96,14 @@ struct MeetupsPane: View {
                 }
                 .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             BellButton(on: remindOn(m.id), label: S.appGRemind) { toggle(m, remindOn(m.id)) }
             // delete: the red word after a first tap (the same two taps as the other red actions); VoiceOver gets an action too
             Button { if armed == m.id { armed = nil; onDelete(m) } else { armed = m.id; Fx.shared.tick() } } label: {
                 if armed == m.id { GudiText(S.tripDeleteConfirm, 12, 700).foregroundStyle(c.red).padding(.horizontal, 6).frame(minHeight: 44) }
                 else { Image(systemName: "trash").foregroundStyle(c.ink2).frame(width: 44, height: 44) }
             }
-            .buttonStyle(.plain).accessibilityLabel(S.appGMeetupDelete)
+            .buttonStyle(.press).accessibilityLabel(S.appGMeetupDelete)
         }
         // the swipe to the end side shows the same red word (swipe-to-delete is kept)
         .gesture(DragGesture(minimumDistance: 24).onEnded { v in
@@ -176,7 +176,7 @@ struct FlightsPane: View {
             ForEach(g.members.filter { $0.trip == nil }) { m in
                 PeopleRow(title: m.name + (m.me ? " " + S.appGMeSuffix : ""), sub: S.groupNoFlight, lead: { PersonCircle(userId: m.userId, name: m.name) }) {
                     if !m.me && g.admin {
-                        Button { onFillFor(m.userId) } label: { GudiText(S.appGFillFor, 14.5, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.plain)
+                        Button { onFillFor(m.userId) } label: { GudiText(S.appGFillFor, 14.5, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.press)
                     }
                 }
             }
@@ -186,10 +186,10 @@ struct FlightsPane: View {
 
     private func pill(_ t: String, _ on: Bool, _ a: @escaping () -> Void) -> some View {
         Button { Fx.shared.select(); a() } label: {
-            GudiText(t, 14, 700).foregroundStyle(on ? c.onInk : c.ink).padding(.horizontal, 16).frame(minHeight: 44)
-                .background(Capsule().fill(on ? c.ink : Color.clear)).overlay(Capsule().stroke(on ? Color.clear : c.line, lineWidth: 1))
+            GudiText(t, 15, 600).foregroundStyle(on ? Color.white : c.ink).padding(.horizontal, 16).frame(minHeight: 44)
+                .enamelChip(on)
         }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+        .buttonStyle(.press).accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// The small flight card (`mp`): from at the start side, to at the end side, the plane facing on; the stub holds the circles.
@@ -200,9 +200,9 @@ struct FlightsPane: View {
         return VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    GudiNumber(leg.fromCode ?? leg.fromCity, 30)
+                    GudiNumber(leg.fromCode ?? leg.fromCity, 34, weight: 700)
                     Image(systemName: "airplane").foregroundStyle(c.acc).flipsForRightToLeftLayoutDirection(true).accessibilityHidden(true)
-                    GudiNumber(leg.toCode ?? leg.toCity, 30)
+                    GudiNumber(leg.toCode ?? leg.toCity, 34, weight: 700)
                     Spacer()
                     VStack(alignment: .trailing, spacing: 0) {
                         GudiText(S.ticketFlight, 11.5, 400).foregroundStyle(c.ink2)
@@ -212,8 +212,8 @@ struct FlightsPane: View {
                 if let d = leg.departs { GudiText(leg.arrives.map { S.appGDepArr(dep: d.text, arr: $0.text) } ?? d.text, 12, 400).foregroundStyle(c.ink2) }
             }
             .padding(.horizontal, 14).padding(.top, 12).padding(.bottom, 10)
-            Rectangle().fill(Color.clear).frame(height: 2)
-                .overlay(Line().stroke(c.line, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
+            Rectangle().fill(Color.clear).frame(height: 3)
+                .overlay(Line().stroke(c.line, style: StrokeStyle(lineWidth: 3, lineCap: .round, dash: [0.1, 7])).padding(.horizontal, 12))
             VStack(alignment: .leading, spacing: 6) {
                 HStack {
                     PersonStack(people: people, ring: c.paper)
@@ -221,7 +221,7 @@ struct FlightsPane: View {
                     Spacer()
                     if mine { HStack(spacing: 4) { Image(systemName: "checkmark"); GudiText(S.groupYou, 12.5, 700) }.foregroundStyle(c.good) }
                     else if !key.ret, let tid = rows[0].1.tripId {
-                        Button { onSameAs(tid) } label: { GudiText(S.appGSameFlight, 14, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.plain)
+                        Button { onSameAs(tid) } label: { GudiText(S.appGSameFlight, 14, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.press)
                     }
                 }
                 if open == key { ForEach(rows.indices, id: \.self) { GudiText(rows[$0].1.name + (rows[$0].1.me ? " " + S.appGMeSuffix : ""), 13.5, 500).foregroundStyle(c.ink) } }
@@ -231,8 +231,7 @@ struct FlightsPane: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 6).frame(minHeight: 48)
         }
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(c.paper))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(c.line, lineWidth: 1))
+        .plate(radius: 18)
         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         .onTapGesture { open = open == key ? nil : key }
         .accessibilityElement(children: .contain)
@@ -264,10 +263,10 @@ struct ScoresPane: View {
                     ForEach(GroupService.games, id: \.self) { k in
                         let on = k == game
                         Button { Fx.shared.select(); game = k } label: {
-                            GudiText(name(k), 14, 700).foregroundStyle(on ? c.onInk : c.ink).padding(.horizontal, 14).frame(minHeight: 44)
-                                .background(Capsule().fill(on ? c.ink : Color.clear)).overlay(Capsule().stroke(on ? Color.clear : c.line, lineWidth: 1))
+                            GudiText(name(k), 15, 600).foregroundStyle(on ? Color.white : c.ink).padding(.horizontal, 14).frame(minHeight: 44)
+                                .enamelChip(on)
                         }
-                        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+                        .buttonStyle(.press).accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }
@@ -370,7 +369,7 @@ struct MembersPane: View {
                 }
             }
             if !g.members.contains(where: { $0.role == .admin }) && api.me()?.registered == true {
-                Button { r.run { try await api.claimAdmin(g.id); await reload() } } label: { GudiText(S.groupClaimAdmin, 14.5, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.plain)
+                Button { r.run { try await api.claimAdmin(g.id); await reload() } } label: { GudiText(S.groupClaimAdmin, 14.5, 700).foregroundStyle(c.acc).frame(minHeight: 44) }.buttonStyle(.press)
             }
             VStack(alignment: .leading, spacing: 0) {
                 if g.admin { action(S.appGNameDates, danger: false, onEdit) }
@@ -414,7 +413,7 @@ struct MembersPane: View {
 
     private func action(_ text: String, danger: Bool, _ a: @escaping () -> Void) -> some View {
         Button(action: a) { GudiText(text, 15, danger ? 700 : 500).foregroundStyle(danger ? c.red : c.ink).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading) }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
     }
 
     private func menu(_ m: Member) -> some View {

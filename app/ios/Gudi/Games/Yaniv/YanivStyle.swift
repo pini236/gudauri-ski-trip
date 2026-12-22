@@ -5,7 +5,8 @@ import GudiDomain
 /// The look of Yaniv: "ink on cloth and paper" (`design/games-yaniv/DESIGN-LANGUAGE.md`): a blue printed cloth, paper cards, ink
 /// stamps; its own language, not the app's (decision 96). Rubik for the text and the numerals, Suez One for the shouts.
 enum YanivStyle {
-    static let cloth = Color(rgb: 0x1A2A6C), clothDeep = Color(rgb: 0x0F1A49), night = Color(rgb: 0x050818)
+    static let cloth = Color(rgb: 0x203A9A), clothDeep = Color(rgb: 0x12235F), night = Color(rgb: 0x061226)
+    static let saffron = Color(rgb: 0xFFC02E), saffronFoot = Color(rgb: 0xC98A00)
     static let paper = Color(rgb: 0xFBF5E6), paper2 = Color(rgb: 0xEFE5CC), cream = Color(rgb: 0xF7EFD9), ink = Color(rgb: 0x1A1B25)
     static let red = Color(rgb: 0xE2472F), redDeep = Color(rgb: 0xB32C1B), amber = Color(rgb: 0xFFC27A)
     static let grey = Color(rgb: 0x8B8B93)

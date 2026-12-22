@@ -57,20 +57,18 @@ struct CubeMark: View {
     }
 }
 
-/// OP1: the picture above, the live model below, in one glass 44 wide. A tap on a cell only; no swipe. The chosen cell is full.
+/// Picture or live model: two cells of the control strip, 48 each; the chosen one saffron.
 struct StageSwitch: View {
-    /// true: the picture is the user's choice.
     let photo: Bool
     let onPhoto: (Bool) -> Void
-    @Environment(\.gudi) private var g
 
     var body: some View {
         VStack(spacing: 0) {
             cell(pic: true)
+            Rectangle().fill(Enamel.wire).frame(height: 2)
             cell(pic: false)
         }
-        .frame(width: 44)
-        .glassSurface(radius: 22)
+        .frame(width: 48)
         .accessibilityElement(children: .contain)
         .hintTarget("mode")
     }
@@ -78,30 +76,29 @@ struct StageSwitch: View {
     private func cell(pic: Bool) -> some View {
         let on = photo == pic
         let name = pic ? S.appModePhoto : S.appModeLive
-        let mark = on ? g.paper : g.ink
+        let mark = on ? Enamel.saffron : Color.white
         return ZStack {
-            Circle().fill(on ? g.ink : Color.clear)
+            Color.black.opacity(on ? 0.22 : 0)
             if pic { PictureMark(color: mark) } else { CubeMark(color: mark) }
         }
-        .frame(width: 44, height: 44)
-        .contentShape(Circle())
+        .frame(width: 48, height: 48)
+        .contentShape(Rectangle())
         .nameHold(name, action: { if !on { onPhoto(pic) } })
         .accessibilityLabel(name)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
 
-/// The compass that takes the mountain back to the opening view, shown once the view has moved; its needle follows north.
+/// The compass back to the opening view: a cell of the control strip.
 struct HomeCompass: View {
     let north: Double
     let action: () -> Void
-    @Environment(\.gudi) private var g
 
     var body: some View {
-        CompassMark(ink: g.ink)
+        CompassMark(ink: .white)
             .rotationEffect(.degrees(north))
-            .frame(width: 44, height: 44)
-            .glassSurface(radius: 22)
+            .frame(width: 48, height: 48)
+            .contentShape(Rectangle())
             .nameHold(S.appMapHomeViewA11y, above: false, action: action)
             .accessibilityLabel(S.appMapHomeViewA11y)
     }
@@ -113,21 +110,21 @@ struct KobiCompass: View {
     let action: () -> Void
     @State private var label = true
     @State private var flipped = false
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 8) {
             if label {
                 GudiText(S.mapKobiSide, 14, 700).foregroundStyle(g.ink).lineLimit(1)
-                    .padding(.horizontal, 16).frame(height: 44)
-                    .glassSurface(radius: 22)
+                    .padding(.horizontal, 14).frame(height: 40)
+                    .glassSurface(radius: 11)
                     .transition(.opacity)
             }
             CompassMark(ink: g.ink)
                 .rotationEffect(.degrees(flipped || reduceMotion ? 180 : 0))
-                .frame(width: 44, height: 44)
-                .glassSurface(radius: 22)
+                .frame(width: 48, height: 48)
+                .glassSurface(radius: 16)
                 .nameHold(S.mapKobiSide + ". " + S.mapCompass, above: false, action: action)
         }
         .accessibilityElement(children: .combine)
@@ -145,7 +142,7 @@ struct KobiCompass: View {
 
 /// Z05: the live model for a moment; the tag under the pill at the end side.
 struct TempTag: View {
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
 
     var body: some View {
         HStack(spacing: 7) {
@@ -153,7 +150,7 @@ struct TempTag: View {
             GudiText(S.appModeLiveTemp, 13, 700).foregroundStyle(g.ink).lineLimit(1)
         }
         .padding(.horizontal, 12).padding(.vertical, 7)
-        .glassSurface(radius: 16)
+        .glassSurface(radius: 11)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.updatesFrequently)
     }
@@ -164,19 +161,19 @@ struct TempTag: View {
 struct StageRotateHint: View {
     let onGo: () -> Void
     let onOff: () -> Void
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
 
     var body: some View {
         HStack(spacing: 10) {
             CubeMark(color: g.ink, size: 16)
             GudiText(S.appModeLiveHint, 14, 400).foregroundStyle(g.ink).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
             Button(action: onGo) {
-                GudiText(S.appModeLiveGo, 14, 700).foregroundStyle(g.onInk).lineLimit(1)
-                    .padding(.horizontal, 16).frame(minHeight: 44).background(Capsule().fill(g.ink))
-            }.buttonStyle(.plain)
+                GudiText(S.appModeLiveGo, 15, 700).foregroundStyle(Enamel.ink).lineLimit(1)
+                    .padding(.horizontal, 16).frame(minHeight: 44).saffron(radius: 12)
+            }.buttonStyle(.press)
         }
-        .padding(.leading, 14).padding(.trailing, 6).padding(.vertical, 6)
-        .glassSurface(radius: 22)
+        .padding(.leading, 14).padding(.trailing, 8).padding(.top, 8).padding(.bottom, 11)
+        .glassSurface(radius: 18)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.updatesFrequently)
         .task { try? await Task.sleep(for: .seconds(6)); onOff() }

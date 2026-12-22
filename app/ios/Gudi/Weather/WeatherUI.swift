@@ -69,7 +69,7 @@ struct Credit: View {
             (Text(parts[0]) + Text(sourceName).foregroundColor(ski.colors.glacier).underline() + Text(parts.count > 1 ? parts[1] : ""))
                 .font(ski.type.text(12.5)).foregroundStyle(ski.colors.muted).frame(minHeight: 44, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -103,7 +103,7 @@ struct WeatherRow: View {
         .padding(.vertical, 6).frame(minHeight: 56)
         .overlay(alignment: .bottom) { Rectangle().fill(ski.colors.rule).frame(height: 1) }
         .contentShape(Rectangle())
-        if let action { Button(action: action) { row }.buttonStyle(.plain) } else { row.accessibilityElement(children: .combine) }
+        if let action { Button(action: action) { row }.buttonStyle(.press) } else { row.accessibilityElement(children: .combine) }
     }
 }
 
@@ -281,7 +281,7 @@ struct TodayBoard: View {
                 }
                 .frame(minHeight: 44).padding(.top, 6).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             Credit()
         }
         .onAppear { Telemetry.shared.event("weather_view", ["where": "home", "state": w.state.rawValue]) }
@@ -295,7 +295,7 @@ private struct Meter: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(0..<3, id: \.self) { i in
-                Rectangle().fill(i <= level ? ski.colors.ink : .clear).frame(height: 10).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
+                Capsule().fill(i <= level ? ski.colors.glacier : ski.colors.rule).frame(height: 8)
             }
         }
         .frame(width: 54)
@@ -365,9 +365,9 @@ struct WeatherKey: View {
                 Text(S.weatherButton).font(ski.type.text(14, .bold))
             }
             .foregroundStyle(fg).padding(.horizontal, 14).frame(minHeight: 44)
-            .background(on ? ski.colors.ink : ski.colors.paper).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
+            .background(on ? ski.colors.ink : ski.colors.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.ink, lineWidth: 2))
         }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
+        .buttonStyle(.press).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -411,7 +411,7 @@ struct PinCard: View {
             }
         }
         .padding(.horizontal, 9).padding(.top, 6).padding(.bottom, 7)
-        .background(ski.colors.paper).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
+        .background(ski.colors.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.ink, lineWidth: 2))
         .shadow(color: .black.opacity(0.15), radius: 4, y: 2)
         .accessibilityElement(children: .combine)
     }

@@ -83,7 +83,7 @@ struct Tag: View {
             .padding(.horizontal, 10).frame(minHeight: 44)
             .background(ski.colors.snow).overlay(Rectangle().stroke(ski.colors.rule, lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -139,7 +139,7 @@ struct RunHead: View {
                     .accessibilityAddTraits(.isHeader)
                 if let ref = p.refs.first {
                     // the text face: the display face draws 7 like a Hebrew letter
-                    Text(ref).font(ski.type.text(20, .bold)).foregroundStyle(Color(rgb: 0x13233A))
+                    Text(ref).font(ski.type.text(20, .bold)).foregroundStyle(Color(rgb: 0x0A1F26))
                         .padding(.horizontal, 8).padding(.vertical, 2).background(Color.white)
                         .overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 2))
                         .accessibilityLabel(S.runRefTitle + " " + ref)
@@ -174,7 +174,7 @@ struct RunHead: View {
                         .foregroundStyle(flying ? .white : ski.colors.snow)
                         .frame(maxWidth: .infinity, minHeight: 44).background(flying ? ski.colors.red : ski.colors.ink)
                 }
-                .buttonStyle(.plain).padding(.top, 8)
+                .buttonStyle(.press).padding(.top, 8)
             }
         }
         // a swipe across the head goes to the next or the previous run (left is the next one, as on the site)
@@ -194,7 +194,7 @@ struct RunHead: View {
                 .frame(maxWidth: .infinity, minHeight: 44).padding(.horizontal, 6)
                 .overlay(Rectangle().stroke(ski.colors.rule, lineWidth: 1.5))
         }
-        .buttonStyle(.plain).accessibilityLabel(label)
+        .buttonStyle(.press).accessibilityLabel(label)
     }
 
     private var share: some View {
@@ -202,7 +202,7 @@ struct RunHead: View {
             Text(S.runShareButton).font(ski.type.text(14, .bold)).foregroundStyle(ski.colors.snow)
                 .frame(maxWidth: .infinity, minHeight: 44).background(ski.colors.glacier)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         // the system's share sheet opens (Android's run_share with "native")
         .simultaneousGesture(TapGesture().onEnded { Telemetry.shared.event("run_share", ["run": p.key, "method": "native"]) })
     }
@@ -253,7 +253,7 @@ struct InfoDot: View {
                 .frame(width: 22, height: 22).overlay(Circle().stroke(open ? ski.colors.ink : ski.colors.muted, lineWidth: 1.5))
                 .frame(width: 44, height: 44)
         }
-        .buttonStyle(.plain).accessibilityLabel(label).accessibilityAddTraits(open ? .isSelected : [])
+        .buttonStyle(.press).accessibilityLabel(label).accessibilityAddTraits(open ? .isSelected : [])
     }
 }
 
@@ -422,7 +422,7 @@ private struct Videos: View {
                     VStack(alignment: .leading, spacing: 2) {
                         if let id = v.youtubeId {
                             ZStack {
-                                Rectangle().fill(Color(rgb: 0x13233A))
+                                Rectangle().fill(Color(rgb: 0x0A1F26))
                                 AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(id)/hqdefault.jpg")) { $0.resizable().scaledToFill() } placeholder: { Color.clear }
                                 Image(systemName: "play.fill").font(.title2).foregroundStyle(.white)
                                     .frame(width: 56, height: 40).background(Color(rgb: 0xDC3B33, opacity: 0.9))
@@ -437,7 +437,7 @@ private struct Videos: View {
                     }
                     .padding(.vertical, 6)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             let name = p.key == "Firni ?" ? "Firni" : p.name
             Button {
@@ -447,7 +447,7 @@ private struct Videos: View {
                 Text(S.runVideosSearchYoutube(resort: "Gudauri", name: name)).font(ski.type.text(13)).underline()
                     .foregroundStyle(ski.colors.glacier).frame(minHeight: 44, alignment: .leading)
             }
-            .buttonStyle(.plain).padding(.top, 8)
+            .buttonStyle(.press).padding(.top, 8)
         }
     }
 }

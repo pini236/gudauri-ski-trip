@@ -140,10 +140,9 @@ struct RecordsPage: View {
                     if empty {
                         GudiText(S.appRecordsSampleNote, 13.5).foregroundStyle(c.muted).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                         Button(action: onRecord) {
-                            GudiText(S.appMdRecord, 16, 700).foregroundStyle(Color(rgb: 0xFFFFFF)).frame(maxWidth: .infinity, minHeight: 52)
-                                .background(c.accent, in: Capsule())
+                            GudiText(S.appMdRecord, 18, 700).frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(.plain).padding(.top, 12)
+                        .buttonStyle(GudiButtonStyle(kind: .primary)).padding(.top, 12)
                     } else {
                         HStack(spacing: 8) {
                             Image(systemName: "lock.fill").font(.system(size: 12)).foregroundStyle(c.muted).accessibilityHidden(true)
@@ -178,7 +177,7 @@ struct RecordsPage: View {
                 if let v = value, !empty {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .lastTextBaseline, spacing: 6) {
-                            GudiNumber(String(format: "%.1f", v), 52).foregroundStyle(.white)
+                            GudiNumber(String(format: "%.1f", v), 58, weight: 700).foregroundStyle(.white)
                             GudiText(S.appMdUnitKmh, 14).foregroundStyle(.white.opacity(0.9))
                             if row?.fresh == true { NewTag() }
                         }
@@ -186,12 +185,12 @@ struct RecordsPage: View {
                             .foregroundStyle(.white.opacity(0.9)).lineLimit(2)
                     }
                     .padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading)
-                    .background(LinearGradient(colors: [.clear, Color(rgb: 0x080E1C).opacity(0.8)], startPoint: .top, endPoint: .bottom))
+                    .background(LinearGradient(colors: [.clear, Color(rgb: 0x07272D).opacity(0.88)], startPoint: .top, endPoint: .bottom))
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous)).opacity(empty ? 0.55 : 1)
+            .modifier(MetalFrame(radius: 22)).opacity(empty ? 0.55 : 1)
         }
-        .buttonStyle(.plain).disabled(row?.day == nil)
+        .buttonStyle(.press).disabled(row?.day == nil)
         .accessibilityElement(children: .ignore).accessibilityLabel(said)
         .accessibilityAddTraits(row?.day != nil ? .isButton : [])
     }
@@ -199,22 +198,21 @@ struct RecordsPage: View {
 
 /// "New" on a record set on the last recorded day.
 struct NewTag: View {
-    @Environment(\.ski) private var ski
     var body: some View {
-        GudiText(S.appRecordsNew, 10.5, 700).foregroundStyle(.white).padding(.horizontal, 6).padding(.vertical, 2)
-            .background(ski.colors.accent, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        GudiText(S.appRecordsNew, 11.5, 700).foregroundStyle(Enamel.ink).padding(.horizontal, 6).padding(.vertical, 2)
+            .background(Enamel.saffron, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
 
-/// "Here you flew" (board L06): the pin on the snow and, above it, its label on a navy pill.
+/// "Here you flew" (board L06): the pin on the snow and, above it, its label on a petrol tag.
 struct FlewPin: View {
     let label: String
     var body: some View {
         VStack(spacing: 0) {
             GudiText(label, 12, 700).foregroundStyle(.white).padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color(rgb: 0x0E2233), in: Capsule())
-            Rectangle().fill(Color(rgb: 0x0E2233)).frame(width: 1.5, height: 8)
-            Circle().fill(.white).frame(width: 11, height: 11).overlay(Circle().stroke(Color(rgb: 0xE0246E), lineWidth: 2.2))
+                .background(Enamel.petrol, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            Rectangle().fill(Enamel.petrol).frame(width: 1.5, height: 8)
+            Circle().fill(.white).frame(width: 11, height: 11).overlay(Circle().stroke(Color(rgb: 0xB5173F), lineWidth: 2.2))
         }
         .fixedSize()
     }
@@ -274,22 +272,21 @@ private struct RecordTile: View {
                     if isNew { NewTag() }
                 }
                 HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    GudiNumber(num, 30).foregroundStyle(c.ink)
+                    GudiNumber(num, 34, weight: 700).foregroundStyle(c.ink)
                     if !unit.isEmpty { GudiText(unit, 11.5).foregroundStyle(c.muted).lineLimit(1) }
                 }
                 drawing.frame(maxWidth: .infinity).frame(height: 72).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 if let d = detail { GudiText(d, 12).foregroundStyle(c.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(c.paper.opacity(0.9), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(c.rule, lineWidth: 1))
+            .plate(radius: 18)
             .opacity(ghost ? 0.5 : 1)
         }
-        .buttonStyle(.plain).disabled(value == nil)
+        .buttonStyle(.press).disabled(value == nil)
         .accessibilityElement(children: .ignore).accessibilityLabel(said).accessibilityAddTraits(value != nil ? .isButton : [])
     }
 
-    private var plate: Color { ski.colors.dark ? Color(rgb: 0x0E1A2C) : Color(rgb: 0xE4EAF1) }
+    private var plate: Color { ski.colors.dark ? Color(rgb: 0x123A44) : Color(rgb: 0xE3EEEC) }
 
     @ViewBuilder private var drawing: some View {
         let c = ski.colors
@@ -308,10 +305,10 @@ private struct RecordTile: View {
                 var area = Path(); area.move(to: CGPoint(x: 0, y: size.height))
                 for i in p.indices { area.addLine(to: pt(i)) }
                 area.addLine(to: CGPoint(x: size.width, y: size.height)); area.closeSubpath()
-                ctx.fill(area, with: .color(c.accent.opacity(0.35)))
+                ctx.fill(area, with: .color(c.glacier.opacity(0.35)))
                 var line = Path(); line.move(to: pt(0))
                 for i in 1..<p.count { line.addLine(to: pt(i)) }
-                ctx.stroke(line, with: .color(c.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                ctx.stroke(line, with: .color(c.glacier), style: StrokeStyle(lineWidth: 2, lineCap: .round))
             }
             .background(plate).environment(\.layoutDirection, .leftToRight)
         } else if r.what == "descents" {
@@ -321,7 +318,7 @@ private struct RecordTile: View {
                 let gap: CGFloat = 2, w = max((size.width - gap * CGFloat(b.count + 1)) / CGFloat(b.count), 1)
                 for i in b.indices {
                     let h = CGFloat(b[i]) * (size.height - 12)
-                    ctx.fill(Path(CGRect(x: gap + CGFloat(i) * (w + gap), y: size.height - 6 - h, width: w, height: h)), with: .color(c.accent))
+                    ctx.fill(Path(CGRect(x: gap + CGFloat(i) * (w + gap), y: size.height - 6 - h, width: w, height: h)), with: .color(c.glacier))
                 }
             }
             .background(plate).environment(\.layoutDirection, .leftToRight)
@@ -331,8 +328,8 @@ private struct RecordTile: View {
                 let base = size.width * 0.5, rise = min(base * CGFloat(w[1]), size.height - 12)
                 let x0 = (size.width - base) / 2, y0 = size.height - 6
                 var p = Path(); p.move(to: CGPoint(x: x0, y: y0)); p.addLine(to: CGPoint(x: x0 + base, y: y0)); p.addLine(to: CGPoint(x: x0, y: y0 - rise)); p.closeSubpath()
-                ctx.fill(p, with: .color(c.accent.opacity(0.3)))
-                ctx.stroke(p, with: .color(c.accent), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                ctx.fill(p, with: .color(c.glacier.opacity(0.3)))
+                ctx.stroke(p, with: .color(c.glacier), style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
             }
             .background(plate).environment(\.layoutDirection, .leftToRight)
         }

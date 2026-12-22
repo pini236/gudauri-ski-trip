@@ -7,8 +7,8 @@ import GudiDomain
 enum GK {
     static let veil = YanivStyle.night.opacity(0.5)      // the dark field of a control
     static let veilRow = YanivStyle.night.opacity(0.42)  // a row
-    static let hair = YanivStyle.cream.opacity(0.3)      // the hairline frame
-    static let hairRow = YanivStyle.cream.opacity(0.26)
+    static let hair = Color(rgb: 0xD9E5E4)               // the silver wire
+    static let hairRow = Color(rgb: 0xD9E5E4).opacity(0.7)
     static let edge = Color(rgb: 0xBFB28C)               // the paper edge under a cream block
     static let label = YanivStyle.cream.opacity(0.82)
 }
@@ -60,7 +60,7 @@ struct GameCtl: View {
             GameIcon(kind: icon)
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14).fill(GK.veil))
-                .overlay(RoundedRectangle(cornerRadius: 14).stroke(GK.hair, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(GK.hair, lineWidth: 2))
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -131,7 +131,7 @@ struct GameSeg: View {
         .padding(3)
         .frame(minHeight: 50)
         .background(RoundedRectangle(cornerRadius: 16).fill(GK.veil))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(GK.hair, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(GK.hair, lineWidth: 2))
     }
 }
 
@@ -146,11 +146,11 @@ struct GameRow<Content: View>: View {
             .padding(.horizontal, 14).padding(.vertical, 6)
             .frame(maxWidth: .infinity, minHeight: minH, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 14).fill(GK.veilRow))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(GK.hairRow, style: StrokeStyle(lineWidth: 1, dash: dashed ? [5, 4] : [])))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(GK.hairRow, style: StrokeStyle(lineWidth: 1.5, dash: dashed ? [5, 4] : [])))
     }
 }
 
-/// `btnc`: the one primary button: a cream block, 58 high, radius 16, ink 19 in weight 800, a paper edge under it that closes
+/// `btnc`: the one primary button: a saffron block, 58 high, radius 16, ink 19 in weight 800, a paper edge under it that closes
 /// when pressed.
 struct GameButtonC: View {
     let title: String
@@ -161,7 +161,7 @@ struct GameButtonC: View {
             Text(title).font(YanivStyle.rubik(19, 800)).foregroundStyle(YanivStyle.ink).lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity).frame(height: 58)
         }
-        .buttonStyle(EdgeBlockStyle(fill: YanivStyle.cream, edge: GK.edge, radius: 16, depth: 3))
+        .buttonStyle(EdgeBlockStyle(fill: YanivStyle.saffron, edge: YanivStyle.saffronFoot, radius: 16, depth: 4))
         .accessibilityLabel(title)
     }
 }
@@ -203,7 +203,7 @@ struct GameSeatChip: View {
         }
         .padding(.horizontal, 10).frame(height: 34)
         .background(RoundedRectangle(cornerRadius: 12).fill(me ? YanivStyle.cream : YanivStyle.night.opacity(0.55)))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(turn ? ring.opacity(breathe && !lit ? 0.45 : 1) : GK.hair, lineWidth: turn ? 2 : 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(turn ? ring.opacity(breathe && !lit ? 0.45 : 1) : GK.hair, lineWidth: turn ? 2.5 : 1.5))
         .onAppear { if turn && breathe { withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { lit = true } } }
     }
 }

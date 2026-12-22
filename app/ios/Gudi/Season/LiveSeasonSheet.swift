@@ -28,7 +28,8 @@ struct LiveSeasonSheet: View {
 
     var body: some View {
         let lang = ski.type.lang
-        VStack(spacing: 14) {
+        EnamelSheet(section: .lifts, title: titles(lang).0, sub: titles(lang).1) {
+        VStack(spacing: 12) {
             head(lang)
             if dts.isAccessibilitySize {
                 VStack(spacing: 10) { tripTile(lang); passTile }
@@ -38,15 +39,8 @@ struct LiveSeasonSheet: View {
             }
             if newCount > 0, let onNew { newRow(onNew) }
         }
-        .padding(.top, 6).padding(.horizontal, 16).padding(.bottom, 28)
-        .frame(maxWidth: .infinity)
-        .background(
-            UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 47, bottomTrailingRadius: 47, topTrailingRadius: 28, style: .continuous)
-                .fill(.regularMaterial)
-                .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, bottomLeadingRadius: 47, bottomTrailingRadius: 47, topTrailingRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1))
-        )
-        .overlay(alignment: .top) { Capsule().fill(g.ink2.opacity(0.4)).frame(width: 36, height: 5).padding(.top, 6).accessibilityHidden(true) }
-        .padding(8)
+        .padding(.top, 16).padding(.horizontal, 16).padding(.bottom, 24)
+        }
         .onAppear {
             if reduceMotion { grown = true } else { withAnimation(.easeInOut(duration: 0.25)) { grown = true } }
         }
@@ -54,32 +48,40 @@ struct LiveSeasonSheet: View {
 
     // MARK: head
 
-    private func head(_ lang: Lang) -> some View {
+    /// The head's words: what is known about the opening, and the line under it.
+    private func titles(_ lang: Lang) -> (String, String) {
         let date = shortDateText(open, lang)
         let today_ = opening?.kind == .openingDay
         let tomorrow = opening?.kind == .countdown && opening?.days == 1
         let moved = opening?.postponed == true
         let title = late ? S.appSeasonLate(date: date) : today_ ? S.appSeasonToday : tomorrow ? S.appSeasonTomorrow : moved ? S.appSeasonMoved(date: date) : S.appTpLiftsUpOn(date: date)
         let sub = late ? S.appSeasonLateSub : today_ ? S.appSeasonTodaySub : tomorrow ? S.appSeasonTomorrowSub(date: date) : moved ? S.appSeasonMovedSub : weekday(open, lang) + " · " + S.appSeasonSource
+        return (title, sub)
+    }
+
+    private func head(_ lang: Lang) -> some View {
+        let date = shortDateText(open, lang)
+        let today_ = opening?.kind == .openingDay
         let days = opening.flatMap { $0.kind == .countdown ? $0.days : nil } ?? max(0, open.epochDay - today.epochDay)
         let progress = (opening?.progress ?? 0)
         let showNumber = !late && !today_ && days > 0
-        return HStack(spacing: 14) {
-            ZStack {
-                Circle().stroke(g.line, lineWidth: 5)
-                Circle().trim(from: 0, to: grown ? CGFloat(progress) : 0)
-                    .stroke(g.acc, style: StrokeStyle(lineWidth: 5, lineCap: .round)).rotationEffect(.degrees(-90))
-                if showNumber { GudiNumber("\(days)", 32, weight: 300).foregroundStyle(g.ink).minimumScaleFactor(0.6) }
+        return Group {
+            if showNumber {
+                HStack(spacing: 14) {
+                    ZStack {
+                        Circle().stroke(g.line, lineWidth: 6)
+                        Circle().trim(from: 0, to: grown ? CGFloat(progress) : 0)
+                            .stroke(Enamel.saffronFoot, style: StrokeStyle(lineWidth: 6, lineCap: .round)).rotationEffect(.degrees(-90))
+                        GudiNumber("\(days)", 30, weight: 700).foregroundStyle(g.ink).minimumScaleFactor(0.6)
+                    }
+                    .frame(width: 76, height: 76)
+                    GudiText(S.appSeasonPill(count: days), 20, 700).foregroundStyle(g.ink).fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .padding(12).plate(radius: 16)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(S.appSeasonDaysA11y(count: days, date: date))
             }
-            .frame(width: 84, height: 84)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(showNumber ? S.appSeasonDaysA11y(count: days, date: date) : title)
-            VStack(alignment: .leading, spacing: 2) {
-                GudiText(title, 19, 700).foregroundStyle(g.ink).fixedSize(horizontal: false, vertical: true)
-                GudiText(sub, 13, 400).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 6 : 3).fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .combine)
         }
     }
 
@@ -89,25 +91,19 @@ struct LiveSeasonSheet: View {
     private func newRow(_ action: @escaping () -> Void) -> some View {
         Button(action: { Fx.shared.tick(0.3); action() }) {
             HStack(spacing: 12) {
-                ZStack {
-                    Circle().fill(g.acc.opacity(ski.colors.dark ? 0.18 : 0.12))
-                    WnStarShape().fill(wnColor(WnStyle.accent(g.t.night))).frame(width: 15, height: 15)
-                }
-                .frame(width: 30, height: 30)
-                VStack(alignment: .leading, spacing: 2) {
-                    GudiText(S.appWnTitle, 15, 700).foregroundStyle(g.ink).lineLimit(1)
-                    GudiText(newSum, 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
+                VStack(alignment: .leading, spacing: 1) {
+                    GudiText(S.appWnTitle, 18, 700).foregroundStyle(Color.white).lineLimit(2).minimumScaleFactor(0.8)
+                    GudiText(newSum, 13, 400).foregroundStyle(Enamel.sub).lineLimit(2)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(g.ink2.opacity(0.7))
+                EnamelPin(.new, 58)
             }
-            .padding(.horizontal, 14).padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(ski.colors.dark ? Color.white.opacity(0.06) : Color(red: 20/255, green: 30/255, blue: 50/255).opacity(0.035)))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
+            .padding(.horizontal, 14).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
+            .enamel(radius: 16, lift: false)
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appWnTitle + ", " + newSum)
         .accessibilityAddTraits(.isButton)
@@ -138,8 +134,8 @@ struct LiveSeasonSheet: View {
         Button(action: { Fx.shared.tick(0.3); action() }) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    ZStack { Circle().fill(g.acc.opacity(ski.colors.dark ? 0.18 : 0.12)); Image(systemName: icon).font(.system(size: 14, weight: .medium)).foregroundStyle(g.acc) }
-                        .frame(width: 30, height: 30)
+                    if icon == "plus" { Image(systemName: icon).font(.system(size: 18, weight: .bold)).foregroundStyle(g.acc).frame(width: 46, height: 46) }
+                    else { EnamelPin(icon == "ticket" ? .skipass : .trip, 46) }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.forward").font(.system(size: 16, weight: .medium)).foregroundStyle(g.ink2.opacity(0.7))
                 }
@@ -147,7 +143,7 @@ struct LiveSeasonSheet: View {
                 Spacer(minLength: 8)
                 if let b = big {
                     HStack(alignment: .firstTextBaseline, spacing: 2) {
-                        GudiNumber(b, bigSize, weight: 300).foregroundStyle(g.ink)
+                        GudiNumber(b, bigSize, weight: 700).foregroundStyle(g.ink)
                         if let x = bigSuffix { GudiText(x, 20, 400).foregroundStyle(g.ink) }
                     }
                 }
@@ -159,11 +155,10 @@ struct LiveSeasonSheet: View {
             #if DEBUG
             .background(GeometryReader { p in Color.clear.onAppear { print(String(format: "SEASON-H tile %@ %.1f", icon, p.size.height)) } })
             #endif
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(ski.colors.dark ? Color.white.opacity(0.06) : Color(red: 20/255, green: 30/255, blue: 50/255).opacity(0.035)))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
+            .plate(radius: 16)
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y)
         .accessibilityAddTraits(.isButton)

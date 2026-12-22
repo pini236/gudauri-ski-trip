@@ -168,7 +168,7 @@ struct TripCalendarSheet: View {
                 .background(flight ? c.ink : shaded ? shade : c.paper)
                 .opacity(past ? 0.35 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(past)
         .accessibilityLabel(longDay(d, lang))
         .accessibilityAddTraits(flight ? .isSelected : [])
@@ -176,7 +176,7 @@ struct TripCalendarSheet: View {
 
     private func key(_ color: Color, _ text: String) -> some View {
         HStack(spacing: 6) {
-            Rectangle().fill(color).frame(width: 12, height: 12).overlay(Rectangle().stroke(ski.colors.rule, lineWidth: 1))
+            Rectangle().fill(color).frame(width: 12, height: 12).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.rule, lineWidth: 1))
             Text(text).font(ski.type.text(12.5)).foregroundStyle(ski.colors.muted)
         }
     }
@@ -186,7 +186,7 @@ struct TripCalendarSheet: View {
             Image(systemName: icon).font(.system(size: 20, weight: .semibold)).foregroundStyle(ski.colors.ink)
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!enabled).opacity(enabled ? 1 : 0.3)
         .accessibilityLabel(label)
     }

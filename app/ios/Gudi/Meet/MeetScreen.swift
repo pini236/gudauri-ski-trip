@@ -158,7 +158,7 @@ struct MeetScreen: View {
                             Rectangle().fill(c.rule).frame(width: 44, height: 1.5)
                             zoomButton("minus", S.meetZoomOut) { view.zoomAt(1 / 0.6, ms: 250) }
                         }
-                        .background(c.paper).overlay(Rectangle().stroke(c.rule, lineWidth: 1.5))
+                        .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.rule, lineWidth: 2))
                         .accessibilityElement(children: .contain).accessibilityLabel(S.meetZoom)
                     }
                     Spacer()
@@ -170,9 +170,9 @@ struct MeetScreen: View {
                                     .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
                             }
                             .padding(.horizontal, 14).frame(minHeight: 44)
-                            .background(c.paper).overlay(Rectangle().stroke(c.rule, lineWidth: 1.5))
+                            .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.rule, lineWidth: 2))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                     }
                 }
                 Spacer()
@@ -196,13 +196,13 @@ struct MeetScreen: View {
                     pick(u.0, u.1)
                     if let p = u.1 { time = p.time }
                 } label: {
-                    Text(S.meetUndo).font(ski.type.text(15, .bold)).foregroundStyle(MeetInk.navy)
-                        .padding(.horizontal, 18).frame(minHeight: 44).background(MeetInk.gold)
+                    Text(S.meetUndo).font(ski.type.text(15, .bold)).foregroundStyle(Enamel.ink)
+                        .padding(.horizontal, 18).frame(minHeight: 44).background(Enamel.saffron)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 8)
-            .background(MeetInk.navy)
+            .background(Enamel.ink)
             .environment(\.layoutDirection, dir)
             .transition(.move(edge: .bottom).combined(with: .opacity))
         } else if st == nil {
@@ -213,7 +213,7 @@ struct MeetScreen: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(MeetInk.navy)
+            .background(Enamel.ink)
             .environment(\.layoutDirection, dir)
         }
     }
@@ -223,16 +223,16 @@ struct MeetScreen: View {
         return Button(action: action) {
             Text(text).font(ski.type.text(14, .semibold)).foregroundStyle(c.ink)
                 .padding(.horizontal, 14).frame(minHeight: 44)
-                .background(c.paper).overlay(Rectangle().stroke(c.rule, lineWidth: 1.5))
+                .background(c.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.rule, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func zoomButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(ski.colors.ink).frame(width: 44, height: 44)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label)
     }
 
@@ -264,10 +264,9 @@ struct MeetScreen: View {
                     Button { askTime = true } label: {
                         LineIcon(d: LineIcon.clockOther, size: 22, color: ski.colors.ink)
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .background(ski.colors.paper)
-                            .overlay(Rectangle().inset(by: 0.75).stroke(ski.colors.ink, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])))
+                            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(ski.colors.dash, style: StrokeStyle(lineWidth: 2, dash: [5, 4])))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.meetOtherTime)
                 } else {
                     MeetChip(text: time.text, on: true, big: true) { askTime = true }
@@ -301,7 +300,7 @@ func stationWhere(_ s: Station, isolate: Bool = true) -> String {
     return parts.joined(separator: ", ")
 }
 
-/// A day or a time to pick (the site's .mchip): 48 high, an ink border; the picked one gold, lifted, with a hard shadow.
+/// A day or a time to pick: 48 high, a plate; the picked one petrol enamel with its wire.
 struct MeetChip: View {
     let text: String
     let on: Bool
@@ -313,16 +312,13 @@ struct MeetChip: View {
         let c = ski.colors
         Button(action: action) {
             Text(text)
-                .font(big ? ski.type.display(21) : ski.type.text(13.5, .bold))
-                .foregroundStyle(on ? MeetInk.navy : c.ink)
+                .font(big ? ski.type.display(21) : ski.type.text(14, .bold))
+                .foregroundStyle(on ? Color.white : c.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(on ? MeetInk.gold : c.paper)
-                .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
-                .background(Rectangle().fill(c.ink).offset(y: on ? 4 : 0))
-                .offset(y: on ? -3 : 0)
+                .enamelChip(on)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -335,8 +331,8 @@ private struct AskDot: View {
         TimelineView(.animation(paused: still)) { t in
             let f = still ? 0 : t.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 1.6) / 1.6
             ZStack {
-                Circle().fill(MeetInk.gold.opacity(0.3 * (1 - f))).frame(width: 10 + 12 * f, height: 10 + 12 * f)
-                Circle().fill(MeetInk.gold).frame(width: 10, height: 10)
+                Circle().fill(Enamel.saffron.opacity(0.3 * (1 - f))).frame(width: 10 + 12 * f, height: 10 + 12 * f)
+                Circle().fill(Enamel.saffron).frame(width: 10, height: 10)
             }
             .frame(width: 22, height: 22)
         }
@@ -360,10 +356,9 @@ private struct Callout: View {
                 Text(station.name).font(ski.type.display(30)).foregroundStyle(.white).lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 12).padding(.top, 8).padding(.bottom, 9)
-                    .background(MeetInk.navy)
-                    .shadow(color: .black.opacity(0.3), radius: 8, y: 3)
-                    .overlay(alignment: .bottomLeading) {
-                        Rectangle().fill(MeetInk.navy).frame(width: 16, height: 16).rotationEffect(.degrees(45))
+                    .enamel(Enamel.record, radius: 12)
+                    .background(alignment: .bottomLeading) {
+                        Rectangle().fill(Enamel.record).frame(width: 16, height: 16).rotationEffect(.degrees(45))
                             .offset(x: tip, y: 8)
                     }
             }
@@ -376,24 +371,22 @@ private struct Callout: View {
     }
 }
 
-/// The three spots as signs on a post (mp-sign): gold, blue and ink, each a little shorter.
+/// The three spots as three enamel plates: morning, noon and the end of the day.
 private struct PresetPost: View {
     let plan: MeetPlan
     let picked: MeetPreset?
     let onPick: (MeetPreset, Station) -> Void
     @Environment(\.ski) private var ski
-    @Environment(\.layoutDirection) private var dir
 
     var body: some View {
-        let c = ski.colors
-        let spec: [(MeetPreset, String, CGFloat)] = [(.morning, S.meetPresetMorningLift, 0.92), (.noon, S.meetPresetNoon, 0.84), (.end, S.meetPresetEndOfDay, 0.76)]
+        let spec: [(MeetPreset, String)] = [(.morning, S.meetPresetMorningLift), (.noon, S.meetPresetNoon), (.end, S.meetPresetEndOfDay)]
         GeometryReader { g in
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(spec, id: \.0) { item in
-                    let (p, label, width) = item
+                    let (p, label) = item
                     if let s = plan.preset(p) {
                         let on = picked == p
-                        let (bg, fg): (Color, Color) = p == .morning ? (MeetInk.gold, MeetInk.navy) : p == .noon ? (c.blue, c.onBoard) : (c.ink, c.paper)
+                        let (bg, fg): (Color, Color) = p == .morning ? (Enamel.saffron, Enamel.ink) : p == .noon ? (Enamel.Section.trip.color, Color.white) : (Enamel.petrol, Color.white)
                         Button { onPick(p, s) } label: {
                             HStack {
                                 Text(label).font(ski.type.text(14, .bold)).foregroundStyle(fg).lineLimit(1)
@@ -401,22 +394,17 @@ private struct PresetPost: View {
                                 Text("\(s.name) \(p.time.text)").font(ski.type.display(23)).foregroundStyle(fg).lineLimit(1)
                                     .minimumScaleFactor(0.7).environment(\.layoutDirection, .leftToRight)
                             }
-                            .padding(.leading, 16).padding(.trailing, 30)
-                            .frame(width: (g.size.width - 14) * width, alignment: .leading)
+                            .padding(.horizontal, 16)
+                            .frame(width: g.size.width, alignment: .leading)
                             .frame(minHeight: 48)
-                            .background(bg, in: SignShape(arrow: 18, rtl: dir == .rightToLeft))
-                            .overlay(alignment: .bottom) { if on { Rectangle().fill(.white.opacity(0.55)).frame(height: 5) } }
-                            .clipShape(SignShape(arrow: 18, rtl: dir == .rightToLeft))
-                            .contentShape(SignShape(arrow: 18, rtl: dir == .rightToLeft))
+                            .enamel(bg, radius: 14, wire: on ? 4 : 2, lift: false)
+                            .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
-                        .offset(x: on ? (dir == .rightToLeft ? 10 : -10) : 0)
+                        .buttonStyle(.press)
                         .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
             }
-            .padding(.leading, 14)
-            .background(alignment: .topLeading) { Rectangle().fill(c.ink).frame(width: 7).padding(.top, -8).padding(.bottom, -12) }
         }
         .frame(height: 3 * 48 + 2 * 8)
     }
@@ -436,8 +424,7 @@ private struct EmptyCard: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 16).padding(.vertical, 18)
-        .overlay(Rectangle().stroke(c.dash, style: StrokeStyle(lineWidth: 2, dash: [6, 4])))
-        .rotationEffect(.degrees(-1.5))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(c.dash, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
         .padding(.vertical, 6)
     }
 }
@@ -476,15 +463,13 @@ private struct MeetCard: View {
                     Text(S.meetCard).font(ski.type.display(24)).foregroundStyle(.white)
                     Spacer()
                     // clear of the X that sits on the card's corner
-                    Text(S.meetCardSub).font(ski.type.text(12)).foregroundStyle(MeetInk.fog).padding(.trailing, 30)
+                    Text(S.meetCardSub).font(ski.type.text(12)).foregroundStyle(Color.white.opacity(0.88)).padding(.trailing, 30)
                 }
-                .padding(.horizontal, 16).padding(.vertical, 10).background(MeetInk.navy)
+                .padding(.horizontal, 16).padding(.vertical, 10).background(EnamelFace(color: Enamel.Section.meet.color, shape: Rectangle(), wire: 0))
                 // round 20: only the station and the time, the day over the time
                 HStack(alignment: .bottom) {
-                    Text(station.name).font(ski.type.display(34)).foregroundStyle(c.onBoard).lineLimit(1).minimumScaleFactor(0.6)
+                    Text(station.name).font(ski.type.display(36)).foregroundStyle(c.ink).lineLimit(1).minimumScaleFactor(0.6)
                         .environment(\.layoutDirection, .leftToRight)
-                        .padding(.leading, 14).padding(.trailing, 28).padding(.vertical, 5)
-                        .background(c.blue, in: SignShape(arrow: 18, rtl: rtl))
                     Spacer(minLength: 12)
                     VStack(alignment: .trailing, spacing: 0) {
                         Text(day).font(ski.type.text(12)).foregroundStyle(c.muted)
@@ -492,31 +477,31 @@ private struct MeetCard: View {
                     }
                 }
                 .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 14)
-                .overlay(Rectangle().stroke(c.rule, lineWidth: 1))
                 VStack(spacing: 0) {
-                    if !c1.isEmpty { Text(c1).font(ski.type.text(13, .bold)).foregroundStyle(MeetInk.navy) }
-                    Text(c2).font(ski.type.display(64)).foregroundStyle(MeetInk.navy).lineLimit(1).minimumScaleFactor(0.5)
-                    if !c3.isEmpty { Text(c3).font(ski.type.text(13, .bold)).foregroundStyle(MeetInk.navy) }
+                    if !c1.isEmpty { Text(c1).font(ski.type.text(13, .bold)).foregroundStyle(Enamel.ink) }
+                    Text(c2).font(ski.type.display(64)).foregroundStyle(Enamel.ink).lineLimit(1).minimumScaleFactor(0.5)
+                    if !c3.isEmpty { Text(c3).font(ski.type.text(13, .bold)).foregroundStyle(Enamel.ink) }
                 }
-                .frame(maxWidth: .infinity).frame(height: 112).background(MeetInk.gold)
+                .frame(maxWidth: .infinity).frame(height: 112).background(SaffronFace(radius: 0, pressed: false))
             }
             .background(c.paper)
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2.5))
             .overlay(alignment: .bottom) {
                 // the punched notches where the stub tears off, in the page's colour
                 HStack { Circle().fill(c.snow).frame(width: 22, height: 22).offset(x: -11); Spacer(); Circle().fill(c.snow).frame(width: 22, height: 22).offset(x: 11) }
                     .offset(y: -112 + 11)
             }
             .compositingGroup()
-            .shadow(color: .black.opacity(0.18), radius: 10, y: 5)
-            .rotationEffect(.degrees(-2))
+            .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 12, y: 8)
             Button(action: onCancel) {
                 LineIcon(d: LineIcon.x, size: 14, color: c.ink)
                     .frame(width: 44, height: 44)
                     .background(Circle().fill(c.paper))
-                    .overlay(Circle().stroke(c.ink, lineWidth: 2))
+                    .overlay(Circle().strokeBorder(Enamel.wire, lineWidth: 2.5))
                     .shadow(color: .black.opacity(0.2), radius: 3, y: 1)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             .offset(x: rtl ? -6 : 6, y: -8)
             .accessibilityLabel(S.meetCancel)
         }
@@ -579,12 +564,11 @@ private struct ShareBox: View {
     private func icon(_ d: [String], _ label: String, filled: Bool = false, action: @escaping () -> Void) -> some View {
         let c = ski.colors
         return Button(action: action) {
-            LineIcon(d: d, size: 22, color: filled ? c.paper : c.ink)
+            LineIcon(d: d, size: 22, color: filled ? Enamel.ink : c.ink)
                 .frame(width: 48, height: 48)
-                .background(filled ? c.ink : c.paper)
-                .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
+                .background { if filled { SaffronFace(radius: 14, pressed: false) } else { Color.clear.plate(radius: 14) } }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label)
     }
 }
@@ -625,10 +609,9 @@ private struct TimeSheet: View {
                 let h = cal.component(.hour, from: date), m = cal.component(.minute, from: date)
                 onPick(ClockTime(h, m) ?? time)
             } label: {
-                Text(S.appPickOk).font(ski.type.text(16, .bold)).foregroundStyle(c.paper)
-                    .frame(maxWidth: .infinity, minHeight: 48).background(c.ink)
+                Text(S.appPickOk).font(ski.type.text(17, .bold)).frame(maxWidth: .infinity)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(GudiButtonStyle(kind: .primary))
         }
         .padding(16)
         .background(c.snow)
@@ -654,18 +637,17 @@ private struct SaveToGroup: View {
         if !groups.isEmpty {
             VStack(spacing: 6) {
                 Button { tap() } label: {
-                    Text(saved ? S.meetSavedGroup : S.meetSaveGroup).font(ski.type.text(15, .bold)).foregroundStyle(ski.colors.snow)
-                        .frame(maxWidth: .infinity, minHeight: 48).background(ski.colors.ink)
+                    Text(saved ? S.meetSavedGroup : S.meetSaveGroup).font(ski.type.text(17, .bold)).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(GudiButtonStyle(kind: .primary))
                 if choose {
                     Text(S.meetPickGroup).font(ski.type.text(13)).foregroundStyle(ski.colors.muted).frame(maxWidth: .infinity, alignment: .leading)
                     ForEach(groups) { g in
                         Button { save(g.id) } label: {
                             Text(g.name).font(ski.type.text(14, .bold)).foregroundStyle(ski.colors.ink)
-                                .frame(maxWidth: .infinity, minHeight: 44).overlay(Rectangle().stroke(ski.colors.ink, lineWidth: 1.5))
+                                .frame(maxWidth: .infinity, minHeight: 48).plate(radius: 14)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                     }
                 }
                 if let error { Text(error).font(ski.type.text(13)).foregroundStyle(ski.colors.red) }

@@ -37,7 +37,7 @@ struct WnShapePanel: View {
         let col = itemColour(d, item, night: night)
         let lift = item.kind == .lift
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(wnColor(col, 0.12))
+            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WnPin.ground(night))
             Canvas { ctx, _ in
                 for l in wnShapes(d, item, w: 40, h: Float(height), m: 6) where l.count >= 2 {
                     var p = Path(); p.move(to: l[0]); for q in l.dropFirst() { p.addLine(to: q) }
@@ -62,6 +62,11 @@ struct WnShapePanel: View {
         .environment(\.layoutDirection, .leftToRight)
         .accessibilityHidden(true)
     }
+}
+
+/// The light ground of a new item's small picture, day and night.
+enum WnPin {
+    static func ground(_ night: Bool) -> Color { night ? Color(rgb: 0x123A44) : Color(rgb: 0xF1F6F5) }
 }
 
 /// The width of `text` set as `GudiText` sets it (the app's faces per script, at the default text size), for the fit rules.
@@ -139,24 +144,24 @@ struct WnShelfCard: View {
     let item: WhatsNew.Item?
     var tour: WnTourState? = nil
     let action: () -> Void
-    @Environment(\.gudi) private var g
+    private let g = GudiColors.chrome
     @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     private var text: WnCardText { item.map { WnCardText.of(d, $0, lang: lang()) } ?? .cover(d) }
     private var isCurrent: Bool { tour != nil && tour?.current == item?.id && item != nil }
 
     var body: some View {
-        let night = g.t.night, t = text
+        let t = text
         let (title, tsize) = t.fitted()
         Button(action: action) {
             TimelineView(.animation(minimumInterval: nil, paused: !(isCurrent && tour?.still == false && tour?.t0 != nil))) { ctx in
                 let count = isCurrent ? (tour?.frame(ctx.date).count ?? 1) : 1
                 HStack(alignment: .top, spacing: 12) {
-                    panel(night, now: ctx.date)
+                    panel(now: ctx.date)
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(spacing: 6) {
-                            RoundedRectangle(cornerRadius: 3).fill(barColour(night)).frame(width: 6, height: 20)
-                            GudiText(title, tsize, 700).foregroundStyle(g.ink).lineLimit(1).fixedSize()
+                            RoundedRectangle(cornerRadius: 3).fill(Enamel.saffron).frame(width: 6, height: 20)
+                            GudiText(title, tsize, 700).foregroundStyle(Color.white).lineLimit(1).fixedSize()
                         }
                         Spacer().frame(height: 6)
                         number(t.num, count)
@@ -164,44 +169,37 @@ struct WnShelfCard: View {
                             // 12b (Pini 15.12): a stop's caption stays on one line in every language; the size steps down
                             // only when 12.5 does not fit (ka `ახალი ლურჯი ტრასა` 141 against the 136 column); the cover's may wrap
                             let cs = item == nil ? 12.5 : wnCapSize(c)
-                            GudiText(c, cs, 700).foregroundStyle(item?.kind == .night ? wnColor(0xFFB07A10) : g.acc)
+                            GudiText(c, cs, 700).foregroundStyle(Enamel.saffron)
                                 .lineLimit(item == nil || wnWidth(c, cs, 700) > CGFloat(WnTour.column) ? 2 : 1).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
-                        if let f = t.foot { GudiText(f, 12, 400).foregroundStyle(g.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
+                        if let f = t.foot { GudiText(f, 12, 400).foregroundStyle(Color.white.opacity(0.88)).lineLimit(2).fixedSize(horizontal: false, vertical: true) }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(width: 232 * min(scale, 1.3), height: 172 * min(scale, 1.9))
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(g.paper))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(g.line, lineWidth: 1))
-            // fit rule 1: the star sits in the card's top corner over the panel, a 22 paper disc with the accent star
-            .overlay(alignment: .topLeading) {
-                ZStack {
-                    Circle().fill(g.paper).overlay(Circle().stroke(g.line, lineWidth: 1))
-                    WnStarShape().fill(wnColor(WnStyle.accent(night))).frame(width: 12, height: 12)
-                }
-                .frame(width: 22, height: 22).offset(x: 8, y: 8)
-            }
-            .shadow(color: .black.opacity(0.14), radius: 14, y: 4)
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background(EnamelFace(color: face, shape: RoundedRectangle(cornerRadius: 22, style: .continuous), wire: 3))
+            // fit rule 1: the star sits in the card's top corner over the panel
+            .overlay(alignment: .topLeading) { EnamelPin(.new, 26, shadow: false).offset(x: 6, y: 6) }
+            .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 10, y: 7)
+            .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(a11y(t))
         .accessibilityAddTraits(.isButton)
     }
 
-    private func barColour(_ night: Bool) -> Color {
-        guard let item else { return g.acc }
+    /// The card is a ski pin: a new run in the run's colour, a lift in the lifts' lacquer, the night in days' petrol, snow in deep blue.
+    private var face: Color {
+        guard let item else { return Enamel.petrol }
         switch item.kind {
-        case .run: return wnColor(itemColour(d, item, night: night))
-        // as Android's `WnCardContent`: a lift card's bar is the accent, the night card's the amber of its caption
-        case .lift: return g.acc
-        case .night: return wnColor(0xFFB07A10)
-        default: return wnColor(0xFF2A8FD8)
+        case .run: return runPlate(item.routes.lazy.compactMap { d.route($0)?.color }.first ?? "blue")
+        case .lift: return Enamel.Section.lifts.color
+        case .night: return Color(rgb: 0x07272D)
+        default: return Enamel.Section.trip.color
         }
     }
 
@@ -233,26 +231,26 @@ struct WnShelfCard: View {
         switch n {
         case .one(let v, let u):
             HStack(alignment: .lastTextBaseline, spacing: 4) {
-                GudiNumber(item == nil ? v : WnTour.count(v, count), 42, weight: 300).foregroundStyle(g.ink)
-                if !u.isEmpty { GudiText(u, 13, 500).foregroundStyle(g.ink2).lineLimit(1).fixedSize() }
+                GudiNumber(item == nil ? v : WnTour.count(v, count), 42, weight: 700).foregroundStyle(Color.white)
+                if !u.isEmpty { GudiText(u, 13, 500).foregroundStyle(Color.white.opacity(0.88)).lineLimit(1).fixedSize() }
             }
         case .rows(let rows):
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        GudiNumber(WnTour.count(r.value, count), 26, weight: 300).foregroundStyle(g.ink)
-                        GudiText(unitText(r), 13, 500).foregroundStyle(g.ink2).lineLimit(1).fixedSize()
+                        GudiNumber(WnTour.count(r.value, count), 26, weight: 700).foregroundStyle(Color.white)
+                        GudiText(unitText(r), 13, 500).foregroundStyle(Color.white.opacity(0.88)).lineLimit(1).fixedSize()
                         if let name = r.name ?? (r.unit == .km ? S.appWnSnowNewW : nil) {
-                            GudiText(r.name != nil ? wnIso(name) : name, 13, 700).foregroundStyle(g.ink).lineLimit(1).fixedSize()
+                            GudiText(r.name != nil ? wnIso(name) : name, 13, 700).foregroundStyle(Color.white).lineLimit(1).fixedSize()
                         }
                     }
                 }
             }
         case .facts(let f):
             HStack(spacing: 6) {
-                Image(systemName: "moon.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(wnColor(0xFFB07A10))
+                Image(systemName: "moon.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Enamel.saffron)
                 // the place name (`place`, e.g. New Goodaura 3) steps down from 16 only when it does not fit beside the moon
-                GudiText(f, wnFactsSize(f), 700).foregroundStyle(g.ink).lineLimit(1).fixedSize().environment(\.layoutDirection, .leftToRight)
+                GudiText(f, wnFactsSize(f), 700).foregroundStyle(Color.white).lineLimit(1).fixedSize().environment(\.layoutDirection, .leftToRight)
             }
             .padding(.vertical, 8)
         case .empty:
@@ -260,10 +258,10 @@ struct WnShelfCard: View {
         }
     }
 
-    @ViewBuilder private func panel(_ night: Bool, now: Date) -> some View {
+    @ViewBuilder private func panel(now: Date) -> some View {
         if let item {
             switch item.kind {
-            case .run, .lift: WnShapePanel(d: d, item: item, night: night)
+            case .run, .lift: WnShapePanel(d: d, item: item, night: false)
             case .night: WnNightPanel()
             default: WnSnowPanel(playing: isCurrent && tour?.still == false, t: isCurrent ? (tour?.elapsed(now) ?? 9) : 9)
             }
@@ -276,17 +274,16 @@ struct WnShelfCard: View {
 /// The cover's panel: the accent with a white disc and play (or replay at the end), and its word.
 struct WnCoverPanel: View {
     let end: Bool
-    @Environment(\.gudi) private var g
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.acc)
+            SaffronFace(radius: 14, pressed: false)
             VStack(spacing: 6) {
                 ZStack {
-                    Circle().fill(.white)
-                    Image(systemName: end ? "arrow.counterclockwise" : "play.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(g.acc)
+                    Circle().fill(Enamel.ink)
+                    Image(systemName: end ? "arrow.counterclockwise" : "play.fill").font(.system(size: 13, weight: .bold)).foregroundStyle(Enamel.saffron)
                 }
                 .frame(width: 30, height: 30)
-                GudiText(end ? S.appWnTourAgain : S.appWnTourPlay, 13, 700).foregroundStyle(.white).lineLimit(1).fixedSize()
+                GudiText(end ? S.appWnTourAgain : S.appWnTourPlay, 13, 700).foregroundStyle(Enamel.ink).lineLimit(1).fixedSize()
             }
         }
         .frame(width: 52)
@@ -298,7 +295,7 @@ struct WnCoverPanel: View {
 struct WnNightPanel: View {
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(wnColor(0xFF0F1828))
+            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(rgb: 0x123A44))
             Image(systemName: "moon.fill").font(.system(size: 18)).foregroundStyle(wnColor(0xFFF2D27A)).offset(y: -30)
             VStack(spacing: 14) {
                 ForEach(0..<4, id: \.self) { i in
@@ -320,10 +317,10 @@ struct WnSnowPanel: View {
     let playing: Bool
     let t: Double
     var body: some View {
-        let blue = wnColor(0xFF2A8FD8)
+        let blue = Enamel.Section.trip.color
         let pop = playing ? WnTour.popEase(t / 0.5) : 1
         ZStack {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).fill(wnColor(0xFFD8F1FF))
+            RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color(rgb: 0xE3F2F5))
             Canvas { ctx, size in
                 let base = CGPoint(x: size.width / 2, y: size.height * 0.74)
                 let head = CGPoint(x: base.x, y: base.y - 26)
@@ -367,16 +364,15 @@ struct WnShelfChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                if star { WnStarShape().fill(on ? g.onInk : wnColor(WnStyle.accent(g.t.night))).frame(width: 13, height: 13) }
-                GudiText(text, 13, on ? 700 : 500).foregroundStyle(on ? g.onInk : g.ink).lineLimit(1)
+                if star { WnStarShape().fill(on ? Enamel.saffron : g.ink).frame(width: 13, height: 13) }
+                GudiText(text, 15, 600).foregroundStyle(on ? Color.white : g.ink).lineLimit(1)
             }
-            .padding(.horizontal, 13).frame(height: 36)
-            .background(Capsule().fill(on ? g.ink : g.paper))
-            .overlay(Capsule().stroke(on ? Color.clear : g.line, lineWidth: 1))
+            .padding(.horizontal, 14).frame(minHeight: 40)
+            .enamelChip(on)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(text)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
@@ -398,12 +394,12 @@ struct WnItemCard: View {
         .padding(.horizontal, 16).padding(.vertical, 14)
         .frame(maxWidth: 520)
         // solid like the run card (`RunCardView` fills with paper); the translucent surf let the map show through
-        .background(RoundedRectangle(cornerRadius: 28, style: .continuous).fill(g.paper))
-        .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(g.line, lineWidth: 1))
-        .shadow(color: .black.opacity(0.16), radius: 8, y: 3)
+        .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(g.surf))
+        .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2.5))
+        .shadow(color: Color(rgb: 0x07272D, opacity: 0.35), radius: 14, y: 10)
         .padding(.horizontal, 10).padding(.bottom, 10)
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in if v.translation.height > 40 { onClose() } })
-        .sheet(isPresented: $sheet) { WnMtaSheet().presentationDetents([.height(250)]) }
+        .sheet(isPresented: $sheet) { WnMtaSheet().presentationDetents([.height(340), .large]) }
         .accessibilityElement(children: .contain)
     }
 
@@ -412,7 +408,7 @@ struct WnItemCard: View {
             GudiText(S.appWnApprox + " · " + S.appWnByMtaMap, 13, 400).foregroundStyle(g.ink2)
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     @ViewBuilder private var run: some View {
@@ -420,15 +416,15 @@ struct WnItemCard: View {
         let route = item.routes.lazy.compactMap { d.route($0) }.first
         let col = wnColor(WnStyle.runColour(route?.color ?? "blue", night: night))
         HStack(spacing: 12) {
-            RoundedRectangle(cornerRadius: 3).fill(col).frame(width: 14, height: 14)
+            RoundedRectangle(cornerRadius: 8, style: .continuous).fill(runPlate(route?.color ?? "blue")).overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(Enamel.wire, lineWidth: 2)).frame(width: 34, height: 34)
             VStack(alignment: .leading, spacing: 3) {
-                GudiText(route?.name ?? item.id, 23, 700).foregroundStyle(g.ink).environment(\.layoutDirection, .leftToRight)
+                GudiText(route?.name ?? item.id, 28, 700).foregroundStyle(g.ink).environment(\.layoutDirection, .leftToRight)
                 HStack(spacing: 6) {
                     HStack(spacing: 6) {
                         Circle().fill(col).frame(width: 9, height: 9)
                         GudiText(S.appWnNewBlue, 12.5, 700).foregroundStyle(g.ink).lineLimit(1)
                     }
-                    .padding(.horizontal, 9).frame(height: 22).background(Capsule().fill(g.line))
+                    .padding(.horizontal, 9).frame(height: 24).background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(g.paper)).overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(g.line, lineWidth: 1.5))
                     WnCapsule(night: night, ring: false)
                 }
             }
@@ -444,7 +440,7 @@ struct WnItemCard: View {
             mtaLine
         }
         .frame(maxWidth: .infinity).frame(height: 104)
-        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(g.ink.opacity(0.05)))
+        .plate(radius: 14)
         let n = WnRules.runNum(d, item)
         HStack(alignment: .top, spacing: 24) {
             stat(n.text ?? S.appWnAtOpening, S.appWnKmMta, dim: n.text == nil)
@@ -452,9 +448,9 @@ struct WnItemCard: View {
             stat(S.appWnAtOpening, S.runStatSteepLabel, dim: true)
         }
         // the fly-over: the real button, dimmed (no film over an approximate line)
-        GudiText("▶ " + S.appRunRide + " · " + S.appWnAtSeasonOpening, 16, 700).foregroundStyle(g.onAcc.opacity(0.8))
-            .frame(maxWidth: .infinity).frame(height: 50)
-            .background(Capsule().fill(g.acc.opacity(0.35)))
+        GudiText("▶ " + S.appRunRide + " · " + S.appWnAtSeasonOpening, 16, 700).foregroundStyle(g.ink2)
+            .frame(maxWidth: .infinity).frame(minHeight: 50)
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(g.line, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
             .accessibilityAddTraits(.isStaticText)
         GudiText(S.appWnNoVideos, 13.5, 400).foregroundStyle(g.ink2)
     }
@@ -468,11 +464,11 @@ struct WnItemCard: View {
                     GudiText(item.id == "carpet" ? S.appWnCarpet : item.routes.count > 1 ? S.appWnTbars : S.appWnTbar, 13, 700).foregroundStyle(g.ink2)
                     WnCapsule(night: g.t.night, ring: false)
                 }
-                GudiText(item.title(lang()), 23, 700).foregroundStyle(g.ink).lineLimit(2)
+                GudiText(item.title(lang()), 28, 700).foregroundStyle(g.ink).lineLimit(2)
                 // C-2: MTA's metres with the unit, one row per lift and its name when there are two; never "600 · 800"
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, r in
                     HStack(alignment: .lastTextBaseline, spacing: 4) {
-                        GudiNumber(r.value, 26, weight: 300).foregroundStyle(g.ink)
+                        GudiNumber(r.value, 26, weight: 700).foregroundStyle(g.ink)
                         GudiText(S.appShelfMCap, 12, 400).foregroundStyle(g.ink2)
                         if rows.count > 1, let n = r.name { GudiText(wnIso(n), 13, 700).foregroundStyle(g.ink) }
                     }
@@ -487,7 +483,7 @@ struct WnItemCard: View {
 
     private func stat(_ v: String, _ c: String, dim: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            GudiText(v, dim ? 20 : 26, 300).foregroundStyle(dim ? g.ink2 : g.ink).lineLimit(1)
+            GudiText(v, dim ? 19 : 28, 700).foregroundStyle(dim ? g.ink2 : g.ink).lineLimit(1)
             GudiText(c, 12, 400).foregroundStyle(g.ink2)
         }
     }
@@ -497,7 +493,7 @@ struct WnItemCard: View {
             Image(systemName: "xmark").font(.system(size: 14, weight: .semibold)).foregroundStyle(g.ink2)
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.commonClose)
     }
 }
@@ -506,23 +502,20 @@ struct WnItemCard: View {
 struct WnMtaSheet: View {
     @Environment(\.gudi) private var g
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            GudiText(S.appWnByMtaMap, 17, 700).foregroundStyle(g.ink)
-            GudiText(S.appWnSheetBody, 14, 400).foregroundStyle(g.ink2).fixedSize(horizontal: false, vertical: true)
-            Button {
-                Fx.shared.tick(0.3)
-                if let u = URL(string: WnRules.mtaMapURL) { UIApplication.shared.open(u) }
-            } label: {
-                GudiText(S.appWnOpenMtaMap, 15, 700).foregroundStyle(g.acc)
-                    .frame(maxWidth: .infinity).frame(height: 48)
-                    .overlay(Capsule().stroke(g.acc, lineWidth: 1.5))
-                    .contentShape(Capsule())
+        EnamelSheet(section: .new, title: S.appWnByMtaMap) {
+            VStack(alignment: .leading, spacing: 14) {
+                GudiText(S.appWnSheetBody, 15, 400).foregroundStyle(g.ink2).fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Fx.shared.tick(0.3)
+                    if let u = URL(string: WnRules.mtaMapURL) { UIApplication.shared.open(u) }
+                } label: {
+                    GudiText(S.appWnOpenMtaMap, 17, 700).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(GudiButtonStyle(kind: .secondary))
             }
-            .buttonStyle(.plain)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(g.surf)
     }
 }
 

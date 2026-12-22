@@ -335,8 +335,8 @@ private struct Num: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(ski.colors.paper)
-        .overlay(Rectangle().stroke(ski.colors.ink.opacity(0.15)))
+        .background(ski.colors.paper, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(ski.colors.ink.opacity(0.15)))
     }
 }
 
@@ -530,9 +530,9 @@ private struct DayScreen: View {
                             Button { model.go(sample ? .replaySample : .replay(start)) } label: {
                                 GudiText(S.appDayReplay, 16, 700).foregroundStyle(c.ink)
                                     .frame(maxWidth: .infinity, minHeight: 48)
-                                    .overlay(Rectangle().stroke(c.ink, lineWidth: 1.5))
+                                    .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.ink, lineWidth: 2))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.press)
                         }
                         GudiText(S.appDayNote, 12).foregroundStyle(c.muted).padding(.top, 8)
                     } else if failed {

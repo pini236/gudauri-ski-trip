@@ -16,8 +16,8 @@ private struct LiveBox<Content: View>: View {
             content
                 .padding(.horizontal, 12).frame(minHeight: 48)
                 .background(g.paper)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(error != nil ? g.red : g.line, lineWidth: 1.5))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(error != nil ? g.red : g.line, lineWidth: 2))
+                .clipShape(RoundedRectangle(cornerRadius: 14))
             if let error { GudiText(error, 12.5, 400).foregroundStyle(g.red).fixedSize(horizontal: false, vertical: true) }
         }
     }
@@ -62,14 +62,14 @@ struct LivePickField: View {
                     }
                     .frame(maxHeight: .infinity).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
                 .accessibilityLabel(label + ", " + (value ?? hint))
                 if value != nil, let onClear {
                     Button(action: onClear) {
                         Image(systemName: "xmark").font(.system(size: 13, weight: .semibold)).foregroundStyle(g.ink2)
                             .frame(width: 44, height: 44).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.press)
                     .accessibilityLabel(S.appTripClear + ", " + label)
                 }
             }
@@ -87,7 +87,7 @@ struct LiveFlightField: View {
     var body: some View {
         LiveBox(label: showLabel ? label : nil) {
             field
-                .font(.custom("IBM Plex Sans", fixedSize: 16).weight(.semibold))
+                .font(Font(GudiFace.uiFont(.heebo, size: 16, weight: 500)))
                 .foregroundStyle(g.ink)
                 .textInputAutocapitalization(.characters)
                 .autocorrectionDisabled()
@@ -113,19 +113,15 @@ struct LiveButton: View {
     var icon: String? = nil
     var enabled = true
     let action: () -> Void
-    @Environment(\.gudi) private var g
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if let icon { Image(systemName: icon).font(.system(size: 16, weight: .bold)).accessibilityHidden(true) }
-                GudiText(title, 16, 700).fixedSize(horizontal: false, vertical: true)
+                GudiText(title, 18, 700).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(g.onAcc)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(g.acc, in: RoundedRectangle(cornerRadius: 12))
-            .opacity(enabled ? 1 : 0.5)
+            .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(GudiButtonStyle(kind: .primary))
         .disabled(!enabled)
     }
 }
@@ -141,9 +137,9 @@ struct LiveQuietButton: View {
             GudiText(title, 15, 700).foregroundStyle(danger ? g.red : g.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(danger ? g.red : g.line, lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(danger ? g.red : g.line, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 
@@ -202,7 +198,7 @@ struct LivePlaceSheet: View {
                             .background(on ? g.acc.opacity(0.1) : Color.clear)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityAddTraits(on ? .isSelected : [])
                         Rectangle().fill(g.line).frame(height: 1)
                     }
@@ -216,7 +212,7 @@ struct LivePlaceSheet: View {
                             }
                             .padding(.horizontal, 12).frame(minHeight: 52).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                     }
                 }
             }

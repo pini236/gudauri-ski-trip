@@ -12,19 +12,18 @@ struct CamsChip: View {
     let tap: () -> Void
     @Environment(\.gudi) private var g
     var body: some View {
-        let fg = on ? (night ? usefulNightInk : Color.white) : g.ink
         Button(action: tap) {
-            HStack(spacing: 6) {
-                Image(systemName: "video.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(fg)
-                GudiText(S.appCamsTitle, 13, on ? 700 : 500).foregroundStyle(fg).lineLimit(1).fixedSize()
-                if UsefulRules.camsLive(state) > 0 { Circle().fill(usefulRed).frame(width: 8, height: 8) }
+            HStack(spacing: 7) {
+                Image(systemName: "video.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(on ? Enamel.saffron : g.ink)
+                GudiText(S.appCamsTitle, 15, 600).foregroundStyle(on ? Color.white : g.ink).lineLimit(1).fixedSize()
+                if UsefulRules.camsLive(state) > 0 { Circle().fill(usefulRed).frame(width: 9, height: 9).overlay(Circle().stroke(.white, lineWidth: 1.5)) }
             }
-            .padding(.horizontal, 12).frame(height: 36)
-            .background(Capsule().fill(on ? g.ink : g.surf)).overlay(Capsule().stroke(on ? .clear : g.line, lineWidth: 1))
-            .shadow(color: .black.opacity(0.12), radius: 4, y: 1)
+            .padding(.horizontal, 14).frame(height: 40)
+            .enamelChip(on)
+            .shadow(color: Color(rgb: 0x07272D, opacity: 0.25), radius: 5, y: 3)
             .frame(minHeight: 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(S.appCamsTitle).accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -56,7 +55,7 @@ struct CamsLayer: View {
     /// the camera whose stream plays in the player sheet; the web view lives only while the sheet is open
     @State private var playing: Cam?
 
-    static let sheetH = 318.0
+    static let sheetH = 344.0
 
     var body: some View {
         GeometryReader { geo in
@@ -87,7 +86,7 @@ struct CamsLayer: View {
         .accessibilityElement(children: .contain)
         .sheet(item: $playing) { c in
             CamPlayerSheet(cam: c) { playing = nil }
-                .presentationDetents([.medium]).presentationDragIndicator(.visible)
+                .presentationDetents([.fraction(0.62)]).presentationDragIndicator(.hidden).presentationBackground(.clear)
         }
     }
 
@@ -139,7 +138,7 @@ struct CamsLayer: View {
             ForEach(pts) { a in
                 let c = a.c, p = a.p
                 // the dashed "about here" ring: MTA gives no position, so the pin never claims a point
-                Circle().fill(g.acc.opacity(0.10)).overlay(Circle().inset(by: 1).stroke(g.acc, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])))
+                Circle().fill(Enamel.saffron.opacity(0.16)).overlay(Circle().inset(by: 1).stroke(Enamel.petrol, style: StrokeStyle(lineWidth: 2, dash: [6, 5])))
                     .frame(width: 68, height: 68).position(p).allowsHitTesting(false)
                     .accessibilityLabel(S.appCamAboutHere)
                 UsefulPin(kind: "camera", on: c.id == sel, night: night, a11y: S.appCamMarkA11y(name: c.name, near: nearLine(c)),
@@ -165,33 +164,26 @@ struct CamsLayer: View {
         }
         let quiet = state == .noneLive
         return VStack(alignment: .leading, spacing: 0) {
-            Capsule().fill(g.line).frame(width: 38, height: 5).frame(maxWidth: .infinity).padding(.top, 10)
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 2) {
-                    GudiText(S.appCamsTitle, 21, 700).foregroundStyle(g.ink).accessibilityAddTraits(.isHeader)
-                    GudiText(line, 13, 400).foregroundStyle(live.isEmpty ? g.ink2 : usefulRed)
+            MapSheetHead(section: .cams, title: S.appCamsTitle, sub: line)
+                .overlay(alignment: .topTrailing) {
+                    Button { Fx.shared.tick(0.3); onBack() } label: { Color.clear.frame(width: 92, height: 78).contentShape(Rectangle()) }
+                        .accessibilityLabel(S.appVillBack)
                 }
-                Spacer(minLength: 0)
-                Button { Fx.shared.tick(0.3); onBack() } label: {
-                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(S.appVillBack)
-            }
-            .padding(.top, 8)
             // four thumbnails like the run card's videos (80 x 60, radius 12), the chosen with the 3 accent ring
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) { ForEach(cams) { c in thumb(c) } }
+                HStack(spacing: 10) { ForEach(cams) { c in thumb(c) } }.padding(.horizontal, 16)
             }
-            .padding(.top, 10)
+            .padding(.top, 12)
+            Group {
             if let c = chosen {
-                GudiText(c.name, 16, 700).foregroundStyle(g.ink).lineLimit(1).padding(.top, 10)
+                GudiText(c.name, 18, 700).foregroundStyle(g.ink).lineLimit(1).padding(.top, 10)
                 HStack(spacing: 6) {
                     GudiText(nearLine(c), 12.5, 400).foregroundStyle(g.ink2).lineLimit(1)
                     if state != .noReading {
                         let on = live.contains(c.id)
                         GudiText("·", 12.5, 400).foregroundStyle(g.ink2)
                         if on { Circle().fill(usefulRed).frame(width: 8, height: 8) } else { Circle().stroke(g.ink2, lineWidth: 1.5).frame(width: 8, height: 8) }
-                        GudiText(on ? S.appCamLive : S.appCamOff, 12.5, 600).foregroundStyle(on ? usefulRed : g.ink2).lineLimit(1)
+                        GudiText(on ? S.appCamLive : S.appCamOff, 12.5, 600).foregroundStyle(on ? g.red : g.ink2).lineLimit(1)
                     }
                 }
             }
@@ -209,16 +201,16 @@ struct CamsLayer: View {
                     GudiText(own.map { "\u{2066}\($0.label)\u{2069}" } ?? (bq ? S.appCamsPage : S.appCamWatch), 15.5, 700)
                     if own == nil { Image(systemName: "arrow.up.forward.square").font(.system(size: 16, weight: .semibold)) }
                 }
-                .foregroundStyle(bq ? g.ink : g.onAcc).frame(maxWidth: .infinity, minHeight: 52)
-                .background(Capsule().fill(bq ? .clear : g.acc)).overlay(Capsule().stroke(bq ? g.line : .clear, lineWidth: 1))
+                .frame(maxWidth: .infinity)
             }
+            .buttonStyle(GudiButtonStyle(kind: bq ? .secondary : .primary))
             .accessibilityLabel(own.map { "\(S.appDsPlay), \($0.label)" } ?? (bq ? S.appCamsPage : S.appCamWatch))
-            .buttonStyle(.plain).padding(.bottom, 12)
+            .padding(.bottom, 14)
+            }
+            .padding(.horizontal, 18)
         }
-        .padding(.horizontal, 18)
         .padding(.bottom, Self.insets.bottom).frame(maxWidth: .infinity).frame(height: Self.sheetH, alignment: .top)
-        .background(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).fill(g.surf).ignoresSafeArea(edges: .bottom))
-        .overlay(UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28).stroke(g.line, lineWidth: 1))
+        .modifier(MapSheetFrame())
         .accessibilityElement(children: .contain)
     }
 
@@ -245,12 +237,12 @@ struct CamsLayer: View {
                     if isLive { Circle().fill(usefulRed).frame(width: 9, height: 9).overlay(Circle().stroke(.white, lineWidth: 1.5)).padding(6) }
                 }
                 .padding(2)
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? g.acc : .clear, lineWidth: 3))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? Enamel.saffronFoot : .clear, lineWidth: 3))
                 GudiText(c.name, 12, on ? 700 : 500).foregroundStyle(g.ink).lineLimit(1)
             }
             .frame(width: 84)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appCamMarkA11y(name: c.name, near: nearLine(c)))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -289,15 +281,8 @@ struct CamPlayerSheet: View {
     @State private var failed = false
 
     var body: some View {
+        EnamelSheet(section: .cams, title: cam.name, onBack: { Fx.shared.tick(0.3); close() }) {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 0) {
-                GudiText(cam.name, 19, 700).foregroundStyle(g.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                Button { Fx.shared.tick(0.3); close() } label: {
-                    Image(systemName: "xmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(g.ink).frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(S.appVillBack)
-            }
             ZStack {
                 RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.black)
                 if let id = Services.youTubeId(cam.url), !failed {
@@ -317,13 +302,13 @@ struct CamPlayerSheet: View {
                     }
                     .foregroundStyle(g.ink2).frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 18).padding(.top, 14)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(g.surf)
+        }
         // architect (C-Z): the web view goes when the app leaves the foreground
         .onChange(of: phase) { _, p in if p == .background { close() } }
     }
@@ -364,8 +349,8 @@ struct CamWebPlayer: UIViewRepresentable {
         <!doctype html><html dir="\(rtl ? "rtl" : "ltr")"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <meta name="referrer" content="strict-origin-when-cross-origin">
         <style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,sans-serif}iframe{border:0;width:100%;height:100%;display:block}
-        #f{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:#0f1828;color:#fff;text-align:center}
-        #f p{margin:0;font-size:15px;line-height:1.35}#f a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:24px;background:#fff;color:#0f1828;font-weight:700;font-size:16px;text-decoration:none}</style>
+        #f{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;background:#0b3840;color:#fff;text-align:center}
+        #f p{margin:0;font-size:15px;line-height:1.35}#f a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:15px;background:#ffc02e;color:#0a1f26;font-weight:700;font-size:16px;text-decoration:none}</style>
         </head><body><iframe id="p" src="https://www.youtube-nocookie.com/embed/\(id)?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=\(o)"
         allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" title="video"></iframe>
         <div id="f"><p>\(esc(failed))</p><a href="https://www.youtube.com/watch?v=\(id)" target="_top">\(esc(open))</a></div>

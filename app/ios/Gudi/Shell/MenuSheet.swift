@@ -1,13 +1,14 @@
 import SwiftUI
 import GudiDomain
 
-/// A-103 to A-114: the menu sheet over the veiled mountain: the trip tile (a boarding pass), six tiles in two columns (104 high: an icon
-/// circle, a title, one status line), and the footer (account, settings, language). A tile whose capability is off is not shown and
-/// the grid closes the gap. From text scale 1.3 the grid is one column and the sheet scrolls. Food (I7), the group's state (I5) and my
-/// days (I8) are read from their own parts when those land; their tiles are off until then.
+/// The menu (design/enamel, "Menu: the mosaic"): every place is a cell of coloured enamel in one silver frame, floating over the
+/// veiled mountain: the trip with the days left beside it, new this season, then the places in pairs, and a strip for account, settings
+/// and language. A place whose capability is off is not shown and the mosaic closes the gap. At the accessibility sizes it is one column.
 struct MenuSheet: View {
     struct Info {
         var tripLine: String?
+        /// Days to the flight, for the cell beside the trip; nil hides it.
+        var tripDays: Int?
         var groupLine: String
         /// Push, Round 2 (PU13): requests waiting in the groups I run; a count on the group tile's icon circle.
         var groupPending = 0
@@ -44,48 +45,65 @@ struct MenuSheet: View {
     var onCams: (() -> Void)?
     enum Tile: String, CaseIterable { case skipass, group, games, days, lifts }
 
-    @Environment(\.gudi) private var g
     @Environment(\.dynamicTypeSize) private var dts
-    @ScaledMetric(relativeTo: .body) private var iconCircle: CGFloat = 36
-    /// I-51: every tile has this height, in every language and text size (it fits the title and two lines of status).
-    @ScaledMetric(relativeTo: .body) private var tileHeight: CGFloat = 128
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
 
-    private var tiles: [(Tile, String, String, String)] {
-        var t: [(Tile, String, String, String)] = []
-        if info.showSkipass { t.append((.skipass, "ticket", S.appSkipassTitle, info.skipassLine ?? "")) }
-        t.append((.group, "person.2", S.appGrpTitle, info.groupLine))
-        t.append((.games, "gamecontroller", S.appCabinTitle, S.appMenuGamesN(count: 5)))
-        if info.showDays { t.append((.days, "chart.line.uptrend.xyaxis", S.appDaysTitle, info.daysLine)) }
-        t.append((.lifts, "cablecar", S.appMenuLifts, info.liftsLine))
+    private struct Cell: Identifiable {
+        let id: String
+        let section: Enamel.Section
+        let title: String
+        let line: String
+        var count = 0
+        var meet = false
+        var a11y: String?
+        let go: () -> Void
+    }
+
+    private var cells: [Cell] {
+        var t: [Cell] = []
+        if info.showSkipass { t.append(Cell(id: "skipass", section: .skipass, title: S.appSkipassTitle, line: info.skipassLine ?? "", go: { onTile(.skipass) })) }
+        t.append(Cell(id: "group", section: .group, title: S.appGrpTitle, line: info.groupLine, count: info.groupPending, meet: info.showMeetPill && onMeet != nil,
+                      a11y: info.groupPending > 0 ? S.appPushTileA11y(count: info.groupPending) : nil, go: { onTile(.group) }))
+        t.append(Cell(id: "lifts", section: .lifts, title: S.appMenuLifts, line: info.liftsLine, go: { onTile(.lifts) }))
+        if info.showFood, let onFood { t.append(Cell(id: "food", section: .food, title: S.appVillFood, line: info.foodLine, go: onFood)) }
+        t.append(Cell(id: "games", section: .games, title: S.appCabinTitle, line: S.appMenuGamesN(count: 7), go: { onTile(.games) }))
+        if info.showDays { t.append(Cell(id: "days", section: .days, title: S.appDaysTitle, line: info.daysLine, go: { onTile(.days) })) }
+        if info.showUseful, let onUseful { t.append(Cell(id: "useful", section: .useful, title: S.appMenuUseful, line: info.usefulLine, go: onUseful)) }
+        if info.showCams, let onCams { t.append(Cell(id: "cams", section: .cams, title: S.appCamsTitle, line: info.camsLine, go: onCams)) }
         return t
     }
+    private var column: Bool { dts.isAccessibilitySize }
+    /// The places in pairs; the lifts are the wide one of theirs. One left over takes the whole row.
+    private var rows: [[Cell]] {
+        let c = cells
+        if column { return c.map { [$0] } }
+        return stride(from: 0, to: c.count, by: 2).map { Array(c[$0..<min($0 + 2, c.count)]) }
+    }
+
     var body: some View {
         ScrollViewReader { reader in
         ScrollView {
             VStack(spacing: 12) {
-                tripTile
-                if let onNew, let wn = newCount, wn > 0 { newTile(wn, onNew) }
-                let cols = dts >= .accessibility1 || dts.isAccessibilitySize
-                    ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 12), GridItem(.flexible())]
-                LazyVGrid(columns: cols, spacing: 12) {
-                    ForEach(tiles, id: \.0) { t in tile(t.0, t.1, t.2, t.3) }
-                    if info.showFood, let onFood { tileBody("fork.knife", S.appVillFood, info.foodLine) { onFood() } }
-                    if info.showUseful, let onUseful { tileBody("mappin.and.ellipse", S.appMenuUseful, info.usefulLine) { onUseful() } }
-                    if info.showCams, let onCams { tileBody("video", S.appCamsTitle, info.camsLine) { onCams() } }
+                Capsule().fill(Color.white.opacity(0.75)).frame(width: 40, height: 4).accessibilityHidden(true)
+                VStack(spacing: 3) {
+                    tripRow.modifier(settle(0))
+                    if let onNew, let wn = newCount, wn > 0 { newCell(onNew).modifier(settle(1)) }
+                    ForEach(Array(rows.enumerated()), id: \.element.first?.id) { i, r in
+                        EnamelRow(weights: r.count == 2 && r[0].id == "lifts" ? [1.55, 1] : r.count == 2 && r[1].id == "lifts" ? [1, 1.55] : [1, 1]) {
+                            ForEach(r) { c in cell(c, wide: r.count == 1) }
+                        }
+                        .modifier(settle(i + 2))
+                    }
                 }
-                let footer = dts.isAccessibilitySize
-                    ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
-                footer {
-                    foot("person.crop.circle", S.appMenuAccount, onAccount)
-                    foot("gearshape", S.aboutSettings, onSettings)
-                    foot("globe", info.langName, onLang)
-                }
-                .id("menuEnd")
+                .modifier(MetalFrame())
+                footer.id("menuEnd")
             }
-            .padding(.horizontal, 16).padding(.top, 18).padding(.bottom, 24)
+            .padding(.horizontal, 12).padding(.top, 9).padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
         .onAppear {
+            withAnimation { shown = true }
             #if DEBUG
             // the shots only (`menuend=1`): the grid's last row, below the fold at the sheet's first height
             if UserDefaults.standard.string(forKey: "qa.menuend") == "1" { reader.scrollTo("menuEnd", anchor: .bottom) }
@@ -95,134 +113,149 @@ struct MenuSheet: View {
         .accessibilityLabel(S.appDockMenu)
     }
 
+    /// The cells settle into their frame 24 ms apart; with Reduce Motion they are simply there.
+    private func settle(_ i: Int) -> Settle { Settle(shown: shown || reduceMotion, delay: 0.024 * Double(i), still: reduceMotion) }
+    private struct Settle: ViewModifier {
+        let shown: Bool, delay: Double, still: Bool
+        func body(content: Content) -> some View {
+            content.scaleEffect(shown ? 1 : 0.94).opacity(shown ? 1 : 0)
+                .animation(still ? nil : .spring(response: 0.36, dampingFraction: 0.72).delay(delay), value: shown)
+        }
+    }
+
     /// The number on the tile: only the MTA-announced items (WN00).
     var newCount: Int? = nil
     var newSum = ""
 
-    /// WN13: the menu's own tile, wide: the star on the accent disc, the title and "N new".
-    private func newTile(_ n: Int, _ action: @escaping () -> Void) -> some View {
-        Button { Fx.shared.tick(0.3); action() } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().fill(g.acc.opacity(0.12))
-                    WnStarShape().fill(wnColor(WnStyle.accent(g.t.night))).frame(width: 18, height: 18)
-                }
-                .frame(width: iconCircle, height: iconCircle)
-                VStack(alignment: .leading, spacing: 4) {
-                    GudiText(S.appWnTitle, 16, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
-                    GudiText(newSum, 13, 400).foregroundStyle(g.ink2).lineLimit(2)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                WnCapsule(night: g.t.night, ring: false)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 104, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(g.surf))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(g.line, lineWidth: 1))
+    private static let cellShape = RoundedRectangle(cornerRadius: 7, style: .continuous)
+
+    private func words(_ title: String, _ line: String, _ sec: Enamel.Section, wide: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            GudiText(title, 18, 700).foregroundStyle(sec.ink).lineLimit(column ? 4 : wide ? 2 : 1).minimumScaleFactor(0.7).multilineTextAlignment(.leading)
+            if !line.isEmpty { GudiText(line, 13, 400).foregroundStyle(sec.sub).lineLimit(column ? 5 : 2).minimumScaleFactor(0.8).multilineTextAlignment(.leading) }
         }
-        .buttonStyle(.plain)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One cell: the pin at the far side, the words at the bottom of the reading side; they never share the same ground.
+    @ViewBuilder private func face(_ sec: Enamel.Section, _ title: String, _ line: String, wide: Bool, pin: CGFloat = 78, count: Int = 0) -> some View {
+        Group {
+            if wide || column {
+                HStack(alignment: .bottom, spacing: 8) {
+                    words(title, line, sec, wide: true)
+                    EnamelPin(sec, column ? 74 : pin).overlay(alignment: .topLeading) { if count > 0 { PushCount(n: count, ring: sec.color) } }
+                }
+                .padding(.leading, 14).padding(.trailing, 10).padding(.vertical, 10)
+            } else {
+                VStack(spacing: 0) {
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        EnamelPin(sec, pin).overlay(alignment: .topLeading) { if count > 0 { PushCount(n: count, ring: sec.color) } }
+                    }
+                    .padding(.trailing, 6).padding(.top, 5)
+                    Spacer(minLength: 0)
+                    words(title, line, sec).padding(.horizontal, 12).padding(.bottom, 10)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: column ? 96 : 128, maxHeight: .infinity, alignment: .bottom)
+        .background(EnamelFace(color: sec.color, shape: Self.cellShape, wire: 0))
+        .contentShape(Rectangle())
+    }
+
+    private func cell(_ c: Cell, wide: Bool) -> some View {
+        Button { Fx.shared.tick(0.3); c.go() } label: { face(c.section, c.title, c.line, wide: wide, count: c.count) }
+            .buttonStyle(.press)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(c.a11y ?? c.title + ", " + c.line)
+            .accessibilityAddTraits(.isButton)
+            .overlay(alignment: .topLeading) { if c.meet, let onMeet { meetPill(onMeet) } }
+    }
+
+    private var tripRow: some View {
+        EnamelRow(weights: info.tripDays == nil ? [1] : [2, 1]) {
+            Button(action: onTrip) { face(.trip, info.tripLine == nil ? S.appMenuTripAdd : S.appHomeTrip, info.tripLine ?? "", wide: true, pin: 104) }
+                .buttonStyle(.press)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(info.tripLine ?? S.appMenuTripAdd)
+                .accessibilityAddTraits(.isButton)
+            if let d = info.tripDays {
+                Button(action: onTrip) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Spacer(minLength: 0)
+                        GudiNumber("\(d)", 50, weight: 700).minimumScaleFactor(0.6)
+                        GudiText(S.appSeasonTileFlight(count: d), 13, 500).lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.leading)
+                    }
+                    .foregroundStyle(Enamel.ink)
+                    .padding(.horizontal, 12).padding(.vertical, 10)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                    .background(EnamelFace(color: Enamel.saffron, shape: Self.cellShape, wire: 0))
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.press)
+                .accessibilityLabel(S.commonDaysToFlight(count: d))
+            }
+        }
+    }
+
+    /// WN13: new this season, across the mosaic: the borjgali, the title and what is new.
+    private func newCell(_ action: @escaping () -> Void) -> some View {
+        Button { Fx.shared.tick(0.3); action() } label: {
+            HStack(spacing: 8) {
+                words(S.appWnTitle, newSum, .new, wide: true)
+                EnamelPin(.new, 66)
+            }
+            .padding(.leading, 14).padding(.trailing, 12).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 82)
+            .background(EnamelFace(color: Enamel.petrol, shape: Self.cellShape, wire: 0))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.press)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(S.appWnTitle + ", " + newSum)
         .accessibilityAddTraits(.isButton)
     }
 
-    private var tripTile: some View {
-        Button(action: onTrip) {
-            HStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 4) {
-                    GudiText(info.tripLine ?? S.appMenuTripAdd, 17, 700).foregroundStyle(g.ink).lineLimit(dts.isAccessibilitySize ? 5 : 2)
-                }
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // the stub (112 wide) behind a dashed notch
-                Rectangle().stroke(g.line, style: StrokeStyle(lineWidth: 1, dash: [4, 4])).frame(width: 1)
-                Image(systemName: "airplane").font(.system(size: 26)).foregroundStyle(g.acc).frame(width: 112)
-            }
-            .frame(minHeight: dts.isAccessibilitySize ? 140 : 112)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(info.tripLine ?? S.appMenuTripAdd)
-    }
-
-    private func tile(_ t: Tile, _ icon: String, _ title: String, _ line: String) -> some View {
-        let waiting = t == .group ? info.groupPending : 0
-        return tileBody(icon, title, line, end: t == .games ? AnyView(GameThumbs()) : nil, count: waiting,
-                        a11y: waiting > 0 ? S.appPushTileA11y(count: waiting) : nil) { onTile(t) }
-            .overlay(alignment: .topTrailing) {
-                if t == .group, info.showMeetPill, let onMeet { meetPill(onMeet) }
-            }
-    }
-
-    private func tileBody(_ icon: String, _ title: String, _ line: String, end: AnyView? = nil, count: Int = 0, a11y: String? = nil, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 0) {
-                    ZStack { Circle().fill(g.acc.opacity(0.12)); Image(systemName: icon).font(.system(size: 17)).foregroundStyle(g.acc) }.frame(width: iconCircle, height: iconCircle)
-                        .overlay(alignment: .topTrailing) { if count > 0 { PushCount(n: count, ring: g.surf).offset(y: -6) } }
-                    Spacer(minLength: 0)
-                    if let end { end }
-                }
-                Spacer(minLength: 0)
-                GudiText(title, 16, 700).foregroundStyle(g.ink).lineLimit(1).minimumScaleFactor(0.7)
-                GudiText(line, 13, 400).foregroundStyle(g.ink2).lineLimit(2).minimumScaleFactor(0.8)
-            }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .frame(height: tileHeight, alignment: .topLeading)
-            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(g.surf))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(g.line, lineWidth: 1))
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(a11y ?? title + ", " + line)
-        .accessibilityAddTraits(.isButton)
-    }
-
-    /// P.28: a 36 pt accent pill at the tile's top end corner, a 44 pt target; the rest of the tile opens the group.
+    /// P.28: "+ meetup" on the group's cell, a 44 pt target; the rest of the cell opens the group.
     private func meetPill(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 4) {
                 Image(systemName: "plus").font(.system(size: 12, weight: .bold))
                 GudiText(S.appMenuMeetBtn, 13, 700)
             }
-            .foregroundStyle(g.onAcc).padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(g.acc))
+            .foregroundStyle(Color.white).padding(.horizontal, 10).frame(height: 32).enamel(radius: 10, lift: false)
             .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(.plain)
-        .padding(.top, 4).padding(.trailing, 6)
+        .buttonStyle(.press)
+        .padding(.top, 4).padding(.leading, 8)
         .accessibilityLabel(S.appMenuMeetBtnA11y)
     }
 
+    private var footer: some View {
+        let l = column ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        return l {
+            foot("person.fill", S.appMenuAccount, onAccount)
+            wire
+            foot("gearshape.fill", S.aboutSettings, onSettings)
+            wire
+            foot("globe", info.langName, onLang)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .enamel(radius: 18)
+    }
+    private var wire: some View { Rectangle().fill(Enamel.wire).frame(width: column ? nil : 2, height: column ? 2 : nil).accessibilityHidden(true) }
+
     private func foot(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: icon).font(.system(size: 20)).foregroundStyle(g.ink)
-                GudiText(label, 12, 500).foregroundStyle(g.ink2).lineLimit(dts.isAccessibilitySize ? 2 : 1).multilineTextAlignment(.center)
+            HStack(spacing: 7) {
+                Image(systemName: icon).font(.system(size: 16, weight: .semibold))
+                GudiText(label, 14.5, 600).lineLimit(column ? 2 : 1).minimumScaleFactor(0.6)
             }
-            .frame(maxWidth: .infinity, minHeight: 56)
-            .padding(.vertical, 4)
+            .foregroundStyle(Color.white)
+            .padding(.horizontal, 8).frame(maxWidth: .infinity, minHeight: 52)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label)
-    }
-}
-
-/// I-52: three small game circles in the games tile (Android's `GameThumbs`: the first three games, 28 pt, overlapping 6, a 2 pt ring).
-/// A missing file leaves its place out.
-private struct GameThumbs: View {
-    @Environment(\.gudi) private var g
-    private static let images: [UIImage] = ["merge", "descent", "school"].compactMap { n in
-        Bundle.main.path(forResource: n, ofType: "webp", inDirectory: "GameThumbs").flatMap { UIImage(contentsOfFile: $0) }
-    }
-    var body: some View {
-        HStack(spacing: -6) {
-            ForEach(Array(Self.images.enumerated()), id: \.offset) { _, img in
-                Image(uiImage: img).resizable().scaledToFill().frame(width: 28, height: 28).clipShape(Circle())
-                    .overlay(Circle().stroke(g.surf, lineWidth: 2))
-            }
-        }
-        .accessibilityHidden(true)
     }
 }
