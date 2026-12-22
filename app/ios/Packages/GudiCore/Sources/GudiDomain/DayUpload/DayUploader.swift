@@ -109,6 +109,9 @@ public actor DayUploader {
     }
 
     private func send(_ mark: inout DayUploadStore.Mark, _ start: Int64, _ files: Files, wifiOnly: Bool) async throws {
+        // the server's switch first: closed or unknown means no identity and nothing sent
+        try await askSwitch(mark, kb: files.kb)
+        try await stopIfRecording()
         let began = env.now()
         mark.attempts += 1
         // who sends, before anything is marked as possibly on the server
@@ -182,6 +185,17 @@ public actor DayUploader {
         } catch {
             await failed(&mark, start, reason: "unknown", kb: files.kb, ms: Int(env.now() - began))
         }
+    }
+
+    /// While the answer is no, it is asked at most once a day.
+    private func askSwitch(_ mark: DayUploadStore.Mark, kb: Int) async throws {
+        let today = env.now() / 86_400_000
+        guard marks.closedDay() != today else { throw Stop.pass }
+        guard let on = try? await env.client.uploadAllowed() else { throw Stop.pass }
+        if on { return }
+        marks.setClosedDay(today)
+        await off(mark, kb: kb)
+        throw Stop.pass
     }
 
     private func props(_ result: String, _ mark: DayUploadStore.Mark, kb: Int, ms: Int? = nil) -> [String: Value] {

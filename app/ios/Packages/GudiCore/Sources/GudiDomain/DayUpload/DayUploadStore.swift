@@ -98,6 +98,17 @@ public struct DayUploadStore: Sendable {
         if let d = try? JSONEncoder().encode(day) { try? d.write(to: offURL, options: .atomic) }
     }
 
+    private var closedURL: URL { dir.appendingPathComponent("upload-closed-day.json") }
+
+    /// The last day (epoch days, UTC) `dayrec_config` said no; -1 for never.
+    public func closedDay() -> Int64 {
+        (try? Data(contentsOf: closedURL)).flatMap { try? JSONDecoder().decode(Int64.self, from: $0) } ?? -1
+    }
+
+    public func setClosedDay(_ day: Int64) {
+        if let d = try? JSONEncoder().encode(day) { try? d.write(to: closedURL, options: .atomic) }
+    }
+
     private func writeQueue(_ q: [String]) {
         if q.isEmpty { try? FileManager.default.removeItem(at: queueURL); return }
         if let d = try? JSONEncoder().encode(q) { try? d.write(to: queueURL, options: .atomic) }

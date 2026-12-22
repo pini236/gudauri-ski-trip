@@ -5,6 +5,9 @@ import FoundationNetworking
 
 /// The actions of the contract, and the plain PUT of a file to its signed URL.
 public protocol DayUploadClient: Sendable {
+    /// `dayrec_config`: whether the server takes uploads at all. No session needed; asked before an identity is made.
+    /// Throws when there is no readable answer.
+    func uploadAllowed() async throws -> Bool
     /// The signed URLs by key (`samples`, `analysis`, `moments`).
     func begin(recId: String, appVersion: String, startedAt: Int64, kb: Int) async throws -> [String: String]
     func done(recId: String) async throws
@@ -18,6 +21,18 @@ public protocol DayUploadClient: Sendable {
 public struct ServerDayUploadClient: DayUploadClient {
     private let server: ServerClient
     public init(_ server: ServerClient) { self.server = server }
+
+    public func uploadAllowed() async throws -> Bool {
+        let r = try await URLSessionTransport().send(HTTPRequest("GET", "\(server.url)/functions/v1/api/dayrec_config",
+                                                                ["apikey": server.key, "Accept": "application/json", "x-region": ServerClient.region]))
+        return try Self.configAnswer(r)
+    }
+
+    /// Only `{"upload": true}` opens the door; an answer that is not the config is no answer.
+    static func configAnswer(_ r: HTTPResponse) throws -> Bool {
+        guard r.ok, case .bool(let on)? = JSON.parse(r.body)?["upload"] else { throw ServerError(ServerClient.badResponse, r.status) }
+        return on
+    }
 
     public func begin(recId: String, appVersion: String, startedAt: Int64, kb: Int) async throws -> [String: String] {
         let a = try await server.call("dayrec_upload_begin", .obj([
@@ -44,20 +59,15 @@ public struct ServerDayUploadClient: DayUploadClient {
         r.httpMethod = "PUT"
         r.timeoutInterval = 60
         r.setValue(contentType, forHTTPHeaderField: "Content-Type")
+        r.setValue("true", forHTTPHeaderField: "x-upsert")
         #if canImport(Darwin)
         r.allowsExpensiveNetworkAccess = !wifiOnly
         #endif
         do {
-            let (data, resp) = try await URLSession.shared.upload(for: r, from: body)
-            return Self.putStatus((resp as? HTTPURLResponse)?.statusCode ?? 0, String(decoding: data, as: UTF8.self))
+            let (_, resp) = try await URLSession.shared.upload(for: r, from: body)
+            return (resp as? HTTPURLResponse)?.statusCode ?? 0
         } catch {
             throw Offline(String(describing: error))
         }
-    }
-
-    /// The URLs never overwrite: a refusal because the file is already there means it arrived.
-    static func putStatus(_ status: Int, _ body: String) -> Int {
-        if status == 409 || (status == 400 && (body.contains("Duplicate") || body.contains("already exists"))) { return 200 }
-        return status
     }
 }

@@ -27,6 +27,8 @@ final class DayUploadTests: XCTestCase {
         var recording = false
         var signedIn = true
         var identityAsked = 0
+        var allowed: Bool? = true
+        var configAsked = 0
         var network = DayUploadRules.Network.wifi
         var time: Int64 = 1_000_000
         var beginError: Error?
@@ -39,6 +41,11 @@ final class DayUploadTests: XCTestCase {
         func log(_ s: String) { lock.withLock { _calls.append(s) } }
         func add(_ e: [String: DayUploader.Value]) { lock.withLock { _events.append(e) } }
 
+        func uploadAllowed() async throws -> Bool {
+            configAsked += 1
+            guard let allowed else { throw Offline("no config") }
+            return allowed
+        }
         func begin(recId: String, appVersion: String, startedAt: Int64, kb: Int) async throws -> [String: String] {
             log("begin \(recId)")
             if let e = beginError { throw e }
@@ -222,10 +229,23 @@ final class DayUploadTests: XCTestCase {
         XCTAssertEqual(fake.events.last?["kb"], .int(0))
     }
 
-    func testAFileAlreadyThereCountsAsArrived() {
-        XCTAssertEqual(ServerDayUploadClient.putStatus(409, ""), 200)
-        XCTAssertEqual(ServerDayUploadClient.putStatus(400, #"{"error":"Duplicate","message":"The resource already exists"}"#), 200)
-        XCTAssertEqual(ServerDayUploadClient.putStatus(400, "bad"), 400)
+    func testSwitchOffOrUnknownMakesNoIdentity() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        let up = uploader(dir, fake)
+        fake.allowed = nil
+        await up.pass()
+        XCTAssertEqual(fake.events.count, 0)
+        fake.allowed = false
+        await up.pass(); await up.pass()
+        XCTAssertEqual(fake.configAsked, 2) // once the answer is no, once a day
+        XCTAssertEqual(fake.results, [.string("off")])
+        XCTAssertEqual(fake.identityAsked, 0)
+        XCTAssertEqual(fake.calls, [])
+        fake.allowed = true
+        fake.time += 86_400_000
+        await up.pass()
+        XCTAssertEqual(fake.results.last, .string("ok"))
     }
 
     func testDeletingASentDayQueuesTheServerDelete() async throws {
