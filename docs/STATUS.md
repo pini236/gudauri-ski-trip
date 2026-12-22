@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Ski-day recordings upload: Pini approved option A (every user gets an anonymous server identity, created when a finished day waits) and asked for creation at app open instead; that is with the architect (follow-up 3), builders keep his version. The architect accepted the 2 h signed upload URL with conditions; bucket file limit 4 MB.**
+  Facts read: 71 identities (47 signed in, 24 guests), database 17 MB, Storage 0. Nothing applied live.
 - 22.12.2026: **Ski-day recordings upload: Pini said start building everything; Android (`session_017QrNw7cbA9MwuRfnmM2hBs`), iPhone (`session_017QrNw8Kzo9QcnsHWAzaDFr`) and policy (`session_017QrNw6SuU5tBpZyyERacnZ`) builders opened (briefs `docs/handoff/2026-12-22-dayrec-server/APP-BRIEF.md` and `POLICY-BRIEF.md`, branches `claude/dayrec-android`, `-ios`, `-policy`, Sonnet medium, branches only).**
   The card line is left for later: no sentence in the builds yet; Pini prefers a line that says `הנתונים` (not the route), the architect checks it at the submission gate.
 - 22.12.2026: **Ski-day recordings upload: Pini said move on; the server builder `session_017QrNw8r73Qo6Fa18euBwfP` is opened (brief `docs/handoff/2026-12-22-dayrec-server/SERVER-BRIEF.md`, branch `claude/dayrec-server`, Sonnet medium, nothing applied live). The card line is still open: he first wanted no sentence, then said a generic line (data saved for quality control and improvement) is fine; the wording goes to the architect.**
