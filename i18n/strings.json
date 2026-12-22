@@ -6588,10 +6588,10 @@
    ]
   },
   "applink.shot_alt": {
-   "he": "האפליקציה Gudi בשלושה טלפונים, על רקע ההר של גודאורי",
-   "en": "The Gudi app on three phones, over the mountain of Gudauri",
-   "ru": "Приложение Gudi на трёх телефонах на фоне горы Гудаури",
-   "ka": "აპი Gudi სამ ტელეფონზე, გუდაურის მთის ფონზე",
+   "he": "האפליקציה Gudi בשלושה טלפונים",
+   "en": "The Gudi app on three phones",
+   "ru": "Приложение Gudi на трёх телефонах",
+   "ka": "აპი Gudi სამ ტელეფონზე",
    "where": "site/app.html",
    "note": "alt of the share image shown on /app (round 41)",
    "check": [

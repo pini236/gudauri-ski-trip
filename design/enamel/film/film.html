@@ -1,0 +1,32 @@
+<!doctype html><html lang="he"><meta charset="utf-8"><link rel="stylesheet" href="/site/css/fonts.css"><style>
+*{box-sizing:border-box}html{direction:ltr;background:#0B3840}body{margin:0;width:1080px;height:1920px;position:fixed;inset:0;overflow:hidden;font-family:"Gudi Display",sans-serif;color:#fff}
+#rays{position:absolute;left:-660px;top:-240px;width:2400px;height:2400px;background:repeating-conic-gradient(#ffffff0f 0 2deg,#0000 2deg 6deg)}
+#glow{position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 48%,#ffffff24,#fff0),linear-gradient(#0000 70%,#04191e99)}
+.cap,#sub{direction:rtl}.cap{position:absolute;left:70px;right:70px;top:96px;height:190px;border-radius:44px;border:6px solid #D9E5E4;display:grid;place-content:center;text-align:center;box-shadow:inset 0 10px 26px #ffffff38,inset 0 -14px 26px #0003,0 16px 30px #0006;font-size:92px;font-weight:600;line-height:1}
+.ph{position:absolute;width:720px;border-radius:96px;border:12px solid #D9E5E4;background:#071F25;box-shadow:0 0 0 5px #7e9896,0 50px 90px #000a;overflow:hidden;left:180px;top:344px;height:1500px}
+.ph img{position:absolute;left:0;top:0;width:100%;display:block}
+.tap{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;background:#FFC02E88;border:6px solid #fff}
+#logo{position:absolute;left:290px;top:560px;width:500px;height:500px;border-radius:116px;box-shadow:0 0 0 9px #D9E5E4,0 40px 80px #000a}
+#name{position:absolute;left:0;right:0;top:1110px;text-align:center;font-size:260px;line-height:1;font-weight:600}#sub{position:absolute;left:0;right:0;top:1370px;text-align:center;font-size:84px;color:#D9E5E4}
+</style><div id="rays"></div><div id="glow"></div><div id="stage"></div><img id="logo" src="/design/enamel/out/icon-1024.png"><div id="name" dir="ltr">Gudi</div><div id="sub">עיצוב חדש, מאפס</div>
+<script>
+const Q=new URLSearchParams(location.search),st=document.getElementById('stage'),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>{x=clamp(x);return 1-Math.pow(1-x,4)},io=x=>{x=clamp(x);return x*x*(3-2*x)};
+let S=[],D=[],T=0;const IN=2.4,OUT=3;
+window.setup=async list=>{S=list;let t=IN;for(const s of S){s.t0=t;s.d=s.d||2.5;t+=s.d;
+ const c=document.createElement('div');c.className='cap';c.textContent=s.cap;c.style.background=s.col;if(s.ink)c.style.color='#0A1F26';
+ const p=document.createElement('div');p.className='ph';const im=[s.img].flat().map((u,i)=>{const e=new Image();e.src=u;p.append(e);return e});
+ const tap=document.createElement('div');tap.className='tap';if(s.tap)p.append(tap);st.append(p,c);D.push({c,p,im,tap});}
+ T=t+OUT;await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready;await Promise.all([...document.fonts].map(f=>f.load().catch(()=>0)));
+ D.forEach(({p,im},i)=>{const s=S[i];if(s.ios!==false){const e=im[0],h=696*e.naturalHeight/e.naturalWidth;s.full=h;p.style.height=Math.min(1500,h+24)+'px';}});return T;};
+window.frame=t=>{document.getElementById('rays').style.transform=`rotate(${t*2.2}deg)`;
+ const a=ease(t/0.9),b=1-io((t-IN+.35)/.45),z=ease((t-(T-OUT))/.8),k=t<IN+.2?a*b:z;const L=document.getElementById('logo'),N=document.getElementById('name'),U=document.getElementById('sub');
+ L.style.opacity=k;L.style.transform=`scale(${.55+.45*k}) rotate(${(1-k)*-14}deg)`;const n=t<IN+.2?ease((t-.45)/.7)*b:ease((t-(T-OUT)-.25)/.7);N.style.opacity=U.style.opacity=n;N.style.transform=U.style.transform=`translateY(${(1-n)*70}px)`;
+ D.forEach(({c,p,im,tap},i)=>{const s=S[i],u=t-s.t0,on=u>-.05&&u<s.d+.5;c.style.display=p.style.display=on?'':'none';if(!on)return;
+  const e=ease(u/.6),x=io((u-s.d+.05)/.42),last=i==S.length-1;
+  p.style.transform=`translate(${(1-e)*-1100+x*1100}px,0) rotate(${(1-e)*-9+x*9}deg)`;p.style.zIndex=i;
+  const ce=ease((u-.1)/.45);c.style.opacity=ce*(1-io((u-s.d+.12)/.3));c.style.transform=`translateY(${(1-ce)*-60}px) scale(${.94+.06*ce})`;c.style.zIndex=50+i;
+  const over=Math.max(0,(s.full||0)-1476);if(s.scroll!==false&&over>0)im[0].style.transform=`translateY(${-Math.min(over,s.max||9e9)*io((u-.75)/(s.d-1.2))}px)`;
+  if(im[1]){const w=io((u-(s.at||s.d*.45))/.28);im[1].style.opacity=w;}
+  if(s.tap){const w=u-(s.at||s.d*.45)+.35;tap.style.left=s.tap[0]*100+'%';tap.style.top=s.tap[1]*100+'%';tap.style.opacity=w>0&&w<.55?1-Math.abs(w-.27)/.28:0;tap.style.transform=`scale(${1.3-.5*clamp(w/.35)})`;}
+ });};
+</script></html>

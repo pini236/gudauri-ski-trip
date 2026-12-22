@@ -17,8 +17,8 @@ test('הקישור הקצר: תגיות התצוגה בתחילת הדף', () =>
   const head = html.slice(0, html.indexOf('</head>'));
   expect(head).toContain('<meta property="og:title" content="Gudi: אפליקציית הסקי של גודאורי">');
   // round 41: its own share image (design/round41, Pini 2.12.2026) and Pini's description, also for X/Twitter
-  expect(head).toContain('<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1">');
-  expect(head).toContain('<meta name="twitter:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=1">');
+  expect(head).toContain('<meta property="og:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=2">');
+  expect(head).toContain('<meta name="twitter:image" content="https://gudauri-ski-trip.vercel.app/og-app.jpg?v=2">');
   expect(head).toMatch(/<meta property="og:description" content="[^"]*ויש אפילו משחקים\.">/);
   expect(head.indexOf('<script')).toBeGreaterThan(head.indexOf('og:image:alt'));
   const jpg = readFileSync('site/og-app.jpg');
