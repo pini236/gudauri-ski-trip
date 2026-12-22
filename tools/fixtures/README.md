@@ -110,3 +110,17 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 - `points`: what the phone sends. Degrees times 10,000 rounded to the nearest (`lat_e4`, `lon_e4`); accuracy rounded up to 10 m, at least 10; worse than 200 m or outside `box`: nothing is sent (`poor_accuracy`, `outside_area`).
 - `writes`: the server's answer to a direct write of my own row: `not_sharing`, `outside_area`, `rate_limited` (under 5 s since my last write), `invalid_input` (accuracy over 200), else `ok`.
 - `consent`: when a yes ends (server only; apps just show `consent_until`): the day after `ends_on` at 00:00 UTC, else 30 days; never more than 60 days; a trip that already ended is `trip_ended`.
+
+## Ski-day upload (server/CONTRACT.md, "Ski-day recordings upload")
+
+`dayrec-upload.json`, written by `node tools/dayrecupload/test.js --write` from `tools/dayrecupload/rules.js`. Each app runs every case on its own code. The first rule that applies wins:
+
+1. `sent` (uploaded, or the server answered `too_big`): `done`.
+2. Not `finished` (being recorded now): `skip_active`.
+3. `before_version` (recorded before the first version with the upload): `skip_old`, forever.
+4. `flag` not `on`: `skip_off`. There is no flag to read: `on` means `dayrec_upload_begin` has not answered `off` in this run, `off` that it did, `unreadable` that it got no readable answer. Try again at the next app open.
+5. `network` `none`: `wait_conn`.
+6. Not `wifi` and `kb` over 1536: `wait_wifi`.
+7. Else `upload`: call `dayrec_upload_begin`.
+
+`attempts` never changes the decision; it only spaces the tries.
