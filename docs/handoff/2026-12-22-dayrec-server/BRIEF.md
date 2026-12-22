@@ -32,6 +32,13 @@ In `docs/PRIVACY.md` "Ski recording (app only)" and the Location sentence at the
 4. Policy text in four languages (Pini approves), Play Data safety and location declaration, Apple App Privacy, store descriptions and notes that say "stays on your phone".
 5. New versions: TestFlight under decision 112 (Pini submits), Android store file (Pini uploads).
 
+## Hard rule: the upload must never touch the recording (Pini, 22.12.2026, 19:04Z)
+- Nothing is sent while a recording runs. The upload starts only after the recording has ended and the file is closed (Android `DayLog.finish()` closes it), as a separate step, once the phone has a connection.
+- The file on the phone stays the master. A failed or missing upload loses nothing and is retried later (next app open, or the next connection). It never delays, restarts or stops the recorder, and the recording screen never waits for it.
+- No upload code runs inside the foreground service or the iPhone recorder. A separate small worker reads the finished files.
+- Tests required: a recording made offline and in airplane mode; an upload that fails half way; a second recording started while the first is still waiting to upload; a recording cut by the phone closing the app (a cut file uploads once finished, as `finishCut` handles it).
+- Battery and data: one upload per day file, only on a connection, no polling. Roaming data in Georgia is a real cost for users, so the architect may require Wi-Fi only or a size cap.
+
 ## How Pini views a day (proposal, to be settled with the architect)
 - Store three things per recording, not only the raw track: the raw samples (`.jsonl`), the phone's own result (`.analysis.json`: runs, speeds, lifts) and the moments (`.moments.json`). The result file is what the app shows, so the viewer shows the same numbers without re-running the engine, and the raw file lets us check that the engine worked (the stated purpose).
 - No client can read these rows (service role only). No web admin page and no key in any page.
