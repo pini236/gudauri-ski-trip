@@ -459,6 +459,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Ski-day recordings, card line wording sent to the architect (Pini said send, 19:3xZ): two plain candidates, "the route is saved in your account" and "the route is also saved with us" (no "don't worry"); he decides which passes Google prominent disclosure and Apple 5.1.1, and whether the purpose must be in the line.**
+  Nothing built, deployed or submitted; the wording is still Pini's to choose after the verdict.
 - 22.12.2026: **Architect: ski-day recordings on the server: with fixes** (`docs/ARCHITECTURE.md`): private Storage bucket and a service-role-only table, signed-URL upload, server-side kill switch, a worker that never touches the recorder, retention to 31.5.2027;
   a silent upload with no sentence in the app is a no-go (Play prominent disclosure, Apple label); one line on the card, or a no-location health summary instead. No code changed.
 - 22.12.2026: **Pini said open the architect review (19:07Z, in this session): the design review request for server-side ski-day recordings went to `session_01JUxNys6FzfkFTAFyHbYdCe` with `docs/handoff/2026-12-22-dayrec-server/BRIEF.md`. Pini's lines: it must not affect the recording in any way, upload only after the recording ends, a kill switch, PostHog events without location, a way to view any stored day. Server and app builders open after the verdict; nothing built, deployed or submitted.**
