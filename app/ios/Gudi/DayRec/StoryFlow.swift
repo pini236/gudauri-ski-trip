@@ -42,6 +42,7 @@ struct StoryFlow: View {
                                    startVideo: sharing ?? false, onSeeMountain: onSeeMountain, onBack: { sharing = nil })
                             // a cover is its own presentation: pass the size on (S2, the AX2 share sheet kept the normal size)
                             .dynamicTypeSize(dts)
+                            .environment(\.layoutDirection, ski.type.lang.rtl ? .rightToLeft : .leftToRight)
                             // and its own status bar: light on the petrol (the root's scheme does not reach an open cover)
                             .preferredColorScheme(.dark)
                     }
