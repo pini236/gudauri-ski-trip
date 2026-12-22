@@ -8,7 +8,8 @@ Before submitting: the new `/privacy` must be live (manual deploy, after Pini ap
 
 1. **No sentence on the recording card.** The architect ruled a silent upload a no-go (Google prominent disclosure, Apple 5.1.1). Recommended line: `המסלול נשמר גם אצלנו, כדי לשפר את האפליקציה`. Pini decides at this gate.
 2. **Deleting the app keeps the server copy** until 31.5.2027 unless deleted first; the policy says so.
-3. **Analytics link.** `dayrec_upload` carries `rec_id`, which is also on the server row next to the user ID. That makes those analytics events linkable to a user, while both forms and the policy call usage data not linked. Architect to decide: drop `rec_id` from the event, or declare Product Interaction as linked.
+
+**Analytics events are not linked to the user.** `dayrec_upload` carries no recording ID (architect follow-up 4): result, attempts, file size rounded to 100 KB, duration, reason, platform and app version; never location, speed, run name or time. So `App interactions` / `Product Interaction` stay as declared (not linked); only the location is linked.
 
 ## 1. Google Play: Data safety
 
