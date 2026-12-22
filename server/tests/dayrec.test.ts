@@ -258,7 +258,7 @@ test("delete all: every recording of an anonymous identity", () =>
     eq([await rows(u), filesOf(a).length, filesOf(b).length], [0, 0, 0], "gone");
   }));
 
-test("sweep: needs the secret; unfinished uploads and ownerless files go after 2 hours", () =>
+test("sweep: needs the secret; unfinished uploads and ownerless files go after 3 hours, not before", () =>
   withFlag(async () => {
     const u = await user(), old = id(), fresh = id(), done = id();
     await upload(u, done);
@@ -266,12 +266,14 @@ test("sweep: needs the secret; unfinished uploads and ownerless files go after 2
       await call(u, "dayrec_upload_begin", begin(rec));
       put(u, rec);
     }
-    await sql`update public.dayrec_uploads set begun_at = now() - interval '3 hours' where rec_id in (${old}, ${done})`;
+    await sql`update public.dayrec_uploads set begun_at = now() - interval '4 hours' where rec_id in (${old}, ${done})`;
+    // past the URL's 2 hours, not yet 3: an upload that finished late keeps its row
+    await sql`update public.dayrec_uploads set begun_at = now() - interval '150 minutes' where rec_id = ${fresh}`;
     const orphan = `${u}/${id()}/samples.jsonl.gz`, young = `${u}/${id()}/samples.jsonl.gz`;
     files.set(orphan, 1);
     files.set(young, 1);
     await sql`insert into storage.objects (bucket_id, name, created_at)
-              values ('dayrec', ${orphan}, now() - interval '3 hours'), ('dayrec', ${young}, now())`;
+              values ('dayrec', ${orphan}, now() - interval '4 hours'), ('dayrec', ${young}, now() - interval '150 minutes')`;
     eq((await handle(deps, null, "sweep_dayrec", {})).status, 401, "no secret");
     eq((await handle(deps, null, "sweep_dayrec", {}, { fetchAuthorized: true })).status, 200, "swept");
     eq([filesOf(old).length, filesOf(fresh).length, filesOf(done).length], [0, 3, 3], "only the stale upload");

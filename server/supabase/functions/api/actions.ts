@@ -462,16 +462,16 @@ async function dayrecConfig(d: Deps): Promise<Result> {
   }
 }
 
-// Hourly (sweep_dayrec) and in the keepalive: uploads that were begun and not done within 2 hours, queued and unmoved
-// files, and files older than 2 hours that no row owns.
+// Hourly (sweep_dayrec) and in the keepalive: uploads that were begun and not done within 3 hours (an URL lives 2, so
+// one that finishes late still has its row), queued and unmoved files, and files older than 3 hours that no row owns.
 export async function sweepDayrec(d: Deps): Promise<void> {
-  await d.sql`delete from public.dayrec_uploads where done_at is null and begun_at < now() - interval '2 hours'`;
+  await d.sql`delete from public.dayrec_uploads where done_at is null and begun_at < now() - interval '3 hours'`;
   await moveDayrec(d);
   await purgeDayrec(d);
   if (!d.storage) return;
   const orphans = await d.sql`
     select o.name from storage.objects o
-    where o.bucket_id = 'dayrec' and o.created_at < now() - interval '2 hours'
+    where o.bucket_id = 'dayrec' and o.created_at < now() - interval '3 hours'
       and not exists (select 1 from public.dayrec_uploads u
                       where o.name like u.folder::text || '/' || u.rec_id::text || '/%'
                          or o.name like u.user_id::text || '/' || u.rec_id::text || '/%')

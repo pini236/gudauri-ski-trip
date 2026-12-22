@@ -22,7 +22,7 @@ create table public.dayrec_uploads (
   started_at timestamptz not null,
   kb integer not null check (kb > 0),
   done_at timestamptz,
-  begun_at timestamptz not null default now(), -- the latest begin: an upload not done 2 hours later is swept
+  begun_at timestamptz not null default now(), -- the latest begin: an upload not done 3 hours later is swept
   created_at timestamptz not null default now()
 );
 create index dayrec_uploads_user_idx on public.dayrec_uploads (user_id, started_at);

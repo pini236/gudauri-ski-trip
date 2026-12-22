@@ -335,7 +335,7 @@ Added 22.12.2026 (docs/ARCHITECTURE.md "Ski-day recordings stored on the server"
 | `not_found` | 404 | `done` for a recording with no `begin` | Starts again from `begin` |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
-**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the headers `Content-Type` (above) and `x-upsert: true`. No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only. An expired or failed upload: call `begin` again with the same `rec_id`. An upload not finished with `done` within 2 hours of `begin` is removed. The bucket is private and has no client access: no app can list, read or delete a file.
+**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the headers `Content-Type` (above) and `x-upsert: true`. No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only. An expired or failed upload: call `begin` again with the same `rec_id`. An upload not finished with `done` within 3 hours of `begin` is removed. The bucket is private and has no client access: no app can list, read or delete a file.
 
 **Re-sending** a `rec_id` overwrites (idempotent): the same row, new URLs; it does not count against the limits again.
 
