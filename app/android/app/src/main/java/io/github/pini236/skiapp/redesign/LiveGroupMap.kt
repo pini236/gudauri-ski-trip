@@ -439,7 +439,7 @@ internal fun BoxScope.LiveGroupMode(ui: LiveUi, s: LiveState, now: Long, view: S
     val sorted = remember(people, mine) { people.sortedBy { metresBetween(mine, it.pos) ?: Double.MAX_VALUE } }
     androidx.activity.compose.BackHandler { if (ui.report != null) ui.report = null else if (ui.actions != null) ui.actions = null else if (ui.person != null) ui.person = null else ui.close() }
     // the head bar (the meetup mode's pattern): "{group} · {n} on the mountain" and X
-    Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).heightIn(min = 52.dp)
+    Row(Modifier.align(Alignment.TopCenter).fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).heightIn(min = 60.dp)
         .shadow(10.dp, Enamel.STRIP, clip = false).enamel(Enamel.PERSIMMON, Enamel.STRIP, 2.5.dp)
         .padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.app_loc_mode_bar, "⁦${g.name}⁩", (people.size + 1).toString()), Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },

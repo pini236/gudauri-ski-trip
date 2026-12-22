@@ -198,7 +198,7 @@ internal fun RecordsScreen(mode: DayNight.Mode, scene: MapScene?, haptics: Hapti
                 val rec = stringResource(R.string.app_md_record)
                 Cta(rec, Modifier.padding(top = 12.dp).fillMaxWidth()) { haptics.tick(.3f); onRecord() }
             } else Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("\uD83D\uDD12", fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics { })
+                androidx.compose.material3.Icon(io.github.pini236.skiapp.ui.Icons.lock, null, Modifier.size(15.dp), tint = k.ink2)
                 Text(stringResource(R.string.app_md_private), fontFamily = Gudi, fontSize = 12.5.sp, color = k.ink2)
             }
             Box(Modifier.navigationBarsPadding().height(18.dp))

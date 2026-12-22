@@ -160,6 +160,7 @@ private fun statusOf(game: String, version: Int, openedNew: Set<String>): Status
 @Composable
 internal fun GamesPage(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> Unit, onTable: (() -> Unit)?, tableName: String?, onBack: () -> Unit) {
     BackHandler { onBack() }
+    StatusIcons.Light(true)
     val ctx = LocalContext.current
     val night = remember(mode) { Sky.at(DayNight.lightTime(System.currentTimeMillis(), mode)).dark }
     val k = remember(night) { SheetInk(night) }

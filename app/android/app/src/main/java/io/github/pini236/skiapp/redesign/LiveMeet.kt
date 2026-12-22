@@ -245,8 +245,8 @@ internal fun MeetWhereSheet(plan: MeetPlan, k: SheetInk, haptics: Haptics, onPre
                 Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics { role = Role.Button; contentDescription = "${p.time} $name, $where" }
                     .clickable { haptics.tick(.3f); onPreset(p, s) }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Box(Modifier.width(70.dp).height(44.dp).enamel(Enamel.PETROL, Enamel.TAG, rays = false), contentAlignment = Alignment.Center) {
-                        Text(p.time, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White, style = TextStyle(fontFeatureSettings = "tnum"))
+                    Box(Modifier.widthIn(min = 70.dp).heightIn(min = 44.dp).enamel(Enamel.PETROL, Enamel.TAG, rays = false).padding(horizontal = 9.dp), contentAlignment = Alignment.Center) {
+                        Text(p.time, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = Color.White, maxLines = 1, softWrap = false, style = TextStyle(fontFeatureSettings = "tnum"))
                     }
                     Column(Modifier.weight(1f)) {
                         Text(name, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.5.sp, color = k.ink)
@@ -475,6 +475,7 @@ internal fun MeetShareScreen(s: Station, day: LocalDate, time: LocalTime, night:
         Qa.log("redesign meet image ${if (bmp != null) "drawn" else "none"}")
     }
     androidx.activity.compose.BackHandler { onBack() }
+    StatusIcons.Light(night)
     Column(Modifier.fillMaxSize().background(page).then(Modifier.padding(horizontal = 20.dp)).statusBarsPadding().navigationBarsPadding(),
         horizontalAlignment = Alignment.CenterHorizontally) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {

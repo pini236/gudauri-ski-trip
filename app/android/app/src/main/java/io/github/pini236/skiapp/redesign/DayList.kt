@@ -223,7 +223,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).border(2.dp, k.line, RoundedCornerShape(14.dp))
                         .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign records card"); records = true }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(stringResource(R.string.app_day_records), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
+                        if (!bigText()) Text(stringResource(R.string.app_day_records), Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
                         if (rec.isNotEmpty()) {
                             if (top != null) RecChip("${LiveNumbers.maxKmh(top.value)} ${stringResource(R.string.app_md_unit_kmh)}", k)
                             if (drop != null) RecChip("${metres(drop.value!!)} ${stringResource(R.string.app_rec_m_down)}", k)

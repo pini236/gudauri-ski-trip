@@ -1197,9 +1197,7 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
             // the top: back at the start; "edit" is in the card now (UX pass 2, TR1)
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val back = stringResource(R.string.app_g_back)
-                Box(Modifier.size(44.dp).semantics { contentDescription = back }.clickable { haptics.tick(.2f); tripOpen = false; tripEdit = null }, contentAlignment = Alignment.Center) {
-                    Text(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "›" else "‹", fontFamily = Gudi, fontSize = 24.sp, color = if (night) Color.White else sk.ink)
-                }
+                MapBack(Modifier, back) { haptics.tick(.2f); tripOpen = false; tripEdit = null }
                 androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
             }
             }
@@ -1218,14 +1216,11 @@ fun LiveMountain(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, status:
         if (skipassOpen && around != null) {
             Box(Modifier.fillMaxSize().background(SheetInk(night).veil).clickable(interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) {})
             LiveSkipass(around, night, haptics)
-            // the top: back, and "ski pass" as the title by it (handoff section 14.10); ink by day, white at night
-            val top = if (night) Color.White else SheetInk(night).ink
+            // the top: back, and "ski pass" as the title by it (handoff section 14.10), white on the veil
             Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val back = stringResource(R.string.app_g_back)
-                Box(Modifier.size(44.dp).semantics { contentDescription = back }.clickable { haptics.tick(.2f); skipassOpen = false }, contentAlignment = Alignment.Center) {
-                    Text(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "›" else "‹", fontFamily = Gudi, fontSize = 24.sp, color = top)
-                }
-                Text(stringResource(R.string.app_skipass_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = top)
+                MapBack(Modifier, back) { haptics.tick(.2f); skipassOpen = false }
+                Text(stringResource(R.string.app_skipass_title), Modifier.padding(start = 10.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 19.sp, color = Color.White)
             }
         }
         // part 4 (S03, S04, S08): the location's box under the pill, the map's buttons, and S02 before the phone asks

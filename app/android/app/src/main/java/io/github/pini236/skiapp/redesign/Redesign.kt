@@ -267,9 +267,8 @@ object Redesign {
         DisposableEffect(open) { covering = open; onDispose { covering = false } }
         if (open) {
             if (close != null) BackHandler { close() }
-            val view = LocalView.current
             // light icons over the sky
-            SideEffect { (view.context as? android.app.Activity)?.window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightStatusBars = false } }
+            StatusIcons.Light(true)
             // phase B: the live model under the picture; the picture fades away over it (and back), 700 ms
             val ctx = androidx.compose.ui.platform.LocalContext.current
             // the live model: OpenGL ES 3 and its own file (5 KB); without either, the painted mountain only

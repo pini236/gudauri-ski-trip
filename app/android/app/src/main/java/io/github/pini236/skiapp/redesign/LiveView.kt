@@ -184,6 +184,8 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
     /** UI thread: the pose of the frame the TextureView shows, and the one it will take in this window frame */
     private var latched: LiveRenderer.Shown? = null
     private var snap: LiveRenderer.Shown? = null; private var snapAt = -100L
+    /** read with every pose a mark takes, so a new frame of the model places the marks again in the same window frame */
+    private val poseTick = androidx.compose.runtime.mutableIntStateOf(0)
     /**
      * The pose the marks are placed with (L-6, fix 2): the one of the model's frame the window shows, never the camera's.
      * A TextureView takes the newest frame handed to it, in a window frame after its "frame available" message has run on
@@ -193,6 +195,7 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
      */
     private fun shown(): LiveRenderer.Shown {
         if (Looper.myLooper() == Looper.getMainLooper()) {
+            poseTick.intValue
             val now = AnimationUtils.currentAnimationTimeMillis()
             if (now - snapAt >= 4 || now < snapAt) {
                 snapAt = now; holdSwaps()
@@ -203,12 +206,15 @@ internal class LiveView(context: Context, private val scene: MapScene) : GLTextu
         } else (latched ?: handed)?.let { return it }
         return LiveRenderer.Shown(camera.state(), renderer.shiftPx)
     }
-    override fun onFrameSwapped() { renderer.swapped(); handed = renderer.shown; post { pending = true } }
+    override fun onFrameSwapped() { renderer.swapped(); handed = renderer.shown; post { pending = true; poseTick.intValue++ } }
     /**
      * The TextureView took a frame for this window frame: always the newest handed one (no newer can be handed before this
      * window frame is drawn). If the marks of this frame took another, the next frame places them on it.
      */
-    override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) { pending = false; latched = handed }
+    override fun onSurfaceTextureUpdated(surface: android.graphics.SurfaceTexture) {
+        pending = false; latched = handed
+        if (snap !== latched) post { poseTick.intValue++ }
+    }
     private val preDraw = ViewTreeObserver.OnPreDrawListener { frameStep(); true }
     override fun onAttachedToWindow() { super.onAttachedToWindow(); viewTreeObserver.addOnPreDrawListener(preDraw) }
     override fun onDetachedFromWindow() { settledCb = null; viewTreeObserver.removeOnPreDrawListener(preDraw); super.onDetachedFromWindow() }

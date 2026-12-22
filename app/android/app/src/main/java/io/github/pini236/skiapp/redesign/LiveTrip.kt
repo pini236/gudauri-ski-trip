@@ -425,8 +425,8 @@ internal fun LiveTripEmpty(night: Boolean, onTap: () -> Unit) {
             }
             Perforation(p)
             Row(Modifier.fillMaxWidth().height(76.dp).padding(horizontal = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text(stringResource(R.string.trip_when_fly), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 25.sp, color = p.ink)
-                Text(stringResource(R.string.app_trip_local_note), Modifier.weight(1f), fontFamily = Gudi, fontSize = 12.5.sp, color = p.ink2)
+                Text(stringResource(R.string.trip_when_fly), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = if (bigText()) 20.sp else 25.sp, color = p.ink)
+                if (!bigText()) Text(stringResource(R.string.app_trip_local_note), Modifier.weight(1f), fontFamily = Gudi, fontSize = 12.5.sp, color = p.ink2)
             }
         }
     }

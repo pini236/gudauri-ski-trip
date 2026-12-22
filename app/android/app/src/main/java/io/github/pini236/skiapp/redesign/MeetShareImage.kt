@@ -67,10 +67,10 @@ internal object MeetShareImage {
         // the flag: the pole 3 by 50 its foot on the station, the cloth 26 high in the accent with the time
         if (!st[0].isNaN() && !st[1].isNaN()) {
             val fx = ox + st[0] * k; val fy = oy + st[1] * k
-            val acc = if (night) 0xFF63E0D2.toInt() else 0xFF0A7A73.toInt()
+            val acc = 0xFFF0702C.toInt()
             val pole = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF0A1F26.toInt() }
             c.drawRoundRect(RectF(fx - 1.5f * S, fy - 50 * S, fx + 1.5f * S, fy), 2 * S, 2 * S, pole)
-            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(body, Typeface.BOLD); textSize = 13.5f * S; color = 0xFFFFFFFF.toInt(); fontFeatureSettings = "tnum" }
+            val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { typeface = Typeface.create(body, Typeface.BOLD); textSize = 13.5f * S; color = 0xFF0A1F26.toInt(); fontFeatureSettings = "tnum" }
             val w = tp.measureText(words.time) + 22 * S; val top = fy - 50 * S; val h = 26 * S; val x0 = fx + 1.5f * S
             c.drawPath(Path().apply { moveTo(x0, top); lineTo(x0 + w, top); lineTo(x0 + w - 7 * S, top + h / 2); lineTo(x0 + w, top + h); lineTo(x0, top + h); close() },
                 Paint(Paint.ANTI_ALIAS_FLAG).apply { color = acc })

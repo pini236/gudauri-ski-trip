@@ -101,6 +101,7 @@ internal fun DayShare(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                       /** "לראות את היום על ההר" under the video card: leaves the share and plays the day's film on the mountain. */
                       onSeeMountain: (() -> Unit)? = null, onBack: () -> Unit) {
     BackHandler { onBack() }
+    StatusIcons.Light(true)
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

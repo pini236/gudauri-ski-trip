@@ -911,7 +911,8 @@ class MainActivity : ComponentActivity() {
         val evening = top == Route.Game("merge") || top == Route.Game("snowball") || top == Route.Game("descent") ||
             top == Route.Game("yaniv") || top == Route.Game("explain")
         val view = LocalView.current
-        SideEffect { WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !evening && (spike || !frame.dark) }
+        SideEffect { WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars =
+            io.github.pini236.skiapp.redesign.StatusIcons.light?.not() ?: (!evening && (spike || !frame.dark)) }
         SkiTheme(dark = frame.dark) {
           androidx.compose.runtime.CompositionLocalProvider(io.github.pini236.skiapp.weather.LocalWeather provides
               remember(forecast, tick) { io.github.pini236.skiapp.weather.WeatherNow(forecast, Instant.ofEpochMilli(tick)) },

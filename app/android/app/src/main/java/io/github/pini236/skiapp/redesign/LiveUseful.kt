@@ -325,7 +325,7 @@ internal fun UsefulScreen(
             val north = stringResource(R.string.app_map_north_a11y)
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp, top = 8.dp)) {
                 Round(k, Modifier.semantics { contentDescription = north; role = Role.Button }.clickable { haptics.tick(.3f); onNorth() }) {
-                    Canvas(Modifier.size(20.dp).rotate(compassNorth)) { compass(k.ink, Color(0xFFE5352B)) }
+                    Canvas(Modifier.size(20.dp).rotate(compassNorth)) { compass(Color.White, Color(0xFFFF776A)) }
                 }
             }
             if (where != null) {
@@ -333,7 +333,7 @@ internal fun UsefulScreen(
                 val lit = where.lit
                 Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = (sheetDp + if (card) 12f else 46f).dp)) {
                     Round(k, Modifier.semantics { contentDescription = label; role = Role.Switch }.clickable { onLocate() }, fill = if (lit) YOU_BLUE else null) {
-                        Canvas(Modifier.size(20.dp)) { locator(if (lit) Color.White else k.ink, filled = lit) }
+                        Canvas(Modifier.size(20.dp)) { locator(Color.White, filled = lit) }
                     }
                 }
             }

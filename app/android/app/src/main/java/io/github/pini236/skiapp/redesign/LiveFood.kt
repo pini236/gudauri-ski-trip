@@ -445,7 +445,7 @@ internal fun FoodScreen(
             Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(end = 12.dp, top = 8.dp)) {
                 Round(k, Modifier.semantics { contentDescription = north; role = Role.Button }.clickable {
                     haptics.tick(.3f); onNorth()
-                }) { Canvas(Modifier.size(20.dp).rotate(compassNorth)) { compass(k.ink, Color(0xFFE5352B)) } }
+                }) { Canvas(Modifier.size(20.dp).rotate(compassNorth)) { compass(Color.White, Color(0xFFFF776A)) } }
             }
             // "איפה אני" rides 12 dp above the sheet's top edge, at the end side, and moves with it
             if (where != null) {
@@ -453,7 +453,7 @@ internal fun FoodScreen(
                 val lit = where.lit
                 Box(Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = (sheetDp + if (card) 12f else 46f).dp)) {
                     Round(k, Modifier.semantics { contentDescription = label; role = Role.Switch }.clickable { onLocate() }, fill = if (lit) YOU_BLUE else null) {
-                        Canvas(Modifier.size(20.dp)) { locator(if (lit) Color.White else k.ink, filled = lit) }
+                        Canvas(Modifier.size(20.dp)) { locator(Color.White, filled = lit) }
                     }
                 }
             }

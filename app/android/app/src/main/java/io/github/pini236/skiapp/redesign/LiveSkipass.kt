@@ -128,8 +128,7 @@ internal fun BoxScope.LiveSkipass(around: Around, night: Boolean, haptics: Hapti
         Box(Modifier.fillMaxWidth().height(62.dp).enamel(Enamel.TURQUOISE, RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp)))
         Column(Modifier.fillMaxWidth().padding(top = 11.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(50.dp, 11.dp).clip(RoundedCornerShape(5.5.dp)).background(Color(0xFF07272D)).border(1.5.dp, Enamel.WIRE, RoundedCornerShape(5.5.dp)))
-            Text(stringResource(R.string.app_skipass_season, stringResource(R.string.map_place_gudauri), prices?.season ?: ""), Modifier.padding(top = 7.dp),
-                fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White, maxLines = 1)
+            FitText(stringResource(R.string.app_skipass_season, stringResource(R.string.map_place_gudauri), prices?.season ?: ""), 14f, 9f, Color.White, Modifier.padding(top = 7.dp, start = 12.dp, end = 12.dp))
             Crossfade(Triple(valid, q?.total, days to child), animationSpec = tween(150), label = "skipass") { (ok, total, _) ->
                 Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     when {

@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
@@ -267,13 +268,16 @@ internal fun Second(text: String, k: SheetInk, modifier: Modifier = Modifier, ic
 internal fun Segments(labels: List<String>, chosen: Int, k: SheetInk, modifier: Modifier = Modifier, each: (Int) -> Modifier = { Modifier }, size: TextUnit = 16.sp,
                       badge: (@Composable RowScope.(Int) -> Unit)? = null, onPick: (Int) -> Unit) {
     val shape = RoundedCornerShape(14.dp)
-    Row(modifier.fillMaxWidth().clip(shape).border(2.dp, k.line, shape)) {
+    // the line under the chosen one's own wire, not over it
+    Row(modifier.fillMaxWidth().clip(shape).drawBehind { drawRoundRect(k.line, cornerRadius = CornerRadius(14.dp.toPx()), style = Stroke(4.dp.toPx())) }) {
         for ((i, t) in labels.withIndex()) {
             val on = i == chosen
             Row(Modifier.weight(1f).heightIn(min = 46.dp).let { if (on) it.enamel(Enamel.PETROL, shape, pool = .7f) else it.clip(shape) }.then(each(i))
                 .semantics { role = Role.Tab; this.selected0(on) }.clickable { onPick(i) }.padding(horizontal = 5.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
-                Text(t, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = size, lineHeight = 1.05.em, color = if (on) Color.White else k.ink, textAlign = TextAlign.Center, maxLines = 2)
+                // a long word (Russian, large text) gets smaller, never broken in two
+                val many = ' ' in t.trim()
+                FitText(t, size.value, size.value * .66f, if (on) Color.White else k.ink, Modifier.weight(1f, fill = false), maxLines = if (many) 2 else 1, align = TextAlign.Center)
                 badge?.invoke(this, i)
             }
         }
@@ -290,6 +294,18 @@ internal fun StatusLabel(text: String, open: Boolean, k: SheetInk, modifier: Mod
     Box(modifier.clip(shape).let { if (open) it.background(fill).border(1.5.dp, Color(0x80FFFFFF), shape) else it.border(1.5.dp, k.line, shape) }
         .padding(horizontal = 10.dp, vertical = 4.dp), contentAlignment = Alignment.Center) {
         Text(text, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.5.sp, color = if (open) Enamel.on(fill) else k.ink2, maxLines = 1, softWrap = false)
+    }
+}
+
+/** The status bar's icons, light or dark, by what stands under them now: the last page or sheet that says so wins. */
+internal object StatusIcons {
+    private val said = androidx.compose.runtime.mutableStateListOf<Pair<Any, Boolean>>()
+    /** true: light icons, false: dark ones, null: nobody says, the app's own rule */
+    val light: Boolean? get() = said.lastOrNull()?.second
+    @Composable
+    fun Light(light: Boolean) = androidx.compose.runtime.DisposableEffect(light) {
+        val me = Any() to light
+        said += me; onDispose { said.remove(me) }
     }
 }
 
@@ -347,6 +363,7 @@ internal fun PageHead(h: Head, onBack: () -> Unit, modifier: Modifier = Modifier
     val big = bigText()
     val on = Enamel.on(h.color)
     val shape = RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
+    StatusIcons.Light(on == Color.White)
     Box(modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().enamel(h.color, shape, 2.5.dp).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(start = 10.dp, end = if (big || tail != null) 14.dp else 116.dp, top = 6.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically,

@@ -231,7 +231,7 @@ private fun PRow(title: String, k: SheetInk, sub: String? = null, end: String? =
                 if (tag != null) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(title, Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink,
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                    Box(Modifier.height(24.dp).border(1.5.dp, k.line2, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.heightIn(min = 24.dp).border(1.5.dp, k.line2, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                         Text(tag, fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.ink2, maxLines = 1, softWrap = false)
                     }
                 }
