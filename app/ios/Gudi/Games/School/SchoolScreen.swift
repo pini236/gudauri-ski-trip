@@ -182,7 +182,7 @@ struct SchoolScreen: View {
             .background(ruleC.offset(y: 2))
             .opacity(open ? 1 : 0.5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!open)
         .accessibilityLabel("\(i + 1). \(text(l.title))")
         .accessibilityValue(open ? S.gameDescentStarsLabel(count: stars) : S.appA11yLocked)
@@ -227,7 +227,7 @@ struct SchoolScreen: View {
             Text(t).font(ski.type.display(34)).foregroundStyle(inkC).multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity, minHeight: 60).background(accentC, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(rgb: 0xC98A00)).offset(y: 4))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func outlineButton(_ t: String, _ action: @escaping () -> Void) -> some View {
@@ -235,7 +235,7 @@ struct SchoolScreen: View {
             Text(t).font(ski.type.text(15, .bold)).foregroundStyle(inkC).multilineTextAlignment(.center).padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 48).overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(inkC, lineWidth: 2) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 
     private func brief(_ m: SchoolModel) -> some View {
@@ -297,7 +297,7 @@ struct SchoolScreen: View {
                     Image(systemName: "xmark").font(.system(size: 14, weight: .bold)).foregroundStyle(inkC)
                         .frame(width: 44, height: 44).background(Color.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .buttonStyle(.plain).accessibilityLabel(S.gameSchoolBackToLessons)
+                .buttonStyle(.press).accessibilityLabel(S.gameSchoolBackToLessons)
                 Spacer()
             }
             Spacer()

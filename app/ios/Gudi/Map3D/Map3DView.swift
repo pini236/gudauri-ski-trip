@@ -360,7 +360,7 @@ private struct Labels3D: View {
             if placed.contains(where: { $0.rect.intersects(r) }) { continue }
             placed.append((r, l.run, l.lift))
             let dark = l.kind == .lift
-            c.fill(Path(r), with: .color(dark ? Color(rgb: 0x13233A, opacity: 0.92) : Color.white.opacity(0.92)))
+            c.fill(Path(r), with: .color(dark ? Color(rgb: 0x0A1F26, opacity: 0.92) : Color.white.opacity(0.92)))
             c.fill(Path(CGRect(x: s.x - 1.5, y: s.y, width: 3, height: pad * 1.6)), with: .color(dark ? .white : day.ink))
             c.draw(txt, at: CGPoint(x: r.minX + pad, y: r.minY + pad), anchor: .topLeading)
         }
@@ -384,7 +384,7 @@ private struct FlyBar: View {
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 12).padding(.vertical, 8)
-        .background(Color(rgb: 0x13233A, opacity: 0.9))
+        .background(Color(rgb: 0x0A1F26, opacity: 0.9))
         .accessibilityElement(children: .combine)
     }
 }

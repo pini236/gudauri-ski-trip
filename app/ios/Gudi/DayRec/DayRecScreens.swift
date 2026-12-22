@@ -267,7 +267,7 @@ private struct DescentCard: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 12) {
                 Text(speed + " " + S.appRecUnit)
-                    .font(ski.type.text(15, .bold)).foregroundStyle(fast ? Color.white : Color(rgb: 0x13233A))
+                    .font(ski.type.text(15, .bold)).foregroundStyle(fast ? Color.white : Color(rgb: 0x0A1F26))
                     .padding(.horizontal, 8).padding(.vertical, 6)
                     .background(Color(rgb: DayRec.SpeedScale.rgb(d.maxKmh)))
                 VStack(alignment: .leading, spacing: 2) {

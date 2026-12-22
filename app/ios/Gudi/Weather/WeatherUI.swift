@@ -168,7 +168,7 @@ private struct Card<C: View>: View {
             .background(ski.colors.paper)
             .overlay(alignment: .top) { Rectangle().fill(ski.colors.ink).frame(height: 6) }
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .shadow(color: Color(rgb: 0x13233A, opacity: 0.1), radius: 6, y: 2)
+            .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.1), radius: 6, y: 2)
     }
 }
 

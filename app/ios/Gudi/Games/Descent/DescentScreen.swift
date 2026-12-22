@@ -281,7 +281,7 @@ private struct DescentCoat: View {
                 .padding(.top, 8)
                 .background(alignment: .top) { Arcade.coat(i).frame(height: 8) }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(Arcade.coatName(i))
         .accessibilityAddTraits(on ? [.isSelected] : [])
     }
@@ -338,7 +338,7 @@ private struct DescentRunSign: View {
             .overlay(alignment: .bottom) { if on { Color.white.opacity(0.6).frame(height: 5).padding(.trailing, 18) } }
             .contentShape(SignShape(arrow: 18, rtl: rtl))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .containerRelativeFrame(.horizontal) { w, _ in (w - 46) * (1 - CGFloat(i) * 0.05) }
         .offset(x: on ? -10 : 0)
         .animation(Arcade.still ? nil : .spring(response: 0.3, dampingFraction: 0.55), value: on)
@@ -358,7 +358,7 @@ private struct DescentChip: View {
                 .background(on ? Color.white : .clear)
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white, lineWidth: 2))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 }

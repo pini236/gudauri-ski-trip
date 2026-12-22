@@ -220,7 +220,7 @@ struct MergeScreen: View {
             Text(label).font(ski.type.text(11)).foregroundStyle(softC)
             Text("\(n)").font(ski.type.display(28)).foregroundStyle(paperC).monospacedDigit()
         }
-        .padding(.horizontal, 8).padding(.vertical, 4).frame(minWidth: 54).background(boardC)
+        .padding(.horizontal, 8).padding(.vertical, 4).frame(minWidth: 54).background(boardC, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -230,8 +230,8 @@ struct MergeScreen: View {
                 .font(ski.type.text(13)).foregroundStyle(lineC)
             GeometryReader { g in
                 ZStack(alignment: .leading) {
-                    Rectangle().fill(boardC)
-                    Rectangle().fill(accentC).frame(width: g.size.width * CGFloat(m.maxLv) / CGFloat(Merge.levels - 1))
+                    Capsule().fill(boardC)
+                    Capsule().fill(accentC).frame(width: g.size.width * CGFloat(m.maxLv) / CGFloat(Merge.levels - 1))
                 }
             }
             .frame(height: 8)
@@ -244,9 +244,10 @@ struct MergeScreen: View {
             let gap = side * 0.025, cs = (side - 5 * gap) / 4
             let _ = { m.cs = cs; m.gap = gap }()
             ZStack(alignment: .topLeading) {
-                boardC
+                RoundedRectangle(cornerRadius: gap + 8, style: .continuous).fill(boardC)
+                    .overlay(RoundedRectangle(cornerRadius: gap + 10, style: .continuous).strokeBorder(Color(rgb: 0xD9E5E4), lineWidth: 2.5).padding(-2.5))
                 ForEach(0..<16, id: \.self) { i in
-                    cellC.frame(width: cs, height: cs).offset(x: gap + CGFloat(i % 4) * (cs + gap), y: gap + CGFloat(i / 4) * (cs + gap))
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(cellC).frame(width: cs, height: cs).offset(x: gap + CGFloat(i % 4) * (cs + gap), y: gap + CGFloat(i / 4) * (cs + gap))
                 }
                 ForEach(m.tiles.sorted { ($0.kind == .gone ? 0 : 1) < ($1.kind == .gone ? 0 : 1) }) { t in
                     TileCell(lv: t.lv, kind: t.kind, still: still)
@@ -300,9 +301,9 @@ struct MergeScreen: View {
     private func gameButton(_ text: String, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(text).font(ski.type.text(14, .bold)).foregroundStyle(paperC).lineLimit(1).minimumScaleFactor(0.8)
-                .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 48).background(boardC)
+                .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 48).background(boardC, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.4)
+        .buttonStyle(.press).disabled(!enabled).opacity(enabled ? 1 : 0.4)
     }
 
     private var ladder: some View {
@@ -311,8 +312,8 @@ struct MergeScreen: View {
             ForEach(0..<Merge.levels, id: \.self) { i in
                 Text(mergeName(i)).font(ski.type.text(11)).foregroundStyle(i <= got ? inkC : Color(rgb: 0x7F98B2))
                     .padding(.horizontal, 6).padding(.vertical, 3)
-                    .background(i <= got ? paperC : boardC)
-                    .overlay { if i == m.maxLv { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(accentC, lineWidth: 2) } }
+                    .background(i <= got ? paperC : boardC, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay { if i == m.maxLv { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(accentC, lineWidth: 2) } }
             }
         }
     }
@@ -338,13 +339,13 @@ struct MergeScreen: View {
                 Text(kind == "won" ? S.gameMergeContinue : S.gameMergeAgain).font(ski.type.display(30)).foregroundStyle(inkC)
                     .padding(.horizontal, 24).frame(minWidth: 200, minHeight: 56).background(accentC, in: RoundedRectangle(cornerRadius: 16, style: .continuous)).background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(rgb: 0xC98A00)).offset(y: 4))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.press)
             if kind == "over" && m.game.canUndo {
                 Button { m.over = nil; m.undo() } label: {
                     Text(S.gameMergeUndoLast).font(ski.type.text(16, .bold)).foregroundStyle(paperC)
                         .padding(.horizontal, 16).frame(minWidth: 200, minHeight: 48).overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(paperC, lineWidth: 2) }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.press)
             }
         }
         .padding(16)

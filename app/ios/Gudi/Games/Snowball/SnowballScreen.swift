@@ -215,7 +215,7 @@ private struct SnowballMenu: View {
                                 .padding(.top, 8)
                                 .background(alignment: .top) { Arcade.coat(i).frame(height: 8) }
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.press)
                         .accessibilityLabel(Arcade.coatName(i))
                         .accessibilityAddTraits(i == m.me ? [.isSelected] : [])
                     }
@@ -274,7 +274,7 @@ private struct SnowballRungRow: View {
             .overlay { if on { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Arcade.accent, lineWidth: 3) } }
             .opacity(open ? 1 : 0.55)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .disabled(!open)
         // read as one: "2. <arena>", its stars or locked, and the wind (not the stars and boxes as signs)
         .accessibilityElement(children: .ignore)

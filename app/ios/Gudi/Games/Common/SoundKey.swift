@@ -5,7 +5,7 @@ import SwiftUI
 /// in every game and in the settings too.
 struct SoundKey: View {
     let label: String
-    var background = Color(rgb: 0x13233A, opacity: 0.7)
+    var background = Color(rgb: 0x0A1F26, opacity: 0.7)
     var size = CGSize(width: 44, height: 44)
     @AppStorage("sound") private var on = true
 
@@ -15,9 +15,9 @@ struct SoundKey: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(.white)
                 .frame(width: size.width, height: size.height)
-                .background(background)
+                .background(background, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label)
         .accessibilityValue(on ? S.appOn : S.appOff).accessibilityAddTraits(.isToggle)
     }

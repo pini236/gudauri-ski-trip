@@ -57,7 +57,7 @@ struct ArcadeExitKey: View {
             Image(systemName: "xmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 44, height: 44).background(Arcade.ink.opacity(0.7), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .accessibilityLabel(label)
     }
 }
@@ -100,7 +100,7 @@ struct ArcadeTitle: View {
     }
 }
 
-/// One step of "how to play" (the site's .how): a gold rule on top, a title and a line.
+/// One step of "how to play" (the site's .how): a wire frame, a title and a line.
 struct ArcadeHow: View {
     let title: String
     let text: String
@@ -113,7 +113,7 @@ struct ArcadeHow: View {
         .padding(.horizontal, 8).padding(.top, 11).padding(.bottom, 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color.white.opacity(0.14), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(alignment: .top) { Arcade.accent.frame(height: 3) }
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color(rgb: 0xD9E5E4, opacity: 0.55), lineWidth: 1.5))
     }
 }
 
@@ -129,7 +129,7 @@ struct ArcadeGo: View {
                 .background(Arcade.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color(rgb: 0xC98A00)).offset(y: 5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
         .padding(.bottom, 5)
     }
 }
@@ -145,7 +145,7 @@ struct ArcadeOutline: View {
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.white, lineWidth: 2))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.press)
     }
 }
 

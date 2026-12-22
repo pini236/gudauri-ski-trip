@@ -114,7 +114,7 @@ struct GroupPage: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             .background(c.paper)
-            .shadow(color: Color(rgb: 0x13233A, opacity: 0.15), radius: 8, y: 3)
+            .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.15), radius: 8, y: 3)
             .padding(.horizontal, 16)
             .offset(y: 26)
         }
@@ -314,7 +314,7 @@ struct FlightsTab: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .background(c.bpPaper)
-                .shadow(color: Color(rgb: 0x13233A, opacity: 0.15), radius: 5, y: 2)
+                .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.15), radius: 5, y: 2)
             }
             ForEach(g.members.filter { $0.trip == nil }) { m in
                 HStack(spacing: 12) {
@@ -550,7 +550,7 @@ struct MeetupsTab: View {
                     }
                     .background(c.bpPaper)
                     .overlay { if m == next { RoundedRectangle(cornerRadius: 14, style: .continuous).inset(by: 1).stroke(c.blue, lineWidth: 2) } }
-                    .shadow(color: Color(rgb: 0x13233A, opacity: 0.12), radius: 5, y: 2)
+                    .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.12), radius: 5, y: 2)
                 }
             }
             GButton(text: S.appGNewMeetup, look: .ink, icon: "mappin", action: onNew)
@@ -636,7 +636,7 @@ struct ScoresTab: View {
                             Rectangle().fill(c.rule).frame(height: 1)
                         }
                     }
-                    .shadow(color: Color(rgb: 0x13233A, opacity: 0.12), radius: 5, y: 2)
+                    .shadow(color: Color(rgb: 0x0A1F26, opacity: 0.12), radius: 5, y: 2)
                 }
             } else if r.error != nil { GErrorLine(runner: r) } else { GMuted(S.appLoading) }
             GNote(S.appGScoresNote, "trophy")

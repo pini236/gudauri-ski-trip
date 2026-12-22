@@ -15,7 +15,7 @@ struct Label3D {
     var run: String? = nil
     /// A lift's label: its index in the data.
     var lift: Int? = nil
-    var color: UInt32 = 0x13233A
+    var color: UInt32 = 0x0A1F26
 }
 
 /// The 3D map's state and its frame loop (Android's MapView and MapRenderer together, minus the drawing): the camera

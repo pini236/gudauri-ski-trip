@@ -55,7 +55,7 @@ struct StoryImageView: View {
         .multilineTextAlignment(rtl ? .trailing : .leading)
         .padding(.horizontal, 70).padding(.top, 80)
         .frame(width: Self.W, height: Self.H, alignment: .topLeading)
-        .background(Color(rgb: 0x13233A))
+        .background(Color(rgb: 0x0A1F26))
         .environment(\.layoutDirection, rtl ? .rightToLeft : .leftToRight)
     }
 
@@ -73,7 +73,7 @@ struct StoryImageView: View {
     @ViewBuilder private func cardText(_ card: Card, rtl: Bool) -> some View {
         VStack(alignment: rtl ? .trailing : .leading, spacing: 4) {
             if let t = card.title {
-                Text(t).font(type.text(40, .bold)).foregroundStyle(Color(rgb: 0xF4B942)).lineLimit(1)
+                Text(t).font(type.text(40, .bold)).foregroundStyle(Color(rgb: 0xFFC02E)).lineLimit(1)
             }
             if let l = card.line {
                 Text(l).font(type.text(40)).foregroundStyle(.white).lineLimit(3)
