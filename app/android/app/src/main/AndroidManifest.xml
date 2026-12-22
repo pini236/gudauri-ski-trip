@@ -37,7 +37,7 @@
         android:localeConfig="@xml/locales_config"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        android:theme="@style/Gudi">
         <!-- Sentry starts only from telemetry/Telemetry.kt, when there is a key and the user has not turned it off -->
         <meta-data android:name="io.sentry.auto-init" android:value="false" />
         <activity

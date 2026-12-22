@@ -1,5 +1,8 @@
 package io.github.pini236.skiapp.game
 
+import io.github.pini236.skiapp.redesign.Enamel
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import android.graphics.Paint
 import android.graphics.RectF
@@ -83,10 +86,10 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 // one look: a bright winter afternoon, the same in both themes (the site's snowball page)
-private val INK = Color(0xFF13233A)
-private val MUTED = Color(0xFF4B5A6F)
-private val RULE = Color(0xFFCBD5DF)
-private val ACCENT = Color(0xFFF4B942)
+private val INK = Color(0xFF0A1F26)
+private val MUTED = Color(0xFF3F5A61)
+private val RULE = Color(0xFFC5D4D2)
+private val ACCENT = Color(0xFFFFC02E)
 
 /** What the emulator run reaches into: the fight now, won at once (every character out). */
 internal object SnowballQa { var win: (() -> Unit)? = null }
@@ -190,13 +193,11 @@ fun SnowballScreen(haptics: Haptics, onBack: () -> Unit, onBest: () -> Unit = {}
 /** The site's .menu: the field shows through a gradient that darkens toward the bottom. */
 @Composable
 private fun Shade(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x339CC3E6), .55f to Color(0xC70D1522), 1f to Color(0xC70D1522)))) {
+    Box(Modifier.fillMaxSize().background(GameShade)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
     }
 }
-
-private val titleShadow = Shadow(INK, Offset(0f, 3f), 0f)
 
 @Composable
 private fun H2(text: String) = Text(text, style = Ski.type.title.copy(fontSize = (28 * Ski.type.displayScale).sp, lineHeight = 1.em), color = Color.White)
@@ -205,8 +206,8 @@ private fun H2(text: String) = Text(text, style = Ski.type.title.copy(fontSize =
 @Suppress("UNUSED_PARAMETER") // a new [starsV] reads the stars again
 private fun Menu(me: Int, rung: Int, starsV: Int, stars: (Int) -> Int, onBack: () -> Unit, onCoat: (Int) -> Unit, onRung: (Int) -> Unit, onGo: () -> Unit) {
     val scale = Ski.type.displayScale
-    BackLink(stringResource(R.string.game_snowball_back_to_games).trim('→', '←', ' '), onBack, Color.White)
-    Text(stringResource(R.string.game_snowball_title), style = Ski.type.title.copy(fontSize = (58 * scale).sp, lineHeight = .9.em, shadow = titleShadow), color = Color.White)
+    BackLink(stringResource(R.string.game_snowball_back_to_games).trim('→', '←', ' '), onBack)
+    GameTitle(stringResource(R.string.game_snowball_title), R.drawable.en_g_snowball, Color.White)
     Text(stringResource(R.string.game_snowball_intro), Modifier.widthIn(max = 520.dp), style = Ski.type.body.copy(fontSize = 14.sp, lineHeight = 1.45.em), color = Color.White)
     H2(stringResource(R.string.game_snowball_your_coat))
     // the six coats, three in a row, each with its character
@@ -245,9 +246,9 @@ private fun Characters(coats: List<Int>, metre: Float, modifier: Modifier) {
 @Composable
 private fun CoatButton(i: Int, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val name = stringResource(COATS[i].name)
-    Box(modifier.heightIn(min = 64.dp).drawBehind { drawRect(Color(COATS[i].color), size = Size(size.width, 8.dp.toPx())) }
+    Box(modifier.heightIn(min = 68.dp).clip(RoundedCornerShape(16.dp)).drawBehind { drawRect(Color(COATS[i].color), size = Size(size.width, 8.dp.toPx())) }
         .padding(top = 8.dp).background(if (on) Color.White else Color.White.copy(alpha = .9f))
-        .then(if (on) Modifier.border(3.dp, ACCENT) else Modifier)
+        .then(if (on) Modifier.drawBehind { drawRect(ACCENT, Offset(0f, size.height - 6.dp.toPx()), Size(size.width, 6.dp.toPx())) } else Modifier)
         .clickable(role = Role.RadioButton, onClick = onClick).semantics { contentDescription = name; selected = on }, contentAlignment = Alignment.BottomCenter) {
         Characters(listOf(i), 26f, Modifier.size(48.dp, 56.dp))
     }
@@ -258,9 +259,9 @@ private fun RungRow(i: Int, r: Rung, foes: List<Int>, open: Boolean, on: Boolean
     val scale = Ski.type.displayScale
     val c = Color(COATS[foes[0]].color)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Row(Modifier.fillMaxWidth().heightIn(min = 58.dp).alpha(if (open) 1f else .55f)
+    Row(Modifier.fillMaxWidth().heightIn(min = 62.dp).alpha(if (open) 1f else .55f).clip(RoundedCornerShape(18.dp))
         .drawBehind { drawRect(Color.White); val b = 10.dp.toPx(); drawRect(c, Offset(if (rtl) size.width - b else 0f, 0f), Size(b, size.height)) }
-        .then(if (on) Modifier.border(3.dp, ACCENT) else Modifier)
+        .then(if (on) Modifier.border(4.dp, ACCENT, RoundedCornerShape(18.dp)) else Modifier)
         .clickable(enabled = open, role = Role.RadioButton, onClick = onClick).semantics { selected = on }
         .padding(start = 22.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -279,34 +280,19 @@ private fun RungRow(i: Int, r: Rung, foes: List<Int>, open: Boolean, on: Boolean
 }
 
 @Composable
-private fun How(title: Int, text: Int, modifier: Modifier) {
-    Column(modifier.drawBehind { drawRect(ACCENT, size = Size(size.width, 3.dp.toPx())) }.background(Color.White.copy(alpha = .14f))
-        .padding(start = 8.dp, end = 8.dp, top = 11.dp, bottom = 8.dp)) {
-        Text(stringResource(title), style = Ski.type.title.copy(fontSize = (22 * Ski.type.displayScale).sp, lineHeight = 1.em), color = Color.White)
-        Text(stringResource(text), style = Ski.type.small.copy(fontSize = 12.5.sp, lineHeight = 1.3.em), color = Color.White)
-    }
-}
+private fun How(title: Int, text: Int, modifier: Modifier) = GameHow(stringResource(title), stringResource(text), modifier)
 
 @Composable
-private fun GoButton(text: String, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).drawBehind { drawRect(INK, Offset(0f, 5.dp.toPx()), size) }.background(ACCENT)
-        .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(text, style = Ski.type.title.copy(fontSize = (34 * Ski.type.displayScale).sp, lineHeight = 1.em), color = INK, textAlign = TextAlign.Center)
-    }
-}
+private fun GoButton(text: String, onClick: () -> Unit) = GameGo(text, onClick = onClick)
 
 @Composable
-private fun OutlineButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).border(2.dp, Color.White).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = Ski.type.bodyBold, color = Color.White, textAlign = TextAlign.Center)
-    }
-}
+private fun OutlineButton(text: String, modifier: Modifier, onClick: () -> Unit) = GameSecond(text, modifier, Color.White, onClick)
 
 @Composable
 private fun End(rung: Int, r: SnowballFight.Result, onAgain: () -> Unit, onNext: () -> Unit, onMenu: () -> Unit) {
     val scale = Ski.type.displayScale; val s = r.stats
     H2(stringResource(if (r.won) R.string.game_snowball_won else R.string.game_snowball_lost))
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).rotate(-2f).shadow(10.dp).background(Color.White).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    GamePlate {
         Text("${rung + 1}. ${stringResource(RUNGS[rung].arena)}", style = Ski.type.label.copy(fontSize = 12.sp), color = MUTED)
         // hits : taken, as on the site (numbers read left to right in every language)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -349,7 +335,7 @@ private fun Stat(label: Int, value: String, modifier: Modifier) {
 /** A coat's tag (the site's .tag): its colour on top, a name when there is one, and the balls left, full or dashed. */
 @Composable
 private fun Tag(coat: Int, hp: Int, max: Int, name: String?) {
-    Row(Modifier.drawBehind { drawRect(Color(COATS[coat].color), size = Size(size.width, 5.dp.toPx())) }.padding(top = 5.dp).background(INK.copy(alpha = .86f))
+    Row(Modifier.clip(RoundedCornerShape(12.dp)).drawBehind { drawRect(Color(COATS[coat].color), size = Size(size.width, 5.dp.toPx())) }.padding(top = 5.dp).background(Enamel.PETROL)
         .padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
         if (name != null) Text(name, Modifier.padding(end = 4.dp), style = Ski.type.bodyBold.copy(fontSize = 14.sp), color = Color.White, maxLines = 1)
         for (k in 0 until max) Canvas(Modifier.size(14.dp)) {
@@ -369,12 +355,12 @@ private fun Hud(g: SnowballFight, hpV: Int, names: (Int) -> String?) {
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 10.dp), verticalAlignment = Alignment.Top) {
             Box(Modifier.weight(1f)) { Tag(g.me, g.myHp, 3, names(g.me)) }
             Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("${g.rungIndex + 1} · ${stringResource(g.rung.arena)}", Modifier.background(ACCENT).padding(horizontal = 12.dp, vertical = 3.dp),
+                Text("${g.rungIndex + 1} · ${stringResource(g.rung.arena)}", Modifier.background(ACCENT, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 3.dp),
                     style = Ski.type.title.copy(fontSize = (24 * scale).sp, lineHeight = 1.em), color = INK, maxLines = 1)
                 val w = g.wind
                 Text(if (abs(w) < .25f) stringResource(R.string.game_snowball_no_wind)
                     else stringResource(R.string.game_snowball_wind, fmt(abs(w)), if (w > 0) "⟶" else "⟵"),
-                    Modifier.background(Color.White.copy(alpha = .88f)).padding(horizontal = 10.dp, vertical = 3.dp), style = Ski.type.bodyBold.copy(fontSize = 12.5.sp), color = INK)
+                    Modifier.background(Color.White.copy(alpha = .92f), RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 3.dp), style = Ski.type.bodyBold.copy(fontSize = 12.5.sp), color = INK)
             }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 for (o in g.foes) Tag(o.coat, o.hp, g.rung.hp, names(o.coat))
@@ -410,7 +396,7 @@ private fun Hint(on: Boolean) {
     if (a <= 0f) return
     // clear of the sound at the bottom right (SoundKey)
     Box(Modifier.fillMaxSize().navigationBarsPadding().padding(16.dp).absolutePadding(right = 48.dp), contentAlignment = Alignment.BottomCenter) {
-        Text(stringResource(R.string.game_snowball_hint), Modifier.fillMaxWidth().alpha(a).background(Color.White.copy(alpha = .92f)).padding(horizontal = 12.dp, vertical = 7.dp),
+        Text(stringResource(R.string.game_snowball_hint), Modifier.fillMaxWidth().alpha(a).background(Color.White.copy(alpha = .94f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 7.dp),
             style = Ski.type.bodyBold.copy(fontSize = 14.sp, lineHeight = 1.35.em), color = INK)
     }
 }

@@ -83,9 +83,9 @@ internal fun RunProfile(facts: RunFacts, slope: List<Color>, k: SheetInk, paper:
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("${facts.top}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = k.ink2, fontFamily = Gudi)
+            Text("${facts.top}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = k.ink2, fontFamily = Gudi)
             Box(Modifier)
-            Text("${facts.bot}", fontSize = 11.5.sp, fontWeight = FontWeight.Bold, color = k.ink2, fontFamily = Gudi)
+            Text("${facts.bot}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = k.ink2, fontFamily = Gudi)
         }
     }
 }

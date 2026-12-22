@@ -142,7 +142,7 @@ fun YanivSetup(store: YanivStore, fonts: YFonts, savedBots: YanivSaved?, savedRe
                 Spacer(Modifier.weight(1f))
                 if (saved == null) Ctl(GIcon.RULES, stringResource(R.string.yaniv_u_rules)) { rules = true }
             }
-            Box(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 10.dp), contentAlignment = Alignment.Center) { StampTitle(stringResource(R.string.yaniv_name), fonts) }
+            io.github.pini236.skiapp.game.GameTitle(stringResource(R.string.yaniv_name), R.drawable.en_g_yaniv, Y.cream)
             Seg(listOf(stringResource(R.string.yaniv_mode_phone), stringResource(R.string.yaniv_mode_real)), if (mode == YSetup.MODE_BOTS) 0 else 1, fam) { mode = if (it == 0) YSetup.MODE_BOTS else YSetup.MODE_REAL; editing = -1 }
             if (saved != null) {
                 // a game of this mode is kept (board E3): what it stands at, then `משחק חדש` and `ממשיכים`, the primary one at the thumb

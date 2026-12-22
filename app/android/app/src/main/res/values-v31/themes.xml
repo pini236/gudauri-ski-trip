@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The splash (design/enamel): the pin on petrol, by day and by night; the sun rises and the run draws itself (drawable/splash_pin) -->
+<resources>
+    <style name="Gudi" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/enamel_ground</item>
+        <item name="android:windowSplashScreenBackground">@color/enamel_ground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_pin</item>
+        <item name="android:windowSplashScreenAnimationDuration">800</item>
+    </style>
+</resources>

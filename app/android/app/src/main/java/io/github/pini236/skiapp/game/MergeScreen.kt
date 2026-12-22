@@ -1,5 +1,7 @@
 package io.github.pini236.skiapp.game
 
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -95,8 +97,8 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 // one look: a cold blue evening on the slope, snow tiles on packed snow (the site's palette)
-private val BG_TOP = Color(0xFF2C4A6C); private val BG = Color(0xFF16263A); private val BOARD = Color(0xFF25405E); private val CELL = Color(0xFF2E4E70)
-private val INK = Color(0xFF0D1522); private val PAPER = Color(0xFFF4F8FB); private val ACCENT = Color(0xFFF4B942); private val SOFT = Color(0xFFA9C1D8)
+private val BG_TOP = Color(0xFF0B3F48); private val BG = Color(0xFF07272D); private val BOARD = Color(0xFF0B3840); private val CELL = Color(0xFF16505A)
+private val INK = Color(0xFF0A1F26); private val PAPER = Color(0xFFF4F8FB); private val ACCENT = Color(0xFFFFC02E); private val SOFT = Color(0xFFC9DEDD)
 
 /** A tile on the screen: where it is, and how it came (new pops in, merged bumps, gone slides under and goes). */
 private class TileView(val id: Int, val lv: Int, var r: Int, var c: Int, val kind: Int) {
@@ -253,7 +255,7 @@ fun MergeScreen(haptics: Haptics, onBack: () -> Unit, onBest: (Int) -> Unit = {}
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // back to the games page (the site's "→ All games"; the arrow is the link's own icon here)
             Box(Modifier.widthIn(max = 440.dp).fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                BackLink(stringResource(R.string.game_merge_back_to_games).trim('→', '←', ' '), onBack, Color(0xFFC7D7E6))
+                BackLink(stringResource(R.string.game_merge_back_to_games).trim('→', '←', ' '), onBack)
             }
             // the title and the two scores
             Row(Modifier.widthIn(max = 440.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -266,9 +268,9 @@ fun MergeScreen(haptics: Haptics, onBack: () -> Unit, onBest: (Int) -> Unit = {}
             // the next step, and how far up the ladder
             Row(Modifier.widthIn(max = 440.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(if (maxLv >= Merge.LEVELS - 1) stringResource(R.string.game_merge_goal_top) else stringResource(R.string.game_merge_goal_next, names[min(Merge.LEVELS - 1, maxLv + 1)]),
-                    style = Ski.type.small.copy(fontSize = 13.sp), color = Color(0xFFC7D7E6))
-                Box(Modifier.weight(1f).height(8.dp).background(BOARD)) {
-                    Box(Modifier.fillMaxWidth(maxLv / (Merge.LEVELS - 1f)).height(8.dp).background(ACCENT))
+                    style = Ski.type.small.copy(fontSize = 13.sp), color = Color(0xFFD9E5E4))
+                Box(Modifier.weight(1f).height(10.dp).background(BOARD, RoundedCornerShape(5.dp))) {
+                    Box(Modifier.fillMaxWidth(maxLv / (Merge.LEVELS - 1f)).height(10.dp).background(ACCENT, RoundedCornerShape(5.dp)))
                 }
             }
             // the board
@@ -321,7 +323,7 @@ fun MergeScreen(haptics: Haptics, onBack: () -> Unit, onBest: (Int) -> Unit = {}
         }
         // a new step reached for the first time
         toast?.let { lv ->
-            Row(Modifier.align(Alignment.Center).background(PAPER).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.align(Alignment.Center).background(PAPER, RoundedCornerShape(18.dp)).padding(horizontal = 18.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(56.dp)) { TileFace(lv, null) }
                 Column {
                     Text(stringResource(R.string.game_merge_toast_new), style = Ski.type.small.copy(fontSize = 12.sp), color = Color(0xFF4B5A6F))
@@ -331,19 +333,16 @@ fun MergeScreen(haptics: Haptics, onBack: () -> Unit, onBest: (Int) -> Unit = {}
         }
         // the end, or a whole snowman
         over?.let { kind ->
-            Column(Modifier.fillMaxSize().background(Color(0xD10D1522)).clickable(enabled = false) {}.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
+            Column(Modifier.fillMaxSize().background(Color(0xE607272D)).clickable(enabled = false) {}.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterVertically)) {
                 Text(stringResource(if (kind == "won") R.string.game_merge_won_title else R.string.game_merge_over_title), style = Ski.type.title.copy(fontSize = 56.sp, lineHeight = 52.sp), color = PAPER)
                 Text(if (kind == "won") stringResource(R.string.game_merge_won_text) else stringResource(R.string.game_merge_over_text, names[maxLv], score.toString()),
                     style = Ski.type.body.copy(fontSize = 14.sp), color = PAPER, textAlign = TextAlign.Center)
-                Box(Modifier.heightIn(min = 56.dp).widthIn(min = 200.dp).background(ACCENT).clickable(role = Role.Button) {
+                GameGo(stringResource(if (kind == "won") R.string.game_merge_continue else R.string.game_merge_again), Modifier.widthIn(max = 280.dp)) {
                     // "continue" after the snowman, when that merge filled the board: the end (X-5, the site's noRoom)
                     if (kind == "won") { over = null; if (!game.canMove()) scope.launch { gameEnd(); delay(400); over = "over"; Qa.log("merge over") } } else newGame()
-                }.padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.Center) {
-                    Text(stringResource(if (kind == "won") R.string.game_merge_continue else R.string.game_merge_again), style = Ski.type.title.copy(fontSize = 30.sp), color = INK)
                 }
-                if (kind == "over" && game.canUndo) Box(Modifier.heightIn(min = 48.dp).widthIn(min = 200.dp).border(2.dp, PAPER).clickable(role = Role.Button) { over = null; if (game.undo()) { sync(); save() } }
+                if (kind == "over" && game.canUndo) Box(Modifier.heightIn(min = 48.dp).widthIn(min = 200.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, PAPER.copy(alpha = .55f), RoundedCornerShape(16.dp)).clickable(role = Role.Button) { over = null; if (game.undo()) { sync(); save() } }
                     .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.game_merge_undo_last), style = Ski.type.bodyBold.copy(fontSize = 16.sp), color = PAPER)
                 }
@@ -360,15 +359,15 @@ private fun nameRes(n: Int) = when (n) {
 
 @Composable
 private fun ScoreBox(label: String, n: Int, modifier: Modifier = Modifier) {
-    Column(modifier.background(BOARD).padding(horizontal = 8.dp, vertical = 4.dp).widthIn(min = 54.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(label, style = Ski.type.small.copy(fontSize = 11.sp), color = SOFT)
+    Column(modifier.background(BOARD, RoundedCornerShape(12.dp)).padding(horizontal = 8.dp, vertical = 4.dp).widthIn(min = 54.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(label, style = Ski.type.small.copy(fontSize = 12.sp), color = SOFT)
         Text(n.toString(), style = Ski.type.title.copy(fontSize = 28.sp, lineHeight = 28.sp), color = PAPER)
     }
 }
 
 @Composable
 private fun GameButton(text: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).background(BOARD).alpha(if (enabled) 1f else .4f).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp),
+    Box(modifier.alpha(if (enabled) 1f else .4f).gameRead(BOARD).clip(RoundedCornerShape(14.dp)).heightIn(min = 50.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center) {
         Text(text, style = Ski.type.bodyBold.copy(fontSize = 14.sp), color = PAPER, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
@@ -379,8 +378,8 @@ private fun GameButton(text: String, modifier: Modifier = Modifier, enabled: Boo
 private fun Ladder(names: List<String>, got: Int, now: Int) {
     FlowRow(Modifier.widthIn(max = 440.dp), horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         names.forEachIndexed { i, n ->
-            Text(n, Modifier.background(if (i <= got) PAPER else BOARD).let { if (i == now) it.border(2.dp, ACCENT) else it }.padding(horizontal = 6.dp, vertical = 3.dp),
-                style = Ski.type.small.copy(fontSize = 11.sp), color = if (i <= got) INK else Color(0xFF7F98B2))
+            Text(n, Modifier.background(if (i <= got) PAPER else BOARD, RoundedCornerShape(8.dp)).let { if (i == now) it.border(2.dp, ACCENT, RoundedCornerShape(8.dp)) else it }.padding(horizontal = 6.dp, vertical = 3.dp),
+                style = Ski.type.small.copy(fontSize = 12.sp), color = if (i <= got) INK else Color(0xFFA3C0C2))
         }
     }
 }
@@ -396,7 +395,7 @@ private fun TileFace(lv: Int, name: String?) {
         if (name != null) {
             BoxWithConstraints(Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
                 val fs = (maxWidth.value * .13f).sp
-                Text(name, Modifier.fillMaxWidth().background(Color(0xD92E4E70)), style = Ski.type.bodyBold.copy(fontSize = fs, lineHeight = fs * 1.25f),
+                Text(name, Modifier.fillMaxWidth().background(Color(0xD916505A)), style = Ski.type.bodyBold.copy(fontSize = fs, lineHeight = fs * 1.25f),
                     color = Color(0xFFE3ECF4), textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Clip)
             }
         }

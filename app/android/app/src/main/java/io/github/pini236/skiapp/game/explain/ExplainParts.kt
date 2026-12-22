@@ -113,7 +113,8 @@ internal fun Chip(text: String, selected: Boolean, onClick: () -> Unit, modifier
 internal fun Button(text: String, fill: Color, onFace: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     val down by src.collectIsPressedAsState()
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(16.dp)
+    if (fill == Y.cream) { io.github.pini236.skiapp.game.GameGo(text, modifier, onClick); return }
     Row(modifier.heightIn(min = 56.dp).offset(y = if (down) 4.dp else 0.dp)
         .drawBehind { if (!down) drawRoundRect(if (fill == Y.cream) GK.edge else Y.night.copy(alpha = .45f), Offset(0f, 4.dp.toPx()), size, CornerRadius(14.dp.toPx())) }
         .clip(shape).background(fill).clickable(interactionSource = src, indication = null, role = Role.Button, onClick = onClick).padding(horizontal = 20.dp),

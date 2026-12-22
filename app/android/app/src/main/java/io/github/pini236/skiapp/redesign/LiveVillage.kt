@@ -180,7 +180,7 @@ internal fun BoxScope.Village(
         // never one tag over another (the review of 25.11: large text and night): the pins keep their places, a lift's tag
         // that would touch one moves a step up or down, and the picture's own names leave out what these tags hold
         val screenW = with(dens) { androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.dp.toPx() }
-        val tagStyle = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.5.sp)
+        val tagStyle = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         val px = { d: Float -> with(dens) { d.dp.toPx() } }
         val pinBoxes = pinText.zip(at).map { (t, p) ->
             val m = measurer.measure(t, tagStyle)

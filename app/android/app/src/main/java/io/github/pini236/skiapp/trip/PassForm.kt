@@ -1,5 +1,8 @@
 package io.github.pini236.skiapp.trip
 
+import io.github.pini236.skiapp.redesign.Enamel
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -152,31 +155,29 @@ private fun BoxScope.CalendarSheet(trip: Trip?, today: LocalDate, onSave: (Local
                 val flight = d == out || d == ret
                 val shaded = !flight && ski != null && d in ski
                 Box(Modifier.weight(1f).height(44.dp)
-                    .background(if (flight) c.ink else if (shaded) SKI_SHADE else c.paper)
+                    .clip(RoundedCornerShape(12.dp)).background(if (flight) Enamel.LAPIS else if (shaded) c.grid else c.paper)
                     .let { if (past) it.alpha(.35f) else it.clickable(role = Role.Button) { PassEdits.tap(out, ret, d).let { (o, r) -> out = o; ret = r } } }
                     .semantics { selected = flight; contentDescription = DateTimeFormatter.ofPattern("EEEE d MMMM", locale).format(d) },
                     contentAlignment = Alignment.Center) {
-                    Text(d.dayOfMonth.toString(), style = Ski.type.bodyBold.copy(fontSize = 15.sp), color = if (flight) c.paper else if (shaded) c.blue else c.ink)
+                    Text(d.dayOfMonth.toString(), style = Ski.type.bodyBold.copy(fontSize = 15.sp), color = if (flight) androidx.compose.ui.graphics.Color.White else if (shaded) c.glacier else c.ink)
                 }
             }
         }
         // the key: the two flights, and how many ski days
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Key(c.ink, stringResource(R.string.trip_legend_flights))
+            Key(Enamel.LAPIS, stringResource(R.string.trip_legend_flights))
             val n = ski?.let { (it.endInclusive.toEpochDay() - it.start.toEpochDay() + 1).toInt() } ?: 0
-            if (n > 0) Key(SKI_SHADE, pluralStringResource(R.plurals.trip_legend_ski, n, n))
+            if (n > 0) Key(c.grid, pluralStringResource(R.plurals.trip_legend_ski, n, n))
         }
         PrimaryButton(stringResource(R.string.app_save), null, { out?.let { o -> onSave(o, ret) } }, Modifier.padding(top = 16.dp).alpha(if (out == null) .5f else 1f))
     }
 }
 
-/** The ski days' light blue in the calendar (the canvas's trip-2). */
-private val SKI_SHADE = androidx.compose.ui.graphics.Color(0xFFDCE8F6)
 
 @Composable
 private fun Key(color: androidx.compose.ui.graphics.Color, text: String) =
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.size(12.dp).background(color).border(1.dp, Ski.colors.rule))
+        Box(Modifier.size(12.dp).background(color, RoundedCornerShape(4.dp)).border(1.dp, Ski.colors.rule, RoundedCornerShape(4.dp)))
         Text(text, style = Ski.type.small.copy(fontSize = 12.5.sp), color = Ski.colors.muted)
     }
 

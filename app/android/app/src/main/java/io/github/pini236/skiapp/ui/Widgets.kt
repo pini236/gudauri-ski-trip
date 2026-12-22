@@ -1,5 +1,9 @@
 package io.github.pini236.skiapp.ui
 
+import io.github.pini236.skiapp.redesign.enamel
+import io.github.pini236.skiapp.redesign.Enamel
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,7 +47,7 @@ import androidx.compose.ui.unit.sp
 
 /*
  * The small pieces of the canvas (design/round10/build.py: btn, note, topbar, field), on the tokens.
- * Square corners everywhere, touch targets of at least 44.
+ * Rounded as the Enamel kit, touch targets of at least 44.
  */
 
 /**
@@ -52,16 +56,7 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 fun PrimaryButton(text: String, icon: ImageVector?, onClick: () -> Unit, modifier: Modifier = Modifier, full: Boolean = true) {
-    val c = Ski.colors
-    Row(
-        modifier.let { if (full) it.fillMaxWidth() else it }
-            .shadow(if (full) 0.dp else 8.dp, RectangleShape, ambientColor = Color(0x591F5FC4), spotColor = Color(0x591F5FC4))
-            .background(c.blue).clickable(role = Role.Button, onClick = onClick).heightIn(min = 52.dp).padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) Icon(icon, null, Modifier.size(20.dp), tint = c.onBoard)
-        Text(text, style = Ski.type.bodyBold.copy(fontSize = 16.5.sp), color = c.onBoard)
-    }
+    io.github.pini236.skiapp.redesign.Cta(text, if (full) modifier.fillMaxWidth() else modifier, icon = icon, onClick = onClick)
 }
 
 /** A quiet action: just the words, in the link colour (red for a destructive one). */
@@ -94,9 +89,10 @@ fun TopBar(title: String, back: String, onBack: () -> Unit, modifier: Modifier =
 }
 
 @Composable
-fun BackLink(text: String, onBack: () -> Unit, color: Color = Ski.colors.glacier) {
-    Row(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onBack).padding(horizontal = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+fun BackLink(text: String, onBack: () -> Unit) {
+    val color = Color.White; val shape = RoundedCornerShape(16.dp)
+    Row(Modifier.enamel(Enamel.PETROL, shape, rays = false).clip(shape).heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onBack).padding(start = 12.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(Icons.back, null, Modifier.size(20.dp), tint = color)
         Text(text, style = Ski.type.bodyBold, color = color)
     }
@@ -120,7 +116,7 @@ fun Field(label: String, value: String, onChange: (String) -> Unit, modifier: Mo
             value, onChange,
             Modifier.fillMaxWidth().height(48.dp).then(if (focus != null) Modifier.focusRequester(focus) else Modifier).onFocusChanged { focused = it.isFocused }
                 .semantics { contentDescription = label }
-                .background(c.paper).border(if (focused) 2.dp else 1.5.dp, if (error != null) c.red else if (focused) c.accent else c.rule),
+                .clip(RoundedCornerShape(14.dp)).background(c.paper).border(2.dp, if (error != null) c.red else if (focused) c.glacier else c.rule, RoundedCornerShape(14.dp)),
             singleLine = true,
             textStyle = Ski.type.body.copy(fontSize = 16.sp, color = c.ink, textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content),
             keyboardOptions = KeyboardOptions(capitalization = if (caps) KeyboardCapitalization.Characters else KeyboardCapitalization.None, keyboardType = keyboard, imeAction = ImeAction.Next),

@@ -394,7 +394,7 @@ private fun DatePill(label: String, date: LocalDate?, k: SheetInk, modifier: Mod
     Column(modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(14.dp)).background(k.plate).border(2.dp, k.line, RoundedCornerShape(14.dp))
         .semantics(mergeDescendants = true) { role = Role.Button }.clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.Center) {
-        Text(label, fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2, maxLines = 2)
+        Text(label, fontFamily = Gudi, fontSize = 12.sp, color = k.ink2, maxLines = 2)
         Text(date?.let { io.github.pini236.skiapp.season.shortDate(it) } ?: stringResource(R.string.app_trip_pick_date), fontFamily = Gudi,
             fontWeight = FontWeight.Bold, fontSize = 16.sp, color = if (date == null) k.ink2 else k.ink, maxLines = 1)
     }
@@ -861,7 +861,7 @@ private fun BoxScope.JoinScreen(p: People, ui: PeopleUi, k: SheetInk, code: Stri
                 Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
                     for ((id, name) in v.members.take(n)) Av(name, id, 28, ring = Color.White)
                     if (more > 0) Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-                        Text("+$more", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Enamel.INK)
+                        Text("+$more", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Enamel.INK)
                     }
                 }
             }
@@ -1292,7 +1292,7 @@ private fun Flights(g: Group, k: SheetInk, trip: Trip?, act: Act, onSame: (Strin
                 }
                 Spacer(Modifier.weight(1f))
                 if (l.flight.isNotBlank()) Column(horizontalAlignment = Alignment.End) {
-                    Text(stringResource(R.string.ticket_flight), fontFamily = Gudi, fontSize = 11.5.sp, color = paper.ink2)
+                    Text(stringResource(R.string.ticket_flight), fontFamily = Gudi, fontSize = 12.sp, color = paper.ink2)
                     Text("⁦${l.flight}⁩", fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = paper.ink)
                 }
             }

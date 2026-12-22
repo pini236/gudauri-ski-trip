@@ -59,7 +59,7 @@ internal object RunDone {
         nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.app_run_done_title), NotificationManager.IMPORTANCE_DEFAULT))
         val open = PendingIntent.getActivity(ctx, 3, Intent(ctx, MainActivity::class.java).putExtra(MainActivity.OPEN, "days/$id")
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        nm.notify(ID, Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notify)
+        nm.notify(ID, Notification.Builder(ctx, CHANNEL).setSmallIcon(R.drawable.ic_notify).setColor(0xFF0B7F77.toInt())
             .setContentTitle(ctx.getString(R.string.app_run_done_title)).setContentText(ctx.getString(R.string.app_run_done_line, run, kmh, time))
             .setCategory(Notification.CATEGORY_STATUS).setAutoCancel(true).setContentIntent(open).build())
         Qa.log("redesign run done notified")

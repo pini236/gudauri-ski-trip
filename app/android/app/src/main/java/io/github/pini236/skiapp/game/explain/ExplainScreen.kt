@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.game.explain
 
+import io.github.pini236.skiapp.game.GameRiseArt
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -78,7 +79,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import io.github.pini236.skiapp.games.yaniv.ui.BtnC
 import io.github.pini236.skiapp.games.yaniv.ui.Ctl
-import io.github.pini236.skiapp.redesign.ArtAlias
 import io.github.pini236.skiapp.games.yaniv.ui.Lb
 import io.github.pini236.skiapp.games.yaniv.ui.Seg
 import io.github.pini236.skiapp.games.yaniv.ui.GIcon
@@ -347,7 +347,7 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
     Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().graphicsLayer { val e = enter(); alpha = e; translationY = (1f - e) * 14.dp.toPx() }
         .verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(Modifier.fillMaxWidth()) { Ctl(GIcon.BACK, stringResource(R.string.game_explain_back)) { onBack() } }
-        Box(Modifier.fillMaxWidth().padding(vertical = 6.dp), contentAlignment = Alignment.Center) { StampTitle(stringResource(R.string.game_explain_name), rememberYFonts(), textSize = 56.sp) }
+        io.github.pini236.skiapp.game.GameTitle(stringResource(R.string.game_explain_name), R.drawable.en_g_alias, Y.cream)
         if (saved != null) {
             SavedCard(saved.first, saved.second)
             Spacer(Modifier.height(6.dp))
@@ -373,7 +373,7 @@ private fun SetupScreen(s: ExplainSettings, packs: List<ExplainPacks.Pack>, save
         SegRow(stringResource(R.string.game_explain_seconds), fam) { Seg(secs.map { "$it" }, secs.indexOf(s.seconds).coerceAtLeast(0), fam, fontSize = 17.sp) { onChange(s.copy(seconds = secs[it])) } }
         val rules = listOf(ExplainRules.SkipRule.MINUS, ExplainRules.SkipRule.THREE, ExplainRules.SkipRule.FREE)
         if (s.forehead) {
-            ArtAlias(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)).border(1.dp, Y.cream.copy(alpha = .3f), RoundedCornerShape(18.dp)))
+            GameRiseArt(R.drawable.en_g_alias, Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(18.dp)))
         } else {
         SegRow(stringResource(R.string.game_explain_rule), fam) {
             Seg(listOf(joined(stringResource(R.string.game_explain_rule_minus)), stringResource(R.string.game_explain_rule_three), stringResource(R.string.game_explain_rule_free)),
@@ -397,7 +397,7 @@ private fun SavedCard(g: ExplainRules.Game, s: ExplainSettings) {
     val context = LocalContext.current
     val stamp = stringResource(R.string.app_games_midgame)
     val read = stamp + ". " + g.teams.joinToString(". ") { context.getString(R.string.game_explain_cd_wheel, teamName(context, it.id), it.score) }
-    Column(Modifier.fillMaxWidth().background(PAPER).border(1.dp, PAPER_EDGE).padding(horizontal = 16.dp, vertical = 14.dp).clearAndSetSemantics { contentDescription = read }) {
+    Column(Modifier.fillMaxWidth().background(PAPER, RoundedCornerShape(20.dp)).border(2.dp, io.github.pini236.skiapp.redesign.Enamel.WIRE, RoundedCornerShape(20.dp)).padding(horizontal = 16.dp, vertical = 14.dp).clearAndSetSemantics { contentDescription = read }) {
         Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stamp, Modifier.rotate(-3f).border(2.dp, INK).padding(horizontal = 10.dp, vertical = 2.dp), style = heading(24), color = INK)
             Spacer(Modifier.weight(1f))

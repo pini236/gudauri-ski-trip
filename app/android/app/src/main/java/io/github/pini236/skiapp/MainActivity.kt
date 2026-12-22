@@ -1062,9 +1062,9 @@ class MainActivity : ComponentActivity() {
                     Route.Game("snowball") -> io.github.pini236.skiapp.game.SnowballScreen(haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     // the explaining game: Hebrew only (the games page lists it only then); the route guards itself too
                     // Yaniv and אליאס: the game's cloth rises from its tile over the games page (board PL1), and back runs it down
-                    Route.Game("explain") -> io.github.pini236.skiapp.games.ClothRiseHost("alias", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtAlias(it) }) { back ->
+                    Route.Game("explain") -> io.github.pini236.skiapp.games.ClothRiseHost("alias", onBack = { nav.back() }, art = { io.github.pini236.skiapp.game.GameRiseArt(R.drawable.en_g_alias, it) }) { back ->
                         io.github.pini236.skiapp.game.explain.ExplainScreen(haptics, onBack = back) }
-                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.ClothRiseHost("yaniv", onBack = { nav.back() }, art = { io.github.pini236.skiapp.redesign.ArtYaniv(it) }) { back ->
+                    Route.Game("yaniv") -> io.github.pini236.skiapp.games.ClothRiseHost("yaniv", onBack = { nav.back() }, art = { io.github.pini236.skiapp.game.GameRiseArt(R.drawable.en_g_yaniv, it) }) { back ->
                         io.github.pini236.skiapp.games.yaniv.ui.YanivEntry(haptics, onBack = back) }
                     Route.Game("descent") -> io.github.pini236.skiapp.game.DescentScreen(profiles, haptics, onBack = { nav.back() }, onBest = { sendBests() })
                     Route.About -> AboutScreen(BuildConfig.VERSION_NAME, onPrivacy = ::openPrivacy, onSupport = ::openSupport, account = account, mode = dnMode, onMode = ::nextMode,
@@ -1122,8 +1122,8 @@ class MainActivity : ComponentActivity() {
                         if (showStats && (top is Route.Game || !io.github.pini236.skiapp.map.MapMode.top))
                             StatsBar(top !is Route.Game, Modifier.align(Alignment.TopStart).then(if (top is Route.Game) Modifier else Modifier.padding(top = 128.dp)))
                         // the way home, over the mountain or the game
-                        Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(6.dp).background(Color(0xE6FFFFFF))) {
-                            BackLink(stringResource(R.string.nav_home), { nav.back() }, Palette.glacier)
+                        Box(Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(6.dp)) {
+                            BackLink(stringResource(R.string.nav_home), { nav.back() })
                         }
                     }
                 }

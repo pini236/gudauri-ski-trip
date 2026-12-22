@@ -147,7 +147,7 @@ internal fun SpeedRing(kmhText: String, unit: String, kmh: Double?, dayBest: Dou
         }
         androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.Bottom) {
             val shadow = androidx.compose.ui.graphics.Shadow(halo, Offset.Zero, 12f)
-            androidx.compose.material3.Text(kmhText, style = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 72.sp, color = ink, shadow = shadow), maxLines = 1)
+            androidx.compose.material3.Text(kmhText, style = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 72.sp, color = ink, shadow = shadow), maxLines = 1)
             androidx.compose.material3.Text(unit, Modifier.padding(start = 4.dp, bottom = 12.dp), style = TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = secondary))
         }
     }

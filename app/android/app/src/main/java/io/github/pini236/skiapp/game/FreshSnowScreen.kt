@@ -1,5 +1,8 @@
 package io.github.pini236.skiapp.game
 
+import io.github.pini236.skiapp.redesign.Enamel
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -59,7 +62,7 @@ import io.github.pini236.skiapp.ui.Motion
 import io.github.pini236.skiapp.ui.Ski
 import kotlin.math.roundToInt
 
-private val INK = Color(0xFF13233A)
+private val INK = Color(0xFF0A1F26)
 
 /**
  * Fresh snow on the phone (13.6), the site's game (site/games/fresh-snow): one look, fresh snow in a low morning sun,
@@ -126,7 +129,7 @@ fun FreshSnowScreen(haptics: Haptics, onBack: () -> Unit, onBest: () -> Unit = {
                     SnowKind.POWDER -> R.string.game_fresh_kind_powder_desc; SnowKind.CRUST -> R.string.game_fresh_kind_crust_desc; SnowKind.WET -> R.string.game_fresh_kind_wet_desc
                 }), style = Ski.type.small.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), color = if (lake) Color.White else INK)
             }
-            Column(Modifier.background(Color(0xD9FFFFFF)).padding(horizontal = 10.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.background(Color(0xEBFFFFFF), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 5.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$stat%", style = Ski.type.title.copy(fontSize = 26.sp, lineHeight = 26.sp), color = INK)
                 Text(stringResource(if (lake) R.string.game_fresh_stat_broken else R.string.game_fresh_stat_tracks), style = Ski.type.bodyBold.copy(fontSize = 12.5.sp), color = INK)
             }
@@ -134,12 +137,12 @@ fun FreshSnowScreen(haptics: Haptics, onBack: () -> Unit, onBest: () -> Unit = {
         // the first hint, gone at the first touch
         val tip by animateFloatAsState(if (touched) 0f else 1f, tween(600), label = "tip")
         if (tip > 0f) Text(stringResource(R.string.game_fresh_tip), Modifier.align(Alignment.Center).padding(bottom = 60.dp).alpha(tip).widthIn(max = 320.dp)
-            .background(Color(0xD113233A)).padding(horizontal = 16.dp, vertical = 10.dp), style = Ski.type.bodyBold.copy(fontSize = 15.sp), color = Color.White, textAlign = TextAlign.Center)
+            .gameRead().padding(horizontal = 16.dp, vertical = 10.dp), style = Ski.type.bodyBold.copy(fontSize = 15.sp), color = Color.White, textAlign = TextAlign.Center)
         // the bar
-        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x0013233A), Color(0x5913233A))))
+        Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color(0x0007272D), Color(0x8C07272D))))
             .navigationBarsPadding().padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             BarRow {
-                Box(Modifier.heightIn(min = 44.dp).background(Color(0xE013233A)).clickable(role = Role.Button, onClick = onBack).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
+                Box(Modifier.gameRead().clip(RoundedCornerShape(14.dp)).heightIn(min = 44.dp).clickable(role = Role.Button, onClick = onBack).padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.game_fresh_back_to_games), style = Ski.type.bodyBold.copy(fontSize = 14.sp), color = Color.White)
                 }
                 Pick(stringResource(R.string.game_fresh_scene_snow), !lake, small = true) { if (lake) { gameEnd(); lake = false; view.lake = false } }
@@ -178,8 +181,8 @@ private fun BarRow(content: @Composable RowScope.() -> Unit) {
 /** A button of the bar (the site's .row button): white on the snow, ink when it is the one chosen. */
 @Composable
 private fun Pick(text: String, on: Boolean, modifier: Modifier = Modifier, small: Boolean = false, sub: String? = null, label: String? = null, onClick: () -> Unit) {
-    Column(modifier.heightIn(min = if (small) 40.dp else 48.dp).widthIn(min = if (sub != null) 0.dp else 52.dp)
-        .shadow(1.dp, RectangleShape).background(if (on) INK else Color(0xE0FFFFFF), RoundedCornerShape(0.dp))
+    Column(modifier.heightIn(min = if (small) 44.dp else 48.dp).widthIn(min = if (sub != null) 0.dp else 52.dp)
+        .clip(RoundedCornerShape(14.dp)).background(if (on) Enamel.PETROL else Color(0xEBFFFFFF)).border(2.dp, if (on) Enamel.WIRE else Color.Transparent, RoundedCornerShape(14.dp))
         .clickable(role = Role.Button, onClick = onClick).semantics { selected = on; if (label != null) contentDescription = label }
         .padding(horizontal = 8.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app's window: deep petrol under everything, so the first moment is already the app's own colour -->
+<resources>
+    <color name="enamel_ground">#07272D</color>
+    <style name="Gudi" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/enamel_ground</item>
+    </style>
+</resources>

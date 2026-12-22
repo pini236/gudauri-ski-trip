@@ -105,7 +105,7 @@ fun GameIcon(icon: GIcon, size: Dp, color: Color, modifier: Modifier = Modifier)
 @Composable
 fun Ctl(icon: GIcon, a11y: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = RoundedCornerShape(14.dp)
-    Box(modifier.size(48.dp).clip(shape).background(GK.veil).border(1.dp, GK.hair, shape)
+    Box(modifier.size(48.dp).clip(shape).background(Color(0xE60B3840)).border(2.dp, Color(0xFFD9E5E4), shape)
         .semantics { role = Role.Button; contentDescription = a11y }.clickable { onClick() }, contentAlignment = Alignment.Center) {
         GameIcon(icon, 22.dp, Y.cream)
     }
@@ -167,17 +167,8 @@ internal fun DrawScope.drawDashedRound(color: Color, r: Float, w: Float) {
 
 /** `btnc`: the one primary button: a cream block, 58 high, radius 16, ink 19 in weight 800, a paper edge under it that closes when pressed. */
 @Composable
-fun BtnC(label: String, family: FontFamily, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
-    val src = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-    val pressed by src.collectIsPressedAsState()
-    Box(modifier.fillMaxWidth().padding(bottom = 3.dp).height(58.dp)
-        .drawBehind { if (!pressed) drawRoundRect(GK.edge, Offset(0f, 3.dp.toPx()), size, CornerRadius(16.dp.toPx())) }
-        .then(Modifier.padding(top = if (pressed) 2.dp else 0.dp))
-        .clip(shape).background(Y.cream).semantics { role = Role.Button }.clickable(interactionSource = src, indication = null) { onClick() }, contentAlignment = Alignment.Center) {
-        Text(label, fontFamily = family, fontWeight = FontWeight.ExtraBold, fontSize = 19.sp, color = Y.ink, maxLines = 1)
-    }
-}
+fun BtnC(label: String, family: FontFamily, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    io.github.pini236.skiapp.game.GameGo(label, modifier, onClick)
 
 /**
  * A seat label (`seat`): a dark chip with a hairline frame, the seat's shape and the name (cut with an ellipsis). On the seat's turn the

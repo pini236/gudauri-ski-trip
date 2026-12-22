@@ -239,7 +239,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
             if (onLift && p != null && pinText != null) {
                 val ring = Color(0xFF000000.toInt() or (if (night) DayPaint.NIGHT[4] else DayPaint.DAY[4]))
                 drawCircle(Color.White, 5f * dens, p); drawCircle(ring, 5f * dens, p, style = androidx.compose.ui.graphics.drawscope.Stroke(2f * dens))
-                val tl = measurer.measure(pinText, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White))
+                val tl = measurer.measure(pinText, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White))
                 val w = tl.size.width + 18 * dens; val h = tl.size.height + 8 * dens; val top = p.y - 12 * dens - h
                 drawLine(Color(0xFF0A1F26), Offset(p.x, p.y - 5 * dens), Offset(p.x, top + h), 1.4f * dens)
                 drawRoundRect(Color(0xFF0A1F26), Offset(p.x - w / 2, top), androidx.compose.ui.geometry.Size(w, h), androidx.compose.ui.geometry.CornerRadius(h / 2))

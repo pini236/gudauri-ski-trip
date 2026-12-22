@@ -133,7 +133,7 @@ object Reminders {
         val open = PendingIntent.getActivity(c, code, Intent(c, MainActivity::class.java).putExtra(MainActivity.OPEN, it.open)
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = android.app.Notification.Builder(c, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify)
+            .setSmallIcon(R.drawable.ic_notify).setColor(0xFF0B7F77.toInt())
             .setContentTitle(c.getString(R.string.app_remind_title, it.place))
             .setContentText(c.getString(R.string.app_remind_body, it.group, it.time))
             .setCategory(android.app.Notification.CATEGORY_REMINDER)

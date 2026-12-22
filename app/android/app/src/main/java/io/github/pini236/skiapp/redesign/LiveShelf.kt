@@ -625,7 +625,7 @@ internal fun BoxScope.Shelf(scene: MapScene, view: Stage, runs: List<ShelfRun>, 
             ShelfSort.SNOW -> if (snowAny) stringResource(R.string.app_lens_snow_note) + " Open-Meteo" else null
             else -> null
         }
-        if (source != null) Text(source, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), fontFamily = Gudi, fontSize = 11.5.sp, color = k.ink2,
+        if (source != null) Text(source, Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp), fontFamily = Gudi, fontSize = 12.sp, color = k.ink2,
             style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(k.halo, Offset.Zero, 8f)))
     }
 }

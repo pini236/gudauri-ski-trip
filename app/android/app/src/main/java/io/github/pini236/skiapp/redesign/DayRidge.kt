@@ -203,7 +203,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                     if (bubble != null && mt != null) {
                         val k = tr.t.binarySearch(mt).let { if (it < 0) (-it - 1).coerceAtMost(tr.t.size - 1) else it }
                         val p = Offset(px(mt), py(elev[k]))
-                        val tl = measurer.measure(bubble, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White))
+                        val tl = measurer.measure(bubble, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Color.White))
                         val w = tl.size.width + 16 * dens; val bh = tl.size.height + 6 * dens
                         val left = (p.x - w / 2).coerceIn(0f, (size.width - w).coerceAtLeast(0f)); val y = (p.y - 10 * dens - bh).coerceAtLeast(0f)
                         drawLine(Color(0xFF0A1F26), p, Offset(p.x, y + bh), 1.2f * dens)

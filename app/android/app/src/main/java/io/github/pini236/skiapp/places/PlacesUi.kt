@@ -52,7 +52,7 @@ val LocalPlaces = compositionLocalOf<Places?> { null }
 
 /** One colour per kind (site/css/site.css, `--pl-*`): the same in the day and the night. */
 fun kindColor(kind: String): Color = when (kind) {
-    "food" -> Color(0xFFE8702A); "cafe" -> Color(0xFF8A5A33); "aid" -> Color(0xFF1E9E4A); else -> Color(0xFF6A4FB5)
+    "food" -> Color(0xFFD9591A); "cafe" -> Color(0xFF8A5A33); "aid" -> Color(0xFF2F8049); else -> Color(0xFF0B7F77)
 }
 
 @Composable

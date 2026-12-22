@@ -139,7 +139,7 @@ internal fun WaitTag(k: SheetInk) {
         drawRoundRect(k.ink2, cornerRadius = CornerRadius(9.dp.toPx()), style = Stroke(1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4f, 3f))))
     }.padding(horizontal = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         EdgeGlyph(EdgeIcon.CLOCK, k.ink2, 12.dp)
-        Text(stringResource(R.string.app_g_wait_tag), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = k.ink2)
+        Text(stringResource(R.string.app_g_wait_tag), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = k.ink2)
     }
 }
 

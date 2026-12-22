@@ -121,7 +121,7 @@ object Push {
             .putExtra(MainActivity.OPEN, "group/$groupId/members")
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = Notification.Builder(c, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify)
+            .setSmallIcon(R.drawable.ic_notify).setColor(0xFF0B7F77.toInt())
             .setContentTitle(c.getString(R.string.app_push_title))
             .setContentText(c.getString(R.string.app_push_body))
             .setCategory(Notification.CATEGORY_SOCIAL)

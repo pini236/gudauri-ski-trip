@@ -164,7 +164,7 @@ fun GroupScreen(
             Box(Modifier.fillMaxWidth().height(150.dp + top + 26.dp)) {
                 Hero(frame, 150.dp + top)
                 Row(Modifier.padding(top = top + 6.dp, start = 10.dp, end = 10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { BackLink(stringResource(R.string.nav_home), onBack, c.ink) }
+                    Box(Modifier.weight(1f)) { BackLink(stringResource(R.string.nav_home), onBack) }
                     Row(Modifier.heightIn(min = 44.dp).background(c.paper).clickable(role = A11y.Button, onClick = onInvite).padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(Icons.plus, null, Modifier.size(18.dp), tint = c.glacier)

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Made by design/enamel/tools/android_icon.py: the splash's pin. The sun rises behind the peak, then the run draws itself down. -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="288dp" android:height="288dp" android:viewportWidth="288" android:viewportHeight="288">
+            <group android:translateX="50" android:translateY="50" android:scaleX=".94" android:scaleY=".94">
+                <group>
+                    <clip-path android:pathData="M2,100 a98,98 0 1,0 196,0 a98,98 0 1,0 -196,0 Z" />
+                    <path android:pathData="M2,100 a98,98 0 1,0 196,0 a98,98 0 1,0 -196,0 Z" android:fillColor="#FF0B3F48" />
+                    <group android:name="rays" android:pivotX="100" android:pivotY="74"><path android:pathData="M100,74 L-138.5,47.1 L-126.5,-5.3 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M100,74 L-103.2,-53.7 L-69.7,-95.7 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M100,74 L-27.7,-129.2 L20.7,-152.5 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M100,74 L73.1,-164.5 L126.9,-164.5 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M100,74 L179.3,-152.5 L227.7,-129.2 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M100,74 L269.7,-95.7 L303.2,-53.7 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M100,74 L326.5,-5.3 L338.5,47.1 Z" android:fillColor="#FF12A79C" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /></group>
+                    <group android:name="sun"><path android:pathData="M50,74 a50,50 0 1,0 100,0 a50,50 0 1,0 -100,0 Z" android:fillColor="#FFFFC02E" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /></group>
+                    <path android:pathData="M-10,150 L34,112 L62,146 L62,214 L-10,214 Z" android:fillColor="#FF2440A8" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M210,146 L170,106 L138,146 L138,214 L210,214 Z" android:fillColor="#FF2440A8" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M8,214 L100,44 L192,214 Z" android:fillColor="#FFF6FBFA" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" /><path android:pathData="M8,214 L100,44 L92,92 L72,112 L82,136 L56,164 L62,188 L46,214 Z" android:fillColor="#FF8FD0EA" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" />
+                    <group>
+                        <clip-path android:name="down" android:pathData="M-10,40 L210,40 L210,214 L-10,214 Z" />
+                        <path android:pathData="M100,44 L108,60 Q100,80 110,94 Q126,116 100,136 Q76,154 96,180 Q108,196 104,214 L156,214 Q152,186 134,174 Q116,162 132,146 Q146,126 124,100 Q115,90 118,79 L108,60 Z" android:fillColor="#FFB0183F" android:strokeColor="#FFD9E5E4" android:strokeWidth="3.6" android:strokeLineJoin="round" />
+                    </group>
+                </group>
+                <path android:pathData="M2,100 a98,98 0 1,0 196,0 a98,98 0 1,0 -196,0 Z" android:strokeColor="#FFD9E5E4" android:strokeWidth="4.5" />
+            </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="sun"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="translateY" android:valueType="floatType" android:valueFrom="70" android:valueTo="0" android:startOffset="0" android:duration="480" android:interpolator="@android:interpolator/decelerate_cubic" />
+    </aapt:attr></target>
+    <target android:name="rays"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="scaleX" android:valueType="floatType" android:valueFrom="0.2" android:valueTo="1" android:startOffset="80" android:duration="480" android:interpolator="@android:interpolator/decelerate_cubic" />
+    </aapt:attr></target>
+    <target android:name="rays"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="scaleY" android:valueType="floatType" android:valueFrom="0.2" android:valueTo="1" android:startOffset="80" android:duration="480" android:interpolator="@android:interpolator/decelerate_cubic" />
+    </aapt:attr></target>
+    <target android:name="down"><aapt:attr name="android:animation">
+        <objectAnimator android:propertyName="pathData" android:valueType="pathType" android:valueFrom="M-10,40 L210,40 L210,41 L-10,41 Z" android:valueTo="M-10,40 L210,40 L210,214 L-10,214 Z" android:startOffset="300" android:duration="500" android:interpolator="@android:interpolator/decelerate_cubic" />
+    </aapt:attr></target>
+</animated-vector>

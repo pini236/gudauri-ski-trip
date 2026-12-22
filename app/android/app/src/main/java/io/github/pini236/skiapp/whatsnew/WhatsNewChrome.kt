@@ -180,7 +180,7 @@ internal fun WhatsNewSeasonTile(k: SheetInk, haptics: Haptics, onTap: () -> Unit
             Text(stringResource(R.string.app_wn_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 12.5.sp, color = Enamel.ON_PETROL2, maxLines = 2)
         }
-        Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+        Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
         Icon(Icons.chevron, null, Modifier.size(18.dp), tint = Color.White)
     }
 }
@@ -233,7 +233,7 @@ private fun WnDiscovery(d: WhatsNew.Data, k: SheetInk, haptics: Haptics, onTour:
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.heightIn(min = 40.dp)) {
                 PinArt(Pin.NEW, 54.dp)
                 Text(stringResource(R.string.app_wn_title), Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 34.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
+                Text(n.toString(), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 34.sp, color = Enamel.SAFFRON, maxLines = 1, style = TextStyle(fontFeatureSettings = "tnum"))
             }
             Text(summaryLine(d, n), fontFamily = Gudi, fontSize = 15.sp, color = Enamel.ON_PETROL2, maxLines = 2)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,10 @@
 package io.github.pini236.skiapp.game
 
+import io.github.pini236.skiapp.redesign.enamel
+import io.github.pini236.skiapp.redesign.Enamel
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -104,11 +109,11 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 // one look: a bright winter day, the same in both themes (the site's descent page)
-private val INK = Color(0xFF13233A)
-private val MUTED = Color(0xFF4B5A6F)
-private val RULE = Color(0xFFCBD5DF)
-private val ACCENT = Color(0xFFF4B942)
-private val WARN = Color(0xFFF08A3C)
+private val INK = Color(0xFF0A1F26)
+private val MUTED = Color(0xFF3F5A61)
+private val RULE = Color(0xFFC5D4D2)
+private val ACCENT = Color(0xFFFFC02E)
+private val WARN = Color(0xFFF0702C)
 
 /** What the emulator run reaches into: start the run now, or ski it to the bottom at once. */
 internal object DescentQa { var go: (() -> Unit)? = null; var bottom: (() -> Unit)? = null }
@@ -275,7 +280,7 @@ private data class Hud(val time: String = "", val kmh: Int = 0, val alt: Int = 0
 
 @Composable
 private fun Shade(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color(0x405E9BD6), .6f to Color(0xB80D1522), 1f to Color(0xB80D1522)))) {
+    Box(Modifier.fillMaxSize().background(GameShade)) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
     }
@@ -293,8 +298,8 @@ private fun Note(text: String) = Text(text, style = Ski.type.small.copy(fontSize
 private fun Menu(profiles: List<Profile>, me: Int, run: Int, ava: Boolean, ghost: Boolean, menuV: Int, stars: (Int) -> Int, best: (String) -> Float, onBack: () -> Unit,
                  onCoat: (Int) -> Unit, onRun: (Int) -> Unit, onAva: () -> Unit, onGhost: () -> Unit, onGo: () -> Unit) {
     val scale = Ski.type.displayScale
-    BackLink(stringResource(R.string.game_descent_back_to_games).trim('→', '←', ' '), onBack, Color.White)
-    Text(stringResource(R.string.game_descent_title), style = Ski.type.title.copy(fontSize = (58 * scale).sp, lineHeight = .9.em, shadow = Shadow(INK, Offset(0f, 3f), 0f)), color = Color.White)
+    BackLink(stringResource(R.string.game_descent_back_to_games).trim('→', '←', ' '), onBack)
+    GameTitle(stringResource(R.string.game_descent_title), R.drawable.en_g_descent, Color.White)
     Text(stringResource(R.string.game_descent_intro), Modifier.widthIn(max = 520.dp), style = Ski.type.body.copy(fontSize = 14.sp, lineHeight = 1.45.em), color = Color.White)
     H2(stringResource(R.string.game_descent_your_coat))
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -327,8 +332,8 @@ private fun Menu(profiles: List<Profile>, me: Int, run: Int, ava: Boolean, ghost
 @Composable
 private fun Coat(i: Int, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val col = Color(COATS[i].color); val name = stringResource(COATS[i].name)
-    Box(modifier.heightIn(min = 64.dp).drawBehind { drawRect(col, size = Size(size.width, 8.dp.toPx())) }.padding(top = 8.dp)
-        .background(if (on) Color.White else Color.White.copy(alpha = .9f)).then(if (on) Modifier.border(3.dp, ACCENT) else Modifier)
+    Box(modifier.heightIn(min = 68.dp).clip(RoundedCornerShape(16.dp)).drawBehind { drawRect(col, size = Size(size.width, 8.dp.toPx())) }.padding(top = 8.dp)
+        .background(if (on) Color.White else Color.White.copy(alpha = .9f)).then(if (on) Modifier.drawBehind { drawRect(ACCENT, Offset(0f, size.height - 6.dp.toPx()), Size(size.width, 6.dp.toPx())) } else Modifier)
         .clickable(role = Role.RadioButton, onClick = onClick).semantics { contentDescription = name; selected = on }, contentAlignment = Alignment.Center) {
         Canvas(Modifier.size(36.dp)) {
             // the site's svg, viewBox -15 -28 30 30
@@ -350,11 +355,10 @@ private fun RunSign(i: Int, p: Profile, on: Boolean, stars: Int, best: Float, on
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val stats = stringResource(R.string.game_descent_run_card_stats, String.format(Locale.US, "%.1f", c.len / 1000), (c.top - c.bot).toString()) +
         (if (best > 0) stringResource(R.string.game_descent_best_suffix, descentTime(best)) else "")
-    Column(Modifier.fillMaxWidth(1f - i * .05f).absoluteOffset(x = (-10 * off).dp).heightIn(min = 58.dp)
-        .background(Color(runColor(p.color)), SignShape(18.dp))
-        .then(if (on) Modifier.drawBehind { drawRect(Color.White.copy(alpha = .6f), Offset(0f, size.height - 5.dp.toPx()), Size(size.width, 5.dp.toPx())) } else Modifier)
+    Column(Modifier.fillMaxWidth().absoluteOffset(x = ((if (rtl) -5 else 5) * off).dp).heightIn(min = 58.dp)
+        .enamel(Color(runColor(p.color)), RoundedCornerShape(18.dp), wire = if (on) 4.dp else 2.dp, wireColor = if (on) ACCENT else Enamel.WIRE, rays = false).clip(RoundedCornerShape(18.dp))
         .clickable(role = Role.RadioButton, onClick = onClick).semantics { selected = on }
-        .padding(start = if (rtl) 30.dp else 16.dp, end = if (rtl) 16.dp else 30.dp, top = 4.dp, bottom = 4.dp), verticalArrangement = Arrangement.Center) {
+        .padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(p.key, style = Ski.type.title.copy(fontSize = (30 * scale).sp, lineHeight = 1.em), color = Color.White, maxLines = 1)
@@ -368,20 +372,14 @@ private fun RunSign(i: Int, p: Profile, on: Boolean, stars: Int, best: Float, on
 
 @Composable
 private fun Chip(text: String, on: Boolean, onClick: () -> Unit) {
-    Box(Modifier.heightIn(min = 44.dp).background(if (on) Color.White else Color.Transparent).border(2.dp, Color.White)
+    Box(Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(14.dp)).background(if (on) Color.White else Color.Transparent).border(2.dp, Color.White.copy(alpha = if (on) 1f else .55f), RoundedCornerShape(14.dp))
         .clickable(role = Role.Switch, onClick = onClick).semantics { selected = on }.padding(horizontal = 14.dp), contentAlignment = Alignment.Center) {
         Text(text, style = Ski.type.bodyBold, color = if (on) INK else Color.White)
     }
 }
 
 @Composable
-private fun How(title: Int, text: Int, modifier: Modifier) {
-    Column(modifier.drawBehind { drawRect(ACCENT, size = Size(size.width, 3.dp.toPx())) }.background(Color.White.copy(alpha = .14f))
-        .padding(start = 8.dp, end = 8.dp, top = 11.dp, bottom = 8.dp)) {
-        Text(stringResource(title), style = Ski.type.title.copy(fontSize = (22 * Ski.type.displayScale).sp, lineHeight = 1.em), color = Color.White)
-        Text(stringResource(text), style = Ski.type.small.copy(fontSize = 12.5.sp, lineHeight = 1.3.em), color = Color.White)
-    }
-}
+private fun How(title: Int, text: Int, modifier: Modifier) = GameHow(stringResource(title), stringResource(text), modifier)
 
 /** What is on the run, drawn with the same shapes as the game (the site's legend). */
 @Composable
@@ -412,25 +410,16 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.legendIcon(k: Int) 
 }
 
 @Composable
-private fun GoButton(text: String, onClick: () -> Unit) {
-    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).drawBehind { drawRect(INK, Offset(0f, 5.dp.toPx()), size) }.background(ACCENT)
-        .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(text, style = Ski.type.title.copy(fontSize = (34 * Ski.type.displayScale).sp, lineHeight = 1.em), color = INK, textAlign = TextAlign.Center)
-    }
-}
+private fun GoButton(text: String, onClick: () -> Unit) = GameGo(text, onClick = onClick)
 
 @Composable
-private fun OutlineButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).border(2.dp, Color.White).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = Ski.type.bodyBold, color = Color.White, textAlign = TextAlign.Center)
-    }
-}
+private fun OutlineButton(text: String, modifier: Modifier, onClick: () -> Unit) = GameSecond(text, modifier, Color.White, onClick)
 
 @Composable
 private fun End(g: DescentGame, newBest: Boolean, best: Float, copied: Boolean, onAgain: () -> Unit, onMenu: () -> Unit, onCopy: () -> Unit) {
     val scale = Ski.type.displayScale; val c = g.c
     H2(stringResource(if (g.ok) (if (g.got == 5) R.string.game_descent_end_all_crew else R.string.game_descent_end_reached_lift_all) else R.string.game_descent_end_caught))
-    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp).rotate(-2f).shadow(10.dp).background(Color.White).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    GamePlate {
         Text(c.key + (if (c.lift.isNotEmpty()) stringResource(R.string.game_descent_end_to_lift_suffix, c.lift) else ""), style = Ski.type.label.copy(fontSize = 12.sp), color = MUTED)
         Text(if (g.ok) descentTime(g.t) else stringResource(R.string.game_descent_end_distance, g.x.roundToInt().toString(), java.text.NumberFormat.getIntegerInstance(Locale.US).format(c.len.roundToInt())),
             style = Ski.type.title.copy(fontSize = (64 * scale).sp, lineHeight = .85.em), color = INK)
@@ -479,15 +468,15 @@ private fun PlayHud(g: DescentGame, h: Hud, combo: Int, comboN: Int, still: Bool
     Box(Modifier.fillMaxSize().statusBarsPadding()) {
         // the run's sign, and the time, the speed, the height and the ghost
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-            Box(Modifier.background(Color(runColor(g.c.color)), SignShape(16.dp)).padding(start = 26.dp, end = 14.dp, top = 4.dp, bottom = 4.dp)) {
+            Box(Modifier.gameRead(Color(runColor(g.c.color))).padding(horizontal = 14.dp, vertical = 6.dp)) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Text(g.c.key, style = Ski.type.title.copy(fontSize = (26 * scale).sp, lineHeight = 1.em), color = Color.White) }
             }
-            Column(Modifier.background(INK.copy(alpha = .84f)).padding(horizontal = 10.dp, vertical = 6.dp)) {
+            Column(Modifier.gameRead().padding(horizontal = 12.dp, vertical = 6.dp)) {
                 Text(h.time, style = Ski.type.title.copy(fontSize = (36 * scale).sp, lineHeight = .9.em), color = Color.White)
                 Text("${h.kmh} ${stringResource(R.string.game_descent_hud_speed_unit)} · ${stringResource(R.string.game_descent_meters, java.text.NumberFormat.getIntegerInstance(Locale.US).format(h.alt))}",
-                    style = Ski.type.bodyBold.copy(fontSize = 11.sp), color = ACCENT)
+                    style = Ski.type.bodyBold.copy(fontSize = 12.sp), color = ACCENT)
                 h.gap?.let { Text(stringResource(if (it >= 0) R.string.game_descent_hud_gap_ahead else R.string.game_descent_hud_gap_behind, kotlin.math.abs(it).toString()),
-                    style = Ski.type.bodyBold.copy(fontSize = 11.sp), color = ACCENT) }
+                    style = Ski.type.bodyBold.copy(fontSize = 12.sp), color = ACCENT) }
             }
         }
         // the others: a square each, on once picked up, faint when lost; and the khachapuri. On the side the reading starts
@@ -495,7 +484,7 @@ private fun PlayHud(g: DescentGame, h: Hud, combo: Int, comboN: Int, still: Bool
         Row(Modifier.align(Alignment.TopStart).padding(top = 62.dp, start = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             g.c.spots.forEachIndexed { k, sp ->
                 val st = h.crew.getOrNull(k) ?: '.'
-                Box(Modifier.size(14.dp).alpha(when (st) { 'o' -> 1f; 'x' -> .12f; else -> .35f }).background(Color(COATS[sp.coat].color)).border(2.dp, Color.White))
+                Box(Modifier.size(14.dp).alpha(when (st) { 'o' -> 1f; 'x' -> .12f; else -> .35f }).background(Color(COATS[sp.coat].color), CircleShape).border(2.dp, Color.White, CircleShape))
             }
             Text("${h.coins} 🥟", Modifier.padding(start = 6.dp), style = Ski.type.bodyBold.copy(fontSize = 13.sp, shadow = Shadow(INK.copy(alpha = .6f), Offset(0f, 1f), 2f)), color = Color.White)
         }
@@ -503,7 +492,7 @@ private fun PlayHud(g: DescentGame, h: Hud, combo: Int, comboN: Int, still: Bool
         val bump = remember { Animatable(1f) }
         LaunchedEffect(comboN) { if (comboN > 0 && !still) { bump.snapTo(1.25f); bump.animateTo(1f, tween(200)) } }
         Text(stringResource(R.string.game_descent_combo, combo.toString()), Modifier.align(AbsoluteAlignment.TopLeft).absolutePadding(top = 128.dp, left = 64.dp)
-            .graphicsLayer { scaleX = bump.value; scaleY = bump.value }.alpha(if (combo > 1) 1f else .45f).background(ACCENT).padding(horizontal = 10.dp, vertical = 3.dp),
+            .graphicsLayer { scaleX = bump.value; scaleY = bump.value }.alpha(if (combo > 1) 1f else .45f).background(ACCENT, RoundedCornerShape(10.dp)).padding(horizontal = 10.dp, vertical = 3.dp),
             style = Ski.type.title.copy(fontSize = (24 * scale).sp, lineHeight = 1.em), color = INK)
         // the sound, on the left under the sign, as the site's (A-41)
         SoundKey(stringResource(R.string.game_descent_sound), Modifier.align(AbsoluteAlignment.TopLeft).absolutePadding(top = 120.dp, left = 12.dp))
@@ -521,20 +510,12 @@ private fun Banner(b: Triple<Say?, Say, Boolean>?, n: Int, still: Boolean) {
     BoxWithConstraints(Modifier.fillMaxSize().statusBarsPadding()) {
         Row(Modifier.align(AbsoluteAlignment.TopRight).padding(top = 122.dp, end = 12.dp).widthIn(max = maxWidth - 120.dp)
             .graphicsLayer { translationX = size.width * k }
-            .background(WARN, AbsoluteArrowLeft).padding(start = 30.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
+            .gameRead(WARN).padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val big = if (b.third) "🐕" else b.first?.let { context.say(it) }
             if (big != null) Text(big, style = Ski.type.title.copy(fontSize = (24 * Ski.type.displayScale).sp, lineHeight = 1.em), color = INK, maxLines = 1)
             Text(context.say(b.second), style = Ski.type.bodyBold.copy(fontSize = 15.sp, lineHeight = 1.25.em), color = INK)
         }
-    }
-}
-
-/** A sign with its arrow on the left, whatever the language (the site's banner clip-path). */
-private val AbsoluteArrowLeft = object : androidx.compose.ui.graphics.Shape {
-    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
-        val a = with(density) { 18.dp.toPx() }
-        return androidx.compose.ui.graphics.Outline.Generic(Path().apply { moveTo(0f, size.height / 2); lineTo(a, 0f); lineTo(size.width, 0f); lineTo(size.width, size.height); lineTo(a, size.height); close() })
     }
 }
 
@@ -572,16 +553,16 @@ private fun Pad(h: Hud, tip: Say?, tipN: Int, still: Boolean, onDown: () -> Unit
     Box(Modifier.fillMaxSize().navigationBarsPadding().padding(12.dp), contentAlignment = Alignment.BottomCenter) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (coaching && tip != null) {
-                Text(context.say(tip), Modifier.padding(bottom = 10.dp).shadow(6.dp).background(Color.White).padding(horizontal = 10.dp, vertical = 6.dp),
+                Text(context.say(tip), Modifier.padding(bottom = 10.dp).shadow(6.dp, RoundedCornerShape(12.dp)).background(Color.White).padding(horizontal = 10.dp, vertical = 6.dp),
                     style = Ski.type.bodyBold.copy(fontSize = 14.sp), color = INK)
             }
             val k = if (coaching && !still) pulse.value else if (coaching) 1f else 0f
             Row(Modifier.fillMaxWidth().heightIn(min = 84.dp)
                 .graphicsLayer { if (down) { scaleX = .97f; scaleY = .97f } }
-                .drawBehind { if (k > 0) drawRect(ACCENT.copy(alpha = .45f * k), Offset(-6.dp.toPx() * k, -6.dp.toPx() * k), Size(size.width + 12.dp.toPx() * k, size.height + 12.dp.toPx() * k)) }
-                .background(if (down) ACCENT else INK.copy(alpha = .55f))
+                .drawBehind { if (k > 0) drawRoundRect(ACCENT.copy(alpha = .45f * k), Offset(-6.dp.toPx() * k, -6.dp.toPx() * k), Size(size.width + 12.dp.toPx() * k, size.height + 12.dp.toPx() * k), androidx.compose.ui.geometry.CornerRadius(26.dp.toPx())) }
+                .clip(RoundedCornerShape(22.dp)).background(if (down) ACCENT else Enamel.PETROL.copy(alpha = .82f))
                 .drawBehind { if (h.load > 0) drawRect(Color.White.copy(alpha = .35f), size = Size(size.width * h.load / 20f, size.height)) }
-                .border(2.dp, if (down) ACCENT else if (k > .5f) ACCENT else Color.White.copy(alpha = .75f))
+                .border(2.dp, if (down) ACCENT else if (k > .5f) ACCENT else Enamel.WIRE, RoundedCornerShape(22.dp))
                 .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false).consume(); down = true; onDown(); waitForUpOrCancellation(); down = false; onUp() } }
                 .semantics { role = Role.Button; contentDescription = label; onClick { onDown(); onUp(); true } }
                 .padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -603,7 +584,7 @@ private fun Pad(h: Hud, tip: Say?, tipN: Int, still: Boolean, onDown: () -> Unit
 private fun Count(g: DescentGame, n: String) {
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)) {
         Text(n.ifEmpty { stringResource(R.string.game_descent_count_go) }, style = Ski.type.title.copy(fontSize = 140.sp, lineHeight = .8.em, shadow = Shadow(INK, Offset(0f, 10f), 0f)), color = Color.White, maxLines = 1)
-        Column(Modifier.widthIn(max = 360.dp).background(INK.copy(alpha = .86f)).padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.widthIn(max = 360.dp).gameRead().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.game_descent_count_three_stars, g.c.key), style = Ski.type.bodyBold.copy(fontSize = 12.sp), color = ACCENT)
             for (s in listOf(stringResource(R.string.game_descent_goal_reach_lift), stringResource(R.string.game_descent_goal_bring_crew), MISSIONS[g.c.key]?.let { stringResource(it.text) } ?: ""))
                 Text("★ $s", style = Ski.type.body.copy(fontSize = 14.sp), color = Color.White)

@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.group
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
@@ -103,16 +104,16 @@ fun Muted(text: String, modifier: Modifier = Modifier, size: Float = 13.5f) =
 @Composable
 fun BoxScope.Sheet(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     BackHandler(onBack = onDismiss)
-    Box(Modifier.matchParentSize().background(Color(0x8C0D1522)).clickable(MutableInteractionSource(), null, onClick = onDismiss))
+    Box(Modifier.matchParentSize().background(Color(0x8C07272D)).clickable(MutableInteractionSource(), null, onClick = onDismiss))
     Column(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-            .shadow(16.dp, RectangleShape).background(Ski.colors.paper)
+            .shadow(16.dp, RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp)).background(Ski.colors.paper)
             .clickable(MutableInteractionSource(), null) {} // taps inside stay inside
             .navigationBarsPadding().imePadding()
             .verticalScroll(rememberScrollState())
             .padding(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp),
     ) {
-        Box(Modifier.align(Alignment.CenterHorizontally).width(44.dp).height(5.dp).background(Ski.colors.rule))
+        Box(Modifier.align(Alignment.CenterHorizontally).width(44.dp).height(5.dp).background(Ski.colors.rule, RoundedCornerShape(3.dp)))
         Box(Modifier.height(14.dp))
         content()
     }

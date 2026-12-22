@@ -1,5 +1,8 @@
 package io.github.pini236.skiapp.game
 
+import io.github.pini236.skiapp.redesign.Enamel
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -93,14 +96,14 @@ import io.github.pini236.skiapp.ui.Ski
 import kotlin.math.roundToInt
 
 // one look: a bright training slope, the same in both themes (the site's school page)
-private val INK = Color(0xFF13233A)
-private val MUTED = Color(0xFF4B5A6F)
-private val RULE = Color(0xFFCBD5DF)
-private val ACCENT = Color(0xFFF4B942)
-private val GREEN = Color(0xFF198549)
+private val INK = Color(0xFF0A1F26)
+private val MUTED = Color(0xFF3F5A61)
+private val RULE = Color(0xFFC5D4D2)
+private val ACCENT = Color(0xFFFFC02E)
+private val GREEN = Color(0xFF148046)
 private val RED = Color(0xFFD1342B)
-private val BLUE = Color(0xFF1F5FC4)
-private val PAGE = Color(0xFFF4F8FB)
+private val BLUE = Color(0xFF2440A8)
+private val PAGE = Color(0xFFF1F6F5)
 
 /** What the emulator run reaches into: the lesson on the slope now, ended at once. */
 internal object SchoolQa { var finish: (() -> Unit)? = null }
@@ -243,8 +246,8 @@ private fun firstSentence(s: String) = s.substringBefore('.')
 private fun Menu(starsV: Int, stars: (Int) -> Int, onBack: () -> Unit, onPick: (Int) -> Unit) {
     val scale = Ski.type.displayScale
     Page {
-        BackLink(stringResource(R.string.game_school_back_to_games).trim('→', '←', ' '), onBack, INK)
-        Text(stringResource(R.string.game_school_title), style = Ski.type.title.copy(fontSize = (58 * scale).sp, lineHeight = .9.em), color = INK)
+        BackLink(stringResource(R.string.game_school_back_to_games).trim('→', '←', ' '), onBack)
+        GameTitle(stringResource(R.string.game_school_title), R.drawable.en_g_school, INK)
         Text(stringResource(R.string.game_school_intro), style = Ski.type.body.copy(fontSize = 14.sp), color = MUTED)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             LESSONS.forEachIndexed { i, l ->
@@ -261,9 +264,8 @@ private fun LessonRow(i: Int, l: Lesson, open: Boolean, stars: Int, onClick: () 
     val scale = Ski.type.displayScale
     val c = Color(l.color)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).alpha(if (open) 1f else .5f)
+    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).alpha(if (open) 1f else .5f).clip(RoundedCornerShape(18.dp)).border(2.dp, RULE, RoundedCornerShape(18.dp))
         .drawBehind {
-            drawRect(RULE, Offset(0f, size.height), Size(size.width, 2.dp.toPx())) // the site's 0 2px 0 shadow
             drawRect(Color.White)
             val b = 10.dp.toPx(); drawRect(c, Offset(if (rtl) size.width - b else 0f, 0f), Size(b, size.height))
         }
@@ -284,14 +286,14 @@ private fun LessonRow(i: Int, l: Lesson, open: Boolean, stars: Int, onClick: () 
 /** The lesson's card (the site's .card): the trail colour on top. */
 @Composable
 private fun Card(color: Color, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().drawBehind { drawRect(RULE, Offset(0f, size.height), Size(size.width, 2.dp.toPx())) }.background(Color.White)
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).border(2.dp, RULE, RoundedCornerShape(22.dp))
         .drawBehind { drawRect(color, size = Size(size.width, 8.dp.toPx())) }.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) { content() }
 }
 
 @Composable
 private fun Box2(label: String?, text: String) {
-    Text(buildString { if (label != null) append(label).append(' '); append(text) }, Modifier.fillMaxWidth().background(Color(0xFFEEF2F5)).padding(horizontal = 10.dp, vertical = 8.dp),
+    Text(buildString { if (label != null) append(label).append(' '); append(text) }, Modifier.fillMaxWidth().background(Color(0xFFE9F0EF), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 8.dp),
         style = Ski.type.body.copy(fontSize = 13.5.sp, lineHeight = 1.45.em), color = INK)
 }
 
@@ -309,20 +311,10 @@ private fun Goals(l: Lesson, met: BooleanArray?) {
 }
 
 @Composable
-private fun GoButton(text: String, onClick: () -> Unit) {
-    val scale = Ski.type.displayScale
-    Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).drawBehind { drawRect(INK, Offset(0f, 4.dp.toPx()), size) }.background(ACCENT)
-        .clickable(role = Role.Button, onClick = onClick), contentAlignment = Alignment.Center) {
-        Text(text, style = Ski.type.title.copy(fontSize = (34 * scale).sp, lineHeight = 1.em), color = INK, textAlign = TextAlign.Center)
-    }
-}
+private fun GoButton(text: String, onClick: () -> Unit) = GameGo(text, onClick = onClick)
 
 @Composable
-private fun OutlineButton(text: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).border(2.dp, INK).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = Ski.type.bodyBold, color = INK, textAlign = TextAlign.Center)
-    }
-}
+private fun OutlineButton(text: String, modifier: Modifier, onClick: () -> Unit) = GameSecond(text, modifier, INK, onClick)
 
 @Composable
 private fun Brief(i: Int, onGo: () -> Unit, onLessons: () -> Unit) {
@@ -446,24 +438,23 @@ private fun Hud(i: Int, l: Lesson, kmh: Int, over: Boolean, coach: Pair<Say, Int
     val ltr = LocalLayoutDirection.current == LayoutDirection.Ltr
     Column(Modifier.fillMaxSize().statusBarsPadding().padding(start = 12.dp, end = 12.dp, top = 10.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
-            Text("${i + 1}. ${stringResource(l.title)}", Modifier.background(INK, SignShape(16.dp)).padding(start = 14.dp, end = 26.dp, top = 4.dp, bottom = 4.dp),
+            Text("${i + 1}. ${stringResource(l.title)}", Modifier.weight(1f, fill = false).gameRead().padding(horizontal = 14.dp, vertical = 8.dp),
                 style = Ski.type.title.copy(fontSize = (24 * scale).sp, lineHeight = 1.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Column(Modifier.widthIn(min = 76.dp).background(if (over) RED else INK.copy(alpha = .86f)).padding(horizontal = 10.dp, vertical = 6.dp),
+            Column(Modifier.padding(start = 8.dp).widthIn(min = 76.dp).gameRead(if (over) RED else Enamel.PETROL).padding(horizontal = 10.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("$kmh", style = Ski.type.title.copy(fontSize = (30 * scale).sp, lineHeight = 1.em), color = Color.White)
-                Text(stringResource(R.string.game_school_kmh), style = Ski.type.small.copy(fontSize = 11.sp), color = Color.White.copy(alpha = .85f))
+                Text(stringResource(R.string.game_school_kmh), style = Ski.type.small.copy(fontSize = 12.sp), color = Color.White.copy(alpha = .85f))
             }
         }
         // the drill, in short
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
-            Text(firstSentence(stringResource(l.drill)), Modifier.drawBehind { drawRect(INK.copy(alpha = .15f), Offset(0f, size.height), Size(size.width, 2.dp.toPx())) }
-                .background(Color.White.copy(alpha = .92f)).padding(horizontal = 12.dp, vertical = 5.dp),
+            Text(firstSentence(stringResource(l.drill)), Modifier.background(Color.White.copy(alpha = .94f), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 5.dp),
                 style = Ski.type.bodyBold.copy(fontSize = if (ltr) 13.sp else 14.sp, lineHeight = 1.25.em), color = INK, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
         }
         // the coach
         Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             coach?.let { (s, tone) ->
-                Text(context.say(s), Modifier.widthIn(max = 480.dp).background(when (tone) { SchoolRun.GOOD -> GREEN; SchoolRun.BAD -> RED; else -> INK })
+                Text(context.say(s), Modifier.widthIn(max = 480.dp).background(when (tone) { SchoolRun.GOOD -> GREEN; SchoolRun.BAD -> RED; else -> Enamel.PETROL }, RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 6.dp), style = Ski.type.bodyBold.copy(fontSize = 15.sp, lineHeight = 1.3.em), color = Color.White, textAlign = TextAlign.Center)
             }
         }
@@ -472,7 +463,7 @@ private fun Hud(i: Int, l: Lesson, kmh: Int, over: Boolean, coach: Pair<Say, Int
             horizontalAlignment = AbsoluteAlignment.Right) {
             for (c in checks) {
                 val (mark, col) = when (c.mark) { SchoolRun.OK -> "✓ " to GREEN; SchoolRun.NO -> "✗ " to RED; else -> "☐ " to MUTED }
-                Text(mark + context.say(c.say), Modifier.background(Color.White.copy(alpha = .9f)).padding(horizontal = 8.dp, vertical = 3.dp),
+                Text(mark + context.say(c.say), Modifier.background(Color.White.copy(alpha = .92f), RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 3.dp),
                     style = Ski.type.label.copy(fontSize = 12.5.sp), color = col)
             }
         }
@@ -504,13 +495,13 @@ private fun Slider(pct: Int) {
         val top = maxHeight * .3f; val h = maxHeight * .52f
         Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = 14.dp, y = top).width(200.dp).height(h)) {
             Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = 26.dp).width(12.dp).height(h)
-                .background(Brush.verticalGradient(0f to Color(0xFFEEF2F5), .6f to ACCENT, 1f to RED)))
+                .background(Brush.verticalGradient(0f to Color(0xFFE9F0EF), .6f to ACCENT, 1f to RED)))
             Text(stringResource(R.string.game_school_slider_straight), Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = 44.dp, y = (-2).dp),
-                style = Ski.type.label.copy(fontSize = 11.sp), color = MUTED, maxLines = 1, softWrap = false)
+                style = Ski.type.label.copy(fontSize = 12.sp), color = MUTED, maxLines = 1, softWrap = false)
             Text(stringResource(R.string.game_school_slider_wide), Modifier.align(AbsoluteAlignment.BottomLeft).absoluteOffset(x = 44.dp, y = 2.dp),
-                style = Ski.type.label.copy(fontSize = 11.sp), color = MUTED, maxLines = 1, softWrap = false)
-            Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = 4.dp, y = h * (pct / 100f) - 15.dp).size(56.dp, 30.dp).background(INK), contentAlignment = Alignment.Center) {
-                Text(stringResource(R.string.game_school_slider_pct, pct.toString()), style = Ski.type.label.copy(fontSize = 11.sp, lineHeight = 1.em), color = Color.White,
+                style = Ski.type.label.copy(fontSize = 12.sp), color = MUTED, maxLines = 1, softWrap = false)
+            Box(Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset(x = 4.dp, y = h * (pct / 100f) - 15.dp).size(56.dp, 30.dp).background(Enamel.PETROL, RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                Text(stringResource(R.string.game_school_slider_pct, pct.toString()), style = Ski.type.label.copy(fontSize = 12.sp, lineHeight = 1.em), color = Color.White,
                     textAlign = TextAlign.Center, maxLines = 1)
             }
         }
@@ -534,7 +525,7 @@ private fun Skis(l: Boolean, r: Boolean, on: (right: Boolean, down: Boolean) -> 
             // the row is laid out by the screen's direction; the left ski must stay on the left
             for (isRight in if (rtl) listOf(true, false) else listOf(false, true)) {
                 val down = if (isRight) r else l
-                Column(Modifier.weight(1f).heightIn(min = 96.dp).background(if (down) ACCENT else Color.White.copy(alpha = .88f)).border(2.dp, if (down) ACCENT else INK)
+                Column(Modifier.weight(1f).heightIn(min = 96.dp).clip(RoundedCornerShape(18.dp)).background(if (down) ACCENT else Color.White.copy(alpha = .92f)).border(2.dp, if (down) ACCENT else Enamel.PETROL, RoundedCornerShape(18.dp))
                     .hold(if (isRight) right else left) { on(isRight, it) }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Text(if (isRight) right else left, style = Ski.type.title.copy(fontSize = (30 * scale).sp, lineHeight = 1.em), color = INK, textAlign = TextAlign.Center)
                     Text(press, style = Ski.type.small.copy(fontSize = 11.5.sp), color = INK)
@@ -551,7 +542,7 @@ private fun WedgeButton(on: Boolean, onHold: (Boolean) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize().navigationBarsPadding().padding(12.dp)) {
         val label = stringResource(R.string.game_school_wedge_btn)
         Column(Modifier.align(AbsoluteAlignment.BottomLeft).width(minOf(maxWidth * .42f, 170.dp)).heightIn(min = 84.dp)
-            .background(if (on) ACCENT else Color.White.copy(alpha = .85f)).border(2.dp, if (on) ACCENT else INK).hold(label, onHold),
+            .clip(RoundedCornerShape(18.dp)).background(if (on) ACCENT else Color.White.copy(alpha = .92f)).border(2.dp, if (on) ACCENT else Enamel.PETROL, RoundedCornerShape(18.dp)).hold(label, onHold),
             horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically)) {
             Text(label, style = Ski.type.title.copy(fontSize = (30 * scale).sp, lineHeight = 1.em), color = INK)
             Text(stringResource(R.string.game_school_wedge_btn_hint), style = Ski.type.small.copy(fontSize = 11.5.sp), color = INK, textAlign = TextAlign.Center)

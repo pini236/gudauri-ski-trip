@@ -321,7 +321,7 @@ class DayRecService : Service() {
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         val open = PendingIntent.getActivity(c, 1, Intent(c, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP), flags)
         return Notification.Builder(c, WARN_CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify)
+            .setSmallIcon(R.drawable.ic_notify).setColor(0xFF0B7F77.toInt())
             .setContentTitle(c.getString(R.string.app_dayrec_title)).setContentText(c.getString(R.string.app_dayrec_idle, ((leftMs + 59_999) / 60_000).toInt()))
             .setCategory(Notification.CATEGORY_STATUS).setOnlyAlertOnce(true).setShowWhen(false).setAutoCancel(true)
             .setContentIntent(open)
@@ -338,7 +338,7 @@ class DayRecService : Service() {
         // the redesign (test build, board L05): the run or the descent that just ended, no live speed; the warning wins
         val re = if (warnLeftMs >= 0) null else io.github.pini236.skiapp.redesign.Redesign.notice(c, elapsedMs, DayRec.live, DayRec.ride)
         return Notification.Builder(c, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notify)
+            .setSmallIcon(R.drawable.ic_notify).setColor(0xFF0B7F77.toInt())
             .setContentTitle(re?.first ?: c.getString(R.string.app_dayrec_title)).setContentText(re?.second ?: text)
             .apply { re?.third?.let { setStyle(Notification.BigTextStyle().bigText(it)) } }
             .setCategory(Notification.CATEGORY_SERVICE).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
