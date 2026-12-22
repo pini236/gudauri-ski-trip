@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Architect: dayrec follow-up 5: the existing guest session storage is fine (one identity, excluded from backup), and the app reads the upload flag before creating an identity** (`docs/ARCHITECTURE.md`):
+  a public `dayrec_config` GET answering only `upload`, cached 5 minutes, fail closed; `begin` stays the authority. No code changed.
 - 22.12.2026: **Architect: drop `rec_id` from the `dayrec_upload` event** (`docs/ARCHITECTURE.md`): it would link analytics to an identity and break the "not linked" policy and store answers; the server row already shows success; `kb` rounded to 100 KB. No code changed.
 - 22.12.2026: **Architect re-read the dayrec server branch (`claude/dayrec-server` `1963a82`): go with conditions** (`docs/ARCHITECTURE.md`): add the missing global daily cap and the Storage size alert and auto-off,
   sweep unfinished uploads after 3 hours, put the anonymous sign-in rate limit in the live apply checklist; 30-day guest cleanup with the recording exemption accepted. No code changed.
