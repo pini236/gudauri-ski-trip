@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 22.12.2026: **Architect re-read the dayrec server branch (`claude/dayrec-server` `1963a82`): go with conditions** (`docs/ARCHITECTURE.md`): add the missing global daily cap and the Storage size alert and auto-off,
+  sweep unfinished uploads after 3 hours, put the anonymous sign-in rate limit in the live apply checklist; 30-day guest cleanup with the recording exemption accepted. No code changed.
 - 22.12.2026: **Architect: anonymous identity at first app open for everyone: not now** (`docs/ARCHITECTURE.md`): every install would reach the server with no feature needing it, new policy line and User ID labels for all, 60-day cleanup churn, shared hotel IP limits;
   allowed later as its own decision when a named feature needs it; creation stays on demand in one function. No code changed.
 - 22.12.2026: **Ski-day recordings upload: Pini approved option A (every user gets an anonymous server identity, created when a finished day waits) and asked for creation at app open instead; that is with the architect (follow-up 3), builders keep his version. The architect accepted the 2 h signed upload URL with conditions; bucket file limit 4 MB.**
