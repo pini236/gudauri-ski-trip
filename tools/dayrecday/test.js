@@ -54,7 +54,11 @@ C('a timestamp as a number of seconds', false, (s) => { s.seq[0].s = 18000000000
 C('a device model', false, (s) => { s.health.device = 'Pixel 9'; });
 C('user text', false, (s) => { s.note = 'x'; });
 C('moments', false, (s) => { s.totals.moments = ['text']; });
-C('a name as a run key', false, (s) => { s.seq[1].n = ['yossi']; });
+C('text with other marks as a run key', false, (s) => { s.seq[1].n = ['a@b.com']; });
+C('a key of 41 characters', false, (s) => { s.seq[1].n = ['a'.repeat(41)]; });
+C('a run this server does not know yet', true, (s) => { s.seq[1].n = ['Tatra 3', 'Kobi 2']; });
+C('samples up to a day of seconds', true, (s) => { s.health.points = 86400; });
+C('more samples than that', false, (s) => { s.health.points = 86401; });
 C('a run name as a lift key', false, (s) => { s.seq[0].n = ['Soliko 1']; });
 C('a number, not a string, as a lift key', false, (s) => { s.seq[0].n = [158744059]; });
 C('coordinates as a key', false, (s) => { s.seq[1].n = ['42.47,44.48']; });
