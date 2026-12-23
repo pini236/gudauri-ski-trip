@@ -113,7 +113,7 @@ class Lift:
         s.up, s.dn = [], []
 
     def at(s, d, side):
-        p = LIFT[0] + LE * d + LN * GAUGE * side
+        p = LIFT[0] + LE * d + LN * GAUGE * side - [-85., -3950.]
         return np.array([*p, np.interp(d, s.d, s.z) - 2000.])
 
     def chairs(s, riders):

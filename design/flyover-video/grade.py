@@ -5,9 +5,9 @@ import terrain as T
 from path import skier, FPS, W as OM, T0, T1
 SUN_AZ, SUN_EL = np.radians(90 - 231), np.radians(12.)
 SUN = np.array([np.cos(SUN_EL) * np.cos(SUN_AZ), np.cos(SUN_EL) * np.sin(SUN_AZ), np.sin(SUN_EL)])
-Q = dict(np.load(T.D + '/track.npz')); L = np.load(T.D + '/agx.npz')
+Q = dict(np.load(T.D + '/track.npz')); L = dict(np.load(T.D + '/agx.npz'))     # read once: the open zip must not be shared by the workers
 TANX = np.tan(np.radians(30))
-EXPO = -0.22
+EXPO = 0.02
 
 
 def ss(a, b, x):
@@ -58,7 +58,7 @@ def emit():
     p = p + f * r.uniform(-.85, .35, (n, 1)) + out * r.uniform(-.05, .30, (n, 1)) + nn * .02
     g = r.gamma(2., .5, (n, 1))
     v = f * r.normal(9., 3.0, (n, 1)) + out * (r.gamma(2.2, 1.0, (n, 1)) * (.4 + 1.2 * a)) + nn * g * (.5 + 1.5 * a) + r.normal(0, .35, (n, 3))
-    _E.update(te=te, p=p, v=v, a=a[:, 0], puff=r.random(n) < .10, life=r.uniform(.35, 1.5, n), z=r.uniform(.5, 1.5, n), h=p[:, 2])
+    _E.update(te=te, p=p, v=v, a=a[:, 0], puff=r.random(n) < .16, w=(np.clip(np.interp(te, np.arange(-5, 25, .035), np.random.default_rng(9).gamma(1.1, 1., 858)[:len(np.arange(-5, 25, .035))]), .08, 3.2)), life=r.uniform(.35, 1.5, n), z=r.uniform(.5, 1.5, n), h=p[:, 2])
     return _E
 
 
@@ -68,7 +68,7 @@ def spray(i, w, h, Z):
     lo, hi = np.searchsorted(E['te'], [t - 1.6, t]); sl = slice(lo, hi)
     age = t - E['te'][sl]; ok = age < E['life'][sl] * np.where(E['puff'][sl], 1.05, .8)
     if not ok.any(): return col, alpha
-    p, v, age, pf, z0, life = E['p'][sl][ok], E['v'][sl][ok], age[ok], E['puff'][sl][ok], E['z'][sl][ok], E['life'][sl][ok]
+    p, v, age, pf, z0, life, wt = E['p'][sl][ok], E['v'][sl][ok], age[ok], E['puff'][sl][ok], E['z'][sl][ok], E['life'][sl][ok], E['w'][sl][ok]
     kd = np.where(pf, 3.2, 1.5)[:, None]; gr = np.where(pf, 1.0, 7.5)[:, None]
     def at(a):
         a = a[:, None]; return p + v * (1 - np.exp(-kd * a)) / kd + np.array([.5, -.2, 0]) * a * a - np.array([0, 0, 1.]) * gr * .5 * a * a
@@ -79,26 +79,25 @@ def spray(i, w, h, Z):
     fade = np.clip(1 - age / life, 0, 1)
     # soft cloud: big faint discs on a quarter-size layer
     q = 4; soft = np.zeros((h // q, w // q), np.float32); zl = cv2.resize(Z, (w // q, h // q), interpolation=cv2.INTER_AREA)
-    for x, y, zz, a, f, zr in zip(x1[ok & pf], y1[ok & pf], zb[ok & pf], age[ok & pf], fade[ok & pf], z0[ok & pf]):
-        rad = (.07 + .42 * a ** .7) * zr * k / zz / q; R = int(rad * 2.2) + 1
+    for x, y, zz, a, f, zr, wg in zip(x1[ok & pf], y1[ok & pf], zb[ok & pf], age[ok & pf], fade[ok & pf], z0[ok & pf], wt[ok & pf]):
+        rad = (.035 + .30 * a ** .8) * zr * k / zz / q; R = int(rad * 2.2) + 1
         if R > 140: continue
         cx, cy = x / q, y / q; xa, xb, ya, yb = max(0, int(cx) - R), min(w // q, int(cx) + R + 1), max(0, int(cy) - R), min(h // q, int(cy) + R + 1)
         if xa >= xb or ya >= yb: continue
         yy, xx = np.mgrid[ya:yb, xa:xb]; g = np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (rad * rad))
-        soft[ya:yb, xa:xb] += g * .085 * f ** 1.1 * ss(-.2, .5, zl[ya:yb, xa:xb] - zz)
-    r_ = np.random.default_rng(3); n1 = cv2.resize(r_.random((h // 24, w // 24)).astype(np.float32), (w // q, h // q), interpolation=3)
-    soft = cv2.resize(soft * (.6 + .8 * n1), (w, h), interpolation=cv2.INTER_LINEAR)
+        soft[ya:yb, xa:xb] += g * .060 * wg * f ** 1.2 * min(1., .5 + zz / 8) * ss(-.2, .5, zl[ya:yb, xa:xb] - zz)
+    soft = cv2.resize(soft, (w, h), interpolation=cv2.INTER_CUBIC).clip(0)
     # grains: short anti-aliased streaks
     fine = np.zeros((h, w), np.float32); g = ok & ~pf
-    sz = np.clip(.0052 * z0[g] * k / zb[g], .12, 5.)
+    sz = np.clip(.0036 * z0[g] * k / zb[g], .10, 2.6)
     xi, yi = np.clip(x1[g], 0, w - 1).astype(int), np.clip(y1[g], 0, h - 1).astype(int); vis = Z[yi, xi] > zb[g] - .12
     lay = np.zeros((h, w), np.uint8)
-    lev = fade[g] ** .6 * np.minimum(1, sz)
+    lev = fade[g] ** .6 * np.minimum(1, sz) * ss(1.2, 4.5, zb[g])
     for th in (1, 2, 3, 5, 8):
         m = vis & (np.clip(np.round(sz), 1, 8) >= th) & (np.clip(np.round(sz), 1, 8) < {1: 2, 2: 3, 3: 5, 5: 8, 8: 99}[th])
         for a, b, c, d, e in zip(x0[g][m], y0[g][m], x1[g][m], y1[g][m], lev[m]):
             lay[:] = 0 if False else lay
-            cv2.line(fine, (int(a * 16), int(b * 16)), (int(c * 16), int(d * 16)), float(min(1., e * .55)), th, cv2.LINE_8, 4)
+            cv2.line(fine, (int(a * 16), int(b * 16)), (int(c * 16), int(d * 16)), float(min(1., e * .42)), th, cv2.LINE_8, 4)
     fine = cv2.GaussianBlur(fine, (0, 0), .6)
     return fine, 1 - np.exp(-soft)
 
@@ -156,7 +155,9 @@ def one(a):
     # --- thrown snow, lit from behind
     fine, soft = spray(i, w, h, Z)
     lit = np.array([1., .93, .84]) * 1.15 * (1 + 1.1 * np.clip(mu, 0, 1) ** 5)[..., None] + np.array([.16, .21, .30])
-    im = im * (1 - soft[..., None] * .9) + lit * .88 * soft[..., None] * .9
+    thick = ss(.25, .95, soft)[..., None]
+    pl = lit * (1.02 - .34 * thick) + np.array([-.05, -.01, .05]) * thick
+    so = soft[..., None] * .80; im = im * (1 - so) + pl * so
     fa = np.clip(fine, 0, 1)[..., None] * .7; im = im * (1 - fa) + lit * 1.25 * fa
     # --- lens
     im = np.nan_to_num(im.astype(np.float32)) * 2 ** EXPO

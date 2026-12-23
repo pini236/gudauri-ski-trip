@@ -4,6 +4,7 @@ from lib import *
 import terrain as T, props as P, skier as K
 import lib
 OZ = 2000.
+O = np.array([-85., -3950., OZ])                              # scene origin on the run: far from zero, 32 bit floats lose the finest snow relief
 SUN_AZ, SUN_EL = np.radians(90 - 231), np.radians(12.)      # compass 231, a late January afternoon
 
 
@@ -62,7 +63,7 @@ def land(name, x, y, near, mat, keep=None, zfun=None, drop=0.):
     if keep is not None:
         c = np.stack([X, Y], -1).reshape(-1, 2)[f].mean(1); f = f[keep(c)]
     A = dict(g=g.ravel(), s=s.ravel(), u=np.clip(u, -500, 500).ravel(), bare=bare.ravel(), tree=tree.ravel())
-    return obj(mesh(name, np.stack([X, Y, z - OZ - drop], -1).reshape(-1, 3), f, [mat], A, smooth=True))
+    return obj(mesh(name, np.stack([X - O[0], Y - O[1], z - OZ - drop], -1).reshape(-1, 3), f, [mat], A, smooth=True))
 
 
 def people(name, mats):
@@ -76,8 +77,8 @@ def people(name, mats):
 
 
 def frame(o, p, f, n, fr=None):
-    f = unit(f); s = unit(np.cross(n, f)); u = np.cross(f, s)
-    M = Matrix(np.array([[f[0], s[0], u[0], p[0]], [f[1], s[1], u[1], p[1]], [f[2], s[2], u[2], p[2] - OZ], [0, 0, 0, 1]]).tolist())
+    p = p - O; f = unit(f); s = unit(np.cross(n, f)); u = np.cross(f, s)
+    M = Matrix(np.array([[f[0], s[0], u[0], p[0]], [f[1], s[1], u[1], p[1]], [f[2], s[2], u[2], p[2]], [0, 0, 0, 1]]).tolist())
     o.location, o.rotation_quaternion = M.to_translation(), M.to_quaternion()
     if fr is not None:
         o.keyframe_insert('location', frame=fr); o.keyframe_insert('rotation_quaternion', frame=fr)
@@ -121,15 +122,15 @@ class World:
         land('horizon', np.arange(-39000, 39000, 110.), np.arange(-54000, 12000, 110.), False, m, lambda c: ~((np.abs(c[:, 0]) < 8700) & (c[:, 1] > -11700) & (c[:, 1] < 7700)), T.far_height, 6.)
         s.trees()
         s.mt = [K.mats(i) for i in range(len(K.KITS))]
-        L = P.Lift(); s.lift = L; L.o.location.z = -OZ
+        L = P.Lift(); s.lift = L; L.o.location = -O
         L.chairs([people(f'sit{i % 3}', s.mt[i]) for i in range(7)])
         az = np.arctan2(P.LE[1], P.LE[0])
         for d, sg in ((-4., 1), (P.LL + 4, -1)):
-            q = P.LIFT[0] + P.LE * d; P.station((*q, float(T.height(*q)) - OZ), az)
-        g = xy_([42.471146, 44.492189]); P.station((*g, float(T.height(*g)) - OZ), np.radians(88))
+            q = P.LIFT[0] + P.LE * d; P.station((q[0] - O[0], q[1] - O[1], float(T.height(*q)) - OZ), az)
+        g = xy_([42.471146, 44.492189]); P.station((g[0] - O[0], g[1] - O[1], float(T.height(*g)) - OZ), np.radians(88))
         n0 = set(bpy.data.objects)
         D, lat = P.village(); P.cars_and_lamps(D, lat); P.markers()
-        for o in set(bpy.data.objects) - n0: o.location.z -= OZ
+        for o in set(bpy.data.objects) - n0: o.location = Vector(o.location) - Vector(O)
         s.crowd()
         s.hero = bpy.data.objects.new('hero', people('hero000', s.mt[0])); s.sc.collection.objects.link(s.hero); s.hero.rotation_mode = 'QUATERNION'; s.hero.cycles.use_motion_blur = True
         c = bpy.data.cameras.new('eye'); s.cam = obj(c, 'eye', blur=True); s.cam.rotation_mode = 'QUATERNION'; s.sc.camera = s.cam
@@ -152,7 +153,7 @@ class World:
                     B.tube([[0, 0, .1], d * [.35, .35, .55], d], [.022, .013, .005], 3)
             M.append(B.mesh(f'tr{i}', [mt]))
         z = T.height(x, y, False) - OZ
-        scatter('forest', M, np.stack([x, y, z - .3], -1), r.uniform(0, 6.28, len(x)), r.uniform(7, 15, len(x)), np.where(r.random(len(x)) < .22, r.integers(0, 2, len(x)), r.integers(2, 5, len(x))))
+        scatter('forest', M, np.stack([x - O[0], y - O[1], z - .3], -1), r.uniform(0, 6.28, len(x)), r.uniform(7, 15, len(x)), np.where(r.random(len(x)) < .22, r.integers(0, 2, len(x)), r.integers(2, 5, len(x))))
         print('@@ trees', len(x), flush=True)
 
     def crowd(s):
@@ -180,20 +181,20 @@ class World:
             q = Matrix(np.stack([r, up, -f], 1).tolist()).to_quaternion()
             if j and q.dot(q0) < 0: q.negate()
             q0 = q; e = Q['eye'][i, j]
-            s.cam.location, s.cam.rotation_quaternion = (e[0], e[1], e[2] - OZ), q
+            s.cam.location, s.cam.rotation_quaternion = tuple(e - O), q
             s.cam.keyframe_insert('location', frame=i + u); s.cam.keyframe_insert('rotation_quaternion', frame=i + u)
             frame(s.hero, Q['sk'][i, j], Q['sf'][i, j], Q['sn'][i, j], i + u)
         N = int(FPS * TURN); k = int(round(Q['phase'][i] / (2 * np.pi) * N)) % N
         old = s.heromesh; s.heromesh = people(f'hero{k:03d}', s.mt[0]); s.hero.data = s.heromesh
         if old: bpy.data.meshes.remove(old)
         s.lift.set(t, i)
-        for o in s.lift.up + s.lift.dn: pass
-        hs = float(np.interp(0, [0], [0]))
-        for o, s0, v, c, A, Tt, ph, kit in s.sk:
+        _, S0, V, C, A_, TT, PH, _ = [np.array(q) if j else q for j, q in enumerate(zip(*s.sk))]
+        tt = t + np.array([[-.25, 0], [.25, 0]])[:, :, None] / FPS + np.array([0, .05])[None, :, None]
+        PP = run_xyz(S0 + V * (tt - 10), C + A_ * np.sin(2 * np.pi / TT * tt + PH))
+        for m, (o, s0, v, c, A, Tt, ph, kit) in enumerate(s.sk):
             w = 2 * np.pi / Tt; o.animation_data_clear()
-            for u in (-.25, .25):
-                tt = t + u / FPS + np.array([0, .05])
-                p = run_xyz(s0 + v * (tt - 10), c + A * np.sin(w * tt + ph)); f = unit(p[1] - p[0])
+            for j, u in enumerate((-.25, .25)):
+                p = PP[j, :, m]; f = unit(p[1] - p[0])
                 n = unit(np.array([0, 0, 1.]) - f * f[2]); frame(o, p[0], f, n, i + u)
             o.data = s.me[int(round(((w * t + ph + np.pi) % (2 * np.pi)) / (2 * np.pi) * 8)) % 8, kit]
         sc.cycles.seed = i * 7 + 1; sc.frame_set(i)

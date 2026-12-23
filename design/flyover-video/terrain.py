@@ -72,8 +72,8 @@ def height(x, y, near=True, parts=False):
     z = samp(Zs, x, y, 3)
     st = samp(SLOPE, x, y)
     bare = samp(BARE, x, y)
-    rough = ss(.35, .9, st)
-    z = z + rough * (fbm(x / 95, y / 95, 3, 5, True) * 9 + fbm(x / 30, y / 30, 5, 4) * 2.5)
+    rough = ss(.22, .75, st)
+    z = z + rough * (fbm(x / 170, y / 170, 13, 4, True) * 13 + fbm(x / 60, y / 60, 3, 5, True) * 7 + fbm(x / 22, y / 22, 5, 3) * 1.6)
     g = np.zeros_like(z)
     s = u = g
     if near:
