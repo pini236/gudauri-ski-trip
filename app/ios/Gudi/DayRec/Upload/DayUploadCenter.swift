@@ -3,7 +3,7 @@ import Network
 import UIKit
 import GudiDomain
 
-/// The app's side of the ski-day upload (GudiDomain's `DayUploader`): run on app open and on a connection change, with a
+/// The app's side of the ski-day summary (GudiDomain's `DayUploader`): run on app open and on a connection change, with a
 /// little background time to finish. It only reads the recorder's `recording` flag and the finished files; nothing here
 /// runs inside the recorder, and no recording screen waits for it. Silent in the simulator, screenshot runs and tests.
 @MainActor
@@ -15,7 +15,7 @@ final class DayUploadCenter {
     private let net = DayUploadNetwork()
     private var task = UIBackgroundTaskIdentifier.invalid
 
-    private nonisolated static let sinceKey = "dayrec.upload.since"
+    private nonisolated static let sinceKey = "dayrec.summary.since"
 
     /// At launch, before any recording can start: days that began before the first version with the upload are never sent.
     nonisolated static func markSince() {
@@ -54,7 +54,7 @@ final class DayUploadCenter {
             isRecording: { await MainActor.run { recorder?.recording ?? false } },
             identity: identity(server),
             network: { net.value ?? DayUploadRules.Network.offline },
-            gzip: { Gzip.compress($0) },
+            summarize: { DayUploadSummary.make($0, analysis: $1) },
             event: { props in await send(props) },
             report: { CrashReporting.dayUploadError($0) },
             now: { Int64(Date().timeIntervalSince1970 * 1000) },

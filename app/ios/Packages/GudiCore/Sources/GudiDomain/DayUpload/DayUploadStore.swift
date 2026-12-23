@@ -6,9 +6,9 @@ public struct DayUploadStore: Sendable {
     public struct Mark: Codable, Equatable, Sendable {
         /// The recording's id on the server, kept for every retry.
         public var recId: String
-        /// `begin` was called at least once, so the server may hold something.
+        /// A put was tried at least once, so the server may hold something.
         public var begun = false
-        /// Uploaded, or the server answered too_big: never again.
+        /// Sent, or the server answered bad_shape: never again.
         public var sent = false
         public var attempts = 0
         public var nextAt: Int64 = 0
