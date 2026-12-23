@@ -467,6 +467,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **The dayrec summary switch is ON on the live server (Pini said yes in this session, for a test with the Android preview `0.1.1553` on his phone): `private.limits() ->> 'dayrec_summary'` is `true`, `dayrec_days` still has 0 rows, only the retention job exists. Only builds that carry the light upload code send anything (the Android preview and store file `0.1.1553`, not yet in any store; no iPhone build). Off again with the same step and `false` (`server/README.md`).**
+  Not seen: a real row. Pini records a day in the test app, then the manager reads the row and tells him in Hebrew. Not on a phone yet.
 - 23.12.2026: **iPhone 1.3.3 check on `claude/ios-version-1-3-3` (`aa45907a`): `iOS` run 51309721814 had Gates and Linux logic tests green, but the job "App build" was cancelled after 15 min with no runner and no steps (Mac queue, not code). Not merged, no TestFlight upload; not re-run in a loop, waits for Pini's word on one more try (a small manual `shots=nav` run).**
 - 23.12.2026: **Store versions with dayrec light (switch off, no card line, Pini said build): Android store file `0.1.1553` is ready (release `android-store`, built from `858d30de`, `android` run 51288188851 green); Pini uploads it himself, after he has checked the preview on his phone. iPhone: version bumped to 1.3.3 on `claude/ios-version-1-3-3` (`aa45907a`, Apple closed 1.3.2); the TestFlight upload waits for a green `iOS` run with app tests on identical code (Mac runner queue).**
   Not on a phone or device; nothing submitted to any store; `/privacy` still not deployed.
