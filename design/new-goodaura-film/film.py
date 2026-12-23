@@ -35,7 +35,7 @@ class Shot:
         zz=np.mean([o.gz(s+e,d) for e in(-.8,-.3,.2,.8)])
         z=zz+1.74+.018*nz(t,2.6,2)-.05*abs(math.sin(math.pi*t/2.3+o.k))*(sw>1)
         turn=(dd(t+.05)-dd(t-.05))/.1/v
-        hs=np.mean([o.head(s+e) for e in(4,10,16,22)]) if True else 0
+        hs=o.head(s+4)+np.mean([math.remainder(o.head(s+e)-o.head(s+4),2*math.pi) for e in(4,10,16,22)])
         yaw=hs+turn*.35+math.radians(ease(*q['look'],u)+1.3*nz(t,.55,3)+.22*nz(t,3.1,4))
         sl=(o.gz(s+14,d)-o.gz(s-2,d))/16
         pit=math.radians(q['pitch'])+math.atan(sl)*.55+math.radians(.8*nz(t,.5,5)+.25*nz(t,3.7,6))
