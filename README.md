@@ -21,6 +21,7 @@
 | [`research/`](research/) | כל המידע שנאסף: מסלולים, רכבלים, המסלולים החסרים, מקורות, ציוד, פרומפטים, ונותני שירות בגודאורי (`providers.md`) |
 | [`docs/`](docs/) | סטטוס עבודה, כולל מי עובד על מה עכשיו ([`STATUS.md`](docs/STATUS.md); ההיסטוריה ב-[`STATUS-ARCHIVE.md`](docs/STATUS-ARCHIVE.md)), הוראות לכל שלב ([`HANDOFF.md`](docs/HANDOFF.md)) מפרט הפיצ'רים ([`FEATURES.md`](docs/FEATURES.md)) ורעיונות לעתיד ([`ROADMAP.md`](docs/ROADMAP.md)), ויישור הקו בין האתר, האפליקציות והשרת ([`PARITY.md`](docs/PARITY.md)). מבנה המערכת והחלטות טכניות: [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), של ארכיטקט המערכת ([`ROLE-ARCHITECT.md`](docs/ROLE-ARCHITECT.md)), והצוות המקצועי ומי פעיל בו עכשיו ([`TEAM.md`](docs/TEAM.md)). תפעול השירותים החיים, מה עושים כשמשהו נופל, ויומן תקלות: [`OPERATIONS.md`](docs/OPERATIONS.md). תכנון לסשנים נפרדים: האפליקציה המקורית החדשה ([`APP-NATIVE.md`](docs/APP-NATIVE.md)) משתמשים, חיבור וקבוצות ([`USERS.md`](docs/USERS.md)) והצמיחה ([`GROWTH.md`](docs/GROWTH.md)). גוגל פליי ([`PLAY.md`](docs/PLAY.md)), אפל ו-App Store ([`APPLE.md`](docs/APPLE.md)) ומדיניות הפרטיות ([`PRIVACY.md`](docs/PRIVACY.md), טיוטה) |
 | [`design/`](design/) | העיצובים: הסקיצות הראשונות, השפה המאוחדת, קבצי הקנבס, תצוגות מקדימות וצילומי מסך |
+| [`design/new-goodaura-film/`](design/new-goodaura-film/) | קוד המקור של סרטון הגלישה במסלול New Goodaura (הסרטון עצמו לא בריפו) |
 
 ## מה האתר עושה
 
