@@ -243,7 +243,7 @@ Replaces the file upload of 22.12.2026 (which is on the live project, switched o
 `do $$ declare d text := pg_get_functiondef('private.limits()'::regprocedure); begin execute replace(d, '''dayrec_summary'', false', '''dayrec_summary'', true'); end $$;`
 and check `select private.limits() ->> 'dayrec_summary'`. **A later migration that replaces `private.limits()` must keep the live value.**
 
-**Reading (the manager, service role only):** `select day, platform, app_version, summary, created_at from public.dayrec_days order by created_at desc`.
+**Reading (the manager, service role only):** `select day, platform, app_version, summary, updated_on from public.dayrec_days order by updated_on desc`.
 
 **Rollback:** turn the switch off (every `dayrec_day_put` answers `off`). The table can stay.
 

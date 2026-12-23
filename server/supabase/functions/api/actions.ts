@@ -574,9 +574,9 @@ const actions: Record<string, Action> = {
     if (row && row.user_id !== user) throw new ApiError("not_yours", 403);
     if (!seen) {
       const [{ l }] = await tx`select private.limits() as l`;
-      const [n] = await tx`select count(*) filter (where at > now() - interval '1 day')::int as day, count(*)::int as season
+      const [n] = await tx`select count(*) filter (where at = current_date)::int as day, count(*)::int as season
                            from private.dayrec_log where user_id = ${user}`;
-      const [all] = await tx`select count(*)::int as day from private.dayrec_log where at > now() - interval '1 day'`;
+      const [all] = await tx`select count(*)::int as day from private.dayrec_log where at = current_date`;
       if (n.day >= l.dayrec_per_day || n.season >= l.dayrec_per_season || all.day >= l.dayrec_global_per_day) {
         throw new ApiError("rate_limited");
       }
@@ -586,7 +586,7 @@ const actions: Record<string, Action> = {
       insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
       values (${rec}, ${user}, ${day}, ${platform}, ${version}, ${json}::text::jsonb)
       on conflict (rec_id) do update set day = excluded.day, platform = excluded.platform,
-        app_version = excluded.app_version, summary = excluded.summary
+        app_version = excluded.app_version, summary = excluded.summary, updated_on = current_date
         where public.dayrec_days.user_id = excluded.user_id
       returning 1`;
     if (!saved) throw new ApiError("not_yours", 403);
