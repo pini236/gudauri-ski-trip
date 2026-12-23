@@ -41,6 +41,12 @@ def clean(im, Z, i, project):
             bl = lambda q: cv2.GaussianBlur(q, (0, 0), sigmaX=24, sigmaY=.35, borderType=cv2.BORDER_REPLICATE)
             ww = bl(wt); sm = bl(st * wt[..., None]) / np.maximum(ww, 1e-3)[..., None]
             al = wt * np.clip(ww * 4, 0, 1) * np.clip(half - np.abs(v)[:, None] + 1, 0, 1) * np.clip((170 - D) / 50, 0, 1)
+            # houses behind the rope must not be drawn out along it: leave it alone where the picture beside it is busy
+            busy = 0
+            for sg in (-1, 1):
+                q = cv2.remap(im, (X + sg * (half + 2) * nx).astype(np.float32)[None], (Y + sg * (half + 2) * ny).astype(np.float32)[None], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)[0].mean(-1)[None]
+                m1 = cv2.GaussianBlur(q, (0, 0), 24); busy = np.maximum(busy, np.sqrt(np.maximum(cv2.GaussianBlur(q * q, (0, 0), 24) - m1 * m1, 0))[0] / (m1[0] + .05))
+            al = al * (1 - np.clip((cv2.GaussianBlur(busy[None].astype(np.float32), (0, 0), 10)[0] - .12) / .14, 0, 1))
             B = np.zeros((h, w), np.uint8); m = (X > -50) & (X < w + 50) & (Y > -50) & (Y < h + 50)
             for a, b, r in zip(X[m][::6], Y[m][::6], half[m][::6]): cv2.circle(B, (int(a), int(b)), int(r) + 3, 1, -1)
             yy, xx = np.nonzero(B)
