@@ -49,7 +49,7 @@ final class DayUploadCenter {
     /// Built outside the main actor: these run on the uploader's own executor.
     private nonisolated static func env(client: ServerDayUploadClient, server: ServerClient, recorder: DayRecorder?,
                                         net: DayUploadNetwork, since: Int64) -> DayUploader.Env {
-        DayUploader.Env(
+        var env = DayUploader.Env(
             client: client,
             isRecording: { await MainActor.run { recorder?.recording ?? false } },
             identity: identity(server),
@@ -60,6 +60,8 @@ final class DayUploadCenter {
             now: { Int64(Date().timeIntervalSince1970 * 1000) },
             appVersion: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0",
             since: since)
+        env.analyse = { e in _ = await DayEngine.shared.final(e, dir: DayRecorder.folder) }
+        return env
     }
 
     /// The ONE place the upload's identity comes from. The stored session (in the Keychain) is used; with none, an

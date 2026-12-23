@@ -1,23 +1,9 @@
 import XCTest
 @testable import GudiDomain
 
-/// The ski-day summary: the shared rule (tools/fixtures/dayrec-upload.json) and the worker against a fake server, with the
+/// The ski-day summary: the shared rule (tools/fixtures/dayrec-summary.json) and the worker against a fake server, with the
 /// four cases of the brief (offline, a failure half way, a second recording, a cut recording).
 final class DayUploadTests: XCTestCase {
-    func testSharedCases() throws {
-        let fx = try RulesFixture.load("dayrec-upload.json")
-        XCTAssertEqual(RulesFixture.int(fx["mobile_max_kb"]), DayUploadRules.mobileMaxKb)
-        for c in RulesFixture.objs(fx["cases"]) {
-            let i = c["input"] as! [String: Any]
-            let got = DayUploadRules.decide(sent: i["sent"] as! Bool, finished: i["finished"] as! Bool,
-                                            beforeVersion: i["before_version"] as! Bool,
-                                            flag: DayUploadRules.Flag(rawValue: i["flag"] as! String)!,
-                                            kb: RulesFixture.int(i["kb"]),
-                                            network: DayUploadRules.Network(rawValue: i["network"] as! String)!)
-            XCTAssertEqual(got.rawValue, c["expect"] as! String, c["name"] as! String)
-        }
-    }
-
     // MARK: the fake phone and server
 
     private final class Fake: DayUploadClient, @unchecked Sendable {
@@ -309,6 +295,24 @@ final class DayUploadTests: XCTestCase {
             checked += 1
         }
         XCTAssertGreaterThan(checked, 0)
+    }
+
+    /// A day the app has no analysis of still arrives (how it ended), and the analysis replaces it when it appears.
+    func testNoAnalysisIsSentAndReplacedLater() async throws {
+        let dir = tempDir(), fake = Fake()
+        try day(dir, start: 5000)
+        let file = dir.appendingPathComponent("5000.json")
+        try FileManager.default.removeItem(at: file)
+        let up = uploader(dir, fake)
+        await up.pass(); await up.pass()
+        XCTAssertEqual(fake.sent.count, 1)
+        XCTAssertEqual(fake.sent.first?.summary["health"]?["analysis"], .string("failed"))
+        try Data(#"{"points":3}"#.utf8).write(to: file)
+        await up.pass(); await up.pass()
+        XCTAssertEqual(fake.sent.count, 2)
+        XCTAssertEqual(fake.sent.last?.summary, .obj(["v": 1]))
+        let puts = fake.calls.filter { $0.hasPrefix("put") }
+        XCTAssertEqual(puts.first, puts.last) // the same rec_id
     }
 
     func testDeleteAllIsOneServerCall() async throws {

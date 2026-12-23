@@ -14,9 +14,17 @@ public enum DayUploadSummary {
         // the app's file has Swift's own key names; the rule reads the reference tool's (`DayRec.encoder`)
         guard let saved = try? JSONDecoder().decode(DayRec.Analysis.self, from: analysis),
               let data = try? DayRec.encoder.encode(saved), let result = JSON.parse(data) else { return nil }
+        return make(result: result, end: end(day), points: day.points.count, mode: day.header.mode)
+    }
+
+    /// The summary of a day with no readable analysis: how it ended and how much was recorded.
+    public static func make(withoutAnalysis day: DayJournal.Day) -> JSON {
+        make(result: nil, end: end(day), points: day.points.count, mode: day.header.mode)
+    }
+
+    private static func end(_ day: DayJournal.Day) -> String? {
         // a full file is also closed by a stop: say that it was full
-        let end = day.events.contains { $0.ev == .full } ? "full" : day.events.last { $0.ev == .stop }?.reason
-        return make(result: result, end: end, points: day.points.count, mode: day.header.mode)
+        day.events.contains { $0.ev == .full } ? "full" : day.events.last { $0.ev == .stop }?.reason
     }
 
     /// `points` and `mode` are read only when there is no result.
@@ -92,12 +100,14 @@ public enum DayUploadSummary {
 
     private static func span(_ t0: Double, _ t1: Double) -> JSON { whole((t1 - t0) / 1000, seconds) }
 
-    /// Only keys that look like ours, `[A-Za-z0-9][A-Za-z0-9 _-]{0,39}`, at most 8.
-    private static func keys(_ names: [JSON]) -> [String] {
-        func letter(_ c: UInt8) -> Bool { (48...57).contains(c) || (65...90).contains(c) || (97...122).contains(c) }
-        return Array(names.compactMap { v -> String? in
-            guard case .string(let s) = v, let first = s.utf8.first, letter(first), s.utf8.count <= 40,
-                  s.utf8.allSatisfy({ letter($0) || $0 == 32 || $0 == 95 || $0 == 45 }) else { return nil }
+    /// The server's own patterns (`dayrec_allow.mjs`): a key it would refuse is left out, so the rest still arrives.
+    private static let lift = "[0-9]{1,12}"
+    private static let piste = "u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?"
+
+    private static func keys(_ names: [JSON], _ pattern: String) -> [String] {
+        Array(names.compactMap { v -> String? in
+            guard case .string(let s) = v,
+                  s.range(of: "^(\(pattern))$", options: .regularExpression) == s.startIndex..<s.endIndex else { return nil }
             return s
         }.prefix(maxKeys))
     }
@@ -108,7 +118,7 @@ public enum DayUploadSummary {
     private static func items(_ result: JSON) -> [Item] {
         result.objects("segments").flatMap { s -> [Item] in
             func item(_ kind: String, _ names: [JSON], _ of: JSON) -> Item {
-                Item(kind: kind, keys: keys(names), t0: num(of, "t0") ?? 0, t1: num(of, "t1") ?? 0)
+                Item(kind: kind, keys: keys(names, kind == "lift" ? lift : piste), t0: num(of, "t0") ?? 0, t1: num(of, "t1") ?? 0)
             }
             switch s.string("type") {
             case "lift": return [item("lift", s["lift"].map { [$0] } ?? [], s)]

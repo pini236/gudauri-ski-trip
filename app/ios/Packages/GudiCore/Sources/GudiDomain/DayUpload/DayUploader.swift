@@ -11,7 +11,9 @@ public actor DayUploader {
         /// user, or an anonymous one made then (docs/ARCHITECTURE.md, dayrec follow-up 2); nil and nothing is sent.
         public var identity: @Sendable () async throws -> String?
         public var network: @Sendable () async -> DayUploadRules.Network
-        /// The summary of one finished day from its journal and analysis file; nil when they cannot be read.
+        /// Makes the analysis file of a finished day that has none, as opening the day does; never the journal.
+        public var analyse: @Sendable (DayStore.Entry) async -> Void = { _ in }
+        /// The summary of one finished day from its journal and analysis file; nil when the analysis cannot be read.
         public var summarize: @Sendable (DayJournal.Day, Data) -> JSON?
         /// The `dayrec_upload` event (docs/GROWTH.md).
         public var event: @Sendable ([String: DayUploader.Value]) async -> Void
@@ -105,26 +107,34 @@ public actor DayUploader {
     private func one(_ e: DayStore.Entry) async throws {
         var mark = marks.mark(e.start) ?? DayUploadStore.Mark()
         let old = e.start < env.since
-        if mark.sent || old || env.now() < mark.nextAt { return }
+        if (mark.sent && mark.partial != true) || old || env.now() < mark.nextAt { return }
         try await stopIfRecording()
-        // finished: the journal has its stop, and the app has worked out the analysis of exactly these readings
-        guard let journal = try? Data(contentsOf: e.url), let day = DayJournal.read(journal), day.closed,
-              let analysis = try? Data(contentsOf: dir.appendingPathComponent("\(e.start).json")),
-              JSON.parse(analysis)?.int("points") == day.points.count else { return }
-        guard let summary = env.summarize(day, analysis) else {
-            await failed(&mark, e.start, reason: "file", ms: 0)
-            return
+        // finished: the journal has its stop (a cut day gets one when the user ends it)
+        guard let journal = try? Data(contentsOf: e.url), let day = DayJournal.read(journal), day.closed else { return }
+        let file = dir.appendingPathComponent("\(e.start).json")
+        // the analysis of exactly these readings, if the app has it
+        func analysis() -> Data? {
+            guard let d = try? Data(contentsOf: file), JSON.parse(d)?.int("points") == day.points.count else { return nil }
+            return d
         }
-        // a recording that began while we were reading: drop what we read
-        try await stopIfRecording()
+        var result = analysis()
+        if result == nil {
+            await env.analyse(e)
+            try await stopIfRecording()
+            result = analysis()
+        }
+        let made = result.flatMap { env.summarize(day, $0) }
+        // sent without an analysis once; only an analysis that appears sends it again
+        if mark.sent && made == nil { return }
+        mark.sent = false
+        mark.partial = made == nil
+        let summary = made ?? DayUploadSummary.make(withoutAnalysis: day)
 
-        switch DayUploadRules.decide(sent: false, finished: true, beforeVersion: false, flag: .on, kb: 0, network: await env.network()) {
-        case .waitConn:
+        guard await env.network() != .offline else {
             await waiting(&mark, e.start, "no_conn")
             throw Stop.pass
-        case .upload: try await send(&mark, e.start, DayUploadSummary.day(start: day.header.start, tz: day.header.tz), summary)
-        case .done, .skipActive, .skipOld, .skipOff, .waitWifi: return
         }
+        try await send(&mark, e.start, DayUploadSummary.day(start: day.header.start, tz: day.header.tz), summary)
     }
 
     private func send(_ mark: inout DayUploadStore.Mark, _ start: Int64, _ date: String, _ summary: JSON) async throws {
@@ -169,16 +179,17 @@ public actor DayUploader {
                 marks.save(mark, start)
                 await off(mark)
                 throw Stop.pass
-            case "bad_shape":
+            case "bad_shape", "invalid_input":
                 // the same summary would be refused again: never sent
                 mark.sent = true
+                mark.partial = false
                 await failed(&mark, start, reason: "bad_shape", ms: ms)
             case "not_yours":
                 await failed(&mark, start, reason: "not_yours", ms: ms, newId: true)
             case "rate_limited":
                 await failed(&mark, start, reason: "rate", ms: ms, wait: 24 * 3_600_000)
                 throw Stop.pass
-            case "no_session":
+            case "no_session", "not_signed_in":
                 await failed(&mark, start, reason: "not_signed_in", ms: ms)
                 throw Stop.pass
             default:

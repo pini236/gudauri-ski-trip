@@ -10,6 +10,8 @@ public struct DayUploadStore: Sendable {
         public var begun = false
         /// Sent, or the server answered bad_shape: never again.
         public var sent = false
+        /// What was sent had no analysis: sent again (the same id, the same row) if one appears.
+        public var partial: Bool?
         public var attempts = 0
         public var nextAt: Int64 = 0
         /// The day (epoch days, UTC) a waiting result was last reported.
