@@ -467,6 +467,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **iPhone 1.3.3 check on `claude/ios-version-1-3-3` (`aa45907a`): `iOS` run 51309721814 had Gates and Linux logic tests green, but the job "App build" was cancelled after 15 min with no runner and no steps (Mac queue, not code). Not merged, no TestFlight upload; not re-run in a loop, waits for Pini's word on one more try (a small manual `shots=nav` run).**
 - 23.12.2026: **Store versions with dayrec light (switch off, no card line, Pini said build): Android store file `0.1.1553` is ready (release `android-store`, built from `858d30de`, `android` run 51288188851 green); Pini uploads it himself, after he has checked the preview on his phone. iPhone: version bumped to 1.3.3 on `claude/ios-version-1-3-3` (`aa45907a`, Apple closed 1.3.2); the TestFlight upload waits for a green `iOS` run with app tests on identical code (Mac runner queue).**
   Not on a phone or device; nothing submitted to any store; `/privacy` still not deployed.
 - 23.12.2026: **Pini: no sentence on the recording card for now, because the summary is narrowed (no coordinates, no clock times). The architect's verdict (follow-up 6) still lists a card line for the run and lift sequence (location tied to a person), so a store objection is a risk Pini accepts, as on 22.12; nothing changed in the apps, the line stays a store-submission item.**
