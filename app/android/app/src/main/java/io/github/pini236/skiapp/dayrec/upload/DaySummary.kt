@@ -16,7 +16,7 @@ object DaySummary {
     private val CLEAN_ENDS = setOf("user", "auto")
     // the server's own patterns (dayrec_allow.mjs): a key it would refuse is left out, so the rest of the day still arrives
     private val LIFT = Regex("[0-9]{1,12}")
-    private val PISTE = Regex("u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?")
+    private val PISTE = Regex("[A-Za-z0-9][A-Za-z0-9 .-]{0,39}")
     private const val SECONDS = 86_400L
     private const val COUNT = 10_000L
     private const val METRES = 200_000L
