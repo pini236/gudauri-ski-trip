@@ -124,3 +124,7 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 7. Else `upload`: call `dayrec_upload_begin`.
 
 `attempts` never changes the decision; it only spaces the tries.
+
+## Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries")
+
+`dayrec-day.json`, written by `node tools/dayrecday/test.js --write` from the server's allow-list `server/supabase/functions/api/dayrec_allow.mjs`. Each case is `{name, ok, summary}`: with `ok` the server takes it, otherwise `bad_shape`. An app's own summaries must be of the `ok` kind.

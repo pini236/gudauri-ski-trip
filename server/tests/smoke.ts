@@ -29,7 +29,7 @@ expect(keep.status === 200 && keep.json.ok === true, "keepalive works without a 
 const config = await fetch(`${api}/functions/v1/api/dayrec_config`, { headers: { apikey: key } });
 const configBody = await config.json();
 expect(
-  config.status === 200 && JSON.stringify(configBody) === '{"upload":false}' &&
+  config.status === 200 && JSON.stringify(configBody) === '{"upload":false,"summary":false}' &&
     config.headers.get("cache-control") === "public, max-age=300, s-maxage=300",
   "the recordings' switch reads without a session, off, cached five minutes",
   { status: config.status, configBody, cache: config.headers.get("cache-control") },
