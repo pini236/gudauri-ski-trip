@@ -9,7 +9,6 @@ export const MAX_KEYS = 8;
 const MAX_SECONDS = 86400;
 const MAX_COUNT = 10000;
 const MAX_METRES = 200000;
-const MAX_POINTS = 100000; // samples: a full day at one a second is over MAX_COUNT
 const MAX_KMH = 200;
 
 const END = ["user", "idle", "outside", "crash_recovery", "full", "auto", "unknown"];
@@ -19,7 +18,7 @@ const KIND = ["lift", "run", "rest", "queue", "long", "walk", "ascent", "drive"]
 // Our own keys (site/data/runs-and-lifts.json): a lift's numeric id, a piste's key ("Soliko 1", "New Goodaura",
 // "u473280432"). A pattern, not a list: a newer app may know a run this server does not.
 const LIFT = /^[0-9]{1,12}$/;
-const PISTE = /^(u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?)$/;
+const PISTE = /^[A-Za-z0-9][A-Za-z0-9 .-]{0,39}$/;
 
 const upTo = (max) => (v) => Number.isInteger(v) && v >= 0 && v <= max;
 const secs = upTo(MAX_SECONDS), count = upTo(MAX_COUNT), metres = upTo(MAX_METRES);
@@ -39,7 +38,7 @@ const gaps = object({ n: count, total_s: secs, max_s: secs }, ["n", "total_s", "
 const health = object({
   end: oneOf(END),
   rec_s: secs,
-  points: upTo(MAX_POINTS),
+  points: secs, // one sample a second,
   coverage: (v) => typeof v === "number" && v >= 0 && v <= 1 && Number(v.toFixed(2)) === v,
   gaps,
   baro: bool,
