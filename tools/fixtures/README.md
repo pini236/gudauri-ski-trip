@@ -124,3 +124,7 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 7. Else `upload`: call `dayrec_upload_begin`.
 
 `attempts` never changes the decision; it only spaces the tries.
+
+## Ski-day summary (`dayrec-summary.json`)
+
+The `summary` of `dayrec_day_put` from the analysis result and the stop reason: `days` (start and time zone to the `day` date) and `cases` (`result`, `end`, and `points`, `mode` when there is no result, to `summary`). The rules are in the head of `tools/dayrec/summary.py`, which writes the file (`--write`); `test_summary.py` checks it is current. Android (`DaySummaryTest`) and iPhone run every case and compare the parsed JSON.
