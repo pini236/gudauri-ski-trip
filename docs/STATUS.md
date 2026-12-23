@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **Architect: no objection to the 30 per hour limit and the daily-only sweep; one older gap found: the global cap of 500 uploads a day times the 4 MB file limit is 2 GB, against 1 GB of free Storage, and the quota guard runs only hourly, so a burst inside one hour can pass 100 percent before the stop.**
+  Architect's cheapest fix before the wide opening: `dayrec_upload_begin` refuses with `off` when the bucket total plus 4 MB would pass 90 percent (one sum on `storage.objects`); stopgap: lower `dayrec_global_per_day` to 200. Not built; waits for Pini. Does not block a one-phone test.
 - 23.12.2026: **Architect: Pini's two dayrec changes accepted (anonymous sign-in limit 30 an hour per IP, sweep only in the daily keepalive); one older gap flagged: 500 a day x 4 MB = 2 GB against 1 GB Storage with an hourly guard** (`docs/ARCHITECTURE.md`):
   fix by a quota check inside `begin` or a global cap of 200. No code changed.
 - 23.12.2026: **Pini decided the anonymous sign-in rate limit stays at the Supabase default, 30 per hour per IP (the architect asked for 10): a hotel or ski group shares one address; nothing to set in the dashboard. Supabase docs: the limit is per IP and editable in the dashboard, and the bucket allows a burst of 30 when idle; the app retries a failed identity later, it never gives up (Android `Uploader`, read in code, not run).**
