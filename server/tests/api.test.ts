@@ -455,8 +455,10 @@ test("authorization matrix: every action against a stranger, a member and an adm
   const matrix: Record<string, { who: "any" | "member" | "admin" | "self"; body: Record<string, unknown> }> = {
     my_account: { who: "self", body: {} },
     delete_my_account: { who: "self", body: {} },
-    dayrec_upload_begin: { who: "self", body: { rec_id: crypto.randomUUID(), platform: "ios", app_version: "1.0", started_at: "2027-01-11T09:00:00Z", kb: 1 } },
-    dayrec_upload_done: { who: "self", body: { rec_id: crypto.randomUUID() } },
+    dayrec_upload_begin: { who: "self", body: {} },
+    dayrec_upload_done: { who: "self", body: {} },
+    dayrec_day_put: { who: "self", body: { rec_id: crypto.randomUUID(), day: "2027-01-11", platform: "ios", app_version: "1.0", summary: {} } },
+    dayrec_day_delete: { who: "self", body: { rec_id: crypto.randomUUID() } },
     dayrec_delete: { who: "self", body: { rec_id: crypto.randomUUID() } },
     dayrec_delete_all: { who: "self", body: {} },
     create_merge_ticket: { who: "self", body: {} },

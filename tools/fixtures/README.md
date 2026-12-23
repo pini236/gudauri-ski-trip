@@ -128,3 +128,7 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 ## Ski-day summary (`dayrec-summary.json`)
 
 The `summary` of `dayrec_day_put` from the analysis result and the stop reason: `days` (start and time zone to the `day` date) and `cases` (`result`, `end`, and `points`, `mode` when there is no result, to `summary`). The rules are in the head of `tools/dayrec/summary.py`, which writes the file (`--write`); `test_summary.py` checks it is current. Android (`DaySummaryTest`) and iPhone run every case and compare the parsed JSON.
+
+## Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries")
+
+`dayrec-day.json`, written by `node tools/dayrecday/test.js --write` from the server's allow-list `server/supabase/functions/api/dayrec_allow.mjs`. Each case is `{name, ok, summary}`: with `ok` the server takes it, otherwise `bad_shape`. An app's own summaries must be of the `ok` kind.

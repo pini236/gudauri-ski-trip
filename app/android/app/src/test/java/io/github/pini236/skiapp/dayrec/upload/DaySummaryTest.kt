@@ -1,0 +1,39 @@
+package io.github.pini236.skiapp.dayrec.upload
+
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import java.io.File
+
+/** The shared cases (tools/fixtures/dayrec-summary.json), the same on the reference rule and on the iPhone. */
+class DaySummaryTest {
+    private val fixture = JSONObject(File(File(System.getProperty("site.data")!!).parentFile!!.parentFile, "tools/fixtures/dayrec-summary.json").readText())
+
+    /** JSON as plain values, so key order and 1 against 1.0 do not matter. */
+    private fun plain(v: Any?): Any? = when (v) {
+        is JSONObject -> v.keys().asSequence().associateWith { plain(v.get(it)) }
+        is JSONArray -> (0 until v.length()).map { plain(v.get(it)) }
+        is Number -> v.toDouble()
+        JSONObject.NULL -> null
+        else -> v
+    }
+
+    @Test fun cases() {
+        val cases = fixture.getJSONArray("cases")
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val got = DaySummary.of(c.optJSONObject("result"), if (c.isNull("end")) null else c.getString("end"),
+                c.optInt("points"), c.optString("mode").ifEmpty { null })
+            assertEquals(c.getString("name"), plain(c.getJSONObject("summary")), plain(JSONObject(got.toString())))
+        }
+    }
+
+    @Test fun days() {
+        val days = fixture.getJSONArray("days")
+        for (i in 0 until days.length()) {
+            val d = days.getJSONObject(i)
+            assertEquals(d.getString("day"), DaySummary.dayOf(d.getLong("start"), if (d.isNull("tz")) null else d.getString("tz")))
+        }
+    }
+}

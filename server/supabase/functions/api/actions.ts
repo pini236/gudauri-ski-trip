@@ -15,6 +15,7 @@
 // answer and error code) is server/CONTRACT.md.
 
 import type postgres from "postgres";
+import { allowedSummary, MAX_BYTES } from "./dayrec_allow.mjs";
 import { buildStatus } from "./mta_status.ts";
 import type { Env, Platform, PushSender } from "./push.ts";
 import { TRAIL_KEYS } from "./trail_keys.ts";
@@ -23,14 +24,6 @@ import { buildAnswer, fetchOpenMeteo, openMeteoUrl, type Thresholds } from "./we
 type Sql = postgres.Sql;
 type Tx = postgres.TransactionSql;
 type Body = Record<string, unknown>;
-
-// The private "dayrec" bucket (ski-day recordings), as much of it as the actions need. index.ts gives the real one.
-export interface DayStorage {
-  signUpload: (path: string) => Promise<string>; // a signed URL for one PUT to one path (2 hours, overwrites)
-  list: (dir: string) => Promise<Record<string, number>>; // file name to bytes
-  move: (from: string, to: string) => Promise<void>;
-  remove: (paths: string[]) => Promise<void>; // a missing path is not an error
-}
 
 export interface Deps {
   sql: Sql;
@@ -45,8 +38,6 @@ export interface Deps {
   now?: () => Date;
   // Push to group admins (push.ts). Missing: no push is ever sent (the tests give a fake one).
   push?: PushSender;
-  // Recordings' files. Missing: dayrec_upload_begin answers "off".
-  storage?: DayStorage;
   // Keeps the function alive after the answer for work that must not delay it (EdgeRuntime.waitUntil in index.ts).
   // Missing (the tests): that work is awaited before the answer, so a test sees its result.
   waitUntil?: (p: Promise<unknown>) => void;
@@ -416,90 +407,32 @@ export async function notifyAdmins(d: Deps, group: string, requester: string): P
 }
 
 // ---------------------------------------------------------------------
-// Ski-day recordings (server/CONTRACT.md, "Ski-day recordings upload"). Nothing here may log a user id or a path.
+// Ski-day day summaries (server/CONTRACT.md, "Ski-day day summaries"). Nothing here may log a user id or a summary.
 // ---------------------------------------------------------------------
 
-const DAYREC_FILES = { samples: "samples.jsonl.gz", analysis: "analysis.json", moments: "moments.json" } as const;
-
-function dayrecError(step: string, e: unknown) {
-  console.error(JSON.stringify({ dayrec: step, error: (e as Error)?.name ?? "error" }));
-}
-
-// Removes the queued files. An entry stays for 3 hours, longer than a signed URL lives, and is then removed once more:
-// an upload that was still on its way when the recording was deleted does not survive.
-export async function purgeDayrec(d: Deps): Promise<void> {
-  if (!d.storage) return;
-  const rows = await d.sql`
-    select t.folder, t.rec_id, t.at < now() - interval '3 hours' as last from private.dayrec_trash t
-    where not exists (select 1 from public.dayrec_uploads u where u.rec_id = t.rec_id and u.folder = t.folder)
-    order by t.at limit 500`;
-  for (const r of rows) {
-    try {
-      await d.storage.remove(Object.values(DAYREC_FILES).map((f) => `${r.folder}/${r.rec_id}/${f}`));
-      if (r.last) await d.sql`delete from private.dayrec_trash where folder = ${r.folder} and rec_id = ${r.rec_id}`;
-    } catch (e) {
-      dayrecError("purge", e);
-    }
-  }
-}
-
-// Whether uploads are on: the switch in private.limits(), not past the deletion date, and the quota guard not tripped.
-// dayrec_upload_begin refuses with "off" otherwise, and dayrec_config tells the apps the same before they create an
-// identity. Takes the pool or a transaction.
+// Whether summaries are taken: the switch in private.limits(), and not past the deletion date. dayrec_day_put refuses
+// with "off" otherwise, and dayrec_config tells the apps the same before they create an identity. Takes the pool or a
+// transaction.
 async function dayrecOn(q: Sql | Tx, now: Date): Promise<boolean> {
-  const [{ l, stopped }] = await q`
-    select private.limits() as l, exists (select 1 from private.dayrec_quota_stop) as stopped`;
-  return l.dayrec_upload === true && !stopped && now.toISOString().slice(0, 10) < l.dayrec_delete_after;
+  const [{ l }] = await q`select private.limits() as l`;
+  return l.dayrec_summary === true && now.toISOString().slice(0, 10) < l.dayrec_delete_after;
 }
 
-// GET, no session: {upload} and nothing else. Any failure reads as off, and is not cached.
+// GET, no session: {upload, summary} and nothing else. `upload` was the file upload of 22.12.2026: false for good, so
+// the builds that have it send nothing. Any failure reads as off, and is not cached.
 async function dayrecConfig(d: Deps): Promise<Result> {
   try {
-    const upload = await dayrecOn(d.sql, d.now?.() ?? new Date());
-    return { status: 200, body: { upload }, cache: "public, max-age=300, s-maxage=300" };
+    const summary = await dayrecOn(d.sql, d.now?.() ?? new Date());
+    return { status: 200, body: { upload: false, summary }, cache: "public, max-age=300, s-maxage=300" };
   } catch {
-    return { status: 200, body: { upload: false } };
+    return { status: 200, body: { upload: false, summary: false } };
   }
 }
 
-// Hourly (sweep_dayrec) and in the keepalive: uploads that were begun and not done within 3 hours (an URL lives 2, so
-// one that finishes late still has its row), queued and unmoved files, and files older than 3 hours that no row owns.
-export async function sweepDayrec(d: Deps): Promise<void> {
-  await d.sql`delete from public.dayrec_uploads where done_at is null and begun_at < now() - interval '3 hours'`;
-  await moveDayrec(d);
-  await purgeDayrec(d);
-  if (!d.storage) return;
-  const orphans = await d.sql`
-    select o.name from storage.objects o
-    where o.bucket_id = 'dayrec' and o.created_at < now() - interval '3 hours'
-      and not exists (select 1 from public.dayrec_uploads u
-                      where o.name like u.folder::text || '/' || u.rec_id::text || '/%'
-                         or o.name like u.user_id::text || '/' || u.rec_id::text || '/%')
-    limit 500`;
-  if (orphans.length) await d.storage.remove(orphans.map((o) => o.name));
-}
-
-// After a guest merge: the files follow their row into the account's folder. A failure leaves `folder` as it was, and
-// the daily keepalive tries again.
-export async function moveDayrec(d: Deps): Promise<void> {
-  if (!d.storage) return;
-  const rows = await d.sql`select rec_id, folder, user_id from public.dayrec_uploads where folder <> user_id limit 200`;
-  for (const r of rows) {
-    const from = `${r.folder}/${r.rec_id}`, to = `${r.user_id}/${r.rec_id}`;
-    try {
-      const there = await d.storage.list(to);
-      for (const name of Object.keys(await d.storage.list(from))) {
-        if (!(name in there)) await d.storage.move(`${from}/${name}`, `${to}/${name}`);
-      }
-      await d.sql.begin(async (tx) => {
-        await tx`update public.dayrec_uploads set folder = ${r.user_id} where rec_id = ${r.rec_id} and folder = ${r.folder}`;
-        await tx`insert into private.dayrec_trash (folder, rec_id) values (${r.folder}, ${r.rec_id})
-                 on conflict (folder, rec_id) do update set at = now()`;
-      });
-    } catch (e) {
-      dayrecError("move", e);
-    }
-  }
+async function dayrecDelete({ tx, user, body }: Ctx) {
+  const rec = uuid(body, "rec_id");
+  await tx`delete from public.dayrec_days where rec_id = ${rec} and user_id = ${user}`;
+  return {};
 }
 
 // Leave every group (keeping each one administered), before deleting a user.
@@ -559,11 +492,9 @@ const actions: Record<string, Action> = {
   // Delete my account and everything that is mine (required by Google
   // Play and the App Store). Groups I ran get a new admin; empty groups
   // go; meetups I made stay in the group without my name.
-  async delete_my_account({ deps, tx, user, after, background }) {
+  async delete_my_account({ deps, tx, user, after }) {
     await leaveAllGroups(tx, user);
-    // Recordings: the rows now (the trigger queues their files), the files after the commit.
-    await tx`delete from public.dayrec_uploads where user_id = ${user}`;
-    background.push(() => purgeDayrec(deps));
+    await tx`delete from public.dayrec_days where user_id = ${user}`;
     await tx`update private.audit_log set user_id = null where user_id = ${user}`;
     await tx`update private.audit_log set target = null where target = ${user}`;
     await audit(tx, null, "account_deleted");
@@ -584,7 +515,7 @@ const actions: Record<string, Action> = {
     return { ticket: secret };
   },
 
-  async merge_guest({ deps, tx, user, body, after, background }) {
+  async merge_guest({ deps, tx, user, body, after }) {
     await requireRegistered(tx, user);
     const [t] = await tx`
       delete from private.merge_tickets
@@ -596,11 +527,10 @@ const actions: Record<string, Action> = {
     // The guest's devices are now the account's (M-16).
     await tx`update public.push_tokens set user_id = ${user} where user_id = ${anon}`;
     await trimPushTokens(tx, user);
-    // So are its recordings; their files move after the commit.
-    await tx`update public.dayrec_uploads set user_id = ${user} where user_id = ${anon}`;
+    // So are its ski days.
+    await tx`update public.dayrec_days set user_id = ${user} where user_id = ${anon}`;
     await tx`insert into private.dayrec_log (user_id, rec_id, at)
              select ${user}, rec_id, at from private.dayrec_log where user_id = ${anon} on conflict do nothing`;
-    background.push(() => moveDayrec(deps));
     await leaveAllGroups(tx, anon);
     await audit(tx, user, "guest_merged", null, anon);
     await tx`insert into private.pending_deletions (user_id) values (${anon}) on conflict do nothing`;
@@ -610,29 +540,40 @@ const actions: Record<string, Action> = {
 
   // --- Ski-day recordings --------------------------------------------
 
-  async dayrec_upload_begin({ deps, tx, user, body }) {
+  // The file upload of 22.12.2026. Old builds that reach it are told "off"; nothing is read or written.
+  dayrec_upload_begin() {
+    return Promise.reject(new ApiError("off", 409));
+  },
+
+  dayrec_upload_done() {
+    return Promise.reject(new ApiError("off", 409));
+  },
+
+  // One summary per recording, inserted or replaced. Order: the switch (nothing is written while it is off), the shape,
+  // whose recording it is, the limits.
+  async dayrec_day_put({ deps, tx, user, body }) {
+    if (!(await dayrecOn(tx, deps.now?.() ?? new Date()))) throw new ApiError("off", 409);
     const rec = uuid(body, "rec_id");
+    const day = optDate(body, "day");
     const platform = str(body, "platform");
     const version = str(body, "app_version");
-    const started = str(body, "started_at");
-    const kb = body.kb;
-    if (
-      !["android", "ios"].includes(platform) || !/^[0-9A-Za-z._+ ()-]{1,32}$/.test(version) ||
-      !/^\d{4}-\d{2}-\d{2}T/.test(started) || isNaN(Date.parse(started)) ||
-      typeof kb !== "number" || !Number.isInteger(kb) || kb < 1
-    ) throw new ApiError("invalid_input");
+    if (!day || new Date(day).toISOString().slice(0, 10) !== day || !["android", "ios"].includes(platform) || !/^[0-9A-Za-z._+ ()-]{1,32}$/.test(version)) {
+      throw new ApiError("invalid_input");
+    }
+    const summary = body.summary;
+    if (!allowedSummary(summary)) throw new ApiError("bad_shape");
+    const json = JSON.stringify(summary);
+    // The table's own limit is on the stored form, which can be a little larger than the text.
+    const [{ size }] = await tx`select pg_column_size(${json}::text::jsonb) as size`;
+    if (size > MAX_BYTES) throw new ApiError("bad_shape");
 
-    const [{ l }] = await tx`select private.limits() as l`;
-    const storage = deps.storage;
-    if (!storage || !(await dayrecOn(tx, deps.now?.() ?? new Date()))) throw new ApiError("off", 409);
-    if (kb > l.dayrec_max_kb) throw new ApiError("too_big");
-
-    // One person's begins one at a time, so two cannot both take the last free place.
+    // One person's sends one at a time, so two cannot both take the last free place.
     await tx`select pg_advisory_xact_lock(hashtextextended(${"dayrec:" + user}, 0))`;
-    const [row] = await tx`select user_id, folder from public.dayrec_uploads where rec_id = ${rec} for update`;
-    if (row && row.user_id !== user) throw new ApiError("not_yours", 403);
     const [seen] = await tx`select 1 from private.dayrec_log where user_id = ${user} and rec_id = ${rec}`;
+    const [row] = await tx`select user_id from public.dayrec_days where rec_id = ${rec} for update`;
+    if (row && row.user_id !== user) throw new ApiError("not_yours", 403);
     if (!seen) {
+      const [{ l }] = await tx`select private.limits() as l`;
       const [n] = await tx`select count(*) filter (where at > now() - interval '1 day')::int as day, count(*)::int as season
                            from private.dayrec_log where user_id = ${user}`;
       const [all] = await tx`select count(*)::int as day from private.dayrec_log where at > now() - interval '1 day'`;
@@ -642,56 +583,22 @@ const actions: Record<string, Action> = {
       await tx`insert into private.dayrec_log (user_id, rec_id) values (${user}, ${rec})`;
     }
     const [saved] = await tx`
-      insert into public.dayrec_uploads (rec_id, user_id, folder, platform, app_version, started_at, kb)
-      values (${rec}, ${user}, ${user}, ${platform}, ${version}, ${started}, ${kb})
-      on conflict (rec_id) do update set folder = excluded.folder, platform = excluded.platform,
-        app_version = excluded.app_version, started_at = excluded.started_at, kb = excluded.kb, done_at = null,
-        begun_at = now()
-        where public.dayrec_uploads.user_id = excluded.user_id
+      insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
+      values (${rec}, ${user}, ${day}, ${platform}, ${version}, ${json}::text::jsonb)
+      on conflict (rec_id) do update set day = excluded.day, platform = excluded.platform,
+        app_version = excluded.app_version, summary = excluded.summary
+        where public.dayrec_days.user_id = excluded.user_id
       returning 1`;
     if (!saved) throw new ApiError("not_yours", 403);
-    // A merge that had not moved the files yet: the new upload replaces them, the old ones go.
-    if (row && row.folder !== user) {
-      await tx`insert into private.dayrec_trash (folder, rec_id) values (${row.folder}, ${rec}) on conflict do nothing`;
-    }
-    await tx`delete from private.dayrec_trash where folder = ${user} and rec_id = ${rec}`;
-    const urls: Record<string, string> = {};
-    for (const [key, name] of Object.entries(DAYREC_FILES)) urls[key] = await storage.signUpload(`${user}/${rec}/${name}`);
-    return { urls, expires_in_s: 7200 };
-  },
-
-  // The files are measured here: a signed URL does not limit what is sent through it. More than the row says (or than
-  // the cap) is removed.
-  async dayrec_upload_done({ deps, tx, user, body, background }) {
-    const rec = uuid(body, "rec_id");
-    const [row] = await tx`select folder, kb from public.dayrec_uploads
-                           where rec_id = ${rec} and user_id = ${user} for update`;
-    if (!row) throw new ApiError("not_found", 404);
-    if (!deps.storage) throw new ApiError("off", 409);
-    const files = await deps.storage.list(`${row.folder}/${rec}`);
-    if (!files[DAYREC_FILES.samples] || !files[DAYREC_FILES.analysis]) throw new ApiError("incomplete", 409);
-    const kb = Math.ceil(Object.values(files).reduce((a, b) => a + b, 0) / 1024);
-    const [{ max }] = await tx`select (private.limits() ->> 'dayrec_max_kb')::int as max`;
-    if (kb > max || kb > row.kb) {
-      await tx`delete from public.dayrec_uploads where rec_id = ${rec}`;
-      background.push(() => purgeDayrec(deps));
-      return new ApiError("too_big"); // returned, not thrown: the delete must be committed
-    }
-    await tx`update public.dayrec_uploads set done_at = now(), kb = ${kb} where rec_id = ${rec}`;
     return {};
   },
 
-  async dayrec_delete({ deps, tx, user, body, background }) {
-    const rec = uuid(body, "rec_id");
-    await tx`delete from public.dayrec_uploads where rec_id = ${rec} and user_id = ${user}`;
-    background.push(() => purgeDayrec(deps));
-    return {};
-  },
+  dayrec_day_delete: dayrecDelete,
+  dayrec_delete: dayrecDelete,
 
-  // "Delete all": every recording of mine on the server, for an anonymous identity too.
-  async dayrec_delete_all({ deps, tx, user, background }) {
-    await tx`delete from public.dayrec_uploads where user_id = ${user}`;
-    background.push(() => purgeDayrec(deps));
+  // "Delete all": every ski day of mine on the server, for an anonymous identity too.
+  async dayrec_delete_all({ tx, user }) {
+    await tx`delete from public.dayrec_days where user_id = ${user}`;
     return {};
   },
 
@@ -1252,7 +1159,7 @@ async function keepalive(d: Deps): Promise<Result> {
           and not exists (select 1 from private.merge_tickets t where t.anon_user_id = u.id)
           and not exists (select 1 from public.trips t where t.owner_id = u.id)
           and not exists (select 1 from public.scores s where s.user_id = u.id)
-          and not exists (select 1 from public.dayrec_uploads r where r.user_id = u.id)
+          and not exists (select 1 from public.dayrec_days r where r.user_id = u.id)
         limit 500`).map((r) => r.id);
       pending = (await tx`select user_id from private.pending_deletions order by at limit 500`).map((r) => r.user_id);
     }
@@ -1269,12 +1176,6 @@ async function keepalive(d: Deps): Promise<Result> {
     } catch (e) {
       console.error(JSON.stringify({ action: "keepalive", pending_deletion: id, error: String(e) }));
     }
-  }
-  // Recordings: the hourly sweep once more, in case its job did not run.
-  try {
-    await sweepDayrec(d);
-  } catch (e) {
-    dayrecError("keepalive", e);
   }
   return {
     status: 200,
@@ -1302,11 +1203,6 @@ export async function handle(d: Deps, user: string | null, action: string, body:
     if (!meta.fetchAuthorized) return { status: 401, body: { error: "not_signed_in" } };
     return action === "fetch_weather" ? await fetchWeather(d) : await fetchStatus(d);
   }
-  if (action === "sweep_dayrec") {
-    if (!meta.fetchAuthorized) return { status: 401, body: { error: "not_signed_in" } };
-    await sweepDayrec(d);
-    return { status: 200, body: { ok: true } };
-  }
   const fn = Object.hasOwn(actions, action) ? actions[action] : undefined;
   if (!fn) return { status: 404, body: { error: "unknown_action" } };
   if (!user) return { status: 401, body: { error: "not_signed_in" } };
@@ -1331,8 +1227,6 @@ export async function handle(d: Deps, user: string | null, action: string, body:
       if (d.waitUntil) d.waitUntil(p);
       else await p;
     }
-    // An answer that is an error but whose transaction had to commit (dayrec_upload_done over the cap).
-    if (data instanceof ApiError) return { status: data.status, body: { error: data.code } };
     return { status: 200, body: data };
   } catch (e) {
     if (e instanceof ApiError) return { status: e.status, body: { error: e.code } };

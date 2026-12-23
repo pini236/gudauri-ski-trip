@@ -468,6 +468,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **Architect: light dayrec field list GO with one fix (`docs/ARCHITECTURE.md`, follow-up 7): store dates only in `dayrec_days` (a full created_at plus the seq seconds would rebuild clock times), fixed enums, bounded numbers, at most 8 keys per item, `seq_more` when cut at 200. Labels unchanged (Play Location precise, Apple Coarse Location, linked). Sent to the server, Android and iPhone builders.**
 - 23.12.2026: **Dayrec light: the server builder pushed the contract and GROWTH rows (`claude/dayrec-light-server` `940ba42c`, allow-list v1, real piste keys such as `Soliko 1`); Android (`session_017QrNw7oVFAZvaQawqsCSb6`) and iPhone (`session_017QrNw9WniJa2UWG1EhZg9o`) builders opened. Architect check of the field list (follow-up 7) still pending; nothing live, switch off.**
 - 23.12.2026: **Architect: dayrec light allow-list v1: go with one fix** (`docs/ARCHITECTURE.md`): the row's `created_at` timestamp plus the seconds in `seq` rebuilds clock times, so the table keeps dates only;
   enums as fixed lists, bounded integers, at most 8 keys per item, `seq_more` flag; labels unchanged. No code changed.

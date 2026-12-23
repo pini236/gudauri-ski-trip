@@ -25,7 +25,7 @@
 | הרשאות (`ActivityResultContract`) | `MainActivity.kt`, `map/MapScreen.kt`, `group/GroupScreen.kt` | השרשור הראשי | מצב Compose | תקין |
 | רשת: חיבור חוזר (`NetworkCallback.onAvailable`) | `server/Sync.kt` | שרשור של המערכת | `flush()`, שרק מעביר את העבודה ל-worker | תקין |
 | רשת: תור הכתיבות והעותק המקומי | `server/Sync.kt` | worker יחיד, ומסכים בשרשור הראשי | `StateFlow` של הקבוצה: קריאה-ואז-כתיבה (`flow.value = f(flow.value)`) | **תוקן:** כולם עברו ל-`flow.update { }`, שהוא אטומי |
-| Ski-day upload: a pass (`Worker.doWork`, WorkManager) | `dayrec/upload/DayUpload.kt`, `Uploader.kt` | WorkManager's background threads, possibly two works at once; kicked from the main thread | the recorder's `DayRec.recording` (`@Volatile`, only read), the finished day files (only read), the upload marks, preferences | OK: `Uploader.run` is locked on one object, held events are `@Synchronized`; `UploaderTest.passesFromSideThreadsSendOnce` |
+| Ski-day summaries: a pass (`Worker.doWork`, WorkManager) | `dayrec/upload/DayUpload.kt`, `Uploader.kt` | WorkManager's background threads, possibly two works at once; kicked from the main thread | the recorder's `DayRec.recording` (`@Volatile`, only read), the finished day files and results (only read), the sent marks, preferences | OK: `Uploader.run` is locked on one object, held events are `@Synchronized`; `UploaderTest.passesFromSideThreadsSendOnce` |
 | זמן אמת (WebSocket) | `server/Realtime.kt` | שרשור של OkHttp ו-timer משלו | הערוצים, תחת `synchronized` | תקין |
 | סינכרון הטיול לשרת | `server/TripSync.kt` | executor יחיד | העדפות | תקין |
 | מקור ההתקנה (`InstallReferrerStateListener`) | `telemetry/OpenSource.kt` | נקבע על ידי הספרייה | `answered` | **תוקן:** אטומי |
