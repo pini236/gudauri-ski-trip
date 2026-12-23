@@ -135,7 +135,7 @@ public enum DayUploadSummary {
             }
             // the phone's analysis file leaves an unknown top speed out, the reference's writes null: both say null
             if let n = num(stats, "max_kmh") { out["max_kmh"] = whole(n, kmh) }
-            else if stats["max_kmh"] != nil || stats["descents"] != nil { out["max_kmh"] = .null }
+            else if stats.object?.keys.contains(where: { $0 == "max_kmh" || $0 == "descents" }) == true { out["max_kmh"] = .null }
         }
         let segments = result.objects("segments")
         out["falls"] = whole(Double(result["falls"]?.array?.count ?? 0), counts)

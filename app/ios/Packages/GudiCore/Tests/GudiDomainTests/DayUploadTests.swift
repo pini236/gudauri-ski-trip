@@ -191,7 +191,9 @@ final class DayUploadTests: XCTestCase {
         try day(dir, start: 5000)
         fake.putError = ServerError("off", 409)
         let up = uploader(dir, fake)
-        await up.pass(); await up.pass()
+        await up.pass()
+        fake.putError = ServerError("off", 409) // still off on the next pass
+        await up.pass()
         XCTAssertEqual(fake.results, [.string("off")])
         XCTAssertEqual(fake.events.first?["attempts"], .int(0))
         XCTAssertTrue(fake.sent.isEmpty)
@@ -281,7 +283,7 @@ final class DayUploadTests: XCTestCase {
         let fx = try XCTUnwrap(JSON.parse(Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/dayrec-summary.json"))))
         XCTAssertFalse(fx.objects("cases").isEmpty)
         for c in fx.objects("cases") {
-            let result = c["result"].flatMap { $0.isNull ? nil : $0 }
+            let result: JSON? = c["result"]?.isNull == false ? c["result"] : Optional<JSON>.none
             let got = DayUploadSummary.make(result: result, end: c.str("end"), points: c.int("points"), mode: c.str("mode"))
             XCTAssertEqual(got, c["summary"], c.string("name"))
         }
