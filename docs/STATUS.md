@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **Architect: Pini's two dayrec changes accepted (anonymous sign-in limit 30 an hour per IP, sweep only in the daily keepalive); one older gap flagged: 500 a day x 4 MB = 2 GB against 1 GB Storage with an hourly guard** (`docs/ARCHITECTURE.md`):
+  fix by a quota check inside `begin` or a global cap of 200. No code changed.
 - 23.12.2026: **Pini decided the anonymous sign-in rate limit stays at the Supabase default, 30 per hour per IP (the architect asked for 10): a hotel or ski group shares one address; nothing to set in the dashboard. Supabase docs: the limit is per IP and editable in the dashboard, and the bucket allows a burst of 30 when idle; the app retries a failed identity later, it never gives up (Android `Uploader`, read in code, not run).**
   100 per hour would be one number in the dashboard and no new exposure (the 500 uploads a day cap and the Storage guard protect the quota, not this limit); raise it if PostHog shows `dayrec_upload` failures with reason `rate`. `server/README.md` steps 3 and 4 updated.
 - 23.12.2026: **Pini said NO to the hourly `sweep_dayrec` job (nothing scheduled): a recording must never be deleted, and a cut day must stay open until the user closes it. Checked in code: the sweep deletes only server rows of unfinished UPLOAD attempts (`done_at` null, older than 3 h) and orphan files, never a file on the phone; Android `Uploader` skips every cut or unclosed day, and both apps already offer to resume or close a cut day (`crash_recovery`).**
