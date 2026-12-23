@@ -298,54 +298,63 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 
 **Measurement:** the app sends `notif_permission {state}` (`docs/GROWTH.md`); the server measures nothing about a request or a push.
 
-## Ski-day recordings upload
+## Ski-day day summaries (replaces the file upload)
 
-Added 22.12.2026 (docs/ARCHITECTURE.md "Ski-day recordings stored on the server"; migration `20261222120000_dayrec.sql`). Additive: old apps ignore it. Shared fixture: `tools/fixtures/dayrec-upload.json` (rules in `tools/dayrecupload/rules.js`, words in `tools/fixtures/README.md`, "Ski-day upload"). **Branch only until Pini's word; nothing applied to the live project, and the server flag is off by default.**
+23.12.2026, docs/handoff/2026-12-23-dayrec-light/BRIEF.md and docs/ARCHITECTURE.md follow-up 6; migration `20261223120000_dayrec_light.sql`. One small row per recorded day, no files, no coordinates, no clock times. It replaces the file upload of 22.12.2026, which was never switched on. **Branch only until Pini's word; nothing applied to the live project, and the switch is off by default.**
 
-**The one hard rule for the apps:** the upload never touches the recording. No edit to the recorder, its service, the engine or the analysis; a separate worker reads finished day files, never runs while a recording is active, and the file on the phone stays the master.
+**The one hard rule for the apps:** the upload never touches the recording. No edit to the recorder, its service, the engine or the analysis, and no new measurement in them; a separate worker reads finished day files and never runs while a recording is active.
 
-**What is sent:** one recording is up to three files, each uploaded with a plain `PUT` to its own signed URL:
+**What is sent:** one `dayrec_day_put` per finished recording (made from the first version that has this feature; older days are never sent). The phone picks `rec_id` once per recording and keeps it for every retry and re-analysis, so there is one row per recording.
 
-| Key in `urls` | Stored as | Content-Type | What |
-|---|---|---|---|
-| `samples` | `samples.jsonl.gz` | `application/gzip` | The raw day log, gzipped. Required |
-| `analysis` | `analysis.json` | `application/json` | The phone's result (runs, speeds, lifts). Required |
-| `moments` | `moments.json` | `application/json` | The day's moments. Only when the phone has the file |
-
-**Who:** anyone with a session. Someone who never signed in or joined gets an **anonymous identity from the upload worker** (Pini's option A, 22.12.2026): created only when a finished day is waiting (never at app start, never by the recorder), once per install, kept in the Keychain or Keystore, and reused by every later feature (a later group join is the same identity).
-
-**Actions** (`POST /functions/v1/api/<action>`):
+**Who:** anyone with a session. Someone who never signed in or joined gets an anonymous identity from the worker: created only when a finished day is waiting and `dayrec_config` answers `summary: true`, once per install, reused by every later feature.
 
 | Action | Fields | Answer | Errors |
 |---|---|---|---|
-| `GET dayrec_config` (no session) | | `{"upload": true or false}` and nothing else; `Cache-Control: public, max-age=300, s-maxage=300`. The switch `begin` checks. **Ask it before creating an anonymous identity:** `false`, an error or an unknown answer means no identity and no upload; while `false`, ask again at most once a day | none |
-| `dayrec_upload_begin` | `rec_id` (a uuid the phone picks once per recording and keeps for every retry), `platform` (`android` or `ios`), `app_version` (1 to 32 characters), `started_at` (ISO, when the recording began), `kb` (all files to be sent, as sent, in KB of 1024 bytes, rounded up) | `{urls: {samples, analysis, moments}, expires_in_s: 7200}` | `off`, `too_big`, `rate_limited`, `not_yours`, `invalid_input` |
-| `dayrec_upload_done` | `rec_id` | `{}`. Only after every `PUT` answered 200. The server measures what arrived | `incomplete`, `too_big`, `not_found`, `invalid_input` |
-| `dayrec_delete_all` | | `{}`. Every recording of mine on the server ("delete all" in the app, an anonymous identity too) | |
-| `dayrec_delete` | `rec_id` | `{}`. Removes the row and the files. Harmless when there is nothing (also for another person's `rec_id`: nothing happens) | `invalid_input` |
+| `GET dayrec_config` (no session) | | `{"upload": false, "summary": true or false}` and nothing else; `Cache-Control: public, max-age=300, s-maxage=300`. **`upload` is `false` for good** (the builds of 22.12 read it and so send nothing). New builds read `summary`: `false`, a missing field, an error or an unknown answer means no identity and no send; while `false`, ask again at most once a day | none |
+| `dayrec_day_put` | `rec_id` (uuid), `day` (`YYYY-MM-DD`, the date the recording began, on the mountain), `platform` (`android` or `ios`), `app_version` (1 to 32 characters), `summary` (below) | `{}`. Insert or replace by `rec_id` | `off`, `bad_shape`, `rate_limited`, `not_yours`, `invalid_input` |
+| `dayrec_day_delete` | `rec_id` | `{}`. Removes the row. Harmless when there is nothing (also for another person's `rec_id`: nothing happens) | `invalid_input` |
+| `dayrec_delete` | `rec_id` | The same as `dayrec_day_delete` (kept for old builds) | `invalid_input` |
+| `dayrec_delete_all` | | `{}`. Every row of mine ("delete all" in the app, an anonymous identity too) | |
+| `dayrec_upload_begin`, `dayrec_upload_done` | anything | Always `off` (409); they touch nothing | `off` |
+
+**The summary (allow-list v1).** The one definition is `server/supabase/functions/api/dayrec_allow.mjs`; the cases are in `tools/fixtures/dayrec-day.json`. **Anything not listed here is refused with `bad_shape`:** another key at any level, a wrong type, a number out of range, and a summary over 16 KB. All whole numbers are 0 to 1,000,000.
+
+| Key | Required | Value |
+|---|---|---|
+| `v` | yes | `1` |
+| `health` | yes | object, the keys below |
+| `health.end` | yes | how the recording ended: `user`, `idle`, `outside`, `crash_recovery`, `full`, `auto`, `unknown` |
+| `health.rec_s`, `health.points` | no | recorded seconds, sample count |
+| `health.coverage` | no | 0 to 1, at most 2 decimals |
+| `health.gaps` | no | `{n, total_s, max_s}`, all three |
+| `health.baro` | no | true or false |
+| `health.analysis` | yes | `ok`, `no_points`, `failed`, `unknown` |
+| `health.mode` | no | `day`, `run` |
+| `totals` | yes | object; every key in it is optional: `descents`, `lifts`, `ski_dist_m`, `drop_m`, `ski_s`, `lift_s`, `lift_rise_m`, `falls` (numbers), `max_kmh` (number up to 300, or null), `stops` `{rest, queue, long}`, `offpiste` `{n, drop_m, dist_m}` |
+| `seq` | yes | array of at most 200 items, in the order of the day; may be empty |
+| `seq[].k` | yes | `lift`, `run`, `rest`, `queue`, `long`, `walk`, `ascent`, `drive` |
+| `seq[].n` | yes | array of at most 20 keys, empty when unmatched or off-piste. For `lift`: the lift's `id` from `runs-and-lifts.json`, as a string (`"158744059"`). For everything else: piste `key`s as they are there (`"Soliko 1"`, `"New Goodaura"`, `"u473280432"`). Never another text |
+| `seq[].s` | yes | seconds, never a clock time |
+| `seq[].cut` | no | `true` only (leave it out otherwise): the item was interrupted by a recording gap, or reaches the end of a recording that did not end by the user |
+
+**Never in the summary:** coordinates, any timestamp or clock time, device model, OS version, user text, the moments text, names of people. An over-long `seq` must be shortened by the app (keep the last 200).
 
 **Errors** (`{"error": "<code>"}`). They belong to a background worker: none is shown to the person, so they are not in the errors table below.
 
 | Code | HTTP | Meaning | The app |
 |---|---|---|---|
-| `off` | 409 | The server switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
-| `too_big` | 400 | More than 4096 KB (declared at begin, or measured at done), or more arrived than `begin` declared. Nothing is kept | Marks the recording as never to be sent |
-| `rate_limited` | 400 | More than 6 new recordings in 24 hours or 60 in the season (or 500 a day from everyone together) | Tries again another day |
-| `incomplete` | 409 | `done` before `samples` and `analysis` arrived | Starts again from `begin` |
-| `not_found` | 404 | `done` for a recording with no `begin` | Starts again from `begin` |
+| `off` | 409 | The switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
+| `bad_shape` | 400 | The summary is not exactly the shape above, or is over 16 KB. Nothing is kept | Marks the recording as never to be sent |
+| `rate_limited` | 400 | More than 6 new recordings in 24 hours or 60 in the season (or 500 a day from everyone together). The event reason is `rate` | Tries again another day |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
-**Uploading:** `PUT <signed URL>` with the file's bytes as the body and the headers `Content-Type` (above) and `x-upsert: true`. No `Authorization` header: the URL carries its own token. A URL is valid for 2 hours (fixed by Supabase Storage) and is good for that one file only. An expired or failed upload: call `begin` again with the same `rec_id`. An upload not finished with `done` within 3 hours of `begin` is removed. The bucket is private and has no client access: no app can list, read or delete a file.
+**Re-sending** a `rec_id` replaces the row and does not count against the limits again.
 
-**Re-sending** a `rec_id` overwrites (idempotent): the same row, new URLs; it does not count against the limits again.
-
-**When the app uploads** (the fixture): only a finished recording made from the first version that has this feature (older days are never uploaded); never while a recording is active; over 1536 KB only on Wi-Fi; one try per app open or connection change, with back-off, no polling.
-
-**Deletion:** deleting a recording in the app calls `dayrec_delete` (best effort, retried); "delete all" calls `dayrec_delete_all`. Account deletion removes every row and file. Merging a guest into an account moves them. Everything is deleted on 31.5.2027.
+**Deletion:** deleting a recording in the app calls `dayrec_day_delete` (best effort, retried); "delete all" calls `dayrec_delete_all`. Account deletion removes every row. Merging a guest into an account moves them. Everything is deleted on 31.5.2027.
 
 **Who reads:** only the server side (service role). No client, admin page or key.
 
-**Measurement:** the app sends `dayrec_upload` (`docs/GROWTH.md`); the server sends nothing and logs no user id, file content or location for these actions.
+**Measurement:** the app sends `dayrec_upload` (`docs/GROWTH.md`); the server sends nothing and logs no user id, summary content or location for these actions.
 
 ## שגיאות
 
