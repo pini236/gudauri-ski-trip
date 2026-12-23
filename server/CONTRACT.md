@@ -317,27 +317,28 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 | `dayrec_delete_all` | | `{}`. Every row of mine ("delete all" in the app, an anonymous identity too) | |
 | `dayrec_upload_begin`, `dayrec_upload_done` | anything | Always `off` (409); they touch nothing | `off` |
 
-**The summary (allow-list v1).** The one definition is `server/supabase/functions/api/dayrec_allow.mjs`; the cases are in `tools/fixtures/dayrec-day.json`. **Anything not listed here is refused with `bad_shape`:** another key at any level, a wrong type, a number out of range, and a summary over 16 KB. All whole numbers are 0 to 1,000,000.
+**The summary (allow-list v1).** The one definition is `server/supabase/functions/api/dayrec_allow.mjs`; the cases are in `tools/fixtures/dayrec-day.json`. **Anything not listed here is refused with `bad_shape`:** another key at any level, a wrong type, a number out of range, and a summary over 16 KB. Whole numbers start at 0; the top is 86,400 for seconds, 10,000 for counts and 200,000 for metres (`points`, one a second, goes to 86,400). The app clamps or leaves out a value over the top.
 
 | Key | Required | Value |
 |---|---|---|
 | `v` | yes | `1` |
 | `health` | yes | object, the keys below |
 | `health.end` | yes | how the recording ended: `user`, `idle`, `outside`, `crash_recovery`, `full`, `auto`, `unknown` |
-| `health.rec_s`, `health.points` | no | recorded seconds, sample count |
+| `health.rec_s`, `health.points` | no | recorded seconds, sample count (both up to 86,400) |
 | `health.coverage` | no | 0 to 1, at most 2 decimals |
 | `health.gaps` | no | `{n, total_s, max_s}`, all three |
 | `health.baro` | no | true or false |
 | `health.analysis` | yes | `ok`, `no_points`, `failed`, `unknown` |
 | `health.mode` | no | `day`, `run` |
-| `totals` | yes | object; every key in it is optional: `descents`, `lifts`, `ski_dist_m`, `drop_m`, `ski_s`, `lift_s`, `lift_rise_m`, `falls` (numbers), `max_kmh` (number up to 300, or null), `stops` `{rest, queue, long}`, `offpiste` `{n, drop_m, dist_m}` |
+| `totals` | yes | object; every key in it is optional: `descents`, `lifts`, `ski_dist_m`, `drop_m`, `ski_s`, `lift_s`, `lift_rise_m`, `falls` (numbers), `max_kmh` (number up to 200, or null), `stops` `{rest, queue, long}`, `offpiste` `{n, drop_m, dist_m}` |
 | `seq` | yes | array of at most 200 items, in the order of the day; may be empty |
 | `seq[].k` | yes | `lift`, `run`, `rest`, `queue`, `long`, `walk`, `ascent`, `drive` |
-| `seq[].n` | yes | array of at most 20 keys, empty when unmatched or off-piste. For `lift`: the lift's `id` from `runs-and-lifts.json`, as a string (`"158744059"`). For everything else: piste `key`s as they are there (`"Soliko 1"`, `"New Goodaura"`, `"u473280432"`). Never another text |
+| `seq[].n` | yes | array of at most 8 keys, empty when unmatched or off-piste. For `lift`: the lift's `id` from `runs-and-lifts.json`, as a string (`"158744059"`). For everything else: piste `key`s as they are there (`"Soliko 1"`, `"New Goodaura"`, `"u473280432"`). A lift key is 1 to 12 digits; a piste key is letters, digits, spaces, hyphens and dots, at most 40 characters, starting with a letter or digit. Never another text; nothing is altered on the server |
 | `seq[].s` | yes | seconds, never a clock time |
+| `seq_more` | no | true when the day had more than 200 items and `seq` was shortened |
 | `seq[].cut` | no | `true` only (leave it out otherwise): the item was interrupted by a recording gap, or reaches the end of a recording that did not end by the user |
 
-**Never in the summary:** coordinates, any timestamp or clock time, device model, OS version, user text, the moments text, names of people. An over-long `seq` must be shortened by the app (keep the last 200).
+**Never in the summary:** coordinates, any timestamp or clock time, device model, OS version, user text, the moments text, names of people. An over-long `seq` or `n` must be shortened by the app (keep the last 200 items and set `seq_more`; keep 8 keys). **No time of the send is stored either:** the row and the count of recordings keep dates only.
 
 **Errors** (`{"error": "<code>"}`). They belong to a background worker: none is shown to the person, so they are not in the errors table below.
 
@@ -345,7 +346,7 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 |---|---|---|---|
 | `off` | 409 | The switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
 | `bad_shape` | 400 | The summary is not exactly the shape above, or is over 16 KB. Nothing is kept | Marks the recording as never to be sent |
-| `rate_limited` | 400 | More than 6 new recordings in 24 hours or 60 in the season (or 500 a day from everyone together). The event reason is `rate` | Tries again another day |
+| `rate_limited` | 400 | More than 6 new recordings in a day (UTC) or 60 in the season (or 500 a day from everyone together). The event reason is `rate` | Tries again another day |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
 **Re-sending** a `rec_id` replaces the row and does not count against the limits again.

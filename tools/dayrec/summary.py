@@ -36,7 +36,7 @@ ENDS = ('user', 'idle', 'outside', 'crash_recovery', 'full', 'auto')
 CLEAN_ENDS = ('user', 'auto')
 # the server's own patterns (dayrec_allow.mjs): a key it would refuse is left out, so the rest of the day still arrives
 LIFT = re.compile(r'[0-9]{1,12}')
-PISTE = re.compile(r'u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?')
+PISTE = re.compile(r'[A-Za-z0-9][A-Za-z0-9 .-]{0,39}')
 SECONDS, COUNT, METRES, KMH = 86400, 10000, 200000, 200
 MAX_ITEMS, MAX_KEYS, MAX_BYTES = 200, 8, 12000
 
@@ -178,6 +178,7 @@ def built_cases():
         [seg('descent', 0, 100, legs=[leg(0, 100, ['Zuma', 'שם', 'x' * 41] + ['u%d' % i for i in range(9)])])], 100,
         stats={'descents': 20000, 'lifts': 0, 'ski_dist_m': 900000.0, 'drop_m': -3.0, 'ski_s': 100, 'lift_s': 0,
                'lift_rise_m': 0.0, 'max_kmh': 412.0}), 'user'
+    yield 'a part longer than a day goes to the bound', result([seg('walk', 0, 90000)], 90000), 'user'
     yield 'a descent with no legs', result([seg('descent', 0, 60, legs=[])], 60), 'idle'
     yield 'more than 200 items: the last 200', result(
         [seg('stop', i * 10, i * 10 + 9, kind='rest') for i in range(205)], 2049), 'user'

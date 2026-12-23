@@ -3,6 +3,7 @@
 //   DB_URL=... deno test -A --config supabase/functions/api/deno.json tests/dayrec.test.ts
 
 import postgres from "postgres";
+import { allowedSummary } from "../supabase/functions/api/dayrec_allow.mjs";
 import { handle, type Deps } from "../supabase/functions/api/actions.ts";
 
 const sql = postgres(Deno.env.get("DB_URL") ?? "postgresql://postgres:postgres@127.0.0.1:54322/postgres", {
@@ -105,6 +106,20 @@ test("every case of the shared fixture: taken, or bad_shape and nothing written"
       eq((await call(u, "dayrec_day_put", put(id(), { summary: none }), 400)).error, "bad_shape", `summary ${none}`);
     }
   }));
+
+// The apps' mapping fixture (result in, summary out; the Android session owns it): whatever an app builds, we take.
+const mapping = await Deno.readTextFile(new URL("../../tools/fixtures/dayrec-summary.json", import.meta.url))
+  .then(JSON.parse, () => null);
+Deno.test({
+  name: "every summary of the apps' mapping fixture is taken",
+  ignore: !mapping,
+  fn: () => {
+    for (const c of mapping.cases) {
+      const s = c.summary ?? c.expect ?? c.expected;
+      if (s && !allowedSummary(s)) throw new Error(`refused: ${c.name}`);
+    }
+  },
+});
 
 test("input, and another person's recording", () =>
   withFlag(async () => {
