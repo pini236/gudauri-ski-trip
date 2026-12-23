@@ -291,6 +291,24 @@ final class DayUploadTests: XCTestCase {
         }
     }
 
+    /// The path the app takes: the analysis file as the app writes it (a plain encoder, Swift's key names) and the
+    /// journal's stop reason give the shared case's summary.
+    func testSummaryFromTheAppsOwnAnalysisFile() throws {
+        let fx = try XCTUnwrap(JSON.parse(Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/dayrec-summary.json"))))
+        let reference = JSONDecoder()
+        reference.keyDecodingStrategy = .convertFromSnakeCase
+        var checked = 0
+        for c in fx.objects("cases") where c.string("name").hasPrefix("analyzer: ") {
+            let saved = try reference.decode(DayRec.Analysis.self, from: XCTUnwrap(c["result"]).data)
+            let day = DayJournal.Day(header: .init(tz: "Asia/Tbilisi", resort: "gudauri", device: "iPhone", start: 0),
+                                     points: [], events: [.init(.stop, t: 1, reason: c.str("end"))], cut: false)
+            let got = DayUploadSummary.make(day, analysis: try JSONEncoder().encode(saved))
+            XCTAssertEqual(got, c["summary"], c.string("name"))
+            checked += 1
+        }
+        XCTAssertGreaterThan(checked, 0)
+    }
+
     func testDeleteAllIsOneServerCall() async throws {
         let dir = tempDir(), fake = Fake()
         try day(dir, start: 5000)

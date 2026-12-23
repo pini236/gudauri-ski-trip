@@ -9,9 +9,11 @@ public enum DayUploadSummary {
     private static let seconds = 86400, counts = 10000, metres = 200_000, kmh = 200
     private static let maxItems = 200, maxKeys = 8, maxBytes = 12000
 
-    /// A finished day's summary from its journal and analysis file; nil when the analysis is not a JSON object.
+    /// A finished day's summary from its journal and analysis file; nil when the analysis cannot be read.
     public static func make(_ day: DayJournal.Day, analysis: Data) -> JSON? {
-        guard let result = JSON.parse(analysis), result.object != nil else { return nil }
+        // the app's file has Swift's own key names; the rule reads the reference tool's (`DayRec.encoder`)
+        guard let saved = try? JSONDecoder().decode(DayRec.Analysis.self, from: analysis),
+              let data = try? DayRec.encoder.encode(saved), let result = JSON.parse(data) else { return nil }
         // a full file is also closed by a stop: say that it was full
         let end = day.events.contains { $0.ev == .full } ? "full" : day.events.last { $0.ev == .stop }?.reason
         return make(result: result, end: end, points: day.points.count, mode: day.header.mode)
