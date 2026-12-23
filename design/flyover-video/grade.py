@@ -1,7 +1,7 @@
 """Finishing: haze from distance, thrown snow, glints, bloom, AgX, grain, titles.  python grade.py EXRDIR PNGDIR FRAMES|all [clean]"""
 import sys, os, numpy as np, cv2, OpenEXR
 from multiprocessing import Pool
-import terrain as T
+import terrain as T, ropes
 from path import skier, FPS, W as OM, T0, T1
 SUN_AZ, SUN_EL = np.radians(90 - 231), np.radians(12.)
 SUN = np.array([np.cos(SUN_EL) * np.cos(SUN_AZ), np.cos(SUN_EL) * np.sin(SUN_AZ), np.sin(SUN_EL)])
@@ -144,6 +144,11 @@ def one(a):
     beta = np.array([1 / 42000., 1 / 34000., 1 / 25000.]) * 1.15
     tr = np.exp(-(dist * hgt)[..., None] * beta)
     hz = np.array([.50, .60, .76]) * .62 + (np.clip(mu, 0, 1) ** 6)[..., None] * np.array([.62, .46, .30]) * .9 + (np.clip(mu, 0, 1) ** 40)[..., None] * np.array([1., .74, .48]) * 1.1
+    # blurred things have a dotted depth: there the air is averaged, or each dot gets its own haze
+    lz = np.log(np.minimum(Z, 1e5) + .1).astype(np.float32); odd = (np.abs(cv2.medianBlur(lz, 5) - lz) > .7).astype(np.float32)
+    dm = cv2.GaussianBlur(ss(.06, .16, cv2.blur(odd, (9, 9))).astype(np.float32), (0, 0), 2)
+    even = lambda q: q * (1 - (dm if q.ndim == 2 else dm[..., None])) + cv2.GaussianBlur(q.astype(np.float32), (0, 0), 3) * (dm if q.ndim == 2 else dm[..., None])
+    tr, sky = even(tr), even(skyp.astype(np.float32))
     im = im * tr + hz * (1 - tr)
     # --- sun: disc and glow
     s = (np.exp(-(1 - np.clip(mu, -1, 1)) * 26000) * 60 + np.exp(-(1 - np.clip(mu, -1, 1)) * 900) * 1.3 + np.exp(-(1 - np.clip(mu, -1, 1)) * 60) * .30)
@@ -151,7 +156,8 @@ def one(a):
     vis = 0.
     if zz[0] > 0 and -80 < x_[0] < w + 80 and -80 < y_[0] < h + 80:
         x, y = int(np.clip(x_[0], 6, w - 7)), int(np.clip(y_[0], 6, h - 7)); vis = float(skyp[y - 6:y + 7, x - 6:x + 7].mean())
-    im = im + (s * np.where(skyp, 1, .45 * vis))[..., None] * np.array([1., .80, .56]) + glint
+    im = im + (s * (sky + (1 - sky) * .45 * vis))[..., None] * np.array([1., .80, .56]) + glint
+    im = ropes.clean(im, Z, i, project)
     # --- thrown snow, lit from behind
     fine, soft = spray(i, w, h, Z)
     lit = np.array([1., .93, .84]) * 1.15 * (1 + 1.1 * np.clip(mu, 0, 1) ** 5)[..., None] + np.array([.16, .21, .30])
@@ -169,6 +175,9 @@ def one(a):
     o = agx(im).astype(np.float32)
     o = o + (o - cv2.GaussianBlur(o, (0, 0), 1.1)) * .22
     l = o.mean(-1, keepdims=True); o = l + (o - l) * 1.10
+    if int(os.environ.get('UP', 0)) > w:                                  # delivery size first, so grain and titles are sharp
+        W_ = int(os.environ['UP']); h, w = round(h * W_ / w / 2) * 2, W_
+        o = np.clip(cv2.resize(o, (w, h), interpolation=cv2.INTER_LANCZOS4), 0, 1); l = o.mean(-1, keepdims=True)
     n = np.random.default_rng(i).normal(0, 1, (h, w, 1)).astype(np.float32); n = cv2.GaussianBlur(n, (0, 0), .7)[..., None]
     o = o + n * .012 * (1 - .6 * l)
     o = titles(np.clip(o, 0, 1), t, clean)
