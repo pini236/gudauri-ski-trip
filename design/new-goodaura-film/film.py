@@ -44,7 +44,7 @@ class Shot:
     # moving people
     def rider(o,look,kind,sf,df,hero=False,h=.026,base=None,hold=6):
         """sf(t), df(t): path; body follows its own turns"""
-        o.mv.append(dict(look=look,kind=kind,s=sf,d=df,hero=hero,h=h,base=base or {},hold=1 if hero else 2 if h<.03 else hold,ob=None,last=-99,seed=len(o.mv)+3))
+        o.mv.append(dict(look=look,kind=kind,s=sf,d=df,hero=hero,h=h,base=base or {},hold=1,ob=None,last=-99,seed=len(o.mv)+3))
     def stand(o,s,d,yaw,c=None,kind='ski',pose=None,h=.03):
         r=o.rng;c=c or PAL[r.integers(len(PAL))];J=joints(**(pose or dict(c=r.uniform(.02,.15),w=r.uniform(.12,.2),arm=(r.uniform(.05,.4),r.uniform(.05,.4)),reach=(r.uniform(-.1,.4),r.uniform(-.1,.4)),fwd=r.uniform(.02,.2),tw=r.uniform(-.3,.3)) if kind=='ski' else pose or dict(c=.15,w=.26,arm=(.3,.3),reach=(.0,.0),fwd=.1)))
         p=person(J,dict(c,pout=r.uniform(.05,.2),pback=r.uniform(-.2,.3)),h,int(r.integers(99)),kind);p.location=o.pl(SA+s,d);p.rotation_euler=(0,0,-yaw);return p
