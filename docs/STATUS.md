@@ -465,6 +465,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **Architect: dayrec light allow-list v1: go with one fix** (`docs/ARCHITECTURE.md`): the row's `created_at` timestamp plus the seconds in `seq` rebuilds clock times, so the table keeps dates only;
+  enums as fixed lists, bounded integers, at most 8 keys per item, `seq_more` flag; labels unchanged. No code changed.
 - 23.12.2026: **Pini chose the light dayrec design WITH the run and lift sequence and said what he needs: to open a user's first recordings and check they worked (how the recording ended, analysis ok, descent finished or cut); no place and no user id needed. Brief `docs/handoff/2026-12-23-dayrec-light/BRIEF.md` (draft allow-list with outcome fields and a `cut` flag), architect asked to check it (follow-up 7); server builder and policy rewrite opened, app builders open when the contract is pushed.**
   Nothing live, switch off. The merged policy text (precise route sent) is now wrong: `/privacy` must not be deployed before the rewrite merges.
 - 23.12.2026: **Architect: light dayrec design GO with conditions (`docs/ARCHITECTURE.md`, follow-up 6): table `dayrec_days` (summary jsonb, at most 16 KB, server allow-list, action `dayrec_day_put`), no coordinates, times or device model; the old bucket, `dayrec_uploads`, trash and the hourly quota job are dropped by a new migration that first asserts 0 rows; old builds see `upload` false forever.**
