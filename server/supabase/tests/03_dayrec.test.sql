@@ -1,5 +1,5 @@
 -- Ski-day summaries: no client reaches the table, the switch starts off, the old upload is gone, and retention deletes.
-select plan(14);
+select plan(15);
 
 select tests.user('dana');
 insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
@@ -11,6 +11,8 @@ select hasnt_table('public', 'dayrec_uploads', 'no upload table');
 select hasnt_table('private', 'dayrec_trash', 'no file queue');
 select ok((select relrowsecurity from pg_class where oid = 'public.dayrec_days'::regclass), 'row security on');
 select is((select count(*)::int from pg_policies where tablename = 'dayrec_days'), 0, 'no client policy');
+select is((select count(*)::int from information_schema.columns
+           where table_name in ('dayrec_days', 'dayrec_log') and data_type like 'timestamp%'), 0, 'dates only, no time of a send');
 select throws_ok($$ insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
   values (gen_random_uuid(), tests.id('dana'), '2027-01-11', 'ios', '1', to_jsonb(repeat(md5('x'), 600))) $$,
   '23514', null, 'a row over 16 KB is refused by the table too');

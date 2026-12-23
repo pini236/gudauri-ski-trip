@@ -32,6 +32,14 @@ C('a full day', true);
 C('only what is required', true, null, least);
 C('a cut day, no maximum speed', true, (s) => { s.health.end = 'crash_recovery'; s.totals.max_kmh = null; });
 C('200 items', true, (s) => { s.seq = Array.from({ length: 200 }, () => ({ k: 'walk', n: [], s: 1 })); });
+C('more items than were kept', true, (s) => { s.seq_more = true; });
+C('seq_more not a boolean', false, (s) => { s.seq_more = 1; });
+C('at the bounds', true, (s) => { s.health.rec_s = 86400; s.totals.lifts = 10000; s.totals.drop_m = 200000; s.totals.max_kmh = 200; });
+C('seconds over a day', false, (s) => { s.health.rec_s = 86401; });
+C('a count over 10000', false, (s) => { s.totals.falls = 10001; });
+C('metres over the bound', false, (s) => { s.totals.ski_dist_m = 200001; });
+C('too fast', false, (s) => { s.totals.max_kmh = 201; });
+C('nine keys on one item', false, (s) => { s.seq[1].n = Array(9).fill('Soliko 1'); });
 C('201 items', false, (s) => { s.seq = Array.from({ length: 201 }, () => ({ k: 'walk', n: [], s: 1 })); });
 C('over 16 KB', false, (s) => {
   s.seq = Array.from({ length: 200 }, () => ({ k: 'run', n: Array(8).fill('New Goodaura 1'), s: 1 }));

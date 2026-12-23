@@ -4,8 +4,13 @@
 
 export const MAX_BYTES = 16384; // of the summary, as sent; the table checks the same
 export const MAX_SEQ = 200;
-export const MAX_KEYS = 20;
-const MAX_INT = 1000000; // also keeps a timestamp (13 digits) out of any number
+export const MAX_KEYS = 8;
+// Bounds, so that a number cannot carry anything else (a timestamp never fits).
+const MAX_SECONDS = 86400;
+const MAX_COUNT = 10000;
+const MAX_METRES = 200000;
+const MAX_POINTS = 100000; // samples: a full day at one a second is over MAX_COUNT
+const MAX_KMH = 200;
 
 const END = ["user", "idle", "outside", "crash_recovery", "full", "auto", "unknown"];
 const ANALYSIS = ["ok", "no_points", "failed", "unknown"];
@@ -16,7 +21,8 @@ const KIND = ["lift", "run", "rest", "queue", "long", "walk", "ascent", "drive"]
 const LIFT = /^[0-9]{1,12}$/;
 const PISTE = /^(u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?)$/;
 
-const int = (v) => Number.isInteger(v) && v >= 0 && v <= MAX_INT;
+const upTo = (max) => (v) => Number.isInteger(v) && v >= 0 && v <= max;
+const secs = upTo(MAX_SECONDS), count = upTo(MAX_COUNT), metres = upTo(MAX_METRES);
 const bool = (v) => typeof v === "boolean";
 const oneOf = (list) => (v) => list.includes(v);
 
@@ -29,11 +35,11 @@ function object(rules, required = []) {
 }
 const array = (max, item) => (v) => Array.isArray(v) && v.length <= max && v.every(item);
 
-const gaps = object({ n: int, total_s: int, max_s: int }, ["n", "total_s", "max_s"]);
+const gaps = object({ n: count, total_s: secs, max_s: secs }, ["n", "total_s", "max_s"]);
 const health = object({
   end: oneOf(END),
-  rec_s: int,
-  points: int,
+  rec_s: secs,
+  points: upTo(MAX_POINTS),
   coverage: (v) => typeof v === "number" && v >= 0 && v <= 1 && Number(v.toFixed(2)) === v,
   gaps,
   baro: bool,
@@ -41,21 +47,21 @@ const health = object({
   mode: oneOf(MODE),
 }, ["end", "analysis"]);
 const totals = object({
-  descents: int,
-  lifts: int,
-  ski_dist_m: int,
-  drop_m: int,
-  ski_s: int,
-  lift_s: int,
-  lift_rise_m: int,
-  max_kmh: (v) => v === null || (typeof v === "number" && v >= 0 && v <= 300),
-  falls: int,
-  stops: object({ rest: int, queue: int, long: int }),
-  offpiste: object({ n: int, drop_m: int, dist_m: int }),
+  descents: count,
+  lifts: count,
+  ski_dist_m: metres,
+  drop_m: metres,
+  ski_s: secs,
+  lift_s: secs,
+  lift_rise_m: metres,
+  max_kmh: (v) => v === null || (typeof v === "number" && v >= 0 && v <= MAX_KMH),
+  falls: count,
+  stops: object({ rest: count, queue: count, long: count }),
+  offpiste: object({ n: count, drop_m: metres, dist_m: metres }),
 });
-const itemShape = object({ k: oneOf(KIND), n: array(MAX_KEYS, (v) => typeof v === "string"), s: int, cut: (v) => v === true }, ["k", "n", "s"]);
+const itemShape = object({ k: oneOf(KIND), n: array(MAX_KEYS, (v) => typeof v === "string"), s: secs, cut: (v) => v === true }, ["k", "n", "s"]);
 const item = (v) => itemShape(v) && v.n.every((key) => (v.k === "lift" ? LIFT : PISTE).test(key));
-const summary = object({ v: (v) => v === 1, health, totals, seq: array(MAX_SEQ, item) }, ["v", "health", "totals", "seq"]);
+const summary = object({ v: (v) => v === 1, health, totals, seq: array(MAX_SEQ, item), seq_more: bool }, ["v", "health", "totals", "seq"]);
 
 /** True only for a summary in exactly the allowed shape and size. */
 export function allowedSummary(v) {

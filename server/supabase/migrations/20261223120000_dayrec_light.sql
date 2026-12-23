@@ -44,11 +44,17 @@ create table public.dayrec_days (
   platform text not null check (platform in ('android', 'ios')),
   app_version text not null check (length(app_version) between 1 and 32),
   summary jsonb not null check (pg_column_size(summary) <= 16384),
-  created_at timestamptz not null default now()
+  updated_on date not null default current_date -- a date only: a time would rebuild the clock times from the seconds
 );
 create index dayrec_days_user_idx on public.dayrec_days (user_id, day);
 alter table public.dayrec_days enable row level security;
 revoke all on public.dayrec_days from anon, authenticated;
+
+-- The same for the count of recordings: the day, never the moment of the send.
+alter table private.dayrec_log
+  alter column at drop default,
+  alter column at type date using (at at time zone 'utc')::date,
+  alter column at set default current_date;
 
 -- The same numbers as before, without the file and quota ones. 'dayrec_upload' stays false for good (the function no
 -- longer reads it).
