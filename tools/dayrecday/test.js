@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+/* Cases for the ski-day summary shape, and the writer of the shared fixture. The allow-list itself is
+   server/supabase/functions/api/dayrec_allow.mjs.
+     node tools/dayrecday/test.js            check the hand-written expectations, compare with the fixture on disk
+     node tools/dayrecday/test.js --write    check, then (re)write tools/fixtures/dayrec-day.json */
+'use strict';
+const fs = require('fs'), path = require('path');
+const OUT = path.join(__dirname, '..', 'fixtures', 'dayrec-day.json'), WRITE = process.argv.includes('--write');
+
+const full = () => ({
+  v: 1,
+  health: { end: 'user', rec_s: 21600, points: 20900, coverage: 0.97, gaps: { n: 2, total_s: 90, max_s: 60 },
+    baro: true, analysis: 'ok', mode: 'day' },
+  totals: { descents: 9, lifts: 8, ski_dist_m: 21400, drop_m: 4100, ski_s: 5400, lift_s: 4300, lift_rise_m: 3900,
+    max_kmh: 61.4, falls: 1, stops: { rest: 2, queue: 3, long: 1 }, offpiste: { n: 1, drop_m: 120, dist_m: 640 } },
+  seq: [
+    { k: 'lift', n: ['158744059'], s: 420 },
+    { k: 'run', n: ['Soliko 1', 'New Goodaura', 'u473280432'], s: 260 },
+    { k: 'rest', n: [], s: 900 },
+    { k: 'run', n: [], s: 80, cut: true }
+  ]
+});
+const least = () => ({ v: 1, health: { end: 'unknown', analysis: 'no_points' }, totals: {}, seq: [] });
+
+const cases = [];
+function C(name, ok, change, base) {
+  const summary = (base || full)();
+  if (change) change(summary);
+  cases.push({ name, ok, summary });
+}
+C('a full day', true);
+C('only what is required', true, null, least);
+C('a cut day, no maximum speed', true, (s) => { s.health.end = 'crash_recovery'; s.totals.max_kmh = null; });
+C('200 items', true, (s) => { s.seq = Array.from({ length: 200 }, () => ({ k: 'walk', n: [], s: 1 })); });
+C('201 items', false, (s) => { s.seq = Array.from({ length: 201 }, () => ({ k: 'walk', n: [], s: 1 })); });
+C('over 16 KB', false, (s) => {
+  s.seq = Array.from({ length: 200 }, () => ({ k: 'run', n: Array(8).fill('New Goodaura 1'), s: 1 }));
+});
+C('a coordinate at the top', false, (s) => { s.lat = 42.47; });
+C('a coordinate in health', false, (s) => { s.health.lon = 44.48; });
+C('where the maximum was', false, (s) => { s.totals.max_at = [42.47, 44.48]; });
+C('a fall position', false, (s) => { s.totals.falls = [{ lat: 42.47, lon: 44.48 }]; });
+C('a clock time on an item', false, (s) => { s.seq[0].t = 1800000000000; });
+C('a start time', false, (s) => { s.health.start = '2027-01-11T09:00:00Z'; });
+C('a timestamp as a number of seconds', false, (s) => { s.seq[0].s = 1800000000000; });
+C('a device model', false, (s) => { s.health.device = 'Pixel 9'; });
+C('user text', false, (s) => { s.note = 'x'; });
+C('moments', false, (s) => { s.totals.moments = ['text']; });
+C('a name as a run key', false, (s) => { s.seq[1].n = ['yossi']; });
+C('a run name as a lift key', false, (s) => { s.seq[0].n = ['Soliko 1']; });
+C('a number, not a string, as a lift key', false, (s) => { s.seq[0].n = [158744059]; });
+C('coordinates as a key', false, (s) => { s.seq[1].n = ['42.47,44.48']; });
+C('cut false', false, (s) => { s.seq[0].cut = false; });
+C('an unknown kind', false, (s) => { s.seq[0].k = 'ski'; });
+C('an unknown end', false, (s) => { s.health.end = 'battery'; });
+C('no end', false, (s) => { delete s.health.end; });
+C('an item without n', false, (s) => { delete s.seq[0].n; });
+C('a fraction of a second', false, (s) => { s.seq[0].s = 1.5; });
+C('a negative count', false, (s) => { s.totals.lifts = -1; });
+C('coverage with three decimals', false, (s) => { s.health.coverage = 0.975; });
+C('half a gaps object', false, (s) => { delete s.health.gaps.max_s; });
+C('version 2', false, (s) => { s.v = 2; });
+C('no seq', false, (s) => { delete s.seq; });
+
+(async () => {
+  const allow = await import('../../server/supabase/functions/api/dayrec_allow.mjs');
+  let fails = 0;
+  for (const c of cases) {
+    if (allow.allowedSummary(c.summary) !== c.ok) { fails++; console.log('FAIL ' + c.name + ': expected ' + c.ok); }
+  }
+  const text = JSON.stringify({
+    schema: 1,
+    note: 'Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries"), written by tools/dayrecday/test.js --write. ok: the server takes it; else bad_shape.',
+    max_bytes: allow.MAX_BYTES,
+    cases
+  }) + '\n';
+  if (!fails && WRITE) fs.writeFileSync(OUT, text);
+  else if (!fails && (!fs.existsSync(OUT) || fs.readFileSync(OUT, 'utf8') !== text)) { fails++; console.log('FAIL the fixture on disk is not current: run with --write'); }
+  console.log(cases.length + ' cases, ' + fails + ' failed');
+  process.exit(fails ? 1 : 0);
+})();

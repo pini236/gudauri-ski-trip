@@ -8,9 +8,9 @@ name: server
 
 on:
   push:
-    paths: ['server/**', 'tools/liveshare/**', 'tools/fixtures/live-share.json', 'tools/dayrecupload/**', 'tools/fixtures/dayrec-upload.json', '.github/workflows/server.yml']
+    paths: ['server/**', 'tools/liveshare/**', 'tools/fixtures/live-share.json', 'tools/dayrecupload/**', 'tools/fixtures/dayrec-upload.json', 'tools/dayrecday/**', 'tools/fixtures/dayrec-day.json', '.github/workflows/server.yml']
   pull_request:
-    paths: ['server/**', 'tools/liveshare/**', 'tools/fixtures/live-share.json', 'tools/dayrecupload/**', 'tools/fixtures/dayrec-upload.json', '.github/workflows/server.yml']
+    paths: ['server/**', 'tools/liveshare/**', 'tools/fixtures/live-share.json', 'tools/dayrecupload/**', 'tools/fixtures/dayrec-upload.json', 'tools/dayrecday/**', 'tools/fixtures/dayrec-day.json', '.github/workflows/server.yml']
   workflow_dispatch:
 
 concurrency:
@@ -64,6 +64,8 @@ jobs:
         run: node tools/liveshare/test.js
       - name: Ski-day upload rules and fixture (tools/dayrecupload)
         run: node tools/dayrecupload/test.js
+      - name: Ski-day summary allow-list and fixture (tools/dayrecday)
+        run: node tools/dayrecday/test.js
       - name: Tests
         run: DB_URL=postgresql://postgres:postgres@127.0.0.1:5432/postgres server/test.sh --fresh
 
