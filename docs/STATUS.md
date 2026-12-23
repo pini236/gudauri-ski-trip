@@ -463,6 +463,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **Pini said NO to the hourly `sweep_dayrec` job (nothing scheduled): a recording must never be deleted, and a cut day must stay open until the user closes it. Checked in code: the sweep deletes only server rows of unfinished UPLOAD attempts (`done_at` null, older than 3 h) and orphan files, never a file on the phone; Android `Uploader` skips every cut or unclosed day, and both apps already offer to resume or close a cut day (`crash_recovery`).**
+  The daily keepalive (05:50Z) still runs the same sweep once a day. Open, Pini's call: leave the 3 h window (architect: URL lifetime plus margin) or raise it.
 - 23.12.2026: **iPhone TestFlight upload started from `main` `4d1c8c13` under decision 112 (`ios-release` run 51263104487; gate: `iOS` run 51191437376 attempt 3 green on `c2d74304`, app build and app tests success, only `docs/STATUS.md` differs). It carries the ski-day upload (switch off). Not submitted to Apple, not tried on a device.**
   Attempt 1 and 2 of the gate run lost the Mac runner; a re-run of the failed job passed. If the export fails with code 90186 the 1.3.2 train is closed and the version is bumped.
 - 23.12.2026: **Pini opened `dayrec_config` in a browser (the Supabase function URL) and got `{"upload": false}`: the new `api` v25 is live and the switch is off (closes the "not checked" note in the line below; per Pini, not seen from this session, whose network blocks that host).**
