@@ -275,10 +275,20 @@ final class DayUploadTests: XCTestCase {
         XCTAssertThrowsError(try answer("<html>"))
     }
 
-    /// The row's date is the one on the mountain (UTC+4).
-    func testMountainDay() {
-        // 2027-01-11 21:30 UTC is already the 12th in Gudauri
-        XCTAssertEqual(DayUploader.mountainDay(1_799_703_000_000), "2027-01-12")
+    /// The shared rule of the summary (tools/fixtures/dayrec-summary.json): the same result gives the same summary as
+    /// on Android, and the row's date is the one on the mountain.
+    func testSharedSummaryCases() throws {
+        let fx = try XCTUnwrap(JSON.parse(Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/dayrec-summary.json"))))
+        XCTAssertFalse(fx.objects("cases").isEmpty)
+        for c in fx.objects("cases") {
+            let result = c["result"].flatMap { $0.isNull ? nil : $0 }
+            let got = DayUploadSummary.make(result: result, end: c.str("end"), points: c.int("points"), mode: c.str("mode"))
+            XCTAssertEqual(got, c["summary"], c.string("name"))
+        }
+        for d in fx.objects("days") {
+            guard case .number(let start)? = d["start"] else { return XCTFail("no start") }
+            XCTAssertEqual(DayUploadSummary.day(start: Int64(start), tz: d.str("tz")), d.string("day"))
+        }
     }
 
     func testDeleteAllIsOneServerCall() async throws {

@@ -122,17 +122,9 @@ public actor DayUploader {
         case .waitConn:
             await waiting(&mark, e.start, "no_conn")
             throw Stop.pass
-        case .upload: try await send(&mark, e.start, Self.mountainDay(day.header.start), summary)
+        case .upload: try await send(&mark, e.start, DayUploadSummary.day(start: day.header.start, tz: day.header.tz), summary)
         case .done, .skipActive, .skipOld, .skipOff, .waitWifi: return
         }
-    }
-
-    /// The date the recording began, on the mountain (Gudauri is UTC+4 all year).
-    static func mountainDay(_ start: Int64) -> String {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = TimeZone(secondsFromGMT: 4 * 3600)!
-        let d = cal.dateComponents([.year, .month, .day], from: Date(timeIntervalSince1970: Double(start) / 1000))
-        return String(format: "%04d-%02d-%02d", d.year!, d.month!, d.day!)
     }
 
     private func send(_ mark: inout DayUploadStore.Mark, _ start: Int64, _ date: String, _ summary: JSON) async throws {
