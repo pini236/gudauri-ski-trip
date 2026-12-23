@@ -9,6 +9,7 @@ LE = (LIFT[1] - LIFT[0]) / np.hypot(*(LIFT[1] - LIFT[0]))
 LN = np.array([-LE[1], LE[0]])
 LL = float(np.hypot(*(LIFT[1] - LIFT[0])))
 GAUGE = 3.1                                     # half distance between the two ropes
+PHASE = 11.8                                     # a full chair just ahead of the lens on the first frame
 SPEED, PITCH = 5.0, 45.0                        # 5 m/s and 2,400 an hour on six seats: one chair every 9 s
 
 
@@ -129,12 +130,12 @@ class Lift:
                 o.rotation_euler = (0, 0, az + (0 if up else np.pi))
                 L = [o]
                 if up:
-                    for y in np.flatnonzero(r.random(6) < .62):
+                    for y in np.flatnonzero(r.random(6) < .74):
                         q = obj(riders[r.integers(len(riders))], f'rd{k}_{y}', blur=True)
                         q.parent = o
                         q.location = (-.06, -1.3 + .52 * y, -3.3 + .06)
                         q.rotation_euler = (0, 0, r.uniform(-.06, .06))
-                (s.up if up else s.dn).append((o, k * PITCH + r.uniform(-.5, .5)))
+                (s.up if up else s.dn).append((o, k * PITCH + (PHASE if up else 20.) + r.uniform(-.3, .3)))
 
     def set(s, t, fr, keys=(-.25, .25), fps=24):
         for L, side, sg in ((s.up, -1, 1), (s.dn, 1, -1)):

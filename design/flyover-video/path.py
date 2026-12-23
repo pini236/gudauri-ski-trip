@@ -62,10 +62,17 @@ def bake():
         a_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c_, axis=0), axis=1))])
         return np.stack([np.interp(d, a_, c_[:, k]) for k in range(3)], -1), a_[-1]
     v0 = np.linalg.norm(vel[i0]); v1 = np.linalg.norm(vel[i1])
-    sp = v0 + (125 - v0) * ss(T0, .8, t)          # metres per second on the way in
+    sp = v0 + 46 * ss(T0, 2.9, t) - 34 * ss(2.2, .1, t)          # metres per second on the way in
     din = np.cumsum(sp[::-1])[::-1] * dt; din = din - din[i0]
     h0, h1 = unit(vel[i0]), unit(vel[i1])
-    A = np.array([[260., -3215, 2478], [150., -3350, 2436], [35., -3500, 2392], [-55., -3660, 2338], c[i0] - h0 * 60 + [0, 0, 16.], c[i0] - h0 * 18 + [0, 0, 2.2], c[i0] - h0 * 2, c[i0]])
+    lf = xy([l for l in T.RL['lifts'] if l['name'] == 'New Goodaura'][0]['g'])            # beside the chairs, over the rope, down to the skier
+    e_ = unit(lf[0] - lf[1]); east = np.array([-e_[1], e_[0]])
+    qd = np.arange(0, 1200, 5.); gl = gaussian_filter1d(T.height(*(lf[1] + e_ * qd[:, None]).T), 9)
+
+    def by(d, e, dz):
+        return [*(lf[1] + e_ * d + east * e), float(np.interp(d, qd, gl)) + 10.8 + dz]
+    A = np.array([by(d, e, dz) for d, e, dz in ((440, 9.0, -1.9), (490, 9.0, -1.9), (545, 8.8, -1.6), (590, 7.0, .8), (622, -2, 5.2), (655, -22, 4.5))]
+                 + [list(c[i0] - h0 * 52 + [0, 0, 11.]), list(c[i0] - h0 * 18 + [0, 0, 2.2]), list(c[i0] - h0 * 2), list(c[i0])])
     _, La = along(A, np.zeros(1))
     dive, _ = along(A, np.clip(La - din, 0, La))
     so = v1 + (82 - v1) * ss(T1, T1 + 2.6, t) - 50 * ss(T1 + 2.4, DUR + .5, t)
@@ -99,6 +106,7 @@ def bake():
     v = np.linalg.norm(np.gradient(out['eye'][:, 1], axis=0), axis=1) * FPS
     out.update(sk=p, sf=fw, sn=n, phase=ph[:, 1], speed=v, clear=out['eye'][:, 1, 2] - ground)
     np.savez(T.D + '/track.npz', **out)
+    print('dive length %.0f of %.0f, start' % (din[np.searchsorted(t, 0)], La), out['eye'][0, 1].round(), 'east', east)
     print('clearance min %.2f' % out['clear'].min(), 'speed', [int(v[int(q * FPS)]) for q in np.arange(0, 20, 1)], 'clear', [round(float(out['clear'][int(q * FPS)]), 1) for q in np.arange(0, 20, 1)])
 
 

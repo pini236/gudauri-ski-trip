@@ -82,7 +82,7 @@ def height(x, y, near=True, parts=False):
         g = ss(HALF + 6 + w, HALF - 1 + w, np.abs(u))
         off = fbm(x / 24, y / 24, 21, 3) * .55 + fbm(x / 5.5 + y / 14, y / 5.5, 31, 4) * .13 + fbm(x / 1.7 + y / 5, y / 1.1, 41, 3) * .035
         zr = np.interp(s, S, RZ) + np.interp(s, S, CROSS) * u * .55 - .10 + fbm(x / 14, y / 14, 77, 2) * .05
-        edge = .22 * np.exp(-((np.abs(u) - HALF - w - 1.5) / 1.1) ** 2) * (1 + fbm(x / 2, y / 2, 55, 3))
+        edge = .06 * np.exp(-((np.abs(u) - HALF - w - 1.5) / 1.1) ** 2) * (1 + fbm(x / 2, y / 2, 55, 3))
         z = (z + off) * (1 - g) + zr * g + edge
     return (z, g, s, u, bare) if parts else z
 
