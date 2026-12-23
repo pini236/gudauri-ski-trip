@@ -5,7 +5,7 @@ Replaces the 22.12.2026 draft, which described an upload of the whole recorded r
 Fill these in **with that version and not before**: earlier builds keep everything on the phone.
 Before submitting: the new `/privacy` must be live (manual deploy, after Pini approves the text).
 
-**What is sent:** one small summary per recording, after it ends: how the recording went, day totals (including top speed and falls), the date, and the order of lifts, runs and stops with their durations. No coordinates, no clock times, no moments text, no device model. The recorded track stays on the phone.
+**What is sent:** one small summary per recording, after it ends: how the recording went, day totals (including top speed and falls), the date, and the order of the parts of the day (lifts, runs, stops, walking, climbing, driving) with their durations. No coordinates, no clock times, no moments text, no device model. The recorded track stays on the phone.
 
 ## Open before submitting
 
