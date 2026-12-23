@@ -25,6 +25,10 @@ PY=$PWD/v/bin/python FILM_WORK=$HOME/new-goodaura-work ./make.sh        # or ./m
 
 About three hours on four cores without a graphics card. Finished frames are skipped, so it can be stopped and started again. Working files and the film stay in `FILM_WORK`, never in the repo.
 
+## The unbroken ride
+
+`full/` renders the same run as one take, 2 minutes 12 seconds, with no cuts: one clock for the camera, the skiers and the lifts (`full.py`), rendered in nineteen pieces that share their snow and dissolve into each other over eight identical frames (`join_full.py`). `full.py plan` checks that nobody passes through the camera or another skier. Its own `snow.py` and `things.py` replace the ones above, because the snow has to agree between pieces. Run `./full/make.sh` after `./make.sh`.
+
 ## Files
 
 `geo` projection, elevation, our map data; `world` the route and the shaped piste; `terr` mountain mesh and material; `flute`, `wild` avalanche gullies and off piste tracks; `snow` corduroy and ski tracks; `sky`, `cloudfix` sky; `people` skiers; `things` lifts, hotels, stations; `film` the eight shots; `grade` haze, motion blur, colour; `sound` the sound track.

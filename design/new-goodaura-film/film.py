@@ -165,7 +165,7 @@ def dress(o):
         o.rider(PAL[1],'board',lin_(1444,5.4),turns(1.5,1.6,5,.4),h=.02,base=dict(w=.27,c=.35,arm=.5,side=1));o.rider(PAL[2]|dict(pants=lin('#15171d')),'ski',lin_(1412,7.0),turns(-5,.8,4,0),h=.022);o.rider(PAL[9],'ski',lin_(1430,6),turns(-10,1,4,1),h=.03)
 if __name__=='__main__':
     k,fr,W,spp,out=int(sys.argv[1]),sys.argv[2],int(sys.argv[3]),int(sys.argv[4]),sys.argv[5];os.makedirs(out,exist_ok=True);t0=time.time()
-    sc=reset();world(sc,np.load('sky.npy'));sun(sc);o=Shot(k);dress(o);m=(o.a+o.b)/2+20
+    sc=reset();world(sc,np.load(S+'w/sky.npy'));sun(sc);o=Shot(k);dress(o);m=(o.a+o.b)/2+20
     x,y=at(m);polar(x,y,[snowfar()],o.hole,yaw=math.degrees(o.head(m)));cam=camera(sc,o.q['fov'],W,W*9//16)
     for n_ in('strip','terrain'):bpy.data.objects[n_].pass_index=2
     cy=sc.cycles;cy.samples=spp;cy.use_denoising=True;cy.denoiser='OPENIMAGEDENOISE';cy.denoising_prefilter=os.environ.get('PF','FAST');cy.max_bounces=3;cy.diffuse_bounces=2;cy.glossy_bounces=2;cy.transparent_max_bounces=6;cy.use_adaptive_sampling=False;cy.caustics_reflective=False;cy.caustics_refractive=False;cy.sample_clamp_indirect=4
