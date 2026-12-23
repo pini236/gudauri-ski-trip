@@ -457,7 +457,7 @@ Ski day (new in this version)
 
 What it does: the user taps "Start a ski day" (or "Measure a run") while the app is open. The app then records location once per second, including with the screen locked, to show live speed, recognise the lift and ski run the user is on, and build a timeline and map of the day.
 
-Why background location (UIBackgroundModes: location): skiers keep the phone in a pocket with the screen locked. Recording starts only from the user's tap in the foreground, uses "While Using the App" authorization only (we never ask for "Always"), shows the blue location indicator the whole time, and stops when the user taps Stop, when a measured run ends, or automatically after a period without movement. Location is processed on the device. After the recording ends, the recorded route is sent to our server, linked to the user's account or guest ID, so we can analyse the data and check that recording works; it is deleted when the user deletes the recording or the account, and in any case on May 31, 2027. Nothing is sent while recording, and it is not used for advertising.
+Why background location (UIBackgroundModes: location): skiers keep the phone in a pocket with the screen locked. Recording starts only from the user's tap in the foreground, uses "While Using the App" authorization only (we never ask for "Always"), shows the blue location indicator the whole time, and stops when the user taps Stop, when a measured run ends, or automatically after a period without movement. Location is processed on the device and the recorded track stays on the iPhone. After the recording ends, a short summary is sent to our server (how the recording went, day totals, and the order of lifts and runs with how long each took; no coordinates and no times of day), linked to the user's account or to a random identifier the app creates, so we can check that recording works. It is deleted when the user deletes the recording or the account, and in any case on May 31, 2027. Nothing is sent while recording, and it is not used for advertising.
 
 How to test without snow:
 1. Open the app, go to the map, tap "Start a ski day" and allow location ("While Using the App", Precise).
@@ -469,7 +469,7 @@ How to test without snow:
 - **לפני ההגשה, מול הקוד:** שורה 4 נשארת רק אם היום לדוגמה נבנה, ושורה 3 כתובה לפי מה שהאפליקציה עושה בפועל מחוץ לגודאורי. אם הפיצ'ר מוצג רק באזור או רק עם היכולת `dayrec`, צריך דרך שהסוקר יראה אותו, אחרת אפל תדחה לפי 2.1.
 - **כשנכנס Live Activity:** להוסיף שורה: "A Live Activity on the Lock Screen and in the Dynamic Island shows the live numbers while recording; it is updated by the app only, without push notifications."
 
-**(22.12.2026) מהגרסה שמעלה את ההקלטות לשרת:** הנוסחים המעודכנים ב-`docs/handoff/2026-12-22-dayrec-server/STORE-FORMS.md`. התווית **משתנה**: `Precise Location`, מקושר, `App Functionality` ו-`Analytics`, בלי מעקב. מה שכתוב כאן מתחת נכון לגרסאות שלפני כן.
+**(22.12.2026, עודכן 23.12.2026) מהגרסה ששולחת לשרת תקציר של ההקלטה:** הנוסחים המעודכנים ב-`docs/handoff/2026-12-22-dayrec-server/STORE-FORMS.md`. התווית **משתנה**: `Coarse Location`, מקושר, `App Functionality` ו-`Analytics`, בלי מעקב (תקציר בלי קואורדינטות, 23.12.2026). מה שכתוב כאן מתחת נכון לגרסאות שלפני כן.
 
 **תווית הפרטיות בגרסאות שלפני ההעלאה: בלי שינוי.** לפי ההגדרה של אפל, "נאסף" הוא נתון שיוצא מהמכשיר, ונתון שמעובד רק במכשיר לא מוצהר. ההקלטה, המהירות, הגובה וחיישני התנועה נשארים בטלפון, ולכן מיקום מדויק, מיקום משוער ונתוני כושר **לא נאספים** (כמו "איפה אני", סעיף 5.3). אירועי המדידה של יום הגלישה (זמן ומספרים, בלי מיקום) נכנסים ב-`Product Interaction` שכבר מוצהר. **שני תנאים:**
 - **גיבוי:** התיקייה של הימים מחוץ לגיבוי של iCloud (תנאי 3 של הארכיטקט). אחרת המסלולים יוצאים מהטלפון, ואז זה כבר לא "רק במכשיר".
@@ -680,7 +680,7 @@ Contact: Pini Zolberg, pinisagent@gmail.com
 
 **מה חדש (`What's New`, אנגלית; עברית ורוסית לפי הנוסח המאושר ב-`i18n/store-listing-1.1.md`, גאורגיה באנגלית):**
 ```
-Ski day: record your day on the mountain with one tap, even with the screen locked. See your speed, the lifts and runs you took, and a timeline and map of the whole day. After a recording ends, the route is sent to our server so we can check and improve recording.
+Ski day: record your day on the mountain with one tap, even with the screen locked. See your speed, the lifts and runs you took, and a timeline and map of the whole day. After a recording ends, a short summary (no location points, no times of day) is sent to our server so we can check and improve recording.
 ```
 (**רק אחרי שהנוסח הסופי מסבב 29 סגור;** לא להבטיח תובנות, "פה נפלת" או צפייה חוזרת שלא נכנסו.)
 
@@ -710,7 +710,7 @@ Ski day (new in version 1.1)
 
 What it does: on the home screen the user taps the red "Record" sign, chooses "All day" or "One descent", and taps "Record". The app then records location once per second, including with the screen locked, to show live speed, recognise the lift and ski run the user is on, and build a timeline and map of the day.
 
-Why background location (UIBackgroundModes: location): skiers keep the phone in a pocket with the screen locked. Recording starts only from the user's tap in the foreground, uses "While Using the App" authorization only (we never ask for "Always"), shows the blue location indicator the whole time, and stops when the user taps "Finish", when a measured descent ends, or automatically after a period without movement. Location is processed on the device. After the recording ends, the recorded route is sent to our server, linked to the user's account or guest ID, so we can analyse the data and check that recording works; it is deleted when the user deletes the recording or the account, and in any case on May 31, 2027. Nothing is sent while recording, and it is not used for advertising.
+Why background location (UIBackgroundModes: location): skiers keep the phone in a pocket with the screen locked. Recording starts only from the user's tap in the foreground, uses "While Using the App" authorization only (we never ask for "Always"), shows the blue location indicator the whole time, and stops when the user taps "Finish", when a measured descent ends, or automatically after a period without movement. Location is processed on the device and the recorded track stays on the iPhone. After the recording ends, a short summary is sent to our server (how the recording went, day totals, and the order of lifts and runs with how long each took; no coordinates and no times of day), linked to the user's account or to a random identifier the app creates, so we can check that recording works. It is deleted when the user deletes the recording or the account, and in any case on May 31, 2027. Nothing is sent while recording, and it is not used for advertising.
 
 A Live Activity on the Lock Screen and in the Dynamic Island shows the live numbers while recording. It is updated by the app only, without push notifications.
 
