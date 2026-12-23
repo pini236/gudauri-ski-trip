@@ -467,6 +467,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 23.12.2026: **Architect: re-read of `claude/dayrec-light-server` `77f0ccb6`: GO** (`docs/ARCHITECTURE.md`): dates only, asserted-empty drops, bounds (points 86400), `rate_limited`;
+  live apply migration then `api` back to back, outside 05:30 to 06:15 UTC, with a delete and config check after. No code changed.
 - 23.12.2026: **Dayrec light, server part done on `claude/dayrec-light-server` `b7e2a323` (checks green, NOT merged, nothing live, switch off): migration `20261223120000_dayrec_light.sql`, allow-list `dayrec_allow.mjs`, `dayrec_day_put`, contract, fixture `dayrec-day.json` (39 cases). Architect asked to re-read the real migration; open: `health.points` bound 100000 against his 86400, deploy migration and `api` back to back.**
   Policy branch `claude/dayrec-light-policy` `9d36eda3`: all 13 checks green; waits only for Pini's Hebrew approval.
 - 23.12.2026: **Architect: light dayrec field list GO with one fix (`docs/ARCHITECTURE.md`, follow-up 7): store dates only in `dayrec_days` (a full created_at plus the seq seconds would rebuild clock times), fixed enums, bounded numbers, at most 8 keys per item, `seq_more` when cut at 200. Labels unchanged (Play Location precise, Apple Coarse Location, linked). Sent to the server, Android and iPhone builders.**
