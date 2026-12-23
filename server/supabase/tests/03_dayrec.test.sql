@@ -1,36 +1,36 @@
--- Ski-day recordings: no client reaches the table or the bucket, the switch starts off, and retention deletes.
-select plan(14);
+-- Ski-day summaries: no client reaches the table, the switch starts off, the old upload is gone, and retention deletes.
+select plan(15);
 
 select tests.user('dana');
-insert into public.dayrec_uploads (rec_id, user_id, folder, platform, app_version, started_at, kb)
-values ('11111111-1111-4111-8111-111111111111', tests.id('dana'), tests.id('dana'), 'ios', '1.0', now(), 10);
+insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
+values ('11111111-1111-4111-8111-111111111111', tests.id('dana'), '2027-01-11', 'ios', '1.0', '{"v":1}');
 
-select is((private.limits() ->> 'dayrec_upload')::boolean, false, 'the switch starts off');
-select is((select public from storage.buckets where id = 'dayrec'), false, 'the bucket is private');
-select is((select count(*)::int from pg_policies where schemaname = 'storage' and tablename = 'objects'), 0,
-  'no client policy on storage objects');
-select ok((select relrowsecurity from pg_class where oid = 'public.dayrec_uploads'::regclass), 'row security on');
+select is((private.limits() ->> 'dayrec_summary')::boolean, false, 'the switch starts off');
+select is((select count(*)::int from storage.buckets where id = 'dayrec'), 0, 'no bucket');
+select hasnt_table('public', 'dayrec_uploads', 'no upload table');
+select hasnt_table('private', 'dayrec_trash', 'no file queue');
+select ok((select relrowsecurity from pg_class where oid = 'public.dayrec_days'::regclass), 'row security on');
+select is((select count(*)::int from pg_policies where tablename = 'dayrec_days'), 0, 'no client policy');
+select is((select count(*)::int from information_schema.columns
+           where table_name in ('dayrec_days', 'dayrec_log') and data_type like 'timestamp%'), 0, 'dates only, no time of a send');
+select throws_ok($$ insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
+  values (gen_random_uuid(), tests.id('dana'), '2027-01-11', 'ios', '1', to_jsonb(repeat(md5('x'), 600))) $$,
+  '23514', null, 'a row over 16 KB is refused by the table too');
 
 select tests.as('dana');
-select throws_ok($$ select * from public.dayrec_uploads $$, '42501', null, 'the owner cannot read the table');
-select throws_ok($$ delete from public.dayrec_uploads $$, '42501', null, 'nor delete from it');
-select throws_ok($$ insert into public.dayrec_uploads (rec_id, user_id, folder, platform, app_version, started_at, kb)
-  values (gen_random_uuid(), auth.uid(), auth.uid(), 'ios', '1', now(), 1) $$, '42501', null, 'nor write to it');
-select is((select count(*)::int from storage.objects where bucket_id = 'dayrec'), 0, 'sees no file');
-select throws_ok($$ insert into storage.objects (bucket_id, name) values ('dayrec', 'x/y') $$, '42501', null,
-  'cannot write a file directly');
+select throws_ok($$ select * from public.dayrec_days $$, '42501', null, 'the owner cannot read the table');
+select throws_ok($$ delete from public.dayrec_days $$, '42501', null, 'nor delete from it');
+select throws_ok($$ insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
+  values (gen_random_uuid(), auth.uid(), '2027-01-11', 'ios', '1', '{}') $$, '42501', null, 'nor write to it');
 
 select tests.as_anon();
-select throws_ok($$ select * from public.dayrec_uploads $$, '42501', null, 'anon cannot read the table');
-select throws_ok($$ insert into storage.objects (bucket_id, name) values ('dayrec', 'x/y') $$, '42501', null,
-  'anon cannot write a file');
+select throws_ok($$ select * from public.dayrec_days $$, '42501', null, 'anon cannot read the table');
 
 select tests.as_owner();
 select private.dayrec_retention('2027-05-30T23:00:00Z');
-select is((select count(*)::int from public.dayrec_uploads), 1, 'kept the day before the date');
+select is((select count(*)::int from public.dayrec_days), 1, 'kept the day before the date');
 select private.dayrec_retention('2027-05-31T00:30:00Z');
-select is((select count(*)::int from public.dayrec_uploads), 0, 'deleted on 31.5.2027');
-select is((select count(*)::int from private.dayrec_trash where rec_id = '11111111-1111-4111-8111-111111111111'), 1,
-  'and its files are queued for removal');
+select is((select count(*)::int from public.dayrec_days), 0, 'deleted on 31.5.2027');
+select is((select count(*)::int from private.dayrec_log), 0, 'and the count of recordings');
 
 select * from finish();

@@ -229,26 +229,23 @@ Without the four APNs secrets nothing goes to iPhones; without the FCM secret no
 
 **Rollback before any app uses it:** deploy `api` from the previous `main` (the actions disappear; the apps' calls answer `unknown_action`, which they ignore), then `drop table public.push_tokens, public.push_sent` and restore the previous `private.limits()` from `20261215120000_live_share.sql` (a deletion: Pini pastes it in the SQL editor). Unsetting the secrets alone stops every send.
 
-## Ski-day recordings (22.12.2026, branch only, NOT deployed)
+## Ski-day day summaries (23.12.2026, branch only, NOT deployed)
 
-What is in the repo: migration `20261222120000_dayrec.sql` (private bucket `dayrec`; `public.dayrec_uploads` with no grants to apps; `private.dayrec_log` for the day and season limits; `private.dayrec_trash`, filled by a delete trigger, for the files; `private.dayrec_retention()` and its daily `pg_cron` job; the recording numbers and the switch in `private.limits()`), the actions `dayrec_upload_begin`, `dayrec_upload_done`, `dayrec_delete`, `dayrec_delete_all`, `sweep_dayrec` (secret) with `moveDayrec` and `purgeDayrec` in `functions/api/actions.ts`, the Storage calls in `index.ts`, the contract section "Ski-day recordings upload", `tests/dayrec.test.ts` (Storage is a stand-in) and `supabase/tests/03_dayrec.test.sql`. **Not tried against a real Storage service:** the signed URL upload, list, move and remove are first proven live.
-
-Files are removed only by the function (SQL cannot): after a delete, by the hourly `sweep_dayrec` (uploads not done after 3 hours, ownerless files, unfinished guest merges) and again by the daily `keepalive`. At 90% of the free plan's 1 GB file storage the hourly guard stops uploads (`begin` answers `off`); after freeing room, `delete from private.dayrec_quota_stop` (Pini pastes it). The keepalive still removes a groupless anonymous identity after 30 days, but never one with a trip, a score or a recording.
+Replaces the file upload of 22.12.2026 (which is on the live project, switched off, with nothing stored). What is in the repo: migration `20261223120000_dayrec_light.sql` (checks the old upload is empty and stops otherwise, then drops the bucket, `dayrec_uploads`, the file queue, the quota guard and its job; creates `public.dayrec_days`; the new switch `dayrec_summary`, off, in `private.limits()`; retention on the new table), the actions `dayrec_day_put`, `dayrec_day_delete`, `dayrec_delete`, `dayrec_delete_all` and the always-`off` `dayrec_upload_begin` and `_done`, the allow-list `functions/api/dayrec_allow.mjs` with its fixture (`tools/fixtures/dayrec-day.json`, `tools/dayrecday/test.js`), the contract section "Ski-day day summaries", `tests/dayrec.test.ts` and `supabase/tests/03_dayrec.test.sql`. `sweep_dayrec` is gone (it was never scheduled).
 
 **Deploy (only on Pini's word; the manager runs it):**
-1. Apply the migration, then set its version to `20261222120000` in `supabase_migrations.schema_migrations`. Check: `select public, file_size_limit from storage.buckets where id = 'dayrec'` (`false`, `4194304`); `select private.limits() ->> 'dayrec_upload'` is `false`; `select jobname from cron.job where jobname = 'dayrec-retention-daily'` (one row).
-2. Deploy `api` with all its files. The migration must be first: account deletion and guest merge use the new tables.
-3. **Not done, by Pini's decision (23.12.2026): the hourly sweep stays unscheduled; the daily `keepalive` runs the same sweep once a day.** To schedule it later (only on his word): schedule the hourly sweep (`pg_cron` and `pg_net`, as `fetch-weather-hourly`; the secret comes from Vault, never as text in the command): copy that job's command from `select command from cron.job where jobname = 'fetch-weather-hourly'`, change the action to `sweep_dayrec`, and `select cron.schedule('dayrec-sweep-hourly', '15 * * * *', $job$...$job$)`. Run it once and check 200 in `net._http_response`.
-4. **Decided by Pini (23.12.2026): leave the Supabase default, 30 per hour per IP (not the architect's 10), because a hotel or ski group shares one address. Nothing to set.** Raising it later is one number in Dashboard, Authentication, Rate Limits ("anonymous sign-ins"); do it if `dayrec_upload` failures with `reason` `rate` show up in PostHog. The global cap (500 uploads a day) and the Storage guard are what protect the quota, not this limit.
-5. Dashboard, organization Usage page: watch Storage, the alert line is **70% (700 MB)**. No configurable alert was found in Supabase's docs (on the free plan it emails the billing address when a quota is passed), so this is a periodic look (`docs/OPERATIONS.md`).
-6. `GET /functions/v1/api/dayrec_config` answers `{"upload":false}`. It is on the Supabase function URL, which the apps already use for their actions, so nothing else is needed for that. Through the site address (`/api/weather` and `/api/status` are `rewrites` in `site/vercel.json`) it needs a third rewrite, `/api/dayrec_config`, and a manual site deploy.
-7. With the switch off every `begin` answers `off`.
+1. Before: `select count(*) from public.dayrec_uploads` and `select count(*) from storage.objects where bucket_id = 'dayrec'` are both `0` (the migration checks too).
+2. Apply the migration, then set its version to `20261223120000` in `supabase_migrations.schema_migrations`. It drops tables and deletes the empty bucket: if the connector's approval does not arrive, Pini pastes it in the SQL editor.
+3. **Deploy `api` with all its files at once, right after** (the new file `dayrec_allow.mjs` is one of them). Between the two steps the live v25 fails on account deletion and guest merge (it names the dropped table); the apps retry both.
+4. Check: `select private.limits() ->> 'dayrec_summary'` is `false`; `select jobname from cron.job where jobname like 'dayrec%'` is only `dayrec-retention-daily`; `GET /functions/v1/api/dayrec_config` answers `{"upload":false,"summary":false}`.
 
 **The switch** (a separate step, on Pini's word; off again the same way with `false`): run in the SQL editor
-`do $$ declare d text := pg_get_functiondef('private.limits()'::regprocedure); begin execute replace(d, '''dayrec_upload'', false', '''dayrec_upload'', true'); end $$;`
-and check `select private.limits() ->> 'dayrec_upload'`. **A later migration that replaces `private.limits()` must keep the live value.**
+`do $$ declare d text := pg_get_functiondef('private.limits()'::regprocedure); begin execute replace(d, '''dayrec_summary'', false', '''dayrec_summary'', true'); end $$;`
+and check `select private.limits() ->> 'dayrec_summary'`. **A later migration that replaces `private.limits()` must keep the live value.**
 
-**Rollback:** turn the switch off. To remove: `select cron.unschedule('dayrec-retention-daily')`, delete the files in the dashboard (Storage, `dayrec`), deploy the previous `api`, then unschedule `dayrec-quota-hourly` and `dayrec-sweep-hourly`, then drop the four tables and the `private.dayrec_*` functions (a deletion: Pini pastes it in the SQL editor).
+**Reading (the manager, service role only):** `select day, platform, app_version, summary, updated_on from public.dayrec_days order by updated_on desc`.
+
+**Rollback:** turn the switch off (every `dayrec_day_put` answers `off`). The table can stay.
 
 ## מזג אוויר ומצב רכבלים (החלטה 58)
 

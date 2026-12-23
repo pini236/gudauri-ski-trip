@@ -24,6 +24,20 @@ if [[ "${1:-}" == "--fresh" ]]; then
   "${PSQL[@]}" "$DB_URL" -f tests/shim/supabase.sql
   for m in supabase/migrations/*.sql; do
     echo "migration: $m"
+    # The light ski-day migration must refuse to run when the old upload holds anything (and change nothing).
+    if [[ "$m" == *_dayrec_light.sql ]]; then
+      for probe in \
+        "insert into storage.objects (bucket_id, name) values ('dayrec', 'x/y')" \
+        "insert into public.dayrec_uploads (rec_id, user_id, folder, platform, app_version, started_at, kb) select gen_random_uuid(), id, id, 'ios', '1', now(), 1 from auth.users limit 1"
+      do
+        if out="$("${PSQL[@]}" "$DB_URL" -c 'begin' \
+            -c "insert into auth.users (id) values (gen_random_uuid())" -c "$probe" -f "$m" 2>&1)"; then
+          echo "FAILED: $m ran over stored data"; exit 1
+        fi
+        grep -q 'the old upload holds data' <<<"$out" || { echo "$out"; echo "FAILED: wrong refusal from $m"; exit 1; }
+      done
+      echo "ok: refuses to run over stored data"
+    fi
     "${PSQL[@]}" "$DB_URL" -f "$m"
   done
 fi
