@@ -13,7 +13,7 @@ The rules, where the contract leaves a choice:
 - Every number is rounded half up (floor(x + 0.5)); coverage keeps two decimals the same way. Bounds: seconds and
   points 0..86400, counts 0..10000, metres 0..200000, max_kmh 0..200 (a value outside is set to the bound).
 - `seq`: one item per segment, in order; a descent is one `run` item per leg (no legs: one `run` item with no key).
-  `n`: a lift's id; a run leg's keys (at most 8, only keys that look like ours); everything else has none.
+  `n`: a lift's id; a run leg's keys (at most 8, only keys the server's patterns take); everything else has none.
 - `cut`: the item touches a recording gap (gap.t0 <= item.t1 and gap.t1 >= item.t0), or it is the last item of a
   recording that did not end by `user` or `auto` (`auto` is a single descent that stopped by itself at the bottom).
 - At most 200 items and at most 12,000 bytes of the summary as compact JSON: items are dropped from the start of the
@@ -34,7 +34,9 @@ OUT = os.path.join(FIXTURES, 'dayrec-summary.json')
 
 ENDS = ('user', 'idle', 'outside', 'crash_recovery', 'full', 'auto')
 CLEAN_ENDS = ('user', 'auto')
-KEY = re.compile(r'[A-Za-z0-9][A-Za-z0-9 _-]{0,39}')
+# the server's own patterns (dayrec_allow.mjs): a key it would refuse is left out, so the rest of the day still arrives
+LIFT = re.compile(r'[0-9]{1,12}')
+PISTE = re.compile(r'u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?')
 SECONDS, COUNT, METRES, KMH = 86400, 10000, 200000, 200
 MAX_ITEMS, MAX_KEYS, MAX_BYTES = 200, 8, 12000
 
@@ -47,8 +49,8 @@ def seconds(t0, t1):
     return whole((t1 - t0) / 1000.0, SECONDS)
 
 
-def keys(names):
-    return [n for n in names if isinstance(n, str) and KEY.fullmatch(n)][:MAX_KEYS]
+def keys(names, pattern=PISTE):
+    return [n for n in names if isinstance(n, str) and pattern.fullmatch(n)][:MAX_KEYS]
 
 
 def items(result):
@@ -56,7 +58,7 @@ def items(result):
     for s in result.get('segments', []):
         t = s['type']
         if t == 'lift':
-            yield 'lift', keys([s.get('lift')]), s['t0'], s['t1']
+            yield 'lift', keys([s.get('lift')], LIFT), s['t0'], s['t1']
         elif t == 'descent':
             legs = s.get('legs') or [{'t0': s['t0'], 't1': s['t1'], 'runs': []}]
             for leg in legs:

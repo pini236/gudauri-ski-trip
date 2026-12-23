@@ -14,7 +14,9 @@ import kotlin.math.floor
 object DaySummary {
     private val ENDS = setOf("user", "idle", "outside", "crash_recovery", "full", "auto")
     private val CLEAN_ENDS = setOf("user", "auto")
-    private val KEY = Regex("[A-Za-z0-9][A-Za-z0-9 _-]{0,39}")
+    // the server's own patterns (dayrec_allow.mjs): a key it would refuse is left out, so the rest of the day still arrives
+    private val LIFT = Regex("[0-9]{1,12}")
+    private val PISTE = Regex("u[0-9]{1,12}|[A-Z][a-z]{1,15}( [A-Z][a-z]{1,15})?( [0-9]{1,2})?")
     private const val SECONDS = 86_400L
     private const val COUNT = 10_000L
     private const val METRES = 200_000L
@@ -76,13 +78,13 @@ object DaySummary {
         for (s in segments) {
             val t0 = s.getLong("t0"); val t1 = s.getLong("t1")
             when (val type = s.getString("type")) {
-                "lift" -> out += Item("lift", keys(listOf(s.opt("lift"))), t0, t1)
+                "lift" -> out += Item("lift", keys(listOf(s.opt("lift")), LIFT), t0, t1)
                 "descent" -> {
                     val legs = s.optJSONArray("legs").objects()
                     if (legs.isEmpty()) out += Item("run", emptyList(), t0, t1)
                     for (l in legs) {
                         val runs = l.optJSONArray("runs")
-                        out += Item("run", keys((0 until (runs?.length() ?: 0)).map { runs!!.opt(it) }), l.getLong("t0"), l.getLong("t1"))
+                        out += Item("run", keys((0 until (runs?.length() ?: 0)).map { runs!!.opt(it) }, PISTE), l.getLong("t0"), l.getLong("t1"))
                     }
                 }
                 "stop" -> out += Item(s.optString("kind").takeIf { it == "queue" || it == "long" } ?: "rest", emptyList(), t0, t1)
@@ -115,6 +117,6 @@ object DaySummary {
     /** Rounded half up and held inside 0..[top]. */
     private fun whole(x: Double, top: Long) = floor(x + 0.5).toLong().coerceIn(0L, top)
     private fun seconds(t0: Long, t1: Long) = whole((t1 - t0) / 1000.0, SECONDS)
-    private fun keys(names: List<Any?>) = names.filterIsInstance<String>().filter { KEY.matches(it) }.take(MAX_KEYS)
+    private fun keys(names: List<Any?>, pattern: Regex) = names.filterIsInstance<String>().filter { pattern.matches(it) }.take(MAX_KEYS)
     private fun JSONArray?.objects() = (0 until (this?.length() ?: 0)).map { this!!.getJSONObject(it) }
 }
