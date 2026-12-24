@@ -38,6 +38,18 @@ if [[ "${1:-}" == "--fresh" ]]; then
       done
       echo "ok: refuses to run over stored data"
     fi
+    # The checkpoints migration runs on a live server whose switch is on, and must leave it on.
+    if [[ "$m" == *_dayrec_checkpoints.sql ]]; then
+      kept="$({
+        echo "begin;"
+        echo "do \$\$ begin execute replace(pg_get_functiondef('private.limits()'::regprocedure), '''dayrec_summary'', false', '''dayrec_summary'', true'); end \$\$;"
+        cat "$m"
+        echo "select private.limits() ->> 'dayrec_summary';"
+        echo "rollback;"
+      } | "${PSQL[@]}" -tA "$DB_URL")"
+      [[ "$kept" == true ]] || { echo "FAILED: $m did not keep the live switch ($kept)"; exit 1; }
+      echo "ok: keeps the live switch"
+    fi
     "${PSQL[@]}" "$DB_URL" -f "$m"
   done
 fi

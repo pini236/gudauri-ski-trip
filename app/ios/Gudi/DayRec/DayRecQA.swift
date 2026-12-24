@@ -42,7 +42,6 @@ struct DayRecQAScreen: View {
         case "dock-wait": RecordDockButton(elapsed: "", action: {})
         case "dock-rec": RecordDockButton(elapsed: "1:24:07", action: {})
         case "noride": NoDescentEnd(elapsed: "0:42", endClock: "10:42", located: true, inResort: false, onBack: {}, onSample: {}).background(c.snow)
-        case "noride-old": NoDescentEnd(notSaved: false, elapsed: "12:30", endClock: "10:42", located: false, inResort: nil, onBack: {}, onSample: {}).background(c.snow)
         case "myday-empty": MyDaysList(trip: nil, days: [], recordsCount: 0, onDay: { _ in }, onSample: {}, onRecords: {}, onRecord: {}).background(c.snow)
         case "myday": MyDaysList(trip: TripCardValues(days: 3, descents: 21, dropM: 8420, km: 46.3), days: [
             DayCardValues(start: 3, dateText: "14 Jan", hoursText: "09:12 \u{2013} 15:40", descents: 9, dropM: 3650, maxKmh: 68.9, tag: .record),

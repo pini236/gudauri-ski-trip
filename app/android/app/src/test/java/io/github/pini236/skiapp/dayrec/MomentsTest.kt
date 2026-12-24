@@ -68,6 +68,17 @@ class MomentsTest {
         assertTrue("${failures.size} of ${list.length()} cases differ:\n" + failures.joinToString("\n"), failures.isEmpty())
     }
 
+    /** tools/fixtures/dayrec-moments-gap.json (tools/dayrec/gapmoments.py): the finals are in the file. */
+    @Test fun aDescentInAHoleIsNeverTheLongest() {
+        val failures = ArrayList<String>()
+        val list = JSONObject(File(root, "tools/fixtures/dayrec-moments-gap.json").readText()).getJSONArray("cases")
+        for (i in 0 until list.length()) {
+            val c = list.getJSONObject(i)
+            check(c.getString("name"), Moments.moments(c.getJSONObject("final"), c.getJSONObject("history"), runs, M), c.getJSONObject("expected"), failures)
+        }
+        assertTrue(failures.joinToString("\n"), failures.isEmpty())
+    }
+
     @Test fun theDaysInARowGiveTheSameMomentsAndHistory() {
         val failures = ArrayList<String>()
         val chain = fx.getJSONArray("chain")

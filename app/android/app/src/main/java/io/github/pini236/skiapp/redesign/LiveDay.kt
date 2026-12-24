@@ -356,14 +356,14 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
             if (!onLift) HoldToFinish(scope, haptics, red, ink, glass, rule, onStop)
         }
         // UX part 7 (NM2): the first reading is far from the mountain and "record anyway" was not chosen: the sheet rises
-        // over the search; dismissing it cancels the recording and nothing is kept
+        // over the search; dismissing it stops the recording, and its day stays (the app never deletes a recording)
         val fr = first
         var farAsked by remember { mutableStateOf(false) }
         if (fr != null && firstFresh && !farAsked && !DayRec.farOk && recording && !scene.terrain.contains(Geo.x(fr.second), Geo.y(fr.first)))
             FarSheet(night, fr.first, fr.second,
-                onSample = { farAsked = true; DayRec.cancel(context); onSample() },
+                onSample = { farAsked = true; DayRec.stop(context); onSample() },
                 onAnyway = { farAsked = true; DayRec.farOk = true },
-                onDismiss = { farAsked = true; DayRec.cancel(context); onBack() })
+                onDismiss = { farAsked = true; DayRec.stop(context); onBack() })
         // "see the day" (P01 to P03): the day so far, the recording going on; back returns here
         val cur = DayRec.current
         if (seeDay != 0 && cur != null) DayMountain(cur, false, scene, mode, haptics, live = true, openRidge = seeDay == 2) { seeDay = 0 }

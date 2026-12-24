@@ -29,3 +29,8 @@ Also: the Android list today shows every recording, so A2 HIDES things Android s
 
 ## Deliverables
 Canvas page `days` (boards `DD00` and up) on https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2 (pattern: `design/handoff/2026-12-15-group-location/README.md` and the board tools in `design/redesign/tools/`); handoff `design/handoff/2026-12-24-days-by-date/README.md`: states, the strings table, what each platform's builder changes (list of screens), three or fewer questions for Pini in plain Hebrew on the first board, and a risk list for the builders. Report to the manager: the canvas link, what to look at first, open questions.
+
+
+## Added 24.12.2026 19:47Z (Pini, via the manager)
+
+Step B is wanted BEFORE the trip (`docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md` D16). Show ONE design for approval, not two: the list (A1, A2) AND the unified day screen that a date card opens, merging all recordings of that date (film, story, share, counters). Rules: a date with ONE recording must look and read exactly like today's day screen; nothing recorded is rewritten; sensitive area, so draw the states that could hide a regression (one recording, several recordings, a recording that crosses midnight, a kept recording with no descent, a recording outside Gudauri). Raise as a question on the first board: user delete inside a merged day, one recording or the whole day (the iPhone has no reachable per-day delete today). No place-name service (architect first). Pini has NOT decided when "biggest day" per date enters: do not design it as final.

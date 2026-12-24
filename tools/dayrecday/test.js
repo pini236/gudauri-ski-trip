@@ -31,6 +31,11 @@ function C(name, ok, change, base) {
 C('a full day', true);
 C('only what is required', true, null, least);
 C('a cut day, no maximum speed', true, (s) => { s.health.end = 'crash_recovery'; s.totals.max_kmh = null; });
+C('still running', true, (s) => { s.health.end = 'running'; });
+C('still running, before the first reading', true, (s) => { s.health.end = 'running'; }, least);
+C('still running, with a coordinate', false, (s) => { s.health.end = 'running'; s.health.lat = 42.47; });
+C('still running, with the time of the checkpoint', false, (s) => { s.health.end = 'running'; s.health.at = 1800000000000; });
+C('running in another spelling', false, (s) => { s.health.end = 'Running'; });
 C('200 items', true, (s) => { s.seq = Array.from({ length: 200 }, () => ({ k: 'walk', n: [], s: 1 })); });
 C('more items than were kept', true, (s) => { s.seq_more = true; });
 C('seq_more not a boolean', false, (s) => { s.seq_more = 1; });

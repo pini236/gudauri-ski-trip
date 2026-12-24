@@ -72,6 +72,8 @@ extension DayRec {
         /// lift, ascent and drive (negative going down)
         public var riseM: Double?
         // descent
+        /// A descent only a hole in the recording shows (tools/dayrec/README.md, step 11): its drop and time, no run, distance or speed.
+        public var gap: Bool?
         public var legs: [Leg]?
         /// descent, walk and drive
         public var distM: Double?

@@ -305,7 +305,7 @@ struct ShellView: View {
             if dayPage, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { DayPaintLayer(stage: swapper.stage, paint: livePaint) }
             if isRecording, let rec = model.dayRecorder, shell.run == nil, !shell.shelf, shell.station == nil, !shell.menuOpen { ShellDayLiveLayer(recorder: rec, data: runsData, onSee: { model.go(.day($0)) }, onFinish: { rec.stop() }) }
             switch shell.dayEnd {
-            case .unsaved(let u)?:
+            case .noDescent(let u)?:
                 NoDescentEnd(elapsed: u.elapsed, endClock: u.endClock, located: u.located, inResort: u.inResort,
                              onBack: { shell.dayEnd = nil }, onSample: { shell.dayEnd = nil; model.go(.daySample) })
                     .background(.ultraThinMaterial).transition(.opacity)
@@ -491,7 +491,7 @@ struct ShellView: View {
             }
         }
         .onChange(of: isRecording) { was, now in
-            // a day ended (the button or the auto stop): a day with no real descent is not saved, and its end sheet says so
+            // a day ended (the button or the auto stop): a day with no real descent is kept, and its end sheet says no skiing was recorded
             let one = model.dayRecorder?.runMode == "run"
             if was && !now && model.path.isEmpty { let auto = model.dayRecorder?.lastAutoReason
                 Task { shell.dayEnd = await ShellDayEnd.settle(oneDescent: one, autoReason: auto) } }
@@ -1311,7 +1311,7 @@ struct ShellView: View {
         case "ask": askMeetup = "qa"
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
-        case "noride": shell.dayEnd = .unsaved(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
+        case "noride": shell.dayEnd = .noDescent(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra")))
         default: break
         }

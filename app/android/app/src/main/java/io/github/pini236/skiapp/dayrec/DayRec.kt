@@ -69,22 +69,6 @@ object DayRec {
      */
     @Volatile var farOk = false
 
-    /**
-     * UX part 7 (NM2): the far sheet over the search screen was dismissed: the recording stops and its file is deleted
-     * once the recorder has closed it, so nothing of it is kept (the user never meant to record there).
-     */
-    fun cancel(ctx: Context) {
-        val f = current ?: run { stop(ctx); return }
-        val app = ctx.applicationContext
-        stop(ctx)
-        Diag.log("dayrec cancelled far from the mountain")
-        Thread {
-            val until = System.currentTimeMillis() + 60_000L
-            while (recording && System.currentTimeMillis() < until) Thread.sleep(200)
-            runCatching { store(app).delete(f) }
-        }.apply { name = "dayrec-cancel"; isDaemon = true }.start()
-    }
-
     /** [run]: a recording of one descent, which stops by itself at the bottom (docs/FEATURES.md section 10, 1a). */
     fun start(ctx: Context, resume: File? = null, run: Boolean = false): Start {
         if (recording) { Diag.log("dayrec tap: already recording"); return Start.Already }
