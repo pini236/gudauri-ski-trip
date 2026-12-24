@@ -125,6 +125,10 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 
 `attempts` never changes the decision; it only spaces the tries.
 
+## A descent that only a hole shows (`dayrec-gap.json`)
+
+Owner: the Android builder of the analysis. Written by `python3 tools/dayrec/gap.py --write`; the rule is step 11 of `tools/dayrec/README.md`, its three numbers are `hole` in `dayrec-params.json` (the architect's). All cases are synthetic. `log` is a raw day file (join the strings with a new line), `expected` the final result with the step on, compared by `tools/dayrec/compare.py` plus `gap` and `gap_parts` on each segment. The same test must also run every case of `dayrec-cases.json` with the step on and off and get the same result.
+
 ## Ski-day summary (`dayrec-summary.json`)
 
 The `summary` of `dayrec_day_put` from the analysis result and the stop reason: `days` (start and time zone to the `day` date) and `cases` (`result`, `end`, and `points`, `mode` when there is no result, to `summary`). The rules are in the head of `tools/dayrec/summary.py`, which writes the file (`--write`); `test_summary.py` checks it is current. Android (`DaySummaryTest`) and iPhone run every case and compare the parsed JSON.

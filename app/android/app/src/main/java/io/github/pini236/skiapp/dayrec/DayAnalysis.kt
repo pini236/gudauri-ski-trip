@@ -63,7 +63,7 @@ object DayAnalysis {
         val stamp = file.lastModified()
         if (old != null && out.lastModified() >= stamp && old.optInt("points", -1) == day.points.size) return out
         if (day.points.isEmpty()) return null
-        val r = a.final(day.header, day.points, day.events)
+        val r = a.final(day.header, day.points, day.events, holes = true)
         val json = ResultJson.of(r, day.resort, analysis, day.mode)
         val tmp = File(out.parentFile, out.name + ".tmp")
         tmp.writeText(json.toString())
