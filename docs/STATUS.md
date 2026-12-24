@@ -470,6 +470,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **P1 Android on `claude/dayrec-keep-android` (not merged, not on a phone): the app no longer deletes a just-ended day with no descent, and dismissing the "far" sheet stops the recording and keeps it; "not saved" is gone from the screen.**
+  Guard test `KeepRecordingsTest` allows only the user's own delete buttons; emulator step added in `redesign4`; CI result goes to the manager.
 - 24.12.2026: **Architect follow-up 8 on the dayrec work: order P1 (never delete), P2, P4(i) (net height across a GPS hole, analysis only, drop of 50 m or more, hole under 30 min), then P3 (event checkpoints: read-only snapshot, every 15 minutes plus one at Stop, per-user cap about 150 a day, server allow-list first). Restore screen after the trip. The approved policy says "after a ski recording ends", so P3 changes the policy text in four languages: Pini approves.**
   Verdict and conditions in `docs/handoff/2026-12-24-dayrec-never-delete/BRIEF.md`. No builder opened yet; waits for Pini's go on P1.
 - 24.12.2026: **Architect: dayrec never delete, checkpoints, no-GPS descents** (`docs/ARCHITECTURE.md`, follow-up 8): checkpoints go with conditions (read-only snapshot outside the recorder, every 15 min not 5, `running` additive, a per-user put cap);
