@@ -173,4 +173,6 @@ It settles D17 to D20 above. This section REPLACES the cut-off proposal at the e
 | 5 | analysis version raise | once, after both platforms have the gap rule | manager | `analysis` constant on both | L6 and L6i merged |
 | 6 | L13 release builds | Android store file and preview, iPhone TestFlight (decision 112 gate) | manager | `main` | everything above green; his upload and submission |
 
+**Architect's answer to this order (24.12.2026 20:50Z, no new review):** (1) L12 on iPhone (A2 hiding) waits for L6i merged, not only for its Android lane: hiding before the iPhone has the gap rule would drop a real ski day with a GPS hole (follow-up 11, condition 7). (2) `tools/fixtures/day-screen.json` (L14) covers the merged screen only (sums, seams, timeline rows); grouping, dates, hiding and the trip count stay only in `days-by-date.json`, and the L14 reference reads its date groups from that file, no second copy. (3) Dropping the fallback is fine; the condition becomes: the store build ships the list exactly as today unless A1 and step B are both green with the golden test.
+
 Stale and not to follow: the "starts when" column of section 6 for L11, L12 and L14 (the canvas is now approved), and the fallback rows of the designer's handoff (`DD7` to `DD9`, `DD28`).
