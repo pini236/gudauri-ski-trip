@@ -61,15 +61,14 @@ internal class TlColors(val ink: Color, val muted: Color, val rule: Color, val g
 /** The width of the time column: wider in large text (board DT3, 55 against 42). */
 @Composable private fun timeWidth() = if (LocalDensity.current.fontScale > 1.15f) 55.dp else 44.dp
 
-/** Four numbers over the ridge (board DT1): runs, km skied, metres down, hours on the mountain. */
+/** Four numbers over the ridge (board DT1): runs, km skied, metres down, hours on the mountain. [distM] null: no distance is known (DD64), no km. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun FourNumbers(descents: Int, distM: Double, dropM: Double, hours: String, c: TlColors) {
+internal fun FourNumbers(descents: Int, distM: Double?, dropM: Double, hours: String, c: TlColors) {
     FlowRow(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val km = String.format(Locale.ROOT, "%.1f", distM / 1000.0)
-        for ((v, cap) in listOf(
+        for ((v, cap) in listOfNotNull(
             descents.toString() to pluralStringResource(R.plurals.app_day_sum_descents_n, descents),
-            km to stringResource(R.string.app_md_km),
+            distM?.let { String.format(Locale.ROOT, "%.1f", it / 1000.0) to stringResource(R.string.app_md_km) },
             metres(dropM) to stringResource(R.string.app_rec_m_down),
             hours to stringResource(R.string.app_dt_hours),
         )) Column {
@@ -201,7 +200,7 @@ internal fun BreakRowView(r: DayTimelineRules.Break, from: String, to: String, c
 
 /** "A minute with no signal", "4 min with no signal". */
 @Composable
-private fun gapTitle(minutes: Int) = if (minutes <= 1) stringResource(R.string.app_rec_gap_title) else stringResource(R.string.app_rec_gap_len, minutes)
+internal fun gapTitle(minutes: Int) = if (minutes <= 1) stringResource(R.string.app_rec_gap_title) else stringResource(R.string.app_rec_gap_len, minutes)
 
 /**
  * A descent: a glass card with the run signs and names (every leg its own line, wrapping and never cut), the speed strip

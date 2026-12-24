@@ -88,12 +88,9 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
             // the recorder writes the result before it goes; wait for it a little if the card came first
             var res: JSONObject? = null
             for (i in 0 until 100) { res = runCatching { JSONObject(DayStore.resultOf(file).readText()) }.getOrNull(); if (res != null) break; kotlinx.coroutines.delay(300) }
-            val segs = res?.optJSONArray("segments")?.let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.orEmpty()
-            val d = segs.filter { it.optString("type") == "descent" }.maxByOrNull { it.optDouble("dist_m", 0.0) }
-            val runs = LinkedHashSet<String>()
-            d?.optJSONArray("legs")?.let { a -> for (i in 0 until a.length()) { val l = a.getJSONObject(i); if (l.optString("kind") == "run") l.optJSONArray("runs")?.let { r -> for (j in 0 until r.length()) runs += r.getString(j) } } }
-            // no descent: the bare painted mountain stays behind the card, with no lines
-            if (d == null) return@withContext Loaded(null, emptyList(), OnMountain.load(ctx, night, scene.terrain::elev), emptyList(), emptyList(), null)
+            val d = res?.let { RunDoneRules.descent(it) }
+            // no descent, or one with no signal (board DD66): the bare painted mountain stays behind the card, with no lines
+            if (d == null || RunDoneRules.gap(d)) return@withContext Loaded(d, emptyList(), OnMountain.load(ctx, night, scene.terrain::elev), emptyList(), emptyList(), null)
             val pts = DayLog.read(file).points.map { DayPaint.Pt(it.t, Geo.x(it.lon), Geo.y(it.lat), it.speed?.let { s -> s * 3.6 }) }
             val paint = DayPaint.build(pts, listOf(DayPaint.Seg("descent", d.optLong("t0"), d.optLong("t1"))))
             val raw = paint.lines.map { it.xy to it.band }
@@ -102,9 +99,9 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
             val line = if (pj == null) emptyList() else raw.map { (xy, b) -> OnMountain.project(pj, m!!.elev, xy, 2f) to b }
             val at = d.optJSONObject("max_at")
             val pin = if (pj == null || at == null) null else OnMountain.project(pj, m!!.elev, floatArrayOf(Geo.x(at.optDouble("lon")), Geo.y(at.optDouble("lat"))), 2f)
-            Loaded(d, runs.toList(), m, line, raw, pin)
+            Loaded(d, RunDoneRules.runs(d), m, line, raw, pin)
         }
-        Qa.log("redesign run done card ${if (loaded?.d != null) "descent" else "empty"}")
+        Qa.log("redesign run done card ${loaded?.d.let { if (it == null) "empty" else if (RunDoneRules.gap(it)) "no signal" else "descent" }}")
     }
     val l = loaded
 
@@ -153,7 +150,16 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
             LiveSheet(k, opaque = true) {
                 val d = l?.d
                 if (l != null && d == null) Text(stringResource(R.string.app_day_empty), fontFamily = Gudi, fontSize = 15.sp, color = k.ink2)
-                if (d != null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // the descent had no signal (board DD66): for how long and how far down; no run, speed, time, film or share
+                val gap = d != null && RunDoneRules.gap(d)
+                if (d != null && gap) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(gapTitle(RunDoneRules.minutes(d)), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = k.ink)
+                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(metres(d.optDouble("drop_m", 0.0)), fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = bigSp(64f), color = k.ink)
+                        Text(stringResource(R.string.app_rec_m_down), Modifier.padding(bottom = 12.dp), fontFamily = Gudi, fontSize = 13.5.sp, color = k.ink2)
+                    }
+                }
+                if (d != null && !gap) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         // the run: its sign and name, in the order skied
                         if (l.runs.isEmpty()) Text(stringResource(R.string.app_rec_off), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
@@ -214,7 +220,7 @@ internal fun RunDoneCard(file: File, p: RunDone.Pending, scene: MapScene, mode: 
                         Box(Modifier.size(12.dp).clip(CircleShape).background(on))
                         Text(again, Modifier.padding(start = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = on)
                     }
-                    if (d != null) {
+                    if (d != null && !gap) {
                         SecondaryButton(stringResource(R.string.app_run_film), k) { haptics.tick(.3f); sub = 1 }
                         SecondaryButton(stringResource(R.string.app_day_share), k) { haptics.tick(.3f); sub = 2 }
                     }
