@@ -124,23 +124,17 @@ final class DayRecMomentsTests: XCTestCase {
         }
     }
 
-    /// A descent only a hole shows (`gap`) is no longest descent and no record of length; the measured ones are as before.
-    func testAHoleIsNeverTheLongestDescent() throws {
-        let (_, finals, runs, M) = try load()
-        let r = try analysis(finals["shared_tatra"]!)
-        var hole = DayRec.Segment(type: "descent", t0: r.end! + 60_000, t1: r.end! + 360_000)
-        hole.gap = true; hole.distM = 0; hole.dropM = 120; hole.movingS = 0; hole.legs = []; hole.stops = []; hole.offpiste = []
-        func longest(_ a: DayRec.Analysis) -> DayRec.Moment? {
-            DayRec.moments(a, history: nil, runs: runs, M).items.first { $0.key == "longest_descent" }
+    /// A descent only a hole in the recording shows (`gap`; tools/fixtures/dayrec-moments-gap.json, synthetic): never the
+    /// longest descent, and no length or distance in the history. The history is read back from its own file each time.
+    func testTheHoles() throws {
+        let (_, _, runs, M) = try load()
+        let fx = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-moments-gap.json"))) as! [String: Any]
+        for c in fx["cases"] as! [[String: Any]] {
+            let got = DayRec.moments(try analysis(c["final"]!), history: try history(c["history"]!), runs: runs, M)
+            let diff = Self.diff(c["expected"]!, try json(got), "")
+            XCTAssertNil(diff, "\(c["name"]!): \(diff ?? "")")
+            XCTAssertEqual(try JSONDecoder().decode(DayRec.History.self, from: JSONEncoder().encode(got.history)), got.history)
         }
-        var both = r, only = r
-        both.segments.append(hole); only.segments = [hole]
-        XCTAssertNotNil(longest(r))
-        XCTAssertEqual(longest(both), longest(r))
-        XCTAssertEqual(DayRec.dayBests(both)["longest_m"], DayRec.dayBests(r)["longest_m"])
-        XCTAssertNil(longest(only))
-        XCTAssertNil(DayRec.dayBests(only)["longest_m"] ?? nil)
-        XCTAssertNil(DayRec.moments(only, history: nil, runs: runs, M).history.best["longest_m"])
     }
 
     func testTheLiftCards() throws {

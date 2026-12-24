@@ -97,8 +97,15 @@ extension DayRec {
 
     /// What the history keeps of one day: numbers only, never a place.
     public struct DaySum: Codable, Equatable, Sendable {
-        public var dropM: Double, descents: Double, skiDistM: Double
+        public var dropM: Double, descents: Double
+        /// Nil on a day whose only descents are holes in the recording: the way is not known.
+        public var skiDistM: Double?
         enum CodingKeys: String, CodingKey { case dropM = "drop_m", descents, skiDistM = "ski_dist_m" }
+        public func encode(to e: Encoder) throws {
+            var c = e.container(keyedBy: CodingKeys.self)
+            try c.encode(dropM, forKey: .dropM); try c.encode(descents, forKey: .descents)
+            try c.encode(skiDistM, forKey: .skiDistM)   // null, not missing
+        }
         func value(_ k: String) -> Double? {
             switch k { case "drop_m": return dropM; case "descents": return descents; case "ski_dist_m": return skiDistM; default: return nil }
         }
@@ -213,7 +220,8 @@ extension DayRec {
 
     static func descents(_ r: Analysis) -> [Segment] { r.segments.filter { $0.type == "descent" } }
 
-    /// The descents with a way of their own: one that only a hole shows has no distance, so it is never "the longest".
+    /// The descents with a way of their own: one that only a hole shows has no distance, so it is never "the longest"
+    /// and adds nothing to the distance skied.
     static func measured(_ ds: [Segment]) -> [Segment] { ds.filter { $0.gap != true } }
 
     /// What the skier was on at time t.
@@ -255,7 +263,7 @@ extension DayRec {
             "drop_m": ds.isEmpty ? nil : st?.dropM,
             "descents": ds.isEmpty ? nil : Double(ds.count),
             "longest_m": measured(ds).compactMap(\.distM).max(),
-            "ski_dist_m": ds.isEmpty ? nil : st?.skiDistM,
+            "ski_dist_m": measured(ds).isEmpty ? nil : st?.skiDistM,
         ]
     }
 
@@ -354,7 +362,7 @@ extension DayRec {
         if day && hasDescents {
             h.days += 1
             let b = dayBests(r)
-            let sum = DaySum(dropM: (b["drop_m"] ?? nil) ?? 0, descents: (b["descents"] ?? nil) ?? 0, skiDistM: (b["ski_dist_m"] ?? nil) ?? 0)
+            let sum = DaySum(dropM: (b["drop_m"] ?? nil) ?? 0, descents: (b["descents"] ?? nil) ?? 0, skiDistM: b["ski_dist_m"] ?? nil)
             h.prev = sum
             if h.first == nil { h.first = sum }
         }
