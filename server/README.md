@@ -229,7 +229,7 @@ Without the four APNs secrets nothing goes to iPhones; without the FCM secret no
 
 **Rollback before any app uses it:** deploy `api` from the previous `main` (the actions disappear; the apps' calls answer `unknown_action`, which they ignore), then `drop table public.push_tokens, public.push_sent` and restore the previous `private.limits()` from `20261215120000_live_share.sql` (a deletion: Pini pastes it in the SQL editor). Unsetting the secrets alone stops every send.
 
-## Ski-day day summaries (23.12.2026, branch only, NOT deployed)
+## Ski-day day summaries (23.12.2026, live since that day as `api` v26)
 
 Replaces the file upload of 22.12.2026 (which is on the live project, switched off, with nothing stored). What is in the repo: migration `20261223120000_dayrec_light.sql` (checks the old upload is empty and stops otherwise, then drops the bucket, `dayrec_uploads`, the file queue, the quota guard and its job; creates `public.dayrec_days`; the new switch `dayrec_summary`, off, in `private.limits()`; retention on the new table), the actions `dayrec_day_put`, `dayrec_day_delete`, `dayrec_delete`, `dayrec_delete_all` and the always-`off` `dayrec_upload_begin` and `_done`, the allow-list `functions/api/dayrec_allow.mjs` with its fixture (`tools/fixtures/dayrec-day.json`, `tools/dayrecday/test.js`), the contract section "Ski-day day summaries", `tests/dayrec.test.ts` and `supabase/tests/03_dayrec.test.sql`. `sweep_dayrec` is gone (it was never scheduled).
 
@@ -246,6 +246,18 @@ and check `select private.limits() ->> 'dayrec_summary'`. **A later migration th
 **Reading (the manager, service role only):** `select day, platform, app_version, summary, updated_on from public.dayrec_days order by updated_on desc`.
 
 **Rollback:** turn the switch off (every `dayrec_day_put` answers `off`). The table can stay.
+
+### Checkpoints (24.12.2026, branch only, NOT deployed)
+
+Migration `20261224210000_dayrec_checkpoints.sql` (the count `private.dayrec_puts`, `dayrec_puts_per_day` 150 and `dayrec_puts_final_extra` 30 in `private.limits()`, retention) and two function files: `dayrec_allow.mjs` (`health.end` `running`) and `actions.ts` (the cap; a late checkpoint never replaces the end). Rules: `server/CONTRACT.md`, "Checkpoints".
+
+**Deploy (only on Pini's word, after the architect re-read it; before any app sends `running`):**
+1. Note `select private.limits()`.
+2. Apply the migration, then set its version to `20261224210000`. It adds two numbers to `private.limits()` as it stands on the server, so the live switch keeps its value; it stops, changing nothing, if the function is not as expected. The function already deployed (v26) works on with it.
+3. Check: `select private.limits()` is the same as before plus `"dayrec_puts_per_day": 150` and `"dayrec_puts_final_extra": 30`; `select count(*) from private.dayrec_puts` is `0`.
+4. Deploy `api` with all its files. **Never before step 2:** without the table every `dayrec_day_put` fails (500), though nothing else does.
+
+**Rollback:** deploy the previous `api` files; the table and the numbers may stay, nothing reads them. If apps already send `running`, the previous function answers those `bad_shape`: the apps stop the checkpoints of that recording and still send its final summary, so no day is lost.
 
 ## מזג אוויר ומצב רכבלים (החלטה 58)
 

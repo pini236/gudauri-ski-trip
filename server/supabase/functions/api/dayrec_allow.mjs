@@ -11,7 +11,8 @@ const MAX_COUNT = 10000;
 const MAX_METRES = 200000;
 const MAX_KMH = 200;
 
-const END = ["user", "idle", "outside", "crash_recovery", "full", "auto", "unknown"];
+// "running": a checkpoint of a recording that has not ended yet; every other value is how it ended.
+const END = ["running", "user", "idle", "outside", "crash_recovery", "full", "auto", "unknown"];
 const ANALYSIS = ["ok", "no_points", "failed", "unknown"];
 const MODE = ["day", "run"];
 const KIND = ["lift", "run", "rest", "queue", "long", "walk", "ascent", "drive"];

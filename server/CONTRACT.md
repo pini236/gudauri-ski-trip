@@ -300,11 +300,19 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 
 ## Ski-day day summaries (replaces the file upload)
 
-23.12.2026, docs/handoff/2026-12-23-dayrec-light/BRIEF.md and docs/ARCHITECTURE.md follow-up 6; migration `20261223120000_dayrec_light.sql`. One small row per recorded day, no files, no coordinates, no clock times. It replaces the file upload of 22.12.2026, which was never switched on. **Branch only until Pini's word; nothing applied to the live project, and the switch is off by default.**
+23.12.2026, docs/handoff/2026-12-23-dayrec-light/BRIEF.md and docs/ARCHITECTURE.md follow-up 6; migration `20261223120000_dayrec_light.sql`. One small row per recorded day, no files, no coordinates, no clock times. It replaces the file upload of 22.12.2026, which was never switched on. Live since 23.12.2026; the switch is off in the migrations and set on the live project. **Checkpoints (`running` and the cap on sends, 24.12.2026, migration `20261224210000_dayrec_checkpoints.sql`) are branch only until Pini's word: no app sends them before they are live.**
 
-**The one hard rule for the apps:** the upload never touches the recording. No edit to the recorder, its service, the engine or the analysis, and no new measurement in them; a separate worker reads finished day files and never runs while a recording is active.
+**The one hard rule for the apps:** the upload never touches the recording. No edit to the recorder, its service, the engine or the analysis, and no new measurement in them; a separate worker reads finished day files and never runs while a recording is active. The one exception is a checkpoint (below), which only reads.
 
 **What is sent:** one `dayrec_day_put` per finished recording (made from the first version that has this feature; older days are never sent). The phone picks `rec_id` once per recording and keeps it for every retry and re-analysis, so there is one row per recording.
+
+**Checkpoints (24.12.2026, docs/ARCHITECTURE.md follow-up 8):** while a recording runs, the app may send the same summary of the day so far, with `health.end` `running`, under the `rec_id` that the final summary will use. The rules for a client:
+- Every 15 minutes, never more often, and only when the summary changed since the last one that was taken. At stop, the usual final summary with its real `end`.
+- Built from a read-only copy of the day file, outside the recorder and its thread: no lock and no write in the recorder's folder, a half-written last line dropped.
+- A failed checkpoint is dropped and waits for the next tick: no retry, no burst. It does not change the try count or the waiting time of the final summary.
+- **`bad_shape` on a checkpoint stops the checkpoints of that recording only:** its final summary is still sent, once, by its own rule below. `off`: no more checkpoints until `dayrec_config` says `summary: true` again. `rate_limited`: no more checkpoints that day (UTC); the final summary is still sent, by its own rule below.
+- Once the final summary was sent, or the recording was deleted, no checkpoint of it is sent.
+- A row that stays `running` is a recording whose end never arrived (the phone died, or the app was removed). A checkpoint that arrives after the final summary is answered `{}` and changes nothing, but it is counted in the 150 a day.
 
 **Who:** anyone with a session. Someone who never signed in or joined gets an anonymous identity from the worker: created only when a finished day is waiting and `dayrec_config` answers `summary: true`, once per install, reused by every later feature.
 
@@ -323,7 +331,7 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 |---|---|---|
 | `v` | yes | `1` |
 | `health` | yes | object, the keys below |
-| `health.end` | yes | how the recording ended: `user`, `idle`, `outside`, `crash_recovery`, `full`, `auto`, `unknown` |
+| `health.end` | yes | how the recording ended: `user`, `idle`, `outside`, `crash_recovery`, `full`, `auto`, `unknown`; or `running`, a checkpoint: it has not ended (24.12.2026) |
 | `health.rec_s`, `health.points` | no | recorded seconds, sample count (both up to 86,400) |
 | `health.coverage` | no | 0 to 1, at most 2 decimals |
 | `health.gaps` | no | `{n, total_s, max_s}`, all three |
@@ -336,7 +344,7 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 | `seq[].n` | yes | array of at most 8 keys, empty when unmatched or off-piste. For `lift`: the lift's `id` from `runs-and-lifts.json`, as a string (`"158744059"`). For everything else: piste `key`s as they are there (`"Soliko 1"`, `"New Goodaura"`, `"u473280432"`). A lift key is 1 to 12 digits; a piste key is letters, digits, spaces, hyphens and dots, at most 40 characters, starting with a letter or digit. Never another text; nothing is altered on the server |
 | `seq[].s` | yes | seconds, never a clock time |
 | `seq_more` | no | true when the day had more than 200 items and `seq` was shortened |
-| `seq[].cut` | no | `true` only (leave it out otherwise): the item was interrupted by a recording gap, or reaches the end of a recording that did not end by the user |
+| `seq[].cut` | no | `true` only (leave it out otherwise): the item was interrupted by a recording gap, or reaches the end of a recording that did not end by the user (so also the item still going on in a `running` summary) |
 
 **Never in the summary:** coordinates, any timestamp or clock time, device model, OS version, user text, the moments text, names of people. An over-long `seq` or `n` must be shortened by the app (keep the last 200 items and set `seq_more`; keep 8 keys). **No time of the send is stored either:** the row and the count of recordings keep dates only.
 
@@ -346,10 +354,10 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 |---|---|---|---|
 | `off` | 409 | The switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
 | `bad_shape` | 400 | The summary is not exactly the shape above, or is over 16 KB. Nothing is kept | Marks the recording as never to be sent |
-| `rate_limited` | 400 | More than 6 new recordings in a day (UTC) or 60 in the season (or 500 a day from everyone together). The event reason is `rate` | Tries again another day |
+| `rate_limited` | 400 | More than 6 new recordings in a day (UTC) or 60 in the season (or 500 a day from everyone together); or, for any summary, new or replaced, past the day's cap on sends from one person (UTC): 150 for a checkpoint, 180 for a final summary. The event reason is `rate` | Tries again another day |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
-**Re-sending** a `rec_id` replaces the row and does not count against the limits again.
+**Re-sending** a `rec_id` replaces the row and does not count against the limits on recordings again. It does count in the cap on sends: past 150 in a day a checkpoint is refused (`dayrec_puts_per_day` in `private.limits()`), and a final summary only past 30 more (`dayrec_puts_final_extra`), so an end does not wait for the next day. Six recordings of six hours, 25 sends each, fit in the 150. Every summary answered `{}` counts, a late checkpoint too; a refused one does not; a delete gives no room back; a guest's count does not move in a merge.
 
 **Deletion:** deleting a recording in the app calls `dayrec_day_delete` (best effort, retried); "delete all" calls `dayrec_delete_all`. Account deletion removes every row. Merging a guest into an account moves them. Everything is deleted on 31.5.2027.
 
