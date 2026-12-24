@@ -67,6 +67,10 @@ Both change what users see, so a canvas board and Pini's approval come first (ru
 
 Suggested order after P1: P2, P4(i) (architect order), the no-descent group (canvas first, can be drawn now while P1 builds, built after P4(i) because the same "no descents" definition changes), P3 (needs the policy text), same-date-as-one-day last, or after the trip (it changes how days are counted in the trip card, risk to the numbers Pini already tested). Pini decides the order.
 
+## Pini's correction (24.12.2026 19:23Z, via the data channel; replaces the two list items above)
+
+"I do not want a separate group for days without descents, and there is no such thing as a day without descents: everything is kept under the same day. A recording is no longer a day by itself; it is one recording out of several in that day." So: **no bottom group item (dropped)**; a **day = a calendar date** that holds all its recordings, with or without descents; each recording stays its own file and is visible inside its day (this also fixes the iPhone, where the list hides a no-descent recording today). The impact list and the risk before 10.1 are in the next section when written; nothing is approved for building, and the canvas comes first (rule 7).
+
 ## The two waiting builds
 
 Android 0.1.1553 (store file) and iPhone 1.3.3 build 105 both carry the deletion: not to be uploaded or submitted. After P1 merges: a new Android store file and a new TestFlight build. The deletion is probably in the published store versions too (the rule dates from the end of November; not checked per build). Trip 10.1.2027, so a freeze around 4 to 5.1 is the target (estimate).
