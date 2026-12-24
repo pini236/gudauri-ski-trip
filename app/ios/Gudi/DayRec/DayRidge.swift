@@ -123,8 +123,11 @@ struct DayRidgePage: View {
         }
         .animation(.easeInOut(duration: 0.2), value: heroGone)
         .foregroundStyle(c.ink)
-        .dayBar(title: S.appRidgeTitle + " \u{00B7} " + date, sample: sample, share: onShare)
+        .dayBar(title: S.appRidgeTitle + " \u{00B7} " + date, sample: sample, share: onlyHoles ? nil : onShare)
     }
+
+    /// Every descent was in a hole of the recording (board DD64): no kilometres, and nothing to share.
+    private var onlyHoles: Bool { DayRec.DayModel.onlyHoles(data.segs) }
 
     /// The time of the first row after the last one on screen (the strip's window ends there).
     private func next(_ times: [Int64]) -> Int64? {
@@ -146,6 +149,7 @@ struct DayRidgePage: View {
         case .queue(let t0, let m): QueueRowView(minutes: m, at: at(t0))
         case .walk(let t0, let d): WalkRowView(distM: d, at: at(t0))
         case .rest(let t0, let m, let kind): BreakRowView(minutes: m, kind: kind, from: at(t0), to: at(t0 + Int64(m) * 60_000))
+        case .descent(let d, _, _, _) where d.gap: GapDescentRowView(d: d, at: at(d.t0))
         case .descent(let d, let stops, let top, let gap):
             let tr = data.paint.track
             let strip = TL.strip(t: tr.t, band: tr.band, t0: d.t0, t1: d.t1, bins: 32)
@@ -168,7 +172,7 @@ struct DayRidgePage: View {
                 GudiText(S.appDaySample, 12).foregroundStyle(c.ink).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(Color(rgb: 0xA98BEE).opacity(0.2), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.bottom, 8)
             }
-            FourNumbers(descents: sm.descents, distM: sm.distM, dropM: sm.dropM, hours: TL.hours(startMs: sm.start, endMs: sm.end))
+            FourNumbers(descents: sm.descents, distM: onlyHoles ? nil : sm.distM, dropM: sm.dropM, hours: TL.hours(startMs: sm.start, endMs: sm.end))
             RidgeChart(data: data, ramp: ramp, breaks: breakBands)
             legend
         }
@@ -200,7 +204,7 @@ struct DayRidgePage: View {
         func sec(_ type: String, _ kind: String?) -> Double {
             data.segs.filter { $0.type == type && (kind == nil || $0.kind == kind) }.reduce(0) { $0 + Double($1.t1 - $1.t0) / 1000 }
         }
-        let skiS = ds.reduce(0.0) { $0 + ($1.movingS > 0 ? $1.movingS : Double($1.t1 - $1.t0) / 1000) }
+        let skiS = ds.filter { !$0.gap }.reduce(0.0) { $0 + ($1.movingS > 0 ? $1.movingS : Double($1.t1 - $1.t0) / 1000) }
         return WhereBar(w: TL.where(totalS: total, skiS: skiS, liftS: sec("lift", nil), queueS: sec("stop", "queue")), ramp: ramp)
     }
 

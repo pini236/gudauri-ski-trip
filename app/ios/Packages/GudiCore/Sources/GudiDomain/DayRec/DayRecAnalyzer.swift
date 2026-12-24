@@ -59,7 +59,9 @@ extension DayRec {
 
         // MARK: final
 
-        public func final(_ day: DayJournal.Day) -> Analysis {
+        /// `holes`: also the descents that only a hole in the recording shows (tools/dayrec/README.md, step 11). Only the saved result of a
+        /// day asks for them; the recording's own screens do not.
+        public func final(_ day: DayJournal.Day, holes: Bool = false) -> Analysis {
             let pts = day.points, P = params
             var res = Analysis(analysis: P.analysis, v: day.header.v, resort: day.header.resort, mode: day.header.mode ?? "day",
                                points: pts.count, gaps: [], falls: [], segments: [], stats: nil)
@@ -71,7 +73,7 @@ extension DayRec {
             let car = driveMask(net, pts, kf, ts, path, P, live: false)
             for i in path.indices where car[i] { path[i] = drive }
             let pcs = pieces(path, ts, kf, feats, pts, pr.h)
-            var segs = segments(pcs, pts, pr.xy, kf, ts, pr.h)
+            var segs = segments(pcs, pts, pr.xy, kf, ts, pr.h, holes: holes)
             var state = [Int](repeating: 0, count: pts.count)
             for p in pcs where p.i1 >= p.i0 { for i in p.i0...p.i1 { state[i] = p.s } }
             res.falls = falls(pts, ts, day.events, state, P).map { f in
@@ -79,7 +81,7 @@ extension DayRec {
                 let ll = net.proj.ll(kf[i].x, kf[i].y)
                 return Spot(t: f.t, lat: round(ll.lat, 6), lon: round(ll.lon, 6))
             }
-            calibrate(&segs, ts, pr.src)
+            calibrate(&segs, ts, pr.src, baro: pr.baro)
             res.start = ts[0]; res.end = ts[ts.count - 1]; res.baro = pr.baro
             res.coverage = round(Double(pts.count) / (sec(ts[0], ts[ts.count - 1]) + 1), 4)
             res.gaps = (1..<max(1, ts.count)).filter { Double(ts[$0] - ts[$0 - 1]) > P.gapS * 1000 }.map { Span(t0: ts[$0 - 1], t1: ts[$0]) }
@@ -348,9 +350,16 @@ extension DayRec {
             var i0: Int, i1: Int
             var li = -1
             var group: [Pc] = []
+            /// Set on a descent that only a hole shows.
+            var hole: Hole?
+            /// The holes joined to a recorded descent, in order.
+            var parts: [Hole] = []
         }
 
-        func segments(_ pcs: [Pc], _ pts: [Pt], _ xy: [(x: Double, y: Double)], _ kf: [KF], _ ts: [Int64], _ h: [Double]) -> [Work] {
+        /// The drop between the readings `i0` and `i1` on the two sides of a hole, and whether the pressure measured it.
+        struct Hole { var i0: Int, i1: Int, drop: Double, baro: Bool }
+
+        func segments(_ pcs: [Pc], _ pts: [Pt], _ xy: [(x: Double, y: Double)], _ kf: [KF], _ ts: [Int64], _ h: [Double], holes: Bool) -> [Work] {
             let P = params
             let restMin = P["segments", "rest_min_s"], upIn = P["segments", "up_in_descent_s"]
             let minDrop = P["segments", "min_descent_drop_m"], minDesc = P["segments", "min_descent_m"]
@@ -397,7 +406,7 @@ extension DayRec {
                     joined[joined.count - 1].i1 = s.i1
                 } else { joined.append(s) }
             }
-            segs = joined
+            segs = holes ? joinHoles(holeDescents(joined, pts, xy, kf, ts)) : joined
             let ok = validSpeeds(pts, xy, P)
             for n in segs.indices {
                 let i0 = segs[n].i0, i1 = segs[n].i1
@@ -411,6 +420,9 @@ extension DayRec {
                     s.lift = lift.id; s.name = lift.name
                     s.from = station(lift, u0); s.to = station(lift, u1)
                     s.riseM = round(lift.eleAt(u1) - lift.eleAt(u0), 1)
+                case "descent" where segs[n].hole != nil:
+                    // only the drop and the time are known: no run, no way, no speed
+                    s.gap = true; s.legs = []; s.distM = 0; s.dropM = segs[n].hole!.drop; s.movingS = 0; s.stops = []; s.offpiste = []
                 case "descent":
                     let g = segs[n].group
                     let skiIdx = g.filter { $0.s == ski }.flatMap { Array($0.i0...$0.i1) }
@@ -428,6 +440,13 @@ extension DayRec {
                     }
                     s.stops = g.filter { $0.s != ski }.map { Span(t0: ts[$0.i0], t1: ts[$0.i1]) }
                     s.offpiste = offpiste(kf, ts, h, idx)
+                    let parts = segs[n].parts
+                    if let first = parts.first, let last = parts.last {
+                        // its start or its end was in a hole: the time and the drop grow, the way and the speeds are the recorded ones
+                        s.t0 = min(s.t0, ts[first.i0]); s.t1 = max(s.t1, ts[last.i1])
+                        s.dropM = round(s.dropM! + parts.reduce(0.0) { $0 + $1.drop }, 1)
+                        s.gapParts = parts.map { GapPart(t0: ts[$0.i0], t1: ts[$0.i1], dropM: $0.drop) }
+                    }
                 case "stop":
                     let mx = idx.reduce(0.0) { $0 + kf[$1].x } / Double(idx.count), my = idx.reduce(0.0) { $0 + kf[$1].y } / Double(idx.count)
                     let ll = net.proj.ll(mx, my)
@@ -455,6 +474,78 @@ extension DayRec {
                 segs[n].out = s
             }
             return segs
+        }
+
+        // MARK: 11. Descents in a hole of the recording
+
+        /// The drop from reading i-1 to reading i, and whether it is from pressure; nil with no height on a side. Both sides from the
+        /// same source: the points' own pressure when both have it, else the GPS altitude. Each side is the mean of alt.ma_s seconds
+        /// on its own side of the hole.
+        func holeDrop(_ pts: [Pt], _ ts: [Int64], _ i: Int) -> (drop: Double, baro: Bool)? {
+            let w = params["alt", "ma_s"] * 1000
+            func mean(_ v: [Double]) -> Double { v.reduce(0, +) / Double(v.count) }
+            func drop(_ alt: (Pt) -> Double?) -> Double? {
+                guard alt(pts[i - 1]) != nil, alt(pts[i]) != nil else { return nil }
+                let a = (max(0, i - 60)..<i).filter { Double(ts[i - 1] - ts[$0]) <= w }.compactMap { alt(pts[$0]) }
+                let b = (i..<min(pts.count, i + 60)).filter { Double(ts[$0] - ts[i]) <= w }.compactMap { alt(pts[$0]) }
+                return round(mean(a) - mean(b), 1)
+            }
+            if let d = drop({ $0.p.map(baroAlt) }) { return (d, true) }
+            return drop { $0.alt }.map { ($0, false) }
+        }
+
+        /// Descents that were not recorded (the architect, 24.12.2026, follow-ups 8 and 9): a hole of more than gap_s and less than
+        /// hole.max_s, with the height after it at least hole.min_drop_m lower and the reading after it at least hole.min_move_m away,
+        /// is a descent with no run. Every hole is judged alone. Not inside a recorded descent (its drop is counted there), not when
+        /// both sides are a car, and not when both are one ride that did not go back down the cable. A stop, a walk, an ascent or a
+        /// ride that covers the hole is cut in two.
+        func holeDescents(_ all: [Work], _ pts: [Pt], _ xy: [(x: Double, y: Double)], _ kf: [KF], _ ts: [Int64]) -> [Work] {
+            let P = params
+            let maxS = P["hole", "max_s"], minDrop = P["hole", "min_drop_m"], minMove = P["hole", "min_move_m"], snap = P["lift", "station_snap_m"]
+            var segs = all
+            guard ts.count > 1 else { return segs }
+            for i in 1..<ts.count {
+                let dt = Double(ts[i] - ts[i - 1])
+                guard dt > P.gapS * 1000, dt < maxS * 1000, let m = holeDrop(pts, ts, i), m.drop >= minDrop,
+                      hypot(xy[i].x - xy[i - 1].x, xy[i].y - xy[i - 1].y) >= minMove,
+                      let j = segs.firstIndex(where: { $0.hole == nil && $0.i0 <= i - 1 && i - 1 <= $0.i1 }) else { continue }
+                let s = segs[j], inside = s.i1 >= i
+                guard inside || j + 1 < segs.count else { continue }
+                let other = inside ? s : segs[j + 1]
+                if inside && s.out.type == "descent" || s.out.type == "drive" && other.out.type == "drive" { continue }
+                if inside && s.out.type == "lift" {
+                    let line = net.lifts[s.li].line
+                    if line.nearest(kf[i].x, kf[i].y).s >= line.nearest(kf[i - 1].x, kf[i - 1].y).s - snap { continue }
+                }
+                var new = Work(out: Segment(type: "descent", t0: ts[i - 1], t1: ts[i]), i0: i - 1, i1: i)
+                new.hole = Hole(i0: i - 1, i1: i, drop: m.drop, baro: m.baro)
+                if inside {
+                    var before = s, after = s
+                    before.i1 = i - 1; after.i0 = i
+                    segs.replaceSubrange(j...j, with: [before, new, after])
+                } else {
+                    segs.insert(new, at: j + 1)
+                }
+            }
+            return segs
+        }
+
+        /// A descent in a hole with nothing between it and a recorded descent is that descent (follow-up 9): one descent, with the hole as
+        /// a part of it. Between other segments it stays a descent of its own.
+        func joinHoles(_ segs: [Work]) -> [Work] {
+            func recorded(_ w: Work?) -> Bool { w?.out.type == "descent" && w?.hole == nil }
+            var out: [Work] = [], wait: Hole?
+            for (n, w) in segs.enumerated() {
+                var s = w
+                if let hole = s.hole {
+                    if recorded(out.last) { out[out.count - 1].parts.append(hole); continue }
+                    if n + 1 < segs.count, recorded(segs[n + 1]) { wait = hole; continue }
+                } else if let hole = wait {
+                    s.parts = [hole]; wait = nil
+                }
+                out.append(s)
+            }
+            return out
         }
 
         /// Off-piste events in a descent: a stretch going down at least drop_m, of which at least far_frac of the
@@ -503,7 +594,7 @@ extension DayRec {
         }
 
         /// Absolute altitude: offsets measured at known stations (median, jump guard), applied from then on.
-        func calibrate(_ segs: inout [Work], _ ts: [Int64], _ src: [Double]) {
+        func calibrate(_ segs: inout [Work], _ ts: [Int64], _ src: [Double], baro: Bool) {
             let w = params["alt", "cal_window_s"] * 1000 / 2
             var meas: [(Int64, Double)] = []
             for s in segs where s.out.type == "lift" {
@@ -520,7 +611,11 @@ extension DayRec {
                 return round(src[i] + o, 1)
             }
             for n in segs.indices where segs[n].out.type == "descent" {
-                segs[n].out.topM = alt(segs[n].i0); segs[n].out.bottomM = alt(segs[n].i1)
+                // a hole measured by the other source has no height here
+                if let hole = segs[n].hole, hole.baro != baro { continue }
+                let same = segs[n].parts.filter { $0.baro == baro }
+                segs[n].out.topM = alt(same.reduce(segs[n].i0) { min($0, $1.i0) })
+                segs[n].out.bottomM = alt(same.reduce(segs[n].i1) { max($0, $1.i1) })
             }
         }
 

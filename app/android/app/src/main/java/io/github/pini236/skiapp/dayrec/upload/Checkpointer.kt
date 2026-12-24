@@ -29,8 +29,11 @@ class Checkpointer(
     interface Env {
         /** The day being recorded now, or null (the recorder's own field, only read). */
         fun current(): File?
-        /** There is a session now. A checkpoint never makes an identity: only a finished, waiting day does (the contract). */
-        fun hasSession(): Boolean
+        /**
+         * The identity it is sent under: the session there is, or an anonymous one made now (once per install). False: none, and
+         * none may be made. Asked only when a summary is ready to go, so the first due checkpoint makes it (architect, follow-up 13).
+         */
+        fun identity(): Boolean
         fun since(): Long
         fun online(): Boolean
         fun now(): Long
@@ -49,7 +52,7 @@ class Checkpointer(
         val now = env.now()
         val today = now / DAY_MS
         if (env.lastTry in (now - env.everyMs + 1)..now) return
-        if (env.offDay == today || env.rateDay == today || !env.hasSession() || !env.online()) return
+        if (env.offDay == today || env.rateDay == today || !env.online()) return
         val startedAt = day.name.removePrefix("day-").removeSuffix(".jsonl").toLongOrNull() ?: return
         if (startedAt < env.since()) return
         if (UploadMark.of(day).exists()) return // its final summary is on its way, or sent
@@ -64,7 +67,15 @@ class Checkpointer(
             val summary = DaySummary.of(result, "running", log.points.size, log.mode)
             val print = print(summary)
             if (print == page.taken) return
-            if (env.current() != day || !day.isFile) return // ended or deleted while the summary was made
+            if (gone(day)) return // ended or deleted while the summary was made
+            try {
+                if (!env.identity()) { failed(day, page, "not_signed_in", now); return }
+            } catch (e: ServerError) {
+                // the sign-in's own answer, not the summary's: this checkpoint is skipped and the next tick asks again
+                failed(day, page, if (e.status == 429) "rate" else "server", now)
+                return
+            }
+            if (gone(day)) return // or while the identity was made
             book.write(day, page) // before the request: whatever happens next, the final summary and a delete have the id
             val t0 = env.now()
             api.put(page.recId, DaySummary.dayOf(startedAt, log.tz), summary)
@@ -88,6 +99,8 @@ class Checkpointer(
             failed(day, page, "unknown", now)
         }
     }
+
+    private fun gone(day: File) = env.current() != day || !day.isFile
 
     /** Dropped until the next tick; reported once per recording and reason. */
     private fun failed(day: File, page: CheckpointBook.Page, reason: String, t0: Long) {

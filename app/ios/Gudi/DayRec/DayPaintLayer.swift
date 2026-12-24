@@ -17,7 +17,7 @@ final class LivePaint {
     func refresh(recorder: DayRecorder, skiing: Bool) async {
         guard !busy, let e = DayStore.latest() else { return }
         busy = true; defer { busy = false }
-        let segs = await DayEngine.shared.final(e, dir: DayRecorder.folder)?.segments ?? []
+        let segs = await DayEngine.shared.sofar(e)?.segments ?? []
         let built: (DayPaint.Day, (Float, Float))? = await Task.detached {
             guard let j = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
             // only what is inside the height model is painted: a point outside would land on its rim (Android's bug B2)
