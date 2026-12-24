@@ -213,6 +213,9 @@ extension DayRec {
 
     static func descents(_ r: Analysis) -> [Segment] { r.segments.filter { $0.type == "descent" } }
 
+    /// The descents with a way of their own: one that only a hole shows has no distance, so it is never "the longest".
+    static func measured(_ ds: [Segment]) -> [Segment] { ds.filter { $0.gap != true } }
+
     /// What the skier was on at time t.
     static func legAt(_ r: Analysis, _ t: Int64) -> Leg? {
         for s in descents(r) { for l in s.legs ?? [] where l.t0 <= t && t <= l.t1 { return l } }
@@ -251,7 +254,7 @@ extension DayRec {
             "max_kmh": st?.maxKmh,
             "drop_m": ds.isEmpty ? nil : st?.dropM,
             "descents": ds.isEmpty ? nil : Double(ds.count),
-            "longest_m": ds.compactMap(\.distM).max(),
+            "longest_m": measured(ds).compactMap(\.distM).max(),
             "ski_dist_m": ds.isEmpty ? nil : st?.skiDistM,
         ]
     }
@@ -380,7 +383,7 @@ extension DayRec {
         func add(_ key: String, _ t: Int64, _ p: [String: Value]) { items.append(Moment(key: key, t: t, seed: seed(key, t), p: p)) }
         func longest() -> Segment? {
             var b: Segment?
-            for s in ds { if b == nil || (s.distM ?? 0) > (b!.distM ?? 0) || ((s.distM ?? 0) == (b!.distM ?? 0) && s.t0 < b!.t0) { b = s } }
+            for s in measured(ds) { if b == nil || (s.distM ?? 0) > (b!.distM ?? 0) || ((s.distM ?? 0) == (b!.distM ?? 0) && s.t0 < b!.t0) { b = s } }
             return b
         }
         let st = r.stats

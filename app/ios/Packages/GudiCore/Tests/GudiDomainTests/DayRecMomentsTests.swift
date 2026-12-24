@@ -123,6 +123,25 @@ final class DayRecMomentsTests: XCTestCase {
         }
     }
 
+    /// A descent only a hole shows (`gap`) is no longest descent and no record of length; the measured ones are as before.
+    func testAHoleIsNeverTheLongestDescent() throws {
+        let (_, finals, runs, M) = try load()
+        let r = try analysis(finals["shared_tatra"]!)
+        var hole = DayRec.Segment(type: "descent", t0: r.end! + 60_000, t1: r.end! + 360_000)
+        hole.gap = true; hole.distM = 0; hole.dropM = 120; hole.movingS = 0; hole.legs = []; hole.stops = []; hole.offpiste = []
+        func longest(_ a: DayRec.Analysis) -> DayRec.Moment? {
+            DayRec.moments(a, history: nil, runs: runs, M).items.first { $0.key == "longest_descent" }
+        }
+        var both = r, only = r
+        both.segments.append(hole); only.segments = [hole]
+        XCTAssertNotNil(longest(r))
+        XCTAssertEqual(longest(both), longest(r))
+        XCTAssertEqual(DayRec.dayBests(both)["longest_m"], DayRec.dayBests(r)["longest_m"])
+        XCTAssertNil(longest(only))
+        XCTAssertNil(DayRec.dayBests(only)["longest_m"] ?? nil)
+        XCTAssertNil(DayRec.moments(only, history: nil, runs: runs, M).history.best["longest_m"])
+    }
+
     func testTheLiftCards() throws {
         let (fx, _, _, M) = try load()
         for c in fx["lift_cards"] as! [[String: Any]] {
