@@ -2,14 +2,15 @@ import SwiftUI
 import GudiData
 import GudiDomain
 
-/// The end of a day on the shell (I3g): a day that just ended with no real descent inside the resort is never saved (P.23, the shared
-/// `min_descent_drop_m` rule through `KeepRules`), its journal goes, and the end sheet says so. A day with a descent is left as it is.
+/// The end of a day on the shell (I3g). The app never deletes a recording (Pini, 24.12.2026): a day that just ended with no real
+/// descent inside the resort (the shared `min_descent_drop_m` rule through `KeepRules`) stays in the store like any other day, and the
+/// end sheet says no skiing was recorded. A day with a descent is left as it is.
 enum ShellDayEnd {
-    struct Unsaved: Equatable { let elapsed: String, endClock: String, located: Bool, inResort: Bool }
+    struct NoDescent: Equatable { let elapsed: String, endClock: String, located: Bool, inResort: Bool }
 
     /// The finished one-descent measurement (the run-done card): the numbers of its last descent.
     struct RunDone: Equatable { let start: Int64, name: String, kmh: Int, minutes: Int, km: Double, avgKmh: Int, dropM: Int, why: RunStopReason? }
-    enum End: Equatable { case unsaved(Unsaved), runDone(RunDone) }
+    enum End: Equatable { case noDescent(NoDescent), runDone(RunDone) }
 
     /// The "why it stopped" line (Android `RunDoneCard`, by hand: no line). The lift is the one the day goes on to ride after the descent, by its
     /// name; with no named lift, the lift and station lines are left out (nothing is guessed). Still needs no name.
@@ -24,7 +25,7 @@ enum ShellDayEnd {
         }
     }
 
-    /// Judges the newest day after the recorder stopped. nil: kept (or nothing to judge).
+    /// Judges the newest day after the recorder stopped. Every day is kept; nil means there is no end sheet to show.
     @MainActor static func settle(oneDescent: Bool = false, autoReason: String? = nil, now: Date = Date()) async -> End? {
         guard let e = DayStore.latest(), let a = await DayEngine.shared.final(e, dir: DayRecorder.folder),
               let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
@@ -42,9 +43,8 @@ enum ShellDayEnd {
                                     avgKmh: Int((d.avgKmh ?? 0).rounded()), dropM: Int((d.dropM ?? 0).rounded()),
                                     why: stopReason(autoReason, after: d, in: a.segments)))
         }
-        DayStore.deleteDay(e)
         let start = a.start ?? e.start
-        return .unsaved(Unsaved(elapsed: DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),
+        return .noDescent(NoDescent(elapsed: DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),
                        located: !day.points.isEmpty, inResort: xs.indices.contains { DayRec.IdleWatch.inside(Double(xs[$0]), Double(ys[$0])) }))
     }
 }
