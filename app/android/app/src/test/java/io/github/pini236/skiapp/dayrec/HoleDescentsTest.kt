@@ -3,6 +3,7 @@ package io.github.pini236.skiapp.dayrec
 import io.github.pini236.skiapp.dayrec.analysis.Analyzer
 import io.github.pini236.skiapp.dayrec.analysis.Net
 import io.github.pini236.skiapp.dayrec.analysis.Params
+import io.github.pini236.skiapp.dayrec.ui.DayModel
 import io.github.pini236.skiapp.dayrec.upload.DaySummary
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -10,6 +11,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.time.ZoneId
 
 /**
  * A descent that only a hole in the recording shows (tools/dayrec/README.md, step 11): every case of
@@ -86,6 +88,17 @@ class HoleDescentsTest {
             assertEquals(case.getString("name"), holes.size, unnamed.size)
         }
         assertEquals(13, n)
+    }
+
+    /** What the day's timeline draws: the hole descents are marked, with their minutes; a joined run is an ordinary row. */
+    @Test fun theDayScreenKnowsAHoleDescent() {
+        for (case in cases) {
+            val r = result(read(case), holes = true)
+            val rows = DayModel.build(r, ZoneId.of("Asia/Tbilisi")).chapters.flatMap { it.items }.filterIsInstance<DayModel.Descent>()
+            val name = case.getString("name")
+            assertEquals(name, segs(r).filter { it.getString("type") == "descent" }.map { it.optBoolean("gap") }, rows.map { it.gap })
+            for (d in rows) if (d.gap) assertTrue(name, d.runs.isEmpty() && d.gapMinutes == Math.round((d.t1 - d.t0) / 60_000.0).toInt())
+        }
     }
 
     /** Lost at its start or its end: one descent, with the run of the recorded part, that has the whole drop. */

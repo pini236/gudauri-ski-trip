@@ -16,7 +16,12 @@ object DayModel {
     sealed interface Item { val t0: Long }
     data class Descent(override val t0: Long, val runs: List<String>, val maxKmh: Double?, val offRuns: Boolean, val dropM: Double, val distM: Double,
         /** The card of a descent (round 29): its end, the time it moved, its average, and when the top speed was. */
-        val t1: Long = t0, val movingS: Double = 0.0, val avgKmh: Double? = null, val maxAt: Long? = null) : Item
+        val t1: Long = t0, val movingS: Double = 0.0, val avgKmh: Double? = null, val maxAt: Long? = null,
+        /** Only a hole in the recording shows it (tools/dayrec/README.md, step 11): its drop and its time are known, nothing else. */
+        val gap: Boolean = false) : Item {
+        /** The hole's length in whole minutes, at least 1. */
+        val gapMinutes get() = Math.round((t1 - t0) / 60_000.0).toInt().coerceAtLeast(1)
+    }
     /** A wait for a lift of at least [QUEUE_MIN] minutes; [lift] is the name of the lift after it, when there was one. */
     data class Queue(override val t0: Long, val minutes: Int, val lift: String?) : Item
     data class Rest(override val t0: Long, val minutes: Int, val long: Boolean) : Item
@@ -59,7 +64,8 @@ object DayModel {
                     }
                     if (s.optJSONArray("offpiste")?.length()?.let { it > 0 } == true) off = true
                     items += Descent(t0, runs.toList(), s.dbl("max_kmh"), off, s.optDouble("drop_m", 0.0), s.optDouble("dist_m", 0.0),
-                        s.optLong("t1", t0), s.optDouble("moving_s", 0.0), s.dbl("avg_kmh"), s.optJSONObject("max_at")?.let { m -> if (m.has("t") && !m.isNull("t")) m.optLong("t") else null })
+                        s.optLong("t1", t0), s.optDouble("moving_s", 0.0), s.dbl("avg_kmh"), s.optJSONObject("max_at")?.let { m -> if (m.has("t") && !m.isNull("t")) m.optLong("t") else null },
+                        s.optBoolean("gap"))
                 }
                 "stop" -> {
                     val min = ((s.optLong("t1") - t0) / 60_000L).toInt()

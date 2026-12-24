@@ -191,6 +191,10 @@ internal fun BreakRowView(r: DayTimelineRules.Break, from: String, to: String, c
     }
 }
 
+/** "A minute with no signal", "4 min with no signal". */
+@Composable
+private fun gapTitle(minutes: Int) = if (minutes <= 1) stringResource(R.string.app_rec_gap_title) else stringResource(R.string.app_rec_gap_len, minutes)
+
 /**
  * A descent: a glass card with the run signs and names (every leg its own line, wrapping and never cut), the speed strip
  * of the descent, the meta and its chips (board DT1). [strip]: speed bands from slow to fast, one per bin.
@@ -199,6 +203,13 @@ internal fun BreakRowView(r: DayTimelineRules.Break, from: String, to: String, c
 @Composable
 internal fun DescentRowView(r: DayTimelineRules.Descent, at: String, gapAt: String?, runs: Runs?, strip: IntArray, ramp: IntArray, topBin: Int, c: TlColors, onOpen: () -> Unit) {
     val d = r.d
+    // a descent in a hole of the recording: how long there was no signal and how far down it went. No run, no speed, no film
+    if (d.gap) return TimelineLine(at, Node.Descent, c.acc, c.muted, dotted = true, c = c) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.glass).padding(12.dp)) {
+            Text(gapTitle(d.gapMinutes), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.ink)
+            Text(stringResource(R.string.app_days_trip_drop, metres(d.dropM)), Modifier.padding(top = 6.dp), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
+        }
+    }
     TimelineLine(at, Node.Descent, c.acc, c.acc.copy(alpha = .55f), dotted = false, c = c) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.glass).clickable(role = Role.Button) { onOpen() }.padding(12.dp)) {
             if (d.runs.isEmpty()) Text(stringResource(R.string.app_day_off), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.ink)
