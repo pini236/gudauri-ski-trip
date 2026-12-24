@@ -1262,6 +1262,78 @@ dayrec_steps() {
   qa "--es qa.dayrec wipe"
 }
 
+# ---- a recording survives a kill at any moment (P2, 24.12.2026, docs/handoff/2026-12-24-dayrec-kill-proof): the process is
+# killed with signal 9 in the middle of a descent (the app on the screen) and at the stop after one (the app in the pocket).
+# Each time the file is read as the kill left it (qa/daycut.py), the next opening finds the same bytes and offers the cut
+# day; one day is gone on with and one is closed, no line written before the kill goes, and both stay in "my days".
+# Places on the emulator only, from the reference tool's synthetic day (qa/dayrecfeed.py) ----
+DAYREC_FEED=""
+dayrec_kill9() { # dayrec_kill9 <pid>: signal 9 to the app's process, not a clean stop (force-stop also tells the system)
+  adb shell su 0 kill -9 "$1" > /dev/null 2>&1 || adb shell run-as "$PKG" kill -9 "$1" > /dev/null 2>&1
+  local i; for i in 1 2 3 4 5 6 7 8 9 10; do adb shell "[ -d /proc/$1 ]" || return 0; sleep 0.3; done
+  return 1
+}
+dayrec_files() { adb shell run-as "$PKG" ls files/dayrec 2> /dev/null | tr -d '\r' | grep -E '^day-[0-9]+\.jsonl$'; }
+dayrec_pull() { adb exec-out run-as "$PKG" cat "files/dayrec/$1" > "$2"; } # dayrec_pull <day's file> <file here>
+dayrec_kill_case() { # dayrec_kill_case descent|between go|close
+  local kind=$1 then=$2 here fx pid at f before now out old line id
+  here="$(cd "$(dirname "$0")" && pwd)"; fx="$here/../../../tools/fixtures"
+  before="$OUT/dayrec-kill-$kind-at-kill.jsonl"; now="$OUT/dayrec-kill-$kind-now.jsonl"
+  old=$(dayrec_files | sort)
+  adb emu sensor set pressure 779 > /dev/null 2>&1
+  python3 "$here/dayrecfeed.py" "$fx" "$kind" & DAYREC_FEED=$!
+  local fed=$SECONDS
+  mark; qa "--es qa.dayrec start"; waitlog "dayrec start result Started" 20 && waitlog "dayrec start$" 30 || { kill "$DAYREC_FEED"; return 1; }
+  [ "$kind" = between ] && { adb shell input keyevent KEYCODE_HOME; sleep 1; }
+  # descent: about 70 s of its 125 without a stop; between: 30 s into the stop at the bottom
+  while (( SECONDS - fed < 70 )); do sleep 1; done
+  f=$(dayrec_files | sort | comm -13 <(echo "$old") - | tail -1); pid=$(adb shell pidof "$PKG" | tr -d '\r')
+  mark; at=$(adb shell date +%s | tr -d '\r')000
+  if ! dayrec_kill9 "$pid"; then fail "dayrec kill ($kind): the process $pid did not die"; kill "$DAYREC_FEED"; return 1; fi
+  kill "$DAYREC_FEED" 2> /dev/null; wait "$DAYREC_FEED" 2> /dev/null; DAYREC_FEED=""
+  note "dayrec kill ($kind): $(adb shell dumpsys activity exit-info "$PKG" 2> /dev/null | tr -d '\r' | grep -m1 -o 'reason=.*' | cut -c1-90)"
+  sleep 1
+  [ -n "$f" ] && dayrec_files | grep -qx "$f" || { fail "dayrec kill ($kind): the recording's file is not on the phone after the kill"; return 1; }
+  dayrec_pull "$f" "$before"
+  if out=$(python3 "$here/daycut.py" cut "$before" "$at" "$kind"); then note "dayrec kill ($kind): $out"; else fail "dayrec kill ($kind): $out"; fi
+  # the next opening: the window of the cut day, over the same file
+  adb shell "am start -W --activity-single-top -n $ACT --es qa.mode day --es qa.trip none --es qa.stats off --es qa.redesign day" > /dev/null
+  if waitlog "redesign day cut" 120; then sleep 3; shot "dayrec-kill-$kind-offer"; else fail "dayrec kill ($kind): the next opening did not offer the cut day"; shot "dayrec-kill-$kind-no-offer"; fi
+  dayrec_pull "$f" "$now"
+  out=$(python3 "$here/daycut.py" kept "$before" "$now" same) || fail "dayrec kill ($kind): after the next opening: $out"
+  # the app's own reader, on the phone, sees the same day: cut, and at most the one line the kill tore
+  mark; qa "--es qa.dayrec report"; waitlog "dayrec day points=" 15
+  line=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*dayrec day points=.*cut=true" | sed 's/.*dayrec day //' | tr -d '\r' | tail -1)
+  note "dayrec kill ($kind), read by the app: $line"
+  local want; want=$(python3 -c "import json,sys; print(sum(b'\"la\"' in l for l in open(sys.argv[1],'rb').read().split(b'\n')[:-1]))" "$before")
+  grep -qE "^points=$want .*dropped=[01] cut=true" <<< "$line" || fail "dayrec kill ($kind): the app read '$line', the file has $want readings"
+  if [ "$then" = go ]; then
+    mark; tapText "להמשיך" && { waitlog "redesign day cut go" 10; waitlog "dayrec start$" 60; dayrec_walk 5; }
+    mark; qa "--es qa.dayrec stop"; waitlog "dayrec stop user" 20; waitlog "dayrec result written" 90
+  else
+    mark; tapText "לסגור את היום" && { waitlog "redesign day cut close" 10; waitlog "dayrec stop crash_recovery" 60; }
+  fi
+  dayrec_pull "$f" "$now"
+  if out=$(python3 "$here/daycut.py" kept "$before" "$now"); then note "dayrec kill ($kind), after '$then': $out"; else fail "dayrec kill ($kind): after '$then': $out"; fi
+  # nothing deleted a day: every file that was there still is
+  while read -r id; do [ -z "$id" ] || dayrec_files | grep -qx "$id" || fail "dayrec kill ($kind): $id was deleted"; done <<< "$old"$'\n'"$f"
+}
+dayrec_kill() {
+  adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
+  adb shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION; adb shell pm grant "$PKG" android.permission.ACCESS_COARSE_LOCATION
+  adb shell cmd location set-location-enabled true 2> /dev/null
+  adb shell am force-stop "$PKG"; sleep 1; mark
+  adb shell "am start -W -n $ACT --es qa.mode day --es qa.trip none --es qa.stats off --es qa.redesign day --es qa.dayrec wipe" > /dev/null
+  seen "redesign ready" 90 || true
+  dayrec_kill_case descent go
+  dayrec_kill_case between close
+  # both days are in "my days"
+  mark; qa "--es qa.redesign day --es qa.tab days"
+  if waitlog "redesign days 2 " 60; then sleep 2; shot dayrec-kill-days; else fail "dayrec kill: my days does not show the two days"; fi
+  qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
+  [ -z "$DAYREC_FEED" ] || kill "$DAYREC_FEED" 2> /dev/null
+}
+
 # ---- the weather by altitude (round 19, m-6): the app's own answers (qa.weather: fresh, stale, none), never the site ----
 weather() {
   local up="$((W * 7 / 100)) $((H * 85 / 100)) $((W * 7 / 100)) $((H * 40 / 100)) 500"
@@ -2735,6 +2807,8 @@ for sc in "${SCENARIOS[@]}"; do
     run) timed "$sc" runview ;;
     *) timed "$sc" "$sc" ;;
   esac
+  # the kill of a recording (P2) runs with the part that has the permission and the GPS steps
+  [[ "$sc" != locate ]] || timed dayrec-kill dayrec_kill
 done
 
 # the run in parallel parts (android-qa.yml): the checks below that need doing once run with one part only (FINAL=1);
