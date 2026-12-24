@@ -45,6 +45,17 @@ Source: Pini's words, relayed from his Gudi channel (the data session `session_0
 
 Go for P1; the wording of the not-saved sheet; `cancel()` keep or not; the interval N; whether P4 (ii) and (iii) are worth the risk before the trip.
 
+## Architect's verdict (follow-up 8, `e3d1c19c`, `docs/ARCHITECTURE.md` dayrec row)
+
+Order: P1, P2, P4(i), P3. P4(ii) and P4(iii) after the trip.
+
+- **P3 GO with conditions.** The upload code (outside the recorder, service and thread) reads a read-only snapshot of the day file: no lock, no write in the recorder folder, a half last line dropped. Android: a separate job. iPhone: a timer on its own queue. Every 15 minutes (not 5: Android's periodic floor and the free plan's call count), plus one at Stop, only if the summary changed; failures are dropped, no retry bursts. Server: `health.end` value `running`, additive, in both fixtures; a per-user put cap (about 150 a day) because replacements cost no quota; the server allow-list is deployed before any app sends it; a client treats `bad_shape` as stop for that recording. The switch still gates.
+- **Restore:** the server copy is for our analysis only for now. A read action and a screen come after the trip (canvas, policy; a guest identity dies on uninstall). No restore is promised before then.
+- **No clock times:** keep. `seq` is enough to list the runs and lifts in order with durations.
+- **Policy:** the sentence must say "during and after". The approved text (`docs/PRIVACY.md`, lines 118 and 120) says "After a ski recording ends, a short report of it is sent", so P3 changes the policy text in four languages and Pini approves it. `/privacy` is not deployed yet.
+- **P4(i) GO now, analysis only:** height on both sides of a hole (Android point pressure if present, else GPS altitude); an unidentified descent (empty `n`) only if the drop is 50 m or more and the hole is under 30 minutes; a recording with no fix at all is a kept day with no descents.
+- **P1 note:** uninstall or cleared app data still removes the files; no code can prevent that.
+
 ## The two waiting builds
 
 Android 0.1.1553 (store file) and iPhone 1.3.3 build 105 both carry the deletion: not to be uploaded or submitted. After P1 merges: a new Android store file and a new TestFlight build. The deletion is probably in the published store versions too (the rule dates from the end of November; not checked per build). Trip 10.1.2027, so a freeze around 4 to 5.1 is the target (estimate).
