@@ -109,7 +109,6 @@ final class DayRecMomentsTests: XCTestCase {
                 let sum = m.items.first { $0.key == "trip" }
                 XCTAssertNil(Self.diff(c["totals"]!, try json(h.trip), ""), at)
                 XCTAssertNil(Self.diff(c["summary"]!, try json(sum?.p), ""), at)
-                XCTAssertEqual(m.story, ints(c["story"]), at)
                 let start = (c["start"] as! NSNumber).int64Value
                 done.append(.init(start: start, day: DayUploadSummary.day(start: start, tz: c["tz"] as? String), hasTrip: sum != nil))
                 all.append(m)
@@ -117,8 +116,10 @@ final class DayRecMomentsTests: XCTestCase {
             }
             for (i, c) in recs.enumerated() {
                 let m = all[i], shown = DayRec.showsTrip(done[i], among: done) ? m : DayRec.withoutTrip(m)
-                XCTAssertEqual(shown.story.map { shown.items[$0] }, ints(c["story_shown"]).map { m.items[$0] }, "\(name) [\(i)]")
-                XCTAssertEqual(shown.share.map { shown.items[$0] }, m.share.map { m.items[$0] }, "\(name) [\(i)]")
+                let view = c["view"] as! [String: Any]
+                XCTAssertEqual(shown.items.map(\.key), view["keys"] as! [String], "\(name) [\(i)]")
+                XCTAssertEqual(shown.story, ints(view["story"]), "\(name) [\(i)]")
+                XCTAssertEqual(shown.share, (view["share"] as? NSNumber)?.intValue, "\(name) [\(i)]")
             }
         }
     }
