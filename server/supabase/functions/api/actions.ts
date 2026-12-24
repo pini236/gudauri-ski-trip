@@ -550,7 +550,8 @@ const actions: Record<string, Action> = {
   },
 
   // One summary per recording, inserted or replaced. Order: the switch (nothing is written while it is off), the shape,
-  // whose recording it is, the limits.
+  // whose recording it is, the limits. A recording still running sends one every 15 minutes under the same rec_id
+  // (health.end "running"); a late one never replaces the summary of the end.
   async dayrec_day_put({ deps, tx, user, body }) {
     if (!(await dayrecOn(tx, deps.now?.() ?? new Date()))) throw new ApiError("off", 409);
     const rec = uuid(body, "rec_id");
@@ -570,10 +571,17 @@ const actions: Record<string, Action> = {
     // One person's sends one at a time, so two cannot both take the last free place.
     await tx`select pg_advisory_xact_lock(hashtextextended(${"dayrec:" + user}, 0))`;
     const [seen] = await tx`select 1 from private.dayrec_log where user_id = ${user} and rec_id = ${rec}`;
-    const [row] = await tx`select user_id from public.dayrec_days where rec_id = ${rec} for update`;
+    const [row] = await tx`select user_id, summary #>> '{health,end}' as ended
+                           from public.dayrec_days where rec_id = ${rec} for update`;
     if (row && row.user_id !== user) throw new ApiError("not_yours", 403);
+    const [{ l }] = await tx`select private.limits() as l`;
+    // Every summary taken today, new or replaced. A refusal rolls back, so it is not counted.
+    const [puts] = await tx`
+      insert into private.dayrec_puts as p (user_id) values (${user})
+      on conflict (user_id) do update set n = case when p.day = current_date then p.n + 1 else 1 end, day = current_date
+      returning n`;
+    if (puts.n > l.dayrec_puts_per_day) throw new ApiError("rate_limited");
     if (!seen) {
-      const [{ l }] = await tx`select private.limits() as l`;
       const [n] = await tx`select count(*) filter (where at = current_date)::int as day, count(*)::int as season
                            from private.dayrec_log where user_id = ${user}`;
       const [all] = await tx`select count(*)::int as day from private.dayrec_log where at = current_date`;
@@ -582,6 +590,7 @@ const actions: Record<string, Action> = {
       }
       await tx`insert into private.dayrec_log (user_id, rec_id) values (${user}, ${rec})`;
     }
+    if (row && row.ended !== "running" && (summary as { health: { end: string } }).health.end === "running") return {};
     const [saved] = await tx`
       insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
       values (${rec}, ${user}, ${day}, ${platform}, ${version}, ${json}::text::jsonb)

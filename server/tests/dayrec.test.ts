@@ -157,6 +157,67 @@ test("caps: six a day, sixty a season, 500 a day from everyone", () =>
     await sql`delete from private.dayrec_log`;
   }));
 
+const at = (end: string, falls = 0) => {
+  const s = summary();
+  s.health.end = end;
+  s.totals.falls = falls;
+  return { summary: s };
+};
+const stored = async (rec: string) => {
+  const [r] = await sql`select summary from public.dayrec_days where rec_id = ${rec}`;
+  return [r.summary.health.end, r.summary.totals.falls];
+};
+const putsToday = async (u: string) =>
+  (await sql`select n from private.dayrec_puts where user_id = ${u} and day = current_date`)[0]?.n ?? 0;
+
+test("checkpoints: one row, the end replaces them, and a late one does not replace the end", () =>
+  withFlag(async () => {
+    const u = await user(true), rec = id();
+    for (let i = 1; i <= 3; i++) await call(u, "dayrec_day_put", put(rec, at("running", i)));
+    eq(await stored(rec), ["running", 3], "the last checkpoint");
+    await call(u, "dayrec_day_put", put(rec, at("user", 4)));
+    eq(await stored(rec), ["user", 4], "the end");
+    eq(await call(u, "dayrec_day_put", put(rec, at("running", 3))), {}, "a late checkpoint is answered as usual");
+    eq(await stored(rec), ["user", 4], "and changes nothing");
+    await call(u, "dayrec_day_put", put(rec, at("idle", 5)));
+    eq(await stored(rec), ["idle", 5], "an end still replaces an end");
+    eq([await rows(u), await counted(u)], [1, 1], "one recording");
+  }));
+
+test("the cap on sends: 150 a day for each person, new or replaced, and room again the next day", () =>
+  withFlag(async () => {
+    const u = await user(), other = await user(), rec = id();
+    await call(u, "dayrec_day_put", put(rec, at("running")));
+    await call(u, "dayrec_day_put", put(rec, at("Running")), 400);
+    eq(await putsToday(u), 1, "a refused shape is not counted");
+    await sql`update private.dayrec_puts set n = 149 where user_id = ${u}`;
+    await call(u, "dayrec_day_put", put(rec, at("running", 7)));
+    eq(await putsToday(u), 150, "the 150th is taken");
+    for (const body of [put(rec, at("running", 8)), put(rec, at("user", 8)), put(id())]) {
+      eq((await call(u, "dayrec_day_put", body, 400)).error, "rate_limited", "the 151st");
+    }
+    eq([await stored(rec), await putsToday(u), await counted(u)], [["running", 7], 150, 1], "nothing changed");
+    await call(other, "dayrec_day_put", put(id()));
+    eq(await putsToday(other), 1, "another person is not affected");
+    await call(u, "dayrec_day_delete", { rec_id: rec });
+    eq((await call(u, "dayrec_day_put", put(rec), 400)).error, "rate_limited", "a delete gives no room back");
+    await sql`update private.dayrec_puts set day = current_date - 1 where user_id = ${u}`;
+    await call(u, "dayrec_day_put", put(rec, at("user", 9)));
+    eq([await stored(rec), await putsToday(u)], [["user", 9], 1], "the next day");
+  }));
+
+test("a full ski day fits: six recordings of six hours, a checkpoint each 15 minutes and the end", () =>
+  withFlag(async () => {
+    await sql`delete from private.dayrec_log`;
+    const u = await user();
+    for (let r = 0; r < 6; r++) {
+      const rec = id();
+      for (let i = 1; i <= 24; i++) await call(u, "dayrec_day_put", put(rec, at("running", i)));
+      await call(u, "dayrec_day_put", put(rec, at("user", 25)));
+    }
+    eq([await rows(u), await putsToday(u)], [6, 150], "all taken");
+  }));
+
 test("from the deletion date on: off", () =>
   withFlag(async () => {
     const u = await user();
@@ -178,7 +239,7 @@ test("delete, delete all, and account deletion", () =>
     const gone = await user();
     await call(gone, "dayrec_day_put", put(id()));
     await call(gone, "delete_my_account");
-    eq([await rows(gone), await counted(gone)], [0, 0], "with the account");
+    eq([await rows(gone), await counted(gone), await putsToday(gone)], [0, 0, 0], "with the account");
   }));
 
 test("guest merge moves the days", () =>
