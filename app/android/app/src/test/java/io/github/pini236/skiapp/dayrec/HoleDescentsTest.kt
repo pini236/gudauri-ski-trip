@@ -97,6 +97,9 @@ class HoleDescentsTest {
             val rows = DayModel.build(r, ZoneId.of("Asia/Tbilisi")).chapters.flatMap { it.items }.filterIsInstance<DayModel.Descent>()
             val name = case.getString("name")
             assertEquals(name, segs(r).filter { it.getString("type") == "descent" }.map { it.optBoolean("gap") }, rows.map { it.gap })
+            // the chip of a run that lost its start or its end; the 72 seconds inside a run have the older chip (minuteGap)
+            if (" of a run without" in name) assertTrue(name, rows.single().holeMinutes in 1..3)
+            else assertTrue(name, rows.all { it.holeMinutes == 0 })
             for (d in rows) if (d.gap) assertTrue(name, d.runs.isEmpty() && d.gapMinutes == Math.round((d.t1 - d.t0) / 60_000.0).toInt())
         }
     }
