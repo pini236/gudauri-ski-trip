@@ -4,6 +4,7 @@ import android.content.Context
 import io.github.pini236.skiapp.data.SiteData
 import io.github.pini236.skiapp.data.Terrain
 import io.github.pini236.skiapp.dayrec.upload.DaySummary
+import io.github.pini236.skiapp.redesign.DaysByDate
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -109,7 +110,10 @@ object MomentsStore {
         val done: MutableSet<Long> = if (sample) mutableSetOf() else applied(dir)
         if (start in done) return
         val (runs, params) = engine()
-        val trip = if (sample) null else (began(day) ?: Began(start, null)).let { tripOf(skiDays(), it.start, it.tz) }
+        val ski = if (sample) null else skiDays()
+        val trip = if (sample) null else (began(day) ?: Began(start, null)).let { tripOf(ski, it.start, it.tz) }
+        // the summary says the one count of the list, the menu and "Me", over the recordings on the phone now (tools/dayrec/days.py)
+        if (trip?.optBoolean("last") == true) trip.put("days", DaysByDate.trip(DaysByDate.recordings(dir).map { DaysByDate.light(it, it == DayRec.current && it != day) }, ski).days)
         // the example day is read against an empty history, and leaves nothing in the real one
         val out = Moments.moments(res, if (sample) Moments.emptyHistory() else history(dir), runs, params, trip)
         write(DayStore.momentsOf(day), JSONObject().put("moments", out.get("moments")).put("items", out.get("items"))

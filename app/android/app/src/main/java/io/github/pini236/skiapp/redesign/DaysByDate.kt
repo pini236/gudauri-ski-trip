@@ -13,6 +13,7 @@ import io.github.pini236.skiapp.dayrec.upload.DaySummary
 import org.json.JSONObject
 import java.io.File
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -76,9 +77,12 @@ internal object DaysByDate {
     /** Whether a recording makes its date a day of the trip. */
     fun counts(r: Rec) = r.state == State.OK && r.inside && r.descents > 0
 
-    /** THE trip count, for the list, the menu and "Me": the dates with a descent in Gudauri, and the sums of those recordings. */
-    fun trip(recs: List<Rec>): Trip {
-        val days = byDate(recs.filter(::counts))
+    /**
+     * THE trip count, for the list, the menu, "Me" and the end-of-trip summary (architect, follow-up 12): the dates with a
+     * descent in Gudauri, and the sums of those recordings. [ski]: only the trip's ski days (the summary).
+     */
+    fun trip(recs: List<Rec>, ski: ClosedRange<LocalDate>? = null): Trip {
+        val days = byDate(recs.filter(::counts)).filterKeys { ski == null || LocalDate.parse(it) in ski }
         val mine = days.values.flatten()
         return Trip(days.keys.toList(), mine.sumOf { it.descents }, mine.sumOf { it.dropM }, mine.sumOf { it.distM }, days.values.map { rs -> rs.sumOf { it.dropM } })
     }
@@ -88,6 +92,7 @@ internal object DaysByDate {
 
     // --- from the files ---
 
+    fun recordings(dir: File): List<File> = dir.listFiles { f -> f.isFile && f.name.startsWith("day-") && f.name.endsWith(".jsonl") }.orEmpty().toList()
     fun idOf(f: File) = f.name.removePrefix("day-").removeSuffix(".jsonl")
 
     private fun rec(f: File, header: JSONObject, result: JSONObject?, missing: State, running: Boolean, inside: Boolean, first: Long?, end: Long?, cutAt: Long?, record: Boolean): Rec {

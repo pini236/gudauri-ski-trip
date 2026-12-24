@@ -50,6 +50,13 @@ class TripDaysTest {
 
     private fun key(s: StoryData) = s.items.map { it.getString("key") }
 
+    /** A recording's log: its header and one reading in Gudauri. */
+    private fun header(r: JSONObject): String {
+        val h = JSONObject().put("v", 1).put("start", r.getLong("start")).put("mode", "day")
+        r.str("tz")?.let { h.put("tz", it) }
+        return "$h\n" + JSONObject().put("t", r.getLong("start")).put("la", 42.48).put("lo", 44.48) + "\n"
+    }
+
     @Test fun theTripKeyIsByTheDateTheRecordingBegan() {
         for (d in fx.getJSONArray("dates").list()) {
             assertEquals("$d", plain(d.opt("trip")), plain(MomentsStore.tripOf(ski, d.getLong("start"), d.str("tz"))))
@@ -61,13 +68,15 @@ class TripDaysTest {
         for (s in fx.getJSONArray("scenarios").list()) {
             val name = s.getString("name")
             val dir = tmp.newFolder()
+            // the recordings behind the older totals are on the phone: the summary counts what is there (tools/dayrec/days.py)
+            if (s.has("old_recordings")) for (r in s.getJSONArray("old_recordings").list()) File(dir, "day-${r.getLong("start")}.jsonl").let { f ->
+                f.writeText(header(r)); DayStore.resultOf(f).writeText(finals[r.getString("final")]!!.toString())
+            }
             if (!s.isNull("old_trip")) File(dir, "moments-history.json").writeText(Moments.emptyHistory().put("trip", s.getJSONObject("old_trip")).toString())
             val recs = s.getJSONArray("recordings").list()
             val files = recs.map { File(dir, "day-${it.getLong("start")}.jsonl") }
             for ((i, r) in recs.withIndex()) {
-                val h = JSONObject().put("v", 1).put("start", r.getLong("start")).put("mode", "day")
-                r.str("tz")?.let { h.put("tz", it) }
-                files[i].writeText("$h\n")
+                files[i].writeText(header(r))
                 // the final's own first time names the recording in the applied list, so it must differ between recordings
                 val result = DayStore.resultOf(files[i]).also { it.writeText(JSONObject(finals[r.getString("final")]!!.toString()).put("start", r.getLong("start")).toString()) }
                 val stored = files.take(i).associateWith { DayStore.momentsOf(it).readText() }

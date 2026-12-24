@@ -147,6 +147,31 @@ class DaysByDateTest {
         assertEquals(listOf<Any>(was.days, was.descents, was.dropM, was.km), listOf<Any>(t.days, t.descents, t.dropM, t.distM / 1000.0))
     }
 
+    /** The list's count and the number in the saved end-of-trip summary, recordings added and deleted one after the other. */
+    @Test fun theSummarySaysTheListsCount() {
+        val finals = RuleFixture.load("dayrec-cases").getJSONArray("cases").objs().associate { it.getString("name") to it.getJSONObject("expected").getJSONObject("final") }
+        val days = fix.getJSONObject("ski_days").let { LocalDate.parse(it.getString("first"))..LocalDate.parse(it.getString("last")) }
+        for (c in fix.getJSONArray("summary").objs()) {
+            val store = DayStore(tmp.newFolder()); val files = HashMap<String, File>(); var saved: File? = null
+            for (s in c.getJSONArray("steps").objs()) {
+                if (s.has("delete")) store.delete(files.getValue(s.getString("delete"))) else {
+                    val r = s.getJSONObject("add"); val start = r.getLong("start")
+                    val f = store.newFile(start).also { files[r.getString("id")] = it }
+                    f.writeText("" + JSONObject().put("v", 1).put("tz", r.getString("tz")).put("start", start).put("mode", r.getString("mode")) + "\n" +
+                        JSONObject().put("t", start).put("la", if (r.getBoolean("inside")) 42.48 else 41.7).put("lo", 44.48) + "\n" + JSONObject().put("ev", "stop").put("t", start) + "\n")
+                    DayStore.resultOf(f).writeText(JSONObject(finals.getValue(if (r.getString("mode") == "run") "run_from_middle" else "full_day").toString()).put("start", start).toString())
+                    MomentsStore.apply(f, DayStore.resultOf(f), { days }) { engine }
+                    if (said(f) != null) saved = f
+                }
+                val name = "${c.getString("name")} $s"
+                assertEquals(name, s.getInt("list_days"), DaysByDate.count(store.days(), null, by = true).first)
+                assertEquals(name, s.intOrNull("summary_days"), saved?.let(::said))
+            }
+        }
+    }
+
+    private fun said(f: File): Int? = JSONObject(DayStore.momentsOf(f).readText()).getJSONArray("items").objs().firstOrNull { it.getString("key") == "trip" }?.getJSONObject("p")?.getInt("days")
+
     @Test fun openingADateTwiceChangesNothingOnThePhone() {
         val dir = tmp.newFolder()
         val d = LocalDate.of(2027, 1, 14)
