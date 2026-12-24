@@ -2,7 +2,7 @@ import SwiftUI
 import GudiDomain
 
 /// The end of a recording with no real descent (NS1 to NS3, replaces the old EM sheet) and the record button's states
-/// (RX3). Pure views of the values they get. The end screen has no delete (nothing was saved) and no top row of its own:
+/// (RX3). Pure views of the values they get. The day is kept (never deleted by the app); the end screen has no delete and no top row of its own:
 /// the day bar above it stays (lesson X6/X7 of the Android pre-store fixes).
 struct NoDescentEnd: View {
     @MainActor private static func sampleNumbers() async -> String? {
@@ -15,8 +15,6 @@ struct NoDescentEnd: View {
         return S.appEmptySampleLine(count: ds.count, kmh: String(kmh), m: nf.string(from: NSNumber(value: m)) ?? String(m))
     }
 
-    /// nothing was kept (the P.23 rule): the usual case. False only for an old day stored before the rule.
-    var notSaved = true
     let elapsed: String
     let endClock: String
     let located: Bool
@@ -32,11 +30,10 @@ struct NoDescentEnd: View {
         let c = ski.colors
         ScrollView {
             VStack(spacing: 18) {
-                Image(systemName: notSaved ? "xmark.circle" : "figure.skiing.downhill").font(.system(size: 40, weight: .light))
+                Image(systemName: "figure.skiing.downhill").font(.system(size: 40, weight: .light))
                     .foregroundStyle(c.muted).padding(.top, 24).accessibilityHidden(true)
                 GudiText(S.appMdNorideTitle, 24, 700).foregroundStyle(c.ink).multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
-                if notSaved { GudiText(S.appMdNosave, 15).foregroundStyle(c.muted).multilineTextAlignment(.center) }
-                else { GudiText(S.appEmptyWhen(time: endClock), 15).foregroundStyle(c.muted).multilineTextAlignment(.center) }
+                GudiText(S.appEmptyWhen(time: endClock), 15).foregroundStyle(c.muted).multilineTextAlignment(.center)
                 Facts(elapsed: elapsed, located: located, inResort: inResort)
                 Button(action: onSample) {
                     VStack(alignment: .leading, spacing: 4) {

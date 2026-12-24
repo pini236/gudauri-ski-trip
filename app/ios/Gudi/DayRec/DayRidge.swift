@@ -370,9 +370,11 @@ struct DayRidgeLoader: View {
         .task {
             let dir = sample ? SampleDay.folder : DayRecorder.folder
             let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
-            guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
-            let url = entry.url, terrain = model.terrainURL
-            data = await Task.detached { RidgeData.make(journal: url, analysis: r, terrainURL: terrain) }.value
+            guard let entry, var r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
+            // a recording with no location fix has no times of its own: the page is dated by when it began
+            if r.start == nil { r.start = entry.start; r.end = entry.start }
+            let url = entry.url, terrain = model.terrainURL, analysis = r
+            data = await Task.detached { RidgeData.make(journal: url, analysis: analysis, terrainURL: terrain) }.value
         }
     }
 }

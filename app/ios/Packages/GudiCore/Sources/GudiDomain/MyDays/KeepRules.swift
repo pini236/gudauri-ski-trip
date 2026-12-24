@@ -1,13 +1,14 @@
 import Foundation
 
-/// P.23 (handoff 2026-11-27-redesign-my-days, section 1): a recording is kept only if it holds a real descent: a descent
+/// Whether a recording holds a real descent (handoff 2026-11-27-redesign-my-days, section 1, P.23). It is NOT used to delete
+/// or hide anything (Pini, 24.12.2026: the app never deletes a recording); it only picks the end-of-day sheet. A real descent is a descent
 /// segment with a drop of at least `minDropM` (`min_descent_drop_m` of `tools/fixtures/dayrec-params.json`), with at least
 /// one reading inside the resort's box. A part of a descent counts. Port of Android `KeepRules`; values in
 /// `tools/fixtures/keep-rules.json`. Pure: nothing here writes the days store.
 public enum KeepRules {
     /// `min_descent_drop_m` of `dayrec-params.json`.
     public static let minDropM = 20.0
-    /// A day that ended this recently is "just ended": the rule applies to it, never to days saved earlier.
+    /// A day that ended this recently is "just ended": only then does an end-of-day sheet show for it.
     public static let freshMs: Int64 = 30 * 60_000
 
     public struct Seg: Equatable, Sendable {

@@ -1,8 +1,7 @@
 import Foundation
 
-/// My days v2: which stored days the list shows, and the numbers of its trip card. A day already stored without a real
-/// descent (G0.3 "junk days": before the keep rule of P.23 every recording was stored) is hidden from the list, never
-/// deleted here: the one-time cleanup waits for Pini. A day with no result yet (still being worked out) is shown.
+/// My days v2: the card's tag, and `listed`, which says whether a day holds a real descent. The list no longer hides
+/// anything with it (Pini, 24.12.2026: every recording stays in the list); kept for grouping such days later.
 public enum DayListRules {
     /// `descents` and `dropM` of a day's result, nil while it is not worked out.
     public static func listed(descents: Int?, dropM: Double?) -> Bool {
