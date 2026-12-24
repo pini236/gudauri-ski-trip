@@ -28,3 +28,11 @@ Status: Pini approved the fix (data channel, 19:34Z: "yes, let him fix it"), bef
 ## Risk (estimate)
 
 Small to medium: moments are derived data, no recording or server row changes. The counter fix changes numbers in the trip summary and in the first-colour day number only for split days. The display rule changes what a story shows only on the last ski day.
+
+## Added 24.12.2026 (manager, after Pini opened the sessions)
+
+- Two lanes: Android `claude/trip-summary-android` (Opus 5.6, **owns the moments fixtures and the date helper cases; push the shared fixture commit FIRST, within about an hour**) and iPhone `claude/trip-summary-ios` (Opus 5.6; starts by reading and writing the iPhone rule and tests, then merges the Android fixture commit by fetching that branch by name). Neither edits `docs/STATUS.md` or the Monday board: put your log line in the report.
+- Do not edit `redesign/DayMountain.kt` or the P1 files (`claude/dayrec-keep-android` is on them): do the display-time filter in the moments load layer (`MomentsStore`) so the story screens need no change; if a screen file truly must change, tell the manager first.
+- Mock data: synthetic recording files (two recordings on the last ski day, three, one, a cut recording resumed, a recording that crosses midnight) from `tools/dayrec/`; mark every proof that is only on mock data.
+- Keep the date rule identical to `DaySummary.dayOf` (Android) / `DayUploadSummary.day` (iPhone): read them, do not change them.
+- Report: branch and commit, the fixture cases and results, `history.days` (all-time) was left as is and why, what Pini checks on his phone, what was proved only on mock data.
