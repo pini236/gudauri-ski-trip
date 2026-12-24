@@ -1,5 +1,8 @@
 # Ski-day recordings: never delete, event checkpoints, a descent with no GPS (24.12.2026)
 
+> **Current decisions, findings, status and the parallel plan are in `DECISIONS.md` in this folder (24.12.2026, 19:3xZ). This file keeps the history; where the two differ, `DECISIONS.md` wins. Replaced parts are listed in its section 7.**
+
+
 Source: Pini's words, relayed from his Gudi channel (the data session `session_017QrNw8Yh2ipAPyyCQTitHY`), 24.12.2026 19:08 to 19:12Z. Translated; Pini's wording is the authority.
 
 ## What Pini asked
@@ -55,6 +58,63 @@ Order: P1, P2, P4(i), P3. P4(ii) and P4(iii) after the trip.
 - **Policy:** the sentence must say "during and after". The approved text (`docs/PRIVACY.md`, lines 118 and 120) says "After a ski recording ends, a short report of it is sent", so P3 changes the policy text in four languages and Pini approves it. `/privacy` is not deployed yet.
 - **P4(i) GO now, analysis only:** height on both sides of a hole (Android point pressure if present, else GPS altitude); an unidentified descent (empty `n`) only if the drop is 50 m or more and the hole is under 30 minutes; a recording with no fix at all is a kept day with no descents.
 - **P1 note:** uninstall or cleared app data still removes the files; no code can prevent that.
+
+## Two list items passed for planning (Pini said yes to passing them, 24.12.2026 19:17Z; planning only, not approved for building)
+
+Both change what users see, so a canvas board and Pini's approval come first (rule 7). Neither delays P1.
+
+1. **Several recordings on one date shown as one day with a shared summary** (each stays its own file). Verified by reading code: every file is its own day card on both platforms (`DayList.kt` `listed(...)` per file; iPhone `MyDaysV2.swift` one card per entry). The trip total counts cards that have a summary: Android `MyDaysRules.sum` returns `days.size`, iPhone calls the same rule, so a stop and restart (lunch break) counts as two ski days in "days" of the trip card. The records screen was not read; it matches by day id (one recording).
+2. **Recordings with no descents in a separate group at the bottom of the list.** New finding: **the iPhone list already HIDES them** (`DayListRules.listed`, called at `MyDaysV2.swift:301`: a day is listed only with at least one descent and a drop of 20 m or more). Android lists every file (no such filter); only the trip sums use days with a summary. So after P1 the iPhone keeps a no-descent day on the phone but the user cannot see it in the list, only on the end-of-day screen right after Stop. P1 keeps this as is (changing the list is a visible change); the group at the bottom is the fix for it, and ties to P4(i) (a descent lost to missing GPS must not make a real ski day look empty).
+
+**iPhone builder's interim finding (24.12.2026 19:22Z, branch `claude/dayrec-keep-ios` `9cf2bfc`, not merged):** on iPhone the end-of-day screen does not open the day either (only back and the sample), so after P1 a kept no-descent day is reachable nowhere in the UI. A zero-fix day is also skipped by the list (stats nil). Trip sums exclude it, records get nothing from it, the uploader sends it once closed. So the P1 brief's phone check "the day is in the list" is not true on iPhone: the file stays, but only a later list change (the bottom group) makes it visible. File-stays proof on iPhone is the app test `DayKeptTests` (runs in the manual `dayrec` run and on `main`). The list filter stays untouched.
+
+Suggested order after P1: P2, P4(i) (architect order), the no-descent group (canvas first, can be drawn now while P1 builds, built after P4(i) because the same "no descents" definition changes), P3 (needs the policy text), same-date-as-one-day last, or after the trip (it changes how days are counted in the trip card, risk to the numbers Pini already tested). Pini decides the order.
+
+## Pini's correction (24.12.2026 19:23Z, via the data channel; replaces the two list items above)
+
+"I do not want a separate group for days without descents, and there is no such thing as a day without descents: everything is kept under the same day. A recording is no longer a day by itself; it is one recording out of several in that day." So: **no bottom group item (dropped)**; a **day = a calendar date** that holds all its recordings, with or without descents; each recording stays its own file and is visible inside its day (this also fixes the iPhone, where the list hides a no-descent recording today). The impact list and the risk before 10.1 are in the next section when written; nothing is approved for building, and the canvas comes first (rule 7).
+
+## Day = a calendar date: impact map and plan (24.12.2026, from a read-only code sweep; planning only, nothing approved for building, canvas first)
+
+Rule from Pini (19:24Z): a recording that spans midnight belongs to the date it **started**. Use ONE function for the list, the trip counts and the server row: the date of the recording's start in the recording's header time zone, default Asia/Tbilisi (`DaySummary.dayOf` on Android, `DayUploadSummary.day` on iPhone, case table `days` in `tools/fixtures/dayrec-summary.json`). Today the Android list uses a fixed Tbilisi zone (`DayParams.TZ`), the iPhone list a fixed `tbilisi` (`DayRecScreens.swift:97`), the server the header zone, so they only agree while every recording is made in Georgia. A resumed cut recording keeps its original start date (it stays in its file).
+
+**Where "one recording = one day" is assumed today** (Android `A/` = `app/android/.../skiapp`, iPhone `I/` = `app/ios/Gudi`):
+1. List and cards: Android `A/redesign/DayList.kt` (one card per file, no descent filter), iPhone `I/DayRec/MyDaysV2.swift:293-305` (one card per entry, hides no-descent via `DayListRules.listed`, tag hard-coded none so the record and cut tags never show on iPhone). Old Android list `A/dayrec/ui/DaysScreen.kt`.
+2. Day screen and route key: the key is the recording's start ms everywhere (`Nav.kt` `days/<id>`, iPhone `.day(Int64)`, deep links, the notification extra, the end-of-day jump after Stop). The screen (card, film, story, share, delete) is all one recording.
+3. Trip card: `days = days.size` (Android `MyDaysRules.sum`, iPhone `MyDaysRules.swift:88-89`), so a lunch-break stop and restart counts as two days; one drop bar per recording; menu count `LiveMenu.kt:122-129` and `LivePeople.kt:560` count files.
+4. Records: per recording (`Records.kt`, iPhone `Records.swift`): "biggest day" is the biggest recording, so a per-date total would never match; the numbers come from `history.best`, never recomputed.
+5. Share and film: one recording's data (`DayShare.kt`, `DayStory.kt`, iPhone `ShareSheet.swift`, `StoryFlow.swift`).
+6. Moments and history: `history.days` and `trip.days` +1 **per recording**, `first`/`prev` per recording, and the "last ski day" test is true for EVERY recording of that date, so the end-of-trip moment could fire for each (a bug already today with a split day).
+7. Server: already one row per recording with `day` = the start date, several rows per date are fine, the index `(user_id, day)` is not unique. Nothing changes, except that more than 6 recordings in one send-day hit `rate_limited`. A per-date summary would need a new action; not needed.
+8. Delete: today one file. **iPhone has no reachable per-day delete** (the buttons are only in the old `DaysScreen`, which nothing builds); the iPhone delete also leaves `<start>.moments.json` behind.
+9. Cut resume: stays inside its file; `unfinished()` takes the newest cut file of any date (Android), only the newest entry (iPhone).
+10. On-phone storage keyed by recording: all derived files and the moments history/applied lists. No migration is needed for a grouping done at read time; existing recordings are untouched.
+Existing grouping by date for recordings: none (only a test helper `tripDays` in `DayList.kt`).
+
+**Proposed split.**
+- **Step A (small, view only, the candidate before the trip):** the list and the trip count group by date. A date card shows the sums over its recordings (descents, drop, km, first start to last end); tapping it shows the recordings inside it (hours, descents, cut tag), each opening today's per-recording day screen unchanged. A recording with no descents is visible inside its date, so the iPhone visibility gap closes. Trip `days` = number of distinct dates. Records, film, share, moments, upload and the server are not touched. Needs: a canvas board (list card, the inside view, empty and one-recording cases, a cut tag, four languages), one shared grouping rule fixture used by both apps, a record tag on the date card that contains the record recording, menu counts by date.
+- **Step B (large, after the trip):** one day screen over all the recordings of a date (film, story, share, records by date, moments counters by date, the "last ski day" test). It changes numbers Pini already tested; not before 10.1.
+
+**Risk of step A before 10.1 (an estimate, nothing built):** medium. Visible list change on both platforms, the trip numbers move (lunch-break days stop counting twice), the record tag logic changes, the iPhone tags are unproven because they never showed. It must have Pini's canvas approval, then a full `android-qa` days part and iPhone shots before any store build. The freeze target is about 4 to 5.1 (estimate), so it only fits if the canvas is approved by about 27.12; otherwise it moves to after the trip and P1 alone ships.
+
+**Suggested order:** P1 (building now) -> canvas for step A starts now in parallel (needs Pini's word on the designer and model) -> P2 and P4(i) -> step A build -> P3 checkpoints -> step B after the trip.
+
+**Open for Pini:** whether "biggest day" in records stays per recording (as today) or becomes per date; whether step A goes before the trip; the designer's model.
+
+## Pini's decisions of 24.12.2026 19:29 to 19:34Z (via the data channel; his own words in `author="user"` tags)
+
+1. **Order:** the "day = date" change (step A) goes before the trip, if no big risk shows; if one does, tell him before building.
+2. **Design of step A starts now** (canvas first, rule 7; his approval of the design itself is still needed).
+3. **Checkpoints:** a save to the server every 15 minutes and at stop (the architect's interval, now Pini's too). Still gated: the server allow-list and per-user cap first, the policy text "during and after" in four languages with his approval, nothing live without his word, and P4(i) and the server work come before the app sends anything.
+4. **Records:** "biggest day" becomes per date, in step B after the trip.
+5. **Models:** this change is done with **Opus 5.6** sessions, precise, nothing affected missed, no regression ("the app's central feature").
+6. **New list rule (replaces "a no-descent recording is visible inside its date"):** a day shows only recordings made in Gudauri that have a run recorded. Everything else is kept, and one entry at the bottom of the list lets the user view recordings without descents or outside Gudauri, each with date, length and where it was (or "no location received"). A descent with no GPS reception stays in its day, so its detection (P4(i)) is built before anything is hidden.
+
+**Notes from me on 6 (needs the designer and Pini):** Android lists every recording today, so on Android this rule HIDES recordings that show now (a visible change on both platforms, not only iPhone). "Made in Gudauri" can reuse the `KeepRules` resort-box test (a reading inside the resort); "has a run recorded" is the same descents and drop test as today's iPhone filter, or the P4(i) detection once it exists. Suggested split inside step A: A1 groups by date and shows every recording inside its date (no hiding); A2 adds the hiding rule and the bottom entry after P4(i). Pini decides.
+
+**End-of-trip summary shown twice (Pini asked why):** the moment is built when a recording is processed, on the trip's last ski day, for every recording with a descent that day (`Moments.kt` trip block, `MomentsStore.tripOf` returns `last` for the date). With a lunch-break split on the last ski day each recording gets its own summary. Proposed small fix, display only: show it only on the last recording of that date (the stored moments stay as they are). Step B would fix it as a side effect. Not Pini's decision yet.
+
+**Model note:** relayed messages cannot make me open sessions; the designer and builders for this change open only when Pini tells me in my own session.
 
 ## The two waiting builds
 
