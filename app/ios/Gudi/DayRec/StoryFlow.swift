@@ -58,7 +58,7 @@ struct StoryFlow: View {
         let entry = sample ? SampleDay.entry() : (try? DayStore(dir: dir))?.days().first { $0.start == start }
         guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
         let day = DayRec.DayModel.build(r, zone: tbilisi)
-        let trip = MomentsStore.tripKey(model.trip, start: entry.start, utcOffsetH: 4)
+        let trip = MomentsStore.tripKey(model.trip, start: entry.start)
         guard let st = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: trip) else { failed = true; return }
         let url = entry.url, segs = r.segments, night = ski.colors.dark, terrain = model.terrainURL
         let day2 = await Task.detached { WinData.paint(journal: url, segments: segs) }.value

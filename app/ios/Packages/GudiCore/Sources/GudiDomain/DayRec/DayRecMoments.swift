@@ -97,8 +97,15 @@ extension DayRec {
 
     /// What the history keeps of one day: numbers only, never a place.
     public struct DaySum: Codable, Equatable, Sendable {
-        public var dropM: Double, descents: Double, skiDistM: Double
+        public var dropM: Double, descents: Double
+        /// Nil on a day whose only descents are holes in the recording: the way is not known.
+        public var skiDistM: Double?
         enum CodingKeys: String, CodingKey { case dropM = "drop_m", descents, skiDistM = "ski_dist_m" }
+        public func encode(to e: Encoder) throws {
+            var c = e.container(keyedBy: CodingKeys.self)
+            try c.encode(dropM, forKey: .dropM); try c.encode(descents, forKey: .descents)
+            try c.encode(skiDistM, forKey: .skiDistM)   // null, not missing
+        }
         func value(_ k: String) -> Double? {
             switch k { case "drop_m": return dropM; case "descents": return descents; case "ski_dist_m": return skiDistM; default: return nil }
         }
@@ -118,14 +125,16 @@ extension DayRec {
         public var runs: [String: Int]
         /// Colour: the run and the day of the trip it was first skied ever.
         public var first: [String: FirstOf]
-        enum CodingKeys: String, CodingKey { case start, days, dropM = "drop_m", runs, first }
+        /// Date: the run keys counted on it, so a date with several recordings is one ski day. Absent in an old history.
+        public var byDay: [String: [String]]?
+        enum CodingKeys: String, CodingKey { case start, days, dropM = "drop_m", runs, first, byDay = "by_day" }
     }
 
     /// "Your trip", as the app knows it: `start` is a key of the trip (its first ski day), `last` that today is its last
-    /// ski day.
+    /// ski day, `day` the date the recording started (nil: the recording counts as a day of its own).
     public struct TripKey: Equatable, Sendable {
-        public var start: String, last: Bool
-        public init(start: String, last: Bool) { self.start = start; self.last = last }
+        public var start: String, last: Bool, day: String?
+        public init(start: String, last: Bool, day: String? = nil) { self.start = start; self.last = last; self.day = day }
     }
 
     /// The skier's history on the phone, never with a position: the first time of each run and colour, the bests,
@@ -185,6 +194,20 @@ extension DayRec {
         }
     }
 
+    /// The moments as shown when the end of the trip belongs to a later recording of the date. The saved file is not
+    /// touched. The moment leaves `items` too, or `StoryRules.fill` would bring it back under "more from the day"; the
+    /// story and the share keep pointing at the same moments.
+    public static func withoutTrip(_ m: Moments) -> Moments {
+        guard m.items.contains(where: { $0.key == "trip" }) else { return m }
+        var at: [Int: Int] = [:], items: [Moment] = []
+        for (i, it) in m.items.enumerated() where it.key != "trip" { at[i] = items.count; items.append(it) }
+        var out = m
+        out.items = items
+        out.story = m.story.compactMap { at[$0] }
+        out.share = m.share.flatMap { at[$0] }
+        return out
+    }
+
     /// crc32 of "<key>|<t>", 31 bits.
     public static func seed(_ key: String, _ t: Int64) -> Int {
         var c: UInt32 = 0xFFFF_FFFF
@@ -196,6 +219,10 @@ extension DayRec {
     }
 
     static func descents(_ r: Analysis) -> [Segment] { r.segments.filter { $0.type == "descent" } }
+
+    /// The descents with a way of their own: one that only a hole shows has no distance, so it is never "the longest"
+    /// and adds nothing to the distance skied.
+    static func measured(_ ds: [Segment]) -> [Segment] { ds.filter { $0.gap != true } }
 
     /// What the skier was on at time t.
     static func legAt(_ r: Analysis, _ t: Int64) -> Leg? {
@@ -235,8 +262,8 @@ extension DayRec {
             "max_kmh": st?.maxKmh,
             "drop_m": ds.isEmpty ? nil : st?.dropM,
             "descents": ds.isEmpty ? nil : Double(ds.count),
-            "longest_m": ds.compactMap(\.distM).max(),
-            "ski_dist_m": ds.isEmpty ? nil : st?.skiDistM,
+            "longest_m": measured(ds).compactMap(\.distM).max(),
+            "ski_dist_m": measured(ds).isEmpty ? nil : st?.skiDistM,
         ]
     }
 
@@ -301,18 +328,21 @@ extension DayRec {
         return best
     }
 
-    /// The trip so far after this day (a copy): ski days, drop, the days on each run, and the colours skied for the first
-    /// time ever during the trip.
-    static func tripAdd(_ tr: TripTotals, _ history: History, _ r: Analysis, _ runs: [String: RunInfo], _ M: MomentConfig) -> TripTotals {
+    /// The trip so far after this recording (a copy): ski days and the days on each run (both by date), the drop, and the
+    /// colours skied for the first time ever during the trip.
+    static func tripAdd(_ tr: TripTotals, day: String?, _ history: History, _ r: Analysis, _ runs: [String: RunInfo], _ M: MomentConfig) -> TripTotals {
         var t = tr
-        t.days = tr.days + 1
+        let before = day.flatMap { tr.byDay?[$0] }
+        var today = before ?? []
+        if before == nil { t.days = tr.days + 1 }
         t.dropM = round(tr.dropM + (r.stats?.dropM ?? 0), 1)
         for (k, _) in done(r, runs, M) {
-            t.runs[k, default: 0] += 1
+            if !today.contains(k) { t.runs[k, default: 0] += 1; today.append(k) }
             if let c = runs[k]?.color, !c.isEmpty, history.colors[c] == nil, t.first[c] == nil {
                 t.first[c] = TripTotals.FirstOf(run: k, dayN: t.days)
             }
         }
+        if let day { t.byDay = (tr.byDay ?? [:]).merging([day: today]) { $1 } }
         return t
     }
 
@@ -327,12 +357,12 @@ extension DayRec {
         if day && hasDescents, let trip {
             var tr = history.trip
             if tr == nil || tr!.start != trip.start { tr = TripTotals(start: trip.start, days: 0, dropM: 0, runs: [:], first: [:]) }
-            h.trip = tripAdd(tr!, history, r, runs, M)
+            h.trip = tripAdd(tr!, day: trip.day, history, r, runs, M)
         }
         if day && hasDescents {
             h.days += 1
             let b = dayBests(r)
-            let sum = DaySum(dropM: (b["drop_m"] ?? nil) ?? 0, descents: (b["descents"] ?? nil) ?? 0, skiDistM: (b["ski_dist_m"] ?? nil) ?? 0)
+            let sum = DaySum(dropM: (b["drop_m"] ?? nil) ?? 0, descents: (b["descents"] ?? nil) ?? 0, skiDistM: b["ski_dist_m"] ?? nil)
             h.prev = sum
             if h.first == nil { h.first = sum }
         }
@@ -361,7 +391,7 @@ extension DayRec {
         func add(_ key: String, _ t: Int64, _ p: [String: Value]) { items.append(Moment(key: key, t: t, seed: seed(key, t), p: p)) }
         func longest() -> Segment? {
             var b: Segment?
-            for s in ds { if b == nil || (s.distM ?? 0) > (b!.distM ?? 0) || ((s.distM ?? 0) == (b!.distM ?? 0) && s.t0 < b!.t0) { b = s } }
+            for s in measured(ds) { if b == nil || (s.distM ?? 0) > (b!.distM ?? 0) || ((s.distM ?? 0) == (b!.distM ?? 0) && s.t0 < b!.t0) { b = s } }
             return b
         }
         let st = r.stats
@@ -604,6 +634,27 @@ extension DayRec {
         }
         if let qp, qp.early < qp.late { return ["kind": .str("early_lift"), "lift": .str(qp.lift), "split": .int(qp.split)] }
         return nil
+    }
+
+    /// "Your trip" for a recording (tools/dayrec/tripdays.py `trip_key`): the date it began, in its header's time zone, against
+    /// the trip's ski days. Nil without a trip or outside its ski days (the trip's moments then do not appear).
+    public static func tripKey(_ days: ClosedRange<Day>?, start: Int64, tz: String?) -> TripKey? {
+        guard let days else { return nil }
+        let day = DayUploadSummary.day(start: start, tz: tz), first = days.lowerBound.description, last = days.upperBound.description
+        guard first <= day, day <= last else { return nil }
+        return TripKey(start: first, last: day == last, day: day)
+    }
+
+    /// One recording as the end of the trip sees it: when it began, its date, and whether it has a summary of its own.
+    public struct TripRecording: Equatable, Sendable {
+        public var start: Int64, day: String, hasTrip: Bool
+        public init(start: Int64, day: String, hasTrip: Bool) { self.start = start; self.day = day; self.hasTrip = hasTrip }
+    }
+
+    /// The end of the trip is shown once (tripdays.py `summary_shown`): not on a recording when a later one of the same date
+    /// has it. A later one without it (no descent, a single run) does not take it away, or it would show nowhere.
+    public static func showsTrip(_ r: TripRecording, among all: [TripRecording]) -> Bool {
+        r.hasTrip && !all.contains { $0.start > r.start && $0.day == r.day && $0.hasTrip }
     }
 
     /// The card on the lift: the last descent before the lift the skier is on now, from the final analysis of the

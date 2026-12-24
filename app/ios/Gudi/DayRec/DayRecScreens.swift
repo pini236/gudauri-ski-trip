@@ -559,7 +559,7 @@ private struct DayScreen: View {
             guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
             day = DayRec.DayModel.build(r, zone: tbilisi)
             mapSource = (entry.url, r.segments)
-            let trip = MomentsStore.tripKey(model.trip, start: entry.start, utcOffsetH: 4)
+            let trip = MomentsStore.tripKey(model.trip, start: entry.start)
             story = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: trip)
             let url = entry.url
             track = await Task.detached { DayTrack.read(url) }.value
