@@ -6,9 +6,12 @@ import GudiData
 /// reference's expected final result (not this app's analysis, so the engine is tested on its own), the chain of four
 /// days, each from the history the one before returned, and the cards on the lift.
 final class DayRecMomentsTests: XCTestCase {
-    func url(_ p: String) -> URL { Repo.root.appendingPathComponent(p) }
+    static func url(_ p: String) -> URL { Repo.root.appendingPathComponent(p) }
+    func url(_ p: String) -> URL { Self.url(p) }
+    func load() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) { try Self.load() }
+    func analysis(_ o: Any) throws -> DayRec.Analysis { try Self.analysis(o) }
 
-    func load() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) {
+    static func load() throws -> (fx: [String: Any], finals: [String: Any], runs: [String: DayRec.RunInfo], M: DayRec.MomentConfig) {
         let fx = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-moments.json"))) as! [String: Any]
         let cases = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-cases.json"))) as! [String: Any]
         var finals: [String: Any] = [:]
@@ -21,7 +24,7 @@ final class DayRecMomentsTests: XCTestCase {
         return (fx, finals, net.runs, M)
     }
 
-    func analysis(_ o: Any) throws -> DayRec.Analysis {
+    static func analysis(_ o: Any) throws -> DayRec.Analysis {
         let d = JSONDecoder(); d.keyDecodingStrategy = .convertFromSnakeCase
         return try d.decode(DayRec.Analysis.self, from: JSONSerialization.data(withJSONObject: o))
     }
@@ -72,6 +75,51 @@ final class DayRecMomentsTests: XCTestCase {
             let diff = Self.diff(c["expected"]!, try json(got), "")
             XCTAssertNil(diff, "trip chain \(c["final"]!): \(diff ?? "")")
             h = got.history
+        }
+    }
+
+    /// The trip by dates and its summary shown once (tools/fixtures/dayrec-moments-days.json, synthetic): the trip key, the
+    /// totals, the summary, and which recording shows it after each one is added.
+    func testTheTripByDates() throws {
+        let (_, finals, runs, M) = try load()
+        let fx = try JSONSerialization.jsonObject(with: Data(contentsOf: url("tools/fixtures/dayrec-moments-days.json"))) as! [String: Any]
+        let ski = fx["ski_days"] as! [String: String]
+        func day(_ s: String) -> Day { let p = s.split(separator: "-").map { Int($0)! }; return Day(p[0], p[1], p[2])! }
+        let days = day(ski["first"]!)...day(ski["last"]!)
+        func ints(_ o: Any?) -> [Int] { (o as! [Any]).map { ($0 as! NSNumber).intValue } }
+        func key(_ o: [String: Any], _ name: String) -> DayRec.TripKey? {
+            let got = DayRec.tripKey(days, start: (o["start"] as! NSNumber).int64Value, tz: o["tz"] as? String)
+            let want = (o["trip"] as? [String: Any]).map { DayRec.TripKey(start: $0["start"] as! String, last: $0["last"] as! Bool, day: $0["day"] as? String) }
+            XCTAssertEqual(got, want, name)
+            return got
+        }
+        for d in fx["dates"] as! [[String: Any]] { _ = key(d, "\(d)") }
+        XCTAssertNil(DayRec.tripKey(nil, start: 0, tz: nil))
+        for s in fx["scenarios"] as! [[String: Any]] {
+            let name = s["name"] as! String, recs = s["recordings"] as! [[String: Any]]
+            var h = DayRec.History()
+            if let old = s["old_trip"] as? [String: Any] {
+                h.trip = try JSONDecoder().decode(DayRec.TripTotals.self, from: JSONSerialization.data(withJSONObject: old))
+            }
+            var done: [DayRec.TripRecording] = [], all: [DayRec.Moments] = []
+            for (i, c) in recs.enumerated() {
+                let at = "\(name) [\(i)]"
+                let m = DayRec.moments(try analysis(finals[c["final"] as! String]!), history: h, runs: runs, M, trip: key(c, at))
+                h = m.history
+                let sum = m.items.first { $0.key == "trip" }
+                XCTAssertNil(Self.diff(c["totals"]!, try json(h.trip), ""), at)
+                XCTAssertNil(Self.diff(c["summary"]!, try json(sum?.p), ""), at)
+                XCTAssertEqual(m.story, ints(c["story"]), at)
+                let start = (c["start"] as! NSNumber).int64Value
+                done.append(.init(start: start, day: DayUploadSummary.day(start: start, tz: c["tz"] as? String), hasTrip: sum != nil))
+                all.append(m)
+                XCTAssertEqual(done.indices.filter { DayRec.showsTrip(done[$0], among: done) }, ints(c["shown"]), at)
+            }
+            for (i, c) in recs.enumerated() {
+                let m = all[i], shown = DayRec.showsTrip(done[i], among: done) ? m : DayRec.withoutTrip(m)
+                XCTAssertEqual(shown.story.map { shown.items[$0] }, ints(c["story_shown"]).map { m.items[$0] }, "\(name) [\(i)]")
+                XCTAssertEqual(shown.share.map { shown.items[$0] }, m.share.map { m.items[$0] }, "\(name) [\(i)]")
+            }
         }
     }
 
