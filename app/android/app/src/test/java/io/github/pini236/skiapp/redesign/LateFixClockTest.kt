@@ -15,9 +15,10 @@ import org.junit.rules.TemporaryFolder
 import java.io.File
 
 /**
- * "15 minutes shown as 4" (Pini's drive test, F1, 24.12.2026): what each clock shows today, with made-up readings. It records
- * the behaviour, it does not approve it: what should be shown is Pini's decision, and this test changes with it.
- * `DayRec.since` is set by the service to the first reading of this process ([since] below stands for it: DayRecService.onLocation).
+ * "15 minutes shown as 4" (Pini's drive test, F1, 24.12.2026): what each clock shows, with made-up readings. Pini decided
+ * (24.12.2026, 22:25Z) that the live clocks count from the tap on start, like the recording screen: [mountainClock] is the one
+ * function the live mountain's top pill and the record button use. The saved day's length (first to last reading) was NOT
+ * part of his answer and is unchanged; the second line of each test records it.
  */
 class LateFixClockTest {
     @get:Rule val folder = TemporaryFolder()
@@ -36,16 +37,24 @@ class LateFixClockTest {
         return LiveNumbers.elapsed(r.getLong("end") - r.getLong("start"))
     }
 
-    private fun mountainClock(since: Long) = LiveNumbers.elapsed(SearchRules.sinceFix(now, since)) // LiveShelf.kt, LiveDay.kt
-    private fun oldScreenClock(startedAt: Long) = LiveNumbers.elapsed(LiveNumbers.sinceTap(now, startedAt)) // RecordUi.kt
+    /** LiveShelf.kt (record button) and LiveDay.kt (top pill): the tap the app saw, and the time the recorder wrote (the service sets both to the tap). */
+    private fun mountainClock(tapAt: Long, startedAt: Long) = LiveNumbers.elapsed(LiveNumbers.counter(now, tapAt, startedAt))
+    private fun recordingScreenClock(startedAt: Long) = LiveNumbers.elapsed(LiveNumbers.sinceTap(now, startedAt)) // RecordUi.kt
 
     @Test fun aFirstReadingElevenMinutesLateShowsFourMinutesOfFifteen() {
         val f = DayStore(folder.root).newFile(tap)
         val p = points(tap + 11 * min, now)
         DayLog.create(f, "Asia/Tbilisi", "gudauri", "test phone", tap) { 0L }.apply { p.forEach(::add); stop(now, "user") }
-        assertEquals("4:00", mountainClock(since = p.first().t))
-        assertEquals("15:00", oldScreenClock(startedAt = tap))
-        assertEquals("4:00", saved(f))
+        assertEquals("15:00", mountainClock(tapAt = tap, startedAt = tap)) // was 4:00 (counted from the first reading)
+        assertEquals("15:00", recordingScreenClock(startedAt = tap))
+        assertEquals("4:00", saved(f)) // unchanged: the saved day starts at its first reading (Pini was not asked)
+    }
+
+    /** Before any reading the clock already runs from the tap, and a start time left over from the last day is never used. */
+    @Test fun theClockRunsFromTheTapBeforeAnyReadingAndIgnoresAStaleStart() {
+        assertEquals("0:30", LiveNumbers.elapsed(LiveNumbers.counter(tap + 30_000L, tap, 0L)))
+        assertEquals("0:30", LiveNumbers.elapsed(LiveNumbers.counter(tap + 30_000L, tap, tap - 24 * 60 * min)))
+        assertEquals("0:00", LiveNumbers.elapsed(LiveNumbers.counter(tap + 30_000L, 0L, 0L)))
     }
 
     /** The same four minutes with a good signal: the app was killed after 11 minutes and the day was gone on with. */
@@ -54,8 +63,8 @@ class LateFixClockTest {
         DayLog.create(f, "Asia/Tbilisi", "gudauri", "test phone", tap) { 0L }.apply { points(tap, tap + 11 * min - 1_000).forEach(::add); release() }
         val again = tap + 11 * min
         DayLog.reopen(f) { 0L }.apply { resumed(again); points(again, now).forEach(::add); stop(now, "user") }
-        assertEquals("4:00", mountainClock(since = again))
-        assertEquals("4:00", oldScreenClock(startedAt = again)) // the service's startedAt is the new tap too
+        assertEquals("4:00", mountainClock(tapAt = again, startedAt = again)) // every clock counts from the tap that resumed it
+        assertEquals("4:00", recordingScreenClock(startedAt = again)) // the service's startedAt is the new tap too
         assertEquals("15:00", saved(f))
     }
 }
