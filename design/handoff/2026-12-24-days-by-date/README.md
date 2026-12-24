@@ -1,6 +1,6 @@
 # Days by date: the list and the merged day screen (A1, A2, step B): design handoff
 
-Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD64`. Design only, nothing is built. **Waits for Pini (rule 7).**
+Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD65`. Design only, nothing is built. **Waits for Pini (rule 7).**
 Brief: `docs/handoff/2026-12-24-days-by-date/BRIEF.md`; decisions D5 to D8 in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`.
 Scope (D16, 24.12 19:46Z): ONE design, the list plus one day screen that merges all recordings of a date. If the day screen is not ready before the trip, section "Fallback" ships instead. "Biggest day" per date is NOT decided (D9) and is not drawn.
 
@@ -37,6 +37,8 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - Timeline (`DD53`, `DD58`): in the seam a row `35 min not recorded` with its hours, hollow node, no spine line. If the earlier recording was cut, its cut tag sits here (`DD54`).
 - Story and share (`DD55`, `DD56`): one of each for the date, from all its recordings. A "best of the day" moment appears once. The words, the pictures and the video are today's.
 - After midnight (`DD62`): rows go by time, and a head with the new date comes before the first row after midnight. Today's chapters sort by hour, which would put 00:12 under "Morning" at the TOP of the day.
+- One recording of the date not analysed yet (`DD65`): the day opens with the others, the numbers are of what is known, and in its place in the timeline a row says `app.day_loading` with its hours; it fills in when ready. If its analysis failed: its hours only. It is in `Recordings of the day` with `Delete` in both cases. Film, story and share wait until no recording is being analysed.
+- A recording of the date with no descents is not in the day; it is in Other recordings.
 - After Stop, the day of the recording opens, with everything of that date in it.
 
 **A descent with no GPS signal (`DD63`, `DD64`)**
@@ -95,6 +97,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD60 | מחיקה, ההמלצה: הקלטה אחת, בסוף היום |
 | DD60B | אחרי לחיצה אחת על ״מחיקה״ · אייפון |
 | DD61 | מחיקה, החלופה: כל היום |
+| DD65 | אחת ההקלטות עוד בעיבוד |
 | DD23 | יום עם הקלטה אחת: מחיקה בסוף העמוד |
 | DD24 | אחרי לחיצה אחת |
 | DD62 | הקלטה שעברה חצות |

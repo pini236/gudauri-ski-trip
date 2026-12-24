@@ -84,7 +84,7 @@ OLD = dict(  # shipped strings used on the boards (i18n/strings.json, unchanged)
     lifth=('רכבל {lift}, מלמטה עד למעלה', '{lift} lift, bottom to top', 'Подъёмник {lift}, снизу доверху', 'საბაგირო {lift}, ქვემოდან ზემოთ'), liftm=('{min} דק׳ · {m} מ׳ למעלה', '{min} min · {m} m up', '{min} мин · {m} м вверх', '{min} წთ · {m} მ ზემოთ'),
     runm=('{km} ק״מ · {m} מ׳ למטה · מרבית {kmh} קמ״ש', '{km} km · {m} m down · top {kmh} km/h', '{km} км · {m} м вниз · максимум {kmh} км/ч', '{km} კმ · {m} მ დაღმართი · მაქსიმუმი {kmh} კმ/სთ'),
     stop1=('עצירה אחת', '1 stop', '1 остановка', '1 გაჩერება'), queue=('תור {min} דק׳', 'Queue {min} min', 'Очередь {min} мин', 'რიგი {min} წთ'), gaplen=('{min} דק׳ בלי קליטה', '{min} min with no signal', '{min} мин без сигнала', '{min} წთ სიგნალის გარეშე'),
-    morning=('בוקר', 'Morning', 'Утро', 'დილა'), noon=('צהריים', 'Midday', 'Полдень', 'შუადღე'), ndesc=('{n} ירידות', '{n} descents', 'спусков: {n}', 'დაშვებები: {n}'),
+    loading=('מעבד את היום…', '', '', ''), morning=('בוקר', 'Morning', 'Утро', 'დილა'), noon=('צהריים', 'Midday', 'Полдень', 'შუადღე'), ndesc=('{n} ירידות', '{n} descents', 'спусков: {n}', 'დაშვებები: {n}'),
     tomt=('חזרה להר', 'Back to the mountain', 'Назад к горе', 'მთაზე დაბრუნება'), back=('חזרה', 'Back', 'Назад', 'უკან'), mins=('{n} דק׳', '{n} min', '{n} мин', '{n} წთ'))
 def T(k, L, **kw):
     s = NV[k][L] if k in NV else OLD[k][LANG.index(L)]
@@ -454,6 +454,12 @@ class Day(P):
         L = s.L; pic = '<img alt="" src="%s" style="position: absolute; left: 0; top: 0; width: 100%%; height: 914px; object-fit: cover; object-position: 50%% 0">' % B('end-day')
         nums = ''.join('<div><b style="font-weight: 300; font-size: 30px; display: block; line-height: 1.2">%s</b><span class="f12 mut">%s</span></div>' % x for x in ((1, 'ירידה'), (410, T('down', L))))
         return s.wrap(pic + s.top_('13.1.2027', '11:40–12:20') + '<div class="pan" style="display: flex; flex-direction: column; gap: 10px"><span class="grab" style="align-self: center"></span><b class="f24">%s</b><div style="display: flex; gap: 20px">%s</div></div>' % (T('daytitle', L), nums), AW, AH, hero=False)
+    def pending(s, w, h):
+        """one recording of the date is not analysed yet: the day shows the other one, its numbers are of what is known"""
+        L = s.L; b = s.fn([(6, T('desc', L)), ('17.2', T('kmski', L)), (n0(3165, L), T('down', L)), ('1.6', T('hours', L))]) + rows(4600, 5500, L) + seam('11:04', '11:04', '11:39', T('mins', L, n=35), L)
+        b += tl('11:39', '<path d="M12 4a8 8 0 1 0 8 8"/>', 'background: var(--bg); border: 2px solid var(--mut); color: var(--mut)', '<b class="f15">%s</b><span class="f13 mut">%s</span>' % (T('loading', L), hrs('11:39', '12:58')), 'no')
+        rr = s.recs(rs=D11['recs'][:1]).rsplit('</div>', 1)[0] + '<div class="rr"><b class="f15">%s</b><button class="dl f15">%s</button></div></div>' % (hrs('11:39', '12:58'), T('dele', L))
+        return s.wrap(s.rtitle(share=False) + '<div style="position: relative; padding: 96px 16px 40px">%s</div>' % (b + rr), w, h, hero=False)
     def outside(s, w, h):
         """a recording outside Gudauri with descents, opened from the other recordings: no mountain of ours to draw it on"""
         L = s.L; f = '<div class="fx">%s</div>' % ''.join('<div><b class="f16">%s</b><span class="f12 mut">%s</span></div>' % x for x in (('3:05', T('f_rec', L)), (6, T('desc', L)), (n0(1840), T('down', L))))
@@ -542,6 +548,7 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD60': ('מחיקה, ההמלצה: הקלטה אחת, בסוף היום (DD60)', AW, AH, lambda: da.end_(AW, AH)),
     'DD60B': ('אחרי לחיצה אחת על ״מחיקה״ · אייפון (DD60B)', IW, IH, lambda: di.end_(IW, IH, 0)),
     'DD61': ('מחיקה, החלופה: כל היום (DD61)', AW, AH, lambda: da.end_(AW, AH, whole=True)),
+    'DD65': ('אחת ההקלטות עוד בעיבוד (DD65)', AW, AH, lambda: da.pending(AW, AH)),
     'DD23': ('יום עם הקלטה אחת: מחיקה בסוף העמוד (DD23)', IW, IH, lambda: i.pageend(IW, IH)),
     'DD24': ('אחרי לחיצה אחת (DD24)', IW, IH, lambda: i.pageend(IW, IH, True)),
     'DD62': ('הקלטה שעברה חצות (DD62)', AW, 930, lambda: da.midnight(AW, 930)),
@@ -579,7 +586,7 @@ BOARDS = {  # code: (title, w, h, fn)
 ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3', 'DD4']), ('', ['DD6']),
         ('2 · מסך היום: כל ההקלטות של התאריך יחד', ['DD50', 'DD51', 'DD52', 'DD53', 'DD54', 'DD55', 'DD56', 'DD57', 'DD58']), ('', ['DD59']),
         ('3 · מחיקה', ['DD60', 'DD60B', 'DD61', 'DD23', 'DD24']),
-        ('4 · מקרים מיוחדים: חצות, ובלי קליטת GPS', ['DD62', 'DD63', 'DD64']),
+        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']),
         ('5 · הקלטות אחרות: בלי ירידות, מחוץ לגודאורי, בלי מיקום', ['DD12', 'DD13', 'DD14', 'DD20', 'DD21', 'DD22', 'DD29', 'DD15', 'DD16']),
         ('6 · אחרי ״עצירה״, כשאין ירידות', ['DD25', 'DD26', 'DD27']),
         ('7 · שפות וטקסט גדול', ['DD30', 'DD31', 'DD32', 'DD33', 'DD34', 'DD34B', 'DD35', 'DD36', 'DD37', 'DD38']),
