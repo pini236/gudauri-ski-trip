@@ -56,6 +56,15 @@ Order: P1, P2, P4(i), P3. P4(ii) and P4(iii) after the trip.
 - **P4(i) GO now, analysis only:** height on both sides of a hole (Android point pressure if present, else GPS altitude); an unidentified descent (empty `n`) only if the drop is 50 m or more and the hole is under 30 minutes; a recording with no fix at all is a kept day with no descents.
 - **P1 note:** uninstall or cleared app data still removes the files; no code can prevent that.
 
+## Two list items passed for planning (Pini said yes to passing them, 24.12.2026 19:17Z; planning only, not approved for building)
+
+Both change what users see, so a canvas board and Pini's approval come first (rule 7). Neither delays P1.
+
+1. **Several recordings on one date shown as one day with a shared summary** (each stays its own file). Verified by reading code: every file is its own day card on both platforms (`DayList.kt` `listed(...)` per file; iPhone `MyDaysV2.swift` one card per entry). The trip total counts cards that have a summary: Android `MyDaysRules.sum` returns `days.size`, iPhone calls the same rule, so a stop and restart (lunch break) counts as two ski days in "days" of the trip card. The records screen was not read; it matches by day id (one recording).
+2. **Recordings with no descents in a separate group at the bottom of the list.** New finding: **the iPhone list already HIDES them** (`DayListRules.listed`, called at `MyDaysV2.swift:301`: a day is listed only with at least one descent and a drop of 20 m or more). Android lists every file (no such filter); only the trip sums use days with a summary. So after P1 the iPhone keeps a no-descent day on the phone but the user cannot see it in the list, only on the end-of-day screen right after Stop. P1 keeps this as is (changing the list is a visible change); the group at the bottom is the fix for it, and ties to P4(i) (a descent lost to missing GPS must not make a real ski day look empty).
+
+Suggested order after P1: P2, P4(i) (architect order), the no-descent group (canvas first, can be drawn now while P1 builds, built after P4(i) because the same "no descents" definition changes), P3 (needs the policy text), same-date-as-one-day last, or after the trip (it changes how days are counted in the trip card, risk to the numbers Pini already tested). Pini decides the order.
+
 ## The two waiting builds
 
 Android 0.1.1553 (store file) and iPhone 1.3.3 build 105 both carry the deletion: not to be uploaded or submitted. After P1 merges: a new Android store file and a new TestFlight build. The deletion is probably in the published store versions too (the rule dates from the end of November; not checked per build). Trip 10.1.2027, so a freeze around 4 to 5.1 is the target (estimate).
