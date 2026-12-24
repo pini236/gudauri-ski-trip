@@ -483,6 +483,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **A1 Android (`claude/days-by-date-android` head `1b833a63`, not merged, mock data, not on a phone): `redesign4` 51674769857 green (dates with 3 and 6 recordings open, DD35 matches); frame time with the flag ON was SLOWER (about 1.8 s against 1.3 s per slow frame, emulator ratio only), so the builder drew each date window once into a layer and put the chips under the title at large text. I approved a third `redesign4` run to prove both; merge only after it is green and I check the diff.**
+  Open question to the builder: what changes with the flag OFF in the moments and trip-count files.
 - 24.12.2026: **F1 live clock fix MERGED to `main` (`claude/clock-from-tap` `a34cd616`, merge `c94f30e0b`; `android` 51678479568 green on the branch, diff checked: 4 files, no analysis, strings or iPhone file): the Android top pill and record button count from the tap on start, like the recording screen and the iPhone. Not on a phone; push runs on `main` follow (`android-qa` runs by itself).**
   `android-qa` 51676049507 and `android` 51676049546 are green on `e5528fd8` (DD66/DD64 Android, incl. the no-signal step).
 - 24.12.2026: **iPhone gap screens SEEN drawn (manual `iOS` `shots=dayrecgap` run 51672157305 on `main` `37794670`, App build green; Linux logic job red there only for the known renamed-call test, fixed since): DD63 row and chip, DD64 hole-only day and DD66 end card look right in he, and the ru large-text end card and row fit (not checked pixel by pixel against the boards). Not on a device.**
