@@ -98,6 +98,21 @@ Existing grouping by date for recordings: none (only a test helper `tripDays` in
 
 **Open for Pini:** whether "biggest day" in records stays per recording (as today) or becomes per date; whether step A goes before the trip; the designer's model.
 
+## Pini's decisions of 24.12.2026 19:29 to 19:34Z (via the data channel; his own words in `author="user"` tags)
+
+1. **Order:** the "day = date" change (step A) goes before the trip, if no big risk shows; if one does, tell him before building.
+2. **Design of step A starts now** (canvas first, rule 7; his approval of the design itself is still needed).
+3. **Checkpoints:** a save to the server every 15 minutes and at stop (the architect's interval, now Pini's too). Still gated: the server allow-list and per-user cap first, the policy text "during and after" in four languages with his approval, nothing live without his word, and P4(i) and the server work come before the app sends anything.
+4. **Records:** "biggest day" becomes per date, in step B after the trip.
+5. **Models:** this change is done with **Opus 5.6** sessions, precise, nothing affected missed, no regression ("the app's central feature").
+6. **New list rule (replaces "a no-descent recording is visible inside its date"):** a day shows only recordings made in Gudauri that have a run recorded. Everything else is kept, and one entry at the bottom of the list lets the user view recordings without descents or outside Gudauri, each with date, length and where it was (or "no location received"). A descent with no GPS reception stays in its day, so its detection (P4(i)) is built before anything is hidden.
+
+**Notes from me on 6 (needs the designer and Pini):** Android lists every recording today, so on Android this rule HIDES recordings that show now (a visible change on both platforms, not only iPhone). "Made in Gudauri" can reuse the `KeepRules` resort-box test (a reading inside the resort); "has a run recorded" is the same descents and drop test as today's iPhone filter, or the P4(i) detection once it exists. Suggested split inside step A: A1 groups by date and shows every recording inside its date (no hiding); A2 adds the hiding rule and the bottom entry after P4(i). Pini decides.
+
+**End-of-trip summary shown twice (Pini asked why):** the moment is built when a recording is processed, on the trip's last ski day, for every recording with a descent that day (`Moments.kt` trip block, `MomentsStore.tripOf` returns `last` for the date). With a lunch-break split on the last ski day each recording gets its own summary. Proposed small fix, display only: show it only on the last recording of that date (the stored moments stay as they are). Step B would fix it as a side effect. Not Pini's decision yet.
+
+**Model note:** relayed messages cannot make me open sessions; the designer and builders for this change open only when Pini tells me in my own session.
+
 ## The two waiting builds
 
 Android 0.1.1553 (store file) and iPhone 1.3.3 build 105 both carry the deletion: not to be uploaded or submitted. After P1 merges: a new Android store file and a new TestFlight build. The deletion is probably in the published store versions too (the rule dates from the end of November; not checked per build). Trip 10.1.2027, so a freeze around 4 to 5.1 is the target (estimate).
