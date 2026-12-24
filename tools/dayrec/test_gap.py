@@ -21,7 +21,7 @@ class GapFixture(unittest.TestCase):
         self.assertEqual(self.text, gap.text(), 'run: python3 tools/dayrec/gap.py --write')
 
     def test_the_architects_numbers(self):
-        self.assertEqual((self.P['hole']['min_drop_m'], self.P['hole']['max_s']), (50.0, 1800))
+        self.assertEqual((self.P['hole']['min_drop_m'], self.P['hole']['min_move_m'], self.P['hole']['max_s']), (50.0, 150.0, 1800))
 
     def test_what_each_case_must_give(self):
         """By hand, not from the code: the drops of the descents that only a hole shows."""
@@ -34,10 +34,13 @@ class GapFixture(unittest.TestCase):
             'one reading, then the hole': [120.0], 'the hole, then one last reading': [120.0],
             'no reading before the hole': [], 'no fix at all': [], 'the end of a run without reception': [],
             'a hole inside a recorded run': [], 'a hole in the middle of a lift ride': [], 'a hole over a whole lift ride': [],
-            'a hole inside a drive': [],
+            'a hole inside a drive': [], 'the start of a run without reception': [],
+            'the end of a run without reception, back when standing': [],
+            'a 50 m jump at the same spot, GPS altitude only': [], 'a 50 m jump at the same spot, pressure': [],
+            '149 m away': [], '151 m away': [50.0],
         }
         close = {'a whole run without reception, pressure': 544, 'a whole run without reception, GPS altitude only': 544,
-                 'the start of a run without reception': 367, 'a hole from one ride to the next on the same lift': 380}
+                 'a hole from one ride to the next on the same lift': 380}
         self.assertEqual(set(want) | set(close), set(self.cases))
         for name, r in self.cases.items():
             got = [s['drop_m'] for s in r['segments'] if s.get('gap')]
@@ -46,6 +49,24 @@ class GapFixture(unittest.TestCase):
             else:
                 self.assertEqual(len(got), 1, name)
                 self.assertAlmostEqual(got[0], close[name], delta=8, msg=name)
+
+    def test_a_run_partly_in_a_hole_is_one_descent(self):
+        """Lost at its start, in its middle or at its end: one descent of about 545 m with the name of the recorded part."""
+        parts = {'the start of a run without reception': 1, 'a hole inside a recorded run': 0, 'the end of a run without reception': 0,
+                 'the end of a run without reception, back when standing': 1}
+        for name, n in parts.items():
+            r = self.cases[name]
+            (s,) = [s for s in r['segments'] if s['type'] == 'descent']
+            self.assertEqual(r['stats']['descents'], 1, name)
+            self.assertNotIn('gap', s, name)
+            self.assertIn('Goodaura 1', s['legs'][0]['runs'], name)
+            self.assertAlmostEqual(s['drop_m'], 545, delta=8, msg=name)
+            self.assertAlmostEqual(s['top_m'] - s['bottom_m'], s['drop_m'], delta=8, msg=name)
+            self.assertEqual(len(s.get('gap_parts', [])), n, name)
+            for g in s.get('gap_parts', []):
+                self.assertIn({'t0': g['t0'], 't1': g['t1']}, r['gaps'], name)
+                self.assertTrue(s['t0'] <= g['t0'] and g['t1'] <= s['t1'], name)
+        self.assertEqual({c for c, r in self.cases.items() for s in r['segments'] if s.get('gap_parts')}, {c for c, n in parts.items() if n})
 
     def test_never_a_guessed_run(self):
         for name, r in self.cases.items():
@@ -65,10 +86,10 @@ class GapFixture(unittest.TestCase):
         for c in json.loads(self.text)['cases']:
             header, pts, events, _ = rawlog.read('\n'.join(c['log']))
             off, on = self.a.final(header, pts, events, holes=False), c['expected']
-            self.assertFalse(any(s.get('gap') for s in off['segments']), c['name'])
+            self.assertFalse(any(s.get('gap') or 'gap_parts' in s for s in off['segments']), c['name'])
             self.assertEqual(off != on, c['off'], c['name'])
             self.assertEqual((off['gaps'], off['falls'], off['points']), (on['gaps'], on['falls'], on['points']), c['name'])
-            holes = [s for s in on['segments'] if s.get('gap')]
+            holes = [s for s in on['segments'] if s.get('gap')] + [g for s in on['segments'] for g in s.get('gap_parts', [])]
             far = lambda r: [s for s in r['segments'] if not s.get('gap')
                              and not any(s['t0'] <= g['t1'] and s['t1'] >= g['t0'] for g in holes)]
             self.assertEqual(far(off), far(on), c['name'])

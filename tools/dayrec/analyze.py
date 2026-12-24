@@ -1001,7 +1001,7 @@ class Analyzer:
                 out[-1]['i1'] = s['i1']
             else:
                 out.append(s)
-        segs = self._hole_descents(out, pts, kf, ts) if holes else out
+        segs = self._join_holes(self._hole_descents(out, pts, xy, kf, ts)) if holes else out
         ok = valid_speeds(pts, xy, P)
         for n, s in enumerate(segs):
             i0, i1 = s['i0'], s['i1']
@@ -1038,6 +1038,13 @@ class Analyzer:
                 s['stops'] = [{'t0': ts[p['i0']], 't1': ts[p['i1']]} for p in s['pieces'] if p['s'] != SKI]
                 s['offpiste'] = self._offpiste(kf, ts, h, idx)
                 s['_h'] = (i0, i1)
+                parts = s.pop('parts', [])
+                if parts:
+                    # its start or its end was in a hole: the time and the drop grow, the way and the speeds are the recorded ones
+                    s['t0'], s['t1'] = min(s['t0'], ts[parts[0]['i0']]), max(s['t1'], ts[parts[-1]['i1']])
+                    s['drop_m'] = round(s['drop_m'] + sum(p['drop'] for p in parts), 1)
+                    s['gap_parts'] = [{'t0': ts[p['i0']], 't1': ts[p['i1']], 'drop_m': p['drop']} for p in parts]
+                    s['_parts'] = parts
             elif s['type'] == 'stop':
                 mx = sum(kf[i][0] for i in idx) / len(idx); my = sum(kf[i][1] for i in idx) / len(idx)
                 la, lo = net.proj.ll(mx, my)
@@ -1076,10 +1083,10 @@ class Analyzer:
             return round(sum(a) / len(a) - sum(b) / len(b), 1), key == 'p'
         return None
 
-    def _hole_descents(self, segs, pts, kf, ts):
+    def _hole_descents(self, segs, pts, xy, kf, ts):
         """Descents that were not recorded (the architect, 24.12.2026, follow-up 8): a hole of more than gap_s and less than
-        hole.max_s, with the height after it at least hole.min_drop_m below the height before it, is a descent with no run
-        ("gap": True). Every hole is judged alone. Not when the hole is inside a recorded descent (its drop is counted
+        hole.max_s, with the height after it at least hole.min_drop_m below the height before it and the reading after it
+        at least hole.min_move_m from the one before it (follow-up 9), is a descent with no run ("gap": True). Every hole is judged alone. Not when the hole is inside a recorded descent (its drop is counted
         there), when both sides are a car, or when both sides are one ride that did not go back down the cable. A stop, a
         walk, an ascent or a ride that covers the hole is cut in two."""
         P, H = self.P, self.P['hole']
@@ -1089,7 +1096,7 @@ class Analyzer:
             if not P['gap_s'] * 1000 < dt < H['max_s'] * 1000:
                 continue
             m = self._hole_drop(pts, ts, i)
-            if m is None or m[0] < H['min_drop_m']:
+            if m is None or m[0] < H['min_drop_m'] or math.hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]) < H['min_move_m']:
                 continue
             j = next(k for k, s in enumerate(segs) if not s.get('gap') and s['i0'] <= i - 1 <= s['i1'])
             s = segs[j]
@@ -1105,6 +1112,21 @@ class Analyzer:
             new = {'type': 'descent', 'i0': i - 1, 'i1': i, 'gap': True, 'drop': m[0], '_baro': m[1]}
             segs[j:j + 1] = [dict(s, i1=i - 1), new, dict(s, i0=i)] if inside else [s, new]
         return segs
+
+    def _join_holes(self, segs):
+        """A descent in a hole with nothing between it and a recorded descent is that descent (the architect, follow-up 9):
+        one descent, with the hole as a part of it. Between other segments it stays a descent of its own."""
+        out, wait = [], None
+        for n, s in enumerate(segs):
+            if s.get('gap'):
+                if out and out[-1]['type'] == 'descent' and not out[-1].get('gap'):
+                    out[-1].setdefault('parts', []).append(s); continue
+                if n + 1 < len(segs) and segs[n + 1]['type'] == 'descent' and not segs[n + 1].get('gap'):
+                    wait = s; continue
+            elif wait:
+                s['parts'], wait = [wait], None
+            out.append(s)
+        return out
 
     def _offpiste(self, kf, ts, h, idx):
         """Off-piste events in a descent: a stretch going down at least drop_m, of which at least far_frac of the
@@ -1177,6 +1199,9 @@ class Analyzer:
             if s['type'] == 'descent':
                 i0, i1 = s.pop('_h')
                 known = not s.get('gap') or s.pop('_baro') == baro  # a hole measured by the other source has no height here
+                for p in s.pop('_parts', []):
+                    if p['_baro'] == baro:
+                        i0, i1 = min(i0, p['i0']), max(i1, p['i1'])
                 s['top_m'], s['bottom_m'] = (alt(i0), alt(i1)) if known else (None, None)
 
     def _public(self, s):

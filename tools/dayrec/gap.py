@@ -91,6 +91,15 @@ def hand_cases(base):
         new().stand(top, n, a=2700.0).hole(300).stand(low, 1, a=2580.0), 'The hole ends at the last reading: a descent.'
     yield 'no reading before the hole', new().hole(300).stand(low, n, a=2580.0), \
         'Reception came five minutes after the start: no height before it, nothing.'
+    def one_at(second, gps=True, baro=False):
+        v = lambda x: {'a': x if gps else None, 'p': x if baro else None}
+        return new().stand(top, n, **v(2700.0)).hole(300).stand(second, n, **v(2650.0))
+    away = lambda m: (top[0] + m, top[1])
+    yield 'a 50 m jump at the same spot, GPS altitude only', one_at(top), \
+        'An indoor break, then a bad height: nobody moved, so nobody skied. Nothing.'
+    yield 'a 50 m jump at the same spot, pressure', one_at(top, baro=True), 'The same rule with a barometer: nothing.'
+    yield '149 m away', one_at(away(149)), '50 m down but under the architect\'s 150 m on the ground: nothing.'
+    yield '151 m away', one_at(away(151)), '50 m down and over 150 m on the ground: a descent.'
     yield 'no fix at all', new(), 'A recording with no reading: a kept day with no descents.'
 
 
@@ -114,6 +123,10 @@ def day_cases(base):
     def end_of_run(d):
         t = times(d, 'ski')
         return t[len(t) // 2], t[-1] + 5000
+
+    def end_of_run_standing(d):
+        t = times(d, 'ski')
+        return t[len(t) // 2], t[-1] + 20000
 
     def start_of_run(d):
         t = times(d, 'ski')
@@ -144,7 +157,9 @@ def day_cases(base):
     yield 'the end of a run without reception', ski, end_of_run, {}, \
         'Skiing into the hole: the recorded descent already goes on to the first readings after it. Nothing is added.'
     yield 'the start of a run without reception', ski, start_of_run, {}, \
-        'The first half is in the hole, the second is recorded from its first reading: a descent with no name, then the named one.'
+        'The first half is in the hole, the second is recorded from its first reading: one descent, named by what was recorded, with the hole as a part of it.'
+    yield 'the end of a run without reception, back when standing', ski, end_of_run_standing, {}, \
+        'Reception came back after the skier stopped: one descent, named by what was recorded, with the hole as a part of it.'
     yield 'a hole inside a recorded run', ski, middle_of_run, {}, 'Skiing on both sides: one descent, its drop already has the hole. Nothing is added.'
     yield 'a hole in the middle of a lift ride', ski, part_of_ride, {}, 'Up: one ride, nothing is added.'
     yield 'a hole over a whole lift ride', ski, whole_ride, {}, 'Up: nothing is added.'
@@ -180,7 +195,7 @@ def fixture(base=None, P=None):
         'schema': 1,
         'about': 'Test values of a descent that only a hole in the recording shows (tools/dayrec/gap.py, README step 11). All '
                  'synthetic. log: the raw day file, a string per line. expected: the final result, compared by the rules of '
-                 'tools/dayrec/compare.py, and also: gap (true only on such a descent), and top_m and bottom_m both null or '
+                 'tools/dayrec/compare.py, and also: gap (true only on such a descent), gap_parts (only on a recorded descent that a hole joined; t0, t1, drop_m of each), and top_m and bottom_m both null or '
                  'neither. off: whether the result without the rule differs. same: every case of dayrec-cases.json must give '
                  'exactly the same result with the rule on and off.',
         'analysis': P['analysis'],
@@ -201,5 +216,5 @@ if __name__ == '__main__':
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text(fx))
     for c in fx['cases']:
-        print('%-52s' % c['name'], c['off'], [(s['type'] + ('*' if s.get('gap') else ''), (s['t1'] - s['t0']) // 1000, s.get('drop_m', s.get('rise_m'))) for s in c['expected']['segments']])
+        print('%-52s' % c['name'], c['off'], [(s['type'] + ('*' if s.get('gap') else '+' if s.get('gap_parts') else ''), (s['t1'] - s['t0']) // 1000, s.get('drop_m', s.get('rise_m'))) for s in c['expected']['segments']])
     print(os.path.getsize(OUT), 'bytes')

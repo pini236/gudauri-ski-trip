@@ -127,7 +127,7 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 
 ## A descent that only a hole shows (`dayrec-gap.json`)
 
-Owner: the Android builder of the analysis. Written by `python3 tools/dayrec/gap.py --write`; the rule is step 11 of `tools/dayrec/README.md`, its two numbers are `hole` in `dayrec-params.json` (the architect's). All cases are synthetic. `log` is a raw day file (join the strings with a new line), `expected` the final result with the step on, compared by `tools/dayrec/compare.py` plus `gap` on each segment. The same test must also run every case of `dayrec-cases.json` with the step on and off and get the same result.
+Owner: the Android builder of the analysis. Written by `python3 tools/dayrec/gap.py --write`; the rule is step 11 of `tools/dayrec/README.md`, its three numbers are `hole` in `dayrec-params.json` (the architect's). All cases are synthetic. `log` is a raw day file (join the strings with a new line), `expected` the final result with the step on, compared by `tools/dayrec/compare.py` plus `gap` and `gap_parts` on each segment. The same test must also run every case of `dayrec-cases.json` with the step on and off and get the same result.
 
 ## Ski-day summary (`dayrec-summary.json`)
 
