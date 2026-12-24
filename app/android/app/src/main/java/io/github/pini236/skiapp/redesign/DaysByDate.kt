@@ -90,6 +90,32 @@ internal object DaysByDate {
     /** The recording that opens for a date. The merged day (step B) replaces this one place. */
     fun open(c: DateCard, go: (String) -> Unit) = go(c.recs.first().id)
 
+    /**
+     * The lines for a card's small window, without the points that fall within [part] of the drawing's size from the one before
+     * (about a pixel there): a date with six recordings has thousands of them, drawn again on every frame of the scroll. A gap
+     * (NaN) and both ends stay. Only for drawing: the strip and the numbers read the whole lines.
+     */
+    fun thin(lines: List<Pair<FloatArray, IntArray>>, part: Float = 1f / 200): List<Pair<FloatArray, IntArray>> {
+        var x0 = Float.MAX_VALUE; var x1 = -Float.MAX_VALUE; var y0 = Float.MAX_VALUE; var y1 = -Float.MAX_VALUE
+        for ((q, _) in lines) for (i in 0 until q.size / 2) {
+            if (q[i * 2].isNaN() || q[i * 2 + 1].isNaN()) continue
+            x0 = minOf(x0, q[i * 2]); x1 = maxOf(x1, q[i * 2]); y0 = minOf(y0, q[i * 2 + 1]); y1 = maxOf(y1, q[i * 2 + 1])
+        }
+        if (x0 > x1) return lines
+        val step = maxOf(x1 - x0, y1 - y0) * part
+        return lines.map { (q, b) ->
+            val n = q.size / 2
+            fun gap(i: Int) = q[i * 2].isNaN() || q[i * 2 + 1].isNaN()
+            val keep = ArrayList<Int>()
+            for (i in 0 until n) {
+                val last = keep.lastOrNull()
+                if (last == null || i == n - 1 || gap(i) || gap(last) || gap(i + 1) ||
+                    kotlin.math.hypot(q[i * 2] - q[last * 2], q[i * 2 + 1] - q[last * 2 + 1]) >= step) keep.add(i)
+            }
+            FloatArray(keep.size * 2) { q[keep[it / 2] * 2 + it % 2] } to IntArray(keep.size) { b[keep[it]] }
+        }
+    }
+
     // --- from the files ---
 
     fun recordings(dir: File): List<File> = dir.listFiles { f -> f.isFile && f.name.startsWith("day-") && f.name.endsWith(".jsonl") }.orEmpty().toList()

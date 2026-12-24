@@ -166,7 +166,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
             val lines = read.associate { DaysByDate.idOf(it.file) to it.lines }
             val perDate = if (!byDate) null else Dates(DaysByDate.dates(recs).map { c ->
                 val all = c.recs.flatMap { lines[it.id].orEmpty() }
-                DateItem(c, if (m == null) null else WinData(faint, projectDay(m, all)), MyDaysRules.strip(all))
+                DateItem(c, if (m == null) null else WinData(faint, DaysByDate.thin(projectDay(m, all))), MyDaysRules.strip(all))
             }, DaysByDate.trip(recs))
             Triple(list, rows, Triple(m, sw, perDate))
         }

@@ -2237,7 +2237,7 @@ def put(case, when, cut=False, empty=False):
         if empty and 'la' in o: continue
         for k in ('start', 't', 't0'):
             if k in o: o[k] += by
-        res.append(json.dumps(o))
+        res.append(json.dumps(o, separators=(',', ':')))  # as the app writes it: isCut looks for "ev":"stop" with no spaces
     open(os.path.join(out, 'day-%d.jsonl' % to), 'w').write('\n'.join(res) + '\n')
 put('run_single', '2027-01-14T09:12'); put('shared_tatra', '2027-01-14T12:30', cut=True); put('full_day', '2027-01-14T13:30')
 put('lift_basic', '2027-01-13T09:30')
@@ -2258,17 +2258,20 @@ PYTHON
   mark; qa "--es qa.redesign bydate"
   if waitlog "redesign dates 6 days 4 recordings 3,1,1,1,1,6 mountain" 120; then sleep 2; shot redesign-dates-day; memlog "days by date: switch on"
   else fail "days by date: the list by date did not show 6 dates and 4 days"; fi
-  adb shell input swipe 540 1700 540 700 600; sleep 2; shot redesign-dates-day-2
-  adb shell input swipe 540 1700 540 700 600; sleep 2; shot redesign-dates-day-3; memlog "days by date: six recordings on the screen"
+  # slow drags: a frame takes about a second here, and a quick swipe moves the list by a few pixels only
+  drag 540 1900 540 900 3000; sleep 4; shot redesign-dates-day-2
+  drag 540 1900 540 900 3000; sleep 4; shot redesign-dates-day-3; memlog "days by date: the end of the list"
   mark; qa "--es qa.mode night --es qa.tab home"; sleep 2; qa "--es qa.tab days"; waitlog "redesign dates 6 days 4 .* mountain" 120 || fail "days by date: no list at night"; sleep 2; shot redesign-dates-night
   # a date with several opens its first recording's screen as it is today (until the merged day screen)
-  mark; if tapText "~3 הקלטות"; then waitlog "redesign day open" 40 || fail "days by date: the date did not open"; sleep 4; shot redesign-dates-open; adb shell input keyevent 4; sleep 2
-  else fail "days by date: no date with 3 recordings to touch"; fi
+  # touched by its place (the first card, as in the shot above): the accessibility tree does not always come out of this screen
+  mark; adb shell input tap 540 1160; waitlog "redesign day open" 60 || fail "days by date: the date did not open"; sleep 6; shot redesign-dates-open; adb shell input keyevent 4; sleep 2
+  # the cut one is closed, as the user would, or its question covers every screen below when the text size restarts the app
+  mark; qa "--es qa.dayrec finish"; waitlog "dayrec stop crash" 60 || fail "days by date: the cut recording was not closed"; sleep 1
   local sc
   for sc in 1.3 2.0; do
     adb shell settings put system font_scale $sc; sleep 3
     mark; qa "--es qa.mode day --es qa.redesign day --es qa.tab days"; seen "redesign dates 6 " 60 || { qa "--es qa.redesign bydate"; seen "redesign dates 6 " 60 || true; }
-    sleep 3; shot redesign-dates-x$sc; adb shell input swipe 540 1700 540 700 600; sleep 2; shot redesign-dates-x$sc-2
+    sleep 3; shot redesign-dates-x$sc; drag 540 1900 540 900 3000; sleep 4; shot redesign-dates-x$sc-2
   done
   adb shell settings put system font_scale 1.0; sleep 3
   # the same count in "Me" and in the menu

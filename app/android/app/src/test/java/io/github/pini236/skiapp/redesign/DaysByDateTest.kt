@@ -203,6 +203,21 @@ class DaysByDateTest {
         assertEquals(1, DaysByDate.count(store.days(), null, by = true).first)
     }
 
+    @Test fun theWindowsLinesAreThinnedAndKeepTheirShape() {
+        val n = 2000; val nan = Float.NaN
+        val q = FloatArray(n * 2) { val i = it / 2; if (i == 1000) nan else if (it % 2 == 0) i * .1f else (i % 7) * .01f }
+        val b = IntArray(n) { it / 400 }
+        val (tq, tb) = DaysByDate.thin(listOf(q to b)).single()
+        assertEquals(tb.size, tq.size / 2)
+        assertTrue("${tb.size}", tb.size in 150..260) // from 2000: about one a step
+        assertEquals(q[0], tq[0]); assertEquals(q[n * 2 - 2], tq[tq.size - 2])
+        assertEquals(1, (0 until tb.size).count { tq[it * 2].isNaN() }) // the gap stays a gap
+        val g = (0 until tb.size).first { tq[it * 2].isNaN() }
+        assertEquals(q[999 * 2], tq[(g - 1) * 2]); assertEquals(q[1001 * 2], tq[(g + 1) * 2])
+        assertEquals(listOf(0, 1, 2, 3, 4), tb.distinct())
+        assertTrue(DaysByDate.thin(emptyList()).isEmpty())
+    }
+
     @Test fun anOldRecordingWithNoDescentsIsNotToday() {
         val z = ZoneId.of("Asia/Tbilisi")
         fun ms(t: String) = LocalDateTime.parse(t).atZone(z).toInstant().toEpochMilli()
