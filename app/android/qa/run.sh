@@ -2341,7 +2341,8 @@ list_frames() {
 # Every recording is synthetic. Leaves the phone without recordings and with the switch off.
 days_by_date() {
   local tmpd fxl f; tmpd=$(mktemp -d); fxl="$(cd "$(dirname "$0")/../../.." && pwd)/tools/fixtures/dayrec-logs"
-  mark; qa "--es qa.dayrec wipe"; sleep 1
+  # a busy app carries the wipe out seconds later, and then takes the first logs copied below with it: wait until it has
+  mark; qa "--es qa.dayrec wipe"; waitlog "intent .qa.dayrec." 60 || fail "days by date: the old recordings were not wiped"; sleep 2
   python3 - "$fxl" "$tmpd" <<'PYTHON'
 import datetime, json, os, sys
 src, out = sys.argv[1:3]
@@ -2373,6 +2374,7 @@ PYTHON
     adb shell run-as "$PKG" cp "/data/local/tmp/$(basename "$f")" files/dayrec/ || fail "days by date: a synthetic recording was not copied"
     adb shell rm -f "/data/local/tmp/$(basename "$f")"
   done
+  [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c '^day-[0-9]*\.jsonl$')" = 13 ] || fail "days by date: the 13 synthetic recordings are not all on the phone before the list opens"
   mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"
   waitlog "redesign days 13 mountain" 240 || fail "days by date: today's list did not show the 13 recordings"
   sleep 2; shot redesign-dates-off; memlog "days by date: switch off"; list_frames "switch off"
