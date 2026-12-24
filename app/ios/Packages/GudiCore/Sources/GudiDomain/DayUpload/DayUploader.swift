@@ -2,7 +2,8 @@ import Foundation
 import GudiData
 
 /// The worker that sends one small summary per finished ski day (docs/ARCHITECTURE.md, dayrec follow-ups 6 and 7). It
-/// only reads the day files, never while a recording is active; the files themselves never leave the phone.
+/// only reads the day files, never while a recording is active; the files themselves never leave the phone. What the
+/// checkpoints sent during the recording (`DayCheckpointer`) leave for it is the recording's id, in `book`.
 public actor DayUploader {
     public struct Env: Sendable {
         public var client: any DayUploadClient
@@ -46,10 +47,12 @@ public actor DayUploader {
     private let dir: URL
     private let marks: DayUploadStore
     private let env: Env
+    private let book: DayCheckpointBook?
+    private let turn: DayUploadTurn
     private var running = false
 
-    public init(dir: URL, env: Env) {
-        self.dir = dir; marks = DayUploadStore(dir: dir); self.env = env
+    public init(dir: URL, env: Env, book: DayCheckpointBook? = nil, turn: DayUploadTurn = DayUploadTurn()) {
+        self.dir = dir; marks = DayUploadStore(dir: dir); self.env = env; self.book = book; self.turn = turn
     }
 
     /// One pass, on app open or a connection change: the deletions owed, then one try for each day that is due.
@@ -58,9 +61,17 @@ public actor DayUploader {
         running = true
         defer { running = false }
         guard !(await env.isRecording()) else { return }
+        // a checkpoint still in the air lands first: never after the delete or the final summary of its recording
+        await turn.take()
+        await work()
+        await turn.give()
+    }
+
+    private func work() async {
         await sendDeletes()
         // a "delete all" still owed would also take what is sent now: send it first
         guard !marks.pendingDeletes().contains(DayUploadStore.all) else { return }
+        await deleteGone()
         guard let store = try? DayStore(dir: dir) else { return }
         for e in store.days() {
             do { try await one(e) } catch { return }
@@ -72,9 +83,28 @@ public actor DayUploader {
             guard !(await env.isRecording()), await env.network() != .offline else { return }
             let client = env.client
             do {
-                if id == DayUploadStore.all { try await unlessRecording { try await client.deleteAll() }; marks.allDeleted() }
+                if id == DayUploadStore.all { try await unlessRecording { try await client.deleteAll() }; marks.allDeleted(); forgetGone() }
                 else { try await unlessRecording { try await client.delete(recId: id) }; marks.deleted(id) }
             } catch { return }
+        }
+    }
+
+    /// The checkpoints' pages whose day the user deleted.
+    private func gonePages() -> [Int64] {
+        (book?.starts() ?? []).filter { !FileManager.default.fileExists(atPath: dir.appendingPathComponent("\($0).jsonl").path) }
+    }
+
+    private func forgetGone() { for start in gonePages() { book?.forget(start) } }
+
+    /// Deleted before its final summary was tried: only the checkpoints' page knows the id. Asked until the server answers.
+    private func deleteGone() async {
+        for start in gonePages() {
+            guard !(await env.isRecording()), await env.network() != .offline else { return }
+            if let page = book?.page(start), page.begun {
+                let client = env.client, id = page.recId
+                do { try await unlessRecording { try await client.delete(recId: id) } } catch { return }
+            }
+            book?.forget(start)
         }
     }
 
@@ -105,12 +135,21 @@ public actor DayUploader {
     }
 
     private func one(_ e: DayStore.Entry) async throws {
-        var mark = marks.mark(e.start) ?? DayUploadStore.Mark()
+        let kept = marks.mark(e.start)
+        // checkpoints were sent: the same id, so the final summary replaces them
+        let page = kept == nil ? book?.page(e.start) : nil
+        var mark = kept ?? page.map { DayUploadStore.Mark(recId: $0.recId) } ?? DayUploadStore.Mark()
+        if page?.begun == true { mark.begun = true }
         let old = e.start < env.since
         if (mark.sent && mark.partial != true) || old || env.now() < mark.nextAt { return }
         try await stopIfRecording()
         // finished: the journal has its stop (a cut day gets one when the user ends it)
         guard let journal = try? Data(contentsOf: e.url), let day = DayJournal.read(journal), day.closed else { return }
+        if page != nil {
+            // from here the mark has the id, also for a delete
+            marks.save(mark, e.start)
+            if marks.mark(e.start) != nil { book?.forget(e.start) }
+        }
         let file = dir.appendingPathComponent("\(e.start).json")
         // the analysis of exactly these readings, if the app has it
         func analysis() -> Data? {

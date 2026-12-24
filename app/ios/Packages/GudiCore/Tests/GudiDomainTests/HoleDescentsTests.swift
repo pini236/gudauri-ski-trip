@@ -183,7 +183,7 @@ final class HoleDescentsTests: XCTestCase {
             let w = try DayStore(dir: dir).begin(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: start))
             try w.close(try XCTUnwrap(r.end), reason: "user")
             let e = try XCTUnwrap(DayStore(dir: dir).days().first)
-            let m = try XCTUnwrap(MomentsBook(dir: dir, runs: a.net.runs, config: config, result: { _ in r }).story(e, sample: false, trip: nil), c.name)
+            let m = try XCTUnwrap(MomentsBook(dir: dir, runs: a.net.runs, config: config, result: { _ in r }).story(e, sample: false, skiDays: nil), c.name)
             for i in m.items {
                 XCTAssertFalse(["longest_descent", "fastest"].contains(i.key), "\(c.name): \(i.key)")
                 if i.key == "record" { XCTAssertFalse([.str("longest_m"), .str("max_kmh")].contains(i.p["what"] ?? .null), c.name) }

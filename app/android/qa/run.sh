@@ -2432,6 +2432,62 @@ redesign5() {
   kill "$HOSTFREE" 2> /dev/null || true
 }
 
+rd_push_gap() { # rd_push_gap <case>: the log of a case of tools/fixtures/dayrec-gap.json (synthetic), as the file the app replays
+  local fx f; fx="$(cd "$(dirname "$0")/../../.." && pwd)/tools/fixtures"; f=$(mktemp)
+  python3 -I -c 'import json, sys
+print("\n".join(next(c for c in json.load(open(sys.argv[1], encoding="utf-8"))["cases"] if c["name"] == sys.argv[2])["log"]))' "$fx/dayrec-gap.json" "$1" > "$f" \
+    && adb push "$f" "/sdcard/Android/data/$PKG/files/replay.jsonl" > /dev/null || fail "redesign: no log of '$1'"
+  rm -f "$f"
+}
+rd_replay() { # rd_replay <replay|replayrun>: analyses the pushed log; its id goes to RID
+  mark; qa "--es qa.dayrec $1"; waitlog "dayrec replay analysis=" 180 || fail "redesign: the $1 was not analysed"
+  RID=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -m1 "SkiQa.*dayrec replay id " | sed 's/.*dayrec replay id //' | tr -d '\r ')
+}
+rd_none() { # rd_none <screen> <a word that is there> <words...>: none of the words is on the screen now (an empty dump is a failure, not a pass)
+  local at="$1" is="$2" w; shift 2; uidump || { fail "redesign: could not read $at"; return; }
+  grep -q "$is" "$OUT/ui.xml" || { fail "redesign: '$is' is not on $at"; seen_texts; return; }
+  for w in "$@"; do grep -q "$w" "$OUT/ui.xml" && { fail "redesign: '$w' is on $at"; seen_texts; }; done
+}
+
+# a descent with no GPS signal (boards DD66, DD64 and DD63; the logs are synthetic): the card at the end of one descent and its
+# notification, the day whose only descent it is and its timeline, and a recorded run that lost its end
+rd_nosignal() {
+  # the mountain closes first: while it is open the screens over it are hidden from the screen dump (Redesign.covering)
+  qa "--es qa.redesign close"; sleep 1; qa "--es qa.mode day --es qa.stats off --es qa.redesign day"; sleep 1
+  rd_push_gap "a whole run without reception, pressure"
+  rd_replay replayrun
+  if waitlog "redesign run done notified no signal" 10; then
+    adb shell cmd statusbar expand-notifications; sleep 2; shot redesign-nosignal-notice; adb shell cmd statusbar collapse; sleep 1
+  else fail "redesign: no notification for a descent with no signal"; fi
+  mark; qa "--es qa.tab days/$RID"
+  if waitlog "redesign run done card no signal" 60; then sleep 4; shot redesign-nosignal-card
+    mark; qa "--es qa.mode night"; waitlog "redesign run done card no signal" 60; sleep 3; shot redesign-nosignal-card-night
+  else fail "redesign: the card of a descent with no signal did not show"; fi
+  rd_none "the card with no signal" "עוד ירידה" "הסרט" "שיתוף" "קמ״ש" "מחוץ למסלולים"
+  adb shell input keyevent 4; sleep 1; qa "--es qa.mode day --es qa.tab home"; sleep 1
+  # the same recording as a day
+  rd_replay replay
+  mark; qa "--es qa.tab days/$RID"
+  if waitlog "redesign day no signal" 60; then
+    sleep 8; shot redesign-nosignal-day
+    rd_none "the day with no signal" "מ׳ למטה" "היום בדקה" "הסיפור" "שיתוף" "ק״מ"
+    mark; tap $((W / 2)) $((H - $(dp 90)))
+    if waitlog "redesign day ridge" 15; then sleep 2; shot redesign-nosignal-ridge; rd_none "the timeline with no signal" "דק׳ בלי קליטה" "שיתוף" "ק״מ"
+      adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-nosignal-rows
+    else fail "redesign: the card of a day with no signal did not open the timeline"; fi
+  else fail "redesign: the day with no signal did not open as one"; fi
+  qa "--es qa.tab home"; waitlog "redesign day closed" 15; sleep 1
+  # a recorded run that lost its end: the day of today, with the chip
+  rd_push_gap "the end of a run without reception, back when standing"
+  rd_replay replay
+  mark; qa "--es qa.tab days/$RID"; waitlog "redesign live day drawn" 90 || fail "redesign: the day of a run that lost its end was not drawn"
+  sleep 3; shot redesign-hole-day
+  mark; qa "--es qa.redesign ridge"; waitlog "redesign day ridge" 15 || fail "redesign: the timeline of a run that lost its end did not open"
+  sleep 1; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-hole-chip
+  [ -n "$(where 'דק׳ בלי קליטה')" ] || fail "redesign: no chip for the minutes with no signal"
+  qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
+}
+
 redesign4() {
   # the second part's second half, in a job of its own: recording (it starts the app itself)
   rd_prep redesign4
@@ -2558,6 +2614,7 @@ redesign4() {
     fi
   else fail "redesign: the far sheet did not show over the recording"; qa "--es qa.dayrec stop"; fi
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
+  rd_nosignal
   days_by_date
   # part 7 (V02 to V10): the three screens of the boards in Russian, Georgian and English: standing in the ski day, the
   # ski pass and the group's meetups, with the new font chain (no letter falls to another font in a word)
