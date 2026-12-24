@@ -9,7 +9,10 @@ enum ShellDayEnd {
     struct NoDescent: Equatable { let elapsed: String, endClock: String, located: Bool, inResort: Bool }
 
     /// The finished one-descent measurement (the run-done card): the numbers of its last descent.
-    struct RunDone: Equatable { let start: Int64, name: String, kmh: Int, minutes: Int, km: Double, avgKmh: Int, dropM: Int, why: RunStopReason? }
+    struct RunDone: Equatable { let start: Int64, name: String, kmh: Int, minutes: Int, km: Double, avgKmh: Int, dropM: Int, why: RunStopReason?
+        /// The descent was in a hole of the recording (board DD66): its minutes with no signal. nil: a recorded descent.
+        var gapMinutes: Int? = nil
+    }
     enum End: Equatable { case noDescent(NoDescent), runDone(RunDone) }
 
     /// The "why it stopped" line (Android `RunDoneCard`, by hand: no line). The lift is the one the day goes on to ride after the descent, by its
@@ -36,12 +39,12 @@ enum ShellDayEnd {
         let box = [Float(a0.x0), Float(a0.y0), Float(a0.x1), Float(a0.y1)]
         let segs = a.segments.map { KeepRules.Seg(type: $0.type, t0: $0.t0, t1: $0.t1, dropM: $0.dropM ?? 0) }
         if KeepRules.hasRealDescent(segs: segs, t: day.points.map(\.t), x: xs, y: ys, box: box) {
-            guard oneDescent, let d = a.segments.last(where: { $0.type == "descent" }) else { return nil }
+            guard oneDescent, let d = DayRec.DayModel.oneDescent(a.segments) else { return nil }
             let km = (d.distM ?? 0) / 1000
             return .runDone(RunDone(start: e.start, name: d.legs?.first(where: { $0.kind == "run" })?.runs.first ?? "", kmh: Int((d.maxKmh ?? 0).rounded()),
                                     minutes: Int((Double(d.t1 - d.t0) / 60_000).rounded()), km: km,
                                     avgKmh: Int((d.avgKmh ?? 0).rounded()), dropM: Int((d.dropM ?? 0).rounded()),
-                                    why: stopReason(autoReason, after: d, in: a.segments)))
+                                    why: stopReason(autoReason, after: d, in: a.segments), gapMinutes: DayRec.DayModel.gapMinutes(d)))
         }
         let start = a.start ?? e.start
         return .noDescent(NoDescent(elapsed: DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),

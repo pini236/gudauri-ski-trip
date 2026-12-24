@@ -190,6 +190,8 @@ struct RunDoneCard: View {
     let avgKmh: Int
     let dropM: Int
     let why: RunStopReason?
+    /// The descent was in a hole of the recording, this many minutes (board DD66): no name, speed, time, way, film or share.
+    var gapMinutes: Int?
     let onAgain: () -> Void
     let onFilm: () -> Void
     let onShare: () -> Void
@@ -197,6 +199,22 @@ struct RunDoneCard: View {
     @Environment(\.dynamicTypeSize) private var dts
     var pinned = false
     @ViewBuilder private var content: some View {
+        if let gapMinutes { gapContent(gapMinutes) } else { fullContent }
+    }
+    @ViewBuilder private func gapContent(_ minutes: Int) -> some View {
+        let c = ski.colors
+        GudiText(S.appRunSaved, 13, 700).foregroundStyle(c.green)
+        GudiText(gapTitle(minutes), 24, 700).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            GudiNumber(String(dropM), 56).foregroundStyle(c.ink)
+            GudiText(S.appRecMDown, 14).foregroundStyle(c.muted)
+        }
+        .accessibilityElement(children: .combine)
+        if let why {
+            GudiText(whyText(why), 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    @ViewBuilder private var fullContent: some View {
         let c = ski.colors
             GudiText(S.appRunSaved, 13, 700).foregroundStyle(c.green)
             GudiText(runName, 24, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
@@ -222,6 +240,9 @@ struct RunDoneCard: View {
             }
     }
     @ViewBuilder private var buttons: some View {
+        if gapMinutes != nil { SheetButton(title: S.appRunAgain, kind: .primary, action: onAgain) } else { fullButtons }
+    }
+    @ViewBuilder private var fullButtons: some View {
             // three in a row when they fit on one line each; else the main one on its own row and the pair under it (wrapping to one
             // under the other at the largest sizes): never a word cut in two
             ViewThatFits(in: .horizontal) {

@@ -96,6 +96,41 @@ extension DayRec {
             public var movingS: Double
             public var avgKmh: Double?
             public var maxAt: Int64?
+            /// Only a hole in the recording shows it (tools/dayrec/README.md, step 11): its drop and its time are known, nothing else.
+            public var gap = false
+            /// Whole minutes with no signal inside a recorded descent (board DD63): its joined holes, and holes of over `holeMs`. 0: none.
+            public var holeMinutes = 0
+            /// The hole's length in whole minutes, at least 1.
+            public var gapMinutes: Int { DayModel.minutes(t1 - t0) }
+        }
+
+        /// Milliseconds as whole minutes, at least 1.
+        static func minutes(_ ms: Int64) -> Int { max(1, Int((Double(ms) / 60_000 + 0.5).rounded(.down))) }
+
+        /// A shorter hole inside a descent has a chip of its own (`DayTimelineRules.minuteGap`, 30 to 90 s).
+        static let holeMs: Int64 = 90_000
+
+        private static func holeMinutes(_ s: Segment, _ gaps: [Span]) -> Int {
+            let inside = gaps.filter { $0.t1 - $0.t0 > holeMs && $0.t0 >= s.t0 && $0.t1 <= s.t1 }
+            // a joined hole is also one of the day's gaps: counted once
+            let joined = (s.gapParts ?? []).map { Span(t0: $0.t0, t1: $0.t1) }.filter { !inside.contains($0) }
+            let ms = (inside + joined).reduce(Int64(0)) { $0 + $1.t1 - $1.t0 }
+            return ms == 0 ? 0 : minutes(ms)
+        }
+
+        /// The descent the end of a one-descent recording speaks of: the last recorded one, and one that only a hole shows when there is no
+        /// other (board DD66).
+        public static func oneDescent(_ segs: [Segment]) -> Segment? {
+            segs.last { $0.type == "descent" && $0.gap != true } ?? segs.last { $0.type == "descent" }
+        }
+
+        /// The minutes with no signal of a descent that only a hole shows; nil for a recorded one.
+        public static func gapMinutes(_ s: Segment) -> Int? { s.gap == true ? minutes(s.t1 - s.t0) : nil }
+
+        /// A day whose every descent was in a hole (board DD64): no way to show or share, and no kilometres.
+        public static func onlyHoles(_ segs: [Segment]) -> Bool {
+            let ds = segs.filter { $0.type == "descent" }
+            return !ds.isEmpty && ds.allSatisfy { $0.gap == true }
         }
 
         public struct Chapter: Equatable, Sendable {
@@ -135,7 +170,8 @@ extension DayRec {
                     }
                     if !(s.offpiste ?? []).isEmpty { off = true }
                     items.append(.descent(Descent(t0: s.t0, runs: runs, maxKmh: s.maxKmh, offRuns: off, dropM: s.dropM ?? 0, distM: s.distM ?? 0,
-                                                  t1: s.t1, movingS: Double(s.movingS ?? 0), avgKmh: s.avgKmh, maxAt: s.maxAt?.t)))
+                                                  t1: s.t1, movingS: Double(s.movingS ?? 0), avgKmh: s.avgKmh, maxAt: s.maxAt?.t,
+                                                  gap: s.gap == true, holeMinutes: s.gap == true ? 0 : holeMinutes(s, a.gaps))))
                 case "stop":
                     let min = Int((s.t1 - s.t0) / 60_000)
                     switch s.kind {
