@@ -3,8 +3,8 @@ import GudiDomain
 
 /// My days v2 (I8, my-days handoff): the trip card with four numbers, the records row, one card per day (date, hours, three
 /// numbers, tags), the example day at the end (dimmed, never counted) and the empty state. Pure views: `MyDaysScreen` feeds
-/// them from the days store, the QA routes feed them made-up values. Every stored day is listed, a day with no descent
-/// too (the app never deletes or hides a recording, Pini 24.12.2026). The painted-mountain window of each card needs the stage's drawing: not here yet (listed for the manager).
+/// them from the days store, the QA routes feed them made-up values. Days stored without a real descent are not listed
+/// (`DayListRules`, G0.3). The painted-mountain window of each card needs the stage's drawing: not here yet (listed for the manager).
 struct DayCardValues: Identifiable, Equatable {
     var id: Int64 { start }
     var start: Int64
@@ -268,7 +268,7 @@ struct RecordsSheet: View {
     }
 }
 
-/// The live screen: loads the days store, works each day out and lists every one.
+/// The live screen: loads the days store, works each day out, lists the ones with a real descent.
 struct MyDaysScreen: View {
     @Environment(AppModel.self) private var model
     @Environment(\.ski) private var ski
@@ -297,12 +297,11 @@ struct MyDaysScreen: View {
             var sums: [(descents: Int, dropM: Double, skiM: Double)] = []
             var jobs: [(start: Int64, url: URL, segs: [DayRec.Segment])] = []
             for e in entries.reversed() {
-                guard let r = await DayEngine.shared.final(e, dir: DayRecorder.folder) else { continue }
-                // no stats: a recording with no location fix at all, kept and listed as a day with no descents
-                let s = r.stats
+                guard let r = await DayEngine.shared.final(e, dir: DayRecorder.folder), let s = r.stats else { continue }
+                guard DayListRules.listed(descents: s.descents, dropM: s.dropM) else { continue }
                 out.append(DayCardValues(start: e.start, dateText: Self.date(e.start), hoursText: Self.hours(e.start, r),
-                                         descents: s?.descents ?? 0, dropM: s?.dropM ?? 0, maxKmh: s?.maxKmh, tag: .none))
-                sums.append((s?.descents ?? 0, s?.dropM ?? 0, s?.skiDistM ?? 0))
+                                         descents: s.descents, dropM: s.dropM, maxKmh: s.maxKmh, tag: .none))
+                sums.append((s.descents, s.dropM, s.skiDistM))
                 jobs.append((e.start, e.url, r.segments))
             }
             cards = out
