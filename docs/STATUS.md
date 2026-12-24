@@ -482,6 +482,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **iPhone W7 built on `claude/ios-day-count` (not merged, not on a device, synthetic data only): every finished recording enters the moments history once, when it ends or at app open (`DayCounter`), never while recording; a cut day waits until it is closed; Android's reference cases give equal numbers with only the last story opened.**
+  Stories already saved are not rewritten. The trip's day count still follows `tripAdd` like Android on `main`; the days-by-date count (architect follow-up 12) comes after A1 merges its fixture.
 - 24.12.2026: **Builder questions answered: kill-proof builder may use `android-qa` `locate` with one new function; A1 keeps flag-off byte-identical (new texts in the manager's flip commit). Trip-count rule differs between the merged summary and the approved days design (run-only recording, outside Gudauri, running total): asked the architect for a ruling (condition 1: one function); summary untouched meanwhile. Nothing live.**
   Details in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md` section 12.
 - 24.12.2026: **Architect: one trip-day count (`docs/ARCHITECTURE.md`, follow-up 12): the days-by-date function from the files (any mode, Gudauri only) is the only rule; the summary moment reads it when made, saved moments never change,**
