@@ -1,18 +1,23 @@
 # Days by date: the list and the merged day screen (A1, A2, step B): design handoff
 
-Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD65`. Design only, nothing is built. **Waits for Pini (rule 7).**
+Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD66`. Design only, nothing is built. **Approved by Pini, 24.12.2026** (his words: section 11 of the DECISIONS file below).
 Brief: `docs/handoff/2026-12-24-days-by-date/BRIEF.md`; decisions D5 to D8 in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`.
-Scope (D16, 24.12 19:46Z): ONE design, the list plus one day screen that merges all recordings of a date. If the day screen is not ready before the trip, section "Fallback" ships instead. "Biggest day" per date is NOT decided (D9) and is not drawn.
+Scope (D16, 24.12 19:46Z): ONE design, the list plus one day screen that merges all recordings of a date. The list and the day screen ship together. "Biggest day" per date is NOT decided (D9) and is not drawn.
 
 Source of the look: `redesign/DayList.kt`, `redesign/EmptyEnd.kt` (android-qa run 51166222211) and `MyDaysV2.swift`, `DayEndViews.swift` (`ios.yml` run 49427872559, `main`). Day screens: `DayMountain.kt`, `DayRidge.kt`, `DayTimelineUi.kt` (same run, part redesign2) and `DayRec/DayRidge.swift`. `DD40` and `DD59` are those real screenshots. The merged day on the boards is the shipped sample day cut into 09:30 to 11:04 and 11:39 to 12:58, so its numbers can be set beside the same day recorded once. Do not take a reference from `ios.yml` runs of `claude/sleepy-cannon-irmhng`: that is an unapproved teal and amber look. All dates, hours and numbers are mock. Boards were checked by local renders, not on a phone.
 
 Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` (or `preview <dir>`); the windows: `dd_windows.py`, pictures in `design/redesign/assets/dd/`.
 
-## Questions for Pini (on DD00)
+## Decided (24.12.2026)
 
-1. Delete in a day with several recordings: one recording at a time (`DD60`, recommended) or the whole day (`DD61`)? On the iPhone it is the first reachable delete.
-2. The name of the bottom entry: `הקלטות אחרות` (recommended)?
-3. A descent with no GPS signal: only its minutes and the metres down, as on `DD63` (recommended)?
+1. Delete one recording at a time (`DD60`). The whole-day delete (`DD61`) was not chosen.
+2. The bottom entry is `הקלטות אחרות`.
+3. A descent with no GPS signal shows only its minutes and the metres down (`DD63`, `DD66`).
+4. **No fallback.** `DD7`, `DD8`, `DD9` and `DD28` are dropped, do not build them. If the merged day screen is not ready, the list stays exactly as it is today.
+5. The same words on both phones (his two comments on the canvas, `DD1` and `DD2`):
+   - The number of descents always has its word. Android's date card says `9 ירידות` (`app.md_runs`, exists in four languages), not `9`. The numbers wrap to a second line when they do not fit; nothing is cut.
+   - iPhone uses the word of `app.md_runs` under its number in the trip card and the date card, in place of `app.rec_runs`, so singular, Russian and English (`runs`) match Android.
+   - The records row is `השיאים`. Both phones read the same key today, `app.day_records` = `השיאים שלך`; Android only cut it for lack of room. Change the text of the key in four languages. It is also the title of the records page. `app.me_days_sub` ("Me") still says `השיאים שלך` inside a sentence and is not part of this.
 
 ## The rules
 
@@ -45,6 +50,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - The whole descent in a hole: title `6 min with no signal` (`app.rec_gap_len`, exists in four languages), a dashed line in place of the speed strip, only the metres down. No run name, km or speed. The node is dashed. The row is not a button, no film opens.
 - A hole inside a recorded descent (joined into one by the architect's rule): the normal row plus a chip `4 min with no signal`; the film opens as today.
 - A day whose only descent is a hole: the mountain with no lines, the numbers without km, no film, story or share buttons; the card opens the timeline.
+- **The end of a one-descent recording (`DD66`)** whose descent is in a hole. Card: `app.run_saved`, then `app.rec_gap_len` where the run name is, the metres down as the big number, the line of why it stopped as today, and one button, `app.run_again`. No speed, time, km, small film, `The film` or `Share`; no line on the mountain. Notification (Android only; the iPhone has none): title `app.run_done_title`, text `6 min with no signal · 410 m down` from `app.rec_gap_len` and `app.rec_m_down`. No new string. Today's code would write `Off the runs · — km/h · 6:00` (`RunDone.kt`), and the iPhone card would have an empty name and 0 km/h (`ShellDayEnd.swift`). A descent only partly in a hole keeps today's card and notification.
 - It counts as a descent, and its metres count. It never makes a longest-descent or speed moment.
 
 **The bottom entry and "Other recordings" (`DD12` to `DD16`)**
@@ -68,17 +74,11 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - From text scale 1.3: trip numbers in two rows, the records chips wrap (`DD35`). At the accessibility sizes the window goes above the text (`DD36`). Nothing is clipped or cut with an ellipsis; the day's title may take two lines (`DD38`).
 - Touch targets at least 44. The seam row reads its length and hours; a no-signal row reads its minutes and metres. Lines, strips and the chart are decoration, except the chart's one label.
 
-## Fallback: no merged day screen before the trip (`DD7`, `DD8`, `DD9`, `DD28`)
-
-- The date card carries a row per recording under a hairline, at least 52 high: hours, descents and metres, its own cut tag, chevron. A row opens that recording's screen as today. The head is then not a button.
-- More than 4 recordings: 3 rows, then `{n} more recordings` in place.
-- Without the bottom entry every recording shows, and one with no descents says so in its row; the end screen says `Recording saved` (`DD28`). The Android swipe is on the row, never on the whole date.
-
 ## Boards
 
 | Board | What |
 |---|---|
-| DD00 | יום הוא תאריך: סיכום ושלוש שאלות |
+| DD00 | יום הוא תאריך: סיכום ומה שהוחלט |
 | DD1 | הרשימה · אנדרואיד |
 | DD2 | הרשימה · אייפון |
 | DD3 | הרשימה · לילה, אנגלית |
@@ -94,15 +94,16 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD57 | הרכס של היום · אייפון |
 | DD58 | ציר הזמן · אייפון |
 | DD59 | תאריך עם הקלטה אחת: כלום לא משתנה |
-| DD60 | מחיקה, ההמלצה: הקלטה אחת, בסוף היום |
+| DD60 | מחיקה: הקלטה אחת, בסוף היום |
 | DD60B | אחרי לחיצה אחת על ״מחיקה״ · אייפון |
-| DD61 | מחיקה, החלופה: כל היום |
+| DD61 | לא נבחר · מחיקה של כל היום |
 | DD65 | אחת ההקלטות עוד בעיבוד |
 | DD23 | יום עם הקלטה אחת: מחיקה בסוף העמוד |
 | DD24 | אחרי לחיצה אחת |
 | DD62 | הקלטה שעברה חצות |
 | DD63 | ירידה בלי קליטת GPS |
 | DD64 | יום שכל הירידות בו בלי קליטה |
+| DD66 | ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה |
 | DD12 | הקלטות אחרות · אנדרואיד |
 | DD13 | הקלטות אחרות · אייפון |
 | DD14 | הקלטות אחרות · לילה |
@@ -125,10 +126,10 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD36 | טקסט גדול 2.0 |
 | DD37 | טקסט גדול 2.0 · הקלטות אחרות |
 | DD38 | טקסט גדול 1.6 · סוף היום |
-| DD7 | גיבוי · הרשימה בלי מסך יום מאוחד, אנדרואיד |
-| DD8 | גיבוי · אייפון |
-| DD28 | גיבוי · אחרי ״עצירה״, בלי ״הקלטות אחרות״ |
-| DD9 | גיבוי · הכרטיס עם שורות, בכל המצבים |
+| DD7 | ירד, לא לבנות · הרשימה בלי מסך יום מאוחד, אנדרואיד |
+| DD8 | ירד, לא לבנות · אייפון |
+| DD28 | ירד, לא לבנות · אחרי ״עצירה״, בלי ״הקלטות אחרות״ |
+| DD9 | ירד, לא לבנות · הכרטיס עם שורות, בכל המצבים |
 | DD40 | הרשימה מול האפליקציה האמיתית |
 | DD41 | הטקסטים בארבע שפות |
 
@@ -138,8 +139,8 @@ ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app
 
 | Key | Status | he | en | ru | ka |
 |---|---|---|---|---|---|
+| `app.day_records` | changed, both phones | השיאים | Records | Рекорды | რეკორდები |
 | `app.md_recs` | new, plural | one: הקלטה אחת · two, other: {n} הקלטות | one: 1 recording · other: {n} recordings | one: {n} запись · few: {n} записи · many: {n} записей · other: {n} записи | {n} ჩანაწერი |
-| `app.md_more_recs` | new, fallback only (n is 2 or more) | עוד {n} הקלטות | {n} more recordings | Ещё записей: {n} | კიდევ {n} ჩანაწერი |
 | `app.day_unrec` | new ({t} = app.rec_minutes or app.md_dur_h) | {t} בלי הקלטה | {t} not recorded | {t} без записи | {t} ჩანაწერის გარეშე |
 | `app.day_recs` | new | ההקלטות של היום | Recordings of the day | Записи за день | დღის ჩანაწერები |
 | `app.md_rec_none` | new | בלי ירידות | No descents | Без спусков | დაშვებების გარეშე |
@@ -147,7 +148,6 @@ ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app
 | `app.md_other_sub` | new | בלי ירידות או מחוץ לגודאורי | No descents or outside Gudauri | Без спусков или вне Гудаури | დაშვებების გარეშე ან გუდაურის გარეთ |
 | `app.md_loc_none` | new | לא התקבל מיקום | No location received | Геопозиция не получена | მდებარეობა არ მიღებულა |
 | `app.md_dur_h` | new (an hour or more) | {h}:{mm} שע׳ | {h}:{mm} h | {h}:{mm} ч | {h}:{mm} სთ |
-| `app.md_saved` | new, fallback only (replaces app.md_nosave) | ההקלטה נשמרה | Recording saved | Запись сохранена | ჩანაწერი შენახულია |
 | `app.md_saved_other` | new (replaces app.md_nosave) | נשמרה ב״הקלטות אחרות״ | Saved in Other recordings | Сохранена в «Других записях» | შენახულია „სხვა ჩანაწერებში“ |
 | `app.md_rec_delete` | new | מחיקת ההקלטה | Delete recording | Удалить запись | ჩანაწერის წაშლა |
 | `app.days_delete_sure` | changed | למחוק את ההקלטה? לחצו שוב לאישור. | Delete this recording? Tap again to confirm. | Удалить запись? Нажмите ещё раз для подтверждения. | წაიშალოს ჩანაწერი? დასადასტურებლად კვლავ დააჭირეთ. |
@@ -162,7 +162,7 @@ ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app
 | Other recordings (A2) | new screen | new screen |
 | End with no descents, and opening it later | `redesign/EmptyEnd.kt` | `DayRec/DayEndViews.swift` (`NoDescentEnd`) |
 | The day over several recordings | `DayMountain.kt`, `DayRidge.kt` (chart, strip, chapters, `minuteGap`), `DayTimelineUi.kt` and `DayTimelineRules`, `DayStory`, the share picture and video, film clock in `DayPaint` | `DayRidge.swift`, `DayTimelineViews.swift`, `StoryPage.swift`, `ShareScene.swift`, `ShareVideo.swift`, `ReplayScreen.swift`, the route of the day |
-| No-signal descent | `DescentRowView`, `RunFilm.kt` | `DescentRowView`, the run film |
+| No-signal descent | `DescentRowView`, `RunFilm.kt`, `RunDoneCard.kt`, `RunDone.kt` (notification) | `DescentRowView`, the run film, `RunDoneCard` and `ShellDayEnd.swift` |
 | Delete at the end of the day | `redesign/DayMountain.kt` | the ridge page |
 
 The grouping, the hiding rule and the counts should be one shared rule with a fixture for both platforms (architect), not two readings of this file.

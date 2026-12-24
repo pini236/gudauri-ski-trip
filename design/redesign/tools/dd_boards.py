@@ -42,8 +42,8 @@ B = lambda k: '/_blob/' + BLOB[k]
 def rup(n, one, few, many): n10, n100 = n % 10, n % 100; return one if n10 == 1 and n100 != 11 else few if 2 <= n10 <= 4 and not 12 <= n100 <= 14 else many
 LANG = ('he', 'en', 'ru', 'ka')
 NEW = [  # key, status, he, en, ru, ka
+    ('app.day_records', 'changed, both phones', 'השיאים', 'Records', 'Рекорды', 'რეკორდები'),
     ('app.md_recs', 'new, plural', 'one: הקלטה אחת · two, other: {n} הקלטות', 'one: 1 recording · other: {n} recordings', 'one: {n} запись · few: {n} записи · many: {n} записей · other: {n} записи', '{n} ჩანაწერი'),
-    ('app.md_more_recs', 'new, fallback only (n is 2 or more)', 'עוד {n} הקלטות', '{n} more recordings', 'Ещё записей: {n}', 'კიდევ {n} ჩანაწერი'),
     ('app.day_unrec', 'new ({t} = app.rec_minutes or app.md_dur_h)', '{t} בלי הקלטה', '{t} not recorded', '{t} без записи', '{t} ჩანაწერის გარეშე'),
     ('app.day_recs', 'new', 'ההקלטות של היום', 'Recordings of the day', 'Записи за день', 'დღის ჩანაწერები'),
     ('app.md_rec_none', 'new', 'בלי ירידות', 'No descents', 'Без спусков', 'დაშვებების გარეშე'),
@@ -51,7 +51,6 @@ NEW = [  # key, status, he, en, ru, ka
     ('app.md_other_sub', 'new', 'בלי ירידות או מחוץ לגודאורי', 'No descents or outside Gudauri', 'Без спусков или вне Гудаури', 'დაშვებების გარეშე ან გუდაურის გარეთ'),
     ('app.md_loc_none', 'new', 'לא התקבל מיקום', 'No location received', 'Геопозиция не получена', 'მდებარეობა არ მიღებულა'),
     ('app.md_dur_h', 'new (an hour or more)', '{h}:{mm} שע׳', '{h}:{mm} h', '{h}:{mm} ч', '{h}:{mm} სთ'),
-    ('app.md_saved', 'new, fallback only (replaces app.md_nosave)', 'ההקלטה נשמרה', 'Recording saved', 'Запись сохранена', 'ჩანაწერი შენახულია'),
     ('app.md_saved_other', 'new (replaces app.md_nosave)', 'נשמרה ב״הקלטות אחרות״', 'Saved in Other recordings', 'Сохранена в «Других записях»', 'შენახულია „სხვა ჩანაწერებში“'),
     ('app.md_rec_delete', 'new', 'מחיקת ההקלטה', 'Delete recording', 'Удалить запись', 'ჩანაწერის წაშლა'),
     ('app.days_delete_sure', 'changed', 'למחוק את ההקלטה? לחצו שוב לאישור.', 'Delete this recording? Tap again to confirm.', 'Удалить запись? Нажмите ещё раз для подтверждения.', 'წაიშალოს ჩანაწერი? დასადასტურებლად კვლავ დააჭირეთ.'),
@@ -65,7 +64,8 @@ OLD = dict(  # shipped strings used on the boards (i18n/strings.json, unchanged)
     days=('ימים', 'days', 'дня', 'დღე'), desc=('ירידות', 'runs', 'спуск', 'დაშვება'), desc_i=('ירידות', 'descents', 'спусков', 'დაშვებები'),
     down=('מ׳ למטה', 'm down', 'м вниз', 'მ დაღმართი'), kmski=('ק״מ גלישה', 'Skiing km', 'Км катания', 'სრიალის კმ'), kmski_i=('ק״מ גלישה', 'km skied', 'км катания', 'კმ სრიალი'),
     km=('ק״מ', 'km', 'км', 'კმ'), kmh=('קמ״ש, מרבית', 'km/h, top', 'км/ч, максимум', 'კმ/სთ, მაქსიმუმი'), ukmh=('קמ״ש', 'km/h', 'км/ч', 'კმ/სთ'),
-    records=('השיאים שלך', 'Your records', 'Ваши рекорды', 'თქვენი რეკორდები'), best=('שיא מהירות', 'Top speed', 'Рекорд скорости', 'სიჩქარის რეკორდი'),
+    records=('השיאים', 'Records', 'Рекорды', 'რეკორდები'), md_more_recs=('עוד {n} הקלטות', '{n} more recordings', 'Ещё записей: {n}', 'კიდევ {n} ჩანაწერი'), md_saved=('ההקלטה נשמרה', 'Recording saved', 'Запись сохранена', 'ჩანაწერი შენახულია'),  # the last two: dropped boards only
+    best=('שיא מהירות', 'Top speed', 'Рекорд скорости', 'სიჩქარის რეკორდი'),
     cut=('נקטע ב-{t}', 'Cut off at {t}', 'Прервано в {t}', 'შეწყდა {t}-ზე'), empty=('בהקלטה הזו אין ירידות.', 'There are no descents in this recording.', 'В этой записи нет спусков.', 'ამ ჩანაწერში დაშვებები არ არის.'),
     snote=('יום לדוגמה, לא נספר בשיאים', 'Sample day, not counted in records', 'Пример дня, в рекорды не входит', 'დღის ნიმუში, რეკორდებში არ ითვლება'),
     sample=('דוגמה', 'Example', 'Пример', 'მაგალითი'), sday=('יום על ההר', 'A day on the mountain', 'День на горе', 'დღე მთაზე'),
@@ -91,6 +91,7 @@ def T(k, L, **kw):
     for a, b in kw.items(): s = s.replace('{%s}' % a, str(b))
     return s
 def nrec(n, L): return {'he': 'הקלטה אחת' if n == 1 else '%d הקלטות' % n, 'en': '1 recording' if n == 1 else '%d recordings' % n, 'ru': '%d %s' % (n, rup(n, 'запись', 'записи', 'записей')), 'ka': '%d ჩანაწერი' % n}[L]
+def wdesc(n, L): return ndesc(n, L).replace(str(n), '').strip()
 def ndesc(n, L, ios=False): return {'he': 'ירידה אחת' if n == 1 else '%d ירידות' % n, 'en': ('1 run' if n == 1 else '%d runs' % n), 'ru': '%d %s' % (n, rup(n, 'спуск', 'спуска', 'спусков')), 'ka': '%d დაშვება' % n}[L]
 WD = {'he': ['יום ב׳', 'יום ג׳', 'יום ד׳', 'יום ה׳', 'יום ו׳', 'שבת', 'יום א׳'], 'en': ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], 'ru': ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'], 'ka': ['ორშ', 'სამ', 'ოთხ', 'ხუთ', 'პარ', 'შაბ', 'კვი']}
 def dt(d, L):
@@ -238,7 +239,7 @@ class P:
         L, i = s.L, s.pf == 'i'; rs = [r for d in days for r in d['recs'] if r['n']]
         dd = [d for d in days if any(r['n'] for r in d['recs'])]; tot = [sum(r['m'] for r in d['recs']) for d in dd]
         n, m, km = sum(r['n'] for r in rs), sum(tot), sum(r['km'] or 0 for r in rs)
-        c = [(len(dd), T('days', L)), (n, T('desc_i' if i else 'desc', L)), (str(m) if i else n0(m, L), T('down', L)), ('%.1f' % km if i else '%.0f' % km, T('kmski_i' if i else 'kmski', L))]
+        c = [(len(dd), T('days', L)), (n, wdesc(n, L)), (str(m) if i else n0(m, L), T('down', L)), ('%.1f' % km if i else '%.0f' % km, T('kmski_i' if i else 'kmski', L))]
         st = ''.join('<div><b>%s</b><span class="f11 mut">%s</span></div>' % x for x in c)
         bars = ''.join('<i%s style="height: %d%%"></i>' % (' class="on"' if k == len(tot) - 1 else '', max(6, 100 * t // max(tot))) for k, t in enumerate(reversed(tot)))
         chips = '' if i else '<span class="rc">69 %s</span><span class="rc">%s %s</span>' % (T('ukmh', L), n0(5545, L), T('down', L))
@@ -262,8 +263,8 @@ class P:
         if tag: tag = '<span class="tags">%s</span>' % tag
         if pending: nums = ''
         elif not ok: nums = '<span class="f13 mut">%s</span>' % T('empty', L)
-        elif i: nums = '<div class="mini">%s</div>' % ''.join('<div><b>%s</b><span class="f11 mut">%s</span></div>' % x for x in ((n, T('desc_i', L)), (m, T('down', L)), (v, T('kmh', L)))) + strip(m, s.night)
-        else: nums = '<div class="nums"><b class="f15">%d</b><span class="f12 mut">%s %s</span><span class="f12 mut">%.1f %s</span></div>' % (n, n0(m, L), T('down', L), km, T('km', L)) + strip(m, s.night)
+        elif i: nums = '<div class="mini">%s</div>' % ''.join('<div><b>%s</b><span class="f11 mut">%s</span></div>' % x for x in ((n, wdesc(n, L)), (m, T('down', L)), (v, T('kmh', L)))) + strip(m, s.night)
+        else: nums = '<div class="nums"><b class="f13">%s</b><span class="f12 mut">%s %s</span><span class="f12 mut">%.1f %s</span></div>' % (ndesc(n, L), n0(m, L), T('down', L), km, T('km', L)) + strip(m, s.night)
         title = '<b class="f16">%s</b>' % dt(d['d'], L)
         inf = '<div class="hd">%s%s</div>%s%s' % (title, tag, sub, nums) if i else title + sub + nums + tag
         end = '' if many and rows else '<span class="go">%s</span>' % chev(L)
@@ -480,14 +481,32 @@ def dd63():
     col = lambda x: '<div style="display: flex; flex-direction: column; gap: 22px">%s</div>' % x
     return '<div class="W" dir="rtl" style="width: 1340px; height: 700px"><h2 style="margin-bottom: 14px">ירידה בלי קליטת GPS: רק מה שנמדד</h2><div style="display: flex; gap: 40px; align-items: flex-start">%s</div></div>' % (col(c1) + col(c2) + col(c3))
 
+def dd66():
+    """the card and the notification after a one-descent recording whose descent was in a GPS hole"""
+    L = 'he'; k = .8
+    big = '<div style="display: flex; gap: 8px; align-items: flex-end"><b style="font-weight: 300; font-size: %dpx; line-height: 1">410</b><span class="f13" style="padding-bottom: 8px">%s</span></div>'
+    again = '<button class="f16" style="height: 52px; border-radius: 26px; background: #7C4FE0; color: #fff; font-weight: 700; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px"><i style="width: 12px; height: 12px; border-radius: 6px; background: #fff"></i>עוד ירידה</button>'
+    pic = '<img alt="" src="%s" style="position: absolute; left: 0; top: 0; width: 100%%; height: 914px; object-fit: cover; object-position: 50%% 0">' % B('end-day')
+    pill = '<div style="position: absolute; top: 32px; left: 12px; right: 12px; height: 44px; border-radius: 22px; background: #fff; box-shadow: 0 2px 6px rgba(14,34,51,.18); display: flex; align-items: center; gap: 9px; padding-inline-start: 14px; box-sizing: border-box"><b style="color: #1C7C4A" class="f16">✓</b><span class="f15" style="flex: 1">ירידה אחת · נשמרה</span><span style="width: 44px; display: flex; justify-content: center">%s</span></div>' % svg(XI, 18, 2)
+    ph = da.wrap(pic + pill + '<div class="pan" style="display: flex; flex-direction: column; gap: 14px; background: #fff"><span class="grab" style="align-self: center"></span><b class="f16">%s</b>%s%s</div>' % (T('gaplen', L, min=6), big % (64, T('down', L)), again), AW, AH, hero=False)
+    ph = '<div style="width: %dpx; height: %dpx; overflow: hidden; border-radius: 14px" dir="ltr"><div style="transform: scale(%s); transform-origin: 0 0; width: %dpx">%s</div></div>' % (AW * k, AH * k, k, AW, ph)
+    ip = '<div class="Q id" dir="rtl" lang="he" style="width: 370px; background: #F2F5F9; border-radius: 26px; box-sizing: border-box; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px"><b class="f13" style="color: #1C7C4A">ירידה אחת · נשמרה</b><b class="f24">%s</b>%s%s</div>' % (T('gaplen', L, min=6), big % (56, T('down', L)), again)
+    tt = dict(he='הירידה נמדדה', en='Descent measured', ru='Спуск измерен', ka='დაშვება გაიზომა')
+    def nt(l, line): return '<div class="Q ad" dir="%s" lang="%s" style="width: 383px; background: #fff; border-radius: 22px; box-sizing: border-box; padding: 14px 16px; box-shadow: 0 1px 4px rgba(14,34,51,.18)"><span class="f12 mut">Gudi</span><br><b class="f15">%s</b><br><span class="f13">%s</span></div>' % ('rtl' if l == 'he' else 'ltr', l, tt[l], line)
+    col = lambda x, w: '<div style="display: flex; flex-direction: column; gap: 14px; width: %dpx; flex: none">%s</div>' % (w, x)
+    c = lambda x: '<p class="cap"><b>%s</b></p>' % x
+    nn = c('ההתראה, אנדרואיד') + ''.join(nt(l, '%s · %s %s' % (T('gaplen', l, min=6), n0(410, l), T('down', l))) for l in LANG) + c('בלי השינוי היה כתוב כאן (לא נכון):') + nt('he', 'מחוץ למסלולים · — קמ״ש · 6:00')
+    return '<div class="W" dir="rtl" style="width: 1400px; height: 900px"><h2 style="margin-bottom: 14px">ירידה אחת, כולה בלי קליטה: מה כתוב בסוף</h2><div style="display: flex; gap: 60px; align-items: flex-start">%s</div></div>' % (
+        col(c('הכרטיס, אנדרואיד') + ph, 330) + col(c('הכרטיס, אייפון') + ip + '<p class="cap">בלי ״הסרט״ ובלי ״שיתוף״: אין קו להראות.</p>', 370) + col(nn, 383))
 def frame(inner, label, w):
     return '<div style="display: flex; flex-direction: column; gap: 8px; width: %dpx; flex: none"><p class="cap" style="min-height: 46px"><b>%s</b></p>%s</div>' % (w, label, inner)
 def cardbox(p, inner, h=0): return '<div class="Q %sd" dir="rtl" lang="he" style="width: 383px; background: none; overflow: visible; display: flex; flex-direction: column; gap: 10px">%s</div>' % (p.pf, inner)
 def dd00():
-    qs = [('מחיקה ביום שיש בו כמה הקלטות: הקלטה אחת בכל פעם (DD60), או כל היום בבת אחת (DD61)?', 'הקלטה אחת. ככה הקלטה טובה לא נמחקת יחד עם אחת מיותרת. באייפון זו תהיה הפעם הראשונה שאפשר למחוק.'),
-          ('השם של השורה בתחתית הרשימה: ״הקלטות אחרות״?', 'כן. מתאים גם להקלטה בלי ירידות, גם לנסיעה וגם להקלטה בלי מיקום.'),
-          ('ירידה בלי קליטת GPS: להציג רק כמה דקות בלי קליטה וכמה מטרים ירדתם, כמו ב־DD63?', 'כן. בלי שם מסלול, מרחק או מהירות, כי הם לא נמדדו.')]
-    q = ''.join('<div class="q"><h3>%d. %s</h3><p class="cap"><b>ההמלצה:</b> %s</p></div>' % (k + 1, x, y) for k, (x, y) in enumerate(qs))
+    qs = [('מחיקה: הקלטה אחת בכל פעם (DD60)', 'ככה הקלטה טובה לא נמחקת יחד עם אחת מיותרת. מחיקה של כל היום בבת אחת (DD61) לא נבחרה.'),
+          ('השורה בתחתית הרשימה: ״הקלטות אחרות״', 'להקלטות בלי ירידות, מחוץ לגודאורי או בלי מיקום.'),
+          ('ירידה בלי קליטת GPS: רק הדקות והמטרים (DD63, DD66)', 'בלי שם מסלול, מרחק או מהירות, כי הם לא נמדדו.'),
+          ('אותן מילים בשני הטלפונים', '״9 ירידות״ ולא רק 9 (DD1), ו״השיאים״ (DD2).')]
+    q = ''.join('<div class="q"><h3>%d. %s</h3><p class="cap">%s</p></div>' % (k + 1, x, y) for k, (x, y) in enumerate(qs))
     rows_ = [('כרטיס ברשימה', 'הקלטה אחת. שתי הקלטות באותו יום הן שני כרטיסים', 'תאריך אחד, עם הסכום של כל ההקלטות'),
             ('לחיצה על הכרטיס', 'פותחת הקלטה אחת', 'פותחת את כל היום: סרט, ציר זמן, סיפור ושיתוף אחד'),
             ('תאריך עם הקלטה אחת', '', 'כמו היום (DD59), ועוד שורת מחיקה בסוף העמוד (DD23)'),
@@ -499,9 +518,8 @@ def dd00():
     ex = ''.join(frame(cardbox(a, x), y, 383) for x, y in ((a.date(one(D11['recs'][1], 'c')) + a.date(one(D11['recs'][0], 'b')), 'היום: 11.1 מופיע פעמיים'), (a.date(D11), 'החדש: 11.1 פעם אחת. לחיצה פותחת את כל היום (DD50)'), (a.entry(4), 'בתחתית הרשימה: כל השאר (DD12)')))
     return ('<div class="W" dir="rtl" style="width: 1760px; height: 970px; display: flex; flex-direction: column; gap: 30px"><div style="display: flex; gap: 48px"><div style="flex: 1.15; min-width: 0; display: flex; flex-direction: column; gap: 16px"><h1>יום הוא תאריך, וכל ההקלטות שלו בפנים</h1>%s'
             '<p class="cap">האפליקציה לא מוחקת כלום לבד, ואף הקלטה לא משתנה. ״הקלטות אחרות״ מסתירה מהרשימה באנדרואיד הקלטות שמופיעות בה היום; הן נשארות בטלפון.</p>'
-            '<p class="cap">אם מסך היום לא יהיה מוכן לפני הטיול: הכרטיס יציג את ההקלטות שלו בשורות, וכל שורה תיפתח כמו היום (DD7, DD8).</p>'
             '<p class="k">הכל בנוי מהאפליקציה של היום (DD40 ו־DD59 הם צילומי מסך אמיתיים). יום הדוגמה 11.1 הוא היום לדוגמה שבאפליקציה, חתוך לשתי הקלטות.</p></div>'
-            '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2>שלוש שאלות</h2>%s</div></div><div style="display: flex; gap: 60px; align-items: flex-start; border-top: 1px solid rgba(14,34,51,.16); padding-top: 18px">%s</div></div>') % (t, q, ex)
+            '<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px"><h2>מה הוחלט (24.12)</h2>%s</div></div><div style="display: flex; gap: 60px; align-items: flex-start; border-top: 1px solid rgba(14,34,51,.16); padding-top: 18px">%s</div></div>') % (t, q, ex)
 def dd6():
     c = lambda d, lab, **kw: frame(cardbox(a, a.date(d, **kw)), lab, 383)
     sw = '<div style="position: relative; border-radius: 20px; overflow: hidden; background: #fff"><div style="position: absolute; inset: 0; background: rgba(209,52,43,.14)"></div><span style="position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: 112px; display: flex; align-items: center; justify-content: center; color: #D1342B; font-weight: 700; font-size: 13px">מחיקה</span><div style="position: relative; inset-inline-start: 112px">%s</div></div>' % a.date(D13)
@@ -529,7 +547,7 @@ def dd41():
 
 ru, ka, en = P('a', L='ru'), P('a', L='ka'), P('a', True, 'en')
 BOARDS = {  # code: (title, w, h, fn)
-    'DD00': ('יום הוא תאריך: סיכום ושלוש שאלות (DD00)', 1760, 970, dd00),
+    'DD00': ('יום הוא תאריך: סיכום ומה שהוחלט (DD00)', 1760, 970, dd00),
     'DD1': ('הרשימה · אנדרואיד (DD1)', AW, 1236, lambda: a.lst(A2, AW, 1236, 4)),
     'DD2': ('הרשימה · אייפון (DD2)', IW, 1140, lambda: i.lst(A2, IW, 1140, 4)),
     'DD3': ('הרשימה · לילה, אנגלית (DD3)', AW, AH, lambda: en.lst(A2, AW, AH)),
@@ -545,15 +563,16 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD57': ('הרכס של היום · אייפון (DD57)', IW, IH, lambda: di.ridge(IW, IH)),
     'DD58': ('ציר הזמן · אייפון (DD58)', IW, IH, lambda: di.mid(IW, IH)),
     'DD59': ('תאריך עם הקלטה אחת: כלום לא משתנה (DD59)', 1760, 1030, dd59),
-    'DD60': ('מחיקה, ההמלצה: הקלטה אחת, בסוף היום (DD60)', AW, AH, lambda: da.end_(AW, AH)),
+    'DD60': ('מחיקה: הקלטה אחת, בסוף היום (DD60)', AW, AH, lambda: da.end_(AW, AH)),
     'DD60B': ('אחרי לחיצה אחת על ״מחיקה״ · אייפון (DD60B)', IW, IH, lambda: di.end_(IW, IH, 0)),
-    'DD61': ('מחיקה, החלופה: כל היום (DD61)', AW, AH, lambda: da.end_(AW, AH, whole=True)),
+    'DD61': ('לא נבחר · מחיקה של כל היום (DD61)', AW, AH, lambda: da.end_(AW, AH, whole=True)),
     'DD65': ('אחת ההקלטות עוד בעיבוד (DD65)', AW, AH, lambda: da.pending(AW, AH)),
     'DD23': ('יום עם הקלטה אחת: מחיקה בסוף העמוד (DD23)', IW, IH, lambda: i.pageend(IW, IH)),
     'DD24': ('אחרי לחיצה אחת (DD24)', IW, IH, lambda: i.pageend(IW, IH, True)),
     'DD62': ('הקלטה שעברה חצות (DD62)', AW, 930, lambda: da.midnight(AW, 930)),
     'DD63': ('ירידה בלי קליטת GPS (DD63)', 1340, 700, dd63),
     'DD64': ('יום שכל הירידות בו בלי קליטה (DD64)', AW, AH, da.onlyhole),
+    'DD66': ('ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה (DD66)', 1400, 900, dd66),
     'DD12': ('הקלטות אחרות · אנדרואיד (DD12)', AW, AH, lambda: a.others(AW, AH)),
     'DD13': ('הקלטות אחרות · אייפון (DD13)', IW, IH, lambda: i.others(IW, IH)),
     'DD14': ('הקלטות אחרות · לילה (DD14)', AW, AH, lambda: an.others(AW, AH)),
@@ -576,21 +595,21 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD36': ('טקסט גדול 2.0 (DD36)', AW, 914, lambda: P('a', fs=2.0).lst([D11], AW, 914, 4, trip=False, tail=False)),
     'DD37': ('טקסט גדול 2.0 · הקלטות אחרות (DD37)', IW, IH, lambda: P('i', fs=2.0).others(IW, IH)),
     'DD38': ('טקסט גדול 1.6 · סוף היום (DD38)', AW, 1240, lambda: Day('a', fs=1.6).end_(AW, 1240)),
-    'DD7': ('גיבוי · הרשימה בלי מסך יום מאוחד, אנדרואיד (DD7)', AW, 1530, lambda: a.lst(A1, AW, 1530, rows=True)),
-    'DD8': ('גיבוי · אייפון (DD8)', IW, 1430, lambda: i.lst(A1, IW, 1430, rows=True)),
-    'DD28': ('גיבוי · אחרי ״עצירה״, בלי ״הקלטות אחרות״ (DD28)', AW, AH, lambda: a.end(AW, AH, a1=True)),
-    'DD9': ('גיבוי · הכרטיס עם שורות, בכל המצבים (DD9)', 1760, 990, dd9),
+    'DD7': ('ירד, לא לבנות · הרשימה בלי מסך יום מאוחד, אנדרואיד (DD7)', AW, 1530, lambda: a.lst(A1, AW, 1530, rows=True)),
+    'DD8': ('ירד, לא לבנות · אייפון (DD8)', IW, 1430, lambda: i.lst(A1, IW, 1430, rows=True)),
+    'DD28': ('ירד, לא לבנות · אחרי ״עצירה״, בלי ״הקלטות אחרות״ (DD28)', AW, AH, lambda: a.end(AW, AH, a1=True)),
+    'DD9': ('ירד, לא לבנות · הכרטיס עם שורות, בכל המצבים (DD9)', 1760, 990, dd9),
     'DD40': ('הרשימה מול האפליקציה האמיתית (DD40)', 1760, 860, dd40),
     'DD41': ('הטקסטים בארבע שפות (DD41)', 1760, 1000, dd41),
 }
 ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3', 'DD4']), ('', ['DD6']),
         ('2 · מסך היום: כל ההקלטות של התאריך יחד', ['DD50', 'DD51', 'DD52', 'DD53', 'DD54', 'DD55', 'DD56', 'DD57', 'DD58']), ('', ['DD59']),
         ('3 · מחיקה', ['DD60', 'DD60B', 'DD61', 'DD23', 'DD24']),
-        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']),
+        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66']),
         ('5 · הקלטות אחרות: בלי ירידות, מחוץ לגודאורי, בלי מיקום', ['DD12', 'DD13', 'DD14', 'DD20', 'DD21', 'DD22', 'DD29', 'DD15', 'DD16']),
         ('6 · אחרי ״עצירה״, כשאין ירידות', ['DD25', 'DD26', 'DD27']),
         ('7 · שפות וטקסט גדול', ['DD30', 'DD31', 'DD32', 'DD33', 'DD34', 'DD34B', 'DD35', 'DD36', 'DD37', 'DD38']),
-        ('8 · גיבוי: אם מסך היום לא יהיה מוכן לפני הטיול', ['DD7', 'DD8', 'DD28']), ('', ['DD9']),
+        ('8 · ירד, לא לבנות: גיבוי בלי מסך יום', ['DD7', 'DD8', 'DD28']), ('', ['DD9']),
         ('9 · מול האמיתי, וכל הטקסטים', ['DD40', 'DD41'])]
 
 
