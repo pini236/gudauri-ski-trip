@@ -468,6 +468,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **Architect: dayrec never delete, checkpoints, no-GPS descents** (`docs/ARCHITECTURE.md`, follow-up 8): checkpoints go with conditions (read-only snapshot outside the recorder, every 15 min not 5, `running` additive, a per-user put cap);
+  restore after the trip; no clock times; P4 (i) now with 50 m and 30 min limits, (ii) and (iii) after the trip. No code changed.
 - 24.12.2026: **Pini narrowed it (via the data channel): checkpoints are a short event list, not tons of data, enough to show the user the runs they skied and for us to analyse a recording; and a descent with no GPS must be saved too. Brief with the verified facts and the architect's questions: `docs/handoff/2026-12-24-dayrec-never-delete/BRIEF.md`.**
   Found: Android measures pressure once a second but writes it only inside a GPS point; iPhone records no pressure; server caps count a recording once, so repeated checkpoints cost no quota; no read action exists for a user to get a row back. Nothing built; builders and the architect review wait for Pini's go.
 - 24.12.2026: **Pini (via the data channel): the app must never delete a recording, and checkpoints go to the server every few minutes. Checked in code: after Stop the app opens the end-of-day screen itself and deletes a day with no 20 m descent inside the resort (Android `DayMountain.kt` P.23, iPhone `ShellDayEnd.settle`); the uploader sends every finished day with no descent check. `dayrec_days` holds one real phone row (day 23.12, 0.1.1553, 0 points): the phone to server path works.**
