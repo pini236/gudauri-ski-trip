@@ -2327,6 +2327,14 @@ kobi() {
 # memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
 memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
 
+# the frame times of the same three drags over the list that is on the screen: list_frames <name>
+list_frames() {
+  adb shell dumpsys gfxinfo "$PKG" reset > /dev/null 2>&1
+  local i; for i in 1 2 3; do drag 540 1900 540 1000 3000; sleep 1; done; sleep 2
+  local g; g=$(adb shell dumpsys gfxinfo "$PKG" 2> /dev/null | tr -d '\r' | grep -m6 -E "Total frames rendered|^(50|90)th percentile|^(50|90)th gpu percentile" | paste -sd'|')
+  note "list frames, $1: $g"
+}
+
 # My days by date (A1, design/handoff/2026-12-24-days-by-date), behind DaysByDate.ENABLED: the synthetic logs of the
 # reference tool put on chosen dates, first with the switch off (today's list), then on. Boards DD1, DD3, DD6, DD35, DD36.
 # Every recording is synthetic. Leaves the phone without recordings and with the switch off.
@@ -2366,17 +2374,20 @@ PYTHON
   done
   mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"
   waitlog "redesign days 13 mountain" 240 || fail "days by date: today's list did not show the 13 recordings"
-  sleep 2; shot redesign-dates-off; memlog "days by date: switch off"
+  sleep 2; shot redesign-dates-off; memlog "days by date: switch off"; list_frames "switch off"
+  for f in 1 2 3 4; do drag 540 900 540 2100 1500; sleep 1; done; sleep 3 # back to the top: the two lists share the scroll
   mark; qa "--es qa.redesign bydate"
   if waitlog "redesign dates 6 days 4 recordings 3,1,1,1,1,6 mountain" 120; then sleep 2; shot redesign-dates-day; memlog "days by date: switch on"
   else fail "days by date: the list by date did not show 6 dates and 4 days"; fi
-  # slow drags: a frame takes about a second here, and a quick swipe moves the list by a few pixels only
-  drag 540 1900 540 900 3000; sleep 4; shot redesign-dates-day-2
-  drag 540 1900 540 900 3000; sleep 4; shot redesign-dates-day-3; memlog "days by date: the end of the list"
+  list_frames "switch on"; shot redesign-dates-day-2
+  local i; for i in 1 2 3; do drag 540 1900 540 700 2500; sleep 1; done; sleep 4; shot redesign-dates-day-3; memlog "days by date: the end of the list"
+  # at the end of the list the date with six recordings is the card over the sample day
+  mark; adb shell input tap 540 1655; waitlog "redesign date open 2027-01-09 of 6" 60 || fail "days by date: the date with 6 recordings was not touched"
+  waitlog "redesign day open" 60 || fail "days by date: the date with 6 recordings did not open"; sleep 6; shot redesign-dates-open6; adb shell input keyevent 4; sleep 2
   mark; qa "--es qa.mode night --es qa.tab home"; sleep 2; qa "--es qa.tab days"; waitlog "redesign dates 6 days 4 .* mountain" 120 || fail "days by date: no list at night"; sleep 2; shot redesign-dates-night
   # a date with several opens its first recording's screen as it is today (until the merged day screen)
   # touched by its place (the first card, as in the shot above): the accessibility tree does not always come out of this screen
-  mark; adb shell input tap 540 1160; waitlog "redesign day open" 60 || fail "days by date: the date did not open"; sleep 6; shot redesign-dates-open; adb shell input keyevent 4; sleep 2
+  mark; adb shell input tap 540 1160; waitlog "redesign date open 2027-01-14 of 3" 60 || fail "days by date: the date with 3 recordings was not touched"; waitlog "redesign day open" 60 || fail "days by date: the date did not open"; sleep 6; shot redesign-dates-open; adb shell input keyevent 4; sleep 2
   # the cut one is closed, as the user would, or its question covers every screen below when the text size restarts the app
   mark; qa "--es qa.dayrec finish"; waitlog "dayrec stop crash" 60 || fail "days by date: the cut recording was not closed"; sleep 1
   local sc

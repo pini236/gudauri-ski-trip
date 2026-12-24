@@ -276,7 +276,7 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                 val one = x.c.recs.singleOrNull()?.takeIf { it.state != DaysByDate.State.RUNNING }?.id
                 DateCard(x, mountain, night, k, glass, red, ramp, rtl, locale, swipes = one != null, open = one != null && swiped == one, asked = one != null && sure == one,
                     onSwipe = { o -> swiped = if (o) one else null; sure = null; if (o) haptics.tick(.2f) },
-                    onOpen = { DaysByDate.open(x.c, onOpen) },
+                    onOpen = { Qa.log("redesign date open ${x.c.date} of ${x.c.recs.size}"); DaysByDate.open(x.c, onOpen) },
                     onDelete = { one?.let { id -> remove(id) { DayRec.store(ctx).newFile(id.toLong()) } } })
             }
             // MY2: the sample day at the end, dimmed, under its note
