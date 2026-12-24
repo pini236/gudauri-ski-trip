@@ -1,16 +1,22 @@
 import Foundation
 import Network
+import SwiftUI
 import UIKit
 import GudiDomain
 
 /// The app's side of the ski-day summary (GudiDomain's `DayUploader`): run on app open and on a connection change, with a
 /// little background time to finish. It only reads the recorder's `recording` flag and the finished files; nothing here
 /// runs inside the recorder, and no recording screen waits for it. Silent in the simulator, screenshot runs and tests.
+///
+/// The checkpoints during a recording (GudiDomain's `DayCheckpointer`) have a clock of their own, made only when
+/// `DayCheckpointRules.live` is on.
 @MainActor
 final class DayUploadCenter {
     static let shared = DayUploadCenter()
 
     private var uploader: DayUploader?
+    private var clock: DayCheckpointClock?
+    private weak var recorder: DayRecorder?
     private var monitor: NWPathMonitor?
     private let net = DayUploadNetwork()
     private var task = UIBackgroundTaskIdentifier.invalid
@@ -38,7 +44,13 @@ final class DayUploadCenter {
         guard !Self.silent, uploader == nil, let server = GroupService.shared.serverClient else { return }
         let env = Self.env(client: ServerDayUploadClient(server), server: server, recorder: recorder, net: net,
                            since: (UserDefaults.standard.object(forKey: Self.sinceKey) as? NSNumber)?.int64Value ?? Int64.max)
-        uploader = DayUploader(dir: DayRecorder.folder, env: env)
+        let book = DayCheckpointBook(dir: Self.checkpoints), turn = DayUploadTurn()
+        uploader = DayUploader(dir: DayRecorder.folder, env: env, book: book, turn: turn)
+        self.recorder = recorder
+        if DayCheckpointRules.live {
+            let c = DayCheckpointer(dir: DayRecorder.folder, book: book, turn: turn, env: Self.checkpointEnv(env, recorder: recorder))
+            clock = Self.clock(c, isRecording: env.isRecording)
+        }
         let m = NWPathMonitor()
         // the first answer is the launch's pass
         m.pathUpdateHandler = Self.pathHandler(net)
@@ -64,10 +76,47 @@ final class DayUploadCenter {
         return env
     }
 
+    /// The checkpoints' own folder, never the recorder's.
+    private nonisolated static var checkpoints: URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("DayCheckpoints", isDirectory: true)
+    }
+
+    /// The uploader's server, identity, connection and events, with the day being recorded and the analysis.
+    private nonisolated static func checkpointEnv(_ e: DayUploader.Env, recorder: DayRecorder?) -> DayCheckpointer.Env {
+        DayCheckpointer.Env(
+            client: e.client, current: { await current(recorder) }, identity: e.identity, network: e.network,
+            analyser: {
+                // only the loaded data is taken from the engine: the analysis runs on the checkpoints' queue, so the
+                // recorder's live view never waits behind it. The same call as `DayEngine.final`.
+                guard let a = await DayEngine.shared.ready() else { return nil }
+                return { a.final($0) }
+            },
+            event: e.event, report: e.report, now: e.now, appVersion: e.appVersion, since: e.since)
+    }
+
+    /// The start of the day being recorded, as its file is named.
+    private static func current(_ recorder: DayRecorder?) -> Int64? {
+        guard case .recording(let since, _)? = recorder?.state else { return nil }
+        return DayRecorder.ms(since)
+    }
+
+    /// Built outside the main actor: the clock calls these from its own queue.
+    private nonisolated static func clock(_ c: DayCheckpointer, isRecording: @escaping @Sendable () async -> Bool) -> DayCheckpointClock {
+        DayCheckpointClock(recording: isRecording, tick: { await c.tick() },
+                           ended: { await MainActor.run { DayUploadCenter.shared.kick() } })
+    }
+
+    /// The recorder's state as the app's root view saw it change (`DayCheckpointing`), after the recorder is done with it.
+    func recordingChanged(_ on: Bool) {
+        guard let clock else { return }
+        if on { clock.start() } else { clock.stop(); kick() } // the final summary, now
+    }
+
     /// The ONE place the upload's identity comes from. The stored session (in the Keychain) is used; with none, an
     /// anonymous one is made by the app's own guest path, once per install, and the groups use that same one later. A
     /// session that was there and is gone (signed out, deleted, dropped by the server) is never replaced. Called only
-    /// when a finished day is about to be sent.
+    /// when a finished day or a due checkpoint is about to be sent (architect follow-up 13), never by the recorder.
     private nonisolated static func identity(_ server: ServerClient) -> @Sendable () async throws -> String? {
         {
             let made = "dayrec.upload.identity"
@@ -103,6 +152,7 @@ final class DayUploadCenter {
 
     /// One pass, with background time so a send already going can finish.
     func kick() {
+        if recorder?.recording == true { clock?.start() }
         guard let uploader, net.value != nil else { return }
         if task == .invalid {
             // the system calls the expiry on the main thread (the SDK marks it @MainActor)
@@ -118,6 +168,17 @@ final class DayUploadCenter {
         guard task != .invalid else { return }
         UIApplication.shared.endBackgroundTask(task)
         task = .invalid
+    }
+}
+
+/// Starts the checkpoints' clock when a recording begins and sends the final summary when it ends: put once, at the root of
+/// the app. While the checkpoints are off it does not even look at the recorder.
+struct DayCheckpointing: ViewModifier {
+    let model: AppModel
+
+    func body(content: Content) -> some View {
+        let on = DayCheckpointRules.live && model.dayRecorder?.recording == true
+        content.onChange(of: on) { _, now in DayUploadCenter.shared.recordingChanged(now) }
     }
 }
 

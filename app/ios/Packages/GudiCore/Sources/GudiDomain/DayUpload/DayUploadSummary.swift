@@ -4,7 +4,7 @@ import Foundation
 /// `tools/dayrec/summary.py`, held to it by `tools/fixtures/dayrec-summary.json`. Nothing with a position or a time of
 /// day comes out: only the keys written here, built from the analysis and from why the recording ended.
 public enum DayUploadSummary {
-    private static let ends: Set = ["user", "idle", "outside", "crash_recovery", "full", "auto"]
+    private static let ends: Set = ["user", "idle", "outside", "crash_recovery", "full", "auto", "running"]
     private static let cleanEnds: Set = ["user", "auto"]
     private static let seconds = 86400, counts = 10000, metres = 200_000, kmh = 200
     private static let maxItems = 200, maxKeys = 8, maxBytes = 12000
@@ -15,6 +15,17 @@ public enum DayUploadSummary {
         guard let saved = try? JSONDecoder().decode(DayRec.Analysis.self, from: analysis),
               let data = try? DayRec.encoder.encode(saved), let result = JSON.parse(data) else { return nil }
         return make(result: result, end: end(day), points: day.points.count, mode: day.header.mode)
+    }
+
+    /// A checkpoint: the day so far, still recording, so the item going on is cut. `result` is nil only before the first
+    /// reading; nil back when the analysis cannot be written as JSON.
+    public static func make(running day: DayJournal.Day, result: DayRec.Analysis?) -> JSON? {
+        var json: JSON?
+        if let result {
+            guard let data = try? DayRec.encoder.encode(result), let parsed = JSON.parse(data) else { return nil }
+            json = parsed
+        }
+        return make(result: json, end: "running", points: day.points.count, mode: day.header.mode)
     }
 
     /// The summary of a day with no readable analysis: how it ended and how much was recorded.
