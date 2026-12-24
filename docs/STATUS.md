@@ -482,6 +482,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **Checkpoints, Android, identity (architect follow-up 13) on `claude/dayrec-checkpoint-identity` (not merged, unit tests only, not on a phone, `LIVE` still false): the first due checkpoint makes the anonymous identity, once, through the one existing create function, only when a summary is ready and the switch is on; a sign-in that fails or is rate limited skips that checkpoint only.**
+  The sign-in has a lock of its own, so opening the app during it never waits (it shared one with the main thread).
 - 24.12.2026: **Kill-survival proof (P2) merged to `main` (`claude/dayrec-kill-proof` `2cd71f259`; `android` 51667937018 and `android-qa` `locate` green; tests and QA files only, no app code): 25 logs cut at many bytes all read to the last whole line, and on the emulator signal 9 during a descent and after one lost nothing; both days stay in "My days". Not on a phone; power loss not tested.**
   F1 reproduced at rule level (not on a device): clocks disagree when the first GPS fix is late or after a kill and resume (live clock 4:00, recording screen 15:00, saved day 4:00). Which one to show needs Pini and the canvas (rule 7); details in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`.
 - 24.12.2026: **Architect: checkpoints on a first-ever recording (`docs/ARCHITECTURE.md`, follow-up 13): the anonymous identity is made by the upload worker when the first checkpoint is due (never at record start, never by the recorder), only with `summary: true`;**

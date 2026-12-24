@@ -314,7 +314,7 @@ class CheckpointerTest {
     /** A guard over the sources: only the upload's own files ask for the anonymous identity, never the recorder's. */
     @Test fun theRecorderNeverAsksForAnIdentity() {
         val dayrec = File("src/main/java/io/github/pini236/skiapp/dayrec")
-        val word = Regex("currentOrGuest|signInAnonymously|anyIdentity|skiapp\\.server|dayrec\\.upload")
+        val word = Regex("currentOrGuest|signInAnonymously|anyIdentity|\\bDayUpload\\b|\\bDayCheckpoint\\b|skiapp\\.server")
         val found = dayrec.walkTopDown().filter { it.extension == "kt" }.filter { word.containsMatchIn(it.readText()) }
             .map { it.relativeTo(dayrec).invariantSeparatorsPath }.filterNot { it.startsWith("upload/") }.toSet()
         assertEquals("only the old days screen's delete reaches the upload", setOf("ui/DaysScreen.kt"), found)
