@@ -76,6 +76,16 @@ def _done(res, runs, M):
     return sorted(out.items(), key=lambda kv: (kv[1], kv[0]))
 
 
+def _recorded(ds):
+    """The descents that were recorded. One that only a GPS hole shows (`gap`, README step 11) has a drop and no line: its
+    distance is 0 because it is not known, so it takes no part in the longest descent or in the distance skied."""
+    return [s for s in ds if not s.get('gap')]
+
+
+def _longest(res):
+    return max(_recorded(_descents(res)), key=lambda s: (s['dist_m'], -s['t0']), default=None)
+
+
 def _day_bests(res):
     ds = _descents(res)
     st = res.get('stats', {})
@@ -83,8 +93,8 @@ def _day_bests(res):
         'max_kmh': st.get('max_kmh'),
         'drop_m': st.get('drop_m') if ds else None,
         'descents': len(ds) if ds else None,
-        'longest_m': max((s['dist_m'] for s in ds), default=None),
-        'ski_dist_m': st.get('ski_dist_m') if ds else None,
+        'longest_m': max((s['dist_m'] for s in _recorded(ds)), default=None),
+        'ski_dist_m': st.get('ski_dist_m') if _recorded(ds) else None,
     }
 
 
@@ -239,8 +249,8 @@ def moments(res, history, runs, M, trip=None):
                 p['when'] = 'early' if 2 * nth <= len(ds) else 'late'
         add('fastest', at['t'], p)
     # the longest descent
-    if ds:
-        s = max(ds, key=lambda s: (s['dist_m'], -s['t0']))
+    s = _longest(res)
+    if s:
         add('longest_descent', s['t0'], {'t1': s['t1'], 'dist_m': s['dist_m'], 'drop_m': s['drop_m'],
                                          'moving_s': s['moving_s'], 'runs': _main_runs(s),
                                          'stops': len(s.get('stops', []))})
@@ -265,7 +275,7 @@ def moments(res, history, runs, M, trip=None):
         best = history.get('best', {})
         bests = _day_bests(res)
         t_of = {'max_kmh': (st.get('max_at') or {}).get('t', end),
-                'longest_m': max(ds, key=lambda s: (s['dist_m'], -s['t0']))['t0'] if ds else end}
+                'longest_m': s['t0'] if s else end}
         for k in M['records']:
             v = bests.get(k)
             if v is None or (not day and k not in RUN_RECORDS) or k not in best or v <= best[k]:

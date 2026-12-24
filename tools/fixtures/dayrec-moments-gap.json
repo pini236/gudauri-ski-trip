@@ -1,0 +1,746 @@
+{
+ "schema": 1,
+ "about": "The moments of a day with a descent that only a GPS hole shows. Written by tools/dayrec/gapmoments.py --write; the rule is in its head. Each case as in dayrec-moments.json, with the final result inline.",
+ "cases": [
+  {
+   "name": "the only descent is a hole, the first day ever",
+   "final": {
+    "analysis": 2,
+    "v": 1,
+    "resort": "gudauri",
+    "mode": "day",
+    "baro": true,
+    "points": 60,
+    "start": 1799645400000,
+    "end": 1799645758000,
+    "coverage": 0.1671,
+    "gaps": [
+     {
+      "t0": 1799645429000,
+      "t1": 1799645729000
+     }
+    ],
+    "falls": [],
+    "segments": [
+     {
+      "type": "descent",
+      "gap": true,
+      "t0": 1799645429000,
+      "t1": 1799645729000,
+      "legs": [],
+      "dist_m": 0.0,
+      "drop_m": 120.0,
+      "moving_s": 0,
+      "avg_kmh": null,
+      "max_kmh": null,
+      "stops": [],
+      "offpiste": [],
+      "top_m": null,
+      "bottom_m": null
+     }
+    ],
+    "stats": {
+     "descents": 1,
+     "lifts": 0,
+     "ski_dist_m": 0.0,
+     "drop_m": 120.0,
+     "ski_s": 0,
+     "lift_s": 0,
+     "lift_rise_m": 0,
+     "max_kmh": null,
+     "max_at": null
+    }
+   },
+   "history": {
+    "v": 2,
+    "days": 0,
+    "runs": {},
+    "colors": {},
+    "best": {},
+    "first": null,
+    "prev": null
+   },
+   "expected": {
+    "moments": 2,
+    "items": [],
+    "story": [],
+    "share": null,
+    "theme": "easy",
+    "history": {
+     "v": 2,
+     "days": 1,
+     "runs": {},
+     "colors": {},
+     "best": {
+      "drop_m": 120.0,
+      "descents": 1
+     },
+     "first": {
+      "drop_m": 120.0,
+      "descents": 1,
+      "ski_dist_m": null
+     },
+     "prev": {
+      "drop_m": 120.0,
+      "descents": 1,
+      "ski_dist_m": null
+     },
+     "trip": null
+    }
+   }
+  },
+  {
+   "name": "the only descent is a hole, after a day of skiing",
+   "final": {
+    "analysis": 2,
+    "v": 1,
+    "resort": "gudauri",
+    "mode": "day",
+    "baro": true,
+    "points": 60,
+    "start": 1799645400000,
+    "end": 1799645758000,
+    "coverage": 0.1671,
+    "gaps": [
+     {
+      "t0": 1799645429000,
+      "t1": 1799645729000
+     }
+    ],
+    "falls": [],
+    "segments": [
+     {
+      "type": "descent",
+      "gap": true,
+      "t0": 1799645429000,
+      "t1": 1799645729000,
+      "legs": [],
+      "dist_m": 0.0,
+      "drop_m": 120.0,
+      "moving_s": 0,
+      "avg_kmh": null,
+      "max_kmh": null,
+      "stops": [],
+      "offpiste": [],
+      "top_m": null,
+      "bottom_m": null
+     }
+    ],
+    "stats": {
+     "descents": 1,
+     "lifts": 0,
+     "ski_dist_m": 0.0,
+     "drop_m": 120.0,
+     "ski_s": 0,
+     "lift_s": 0,
+     "lift_rise_m": 0,
+     "max_kmh": null,
+     "max_at": null
+    }
+   },
+   "history": {
+    "v": 2,
+    "days": 1,
+    "runs": {
+     "Goodaura 1": 1799645845000
+    },
+    "colors": {
+     "blue": 1799645845000
+    },
+    "best": {
+     "steep_deg": 18,
+     "max_kmh": 71.03,
+     "drop_m": 544.9,
+     "descents": 1,
+     "longest_m": 2770.1,
+     "ski_dist_m": 2770.1
+    },
+    "first": {
+     "drop_m": 544.9,
+     "descents": 1,
+     "ski_dist_m": 2770.1
+    },
+    "prev": {
+     "drop_m": 544.9,
+     "descents": 1,
+     "ski_dist_m": 2770.1
+    },
+    "trip": null
+   },
+   "expected": {
+    "moments": 2,
+    "items": [],
+    "story": [],
+    "share": null,
+    "theme": "easy",
+    "history": {
+     "v": 2,
+     "days": 2,
+     "runs": {
+      "Goodaura 1": 1799645845000
+     },
+     "colors": {
+      "blue": 1799645845000
+     },
+     "best": {
+      "steep_deg": 18,
+      "max_kmh": 71.03,
+      "drop_m": 544.9,
+      "descents": 1,
+      "longest_m": 2770.1,
+      "ski_dist_m": 2770.1
+     },
+     "first": {
+      "drop_m": 544.9,
+      "descents": 1,
+      "ski_dist_m": 2770.1
+     },
+     "prev": {
+      "drop_m": 120.0,
+      "descents": 1,
+      "ski_dist_m": null
+     },
+     "trip": null
+    }
+   }
+  },
+  {
+   "name": "a hole and a recorded descent",
+   "final": {
+    "analysis": 2,
+    "v": 1,
+    "resort": "gudauri",
+    "mode": "day",
+    "points": 699,
+    "start": 1799645400000,
+    "end": 1799646399000,
+    "baro": true,
+    "coverage": 1.0,
+    "gaps": [
+     {
+      "t0": 1799646098000,
+      "t1": 1799646398000
+     }
+    ],
+    "falls": [],
+    "segments": [
+     {
+      "type": "stop",
+      "t0": 1799645400000,
+      "t1": 1799645427000,
+      "lat": 42.471122,
+      "lon": 44.492164,
+      "kind": "queue"
+     },
+     {
+      "type": "lift",
+      "t0": 1799645428000,
+      "t1": 1799645824000,
+      "lift": "158744075",
+      "name": "Goodaura",
+      "from": {
+       "station": "bottom"
+      },
+      "to": {
+       "station": "top"
+      },
+      "rise_m": 544.3
+     },
+     {
+      "type": "stop",
+      "t0": 1799645825000,
+      "t1": 1799645844000,
+      "lat": 42.492417,
+      "lon": 44.494294,
+      "kind": "rest"
+     },
+     {
+      "type": "descent",
+      "t0": 1799645845000,
+      "t1": 1799646057000,
+      "legs": [
+       {
+        "t0": 1799645845000,
+        "t1": 1799646026000,
+        "kind": "run",
+        "runs": [
+         "Goodaura 1"
+        ],
+        "dist_m": 2490.0
+       },
+       {
+        "t0": 1799646027000,
+        "t1": 1799646035000,
+        "kind": "run",
+        "runs": [
+         "Goodaura 1",
+         "Shino"
+        ],
+        "dist_m": 115.5
+       },
+       {
+        "t0": 1799646036000,
+        "t1": 1799646057000,
+        "kind": "run",
+        "runs": [
+         "Goodaura 1"
+        ],
+        "dist_m": 164.6
+       }
+      ],
+      "dist_m": 2770.1,
+      "drop_m": 544.9,
+      "moving_s": 212,
+      "avg_kmh": 47.04,
+      "max_kmh": 71.03,
+      "max_at": {
+       "t": 1799645920000,
+       "lat": 42.484255,
+       "lon": 44.492444
+      },
+      "stops": [],
+      "offpiste": [],
+      "top_m": 2705.7,
+      "bottom_m": 2161.4
+     },
+     {
+      "type": "stop",
+      "t0": 1799646058000,
+      "t1": 1799646098000,
+      "lat": 42.471165,
+      "lon": 44.492157,
+      "kind": "rest"
+     },
+     {
+      "type": "descent",
+      "gap": true,
+      "t0": 1799646098000,
+      "t1": 1799646398000,
+      "legs": [],
+      "dist_m": 0.0,
+      "drop_m": 120.0,
+      "moving_s": 0,
+      "avg_kmh": null,
+      "max_kmh": null,
+      "stops": [],
+      "offpiste": [],
+      "top_m": null,
+      "bottom_m": null
+     }
+    ],
+    "stats": {
+     "descents": 2,
+     "lifts": 1,
+     "ski_dist_m": 2770.1,
+     "drop_m": 664.9,
+     "ski_s": 212,
+     "lift_s": 396,
+     "lift_rise_m": 544.3,
+     "max_kmh": 71.03,
+     "max_at": {
+      "t": 1799645920000,
+      "lat": 42.484255,
+      "lon": 44.492444
+     }
+    }
+   },
+   "history": {
+    "v": 2,
+    "days": 0,
+    "runs": {},
+    "colors": {},
+    "best": {},
+    "first": null,
+    "prev": null
+   },
+   "expected": {
+    "moments": 2,
+    "items": [
+     {
+      "key": "steepest",
+      "t": 1799645845000,
+      "seed": 404566563,
+      "p": {
+       "run": "Goodaura 1",
+       "deg": 18,
+       "ever": false
+      }
+     },
+     {
+      "key": "longest_descent",
+      "t": 1799645845000,
+      "seed": 1824322017,
+      "p": {
+       "t1": 1799646057000,
+       "dist_m": 2770.1,
+       "drop_m": 544.9,
+       "moving_s": 212,
+       "runs": [
+        "Goodaura 1"
+       ],
+       "stops": 0
+      }
+     },
+     {
+      "key": "fastest",
+      "t": 1799645920000,
+      "seed": 878172589,
+      "p": {
+       "kmh": 71.03,
+       "at": {
+        "lat": 42.484255,
+        "lon": 44.492444
+       },
+       "kind": "run",
+       "runs": [
+        "Goodaura 1"
+       ],
+       "nth": 1,
+       "of": 2,
+       "when": "early"
+      }
+     },
+     {
+      "key": "drop_compare",
+      "t": 1799646399000,
+      "seed": 1479104811,
+      "p": {
+       "ref": "azrieli",
+       "times": 3.6,
+       "drop_m": 664.9
+      }
+     },
+     {
+      "key": "tomorrow",
+      "t": 1799646399000,
+      "seed": 50642961,
+      "p": {
+       "kind": "new_run",
+       "run": "Tatra 1",
+       "color": "blue",
+       "lift": "Goodaura"
+      }
+     }
+    ],
+    "story": [
+     0,
+     1,
+     2,
+     4
+    ],
+    "share": 2,
+    "theme": "easy",
+    "history": {
+     "v": 2,
+     "days": 1,
+     "runs": {
+      "Goodaura 1": 1799645845000
+     },
+     "colors": {
+      "blue": 1799645845000
+     },
+     "best": {
+      "steep_deg": 18,
+      "max_kmh": 71.03,
+      "drop_m": 664.9,
+      "descents": 2,
+      "longest_m": 2770.1,
+      "ski_dist_m": 2770.1
+     },
+     "first": {
+      "drop_m": 664.9,
+      "descents": 2,
+      "ski_dist_m": 2770.1
+     },
+     "prev": {
+      "drop_m": 664.9,
+      "descents": 2,
+      "ski_dist_m": 2770.1
+     },
+     "trip": null
+    }
+   }
+  },
+  {
+   "name": "a recorded descent after a day that was only a hole",
+   "final": {
+    "analysis": 2,
+    "v": 1,
+    "resort": "gudauri",
+    "mode": "day",
+    "points": 699,
+    "start": 1799645400000,
+    "end": 1799646098000,
+    "baro": true,
+    "coverage": 1.0,
+    "gaps": [],
+    "falls": [],
+    "segments": [
+     {
+      "type": "stop",
+      "t0": 1799645400000,
+      "t1": 1799645427000,
+      "lat": 42.471122,
+      "lon": 44.492164,
+      "kind": "queue"
+     },
+     {
+      "type": "lift",
+      "t0": 1799645428000,
+      "t1": 1799645824000,
+      "lift": "158744075",
+      "name": "Goodaura",
+      "from": {
+       "station": "bottom"
+      },
+      "to": {
+       "station": "top"
+      },
+      "rise_m": 544.3
+     },
+     {
+      "type": "stop",
+      "t0": 1799645825000,
+      "t1": 1799645844000,
+      "lat": 42.492417,
+      "lon": 44.494294,
+      "kind": "rest"
+     },
+     {
+      "type": "descent",
+      "t0": 1799645845000,
+      "t1": 1799646057000,
+      "legs": [
+       {
+        "t0": 1799645845000,
+        "t1": 1799646026000,
+        "kind": "run",
+        "runs": [
+         "Goodaura 1"
+        ],
+        "dist_m": 2490.0
+       },
+       {
+        "t0": 1799646027000,
+        "t1": 1799646035000,
+        "kind": "run",
+        "runs": [
+         "Goodaura 1",
+         "Shino"
+        ],
+        "dist_m": 115.5
+       },
+       {
+        "t0": 1799646036000,
+        "t1": 1799646057000,
+        "kind": "run",
+        "runs": [
+         "Goodaura 1"
+        ],
+        "dist_m": 164.6
+       }
+      ],
+      "dist_m": 2770.1,
+      "drop_m": 544.9,
+      "moving_s": 212,
+      "avg_kmh": 47.04,
+      "max_kmh": 71.03,
+      "max_at": {
+       "t": 1799645920000,
+       "lat": 42.484255,
+       "lon": 44.492444
+      },
+      "stops": [],
+      "offpiste": [],
+      "top_m": 2705.7,
+      "bottom_m": 2161.4
+     },
+     {
+      "type": "stop",
+      "t0": 1799646058000,
+      "t1": 1799646098000,
+      "lat": 42.471165,
+      "lon": 44.492157,
+      "kind": "rest"
+     }
+    ],
+    "stats": {
+     "descents": 1,
+     "lifts": 1,
+     "ski_dist_m": 2770.1,
+     "drop_m": 544.9,
+     "ski_s": 212,
+     "lift_s": 396,
+     "lift_rise_m": 544.3,
+     "max_kmh": 71.03,
+     "max_at": {
+      "t": 1799645920000,
+      "lat": 42.484255,
+      "lon": 44.492444
+     }
+    }
+   },
+   "history": {
+    "v": 2,
+    "days": 1,
+    "runs": {},
+    "colors": {},
+    "best": {
+     "drop_m": 120.0,
+     "descents": 1
+    },
+    "first": {
+     "drop_m": 120.0,
+     "descents": 1,
+     "ski_dist_m": null
+    },
+    "prev": {
+     "drop_m": 120.0,
+     "descents": 1,
+     "ski_dist_m": null
+    },
+    "trip": null
+   },
+   "expected": {
+    "moments": 2,
+    "items": [
+     {
+      "key": "steepest",
+      "t": 1799645845000,
+      "seed": 404566563,
+      "p": {
+       "run": "Goodaura 1",
+       "deg": 18,
+       "ever": false
+      }
+     },
+     {
+      "key": "new_runs",
+      "t": 1799645845000,
+      "seed": 321663536,
+      "p": {
+       "runs": [
+        "Goodaura 1"
+       ],
+       "done": 1,
+       "total": 24
+      }
+     },
+     {
+      "key": "longest_descent",
+      "t": 1799645845000,
+      "seed": 1824322017,
+      "p": {
+       "t1": 1799646057000,
+       "dist_m": 2770.1,
+       "drop_m": 544.9,
+       "moving_s": 212,
+       "runs": [
+        "Goodaura 1"
+       ],
+       "stops": 0
+      }
+     },
+     {
+      "key": "fastest",
+      "t": 1799645920000,
+      "seed": 878172589,
+      "p": {
+       "kmh": 71.03,
+       "at": {
+        "lat": 42.484255,
+        "lon": 44.492444
+       },
+       "kind": "run",
+       "runs": [
+        "Goodaura 1"
+       ],
+       "nth": 1,
+       "of": 1
+      }
+     },
+     {
+      "key": "record",
+      "t": 1799646098000,
+      "seed": 491514338,
+      "p": {
+       "what": "drop_m",
+       "value": 544.9,
+       "before": 120.0
+      }
+     },
+     {
+      "key": "vs_day",
+      "t": 1799646098000,
+      "seed": 1882053813,
+      "p": {
+       "vs": "prev",
+       "what": "drop_m",
+       "value": 544.9,
+       "before": 120.0,
+       "times": 4.5
+      }
+     },
+     {
+      "key": "drop_compare",
+      "t": 1799646098000,
+      "seed": 1711361248,
+      "p": {
+       "ref": "azrieli",
+       "times": 2.9,
+       "drop_m": 544.9
+      }
+     },
+     {
+      "key": "tomorrow",
+      "t": 1799646098000,
+      "seed": 1026348506,
+      "p": {
+       "kind": "new_run",
+       "run": "Tatra 1",
+       "color": "blue",
+       "lift": "Goodaura"
+      }
+     }
+    ],
+    "story": [
+     3,
+     4,
+     5,
+     7
+    ],
+    "share": 4,
+    "theme": "endurance",
+    "history": {
+     "v": 2,
+     "days": 2,
+     "runs": {
+      "Goodaura 1": 1799645845000
+     },
+     "colors": {
+      "blue": 1799645845000
+     },
+     "best": {
+      "drop_m": 544.9,
+      "descents": 1,
+      "steep_deg": 18,
+      "max_kmh": 71.03,
+      "longest_m": 2770.1,
+      "ski_dist_m": 2770.1
+     },
+     "first": {
+      "drop_m": 120.0,
+      "descents": 1,
+      "ski_dist_m": null
+     },
+     "prev": {
+      "drop_m": 544.9,
+      "descents": 1,
+      "ski_dist_m": 2770.1
+     },
+     "trip": null
+    }
+   }
+  }
+ ]
+}
