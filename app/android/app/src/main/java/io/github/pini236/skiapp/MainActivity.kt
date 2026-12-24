@@ -701,7 +701,9 @@ class MainActivity : ComponentActivity() {
             // the two windows for their shots (X01, X02), without a real cut day or a revoked permission
             "cut" -> cutDay = java.io.File(cacheDir, "qa-cut-day.jsonl")
             "uncut" -> cutDay = null
-            else -> if (a.startsWith("blocked:")) recBlocked = a.removePrefix("blocked:").ifEmpty { null }
+            // the checkpoints against the stand-in server, this many seconds apart (0: off)
+            else -> if (a.startsWith("standin:")) io.github.pini236.skiapp.dayrec.upload.QaDayServer.use(this, a.removePrefix("standin:").toIntOrNull() ?: 0)
+                else if (a.startsWith("blocked:")) recBlocked = a.removePrefix("blocked:").ifEmpty { null }
         } }
         // push (PU4): the alert as Firebase's message would make it, for the shot (qa.push <group id>)
         i.getStringExtra("qa.push")?.let { g -> io.github.pini236.skiapp.push.Push.show(this, g) }

@@ -314,7 +314,7 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 - Once the final summary was sent, or the recording was deleted, no checkpoint of it is sent.
 - A row that stays `running` is a recording whose end never arrived (the phone died, or the app was removed). A checkpoint that arrives after the final summary is answered `{}` and changes nothing, but it is counted in the 150 a day.
 
-**Who:** anyone with a session. Someone who never signed in or joined gets an anonymous identity from the worker: created only when a finished day is waiting and `dayrec_config` answers `summary: true`, once per install, reused by every later feature.
+**Who:** anyone with a session. Someone who never signed in or joined gets an anonymous identity from the worker: created only when a finished day or a due checkpoint is waiting and `dayrec_config` answers `summary: true`, once per install, reused by every later feature (architect follow-up 13: by the upload worker only, never by the recorder, and never at record start or app open; offline or `rate_limited`: skip that checkpoint and try at the next tick, no retry loop).
 
 | Action | Fields | Answer | Errors |
 |---|---|---|---|

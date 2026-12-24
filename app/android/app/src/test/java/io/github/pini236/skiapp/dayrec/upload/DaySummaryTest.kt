@@ -3,6 +3,7 @@ package io.github.pini236.skiapp.dayrec.upload
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -19,8 +20,14 @@ class DaySummaryTest {
         else -> v
     }
 
-    @Test fun cases() {
-        val cases = fixture.getJSONArray("cases")
+    @Test fun cases() = check("cases")
+
+    /** The checkpoints: the day so far, `end` running. */
+    @Test fun running() = check("running")
+
+    private fun check(list: String) {
+        val cases = fixture.getJSONArray(list)
+        assertTrue(cases.length() > 0)
         for (i in 0 until cases.length()) {
             val c = cases.getJSONObject(i)
             val got = DaySummary.of(c.optJSONObject("result"), if (c.isNull("end")) null else c.getString("end"),

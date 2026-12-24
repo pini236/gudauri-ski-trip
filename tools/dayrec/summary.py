@@ -2,7 +2,7 @@
 """The reference rule of the day summary (the light ski-day recordings; server/CONTRACT.md, "Ski-day day summaries").
 
 In: the analysis result (ResultJson, or None when there is none), the reason the recording ended (the day file's
-`stop` reason, "full", or None) and, only when there is no result, the day file's point count and mode.
+`stop` reason, "full", or None; `running` for a checkpoint, a day that has not ended) and, only when there is no result, the day file's point count and mode.
 Out: the `summary` object of `dayrec_day_put`. Nothing with a position or a time of day comes out.
 
     python3 tools/dayrec/summary.py --write    rewrites tools/fixtures/dayrec-summary.json
@@ -16,6 +16,7 @@ The rules, where the contract leaves a choice:
   `n`: a lift's id; a run leg's keys (at most 8, only keys the server's patterns take); everything else has none.
 - `cut`: the item touches a recording gap (gap.t0 <= item.t1 and gap.t1 >= item.t0), or it is the last item of a
   recording that did not end by `user` or `auto` (`auto` is a single descent that stopped by itself at the bottom).
+  So in a checkpoint (`running`) the last item, the one still going on, is cut, and the ones before it are not.
 - At most 200 items and at most 12,000 bytes of the summary as compact JSON: items are dropped from the start of the
   day and `seq_more` is true (the key is absent otherwise).
 - No result: `health.analysis` is `no_points` (no reading) or `failed`, `totals` is empty and `seq` is empty.
@@ -32,7 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, '..', 'fixtures')
 OUT = os.path.join(FIXTURES, 'dayrec-summary.json')
 
-ENDS = ('user', 'idle', 'outside', 'crash_recovery', 'full', 'auto')
+ENDS = ('user', 'idle', 'outside', 'crash_recovery', 'full', 'auto', 'running')
 CLEAN_ENDS = ('user', 'auto')
 # the server's own patterns (dayrec_allow.mjs): a key it would refuse is left out, so the rest of the day still arrives
 LIFT = re.compile(r'[0-9]{1,12}')
@@ -203,6 +204,23 @@ def cases():
     return out
 
 
+def running_cases():
+    """Checkpoints (24.12.2026): the day so far, `end` running. Their own list, so a client without checkpoints reads `cases` as before."""
+    lift = seg('lift', 0, 300, lift='158744059')
+    half = seg('descent', 301, 420, legs=[leg(301, 380, ['Kudebi 1']), leg(380, 420, ['Soliko 1'])], offpiste=[], stops=[])
+    whole_run = seg('descent', 301, 600, legs=[leg(301, 600, ['Kudebi 1'])], offpiste=[], stops=[])
+    out = [
+        {'name': 'running in the middle of a descent: the leg going on is cut', 'result': result([lift, half], 420), 'end': 'running'},
+        {'name': 'running between two items: the descent before is whole, the wait going on is cut',
+         'result': result([lift, whole_run, seg('stop', 601, 640, kind='rest')], 640), 'end': 'running'},
+        {'name': 'running, no reading yet', 'result': None, 'end': 'running', 'points': 0, 'mode': 'day'},
+        {'name': 'running, readings and no result yet', 'result': None, 'end': 'running', 'points': 45, 'mode': 'run'},
+    ]
+    for c in out:
+        c['summary'] = summarize(c['result'], c['end'], c.get('points'), c.get('mode'))
+    return out
+
+
 def fixture():
     days = [(1_799_645_400_000, 'Asia/Tbilisi'), (1_799_697_599_000, 'Asia/Tbilisi'), (1_799_697_600_000, 'Asia/Tbilisi'),
             (1_799_697_600_000, None)]
@@ -212,11 +230,12 @@ def fixture():
                 'tools/dayrec/summary.py --write; the rules are in its head.',
         'days': [{'start': s, 'tz': z, 'day': day_of(s, z)} for s, z in days],
         'cases': cases(),
+        'running': running_cases(),
     }
 
 
 def text():
-    return json.dumps(fixture(), ensure_ascii=False, separators=(',', ':')).replace('},{"name":', '},\n{"name":') + '\n'
+    return json.dumps(fixture(), ensure_ascii=False, separators=(',', ':')).replace('},{"name":', '},\n{"name":').replace('],"running":', '],\n"running":') + '\n'
 
 
 if __name__ == '__main__':

@@ -53,7 +53,8 @@ enum TlTone {
 
 /// Four numbers over the ridge (board DT1): runs, km skied, metres down, hours on the mountain. They wrap in large text.
 struct FourNumbers: View {
-    let descents: Int, distM: Double, dropM: Double, hours: String
+    /// `distM` nil: no way was recorded (board DD64), so there is no kilometres cell.
+    let descents: Int, distM: Double?, dropM: Double, hours: String
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
     var body: some View {
@@ -64,6 +65,7 @@ struct FourNumbers: View {
             (DayRec.LiveNumbers.metres(dropM), S.appRecMDown),
             (hours, S.appDtHours),
         ]
+        let shown = distM == nil ? [0, 2, 3] : [0, 1, 2, 3]
         let cell = { (i: Int) in
             VStack(alignment: .leading, spacing: 0) {
                 GudiNumber(items[i].0, 26).foregroundStyle(c.ink)
@@ -76,11 +78,11 @@ struct FourNumbers: View {
         Group {
             if dts.isAccessibilitySize {
                 VStack(spacing: 8) {
-                    HStack(alignment: .top, spacing: 20) { cell(0); cell(1) }
-                    HStack(alignment: .top, spacing: 20) { cell(2); cell(3) }
+                    HStack(alignment: .top, spacing: 20) { ForEach(shown.prefix(2), id: \.self) { cell($0) } }
+                    HStack(alignment: .top, spacing: 20) { ForEach(shown.dropFirst(2), id: \.self) { cell($0) } }
                 }
             } else {
-                HStack(alignment: .top, spacing: 20) { ForEach(0..<4, id: \.self) { cell($0) } }
+                HStack(alignment: .top, spacing: 20) { ForEach(shown, id: \.self) { cell($0) } }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 12)
@@ -156,6 +158,8 @@ struct TimelineLine<Content: View>: View {
     let nodeColor: Color
     let spine: Color
     let dotted: Bool
+    /// Nothing was recorded here, so the node is a dashed ring (board DD63).
+    var outline = false
     @ViewBuilder let content: Content
     @Environment(\.dynamicTypeSize) private var dts
 
@@ -168,7 +172,13 @@ struct TimelineLine<Content: View>: View {
                     var p = Path(); p.move(to: CGPoint(x: size.width / 2, y: 0)); p.addLine(to: CGPoint(x: size.width / 2, y: size.height))
                     ctx.stroke(p, with: .color(spine), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: dotted ? [2, 5] : []))
                 }
-                ZStack { Circle().fill(nodeColor); NodeGlyph(node: node).frame(width: 18, height: 18) }
+                ZStack {
+                    if outline {
+                        Circle().fill(ski.colors.snow)
+                        Circle().inset(by: 1).stroke(nodeColor, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                    } else { Circle().fill(nodeColor) }
+                    NodeGlyph(node: node, color: outline ? nodeColor : .white).frame(width: 18, height: 18)
+                }
                     .frame(width: 30, height: 30).padding(.top, 4)
             }
             .frame(width: 38).frame(maxHeight: .infinity)
@@ -250,6 +260,34 @@ struct BreakRowView: View {
     }
 }
 
+/// "A minute with no signal", "4 min with no signal".
+@MainActor func gapTitle(_ minutes: Int) -> String { minutes <= 1 ? S.appRecGapTitle : S.appRecGapLen(min: String(minutes)) }
+
+/// A descent in a hole of the recording (board DD63): how long there was no signal and how far down it went. No run, no speed, and no
+/// film, so it is not a button.
+struct GapDescentRowView: View {
+    let d: DayRec.DayModel.Descent
+    let at: String
+    @Environment(\.ski) private var ski
+    var body: some View {
+        let c = ski.colors
+        TimelineLine(time: at, node: .descent, nodeColor: TlTone.acc, spine: TlTone.acc.opacity(0.55), dotted: false, outline: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                GudiText(gapTitle(d.gapMinutes), 16, 700).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
+                Canvas { ctx, size in // in place of the speed strip
+                    var p = Path(); p.move(to: CGPoint(x: 0, y: size.height / 2)); p.addLine(to: CGPoint(x: size.width, y: size.height / 2))
+                    ctx.stroke(p, with: .color(TlTone.acc), style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
+                }
+                .frame(height: 10).padding(.top, 8).accessibilityHidden(true)
+                GudiText(S.appDaysTripDrop(m: DayRec.LiveNumbers.metres(d.dropM)), 13).foregroundStyle(c.muted).padding(.top, 6)
+            }
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(c.paper.opacity(c.dark ? 0.92 : 0.96), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// A descent: a glass card with the run signs and names (every leg its own line, wrapping and never cut), the speed strip of
 /// the descent, the meta and its chips (board DT1). `strip`: speed bands slow to fast, one per bin.
 struct DescentRowView: View {
@@ -311,7 +349,7 @@ struct DescentRowView: View {
         var out: [String] = []
         if stops > 0 { out.append(stops == 1 ? S.appTlOneStop : S.appDtStops(count: stops)) }
         if !d.runs.isEmpty && d.offRuns { out.append(S.appDayOff) }
-        if let g = gapAt { out.append(S.appTlGapAt(time: g)) }
+        if d.holeMinutes > 0 { out.append(gapTitle(d.holeMinutes)) } else if let g = gapAt { out.append(S.appTlGapAt(time: g)) }
         return out
     }
 }

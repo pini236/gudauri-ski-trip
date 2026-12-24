@@ -68,10 +68,21 @@ actor DayEngine {
         if let d = try? Data(contentsOf: file), let r = try? JSONDecoder().decode(DayRec.Analysis.self, from: d),
            r.analysis == a.params.analysis, r.points == open?.points.count { return r }
         guard let day = open else { return nil }
-        let r = a.final(day)
+        let r = a.final(day, holes: true)
         if let d = try? JSONEncoder().encode(r) { try? d.write(to: file, options: .atomic) }
         return r
     }
+
+    /// The day so far, for the recording's own screens: without the descents that only a hole shows, and never saved, so what they draw
+    /// does not depend on the rule of the saved result. The last answer is kept while no reading was added.
+    func sofar(_ e: DayStore.Entry) -> DayRec.Analysis? {
+        guard let a = ready(), let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read) else { return nil }
+        if let k = kept, k.start == e.start, k.points == day.points.count, k.events == day.events.count { return k.result }
+        let r = a.final(day)
+        kept = (e.start, day.points.count, day.events.count, r)
+        return r
+    }
+    private var kept: (start: Int64, points: Int, events: Int, result: DayRec.Analysis)?
 
     /// The live view of readings kept in memory (the recorder's last 20 minutes).
     func live(points: [DayJournal.Point], header: DayJournal.Header) -> DayRec.Live? {
@@ -139,7 +150,7 @@ private struct RecordScreen: View {
             while !Task.isCancelled, let rec = model.dayRecorder, rec.recording {
                 if let e = DayStore.latest() {
                     live = await DayEngine.shared.live(e)
-                    if ticks % 24 == 0 { sofar = await DayEngine.shared.final(e, dir: DayRecorder.folder) }
+                    if ticks % 24 == 0 { sofar = await DayEngine.shared.sofar(e) }
                     // one descent (section י 1a): it stops by itself the moment the analyser says the descent is over
                     if rec.runMode == "run", live?.autostop != nil { rec.stop(reason: "auto") }
                 }
@@ -559,8 +570,8 @@ private struct DayScreen: View {
             guard let entry, let r = await DayEngine.shared.final(entry, dir: dir) else { failed = true; return }
             day = DayRec.DayModel.build(r, zone: tbilisi)
             mapSource = (entry.url, r.segments)
-            let trip = MomentsStore.tripKey(model.trip, start: entry.start)
-            story = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: trip)
+            story = await DayEngine.shared.story(entry, dir: dir, sample: sample, trip: model.trip,
+                                                 recording: model.dayRecorder?.recording == true)
             let url = entry.url
             track = await Task.detached { DayTrack.read(url) }.value
         }

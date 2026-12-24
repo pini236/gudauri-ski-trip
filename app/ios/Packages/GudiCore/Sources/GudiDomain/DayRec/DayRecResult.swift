@@ -59,6 +59,12 @@ extension DayRec {
         public var dropM: Double, distM: Double
     }
 
+    /// A part of a recorded descent that was in a hole of the recording: only its times and its drop are known.
+    public struct GapPart: Codable, Equatable, Sendable {
+        public var t0: Int64, t1: Int64
+        public var dropM: Double
+    }
+
     /// One piece of the day, in order. `type` is lift, descent, stop, walk, ascent or drive (a car on a road, not
     /// in the skiing figures); the fields are those of its type. A client shows a type it does not know as unknown.
     public struct Segment: Codable, Equatable, Sendable {
@@ -74,6 +80,9 @@ extension DayRec {
         // descent
         /// A descent only a hole in the recording shows (tools/dayrec/README.md, step 11): its drop and time, no run, distance or speed.
         public var gap: Bool?
+        /// A recorded descent that lost its start or its end in a hole: the parts in the hole. Its times and drop include them; its legs,
+        /// distance and speeds are the recorded part only. Absent everywhere else.
+        public var gapParts: [GapPart]?
         public var legs: [Leg]?
         /// descent, walk and drive
         public var distM: Double?
