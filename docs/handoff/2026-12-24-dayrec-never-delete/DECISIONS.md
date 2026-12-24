@@ -115,3 +115,18 @@ Within about 12 to 24 hours: 2. the canvas for the days list (A1 and A2, includi
 Before Wave 2 goes to a phone: 4. his word to apply the server step live (allow-list and cap, after the architect re-reads the real code); the summary switch stays as it is. 5. the same for any new migration if the architect asks for one.
 Before the store: 6. Android upload by him; TestFlight upload (the manager starts it, decision 112) and App Store submission by him; the Apple age-rating questions before 15.1.
 Open questions: 7. restore screen: ANSWERED, not needed for now (D15). 8. records "biggest day" per date inside Wave 2 or after the trip. 9. only if the P1 builders propose new text for the "not saved" sheet, his approval of that text.
+
+## 10. Gap builder (L6) open points, 24.12.2026 19:49Z, and what the manager did with them
+
+Shared fixture pushed: `claude/dayrec-gap-android` `f2c5e6f` (`tools/fixtures/dayrec-gap.json`, 26 mock cases; `hole` 50 m and 1800 s in `dayrec-params.json`; `tools/dayrec/gap.py`; all 25 older cases unchanged). A hole descent is a normal `descent` segment with `"gap": true`, no legs, distance 0, no speed; run only in the saved end-of-day result.
+
+| # | Point | Disposition |
+|---|---|---|
+| 1 | BLOCKS THE MERGE: a day whose only descent is in a hole makes a "longest descent, 0.0 km" moment and stores `longest_m = 0` for good | Manager: L3 (and L4 on iPhone) leave `gap` segments out of `longest_m` and `longest_descent`, with the Python reference and a fixture case. L6 does not merge before that |
+| 2 | Timeline row and run film show "Part off the runs" and 0.0 km for a hole descent | Visible change, rule 7: shown on the canvas first (designer told to add one board). Builder keeps the display change in its own commit; merges only after Pini approves. Proposed text uses the existing `app.rec_gap_len`, metres down only, no film |
+| 3 | If only the START of a run is lost the day counts 2 descents for one run | Architect question (join a hole descent to the recorded one it touches?) |
+| 4 | GPS-altitude-only phones: a bad first altitude after an indoor break could look like a 50 m drop at the same spot | Architect question (a minimum horizontal move is a new number) |
+| 5 | `analysis` version not raised, so days already analysed keep their old result | Agreed: raise once, after both platforms merge, never before; to be decided with the architect |
+
+L6i (iPhone port) waits: two iPhone branches already use the Mac runner (P1 iPhone and L4) and the Moments fix in item 1 goes first.
+
