@@ -470,6 +470,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **One checklist for today's dayrec work written (Pini asked to document everything and to run work in parallel): findings F1-F9, Pini's decisions D1-D13 with times, architect proposals, waiting list, do-not-ship, a parallel plan with lanes, branches, file owners and merge order, and the replaced plans. Only L1 and L2 (P1) are open; the other lanes open when Pini says so in this session.**
+  `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`; BRIEF.md points to it.
 - 24.12.2026: **Pini approved fixing the end-of-trip summary before the trip (data channel): it shows once, on the last recording of the last ski day, and the trip's day count goes by distinct dates (today +1 per recording, read in `Moments.tripAdd`). Brief `docs/handoff/2026-12-24-trip-summary-once/BRIEF.md`; NO builder open yet, it opens (Opus 5.6) when Pini says so in this session; branch only.**
 - 24.12.2026: **Pini's decisions (data channel): step A (day = date) before the trip if no big risk, design starts now, Opus 5.6 for this work, checkpoints every 15 minutes and at stop, records per date in step B; new list rule: a day shows only Gudauri recordings with a run, others kept behind one bottom entry with date, length and location, no-GPS descents detected first. NOT opened yet: the designer waits for Pini's word in this session (relayed words cannot open sessions).**
   Details in `docs/handoff/2026-12-24-dayrec-never-delete/BRIEF.md`; P1 builders continue; nothing live.

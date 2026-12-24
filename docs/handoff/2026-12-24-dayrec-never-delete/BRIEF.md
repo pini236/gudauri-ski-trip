@@ -1,5 +1,8 @@
 # Ski-day recordings: never delete, event checkpoints, a descent with no GPS (24.12.2026)
 
+> **Current decisions, findings, status and the parallel plan are in `DECISIONS.md` in this folder (24.12.2026, 19:3xZ). This file keeps the history; where the two differ, `DECISIONS.md` wins. Replaced parts are listed in its section 7.**
+
+
 Source: Pini's words, relayed from his Gudi channel (the data session `session_017QrNw8Yh2ipAPyyCQTitHY`), 24.12.2026 19:08 to 19:12Z. Translated; Pini's wording is the authority.
 
 ## What Pini asked
