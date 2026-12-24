@@ -16,7 +16,14 @@ object DayModel {
     sealed interface Item { val t0: Long }
     data class Descent(override val t0: Long, val runs: List<String>, val maxKmh: Double?, val offRuns: Boolean, val dropM: Double, val distM: Double,
         /** The card of a descent (round 29): its end, the time it moved, its average, and when the top speed was. */
-        val t1: Long = t0, val movingS: Double = 0.0, val avgKmh: Double? = null, val maxAt: Long? = null) : Item
+        val t1: Long = t0, val movingS: Double = 0.0, val avgKmh: Double? = null, val maxAt: Long? = null,
+        /** Only a hole in the recording shows it (tools/dayrec/README.md, step 11): its drop and its time are known, nothing else. */
+        val gap: Boolean = false,
+        /** Whole minutes with no signal inside a recorded descent (board DD63): its joined holes, and holes of over [HOLE_MS]. 0: none. */
+        val holeMinutes: Int = 0) : Item {
+        /** The hole's length in whole minutes, at least 1. */
+        val gapMinutes get() = Math.round((t1 - t0) / 60_000.0).toInt().coerceAtLeast(1)
+    }
     /** A wait for a lift of at least [QUEUE_MIN] minutes; [lift] is the name of the lift after it, when there was one. */
     data class Queue(override val t0: Long, val minutes: Int, val lift: String?) : Item
     data class Rest(override val t0: Long, val minutes: Int, val long: Boolean) : Item
@@ -59,7 +66,8 @@ object DayModel {
                     }
                     if (s.optJSONArray("offpiste")?.length()?.let { it > 0 } == true) off = true
                     items += Descent(t0, runs.toList(), s.dbl("max_kmh"), off, s.optDouble("drop_m", 0.0), s.optDouble("dist_m", 0.0),
-                        s.optLong("t1", t0), s.optDouble("moving_s", 0.0), s.dbl("avg_kmh"), s.optJSONObject("max_at")?.let { m -> if (m.has("t") && !m.isNull("t")) m.optLong("t") else null })
+                        s.optLong("t1", t0), s.optDouble("moving_s", 0.0), s.dbl("avg_kmh"), s.optJSONObject("max_at")?.let { m -> if (m.has("t") && !m.isNull("t")) m.optLong("t") else null },
+                        s.optBoolean("gap"), if (s.optBoolean("gap")) 0 else holeMinutes(result, s))
                 }
                 "stop" -> {
                     val min = ((s.optLong("t1") - t0) / 60_000L).toInt()
@@ -88,6 +96,16 @@ object DayModel {
             (chapters.last().items as MutableList<Item>) += it
         }
         return Day(summary, chapters)
+    }
+
+    /** A shorter hole inside a descent has a chip of its own (minuteGap, 30 to 90 s). */
+    private const val HOLE_MS = 90_000L
+
+    private fun holeMinutes(result: JSONObject, s: JSONObject): Int {
+        fun spans(a: org.json.JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }.map { it.optLong("t0") to it.optLong("t1") }
+        val inside = spans(result.optJSONArray("gaps")).filter { (a, b) -> b - a > HOLE_MS && a >= s.optLong("t0") && b <= s.optLong("t1") }
+        val ms = (inside + spans(s.optJSONArray("gap_parts"))).distinct().sumOf { (a, b) -> b - a }
+        return if (ms == 0L) 0 else Math.round(ms / 60_000.0).toInt().coerceAtLeast(1)
     }
 
     /** A walk shorter than this is the skier moving about, not a line of the day. */

@@ -226,7 +226,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                 val ds = day.chapters.flatMap { it.items }.filterIsInstance<DayModel.Descent>()
                 val total = (day.summary.end - day.summary.start) / 1000.0
                 val sec = { type: String, kind: String? -> segs.filter { it.optString("type") == type && (kind == null || it.optString("kind") == kind) }.sumOf { (it.optLong("t1") - it.optLong("t0")) / 1000.0 } }
-                WhereBar(DayTimelineRules.where(total, ds.sumOf { if (it.movingS > 0) it.movingS else (it.t1 - it.t0) / 1000.0 }, sec("lift", null), sec("stop", "queue")), ramp, tc)
+                WhereBar(DayTimelineRules.where(total, ds.filter { !it.gap }.sumOf { if (it.movingS > 0) it.movingS else (it.t1 - it.t0) / 1000.0 }, sec("lift", null), sec("stop", "queue")), ramp, tc)
             }
             for ((part, rows) in entries) {
                 item { ChapterHead(if (part == 0) R.string.app_day_morning else R.string.app_day_noon, rows.count { it is DayTimelineRules.Descent }, tc) }

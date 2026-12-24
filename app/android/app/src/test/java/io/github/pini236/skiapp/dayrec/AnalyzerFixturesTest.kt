@@ -53,6 +53,9 @@ class AnalyzerFixturesTest {
         val a = Analyzer(net, params)
         val exp = case.getJSONObject("expected")
         errs += Compare.final(exp.getJSONObject("final"), AnalysisJson.final(a.final(day.header, day.points, day.events)))
+        // a day whose descents were recorded is exactly as before with the hole descents on (README, step 11)
+        fun json(holes: Boolean) = ResultJson.of(a.final(day.header, day.points, day.events, holes), "gudauri", params.analysis).toString()
+        if (json(true) != json(false)) errs += "the hole descents changed the result"
         errs += Compare.live(exp.getJSONObject("live"), AnalysisJson.live(a.live(day.header, day.points, day.events)))
         return errs
     }

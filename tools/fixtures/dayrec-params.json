@@ -127,6 +127,12 @@
   "piste_m": 15,
   "piste_frac_max": 0.5
  },
+ "hole": {
+  "about": "A descent that only a hole in the recording shows (docs/ARCHITECTURE.md, dayrec follow-up 8, 24.12.2026): the height after a hole of more than gap_s and less than max_s is at least min_drop_m below the height before it, and the reading after it is at least min_move_m away from the one before it, on the ground (follow-up 9: a bad height at the same spot is not a descent). The three numbers are the architect's; only he changes them.",
+  "min_drop_m": 50.0,
+  "min_move_m": 150.0,
+  "max_s": 1800
+ },
  "fall": {
   "hz": 50,
   "pre_s": 2.5,
