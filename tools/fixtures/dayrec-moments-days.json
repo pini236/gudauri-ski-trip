@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "about": "The trip by dates and the end-of-trip summary shown once. Written by tools/dayrec/tripdays.py --write; the rules are in its head. All synthetic. scenarios: recordings in the order they ended, each the final result of a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets; totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by index) that show the summary once this one has been added; story and story_shown: the indexes of its story as stored, and as shown after the last recording.",
+ "about": "The trip by dates and the end-of-trip summary shown once. Written by tools/dayrec/tripdays.py --write; the rules are in its head. All synthetic. scenarios: recordings in the order they ended, each the final result of a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets; totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by index) that show the summary once this one has been added; view: what the screens get after the last recording: the keys of the items, and the indexes of story and share into them.",
  "ski_days": {
   "first": "2027-01-11",
   "last": "2027-01-14"
@@ -104,20 +104,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "run_single",
@@ -151,20 +155,29 @@
        ]
       }
      },
-     "story": [
-      1,
-      4,
-      5,
-      9
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      1,
-      4,
-      5,
-      9
-     ]
+     "view": {
+      "keys": [
+       "record",
+       "steepest",
+       "new_runs",
+       "longest_descent",
+       "record",
+       "fastest",
+       "record",
+       "record",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       1,
+       4,
+       5,
+       9
+      ],
+      "share": 4
+     }
     },
     {
      "final": "full_day",
@@ -234,13 +247,6 @@
        ]
       }
      },
-     "story": [
-      4,
-      6,
-      7,
-      16,
-      17
-     ],
      "summary": {
       "days": 3,
       "drop": 6627,
@@ -269,13 +275,36 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      4,
-      6,
-      7,
-      16,
-      17
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       6,
+       7,
+       16,
+       17
+      ],
+      "share": 6
+     }
     }
    ]
   },
@@ -311,20 +340,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "full_day",
@@ -391,13 +424,6 @@
        ]
       }
      },
-     "story": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ],
      "summary": {
       "days": 2,
       "drop": 6082,
@@ -426,12 +452,35 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      6,
-      7,
-      8,
-      18
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "record",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       6,
+       7,
+       8,
+       17
+      ],
+      "share": 6
+     }
     },
     {
      "final": "run_single",
@@ -498,12 +547,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3,
-      5
-     ],
      "summary": {
       "days": 2,
       "drop": 6627,
@@ -532,12 +575,23 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      0,
-      2,
-      3,
-      5
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare",
+       "trip"
+      ],
+      "story": [
+       0,
+       2,
+       3,
+       5
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -573,20 +627,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "run_single",
@@ -620,13 +678,6 @@
        ]
       }
      },
-     "story": [
-      1,
-      4,
-      5,
-      9,
-      10
-     ],
      "summary": {
       "days": 2,
       "drop": 1082,
@@ -641,12 +692,27 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      1,
-      4,
-      5,
-      10
-     ]
+     "view": {
+      "keys": [
+       "record",
+       "steepest",
+       "new_runs",
+       "longest_descent",
+       "record",
+       "fastest",
+       "record",
+       "record",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       1,
+       4,
+       5,
+       9
+      ],
+      "share": 4
+     }
     },
     {
      "final": "full_day",
@@ -713,13 +779,6 @@
        ]
       }
      },
-     "story": [
-      4,
-      6,
-      7,
-      16,
-      17
-     ],
      "summary": {
       "days": 2,
       "drop": 6627,
@@ -748,12 +807,34 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      4,
-      6,
-      7,
-      17
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       6,
+       7,
+       16
+      ],
+      "share": 6
+     }
     },
     {
      "final": "run_single",
@@ -820,12 +901,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": {
       "days": 2,
       "drop": 7172,
@@ -854,12 +929,22 @@
      "shown": [
       3
      ],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "fastest",
+       "drop_compare",
+       "trip"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -929,20 +1014,30 @@
        ]
       }
      },
-     "story": [
-      4,
-      5,
-      6,
-      10
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      4,
-      5,
-      6,
-      10
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "offpiste",
+       "fall",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "fastest",
+       "first_color",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       5,
+       6,
+       10
+      ],
+      "share": 4
+     }
     },
     {
      "final": "run_single",
@@ -1006,18 +1101,23 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      2,
-      3
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare"
+      ],
+      "story": [
+       0,
+       2,
+       3
+      ],
+      "share": 2
+     }
     },
     {
      "final": "shared_tatra",
@@ -1084,12 +1184,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": {
       "days": 2,
       "drop": 6627,
@@ -1118,12 +1212,22 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "trip"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -1193,20 +1297,30 @@
        ]
       }
      },
-     "story": [
-      4,
-      5,
-      6,
-      10
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      4,
-      5,
-      6,
-      10
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "offpiste",
+       "fall",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "fastest",
+       "first_color",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       5,
+       6,
+       10
+      ],
+      "share": 4
+     }
     },
     {
      "final": "run_single",
@@ -1270,18 +1384,23 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      2,
-      3
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare"
+      ],
+      "story": [
+       0,
+       2,
+       3
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -1317,20 +1436,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "full_day",
@@ -1397,13 +1520,6 @@
        ]
       }
      },
-     "story": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ],
      "summary": {
       "days": 2,
       "drop": 6082,
@@ -1432,13 +1548,37 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "record",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       6,
+       7,
+       8,
+       17,
+       18
+      ],
+      "share": 6
+     }
     },
     {
      "final": "lift_basic",
@@ -1505,12 +1645,15 @@
        ]
       }
      },
-     "story": [],
      "summary": null,
      "shown": [
       1
      ],
-     "story_shown": []
+     "view": {
+      "keys": [],
+      "story": [],
+      "share": null
+     }
     }
    ]
   },
@@ -1546,20 +1689,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "full_day",
@@ -1626,13 +1773,6 @@
        ]
       }
      },
-     "story": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ],
      "summary": {
       "days": 2,
       "drop": 6082,
@@ -1661,13 +1801,37 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "record",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       6,
+       7,
+       8,
+       17,
+       18
+      ],
+      "share": 6
+     }
     },
     {
      "final": "run_from_middle",
@@ -1734,20 +1898,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3
-     ],
      "summary": null,
      "shown": [
       1
      ],
-     "story_shown": [
-      0,
-      2,
-      3
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest"
+      ],
+      "story": [
+       0,
+       2,
+       3
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -1783,20 +1951,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "crash_resume",
@@ -1830,13 +2002,6 @@
        ]
       }
      },
-     "story": [
-      4,
-      5,
-      9,
-      11,
-      12
-     ],
      "summary": {
       "days": 2,
       "drop": 1626,
@@ -1851,12 +2016,29 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      4,
-      5,
-      9,
-      12
-     ]
+     "view": {
+      "keys": [
+       "record",
+       "steepest",
+       "new_runs",
+       "longest_descent",
+       "record",
+       "fastest",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       5,
+       9,
+       11
+      ],
+      "share": 4
+     }
     },
     {
      "final": "run_single",
@@ -1890,13 +2072,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4,
-      5
-     ],
      "summary": {
       "days": 2,
       "drop": 2171,
@@ -1911,13 +2086,24 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4,
-      5
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "fastest",
+       "drop_compare",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4,
+       5
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -1953,20 +2139,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "run_single",
@@ -2000,13 +2190,6 @@
        ]
       }
      },
-     "story": [
-      1,
-      4,
-      5,
-      9,
-      10
-     ],
      "summary": {
       "days": 2,
       "drop": 1082,
@@ -2021,13 +2204,29 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      1,
-      4,
-      5,
-      9,
-      10
-     ]
+     "view": {
+      "keys": [
+       "record",
+       "steepest",
+       "new_runs",
+       "longest_descent",
+       "record",
+       "fastest",
+       "record",
+       "record",
+       "drop_compare",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       1,
+       4,
+       5,
+       9,
+       10
+      ],
+      "share": 4
+     }
     },
     {
      "final": "crash_resume",
@@ -2061,13 +2260,6 @@
        ]
       }
      },
-     "story": [
-      3,
-      4,
-      8,
-      10,
-      11
-     ],
      "summary": {
       "days": 2,
       "drop": 2171,
@@ -2082,12 +2274,28 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      3,
-      4,
-      8,
-      11
-     ]
+     "view": {
+      "keys": [
+       "record",
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       3,
+       4,
+       8,
+       10
+      ],
+      "share": 3
+     }
     }
    ]
   },
@@ -2123,20 +2331,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "shared_tatra",
@@ -2168,20 +2380,25 @@
        ]
       }
      },
-     "story": [
-      1,
-      2,
-      3,
-      5
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      1,
-      2,
-      3,
-      5
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "new_runs",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       1,
+       2,
+       3,
+       5
+      ],
+      "share": 3
+     }
     },
     {
      "final": "full_day",
@@ -2249,13 +2466,6 @@
        ]
       }
      },
-     "story": [
-      4,
-      6,
-      7,
-      16,
-      17
-     ],
      "summary": {
       "days": 2,
       "drop": 6627,
@@ -2284,13 +2494,36 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      4,
-      6,
-      7,
-      16,
-      17
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       6,
+       7,
+       16,
+       17
+      ],
+      "share": 6
+     }
     }
    ]
   },
@@ -2326,20 +2559,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "full_day",
@@ -2406,13 +2643,6 @@
        ]
       }
      },
-     "story": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ],
      "summary": {
       "days": 2,
       "drop": 6082,
@@ -2441,12 +2671,35 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      6,
-      7,
-      8,
-      18
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "record",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       6,
+       7,
+       8,
+       17
+      ],
+      "share": 6
+     }
     },
     {
      "final": "run_single",
@@ -2513,12 +2766,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3,
-      5
-     ],
      "summary": {
       "days": 2,
       "drop": 6627,
@@ -2547,12 +2794,23 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      0,
-      2,
-      3,
-      5
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare",
+       "trip"
+      ],
+      "story": [
+       0,
+       2,
+       3,
+       5
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -2588,20 +2846,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "full_day",
@@ -2668,13 +2930,6 @@
        ]
       }
      },
-     "story": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ],
      "summary": {
       "days": 2,
       "drop": 6082,
@@ -2703,12 +2958,35 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      6,
-      7,
-      8,
-      18
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "record",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       6,
+       7,
+       8,
+       17
+      ],
+      "share": 6
+     }
     },
     {
      "final": "run_single",
@@ -2775,12 +3053,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3,
-      5
-     ],
      "summary": {
       "days": 2,
       "drop": 6627,
@@ -2809,12 +3081,23 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      0,
-      2,
-      3,
-      5
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare",
+       "trip"
+      ],
+      "story": [
+       0,
+       2,
+       3,
+       5
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -2850,20 +3133,24 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "tomorrow"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     },
     {
      "final": "full_day",
@@ -2930,13 +3217,6 @@
        ]
       }
      },
-     "story": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ],
      "summary": {
       "days": 2,
       "drop": 6082,
@@ -2965,13 +3245,37 @@
      "shown": [
       1
      ],
-     "story_shown": [
-      6,
-      7,
-      8,
-      17,
-      18
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "new_runs",
+       "offpiste",
+       "fall",
+       "record",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "record",
+       "fastest",
+       "first_color",
+       "record",
+       "record",
+       "record",
+       "vs_day",
+       "drop_compare",
+       "time_split",
+       "trip",
+       "tomorrow"
+      ],
+      "story": [
+       6,
+       7,
+       8,
+       17,
+       18
+      ],
+      "share": 6
+     }
     },
     {
      "final": "run_single",
@@ -3034,20 +3338,25 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3
-     ],
      "summary": null,
      "shown": [
       1
      ],
-     "story_shown": [
-      0,
-      2,
-      3
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare"
+      ],
+      "story": [
+       0,
+       2,
+       3
+      ],
+      "share": 2
+     }
     }
    ]
   },
@@ -3125,20 +3434,30 @@
        ]
       }
      },
-     "story": [
-      4,
-      5,
-      6,
-      10
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      4,
-      5,
-      6,
-      10
-     ]
+     "view": {
+      "keys": [
+       "queue",
+       "offpiste",
+       "fall",
+       "longest_descent",
+       "first_color",
+       "steepest",
+       "fastest",
+       "first_color",
+       "drop_compare",
+       "time_split",
+       "tomorrow"
+      ],
+      "story": [
+       4,
+       5,
+       6,
+       10
+      ],
+      "share": 4
+     }
     },
     {
      "final": "run_single",
@@ -3202,18 +3521,23 @@
        ]
       }
      },
-     "story": [
-      0,
-      2,
-      3
-     ],
      "summary": null,
      "shown": [],
-     "story_shown": [
-      0,
-      2,
-      3
-     ]
+     "view": {
+      "keys": [
+       "steepest",
+       "longest_descent",
+       "record",
+       "fastest",
+       "drop_compare"
+      ],
+      "story": [
+       0,
+       2,
+       3
+      ],
+      "share": 2
+     }
     },
     {
      "final": "shared_tatra",
@@ -3280,12 +3604,6 @@
        ]
       }
      },
-     "story": [
-      0,
-      1,
-      2,
-      4
-     ],
      "summary": {
       "days": 4,
       "drop": 7627,
@@ -3314,12 +3632,22 @@
      "shown": [
       2
      ],
-     "story_shown": [
-      0,
-      1,
-      2,
-      4
-     ]
+     "view": {
+      "keys": [
+       "longest_descent",
+       "steepest",
+       "fastest",
+       "drop_compare",
+       "trip"
+      ],
+      "story": [
+       0,
+       1,
+       2,
+       4
+      ],
+      "share": 2
+     }
     }
    ]
   }

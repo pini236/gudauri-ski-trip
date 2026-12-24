@@ -61,12 +61,17 @@ class TripDays(unittest.TestCase):
                 self.assertTrue(all(k <= t['days'] for k in t['runs'].values()), n)  # "on N of your D days"
                 self.assertTrue(all(f['day_n'] <= t['days'] for f in t['first'].values()), n)
 
-    def test_hiding_takes_only_the_trip_out_of_the_story(self):
+    def test_hiding_takes_out_only_the_trip(self):
+        items = [{'key': k} for k in ('fastest', 'trip', 'tomorrow')]
+        a = {'start': 1, 'tz': None, 'moments': {'items': items, 'story': [0, 1, 2], 'share': 2}}
+        b = dict(a, start=2)
+        self.assertEqual(tripdays.shown(a, [a]), a['moments'])
+        self.assertEqual(tripdays.shown(b, [a, b]), a['moments'])
+        self.assertEqual(tripdays.shown(a, [a, b]), {'items': [items[0], items[2]], 'story': [0, 1], 'share': 1})
+        self.assertEqual(tripdays.shown(a, [a, dict(b, moments=None)]), a['moments'])  # not analysed yet
         for n, recs in self.by.items():
             for i, r in enumerate(recs):
-                gone = [x for x in r['story'] if x not in r['story_shown']]
-                self.assertEqual(len(gone), 1 if r['summary'] and i not in recs[-1]['shown'] else 0, n)
-                self.assertEqual([x for x in r['story'] if x not in gone], r['story_shown'], n)
+                self.assertEqual('trip' in r['view']['keys'], i in recs[-1]['shown'], n)
 
 
 if __name__ == '__main__':

@@ -13,7 +13,8 @@ date, not a recording, and the end-of-trip summary is shown once.
 4. summary_shown, when a story is shown (the stored moments are never rewritten): the `trip` moment of a recording is
    shown unless a recording that began later on the same date has a `trip` moment of its own. A later recording without one
    (no descent in it, a single run, not analysed yet) does not take the summary away, or it would be shown nowhere.
-5. shown_story: hiding it takes its index out of `story` and changes nothing else (`items` stay, so do the other indexes).
+5. shown: hiding takes the item itself out of `items` (the story page lists every item outside `story` under "more from
+   today", so an index taken out of `story` alone would bring it back there), and renumbers `story` and `share`.
 
 Every recording here is synthetic (the finals of dayrec-cases.json placed at chosen start times).
 """
@@ -52,11 +53,12 @@ def summary_shown(rec, recs):
         for o in recs)
 
 
-def shown_story(rec, recs):
+def shown(rec, recs):
+    """{items, story, share} as the screens get them."""
     m = rec['moments']
-    if summary_shown(rec, recs):
-        return m['story']
-    return [i for i in m['story'] if m['items'][i]['key'] != 'trip']
+    keep = [i for i, x in enumerate(m['items']) if x['key'] != 'trip' or summary_shown(rec, recs)]
+    to = {i: n for n, i in enumerate(keep)}
+    return {'items': [m['items'][i] for i in keep], 'story': [to[i] for i in m['story'] if i in to], 'share': to.get(m['share'])}
 
 
 def at(text, tz=TZ):
@@ -97,11 +99,12 @@ def play(old, recs, finals, runs, M):
         o = moments.moments(finals[final], h, runs, M, trip)
         h = o['history']
         done.append({'start': start, 'tz': tz, 'moments': o})
-        out.append({'final': final, 'start': start, 'tz': tz, 'trip': trip, 'totals': h['trip'], 'story': o['story'],
+        out.append({'final': final, 'start': start, 'tz': tz, 'trip': trip, 'totals': h['trip'],
                     'summary': next((x['p'] for x in o['items'] if x['key'] == 'trip'), None),
                     'shown': [i for i, r in enumerate(done) if summary_shown(r, done)]})
     for r, x in zip(done, out):
-        x['story_shown'] = shown_story(r, done)
+        v = shown(r, done)
+        x['view'] = {'keys': [i['key'] for i in v['items']], 'story': v['story'], 'share': v['share']}
     return out
 
 
@@ -117,8 +120,8 @@ def fixture():
                  'a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used '
                  'for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets; '
                  'totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by '
-                 'index) that show the summary once this one has been added; story and story_shown: the indexes of its story as '
-                 'stored, and as shown after the last recording.',
+                 'index) that show the summary once this one has been added; view: what the screens get after the last '
+                 'recording: the keys of the items, and the indexes of story and share into them.',
         'ski_days': SKI_DAYS,
         'dates': [{'start': at(t, z), 'tz': z, 'trip': trip_key(at(t, z), z, SKI_DAYS)} for t, z in DATES],
         'scenarios': [{'name': n, 'old_trip': old, 'recordings': play(old, recs, finals, base.runs, P['moments'])} for n, old, recs in SCENARIOS],
