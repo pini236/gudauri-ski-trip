@@ -1131,6 +1131,7 @@ locate() {
   mark; tapText "איפה אני" && waitlog "where on approximate" 10 && { geo 42.482631 44.483401; waitlog "where approx" 30 && { sleep 2.5; shot locate-approx; }; }
   adb shell pm grant "$PKG" "$perm"
   dayrec_steps
+  dayrec_checkpoint
 }
 
 # ---- the ski day's recorder (decision 76, docs/ARCHITECTURE.md m-8): the service, the log, the cut day. Made-up places
@@ -1260,6 +1261,45 @@ dayrec_steps() {
     fi
   fi
   qa "--es qa.dayrec wipe"
+}
+
+# ---- the checkpoints of a running recording (24.12.2026, docs/handoff/2026-12-24-dayrec-checkpoints): the real job against a
+# stand-in server that only writes a log line, 15 seconds apart instead of 15 minutes. Nothing leaves the emulator ----
+dayrec_folder() { adb shell run-as "$PKG" ls files/dayrec 2> /dev/null | tr -d '\r' | sort | tr '\n' ' '; }
+dayrec_lines() { adb shell run-as "$PKG" sh -c "'cat files/dayrec/day-*.jsonl | wc -l'" 2> /dev/null | tr -d '\r '; }
+dayrec_checkpoint() {
+  local put id folder l1 l2 page
+  adb shell am force-stop "$PKG"; sleep 1; geo 42.482631 44.483401
+  mark; adb shell "am start -W -n $ACT --es qa.tab map --es qa.trip none --es qa.time 2027-01-12T11:00 --es qa.dayrec wipe" > /dev/null
+  waitlog "scene ready" 120
+  qa "--es qa.dayrec standin:15"; waitlog "dayrec stand-in on, every 15s" 10
+  qa "--es qa.dayrec start"; waitlog "dayrec start result Started" 10 && waitlog "dayrec start$" 20
+  dayrec_walk 6
+  # the phone goes into the pocket: leaving the app is what starts the ticks
+  adb shell input keyevent KEYCODE_HOME; sleep 1; mark
+  dayrec_walk 25
+  waitlog "dayrec stand-in put end=running analysis=ok" 90 || return
+  put=$(tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep -m1 "SkiQa.*stand-in put end=running analysis=ok" | tr -d '\r'); id=${put##*id=}
+  note "checkpoint while recording: ${put#*stand-in }"
+  # the recorder's folder holds the day and nothing of the job's, and the recording goes on
+  folder=$(dayrec_folder); note "recorder's folder: $folder"
+  [[ "$folder" =~ ^day-[0-9]+\.jsonl\ $ ]] || fail "the checkpoint left something in the recorder's folder: '$folder'"
+  l1=$(dayrec_lines); dayrec_walk 4; l2=$(dayrec_lines); note "the day's lines before and after: $l1 $l2"
+  { [ -n "$l1" ] && [ "${l2:-0}" -gt "$l1" ]; } || fail "the recording did not go on after a checkpoint ('$l1' then '$l2')"
+  mark; dayrec_walk 16; waitlog "dayrec stand-in put end=running .*id=$id" 60 # the next tick, the same row
+  # the app is killed: what was sent stays with the server, and the phone still knows the row
+  adb shell am force-stop "$PKG"; sleep 2
+  page=$(adb shell run-as "$PKG" sh -c "'cat no_backup/dayrec-checkpoints/*.json'" 2> /dev/null | tr -d '\r'); note "after the kill, the kept page: $page"
+  grep -q "\"rec_id\":\"$id.*\"told\":true" <<< "$page" || fail "no checkpoint is known after the kill: '$page'"
+  # the next opening closes the cut day, and its final summary replaces the same row
+  mark; adb shell "am start -W -n $ACT --es qa.tab map --es qa.trip none --es qa.dayrec finish" > /dev/null
+  waitlog "dayrec stop crash_recovery" 90; adb shell input keyevent KEYCODE_HOME
+  waitlog "dayrec stand-in put end=crash_recovery .*id=$id" 60
+  note "final summary: $(logline 'stand-in put end=crash_recovery' | sed 's/.*stand-in //')"
+  sleep 20; tail -n +"$((MARK + 1))" "$OUT/logcat.txt" | grep "SkiQa.*stand-in put end=running" > /dev/null && fail "a checkpoint after the end of the recording"
+  mark; adb shell "am start -W -n $ACT --es qa.tab map --es qa.trip none --es qa.dayrec wipe" > /dev/null
+  waitlog "dayrec stand-in delete all" 60
+  qa "--es qa.dayrec standin:0"; waitlog "dayrec stand-in off" 10
 }
 
 # ---- the weather by altitude (round 19, m-6): the app's own answers (qa.weather: fresh, stale, none), never the site ----

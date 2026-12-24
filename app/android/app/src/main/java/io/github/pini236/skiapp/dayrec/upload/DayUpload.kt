@@ -48,7 +48,11 @@ object DayUpload {
         if (Server.of(app).auth.userId() != null) rememberIdentity(app)
         report(app)
         enqueue(app, ExistingWorkPolicy.KEEP)
+        DayCheckpoint.kick(app)
     }
+
+    /** The first tick of the checkpoints after a recording ended: its final summary, without waiting for the app to open. */
+    internal fun finals(app: Context) = enqueue(app, ExistingWorkPolicy.KEEP)
 
     /** After "delete all": the server's copies go too, an anonymous identity's as well. */
     fun deletedAll(c: Context) {
@@ -82,7 +86,7 @@ object DayUpload {
 
     private fun enqueue(app: Context, policy: ExistingWorkPolicy) {
         // nothing ever recorded here (no file in the folder) and nothing to delete: nothing to schedule
-        if (DayRec.store(app).dir.list().isNullOrEmpty() && !prefs(app).getBoolean("delete_all", false)) return
+        if (DayRec.store(app).dir.list().isNullOrEmpty() && !prefs(app).getBoolean("delete_all", false) && DayCheckpoint.book(app).isEmpty()) return
         runCatching {
             val request = OneTimeWorkRequestBuilder<DayUploadWorker>()
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build()
@@ -92,8 +96,20 @@ object DayUpload {
 
     internal fun pass(app: Context) {
         // the emulator and Google Play's robots send nothing to the live server
-        if (Telemetry.qaRun() || Telemetry.testLab(app)) return
-        Uploader(DayRec.store(app), ServerApi(Server.of(app)), PhoneEnv(app)).run()
+        val api = QaDayServer.api(app) ?: if (Telemetry.qaRun() || Telemetry.testLab(app)) return else liveApi(app)
+        Uploader(DayRec.store(app), api, PhoneEnv(app), DayCheckpoint.book(app)).run()
+    }
+
+    // --- shared with the checkpoints ([DayCheckpoint]) ---
+
+    internal fun liveApi(app: Context): Uploader.Api = ServerApi(Server.of(app))
+    /** The emulator's stand-in asks for no session. */
+    internal fun hasSession(app: Context) = QaDayServer.api(app) != null || Server.of(app).auth.userId() != null
+    internal fun offDay(app: Context) = prefs(app).getLong("off_day", 0L)
+    internal fun event(app: Context, props: Map<String, Any>) { if (Telemetry.started) send(props) else hold(app, props) }
+    internal fun online(app: Context): Boolean {
+        val cm = app.getSystemService(ConnectivityManager::class.java) ?: return false
+        return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }
 
     // --- Events: a pass can run with no screen, when telemetry is not started; they wait for the next app open ---------
@@ -125,21 +141,18 @@ object DayUpload {
 
     private class PhoneEnv(private val app: Context) : Uploader.Env {
         override fun recording() = DayRec.recording
-        override fun hasSession() = Server.of(app).auth.userId() != null
-        override fun identity() = this@DayUpload.identity(app)
+        override fun hasSession() = this@DayUpload.hasSession(app)
+        override fun identity() = QaDayServer.api(app) != null || this@DayUpload.identity(app)
         override var deleteAllPending: Boolean
             get() = prefs(app).getBoolean("delete_all", false)
             set(v) = prefs(app).edit().putBoolean("delete_all", v).apply()
         override fun since() = since(app)
         override fun now() = System.currentTimeMillis()
         override var offDay: Long
-            get() = prefs(app).getLong("off_day", 0L)
+            get() = offDay(app)
             set(v) = prefs(app).edit().putLong("off_day", v).apply()
-        override fun event(props: Map<String, Any>) { if (Telemetry.started) send(props) else hold(app, props) }
-        override fun online(): Boolean {
-            val cm = app.getSystemService(ConnectivityManager::class.java) ?: return false
-            return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-        }
+        override fun event(props: Map<String, Any>) = this@DayUpload.event(app, props)
+        override fun online() = this@DayUpload.online(app)
     }
 
     private class ServerApi(private val server: Server) : Uploader.Api {

@@ -16,10 +16,12 @@ import java.net.SocketTimeoutException
  * Everything it needs from the phone comes through [Env] and from the server through [Api], so the whole flow runs in
  * unit tests (UploaderTest).
  *
+ * The checkpoints sent during the recording ([Checkpointer]) leave only the recording's id for it, in [book].
+ *
  * Threads (qa/system-boundaries.md): [run] is called on WorkManager's threads, possibly by two works at once; it is
  * locked on [LOCK], so one pass runs at a time.
  */
-class Uploader(private val store: DayStore, private val api: Api, private val env: Env) {
+class Uploader(private val store: DayStore, private val api: Api, private val env: Env, private val book: CheckpointBook? = null) {
 
     /** The server, as server/CONTRACT.md has it. [ServerError] is an answer; [IOException] is no readable answer. */
     interface Api {
@@ -63,6 +65,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
             if (env.hasSession() && runCatching { api.deleteAll() }.isFailure) return
             env.deleteAllPending = false
             marks().filter { !UploadMark.dayOf(it).exists() }.forEach { it.delete() }
+            book?.days(store.dir)?.filter { !it.exists() }?.forEach { book.forget(it) }
         }
         if (env.hasSession()) deleteGone()
         if (env.offDay == env.now() / DAY_MS) return
@@ -75,6 +78,13 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
 
     /** A mark whose day is gone: the user deleted it. Asked until the server answers. */
     private fun deleteGone() {
+        // deleted before its final summary was tried: only the checkpoints' page knows the id
+        for (day in book?.days(store.dir).orEmpty()) {
+            if (env.recording()) return
+            if (day.exists()) continue
+            val id = if (UploadMark.of(day).exists()) null else book!!.read(day)?.recId
+            if (id == null || runCatching { api.delete(id) }.isSuccess) book!!.forget(day)
+        }
         for (m in marks()) {
             if (env.recording()) return
             if (UploadMark.dayOf(m).exists()) continue
@@ -97,7 +107,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         // just closed and not yet analysed (finishCut computes the result after it closes the file): wait
         if (!result.isFile && env.now() - day.lastModified() < SETTLE_MS) return Step.NEXT
         if (mark != null && env.now() < mark.notBefore) return Step.NEXT
-        var m = mark ?: UploadMark.fresh()
+        var m = mark ?: book?.read(day)?.let { UploadMark(it.recId) } ?: UploadMark.fresh()
         if (!env.online()) {
             waiting(markFile, m, "no_conn")
             return Step.STOP
@@ -144,6 +154,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
             if (env.recording()) return Step.STOP // again, with the same id, at the next pass
             api.put(m.recId, day, summary)
             m.copy(sent = true, notBefore = 0L).write(markFile)
+            book?.forget(UploadMark.dayOf(markFile)) // the mark has the id now, and no checkpoint follows
             env.event(props("ok", m) + ("ms" to (env.now() - t0)))
             return Step.NEXT
         } catch (e: ServerError) {
@@ -195,9 +206,10 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
     /** No `rec_id`: an event must not be linkable to a person through the server's row (architect, follow-up 4). */
     private fun props(result: String, m: UploadMark): Map<String, Any> = mapOf("result" to result, "attempts" to m.attempts)
 
-    private companion object {
+    internal companion object {
+        /** One pass or one checkpoint at a time. The recorder never takes it. */
         val LOCK = Any()
-        const val DAY_MS = 86_400_000L
-        const val SETTLE_MS = 600_000L
+        private const val DAY_MS = 86_400_000L
+        private const val SETTLE_MS = 600_000L
     }
 }
