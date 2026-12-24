@@ -22,7 +22,7 @@ object DayModel {
         /** Whole minutes with no signal inside a recorded descent (board DD63): its joined holes, and holes of over [HOLE_MS]. 0: none. */
         val holeMinutes: Int = 0) : Item {
         /** The hole's length in whole minutes, at least 1. */
-        val gapMinutes get() = Math.round((t1 - t0) / 60_000.0).toInt().coerceAtLeast(1)
+        val gapMinutes get() = wholeMinutes(t1 - t0)
     }
     /** A wait for a lift of at least [QUEUE_MIN] minutes; [lift] is the name of the lift after it, when there was one. */
     data class Queue(override val t0: Long, val minutes: Int, val lift: String?) : Item
@@ -36,7 +36,13 @@ object DayModel {
         val maxKmh: Double?, val maxAt: Long?, val maxLat: Double?, val maxLon: Double?,
     )
 
-    class Day(val summary: Summary, val chapters: List<Chapter>)
+    class Day(val summary: Summary, val chapters: List<Chapter>) {
+        /** Every descent of the day was in a hole of the recording (board DD64): there is no line, no distance and no speed to show. */
+        val holeOnly: Boolean get() { val ds = chapters.flatMap { it.items }.filterIsInstance<Descent>(); return ds.isNotEmpty() && ds.all { it.gap } }
+    }
+
+    /** The length of a hole in whole minutes, at least 1. */
+    fun wholeMinutes(ms: Long): Int = Math.round(ms / 60_000.0).toInt().coerceAtLeast(1)
 
     /** A queue shorter than this is not worth a line. */
     const val QUEUE_MIN = 3
@@ -105,7 +111,7 @@ object DayModel {
         fun spans(a: org.json.JSONArray?) = (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }.map { it.optLong("t0") to it.optLong("t1") }
         val inside = spans(result.optJSONArray("gaps")).filter { (a, b) -> b - a > HOLE_MS && a >= s.optLong("t0") && b <= s.optLong("t1") }
         val ms = (inside + spans(s.optJSONArray("gap_parts"))).distinct().sumOf { (a, b) -> b - a }
-        return if (ms == 0L) 0 else Math.round(ms / 60_000.0).toInt().coerceAtLeast(1)
+        return if (ms == 0L) 0 else wholeMinutes(ms)
     }
 
     /** A walk shorter than this is the skier moving about, not a line of the day. */

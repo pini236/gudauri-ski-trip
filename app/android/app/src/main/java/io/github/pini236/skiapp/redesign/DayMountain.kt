@@ -173,10 +173,12 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
     var framed by remember(paint) { mutableStateOf(false) }
     // a recording without descents (the designer, 23.11.2026): the mountain stays behind, with no lines on it
     val noRuns = loaded?.day?.summary?.descents == 0
-    LaunchedEffect(paint, lineNight, noRuns) {
+    // every descent was in a hole of the recording (board DD64): no lines either, and no km, film, story or share; the timeline opens
+    val holeOnly = loaded?.day?.holeOnly == true
+    LaunchedEffect(paint, lineNight, noRuns, holeOnly) {
         if (paint == null) return@LaunchedEffect
         // an empty day still hides the runs and the cables, so the bare mountain stays behind the card
-        if (noRuns) view.showDay(DayPaint.Day(emptyList(), emptyList(), t0 = paint.t0, t1 = paint.t1), lineNight, frame = false)
+        if (noRuns || holeOnly) view.showDay(DayPaint.Day(emptyList(), emptyList(), t0 = paint.t0, t1 = paint.t1), lineNight, frame = false)
         else { view.showDay(paint, lineNight, frame = !framed); framed = true }
     }
     // the emulator's held film moments (qa.redesign film:<s> of the film, or film:play and film:off)
@@ -365,15 +367,16 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                 l != null -> {
                     val sm = l.day.summary
                     val locale = context.resources.configuration.locales[0]
-                    val head = remember(l) {
+                    if (holeOnly) LaunchedEffect(Unit) { Qa.log("redesign day no signal") }
+                    val head = if (holeOnly) null else remember(l) {
                         val h = MomentText.head(l.story?.theme, sm.descents, sm.dropM, sm.distM, locale)
                         MomentText.Words(context, locale, group = true).render(h, Moments.seed("story.head", sm.start)).first
                     }
                     Text(head ?: stringResource(R.string.app_day_title), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = ink, maxLines = 2)
                     val nf = remember { java.text.NumberFormat.getIntegerInstance() }
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.Bottom) {
-                        for ((v, k) in listOf(nf.format(sm.descents) to pluralStringResource(R.plurals.app_day_sum_descents_n, sm.descents), metres(sm.dropM) to stringResource(R.string.app_rec_m_down),
-                            "%.1f".format(locale, sm.distM / 1000.0) to stringResource(R.string.app_rec_km_ski))) {
+                        for ((v, k) in listOfNotNull(nf.format(sm.descents) to pluralStringResource(R.plurals.app_day_sum_descents_n, sm.descents), metres(sm.dropM) to stringResource(R.string.app_rec_m_down),
+                            if (holeOnly) null else "%.1f".format(locale, sm.distM / 1000.0) to stringResource(R.string.app_rec_km_ski))) {
                             Column {
                                 Text(v, fontFamily = Gudi, fontWeight = FontWeight.Light, fontSize = 30.sp, color = ink)
                                 Text(k, fontFamily = Gudi, fontSize = 12.sp, color = muted)
@@ -381,10 +384,10 @@ fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: DayNight.Mod
                         }
                         Box(Modifier.weight(1f))
                         // the scale, slow to fast
-                        LightScale(night, muted, modifier = Modifier.padding(bottom = 8.dp))
+                        if (!holeOnly) LightScale(night, muted, modifier = Modifier.padding(bottom = 8.dp))
                     }
                     // board L06: "the day in a minute" with its play sign, the story, and the share
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!holeOnly) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(accent)
                             .clickable(role = Role.Button) { haptics.tick(.4f); fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {

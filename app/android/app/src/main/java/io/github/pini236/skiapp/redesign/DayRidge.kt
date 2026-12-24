@@ -142,7 +142,7 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
             val tc = TlColors(ink, muted, rule, glass, night)
             item {
                 val sm = day.summary
-                FourNumbers(sm.descents, sm.distM, sm.dropM, DayTimelineRules.hours(sm.start, sm.end), tc)
+                FourNumbers(sm.descents, if (day.holeOnly) null else sm.distM, sm.dropM, DayTimelineRules.hours(sm.start, sm.end), tc)
             }
             item {
                 // the ridge (L07): ground faint, descents in the light, rides dotted, hours under it
@@ -255,9 +255,9 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
             }
             val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(day.summary.start).atZone(zone))
             Text(stringResource(R.string.app_ridge_title) + " · " + date, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
-            // the story of the day and its picture (board L10)
+            // the story of the day and its picture (board L10); nothing to share when no descent had a signal (DD64)
             val share = stringResource(R.string.app_day_share)
-            Text(share, Modifier.padding(end = 6.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onShare() }
+            if (!day.holeOnly) Text(share, Modifier.padding(end = 6.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onShare() }
                 .padding(horizontal = 12.dp, vertical = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
                 .background(Color(0x33A98BEE)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
