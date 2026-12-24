@@ -37,26 +37,39 @@ object DayAnalysis {
     fun version(ctx: Context): Int = load(ctx).second.analysis
     fun engine(ctx: Context, header: JSONObject) = DayEngine(analyzer(ctx), header)
 
-    /** The result of [day] beside it, computed now if it is missing or of an older analysis. Heavy for a long day: not on the main thread. */
+    /** The result of [day] beside it, computed now if it is missing, of an older analysis or older than its log. Heavy for a long day: not on the main thread. */
     fun ensure(ctx: Context, file: File): File? {
         val (a, p) = load(ctx)
         val out = write(a, p.analysis, file) ?: return null
-        // the moments of the day, once per day (the history grows by one day at a time)
-        runCatching { MomentsStore.apply(ctx.applicationContext, file, out) }
+        // the moments of the day, once per day (the history grows by one day at a time), and so only of a day that ended: a list
+        // opened during a recording asks for a result too, and the moments of half a day would stay for good
+        if (ended(file)) runCatching { MomentsStore.apply(ctx.applicationContext, file, out) }
         return out
     }
 
-    /** Pure part of [ensure], so a test can run it. */
+    /** A day with its closing line: nothing more is written to it. */
+    internal fun ended(file: File) = !DayStore(file.parentFile!!).isCut(file)
+
+    /**
+     * Pure part of [ensure], so a test can run it. A result made while the day was still recorded (or before a cut day went on)
+     * is made again: the log is newer than it, or has another number of points. One at a time: the recorder's result of the
+     * whole day is never replaced by one that a screen began before the last points.
+     */
+    @Synchronized
     internal fun write(a: Analyzer, analysis: Int, file: File): File? {
         val out = DayStore.resultOf(file)
-        if (out.isFile && runCatching { JSONObject(out.readText()).optInt("analysis", -1) == analysis }.getOrDefault(false)) return out
-        val day = runCatching { DayLog.read(file) }.getOrNull() ?: return null
+        val old = if (out.isFile) runCatching { JSONObject(out.readText()) }.getOrNull()?.takeIf { it.optInt("analysis", -1) == analysis } else null
+        val day = runCatching { DayLog.read(file) }.getOrNull() ?: return if (old != null) out else null
+        val stamp = file.lastModified()
+        if (old != null && out.lastModified() >= stamp && old.optInt("points", -1) == day.points.size) return out
         if (day.points.isEmpty()) return null
         val r = a.final(day.header, day.points, day.events)
         val json = ResultJson.of(r, day.resort, analysis, day.mode)
         val tmp = File(out.parentFile, out.name + ".tmp")
         tmp.writeText(json.toString())
         if (!tmp.renameTo(out)) { out.delete(); if (!tmp.renameTo(out)) return null }
+        // the phone's clock went back since the last point: without this the result would be made again every time
+        if (out.lastModified() < stamp) out.setLastModified(stamp + 1000)
         return out
     }
 }
