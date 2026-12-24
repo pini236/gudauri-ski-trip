@@ -71,6 +71,33 @@ Suggested order after P1: P2, P4(i) (architect order), the no-descent group (can
 
 "I do not want a separate group for days without descents, and there is no such thing as a day without descents: everything is kept under the same day. A recording is no longer a day by itself; it is one recording out of several in that day." So: **no bottom group item (dropped)**; a **day = a calendar date** that holds all its recordings, with or without descents; each recording stays its own file and is visible inside its day (this also fixes the iPhone, where the list hides a no-descent recording today). The impact list and the risk before 10.1 are in the next section when written; nothing is approved for building, and the canvas comes first (rule 7).
 
+## Day = a calendar date: impact map and plan (24.12.2026, from a read-only code sweep; planning only, nothing approved for building, canvas first)
+
+Rule from Pini (19:24Z): a recording that spans midnight belongs to the date it **started**. Use ONE function for the list, the trip counts and the server row: the date of the recording's start in the recording's header time zone, default Asia/Tbilisi (`DaySummary.dayOf` on Android, `DayUploadSummary.day` on iPhone, case table `days` in `tools/fixtures/dayrec-summary.json`). Today the Android list uses a fixed Tbilisi zone (`DayParams.TZ`), the iPhone list a fixed `tbilisi` (`DayRecScreens.swift:97`), the server the header zone, so they only agree while every recording is made in Georgia. A resumed cut recording keeps its original start date (it stays in its file).
+
+**Where "one recording = one day" is assumed today** (Android `A/` = `app/android/.../skiapp`, iPhone `I/` = `app/ios/Gudi`):
+1. List and cards: Android `A/redesign/DayList.kt` (one card per file, no descent filter), iPhone `I/DayRec/MyDaysV2.swift:293-305` (one card per entry, hides no-descent via `DayListRules.listed`, tag hard-coded none so the record and cut tags never show on iPhone). Old Android list `A/dayrec/ui/DaysScreen.kt`.
+2. Day screen and route key: the key is the recording's start ms everywhere (`Nav.kt` `days/<id>`, iPhone `.day(Int64)`, deep links, the notification extra, the end-of-day jump after Stop). The screen (card, film, story, share, delete) is all one recording.
+3. Trip card: `days = days.size` (Android `MyDaysRules.sum`, iPhone `MyDaysRules.swift:88-89`), so a lunch-break stop and restart counts as two days; one drop bar per recording; menu count `LiveMenu.kt:122-129` and `LivePeople.kt:560` count files.
+4. Records: per recording (`Records.kt`, iPhone `Records.swift`): "biggest day" is the biggest recording, so a per-date total would never match; the numbers come from `history.best`, never recomputed.
+5. Share and film: one recording's data (`DayShare.kt`, `DayStory.kt`, iPhone `ShareSheet.swift`, `StoryFlow.swift`).
+6. Moments and history: `history.days` and `trip.days` +1 **per recording**, `first`/`prev` per recording, and the "last ski day" test is true for EVERY recording of that date, so the end-of-trip moment could fire for each (a bug already today with a split day).
+7. Server: already one row per recording with `day` = the start date, several rows per date are fine, the index `(user_id, day)` is not unique. Nothing changes, except that more than 6 recordings in one send-day hit `rate_limited`. A per-date summary would need a new action; not needed.
+8. Delete: today one file. **iPhone has no reachable per-day delete** (the buttons are only in the old `DaysScreen`, which nothing builds); the iPhone delete also leaves `<start>.moments.json` behind.
+9. Cut resume: stays inside its file; `unfinished()` takes the newest cut file of any date (Android), only the newest entry (iPhone).
+10. On-phone storage keyed by recording: all derived files and the moments history/applied lists. No migration is needed for a grouping done at read time; existing recordings are untouched.
+Existing grouping by date for recordings: none (only a test helper `tripDays` in `DayList.kt`).
+
+**Proposed split.**
+- **Step A (small, view only, the candidate before the trip):** the list and the trip count group by date. A date card shows the sums over its recordings (descents, drop, km, first start to last end); tapping it shows the recordings inside it (hours, descents, cut tag), each opening today's per-recording day screen unchanged. A recording with no descents is visible inside its date, so the iPhone visibility gap closes. Trip `days` = number of distinct dates. Records, film, share, moments, upload and the server are not touched. Needs: a canvas board (list card, the inside view, empty and one-recording cases, a cut tag, four languages), one shared grouping rule fixture used by both apps, a record tag on the date card that contains the record recording, menu counts by date.
+- **Step B (large, after the trip):** one day screen over all the recordings of a date (film, story, share, records by date, moments counters by date, the "last ski day" test). It changes numbers Pini already tested; not before 10.1.
+
+**Risk of step A before 10.1 (an estimate, nothing built):** medium. Visible list change on both platforms, the trip numbers move (lunch-break days stop counting twice), the record tag logic changes, the iPhone tags are unproven because they never showed. It must have Pini's canvas approval, then a full `android-qa` days part and iPhone shots before any store build. The freeze target is about 4 to 5.1 (estimate), so it only fits if the canvas is approved by about 27.12; otherwise it moves to after the trip and P1 alone ships.
+
+**Suggested order:** P1 (building now) -> canvas for step A starts now in parallel (needs Pini's word on the designer and model) -> P2 and P4(i) -> step A build -> P3 checkpoints -> step B after the trip.
+
+**Open for Pini:** whether "biggest day" in records stays per recording (as today) or becomes per date; whether step A goes before the trip; the designer's model.
+
 ## The two waiting builds
 
 Android 0.1.1553 (store file) and iPhone 1.3.3 build 105 both carry the deletion: not to be uploaded or submitted. After P1 merges: a new Android store file and a new TestFlight build. The deletion is probably in the published store versions too (the rule dates from the end of November; not checked per build). Trip 10.1.2027, so a freeze around 4 to 5.1 is the target (estimate).
