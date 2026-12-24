@@ -24,6 +24,7 @@ import io.github.pini236.skiapp.R
 import io.github.pini236.skiapp.dayrec.DayParams
 import io.github.pini236.skiapp.i18n.Lang
 import io.github.pini236.skiapp.dayrec.Moments
+import io.github.pini236.skiapp.dayrec.MomentsStore
 import io.github.pini236.skiapp.telemetry.Telemetry
 import io.github.pini236.skiapp.ui.Ski
 import org.json.JSONObject
@@ -36,8 +37,9 @@ class StoryData(val items: List<JSONObject>, val story: List<Int>, val share: In
     fun cards(): List<JSONObject> = story.mapNotNull { items.getOrNull(it) }
 
     companion object {
+        /** [f] is the `.moments.json`; the end of the trip is in it only on the last recording of the date ([MomentsStore.shown]). */
         fun read(f: File): StoryData? = runCatching {
-            val o = JSONObject(f.readText())
+            val o = MomentsStore.shown(f)
             val a = o.getJSONArray("items"); val s = o.getJSONArray("story")
             StoryData((0 until a.length()).map { a.getJSONObject(it) }, (0 until s.length()).map { s.getInt(it) },
                 if (o.isNull("share")) null else o.getInt("share"), o.optString("theme").takeIf { o.has("theme") && !o.isNull("theme") && it.isNotEmpty() })

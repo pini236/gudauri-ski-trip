@@ -75,7 +75,8 @@ private object LastDay {
     var key: String? = null
     var loaded: Loaded? = null
     var scroll = 0
-    fun keyOf(f: File) = f.absolutePath + "@" + f.lastModified() + "/" + f.length()
+    // the folder too: another recording of the same date takes the end of the trip out of this story, or gives it back
+    fun keyOf(f: File) = f.absolutePath + "@" + f.lastModified() + "/" + f.length() + "/" + (f.parentFile?.lastModified() ?: 0L)
 }
 
 /** The day's line, thinned for drawing: projected metres (as the map's runs), and the speed of each point in km/h. */
