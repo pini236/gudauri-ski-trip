@@ -178,6 +178,40 @@ class DayEngineTest {
         assertEquals(params.analysis + 1, JSONObject(again.readText()).getInt("analysis"))
     }
 
+    /** "My days" opened during a recording makes a result of what there is; after Stop it is made again from the whole log. */
+    @Test fun aResultMadeDuringTheRecordingIsMadeAgainWhenThereIsMore() {
+        val c = case("run_single")
+        val lines = File(root, c.getString("log")).readLines().filter { it.isNotBlank() }
+        val log = File(tmp.root, "day-2.jsonl")
+        log.writeText(lines.take(lines.size / 2).joinToString("\n", postfix = "\n"))
+        val out = DayAnalysis.write(analyzer, params.analysis, log)!!
+        val half = JSONObject(out.readText()).getInt("points")
+        assertTrue(!DayAnalysis.ended(log)) // so no moments are picked for it
+        log.appendText(lines.drop(lines.size / 2).joinToString("\n", postfix = "\n"))
+        log.setLastModified(out.lastModified()) // the same moment by the clock: the number of points tells
+        DayAnalysis.write(analyzer, params.analysis, log)
+        val all = DayLog.read(log).points.size
+        assertTrue(half < all)
+        assertEquals(all, JSONObject(out.readText()).getInt("points"))
+        assertTrue(DayAnalysis.ended(log))
+        // whole: the same result as of a day that was never asked about before
+        val fresh = File(tmp.root, "day-3.jsonl").also { File(root, c.getString("log")).copyTo(it) }
+        assertEquals(DayAnalysis.write(analyzer, params.analysis, fresh)!!.readText(), out.readText())
+        // unchanged: kept as it is
+        out.setLastModified(log.lastModified() + 5000)
+        val kept = out.lastModified()
+        DayAnalysis.write(analyzer, params.analysis, log)
+        assertEquals(kept, out.lastModified())
+        // the same points, but a line was added later (a blow the skier dismissed): made again
+        log.setLastModified(kept + 60_000)
+        DayAnalysis.write(analyzer, params.analysis, log)
+        assertTrue(out.lastModified() != kept)
+        // and once is enough, though the log's time is ahead of the clock
+        val again = out.lastModified()
+        DayAnalysis.write(analyzer, params.analysis, log)
+        assertEquals(again, out.lastModified())
+    }
+
     @Test fun theResultIsNotADayAndGoesWithItsDay() {
         val store = DayStore(tmp.root)
         val log = store.newFile(5)
