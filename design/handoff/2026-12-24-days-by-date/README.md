@@ -1,112 +1,151 @@
-# Days list by date (A1 and A2): design handoff
+# Days by date: the list and the merged day screen (A1, A2, step B): design handoff
 
-Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD41`. Design only, nothing is built. **Waits for Pini (rule 7).**
+Canvas: https://claude.ai/artifact/SnXxS17YrWZgWZHv5aqQr2, page `days`, boards `DD00` to `DD64`. Design only, nothing is built. **Waits for Pini (rule 7).**
 Brief: `docs/handoff/2026-12-24-days-by-date/BRIEF.md`; decisions D5 to D8 in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md`.
-On the boards A1 is called "שלב 1" and A2 "שלב 2" (not the same as "step A / step B" in DECISIONS: step B, one day screen per date and records per date, is not drawn here).
+Scope (D16, 24.12 19:46Z): ONE design, the list plus one day screen that merges all recordings of a date. If the day screen is not ready before the trip, section "Fallback" ships instead. "Biggest day" per date is NOT decided (D9) and is not drawn.
 
-Source of the look: `redesign/DayList.kt`, `redesign/EmptyEnd.kt` (android-qa run 51166222211) and `MyDaysV2.swift`, `DayEndViews.swift` (`ios.yml` run 49427872559, `main`). `DD40` sets the new boards beside those screenshots. Do not take a reference from `ios.yml` runs of `claude/sleepy-cannon-irmhng`: that is an unapproved teal and amber look. All dates, hours and numbers are mock. Boards were checked by local renders, not on a phone.
+Source of the look: `redesign/DayList.kt`, `redesign/EmptyEnd.kt` (android-qa run 51166222211) and `MyDaysV2.swift`, `DayEndViews.swift` (`ios.yml` run 49427872559, `main`). Day screens: `DayMountain.kt`, `DayRidge.kt`, `DayTimelineUi.kt` (same run, part redesign2) and `DayRec/DayRidge.swift`. `DD40` and `DD59` are those real screenshots. The merged day on the boards is the shipped sample day cut into 09:30 to 11:04 and 11:39 to 12:58, so its numbers can be set beside the same day recorded once. Do not take a reference from `ios.yml` runs of `claude/sleepy-cannon-irmhng`: that is an unapproved teal and amber look. All dates, hours and numbers are mock. Boards were checked by local renders, not on a phone.
 
 Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` (or `preview <dir>`); the windows: `dd_windows.py`, pictures in `design/redesign/assets/dd/`.
 
 ## Questions for Pini (on DD00)
 
-1. Several recordings in one date: open inside the card at once (`DD1`, recommended) or closed until a tap (`DD5`)?
+1. Delete in a day with several recordings: one recording at a time (`DD60`, recommended) or the whole day (`DD61`)? On the iPhone it is the first reachable delete.
 2. The name of the bottom entry: `הקלטות אחרות` (recommended)?
-3. Delete one recording also at the end of its own page, on both phones, with two taps (recommended)? The iPhone has no reachable delete today; the Android swipe stays.
+3. A descent with no GPS signal: only its minutes and the metres down, as on `DD63` (recommended)?
 
 ## The rules
 
-**A date card**
-- A date is the START date of the recording, in the time zone of the recording's header (default `Asia/Tbilisi`). Newest date first; inside a date, earliest recording first.
-- One recording: exactly today's card; the whole card opens the recording.
-- Two or more: the same head with the date's sums (descents, metres down, km), the highest top speed (iPhone), first start to last end, and `{n} recordings`; all the date's lines in the one window. Then one row per recording, at least 52 high: hours, descents and metres, its own cut tag, chevron. A row opens that recording.
-- The head of a multi-recording card is not a button (no chevron) until there is a day screen per date (step B). Why rows inside the card and not a screen in between: today's day screen is per recording, so an extra screen would hold only this list.
-- More than 4 recordings: the first 3 rows, then `{n} more recordings`, which opens the rest in place. 4 or fewer: all shown.
-- The record tag sits on the head, the cut tag on the recording's row, so both can show. A single-recording date keeps today's rule (record wins).
-- Crossing midnight: `16:20–00:35 (13.1)`, the end date in brackets, no string.
-- A recording with no descents, inside a multi card (A1): the row says `No descents`. A date with only such recordings is today's no-descent card.
-- A recording not analysed yet, or whose analysis failed: date and hours only, stays in its date. It never moves to the bottom entry by itself.
-- A descent over a GPS hole counts in its date (P4 (i)). With unknown km it adds metres and a descent, no km.
+**A date card (`DD1`, `DD2`, `DD6`)**
+- A date is the START date of the recording, in the time zone of the recording's header (default `Asia/Tbilisi`). Newest date first.
+- Always today's card, and the whole card opens the day. With several recordings: the date's sums (descents, metres down, km), the highest top speed (iPhone), first start to last end, and `· 2 recordings`; the window holds the lines of all of them.
+- Tags: a single recording keeps today's rule (record wins over cut). With several, both can show; the cut tag is of the first recording that was cut.
+- Crossing midnight: `16:20–00:35 (13.1)`, no string.
+- A recording not analysed yet, or whose analysis failed: date and hours only. It stays in its date and never moves to the bottom entry by itself.
 
 **Trip card**
-- "Days" is the number of distinct dates with at least one descent in Gudauri, one bar per date. The number is the same in A1 and A2. The same count goes to the menu and "Me".
-- iPhone: the label under the number becomes `ימים` (the noun of `app.md_days`), today it says `הימים שלי`; dates become `יום ה׳ · 14.1` as on Android (today the QA scene shows `Thu`).
+- "Days" is the number of distinct dates with at least one descent in Gudauri, one bar per date. The same count goes to the menu and "Me".
+- iPhone: the label under the number becomes `ימים` (today `הימים שלי`); dates become `יום ה׳ · 14.1` as on Android (the QA scene shows `Thu`).
 
-**A2: the hiding rule and the bottom entry**
-- A date card shows only recordings in Gudauri with a descent. Everything else is behind ONE entry after the last date and before the sample day, with its count. No entry when there is nothing in it.
+**The day screen**
+- **One recording: today's screens, numbers, film, story and share, untouched (`DD59`).** The only addition is the delete line at the end of the page (`DD23`, `DD24`), on both phones.
+- Several recordings are read together at display time, in the order of their start. Nothing recorded or already saved is rewritten or merged on disk.
+- Numbers: descents, metres and km are sums; the top speed is the highest; "hours on the mountain" and "where the day went" add the recordings only. Time between recordings is never counted, not as a break either (same day recorded once: 3.5 h and 55 min of breaks; in two recordings: 2.9 h and 20 min).
+- Mountain (`DD50`): all lines, one card, one top speed pin.
+- Film (`DD51`): one film; it jumps from the end of one recording to the start of the next. No line is drawn between them.
+- The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with the length above it; no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
+- Timeline (`DD53`, `DD58`): in the seam a row `35 min not recorded` with its hours, hollow node, no spine line. If the earlier recording was cut, its cut tag sits here (`DD54`).
+- Story and share (`DD55`, `DD56`): one of each for the date, from all its recordings. A "best of the day" moment appears once. The words, the pictures and the video are today's.
+- After midnight (`DD62`): rows go by time, and a head with the new date comes before the first row after midnight. Today's chapters sort by hour, which would put 00:12 under "Morning" at the TOP of the day.
+- After Stop, the day of the recording opens, with everything of that date in it.
+
+**A descent with no GPS signal (`DD63`, `DD64`)**
+- The whole descent in a hole: title `6 min with no signal` (`app.rec_gap_len`, exists in four languages), a dashed line in place of the speed strip, only the metres down. No run name, km or speed. The node is dashed. The row is not a button, no film opens.
+- A hole inside a recorded descent (joined into one by the architect's rule): the normal row plus a chip `4 min with no signal`; the film opens as today.
+- A day whose only descent is a hole: the mountain with no lines, the numbers without km, no film, story or share buttons; the card opens the timeline.
+- It counts as a descent, and its metres count. It never makes a longest-descent or speed moment.
+
+**The bottom entry and "Other recordings" (`DD12` to `DD16`)**
+- The list shows only recordings in Gudauri with a descent. Everything else is behind ONE entry after the last date and before the sample day, with its count. No entry when there is nothing in it.
 - **This hides recordings that Android shows in the list today.** They stay on the phone and open from the entry.
-- The screen: a flat list, newest first: date, where (`In Gudauri · no descents`, `Outside Gudauri`, `Outside Gudauri · 6 runs`, `No location received`), hours, length. No place names.
-- No ski days but there are other recordings: today's empty state plus the entry (`DD15`, `DD16`).
+- A flat list, newest first: date, where (`In Gudauri · no descents`, `Outside Gudauri`, `Outside Gudauri · 6 runs`, `No location received`), hours, length. No place names.
 
-**A recording with no descents**
-- After Stop (`DD25` to `DD28`): today's end screen, with one new line saying it is saved: A1 `Recording saved`, A2 `Saved in Other recordings`. Same title on both phones: `app.empty_title` (the iPhone says `app.md_noride_title` today). The iPhone gets the delete button.
+**A recording with no descents, or outside Gudauri**
+- After Stop (`DD25` to `DD27`): today's end screen with one new line, `Saved in Other recordings`. One title on both phones: `app.empty_title` (the iPhone says `app.md_noride_title` today). The iPhone gets the delete button.
 - Opened later (`DD20`, `DD22`): the same screen without the sample card and the saved line; the date and hours in place of "Today", a back button.
-- A recording made outside Gudauri WITH descents opens its ordinary day page, not this screen.
+- Outside Gudauri with descents (`DD29`): the same screen with length, descents and metres. Not the day screen: our mountain has no ground there.
 
-**Delete (only the user, one recording at a time)**
-- No-descent screen: the `Delete` button, second tap `Delete?` on red (`DD21`), returns to rest after 3 seconds.
-- Ordinary recording: the last line of its page (`DD23`), the second tap confirms (`DD24`). Drawn on the iPhone; Android gets the same last line.
-- Android swipe: on the card for a single recording, on the ROW in a multi card (`DD6`). Never on a whole date.
+**Delete (only the user)**
+- Several recordings: at the end of the timeline, `Recordings of the day`, a row for each with `Delete`; the second tap on `Delete?` deletes, and it returns to rest after 3 seconds (`DD60`, `DD60B`). When one is left, the page becomes the single-recording page. The day closes only when its last recording is deleted.
+- One recording: `Delete recording` as the last line, second tap confirms (`DD23`, `DD24`).
+- Android swipe on the list stays only on a date with one recording.
 - `Delete everything` also deletes the other recordings, so its confirm line says so.
-- After a delete the list, sums, trip card, records and the count of the entry are computed again; a date with no recordings left disappears.
+- After a delete everything that is shown is computed again.
 
 **Accessibility and size**
-- From text scale 1.3: trip numbers in two rows, the records chips wrap, a recording row puts the hours above the numbers (`DD35`). At the accessibility sizes the window goes above the text (`DD36`). Nothing is cut with an ellipsis or by clipping.
-- Touch targets at least 44; a row reads as one button: hours, descents, metres, cut time. The head of a multi card reads as a heading.
-- Window lines and the speed strip are decoration for a screen reader.
+- From text scale 1.3: trip numbers in two rows, the records chips wrap (`DD35`). At the accessibility sizes the window goes above the text (`DD36`). Nothing is clipped or cut with an ellipsis; the day's title may take two lines (`DD38`).
+- Touch targets at least 44. The seam row reads its length and hours; a no-signal row reads its minutes and metres. Lines, strips and the chart are decoration, except the chart's one label.
+
+## Fallback: no merged day screen before the trip (`DD7`, `DD8`, `DD9`, `DD28`)
+
+- The date card carries a row per recording under a hairline, at least 52 high: hours, descents and metres, its own cut tag, chevron. A row opens that recording's screen as today. The head is then not a button.
+- More than 4 recordings: 3 rows, then `{n} more recordings` in place.
+- Without the bottom entry every recording shows, and one with no descents says so in its row; the end screen says `Recording saved` (`DD28`). The Android swipe is on the row, never on the whole date.
 
 ## Boards
 
 | Board | What |
 |---|---|
 | DD00 | יום הוא תאריך: סיכום ושלוש שאלות |
-| DD1 | שלב 1 · אנדרואיד, כל הרשימה |
-| DD2 | שלב 1 · אייפון, כל הרשימה |
-| DD3 | שלב 1 · אנדרואיד, לילה, אנגלית |
-| DD4 | שלב 1 · אייפון, לילה |
-| DD5 | חלופה: ההקלטות סגורות עד לחיצה |
+| DD1 | הרשימה · אנדרואיד |
+| DD2 | הרשימה · אייפון |
+| DD3 | הרשימה · לילה, אנגלית |
+| DD4 | הרשימה · אייפון, לילה |
 | DD6 | הכרטיס של תאריך, בכל המצבים |
-| DD10 | שלב 2 · אנדרואיד, כל הרשימה |
-| DD11 | שלב 2 · אייפון, כל הרשימה |
+| DD50 | היום, שתי הקלטות · אנדרואיד |
+| DD51 | היום בדקה: סרט אחד, בלי הזמן שלא הוקלט |
+| DD52 | הרכס של היום, שתי הקלטות |
+| DD53 | ציר הזמן, המעבר בין ההקלטות |
+| DD54 | אותו מעבר, כשההקלטה נקטעה · לילה |
+| DD55 | סיפור אחד לכל היום |
+| DD56 | תמונה אחת לכל היום |
+| DD57 | הרכס של היום · אייפון |
+| DD58 | ציר הזמן · אייפון |
+| DD59 | תאריך עם הקלטה אחת: כלום לא משתנה |
+| DD60 | מחיקה, ההמלצה: הקלטה אחת, בסוף היום |
+| DD60B | אחרי לחיצה אחת על ״מחיקה״ · אייפון |
+| DD61 | מחיקה, החלופה: כל היום |
+| DD23 | יום עם הקלטה אחת: מחיקה בסוף העמוד |
+| DD24 | אחרי לחיצה אחת |
+| DD62 | הקלטה שעברה חצות |
+| DD63 | ירידה בלי קליטת GPS |
+| DD64 | יום שכל הירידות בו בלי קליטה |
 | DD12 | הקלטות אחרות · אנדרואיד |
 | DD13 | הקלטות אחרות · אייפון |
 | DD14 | הקלטות אחרות · לילה |
+| DD20 | פתיחת הקלטה בלי ירידות · אנדרואיד |
+| DD21 | אחרי לחיצה על ״מחיקה״ |
+| DD22 | פתיחת הקלטה בלי ירידות · אייפון |
+| DD29 | פתיחת הקלטה מחוץ לגודאורי, עם ירידות |
 | DD15 | אין ימי גלישה, יש הקלטות אחרות · אנדרואיד |
 | DD16 | אין ימי גלישה, יש הקלטות אחרות · אייפון |
-| DD20 | פתיחת הקלטה בלי ירידות · אנדרואיד |
-| DD21 | אחרי לחיצה על ״מחיקה״ · אנדרואיד |
-| DD22 | פתיחת הקלטה בלי ירידות · אייפון |
-| DD23 | סוף העמוד של הקלטה רגילה · מחיקה |
-| DD24 | סוף העמוד · לחיצה ראשונה, מבקש אישור |
 | DD25 | אחרי ״עצירה״, בלי ירידות · אנדרואיד |
 | DD26 | אחרי ״עצירה״, בלי ירידות · אייפון |
 | DD27 | אחרי ״עצירה״, בלי מיקום · לילה |
-| DD28 | שלב 1 · אחרי ״עצירה״, בלי ירידות |
 | DD30 | Русский |
 | DD31 | ქართული |
 | DD32 | ქართული · other recordings |
 | DD33 | Русский · other recordings, iPhone |
+| DD34 | Русский · the day |
+| DD34B | ქართული · the end of the day |
 | DD35 | טקסט גדול 1.3 |
 | DD36 | טקסט גדול 2.0 |
 | DD37 | טקסט גדול 2.0 · הקלטות אחרות |
-| DD40 | מול האפליקציה האמיתית |
+| DD38 | טקסט גדול 1.6 · סוף היום |
+| DD7 | גיבוי · הרשימה בלי מסך יום מאוחד, אנדרואיד |
+| DD8 | גיבוי · אייפון |
+| DD28 | גיבוי · אחרי ״עצירה״, בלי ״הקלטות אחרות״ |
+| DD9 | גיבוי · הכרטיס עם שורות, בכל המצבים |
+| DD40 | הרשימה מול האפליקציה האמיתית |
 | DD41 | הטקסטים בארבע שפות |
 
 ## Strings
 
-ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app.rec_m_down`, `app.rec_minutes`, `app.empty_*`, `app.g_back`, `app.vill_back` are reused as they are.
+ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app.rec_m_down`, `app.rec_minutes`, `app.empty_*`, `app.rec_gap_len`, `app.day_*`, `app.dt_*`, `app.tl_*`, `app.ridge_*`, `app.g_back`, `app.vill_back` are reused as they are.
 
 | Key | Status | he | en | ru | ka |
 |---|---|---|---|---|---|
 | `app.md_recs` | new, plural | one: הקלטה אחת · two, other: {n} הקלטות | one: 1 recording · other: {n} recordings | one: {n} запись · few: {n} записи · many: {n} записей · other: {n} записи | {n} ჩანაწერი |
-| `app.md_more_recs` | new (n is always 2 or more) | עוד {n} הקלטות | {n} more recordings | Ещё записей: {n} | კიდევ {n} ჩანაწერი |
+| `app.md_more_recs` | new, fallback only (n is 2 or more) | עוד {n} הקלטות | {n} more recordings | Ещё записей: {n} | კიდევ {n} ჩანაწერი |
+| `app.day_unrec` | new ({t} = app.rec_minutes or app.md_dur_h) | {t} בלי הקלטה | {t} not recorded | {t} без записи | {t} ჩანაწერის გარეშე |
+| `app.day_recs` | new | ההקלטות של היום | Recordings of the day | Записи за день | დღის ჩანაწერები |
 | `app.md_rec_none` | new | בלי ירידות | No descents | Без спусков | დაშვებების გარეშე |
 | `app.md_other` | new | הקלטות אחרות | Other recordings | Другие записи | სხვა ჩანაწერები |
 | `app.md_other_sub` | new | בלי ירידות או מחוץ לגודאורי | No descents or outside Gudauri | Без спусков или вне Гудаури | დაშვებების გარეშე ან გუდაურის გარეთ |
 | `app.md_loc_none` | new | לא התקבל מיקום | No location received | Геопозиция не получена | მდებარეობა არ მიღებულა |
 | `app.md_dur_h` | new (an hour or more) | {h}:{mm} שע׳ | {h}:{mm} h | {h}:{mm} ч | {h}:{mm} სთ |
-| `app.md_saved` | new, A1 only (replaces app.md_nosave) | ההקלטה נשמרה | Recording saved | Запись сохранена | ჩანაწერი შენახულია |
-| `app.md_saved_other` | new, A2 (replaces app.md_saved) | נשמרה ב״הקלטות אחרות״ | Saved in Other recordings | Сохранена в «Других записях» | შენახულია „სხვა ჩანაწერებში“ |
+| `app.md_saved` | new, fallback only (replaces app.md_nosave) | ההקלטה נשמרה | Recording saved | Запись сохранена | ჩანაწერი შენახულია |
+| `app.md_saved_other` | new (replaces app.md_nosave) | נשמרה ב״הקלטות אחרות״ | Saved in Other recordings | Сохранена в «Других записях» | შენახულია „სხვა ჩანაწერებში“ |
 | `app.md_rec_delete` | new | מחיקת ההקלטה | Delete recording | Удалить запись | ჩანაწერის წაშლა |
 | `app.days_delete_sure` | changed | למחוק את ההקלטה? לחצו שוב לאישור. | Delete this recording? Tap again to confirm. | Удалить запись? Нажмите ещё раз для подтверждения. | წაიშალოს ჩანაწერი? დასადასტურებლად კვლავ დააჭირეთ. |
 | `app.days_delete_all_sure` | changed | למחוק את כל ההקלטות, גם את האחרות, ואת ההיסטוריה? לחצו שוב לאישור. | Delete all recordings, including Other recordings, and history? Tap again to confirm. | Удалить все записи, включая другие, и историю? Нажмите ещё раз для подтверждения. | წაიშალოს ყველა ჩანაწერი, სხვებიც, და ისტორია? დასადასტურებლად კვლავ დააჭირეთ. |
@@ -115,25 +154,34 @@ ru and ka are drafts, **unread by a speaker**. `app.md_cut`, `app.md_runs`, `app
 
 | | Android | iPhone |
 |---|---|---|
-| Days list | `redesign/DayList.kt`: group by date, rows, swipe on the row, `Qa` scenes | `DayRec/MyDaysV2.swift`: group by date, rows, show no-descent recordings (A1), date style, live record and cut tags (hard-coded off today) |
+| Days list | `redesign/DayList.kt`: group by date, card opens the date, swipe only on a single recording, `Qa` scenes | `DayRec/MyDaysV2.swift`: group by date, card opens the date, date style, live record and cut tags (hard-coded off today) |
 | Trip card and counts | `DayList.kt`, `LiveMenu.kt:122`, `LivePeople.kt:560` | `MyDaysV2.swift` and the places that read the trip count |
 | Other recordings (A2) | new screen | new screen |
 | End with no descents, and opening it later | `redesign/EmptyEnd.kt` | `DayRec/DayEndViews.swift` (`NoDescentEnd`) |
-| Delete at the end of a recording's page | `redesign/DayMountain.kt` | the ridge page |
+| The day over several recordings | `DayMountain.kt`, `DayRidge.kt` (chart, strip, chapters, `minuteGap`), `DayTimelineUi.kt` and `DayTimelineRules`, `DayStory`, the share picture and video, film clock in `DayPaint` | `DayRidge.swift`, `DayTimelineViews.swift`, `StoryPage.swift`, `ShareScene.swift`, `ShareVideo.swift`, `ReplayScreen.swift`, the route of the day |
+| No-signal descent | `DescentRowView`, `RunFilm.kt` | `DescentRowView`, the run film |
+| Delete at the end of the day | `redesign/DayMountain.kt` | the ridge page |
 
 The grouping, the hiding rule and the counts should be one shared rule with a fixture for both platforms (architect), not two readings of this file.
 
 ## Risks for the builders
 
-1. **A2 depends on the no-GPS descent work (P4 (i)).** Without it, a real ski recording with a GPS hole goes to "Other recordings". Ship A2 only after it.
-2. A failed or unfinished analysis must not count as "no descents"; otherwise a ski day vanishes from the list.
-3. After P1 the Android no-descent sheet opens from the list too and says `Today · {time}` for an old recording. Fix in A1.
-4. Records and moments are per recording. The trip card and head sums are per date, so a date can show more metres than the record chip. Do not change records here (step B); the records tile must keep working.
-5. The trip count changes from recordings to dates on the list, the menu, "Me" and the trip summary moment. All must use one function (`Moments.tripAdd` is changing in the trip-summary task).
-6. iPhone delete leaves `<start>.moments.json` behind; the new delete must remove the recording's own files and nothing of another recording.
-7. The server copy of one recording follows the existing per-recording delete; a date never deletes several.
-8. A multi card with many lines: one window must draw the lines of all the date's recordings; measure the time with six.
-9. Time zone: a phone in another zone must not move a recording to another date.
-10. Android today at large text cuts the km number and the title of the records row (seen in the real screenshot on `DD40`). `DD35` fixes both.
-11. The night screenshot of the days list in android-qa is captured before the picture loads and is blank; fix the scene before a design review.
-12. The end-screen wording is new text in four languages; Pini approves the Hebrew with the canvas.
+1. **A date with one recording must not change.** Keep one path for it (today's), and prove numbers, film, story and share equal before and after, on the sample day and on a real file. `DD59` is the reference.
+2. Most screens key on the recording's file or start id (route, delete, share, story, saved moments). A merged day needs its own key (the date) without renaming a file.
+3. Saved moments are per recording. The day's story is chosen from them at display time; do not save a merged one, and do not run the counters (`Moments.tripAdd`, records, firsts) again when a day is opened.
+4. **"Other recordings" depends on the no-GPS descent work.** Without it, a real ski recording with a GPS hole leaves the list.
+5. A failed or unfinished analysis must not count as "no descents", or a ski day vanishes.
+6. After P1 the Android no-descent sheet opens from the list too and says `Today · {time}` for an old recording.
+7. Chapters sort by hour of day: rows after midnight jump to the top. The date head fixes it.
+8. The seam must not be read as a GPS gap (`minuteGap`), a long break, or a joined descent, and no line may connect two recordings on the mountain, the ridge, the film or the share picture. Off-piste parts stay out of what is shared, for every recording.
+9. Records stay per recording; "biggest day" per date is not decided. A date can show more metres than the record chip.
+10. The trip count is used on the list, the menu, "Me" and the trip summary moment: one function.
+11. Deleting a recording removes only its own files (the iPhone leaves `<start>.moments.json` today) and only its own server row.
+12. Two recordings can overlap or touch after a phone clock change: a seam under a minute is not shown, and an overlap must not count time twice.
+13. A recording being made now belongs to today's date; the day screen must not read it as finished.
+14. Memory: a day of six recordings loads six tracks into the live model and the film, and the film already grows native memory. Measure with six.
+15. Time zone: a phone in another zone must not move a recording to another date.
+16. Android at large text cuts the km number and the records title today (`DD40`); `DD35` fixes both.
+17. The night shot of the days list in android-qa is blank (taken before the picture loads); fix the scene before a design review.
+
+The grouping, the hiding rule, the sums, the seam and the counts need one shared rule with a fixture for both platforms (`tools/fixtures/day-screen.json`, Android owns it; architect review first).
