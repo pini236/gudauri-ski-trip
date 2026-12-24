@@ -4,7 +4,8 @@
     python3 tools/dayrec/days.py --write    rewrites tools/fixtures/days-by-date.json
 
 What a phone knows of one recording (the input):
-  id, start (epoch ms, the header's), end (the last reading, or null when there is none), tz (the header's, or null),
+  id, start (epoch ms, the header's), first and end (its first and last reading, or null when there is none), tz (the
+  header's, or null),
   state: ok (analysed) | pending (not analysed yet, or waiting to be analysed again) | failed | running (being recorded now),
   inside: at least one of its READINGS is inside the resort's area (the same test as the end screen's "In Gudauri"),
   descents (with the ones that had no signal), drop_m, dist_m, max_kmh: of its result; 0 and null when it is not `ok`,
@@ -14,8 +15,8 @@ What a phone knows of one recording (the input):
    phone's. It keeps it across midnight.
 2. dates(): one card per date, the newest first; its recordings by start (then id). A1 hides nothing: every recording is in
    its date, whatever its state, its descents or its place.
-3. The numbers of a date are the sums over its `ok` recordings, and the highest top speed. from/to: the first start and the
-   last end; to_date: the date of that end when it is another date, else null.
+3. The numbers of a date are the sums over its `ok` recordings, and the highest top speed. from/to: the hour of the first
+   recording's first reading (as the card says today; of its start when there is none) and of the last end; to_date: the date of that end when it is another date, else null.
    show: numbers (there are descents), none (all analysed, no descents), hours (nothing to say yet: something of the date is
    not analysed and there are no descents in the rest). A recording that is not analysed is never "no descents".
 4. tags: one recording: the record wins over the cut (my-days.json `tag`). Several: both can show. The cut is the first
@@ -77,7 +78,7 @@ def card(date, rs):
         'show': 'numbers' if n else 'none' if len(ok) == len(rs) else 'hours',
         'descents': n, 'drop_m': r1(sum(r['drop_m'] for r in ok)), 'dist_m': r1(sum(r['dist_m'] for r in ok)),
         'max_kmh': max((r['max_kmh'] for r in ok if r['max_kmh'] is not None), default=None),
-        'from': hm(rs[0]['start'], rs[0]['tz']), 'to': hm(last['end'], last['tz']) if last else None,
+        'from': hm(rs[0]['start'] if rs[0]['first'] is None else rs[0]['first'], rs[0]['tz']), 'to': hm(last['end'], last['tz']) if last else None,
         'to_date': to_date if to_date != date else None,
         **tags(rs),
     }
@@ -101,9 +102,9 @@ def at(text, tz=TZ):
     return int(datetime.datetime.fromisoformat(text).replace(tzinfo=ZoneInfo(tz or TZ)).timestamp() * 1000)
 
 
-def rec(id, start, end, n=0, drop=0.0, dist=0.0, kmh=None, tz=TZ, state='ok', inside=True, cut=False, record=False):
+def rec(id, start, end, n=0, drop=0.0, dist=0.0, kmh=None, tz=TZ, state='ok', inside=True, cut=False, record=False, wait_s=0):
     e = at(end, tz) if end else None
-    return {'id': id, 'start': at(start, tz), 'end': e, 'tz': tz, 'state': state, 'inside': inside, 'descents': n,
+    return {'id': id, 'start': at(start, tz), 'first': at(start, tz) + wait_s * 1000 if end else None, 'end': e, 'tz': tz, 'state': state, 'inside': inside, 'descents': n,
             'drop_m': drop, 'dist_m': dist, 'max_kmh': kmh, 'cut_at': e if cut else None, 'record': record}
 
 
@@ -113,6 +114,7 @@ NOON = dict(n=5, drop=1490.3, dist=9480.5, kmh=54.0)
 CASES = [
     ('nothing recorded', []),
     ('one recording', [rec('a', D + '1T09:30', D + '1T12:58', **MORNING)]),
+    ('the first reading came after a minute: its hour is shown', [rec('a', D + '1T09:29', D + '1T12:58', wait_s=75, **MORNING)]),
     ('two recordings with a break: one date', [rec('a', D + '1T09:30', D + '1T11:04', **MORNING), rec('b', D + '1T11:39', D + '1T12:58', **NOON)]),
     ('three recordings, given in another order, beside another date', [
         rec('c', D + '2T15:00', D + '2T16:10', 1, 300.0, 2000.0, 70.5), rec('z', D + '1T09:00', D + '1T10:00', **MORNING),

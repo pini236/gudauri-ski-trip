@@ -71,6 +71,15 @@ internal object EmptyRules {
     fun roundTens(m: Double): Int = (Math.round(m / 10.0) * 10).toInt()
     /** "In Gudauri" when at least one reading is inside the resort's area; no location: neither (shown as a dash). */
     fun where(located: Boolean, anyInside: Boolean): Boolean? = if (!located) null else anyInside
+    /** "Today" is said only of a recording that ended today (the resort's date); the list opens old ones here too. */
+    fun today(endMs: Long, nowMs: Long, zone: ZoneId): Boolean =
+        Instant.ofEpochMilli(endMs).atZone(zone).toLocalDate() == Instant.ofEpochMilli(nowMs).atZone(zone).toLocalDate()
+    /** An older one's date and hours (DD20): "Tue · 12.1 · 08:41–08:53"; the end's date when it is another one. */
+    fun dated(startMs: Long, endMs: Long, zone: ZoneId, locale: java.util.Locale): String {
+        val a = Instant.ofEpochMilli(startMs).atZone(zone); val b = Instant.ofEpochMilli(endMs).atZone(zone); val hm = DateTimeFormatter.ofPattern("HH:mm")
+        val next = if (a.toLocalDate() == b.toLocalDate()) "" else " (\u2066" + DateTimeFormatter.ofPattern("d.M", locale).format(b) + "\u2069)"
+        return DateTimeFormatter.ofPattern("EEE · d.M", locale).format(a) + " · \u2066" + hm.format(a) + "–" + hm.format(b) + "\u2069" + next
+    }
 }
 
 /**
@@ -103,7 +112,8 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
     var sure by remember { mutableStateOf(false) }
     LaunchedEffect(sure) { if (sure) { delay(3000); sure = false } }
     val hm = DateTimeFormatter.ofPattern("HH:mm")
-    val whenText = stringResource(R.string.app_empty_when, hm.format(Instant.ofEpochMilli(endMs).atZone(zone)))
+    val whenText = if (remember(endMs) { EmptyRules.today(endMs, System.currentTimeMillis(), zone) }) stringResource(R.string.app_empty_when, hm.format(Instant.ofEpochMilli(endMs).atZone(zone)))
+        else EmptyRules.dated(startMs, endMs, zone, context.resources.configuration.locales[0])
     val title = stringResource(R.string.app_empty_title)
     val back = stringResource(R.string.app_vill_back)
     val exampleTag = stringResource(R.string.app_day_sample)

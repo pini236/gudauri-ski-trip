@@ -43,6 +43,57 @@
     {
      "id": "a",
      "start": 1799645400000,
+     "first": 1799645400000,
+     "end": 1799657880000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-11",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:30",
+     "to": "12:58",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-11"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "the first reading came after a minute: its hour is shown",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799645340000,
+     "first": 1799645415000,
      "end": 1799657880000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -92,6 +143,7 @@
     {
      "id": "a",
      "start": 1799645400000,
+     "first": 1799645400000,
      "end": 1799651040000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -106,6 +158,7 @@
     {
      "id": "b",
      "start": 1799653140000,
+     "first": 1799653140000,
      "end": 1799657880000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -156,6 +209,7 @@
     {
      "id": "c",
      "start": 1799751600000,
+     "first": 1799751600000,
      "end": 1799755800000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -170,6 +224,7 @@
     {
      "id": "z",
      "start": 1799643600000,
+     "first": 1799643600000,
      "end": 1799647200000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -184,6 +239,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799737200000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -198,6 +254,7 @@
     {
      "id": "b",
      "start": 1799740800000,
+     "first": 1799740800000,
      "end": 1799748000000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -267,6 +324,7 @@
     {
      "id": "a",
      "start": 1799756400000,
+     "first": 1799756400000,
      "end": 1799786100000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -316,6 +374,7 @@
     {
      "id": "a",
      "start": 1799783400000,
+     "first": 1799783400000,
      "end": 1799786100000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -330,6 +389,7 @@
     {
      "id": "b",
      "start": 1799786400000,
+     "first": 1799786400000,
      "end": 1799787600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -397,6 +457,7 @@
     {
      "id": "a",
      "start": 1799870340000,
+     "first": 1799870340000,
      "end": 1799870340000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -411,6 +472,7 @@
     {
      "id": "b",
      "start": 1799870400000,
+     "first": 1799870400000,
      "end": 1799872200000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -478,6 +540,7 @@
     {
      "id": "a",
      "start": 1799870400000,
+     "first": 1799870400000,
      "end": 1799902800000,
      "tz": null,
      "state": "ok",
@@ -492,6 +555,7 @@
     {
      "id": "b",
      "start": 1799956740000,
+     "first": null,
      "end": null,
      "tz": null,
      "state": "failed",
@@ -542,6 +606,7 @@
     {
      "id": "a",
      "start": 1799875800000,
+     "first": 1799875800000,
      "end": 1799877000000,
      "tz": "Asia/Jerusalem",
      "state": "ok",
@@ -556,6 +621,7 @@
     {
      "id": "b",
      "start": 1799902800000,
+     "first": 1799902800000,
      "end": 1799906400000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -623,6 +689,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "pending",
@@ -668,6 +735,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "failed",
@@ -713,6 +781,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -727,6 +796,7 @@
     {
      "id": "b",
      "start": 1799737200000,
+     "first": 1799737200000,
      "end": 1799740800000,
      "tz": "Asia/Tbilisi",
      "state": "pending",
@@ -777,6 +847,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799730600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -791,6 +862,7 @@
     {
      "id": "b",
      "start": 1799737200000,
+     "first": 1799737200000,
      "end": 1799740800000,
      "tz": "Asia/Tbilisi",
      "state": "failed",
@@ -837,6 +909,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": null,
      "end": null,
      "tz": "Asia/Tbilisi",
      "state": "failed",
@@ -882,6 +955,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -896,6 +970,7 @@
     {
      "id": "b",
      "start": 1799816400000,
+     "first": 1799816400000,
      "end": 1799820000000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -961,6 +1036,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799731200000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -975,6 +1051,7 @@
     {
      "id": "b",
      "start": 1799733600000,
+     "first": 1799733600000,
      "end": 1799740800000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1025,6 +1102,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1039,6 +1117,7 @@
     {
      "id": "b",
      "start": 1799816400000,
+     "first": 1799816400000,
      "end": 1799820000000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1104,6 +1183,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1118,6 +1198,7 @@
     {
      "id": "b",
      "start": 1799744400000,
+     "first": 1799744400000,
      "end": 1799751600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1168,6 +1249,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1217,6 +1299,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "running",
@@ -1262,6 +1345,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1276,6 +1360,7 @@
     {
      "id": "b",
      "start": 1799737200000,
+     "first": 1799737200000,
      "end": 1799737500000,
      "tz": "Asia/Tbilisi",
      "state": "running",
@@ -1326,6 +1411,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1375,6 +1461,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1389,6 +1476,7 @@
     {
      "id": "b",
      "start": 1799737200000,
+     "first": 1799737200000,
      "end": 1799740800000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1439,6 +1527,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799742600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1453,6 +1542,7 @@
     {
      "id": "b",
      "start": 1799740800000,
+     "first": 1799740800000,
      "end": 1799742000000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1503,6 +1593,7 @@
     {
      "id": "b",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1517,6 +1608,7 @@
     {
      "id": "a",
      "start": 1799730000000,
+     "first": 1799730000000,
      "end": 1799733600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1567,6 +1659,7 @@
     {
      "id": "r0",
      "start": 1799902800000,
+     "first": 1799902800000,
      "end": 1799905200000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1581,6 +1674,7 @@
     {
      "id": "r1",
      "start": 1799906400000,
+     "first": 1799906400000,
      "end": 1799908800000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1595,6 +1689,7 @@
     {
      "id": "r2",
      "start": 1799910000000,
+     "first": 1799910000000,
      "end": 1799912400000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1609,6 +1704,7 @@
     {
      "id": "r3",
      "start": 1799913600000,
+     "first": 1799913600000,
      "end": 1799916000000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1623,6 +1719,7 @@
     {
      "id": "r4",
      "start": 1799917200000,
+     "first": 1799917200000,
      "end": 1799919600000,
      "tz": "Asia/Tbilisi",
      "state": "ok",
@@ -1637,6 +1734,7 @@
     {
      "id": "r5",
      "start": 1799920800000,
+     "first": 1799920800000,
      "end": 1799923200000,
      "tz": "Asia/Tbilisi",
      "state": "ok",

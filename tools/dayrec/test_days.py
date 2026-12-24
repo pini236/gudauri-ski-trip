@@ -67,8 +67,9 @@ class Days(unittest.TestCase):
         self.assertEqual(differ, set())
 
     def test_known_difference_a_date_with_only_a_one_descent_recording(self):
-        # OPEN, asked of the manager (24.12.2026): the summary's engine (moments.update) adds nothing for a recording of one
-        # descent (mode `run`); the approved design counts every date with a descent in Gudauri. No other difference is known.
+        # OPEN, asked of the manager (24.12.2026), with the architect: the summary's engine (moments.update) adds nothing for a
+        # recording of one descent (mode `run`); the approved design counts every date with a descent in Gudauri. It also counts
+        # descents outside Gudauri, and its running total does not go down when a recording is deleted.
         P = build.params()
         with open(os.path.join(build.FIX, 'dayrec-cases.json'), encoding='utf-8') as f:
             res = next(c['expected']['final'] for c in json.load(f)['cases'] if c['name'] == 'run_from_middle')

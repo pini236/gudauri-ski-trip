@@ -2215,6 +2215,73 @@ kobi() {
 # memory of the app, the guest and (redesign5) the host, for the diagnosis of the emulator that goes away at the end
 memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | grep -E "TOTAL PSS|TOTAL  |Native Heap|Java Heap|Graphics|Private Other" | head -8; adb shell head -6 /proc/meminfo 2>&1; adb shell pidof "$PKG" 2>&1 | sed 's/^/pid /'; } >> "$OUT/mem.txt" 2>&1; }
 
+# My days by date (A1, design/handoff/2026-12-24-days-by-date), behind DaysByDate.ENABLED: the synthetic logs of the
+# reference tool put on chosen dates, first with the switch off (today's list), then on. Boards DD1, DD3, DD6, DD35, DD36.
+# Every recording is synthetic. Leaves the phone without recordings and with the switch off.
+days_by_date() {
+  local tmpd fxl f; tmpd=$(mktemp -d); fxl="$(cd "$(dirname "$0")/../../.." && pwd)/tools/fixtures/dayrec-logs"
+  mark; qa "--es qa.dayrec wipe"; sleep 1
+  python3 - "$fxl" "$tmpd" <<'PYTHON'
+import datetime, json, os, sys
+src, out = sys.argv[1:3]
+tz = datetime.timezone(datetime.timedelta(hours=4))
+def put(case, when, cut=False, empty=False):
+    lines = [l for l in open(os.path.join(src, case + '.jsonl'), encoding='utf-8').read().split('\n') if l.strip()]
+    to = int(datetime.datetime.fromisoformat(when).replace(tzinfo=tz).timestamp() * 1000)
+    by = to - json.loads(lines[0])['start']
+    res = []
+    for l in lines:
+        try: o = json.loads(l)
+        except ValueError: continue
+        if cut and o.get('ev') == 'stop': continue
+        if empty and 'la' in o: continue
+        for k in ('start', 't', 't0'):
+            if k in o: o[k] += by
+        res.append(json.dumps(o))
+    open(os.path.join(out, 'day-%d.jsonl' % to), 'w').write('\n'.join(res) + '\n')
+put('run_single', '2027-01-14T09:12'); put('shared_tatra', '2027-01-14T12:30', cut=True); put('full_day', '2027-01-14T13:30')
+put('lift_basic', '2027-01-13T09:30')
+put('shared_tatra', '2027-01-12T23:52')
+put('full_day', '2027-01-11T09:30')
+put('run_single', '2027-01-10T21:10', empty=True)
+for i in range(6): put('full_day', '2027-01-09T%02d:00' % (8 + 2 * i))
+PYTHON
+  adb shell run-as "$PKG" mkdir -p files/dayrec
+  for f in "$tmpd"/day-*.jsonl; do
+    adb push "$f" "/data/local/tmp/$(basename "$f")" > /dev/null
+    adb shell run-as "$PKG" cp "/data/local/tmp/$(basename "$f")" files/dayrec/ || fail "days by date: a synthetic recording was not copied"
+    adb shell rm -f "/data/local/tmp/$(basename "$f")"
+  done
+  mark; qa "--es qa.mode day --es qa.redesign day --es qa.trip none --es qa.tab days"
+  waitlog "redesign days 13 mountain" 240 || fail "days by date: today's list did not show the 13 recordings"
+  sleep 2; shot redesign-dates-off; memlog "days by date: switch off"
+  mark; qa "--es qa.redesign bydate"
+  if waitlog "redesign dates 6 days 4 recordings 3,1,1,1,1,6 mountain" 120; then sleep 2; shot redesign-dates-day; memlog "days by date: switch on"
+  else fail "days by date: the list by date did not show 6 dates and 4 days"; fi
+  adb shell input swipe 540 1700 540 700 600; sleep 2; shot redesign-dates-day-2
+  adb shell input swipe 540 1700 540 700 600; sleep 2; shot redesign-dates-day-3; memlog "days by date: six recordings on the screen"
+  mark; qa "--es qa.mode night --es qa.tab home"; sleep 2; qa "--es qa.tab days"; waitlog "redesign dates 6 days 4 .* mountain" 120 || fail "days by date: no list at night"; sleep 2; shot redesign-dates-night
+  # a date with several opens its first recording's screen as it is today (until the merged day screen)
+  mark; if tapText "~3 הקלטות"; then waitlog "redesign day open" 40 || fail "days by date: the date did not open"; sleep 4; shot redesign-dates-open; adb shell input keyevent 4; sleep 2
+  else fail "days by date: no date with 3 recordings to touch"; fi
+  local sc
+  for sc in 1.3 2.0; do
+    adb shell settings put system font_scale $sc; sleep 3
+    mark; qa "--es qa.mode day --es qa.redesign day --es qa.tab days"; seen "redesign dates 6 " 60 || { qa "--es qa.redesign bydate"; seen "redesign dates 6 " 60 || true; }
+    sleep 3; shot redesign-dates-x$sc; adb shell input swipe 540 1700 540 700 600; sleep 2; shot redesign-dates-x$sc-2
+  done
+  adb shell settings put system font_scale 1.0; sleep 3
+  # the same count in "Me" and in the menu
+  mark; qa "--es qa.group member --es qa.tab home --es qa.redesign open"; sleep 1; qa "--es qa.redesign live"; seen "redesign live drawn" 60 || true
+  mark; qa "--es qa.redesign people:me"; waitlog "redesign people me days 4" 30 && { rd_settled; shot redesign-dates-me; } || fail "days by date: me does not say 4 days"
+  mark; qa "--es qa.redesign people:off"; waitlog "redesign people closed" 10
+  mark; qa "--es qa.redesign menu"; sleep 4; shot redesign-dates-menu; qa "--es qa.redesign menu:off"; sleep 1
+  # opening and counting wrote nothing: 13 logs are still there
+  [ "$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | grep -c '^day-[0-9]*\.jsonl$')" = 13 ] || fail "days by date: a recording is missing"
+  qa "--es qa.tab days"; sleep 2; qa "--es qa.redesign bydate:off"; sleep 1
+  qa "--es qa.dayrec wipe"; qa "--es qa.group none --es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1; rm -rf "$tmpd"
+}
+
 redesign5() {
   ( while :; do echo "== $(date +%T)"; free -m; sleep 30; done >> "$OUT/host-free.txt" 2>&1 ) & HOSTFREE=$!
   rd_live_start redesign5
@@ -2364,6 +2431,7 @@ redesign4() {
     fi
   else fail "redesign: the far sheet did not show over the recording"; qa "--es qa.dayrec stop"; fi
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
+  days_by_date
   # part 7 (V02 to V10): the three screens of the boards in Russian, Georgian and English: standing in the ski day, the
   # ski pass and the group's meetups, with the new font chain (no letter falls to another font in a word)
   for lc in ru ka en; do
