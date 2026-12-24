@@ -24,6 +24,8 @@ struct GudiApp: App {
     var body: some Scene {
         WindowGroup {
             RootView(model: model)
+                // every finished ski day enters the skier's history by itself (DayRec/MomentsStore.swift)
+                .modifier(DayCounting(model: model))
                 .task {
                     Reminders.attach(model)
                     // finished ski days to the server, apart from the recorder (GudiDomain's DayUploader)

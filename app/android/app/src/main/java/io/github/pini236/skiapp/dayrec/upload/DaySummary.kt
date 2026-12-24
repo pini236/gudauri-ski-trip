@@ -12,7 +12,7 @@ import kotlin.math.floor
  * (DaySummaryTest). Pure: nothing here reads a file, and nothing with a position or a time of day comes out.
  */
 object DaySummary {
-    private val ENDS = setOf("user", "idle", "outside", "crash_recovery", "full", "auto")
+    private val ENDS = setOf("user", "idle", "outside", "crash_recovery", "full", "auto", "running")
     private val CLEAN_ENDS = setOf("user", "auto")
     // the server's own patterns (dayrec_allow.mjs): a key it would refuse is left out, so the rest of the day still arrives
     private val LIFT = Regex("[0-9]{1,12}")
@@ -27,7 +27,7 @@ object DaySummary {
 
     private class Item(val k: String, val n: List<String>, val t0: Long, val t1: Long)
 
-    /** [points] and [mode] are read only when there is no [result]. */
+    /** [endReason] `running`: a checkpoint, the day so far ([Checkpointer]). [points] and [mode] are read only when there is no [result]. */
     fun of(result: JSONObject?, endReason: String?, points: Int = 0, mode: String? = null): JSONObject {
         val end = endReason?.takeIf { it in ENDS } ?: "unknown"
         val health = JSONObject().put("end", end)
