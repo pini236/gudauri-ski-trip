@@ -88,9 +88,9 @@ final class DayUploadCenter {
             client: e.client, current: { await current(recorder) }, identity: e.identity, network: e.network,
             analyser: {
                 // only the loaded data is taken from the engine: the analysis runs on the checkpoints' queue, so the
-                // recorder's live view never waits behind it. The same call as `DayEngine.final`.
+                // recorder's live view never waits behind it, and unlike `DayEngine.final` nothing is saved.
                 guard let a = await DayEngine.shared.ready() else { return nil }
-                return { a.final($0) }
+                return { a.final($0, holes: true) } // the rule of the saved result, so of the final summary
             },
             event: e.event, report: e.report, now: e.now, appVersion: e.appVersion, since: e.since)
     }

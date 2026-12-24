@@ -29,6 +29,7 @@ object DayUpload {
     private const val WORK = "dayrec-upload"
     private const val SINCE = "since_summary"
     private const val MAX_HELD = 30
+    private val IDENTITY = Any()
 
     private fun prefs(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
@@ -67,11 +68,16 @@ object DayUpload {
 
     /**
      * The one place the upload gets an identity (architect, "Follow-up 2"; Pini's option A): the session there is, else
-     * an anonymous one made by the app's own guest path, only for a finished day that is waiting (never at app start,
-     * never by the recorder), once per install. It is the same identity a later group join uses. Throws when the server
-     * cannot be asked.
+     * an anonymous one made by the app's own guest path, only for a finished day or a due checkpoint that is waiting
+     * ("Follow-up 13"; never at app start, never by the recorder), once per install. It is the same
+     * identity a later group join uses. Throws when the server cannot be asked.
+     *
+     * A lock of its own: the request can take half a minute during a recording, and the main thread takes this object's
+     * ([since], [report]) when the app opens, so sharing it would freeze the app and the recorder with it.
      */
-    @Synchronized private fun identity(app: Context): Boolean {
+    private fun identity(app: Context): Boolean = synchronized(IDENTITY) { identityLocked(app) }
+
+    private fun identityLocked(app: Context): Boolean {
         val auth = Server.of(app).auth
         if (auth.userId() == null) {
             if (prefs(app).getBoolean("had_identity", false)) return false
@@ -105,6 +111,7 @@ object DayUpload {
     internal fun liveApi(app: Context): Uploader.Api = ServerApi(Server.of(app))
     /** The emulator's stand-in asks for no session. */
     internal fun hasSession(app: Context) = QaDayServer.api(app) != null || Server.of(app).auth.userId() != null
+    internal fun anyIdentity(app: Context) = QaDayServer.api(app) != null || identity(app)
     internal fun offDay(app: Context) = prefs(app).getLong("off_day", 0L)
     internal fun event(app: Context, props: Map<String, Any>) { if (Telemetry.started) send(props) else hold(app, props) }
     internal fun online(app: Context): Boolean {
@@ -142,7 +149,7 @@ object DayUpload {
     private class PhoneEnv(private val app: Context) : Uploader.Env {
         override fun recording() = DayRec.recording
         override fun hasSession() = this@DayUpload.hasSession(app)
-        override fun identity() = QaDayServer.api(app) != null || this@DayUpload.identity(app)
+        override fun identity() = anyIdentity(app)
         override var deleteAllPending: Boolean
             get() = prefs(app).getBoolean("delete_all", false)
             set(v) = prefs(app).edit().putBoolean("delete_all", v).apply()

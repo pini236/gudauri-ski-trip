@@ -33,7 +33,7 @@ final class DayCheckpointTests: XCTestCase {
         var signIn: Error?
         var network = DayUploadRules.Network.wifi
         var ready = true
-        var analyse: DayCheckpointer.Analyse = { DayCheckpointTests.analyzer.final($0) }
+        var analyse: DayCheckpointer.Analyse = { DayCheckpointTests.analyzer.final($0, holes: true) }
         var onSignIn: (@Sendable () -> Void)?
         var onPut: (@Sendable () async -> Void)?
         /// The app's own identity path, in place of the fake one.
@@ -134,7 +134,7 @@ final class DayCheckpointTests: XCTestCase {
         func end(_ reason: String = "user") throws {
             try writer.close(start + Int64(points + 1) * 1000, reason: reason)
             let day = DayJournal.read(try Data(contentsOf: file))!
-            try JSONEncoder().encode(DayCheckpointTests.analyzer.final(day)).write(to: dir.appendingPathComponent("\(start).json"), options: .atomic)
+            try JSONEncoder().encode(DayCheckpointTests.analyzer.final(day, holes: true)).write(to: dir.appendingPathComponent("\(start).json"), options: .atomic)
         }
         var file: URL { dir.appendingPathComponent("\(start).jsonl") }
     }
@@ -422,7 +422,7 @@ final class DayCheckpointTests: XCTestCase {
         let r = try rig(), rec = try record(r), file = rec.file
         r.phone.analyse = { day in
             try? FileManager.default.removeItem(at: file)
-            return Self.analyzer.final(day)
+            return Self.analyzer.final(day, holes: true)
         }
         await r.tick()
         XCTAssertEqual(r.phone.calls, [])
@@ -663,7 +663,7 @@ final class DayCheckpointTests: XCTestCase {
         for inAnalysis in [true, false] {
             let r = try rig(), rec = try record(r, points: 30), gate = Gate(), here = Gate(), done = Gate()
             if inAnalysis {
-                r.phone.analyse = { day in here.open(); gate.block(); return Self.analyzer.final(day) }
+                r.phone.analyse = { day in here.open(); gate.block(); return Self.analyzer.final(day, holes: true) }
             } else {
                 r.phone.onPut = { here.open(); await gate.wait() }
             }

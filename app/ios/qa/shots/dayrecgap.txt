@@ -1,0 +1,14 @@
+# A descent in a hole of the recording (boards DD63, DD64, DD66; made-up values): run with `-f variant=dayrec -f shots=dayrecgap`.
+#   <name> <lang> <day|night> <qaTrip 0|1> <route|->
+gap-row-he-day he day 0 dayrec:gaprow
+gap-row-en-night en night 0 dayrec:gaprow
+gap-row-ka-day ka day 0 dayrec:gaprow
+gap-row-ax2-ru-day ru day 0 dayrec:gaprow+text=ax2
+gap-day-he-day he day 0 dayrec3:ridge-hole
+gap-end-he-day he day 0 dayrec:rundone-gap
+gap-end-en-night en night 0 dayrec:rundone-gap
+gap-end-ax2-ru-day ru day 0 dayrec:rundone-gap+text=ax2
+gap-end-shell-he-day he day 0 shell:rundone-gap
+# as before: the ordinary end card and the example day
+gap-same-end-he-day he day 0 dayrec:rundone
+gap-same-ridge-he-day he day 0 dayrec3:ridge

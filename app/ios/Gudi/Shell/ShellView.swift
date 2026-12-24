@@ -314,7 +314,7 @@ struct ShellView: View {
                 // normal size: a scroll view anchored at the bottom (130 pt keeps clear of the pill). At large text the buttons are pinned
                 // to the card bottom above the dock and only the content scrolls
                 if dts.isAccessibilitySize {
-                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
+                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why, gapMinutes: r.gapMinutes,
                                 onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
                                 onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) }, pinned: true)
@@ -324,7 +324,7 @@ struct ShellView: View {
                         .escapeAction { shell.dayEnd = nil }
                 } else {
                 ScrollView {
-                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why,
+                    RunDoneCard(runName: r.name, kmh: r.kmh, minutes: r.minutes, km: r.km, avgKmh: r.avgKmh, dropM: r.dropM, why: r.why, gapMinutes: r.gapMinutes,
                                 onAgain: { shell.dayEnd = nil; model.dayRecorder?.start(oneDescent: true) },
                                 onFilm: { shell.dayEnd = nil; model.go(.replay(r.start)) },
                                 onShare: { shell.dayEnd = nil; model.go(.story(r.start)) })
@@ -1312,6 +1312,7 @@ struct ShellView: View {
         case "rec": shell.recQA = Date().addingTimeInterval(-754)
         case "finish": shell.recQA = Date().addingTimeInterval(-754); shell.finishSheet = true
         case "noride": shell.dayEnd = .noDescent(.init(elapsed: "0:42", endClock: "10:42", located: true, inResort: false))
+        case "rundone-gap": shell.dayEnd = .runDone(.init(start: 0, name: "", kmh: 0, minutes: 6, km: 0, avgKmh: 0, dropM: 410, why: nil, gapMinutes: 6))
         case "rundone": shell.dayEnd = .runDone(.init(start: 0, name: "Tatra 2", kmh: 68, minutes: 3, km: 1.9, avgKmh: 41, dropM: 410, why: .lift("Tatra")))
         default: break
         }
