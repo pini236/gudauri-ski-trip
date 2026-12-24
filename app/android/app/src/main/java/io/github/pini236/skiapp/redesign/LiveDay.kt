@@ -254,7 +254,7 @@ fun LiveDay(scene: MapScene, mode: DayNight.Mode, haptics: Haptics, liftName: (S
                 .border(1.dp, rule, RoundedCornerShape(22.dp)).clickable(role = Role.Button) { haptics.tick(.3f); onBack() }.padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (recording) Box(Modifier.size(12.dp).clip(CircleShape).background(red))
-                val clock = LiveNumbers.elapsed(SearchRules.sinceFix(now, DayRec.since))
+                val clock = LiveNumbers.elapsed(LiveNumbers.counter(now, DayRec.tapAt, DayRec.startedAt))
                 Text(stringResource(R.string.app_rec_now, clock), Modifier.weight(1f),
                     fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
                 // P.16: the mode is fixed while recording (no switch); to change it, finish and start again

@@ -219,8 +219,7 @@ private fun RecordButton(k: SheetInk, haptics: Haptics, onRecord: () -> Unit) {
     val recording = io.github.pini236.skiapp.dayrec.DayRec.recording
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(recording) { while (recording) { now = System.currentTimeMillis(); kotlinx.coroutines.delay(1000) } }
-    val first = io.github.pini236.skiapp.dayrec.DayRec.since
-    val time = if (recording && first > 0L) io.github.pini236.skiapp.dayrec.ui.LiveNumbers.elapsed(SearchRules.sinceFix(now, first)) else null
+    val time = if (recording) io.github.pini236.skiapp.dayrec.ui.LiveNumbers.let { it.elapsed(it.counter(now, io.github.pini236.skiapp.dayrec.DayRec.tapAt, io.github.pini236.skiapp.dayrec.DayRec.startedAt)) } else null
     val red = Color(0xFFE5352B)
     val label = if (recording) stringResource(R.string.app_sr_rec_live, time ?: "0:00") else stringResource(R.string.app_rec_sign)
     val tint = if (k.night) Color(0x29FF7468) else Color(0x1FE5352B)
