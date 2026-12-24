@@ -149,9 +149,12 @@ extension DayRec {
         public var first: DaySum?
         public var prev: DaySum?
         public var trip: TripTotals?
+        /// The start of the recording counted last, written with its numbers in one go (`MomentsBook`): an app stopped before
+        /// the list of counted recordings is written does not count it again. Absent in the engine and in an old history.
+        public var counted: Int64?
         public init() {}
 
-        enum CodingKeys: String, CodingKey { case v, days, runs, colors, best, first, prev, trip }
+        enum CodingKeys: String, CodingKey { case v, days, runs, colors, best, first, prev, trip, counted }
 
         public init(from d: Decoder) throws {
             let c = try d.container(keyedBy: CodingKeys.self)
@@ -163,6 +166,7 @@ extension DayRec {
             first = try c.decodeIfPresent(DaySum.self, forKey: .first)
             prev = try c.decodeIfPresent(DaySum.self, forKey: .prev)
             trip = try c.decodeIfPresent(TripTotals.self, forKey: .trip)
+            counted = try c.decodeIfPresent(Int64.self, forKey: .counted)
         }
 
         public func encode(to e: Encoder) throws {
@@ -170,6 +174,7 @@ extension DayRec {
             try c.encode(v, forKey: .v); try c.encode(days, forKey: .days); try c.encode(runs, forKey: .runs)
             try c.encode(colors, forKey: .colors); try c.encode(best, forKey: .best)
             try c.encode(first, forKey: .first); try c.encode(prev, forKey: .prev); try c.encode(trip, forKey: .trip)   // null, not missing
+            try c.encodeIfPresent(counted, forKey: .counted)
         }
     }
 
