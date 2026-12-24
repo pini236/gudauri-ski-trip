@@ -2331,7 +2331,8 @@ memlog() { { echo "== $1 $(date +%T)"; adb shell dumpsys meminfo "$PKG" 2>&1 | g
 list_frames() {
   adb shell dumpsys gfxinfo "$PKG" reset > /dev/null 2>&1
   local i; for i in 1 2 3; do drag 540 1900 540 1000 3000; sleep 1; done; sleep 2
-  local g; g=$(adb shell dumpsys gfxinfo "$PKG" 2> /dev/null | tr -d '\r' | grep -m6 -E "Total frames rendered|^(50|90)th percentile|^(50|90)th gpu percentile" | paste -sd'|')
+  local g=""; for i in 1 2 3; do g=$(adb shell dumpsys -t 60 gfxinfo "$PKG" 2> /dev/null | tr -d '\r' | grep -m6 -E "Total frames rendered|^(50|90)th percentile|^(50|90)th gpu percentile" | paste -sd'|'); [ -n "$g" ] && break; sleep 5; done
+  [ -n "$g" ] || fail "days by date: no frame times, $1"
   note "list frames, $1: $g"
 }
 

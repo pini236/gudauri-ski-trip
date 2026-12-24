@@ -45,6 +45,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.platform.LocalContext
@@ -250,12 +251,17 @@ internal fun DayList(mode: DayNight.Mode, haptics: Haptics, onOpen: (String) -> 
                     Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(16.dp)).border(1.dp, k.line, RoundedCornerShape(16.dp))
                         .semantics { role = Role.Button }.clickable { haptics.tick(.3f); Qa.log("redesign records card"); records = true }.padding(horizontal = 14.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // by date: the title is whole and the chips wrap when the text is large (DD35)
-                        Text(stringResource(R.string.app_day_records), if (byDate) Modifier else Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
-                        if (byDate) FlowRow(Modifier.weight(1f).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        // by date: the title is whole and the chips wrap when the text is large (DD35), under the title at the largest (DD36)
+                        val under = byDate && LocalDensity.current.fontScale >= 1.6f
+                        val chips: @Composable () -> Unit = {
                             if (top != null) RecChip("${LiveNumbers.maxKmh(top.value)} ${stringResource(R.string.app_md_unit_kmh)}", k)
                             if (drop != null) RecChip("${metres(drop.value!!)} ${stringResource(R.string.app_rec_m_down)}", k)
-                        } else if (rec.isNotEmpty()) {
+                        }
+                        if (under) Column(Modifier.weight(1f).padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(stringResource(R.string.app_day_records), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink)
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { chips() }
+                        } else Text(stringResource(R.string.app_day_records), if (byDate) Modifier else Modifier.weight(1f, fill = false), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = k.ink, maxLines = 1)
+                        if (byDate) { if (!under) FlowRow(Modifier.weight(1f).padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { chips() } } else if (rec.isNotEmpty()) {
                             if (top != null) RecChip("${LiveNumbers.maxKmh(top.value)} ${stringResource(R.string.app_md_unit_kmh)}", k)
                             if (drop != null) RecChip("${metres(drop.value!!)} ${stringResource(R.string.app_rec_m_down)}", k)
                         }
@@ -407,6 +413,8 @@ private fun DateCard(x: DateItem, mountain: StoryVideo.Mountain?, night: Boolean
     val hours = "\u2066" + c.from + (c.to?.let { "–$it" } ?: "") + "\u2069" + (c.toDate?.let { " (\u2066" + DateTimeFormatter.ofPattern("d.M", locale).format(LocalDate.parse(it)) + "\u2069)" } ?: "")
     val numbers = c.show == DaysByDate.Show.NUMBERS
     val a11y = listOfNotNull(if (numbers) pluralStringResource(R.plurals.app_md_card_a11y, c.descents, dayText, metres(c.dropM), c.descents) else "$dayText, $hours", many).joinToString(", ")
+    // the window is drawn once into its own layer: a date with many recordings has thousands of short lines, and the scroll moves the picture only
+    val once = Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
     // from 1.6 the window goes above the text (DD36, DD38)
     val stack = dens.fontScale >= 1.6f
     val body: @Composable (Modifier) -> Unit = { m ->
@@ -442,10 +450,10 @@ private fun DateCard(x: DateItem, mountain: StoryVideo.Mountain?, night: Boolean
             .clickable { if (drag > 0f) { drag = 0f; onSwipe(false) } else onOpen() }
             .padding(10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             if (stack) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MountainWindow(mountain, x.win, night, Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
+                MountainWindow(mountain, x.win, night, once.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
                 body(Modifier.fillMaxWidth())
             } else {
-                MountainWindow(mountain, x.win, night, Modifier.size(104.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
+                MountainWindow(mountain, x.win, night, once.size(104.dp).clip(RoundedCornerShape(14.dp)), ramp, line = 2.6f)
                 body(Modifier.weight(1f))
             }
             Text(if (rtl) "‹" else "›", fontFamily = Gudi, fontSize = 20.sp, color = k.ink2)
