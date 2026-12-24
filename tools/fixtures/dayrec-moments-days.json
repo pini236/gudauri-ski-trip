@@ -1,0 +1,3327 @@
+{
+ "schema": 1,
+ "about": "The trip by dates and the end-of-trip summary shown once. Written by tools/dayrec/tripdays.py --write; the rules are in its head. All synthetic. scenarios: recordings in the order they ended, each the final result of a case of dayrec-cases.json with the start and time zone given here (the times inside the final are not used for the date), from the empty history with old_trip as its trip when there is one. trip: what the engine gets; totals: history.trip after it; summary: the parameters of its trip moment, or null; shown: the recordings (by index) that show the summary once this one has been added; story and story_shown: the indexes of its story as stored, and as shown after the last recording.",
+ "ski_days": {
+  "first": "2027-01-11",
+  "last": "2027-01-14"
+ },
+ "dates": [
+  {
+   "start": 1799870400000,
+   "tz": "Asia/Tbilisi",
+   "trip": {
+    "start": "2027-01-11",
+    "last": true,
+    "day": "2027-01-14"
+   }
+  },
+  {
+   "start": 1799956740000,
+   "tz": "Asia/Tbilisi",
+   "trip": {
+    "start": "2027-01-11",
+    "last": true,
+    "day": "2027-01-14"
+   }
+  },
+  {
+   "start": 1799956800000,
+   "tz": "Asia/Tbilisi",
+   "trip": null
+  },
+  {
+   "start": 1799870340000,
+   "tz": "Asia/Tbilisi",
+   "trip": {
+    "start": "2027-01-11",
+    "last": false,
+    "day": "2027-01-13"
+   }
+  },
+  {
+   "start": 1799902800000,
+   "tz": null,
+   "trip": {
+    "start": "2027-01-11",
+    "last": true,
+    "day": "2027-01-14"
+   }
+  },
+  {
+   "start": 1799963940000,
+   "tz": "Asia/Jerusalem",
+   "trip": {
+    "start": "2027-01-11",
+    "last": true,
+    "day": "2027-01-14"
+   }
+  },
+  {
+   "start": 1799611200000,
+   "tz": "Asia/Tbilisi",
+   "trip": {
+    "start": "2027-01-11",
+    "last": false,
+    "day": "2027-01-11"
+   }
+  },
+  {
+   "start": 1799611140000,
+   "tz": "Asia/Tbilisi",
+   "trip": null
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "one recording a day",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799643600000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-11"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-11": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799730000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-12"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 1082.1,
+      "runs": {
+       "Tatra 2": 1,
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-11": [
+        "Tatra 2"
+       ],
+       "2027-01-12": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      1,
+      4,
+      5,
+      9
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      1,
+      4,
+      5,
+      9
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 3,
+      "drop_m": 6626.9,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 2,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 3
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 3
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 3
+       }
+      },
+      "by_day": {
+       "2027-01-11": [
+        "Tatra 2"
+       ],
+       "2027-01-12": [
+        "Goodaura 1"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      6,
+      7,
+      16,
+      17
+     ],
+     "summary": {
+      "days": 3,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 3
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 3
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 3
+       }
+      },
+      "run": "Goodaura 1",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      4,
+      6,
+      7,
+      16,
+      17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two recordings on the last day",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6082,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      6,
+      7,
+      8,
+      18
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799919000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6626.9,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3,
+      5
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      0,
+      2,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "three recordings on the last day",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 1082.1,
+      "runs": {
+       "Tatra 2": 1,
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      1,
+      4,
+      5,
+      9,
+      10
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 1082,
+      "done": 2,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      }
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      1,
+      4,
+      5,
+      10
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799910000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6626.9,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      6,
+      7,
+      16,
+      17
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      4,
+      6,
+      7,
+      17
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799924400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 7171.8,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 7172,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      3
+     ],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a lunch break in the middle of the trip is one day",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "full_day",
+     "start": 1799730000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-12"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 5544.8,
+      "runs": {
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Tatra 2": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 1
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 1
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-12": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      5,
+      6,
+      10
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      4,
+      5,
+      6,
+      10
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799746200000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-12"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 6089.7,
+      "runs": {
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Tatra 2": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 1
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 1
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-12": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "final": "shared_tatra",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6626.9,
+      "runs": {
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Tatra 2": 2,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 1
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 1
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-12": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ],
+       "2027-01-14": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 1
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 1
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 1
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "only one date: two recordings do not make two days, so no summary",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 5544.8,
+      "runs": {
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Tatra 2": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 1
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 1
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      5,
+      6,
+      10
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      4,
+      5,
+      6,
+      10
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799919000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 6089.7,
+      "runs": {
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Tatra 2": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 1
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 1
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a later recording with no descent does not hide the summary",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6082,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ]
+    },
+    {
+     "final": "lift_basic",
+     "start": 1799928000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [],
+     "summary": null,
+     "shown": [
+      1
+     ],
+     "story_shown": []
+    }
+   ]
+  },
+  {
+   "name": "a later single run does not hide the summary",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6082,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ]
+    },
+    {
+     "final": "run_from_middle",
+     "start": 1799928000000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3
+     ],
+     "summary": null,
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      0,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a cut recording that was resumed, then another one",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "crash_resume",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 1626.1,
+      "runs": {
+       "Tatra 2": 1,
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      5,
+      9,
+      11,
+      12
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 1626,
+      "done": 2,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      }
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      4,
+      5,
+      9,
+      12
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799920800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 2171.0,
+      "runs": {
+       "Tatra 2": 1,
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4,
+      5
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 2171,
+      "done": 2,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      }
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a cut recording closed after a later one ended",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799920800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 1082.1,
+      "runs": {
+       "Tatra 2": 1,
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      1,
+      4,
+      5,
+      9,
+      10
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 1082,
+      "done": 2,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      }
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      1,
+      4,
+      5,
+      9,
+      10
+     ]
+    },
+    {
+     "final": "crash_resume",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 2171.0,
+      "runs": {
+       "Tatra 2": 1,
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      3,
+      4,
+      8,
+      10,
+      11
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 2171,
+      "done": 2,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      }
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      3,
+      4,
+      8,
+      11
+     ]
+    }
+   ]
+  },
+  {
+   "name": "across midnight into the last day: it belongs to the day before",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "run_single",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 544.9,
+      "runs": {
+       "Goodaura 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Goodaura 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "shared_tatra",
+     "start": 1799870100000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 1082.1,
+      "runs": {
+       "Goodaura 1": 1,
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Goodaura 1",
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      1,
+      2,
+      3,
+      5
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      1,
+      2,
+      3,
+      5
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6626.9,
+      "runs": {
+       "Goodaura 1": 2,
+       "Tatra 2": 2,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Goodaura 1",
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      6,
+      7,
+      16,
+      17
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Goodaura 1",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      4,
+      6,
+      7,
+      16,
+      17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "across midnight out of the last day: it is the last recording of the trip",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6082,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      6,
+      7,
+      8,
+      18
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799956740000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6626.9,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3,
+      5
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      0,
+      2,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "no time zone in the header: the mountain's",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": null,
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799870400000,
+     "tz": null,
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6082,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      6,
+      7,
+      8,
+      18
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799956740000,
+     "tz": null,
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6626.9,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3,
+      5
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      0,
+      2,
+      3,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "after the trip: no trip moment and nothing counted",
+   "old_trip": null,
+   "recordings": [
+    {
+     "final": "shared_tatra",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 1,
+      "drop_m": 537.2,
+      "runs": {
+       "Tatra 2": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    },
+    {
+     "final": "full_day",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ],
+     "summary": {
+      "days": 2,
+      "drop": 6082,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "run": "Tatra 2",
+      "n": 2
+     },
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      6,
+      7,
+      8,
+      17,
+      18
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799989200000,
+     "tz": "Asia/Tbilisi",
+     "trip": null,
+     "totals": {
+      "start": "2027-01-11",
+      "days": 2,
+      "drop_m": 6082.0,
+      "runs": {
+       "Tatra 2": 2,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Tatra 2",
+        "day_n": 1
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 2
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 2
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 2
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Tatra 2"
+       ],
+       "2027-01-14": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3
+     ],
+     "summary": null,
+     "shown": [
+      1
+     ],
+     "story_shown": [
+      0,
+      2,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "totals an older version wrote: kept, then counted by date",
+   "old_trip": {
+    "start": "2027-01-11",
+    "days": 2,
+    "drop_m": 1000.0,
+    "runs": {
+     "Tatra 2": 2
+    },
+    "first": {}
+   },
+   "recordings": [
+    {
+     "final": "full_day",
+     "start": 1799816400000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 3,
+      "drop_m": 6544.8,
+      "runs": {
+       "Tatra 2": 3,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 3
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 3
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 3
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 3
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      4,
+      5,
+      6,
+      10
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      4,
+      5,
+      6,
+      10
+     ]
+    },
+    {
+     "final": "run_single",
+     "start": 1799832600000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": false,
+      "day": "2027-01-13"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 3,
+      "drop_m": 7089.7,
+      "runs": {
+       "Tatra 2": 3,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 3
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 3
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 3
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 3
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ]
+      }
+     },
+     "story": [
+      0,
+      2,
+      3
+     ],
+     "summary": null,
+     "shown": [],
+     "story_shown": [
+      0,
+      2,
+      3
+     ]
+    },
+    {
+     "final": "shared_tatra",
+     "start": 1799902800000,
+     "tz": "Asia/Tbilisi",
+     "trip": {
+      "start": "2027-01-11",
+      "last": true,
+      "day": "2027-01-14"
+     },
+     "totals": {
+      "start": "2027-01-11",
+      "days": 4,
+      "drop_m": 7626.9,
+      "runs": {
+       "Tatra 2": 4,
+       "Goodaura 1": 1,
+       "Goodaura 2": 1,
+       "Tatra 1": 1,
+       "Kobi": 1,
+       "Firni 1": 1,
+       "Firni 2": 1,
+       "Snow Park": 1,
+       "Sadzele 1": 1,
+       "Bombora": 1,
+       "Kudebi 2": 1,
+       "Soliko 1": 1
+      },
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 3
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 3
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 3
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 3
+       }
+      },
+      "by_day": {
+       "2027-01-13": [
+        "Goodaura 1",
+        "Goodaura 2",
+        "Tatra 1",
+        "Tatra 2",
+        "Kobi",
+        "Firni 1",
+        "Firni 2",
+        "Snow Park",
+        "Sadzele 1",
+        "Bombora",
+        "Kudebi 2",
+        "Soliko 1"
+       ],
+       "2027-01-14": [
+        "Tatra 2"
+       ]
+      }
+     },
+     "story": [
+      0,
+      1,
+      2,
+      4
+     ],
+     "summary": {
+      "days": 4,
+      "drop": 7627,
+      "done": 12,
+      "first": {
+       "blue": {
+        "run": "Goodaura 1",
+        "day_n": 3
+       },
+       "green": {
+        "run": "Snow Park",
+        "day_n": 3
+       },
+       "black": {
+        "run": "Sadzele 1",
+        "day_n": 3
+       },
+       "red": {
+        "run": "Kudebi 2",
+        "day_n": 3
+       }
+      },
+      "run": "Tatra 2",
+      "n": 4
+     },
+     "shown": [
+      2
+     ],
+     "story_shown": [
+      0,
+      1,
+      2,
+      4
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -151,22 +151,34 @@ def _queue_pattern(res, M):
 RUN_RECORDS = ('max_kmh', 'longest_m')
 
 
-def _trip_add(tr, history, res, runs, M):
-    """The trip so far after this day (a copy): ski days, drop, the days on each run, and the colours skied for the
-    first time ever during the trip ({run, day_n}). Numbers and run keys only."""
-    tr = {'start': tr['start'], 'days': tr['days'] + 1, 'drop_m': round(tr['drop_m'] + (res.get('stats', {}).get('drop_m') or 0), 1),
+def _trip_add(tr, history, res, runs, M, trip):
+    """The trip so far after this recording (a copy): ski days, drop, the days on each run, and the colours skied for the
+    first time ever during the trip ({run, day_n}). Numbers, dates and run keys only.
+    trip['day'] is the date the recording began: a day, and a run on that day, count once however many recordings the date
+    has (by_day: the dates counted, and the runs on each). Without it every recording is a day, as before. Totals an older
+    version wrote have no by_day: their numbers stay and the counting by date goes on from them."""
+    day = trip.get('day')
+    by_day = {d: list(v) for d, v in tr.get('by_day', {}).items()}
+    new_day = day is None or day not in by_day
+    today = by_day.setdefault(day, []) if day is not None else []
+    tr = {'start': tr['start'], 'days': tr['days'] + (1 if new_day else 0),
+          'drop_m': round(tr['drop_m'] + (res.get('stats', {}).get('drop_m') or 0), 1),
           'runs': dict(tr['runs']), 'first': dict(tr['first'])}
     for k, _ in _done(res, runs, M):
-        tr['runs'][k] = tr['runs'].get(k, 0) + 1
+        if k not in today:
+            tr['runs'][k] = tr['runs'].get(k, 0) + 1
+            today.append(k)
         c = runs[k]['color']
         if c and c not in history.get('colors', {}) and c not in tr['first']:
             tr['first'][c] = {'run': k, 'day_n': tr['days']}
+    if by_day:
+        tr['by_day'] = by_day
     return tr
 
 
 def update(history, res, runs, M, trip=None):
     """The history after this day: first time of each run and colour, and the personal bests. Never a position.
-    trip: {start, last} of "your trip" (the app knows it), or None; the trip totals restart when start changes."""
+    trip: {start, last, day} of "your trip" (the app knows it; tripdays.trip_key), or None; the trip totals restart when start changes."""
     h = {'v': HISTORY_V, 'days': history.get('days', 0), 'runs': dict(history.get('runs', {})),
          'colors': dict(history.get('colors', {})), 'best': dict(history.get('best', {})),
          'first': history.get('first'), 'prev': history.get('prev'),  # a v1 history has neither: none yet
@@ -176,7 +188,7 @@ def update(history, res, runs, M, trip=None):
         tr = history.get('trip')
         if not tr or tr['start'] != trip['start']:
             tr = {'start': trip['start'], 'days': 0, 'drop_m': 0.0, 'runs': {}, 'first': {}}
-        h['trip'] = _trip_add(tr, history, res, runs, M)
+        h['trip'] = _trip_add(tr, history, res, runs, M, trip)
     if day and _descents(res):
         h['days'] += 1
         b = _day_bests(res)
@@ -202,7 +214,8 @@ def update(history, res, runs, M, trip=None):
 def moments(res, history, runs, M, trip=None):
     """{moments, items, story, share, theme, history}. items: [{key, t, seed, p}], each p numbers and names only; the
     places (fastest, fall) carry 'at' {lat, lon}, shown on the phone's own map and never in the share picture.
-    trip: {start, last} of "your trip" (start: its first ski day, a key; last: today is its last ski day), or None."""
+    trip: {start, last, day} of "your trip" (start: its first ski day, a key; last: today is its last ski day; day: the date
+    this recording began, tripdays.py), or None."""
     history = history or empty_history()
     newh = update(history, res, runs, M, trip)
     items = []
