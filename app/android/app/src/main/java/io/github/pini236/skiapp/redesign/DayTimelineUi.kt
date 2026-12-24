@@ -54,6 +54,8 @@ import java.util.Locale
 internal class TlColors(val ink: Color, val muted: Color, val rule: Color, val glass: Color, val night: Boolean) {
     val amber = Color(0xFFE2B13C)
     val acc = Color(0xFF7C5BD8)
+    /** The page behind the timeline (DayRidge, DayStory). */
+    val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
 }
 
 /** The width of the time column: wider in large text (board DT3, 55 against 42). */
@@ -118,7 +120,7 @@ internal enum class Node { Lift, Descent, Cup, Fork, Bench, Walk, Queue }
 
 /** The node of a row on the spine: time column | node | content (board DT1). [spine] draws the line through it. */
 @Composable
-internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor: Color, dotted: Boolean, c: TlColors, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor: Color, dotted: Boolean, c: TlColors, modifier: Modifier = Modifier, outline: Boolean = false, content: @Composable () -> Unit) {
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(time, Modifier.width(timeWidth()).padding(top = 8.dp), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
         Box(Modifier.width(38.dp).fillMaxHeight1().drawBehind {
@@ -126,8 +128,14 @@ internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor
             drawLine(spineColor, Offset(x, 0f), Offset(x, size.height), 2.5.dp.toPx(),
                 pathEffect = if (dotted) PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 5.dp.toPx())) else null, cap = StrokeCap.Round)
         }, contentAlignment = Alignment.TopCenter) {
-            Box(Modifier.padding(top = 4.dp).size(30.dp).clip(RoundedCornerShape(15.dp)).background(nodeColor), contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(18.dp)) { drawNode(node, Color.White) }
+            // [outline]: nothing was recorded here, so the node is a dashed ring (board DD63)
+            Box(Modifier.padding(top = 4.dp).size(30.dp).let { m ->
+                if (outline) m.drawBehind {
+                    drawCircle(c.bg)
+                    drawCircle(nodeColor, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
+                } else m.clip(RoundedCornerShape(15.dp)).background(nodeColor)
+            }, contentAlignment = Alignment.Center) {
+                Canvas(Modifier.size(18.dp)) { drawNode(node, if (outline) nodeColor else Color.White) }
             }
         }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) { content() }
@@ -191,6 +199,10 @@ internal fun BreakRowView(r: DayTimelineRules.Break, from: String, to: String, c
     }
 }
 
+/** "A minute with no signal", "4 min with no signal". */
+@Composable
+private fun gapTitle(minutes: Int) = if (minutes <= 1) stringResource(R.string.app_rec_gap_title) else stringResource(R.string.app_rec_gap_len, minutes)
+
 /**
  * A descent: a glass card with the run signs and names (every leg its own line, wrapping and never cut), the speed strip
  * of the descent, the meta and its chips (board DT1). [strip]: speed bands from slow to fast, one per bin.
@@ -199,6 +211,16 @@ internal fun BreakRowView(r: DayTimelineRules.Break, from: String, to: String, c
 @Composable
 internal fun DescentRowView(r: DayTimelineRules.Descent, at: String, gapAt: String?, runs: Runs?, strip: IntArray, ramp: IntArray, topBin: Int, c: TlColors, onOpen: () -> Unit) {
     val d = r.d
+    // a descent in a hole of the recording: how long there was no signal and how far down it went (board DD63). No run, no speed, no film
+    if (d.gap) return TimelineLine(at, Node.Descent, c.acc, c.acc.copy(alpha = .55f), dotted = false, c = c, outline = true) {
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.glass).padding(12.dp)) {
+            Text(gapTitle(d.gapMinutes), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.ink)
+            Canvas(Modifier.fillMaxWidth().padding(top = 8.dp).height(10.dp)) { // in place of the speed strip
+                drawLine(c.acc, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+            }
+            Text(stringResource(R.string.app_days_trip_drop, metres(d.dropM)), Modifier.padding(top = 6.dp), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
+        }
+    }
     TimelineLine(at, Node.Descent, c.acc, c.acc.copy(alpha = .55f), dotted = false, c = c) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(c.glass).clickable(role = Role.Button) { onOpen() }.padding(12.dp)) {
             if (d.runs.isEmpty()) Text(stringResource(R.string.app_day_off), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = c.ink)
@@ -222,7 +244,7 @@ internal fun DescentRowView(r: DayTimelineRules.Descent, at: String, gapAt: Stri
             val chips = ArrayList<String>()
             if (r.stops > 0) chips += pluralStringResource(R.plurals.app_dt_stops, r.stops, r.stops)
             if (d.runs.isNotEmpty() && d.offRuns) chips += stringResource(R.string.app_day_off)
-            gapAt?.let { chips += stringResource(R.string.app_tl_gap_at, it) }
+            if (d.holeMinutes > 0) chips += gapTitle(d.holeMinutes) else gapAt?.let { chips += stringResource(R.string.app_tl_gap_at, it) }
             if (chips.isNotEmpty()) FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (t in chips) Text(t, Modifier.clip(RoundedCornerShape(10.dp)).background(c.rule).padding(horizontal = 8.dp, vertical = 3.dp), fontFamily = Gudi, fontSize = 12.sp, color = c.ink)
             }
