@@ -44,6 +44,7 @@ object ResultJson {
                     a.put(JSONObject().put("t0", it.t0).put("t1", it.t1).put("drop_m", it.dropM).put("dist_m", it.distM))
                 } })
                 o.put("top_m", n(s.topM)).put("bottom_m", n(s.bottomM))
+                if (s.gap) o.put("gap", true) // only a hole in the recording shows it (README, step 11); absent otherwise
             }
             "stop" -> o.put("lat", s.lat).put("lon", s.lon).put("kind", s.kind)
             "walk" -> o.put("dist_m", n(s.distM))

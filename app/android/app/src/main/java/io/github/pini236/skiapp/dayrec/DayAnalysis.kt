@@ -52,7 +52,7 @@ object DayAnalysis {
         if (out.isFile && runCatching { JSONObject(out.readText()).optInt("analysis", -1) == analysis }.getOrDefault(false)) return out
         val day = runCatching { DayLog.read(file) }.getOrNull() ?: return null
         if (day.points.isEmpty()) return null
-        val r = a.final(day.header, day.points, day.events)
+        val r = a.final(day.header, day.points, day.events, holes = true)
         val json = ResultJson.of(r, day.resort, analysis, day.mode)
         val tmp = File(out.parentFile, out.name + ".tmp")
         tmp.writeText(json.toString())

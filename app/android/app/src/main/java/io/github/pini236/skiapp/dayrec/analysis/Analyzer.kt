@@ -41,6 +41,9 @@ class Analyzer(private val net: Net, private val P: Params) {
         var movingS = 0; var avgKmh: Double? = null; var maxKmh: Double? = null; var maxAt: MaxAt? = null
         var stops: List<Stop> = emptyList(); var offpiste: List<OffPiste> = emptyList()
         var topM: Double? = null; var bottomM: Double? = null
+        /** A descent that only a hole in the recording shows ([holeDescents]): its drop and its time are known, nothing else. */
+        var gap = false
+        internal var gapBaro = false
         // stop
         var lat = 0.0; var lon = 0.0; var kind: String? = null
     }
@@ -255,20 +258,24 @@ class Analyzer(private val net: Net, private val P: Params) {
 
     // ---------- final ----------
 
-    fun final(header: JSONObject, pts: List<DayLog.Point>, events: List<JSONObject> = emptyList()): DayResult {
+    /**
+     * The day. [holes]: also the descents that only a hole in the recording shows ([holeDescents]). Only the saved result of
+     * the day asks for them ([io.github.pini236.skiapp.dayrec.DayAnalysis]); the recording's own screens do not.
+     */
+    fun final(header: JSONObject, pts: List<DayLog.Point>, events: List<JSONObject> = emptyList(), holes: Boolean = false): DayResult {
         if (pts.isEmpty()) return DayResult(0, 0, 0, false, 0.0, emptyList(), emptyList(), emptyList(), null)
         val p = prep(pts, false)
         val em = emissions(net, pts, p.kf, p.vz, P)
         val path = withDrive(viterbiActivity(net, em.e, em.feats, P, live = false), p, pts, live = false)
         val pieces = pieces(path, p.ts, p.kf, em.feats, pts, p.h)
-        val segs = segments(pieces, pts, p.xy, p.kf, p.ts, p.h)
+        val segs = segments(pieces, pts, p.xy, p.kf, p.ts, p.h, holes)
         val state = IntArray(pts.size)
         for (pc in pieces) for (i in pc.i0..pc.i1) state[i] = pc.s
         val fl = falls(pts, p.ts, events, state).map { f ->
             val i = p.ts.indices.last { p.ts[it] <= f.t }
             Fall(f.t, f.at, Math.rint(net.proj.lat(p.kf[i][1]) * 1e6) / 1e6, Math.rint(net.proj.lon(p.kf[i][0]) * 1e6) / 1e6)
         }
-        calibrate(segs, p.ts, p.src)
+        calibrate(segs, p.ts, p.src, p.baro)
         val gaps = (1 until p.ts.size).filter { p.ts[it] - p.ts[it - 1] > P.gapS * 1000 }.map { Gap(p.ts[it - 1], p.ts[it]) }
         val span = (p.ts.last() - p.ts.first()) / 1000.0 + 1
         return DayResult(pts.size, p.ts.first(), p.ts.last(), p.baro, Math.rint(pts.size / span * 1e4) / 1e4, gaps, fl, segs, stats(segs))
@@ -440,7 +447,7 @@ class Analyzer(private val net: Net, private val P: Params) {
         return if (abs(st.u - u) <= P.d("lift", "station_snap_m")) st.id to false else null to true
     }
 
-    private fun segments(pcs: List<Pc>, pts: List<DayLog.Point>, xy: List<DoubleArray>, kf: List<DoubleArray>, ts: LongArray, h: DoubleArray): List<Seg> {
+    private fun segments(pcs: List<Pc>, pts: List<DayLog.Point>, xy: List<DoubleArray>, kf: List<DoubleArray>, ts: LongArray, h: DoubleArray, holes: Boolean): List<Seg> {
         val S = "segments"
         val restMin = P.d(S, "rest_min_s"); val upIn = P.d(S, "up_in_descent_s")
         // descents: ski pieces joined across short stands and walks
@@ -476,7 +483,7 @@ class Analyzer(private val net: Net, private val P: Params) {
         // neighbouring walks (a short descent that became a walk) join
         val joined = ArrayList<Seg>()
         for (s in segs) if (joined.isNotEmpty() && s.type == "walk" && joined.last().type == "walk") joined.last().i1 = s.i1 else joined += s
-        segs = joined
+        segs = if (holes) holeDescents(joined, pts, kf, ts) else joined
         val ok = validSpeeds(pts, xy, P)
         for ((n, s) in segs.withIndex()) {
             val i0 = s.i0; val i1 = s.i1
@@ -491,7 +498,7 @@ class Analyzer(private val net: Net, private val P: Params) {
                     station(lift, u1).let { s.to = it.first; s.toUnmapped = it.second }
                     s.riseM = round1(lift.eleAt(u1) - lift.eleAt(u0))
                 }
-                "descent" -> {
+                "descent" -> if (s.gap) s.distM = 0.0 else {
                     val ski = s.pieces.filter { it.s == SKI }.flatMap { (it.i0..it.i1).toList() }
                     val mt = match(net, pts, kf, idx, P, live = false)
                     s.legs = legs(net, pts, kf, idx, mt, P)
@@ -533,6 +540,58 @@ class Analyzer(private val net: Net, private val P: Params) {
     }
 
     /**
+     * The drop in metres from reading i-1 to reading i, and whether it is from pressure; null when there is nothing to compare.
+     * Both sides from the same source: the points' own pressure when both have it, else GPS altitude. Each side is the mean of
+     * alt.ma_s seconds on its own side of the hole.
+     */
+    private fun holeDrop(pts: List<DayLog.Point>, ts: LongArray, i: Int): Pair<Double, Boolean>? {
+        val w = P.d("alt", "ma_s") * 1000
+        for (baro in booleanArrayOf(true, false)) {
+            fun alt(k: Int): Double? = if (baro) pts[k].pressure?.let { baroAlt(it) } else pts[k].alt
+            if (alt(i - 1) == null || alt(i) == null) continue
+            val a = (maxOf(0, i - 60) until i).filter { ts[i - 1] - ts[it] <= w }.mapNotNull { alt(it) }
+            val b = (i until minOf(pts.size, i + 60)).filter { ts[it] - ts[i] <= w }.mapNotNull { alt(it) }
+            return round1(a.sum() / a.size - b.sum() / b.size) to baro
+        }
+        return null
+    }
+
+    /**
+     * Descents that were not recorded (the architect, 24.12.2026, follow-up 8; tools/dayrec/README.md, step 11): a hole of more
+     * than gap_s and less than hole.max_s, with the height after it at least hole.min_drop_m below the height before it, is a
+     * descent with no run. Every hole is judged alone. Not when the hole is inside a recorded descent (its drop is counted
+     * there), when both sides are a car, or when both sides are one ride that did not go back down the cable. A stop, a walk,
+     * an ascent or a ride that covers the hole is cut in two.
+     */
+    private fun holeDescents(from: List<Seg>, pts: List<DayLog.Point>, kf: List<DoubleArray>, ts: LongArray): ArrayList<Seg> {
+        val segs = ArrayList(from)
+        val minMs = P.gapS * 1000; val maxMs = P.d("hole", "max_s") * 1000; val minDrop = P.d("hole", "min_drop_m")
+        for (i in 1 until ts.size) {
+            val dt = ts[i] - ts[i - 1]
+            if (dt <= minMs || dt >= maxMs) continue
+            val (drop, baro) = holeDrop(pts, ts, i) ?: continue
+            if (drop < minDrop) continue
+            val j = segs.indexOfFirst { !it.gap && i - 1 in it.i0..it.i1 }
+            val s = segs[j]
+            val inside = s.i1 >= i
+            val other = if (inside) s else segs[j + 1]
+            if (inside && s.type == "descent" || s.type == "drive" && other.type == "drive") continue
+            if (inside && s.type == "lift") {
+                val line = net.lifts[s.li].line
+                val u0 = line.nearest(kf[i - 1][0], kf[i - 1][1]).s; val u1 = line.nearest(kf[i][0], kf[i][1]).s
+                if (u1 >= u0 - P.d("lift", "station_snap_m")) continue
+            }
+            val hole = Seg("descent", i - 1, i).also { it.gap = true; it.dropM = drop; it.gapBaro = baro }
+            if (inside) {
+                val rest = Seg(s.type, i, s.i1).also { it.li = s.li }
+                s.i1 = i - 1
+                segs.addAll(j + 1, listOf(hole, rest))
+            } else segs.add(j + 1, hole)
+        }
+        return segs
+    }
+
+    /**
      * Off-piste events in a descent: a stretch going down at least drop_m, of which at least far_frac of the readings are more
      * than far_m from every run and road. Stretches of far readings join across bridge_s.
      */
@@ -561,7 +620,7 @@ class Analyzer(private val net: Net, private val P: Params) {
     }
 
     /** Absolute altitude: offsets measured at known stations (median, jump guard); applied from then on. */
-    private fun calibrate(segs: List<Seg>, ts: LongArray, src: DoubleArray) {
+    private fun calibrate(segs: List<Seg>, ts: LongArray, src: DoubleArray, baro: Boolean) {
         val w = P.d("alt", "cal_window_s") * 1000 / 2
         val meas = ArrayList<Pair<Long, Double>>()
         for (s in segs) {
@@ -580,7 +639,8 @@ class Analyzer(private val net: Net, private val P: Params) {
             for ((t, v) in offs) if (t <= ts[i]) o = v
             return round1(src[i] + o)
         }
-        for (s in segs) if (s.type == "descent") { s.topM = alt(s.i0); s.bottomM = alt(s.i1) }
+        // a hole measured by the other source has no height here
+        for (s in segs) if (s.type == "descent" && (!s.gap || s.gapBaro == baro)) { s.topM = alt(s.i0); s.bottomM = alt(s.i1) }
     }
 
     private fun stats(segs: List<Seg>): Stats {
