@@ -2338,6 +2338,32 @@ redesign4() {
   if waitlog "redesign run done card descent" 60; then sleep 4; shot redesign-run-done-descent; else fail "redesign: the card of one descent with a descent did not show"; fi
   adb shell input keyevent 4; sleep 1
   qa "--es qa.mode auto --es qa.trip none --es qa.tab home"; sleep 1
+  # P1 (24.12.2026): the app never deletes a recording. Far from the mountain (Tbilisi) the far sheet rises over the search;
+  # Back dismisses it: the recording stops and its day stays. That day just ended with no descent: it opens as such a day
+  # (no "not saved") and is still there afterwards.
+  qa "--es qa.dayrec wipe"
+  mark; qa "--es qa.mode day --es qa.stats off --es qa.redesign day --es qa.tab day"; waitlog "redesign rec open" 20 || fail "redesign: the live screen did not open for the far case"
+  waitlog "redesign live drawn" 60
+  geo 41.7151 44.8271
+  mark; qa "--es qa.dayrec start"; waitlog "dayrec start result Started" 20 || fail "redesign: the far recording did not start"
+  local i; for i in 1 2 3 4 5 6; do geo 41.7151 44.8271; sleep 1; done
+  if waitlog "redesign rec far" 30; then
+    sleep 2; shot redesign-rec-far
+    mark; adb shell input keyevent KEYCODE_BACK
+    waitlog "dayrec stop user" 15 || fail "redesign: dismissing the far sheet did not stop the recording"
+    waitlog "dayrec result written" 90 || fail "redesign: the dismissed recording was not analysed"
+    sleep 3
+    local farid; farid=$(adb shell run-as "$PKG" ls files/dayrec | tr -d '\r' | sed -n 's/^day-\([0-9]*\)\.jsonl$/\1/p' | tail -1)
+    if [ -z "$farid" ]; then fail "redesign: the dismissed recording was deleted"; else
+      mark; qa "--es qa.redesign day --es qa.tab days/$farid"
+      waitlog "redesign day no runs" 30 || fail "redesign: the day with no descent did not open as one"
+      sleep 3; shot redesign-rec-far-day
+      adb shell run-as "$PKG" ls "files/dayrec/day-$farid.jsonl" > /dev/null 2>&1 || fail "redesign: opening the day with no descent deleted it"
+      mark; qa "--es qa.tab days"; waitlog "redesign days 1 " 30 || fail "redesign: the day with no descent is not in my days"
+      sleep 2; shot redesign-rec-far-days
+    fi
+  else fail "redesign: the far sheet did not show over the recording"; qa "--es qa.dayrec stop"; fi
+  qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
   # part 7 (V02 to V10): the three screens of the boards in Russian, Georgian and English: standing in the ski day, the
   # ski pass and the group's meetups, with the new font chain (no letter falls to another font in a word)
   for lc in ru ka en; do
