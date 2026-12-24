@@ -44,6 +44,8 @@ class Analyzer(private val net: Net, private val P: Params) {
         /** A descent that only a hole in the recording shows ([holeDescents]): its drop and its time are known, nothing else. */
         var gap = false
         internal var gapBaro = false
+        /** The holes that are the start or the end of this recorded descent ([joinHoles]). */
+        var gapParts: List<Seg> = emptyList()
         // stop
         var lat = 0.0; var lon = 0.0; var kind: String? = null
     }
@@ -483,7 +485,7 @@ class Analyzer(private val net: Net, private val P: Params) {
         // neighbouring walks (a short descent that became a walk) join
         val joined = ArrayList<Seg>()
         for (s in segs) if (joined.isNotEmpty() && s.type == "walk" && joined.last().type == "walk") joined.last().i1 = s.i1 else joined += s
-        segs = if (holes) holeDescents(joined, pts, kf, ts) else joined
+        segs = if (holes) joinHoles(holeDescents(joined, pts, xy, kf, ts)) else joined
         val ok = validSpeeds(pts, xy, P)
         for ((n, s) in segs.withIndex()) {
             val i0 = s.i0; val i1 = s.i1
@@ -515,6 +517,12 @@ class Analyzer(private val net: Net, private val P: Params) {
                     } else s.maxKmh = null
                     s.stops = s.pieces.filter { it.s != SKI }.map { Stop(ts[it.i0], ts[it.i1]) }
                     s.offpiste = offpiste(kf, ts, h, idx)
+                    if (s.gapParts.isNotEmpty()) {
+                        // its start or its end was in a hole: the time and the drop grow, the way and the speeds are the recorded ones
+                        for (g in s.gapParts) { g.t0 = ts[g.i0]; g.t1 = ts[g.i1] }
+                        s.t0 = minOf(s.t0, s.gapParts.first().t0); s.t1 = maxOf(s.t1, s.gapParts.last().t1)
+                        s.dropM = round1(s.dropM!! + s.gapParts.sumOf { it.dropM!! })
+                    }
                 }
                 "stop" -> {
                     val mx = idx.sumOf { kf[it][0] } / idx.size; val my = idx.sumOf { kf[it][1] } / idx.size
@@ -558,19 +566,19 @@ class Analyzer(private val net: Net, private val P: Params) {
 
     /**
      * Descents that were not recorded (the architect, 24.12.2026, follow-up 8; tools/dayrec/README.md, step 11): a hole of more
-     * than gap_s and less than hole.max_s, with the height after it at least hole.min_drop_m below the height before it, is a
-     * descent with no run. Every hole is judged alone. Not when the hole is inside a recorded descent (its drop is counted
+     * than gap_s and less than hole.max_s, with the height after it at least hole.min_drop_m below the height before it
+     * and the reading after it at least hole.min_move_m from the one before it (follow-up 9), is a descent with no run. Every hole is judged alone. Not when the hole is inside a recorded descent (its drop is counted
      * there), when both sides are a car, or when both sides are one ride that did not go back down the cable. A stop, a walk,
      * an ascent or a ride that covers the hole is cut in two.
      */
-    private fun holeDescents(from: List<Seg>, pts: List<DayLog.Point>, kf: List<DoubleArray>, ts: LongArray): ArrayList<Seg> {
+    private fun holeDescents(from: List<Seg>, pts: List<DayLog.Point>, xy: List<DoubleArray>, kf: List<DoubleArray>, ts: LongArray): ArrayList<Seg> {
         val segs = ArrayList(from)
-        val minMs = P.gapS * 1000; val maxMs = P.d("hole", "max_s") * 1000; val minDrop = P.d("hole", "min_drop_m")
+        val minMs = P.gapS * 1000; val maxMs = P.d("hole", "max_s") * 1000; val minDrop = P.d("hole", "min_drop_m"); val minMove = P.d("hole", "min_move_m")
         for (i in 1 until ts.size) {
             val dt = ts[i] - ts[i - 1]
             if (dt <= minMs || dt >= maxMs) continue
             val (drop, baro) = holeDrop(pts, ts, i) ?: continue
-            if (drop < minDrop) continue
+            if (drop < minDrop || hypot(xy[i][0] - xy[i - 1][0], xy[i][1] - xy[i - 1][1]) < minMove) continue
             val j = segs.indexOfFirst { !it.gap && i - 1 in it.i0..it.i1 }
             val s = segs[j]
             val inside = s.i1 >= i
@@ -589,6 +597,24 @@ class Analyzer(private val net: Net, private val P: Params) {
             } else segs.add(j + 1, hole)
         }
         return segs
+    }
+
+    /**
+     * A descent in a hole with nothing between it and a recorded descent is that descent (the architect, follow-up 9): one
+     * descent, with the hole as a part of it. Between other segments it stays a descent of its own.
+     */
+    private fun joinHoles(segs: List<Seg>): ArrayList<Seg> {
+        fun recorded(s: Seg?) = s != null && s.type == "descent" && !s.gap
+        val out = ArrayList<Seg>()
+        var wait: Seg? = null
+        for ((n, s) in segs.withIndex()) {
+            if (s.gap) {
+                if (recorded(out.lastOrNull())) { out.last().gapParts += s; continue }
+                if (recorded(segs.getOrNull(n + 1))) { wait = s; continue }
+            } else wait?.let { s.gapParts = listOf(it); wait = null }
+            out += s
+        }
+        return out
     }
 
     /**
@@ -640,7 +666,11 @@ class Analyzer(private val net: Net, private val P: Params) {
             return round1(src[i] + o)
         }
         // a hole measured by the other source has no height here
-        for (s in segs) if (s.type == "descent" && (!s.gap || s.gapBaro == baro)) { s.topM = alt(s.i0); s.bottomM = alt(s.i1) }
+        for (s in segs) if (s.type == "descent" && (!s.gap || s.gapBaro == baro)) {
+            val parts = s.gapParts.filter { it.gapBaro == baro }
+            s.topM = alt(parts.minOfOrNull { it.i0 }?.let { minOf(it, s.i0) } ?: s.i0)
+            s.bottomM = alt(parts.maxOfOrNull { it.i1 }?.let { maxOf(it, s.i1) } ?: s.i1)
+        }
     }
 
     private fun stats(segs: List<Seg>): Stats {

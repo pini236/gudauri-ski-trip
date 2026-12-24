@@ -13,8 +13,8 @@ import java.io.File
 
 /**
  * A descent that only a hole in the recording shows (tools/dayrec/README.md, step 11): every case of
- * tools/fixtures/dayrec-gap.json, compared by the rules of tools/dayrec/compare.py, plus the `gap` mark of each segment and
- * whether a descent has heights. All the cases are synthetic. AnalyzerFixturesTest checks that the recorded days are as before.
+ * tools/fixtures/dayrec-gap.json, compared by the rules of tools/dayrec/compare.py, plus `gap` and
+ * `gap_parts` of each segment and whether a descent has heights. All the cases are synthetic. AnalyzerFixturesTest checks that the recorded days are as before.
  */
 class HoleDescentsTest {
     private val dir = File(System.getProperty("site.data") ?: "../../../site/data")
@@ -44,6 +44,11 @@ class HoleDescentsTest {
             val exp = case.getJSONObject("expected")
             val got = result(read(case), holes = true)
             val errs = ArrayList(Compare.final(exp, got))
+            fun parts(o: JSONObject) = segs(o).map { s ->
+                val a = s.optJSONArray("gap_parts")
+                (0 until (a?.length() ?: 0)).map { a!!.getJSONObject(it) }.map { Triple(it.getLong("t0"), it.getLong("t1"), it.getDouble("drop_m")) }
+            }
+            if (errs.isEmpty() && parts(exp) != parts(got)) errs += "gap_parts: expected ${parts(exp)}, got ${parts(got)}"
             fun marks(o: JSONObject) = segs(o).map { it.optBoolean("gap") to (it.isNull("top_m") to it.isNull("bottom_m")) }
             if (errs.isEmpty() && marks(exp) != marks(got)) errs += "gap or heights: expected ${marks(exp)}, got ${marks(got)}"
             if (errs.isNotEmpty()) failures += "${case.getString("name")}: ${errs.take(4).joinToString("; ")}"
@@ -56,7 +61,7 @@ class HoleDescentsTest {
         for (case in cases) {
             val day = read(case); val name = case.getString("name")
             val off = result(day, holes = false).toString()
-            assertFalse(name, off.contains("\"gap\":"))
+            assertFalse(name, off.contains("\"gap\":") || off.contains("\"gap_parts\":"))
             assertEquals(name, case.getBoolean("off"), off != result(day, holes = true).toString())
             assertEquals(name, off, ResultJson.of(analyzer.final(day.header, day.points, day.events), "gudauri", params.analysis).toString())
         }
@@ -81,5 +86,23 @@ class HoleDescentsTest {
             assertEquals(case.getString("name"), holes.size, unnamed.size)
         }
         assertEquals(13, n)
+    }
+
+    /** Lost at its start or its end: one descent, with the run of the recorded part, that has the whole drop. */
+    @Test fun aHoleNextToARecordedRunIsPartOfIt() {
+        var n = 0
+        for (case in cases) {
+            val name = case.getString("name")
+            val r = result(read(case), holes = true)
+            val runs = segs(r).filter { it.has("gap_parts") }
+            if (runs.isEmpty()) continue
+            n++
+            assertEquals(name, 1, r.getJSONObject("stats").getInt("descents"))
+            val s = runs.single()
+            assertFalse(name, s.has("gap"))
+            assertEquals(name, "Goodaura 1", s.getJSONArray("legs").getJSONObject(0).getJSONArray("runs").getString(0))
+            assertEquals(name, 545.0, s.getDouble("drop_m"), 8.0)
+        }
+        assertEquals(2, n)
     }
 }

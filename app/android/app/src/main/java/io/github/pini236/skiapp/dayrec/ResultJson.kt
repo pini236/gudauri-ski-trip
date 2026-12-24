@@ -45,6 +45,9 @@ object ResultJson {
                 } })
                 o.put("top_m", n(s.topM)).put("bottom_m", n(s.bottomM))
                 if (s.gap) o.put("gap", true) // only a hole in the recording shows it (README, step 11); absent otherwise
+                if (s.gapParts.isNotEmpty()) o.put("gap_parts", JSONArray().also { a -> s.gapParts.forEach { // its start or end was in a hole
+                    a.put(JSONObject().put("t0", it.t0).put("t1", it.t1).put("drop_m", n(it.dropM)))
+                } })
             }
             "stop" -> o.put("lat", s.lat).put("lon", s.lon).put("kind", s.kind)
             "walk" -> o.put("dist_m", n(s.distM))
