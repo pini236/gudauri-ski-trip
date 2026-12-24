@@ -23,7 +23,9 @@ What a phone knows of one recording (the input):
    recording's that was cut. A recording being made now is not cut.
 5. counts() and trip(): THE trip count, for the list, the menu and "Me": the distinct dates with an `ok` recording inside
    Gudauri that has a descent. The trip card's sums and its one bar per date are of those recordings only, so the four numbers
-   speak of the same days.
+   speak of the same days. The end-of-trip summary says the same count, of the trip's ski days, when it is made (tripdays.py);
+   a saved summary keeps its number (`summary` below: recordings added and deleted, one after the other).
+   mode (day | run, a recording of one descent) is given but changes nothing: any mode counts.
 
 Every recording here is synthetic.
 """
@@ -88,8 +90,9 @@ def dates(recs):
     return [card(d, rs) for d, rs in sorted(by_date(recs).items(), reverse=True)]
 
 
-def trip(recs):
-    days = by_date([r for r in recs if counts(r)])
+def trip(recs, ski=None):
+    """ski: {first, last}, only those dates (the end-of-trip summary)."""
+    days = by_date([r for r in recs if counts(r) and (ski is None or ski['first'] <= day_of(r['start'], r['tz']) <= ski['last'])])
     mine = [r for rs in days.values() for r in rs]
     return {'days': len(days), 'dates': sorted(days), 'descents': sum(r['descents'] for r in mine),
             'drop_m': r1(sum(r['drop_m'] for r in mine)), 'dist_m': r1(sum(r['dist_m'] for r in mine)),
@@ -102,10 +105,18 @@ def at(text, tz=TZ):
     return int(datetime.datetime.fromisoformat(text).replace(tzinfo=ZoneInfo(tz or TZ)).timestamp() * 1000)
 
 
-def rec(id, start, end, n=0, drop=0.0, dist=0.0, kmh=None, tz=TZ, state='ok', inside=True, cut=False, record=False, wait_s=0):
+def rec(id, start, end, n=0, drop=0.0, dist=0.0, kmh=None, tz=TZ, state='ok', inside=True, cut=False, record=False, wait_s=0, mode='day'):
     e = at(end, tz) if end else None
     return {'id': id, 'start': at(start, tz), 'first': at(start, tz) + wait_s * 1000 if end else None, 'end': e, 'tz': tz, 'state': state, 'inside': inside, 'descents': n,
-            'drop_m': drop, 'dist_m': dist, 'max_kmh': kmh, 'cut_at': e if cut else None, 'record': record}
+            'drop_m': drop, 'dist_m': dist, 'max_kmh': kmh, 'cut_at': e if cut else None, 'record': record, 'mode': mode}
+
+
+def rec_of(id, start, tz, result, inside=True):
+    """A recording from its analysis result, placed at start."""
+    st = result.get('stats', {})
+    return {'id': id, 'start': start, 'first': start, 'end': start, 'tz': tz, 'state': 'ok', 'inside': inside, 'descents': st.get('descents', 0),
+            'drop_m': st.get('drop_m', 0.0), 'dist_m': st.get('ski_dist_m', 0.0), 'max_kmh': st.get('max_kmh'), 'cut_at': None, 'record': False,
+            'mode': result.get('mode', 'day')}
 
 
 D = '2027-01-1'
@@ -144,6 +155,36 @@ CASES = [
 ]
 
 
+SKI = {'first': '2027-01-11', 'last': '2027-01-14'}
+ONE = dict(n=1, drop=300.0, dist=1500.0, kmh=48.0)
+SUMMARY = [  # (name, the recordings on the phone one after the other: a recording added, or the id of one deleted)
+    ('a date with only a recording of one descent is a day', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T09:10', mode='run', **ONE), rec('c', D + '4T09:00', D + '4T12:00', **NOON)]),
+    ('descents outside Gudauri are not a day', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T12:00', inside=False, **NOON), rec('c', D + '4T09:00', D + '4T12:00', **NOON)]),
+    ('a recording deleted after the summary was saved: the list drops, the summary stays', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '3T09:00', D + '3T12:00', **NOON), rec('c', D + '4T09:00', D + '4T12:00', **NOON), 'b']),
+    ('deleted before the summary is made: neither counts it', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '3T09:00', D + '3T12:00', **NOON), 'b', rec('c', D + '4T09:00', D + '4T12:00', **NOON)]),
+    ('one of two recordings of a date deleted: still a day', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '1T13:00', D + '1T14:00', **NOON), 'b', rec('c', D + '4T09:00', D + '4T12:00', **NOON)]),
+]
+
+
+def steps(moves):
+    phone, out, saved = [], [], None
+    for m in moves:
+        if isinstance(m, str):
+            phone = [r for r in phone if r['id'] != m]
+        else:
+            phone = phone + [m]
+            if day_of(m['start'], m['tz']) == SKI['last']:
+                saved = trip(phone, SKI)['days']
+        out.append({'delete': m} if isinstance(m, str) else {'add': m})
+        out[-1].update(list_days=trip(phone)['days'], summary_days=saved)
+    return out
+
+
 def fixture():
     with open(os.path.join(FIX, 'dayrec-summary.json'), encoding='utf-8') as f:
         server = json.load(f)['days']
@@ -152,9 +193,13 @@ def fixture():
         'about': 'My days by date, part A1. Written by tools/dayrec/days.py --write; the rules and the fields are in its head. '
                  'All synthetic. day_of: the date rule (the cases of dayrec-summary.json, the server\'s). cases: recordings in any '
                  'order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and "Me"). '
+                 'summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number '
+                 'in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. '
                  'Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
         'day_of': server,
         'cases': [{'name': n, 'recordings': rs, 'dates': dates(rs), 'trip': trip(rs)} for n, rs in CASES],
+        'ski_days': SKI,
+        'summary': [{'name': n, 'steps': steps(ms)} for n, ms in SUMMARY],
     }
 
 

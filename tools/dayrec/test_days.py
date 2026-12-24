@@ -66,18 +66,31 @@ class Days(unittest.TestCase):
         self.assertGreater(seen, 25)
         self.assertEqual(differ, set())
 
-    def test_known_difference_a_date_with_only_a_one_descent_recording(self):
-        # OPEN, asked of the manager (24.12.2026), with the architect: the summary's engine (moments.update) adds nothing for a
-        # recording of one descent (mode `run`); the approved design counts every date with a descent in Gudauri. It also counts
-        # descents outside Gudauri, and its running total does not go down when a recording is deleted.
+    def test_the_summary_says_the_lists_count(self):
+        # the real engine over each step: what its summary says is the list's count when it was made, and no delete changes it
         P = build.params()
+        runs = build.load_base(P).runs
         with open(os.path.join(build.FIX, 'dayrec-cases.json'), encoding='utf-8') as f:
-            res = next(c['expected']['final'] for c in json.load(f)['cases'] if c['name'] == 'run_from_middle')
-        self.assertEqual(res['mode'], 'run')
-        start = days.at('2027-01-12T09:00')
-        h = moments.update(moments.empty_history(), res, build.load_base(P).runs, P['moments'], tripdays.trip_key(start, None, tripdays.SKI_DAYS))
-        self.assertIsNone(h['trip'])
-        self.assertEqual(days.trip([days.rec('a', '2027-01-12T09:00', '2027-01-12T09:10', 1, 300.0)])['days'], 1)
+            finals = {c['name']: c['expected']['final'] for c in json.load(f)['cases']}
+        for c in self.fx['summary']:
+            h, phone, saved = moments.empty_history(), [], None
+            for s in c['steps']:
+                if 'delete' in s:
+                    phone = [r for r in phone if r['id'] != s['delete']]
+                else:
+                    r = s['add']
+                    phone.append(r)
+                    t = tripdays.trip_key(r['start'], r['tz'], tripdays.SKI_DAYS)
+                    final = finals['run_from_middle' if r['mode'] == 'run' else 'full_day']
+                    o = moments.moments(final, h, runs, P['moments'], dict(t, days=days.trip(phone, tripdays.SKI_DAYS)['days']))
+                    h = o['history']
+                    said = next((x['p']['days'] for x in o['items'] if x['key'] == 'trip'), None)
+                    if said is not None:
+                        saved = said
+                        self.assertEqual(said, s['list_days'], c['name'])
+                self.assertEqual((days.trip(phone)['days'], saved), (s['list_days'], s['summary_days']), c['name'])
+        last = {c['name']: (c['steps'][-1]['list_days'], c['steps'][-1]['summary_days']) for c in self.fx['summary']}
+        self.assertEqual(list(last.values()), [(3, 3), (2, 2), (2, 3), (2, 2), (2, 2)])
 
 
 if __name__ == '__main__':

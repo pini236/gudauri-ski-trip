@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "about": "My days by date, part A1. Written by tools/dayrec/days.py --write; the rules and the fields are in its head. All synthetic. day_of: the date rule (the cases of dayrec-summary.json, the server's). cases: recordings in any order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and \"Me\"). Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.",
+ "about": "My days by date, part A1. Written by tools/dayrec/days.py --write; the rules and the fields are in its head. All synthetic. day_of: the date rule (the cases of dayrec-summary.json, the server's). cases: recordings in any order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and \"Me\"). summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.",
  "day_of": [
   {
    "start": 1799645400000,
@@ -53,7 +53,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -103,7 +104,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -153,7 +155,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -168,7 +171,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -219,7 +223,8 @@
      "dist_m": 2000.0,
      "max_kmh": 70.5,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "z",
@@ -234,7 +239,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "a",
@@ -249,7 +255,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -264,7 +271,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -334,7 +342,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -384,7 +393,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -399,7 +409,8 @@
      "dist_m": 900.0,
      "max_kmh": 30.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -467,7 +478,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -482,7 +494,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -550,7 +563,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -565,7 +579,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -616,7 +631,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -631,7 +647,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -699,7 +716,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -745,7 +763,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -791,7 +810,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -806,7 +826,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -857,7 +878,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -872,7 +894,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -919,7 +942,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -965,7 +989,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -980,7 +1005,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1046,7 +1072,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -1061,7 +1088,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1112,7 +1140,8 @@
      "dist_m": 12000.0,
      "max_kmh": 66.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -1127,7 +1156,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1193,7 +1223,8 @@
      "dist_m": 12000.0,
      "max_kmh": 66.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -1208,7 +1239,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1259,7 +1291,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1309,7 +1342,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": 1799733600000,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1355,7 +1389,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -1370,7 +1405,8 @@
      "dist_m": 0.0,
      "max_kmh": null,
      "cut_at": 1799737500000,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1421,7 +1457,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": 1799733600000,
-     "record": true
+     "record": true,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1471,7 +1508,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": 1799733600000,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -1486,7 +1524,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": 1799740800000,
-     "record": true
+     "record": true,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1537,7 +1576,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "b",
@@ -1552,7 +1592,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1603,7 +1644,8 @@
      "dist_m": 9480.5,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "a",
@@ -1618,7 +1660,8 @@
      "dist_m": 8120.0,
      "max_kmh": 61.2,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1669,7 +1712,8 @@
      "dist_m": 3000.0,
      "max_kmh": 50.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "r1",
@@ -1684,7 +1728,8 @@
      "dist_m": 3000.0,
      "max_kmh": 51.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "r2",
@@ -1699,7 +1744,8 @@
      "dist_m": 3000.0,
      "max_kmh": 52.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "r3",
@@ -1714,7 +1760,8 @@
      "dist_m": 3000.0,
      "max_kmh": 53.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "r4",
@@ -1729,7 +1776,8 @@
      "dist_m": 3000.0,
      "max_kmh": 54.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     },
     {
      "id": "r5",
@@ -1744,7 +1792,8 @@
      "dist_m": 3000.0,
      "max_kmh": 55.0,
      "cut_at": null,
-     "record": false
+     "record": false,
+     "mode": "day"
     }
    ],
    "dates": [
@@ -1782,6 +1831,352 @@
      3003.0
     ]
    }
+  }
+ ],
+ "ski_days": {
+  "first": "2027-01-11",
+  "last": "2027-01-14"
+ },
+ "summary": [
+  {
+   "name": "a date with only a recording of one descent is a day",
+   "steps": [
+    {
+     "add": {
+      "id": "a",
+      "start": 1799643600000,
+      "first": 1799643600000,
+      "end": 1799654400000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 4,
+      "drop_m": 1210.4,
+      "dist_m": 8120.0,
+      "max_kmh": 61.2,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "b",
+      "start": 1799730000000,
+      "first": 1799730000000,
+      "end": 1799730600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 1,
+      "drop_m": 300.0,
+      "dist_m": 1500.0,
+      "max_kmh": 48.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "run"
+     },
+     "list_days": 2,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "c",
+      "start": 1799902800000,
+      "first": 1799902800000,
+      "end": 1799913600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 3,
+     "summary_days": 3
+    }
+   ]
+  },
+  {
+   "name": "descents outside Gudauri are not a day",
+   "steps": [
+    {
+     "add": {
+      "id": "a",
+      "start": 1799643600000,
+      "first": 1799643600000,
+      "end": 1799654400000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 4,
+      "drop_m": 1210.4,
+      "dist_m": 8120.0,
+      "max_kmh": 61.2,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "b",
+      "start": 1799730000000,
+      "first": 1799730000000,
+      "end": 1799740800000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": false,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "c",
+      "start": 1799902800000,
+      "first": 1799902800000,
+      "end": 1799913600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 2,
+     "summary_days": 2
+    }
+   ]
+  },
+  {
+   "name": "a recording deleted after the summary was saved: the list drops, the summary stays",
+   "steps": [
+    {
+     "add": {
+      "id": "a",
+      "start": 1799643600000,
+      "first": 1799643600000,
+      "end": 1799654400000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 4,
+      "drop_m": 1210.4,
+      "dist_m": 8120.0,
+      "max_kmh": 61.2,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "b",
+      "start": 1799816400000,
+      "first": 1799816400000,
+      "end": 1799827200000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 2,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "c",
+      "start": 1799902800000,
+      "first": 1799902800000,
+      "end": 1799913600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 3,
+     "summary_days": 3
+    },
+    {
+     "delete": "b",
+     "list_days": 2,
+     "summary_days": 3
+    }
+   ]
+  },
+  {
+   "name": "deleted before the summary is made: neither counts it",
+   "steps": [
+    {
+     "add": {
+      "id": "a",
+      "start": 1799643600000,
+      "first": 1799643600000,
+      "end": 1799654400000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 4,
+      "drop_m": 1210.4,
+      "dist_m": 8120.0,
+      "max_kmh": 61.2,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "b",
+      "start": 1799816400000,
+      "first": 1799816400000,
+      "end": 1799827200000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 2,
+     "summary_days": null
+    },
+    {
+     "delete": "b",
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "c",
+      "start": 1799902800000,
+      "first": 1799902800000,
+      "end": 1799913600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 2,
+     "summary_days": 2
+    }
+   ]
+  },
+  {
+   "name": "one of two recordings of a date deleted: still a day",
+   "steps": [
+    {
+     "add": {
+      "id": "a",
+      "start": 1799643600000,
+      "first": 1799643600000,
+      "end": 1799654400000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 4,
+      "drop_m": 1210.4,
+      "dist_m": 8120.0,
+      "max_kmh": 61.2,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "b",
+      "start": 1799658000000,
+      "first": 1799658000000,
+      "end": 1799661600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "delete": "b",
+     "list_days": 1,
+     "summary_days": null
+    },
+    {
+     "add": {
+      "id": "c",
+      "start": 1799902800000,
+      "first": 1799902800000,
+      "end": 1799913600000,
+      "tz": "Asia/Tbilisi",
+      "state": "ok",
+      "inside": true,
+      "descents": 5,
+      "drop_m": 1490.3,
+      "dist_m": 9480.5,
+      "max_kmh": 54.0,
+      "cut_at": null,
+      "record": false,
+      "mode": "day"
+     },
+     "list_days": 2,
+     "summary_days": 2
+    }
+   ]
   }
  ]
 }
