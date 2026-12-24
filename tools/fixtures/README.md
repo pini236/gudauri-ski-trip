@@ -131,7 +131,7 @@ Owner: the Android builder of the analysis. Written by `python3 tools/dayrec/gap
 
 ## Ski-day summary (`dayrec-summary.json`)
 
-The `summary` of `dayrec_day_put` from the analysis result and the stop reason: `days` (start and time zone to the `day` date) and `cases` (`result`, `end`, and `points`, `mode` when there is no result, to `summary`). The rules are in the head of `tools/dayrec/summary.py`, which writes the file (`--write`); `test_summary.py` checks it is current. Android (`DaySummaryTest`) and iPhone run every case and compare the parsed JSON.
+The `summary` of `dayrec_day_put` from the analysis result and the stop reason: `days` (start and time zone to the `day` date) and `cases` (`result`, `end`, and `points`, `mode` when there is no result, to `summary`). `running` is a second list of the same form, for checkpoints (`end` `running`, 24.12.2026): apart from `cases` so a client without checkpoints stays green; a client that sends them runs both. The rules are in the head of `tools/dayrec/summary.py`, which writes the file (`--write`); `test_summary.py` checks it is current. Android (`DaySummaryTest`) and iPhone run every case and compare the parsed JSON.
 
 ## Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries")
 
