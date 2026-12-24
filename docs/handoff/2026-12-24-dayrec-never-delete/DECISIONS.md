@@ -124,9 +124,9 @@ Shared fixture pushed: `claude/dayrec-gap-android` `f2c5e6f` (`tools/fixtures/da
 |---|---|---|
 | 1 | BLOCKS THE MERGE: a day whose only descent is in a hole makes a "longest descent, 0.0 km" moment and stores `longest_m = 0` for good | Manager: L3 (and L4 on iPhone) leave `gap` segments out of `longest_m` and `longest_descent`, with the Python reference and a fixture case. L6 does not merge before that |
 | 2 | Timeline row and run film show "Part off the runs" and 0.0 km for a hole descent | Visible change, rule 7: shown on the canvas first (designer told to add one board). Builder keeps the display change in its own commit; merges only after Pini approves. Proposed text uses the existing `app.rec_gap_len`, metres down only, no film |
-| 3 | If only the START of a run is lost the day counts 2 descents for one run | Architect question (join a hole descent to the recorded one it touches?) |
-| 4 | GPS-altitude-only phones: a bad first altitude after an indoor break could look like a 50 m drop at the same spot | Architect question (a minimum horizontal move is a new number) |
-| 5 | `analysis` version not raised, so days already analysed keep their old result | Agreed: raise once, after both platforms merge, never before; to be decided with the architect |
+| 3 | If only the START of a run is lost the day counts 2 descents for one run | ARCHITECT (follow-up 9, `1d00e8a1`): YES, join. A hole descent with nothing between it and a recorded descent (no lift, stop or ascent) is ONE descent: the gap part stays as a segment inside, the run key comes from the recorded part, count 1. Between stops or a lift it stays its own unnamed descent. Fixture cases for start, middle and end |
+| 4 | GPS-altitude-only phones: a bad first altitude after an indoor break could look like a 50 m drop at the same spot | ARCHITECT: YES, a guard of 150 m horizontal between the fixes on both sides of the hole, on every phone (barometer too); a real 50 m drop on our pistes is at least about 250 m along the ground. Fixture case |
+| 5 | `analysis` version not raised, so days already analysed keep their old result | ARCHITECT: raise it once after both platforms merge; recompute lazily on the phone (on open or by the upload worker, never while recording); the server row is replaced under the same `rec_id`, no quota cost |
 
 L6i (iPhone port) waits: two iPhone branches already use the Mac runner (P1 iPhone and L4) and the Moments fix in item 1 goes first.
 

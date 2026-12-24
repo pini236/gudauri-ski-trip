@@ -476,6 +476,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 24.12.2026: **Architect follow-up 9 (`1d00e8a1`) on the no-GPS descent: a hole descent with nothing between it and a recorded descent is joined into one descent (count 1); a guard of 150 m horizontal between the fixes on both sides of the hole, every phone; raise the analysis version once after both platforms merge, recompute lazily on the phone. Sent to the gap builder; no code changed by the architect.**
 - 24.12.2026: **Architect: no-GPS descent rules (follow-up 9, `docs/ARCHITECTURE.md`): join a hole descent to an adjacent recorded descent (count 1), a 150 m horizontal guard on every phone,**
   raise the analysis version once after both platforms merge (lazy recompute, never while recording). No code changed.
 - 24.12.2026: **Policy text "during and after" written on `claude/dayrec-policy-checkpoints` (`1320dbeb`, he, en, ru, ka; 13 checks green; NOT merged or deployed): the ski report is sent about every 15 minutes while recording and once at the end, each replacing the one before. No store label changes; store drafts corrected ("the recorded track is never sent"). The Hebrew waits for Pini; ru and ka unread by a speaker; the "during" store wording belongs to the first build with checkpoints.**
