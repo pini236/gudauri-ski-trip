@@ -36,6 +36,7 @@ Status words: BUILDING (a builder is on it), PLANNED (approved, not started), DE
 | D12 | Run everything that can run in parallel, without the workers stepping on each other | 19:36Z | rule, section 6 | n/a | n/a |
 | D13 | Standing limits unchanged: no list build before he approves the design; nothing live on the server and no store or TestFlight upload without his own yes | earlier | rule | n/a | n/a |
 | D14 | Timing: everything discussed today is fixed within the next day or two, nothing waits and nothing is delayed; if test data is missing, use mock data or find another way | 19:37Z (data channel) | rule, plan in section 8 | n/a | mock proof is labelled as mock; a real phone run is still his |
+| D15 | No user restore screen for now ("מסך שיחזור לא צריך כרגע"); server saves every 15 min and at stop stay (D2, D3), so a restore can be built later | 19:42:58Z (answered W4, relayed by the data session, his words verbatim) | DECIDED, nothing to build | n/a | n/a |
 
 ## 3. Proposed by the architect or the manager, not decided by Pini
 
@@ -52,7 +53,7 @@ Status words: BUILDING (a builder is on it), PLANNED (approved, not started), DE
 
 ## 4. Waiting for Pini
 
-W1 Design approval (canvas) for A1 and A2, including the bottom entry text in four languages. W2 Hebrew privacy text "during and after" (four languages; ru and ka unread by a speaker); `/privacy` is not deployed. W3 Wording of the "recording was not saved" sheet after P1 (proposed text from the builder goes to him; nothing invented). W4 Restore screen: before or after the trip (he asked what it means, has not chosen). W5 Anything live on the server (allow-list, cap, migration), and any store or TestFlight upload. W6 Whether the Android store AAB and the iPhone build are rebuilt as soon as P1 and L3 merge.
+W1 Design approval (canvas) for A1 and A2, including the bottom entry text in four languages. W2 Hebrew privacy text "during and after" (four languages; ru and ka unread by a speaker); `/privacy` is not deployed. W3 Wording of the "recording was not saved" sheet after P1 (proposed text from the builder goes to him; nothing invented). W4 Restore screen: ANSWERED 19:42:58Z, not needed for now (D15); no policy sentence for a restore purpose is needed until it is built. W5 Anything live on the server (allow-list, cap, migration), and any store or TestFlight upload. W6 Whether the Android store AAB and the iPhone build are rebuilt as soon as P1 and L3 merge.
 
 ## 5. Do not ship
 
@@ -110,4 +111,4 @@ Now (in the manager session, in his own words): 1. open the first sessions: L3 a
 Within about 12 to 24 hours: 2. the canvas for the days list (A1 and A2, including the bottom entry text in four languages). 3. the Hebrew privacy text "during and after".
 Before Wave 2 goes to a phone: 4. his word to apply the server step live (allow-list and cap, after the architect re-reads the real code); the summary switch stays as it is. 5. the same for any new migration if the architect asks for one.
 Before the store: 6. Android upload by him; TestFlight upload (the manager starts it, decision 112) and App Store submission by him; the Apple age-rating questions before 15.1.
-Open questions: 7. restore screen before or after the trip. 8. records "biggest day" per date inside Wave 2 or after the trip. 9. only if the P1 builders propose new text for the "not saved" sheet, his approval of that text.
+Open questions: 7. restore screen: ANSWERED, not needed for now (D15). 8. records "biggest day" per date inside Wave 2 or after the trip. 9. only if the P1 builders propose new text for the "not saved" sheet, his approval of that text.
