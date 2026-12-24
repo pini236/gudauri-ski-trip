@@ -64,6 +64,12 @@ object LiveNumbers {
      */
     fun began(tapAt: Long, startedAt: Long): Long = if (tapAt > 0L && startedAt < tapAt) tapAt else startedAt
 
+    /**
+     * The one clock every recording screen shows (the recording screen, the live mountain's top pill and the record button): the time
+     * since the tap, whether or not a first reading has come (Pini, 24.12.2026: a drive with a late first fix showed 4 minutes of 15).
+     */
+    fun counter(now: Long, tapAt: Long, startedAt: Long): Long = sinceTap(now, began(tapAt, startedAt))
+
     /** Waiting for the first reading: recording, and none has come yet (the screen breathes meanwhile, see DayLiveScreen). */
     fun searching(recording: Boolean, lastFix: Long): Boolean = recording && lastFix == 0L
 

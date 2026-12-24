@@ -217,3 +217,6 @@ OPEN, for the architect and Pini: (1) a person with no server identity yet (neve
 
 His words: `כן, שיתקן` (answering "should the clock always count from the tap on start?", asked about the Android live clock only). Done by the manager on branch `claude/clock-from-tap` (`a34cd616`, no new session): the live mountain's top pill (`LiveDay.kt`) and the record button (`LiveShelf.kt`) use `LiveNumbers.counter(now, tapAt, startedAt)`, the same moment as the recording screen; iPhone already counts from the tap. `LateFixClockTest` records the new rule. Not changed and not asked: the saved day's length (first to last reading, `Analyzer.kt:283`) still reads 4:00 of 15 when the first fix is late; after a kill and resume every Android clock counts from the resume tap. Both go to Pini as questions.
 
+## 15. F1 leftovers: not now, 24.12.2026 22:34Z (relayed by the data session, `prev_id` shown, so genuine)
+
+Asked whether to also fix (1) the saved day's length (end screen and "My days", first to last reading, `Analyzer.kt:283`, touches analysis files and re-runs old days) and (2) the Android clocks counting from the resume tap after a kill. His words: `לא עכשיו`. Both stay as they are; the live clock fix of section 14 stands. Kept in `docs/ROADMAP.md` small items.
