@@ -758,7 +758,8 @@ class Analyzer:
         return out
 
     # ----- final -----
-    def final(self, header, pts, events=()):
+    def final(self, header, pts, events=(), holes=True):
+        """The day. holes: also the descents that only a hole in the recording shows (step 11, _hole_descents)."""
         net, P = self.net, self.P
         res = {'analysis': P['analysis'], 'v': header.get('v', 1), 'resort': header.get('resort'),
                'mode': header.get('mode', 'day'), 'points': len(pts)}
@@ -770,7 +771,7 @@ class Analyzer:
         path = viterbi_activity(net, E, feats, P, live=False)
         path = [DRIVE if d else a for a, d in zip(path, drive_mask(net, pts, kf, ts, path, P, live=False))]
         pieces = self._pieces(path, ts, kf, feats, pts, h)
-        segs = self._segments(pieces, pts, xy, kf, ts, h)
+        segs = self._segments(pieces, pts, xy, kf, ts, h, holes)
         state = [0] * len(pts)
         for p in pieces:
             for i in range(p['i0'], p['i1'] + 1):
@@ -781,7 +782,7 @@ class Analyzer:
             la, lo = net.proj.ll(kf[i][0], kf[i][1])
             fl.append({'t': f['t'], 'lat': round(la, 6), 'lon': round(lo, 6)})
         self._state = state
-        self._calibrate(segs, ts, src)
+        self._calibrate(segs, ts, src, baro)
         gaps = [{'t0': ts[i - 1], 't1': ts[i]} for i in range(1, len(ts)) if ts[i] - ts[i - 1] > P['gap_s'] * 1000]
         rec = len(pts)
         span = (ts[-1] - ts[0]) / 1000.0 + 1
@@ -951,7 +952,7 @@ class Analyzer:
                     return k
         return None
 
-    def _segments(self, pcs, pts, xy, kf, ts, h):
+    def _segments(self, pcs, pts, xy, kf, ts, h, holes):
         net, P = self.net, self.P
         S, L = P['segments'], P['lift']
         dur = lambda p: (ts[p['i1']] - ts[p['i0']]) / 1000.0
@@ -1000,7 +1001,7 @@ class Analyzer:
                 out[-1]['i1'] = s['i1']
             else:
                 out.append(s)
-        segs = out
+        segs = self._hole_descents(out, pts, kf, ts) if holes else out
         ok = valid_speeds(pts, xy, P)
         for n, s in enumerate(segs):
             i0, i1 = s['i0'], s['i1']
@@ -1013,6 +1014,10 @@ class Analyzer:
                 s['lift'], s['name'] = lift.id, lift.name
                 s['from'], s['to'] = self._station(lift, u0), self._station(lift, u1)
                 s['rise_m'] = round(lift.ele_at(u1) - lift.ele_at(u0), 1)
+            elif s.get('gap'):
+                # only the drop and the time are known: no run, no way, no speed
+                s.update({'legs': [], 'dist_m': 0.0, 'drop_m': s.pop('drop'), 'moving_s': 0, 'avg_kmh': None, 'max_kmh': None,
+                          'stops': [], 'offpiste': [], '_h': (i0, i1)})
             elif s['type'] == 'descent':
                 ski = [i for p in s['pieces'] if p['s'] == SKI for i in range(p['i0'], p['i1'] + 1)]
                 mt = match(net, pts, kf, idx, P, live=False)
@@ -1058,6 +1063,49 @@ class Analyzer:
                 s['rise_m'] = round(h[i1] - h[i0], 1)
         return segs
 
+    def _hole_drop(self, pts, ts, i):
+        """(drop in metres from reading i-1 to reading i, from pressure?) or None. Both sides from the same source: the
+        points' own pressure when both have it, else GPS altitude. Each side is the mean of alt.ma_s seconds on its own
+        side of the hole."""
+        w = self.P['alt']['ma_s'] * 1000
+        for key, alt in (('p', baro_alt), ('a', lambda v: v)):
+            if pts[i - 1][key] is None or pts[i][key] is None:
+                continue
+            a = [alt(pts[k][key]) for k in range(max(0, i - 60), i) if ts[i - 1] - ts[k] <= w and pts[k][key] is not None]
+            b = [alt(pts[k][key]) for k in range(i, min(len(pts), i + 60)) if ts[k] - ts[i] <= w and pts[k][key] is not None]
+            return round(sum(a) / len(a) - sum(b) / len(b), 1), key == 'p'
+        return None
+
+    def _hole_descents(self, segs, pts, kf, ts):
+        """Descents that were not recorded (the architect, 24.12.2026, follow-up 8): a hole of more than gap_s and less than
+        hole.max_s, with the height after it at least hole.min_drop_m below the height before it, is a descent with no run
+        ("gap": True). Every hole is judged alone. Not when the hole is inside a recorded descent (its drop is counted
+        there), when both sides are a car, or when both sides are one ride that did not go back down the cable. A stop, a
+        walk, an ascent or a ride that covers the hole is cut in two."""
+        P, H = self.P, self.P['hole']
+        segs = [dict(s) for s in segs]
+        for i in range(1, len(ts)):
+            dt = ts[i] - ts[i - 1]
+            if not P['gap_s'] * 1000 < dt < H['max_s'] * 1000:
+                continue
+            m = self._hole_drop(pts, ts, i)
+            if m is None or m[0] < H['min_drop_m']:
+                continue
+            j = next(k for k, s in enumerate(segs) if not s.get('gap') and s['i0'] <= i - 1 <= s['i1'])
+            s = segs[j]
+            inside = s['i1'] >= i
+            other = s if inside else segs[j + 1]
+            if inside and s['type'] == 'descent' or s['type'] == 'drive' and other['type'] == 'drive':
+                continue
+            if inside and s['type'] == 'lift':
+                line = self.net.lifts[s['li']].line
+                u0, u1 = (line.nearest(kf[k][0], kf[k][1])[1] for k in (i - 1, i))
+                if u1 >= u0 - P['lift']['station_snap_m']:
+                    continue
+            new = {'type': 'descent', 'i0': i - 1, 'i1': i, 'gap': True, 'drop': m[0], '_baro': m[1]}
+            segs[j:j + 1] = [dict(s, i1=i - 1), new, dict(s, i0=i)] if inside else [s, new]
+        return segs
+
     def _offpiste(self, kf, ts, h, idx):
         """Off-piste events in a descent: a stretch going down at least drop_m, of which at least far_frac of the
         readings are more than far_m from every run and road. Stretches of far readings join across bridge_s."""
@@ -1099,7 +1147,7 @@ class Analyzer:
                 s += math.hypot(kf[b][0] - kf[a][0], kf[b][1] - kf[a][1])
         return s
 
-    def _calibrate(self, segs, ts, src):
+    def _calibrate(self, segs, ts, src, baro):
         """Absolute altitude: offsets measured at known stations (median, jump guard); applied from then on."""
         A = self.P['alt']
         w = A['cal_window_s'] * 1000 / 2
@@ -1128,7 +1176,8 @@ class Analyzer:
         for s in segs:
             if s['type'] == 'descent':
                 i0, i1 = s.pop('_h')
-                s['top_m'], s['bottom_m'] = alt(i0), alt(i1)
+                known = not s.get('gap') or s.pop('_baro') == baro  # a hole measured by the other source has no height here
+                s['top_m'], s['bottom_m'] = (alt(i0), alt(i1)) if known else (None, None)
 
     def _public(self, s):
         return {k: v for k, v in s.items() if k not in ('i0', 'i1', 'pieces', 'li', '_h')}
