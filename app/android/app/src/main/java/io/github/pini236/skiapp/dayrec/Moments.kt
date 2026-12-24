@@ -88,6 +88,11 @@ object Moments {
     private fun num(o: JSONObject, k: String): Double? = if (o.has(k) && !o.isNull(k)) o.getDouble(k) else null
     private fun segs(res: JSONObject) = list(res.optJSONArray("segments"))
     private fun descents(res: JSONObject) = segs(res).filter { it.getString("type") == "descent" }
+    /**
+     * The descents that were recorded. One that only a GPS hole shows (`gap`) has a drop and no line: its distance is 0 because it
+     * is not known, so it takes no part in the longest descent or in the distance skied.
+     */
+    private fun recorded(ds: List<JSONObject>) = ds.filter { !it.optBoolean("gap", false) }
     private fun runLegs(res: JSONObject) = descents(res).flatMap { list(it.getJSONArray("legs")) }.filter { it.getString("kind") == "run" }
 
     private fun legAt(res: JSONObject, t: Long): JSONObject? {
@@ -132,8 +137,8 @@ object Moments {
             "max_kmh" to num(st, "max_kmh"),
             "drop_m" to if (ds.isNotEmpty()) num(st, "drop_m") else null,
             "descents" to if (ds.isNotEmpty()) ds.size.toDouble() else null,
-            "longest_m" to ds.maxOfOrNull { it.getDouble("dist_m") },
-            "ski_dist_m" to if (ds.isNotEmpty()) num(st, "ski_dist_m") else null,
+            "longest_m" to recorded(ds).maxOfOrNull { it.getDouble("dist_m") },
+            "ski_dist_m" to if (recorded(ds).isNotEmpty()) num(st, "ski_dist_m") else null,
         )
     }
 
@@ -233,25 +238,36 @@ object Moments {
     private fun copy(o: JSONObject?): JSONObject = if (o == null) JSONObject() else JSONObject(o.toString())
     private fun obj(h: JSONObject, k: String): JSONObject? = h.optJSONObject(k)
 
-    /** The trip so far after this day (a copy): ski days, drop, the days on each run, the colours skied for the first time ever. */
-    private fun tripAdd(tr: JSONObject, hist: JSONObject, res: JSONObject, runs: Map<String, RunInfo>, M: JSONObject): JSONObject {
-        val days = tr.getInt("days") + 1
+    /**
+     * The trip so far after this recording (a copy): ski days, drop, the days on each run, the colours skied for the first time
+     * ever. [trip]'s `day` is the date the recording began: a day, and a run on that day, count once however many recordings the
+     * date has (`by_day`: the dates counted and the runs on each). Without it every recording is a day, as before. Totals an older
+     * version wrote have no `by_day`: their numbers stay and the counting by date goes on from them (tools/dayrec/tripdays.py).
+     */
+    private fun tripAdd(tr: JSONObject, hist: JSONObject, res: JSONObject, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject): JSONObject {
+        val day = if (trip.has("day")) trip.getString("day") else null
+        val byDay = copy(tr.optJSONObject("by_day"))
+        val days = tr.getInt("days") + if (day == null || !byDay.has(day)) 1 else 0
+        val today = LinkedHashSet<String>()
+        if (day != null) byDay.optJSONArray(day)?.let { today += strings(it) }
         val drop = r1(tr.getDouble("drop_m") + (num(res.optJSONObject("stats") ?: JSONObject(), "drop_m") ?: 0.0))
         val out = JSONObject().put("start", tr.get("start")).put("days", days).put("drop_m", drop)
             .put("runs", copy(tr.optJSONObject("runs"))).put("first", copy(tr.optJSONObject("first")))
         val tRuns = out.getJSONObject("runs"); val tFirst = out.getJSONObject("first")
         val hColors = hist.optJSONObject("colors") ?: JSONObject()
         for ((k, _) in done(res, runs, M)) {
-            tRuns.put(k, tRuns.optInt(k, 0) + 1)
+            if (today.add(k)) tRuns.put(k, tRuns.optInt(k, 0) + 1)
             val c = runs[k]?.color
             if (c != null && !hColors.has(c) && !tFirst.has(c)) tFirst.put(c, JSONObject().put("run", k).put("day_n", days))
         }
+        if (day != null) byDay.put(day, JSONArray(today.toList()))
+        if (byDay.length() > 0) out.put("by_day", byDay)
         return out
     }
 
     /**
      * The history after this day: first time of each run and colour, the personal bests, the first and the last day's totals,
-     * and the trip so far. Never a position. [trip] is {start, last} of "your trip" (the app knows it), or null; the trip
+     * and the trip so far. Never a position. [trip] is {start, last, day} of "your trip" (the app knows it), or null; the trip
      * totals restart when start changes.
      */
     fun update(history: JSONObject, res: JSONObject, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null): JSONObject {
@@ -264,7 +280,7 @@ object Moments {
         if (day && hasDescents && trip != null) {
             var tr = history.optJSONObject("trip")
             if (tr == null || tr.get("start") != trip.get("start")) tr = JSONObject().put("start", trip.get("start")).put("days", 0).put("drop_m", 0.0).put("runs", JSONObject()).put("first", JSONObject())
-            h.put("trip", tripAdd(tr, history, res, runs, M))
+            h.put("trip", tripAdd(tr, history, res, runs, M, trip))
         }
         if (day && hasDescents) {
             h.put("days", h.getInt("days") + 1)
@@ -289,7 +305,7 @@ object Moments {
 
     private class Item(val key: String, val t: Long, val p: JSONObject)
 
-    /** {moments, items, story, share, theme, history}. [history] null is a skier with none; [trip] is {start, last} of "your trip". */
+    /** {moments, items, story, share, theme, history}. [history] null is a skier with none; [trip] is {start, last, day} of "your trip". */
     fun moments(res: JSONObject, history: JSONObject?, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null): JSONObject {
         val hist = history ?: emptyHistory()
         val newh = update(hist, res, runs, M, trip)
@@ -305,7 +321,7 @@ object Moments {
         val prio = M.getJSONObject("priority")
         val I = M.getJSONObject("insights")
         fun add(key: String, t: Long, p: JSONObject) { items += Item(key, t, p) }
-        fun longest() = ds.fold(null as JSONObject?) { b, s -> if (b == null || s.getDouble("dist_m") > b.getDouble("dist_m") || (s.getDouble("dist_m") == b.getDouble("dist_m") && s.getLong("t0") < b.getLong("t0"))) s else b }
+        fun longest() = recorded(ds).fold(null as JSONObject?) { b, s -> if (b == null || s.getDouble("dist_m") > b.getDouble("dist_m") || (s.getDouble("dist_m") == b.getDouble("dist_m") && s.getLong("t0") < b.getLong("t0"))) s else b }
         fun stopsOf(s: JSONObject) = s.optJSONArray("stops")?.length() ?: 0
 
         // the fastest moment of the day ("here you flew")
