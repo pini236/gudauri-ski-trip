@@ -132,3 +132,7 @@ The `summary` of `dayrec_day_put` from the analysis result and the stop reason: 
 ## Ski-day summary shape (server/CONTRACT.md, "Ski-day day summaries")
 
 `dayrec-day.json`, written by `node tools/dayrecday/test.js --write` from the server's allow-list `server/supabase/functions/api/dayrec_allow.mjs`. Each case is `{name, ok, summary}`: with `ok` the server takes it, otherwise `bad_shape`. An app's own summaries must be of the `ok` kind. `health.end` `running` is a checkpoint of a recording still going on.
+
+## My days by date (`days-by-date.json`)
+
+Which date a recording belongs to, the card of a date and the one trip count for the list, the menu and "Me" (part A1 of `design/handoff/2026-12-24-days-by-date/README.md`). The rules, the fields and the reference are in the head of `tools/dayrec/days.py`, which writes it (`--write`); the Android session owns both. A1 hides nothing. The seams and the merged screen are not here (`day-screen.json`, step B).

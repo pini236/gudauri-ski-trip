@@ -1,0 +1,1689 @@
+{
+ "schema": 1,
+ "about": "My days by date, part A1. Written by tools/dayrec/days.py --write; the rules and the fields are in its head. All synthetic. day_of: the date rule (the cases of dayrec-summary.json, the server's). cases: recordings in any order, then dates (the cards, the newest first) and trip (the one count for the list, the menu and \"Me\"). Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.",
+ "day_of": [
+  {
+   "start": 1799645400000,
+   "tz": "Asia/Tbilisi",
+   "day": "2027-01-11"
+  },
+  {
+   "start": 1799697599000,
+   "tz": "Asia/Tbilisi",
+   "day": "2027-01-11"
+  },
+  {
+   "start": 1799697600000,
+   "tz": "Asia/Tbilisi",
+   "day": "2027-01-12"
+  },
+  {
+   "start": 1799697600000,
+   "tz": null,
+   "day": "2027-01-12"
+  }
+ ],
+ "cases": [
+  {
+   "name": "nothing recorded",
+   "recordings": [],
+   "dates": [],
+   "trip": {
+    "days": 0,
+    "dates": [],
+    "descents": 0,
+    "drop_m": 0.0,
+    "dist_m": 0.0,
+    "bars": []
+   }
+  },
+  {
+   "name": "one recording",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799645400000,
+     "end": 1799657880000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-11",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:30",
+     "to": "12:58",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-11"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "two recordings with a break: one date",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799645400000,
+     "end": 1799651040000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799653140000,
+     "end": 1799657880000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-11",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "from": "09:30",
+     "to": "12:58",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-11"
+    ],
+    "descents": 9,
+    "drop_m": 2700.7,
+    "dist_m": 17600.5,
+    "bars": [
+     2700.7
+    ]
+   }
+  },
+  {
+   "name": "three recordings, given in another order, beside another date",
+   "recordings": [
+    {
+     "id": "c",
+     "start": 1799751600000,
+     "end": 1799755800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 2000.0,
+     "max_kmh": 70.5,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "z",
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799737200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799740800000,
+     "end": 1799748000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b",
+      "c"
+     ],
+     "show": "numbers",
+     "descents": 10,
+     "drop_m": 3000.7,
+     "dist_m": 19600.5,
+     "max_kmh": 70.5,
+     "from": "09:00",
+     "to": "16:10",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    },
+    {
+     "date": "2027-01-11",
+     "ids": [
+      "z"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 2,
+    "dates": [
+     "2027-01-11",
+     "2027-01-12"
+    ],
+    "descents": 14,
+    "drop_m": 4211.1,
+    "dist_m": 27720.5,
+    "bars": [
+     1210.4,
+     3000.7
+    ]
+   }
+  },
+  {
+   "name": "across midnight: the date it began",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799756400000,
+     "end": 1799786100000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "16:20",
+     "to": "00:35",
+     "to_date": "2027-01-13",
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "across midnight, and another that began after it",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799783400000,
+     "end": 1799786100000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799786400000,
+     "end": 1799787600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 100.0,
+     "dist_m": 900.0,
+     "max_kmh": 30.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-13",
+     "ids": [
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 1,
+     "drop_m": 100.0,
+     "dist_m": 900.0,
+     "max_kmh": 30.0,
+     "from": "00:40",
+     "to": "01:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    },
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "23:50",
+     "to": "00:35",
+     "to_date": "2027-01-13",
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 2,
+    "dates": [
+     "2027-01-12",
+     "2027-01-13"
+    ],
+    "descents": 5,
+    "drop_m": 1310.4,
+    "dist_m": 9020.0,
+    "bars": [
+     1210.4,
+     100.0
+    ]
+   }
+  },
+  {
+   "name": "one minute before midnight and at midnight",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799870340000,
+     "end": 1799870340000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799870400000,
+     "end": 1799872200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-14",
+     "ids": [
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "from": "00:00",
+     "to": "00:30",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    },
+    {
+     "date": "2027-01-13",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "23:59",
+     "to": "23:59",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 2,
+    "dates": [
+     "2027-01-13",
+     "2027-01-14"
+    ],
+    "descents": 9,
+    "drop_m": 2700.7,
+    "dist_m": 17600.5,
+    "bars": [
+     1210.4,
+     1490.3
+    ]
+   }
+  },
+  {
+   "name": "no time zone in the header: the mountain's",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799870400000,
+     "end": 1799902800000,
+     "tz": null,
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799956740000,
+     "end": null,
+     "tz": null,
+     "state": "failed",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-14",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "00:00",
+     "to": "09:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-14"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "a header of another zone: its own date",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799875800000,
+     "end": 1799877000000,
+     "tz": "Asia/Jerusalem",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799902800000,
+     "end": 1799906400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-14",
+     "ids": [
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    },
+    {
+     "date": "2027-01-13",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "23:30",
+     "to": "23:50",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 2,
+    "dates": [
+     "2027-01-13",
+     "2027-01-14"
+    ],
+    "descents": 9,
+    "drop_m": 2700.7,
+    "dist_m": 17600.5,
+    "bars": [
+     1210.4,
+     1490.3
+    ]
+   }
+  },
+  {
+   "name": "not analysed yet: in its date, not counted",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "pending",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "hours",
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 0,
+    "dates": [],
+    "descents": 0,
+    "drop_m": 0.0,
+    "dist_m": 0.0,
+    "bars": []
+   }
+  },
+  {
+   "name": "the analysis failed: in its date, not counted",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "failed",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "hours",
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 0,
+    "dates": [],
+    "descents": 0,
+    "drop_m": 0.0,
+    "dist_m": 0.0,
+    "bars": []
+   }
+  },
+  {
+   "name": "one analysed and one not: the numbers known",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "pending",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "12:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "no descents in one and the other not analysed: not \"no descents\"",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799730600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "failed",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "hours",
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": "12:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 0,
+    "dates": [],
+    "descents": 0,
+    "drop_m": 0.0,
+    "dist_m": 0.0,
+    "bars": []
+   }
+  },
+  {
+   "name": "no reading at all: only when it began",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": null,
+     "tz": "Asia/Tbilisi",
+     "state": "failed",
+     "inside": false,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "hours",
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": null,
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 0,
+    "dates": [],
+    "descents": 0,
+    "drop_m": 0.0,
+    "dist_m": 0.0,
+    "bars": []
+   }
+  },
+  {
+   "name": "no descents: in the list, not counted",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799816400000,
+     "end": 1799820000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-13",
+     "ids": [
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    },
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "none",
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-13"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "no descents beside a recording with: one date",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799731200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799733600000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "12:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "outside Gudauri with descents: in the list, not counted",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 6,
+     "drop_m": 1800.0,
+     "dist_m": 12000.0,
+     "max_kmh": 66.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799816400000,
+     "end": 1799820000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-13",
+     "ids": [
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    },
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 6,
+     "drop_m": 1800.0,
+     "dist_m": 12000.0,
+     "max_kmh": 66.0,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-13"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "outside and inside on one date: the date counts, the trip sums only what was here",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 6,
+     "drop_m": 1800.0,
+     "dist_m": 12000.0,
+     "max_kmh": 66.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799744400000,
+     "end": 1799751600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 10,
+     "drop_m": 3010.4,
+     "dist_m": 20120.0,
+     "max_kmh": 66.0,
+     "from": "09:00",
+     "to": "15:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "descents only with no signal: a day like any other",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 410.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 1,
+     "drop_m": 410.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 1,
+    "drop_m": 410.0,
+    "dist_m": 0.0,
+    "bars": [
+     410.0
+    ]
+   }
+  },
+  {
+   "name": "being recorded now: today, not counted, not cut",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "running",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": 1799733600000,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "hours",
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 0,
+    "dates": [],
+    "descents": 0,
+    "drop_m": 0.0,
+    "dist_m": 0.0,
+    "bars": []
+   }
+  },
+  {
+   "name": "recording now after a finished one",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "end": 1799737500000,
+     "tz": "Asia/Tbilisi",
+     "state": "running",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": 1799737500000,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "11:05",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "one recording, a record and cut: the record wins",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": 1799733600000,
+     "record": true
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a"
+     ],
+     "show": "numbers",
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": true,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 4,
+    "drop_m": 1210.4,
+    "dist_m": 8120.0,
+    "bars": [
+     1210.4
+    ]
+   }
+  },
+  {
+   "name": "several, a record and cuts: both, the first cut",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": 1799733600000,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": 1799740800000,
+     "record": true
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "12:00",
+     "to_date": null,
+     "record": true,
+     "cut_at": 1799733600000
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 9,
+    "drop_m": 2700.7,
+    "dist_m": 17600.5,
+    "bars": [
+     2700.7
+    ]
+   }
+  },
+  {
+   "name": "the clock went back: they overlap, the last end is the later one",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799742600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "b",
+     "start": 1799740800000,
+     "end": 1799742000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "12:30",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 9,
+    "drop_m": 2700.7,
+    "dist_m": 17600.5,
+    "bars": [
+     2700.7
+    ]
+   }
+  },
+  {
+   "name": "the same start: by id",
+   "recordings": [
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-12",
+     "ids": [
+      "a",
+      "b"
+     ],
+     "show": "numbers",
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "from": "09:00",
+     "to": "10:00",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-12"
+    ],
+    "descents": 9,
+    "drop_m": 2700.7,
+    "dist_m": 17600.5,
+    "bars": [
+     2700.7
+    ]
+   }
+  },
+  {
+   "name": "six recordings in a date",
+   "recordings": [
+    {
+     "id": "r0",
+     "start": 1799902800000,
+     "end": 1799905200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 50.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "r1",
+     "start": 1799906400000,
+     "end": 1799908800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 51.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "r2",
+     "start": 1799910000000,
+     "end": 1799912400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 52.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "r3",
+     "start": 1799913600000,
+     "end": 1799916000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 53.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "r4",
+     "start": 1799917200000,
+     "end": 1799919600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false
+    },
+    {
+     "id": "r5",
+     "start": 1799920800000,
+     "end": 1799923200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 55.0,
+     "cut_at": null,
+     "record": false
+    }
+   ],
+   "dates": [
+    {
+     "date": "2027-01-14",
+     "ids": [
+      "r0",
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5"
+     ],
+     "show": "numbers",
+     "descents": 12,
+     "drop_m": 3003.0,
+     "dist_m": 18000.0,
+     "max_kmh": 55.0,
+     "from": "09:00",
+     "to": "14:40",
+     "to_date": null,
+     "record": false,
+     "cut_at": null
+    }
+   ],
+   "trip": {
+    "days": 1,
+    "dates": [
+     "2027-01-14"
+    ],
+    "descents": 12,
+    "drop_m": 3003.0,
+    "dist_m": 18000.0,
+    "bars": [
+     3003.0
+    ]
+   }
+  }
+ ]
+}
