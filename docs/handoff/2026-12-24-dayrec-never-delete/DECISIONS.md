@@ -35,6 +35,7 @@ Status words: BUILDING (a builder is on it), PLANNED (approved, not started), DE
 | D11 | The work on this change is done with Opus 5.6 sessions, precise, nothing affected missed, no regression ("the app's central feature") | 19:29Z | rule | n/a | n/a |
 | D12 | Run everything that can run in parallel, without the workers stepping on each other | 19:36Z | rule, section 6 | n/a | n/a |
 | D13 | Standing limits unchanged: no list build before he approves the design; nothing live on the server and no store or TestFlight upload without his own yes | earlier | rule | n/a | n/a |
+| D14 | Timing: everything discussed today is fixed within the next day or two, nothing waits and nothing is delayed; if test data is missing, use mock data or find another way | 19:37Z (data channel) | rule, plan in section 8 | n/a | mock proof is labelled as mock; a real phone run is still his |
 
 ## 3. Proposed by the architect or the manager, not decided by Pini
 
@@ -90,3 +91,23 @@ Risk of step A before 10.1 (estimate, no big risk found for A1): medium; A2 depe
 - "Suggested order after P1" and "Proposed split" in the impact section: replaced by section 6 here (A1 and A2).
 - "Pini's decisions of 19:29 to 19:34Z", note on the end-of-trip summary "not Pini's decision yet": out of date; D10 is approved.
 - The two 23.12 ROADMAP items on proving the upload with a fake GPS day: superseded by D1 and P2.
+
+## 8. Two-day plan (Pini 19:37Z, planning only; estimates are mine, not measured)
+
+Reading: the timing replaces the "after the trip" placements for the hiding rule (A2), no-GPS descents (P4 (i)), the server saves (P3) and step B. Not waived: no regression, his approval of the list design, the Hebrew privacy text, anything live on the server, store and TestFlight uploads. The restore screen is still his open question.
+
+**Wave 1, target done and merged by the evening of 26.12 (estimate):** L1 and L2 (P1), L3 and L4 (summary once, trip days by date), L5 then L11 (A1, if the canvas is approved by the morning of 25.12), L6 and L6i (no-GPS descents, analysis and fixtures), L7 (server allow-list and cap on a branch, no live apply), L8 (policy text), L9 (kill-survival tests, after P1 merges).
+**Wave 2, target 27 to 29.12 (estimate):** L10 (P3 app checkpoints, both platforms; needs L7 on `main`, L6 merged and the live server step), L12 (A2: hiding rule and the bottom entry; needs L6 merged), the first part of step B (records per date, `Records.kt` and `Records.swift`, only if Wave 1 is green).
+**Does not fit the two days with no regression (my judgment):** step B in full (one day screen over all recordings of a date: film, story, share, moments counters by date; everything keyed by the recording's start id). Proposed: after Wave 2, only if Pini still wants it before the trip. Also not in the two days: the user restore screen (needs a read action on the server, a canvas, the architect and a policy text; open question W4), P4 (ii) and (iii) (pressure samples during holes; the architect put them after the trip because they change the recorder).
+**Why the real phone is still needed:** mock and synthetic recordings prove the logic and the screens (rules, fixtures, QA scenes); they do not prove real GPS and sensor behaviour. Pini's check on his phone stays the last step, and every row proved only on mock data says so here.
+**Mock data the builders may use:** synthetic recording files (a split day, a midnight crossing, a gap in reception, outside Gudauri, no fix at all, killed mid-recording), the Android emulator's mock location and mock sensors (QA), the existing replay and field-day tools in `tools/dayrec/`, the sample day. Nothing is invented as real data.
+**Release path (estimate):** store freeze about 30.12 to 4.1; Android file built from `main` after the wave is green, uploaded by Pini; iPhone TestFlight upload by the manager under decision 112 when the `iOS` run on identical code is green, submitted by Pini. Review times at Google and Apple are theirs; the trip flies 10.1.
+**Open design risk found while planning:** the bottom entry shows "where each recording was". A place NAME would need a map or geocoding service (a new external service: architect, rule 11). Plan: no service; show "outside Gudauri" or "no location received", and at most the nearest known resort from our own data. The designer must stay inside this.
+
+## 9. What the manager needs from Pini, exactly, and when
+
+Now (in the manager session, in his own words): 1. open the first sessions: L3 and L4 (summary once), L5 (designer), L6 (and L6i later), L7 (server branch), L8 (policy text), on Opus 5.6.
+Within about 12 to 24 hours: 2. the canvas for the days list (A1 and A2, including the bottom entry text in four languages). 3. the Hebrew privacy text "during and after".
+Before Wave 2 goes to a phone: 4. his word to apply the server step live (allow-list and cap, after the architect re-reads the real code); the summary switch stays as it is. 5. the same for any new migration if the architect asks for one.
+Before the store: 6. Android upload by him; TestFlight upload (the manager starts it, decision 112) and App Store submission by him; the Apple age-rating questions before 15.1.
+Open questions: 7. restore screen before or after the trip. 8. records "biggest day" per date inside Wave 2 or after the trip. 9. only if the P1 builders propose new text for the "not saved" sheet, his approval of that text.
