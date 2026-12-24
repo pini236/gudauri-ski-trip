@@ -575,12 +575,14 @@ const actions: Record<string, Action> = {
                            from public.dayrec_days where rec_id = ${rec} for update`;
     if (row && row.user_id !== user) throw new ApiError("not_yours", 403);
     const [{ l }] = await tx`select private.limits() as l`;
-    // Every summary taken today, new or replaced. A refusal rolls back, so it is not counted.
+    // Every summary taken today, new or replaced, a late checkpoint too. A refusal rolls back, so it is not counted.
+    // The end of a recording has some more room than a checkpoint, so that it never waits for tomorrow.
+    const running = (summary as { health: { end: string } }).health.end === "running";
     const [puts] = await tx`
       insert into private.dayrec_puts as p (user_id) values (${user})
       on conflict (user_id) do update set n = case when p.day = current_date then p.n + 1 else 1 end, day = current_date
       returning n`;
-    if (puts.n > l.dayrec_puts_per_day) throw new ApiError("rate_limited");
+    if (puts.n > l.dayrec_puts_per_day + (running ? 0 : l.dayrec_puts_final_extra)) throw new ApiError("rate_limited");
     if (!seen) {
       const [n] = await tx`select count(*) filter (where at = current_date)::int as day, count(*)::int as season
                            from private.dayrec_log where user_id = ${user}`;
@@ -590,7 +592,7 @@ const actions: Record<string, Action> = {
       }
       await tx`insert into private.dayrec_log (user_id, rec_id) values (${user}, ${rec})`;
     }
-    if (row && row.ended !== "running" && (summary as { health: { end: string } }).health.end === "running") return {};
+    if (running && row && row.ended !== "running") return {};
     const [saved] = await tx`
       insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
       values (${rec}, ${user}, ${day}, ${platform}, ${version}, ${json}::text::jsonb)

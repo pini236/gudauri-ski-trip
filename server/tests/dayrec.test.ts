@@ -178,13 +178,13 @@ test("checkpoints: one row, the end replaces them, and a late one does not repla
     await call(u, "dayrec_day_put", put(rec, at("user", 4)));
     eq(await stored(rec), ["user", 4], "the end");
     eq(await call(u, "dayrec_day_put", put(rec, at("running", 3))), {}, "a late checkpoint is answered as usual");
-    eq(await stored(rec), ["user", 4], "and changes nothing");
+    eq([await stored(rec), await putsToday(u)], [["user", 4], 5], "and changes nothing, but it is counted");
     await call(u, "dayrec_day_put", put(rec, at("idle", 5)));
     eq(await stored(rec), ["idle", 5], "an end still replaces an end");
     eq([await rows(u), await counted(u)], [1, 1], "one recording");
   }));
 
-test("the cap on sends: 150 a day for each person, new or replaced, and room again the next day", () =>
+test("the cap on sends: 150 a day for each person, 30 more for final summaries, and room again the next day", () =>
   withFlag(async () => {
     const u = await user(), other = await user(), rec = id();
     await call(u, "dayrec_day_put", put(rec, at("running")));
@@ -193,10 +193,19 @@ test("the cap on sends: 150 a day for each person, new or replaced, and room aga
     await sql`update private.dayrec_puts set n = 149 where user_id = ${u}`;
     await call(u, "dayrec_day_put", put(rec, at("running", 7)));
     eq(await putsToday(u), 150, "the 150th is taken");
-    for (const body of [put(rec, at("running", 8)), put(rec, at("user", 8)), put(id())]) {
-      eq((await call(u, "dayrec_day_put", body, 400)).error, "rate_limited", "the 151st");
+    for (const body of [put(rec, at("running", 8)), put(id(), at("running"))]) {
+      eq((await call(u, "dayrec_day_put", body, 400)).error, "rate_limited", "a checkpoint as the 151st");
     }
     eq([await stored(rec), await putsToday(u), await counted(u)], [["running", 7], 150, 1], "nothing changed");
+    await call(u, "dayrec_day_put", put(rec, at("user", 8)));
+    eq([await stored(rec), await putsToday(u)], [["user", 8], 151], "the end is taken as the 151st");
+    await sql`update private.dayrec_puts set n = 179 where user_id = ${u}`;
+    await call(u, "dayrec_day_put", put(id()));
+    eq([await putsToday(u), await counted(u)], [180, 2], "a new recording's end as the 180th");
+    for (const body of [put(rec, at("user", 9)), put(id()), put(rec, at("running", 9))]) {
+      eq((await call(u, "dayrec_day_put", body, 400)).error, "rate_limited", "the 181st");
+    }
+    eq([await stored(rec), await putsToday(u), await counted(u)], [["user", 8], 180, 2], "nothing changed");
     await call(other, "dayrec_day_put", put(id()));
     eq(await putsToday(other), 1, "another person is not affected");
     await call(u, "dayrec_day_delete", { rec_id: rec });

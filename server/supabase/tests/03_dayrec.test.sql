@@ -1,5 +1,5 @@
 -- Ski-day summaries: no client reaches the table, the switch starts off, the old upload is gone, and retention deletes.
-select plan(18);
+select plan(19);
 
 select tests.user('dana');
 insert into public.dayrec_days (rec_id, user_id, day, platform, app_version, summary)
@@ -8,6 +8,7 @@ insert into private.dayrec_puts (user_id) values (tests.id('dana'));
 
 select is((private.limits() ->> 'dayrec_summary')::boolean, false, 'the switch starts off');
 select is((private.limits() ->> 'dayrec_puts_per_day')::int, 150, 'the cap on sends');
+select is((private.limits() ->> 'dayrec_puts_final_extra')::int, 30, 'and the room kept for the end');
 select is((select count(*)::int from storage.buckets where id = 'dayrec'), 0, 'no bucket');
 select hasnt_table('public', 'dayrec_uploads', 'no upload table');
 select hasnt_table('private', 'dayrec_trash', 'no file queue');

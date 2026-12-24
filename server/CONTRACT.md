@@ -310,9 +310,9 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 - Every 15 minutes, never more often, and only when the summary changed since the last one that was taken. At stop, the usual final summary with its real `end`.
 - Built from a read-only copy of the day file, outside the recorder and its thread: no lock and no write in the recorder's folder, a half-written last line dropped.
 - A failed checkpoint is dropped and waits for the next tick: no retry, no burst. It does not change the try count or the waiting time of the final summary.
-- **`bad_shape` means stop for that recording:** nothing more is sent for this `rec_id`. `off`: no more checkpoints until `dayrec_config` says `summary: true` again. `rate_limited`: no more checkpoints that day (UTC); the final summary is still sent, by its own rule below.
+- **`bad_shape` on a checkpoint stops the checkpoints of that recording only:** its final summary is still sent, once, by its own rule below. `off`: no more checkpoints until `dayrec_config` says `summary: true` again. `rate_limited`: no more checkpoints that day (UTC); the final summary is still sent, by its own rule below.
 - Once the final summary was sent, or the recording was deleted, no checkpoint of it is sent.
-- A row that stays `running` is a recording whose end never arrived (the phone died, or the app was removed). A checkpoint that arrives after the final summary is answered `{}` and changes nothing.
+- A row that stays `running` is a recording whose end never arrived (the phone died, or the app was removed). A checkpoint that arrives after the final summary is answered `{}` and changes nothing, but it is counted in the 150 a day.
 
 **Who:** anyone with a session. Someone who never signed in or joined gets an anonymous identity from the worker: created only when a finished day is waiting and `dayrec_config` answers `summary: true`, once per install, reused by every later feature.
 
@@ -354,10 +354,10 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 |---|---|---|---|
 | `off` | 409 | The switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
 | `bad_shape` | 400 | The summary is not exactly the shape above, or is over 16 KB. Nothing is kept | Marks the recording as never to be sent |
-| `rate_limited` | 400 | More than 6 new recordings in a day (UTC) or 60 in the season (or 500 a day from everyone together); or, for any summary, new or replaced, more than 150 taken from one person in a day (UTC). The event reason is `rate` | Tries again another day |
+| `rate_limited` | 400 | More than 6 new recordings in a day (UTC) or 60 in the season (or 500 a day from everyone together); or, for any summary, new or replaced, past the day's cap on sends from one person (UTC): 150 for a checkpoint, 180 for a final summary. The event reason is `rate` | Tries again another day |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
-**Re-sending** a `rec_id` replaces the row and does not count against the limits on recordings again. It does count in the 150 a day (`dayrec_puts_per_day` in `private.limits()`): six recordings of six hours, 25 sends each, fit exactly. Only a summary that was taken counts, a refused one does not; a delete gives no room back; a guest's count does not move in a merge.
+**Re-sending** a `rec_id` replaces the row and does not count against the limits on recordings again. It does count in the cap on sends: past 150 in a day a checkpoint is refused (`dayrec_puts_per_day` in `private.limits()`), and a final summary only past 30 more (`dayrec_puts_final_extra`), so an end does not wait for the next day. Six recordings of six hours, 25 sends each, fit in the 150. Every summary answered `{}` counts, a late checkpoint too; a refused one does not; a delete gives no room back; a guest's count does not move in a merge.
 
 **Deletion:** deleting a recording in the app calls `dayrec_day_delete` (best effort, retried); "delete all" calls `dayrec_delete_all`. Account deletion removes every row. Merging a guest into an account moves them. Everything is deleted on 31.5.2027.
 
