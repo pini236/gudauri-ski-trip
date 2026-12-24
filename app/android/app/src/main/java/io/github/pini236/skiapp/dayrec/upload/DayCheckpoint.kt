@@ -80,7 +80,7 @@ object DayCheckpoint {
     private class PhoneEnv(private val app: Context) : Checkpointer.Env {
         private val p = prefs(app)
         override fun current() = DayRec.current
-        override fun hasSession() = DayUpload.hasSession(app)
+        override fun identity() = DayUpload.anyIdentity(app)
         override fun since() = DayUpload.since(app)
         override fun online() = DayUpload.online(app)
         override fun now() = System.currentTimeMillis()

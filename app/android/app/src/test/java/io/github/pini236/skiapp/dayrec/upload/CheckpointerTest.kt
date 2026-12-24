@@ -66,12 +66,25 @@ class CheckpointerTest {
     private class FakePhone : Checkpointer.Env {
         var day: File? = null
         var session = true
+        /** Whether an anonymous identity may still be made, how often it was asked for and made, and what the sign-in answers. */
+        var mayMake = false
+        var asked = 0
+        var made = 0
+        var signIn: Exception? = null
+        var onSignIn: (() -> Unit)? = null
         var online = true
         var since = 0L
         var now = 1_800_000_000_000L
         val events = ArrayList<Map<String, Any>>()
         override fun current() = day
-        override fun hasSession() = session
+        override fun identity(): Boolean {
+            if (session) return true
+            if (!mayMake) return false
+            asked++; onSignIn?.invoke()
+            signIn?.let { throw it }
+            made++; mayMake = false; session = true
+            return true
+        }
         override fun since() = since
         override fun online() = online
         override fun now() = now
@@ -237,13 +250,75 @@ class CheckpointerTest {
         assertEquals("user", server.calls.last())
     }
 
-    @Test fun nothingWithoutASessionOfflineOrFromBeforeThisVersion() {
+    @Test fun nothingOfflineOrFromBeforeThisVersion() {
         start().ski()
-        phone.session = false; tick(); phone.session = true
         phone.online = false; tick(); phone.online = true
         phone.since = 5000L; tick()
         assertEquals(0, server.asked)
         assertTrue(phone.events.isEmpty())
+    }
+
+    // --- the first recording of someone with no identity (architect, follow-up 13) ---
+
+    @Test fun theFirstDueCheckpointMakesTheIdentityOnce() {
+        phone.session = false; phone.mayMake = true
+        val log = start(); log.ski()
+        ready = false; tick()
+        assertEquals("nothing to send yet, so no identity", 0, phone.asked)
+        ready = true; tick(); log.ski(); tick()
+        assertEquals(1, phone.made)
+        assertEquals(1, phone.asked)
+        log.end(); finals()
+        assertEquals(listOf("running", "running", "user"), server.calls)
+        assertEquals(1, phone.made)
+    }
+
+    @Test fun noIdentityWhileTheSwitchIsOffOfflineOrForAShortRecording() {
+        phone.session = false; phone.mayMake = true
+        val log = start(); log.ski()
+        server.on = false; tick(); server.on = true; phone.now += DAY
+        phone.online = false; tick(); phone.online = true
+        log.end(); tick()
+        assertEquals(0, phone.asked)
+    }
+
+    @Test fun aSignInThatFailsSkipsThisCheckpointOnly() {
+        phone.session = false; phone.mayMake = true
+        val log = start(); log.ski()
+        phone.signIn = ServerError("rate_limited", 429); tick()
+        assertEquals("one try, no loop", 1, phone.asked)
+        phone.signIn = Offline(IOException("no answer")); tick()
+        assertEquals(2, phone.asked)
+        assertTrue(server.calls.isEmpty())
+        assertEquals(listOf("rate", "network"), phone.events.map { it["reason"] })
+        phone.signIn = null; tick() // the limit is the sign-in's, not the day's: the next tick is not held back
+        assertEquals(1, phone.made)
+        assertEquals(listOf("running"), server.calls)
+    }
+
+    @Test fun whereNoIdentityMayBeMadeNothingIsSent() {
+        phone.session = false
+        start().ski(); tick(); tick()
+        assertTrue(server.calls.isEmpty())
+        assertEquals("not_signed_in", phone.events.single()["reason"])
+    }
+
+    @Test fun aRecordingDeletedDuringTheSignInIsNotSent() {
+        phone.session = false; phone.mayMake = true
+        val log = start(); log.ski()
+        phone.onSignIn = { store.delete(log.file) }
+        tick()
+        assertTrue(server.calls.isEmpty())
+    }
+
+    /** A guard over the sources: only the upload's own files ask for the anonymous identity, never the recorder's. */
+    @Test fun theRecorderNeverAsksForAnIdentity() {
+        val dayrec = File("src/main/java/io/github/pini236/skiapp/dayrec")
+        val word = Regex("currentOrGuest|signInAnonymously|anyIdentity|\\bDayUpload\\b|\\bDayCheckpoint\\b|skiapp\\.server")
+        val found = dayrec.walkTopDown().filter { it.extension == "kt" }.filter { word.containsMatchIn(it.readText()) }
+            .map { it.relativeTo(dayrec).invariantSeparatorsPath }.filterNot { it.startsWith("upload/") }.toSet()
+        assertEquals("only the old days screen's delete reaches the upload", setOf("ui/DaysScreen.kt"), found)
+        assertEquals("the one create call", 1, File(dayrec, "upload").listFiles()!!.sumOf { Regex("currentOrGuest\\(\\)").findAll(it.readText()).count() })
     }
 
     @Test fun nothingAfterTheFinalSummaryOrAfterTheEnd() {
