@@ -88,6 +88,11 @@ object Moments {
     private fun num(o: JSONObject, k: String): Double? = if (o.has(k) && !o.isNull(k)) o.getDouble(k) else null
     private fun segs(res: JSONObject) = list(res.optJSONArray("segments"))
     private fun descents(res: JSONObject) = segs(res).filter { it.getString("type") == "descent" }
+    /**
+     * The descents that were recorded. One that only a GPS hole shows (`gap`) has a drop and no line: its distance is 0 because it
+     * is not known, so it takes no part in the longest descent or in the distance skied.
+     */
+    private fun recorded(ds: List<JSONObject>) = ds.filter { !it.optBoolean("gap", false) }
     private fun runLegs(res: JSONObject) = descents(res).flatMap { list(it.getJSONArray("legs")) }.filter { it.getString("kind") == "run" }
 
     private fun legAt(res: JSONObject, t: Long): JSONObject? {
@@ -132,8 +137,8 @@ object Moments {
             "max_kmh" to num(st, "max_kmh"),
             "drop_m" to if (ds.isNotEmpty()) num(st, "drop_m") else null,
             "descents" to if (ds.isNotEmpty()) ds.size.toDouble() else null,
-            "longest_m" to ds.maxOfOrNull { it.getDouble("dist_m") },
-            "ski_dist_m" to if (ds.isNotEmpty()) num(st, "ski_dist_m") else null,
+            "longest_m" to recorded(ds).maxOfOrNull { it.getDouble("dist_m") },
+            "ski_dist_m" to if (recorded(ds).isNotEmpty()) num(st, "ski_dist_m") else null,
         )
     }
 
@@ -316,7 +321,7 @@ object Moments {
         val prio = M.getJSONObject("priority")
         val I = M.getJSONObject("insights")
         fun add(key: String, t: Long, p: JSONObject) { items += Item(key, t, p) }
-        fun longest() = ds.fold(null as JSONObject?) { b, s -> if (b == null || s.getDouble("dist_m") > b.getDouble("dist_m") || (s.getDouble("dist_m") == b.getDouble("dist_m") && s.getLong("t0") < b.getLong("t0"))) s else b }
+        fun longest() = recorded(ds).fold(null as JSONObject?) { b, s -> if (b == null || s.getDouble("dist_m") > b.getDouble("dist_m") || (s.getDouble("dist_m") == b.getDouble("dist_m") && s.getLong("t0") < b.getLong("t0"))) s else b }
         fun stopsOf(s: JSONObject) = s.optJSONArray("stops")?.length() ?: 0
 
         // the fastest moment of the day ("here you flew")
