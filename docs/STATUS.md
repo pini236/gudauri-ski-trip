@@ -494,6 +494,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: records, follow-up 25 (`docs/ARCHITECTURE.md`): value-only match accepted; the outside-recording best write is fixed before the trip by one guard in the moments history update (same inside rule as `days.py`),**
+  own commit on the L17 Android branch, ported in L17 iPhone, existing moments cases byte-equal, nothing saved rewritten. No code changed.
 - 25.12.2026: **Architect follow-up 24 (`c24a2f2d`): the records rule for L17 is YES with conditions: board = the larger of stored history records (each dropped only when an outside-Gudauri recording still on the phone has exactly that value and date) and records recomputed from the Gudauri recordings; a shared value stays; read-time filter only, nothing rewritten; three new fixture cases; same function on iPhone; Android and iPhone merge together. Sent to the L17 Android builder. No code changed by the architect.**
 - 25.12.2026: **Architect: records Gudauri only against fixture records/5 (`docs/ARCHITECTURE.md`, follow-up 24): the builder's rule passes; a stored record drops only when an outside recording on the phone has that exact value, a shared value stays, nothing saved is rewritten;**
   three fixture cases added by the builder, same function on iPhone. No code changed.
