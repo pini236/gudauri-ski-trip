@@ -2733,6 +2733,13 @@ rd_none() { # rd_none <screen> <a word that is there> <words...>: none of the wo
   for w in "$@"; do grep -q "$w" "$OUT/ui.xml" && { fail "redesign: '$w' is on $at"; seen_texts; }; done
 }
 
+# PROBE for rd_nosignal: the host's free memory and the emulator's own, one line; and is the device still answering
+hostmem() { echo "$(date +%T) host free $(free -m | awk '/^Mem/ {print $7}') MB, emulator $(ps -eo rss=,comm= | awk '/qemu-system/ {s += $1} END {print int(s / 1024)}') MB"; }
+nosignal_alive() { # a device that is gone or stuck ends the part here, with the memory of the last minute
+  if timeout 10 adb shell echo ok 2> /dev/null | grep -q ok; then note "probe alive after $1: $(hostmem)"; return 0; fi
+  note "probe NO ANSWER after $1; the memory every 2 s:"; sleep 5; tail -45 "$OUT/hostmem.txt" | tee -a "$OUT/summary.txt"
+  kill "$HOSTMEM" 2> /dev/null; fail "probe: the emulator stopped at: $1"; exit 1
+}
 # a descent with no GPS signal (boards DD66, DD64 and DD63; the logs are synthetic): the card at the end of one descent and its
 # notification, the day whose only descent it is and its timeline, and a recorded run that lost its end
 rd_nosignal() {
@@ -2757,7 +2764,13 @@ rd_nosignal() {
     rd_none "the day with no signal" "מ׳ למטה" "היום בדקה" "הסיפור" "שיתוף" "ק״מ"
     mark; tap $((W / 2)) $((H - $(dp 90)))
     if waitlog "redesign d\(ay\|ate\) ridge" 15; then sleep 2; shot redesign-nosignal-ridge; rd_none "the timeline with no signal" "דק׳ בלי קליטה" "שיתוף" "ק״מ"
-      adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-nosignal-rows
+      # PROBE (run 51768639481: the emulator died at this swipe, twice): the same page moved in three ways, one after another, with
+      # the host's memory every 2 s in hostmem.txt. The first one with no "alive after" line is the one that does it
+      while :; do hostmem; sleep 2; done >> "$OUT/hostmem.txt" & HOSTMEM=$!
+      mark; qa "--es qa.redesign ridge:end"; waitlog "redesign day ridge end" 15 || fail "probe: no scroll to the end"; sleep 2; shot redesign-nosignal-end; nosignal_alive "a scroll by the app"
+      drag $((W / 2)) $((H / 2)) $((W / 2)) $((H / 2 + 200)) 400; sleep 2; shot redesign-nosignal-back; nosignal_alive "a short drag, not past an end"
+      drag $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-nosignal-rows; nosignal_alive "a swipe past the end (the stretch)"
+      kill "$HOSTMEM" 2> /dev/null
     else fail "redesign: the card of a day with no signal did not open the timeline"; fi
   else fail "redesign: the day with no signal did not open as one"; fi
   qa "--es qa.tab home"; waitlog "redesign day closed" 15; sleep 1
