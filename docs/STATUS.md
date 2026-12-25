@@ -486,6 +486,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: days-by-date step B shape (`docs/ARCHITECTURE.md`, follow-up 15): GO; pure function, safe to port, builder's choices accepted, one time-zone fixture case to add;**
+  a single recording across midnight keeps today's page (condition 3). No code changed.
 - 25.12.2026: **The day analysis version is raised from 2 to 3 and merged to `main` (`claude/analysis-v3` `9baa72293`; `android` unit tests, iPhone Linux logic tests, `dayrec` and `server` green on it; diff: `dayrec-params.json`, five regenerated fixtures, `summary.py` now reads the version from the params). Phones redo a saved result of the other version when the day is opened, never while recording. Not on a phone.**
   It is the one raise the architect asked for before the hide rule (follow-up 11, condition 7): both platforms have the no-signal descent rule. A day waiting for re-analysis is "not analysed", never hidden.
 - 25.12.2026: **A1 Android is merged (`dcb025f23`); three Opus 5.6 builders opened on Pini's standing word (D21), briefs in `docs/handoff/2026-12-24-days-by-date/`: A1 iPhone `session_017QrNw9XGjFYFkH9HRk5SJC`, A2 Android (hide rule, Other recordings, then D9) `session_017QrNwA2eKQfz9GHbUVdURH`, step B core Android (merged day screen) `session_017QrNw8HXDQdmwc5XZoVUYD`. All behind the dark flag, branches only, mock data. The A1 Android builder is archived.**
