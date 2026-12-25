@@ -71,9 +71,6 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-/** The recording on the screen was opened from "my days" or "Other recordings" ([OtherDay]), not by Stop. */
-internal val LocalOpenedLater = androidx.compose.runtime.compositionLocalOf { false }
-
 /** What an ended recording with no descents says (EM1 to EM4): pure, so it is tested. */
 internal object EmptyRules {
     /** The sample card's numbers: a whole number of km/h, metres rounded to tens. */
@@ -125,7 +122,7 @@ internal fun BoxScope.EmptyEnd(startMs: Long, endMs: Long, located: Boolean, any
     val hm = DateTimeFormatter.ofPattern("HH:mm")
     val today = remember(endMs) { EmptyRules.today(endMs, System.currentTimeMillis(), zone) }
     val byDate = DaysByDate.on()
-    val later = byDate && (LocalOpenedLater.current || !today)
+    val later = byDate && (remember(endMs) { DaysByDate.later } || !today)
     val whenText = if (today && !later) stringResource(R.string.app_empty_when, hm.format(Instant.ofEpochMilli(endMs).atZone(zone)))
         else EmptyRules.dated(startMs, endMs, zone, context.resources.configuration.locales[0])
     val title = stringResource(if (away != null) R.string.app_empty_where_out else R.string.app_empty_title)

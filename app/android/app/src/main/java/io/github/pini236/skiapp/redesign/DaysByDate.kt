@@ -85,6 +85,8 @@ internal object DaysByDate {
     var others by mutableStateOf(false)
     /** The recording last opened from the list or from "Other recordings": its end screen says its date, not "Today". */
     @Volatile var opened: String? = null
+    /** The recording on the screen now was opened so, not by Stop (set by [otherDay], before the screen itself). */
+    @Volatile var later = false
 
     /** Whether a log has a reading in Gudauri; stops at the first one. */
     fun anyInside(f: File): Boolean = runCatching { f.bufferedReader().useLines { ls -> ls.any { l -> runCatching { JSONObject(l) }.getOrNull()?.let(::insideLine) == true } } }.getOrDefault(true)

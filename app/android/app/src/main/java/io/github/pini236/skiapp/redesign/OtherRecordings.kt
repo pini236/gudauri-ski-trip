@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -202,22 +201,22 @@ private fun OtherRow(o: DaysByDate.Other, k: SheetInk, glass: Color, red: Color,
 }
 
 /**
- * One recording by date, in place of a direct call to the day's screen: with a reading in Gudauri, [day] as it is (it ends in
- * [EmptyEnd] when there are no descents); without one, the end screen here: our mountain has no ground there, and a log with no
- * location has no result for the day's screen to read. Whatever could not be analysed goes to [day], which says so as before.
+ * Before the day's screen, by date: false for a recording with a reading in Gudauri, which opens as it is (and ends in
+ * [EmptyEnd] when there are no descents). True when this draws: a recording without one ends here, because our mountain has no
+ * ground there and a log with no location has no result to read. Whatever could not be analysed is false too: the day's screen
+ * says so as before.
  */
 @Composable
-internal fun OtherDay(file: File, id: String, scene: MapScene, mode: DayNight.Mode, haptics: Haptics, onSample: () -> Unit, onBack: () -> Unit, day: @Composable () -> Unit) {
-    val later = rememberSaveable(id) { DaysByDate.opened == id }
+internal fun otherDay(file: File, id: String, scene: MapScene, mode: DayNight.Mode, haptics: Haptics, onSample: () -> Unit, onBack: () -> Unit): Boolean {
+    DaysByDate.later = rememberSaveable(id) { DaysByDate.opened == id }
     var away by remember(file) { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(file) { away = withContext(Dispatchers.IO) { !DaysByDate.anyInside(file) } }
-    CompositionLocalProvider(LocalOpenedLater provides later) {
-        when (away) {
-            null -> Box(Modifier.fillMaxSize().background(Color(0xFF0A1322)))
-            false -> day()
-            true -> AwayEnd(file, scene, mode, haptics, onSample, onBack, onOther = { away = false })
-        }
+    when (away) {
+        null -> Box(Modifier.fillMaxSize().background(Color(0xFF0A1322))) // a moment: the first reading is at the head of the log
+        false -> return false
+        true -> AwayEnd(file, scene, mode, haptics, onSample, onBack, onOther = { away = false })
     }
+    return true
 }
 
 @Composable
