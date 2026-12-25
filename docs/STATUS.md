@@ -494,6 +494,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: nothing is sent before the card is accepted (`docs/ARCHITECTURE.md`, follow-up 27): one accept flag per install read by the upload worker before any identity or send; old builds without the card are stopped by the server,**
+  `dayrec_day_put` requires a new field `disclosure` (refused as `bad_shape` without it), server lane, live on Pini's word. No code changed.
 - 25.12.2026: **Architect: recording card shown once (`docs/ARCHITECTURE.md`, follow-up 26): passes as an affirmative consent (line, policy link, one accept button; dismiss is not consent), stored with a disclosure version;**
   nothing is sent before acceptance, the card returns at the next recording start; labels and policy unchanged; open for Pini: the no-accept path. No code changed.
 - 25.12.2026: **Pini's answers recorded (DECISIONS 26, relayed 07:18 to 07:22Z): the recording card with the data line shows ONCE, also once for whoever approved before (the architect re-checks, the designer redraws DD70 to DD79, no build); the Android saveable-state fix waits until the finished version is in the stores and is done only if it reproduces; the length above the chart break goes (the break stays); an outside-Gudauri recording between two Gudauri ones: checked by reading the L17 rule, no row with descents, the existing no-descents row without, not seen drawn.**
