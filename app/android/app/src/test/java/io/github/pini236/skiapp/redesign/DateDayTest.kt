@@ -60,7 +60,7 @@ class DateDayTest {
     private fun result(f: File) = JSONObject(DayStore.resultOf(f).readText())
     private fun open(date: String, waiting: Set<File> = emptySet(), running: File? = null): DateDay {
         val files = DateDay.files(tmp.root, date)
-        return DateDay(date, files.map { DateDay.part(it, if (it in waiting || it == running) null else result(it), it in waiting, it == running, files.size, terrain::elev) })
+        return DateDay(date, files.map { DateDay.part(it, if (it in waiting || it == running) null else result(it), it in waiting, it == running, files.size, terrain::elev) }, paramsJson.getJSONObject("moments"))
     }
     private fun disk() = tmp.root.listFiles()!!.associate { it.name to it.readBytes().contentHashCode() to it.lastModified() }
     private fun DateDay.all() = rows(runs, emptyList()).flatMap { it.rows }
@@ -101,6 +101,24 @@ class DateDayTest {
             "== $case\n" + page(f) { day, segs, paint -> dayRows(day, segs, paint, runs, emptyList(), day.summary.maxAt) }
         }
         assertEquals(javaClass.getResource("/day-page-golden.txt")!!.readText(), got)
+    }
+
+    /** day-media-golden.txt was written by the code before a date had a film (25.12.2026): the film's clock, the player's moments and what is not shared, of one recording. */
+    @Test fun oneRecordingHasTheSameFilmAndStory() {
+        val got = listOf("full_day" to "2027-01-11T09:30", "offpiste" to "2027-01-12T10:00", "run_short_stop" to "2027-01-13T23:58").joinToString("") { (case, at) ->
+            val f = put(case, at); val r = result(f); val story = StoryData.read(DayStore.momentsOf(f))!!
+            val segs = r.getJSONArray("segments").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+            val paint = DayPaint.build(DayLog.read(f).points.map { DayPaint.Pt(it.t, Geo.x(it.lon), Geo.y(it.lat), it.speed?.let { s -> s * 3.6 }) }, segs.map { DayPaint.Seg(it.optString("type"), it.optLong("t0"), it.optLong("t1")) })
+            val film = DayPaint.film(paint, DayModel.build(r, ZoneId.of(DayParams.TZ)).summary.maxAt)
+            val (cards, more) = StoryRules.fill(story.items.map { it.getString("key") }, story.story) { true }
+            buildString {
+                appendLine("== $case")
+                appendLine("film ${film.t0} ${film.length} ${film.ms.size} ${film.ms.contentHashCode()}")
+                appendLine("at ${(0..30).joinToString(" ") { film.at(it * 2000f).toString() }}")
+                appendLine("cards $cards more $more hidden ${offPiste(segs).joinToString { "${it[0]}-${it[1]}" }}")
+            }
+        }
+        assertEquals(javaClass.getResource("/day-media-golden.txt")!!.readText(), got)
     }
 
     // --- several ---
@@ -174,5 +192,117 @@ class DateDayTest {
         val d = open("2027-01-14")
         assertEquals(6, d.parts.size); assertTrue("${d.paint.points}", d.paint.points <= DayPaint.MAX_POINTS)
         assertEquals(6 * d.parts[0].rec.descents, d.numbers!!.descents)
+    }
+
+    // --- its film, its story and its picture (boards DD51, DD55, DD56) ---
+
+    private fun StoryData.of(key: String) = items.filter { it.getString("key") == key }.map { it.getJSONObject("p") }
+    private fun saved(f: File) = DateStory.saved(f)!!
+    private fun descents(f: File) = DayScreen.segsOf(result(f)).filter { it.getString("type") == "descent" }
+
+    @Test fun theFilmHasNoTimeThatWasNotRecorded() {
+        put("full_day", "2027-01-11T09:30"); put("queue_and_hut", "2027-01-11T17:00"); put("run_single", "2027-01-11T20:00")
+        val d = open("2027-01-11"); val film = d.film
+        assertEquals("a minute, as of one recording", 60_000f, film.length, 60f)
+        val seams = d.pieces.filter { it.seam }; assertEquals(2, seams.size)
+        var last = Long.MIN_VALUE; val seen = HashSet<Int>()
+        for (i in 0..60_000 step 4) {
+            val t = film.at(i.toFloat())
+            assertTrue("time goes back at $i", t >= last); last = t
+            assertTrue("nothing was recorded at $i", seams.none { t > it.from && t < it.to })
+            seen += d.recs.indexOfFirst { t in DayScreen.span(it) }
+        }
+        assertEquals("every recording is in it", setOf(0, 1, 2), seen - -1)
+        assertEquals(d.paint.t0, film.at(0f)); assertEquals(d.paint.t1, film.at(film.length), 1_000L)
+        // a drag onto a seam is the end of the recording before it
+        for (s in seams) assertEquals(film.of(s.from), film.of((s.from + s.to) / 2), 20f)
+        // the same film as of one recording where there is no seam at all
+        assertEquals(DayPaint.film(d.parts[0].paint, 0L).ms.toList(), DayPaint.film(d.parts[0].paint, 0L, skip = emptyList()).ms.toList())
+    }
+    private fun assertEquals(want: Long, got: Long, off: Long) = assertTrue("$want: $got", got in want - off..want + off)
+
+    @Test fun aPlaceIsNeverBetweenTwoRecordings() {
+        // the clock was set back: they overlap, and the track is the first one's until it ends
+        put("full_day", "2027-01-11T09:30"); put("full_day", "2027-01-11T10:30")
+        val d = open("2027-01-11"); val (a, b) = d.parts.map { it.paint.track }
+        for (i in a.t.indices) assertTrue(d.paint.track.at(a.t[i])!!.contentEquals(floatArrayOf(a.x[i], a.y[i])))
+        for (i in b.t.indices) if (b.t[i] > a.t.last()) assertTrue(d.paint.track.at(b.t[i])!!.contentEquals(floatArrayOf(b.x[i], b.y[i])))
+        assertEquals(d.paint.track.t.toList(), d.paint.track.t.sorted())
+    }
+
+    @Test fun oneStoryOfTheDate() {
+        val a = put("queue_and_hut", "2027-01-11T08:30"); val b = put("full_day", "2027-01-11T12:00"); val c = put("run_single", "2027-01-11T19:00")
+        val before = disk()
+        val d = open("2027-01-11"); val s = d.story!!
+        assertEquals("the story is read, never written or counted", before, disk())
+        val all = listOf(a, b, c); val downs = all.flatMap(::descents)
+        // the best of the day, once
+        for (k in listOf("fastest", "longest_descent", "steepest", "favorite", "time_split", "drop_compare", "queue", "tomorrow", "trip")) assertTrue("$k ${s.of(k).size}", s.of(k).size <= 1)
+        val fast = s.of("fastest").single()
+        assertEquals(all.maxOf { result(it).getJSONObject("stats").getDouble("max_kmh") }, fast.getDouble("kmh"), 0.0)
+        assertEquals("of all the date's descents", downs.size, fast.getInt("of"))
+        val at = s.items.single { it.getString("key") == "fastest" }.getLong("t")
+        assertEquals(downs.indexOfFirst { at in it.getLong("t0")..it.getLong("t1") } + 1, fast.getInt("nth"))
+        assertEquals(downs.filter { !it.optBoolean("gap") }.maxOf { it.getDouble("dist_m") }, s.of("longest_descent").single().getDouble("dist_m"), 0.0)
+        // the sums are the date's
+        s.of("drop_compare").singleOrNull()?.let { assertEquals(d.numbers!!.dropM, it.getDouble("drop_m"), 0.0) }
+        s.of("time_split").singleOrNull()?.let { assertEquals(all.sumOf { f -> result(f).getJSONObject("stats").getDouble("ski_s") } / 60, it.getDouble("ski"), .5) }
+        // what one recording says of another of the same date is not said
+        assertTrue(s.of("vs_day").isEmpty() && s.of("flow").isEmpty() && s.of("record").none { it.getString("what") in setOf("drop_m", "descents", "ski_dist_m") })
+        assertTrue(s.of("first_color").map { it.getString("color") }.let { it.size == it.toSet().size })
+        // chosen by the engine's own rules, and each of the indexes is there
+        assertEquals(s.story.size, s.cards().size); assertTrue(s.cards().map { it.getString("key") }.let { it.size == it.toSet().size })
+        assertTrue(s.items.map { it.getLong("t") }.let { it == it.sorted() }); assertTrue(s.theme != null)
+        assertTrue("the shared moment is not one that is never shared", s.items[s.share!!].getString("key") !in setOf("fall", "trip", "tomorrow", "time_split"))
+        assertEquals(all.sumOf { f -> offPiste(DayScreen.segsOf(result(f))).size }, d.hide.size)
+        // the saved ones were not changed on the way
+        assertEquals(all.map { DateStory.saved(it)!!.items.map(::plain) }, d.read.map { it.story!!.items.map(::plain) })
+    }
+
+    @Test fun theEndOfTheTripIsSaidOnceAndMovesWhenItsRecordingIsDeleted() {
+        put("run_single", "2027-01-13T10:00"); val a = put("full_day", "2027-01-14T09:30"); val b = put("queue_and_hut", "2027-01-14T17:00")
+        val d = open("2027-01-14")
+        val want = listOf(a, b).map { saved(it).of("trip").single() }
+        assertEquals(plain(want[1]), plain(d.story!!.of("trip").single()))
+        assertEquals("trip", d.story!!.cards().last { it.getString("key") != "tomorrow" }.getString("key"))
+        put("run_single", "2027-01-14T19:00")
+        val three = open("2027-01-14")
+        assertEquals(plain(want[1]), plain(three.without(three.recs[2].id).story!!.of("trip").single()))
+        assertEquals(1, three.story!!.of("trip").size)
+    }
+
+    @Test fun nothingIsOfferedBeforeTheWholeDateIsRead() {
+        val a = put("full_day", "2027-01-13T09:30"); val b = put("run_single", "2027-01-13T17:00", analysed = false)
+        fun DateDay.none(why: String) { assertFalse(why, ready); assertNull(why, story) }
+        open("2027-01-13", waiting = setOf(b)).none("one waits for its analysis")
+        open("2027-01-13", running = b).none("one is being recorded")
+        open("2027-01-13", waiting = setOf(a, b)).none("nothing is analysed")
+        // analysed, but with no saved moments (it was cut and not closed): the film, and no story
+        DayAnalysis.write(analyzer, p.analysis, b)
+        val d = open("2027-01-13"); assertTrue(d.ready); assertNull(d.story); assertTrue(d.film.length > 0f)
+        assertFalse("and they were not made here", DayStore.momentsOf(b).exists())
+    }
+
+    /** The counters of the moments run once, where a recording is saved: never where a date is shown. */
+    @Test fun noCodeOfADateRunsTheCounters() {
+        val call = Regex("""MomentsStore\s*\.\s*(apply|clear|history)|Moments\s*\.\s*(moments|update|emptyHistory)\b|DayAnalysis\s*\.\s*ensure|\bensure\(""")
+        for (n in listOf("DateDay", "DateDayUi", "DateStory", "DateMedia", "DayScreen", "DaysByDate", "DayStory", "DayShare")) {
+            val code = File("src/main/java/io/github/pini236/skiapp/redesign/$n.kt").readLines().filterNot { l -> l.trim().let { it.startsWith("//") || it.startsWith("*") || it.startsWith("/**") } }.joinToString("\n")
+            assertNull("$n.kt", call.find(code)?.value)
+        }
+    }
+
+    /** A new moment of the engine must be given its place in the story of a date: it is not shown there until it has one. */
+    @Test fun everyMomentHasItsPlace() {
+        val code = File("src/main/java/io/github/pini236/skiapp/redesign/DateStory.kt").readText()
+        for (k in paramsJson.getJSONObject("moments").getJSONObject("priority").keys()) assertTrue(k, "\"$k\"" in code)
+    }
+
+    @Test fun sixRecordingsKeepOneDaysPoints() {
+        for (h in 3..18 step 3) put("full_day", "2027-01-14T%02d:00".format(h))
+        val d = open("2027-01-14")
+        assertEquals(60_000f, d.film.length, 200f); assertTrue(d.paint.points <= DayPaint.MAX_POINTS)
+        assertEquals(1, d.story!!.of("fastest").size); assertEquals(6 * d.parts[0].rec.descents, d.story!!.of("fastest").single().getInt("of"))
+        d.story!!.of("favorite").singleOrNull()?.let { assertEquals(0, it.getInt("n") % 6) }
     }
 }

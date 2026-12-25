@@ -137,7 +137,7 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
     var loaded by remember(file) { mutableStateOf<Loaded?>(null) }
     var failed by remember(file) { mutableStateOf(false) }
     LaunchedEffect(file, date) {
-        if (date != null) { loaded = Loaded(date.paint, date.day, null, FloatArray(0), emptyList()); return@LaunchedEffect }
+        if (date != null) { loaded = Loaded(date.paint, date.day, date.story, FloatArray(0), emptyList()); return@LaunchedEffect }
         withContext(Dispatchers.Default) {
             // the recorder closes the day (and writes the result) after the tap; wait for it, up to a minute (as DayView)
             val result = if (live) DayRec.sofar?.let { runCatching { io.github.pini236.skiapp.dayrec.ResultJson.of(it, "", 0, if (DayRec.single) "run" else "day") }.getOrNull() }
@@ -157,7 +157,7 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
         }
     }
     val paint = loaded?.paint
-    val film = remember(loaded) { loaded?.takeIf { date == null }?.let { DayPaint.film(it.paint, it.day.summary.maxAt) } }
+    val film = remember(loaded) { loaded?.let { if (date == null) DayPaint.film(it.paint, it.day.summary.maxAt) else if (date.ready) date.film else null } }
     // the film runs on the frame clock; at its end it stays on the last moment (the whole day drawn)
     LaunchedEffect(filming, playing, film) {
         val f = film ?: return@LaunchedEffect
@@ -190,7 +190,7 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
     LaunchedEffect(RedesignQa.seq) {
         val c = RedesignQa.cmd
         when {
-            date != null && (c.startsWith("film") || c.startsWith("story")) -> {} // the film and the story of a date are the next part
+            date != null && !date.ready && (c.startsWith("film") || c.startsWith("story")) -> Qa.log("redesign date media waits") // DD65
             c == "ridge" -> { filming = false; playing = false; ridge = true }
             c == "ridge:off" -> ridge = false
             c == "story" -> story = true
@@ -295,7 +295,9 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
         // the film's panel (board L08): the clock, the descents and metres down so far, and the ridge of the day under it,
         // its cursor at the film's moment; a drag on the ridge moves the film, a tap stops it or lets it run
         val l = loaded
-        if (filming && l != null && film != null && filmT != null) {
+        if (filming && l != null && film != null && filmT != null && date != null) DateFilmPanel(date, film, filmT, lineNight, ink, muted, glass, rule,
+            onSeek = { playing = false; fms = it }, onTap = { playing = !playing; haptics.tick(.3f) }, Modifier.align(Alignment.BottomCenter))
+        else if (filming && l != null && film != null && filmT != null) {
             val zoneT = Instant.ofEpochMilli(filmT).atZone(zone)
             val desc = remember(l) { l.day.chapters.flatMap { it.items }.filterIsInstance<DayModel.Descent>() }
             val n = desc.count { it.t0 <= filmT }
@@ -398,7 +400,7 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
                         if (!holeOnly) LightScale(night, muted, modifier = Modifier.padding(bottom = 8.dp))
                     }
                     // board L06: "the day in a minute" with its play sign, the story, and the share
-                    if (!holeOnly && date == null) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!holeOnly && (date == null || date.ready)) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(Modifier.weight(1f).height(52.dp).clip(RoundedCornerShape(26.dp)).background(accent)
                             .clickable(role = Role.Button) { haptics.tick(.4f); fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
                             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
@@ -421,7 +423,7 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
             }
         }
         val lr = l
-        if (ridge && date != null) DateRidge(date, scene.runs, night, haptics, onDelete = onDeleteOf, onBack = { ridge = false })
+        if (ridge && date != null) DateRidge(date, scene.runs, night, haptics, onDelete = onDeleteOf, onShare = if (date.story == null) null else ({ shareOnly = false; story = true }), onBack = { ridge = false })
         else if (ridge && lr != null) DayRidge(lr.paint, lr.elev, lr.day, lr.segs, scene.runs, night, sample, haptics, onShare = { story = true }, onDelete = if (live || sample) null else onDelete, onBack = { ridge = false })
         // the field testers' export of this day (test build only, once unlocked; nothing in the store build), over the ridge
         if (ridge && lr != null && !sample && date == null) Box(Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 64.dp)) {
@@ -431,9 +433,9 @@ internal fun DayMountain(file: File, sample: Boolean, scene: MapScene, mode: Day
             }
         }
         val st = lr?.story
-        if (story && lr != null && st != null) DayStory(st, lr.day.summary, lr.paint, offPiste(lr.segs), { runCatching { io.github.pini236.skiapp.dayrec.ui.readTrack(file) }.getOrNull() },
-            scene.runs, night, sample, haptics, shareOnly = shareOnly, elev = scene.terrain::elev, day = lr.day, segs = lr.segs,
-            onSeeMountain = { story = false; shareOnly = false; fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
+        if (story && lr != null && st != null) DayStory(st, lr.day.summary, lr.paint, date?.hide ?: offPiste(lr.segs), { if (date != null) null else runCatching { io.github.pini236.skiapp.dayrec.ui.readTrack(file) }.getOrNull() },
+            scene.runs, night, sample, haptics, shareOnly = shareOnly, elev = scene.terrain::elev, day = lr.day, segs = lr.segs, date = date,
+            onSeeMountain = { if (date != null) ridge = false; story = false; shareOnly = false; fms = 0f; filming = true; playing = true; Qa.log("redesign day film start") },
             onBack = { story = false; shareOnly = false })
     }
 }

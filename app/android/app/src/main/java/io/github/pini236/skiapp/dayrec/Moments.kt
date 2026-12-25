@@ -108,7 +108,7 @@ object Moments {
     }
 
     /** The runs of a descent by the distance on each (names only from legs on one run), longest first. */
-    private fun mainRuns(s: JSONObject, n: Int = 3): List<String> {
+    internal fun mainRuns(s: JSONObject, n: Int = 3): List<String> {
         val d = LinkedHashMap<String, Double>()
         for (lg in list(s.getJSONArray("legs"))) {
             val r = strings(lg.getJSONArray("runs"))
@@ -303,7 +303,9 @@ object Moments {
         return h
     }
 
-    private class Item(val key: String, val t: Long, val p: JSONObject)
+    internal class Item(val key: String, val t: Long, val p: JSONObject) {
+        fun json(): JSONObject = JSONObject().put("key", key).put("t", t).put("seed", seed(key, t)).put("p", p)
+    }
 
     /** {moments, items, story, share, theme, history}. [history] null is a skier with none; [trip] is {start, last, day} of "your trip". */
     fun moments(res: JSONObject, history: JSONObject?, runs: Map<String, RunInfo>, M: JSONObject, trip: JSONObject? = null): JSONObject {
@@ -477,6 +479,19 @@ object Moments {
             add("trip", end, p)
         }
 
+        val c = choose(items, M)
+        val out = JSONObject().put("moments", M.getInt("version"))
+        out.put("items", JSONArray().also { a -> c.items.forEach { a.put(it.json()) } })
+        out.put("story", JSONArray(c.story)).put("share", c.share ?: JSONObject.NULL).put("theme", theme(c.items, ds.size, M) ?: JSONObject.NULL).put("history", newh)
+        return out
+    }
+
+    /** What is shown of the moments of a day: [items] by time, the indexes of the story, and the moment to share. */
+    internal class Choice(val items: List<Item>, val story: List<Int>, val share: Int?)
+
+    /** The choice alone, by the priorities of [M]; it reads and writes no history. A date with several recordings is chosen here too. */
+    internal fun choose(items: List<Item>, M: JSONObject): Choice {
+        val prio = M.getJSONObject("priority")
         val sorted = items.sortedWith(compareBy<Item>({ it.t }, { -prio.getInt(it.key) }, { it.key }))
         val records = strings(M.getJSONArray("records"))
         fun sub(m: Item) = if (m.key == "record") records.indexOf(m.p.getString("what")) else 0
@@ -504,10 +519,7 @@ object Moments {
         for (k in last) story += sorted.indices.filter { sorted[it].key == k } // the end of the trip, then tomorrow: outside story_max, at the end
         val exclude = strings(M.getJSONArray("share_exclude"))
         val share = rank.firstOrNull { sorted[it].key !in exclude }
-        val out = JSONObject().put("moments", M.getInt("version"))
-        out.put("items", JSONArray().also { a -> sorted.forEach { a.put(JSONObject().put("key", it.key).put("t", it.t).put("seed", seed(it.key, it.t)).put("p", it.p)) } })
-        out.put("story", JSONArray(story)).put("share", share ?: JSONObject.NULL).put("theme", theme(sorted, ds, M) ?: JSONObject.NULL).put("history", newh)
-        return out
+        return Choice(sorted, story, share)
     }
 
     /**
@@ -515,13 +527,13 @@ object Moments {
      * descent), explore, endurance (a record of descents, drop or distance), favorite, easy (up to two descents), else
      * steady. A speed record never sets the theme. null with no descent.
      */
-    private fun theme(items: List<Item>, ds: List<JSONObject>, M: JSONObject): String? {
-        if (ds.isEmpty()) return null
+    internal fun theme(items: List<Item>, descents: Int, M: JSONObject): String? {
+        if (descents == 0) return null
         if (items.any { it.key == "first_color" && it.p.getBoolean("first_ever") } || items.any { it.key == "record" && it.p.getString("what") == "longest_m" }) return "progress"
         if (items.any { it.key == "new_runs" && it.p.getJSONArray("runs").length() >= M.getJSONObject("insights").getInt("explore_min_new") }) return "explore"
         if (items.any { it.key == "record" && it.p.getString("what") in DAY_SUM }) return "endurance"
         if (items.any { it.key == "favorite" }) return "favorite"
-        if (ds.size <= 2) return "easy"
+        if (descents <= 2) return "easy"
         return "steady"
     }
 

@@ -133,6 +133,7 @@ internal fun DayOfDate(file: File, scene: MapScene, mode: DayNight.Mode, haptics
             fun result(f: File) = runCatching { DayAnalysis.write(DayAnalysis.analyzer(context), DayAnalysis.version(context), f) }.getOrNull()?.let { r -> runCatching { JSONObject(r.readText()) }.getOrNull() }
             // one recording after another, so only one log is in memory; what is slow is shown as it comes (DD65)
             val began = System.currentTimeMillis()
+            val rules = DateStory.rules(context)
             val done = HashMap<File, DateDay.Part>()
             var waiting: Map<File, DateDay.Part>? = null
             // the emulator's run holds the date after its first recording (qa.redesign date:wait, until date:go)
@@ -143,11 +144,12 @@ internal fun DayOfDate(file: File, scene: MapScene, mode: DayNight.Mode, haptics
                 done[f] = DateDay.part(f, if (running(f)) null else result(f), waiting = false, running = running(f), share = files.size, elev = elev)
                 if (done.size < files.size && (hold || System.currentTimeMillis() - began > SLOW_MS)) {
                     val w = waiting ?: files.filter { it !in done }.associateWith { DateDay.part(it, null, waiting = true, running = running(it), share = files.size, elev = elev) }.also { waiting = it }
-                    val day = DateDay(d, files.map { done[it] ?: w.getValue(it) })
+                    val day = DateDay(d, files.map { done[it] ?: w.getValue(it) }, rules)
                     if (day.page == DayScreen.Page.MERGED && day.numbers != null) shown = Shown.Merged(day)
                 }
             }
-            val day = DateDay(d, files.map { done.getValue(it) })
+            val day = DateDay(d, files.map { done.getValue(it) }, rules)
+            if (day.page == DayScreen.Page.MERGED && day.ready) { day.film; day.story } // made here, not on the first frame that asks
             val self = done[file]?.rec
             shown = when {
                 // it was opened by a recording that is not of the day (no descents): its own end screen, as before
@@ -220,7 +222,9 @@ internal fun hoursOf(d: DateDay): String {
 /** The ridge of a date and its timeline, over all its recordings (boards DD52, DD53, DD60, DD62, DD65). The page of one recording is [DayRidge]. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics, onDelete: (File) -> Unit, onBack: () -> Unit) {
+internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics, onDelete: (File) -> Unit,
+                       /** The story of the date and its picture; null while they wait (DD65), or there is nothing to tell. */
+                       onShare: (() -> Unit)?, onBack: () -> Unit) {
     val places = io.github.pini236.skiapp.places.LocalPlaces.current
     val dens = LocalContext.current.resources.displayMetrics.density
     val bg = if (night) Color(0xFF0A1322) else Color(0xFFF2F5F9)
@@ -285,7 +289,10 @@ internal fun DateRidge(d: DateDay, runs: Runs?, night: Boolean, haptics: Haptics
             Box(Modifier.size(48.dp).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
                 Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
             }
-            Text(stringResource(R.string.app_ridge_title) + " · " + dateText(d.date), Modifier.weight(1f).padding(end = 16.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
+            Text(stringResource(R.string.app_ridge_title) + " · " + dateText(d.date), Modifier.weight(1f).padding(end = if (onShare == null) 16.dp else 0.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
+            // as on the page of one recording ([DayRidge])
+            if (onShare != null) Text(stringResource(R.string.app_day_share), Modifier.padding(end = 6.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button) { onShare() }
+                .padding(horizontal = 12.dp, vertical = 8.dp), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = ink)
         }
         if (stripAlpha > 0.01f && film == null) DateStrip(d, ramp, tc, window,
             Modifier.statusBarsPadding().padding(start = 16.dp, end = 16.dp, top = 64.dp).graphicsLayer { alpha = stripAlpha; translationY = -8.dp.toPx() * (1f - stripAlpha) }) { t ->
@@ -408,7 +415,7 @@ private fun DrawScope.drawTracks(d: DateDay, axis: DayScreen.Axis, py: (Float) -
     }
 }
 
-private fun DrawScope.drawSeams(d: DateDay, axis: DayScreen.Axis, top: Float, bottom: Float, col: Color, dens: Float, label: (Int, Float) -> Unit) {
+internal fun DrawScope.drawSeams(d: DateDay, axis: DayScreen.Axis, top: Float, bottom: Float, col: Color, dens: Float, label: (Int, Float) -> Unit) {
     val dash = PathEffect.dashPathEffect(floatArrayOf(3f * dens, 3f * dens))
     for (p in d.pieces) if (p.seam) {
         val a = axis.x(p.from) + 1f * dens; val b = axis.x(p.to) - 1f * dens
@@ -418,7 +425,7 @@ private fun DrawScope.drawSeams(d: DateDay, axis: DayScreen.Axis, top: Float, bo
 }
 
 /** The lowest and the highest ground of the date. */
-private fun heights(d: DateDay): Pair<Float, Float> = (d.read.minOfOrNull { p -> p.elev.minOrNull() ?: 0f } ?: 0f) to (d.read.maxOfOrNull { p -> p.elev.maxOrNull() ?: 1f } ?: 1f)
+internal fun heights(d: DateDay): Pair<Float, Float> = (d.read.minOfOrNull { p -> p.elev.minOrNull() ?: 0f } ?: 0f) to (d.read.maxOfOrNull { p -> p.elev.maxOrNull() ?: 1f } ?: 1f)
 
 /** The ridge of the date (DD52): recorded time only, a seam where nothing was recorded, one top speed. */
 @OptIn(ExperimentalLayoutApi::class)

@@ -84,6 +84,8 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
                       haptics: Haptics, shareOnly: Boolean = false, elev: ((Float, Float) -> Float)? = null,
                       /** The day and its segments, for "where the day went" under a one-moment story (DS5). */
                       day: DayModel.Day? = null, segs: List<org.json.JSONObject> = emptyList(),
+                      /** By date: the day of several recordings, whose story this is. Null: one recording, as before. */
+                      date: DateDay? = null,
                       /** "See the day on the mountain" under the video card: leaves the story and plays the day's film. */
                       onSeeMountain: (() -> Unit)? = null, onBack: () -> Unit) {
     // board L11: "share" opens what leaves the phone, the picture or the one-minute video; from the day's sheet (L06,
@@ -106,7 +108,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     // run names are isolated so a Latin name with a number reads whole inside a Hebrew sentence ("Sadzele 1", not "1 Sadzele")
     val name: (String) -> String = { k -> "\u2068" + titleOf(runs, k) + "\u2069" }
     val words = remember(ctx) { MomentText.Words(ctx, locale, group = true) }
-    val texts = remember(story, locale) { story.items.map { item -> MomentText.plan(item, zone, locale, name = name)?.let { words.render(it, item.optLong("seed")) }
+    val texts = remember(story, locale) { story.items.map { item -> MomentText.plan(item, date?.zone(item.optLong("t")) ?: zone, locale, name = name)?.let { words.render(it, item.optLong("seed")) }
         ?.takeIf { it.first != null || it.second.isNotEmpty() } } }
     val keys = remember(story) { story.items.map { it.optString("key") } }
     val (cardIdx, moreIdx) = remember(story, texts) { StoryRules.fill(keys, story.story) { texts[it] != null } }
@@ -123,12 +125,12 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
     val mImg = remember(mountain) { mountain?.first?.img?.asImageBitmap() }
     // the share picture, drawn once off the main thread: the page's own preview (DS4), then handed to the share sheet
     val preview by androidx.compose.runtime.produceState<Pair<android.graphics.Bitmap, String>?>(null, story, night, elev) {
-        value = sharePicture(ctx, story, sm, paint, hide, night, track, name, elev)
+        value = sharePicture(ctx, story, sm, paint, hide, night, track, name, elev, date)
     }
     val previewImg = remember(preview) { preview?.first?.asImageBitmap() }
     // "where the day went" for the one-moment page (DS5)
-    val whereData = remember(day, segs) {
-        day?.let { d ->
+    val whereData = remember(day, segs, date) {
+        if (date != null) date.numbers?.where else day?.let { d ->
             val ds = d.chapters.flatMap { it.items }.filterIsInstance<DayModel.Descent>()
             val total = (d.summary.end - d.summary.start) / 1000.0
             val sec = { type: String, kind: String? -> segs.filter { it.optString("type") == type && (kind == null || it.optString("kind") == kind) }.sumOf { (it.optLong("t1") - it.optLong("t0")) / 1000.0 } }
@@ -231,8 +233,8 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
             Box(Modifier.size(48.dp).clickable(role = Role.Button) { onBack() }.semantics { contentDescription = back }, contentAlignment = Alignment.Center) {
                 Text(if (rtl) "›" else "‹", fontFamily = Gudi, fontSize = 20.sp, color = ink)
             }
-            val date = DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(zone))
-            Text(stringResource(R.string.app_day_story_title) + " · " + date, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
+            val dateS = date?.let { dateText(it.date) } ?: DateTimeFormatter.ofPattern("d.M.yyyy", Locale.ROOT).format(Instant.ofEpochMilli(sm.start).atZone(zone))
+            Text(stringResource(R.string.app_day_story_title) + " · " + dateS, Modifier.weight(1f), fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = ink, maxLines = 2)
             if (sample) Text(stringResource(R.string.app_day_sample), Modifier.padding(end = 14.dp).clip(RoundedCornerShape(10.dp))
                 .background(Color(0x33A98BEE)).padding(horizontal = 8.dp, vertical = 2.dp), fontFamily = Gudi, fontSize = 12.sp, color = ink)
         }
@@ -241,7 +243,7 @@ internal fun DayStory(story: StoryData, sm: DayModel.Summary, paint: DayPaint.Da
             StoryPlayer(deck, start, story, texts, windowPaint, night, rtl, ink, muted, glass, haptics, previewImg,
                 onShare = { video -> shareVideo = video; playStart = null; sharing = true }, onClose = { playStart = null })
         }
-        if (sharing) DayShare(story, sm, paint, hide, track, name, night, sample, haptics, elev = elev, startVideo = shareVideo, pre = preview,
+        if (sharing) DayShare(story, sm, paint, hide, track, name, night, sample, haptics, elev = elev, startVideo = shareVideo, pre = preview, date = date,
             onSeeMountain = onSeeMountain, onBack = { if (shareOnly) onBack() else sharing = false })
     }
 }
