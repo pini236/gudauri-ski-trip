@@ -2671,13 +2671,16 @@ PYTHON
   qa "--es qa.redesign share:off"; sleep 1; qa "--es qa.redesign story:off"; sleep 1
   # the ridge's own way to the story, and English at night
   mark; qa "--es qa.redesign ridge"; waitlog "redesign date ridge" 30; sleep 1; shot redesign-date-media-ridge; qa "--es qa.redesign ridge:off"; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
-  mark; qa "--es qa.mode night --es qa.redesign day --es qa.tab days/$two_a"; waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "media of a date: it did not open in English"; sleep 3
+  # the language starts the activity again with this day still open, and the day reads itself again: its line is waited for from
+  # before the change. Asking for the same day then opens nothing and logs nothing, and qa() marks the log anew
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1
+  waitlog "redesign date day 2027-01-11 ok,ok" 120 || fail "media of a date: it did not open in English"
+  qa "--es qa.mode night --es qa.redesign day"; waitlog "redesign live day drawn [0-9]* night" 60 || fail "media of a date: it was not drawn at night"; sleep 2
   mark; qa "--es qa.redesign film:53"; waitlog "redesign date film recording 2 of 2" 20; dm_held; shot redesign-date-film-en-night; qa "--es qa.redesign film:off"; sleep 1
   mark; qa "--es qa.redesign story"; waitlog "redesign day story" 20; sleep 8; shot redesign-date-story-en-night
   mark; qa "--es qa.redesign share"; waitlog "redesign share open" 20; sleep 4; shot redesign-date-share-en-night
   qa "--es qa.redesign share:off"; sleep 1; qa "--es qa.redesign story:off"; sleep 1; adb shell input keyevent 4; sleep 1
-  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
+  mark; adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; seen "app start" 60 || true; sleep 3; qa "--es qa.mode day --es qa.redesign day"; sleep 1
   # the memory: the film of six twice to its end, then the sample day's once
   dm_film() { # dm_film <name>
     mark; qa "--es qa.redesign film:play"; waitlog "redesign day film start" 15 || { fail "media of a date: the film did not start, $1"; return; }
