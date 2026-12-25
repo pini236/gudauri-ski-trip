@@ -24,11 +24,11 @@ import java.time.format.DateTimeFormatter
  */
 internal object DaysByDate {
     /**
-     * Off until the merged day screen (step B) is ready on both phones: with it off the list, the menu and "Me" are as before.
-     * There is no fallback list (Pini, 24.12.2026), so this and step B reach the store together. The commit that turns it on
-     * also changes the three texts of [DaysByDateFlagTest].
+     * On since 25.12.2026 (Pini: one Android version with everything, DECISIONS 26 item 19): the list, the menu and "Me" go by
+     * date. There is no fallback list (Pini, 24.12.2026). The commit that turned it on also changed the three texts of
+     * [DaysByDateFlagTest]; setting it false again needs the old words back, or that test fails.
      */
-    const val ENABLED = false
+    const val ENABLED = true
 
     /** The emulator's runs ask for it (qa.redesign bydate, with the list open). */
     var qa by mutableStateOf(false)
