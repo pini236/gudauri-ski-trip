@@ -66,6 +66,8 @@ struct ShellView: View {
     }
     private var frames: [String: CGRect] { rawFrames.mapValues { $0.offsetBy(dx: -shellOrigin.x, dy: -shellOrigin.y) } }
     @State private var langSheet = false
+    /// The days tile's line by the list by date's count (nil while that is off, or without a day).
+    @State private var daysLine: String?
     @State private var where_: WhereAmI?
     /// My groups as last read (nil while loading: the tile never says "none" before the answer, A-107).
     @State private var groups: [GroupSummary]?
@@ -404,6 +406,7 @@ struct ShellView: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(g.surf)
                 .presentationBackgroundInteraction(.disabled)
+                .task { daysLine = await DaysByDate.menuLine(model) }
                 .sheet(isPresented: $langSheet) { LangSheet(onPick: { onLang($0); langSheet = false }) }
         }
         // new this season (WN2, WN7): the one-time discovery card over the quiet mountain, and the before-you-go card over a veil
@@ -1060,7 +1063,7 @@ struct ShellView: View {
         let entry = model.skipassEntry(date)
         let skipass = entry.map { e in e.total.map { S.appVillPassTrip(count: e.days ?? 1, price: "\($0)") } ?? S.appVillPassDay(price: "\(e.daily)") }
         return MenuSheet.Info(tripLine: tripLine, groupLine: groupLine, groupPending: PushCenter.shared.total, skipassLine: skipass, liftsLine: liftsLine, showSkipass: entry != nil,
-                              showDays: model.dayRecorder != nil, daysLine: S.appMenuDaysNone, signedIn: false, langName: lang.name,
+                              showDays: model.dayRecorder != nil, daysLine: daysLine ?? S.appMenuDaysNone, signedIn: false, langName: lang.name,
                               showFood: foodCount != nil, foodLine: foodCount.map { S.appMenuFoodN(count: $0) } ?? "", showMeetPill: !(groups ?? []).isEmpty || Self.qaGroup,
                               showUseful: model.services != nil, usefulLine: usefulLine,
                               showCams: !(model.services?.shownCams.isEmpty ?? true), camsLine: S.appMenuCamsSub(n: String(model.services?.shownCams.count ?? 0)))

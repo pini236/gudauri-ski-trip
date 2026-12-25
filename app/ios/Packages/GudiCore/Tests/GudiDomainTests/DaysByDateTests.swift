@@ -1,0 +1,203 @@
+import XCTest
+import GudiData
+@testable import GudiDomain
+
+/// My days by date, part A1: tools/fixtures/days-by-date.json (Android's `DaysByDateTest` reads the same file), and the files
+/// behind it. All synthetic.
+final class DaysByDateTests: XCTestCase {
+    private var dir: URL!
+    override func setUpWithError() throws {
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("dates-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+    }
+    override func tearDown() { try? FileManager.default.removeItem(at: dir) }
+
+    private func i64(_ v: Any?) -> Int64? { (v as? NSNumber)?.int64Value }
+    private func rec(_ o: [String: Any]) -> DaysByDate.Rec {
+        .init(id: o["id"] as! String, start: i64(o["start"])!, first: i64(o["first"]), end: i64(o["end"]), tz: o["tz"] as? String,
+              state: DaysByDate.State(rawValue: o["state"] as! String)!, inside: o["inside"] as! Bool, descents: RulesFixture.int(o["descents"]),
+              dropM: RulesFixture.num(o["drop_m"]), distM: RulesFixture.num(o["dist_m"]), maxKmh: (o["max_kmh"] as? NSNumber)?.doubleValue,
+              cutAt: i64(o["cut_at"]), record: o["record"] as! Bool)
+    }
+
+    /// The phone's own time zone never moves a recording: the same results wherever it is.
+    private func inEveryZone(_ run: () throws -> Void) rethrows {
+        let was = NSTimeZone.default
+        defer { NSTimeZone.default = was }
+        for z in ["Asia/Tbilisi", "Asia/Jerusalem", "Pacific/Kiritimati", "America/Los_Angeles"] { NSTimeZone.default = TimeZone(identifier: z)!; try run() }
+    }
+
+    func testTheDateIsTheServers() throws {
+        let days = RulesFixture.objs(try RulesFixture.load("days-by-date.json")["day_of"])
+        XCTAssertNil(DayRecMomentsTests.diff(try RulesFixture.load("dayrec-summary.json")["days"]!, days, ""))
+        inEveryZone { for d in days { XCTAssertEqual(DayUploadSummary.day(start: i64(d["start"])!, tz: d["tz"] as? String), d["day"] as! String) } }
+    }
+
+    func testEveryCase() throws {
+        let cases = RulesFixture.objs(try RulesFixture.load("days-by-date.json")["cases"])
+        XCTAssertGreaterThanOrEqual(cases.count, 26)
+        inEveryZone {
+            for c in cases {
+                let n = c["name"] as! String, recs = RulesFixture.objs(c["recordings"]).map(rec)
+                let got = DaysByDate.dates(recs), want = RulesFixture.objs(c["dates"])
+                XCTAssertEqual(got.map(\.date), want.map { $0["date"] as! String }, n)
+                for (g, w) in zip(got, want) {
+                    let at = "\(n) \(g.date)"
+                    XCTAssertEqual(g.recs.map(\.id), w["ids"] as! [String], at)
+                    XCTAssertEqual(g.show.rawValue, w["show"] as! String, at)
+                    XCTAssertEqual(g.descents, RulesFixture.int(w["descents"]), at)
+                    XCTAssertEqual(g.dropM, RulesFixture.num(w["drop_m"]), accuracy: 0.051, at)
+                    XCTAssertEqual(g.distM, RulesFixture.num(w["dist_m"]), accuracy: 0.051, at)
+                    XCTAssertEqual(g.maxKmh, (w["max_kmh"] as? NSNumber)?.doubleValue, at)
+                    XCTAssertEqual([g.from, g.to, g.toDate], [w["from"] as? String, w["to"] as? String, w["to_date"] as? String], at)
+                    XCTAssertEqual(g.record, w["record"] as! Bool, at)
+                    XCTAssertEqual(g.cutAt, i64(w["cut_at"]), at)
+                    var opened: String?
+                    DaysByDate.open(g) { opened = $0.id }
+                    XCTAssertEqual(opened, g.recs[0].id, "\(at) opens its first recording until step B")
+                }
+                let t = DaysByDate.trip(recs), w = c["trip"] as! [String: Any]
+                XCTAssertEqual(t.days, RulesFixture.int(w["days"]), n); XCTAssertEqual(t.dates, w["dates"] as! [String], n)
+                XCTAssertEqual(t.descents, RulesFixture.int(w["descents"]), n)
+                XCTAssertEqual(t.dropM, RulesFixture.num(w["drop_m"]), accuracy: 0.051, n); XCTAssertEqual(t.distM, RulesFixture.num(w["dist_m"]), accuracy: 0.051, n)
+                let bars = (w["bars"] as! [Any]).map { RulesFixture.num($0) }
+                XCTAssertEqual(t.bars.count, bars.count, n)
+                for (a, b) in zip(t.bars, bars) { XCTAssertEqual(a, b, accuracy: 0.051, n) }
+            }
+        }
+    }
+
+    // MARK: the files of a phone
+
+    /// The reference's logs moved to a date, with the reference's results beside them; `cut`: without the closing line.
+    private func put(_ name: String, _ day: Int, _ h: Int, cut: Bool = false, analysed: Bool = true) throws -> Int64 {
+        let start = Int64(Day(2027, 1, day)!.epochDay) * 86_400_000 + Int64(h - 4) * 3_600_000
+        var d = try XCTUnwrap(DayJournal.read(Data(contentsOf: Repo.root.appendingPathComponent("tools/fixtures/dayrec-logs/\(name).jsonl"))))
+        let by = start - d.header.start
+        d.header.start = start
+        var out = DayJournal.encode(.header(d.header))
+        for var p in d.points { p.t += by; out.append(DayJournal.encode(.point(p))) }
+        if !cut { out.append(DayJournal.encode(.event(.init(.stop, t: (d.points.last?.t ?? 0) + by, reason: "user")))) }
+        try out.write(to: dir.appendingPathComponent("\(start).jsonl"))
+        if analysed {
+            var r = try final(name)
+            r.start = r.start.map { $0 + by }; r.end = r.end.map { $0 + by }
+            try JSONEncoder().encode(r).write(to: dir.appendingPathComponent("\(start).json"))
+        }
+        return start
+    }
+    private func final(_ name: String) throws -> DayRec.Analysis {
+        let c = try XCTUnwrap(RulesFixture.objs(try RulesFixture.load("dayrec-cases.json")["cases"]).first { $0["name"] as! String == name })
+        return try DayRecMomentsTests.analysis((c["expected"] as! [String: Any])["final"]!)
+    }
+    private func result(_ start: Int64) -> DayRec.Analysis? {
+        (try? Data(contentsOf: dir.appendingPathComponent("\(start).json"))).flatMap { try? JSONDecoder().decode(DayRec.Analysis.self, from: $0) }
+    }
+    private func read(running: Int64? = nil) throws -> [DaysByDate.Rec] {
+        try DayStore(dir: dir).days().map { DaysByDate.rec($0, DayJournal.read(try Data(contentsOf: $0.url)), result($0.start), running: $0.start == running) }
+    }
+
+    func testRecordingsOnTheirDates() throws {
+        _ = try put("run_single", 12, 9)
+        let b = try put("shared_tatra", 12, 13, cut: true)
+        _ = try put("lift_basic", 13, 9)
+        _ = try put("run_single", 14, 9, analysed: false)
+        let now = try put("run_single", 14, 12, cut: true)
+        let recs = try read(running: now), cards = DaysByDate.dates(recs)
+        XCTAssertEqual(cards.map(\.date), ["2027-01-14", "2027-01-13", "2027-01-12"])
+        XCTAssertEqual(cards.map(\.show), [.hours, .none, .numbers])
+        XCTAssertEqual(cards[2].descents, 2)
+        XCTAssertEqual(cards[2].cutAt, recs.first { $0.start == b }?.end)
+        XCTAssertNil(cards[0].cutAt, "a recording being made is not cut")
+        // the list's count, and the menu's, which reads less: the same
+        let list = DaysByDate.trip(recs), menu = DaysByDate.count(dir, running: now)
+        XCTAssertEqual(list.days, 1); XCTAssertEqual(menu.days, 1); XCTAssertEqual(menu.distM, list.distM)
+    }
+
+    /// The flag is off: the list is a row per recording, as before this change (the lines of the screen then, kept here).
+    func testTheListWithTheFlagOffIsAsBefore() throws {
+        let names = ["full_day", "shared_tatra", "lift_basic", "run_from_middle", "crash_resume"]
+        var starts: [Int64] = []
+        for (i, n) in names.enumerated() { starts.append(try put(n, 11 + i / 2, 9 + i)) }
+        var want: [String] = [], got: [String] = []
+        for (n, s) in zip(names, starts) {
+            let r = try XCTUnwrap(result(s))
+            if let st = r.stats, DayListRules.listed(descents: st.descents, dropM: st.dropM) {
+                let a = r.start ?? s
+                let hours = r.end.map { $0 > a } == true ? DaysByDate.hm(a, nil) + "-" + DaysByDate.hm(r.end!, nil) : DaysByDate.hm(a, nil)
+                want.append("\(n) \(s) \(hours) \(st.descents) \(st.dropM) \(st.skiDistM) \(st.maxKmh ?? -1)")
+            }
+            if let x = DayListRules.row(s, r) {
+                got.append("\(n) \(x.start) \(DaysByDate.hm(x.from, nil) + (x.to.map { "-" + DaysByDate.hm($0, nil) } ?? "")) \(x.descents) \(x.dropM) \(x.distM) \(x.maxKmh ?? -1)")
+            }
+        }
+        XCTAssertEqual(got, want)
+        XCTAssertEqual(got.map { $0.split(separator: " ")[0] }, ["full_day", "shared_tatra", "run_from_middle", "crash_resume"])
+        XCTAssertNil(DayListRules.row(starts[0], nil))
+        let days = try zip(names, starts).compactMap { try DayListRules.row($1, XCTUnwrap(result($1))) }
+        let t = MyDaysRules.sum(days.map { ($0.descents, $0.dropM, $0.distM) })
+        XCTAssertEqual([t.days, t.descents], [4, 16]); XCTAssertEqual(t.dropM, 5544.8 + 537.2 + 301.3 + 1088.9, accuracy: 0.01)
+    }
+
+    func testOneRecordingSaysWhatItsRowSaidBefore() throws {
+        for (i, n) in ["full_day", "signal_loss", "run_from_middle"].enumerated() {
+            let s = try put(n, 11 + i, 9)
+            let was = try XCTUnwrap(DayListRules.row(s, result(s)))
+            let c = try XCTUnwrap(DaysByDate.dates(try read()).first)
+            XCTAssertEqual([Double(c.descents), c.dropM, c.distM, c.maxKmh ?? -1], [Double(was.descents), was.dropM, was.distM, was.maxKmh ?? -1], n)
+            XCTAssertEqual([c.from, c.to], [DaysByDate.hm(was.from, nil), was.to.map { DaysByDate.hm($0, nil) }], n)
+        }
+    }
+
+    func testARecordingWithNoReadings() throws {
+        let store = try DayStore(dir: dir)
+        let w = try store.begin(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: 1_799_645_400_000))
+        try w.close(1_799_645_460_000, reason: "user")
+        let c = try XCTUnwrap(DaysByDate.dates(try read()).first)
+        XCTAssertEqual(c.show, .hours); XCTAssertNil(c.to); XCTAssertNil(c.cutAt)
+    }
+
+    func testDeletingOneRecordingLeavesTheOtherOfItsDate() throws {
+        let a = try put("run_single", 12, 9), b = try put("shared_tatra", 12, 13)
+        let store = try DayStore(dir: dir), kept = try Data(contentsOf: dir.appendingPathComponent("\(b).json"))
+        store.delete(try XCTUnwrap(store.days().first { $0.start == a }))
+        let c = DaysByDate.dates(try read())
+        XCTAssertEqual(c.map { $0.recs.map(\.start) }, [[b]])
+        XCTAssertEqual(try Data(contentsOf: dir.appendingPathComponent("\(b).json")), kept)
+        XCTAssertEqual(DaysByDate.count(dir, running: nil).days, 1)
+    }
+
+    func testTheWindowsLinesAreThinnedAndKeepTheirShape() {
+        let n = 2000
+        var q = (0..<n).flatMap { [Float($0) * 0.1, Float($0 % 7) * 0.01] }
+        q[1000 * 2] = .nan; q[1000 * 2 + 1] = .nan
+        let (t, b) = DaysByDate.thin([(q, (0..<n).map { $0 / 400 })])[0]
+        XCTAssertEqual(b.count, t.count / 2)
+        XCTAssertTrue((150...260).contains(b.count), "\(b.count)")   // from 2000: about one a step
+        XCTAssertEqual(t[0], q[0]); XCTAssertEqual(t[t.count - 2], q[n * 2 - 2])
+        let gaps = b.indices.filter { t[$0 * 2].isNaN }
+        XCTAssertEqual(gaps.count, 1)   // the gap stays a gap
+        XCTAssertEqual(t[(gaps[0] - 1) * 2], q[999 * 2]); XCTAssertEqual(t[(gaps[0] + 1) * 2], q[1001 * 2])
+        XCTAssertEqual(Set(b), [0, 1, 2, 3, 4])
+        XCTAssertTrue(DaysByDate.thin([]).isEmpty)
+    }
+}
+
+/// The dark launch: while `DaysByDate.enabled` is false the list is today's, so the texts it shares keep today's words; the commit
+/// that turns it on (with step B green on both phones) changes them, to the words of
+/// design/handoff/2026-12-24-days-by-date/README.md. One without the other fails here. Android's `DaysByDateFlagTest`.
+final class DaysByDateFlagTests: XCTestCase {
+    func testTheSharedTextsGoWithTheFlag() throws {
+        let all = try RulesFixture.loadAt("i18n/strings.json")["strings"] as! [String: Any]
+        let today = [
+            "app.day_records": ["השיאים שלך", "Your records", "Ваши рекорды", "თქვენი რეკორდები"],
+        ]
+        let byDate = [
+            "app.day_records": ["השיאים", "Records", "Рекорды", "რეკორდები"],
+        ]
+        for (k, want) in DaysByDate.enabled ? byDate : today {
+            let e = all[k] as! [String: Any]
+            XCTAssertEqual(["he", "en", "ru", "ka"].map { e[$0] as? String }, want, k)
+        }
+    }
+}

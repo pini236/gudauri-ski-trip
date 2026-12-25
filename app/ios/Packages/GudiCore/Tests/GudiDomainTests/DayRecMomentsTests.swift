@@ -104,7 +104,9 @@ final class DayRecMomentsTests: XCTestCase {
             var done: [DayRec.TripRecording] = [], all: [DayRec.Moments] = []
             for (i, c) in recs.enumerated() {
                 let at = "\(name) [\(i)]"
-                let m = DayRec.moments(try analysis(finals[c["final"] as! String]!), history: h, runs: runs, M, trip: key(c, at))
+                var trip = key(c, at)
+                trip?.days = (c["days"] as! NSNumber).intValue   // the one count, over what is on the phone then
+                let m = DayRec.moments(try analysis(finals[c["final"] as! String]!), history: h, runs: runs, M, trip: trip)
                 h = m.history
                 let sum = m.items.first { $0.key == "trip" }
                 XCTAssertNil(Self.diff(c["totals"]!, try json(h.trip), ""), at)

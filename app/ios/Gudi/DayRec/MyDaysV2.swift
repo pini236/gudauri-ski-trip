@@ -4,7 +4,7 @@ import GudiDomain
 /// My days v2 (I8, my-days handoff): the trip card with four numbers, the records row, one card per day (date, hours, three
 /// numbers, tags), the example day at the end (dimmed, never counted) and the empty state. Pure views: `MyDaysScreen` feeds
 /// them from the days store, the QA routes feed them made-up values. Days stored without a real descent are not listed
-/// (`DayListRules`, G0.3). The painted-mountain window of each card needs the stage's drawing: not here yet (listed for the manager).
+/// (`DayListRules`, G0.3). With `DaysByDate` on, the same frame shows a card per date (`DatesList.swift`). The painted-mountain window of each card needs the stage's drawing: not here yet (listed for the manager).
 struct DayCardValues: Identifiable, Equatable {
     var id: Int64 { start }
     var start: Int64
@@ -38,6 +38,9 @@ struct MyDaysList: View {
     let onSample: () -> Void
     let onRecords: () -> Void
     let onRecord: () -> Void
+    /// The list by date (`DaysByDate`), in place of `trip` and `days`; nil: a card per recording, as before.
+    var dates: DatesShown?
+    var onDate: (DaysByDate.DateCard) -> Void = { _ in }
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
 
@@ -45,7 +48,10 @@ struct MyDaysList: View {
         let c = ski.colors
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                if days.isEmpty { emptyState } else {
+                if dates?.cards.isEmpty ?? days.isEmpty { emptyState } else {
+                    if let t = dates?.trip, t.days > 0 {
+                        TripCard(t: TripCardValues(days: t.days, descents: t.descents, dropM: t.dropM, km: t.distM / 1000), bars: MyDaysRules.bars(t.bars), byDate: true)
+                    }
                     if let trip { TripCard(t: trip, bars: MyDaysRules.bars(days.reversed().map(\.dropM))) }
                     if recordsCount > 0 {
                         Button(action: onRecords) {
@@ -58,6 +64,7 @@ struct MyDaysList: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    if let dates { ForEach(dates.cards) { d in DateCardView(d: d, windows: windows) { onDate(d) } } }
                     ForEach(days) { d in DayCard(d: d, windows: windows) { onDay(d.start) } }
                 }
                 sample
@@ -116,17 +123,20 @@ private struct TripCard: View {
     let t: TripCardValues
     /// One column per day, oldest first; the newest bold (MY1).
     var bars: [Float] = []
+    /// The words of the list by date (DD2): "days" and Android's word for descents, and two rows from text scale 1.3.
+    var byDate = false
     @Environment(\.ski) private var ski
     @Environment(\.dynamicTypeSize) private var dts
     var body: some View {
         let c = ski.colors
         let cells: [(String, String)] = [
-            (String(t.days), S.appDaysTitle), (String(t.descents), S.appRecRuns),
+            (String(t.days), byDate ? DatesText.word(S.appMdDays(count: t.days), t.days) : S.appDaysTitle),
+            (String(t.descents), byDate ? DatesText.word(S.appMdRuns(count: t.descents), t.descents) : S.appRecRuns),
             (DayRec.LiveNumbers.metres(t.dropM), S.appRecMDown), (String(format: "%.1f", t.km), S.appRecKmSki),
         ]
         VStack(alignment: .leading, spacing: 10) {
             GudiText(S.appDaysTripTitle, 18, 700).foregroundStyle(c.ink).accessibilityAddTraits(.isHeader)
-            if dts.isAccessibilitySize {
+            if dts.isAccessibilitySize || (byDate && dts >= .xxxLarge) {
                 VStack(spacing: 10) {
                     HStack(alignment: .top) { cell(cells[0]); cell(cells[1]) }
                     HStack(alignment: .top) { cell(cells[2]); cell(cells[3]) }
@@ -280,13 +290,15 @@ struct MyDaysScreen: View {
 
     var body: some View {
         Screen(title: S.appDaysTitle) {
-            MyDaysList(windows: windows, trip: trip, days: cards, recordsCount: records.count,
-                       onDay: { model.go(.day($0)) }, onSample: { model.go(.daySample) },
-                       onRecords: { model.go(.records) }, onRecord: { model.go(.record) })
-                .foregroundStyle(ski.colors.ink)
+            if DaysByDate.on { DatesView().foregroundStyle(ski.colors.ink) } else {
+                MyDaysList(windows: windows, trip: trip, days: cards, recordsCount: records.count,
+                           onDay: { model.go(.day($0)) }, onSample: { model.go(.daySample) },
+                           onRecords: { model.go(.records) }, onRecord: { model.go(.record) })
+                    .foregroundStyle(ski.colors.ink)
+            }
         }
         .sheet(isPresented: $showRecords) { RecordsSheet(rows: records).escapeAction { showRecords = false }.environment(\.ski, ski).presentationDetents([.medium, .large]) }
-        .onAppear(perform: load)
+        .onAppear { if !DaysByDate.on { load() } }
     }
 
     private func load() {
@@ -297,11 +309,10 @@ struct MyDaysScreen: View {
             var sums: [(descents: Int, dropM: Double, skiM: Double)] = []
             var jobs: [(start: Int64, url: URL, segs: [DayRec.Segment])] = []
             for e in entries.reversed() {
-                guard let r = await DayEngine.shared.final(e, dir: DayRecorder.folder), let s = r.stats else { continue }
-                guard DayListRules.listed(descents: s.descents, dropM: s.dropM) else { continue }
-                out.append(DayCardValues(start: e.start, dateText: Self.date(e.start), hoursText: Self.hours(e.start, r),
+                guard let r = await DayEngine.shared.final(e, dir: DayRecorder.folder), let s = DayListRules.row(e.start, r) else { continue }
+                out.append(DayCardValues(start: e.start, dateText: Self.date(e.start), hoursText: clock(s.from) + (s.to.map { " \u{2013} " + clock($0) } ?? ""),
                                          descents: s.descents, dropM: s.dropM, maxKmh: s.maxKmh, tag: .none))
-                sums.append((s.descents, s.dropM, s.skiDistM))
+                sums.append((s.descents, s.dropM, s.distM))
                 jobs.append((e.start, e.url, r.segments))
             }
             cards = out
@@ -322,23 +333,19 @@ struct MyDaysScreen: View {
             if let m { w.wins[j.start] = WinData.make(m, day: day) }
             w.strips[j.start] = MyDaysRules.strip(day.lines.map { MyDaysRules.Line(band: $0.band, t: $0.t) })
         }
-        if let m, let se = SampleDay.entry(), let sr = await DayEngine.shared.final(se, dir: SampleDay.folder) {
-            let url = se.url, segs = sr.segments
-            let day = await Task.detached { WinData.paint(journal: url, segments: segs) }.value
-            w.sample = WinData.make(m, day: day)
-        }
+        w.sample = await Self.sampleWindow(m)
         windows = w
+    }
+
+    static func sampleWindow(_ m: PaintedMountain?) async -> WinData? {
+        guard let m, let se = SampleDay.entry(), let sr = await DayEngine.shared.final(se, dir: SampleDay.folder) else { return nil }
+        let url = se.url, segs = sr.segments
+        return WinData.make(m, day: await Task.detached { WinData.paint(journal: url, segments: segs) }.value)
     }
 
     private static func date(_ ms: Int64) -> String {
         let f = DateFormatter(); f.timeZone = tbilisi; f.dateStyle = .medium; f.timeStyle = .none
         f.locale = Locale(identifier: Strings.shared.lang.rawValue)
         return f.string(from: Date(timeIntervalSince1970: Double(ms) / 1000))
-    }
-
-    private static func hours(_ start: Int64, _ r: DayRec.Analysis) -> String {
-        let a = r.start ?? start
-        guard let b = r.end, b > a else { return clock(a) }
-        return clock(a) + " \u{2013} " + clock(b)
     }
 }

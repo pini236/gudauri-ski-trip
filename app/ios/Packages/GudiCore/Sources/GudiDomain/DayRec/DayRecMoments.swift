@@ -134,6 +134,8 @@ extension DayRec {
     /// ski day, `day` the date the recording started (nil: the recording counts as a day of its own).
     public struct TripKey: Equatable, Sendable {
         public var start: String, last: Bool, day: String?
+        /// The trip's days by the one count (`DaysByDate.trip`), for the end-of-trip summary; nil: the running total.
+        public var days: Int?
         public init(start: String, last: Bool, day: String? = nil) { self.start = start; self.last = last; self.day = day }
     }
 
@@ -541,8 +543,8 @@ extension DayRec {
         // one suggestion for tomorrow: never a colour harder than the hardest skied today
         if day, let tm = tomorrow(r, history, runs, M, dn, qp) { add("tomorrow", end, tm) }
         // the end of the trip, on its last ski day (from its second day)
-        if day && !ds.isEmpty, let trip, trip.last, let tr = newH.trip, tr.start == trip.start, tr.days >= I.tripMinDays {
-            var p: [String: Value] = ["days": .int(tr.days), "drop": .int(pyRound(tr.dropM)), "done": .int(tr.runs.count),
+        if day && !ds.isEmpty, let trip, trip.last, let tr = newH.trip, tr.start == trip.start, (trip.days ?? tr.days) >= I.tripMinDays {
+            var p: [String: Value] = ["days": .int(trip.days ?? tr.days), "drop": .int(pyRound(tr.dropM)), "done": .int(tr.runs.count),
                                       "first": .obj(Dictionary(uniqueKeysWithValues: tr.first.map {
                                           ($0.key, Value.obj(["run": .str($0.value.run), "day_n": .int($0.value.dayN)])) }))]
             if let m = tr.runs.min(by: { $0.value != $1.value ? $0.value > $1.value : pyLess($0.key, $1.key) }), m.value >= 2 {

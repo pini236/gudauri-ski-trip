@@ -28,9 +28,11 @@ final class MomentsBookTests: XCTestCase {
     }
 
     /// A recording on disk; `closed` false is one the app was cut in the middle of, or that still runs.
-    private func record(_ start: Int64, _ name: String, closed: Bool = true) throws {
+    /// Its one reading is in Gudauri, or not.
+    private func record(_ start: Int64, _ name: String, closed: Bool = true, inside: Bool = true, mode: String = "day") throws {
         let store = try DayStore(dir: dir)
-        let w = try store.begin(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: start))
+        let w = try store.begin(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: start, mode: mode))
+        w.append(.point(.init(t: start, lat: inside ? 42.48 : 41.7, lon: 44.48, hacc: 5)))
         if closed { try w.close(start + 600_000, reason: "user") } else { try w.sync() }
         results[start] = finals[name]
     }
@@ -243,6 +245,10 @@ final class MomentsBookTests: XCTestCase {
                 var h = DayRec.History()
                 h.trip = try JSONDecoder().decode(DayRec.TripTotals.self, from: JSONSerialization.data(withJSONObject: old))
                 try JSONEncoder().encode(h).write(to: dir.appendingPathComponent(MomentsBook.historyFile))
+                // the recordings behind those totals are on the phone, already counted: the summary counts what is there
+                let before = s["old_recordings"] as! [[String: Any]]
+                for r in before { try record((r["start"] as! NSNumber).int64Value, r["final"] as! String) }
+                try JSONEncoder().encode(before.map { ($0["start"] as! NSNumber).int64Value }).write(to: dir.appendingPathComponent(MomentsBook.appliedFile))
             }
             let starts = recs.map { ($0["start"] as! NSNumber).int64Value }
             for (i, r) in recs.enumerated() {
@@ -347,5 +353,69 @@ final class MomentsBookTests: XCTestCase {
         results = [:]
         XCTAssertFalse(book().count(try entry(ms(13, 9)), skiDays: ski(11, 14)))
         XCTAssertNil(MomentsBook.history(dir))
+    }
+
+    // MARK: the summary's day count is the list's (DaysByDate, architect follow-up 12)
+
+    /// The recordings on the phone as the list reads them.
+    private func listed(running: Int64? = nil) throws -> [DaysByDate.Rec] {
+        try DayStore(dir: dir).days().map { e in
+            DaysByDate.rec(e, DayJournal.read(try Data(contentsOf: e.url)), e.start == running ? nil : results[e.start], running: e.start == running)
+        }
+    }
+
+    /// The number in the saved summary and the list's count, recordings added and deleted one after the other (days-by-date.json).
+    func testTheSummarySaysTheListsCount() throws {
+        let fx = try fixture("days-by-date"), root = dir!
+        defer { try? FileManager.default.removeItem(at: root) }
+        let cases = fx["summary"] as! [[String: Any]]
+        XCTAssertGreaterThanOrEqual(cases.count, 5)
+        for (n, c) in cases.enumerated() {
+            dir = root.appendingPathComponent("s\(n)"); results = [:]
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            var starts: [String: Int64] = [:], said: Int?
+            for s in c["steps"] as! [[String: Any]] {
+                let at = "\(c["name"]!) \(s.keys.sorted())"
+                if let id = s["delete"] as? String { try DayStore(dir: dir).delete(entry(starts[id]!)) } else {
+                    let r = s["add"] as! [String: Any], start = (r["start"] as! NSNumber).int64Value, mode = r["mode"] as! String
+                    starts[r["id"] as! String] = start
+                    try record(start, mode == "run" ? "run_from_middle" : "full_day", inside: r["inside"] as! Bool, mode: mode)
+                    try pass(ski(11, 14))
+                    let m = try JSONDecoder().decode(DayRec.Moments.self, from: Data(contentsOf: MomentsBook.momentsURL(dir, start)))
+                    if case .num(let d)? = trip(m)?["days"] { said = Int(d) }
+                }
+                XCTAssertEqual(DaysByDate.trip(try listed()).days, (s["list_days"] as! NSNumber).intValue, at)
+                XCTAssertEqual(said, (s["summary_days"] as? NSNumber)?.intValue, at)
+            }
+        }
+        dir = root
+    }
+
+    /// Opening a date twice, its screen and its story, runs no counter: every file on the phone stays as it is.
+    func testOpeningADateTwiceChangesNothing() throws {
+        try record(ms(13, 9), "shared_tatra"); try record(ms(14, 9), "full_day"); try record(ms(14, 15), "run_single")
+        try pass(ski(11, 14))
+        let before = try files()
+        XCTAssertNotNil(before[MomentsBook.historyFile]); XCTAssertNotNil(before[MomentsBook.appliedFile])
+        for _ in 0..<2 {
+            let c = try XCTUnwrap(DaysByDate.dates(try listed()).first)
+            XCTAssertEqual(c.recs.map(\.start), [ms(14, 9), ms(14, 15)])
+            var opened: Int64?
+            DaysByDate.open(c) { opened = $0.start }
+            XCTAssertEqual(opened, ms(14, 9))
+            for r in c.recs { _ = try show(r.start) }
+            _ = DaysByDate.count(dir, running: nil)
+            XCTAssertEqual(try files(), before)
+        }
+    }
+
+    /// A story opened while another day is recorded: the one being made is not a day of the trip yet, in the list or the summary.
+    func testTheRecordingBeingMadeIsNotCounted() throws {
+        try record(ms(12, 9), "run_single"); try record(ms(14, 9), "run_single"); try record(ms(14, 13), "run_single", closed: false)
+        results[ms(14, 13)] = nil   // nobody may ask for half a day
+        let before = try files()
+        XCTAssertEqual(trip(try show(ms(14, 9), recording: true))?["days"], .num(2))
+        XCTAssertEqual(DaysByDate.trip(try listed(running: ms(14, 13))).days, 2)
+        XCTAssertEqual(try files(), before)
     }
 }
