@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 OUT = os.path.join(ROOT, 'design/redesign/canvas2/project'); AS = os.path.join(ROOT, 'design/redesign/assets')
 PAGE, PAGE_NAME = 'days', 'ימי הגלישה לפי תאריך (24.12)'
 BLOB = {  # canvas asset ids
+    'real-and-about': 'c4ecf253cbbabe7d314fc97fca5b8783',
     'real-and-search': 'd202676b3ef6ae770496db272d79ab59',
     'real-and-start': 'ff6428a1fe0dcc3e70d89894c3d65e14', 'real-ios-start': '3a58b63c7a1c116cc8ffb11457bab570', 'priv-he': 'c95283c15c6da4e0b93ba0de14c6c1f9',
     'win-a-day': 'b8ba8c7965d4661f278c701ee8cf6da9', 'win-a-night': 'a08e32eee9723e9ab1c7afffe9f53cf3',
@@ -645,7 +646,7 @@ ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3'
         ('8 · ירד, לא לבנות: גיבוי בלי מסך יום, והשורה על זמן בלי הקלטה', ['DD7', 'DD8', 'DD28', 'DD53B']), ('', ['DD9']),
         ('9 · מול האמיתי, וכל הטקסטים', ['DD40', 'DD41'])]
 
-import dd_start  # DD70 to DD83, the recording card
+import dd_start  # DD70 to DD85, the recording card
 _b, _r = dd_start.setup(globals()); BOARDS.update(_b); ROWS += _r
 
 def page(code):

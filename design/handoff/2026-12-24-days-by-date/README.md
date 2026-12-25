@@ -194,18 +194,19 @@ The grouping, the hiding rule and the counts should be one shared rule with a fi
 
 The grouping, the hiding rule, the sums, the seam and the counts need one shared rule with a fixture for both platforms (`tools/fixtures/day-screen.json`, Android owns it; architect review first).
 
-## The recording card with the data line (25.12.2026, `DD70` to `DD83`)
+## The recording card with the data line (25.12.2026, `DD70` to `DD85`)
 
 DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped one (`redesign/DayStart.kt`, `DayRec/DayStartSheets.swift`); generator `design/redesign/tools/dd_start.py`. Waits for Pini; not built.
 
 - **The line** sits under the two tiles, straight above the start button: 14 regular, ink colour, no icon, not muted, never cut to one line. Under it the link, 14 bold violet underlined (`#7C4FE0` by day, `#B99CFF` at night on both phones), touch height 44.
 - **The link** opens `/privacy` in the browser in the app's language, the same call as in About (`openPrivacy()`, `Site.privacy(lang)`). It does not start a recording; on return the card is still open with the chosen tile.
-- **Shown once (`DD77`; Pini, DECISIONS 26, 25.12.2026):** one stored mark on the phone, "data line approved", apart from the location permission. NOT final: the architect is checking whether once is enough and whether the update card may come at app open.
-  - *Fresh install, or location never allowed:* the start card on the first tap on record (`DD71` to `DD76`). `app.rec_first_go` sets the mark, then the system asks for location. If location is refused after that, the next tap goes to the system question or to the blocked sheet, not to this card.
-  - *Update, location already allowed, no mark:* the small update card once, on the first open of the new version (`DD80` to `DD83`): title `app.rec_sign`, the line, the link, `app.rec_saved_ok`, `app.rec_first_later`. It starts nothing. It never sits on top of another card at open: it waits for its turn, on the free mountain, not during a recording.
-  - *"Not now", back or a tap outside:* no mark. The update card does not come at open again; the start card comes on the next tap on record (without the row `app.rec_perm_ok` when location is allowed), until approved.
-  - *After approval:* never again; a tap on record records at once, as today. No mark, no new recording: every way to record ("record anyway", My days) passes the same check. A cut day waiting at the first open: the card first, then the cut-day window.
-  - For the architect: days recorded before the approval must not go up before the mark exists; and the mark stays out of the phone's backup, so a new phone shows the card once.
+- **Shown once (`DD77`; Pini, DECISIONS 26; architect follow-up 26):** the phone stores the acceptance with a disclosure version, apart from the location permission, which is never read as acceptance. Only the accept button counts; close, swipe and back do not. The card comes once more only when the version goes up (the line or what is sent changes) or after a reinstall; keep the acceptance out of the phone's backup.
+  - *Fresh install, or location never allowed:* the approved start card on the first tap on record (`DD71` to `DD76`, unchanged). `app.rec_first_go` is the accept button and starts; `app.rec_first_later` closes without recording, as today. Open for Pini: here nobody can record without accepting; a way to do so needs a new wording.
+  - *Update, location already allowed:* the update card on the first open of the new version (`DD80` to `DD83`): title `app.rec_sign`, the line, the link, `app.rec_saved_ok`, `app.rec_first_later`. It waits its turn after any other card at open and never comes during a recording.
+  - *Not accepted there (recommended, waits for Pini's yes, A24):* the same card at the next tap on record, every time until accepted. Accept, "not now" and closing all start the recording; without acceptance it stays on the phone.
+  - *Gate on sending:* no summary and no checkpoint leaves the phone before acceptance, days recorded earlier included.
+  - *After acceptance:* no card, a tap on record records at once.
+- **In About (`DD85`, recommended, not required):** the line is the second line of the existing privacy row, on both phones. Nothing else changes.
 - **Large text (`DD75`, `DD76`):** the line, the link and both buttons are a fixed foot; title, rows and tiles scroll above it when there is no room. Title and rows wrap (the iPhone cuts them to one line today). iPhone: a detent of the content's height up to large, not `.medium`, which is too short for the new content.
 - The older sheets (`dayrec/ui/RecordUi.kt` `PermissionSheet`, `DayRecScreens.swift` `PermissionSheet`) are fallbacks: remove or give them the line, no start without it.
 - Gate: `/privacy` with the "during and after" text is live before any build that shows the line.
