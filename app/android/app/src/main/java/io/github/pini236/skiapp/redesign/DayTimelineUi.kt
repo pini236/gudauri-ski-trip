@@ -115,16 +115,18 @@ internal fun ChapterHead(title: Int, descents: Int, c: TlColors) {
     }
 }
 
-internal enum class Node { Lift, Descent, Cup, Fork, Bench, Walk, Queue }
+/** Off: nothing was recorded (DD53). Wait: not analysed (DD65). */
+internal enum class Node { Lift, Descent, Cup, Fork, Bench, Walk, Queue, Off, Wait }
 
 /** The node of a row on the spine: time column | node | content (board DT1). [spine] draws the line through it. */
 @Composable
-internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor: Color, dotted: Boolean, c: TlColors, modifier: Modifier = Modifier, outline: Boolean = false, content: @Composable () -> Unit) {
+internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor: Color, dotted: Boolean, c: TlColors, modifier: Modifier = Modifier, outline: Boolean = false,
+                          /** Between recordings: no line through it, and a hollow node. */ hollow: Boolean = false, content: @Composable () -> Unit) {
     Row(modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(time, Modifier.width(timeWidth()).padding(top = 8.dp), fontFamily = Gudi, fontSize = 13.sp, color = c.muted)
         Box(Modifier.width(38.dp).fillMaxHeight1().drawBehind {
             val x = size.width / 2
-            drawLine(spineColor, Offset(x, 0f), Offset(x, size.height), 2.5.dp.toPx(),
+            if (!hollow) drawLine(spineColor, Offset(x, 0f), Offset(x, size.height), 2.5.dp.toPx(),
                 pathEffect = if (dotted) PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 5.dp.toPx())) else null, cap = StrokeCap.Round)
         }, contentAlignment = Alignment.TopCenter) {
             // [outline]: nothing was recorded here, so the node is a dashed ring (board DD63)
@@ -132,9 +134,9 @@ internal fun TimelineLine(time: String, node: Node, nodeColor: Color, spineColor
                 if (outline) m.drawBehind {
                     drawCircle(c.bg)
                     drawCircle(nodeColor, size.minDimension / 2 - 1.dp.toPx(), style = Stroke(2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
-                } else m.clip(RoundedCornerShape(15.dp)).background(nodeColor)
+                } else if (hollow) m.border(2.dp, nodeColor, RoundedCornerShape(15.dp)) else m.clip(RoundedCornerShape(15.dp)).background(nodeColor)
             }, contentAlignment = Alignment.Center) {
-                Canvas(Modifier.size(18.dp)) { drawNode(node, if (outline) nodeColor else Color.White) }
+                Canvas(Modifier.size(18.dp)) { drawNode(node, if (outline || hollow) nodeColor else Color.White) }
             }
         }
         Column(Modifier.weight(1f).padding(vertical = 6.dp)) { content() }
@@ -156,6 +158,8 @@ internal fun DrawScope.drawNode(n: Node, col: Color, w: Float = size.width) {
         Node.Bench -> { line(.15f, .45f, .85f, .45f); line(.15f, .45f, .15f, .8f); line(.85f, .45f, .85f, .8f); line(.2f, .25f, .8f, .25f) }
         Node.Walk -> { drawCircle(col, w * .08f, Offset(w * .55f, w * .15f)); line(.5f, .3f, .4f, .62f); line(.4f, .62f, .25f, .88f); line(.4f, .62f, .6f, .88f); line(.5f, .3f, .7f, .5f) }
         Node.Queue -> { line(.25f, .12f, .75f, .12f); line(.25f, .88f, .75f, .88f); line(.3f, .12f, .7f, .5f); line(.7f, .5f, .3f, .88f); line(.7f, .12f, .3f, .5f); line(.3f, .5f, .7f, .88f) }
+        Node.Off -> { drawCircle(col, w * .22f, Offset(w * .5f, w * .5f), style = s); line(.2f, .8f, .8f, .2f) }
+        Node.Wait -> drawArc(col, 0f, 270f, false, Offset(w * .2f, w * .2f), androidx.compose.ui.geometry.Size(w * .6f, w * .6f), style = s)
     }
 }
 

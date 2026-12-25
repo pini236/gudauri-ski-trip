@@ -17506,6 +17506,42 @@
     "ka"
    ]
   },
+  "app.day_unrec": {
+   "he": "{t} בלי הקלטה",
+   "en": "{t} not recorded",
+   "ru": "{t} без записи",
+   "ka": "{t} ჩანაწერის გარეშე",
+   "where": "app/android, app/ios",
+   "note": "the day screen of a date, step B, 24.12.2026, approved. DD53: the row between two recordings; {t} is app.rec_minutes or app.md_dur_h",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.day_recs": {
+   "he": "ההקלטות של היום",
+   "en": "Recordings of the day",
+   "ru": "Записи за день",
+   "ka": "დღის ჩანაწერები",
+   "where": "app/android, app/ios",
+   "note": "the day screen of a date, step B, 24.12.2026, approved. DD60: the title of the list at the end of the timeline",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_rec_delete": {
+   "he": "מחיקת ההקלטה",
+   "en": "Delete recording",
+   "ru": "Удалить запись",
+   "ka": "ჩანაწერის წაშლა",
+   "where": "app/android, app/ios",
+   "note": "the day screen of a date, step B, 24.12.2026, approved. DD23: the last line of the page of one recording",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.day_loading": {
    "he": "מעבד את היום…",
    "en": "Processing your day…",
@@ -26066,6 +26102,78 @@
    },
    "where": "app/android, app/ios",
    "note": "my days by date 24.12.2026 (DD1), approved: a date with several recordings, after its hours",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_rec_none": {
+   "he": "בלי ירידות",
+   "en": "No descents",
+   "ru": "Без спусков",
+   "ka": "დაშვებების გარეშე",
+   "where": "app/android, app/ios",
+   "note": "my days by date, part A2, 24.12.2026, approved. DD12: after \"In Gudauri · \" in a row of Other recordings (first letter made small there)",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_other": {
+   "he": "הקלטות אחרות",
+   "en": "Other recordings",
+   "ru": "Другие записи",
+   "ka": "სხვა ჩანაწერები",
+   "where": "app/android, app/ios",
+   "note": "my days by date, part A2, 24.12.2026, approved. DD1, DD12: the entry at the end of the list by date and the title of its screen",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_other_sub": {
+   "he": "בלי ירידות או מחוץ לגודאורי",
+   "en": "No descents or outside Gudauri",
+   "ru": "Без спусков или вне Гудаури",
+   "ka": "დაშვებების გარეშე ან გუდაურის გარეთ",
+   "where": "app/android, app/ios",
+   "note": "my days by date, part A2, 24.12.2026, approved. DD1: under the entry",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_loc_none": {
+   "he": "לא התקבל מיקום",
+   "en": "No location received",
+   "ru": "Геопозиция не получена",
+   "ka": "მდებარეობა არ მიღებულა",
+   "where": "app/android, app/ios",
+   "note": "my days by date, part A2, 24.12.2026, approved. DD12: a row whose recording never received a location",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_dur_h": {
+   "he": "{h}:{mm} שע׳",
+   "en": "{h}:{mm} h",
+   "ru": "{h}:{mm} ч",
+   "ka": "{h}:{mm} სთ",
+   "where": "app/android, app/ios",
+   "note": "my days by date, part A2, 24.12.2026, approved. DD12: a length of an hour or more; {mm} always two digits",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.md_saved_other": {
+   "he": "נשמרה ב״הקלטות אחרות״",
+   "en": "Saved in Other recordings",
+   "ru": "Сохранена в «Других записях»",
+   "ka": "შენახულია „სხვა ჩანაწერებში“",
+   "where": "app/android, app/ios",
+   "note": "my days by date, part A2, 24.12.2026, approved. DD25: after Stop, under \"Today · {time}\"",
    "check": [
     "ru",
     "ka"

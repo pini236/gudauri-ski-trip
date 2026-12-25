@@ -13,7 +13,7 @@ final class MomentsBookTests: XCTestCase {
     private var results: [Int64: DayRec.Analysis] = [:]
 
     override func setUpWithError() throws {
-        let l = try DayRecMomentsTests.load()
+        let l = try DayRecMomentsTests.loadFixtures()
         runs = l.runs; config = l.M
         for (n, f) in l.finals { finals[n] = try DayRecMomentsTests.analysis(f) }
         dir = FileManager.default.temporaryDirectory.appendingPathComponent("moments-\(UUID().uuidString)")

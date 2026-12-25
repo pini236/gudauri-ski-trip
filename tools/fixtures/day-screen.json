@@ -1,0 +1,4399 @@
+{
+ "schema": 1,
+ "about": "The day screen over the recordings of one date (step B). Written by tools/dayrec/dayscreen.py --write; the rules and the fields are in its head. All synthetic. group: the case and the date of days-by-date.json that the recordings are of (null: it has no such group). results: the analysis result by id, only the fields the screen reads. screen: what is shown; after: the same after each delete. page `one` is today's screen of that recording. Metres and seconds to 0.05, x to 0.05.",
+ "tol": 0.05,
+ "cases": [
+  {
+   "name": "one recording",
+   "group": {"case": "one recording", "date": "2027-01-11"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799645400000,
+     "first": 1799645400000,
+     "end": 1799657880000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799645400000,
+     "end": 1799657880000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799645400000, "t1": 1799646648000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799646960000,
+       "t1": 1799648208000,
+       "legs": [{"t0": 1799646960000, "t1": 1799648208000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1228,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799647584000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799648520000, "t1": 1799649768000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799650080000,
+       "t1": 1799651328000,
+       "legs": [{"t0": 1799650080000, "t1": 1799651328000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1228,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799650704000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799651640000, "t1": 1799652888000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653200000,
+       "t1": 1799654448000,
+       "legs": [{"t0": 1799653200000, "t1": 1799654448000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1228,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799653824000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799654760000, "t1": 1799656008000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799656320000,
+       "t1": 1799657568000,
+       "legs": [{"t0": 1799656320000, "t1": 1799657568000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1228,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799656944000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799653824000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "one",
+    "ids": ["a"],
+    "numbers": {
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "max_id": "a",
+     "max_at": 1799653824000,
+     "hole_only": false,
+     "time_ms": 12480000,
+     "hours": "3.5",
+     "where": {"ski_s": 4912.0, "lift_s": 4992.0, "queue_s": 0.0, "rest_s": 2576.0}
+    }
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "two recordings with a break: one date",
+   "group": {"case": "two recordings with a break: one date", "date": "2027-01-11"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799645400000,
+     "first": 1799645400000,
+     "end": 1799651040000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799653140000,
+     "first": 1799653140000,
+     "end": 1799657880000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799645400000,
+     "end": 1799651040000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799645400000, "t1": 1799645964000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799646105000,
+       "t1": 1799646669000,
+       "legs": [{"t0": 1799646105000, "t1": 1799646669000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 544,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799646387000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799646810000, "t1": 1799647374000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799647515000,
+       "t1": 1799648079000,
+       "legs": [{"t0": 1799647515000, "t1": 1799648079000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 544,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799647797000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799648220000, "t1": 1799648784000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799648925000,
+       "t1": 1799649489000,
+       "legs": [{"t0": 1799648925000, "t1": 1799649489000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 544,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799649207000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799649630000, "t1": 1799650194000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799650335000,
+       "t1": 1799650899000,
+       "legs": [{"t0": 1799650335000, "t1": 1799650899000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 544,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799650617000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799649207000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799653140000,
+     "end": 1799657880000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799653140000, "t1": 1799653519200, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653614000,
+       "t1": 1799653993200,
+       "legs": [{"t0": 1799653614000, "t1": 1799653993200, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 359,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799653803000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799654088000, "t1": 1799654467200, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799654562000,
+       "t1": 1799654941200,
+       "legs": [{"t0": 1799654562000, "t1": 1799654941200, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 359,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799654751000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799655036000, "t1": 1799655415200, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799655510000,
+       "t1": 1799655889200,
+       "legs": [{"t0": 1799655510000, "t1": 1799655889200, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 359,
+       "max_kmh": 54.0,
+       "max_at": {"t": 1799655699000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799655984000, "t1": 1799656363200, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799656458000,
+       "t1": 1799656837200,
+       "legs": [{"t0": 1799656458000, "t1": 1799656837200, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 359,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799656647000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799656932000, "t1": 1799657311200, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799657406000,
+       "t1": 1799657785200,
+       "legs": [{"t0": 1799657406000, "t1": 1799657785200, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 359,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799657595000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 5, "lifts": 5, "ski_dist_m": 9480.5, "drop_m": 1490.3, "max_kmh": 54.0, "max_at": {"t": 1799655699000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "max_id": "a",
+     "max_at": 1799649207000,
+     "hole_only": false,
+     "time_ms": 10380000,
+     "hours": "2.9",
+     "where": {"ski_s": 3971.0, "lift_s": 4152.0, "queue_s": 0.0, "rest_s": 2257.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 5},
+     {"kind": "lift", "t": 1799645400000, "name": "Goodaura", "min": 9, "queue": 0, "id": "a", "at": "09:30"},
+     {"kind": "descent", "t": 1799646105000, "gap": false, "id": "a", "at": "09:41", "top": false},
+     {"kind": "lift", "t": 1799646810000, "name": "Goodaura", "min": 9, "queue": 0, "id": "a", "at": "09:53"},
+     {"kind": "descent", "t": 1799647515000, "gap": false, "id": "a", "at": "10:05", "top": false},
+     {"kind": "lift", "t": 1799648220000, "name": "Goodaura", "min": 9, "queue": 0, "id": "a", "at": "10:17"},
+     {"kind": "descent", "t": 1799648925000, "gap": false, "id": "a", "at": "10:28", "top": true},
+     {"kind": "lift", "t": 1799649630000, "name": "Goodaura", "min": 9, "queue": 0, "id": "a", "at": "10:40"},
+     {"kind": "descent", "t": 1799650335000, "gap": false, "id": "a", "at": "10:52", "top": false},
+     {"kind": "seam", "t": 1799651040000, "at": "11:04", "to": "11:39", "min": 35, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799653140000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "11:39"},
+     {"kind": "descent", "t": 1799653614000, "gap": false, "id": "b", "at": "11:46", "top": false},
+     {"kind": "lift", "t": 1799654088000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "11:54"},
+     {"kind": "head", "part": "noon", "descents": 4},
+     {"kind": "descent", "t": 1799654562000, "gap": false, "id": "b", "at": "12:02", "top": false},
+     {"kind": "lift", "t": 1799655036000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "12:10"},
+     {"kind": "descent", "t": 1799655510000, "gap": false, "id": "b", "at": "12:18", "top": false},
+     {"kind": "lift", "t": 1799655984000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "12:26"},
+     {"kind": "descent", "t": 1799656458000, "gap": false, "id": "b", "at": "12:34", "top": false},
+     {"kind": "lift", "t": 1799656932000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "12:42"},
+     {"kind": "descent", "t": 1799657406000, "gap": false, "id": "b", "at": "12:50", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799645400000, "to": 1799651040000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799651040000, "to": 1799653140000, "min": 35},
+     {"kind": "block", "from": 1799653140000, "to": 1799657880000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799645400000, 0.0], [1799648220000, 92.1], [1799651040000, 184.2], [1799652090000, 204.2], [1799653140000, 224.2], [1799655510000, 301.6], [1799657880000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799645400000, 0.0], [1799648220000, 76.07], [1799651040000, 152.14], [1799652090000, 172.14], [1799653140000, 192.14], [1799655510000, 256.07], [1799657880000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799645400000, 0.0], [1799648220000, 93.73], [1799651040000, 187.46], [1799652090000, 194.46], [1799653140000, 201.46], [1799655510000, 280.23], [1799657880000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:30", "to": "11:04", "to_date": null, "descents": 4, "drop_m": 1210.4, "deletes": true},
+     {"id": "b", "from": "11:39", "to": "12:58", "to_date": null, "descents": 5, "drop_m": 1490.3, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "six recordings in a date",
+   "group": {"case": "six recordings in a date", "date": "2027-01-14"},
+   "recordings": [
+    {
+     "id": "r0",
+     "start": 1799902800000,
+     "first": 1799902800000,
+     "end": 1799905200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 50.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "r1",
+     "start": 1799906400000,
+     "first": 1799906400000,
+     "end": 1799908800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 51.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "r2",
+     "start": 1799910000000,
+     "first": 1799910000000,
+     "end": 1799912400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 52.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "r3",
+     "start": 1799913600000,
+     "first": 1799913600000,
+     "end": 1799916000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 53.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "r4",
+     "start": 1799917200000,
+     "first": 1799917200000,
+     "end": 1799919600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "r5",
+     "start": 1799920800000,
+     "first": 1799920800000,
+     "end": 1799923200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 500.5,
+     "dist_m": 3000.0,
+     "max_kmh": 55.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "r0": {
+     "start": 1799902800000,
+     "end": 1799905200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799902800000, "t1": 1799903280000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799903400000,
+       "t1": 1799903880000,
+       "legs": [{"t0": 1799903400000, "t1": 1799903880000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 43.0,
+       "max_at": {"t": 1799903640000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799904000000, "t1": 1799904480000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799904600000,
+       "t1": 1799905080000,
+       "legs": [{"t0": 1799904600000, "t1": 1799905080000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 50.0,
+       "max_at": {"t": 1799904840000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 500.5, "max_kmh": 50.0, "max_at": {"t": 1799904840000, "lat": 42.48, "lon": 44.49}}
+    },
+    "r1": {
+     "start": 1799906400000,
+     "end": 1799908800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799906400000, "t1": 1799906880000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799907000000,
+       "t1": 1799907480000,
+       "legs": [{"t0": 1799907000000, "t1": 1799907480000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 44.0,
+       "max_at": {"t": 1799907240000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799907600000, "t1": 1799908080000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799908200000,
+       "t1": 1799908680000,
+       "legs": [{"t0": 1799908200000, "t1": 1799908680000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 51.0,
+       "max_at": {"t": 1799908440000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 500.5, "max_kmh": 51.0, "max_at": {"t": 1799908440000, "lat": 42.48, "lon": 44.49}}
+    },
+    "r2": {
+     "start": 1799910000000,
+     "end": 1799912400000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799910000000, "t1": 1799910480000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799910600000,
+       "t1": 1799911080000,
+       "legs": [{"t0": 1799910600000, "t1": 1799911080000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 45.0,
+       "max_at": {"t": 1799910840000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799911200000, "t1": 1799911680000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799911800000,
+       "t1": 1799912280000,
+       "legs": [{"t0": 1799911800000, "t1": 1799912280000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 52.0,
+       "max_at": {"t": 1799912040000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 500.5, "max_kmh": 52.0, "max_at": {"t": 1799912040000, "lat": 42.48, "lon": 44.49}}
+    },
+    "r3": {
+     "start": 1799913600000,
+     "end": 1799916000000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799913600000, "t1": 1799914080000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799914200000,
+       "t1": 1799914680000,
+       "legs": [{"t0": 1799914200000, "t1": 1799914680000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 46.0,
+       "max_at": {"t": 1799914440000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799914800000, "t1": 1799915280000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799915400000,
+       "t1": 1799915880000,
+       "legs": [{"t0": 1799915400000, "t1": 1799915880000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 53.0,
+       "max_at": {"t": 1799915640000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 500.5, "max_kmh": 53.0, "max_at": {"t": 1799915640000, "lat": 42.48, "lon": 44.49}}
+    },
+    "r4": {
+     "start": 1799917200000,
+     "end": 1799919600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799917200000, "t1": 1799917680000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799917800000,
+       "t1": 1799918280000,
+       "legs": [{"t0": 1799917800000, "t1": 1799918280000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799918040000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799918400000, "t1": 1799918880000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799919000000,
+       "t1": 1799919480000,
+       "legs": [{"t0": 1799919000000, "t1": 1799919480000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 54.0,
+       "max_at": {"t": 1799919240000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 500.5, "max_kmh": 54.0, "max_at": {"t": 1799919240000, "lat": 42.48, "lon": 44.49}}
+    },
+    "r5": {
+     "start": 1799920800000,
+     "end": 1799923200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799920800000, "t1": 1799921280000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799921400000,
+       "t1": 1799921880000,
+       "legs": [{"t0": 1799921400000, "t1": 1799921880000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799921640000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799922000000, "t1": 1799922480000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799922600000,
+       "t1": 1799923080000,
+       "legs": [{"t0": 1799922600000, "t1": 1799923080000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 250.25,
+       "moving_s": 460,
+       "max_kmh": 55.0,
+       "max_at": {"t": 1799922840000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 500.5, "max_kmh": 55.0, "max_at": {"t": 1799922840000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["r0", "r1", "r2", "r3", "r4", "r5"],
+    "numbers": {
+     "descents": 12,
+     "drop_m": 3003.0,
+     "dist_m": 18000.0,
+     "max_kmh": 55.0,
+     "max_id": "r5",
+     "max_at": 1799922840000,
+     "hole_only": false,
+     "time_ms": 14400000,
+     "hours": "4.0",
+     "where": {"ski_s": 5520.0, "lift_s": 5760.0, "queue_s": 0.0, "rest_s": 3120.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 6},
+     {"kind": "lift", "t": 1799902800000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r0", "at": "09:00"},
+     {"kind": "descent", "t": 1799903400000, "gap": false, "id": "r0", "at": "09:10", "top": false},
+     {"kind": "lift", "t": 1799904000000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r0", "at": "09:20"},
+     {"kind": "descent", "t": 1799904600000, "gap": false, "id": "r0", "at": "09:30", "top": false},
+     {"kind": "seam", "t": 1799905200000, "at": "09:40", "to": "10:00", "min": 20, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799906400000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r1", "at": "10:00"},
+     {"kind": "descent", "t": 1799907000000, "gap": false, "id": "r1", "at": "10:10", "top": false},
+     {"kind": "lift", "t": 1799907600000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r1", "at": "10:20"},
+     {"kind": "descent", "t": 1799908200000, "gap": false, "id": "r1", "at": "10:30", "top": false},
+     {"kind": "seam", "t": 1799908800000, "at": "10:40", "to": "11:00", "min": 20, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799910000000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r2", "at": "11:00"},
+     {"kind": "descent", "t": 1799910600000, "gap": false, "id": "r2", "at": "11:10", "top": false},
+     {"kind": "lift", "t": 1799911200000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r2", "at": "11:20"},
+     {"kind": "descent", "t": 1799911800000, "gap": false, "id": "r2", "at": "11:30", "top": false},
+     {"kind": "seam", "t": 1799912400000, "at": "11:40", "to": "12:00", "min": 20, "cut": false, "hidden": false},
+     {"kind": "head", "part": "noon", "descents": 6},
+     {"kind": "lift", "t": 1799913600000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r3", "at": "12:00"},
+     {"kind": "descent", "t": 1799914200000, "gap": false, "id": "r3", "at": "12:10", "top": false},
+     {"kind": "lift", "t": 1799914800000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r3", "at": "12:20"},
+     {"kind": "descent", "t": 1799915400000, "gap": false, "id": "r3", "at": "12:30", "top": false},
+     {"kind": "seam", "t": 1799916000000, "at": "12:40", "to": "13:00", "min": 20, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799917200000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r4", "at": "13:00"},
+     {"kind": "descent", "t": 1799917800000, "gap": false, "id": "r4", "at": "13:10", "top": false},
+     {"kind": "lift", "t": 1799918400000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r4", "at": "13:20"},
+     {"kind": "descent", "t": 1799919000000, "gap": false, "id": "r4", "at": "13:30", "top": false},
+     {"kind": "seam", "t": 1799919600000, "at": "13:40", "to": "14:00", "min": 20, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799920800000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r5", "at": "14:00"},
+     {"kind": "descent", "t": 1799921400000, "gap": false, "id": "r5", "at": "14:10", "top": false},
+     {"kind": "lift", "t": 1799922000000, "name": "Goodaura", "min": 8, "queue": 0, "id": "r5", "at": "14:20"},
+     {"kind": "descent", "t": 1799922600000, "gap": false, "id": "r5", "at": "14:30", "top": true}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799902800000, "to": 1799905200000, "ids": ["r0"]},
+     {"kind": "seam", "from": 1799905200000, "to": 1799906400000, "min": 20},
+     {"kind": "block", "from": 1799906400000, "to": 1799908800000, "ids": ["r1"]},
+     {"kind": "seam", "from": 1799908800000, "to": 1799910000000, "min": 20},
+     {"kind": "block", "from": 1799910000000, "to": 1799912400000, "ids": ["r2"]},
+     {"kind": "seam", "from": 1799912400000, "to": 1799913600000, "min": 20},
+     {"kind": "block", "from": 1799913600000, "to": 1799916000000, "ids": ["r3"]},
+     {"kind": "seam", "from": 1799916000000, "to": 1799917200000, "min": 20},
+     {"kind": "block", "from": 1799917200000, "to": 1799919600000, "ids": ["r4"]},
+     {"kind": "seam", "from": 1799919600000, "to": 1799920800000, "min": 20},
+     {"kind": "block", "from": 1799920800000, "to": 1799923200000, "ids": ["r5"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [
+       [1799902800000, 0.0],
+       [1799904000000, 14.92],
+       [1799905200000, 29.83],
+       [1799905800000, 49.83],
+       [1799906400000, 69.83],
+       [1799907600000, 84.75],
+       [1799908800000, 99.67],
+       [1799909400000, 119.67],
+       [1799910000000, 139.67],
+       [1799911200000, 154.58],
+       [1799912400000, 169.5],
+       [1799913000000, 189.5],
+       [1799913600000, 209.5],
+       [1799914800000, 224.42],
+       [1799916000000, 239.33],
+       [1799916600000, 259.33],
+       [1799917200000, 279.33],
+       [1799918400000, 294.25],
+       [1799919600000, 309.17],
+       [1799920200000, 329.17],
+       [1799920800000, 349.17],
+       [1799922000000, 364.08],
+       [1799923200000, 379.0]
+      ]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [
+       [1799902800000, 0.0],
+       [1799904000000, 10.67],
+       [1799905200000, 21.33],
+       [1799905800000, 40.53],
+       [1799906400000, 59.73],
+       [1799907600000, 70.4],
+       [1799908800000, 81.07],
+       [1799909400000, 100.27],
+       [1799910000000, 119.47],
+       [1799911200000, 130.13],
+       [1799912400000, 140.8],
+       [1799913000000, 160.0],
+       [1799913600000, 179.2],
+       [1799914800000, 189.87],
+       [1799916000000, 200.53],
+       [1799916600000, 219.73],
+       [1799917200000, 238.93],
+       [1799918400000, 249.6],
+       [1799919600000, 260.27],
+       [1799920200000, 279.47],
+       [1799920800000, 298.67],
+       [1799922000000, 309.33],
+       [1799923200000, 320.0]
+      ]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [
+       [1799902800000, 0.0],
+       [1799904000000, 24.08],
+       [1799905200000, 48.17],
+       [1799905800000, 55.17],
+       [1799906400000, 62.17],
+       [1799907600000, 86.25],
+       [1799908800000, 110.33],
+       [1799909400000, 117.33],
+       [1799910000000, 124.33],
+       [1799911200000, 148.42],
+       [1799912400000, 172.5],
+       [1799913000000, 179.5],
+       [1799913600000, 186.5],
+       [1799914800000, 210.58],
+       [1799916000000, 234.67],
+       [1799916600000, 241.67],
+       [1799917200000, 248.67],
+       [1799918400000, 272.75],
+       [1799919600000, 296.83],
+       [1799920200000, 303.83],
+       [1799920800000, 310.83],
+       [1799922000000, 334.92],
+       [1799923200000, 359.0]
+      ]
+     }
+    ],
+    "list": [
+     {"id": "r0", "from": "09:00", "to": "09:40", "to_date": null, "descents": 2, "drop_m": 500.5, "deletes": true},
+     {"id": "r1", "from": "10:00", "to": "10:40", "to_date": null, "descents": 2, "drop_m": 500.5, "deletes": true},
+     {"id": "r2", "from": "11:00", "to": "11:40", "to_date": null, "descents": 2, "drop_m": 500.5, "deletes": true},
+     {"id": "r3", "from": "12:00", "to": "12:40", "to_date": null, "descents": 2, "drop_m": 500.5, "deletes": true},
+     {"id": "r4", "from": "13:00", "to": "13:40", "to_date": null, "descents": 2, "drop_m": 500.5, "deletes": true},
+     {"id": "r5", "from": "14:00", "to": "14:40", "to_date": null, "descents": 2, "drop_m": 500.5, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "one analysed and one not: the numbers known",
+   "group": {"case": "one analysed and one not: the numbers known", "date": "2027-01-12"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "first": 1799737200000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "pending",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799730000000, "t1": 1799730360000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799730450000,
+       "t1": 1799730810000,
+       "legs": [{"t0": 1799730450000, "t1": 1799730810000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799730630000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799730900000, "t1": 1799731260000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799731350000,
+       "t1": 1799731710000,
+       "legs": [{"t0": 1799731350000, "t1": 1799731710000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799731530000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799731800000, "t1": 1799732160000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799732250000,
+       "t1": 1799732610000,
+       "legs": [{"t0": 1799732250000, "t1": 1799732610000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799732430000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799732700000, "t1": 1799733060000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799733150000,
+       "t1": 1799733510000,
+       "legs": [{"t0": 1799733150000, "t1": 1799733510000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799733330000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799732430000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "max_id": "a",
+     "max_at": 1799732430000,
+     "hole_only": false,
+     "time_ms": 3600000,
+     "hours": "1.0",
+     "where": {"ski_s": 1360.0, "lift_s": 1440.0, "queue_s": 0.0, "rest_s": 800.0}
+    },
+    "whole": false,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 4},
+     {"kind": "lift", "t": 1799730000000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799730450000, "gap": false, "id": "a", "at": "09:07", "top": false},
+     {"kind": "lift", "t": 1799730900000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:15"},
+     {"kind": "descent", "t": 1799731350000, "gap": false, "id": "a", "at": "09:22", "top": false},
+     {"kind": "lift", "t": 1799731800000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:30"},
+     {"kind": "descent", "t": 1799732250000, "gap": false, "id": "a", "at": "09:37", "top": true},
+     {"kind": "lift", "t": 1799732700000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:45"},
+     {"kind": "descent", "t": 1799733150000, "gap": false, "id": "a", "at": "09:52", "top": false},
+     {"kind": "seam", "t": 1799733600000, "at": "10:00", "to": "11:00", "min": 60, "cut": false, "hidden": false},
+     {"kind": "pending", "id": "b", "t": 1799737200000, "at": "11:00", "to": "12:00"}
+    ],
+    "chart": [{"kind": "block", "from": 1799730000000, "to": 1799733600000, "ids": ["a"]}],
+    "axis": [
+     {"w": 379, "seam": 40, "x": [[1799730000000, 0.0], [1799731800000, 189.5], [1799733600000, 379.0]]},
+     {"w": 320, "seam": 40, "x": [[1799730000000, 0.0], [1799731800000, 160.0], [1799733600000, 320.0]]},
+     {"w": 359, "seam": 14, "x": [[1799730000000, 0.0], [1799731800000, 179.5], [1799733600000, 359.0]]}
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 4, "drop_m": 1210.4, "deletes": true},
+     {"id": "b", "from": "11:00", "to": "12:00", "to_date": null, "descents": null, "drop_m": null, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "no descents beside a recording with: one date",
+   "group": {"case": "no descents beside a recording with: one date", "date": "2027-01-12"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799731200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799733600000,
+     "first": 1799733600000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799730000000,
+     "end": 1799731200000,
+     "gaps": [],
+     "segments": [],
+     "stats": {"descents": 0, "lifts": 0, "ski_dist_m": 0.0, "drop_m": 0.0, "max_kmh": null, "max_at": null}
+    },
+    "b": {
+     "start": 1799733600000,
+     "end": 1799740800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799733600000, "t1": 1799734320000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799734500000,
+       "t1": 1799735220000,
+       "legs": [{"t0": 1799734500000, "t1": 1799735220000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 700,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799734860000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799735400000, "t1": 1799736120000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799736300000,
+       "t1": 1799737020000,
+       "legs": [{"t0": 1799736300000, "t1": 1799737020000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 700,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799736660000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799737200000, "t1": 1799737920000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799738100000,
+       "t1": 1799738820000,
+       "legs": [{"t0": 1799738100000, "t1": 1799738820000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 700,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799738460000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799739000000, "t1": 1799739720000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799739900000,
+       "t1": 1799740620000,
+       "legs": [{"t0": 1799739900000, "t1": 1799740620000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 700,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799740260000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799738460000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "one",
+    "ids": ["b"],
+    "numbers": {
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "max_id": "b",
+     "max_at": 1799738460000,
+     "hole_only": false,
+     "time_ms": 7200000,
+     "hours": "2.0",
+     "where": {"ski_s": 2800.0, "lift_s": 2880.0, "queue_s": 0.0, "rest_s": 1520.0}
+    }
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "several, a record and cuts: both, the first cut",
+   "group": {"case": "several, a record and cuts: both, the first cut", "date": "2027-01-12"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": 1799733600000,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "first": 1799737200000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": 1799740800000,
+     "record": true,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799730000000, "t1": 1799730360000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799730450000,
+       "t1": 1799730810000,
+       "legs": [{"t0": 1799730450000, "t1": 1799730810000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799730630000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799730900000, "t1": 1799731260000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799731350000,
+       "t1": 1799731710000,
+       "legs": [{"t0": 1799731350000, "t1": 1799731710000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799731530000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799731800000, "t1": 1799732160000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799732250000,
+       "t1": 1799732610000,
+       "legs": [{"t0": 1799732250000, "t1": 1799732610000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799732430000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799732700000, "t1": 1799733060000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799733150000,
+       "t1": 1799733510000,
+       "legs": [{"t0": 1799733150000, "t1": 1799733510000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799733330000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799732430000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799737200000,
+     "end": 1799740800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799737200000, "t1": 1799737488000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799737560000,
+       "t1": 1799737848000,
+       "legs": [{"t0": 1799737560000, "t1": 1799737848000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 268,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799737704000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799737920000, "t1": 1799738208000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799738280000,
+       "t1": 1799738568000,
+       "legs": [{"t0": 1799738280000, "t1": 1799738568000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 268,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799738424000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799738640000, "t1": 1799738928000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799739000000,
+       "t1": 1799739288000,
+       "legs": [{"t0": 1799739000000, "t1": 1799739288000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 268,
+       "max_kmh": 54.0,
+       "max_at": {"t": 1799739144000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799739360000, "t1": 1799739648000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799739720000,
+       "t1": 1799740008000,
+       "legs": [{"t0": 1799739720000, "t1": 1799740008000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 268,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799739864000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799740080000, "t1": 1799740368000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799740440000,
+       "t1": 1799740728000,
+       "legs": [{"t0": 1799740440000, "t1": 1799740728000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 268,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799740584000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 5, "lifts": 5, "ski_dist_m": 9480.5, "drop_m": 1490.3, "max_kmh": 54.0, "max_at": {"t": 1799739144000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "max_id": "a",
+     "max_at": 1799732430000,
+     "hole_only": false,
+     "time_ms": 7200000,
+     "hours": "2.0",
+     "where": {"ski_s": 2700.0, "lift_s": 2880.0, "queue_s": 0.0, "rest_s": 1620.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 9},
+     {"kind": "lift", "t": 1799730000000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799730450000, "gap": false, "id": "a", "at": "09:07", "top": false},
+     {"kind": "lift", "t": 1799730900000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:15"},
+     {"kind": "descent", "t": 1799731350000, "gap": false, "id": "a", "at": "09:22", "top": false},
+     {"kind": "lift", "t": 1799731800000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:30"},
+     {"kind": "descent", "t": 1799732250000, "gap": false, "id": "a", "at": "09:37", "top": true},
+     {"kind": "lift", "t": 1799732700000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:45"},
+     {"kind": "descent", "t": 1799733150000, "gap": false, "id": "a", "at": "09:52", "top": false},
+     {"kind": "seam", "t": 1799733600000, "at": "10:00", "to": "11:00", "min": 60, "cut": true, "hidden": false},
+     {"kind": "lift", "t": 1799737200000, "name": "Goodaura", "min": 4, "queue": 0, "id": "b", "at": "11:00"},
+     {"kind": "descent", "t": 1799737560000, "gap": false, "id": "b", "at": "11:06", "top": false},
+     {"kind": "lift", "t": 1799737920000, "name": "Goodaura", "min": 4, "queue": 0, "id": "b", "at": "11:12"},
+     {"kind": "descent", "t": 1799738280000, "gap": false, "id": "b", "at": "11:18", "top": false},
+     {"kind": "lift", "t": 1799738640000, "name": "Goodaura", "min": 4, "queue": 0, "id": "b", "at": "11:24"},
+     {"kind": "descent", "t": 1799739000000, "gap": false, "id": "b", "at": "11:30", "top": false},
+     {"kind": "lift", "t": 1799739360000, "name": "Goodaura", "min": 4, "queue": 0, "id": "b", "at": "11:36"},
+     {"kind": "descent", "t": 1799739720000, "gap": false, "id": "b", "at": "11:42", "top": false},
+     {"kind": "lift", "t": 1799740080000, "name": "Goodaura", "min": 4, "queue": 0, "id": "b", "at": "11:48"},
+     {"kind": "descent", "t": 1799740440000, "gap": false, "id": "b", "at": "11:54", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799730000000, "to": 1799733600000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799733600000, "to": 1799737200000, "min": 60},
+     {"kind": "block", "from": 1799737200000, "to": 1799740800000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799730000000, 0.0], [1799731800000, 84.75], [1799733600000, 169.5], [1799735400000, 189.5], [1799737200000, 209.5], [1799739000000, 294.25], [1799740800000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799730000000, 0.0], [1799731800000, 70.0], [1799733600000, 140.0], [1799735400000, 160.0], [1799737200000, 180.0], [1799739000000, 250.0], [1799740800000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799730000000, 0.0], [1799731800000, 86.25], [1799733600000, 172.5], [1799735400000, 179.5], [1799737200000, 186.5], [1799739000000, 272.75], [1799740800000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 4, "drop_m": 1210.4, "deletes": true},
+     {"id": "b", "from": "11:00", "to": "12:00", "to_date": null, "descents": 5, "drop_m": 1490.3, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "the clock went back: they overlap, the last end is the later one",
+   "group": {"case": "the clock went back: they overlap, the last end is the later one", "date": "2027-01-12"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799742600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799740800000,
+     "first": 1799740800000,
+     "end": 1799742000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 5,
+     "drop_m": 1490.3,
+     "dist_m": 9480.5,
+     "max_kmh": 54.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799730000000,
+     "end": 1799742600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799730000000, "t1": 1799731260000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799731575000,
+       "t1": 1799732835000,
+       "legs": [{"t0": 1799731575000, "t1": 1799732835000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1240,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799732205000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799733150000, "t1": 1799734410000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799734725000,
+       "t1": 1799735985000,
+       "legs": [{"t0": 1799734725000, "t1": 1799735985000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1240,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799735355000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799736300000, "t1": 1799737560000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799737875000,
+       "t1": 1799739135000,
+       "legs": [{"t0": 1799737875000, "t1": 1799739135000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1240,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799738505000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799739450000, "t1": 1799740710000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799741025000,
+       "t1": 1799742285000,
+       "legs": [{"t0": 1799741025000, "t1": 1799742285000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 1240,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799741655000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799738505000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799740800000,
+     "end": 1799742000000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799740800000, "t1": 1799740896000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799740920000,
+       "t1": 1799741016000,
+       "legs": [{"t0": 1799740920000, "t1": 1799741016000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 76,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799740968000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799741040000, "t1": 1799741136000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799741160000,
+       "t1": 1799741256000,
+       "legs": [{"t0": 1799741160000, "t1": 1799741256000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 76,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799741208000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799741280000, "t1": 1799741376000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799741400000,
+       "t1": 1799741496000,
+       "legs": [{"t0": 1799741400000, "t1": 1799741496000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 76,
+       "max_kmh": 54.0,
+       "max_at": {"t": 1799741448000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799741520000, "t1": 1799741616000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799741640000,
+       "t1": 1799741736000,
+       "legs": [{"t0": 1799741640000, "t1": 1799741736000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 76,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799741688000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799741760000, "t1": 1799741856000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799741880000,
+       "t1": 1799741976000,
+       "legs": [{"t0": 1799741880000, "t1": 1799741976000, "dist_m": 1896.1, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1896.1,
+       "drop_m": 298.06,
+       "moving_s": 76,
+       "max_kmh": 47.0,
+       "max_at": {"t": 1799741928000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 5, "lifts": 5, "ski_dist_m": 9480.5, "drop_m": 1490.3, "max_kmh": 54.0, "max_at": {"t": 1799741448000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 9,
+     "drop_m": 2700.7,
+     "dist_m": 17600.5,
+     "max_kmh": 61.2,
+     "max_id": "a",
+     "max_at": 1799738505000,
+     "hole_only": false,
+     "time_ms": 12600000,
+     "hours": "3.5",
+     "where": {"ski_s": 5340.0, "lift_s": 5520.0, "queue_s": 0.0, "rest_s": 1740.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 3},
+     {"kind": "lift", "t": 1799730000000, "name": "Goodaura", "min": 21, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799731575000, "gap": false, "id": "a", "at": "09:26", "top": false},
+     {"kind": "lift", "t": 1799733150000, "name": "Goodaura", "min": 21, "queue": 0, "id": "a", "at": "09:52"},
+     {"kind": "descent", "t": 1799734725000, "gap": false, "id": "a", "at": "10:18", "top": false},
+     {"kind": "lift", "t": 1799736300000, "name": "Goodaura", "min": 21, "queue": 0, "id": "a", "at": "10:45"},
+     {"kind": "descent", "t": 1799737875000, "gap": false, "id": "a", "at": "11:11", "top": true},
+     {"kind": "lift", "t": 1799739450000, "name": "Goodaura", "min": 21, "queue": 0, "id": "a", "at": "11:37"},
+     {"kind": "head", "part": "noon", "descents": 6},
+     {"kind": "lift", "t": 1799740800000, "name": "Goodaura", "min": 1, "queue": 0, "id": "b", "at": "12:00"},
+     {"kind": "descent", "t": 1799740920000, "gap": false, "id": "b", "at": "12:02", "top": false},
+     {"kind": "descent", "t": 1799741025000, "gap": false, "id": "a", "at": "12:03", "top": false},
+     {"kind": "lift", "t": 1799741040000, "name": "Goodaura", "min": 1, "queue": 0, "id": "b", "at": "12:04"},
+     {"kind": "descent", "t": 1799741160000, "gap": false, "id": "b", "at": "12:06", "top": false},
+     {"kind": "lift", "t": 1799741280000, "name": "Goodaura", "min": 1, "queue": 0, "id": "b", "at": "12:08"},
+     {"kind": "descent", "t": 1799741400000, "gap": false, "id": "b", "at": "12:10", "top": false},
+     {"kind": "lift", "t": 1799741520000, "name": "Goodaura", "min": 1, "queue": 0, "id": "b", "at": "12:12"},
+     {"kind": "descent", "t": 1799741640000, "gap": false, "id": "b", "at": "12:14", "top": false},
+     {"kind": "lift", "t": 1799741760000, "name": "Goodaura", "min": 1, "queue": 0, "id": "b", "at": "12:16"},
+     {"kind": "descent", "t": 1799741880000, "gap": false, "id": "b", "at": "12:18", "top": false}
+    ],
+    "chart": [{"kind": "block", "from": 1799730000000, "to": 1799742600000, "ids": ["a", "b"]}],
+    "axis": [
+     {"w": 379, "seam": 40, "x": [[1799730000000, 0.0], [1799736300000, 189.5], [1799742600000, 379.0]]},
+     {"w": 320, "seam": 40, "x": [[1799730000000, 0.0], [1799736300000, 160.0], [1799742600000, 320.0]]},
+     {"w": 359, "seam": 14, "x": [[1799730000000, 0.0], [1799736300000, 179.5], [1799742600000, 359.0]]}
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "12:30", "to_date": null, "descents": 4, "drop_m": 1210.4, "deletes": true},
+     {"id": "b", "from": "12:00", "to": "12:20", "to_date": null, "descents": 5, "drop_m": 1490.3, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "recording now after a finished one",
+   "group": {"case": "recording now after a finished one", "date": "2027-01-12"},
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799733600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799737200000,
+     "first": 1799737200000,
+     "end": 1799737500000,
+     "tz": "Asia/Tbilisi",
+     "state": "running",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": 1799737500000,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799730000000,
+     "end": 1799733600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799730000000, "t1": 1799730360000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799730450000,
+       "t1": 1799730810000,
+       "legs": [{"t0": 1799730450000, "t1": 1799730810000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799730630000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799730900000, "t1": 1799731260000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799731350000,
+       "t1": 1799731710000,
+       "legs": [{"t0": 1799731350000, "t1": 1799731710000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799731530000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799731800000, "t1": 1799732160000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799732250000,
+       "t1": 1799732610000,
+       "legs": [{"t0": 1799732250000, "t1": 1799732610000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 61.2,
+       "max_at": {"t": 1799732430000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799732700000, "t1": 1799733060000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799733150000,
+       "t1": 1799733510000,
+       "legs": [{"t0": 1799733150000, "t1": 1799733510000, "dist_m": 2030.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 2030.0,
+       "drop_m": 302.6,
+       "moving_s": 340,
+       "max_kmh": 54.2,
+       "max_at": {"t": 1799733330000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 4, "lifts": 4, "ski_dist_m": 8120.0, "drop_m": 1210.4, "max_kmh": 61.2, "max_at": {"t": 1799732430000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "max_id": "a",
+     "max_at": 1799732430000,
+     "hole_only": false,
+     "time_ms": 3600000,
+     "hours": "1.0",
+     "where": {"ski_s": 1360.0, "lift_s": 1440.0, "queue_s": 0.0, "rest_s": 800.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 4},
+     {"kind": "lift", "t": 1799730000000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799730450000, "gap": false, "id": "a", "at": "09:07", "top": false},
+     {"kind": "lift", "t": 1799730900000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:15"},
+     {"kind": "descent", "t": 1799731350000, "gap": false, "id": "a", "at": "09:22", "top": false},
+     {"kind": "lift", "t": 1799731800000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:30"},
+     {"kind": "descent", "t": 1799732250000, "gap": false, "id": "a", "at": "09:37", "top": true},
+     {"kind": "lift", "t": 1799732700000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "09:45"},
+     {"kind": "descent", "t": 1799733150000, "gap": false, "id": "a", "at": "09:52", "top": false},
+     {"kind": "seam", "t": 1799733600000, "at": "10:00", "to": "11:00", "min": 60, "cut": false, "hidden": false},
+     {"kind": "running", "id": "b", "t": 1799737200000, "at": "11:00", "to": null}
+    ],
+    "chart": [{"kind": "block", "from": 1799730000000, "to": 1799733600000, "ids": ["a"]}],
+    "axis": [
+     {"w": 379, "seam": 40, "x": [[1799730000000, 0.0], [1799731800000, 189.5], [1799733600000, 379.0]]},
+     {"w": 320, "seam": 40, "x": [[1799730000000, 0.0], [1799731800000, 160.0], [1799733600000, 320.0]]},
+     {"w": 359, "seam": 14, "x": [[1799730000000, 0.0], [1799731800000, 179.5], [1799733600000, 359.0]]}
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 4, "drop_m": 1210.4, "deletes": true},
+     {"id": "b", "from": "11:00", "to": null, "to_date": null, "descents": null, "drop_m": null, "deletes": false}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "three recordings, the middle one cut; then deleted one by one",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 61.5,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799649300000,
+     "first": 1799649300000,
+     "end": 1799652000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": 1799652000000,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "c",
+     "start": 1799655000000,
+     "first": 1799655000000,
+     "end": 1799658000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 55.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799644800000, "t1": 1799645220000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799645340000,
+       "t1": 1799645880000,
+       "legs": [{"t0": 1799645340000, "t1": 1799645880000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 520,
+       "max_kmh": 61.5,
+       "max_at": {"t": 1799645610000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 600.0, "max_kmh": 61.5, "max_at": {"t": 1799645610000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799649300000,
+     "end": 1799652000000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799649300000, "t1": 1799649720000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799649840000,
+       "t1": 1799650260000,
+       "legs": [{"t0": 1799649840000, "t1": 1799650260000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799650050000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799650050000, "lat": 42.48, "lon": 44.49}}
+    },
+    "c": {
+     "start": 1799655000000,
+     "end": 1799658000000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799655000000, "t1": 1799655420000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799655540000,
+       "t1": 1799655960000,
+       "legs": [{"t0": 1799655540000, "t1": 1799655960000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 55.0,
+       "max_at": {"t": 1799655750000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 55.0, "max_at": {"t": 1799655750000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b", "c"],
+    "numbers": {
+     "descents": 4,
+     "drop_m": 1200.0,
+     "dist_m": 6000.0,
+     "max_kmh": 61.5,
+     "max_id": "a",
+     "max_at": 1799645610000,
+     "hole_only": false,
+     "time_ms": 9300000,
+     "hours": "2.6",
+     "where": {"ski_s": 1720.0, "lift_s": 1680.0, "queue_s": 0.0, "rest_s": 5900.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 3},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": false},
+     {"kind": "lift", "t": 1799644800000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:20"},
+     {"kind": "descent", "t": 1799645340000, "gap": false, "id": "a", "at": "09:29", "top": true},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "10:35", "min": 35, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799649300000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "10:35"},
+     {"kind": "descent", "t": 1799649840000, "gap": false, "id": "b", "at": "10:44", "top": false},
+     {"kind": "seam", "t": 1799652000000, "at": "11:20", "to": "12:10", "min": 50, "cut": true, "hidden": false},
+     {"kind": "head", "part": "noon", "descents": 1},
+     {"kind": "lift", "t": 1799655000000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "12:10"},
+     {"kind": "descent", "t": 1799655540000, "gap": false, "id": "c", "at": "12:19", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799647200000, "to": 1799649300000, "min": 35},
+     {"kind": "block", "from": 1799649300000, "to": 1799652000000, "ids": ["b"]},
+     {"kind": "seam", "from": 1799652000000, "to": 1799655000000, "min": 50},
+     {"kind": "block", "from": 1799655000000, "to": 1799658000000, "ids": ["c"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [
+       [1799643600000, 0.0],
+       [1799645400000, 57.87],
+       [1799647200000, 115.74],
+       [1799648250000, 135.74],
+       [1799649300000, 155.74],
+       [1799650650000, 199.15],
+       [1799652000000, 242.55],
+       [1799653500000, 262.55],
+       [1799655000000, 282.55],
+       [1799656500000, 330.77],
+       [1799658000000, 379.0]
+      ]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [
+       [1799643600000, 0.0],
+       [1799645400000, 46.45],
+       [1799647200000, 92.9],
+       [1799648250000, 112.9],
+       [1799649300000, 132.9],
+       [1799650650000, 167.74],
+       [1799652000000, 202.58],
+       [1799653500000, 222.58],
+       [1799655000000, 242.58],
+       [1799656500000, 281.29],
+       [1799658000000, 320.0]
+      ]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [
+       [1799643600000, 0.0],
+       [1799645400000, 64.06],
+       [1799647200000, 128.13],
+       [1799648250000, 135.13],
+       [1799649300000, 142.13],
+       [1799650650000, 190.18],
+       [1799652000000, 238.23],
+       [1799653500000, 245.23],
+       [1799655000000, 252.23],
+       [1799656500000, 305.61],
+       [1799658000000, 359.0]
+      ]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 2, "drop_m": 600.0, "deletes": true},
+     {"id": "b", "from": "10:35", "to": "11:20", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "c", "from": "12:10", "to": "13:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": ["b", "a", "c"],
+   "after": [
+    {
+     "page": "merged",
+     "ids": ["a", "c"],
+     "numbers": {
+      "descents": 3,
+      "drop_m": 900.0,
+      "dist_m": 4500.0,
+      "max_kmh": 61.5,
+      "max_id": "a",
+      "max_at": 1799645610000,
+      "hole_only": false,
+      "time_ms": 6600000,
+      "hours": "1.8",
+      "where": {"ski_s": 1320.0, "lift_s": 1260.0, "queue_s": 0.0, "rest_s": 4020.0}
+     },
+     "whole": true,
+     "rows": [
+      {"kind": "head", "part": "morning", "descents": 2},
+      {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+      {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": false},
+      {"kind": "lift", "t": 1799644800000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:20"},
+      {"kind": "descent", "t": 1799645340000, "gap": false, "id": "a", "at": "09:29", "top": true},
+      {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "12:10", "min": 130, "cut": false, "hidden": false},
+      {"kind": "head", "part": "noon", "descents": 1},
+      {"kind": "lift", "t": 1799655000000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "12:10"},
+      {"kind": "descent", "t": 1799655540000, "gap": false, "id": "c", "at": "12:19", "top": false}
+     ],
+     "chart": [
+      {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+      {"kind": "seam", "from": 1799647200000, "to": 1799655000000, "min": 130},
+      {"kind": "block", "from": 1799655000000, "to": 1799658000000, "ids": ["c"]}
+     ],
+     "axis": [
+      {
+       "w": 379,
+       "seam": 40,
+       "x": [[1799643600000, 0.0], [1799645400000, 92.45], [1799647200000, 184.91], [1799651100000, 204.91], [1799655000000, 224.91], [1799656500000, 301.95], [1799658000000, 379.0]]
+      },
+      {
+       "w": 320,
+       "seam": 40,
+       "x": [[1799643600000, 0.0], [1799645400000, 76.36], [1799647200000, 152.73], [1799651100000, 172.73], [1799655000000, 192.73], [1799656500000, 256.36], [1799658000000, 320.0]]
+      },
+      {
+       "w": 359,
+       "seam": 14,
+       "x": [[1799643600000, 0.0], [1799645400000, 94.09], [1799647200000, 188.18], [1799651100000, 195.18], [1799655000000, 202.18], [1799656500000, 280.59], [1799658000000, 359.0]]
+      }
+     ],
+     "list": [
+      {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 2, "drop_m": 600.0, "deletes": true},
+      {"id": "c", "from": "12:10", "to": "13:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+     ]
+    },
+    {
+     "page": "one",
+     "ids": ["c"],
+     "numbers": {
+      "descents": 1,
+      "drop_m": 300.0,
+      "dist_m": 1500.0,
+      "max_kmh": 55.0,
+      "max_id": "c",
+      "max_at": 1799655750000,
+      "hole_only": false,
+      "time_ms": 3000000,
+      "hours": "0.8",
+      "where": {"ski_s": 400.0, "lift_s": 420.0, "queue_s": 0.0, "rest_s": 2180.0}
+     }
+    },
+    {"page": "closed", "ids": []}
+   ]
+  },
+  {
+   "name": "the second goes past midnight: a head with the date",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799757120000,
+     "first": 1799757120000,
+     "end": 1799760000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799782800000,
+     "first": 1799782800000,
+     "end": 1799786100000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 52.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799757120000,
+     "end": 1799760000000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799757120000, "t1": 1799757540000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799757660000,
+       "t1": 1799758080000,
+       "legs": [{"t0": 1799757660000, "t1": 1799758080000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799757870000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799759040000, "t1": 1799759400000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799759520000,
+       "t1": 1799759940000,
+       "legs": [{"t0": 1799759520000, "t1": 1799759940000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799759730000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 600.0, "max_kmh": 48.0, "max_at": {"t": 1799757870000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799782800000,
+     "end": 1799786100000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799782800000, "t1": 1799783160000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799783280000,
+       "t1": 1799783700000,
+       "legs": [{"t0": 1799783280000, "t1": 1799783700000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799783490000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "lift", "t0": 1799784720000, "t1": 1799785080000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799785260000,
+       "t1": 1799785680000,
+       "legs": [{"t0": 1799785260000, "t1": 1799785680000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 52.0,
+       "max_at": {"t": 1799785470000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 2, "lifts": 2, "ski_dist_m": 3000.0, "drop_m": 600.0, "max_kmh": 52.0, "max_at": {"t": 1799785470000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 4,
+     "drop_m": 1200.0,
+     "dist_m": 6000.0,
+     "max_kmh": 52.0,
+     "max_id": "b",
+     "max_at": 1799785470000,
+     "hole_only": false,
+     "time_ms": 6180000,
+     "hours": "1.7",
+     "where": {"ski_s": 1600.0, "lift_s": 1500.0, "queue_s": 0.0, "rest_s": 3080.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "noon", "descents": 3},
+     {"kind": "lift", "t": 1799757120000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "16:32"},
+     {"kind": "descent", "t": 1799757660000, "gap": false, "id": "a", "at": "16:41", "top": false},
+     {"kind": "lift", "t": 1799759040000, "name": "Goodaura", "min": 6, "queue": 0, "id": "a", "at": "17:04"},
+     {"kind": "descent", "t": 1799759520000, "gap": false, "id": "a", "at": "17:12", "top": false},
+     {"kind": "seam", "t": 1799760000000, "at": "17:20", "to": "23:40", "min": 380, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799782800000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "23:40"},
+     {"kind": "descent", "t": 1799783280000, "gap": false, "id": "b", "at": "23:48", "top": false},
+     {"kind": "head", "date": "2027-01-13", "descents": 1},
+     {"kind": "lift", "t": 1799784720000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "00:12"},
+     {"kind": "descent", "t": 1799785260000, "gap": false, "id": "b", "at": "00:21", "top": true}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799757120000, "to": 1799760000000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799760000000, "to": 1799782800000, "min": 380},
+     {"kind": "block", "from": 1799782800000, "to": 1799786100000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799757120000, 0.0], [1799758560000, 78.99], [1799760000000, 157.98], [1799771400000, 177.98], [1799782800000, 197.98], [1799784450000, 288.49], [1799786100000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799757120000, 0.0], [1799758560000, 65.24], [1799760000000, 130.49], [1799771400000, 150.49], [1799782800000, 170.49], [1799784450000, 245.24], [1799786100000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799757120000, 0.0], [1799758560000, 80.39], [1799760000000, 160.78], [1799771400000, 167.78], [1799782800000, 174.78], [1799784450000, 266.89], [1799786100000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "16:32", "to": "17:20", "to_date": null, "descents": 2, "drop_m": 600.0, "deletes": true},
+     {"id": "b", "from": "23:40", "to": "00:35", "to_date": "2027-01-13", "descents": 2, "drop_m": 600.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "a seam that ends after midnight",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799776800000,
+     "first": 1799776800000,
+     "end": 1799783400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799783700000,
+     "first": 1799783700000,
+     "end": 1799785200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799776800000,
+     "end": 1799783400000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799776800000, "t1": 1799777220000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799777340000,
+       "t1": 1799777760000,
+       "legs": [{"t0": 1799777340000, "t1": 1799777760000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799777550000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799777550000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799783700000,
+     "end": 1799785200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799784300000, "t1": 1799784660000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799784720000,
+       "t1": 1799785080000,
+       "legs": [{"t0": 1799784720000, "t1": 1799785080000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 340,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799784900000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799784900000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799777550000,
+     "hole_only": false,
+     "time_ms": 8100000,
+     "hours": "2.3",
+     "where": {"ski_s": 740.0, "lift_s": 780.0, "queue_s": 0.0, "rest_s": 6580.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "noon", "descents": 1},
+     {"kind": "lift", "t": 1799776800000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "22:00"},
+     {"kind": "descent", "t": 1799777340000, "gap": false, "id": "a", "at": "22:09", "top": true},
+     {"kind": "seam", "t": 1799783400000, "at": "23:50", "to": "23:55", "min": 5, "cut": false, "hidden": false},
+     {"kind": "head", "date": "2027-01-13", "descents": 1},
+     {"kind": "lift", "t": 1799784300000, "name": "Goodaura", "min": 6, "queue": 0, "id": "b", "at": "00:05"},
+     {"kind": "descent", "t": 1799784720000, "gap": false, "id": "b", "at": "00:12", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799776800000, "to": 1799783400000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799783400000, "to": 1799783700000, "min": 5},
+     {"kind": "block", "from": 1799783700000, "to": 1799785200000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [
+       [1799776800000, 0.0],
+       [1799780100000, 138.11],
+       [1799783400000, 276.22],
+       [1799783550000, 296.22],
+       [1799783700000, 316.22],
+       [1799784450000, 347.61],
+       [1799785200000, 379.0]
+      ]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [
+       [1799776800000, 0.0],
+       [1799780100000, 114.07],
+       [1799783400000, 228.15],
+       [1799783550000, 248.15],
+       [1799783700000, 268.15],
+       [1799784450000, 294.07],
+       [1799785200000, 320.0]
+      ]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [
+       [1799776800000, 0.0],
+       [1799780100000, 140.56],
+       [1799783400000, 281.11],
+       [1799783550000, 288.11],
+       [1799783700000, 295.11],
+       [1799784450000, 327.06],
+       [1799785200000, 359.0]
+      ]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "22:00", "to": "23:50", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "23:55", "to": "00:20", "to_date": "2027-01-13", "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "less than a minute between them: no seam, and the queue of one is not of the lift of the other",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799645400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799645440000,
+     "first": 1799645440000,
+     "end": 1799647800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799645400000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      },
+      {"type": "stop", "t0": 1799645040000, "t1": 1799645400000, "lat": 42.48, "lon": 44.49, "kind": "queue"}
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799645440000,
+     "end": 1799647800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799645440000, "t1": 1799645860000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {"type": "stop", "t0": 1799645920000, "t1": 1799646940000, "lat": 42.48, "lon": 44.49, "kind": "long"},
+      {
+       "type": "descent",
+       "t0": 1799647000000,
+       "t1": 1799647420000,
+       "legs": [{"t0": 1799647000000, "t1": 1799647420000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799647210000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799647210000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 4160000,
+     "hours": "1.2",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 360.0, "rest_s": 2160.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "queue", "t": 1799645040000, "min": 6, "id": "a", "at": "09:24"},
+     {"kind": "lift", "t": 1799645440000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "09:30"},
+     {"kind": "break", "t": 1799645920000, "min": 17, "after_lift": "Goodaura", "id": "b", "at": "09:38"},
+     {"kind": "descent", "t": 1799647000000, "gap": false, "id": "b", "at": "09:56", "top": false}
+    ],
+    "chart": [{"kind": "block", "from": 1799643600000, "to": 1799647800000, "ids": ["a", "b"]}],
+    "axis": [
+     {"w": 379, "seam": 40, "x": [[1799643600000, 0.0], [1799645700000, 189.5], [1799647800000, 379.0]]},
+     {"w": 320, "seam": 40, "x": [[1799643600000, 0.0], [1799645700000, 160.0], [1799647800000, 320.0]]},
+     {"w": 359, "seam": 14, "x": [[1799643600000, 0.0], [1799645700000, 179.5], [1799647800000, 359.0]]}
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "09:30", "to": "10:10", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "a minute between them: a seam",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799645400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799645460000,
+     "first": 1799645460000,
+     "end": 1799647800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799645400000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799645460000,
+     "end": 1799647800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799645460000, "t1": 1799645880000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799646000000,
+       "t1": 1799646420000,
+       "legs": [{"t0": 1799646000000, "t1": 1799646420000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799646210000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799646210000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 4140000,
+     "hours": "1.2",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 2500.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799645400000, "at": "09:30", "to": "09:31", "min": 1, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799645460000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "09:31"},
+     {"kind": "descent", "t": 1799646000000, "gap": false, "id": "b", "at": "09:40", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799645400000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799645400000, "to": 1799645460000, "min": 1},
+     {"kind": "block", "from": 1799645460000, "to": 1799647800000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644500000, 73.7], [1799645400000, 147.39], [1799645430000, 167.39], [1799645460000, 187.39], [1799646630000, 283.2], [1799647800000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644500000, 60.87], [1799645400000, 121.74], [1799645430000, 141.74], [1799645460000, 161.74], [1799646630000, 240.87], [1799647800000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799644500000, 75.0], [1799645400000, 150.0], [1799645430000, 157.0], [1799645460000, 164.0], [1799646630000, 261.5], [1799647800000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "09:31", "to": "10:10", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "they touch: two descents, never one",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799644800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 44.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799644800000,
+     "first": 1799644800000,
+     "end": 1799646000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 44.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799644800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644800000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644800000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 640,
+       "max_kmh": 44.0,
+       "max_at": {"t": 1799644470000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 44.0, "max_at": {"t": 1799644470000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799644800000,
+     "end": 1799646000000,
+     "gaps": [],
+     "segments": [
+      {
+       "type": "descent",
+       "t0": 1799644800000,
+       "t1": 1799645160000,
+       "legs": [{"t0": 1799644800000, "t1": 1799645160000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 340,
+       "max_kmh": 44.0,
+       "max_at": {"t": 1799644980000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 0, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 44.0, "max_at": {"t": 1799644980000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 44.0,
+     "max_id": "a",
+     "max_at": 1799644470000,
+     "hole_only": false,
+     "time_ms": 2400000,
+     "hours": "0.7",
+     "where": {"ski_s": 980.0, "lift_s": 420.0, "queue_s": 0.0, "rest_s": 1000.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "descent", "t": 1799644800000, "gap": false, "id": "b", "at": "09:20", "top": false}
+    ],
+    "chart": [{"kind": "block", "from": 1799643600000, "to": 1799646000000, "ids": ["a", "b"]}],
+    "axis": [
+     {"w": 379, "seam": 40, "x": [[1799643600000, 0.0], [1799644800000, 189.5], [1799646000000, 379.0]]},
+     {"w": 320, "seam": 40, "x": [[1799643600000, 0.0], [1799644800000, 160.0], [1799646000000, 320.0]]},
+     {"w": 359, "seam": 14, "x": [[1799643600000, 0.0], [1799644800000, 179.5], [1799646000000, 359.0]]}
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:20", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "09:20", "to": "09:40", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "a break after the break in the recording: it follows no lift of the other",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799644800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799650800000,
+     "first": 1799650800000,
+     "end": 1799655000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799644800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799650800000,
+     "end": 1799655000000,
+     "gaps": [],
+     "segments": [
+      {"type": "stop", "t0": 1799650800000, "t1": 1799653200000, "lat": 42.48, "lon": 44.49, "kind": "long"},
+      {"type": "lift", "t0": 1799653320000, "t1": 1799653740000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653800000,
+       "t1": 1799654280000,
+       "legs": [{"t0": 1799653800000, "t1": 1799654280000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 460,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799654040000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799654040000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 5400000,
+     "hours": "1.5",
+     "where": {"ski_s": 860.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 3700.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799644800000, "at": "09:20", "to": "11:00", "min": 100, "cut": false, "hidden": false},
+     {"kind": "break", "t": 1799650800000, "min": 40, "after_lift": null, "id": "b", "at": "11:00"},
+     {"kind": "lift", "t": 1799653320000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "11:42"},
+     {"kind": "descent", "t": 1799653800000, "gap": false, "id": "b", "at": "11:50", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799644800000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799644800000, "to": 1799650800000, "min": 100},
+     {"kind": "block", "from": 1799650800000, "to": 1799655000000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644200000, 37.67], [1799644800000, 75.33], [1799647800000, 95.33], [1799650800000, 115.33], [1799652900000, 247.17], [1799655000000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644200000, 31.11], [1799644800000, 62.22], [1799647800000, 82.22], [1799650800000, 102.22], [1799652900000, 211.11], [1799655000000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799644200000, 38.33], [1799644800000, 76.67], [1799647800000, 83.67], [1799650800000, 90.67], [1799652900000, 224.83], [1799655000000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:20", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "11:00", "to": "12:10", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "they overlap in part: the time counts once",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799646000000,
+     "first": 1799646000000,
+     "end": 1799649000000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799646000000,
+     "end": 1799649000000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799646300000, "t1": 1799646720000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799646780000,
+       "t1": 1799647260000,
+       "legs": [{"t0": 1799646780000, "t1": 1799647260000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 460,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799647020000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799647020000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 5400000,
+     "hours": "1.5",
+     "where": {"ski_s": 860.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 3700.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "lift", "t": 1799646300000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "09:45"},
+     {"kind": "descent", "t": 1799646780000, "gap": false, "id": "b", "at": "09:53", "top": false}
+    ],
+    "chart": [{"kind": "block", "from": 1799643600000, "to": 1799649000000, "ids": ["a", "b"]}],
+    "axis": [
+     {"w": 379, "seam": 40, "x": [[1799643600000, 0.0], [1799646300000, 189.5], [1799649000000, 379.0]]},
+     {"w": 320, "seam": 40, "x": [[1799643600000, 0.0], [1799646300000, 160.0], [1799649000000, 320.0]]},
+     {"w": 359, "seam": 14, "x": [[1799643600000, 0.0], [1799646300000, 179.5], [1799649000000, 359.0]]}
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "09:40", "to": "10:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "one that failed between two: no length on the chart, its hours in the rows",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799648400000,
+     "first": 1799648400000,
+     "end": 1799650800000,
+     "tz": "Asia/Tbilisi",
+     "state": "failed",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "c",
+     "start": 1799652600000,
+     "first": 1799652600000,
+     "end": 1799656200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "c": {
+     "start": 1799652600000,
+     "end": 1799656200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799652600000, "t1": 1799653020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653140000,
+       "t1": 1799653560000,
+       "legs": [{"t0": 1799653140000, "t1": 1799653560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b", "c"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 7200000,
+     "hours": "2.0",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 5560.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "10:20", "min": 20, "cut": false, "hidden": false},
+     {"kind": "failed", "id": "b", "t": 1799648400000, "at": "10:20", "to": "11:00"},
+     {"kind": "seam", "t": 1799650800000, "at": "11:00", "to": "11:30", "min": 30, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799652600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "11:30"},
+     {"kind": "descent", "t": 1799653140000, "gap": false, "id": "c", "at": "11:39", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799647200000, "to": 1799652600000, "min": null},
+     {"kind": "block", "from": 1799652600000, "to": 1799656200000, "ids": ["c"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 84.75], [1799647200000, 169.5], [1799649900000, 189.5], [1799652600000, 209.5], [1799654400000, 294.25], [1799656200000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 70.0], [1799647200000, 140.0], [1799649900000, 160.0], [1799652600000, 180.0], [1799654400000, 250.0], [1799656200000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799645400000, 86.25], [1799647200000, 172.5], [1799649900000, 179.5], [1799652600000, 186.5], [1799654400000, 272.75], [1799656200000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "10:20", "to": "11:00", "to_date": null, "descents": null, "drop_m": null, "deletes": true},
+     {"id": "c", "from": "11:30", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "one that waits first, two that are ready",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "pending",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799648400000,
+     "first": 1799648400000,
+     "end": 1799650800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "c",
+     "start": 1799652600000,
+     "first": 1799652600000,
+     "end": 1799656200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "b": {
+     "start": 1799648400000,
+     "end": 1799650800000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799648400000, "t1": 1799648820000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799648940000,
+       "t1": 1799649360000,
+       "legs": [{"t0": 1799648940000, "t1": 1799649360000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799649150000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799649150000, "lat": 42.48, "lon": 44.49}}
+    },
+    "c": {
+     "start": 1799652600000,
+     "end": 1799656200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799652600000, "t1": 1799653020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653140000,
+       "t1": 1799653560000,
+       "legs": [{"t0": 1799653140000, "t1": 1799653560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b", "c"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "b",
+     "max_at": 1799649150000,
+     "hole_only": false,
+     "time_ms": 6000000,
+     "hours": "1.7",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 4360.0}
+    },
+    "whole": false,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "pending", "id": "a", "t": 1799643600000, "at": "09:00", "to": "10:00"},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "10:20", "min": 20, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799648400000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "10:20"},
+     {"kind": "descent", "t": 1799648940000, "gap": false, "id": "b", "at": "10:29", "top": true},
+     {"kind": "seam", "t": 1799650800000, "at": "11:00", "to": "11:30", "min": 30, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799652600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "11:30"},
+     {"kind": "descent", "t": 1799653140000, "gap": false, "id": "c", "at": "11:39", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799648400000, "to": 1799650800000, "ids": ["b"]},
+     {"kind": "seam", "from": 1799650800000, "to": 1799652600000, "min": 30},
+     {"kind": "block", "from": 1799652600000, "to": 1799656200000, "ids": ["c"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799648400000, 0.0], [1799649600000, 67.8], [1799650800000, 135.6], [1799651700000, 155.6], [1799652600000, 175.6], [1799654400000, 277.3], [1799656200000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799648400000, 0.0], [1799649600000, 56.0], [1799650800000, 112.0], [1799651700000, 132.0], [1799652600000, 152.0], [1799654400000, 236.0], [1799656200000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799648400000, 0.0], [1799649600000, 69.0], [1799650800000, 138.0], [1799651700000, 145.0], [1799652600000, 152.0], [1799654400000, 255.5], [1799656200000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": null, "drop_m": null, "deletes": true},
+     {"id": "b", "from": "10:20", "to": "11:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "c", "from": "11:30", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": ["a"],
+   "after": [
+    {
+     "page": "merged",
+     "ids": ["b", "c"],
+     "numbers": {
+      "descents": 2,
+      "drop_m": 600.0,
+      "dist_m": 3000.0,
+      "max_kmh": 48.0,
+      "max_id": "b",
+      "max_at": 1799649150000,
+      "hole_only": false,
+      "time_ms": 6000000,
+      "hours": "1.7",
+      "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 4360.0}
+     },
+     "whole": true,
+     "rows": [
+      {"kind": "head", "part": "morning", "descents": 2},
+      {"kind": "lift", "t": 1799648400000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "10:20"},
+      {"kind": "descent", "t": 1799648940000, "gap": false, "id": "b", "at": "10:29", "top": true},
+      {"kind": "seam", "t": 1799650800000, "at": "11:00", "to": "11:30", "min": 30, "cut": false, "hidden": false},
+      {"kind": "lift", "t": 1799652600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "11:30"},
+      {"kind": "descent", "t": 1799653140000, "gap": false, "id": "c", "at": "11:39", "top": false}
+     ],
+     "chart": [
+      {"kind": "block", "from": 1799648400000, "to": 1799650800000, "ids": ["b"]},
+      {"kind": "seam", "from": 1799650800000, "to": 1799652600000, "min": 30},
+      {"kind": "block", "from": 1799652600000, "to": 1799656200000, "ids": ["c"]}
+     ],
+     "axis": [
+      {
+       "w": 379,
+       "seam": 40,
+       "x": [[1799648400000, 0.0], [1799649600000, 67.8], [1799650800000, 135.6], [1799651700000, 155.6], [1799652600000, 175.6], [1799654400000, 277.3], [1799656200000, 379.0]]
+      },
+      {
+       "w": 320,
+       "seam": 40,
+       "x": [[1799648400000, 0.0], [1799649600000, 56.0], [1799650800000, 112.0], [1799651700000, 132.0], [1799652600000, 152.0], [1799654400000, 236.0], [1799656200000, 320.0]]
+      },
+      {
+       "w": 359,
+       "seam": 14,
+       "x": [[1799648400000, 0.0], [1799649600000, 69.0], [1799650800000, 138.0], [1799651700000, 145.0], [1799652600000, 152.0], [1799654400000, 255.5], [1799656200000, 359.0]]
+      }
+     ],
+     "list": [
+      {"id": "b", "from": "10:20", "to": "11:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+      {"id": "c", "from": "11:30", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nothing is analysed: only hours",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "failed",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799648400000,
+     "first": null,
+     "end": null,
+     "tz": "Asia/Tbilisi",
+     "state": "failed",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {},
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": null,
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 0},
+     {"kind": "failed", "id": "a", "t": 1799643600000, "at": "09:00", "to": "10:00"},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "10:20", "min": 20, "cut": false, "hidden": false},
+     {"kind": "failed", "id": "b", "t": 1799648400000, "at": "10:20", "to": null}
+    ],
+    "chart": [],
+    "axis": [],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": null, "drop_m": null, "deletes": true},
+     {"id": "b", "from": "10:20", "to": null, "to_date": null, "descents": null, "drop_m": null, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "only a descent with no signal, inside a day: its metres count, not its speed or km",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799650800000,
+     "first": 1799650800000,
+     "end": 1799652600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 410.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799650800000,
+     "end": 1799652600000,
+     "gaps": [{"t0": 1799651340000, "t1": 1799651820000}],
+     "segments": [
+      {"type": "lift", "t0": 1799650800000, "t1": 1799651220000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799651400000,
+       "t1": 1799651760000,
+       "legs": [],
+       "dist_m": 0.0,
+       "drop_m": 410.0,
+       "moving_s": 0,
+       "max_kmh": null,
+       "max_at": null,
+       "stops": [],
+       "offpiste": [],
+       "gap": true
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 0.0, "drop_m": 410.0, "max_kmh": null, "max_at": null}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 710.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 5400000,
+     "hours": "1.5",
+     "where": {"ski_s": 400.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 4160.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "11:00", "min": 60, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799650800000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "11:00"},
+     {"kind": "descent", "t": 1799651400000, "gap": true, "id": "b", "at": "11:10", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799647200000, "to": 1799650800000, "min": 60},
+     {"kind": "block", "from": 1799650800000, "to": 1799652600000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 113.0], [1799647200000, 226.0], [1799649000000, 246.0], [1799650800000, 266.0], [1799651700000, 322.5], [1799652600000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 93.33], [1799647200000, 186.67], [1799649000000, 206.67], [1799650800000, 226.67], [1799651700000, 273.33], [1799652600000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799645400000, 115.0], [1799647200000, 230.0], [1799649000000, 237.0], [1799650800000, 244.0], [1799651700000, 301.5], [1799652600000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "11:00", "to": "11:30", "to_date": null, "descents": 1, "drop_m": 410.0, "deletes": true}
+    ]
+   },
+   "delete": ["a"],
+   "after": [
+    {
+     "page": "one",
+     "ids": ["b"],
+     "numbers": {
+      "descents": 1,
+      "drop_m": 410.0,
+      "dist_m": 0.0,
+      "max_kmh": null,
+      "max_id": null,
+      "max_at": null,
+      "hole_only": true,
+      "time_ms": 1800000,
+      "hours": "0.5",
+      "where": {"ski_s": 0.0, "lift_s": 420.0, "queue_s": 0.0, "rest_s": 1380.0}
+     }
+    }
+   ]
+  },
+  {
+   "name": "every descent of both had no signal",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799645400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 410.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799650800000,
+     "first": 1799650800000,
+     "end": 1799652600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 220.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799645400000,
+     "gaps": [{"t0": 1799644140000, "t1": 1799644620000}],
+     "segments": [
+      {
+       "type": "descent",
+       "t0": 1799644200000,
+       "t1": 1799644560000,
+       "legs": [],
+       "dist_m": 0.0,
+       "drop_m": 410.0,
+       "moving_s": 0,
+       "max_kmh": null,
+       "max_at": null,
+       "stops": [],
+       "offpiste": [],
+       "gap": true
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 0, "ski_dist_m": 0.0, "drop_m": 410.0, "max_kmh": null, "max_at": null}
+    },
+    "b": {
+     "start": 1799650800000,
+     "end": 1799652600000,
+     "gaps": [{"t0": 1799651340000, "t1": 1799651700000}],
+     "segments": [
+      {
+       "type": "descent",
+       "t0": 1799651400000,
+       "t1": 1799651640000,
+       "legs": [],
+       "dist_m": 0.0,
+       "drop_m": 220.0,
+       "moving_s": 0,
+       "max_kmh": null,
+       "max_at": null,
+       "stops": [],
+       "offpiste": [],
+       "gap": true
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 0, "ski_dist_m": 0.0, "drop_m": 220.0, "max_kmh": null, "max_at": null}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 630.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "max_id": null,
+     "max_at": null,
+     "hole_only": true,
+     "time_ms": 3600000,
+     "hours": "1.0",
+     "where": {"ski_s": 0.0, "lift_s": 0.0, "queue_s": 0.0, "rest_s": 3600.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "descent", "t": 1799644200000, "gap": true, "id": "a", "at": "09:10", "top": false},
+     {"kind": "seam", "t": 1799645400000, "at": "09:30", "to": "11:00", "min": 90, "cut": false, "hidden": false},
+     {"kind": "descent", "t": 1799651400000, "gap": true, "id": "b", "at": "11:10", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799645400000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799645400000, "to": 1799650800000, "min": 90},
+     {"kind": "block", "from": 1799650800000, "to": 1799652600000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644500000, 84.75], [1799645400000, 169.5], [1799648100000, 189.5], [1799650800000, 209.5], [1799651700000, 294.25], [1799652600000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644500000, 70.0], [1799645400000, 140.0], [1799648100000, 160.0], [1799650800000, 180.0], [1799651700000, 250.0], [1799652600000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799644500000, 86.25], [1799645400000, 172.5], [1799648100000, 179.5], [1799650800000, 186.5], [1799651700000, 272.75], [1799652600000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:30", "to_date": null, "descents": 1, "drop_m": 410.0, "deletes": true},
+     {"id": "b", "from": "11:00", "to": "11:30", "to_date": null, "descents": 1, "drop_m": 220.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "the same top speed: the earlier one has the pin",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799645400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799650800000,
+     "first": 1799650800000,
+     "end": 1799652600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799645400000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799650800000,
+     "end": 1799652600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799650800000, "t1": 1799651220000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799651340000,
+       "t1": 1799651760000,
+       "legs": [{"t0": 1799651340000, "t1": 1799651760000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799651550000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799651550000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 3600000,
+     "hours": "1.0",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 1960.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799645400000, "at": "09:30", "to": "11:00", "min": 90, "cut": false, "hidden": false},
+     {"kind": "lift", "t": 1799650800000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "11:00"},
+     {"kind": "descent", "t": 1799651340000, "gap": false, "id": "b", "at": "11:09", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799645400000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799645400000, "to": 1799650800000, "min": 90},
+     {"kind": "block", "from": 1799650800000, "to": 1799652600000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644500000, 84.75], [1799645400000, 169.5], [1799648100000, 189.5], [1799650800000, 209.5], [1799651700000, 294.25], [1799652600000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799644500000, 70.0], [1799645400000, 140.0], [1799648100000, 160.0], [1799650800000, 180.0], [1799651700000, 250.0], [1799652600000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799644500000, 86.25], [1799645400000, 172.5], [1799648100000, 179.5], [1799650800000, 186.5], [1799651700000, 272.75], [1799652600000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "11:00", "to": "11:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "a header of another zone: its own hours",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799650800000,
+     "first": 1799650800000,
+     "end": 1799652600000,
+     "tz": "Asia/Jerusalem",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799654400000,
+     "first": 1799654400000,
+     "end": 1799656200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799650800000,
+     "end": 1799652600000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799650800000, "t1": 1799651220000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799651340000,
+       "t1": 1799651760000,
+       "legs": [{"t0": 1799651340000, "t1": 1799651760000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799651550000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799651550000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799654400000,
+     "end": 1799656200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799654400000, "t1": 1799654820000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799654940000,
+       "t1": 1799655360000,
+       "legs": [{"t0": 1799654940000, "t1": 1799655360000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799655150000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799655150000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "b"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799651550000,
+     "hole_only": false,
+     "time_ms": 3600000,
+     "hours": "1.0",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 1960.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 1},
+     {"kind": "lift", "t": 1799650800000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799651340000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799652600000, "at": "09:30", "to": "12:00", "min": 30, "cut": false, "hidden": false},
+     {"kind": "head", "part": "noon", "descents": 1},
+     {"kind": "lift", "t": 1799654400000, "name": "Goodaura", "min": 7, "queue": 0, "id": "b", "at": "12:00"},
+     {"kind": "descent", "t": 1799654940000, "gap": false, "id": "b", "at": "12:09", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799650800000, "to": 1799652600000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799652600000, "to": 1799654400000, "min": 30},
+     {"kind": "block", "from": 1799654400000, "to": 1799656200000, "ids": ["b"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799650800000, 0.0], [1799651700000, 84.75], [1799652600000, 169.5], [1799653500000, 189.5], [1799654400000, 209.5], [1799655300000, 294.25], [1799656200000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799650800000, 0.0], [1799651700000, 70.0], [1799652600000, 140.0], [1799653500000, 160.0], [1799654400000, 180.0], [1799655300000, 250.0], [1799656200000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799650800000, 0.0], [1799651700000, 86.25], [1799652600000, 172.5], [1799653500000, 179.5], [1799654400000, 186.5], [1799655300000, 272.75], [1799656200000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "09:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "b", "from": "12:00", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  },
+  {
+   "name": "a recording with no descents inside the gap: the gap says so, and not once it is deleted",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799648400000,
+     "first": 1799648400000,
+     "end": 1799649600000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 0,
+     "drop_m": 0.0,
+     "dist_m": 0.0,
+     "max_kmh": null,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "c",
+     "start": 1799652600000,
+     "first": 1799652600000,
+     "end": 1799656200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799648400000,
+     "end": 1799649600000,
+     "gaps": [],
+     "segments": [],
+     "stats": {"descents": 0, "lifts": 0, "ski_dist_m": 0.0, "drop_m": 0.0, "max_kmh": null, "max_at": null}
+    },
+    "c": {
+     "start": 1799652600000,
+     "end": 1799656200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799652600000, "t1": 1799653020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653140000,
+       "t1": 1799653560000,
+       "legs": [{"t0": 1799653140000, "t1": 1799653560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "c"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 7200000,
+     "hours": "2.0",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 5560.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "11:30", "min": 90, "cut": false, "hidden": true},
+     {"kind": "lift", "t": 1799652600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "11:30"},
+     {"kind": "descent", "t": 1799653140000, "gap": false, "id": "c", "at": "11:39", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799647200000, "to": 1799652600000, "min": 90},
+     {"kind": "block", "from": 1799652600000, "to": 1799656200000, "ids": ["c"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 84.75], [1799647200000, 169.5], [1799649900000, 189.5], [1799652600000, 209.5], [1799654400000, 294.25], [1799656200000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 70.0], [1799647200000, 140.0], [1799649900000, 160.0], [1799652600000, 180.0], [1799654400000, 250.0], [1799656200000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799645400000, 86.25], [1799647200000, 172.5], [1799649900000, 179.5], [1799652600000, 186.5], [1799654400000, 272.75], [1799656200000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "c", "from": "11:30", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": ["b"],
+   "after": [
+    {
+     "page": "merged",
+     "ids": ["a", "c"],
+     "numbers": {
+      "descents": 2,
+      "drop_m": 600.0,
+      "dist_m": 3000.0,
+      "max_kmh": 48.0,
+      "max_id": "a",
+      "max_at": 1799644350000,
+      "hole_only": false,
+      "time_ms": 7200000,
+      "hours": "2.0",
+      "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 5560.0}
+     },
+     "whole": true,
+     "rows": [
+      {"kind": "head", "part": "morning", "descents": 2},
+      {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+      {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+      {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "11:30", "min": 90, "cut": false, "hidden": false},
+      {"kind": "lift", "t": 1799652600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "11:30"},
+      {"kind": "descent", "t": 1799653140000, "gap": false, "id": "c", "at": "11:39", "top": false}
+     ],
+     "chart": [
+      {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+      {"kind": "seam", "from": 1799647200000, "to": 1799652600000, "min": 90},
+      {"kind": "block", "from": 1799652600000, "to": 1799656200000, "ids": ["c"]}
+     ],
+     "axis": [
+      {
+       "w": 379,
+       "seam": 40,
+       "x": [[1799643600000, 0.0], [1799645400000, 84.75], [1799647200000, 169.5], [1799649900000, 189.5], [1799652600000, 209.5], [1799654400000, 294.25], [1799656200000, 379.0]]
+      },
+      {
+       "w": 320,
+       "seam": 40,
+       "x": [[1799643600000, 0.0], [1799645400000, 70.0], [1799647200000, 140.0], [1799649900000, 160.0], [1799652600000, 180.0], [1799654400000, 250.0], [1799656200000, 320.0]]
+      },
+      {
+       "w": 359,
+       "seam": 14,
+       "x": [[1799643600000, 0.0], [1799645400000, 86.25], [1799647200000, 172.5], [1799649900000, 179.5], [1799652600000, 186.5], [1799654400000, 272.75], [1799656200000, 359.0]]
+      }
+     ],
+     "list": [
+      {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+      {"id": "c", "from": "11:30", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a recording outside Gudauri that lies in the gap only in part",
+   "group": null,
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799647200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799645400000,
+     "first": 1799645400000,
+     "end": 1799648400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "c",
+     "start": 1799652600000,
+     "first": 1799652600000,
+     "end": 1799656200000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 1,
+     "drop_m": 300.0,
+     "dist_m": 1500.0,
+     "max_kmh": 48.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "results": {
+    "a": {
+     "start": 1799643600000,
+     "end": 1799647200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799643600000, "t1": 1799644020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799644140000,
+       "t1": 1799644560000,
+       "legs": [{"t0": 1799644140000, "t1": 1799644560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799644350000, "lat": 42.48, "lon": 44.49}}
+    },
+    "b": {
+     "start": 1799645400000,
+     "end": 1799648400000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799645400000, "t1": 1799645820000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799645940000,
+       "t1": 1799646360000,
+       "legs": [{"t0": 1799645940000, "t1": 1799646360000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799646150000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799646150000, "lat": 42.48, "lon": 44.49}}
+    },
+    "c": {
+     "start": 1799652600000,
+     "end": 1799656200000,
+     "gaps": [],
+     "segments": [
+      {"type": "lift", "t0": 1799652600000, "t1": 1799653020000, "lift": "1", "name": "Goodaura", "rise_m": 540.0},
+      {
+       "type": "descent",
+       "t0": 1799653140000,
+       "t1": 1799653560000,
+       "legs": [{"t0": 1799653140000, "t1": 1799653560000, "dist_m": 1500.0, "kind": "run", "runs": ["Tatra 1"]}],
+       "dist_m": 1500.0,
+       "drop_m": 300.0,
+       "moving_s": 400,
+       "max_kmh": 48.0,
+       "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49},
+       "stops": [],
+       "offpiste": []
+      }
+     ],
+     "stats": {"descents": 1, "lifts": 1, "ski_dist_m": 1500.0, "drop_m": 300.0, "max_kmh": 48.0, "max_at": {"t": 1799653350000, "lat": 42.48, "lon": 44.49}}
+    }
+   },
+   "screen": {
+    "page": "merged",
+    "ids": ["a", "c"],
+    "numbers": {
+     "descents": 2,
+     "drop_m": 600.0,
+     "dist_m": 3000.0,
+     "max_kmh": 48.0,
+     "max_id": "a",
+     "max_at": 1799644350000,
+     "hole_only": false,
+     "time_ms": 7200000,
+     "hours": "2.0",
+     "where": {"ski_s": 800.0, "lift_s": 840.0, "queue_s": 0.0, "rest_s": 5560.0}
+    },
+    "whole": true,
+    "rows": [
+     {"kind": "head", "part": "morning", "descents": 2},
+     {"kind": "lift", "t": 1799643600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "a", "at": "09:00"},
+     {"kind": "descent", "t": 1799644140000, "gap": false, "id": "a", "at": "09:09", "top": true},
+     {"kind": "seam", "t": 1799647200000, "at": "10:00", "to": "11:30", "min": 90, "cut": false, "hidden": true},
+     {"kind": "lift", "t": 1799652600000, "name": "Goodaura", "min": 7, "queue": 0, "id": "c", "at": "11:30"},
+     {"kind": "descent", "t": 1799653140000, "gap": false, "id": "c", "at": "11:39", "top": false}
+    ],
+    "chart": [
+     {"kind": "block", "from": 1799643600000, "to": 1799647200000, "ids": ["a"]},
+     {"kind": "seam", "from": 1799647200000, "to": 1799652600000, "min": 90},
+     {"kind": "block", "from": 1799652600000, "to": 1799656200000, "ids": ["c"]}
+    ],
+    "axis": [
+     {
+      "w": 379,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 84.75], [1799647200000, 169.5], [1799649900000, 189.5], [1799652600000, 209.5], [1799654400000, 294.25], [1799656200000, 379.0]]
+     },
+     {
+      "w": 320,
+      "seam": 40,
+      "x": [[1799643600000, 0.0], [1799645400000, 70.0], [1799647200000, 140.0], [1799649900000, 160.0], [1799652600000, 180.0], [1799654400000, 250.0], [1799656200000, 320.0]]
+     },
+     {
+      "w": 359,
+      "seam": 14,
+      "x": [[1799643600000, 0.0], [1799645400000, 86.25], [1799647200000, 172.5], [1799649900000, 179.5], [1799652600000, 186.5], [1799654400000, 272.75], [1799656200000, 359.0]]
+     }
+    ],
+    "list": [
+     {"id": "a", "from": "09:00", "to": "10:00", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true},
+     {"id": "c", "from": "11:30", "to": "12:30", "to_date": null, "descents": 1, "drop_m": 300.0, "deletes": true}
+    ]
+   },
+   "delete": [],
+   "after": []
+  }
+ ]
+}

@@ -329,10 +329,23 @@ class MainActivity : ComponentActivity() {
         io.github.pini236.skiapp.ui.Orientation.apply(this, newConfig)
     }
 
+    /**
+     * Makes the Compose state held by these objects now, on the main thread and before anything is composed. An object is made
+     * at its first touch: when a background thread touches it first while the mountain is being composed, that composition
+     * reads a state newer than its snapshot and the app crashes ("Reading a state that was created after the snapshot was
+     * taken"; seen once, 25.12.2026, on [KobiDiag][io.github.pini236.skiapp.redesign.KobiDiag] in the tester's release build).
+     */
+    private fun createSharedStates() {
+        io.github.pini236.skiapp.redesign.KobiDiag.line // first noted by the picture's loading threads
+        io.github.pini236.skiapp.push.Push.dirty // first touched by Firebase's thread when a push comes
+        io.github.pini236.skiapp.redesign.DaysByDate.qa
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // a phone upright, a tablet free (redesign part 8), before anything is drawn
         io.github.pini236.skiapp.ui.Orientation.apply(this)
+        createSharedStates()
         ReplayController.enableQa(BuildConfig.DEBUG && intent?.getBooleanExtra("qa.replay", false) == true)
         nav = Nav(Route.Home, savedInstanceState?.getStringArrayList("nav"), ReplayController::beforeNavigation)
         Qa.init(this)
