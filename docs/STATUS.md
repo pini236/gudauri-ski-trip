@@ -490,6 +490,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: Pini's recording line `נתוני היום נשמרים לצורך בקרה ושיפור השירות` (`docs/ARCHITECTURE.md`, follow-up 23): passes with two additions, location and "with us": `נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות`;**
+  the policy link does not replace them. No code changed.
 - 25.12.2026: **Architect: the short recording line (`docs/ARCHITECTURE.md`, follow-up 22): Pini's `נתוני היום...` lacks the data type Google requires (location); shortest passing wording `נתוני הגלישה לפי המיקום נשמרים גם אצלנו, כדי לשפר את האפליקציה`,**
   before the start button every time, policy link in the card, `/privacy` live first. No code changed.
 - 25.12.2026: **Pini (relayed, DECISIONS 20 and 21): the iPhone day-screen mountain waits until the current round of fixes closes (A20 closed); everything must be documented all the time, so `docs/ROADMAP.md` now has one list "Right after the current round of fixes" (iPhone delete-all, then the mountain) and a separate list of what the team deferred itself. The recording-card line: he wants it short, no routes, lifts or summary; the text `נתוני היום נשמרים גם אצלנו, כדי לשפר את האפליקציה` is with the architect, not final (A7); the failed-analysis reason text is still open (A21).**
