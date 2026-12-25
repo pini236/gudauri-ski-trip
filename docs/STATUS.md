@@ -490,6 +490,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Days by date boards redrawn after Pini's answer and merged to `main` (`claude/days-by-date-design` `ce6ce60e`, design files only; Pini has not seen them yet, asked at 06:25Z): no row for a plain gap (`DD53`, `DD58`, `DD65`, `DD34`), the cut tag stays (`DD54`), a reason row for a recording with nothing to show (`DD67`, existing strings `app.md_rec_none` and `app.md_loc_none`), old row kept as `DD53B` marked do-not-build.**
+  Two designer calls waiting for his word: a failed analysis keeps hours only (no new string), and an outside-Gudauri recording with descents gets no row. Code (Android first) starts after the media merge; `app.day_unrec` is no longer needed.
 - 25.12.2026: **Pini answered A1 and A2 (relayed with `prev_id`): records only from Gudauri, same rule on both phones; a plain gap between recordings shows no row, only a recording that did not work shows a row with its reason (existing words). Recorded in `docs/handoff/2026-12-24-dayrec-never-delete/DECISIONS.md` section 16; the plain-gap part changes approved board DD53, so the designer updates the boards first; nothing built, all behind the dark flag.**
   Order: designer, then Android fixture and code (media builder after its merge), then iPhone step B and A2. His message also confirms the data session's reading is open for his correction.
 - 25.12.2026: **Architect: store labels (`docs/ARCHITECTURE.md`, follow-up 20): declare Fitness on both stores for the summary's day totals (linked on Apple, not shared on Play); Apple `Device ID` is linked as a whole.** No code changed.
