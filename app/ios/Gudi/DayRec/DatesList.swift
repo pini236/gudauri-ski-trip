@@ -38,6 +38,8 @@ struct DatesShown {
     var cards: [DaysByDate.DateCard] = []
     var trip = DaysByDate.Trip()
     var others: [DaysByDate.Other] = []
+    /// How many of the five records that the list counts there are, only from Gudauri (`Records.byDate`).
+    var records = 0
     /// Each recording as drawn, by its start.
     var paint: [Int64: DayPaint.Day] = [:]
 
@@ -58,7 +60,9 @@ struct DatesShown {
             if drawing, let r { saved.append(RecordsData.saved(e, r, dir: dir)) }
         }
         // the recording that holds the top speed, by the rule of the records page
-        let top = Records.rows(best: MomentsStore.history(dir)?.best ?? [:], days: saved).first { $0.what == "max_kmh" }?.day?.id
+        let rows = drawing ? Records.byDate(best: MomentsStore.history(dir)?.best ?? [:], recs: recs, days: saved) : []
+        let top = rows.first { $0.what == "max_kmh" }?.day?.id
+        out.records = rows.filter { $0.value != nil && $0.what != "steep_deg" }.count
         for i in recs.indices where recs[i].id == top { recs[i].record = true }
         out.cards = DaysByDate.dates(recs.filter { !DaysByDate.hidden($0) })
         out.others = DaysByDate.others(recs)
@@ -95,7 +99,7 @@ struct DatesView: View {
         async let picture = PaintedMountain.load(night: night, terrainURL: terrain)
         let s = await DatesShown.load(dir, running: DaysByDate.running(model))
         guard !Task.isCancelled else { return }
-        records = DaysScreen.records(MomentsStore.history(dir)).count
+        records = s.records
         shown = s
         let m = await picture
         var w = MyDaysWindows(mountain: m)

@@ -112,7 +112,67 @@ final class DateDayTests: XCTestCase {
         XCTAssertEqual(got.split(separator: "\n"), try String(contentsOf: golden, encoding: .utf8).split(separator: "\n"))
     }
 
+    /// The heads of the page of one recording: as they were when it does not cross midnight (DD59), and what came after midnight last
+    /// when it does (DD62), in the words of Android's day-midnight-golden.txt.
+    func testOneRecordingOverMidnight() throws {
+        func rows(_ e: DayStore.Entry) throws -> (day: String, rows: [TL.Row]) {
+            let r = try XCTUnwrap(Self.saved(e)), day = DayRec.DayModel.build(r, zone: TimeZone(identifier: "Asia/Tbilisi")!)
+            let paint = DayPaint.of(try XCTUnwrap(DayJournal.read(Data(contentsOf: e.url))), segments: r.segments)
+            return (DayUploadSummary.day(start: day.summary.start, tz: nil), TL.rows(day: day, segs: r.segments, paint: paint, runs: Self.site.runs, places: [], topAt: day.summary.maxAt))
+        }
+        func heads(_ x: (day: String, rows: [TL.Row])) -> [DayScreen.Head<TL.Row>] { DayScreen.heads(x.rows, day: x.day, t: { $0.t0 }, tz: { _ in nil }) }
+        for (n, d, h, m) in [("full_day", 11, 9, 30), ("queue_and_hut", 12, 11, 40), ("run_short_stop", 13, 0, 2)] {
+            let x = try rows(put(n, d, h, m)), now = heads(x)
+            // the heads as the page makes them with the list by date off
+            var was: [(part: Int, rows: [String])] = []
+            for r in x.rows {
+                let p = Int(((r.t0 + 4 * 3_600_000) / 3_600_000) % 24) < TL.middayStartHour ? 0 : 1
+                if was.last?.part != p { was.append((p, [])) }
+                was[was.count - 1].rows.append(text(r))
+            }
+            XCTAssertTrue(now.allSatisfy { $0.date == nil }, n)
+            XCTAssertEqual(now.map(\.part), was.map { $0.part }, n)
+            XCTAssertEqual(now.map { $0.rows.map(text) }, was.map { $0.rows }, n)
+        }
+        var got = ""
+        for (n, d, h, m) in [("full_day", 15, 22, 0), ("queue_and_hut", 16, 23, 40), ("run_short_stop", 17, 23, 58)] {
+            got += "== \(n) \(String(format: "%02d:%02d", h, m))\n"
+            for x in try heads(rows(put(n, d, h, m))) {
+                let count = x.rows.filter { if case .descent = $0 { return true }; return false }.count
+                got += "head \(x.date ?? (x.part == 0 ? "morning" : "noon")) \(count)\n"
+                for r in x.rows { got += "\(DaysByDate.hm(r.t0, nil)) \(text(r).split(separator: " ")[1])\n" }
+            }
+        }
+        let golden = Repo.root.appendingPathComponent("app/android/app/src/test/resources/day-midnight-golden.txt")
+        XCTAssertEqual(got.split(separator: "\n"), try String(contentsOf: golden, encoding: .utf8).split(separator: "\n"))
+    }
+
     // MARK: several
+
+    func testWhatHasNothingToShowBetweenThem() async throws {
+        let a = try put("run_single", 12, 9, cut: true), b = try put("lift_basic", 12, 10), c = try put("run_single", 12, 11)
+        func said(_ d: DateDay) -> [String] {
+            rows(d).compactMap { r in
+                switch r { case .cut: return "cut"; case .blank(let x): return "\(x.why.rawValue) \(x.id)"; default: return nil }
+            }
+        }
+        let d = await open("2027-01-12")
+        XCTAssertEqual(d.recs.map(\.start), [a.start, c.start])
+        XCTAssertEqual(said(d), ["cut", "no_descents \(b.start)"])
+        // deleting one of the day keeps what is known of the rest of the date
+        let e = try put("run_single", 12, 14)
+        let more = await open("2027-01-12")
+        XCTAssertEqual(said(more.without(String(e.start))), said(d))
+        XCTAssertEqual(said(d.without(String(b.start))), ["cut"], "nothing between them any more: the tag alone")
+        // no location at all: its hours, from its start to its closing line
+        let first = try put("run_single", 13, 9); try put("run_single", 13, 11)
+        let t = first.start + 80 * 60_000
+        let none = DayJournal.encode(.header(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: t))) + DayJournal.encode(.event(.init(.stop, t: t + 25 * 60_000, reason: "user")))
+        try none.write(to: dir.appendingPathComponent("\(t).jsonl"))
+        let day = await open("2027-01-13")
+        let blanks = rows(day).compactMap { r -> DayScreen.Blank? in if case .blank(let x) = r { return x }; return nil }
+        XCTAssertEqual(blanks, [.init(id: String(t), why: .noLocation, t: t, at: "10:20", to: "10:45")])
+    }
 
     func testTheDayIsReadAndNothingIsWritten() async throws {
         let a = try put("full_day", 11, 9, 30), b = try put("queue_and_hut", 11, 17)
@@ -128,7 +188,8 @@ final class DateDayTests: XCTestCase {
             XCTAssertTrue(d.paint.lines.allSatisfy { $0.t.last! <= end || $0.t.first! >= next })
             XCTAssertEqual(d.paint.track.t, d.paint.track.t.sorted()); XCTAssertNotNil(d.paint.track.at(n.maxAt!))
             XCTAssertEqual(all.filter { if case .own(_, .descent(_, _, true, _)) = $0 { return true }; return false }.count, 1, "one top speed")
-            XCTAssertEqual(all.filter { if case .seam = $0 { return true }; return false }.count, 1)
+            XCTAssertEqual(d.pieces.filter(\.seam).count, 1)
+            XCTAssertTrue(all.allSatisfy { if case .own = $0 { return true }; return false }, "time with no recording has no row")
         }
         XCTAssertEqual(try disk(), before, "opening a day, twice, changes no file: not the moments, not their counters")
     }
@@ -203,12 +264,10 @@ final class DateDayTests: XCTestCase {
         try put("run_single", 10, 10, tz: "Asia/Jerusalem"); try put("run_single", 10, 18)
         let d = await open("2027-01-10")
         XCTAssertEqual(d.recs.map(\.tz), ["Asia/Jerusalem", "Asia/Tbilisi"])
-        let seams = rows(d).compactMap { r -> DayScreen.Seam? in if case .seam(let s) = r { return s }; return nil }
-        XCTAssertEqual(seams.count, 1)
+        let seam = try XCTUnwrap(d.pieces.first(where: \.seam)?.minutes)
         let a = DayScreen.span(d.recs[0]), b = DayScreen.span(d.recs[1])
-        XCTAssertEqual(seams[0].minutes, Int((b.from - a.to + 30_000) / 60_000))
+        XCTAssertEqual(seam, Int((b.from - a.to + 30_000) / 60_000))
         func min(_ s: String) -> Int { let p = s.split(separator: ":").map { Int($0)! }; return p[0] * 60 + p[1] }
-        XCTAssertEqual(Double(min(seams[0].to) - min(seams[0].at) - seams[0].minutes), 120, accuracy: 1, "the clock moves two hours")
-        XCTAssertEqual(d.pieces.first(where: \.seam)?.minutes, seams[0].minutes)
+        XCTAssertEqual(Double(min(DaysByDate.hm(b.from, d.recs[1].tz)) - min(DaysByDate.hm(a.to, d.recs[0].tz)) - seam), 120, accuracy: 1, "the clock moves two hours")
     }
 }

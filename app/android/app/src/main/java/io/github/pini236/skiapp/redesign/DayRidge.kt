@@ -98,8 +98,11 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
     fun at(t: Long) = hhmm.format(Instant.ofEpochMilli(t).atZone(zone))
     LaunchedEffect(Unit) { Qa.log("redesign day ridge ${day.chapters.sumOf { it.items.size }}") }
     val entries = remember(day, segs, places) {
-        dayRows(day, segs, paint, runs, places?.places.orEmpty(), day.summary.maxAt)
-            .groupBy { r -> partOfDay(Instant.ofEpochMilli(r.t0).atZone(zone).hour) }.toSortedMap().toList()
+        val rows = dayRows(day, segs, paint, runs, places?.places.orEmpty(), day.summary.maxAt)
+        // by date (off: as before, by the hour alone, so 00:12 is at the top): what came after midnight is last, under its date
+        // (DECISIONS 18, DD62). A recording that does not cross midnight has the same heads both ways ([DateDayTest])
+        if (DaysByDate.on()) DayScreen.heads(rows, Instant.ofEpochMilli(day.summary.start).atZone(zone).toLocalDate().toString(), { it.t0 }, { zone.id })
+        else rows.groupBy { r -> partOfDay(Instant.ofEpochMilli(r.t0).atZone(zone).hour) }.toSortedMap().map { (part, rs) -> DayScreen.Head(part, null, rs) }
     }
     // one descent as a film (board L09), from a descent in the timeline
     var film by remember { androidx.compose.runtime.mutableStateOf<DayModel.Descent?>(null) }
@@ -115,8 +118,11 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
     // list index -> the row's time (null for the numbers, the ridge, the bar and the chapter heads), for the scrolled strip (DT2)
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
-    val rowTimes = remember(entries) { buildList<Long?> { add(null); add(null); add(null); for ((_, rows) in entries) { add(null); rows.forEach { add(it.t0) } } } }
-    if (onDelete != null) LaunchedEffect(RedesignQa.seq) { if (RedesignQa.cmd == "ridge:end") { listState.scrollToItem(rowTimes.size); Qa.log("redesign day ridge end") } }
+    val rowTimes = remember(entries) { buildList<Long?> { add(null); add(null); add(null); for (h in entries) { add(null); h.rows.forEach { add(it.t0) } } } }
+    if (onDelete != null) LaunchedEffect(RedesignQa.seq) { when (RedesignQa.cmd) {
+        "ridge:end" -> { listState.scrollToItem(rowTimes.size); Qa.log("redesign day ridge end") }
+        "ridge:midnight" -> { listState.scrollToItem((1 + entries.takeWhile { it.date == null }.sumOf { it.rows.size + 1 }).coerceAtLeast(0), -(140 * dens).toInt()); Qa.log("redesign day ridge midnight ${entries.count { it.date != null }}") }
+    } }
     val showStrip by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
     val stripAlpha by animateFloatAsState(if (showStrip) 1f else 0f, label = "ridgeStrip")
     val window by remember(rowTimes) { derivedStateOf {
@@ -219,9 +225,12 @@ internal fun DayRidge(paint: DayPaint.Day, elev: FloatArray, day: DayModel.Day, 
                 val sec = { type: String, kind: String? -> segs.filter { it.optString("type") == type && (kind == null || it.optString("kind") == kind) }.sumOf { (it.optLong("t1") - it.optLong("t0")) / 1000.0 } }
                 WhereBar(DayTimelineRules.where(total, ds.filter { !it.gap }.sumOf { if (it.movingS > 0) it.movingS else (it.t1 - it.t0) / 1000.0 }, sec("lift", null), sec("stop", "queue")), ramp, tc)
             }
-            for ((part, rows) in entries) {
-                item { ChapterHead(if (part == 0) R.string.app_day_morning else R.string.app_day_noon, rows.count { it is DayTimelineRules.Descent }, tc) }
-                items(rows) { r ->
+            for (h in entries) {
+                item {
+                    val n = h.rows.count { it is DayTimelineRules.Descent }
+                    if (h.date != null) DateHead(h.date, n, tc) else ChapterHead(if (h.part == 0) R.string.app_day_morning else R.string.app_day_noon, n, tc)
+                }
+                items(h.rows) { r ->
                     when (r) {
                         is DayTimelineRules.Lift -> LiftRowView(r, at(r.t0), tc)
                         is DayTimelineRules.Queue -> QueueRowView(r, at(r.t0), tc)

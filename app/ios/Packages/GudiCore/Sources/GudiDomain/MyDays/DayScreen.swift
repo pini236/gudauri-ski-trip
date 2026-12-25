@@ -1,9 +1,9 @@
 import Foundation
 
-/// The day screen over several recordings of one date (step B of design/handoff/2026-12-24-days-by-date, boards DD50 to DD65).
+/// The day screen over several recordings of one date (step B of design/handoff/2026-12-24-days-by-date, boards DD50 to DD67).
 /// Port of tools/dayrec/dayscreen.py, where the rules are written; the cases are tools/fixtures/day-screen.json, as on Android
 /// (`DayScreen.kt`). It only reads, at display time: nothing on disk is merged or changed, and the moments' counters are never
-/// run. A date with one recording (`Page.one`) is today's page of that recording and never comes through here.
+/// run. A date with one recording (`Page.one`) is today's page of that recording; of these rules it has only the `heads`.
 public enum DayScreen {
     /// A shorter time between two recordings is not shown.
     public static let seamMs: Int64 = 60_000
@@ -14,12 +14,13 @@ public enum DayScreen {
 
     public enum Page: String, Sendable { case one, merged, closed }
 
-    /// Nothing was recorded here. Its own kind: no rule of a recording (a hole, a break, a queue) ever sees it.
-    public struct Seam: Equatable, Sendable {
-        public var t: Int64, at: String, to: String, minutes: Int
-        /// The recording before it had no closing line.
-        public var cut: Bool
-    }
+    /// The recording that ended here had no closing line, and another comes later: only its tag (DD54). Time with no recording has no row.
+    public struct Cut: Equatable, Sendable { public var t: Int64, at: String }
+
+    public enum Why: String, Sendable { case noDescents = "no_descents", noLocation = "no_location" }
+
+    /// A recording between two of the day that has nothing to show (DD67): why, and its hours (`to` nil: its end is not known).
+    public struct Blank: Equatable, Sendable { public var id: String, why: Why, t: Int64, at: String, to: String? }
 
     /// A recording that is not analysed: its hours only (`to` nil: being recorded now, or it has no reading).
     public struct Unread: Equatable, Sendable { public var rec: DaysByDate.Rec, t: Int64, at: String, to: String? }
@@ -28,14 +29,15 @@ public enum DayScreen {
     public enum Row: Equatable, Sendable {
         /// A row of one recording, as its own page has it.
         case own(DaysByDate.Rec, DayRec.DayTimelineRules.Row)
-        case seam(Seam)
+        case cut(Cut)
+        case blank(Blank)
         case unread(Unread)
 
         public var t: Int64 {
-            switch self { case .own(_, let r): return r.t0; case .seam(let s): return s.t; case .unread(let u): return u.t }
+            switch self { case .own(_, let r): return r.t0; case .cut(let c): return c.t; case .blank(let b): return b.t; case .unread(let u): return u.t }
         }
         public var at: String {
-            switch self { case .own(let r, let x): return DaysByDate.hm(x.t0, r.tz); case .seam(let s): return s.at; case .unread(let u): return u.at }
+            switch self { case .own(let r, let x): return DaysByDate.hm(x.t0, r.tz); case .cut(let c): return c.at; case .blank(let b): return b.at; case .unread(let u): return u.at }
         }
     }
 
@@ -57,7 +59,7 @@ public enum DayScreen {
         public var hours: String { let n = (timeMs + 180_000) / 360_000; return "\(n / 10).\(n % 10)" }
     }
 
-    /// A stretch of the chart: recorded time of `ids`, or (no ids) a seam with its `minutes`, nil when no length can be said.
+    /// A stretch of the chart: recorded time of `ids`, or (no ids) a seam with its `minutes`, nil when no length can be said (the chart does not write them).
     public struct Piece: Equatable, Sendable {
         public var from: Int64, to: Int64, ids: [String], minutes: Int?
         public var seam: Bool { ids.isEmpty }
@@ -71,10 +73,14 @@ public enum DayScreen {
         recs.sorted { ($0.start, $0.id) < ($1.start, $1.id) }.filter { $0.state != .ok || DaysByDate.counts($0) }
     }
 
-    /// Whether a recording that the day does not show lies, even in part, between two times (board DD67, not shown until it is approved).
-    public static func hidden(_ all: [DaysByDate.Rec], from: Int64, to: Int64) -> Bool {
-        let mine = Set(inDay(all).map(\.id))
-        return all.contains { !mine.contains($0.id) && span($0).from < to && span($0).to > from }
+    /// The recordings of the date with nothing to show that lie, even in part, between two times, each with its time zone. One outside
+    /// Gudauri with descents did work: it is in "Other recordings", and nothing is said of it here.
+    private static func nothing(_ all: [DaysByDate.Rec], from: Int64, to: Int64) -> [(Blank, String?)] {
+        all.sorted { ($0.start, $0.id) < ($1.start, $1.id) }.filter { DaysByDate.hidden($0) && ($0.first == nil || $0.descents == 0) }.compactMap { r -> (Blank, String?)? in
+            let a = span(r).from, b = r.end ?? r.stopAt
+            if a >= to || (b ?? a) <= from { return nil }
+            return (Blank(id: r.id, why: r.first == nil ? .noLocation : .noDescents, t: a, at: DaysByDate.hm(a, r.tz), to: b.map { DaysByDate.hm($0, r.tz) }), r.tz)
+        }
     }
 
     public static func page(_ inDay: [DaysByDate.Rec]) -> Page { inDay.isEmpty ? .closed : inDay.count == 1 ? .one : .merged }
@@ -107,34 +113,55 @@ public enum DayScreen {
                        holeOnly: downs.allSatisfy { $0.gap == true }, timeMs: ms, spent: spent)
     }
 
-    /// The timeline. `rowsOf`: the rows of one analysed recording, made for it alone, so its rules never see a neighbour.
-    public static func rows(_ inDay: [DaysByDate.Rec], _ rowsOf: (DaysByDate.Rec) -> [DayRec.DayTimelineRules.Row]) -> [Group] {
+    /// The timeline of the date's recordings, `all` of them: the ones that are not in the day can have a row too (`Blank`).
+    /// `rowsOf`: the rows of one analysed recording, made for it alone, so its rules never see a neighbour.
+    public static func rows(_ all: [DaysByDate.Rec], _ rowsOf: (DaysByDate.Rec) -> [DayRec.DayTimelineRules.Row]) -> [Group] {
+        let inDay = Self.inDay(all)
         guard let first = inDay.first else { return [] }
-        var all: [(row: Row, tz: String?)] = []
+        var out: [(row: Row, tz: String?)] = []
+        var said: Set<String> = []
         var before: DaysByDate.Rec? // the one with the latest end so far
         for r in inDay {
             let s = span(r)
             if let p = before {
                 let e = span(p).to
                 if s.from - e >= seamMs {
-                    all.append((.seam(Seam(t: e, at: DaysByDate.hm(e, p.tz), to: DaysByDate.hm(s.from, r.tz), minutes: wholeMin(s.from - e),
-                                           cut: p.cutAt != nil && p.state != .running)), p.tz))
+                    if p.cutAt != nil && p.state != .running { out.append((.cut(Cut(t: e, at: DaysByDate.hm(e, p.tz))), p.tz)) }
+                    for (b, tz) in nothing(all, from: e, to: s.from) where said.insert(b.id).inserted { out.append((.blank(b), tz)) }
                 }
             }
-            if r.state == .ok { all += rowsOf(r).map { (.own(r, $0), r.tz) } } else {
-                all.append((.unread(Unread(rec: r, t: s.from, at: DaysByDate.hm(s.from, r.tz), to: r.state == .running || r.end == nil ? nil : DaysByDate.hm(s.to, r.tz))), r.tz))
+            if r.state == .ok { out += rowsOf(r).map { (.own(r, $0), r.tz) } } else {
+                out.append((.unread(Unread(rec: r, t: s.from, at: DaysByDate.hm(s.from, r.tz), to: r.state == .running || r.end == nil ? nil : DaysByDate.hm(s.to, r.tz))), r.tz))
             }
             if before.map({ s.to > span($0).to }) ?? true { before = r }
         }
-        let day = DayUploadSummary.day(start: first.start, tz: first.tz)
-        var out: [Group] = []
-        // stable: at one time, the earlier recording's rows, then the seam, then the next one's
-        for (_, x) in all.enumerated().sorted(by: { ($0.element.row.t, $0.offset) < ($1.element.row.t, $1.offset) }) {
-            let of = DayUploadSummary.day(start: x.row.t, tz: x.tz), date = of > day ? of : nil
-            let part = date != nil || (Int(DaysByDate.hm(x.row.t, x.tz).prefix(2)) ?? 0) >= DayRec.DayTimelineRules.middayStartHour ? 1 : 0
-            if let g = out.last, g.date == date, g.part == part { out[out.count - 1].rows.append(x.row) } else { out.append(Group(part: part, date: date, rows: [x.row])) }
+        // stable: at one time, the earlier recording's rows, then the gap's, then the next one's
+        let sorted = out.enumerated().sorted { ($0.element.row.t, $0.offset) < ($1.element.row.t, $1.offset) }.map { $0.element }
+        return heads(sorted, day: DayUploadSummary.day(start: first.start, tz: first.tz), t: { $0.row.t }, tz: { $0.tz })
+            .map { Group(part: $0.part, date: $0.date, rows: $0.rows.map { $0.row }) }
+    }
+
+    /// Rows under one head: see `Group`.
+    public struct Head<R> { public var part: Int, date: String?, rows: [R] }
+
+    /// The heads over `rows`, which are in time order: morning and noon of `day`, and the date once a row is of a later one, so what
+    /// came after midnight stays last (DD62). For the merged day and for the page of one recording.
+    public static func heads<R>(_ rows: [R], day: String, t: (R) -> Int64, tz: (R) -> String?) -> [Head<R>] {
+        var out: [Head<R>] = []
+        for x in rows {
+            let of = DayUploadSummary.day(start: t(x), tz: tz(x)), date = of > day ? of : nil
+            let part = date != nil || (Int(DaysByDate.hm(t(x), tz(x)).prefix(2)) ?? 0) >= DayRec.DayTimelineRules.middayStartHour ? 1 : 0
+            if let h = out.last, h.date == date, h.part == part { out[out.count - 1].rows.append(x) } else { out.append(Head(part: part, date: date, rows: [x])) }
         }
         return out
+    }
+
+    /// Whether no line leads from row `i` on: what follows it is not of the same recording. No line joins two recordings, and the
+    /// last row of one that is followed by another has a little more space under it (DD53). `rows`: of the whole day.
+    public static func ends(_ rows: [Row], _ i: Int) -> Bool {
+        guard case .own(let r, _) = rows[i], i + 1 < rows.count else { return false }
+        if case .own(let next, _) = rows[i + 1] { return next.id != r.id }
+        return true
     }
 
     private static func wholeMin(_ ms: Int64) -> Int { Int((ms + 30_000) / 60_000) }

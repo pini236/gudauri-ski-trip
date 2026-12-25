@@ -54,7 +54,7 @@ enum ShellDayEnd {
         }
         if let rec, !DaysByDate.hidden(rec) { return nil }
         let start = a.start ?? e.start
-        return .noDescent(NoDescent(elapsed: DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),
+        return .noDescent(NoDescent(elapsed: DaysByDate.on ? DaysByDate.length(ms: end - start) : DayRec.LiveNumbers.elapsed(ms: max(0, end - start)), endClock: clock(end),
                        located: !day.points.isEmpty, inResort: xs.indices.contains { DayRec.IdleWatch.inside(Double(xs[$0]), Double(ys[$0])) },
                        start: e.start, away: rec.flatMap { $0.descents > 0 ? OtherEnd.Away(descents: $0.descents, dropM: $0.dropM) : nil }))
     }

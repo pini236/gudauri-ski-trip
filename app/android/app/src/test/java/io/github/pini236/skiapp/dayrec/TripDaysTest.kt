@@ -110,6 +110,23 @@ class TripDaysTest {
         }
     }
 
+    /** The store asks the log itself where it was: a day with no reading in Gudauri is counted, and sets no best. */
+    @Test fun aLogOutsideGudauriSetsNoBest() {
+        val dir = tmp.newFolder(); val start = 1799645400000L
+        fun put(name: String, at: Long, la: Double) {
+            val f = File(dir, "day-$at.jsonl"); f.writeText("{\"v\":1,\"start\":$at,\"mode\":\"day\",\"tz\":\"Asia/Tbilisi\"}\n{\"t\":$at,\"la\":$la,\"lo\":44.48}\n")
+            val result = DayStore.resultOf(f).also { it.writeText(JSONObject(finals[name]!!.toString()).put("start", at).toString()) }
+            MomentsStore.apply(f, result, { ski }) { runs to M }
+        }
+        put("run_single", start, 42.48)
+        val best = MomentsStore.history(dir).getJSONObject("best").toString()
+        put("full_day", start + 86_400_000L, 43.10)
+        assertEquals(plain(JSONObject(best)), plain(MomentsStore.history(dir).getJSONObject("best"))); assertEquals(2, MomentsStore.history(dir).getInt("days"))
+        put("full_day", start + 2 * 86_400_000L, 42.48)
+        val items = JSONObject(DayStore.momentsOf(File(dir, "day-${start + 2 * 86_400_000L}.jsonl")).readText()).getJSONArray("items").list()
+        assertTrue(items.any { it.getString("key") == "record" && it.getJSONObject("p").getString("what") == "longest_m" })
+    }
+
     /** A synthetic log moved to [start] (every time in it), as a recording of the phone. */
     private fun move(dir: File, case: String, start: LocalDateTime): File {
         val lines = File(root, "tools/fixtures/dayrec-logs/$case.jsonl").readLines().filter { it.isNotBlank() }

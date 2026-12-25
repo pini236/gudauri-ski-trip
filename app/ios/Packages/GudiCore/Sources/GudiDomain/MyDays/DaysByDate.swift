@@ -185,6 +185,12 @@ public enum DaysByDate {
         guard !running, (result?.stats?.descents ?? 0) > 0, let data = try? Data(contentsOf: e.url, options: .mappedIfSafe) else {
             return make(e.start, nil, result, missing: .pending, running: running, inside: false)
         }
+        let (tz, inside) = place(data)
+        return make(e.start, tz, result, missing: .pending, running: running, inside: inside)
+    }
+
+    /// A journal's time zone, and whether it has a reading in Gudauri: read only until the first one.
+    private static func place(_ data: Data) -> (tz: String?, inside: Bool) {
         var tz: String?, inside = false, at = data.startIndex, top = true
         let d = JSONDecoder()
         while at < data.endIndex, !inside {
@@ -195,7 +201,16 @@ public enum DaysByDate {
             else if let p = try? d.decode(DayJournal.Point.self, from: line) { inside = DayRec.IdleWatch.inside(Geo.x(p.lon), Geo.y(p.lat)) }
             at = nl < data.endIndex ? data.index(after: nl) : data.endIndex
         }
-        return make(e.start, tz, result, missing: .pending, running: running, inside: inside)
+        return (tz, inside)
+    }
+
+    /// Whether a recording has a reading in Gudauri, from its journal; one that cannot be read is taken as if it has.
+    static func anyInside(_ e: DayStore.Entry) -> Bool { (try? Data(contentsOf: e.url, options: .mappedIfSafe)).map { place($0).inside } ?? true }
+
+    /// How long a recording was, on its end screen (DD25, DD29): "12:04", and from an hour hours and minutes, "3:28".
+    public static func length(ms: Int64) -> String {
+        let m = max(0, ms) / 60_000
+        return m < 60 ? DayRec.LiveNumbers.elapsed(ms: ms) : String(format: "%d:%02d", Int(m / 60), Int(m % 60))
     }
 
     /// How many days, and the metres skied, for the menu: the trip count over the saved results (nothing is analysed or

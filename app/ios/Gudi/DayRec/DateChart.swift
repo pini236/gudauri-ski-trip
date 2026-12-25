@@ -1,7 +1,7 @@
 import SwiftUI
 import GudiDomain
 
-/// The ridge of a date (DD57) and its scrolled strip: recorded time only, a seam of a fixed width where nothing was recorded, one
+/// The ridge of a date (DD57) and its scrolled strip: recorded time only, a seam of a fixed width, without its length, where nothing was recorded, one
 /// top speed. Each recording's ground and lines are drawn on their own, so nothing joins two of them. The chart of one
 /// recording is `RidgeChart`.
 private struct DateDraw {
@@ -76,7 +76,7 @@ struct DateChart: View {
         let bottom = size.height - 18, night = c.dark, big = CGSize(width: 400, height: 40)
         let g = DateDraw(d, w: size.width, seam: DayScreen.seamChart, top: 34, bottom: bottom)
 
-        // the top speed's bubble has its place first; a length that would touch it or another length is left out (the timeline says them all)
+        // the top speed's bubble has its place first; a rest's length that would touch it or another is left out (the timeline says them all)
         var pin: CGPoint?, box = CGRect.null
         let said = bubble.map { ctx.resolve(label($0, .white, bold: true)) }
         if let said, let at = d.numbers?.maxAt, let p = topPart, !p.elev.isEmpty {
@@ -111,9 +111,6 @@ struct DateChart: View {
                      ctx.stroke(p, with: .color(Color(rgb: ramp[min(max(band, 0), ramp.count - 1)])), style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
                  })
         g.seams(ctx, from: 26, c.muted)
-        for p in d.pieces where p.seam {
-            if let m = p.minutes { words(ctx.resolve(label(DateWords.length(m), c.muted)), centre: (g.px(p.from) + g.px(p.to)) / 2, y: 8) }
-        }
         // the grid's labels on a little page-coloured plate, over the data
         for h in TL.gridLines(lo: g.lo, hi: g.hi) {
             let y = g.py(Float(h)), t = ctx.resolve(label(String(h), c.muted)), m = t.measure(in: big)

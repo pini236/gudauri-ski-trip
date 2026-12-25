@@ -79,6 +79,23 @@ class MomentsTest {
         assertTrue(failures.joinToString("\n"), failures.isEmpty())
     }
 
+    /** tools/fixtures/dayrec-moments-away.json (tools/dayrec/awaymoments.py): outside Gudauri no best is written. */
+    @Test fun aRecordingOutsideSetsNoBest() {
+        val failures = ArrayList<String>()
+        val chains = JSONObject(File(root, "tools/fixtures/dayrec-moments-away.json").readText()).getJSONArray("chains")
+        for (i in 0 until chains.length()) {
+            val c = chains.getJSONObject(i); val steps = c.getJSONArray("steps")
+            var h: JSONObject? = Moments.emptyHistory()
+            for (j in 0 until steps.length()) {
+                val s = steps.getJSONObject(j)
+                val got = Moments.moments(s.getJSONObject("final"), h, runs, M, inside = s.getBoolean("inside"))
+                check("${c.getString("name")} [$j]", got, s.getJSONObject("expected"), failures)
+                h = JSONObject(got.getJSONObject("history").toString())
+            }
+        }
+        assertTrue(failures.joinToString("\n"), chains.length() >= 3 && failures.isEmpty())
+    }
+
     @Test fun theDaysInARowGiveTheSameMomentsAndHistory() {
         val failures = ArrayList<String>()
         val chain = fx.getJSONArray("chain")

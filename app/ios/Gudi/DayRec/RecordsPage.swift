@@ -22,7 +22,7 @@ struct RecordsData: @unchecked Sendable {
         var stats: [String: Double] = [:]
         if let s = r.stats { stats = ["drop_m": s.dropM, "ski_dist_m": s.skiDistM, "descents": Double(s.descents)]; if let m = s.maxKmh { stats["max_kmh"] = m } }
         let descents = r.segments.filter { $0.type == "descent" }.map { s in
-            Records.Descent(t0: s.t0, t1: s.t1, distM: s.distM ?? 0, runs: (s.legs ?? []).filter { $0.kind == "run" }.flatMap(\.runs))
+            Records.Descent(t0: s.t0, t1: s.t1, distM: s.distM ?? 0, runs: (s.legs ?? []).filter { $0.kind == "run" }.flatMap(\.runs), gap: s.gap == true)
         }
         var items: [Records.Item] = []
         if let d = try? Data(contentsOf: MomentsStore.momentsURL(dir, e.start)), let m = try? JSONDecoder().decode(DayRec.Moments.self, from: d) {
@@ -52,8 +52,7 @@ struct RecordsData: @unchecked Sendable {
             if on { recs.append(DaysByDate.light(e, r, running: e.start == running)) }
         }
         let best = MomentsStore.history(dir)?.best ?? [:]
-        var rows = Records.rows(best: best, days: days)
-        if on { rows = Records.byDate(rows, recs: recs, days: days) }
+        let rows = on ? Records.byDate(best: best, recs: recs, days: days) : Records.rows(best: best, days: days)
         let m = await PaintedMountain.load(night: night, terrainURL: terrainURL)
         let terrain = terrainURL.flatMap { try? Data(contentsOf: $0) }.flatMap { try? Terrain.parse($0) }
         var tiles: [String: RecordTileData] = [:]

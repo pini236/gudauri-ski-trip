@@ -121,7 +121,53 @@ class DateDayTest {
         assertEquals(javaClass.getResource("/day-media-golden.txt")!!.readText(), got)
     }
 
+    private fun hm(t: Long) = java.time.Instant.ofEpochMilli(t).atZone(tbilisi).toLocalTime().toString().take(5)
+    private fun rowsOf(f: File): Pair<DayModel.Day, List<DayTimelineRules.Row>> {
+        val r = result(f); val segs = DayScreen.segsOf(r); val day = DayModel.build(r, tbilisi)
+        val paint = DayPaint.build(DayLog.read(f).points.map { DayPaint.Pt(it.t, Geo.x(it.lon), Geo.y(it.lat), it.speed?.let { s -> s * 3.6 }) }, segs.map { DayPaint.Seg(it.optString("type"), it.optLong("t0"), it.optLong("t1")) })
+        return day to dayRows(day, segs, paint, runs, emptyList(), day.summary.maxAt)
+    }
+    private fun heads(f: File) = rowsOf(f).let { (day, rows) -> DayScreen.heads(rows, java.time.Instant.ofEpochMilli(day.summary.start).atZone(tbilisi).toLocalDate().toString(), { it.t0 }, { "Asia/Tbilisi" }) }
+
+    /** The heads of the page of one recording: as they were when it does not cross midnight (DD59), and what came after midnight last when it does (DD62). */
+    @Test fun oneRecordingOverMidnight() {
+        for ((case, at) in listOf("full_day" to "2027-01-11T09:30", "queue_and_hut" to "2027-01-12T11:40", "run_short_stop" to "2027-01-13T00:02")) {
+            val f = put(case, at)
+            // the heads as the page made them until 25.12.2026
+            val was = rowsOf(f).second.groupBy { r -> partOfDay(java.time.Instant.ofEpochMilli(r.t0).atZone(tbilisi).hour) }.toSortedMap().toList()
+            val now = heads(f)
+            assertTrue(case, now.all { it.date == null })
+            assertEquals(case, was.map { (p, rs) -> p to rs.map(::row) }, now.map { it.part to it.rows.map(::row) })
+        }
+        val got = listOf("full_day" to "2027-01-15T22:00", "queue_and_hut" to "2027-01-16T23:40", "run_short_stop" to "2027-01-17T23:58").joinToString("") { (case, at) ->
+            "== $case ${at.takeLast(5)}\n" + heads(put(case, at)).joinToString("") { h ->
+                "head ${h.date ?: if (h.part == 0) "morning" else "noon"} ${h.rows.count { it is DayTimelineRules.Descent }}\n" + h.rows.joinToString("") { "${hm(it.t0)} ${row(it).split(" ")[1]}\n" }
+            }
+        }
+        assertEquals(javaClass.getResource("/day-midnight-golden.txt")!!.readText(), got)
+    }
+
     // --- several ---
+
+    @Test fun whatHasNothingToShowBetweenThem() {
+        val a = put("run_single", "2027-01-12T09:00", cut = true); val b = put("lift_basic", "2027-01-12T10:00"); val c = put("run_single", "2027-01-12T11:00")
+        fun rows(d: DateDay) = d.all().mapNotNull { r -> when (r) { is DayScreen.Cut -> "cut"; is DayScreen.Blank -> "${r.why} ${r.id}"; else -> null } }
+        val d = open("2027-01-12")
+        assertEquals(listOf(a, c).map(DaysByDate::idOf), d.recs.map { it.id })
+        assertEquals(listOf("cut", "NO_DESCENTS ${DaysByDate.idOf(b)}"), rows(d))
+        // deleting one of the day keeps what is known of the rest of the date
+        val e = put("run_single", "2027-01-12T14:00")
+        assertEquals(rows(d), rows(open("2027-01-12").without(DaysByDate.idOf(e))))
+        assertEquals("nothing between them any more: the tag alone", listOf("cut"), rows(d.without(DaysByDate.idOf(b))))
+        // no location at all: its hours, from its start to its closing line
+        val t = LocalDateTime.parse("2027-01-13T10:20").atZone(tbilisi).toInstant().toEpochMilli()
+        put("run_single", "2027-01-13T09:00"); put("run_single", "2027-01-13T11:00")
+        val none = File(tmp.root, "day-$t.jsonl").also { it.writeText("{\"v\":1,\"tz\":\"Asia/Tbilisi\",\"start\":$t,\"mode\":\"day\"}\n{\"ev\":\"stop\",\"t\":${t + 25 * 60_000L}}\n") }
+        val files = DateDay.files(tmp.root, "2027-01-13")
+        val n = DateDay("2027-01-13", files.map { DateDay.part(it, if (it == none) null else result(it), false, false, files.size, terrain::elev) })
+        val said = n.all().filterIsInstance<DayScreen.Blank>().single()
+        assertEquals(listOf(DayScreen.Why.NO_LOCATION, "10:20", "10:45"), listOf(said.why, said.at, said.to))
+    }
 
     @Test fun theDayIsReadAndNothingIsWritten() {
         val a = put("full_day", "2027-01-11T09:30"); val b = put("queue_and_hut", "2027-01-11T17:00")
@@ -186,11 +232,11 @@ class DateDayTest {
         put("run_single", "2027-01-10T10:00", tz = "Asia/Jerusalem"); put("run_single", "2027-01-10T18:00", tz = "Asia/Tbilisi")
         val d = open("2027-01-10")
         assertEquals(listOf("Asia/Jerusalem", "Asia/Tbilisi"), d.recs.map { it.tz })
-        val seam = d.all().filterIsInstance<DayScreen.Seam>().single()
+        val seam = d.pieces.single { it.seam }.minutes!!
         val (a, b) = d.recs.map(DayScreen::span)
-        assertEquals(((b.first - a.last + 30_000) / 60_000).toInt(), seam.minutes)
-        assertEquals("the clock moves two hours", 120, minutes(seam.to) - minutes(seam.at) - seam.minutes, 1)
-        assertEquals(seam.minutes, d.pieces.single { it.seam }.minutes)
+        assertEquals(((b.first - a.last + 30_000) / 60_000).toInt(), seam)
+        assertEquals("the clock moves two hours", 120, minutes(DaysByDate.hm(b.first, d.recs[1].tz)) - minutes(DaysByDate.hm(a.last, d.recs[0].tz)) - seam, 1)
+        assertTrue("time with no recording has no row", d.all().all { it is DayScreen.Own })
     }
     private fun minutes(hm: String) = hm.split(":").let { it[0].toInt() * 60 + it[1].toInt() }
     private fun assertEquals(m: String, want: Int, got: Int, off: Int) = assertTrue("$m: $got", got in want - off..want + off)

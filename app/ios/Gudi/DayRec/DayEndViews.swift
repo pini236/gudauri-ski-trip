@@ -116,6 +116,15 @@ struct OtherEnd: View {
     @Environment(\.dynamicTypeSize) private var dts
     @State private var sure = false
 
+    /// The screenshots' own (`scroll=end`): the screen opens at its bottom.
+    private var qaAnchor: UnitPoint? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "qa.scroll") == "end" ? .bottom : nil
+        #else
+        return nil
+        #endif
+    }
+
     var body: some View {
         let c = ski.colors
         ScrollView {
@@ -159,6 +168,7 @@ struct OtherEnd: View {
             }
             .padding(.horizontal, 20).padding(.bottom, 24).frame(maxWidth: 520).frame(maxWidth: .infinity)
         }
+        .defaultScrollAnchor(qaAnchor)
     }
 }
 
