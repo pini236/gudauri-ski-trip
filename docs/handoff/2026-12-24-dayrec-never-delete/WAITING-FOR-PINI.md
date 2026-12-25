@@ -34,6 +34,7 @@ Standing rule from the same message: any question or decision that needs Pini is
 | A25 | **CLOSED 25.12 09:36 Israel (DECISIONS 26 items 15 and 16: he approved the full question, closing a card before a recording does NOT start it): Pini approved all the designs (DD70 to DD89, `אישור`, `להקליט רק בטלפון`, the redrawn boards) and said a person who does not accept can record; the sending session shows the reading on his card. Any correction from him comes at once.** | - | - |
 | A26 | **CLOSED 25.12 10:21 Israel (DECISIONS 26 item 19): Pini chose ONE Android version with everything, the new days list included, not waiting for the iPhone version. Plan and order in that item.** | manager | done |
 | A28 | **OPEN, to bring to him (via the data session): the live server step is DONE (25.12, his `מאשר` and `אשר פריסה`: migration applied, `api` v27 live). Still open, two separate words from him: the `/privacy` deploy (R11) and the Google Play console answers (R14); then his phone test on the preview (R15) and his own Play upload. The version is built with the list on (flip branch `claude/flip-days-android`, QA running) and the saves off until he allows turning them on.** | manager | after the flip commit |
+| A29 | **OPEN, question sent to him 25.12 (via the data session): the iPhone film of a merged date has no ridge strip with seams between the recordings (board DD51 has it, Android has it).** Add it now, or leave the iPhone film without it? (he answered "add now" only for the descents and the metres, DECISIONS 26 item 24) | Add it only if the builder says it is a small hunk in its own files; otherwise after the trip (the film still works without it) | The iPhone film stays without the strip. |
 | A27 | **CLOSED 25.12 10:21 Israel (DECISIONS 26 item 20): Pini approved `DD90` to `DD97` (including the 6 second return to rest); the 0.7 second ignored tap stays the designer call. Build brief written; it opens after L17 iPhone merges (shared list files) and a Mac slot is free.** | manager | done |
 | A15 | Manual cleanup: temporary Supabase function `push-diag`, merged branches on GitHub | Delete | Harmless. |
 
@@ -48,6 +49,8 @@ Standing rule from the same message: any question or decision that needs Pini is
 7. Order of lanes and who merges what: the manager.
 8. A day with nothing to tell (25.12.2026 06:12Z, Pini: "we set the behaviour, what follows from it you decide"): the merged date behaves like one recording does today (an empty story page), because the rule set is "one recording equals today's page", pinned by a golden test. Not offering a story on such a day is a good improvement but changes today's page on both phones, so it waits until after the trip (ROADMAP).
 9. iPhone "delete everything" (Pini 25.12.2026 06:09Z, conditional): add it if it is only a button that calls an API that already exists; if it is more, tell him first. The A2 iPhone builder was asked to size it read-only. Not built yet.
+10. Order of the "far from the mountain" sheet and the recording card (R27): the far sheet comes first and the card only after "record anyway"; the L18 Android builder's choice, the boards do not cover it; kept on both phones; my recommendation is to keep it.
+11. iPhone film of a merged date (R6): the descents and the metres so far are being added to match the approved board DD51 (DECISIONS 26 item 24); his words came without the question they answer, so this is done on the approved board, not on his words.
 
 ## C. Changes against the design he approved
 
@@ -55,6 +58,7 @@ Standing rule from the same message: any question or decision that needs Pini is
 2. iPhone has no swipe delete in "Other recordings": delete is inside the opened recording, two taps.
 3. iPhone: the check that one recording looks like today covers the data only, not the screen (two small flag-off view hunks).
 4. New board DD67 (A1).
+5. iPhone film of a merged date against DD51 (R26): no ridge strip with seams (question A29); it keeps the iPhone replay look (3D map, speed, clock, slider) instead of the Android look; no way into the film for a date whose recording has no saved moments (Android offers one; the builder copies it if small). Owner: the R6 builder and the manager; none of this is built yet except the descents and metres.
 
 ## D. Postponed (all in `docs/ROADMAP.md`)
 
