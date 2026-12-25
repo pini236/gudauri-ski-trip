@@ -2,6 +2,7 @@ package io.github.pini236.skiapp.dayrec.upload
 
 import io.github.pini236.skiapp.dayrec.DayLog
 import io.github.pini236.skiapp.dayrec.DayStore
+import io.github.pini236.skiapp.dayrec.Disclosure
 import io.github.pini236.skiapp.server.Offline
 import io.github.pini236.skiapp.server.ServerError
 import org.json.JSONObject
@@ -32,10 +33,12 @@ class UploaderTest {
         val ids = ArrayList<String>()
         val sent = ArrayList<JSONObject>()
         val days = ArrayList<String>()
+        val disclosures = ArrayList<Int>()
+        var asked = 0
 
-        override fun enabled(): Boolean = on ?: throw Offline(IOException("no answer"))
-        override fun put(recId: String, day: String, summary: JSONObject) {
-            calls += "put"; ids += recId
+        override fun enabled(): Boolean { asked++; return on ?: throw Offline(IOException("no answer")) }
+        override fun put(recId: String, day: String, summary: JSONObject, disclosure: Int) {
+            calls += "put"; ids += recId; disclosures += disclosure
             onPut?.invoke()
             if (breakPut) { breakPut = false; throw Offline(IOException("cut")) }
             putError?.let { throw it }
@@ -46,6 +49,8 @@ class UploaderTest {
     }
 
     private inner class FakePhone : Uploader.Env {
+        var accepted: Disclosure.Accepted? = Disclosure.Accepted(1, 0L)
+        override fun accepted() = accepted
         var recording = false
         var session = true
         /** Whether an anonymous identity may still be made. */
@@ -98,6 +103,32 @@ class UploaderTest {
         assertEquals("user", server.sent.single().getJSONObject("health").getString("end"))
         assertEquals("1970-01-01", server.days.single())
         assertEquals(1, store.days().size)
+    }
+
+    /** The recording card was not accepted: no request, no identity, no mark and no event; the day waits, whatever the state of the phone. */
+    @Test fun withoutTheAcceptanceNothingLeavesAndNothingFails() {
+        val f = day()
+        phone.accepted = null; phone.session = false
+        run(); phone.online = false; run()
+        assertEquals(0, server.asked)
+        assertTrue(server.calls.isEmpty())
+        assertEquals(0, phone.made)
+        assertTrue(phone.events.isEmpty())
+        assertFalse(UploadMark.of(f).exists())
+        assertTrue(f.exists())
+    }
+
+    /** Accepted later: only the recordings that started from then on go, with the accepted version; the earlier one stays for good. */
+    @Test fun onlyRecordingsThatStartedAfterTheAcceptanceAreSent() {
+        val before = day(startedAt = 4_999L); val at = day(startedAt = 5_000L); val after = day(startedAt = 90_000L)
+        phone.accepted = Disclosure.Accepted(1, 5_000L); phone.session = false
+        run(); phone.now += 86_400_000L; run()
+        assertEquals(listOf("put", "put"), server.calls)
+        assertEquals(listOf(1, 1), server.disclosures)
+        assertEquals(1, phone.made)
+        assertFalse(UploadMark.of(before).exists())
+        assertTrue(before.exists())
+        assertTrue(UploadMark.read(UploadMark.of(at))!!.sent && UploadMark.read(UploadMark.of(after))!!.sent)
     }
 
     @Test fun recordedOfflineAndInAirplaneMode() {

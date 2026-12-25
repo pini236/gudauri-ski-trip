@@ -19,6 +19,10 @@ The rules, where the contract leaves a choice:
   So in a checkpoint (`running`) the last item, the one still going on, is cut, and the ones before it are not.
 - At most 200 items and at most 12,000 bytes of the summary as compact JSON: items are dropped from the start of the
   day and `seq_more` is true (the key is absent otherwise).
+- Sent at all (`disclosure`, architect follow-ups 27 and 28): only after the recording card was accepted on this phone, at
+  the card's version in force or a newer one, and only a recording that STARTED at or after the acceptance; summaries and
+  checkpoints alike, before any request and before an identity is made. The accepted version goes along as the action's
+  top-level `disclosure`. Otherwise the recording waits on the phone: no request, no failure, no event.
 - No result: `health.analysis` is `no_points` (no reading) or `failed`, `totals` is empty and `seq` is empty.
 """
 import datetime
@@ -141,6 +145,16 @@ def day_of(start_ms, tz):
     return datetime.datetime.fromtimestamp(start_ms / 1000.0, ZoneInfo(tz or 'Asia/Tbilisi')).date().isoformat()
 
 
+DISCLOSURE = 1  # the recording card's version in force; raised when its line, or what is sent, changes
+
+
+def sends(accepted, start_ms, version=DISCLOSURE):
+    """The `disclosure` a recording is sent with, or None: it stays on the phone. `accepted`: {version, at} or None."""
+    if accepted is None or accepted['version'] < version or start_ms < accepted['at']:
+        return None
+    return accepted['version']
+
+
 # --- the fixture ----------------------------------------------------------------------------------------------------
 
 T = 1_800_000_000_000
@@ -223,6 +237,23 @@ def running_cases():
     return out
 
 
+def disclosure_cases():
+    """When a recording may leave the phone. Their own list, so a client without the card reads the others as before."""
+    ok = {'version': 1, 'at': T}
+    out = [
+        {'name': 'not accepted: nothing is sent', 'accepted': None, 'version': 1, 'start': T},
+        {'name': 'started a moment before the acceptance: stays on the phone', 'accepted': ok, 'version': 1, 'start': T - 1},
+        {'name': 'started days before the acceptance: stays on the phone', 'accepted': ok, 'version': 1, 'start': T - 3 * 86_400_000},
+        {'name': 'started at the acceptance: sent', 'accepted': ok, 'version': 1, 'start': T},
+        {'name': 'started after the acceptance: sent', 'accepted': ok, 'version': 1, 'start': T + 60_000},
+        {'name': 'the card has a newer version than the accepted one: nothing until it is accepted again', 'accepted': ok, 'version': 2, 'start': T + 60_000},
+        {'name': 'accepted at the newer version: sent with it', 'accepted': {'version': 2, 'at': T}, 'version': 2, 'start': T + 60_000},
+    ]
+    for c in out:
+        c['disclosure'] = sends(c['accepted'], c['start'], c['version'])
+    return out
+
+
 def fixture():
     days = [(1_799_645_400_000, 'Asia/Tbilisi'), (1_799_697_599_000, 'Asia/Tbilisi'), (1_799_697_600_000, 'Asia/Tbilisi'),
             (1_799_697_600_000, None)]
@@ -233,11 +264,12 @@ def fixture():
         'days': [{'start': s, 'tz': z, 'day': day_of(s, z)} for s, z in days],
         'cases': cases(),
         'running': running_cases(),
+        'disclosure': disclosure_cases(),
     }
 
 
 def text():
-    return json.dumps(fixture(), ensure_ascii=False, separators=(',', ':')).replace('},{"name":', '},\n{"name":').replace('],"running":', '],\n"running":') + '\n'
+    return json.dumps(fixture(), ensure_ascii=False, separators=(',', ':')).replace('},{"name":', '},\n{"name":').replace('],"running":', '],\n"running":').replace('],"disclosure":', '],\n"disclosure":') + '\n'
 
 
 if __name__ == '__main__':

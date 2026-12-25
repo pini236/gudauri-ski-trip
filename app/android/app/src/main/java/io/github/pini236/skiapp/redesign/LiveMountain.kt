@@ -1479,4 +1479,7 @@ private fun BoxScope.LiveCardSlot(liveUi: LiveUi, liveS: io.github.pini236.skiap
         if (!peopleOpen) LiveShareCard(gs, night, haptics) { done = done + gs.map { it.id }; LiveAsk.card = null; open = null }
     }
     if (LiveAsk.sheet && !peopleOpen) LiveShareSheet(night, haptics) { LiveAsk.sheet = false }
+    val calm = mayShow && open == null && !peopleOpen && !LiveAsk.sheet && !io.github.pini236.skiapp.whatsnew.WhatsNewChrome.discovering
+    SideEffect { Redesign.calm = calm }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { Redesign.calm = false } }
 }

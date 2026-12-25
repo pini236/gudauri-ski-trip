@@ -122,6 +122,10 @@ object Redesign {
     fun qa(cmd: String) { if (on() && io.github.pini236.skiapp.BuildConfig.DEBUG) RedesignQa.send(cmd) }
     /** Whether the new mountain covers the app: then the screens under it are not read aloud (MainActivity). */
     var covering by mutableStateOf(false); private set
+    /** The mountain is open with nothing over it: no sheet, and no card of its own (the group's location, what is new). */
+    var calm by mutableStateOf(false); internal set
+    /** The first-run hints over the mountain are done, so a card of the app's opening may come. */
+    fun hintsDone(ctx: android.content.Context) = Hints.next(ctx, Hints.MOUNTAIN) == -1
 
     /** Completion part 1 (P04): a recording of one descent ended; its card waits, and a notification in the pocket. */
     fun runDone(ctx: android.content.Context, day: java.io.File, autostop: String?, lift: String?) { if (on()) RunDone.ended(ctx, day, autostop, lift) }
@@ -169,19 +173,7 @@ object Redesign {
         return true
     }
 
-    /**
-     * Round 4 (board L01): the first time, before the system's location question, in place of today's sheet: what the day
-     * does, that everything stays on the phone, which permission is enough, and all day or one descent. Gated as [day].
-     */
-    @Composable
-    fun first(single: Boolean, haptics: Haptics, onGo: (Boolean) -> Unit, onDismiss: () -> Unit): Boolean {
-        if (!on()) return false
-        if (io.github.pini236.skiapp.BuildConfig.DEBUG && !RedesignQa.dayOn) return false
-        DayStart(single, haptics, onGo, onDismiss)
-        return true
-    }
-
-    /** X01 (handoff 2026-11-24-redesign-day-dialogs): "the day was cut" in the new design, or false for today's. Gated as [first]. */
+    /** X01 (handoff 2026-11-24-redesign-day-dialogs): "the day was cut" in the new design, or false for today's. Gated as [day]. */
     @Composable
     fun cutDay(night: Boolean, onResume: () -> Unit, onClose: () -> Unit): Boolean {
         if (!on()) return false
@@ -190,10 +182,10 @@ object Redesign {
         return true
     }
 
-    /** UX part 7: whether the new design's ski day is shown (the gate of [day], [live] and [first]), for the far check before recording. */
+    /** UX part 7: whether the new design's ski day is shown (the gate of [day] and [live]), for the far check before recording. */
     fun dayUi(): Boolean = on() && !(io.github.pini236.skiapp.BuildConfig.DEBUG && !RedesignQa.dayOn)
 
-    /** NM2: the far sheet before recording, or false for today's (no sheet; the recording starts as before). Gated as [first]. */
+    /** NM2: the far sheet before recording, or false for today's (no sheet; the recording starts as before). Gated as [day]. */
     @Composable
     fun far(night: Boolean, lat: Double, lon: Double, onSample: () -> Unit, onAnyway: () -> Unit, onDismiss: () -> Unit): Boolean {
         if (!dayUi()) return false
@@ -201,7 +193,7 @@ object Redesign {
         return true
     }
 
-    /** X02: "before recording" in the new design, or false for today's. Gated as [first]. */
+    /** X02: "before recording" in the new design, or false for today's. Gated as [day]. */
     @Composable
     fun blocked(kind: String, night: Boolean, onSettings: () -> Unit, onDismiss: () -> Unit): Boolean {
         if (!on()) return false

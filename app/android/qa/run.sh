@@ -1229,7 +1229,7 @@ dayrec_steps() {
   qa "--es qa.tab home"; sleep 3
   if [ -n "$(where "$REC_SIGN")" ]; then
     tapText "$REC_SIGN"; sleep 2
-    for w in "המשך" "כל היום"; do [ -n "$(where "$w")" ] && { tapText "$w"; sleep 3; }; done
+    for w in "להקליט רק בטלפון" "כל היום"; do [ -n "$(where "$w")" ] && { tapText "$w"; sleep 3; }; done
     sleep 1; shot dayrec-live-search # before the first reading: the numbers breathe
     # the counter goes by the tap whatever the GPS does (13.11.2026, Pini's phone: nothing moved while it waited for a first reading)
     uidump; c1=$(grep -oE 'text="[^"]*[0-9]:[0-9]{2}[^"]*"' "$OUT/ui.xml" | head -1); sleep 4; uidump; c2=$(grep -oE 'text="[^"]*[0-9]:[0-9]{2}[^"]*"' "$OUT/ui.xml" | head -1)
@@ -1273,6 +1273,7 @@ dayrec_checkpoint() {
   mark; adb shell "am start -W -n $ACT --es qa.tab map --es qa.trip none --es qa.time 2027-01-12T11:00 --es qa.dayrec wipe" > /dev/null
   waitlog "scene ready" 120
   qa "--es qa.dayrec standin:15"; waitlog "dayrec stand-in on, every 15s" 10
+  qa "--es qa.dayrec accept"; waitlog "dayrec card accepted" 10 # without it nothing is sent
   qa "--es qa.dayrec start"; waitlog "dayrec start result Started" 10 && waitlog "dayrec start$" 20
   dayrec_walk 6
   # the phone goes into the pocket: leaving the app is what starts the ticks
@@ -2792,6 +2793,59 @@ bydate() {
   other_recordings
   day_of_date
   day_media
+  rec_card
+}
+# the recording card with the line on what is saved with us (25.12.2026, boards DD71 to DD89): its three forms, that
+# closing one starts nothing, and that without the accept button the recording starts and the card comes again. Real touches, no server
+rec_card_stop() { # the recording started from the card runs, and is stopped
+  waitlog "dayrec start$" 30 || fail "recording card: no recording after $1"
+  # a place sent before the GPS listens is dropped, and the emulator's own (California) makes the next tap "far from the mountain"
+  local i; for i in 1 2 3 4 5; do geo 42.482631 44.483401; sleep 1; done
+  mark; qa "--es qa.dayrec stop"; waitlog "dayrec stop user" 20 || fail "recording card: the recording after $1 did not stop"
+  qa "--es qa.tab home"; sleep 1
+}
+rec_card() {
+  local md
+  adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
+  adb shell cmd location set-location-enabled true 2> /dev/null; geo 42.482631 44.483401
+  # a fresh install: the start card, by day, and in the largest text (the line, the link and both buttons stay whole)
+  adb shell am force-stop "$PKG"; adb shell pm revoke "$PKG" android.permission.ACCESS_FINE_LOCATION; adb shell pm revoke "$PKG" android.permission.ACCESS_COARSE_LOCATION; sleep 1; mark
+  adb shell "am start -W -n $ACT --es qa.mode day --es qa.stats off --es qa.redesign day --es qa.dayrec unaccept" > /dev/null
+  waitlog "dayrec card forgotten" 90
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec first" 20 || fail "recording card: no start card on a fresh install"
+  sleep 2; shot rec-card-start
+  [ -n "$(where 'להקליט רק בטלפון')" ] && [ -n "$(where 'מדיניות הפרטיות')" ] || fail "recording card: the start card has no second button or no policy link"
+  # the first button accepts, and the system's location question follows
+  mark; tapText "מתחילים" && waitlog "redesign rec card accepted" 10; sleep 6; shot rec-card-system
+  adb shell input keyevent KEYCODE_BACK; sleep 1; qa "--es qa.dayrec blocked:"; qa "--es qa.dayrec unaccept"
+  adb shell settings put system font_scale 2.0; sleep 3
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec first" 20; sleep 2; shot rec-card-start-big
+  for md in 'מתחילים' 'להקליט רק בטלפון' 'מדיניות הפרטיות'; do [ -n "$(where "$md")" ] || fail "recording card: '$md' is not on the screen in large text"; done
+  qa "--es qa.dayrec card:off"; sleep 1
+  # the same card in English, in the largest text (the longest button)
+  adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec first" 20; sleep 2; shot rec-card-start-big-en; qa "--es qa.dayrec card:off"; sleep 1
+  # location allowed, not accepted: the card before a recording, in large text and then in the usual one
+  adb shell pm grant "$PKG" android.permission.ACCESS_FINE_LOCATION; adb shell pm grant "$PKG" android.permission.ACCESS_COARSE_LOCATION
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20; sleep 2; shot rec-card-again-big-en; qa "--es qa.dayrec card:off"
+  adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20; sleep 2; shot rec-card-again-big; qa "--es qa.dayrec card:off"
+  adb shell settings put system font_scale 1.0; sleep 3
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20 || fail "recording card: it did not come with the location allowed and the line not accepted"
+  sleep 2; shot rec-card-again
+  mark; tapText "להקליט רק בטלפון" && waitlog "redesign rec card not accepted" 10; rec_card_stop "the second button"
+  # it comes again, and closing it starts nothing
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20 || fail "recording card: it did not come again"; sleep 1
+  mark; adb shell input keyevent KEYCODE_BACK; waitlog "redesign rec card closed" 10; seen "dayrec start$" 4 && fail "recording card: closing it started a recording"
+  # accepted: this recording starts, and the next tap has no card
+  mark; qa "--es qa.dayrec ask"; waitlog "redesign rec card again" 20; sleep 1
+  mark; tapText "אישור" && waitlog "redesign rec card accepted" 10; rec_card_stop "the accept button"
+  mark; qa "--es qa.dayrec ask"; seen "redesign rec card" 4 && fail "recording card: it came after the acceptance"; waitlog "dayrec start$" 30
+  qa "--es qa.dayrec stop"; waitlog "dayrec stop user" 20; qa "--es qa.tab home"; sleep 1
+  # the card at the opening of an updated app: "not now" closes it and nothing starts
+  mark; qa "--es qa.dayrec card:open"; waitlog "redesign rec card open" 10; sleep 2; shot rec-card-open
+  mark; tapText "לא עכשיו" && waitlog "redesign rec card closed" 10; seen "dayrec start$" 4 && fail "recording card: closing the card of the opening started a recording"
+  qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
 }
 redesign4() {
   # the second part's second half, in a job of its own: recording (it starts the app itself)
@@ -3166,6 +3220,7 @@ dayrecvideo() {
   VIDEO_DIALOG=""
   mark; adb shell "am start -W -n $ACT --es qa.tab home --es qa.trip none --es qa.time 2027-01-12T11:00 --es qa.dayrec wipe --es qa.stats off" > /dev/null
   waitlog "scene ready" 120 || sleep 6
+  qa "--es qa.dayrec accept" # the recording card is not a part of this video's script
   vguard
   # taps drawn on the screen (8.11.2026, Pini: the taps were invisible in run 228); switched off again at the end
   adb shell settings put system show_touches 1
