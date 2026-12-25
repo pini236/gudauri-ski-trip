@@ -54,6 +54,8 @@ import io.github.pini236.skiapp.dayrec.DayFeature
 import io.github.pini236.skiapp.dayrec.DayLog
 import io.github.pini236.skiapp.dayrec.DayParams
 import io.github.pini236.skiapp.dayrec.DayRec
+import io.github.pini236.skiapp.dayrec.Disclosure
+import io.github.pini236.skiapp.dayrec.DisclosureStore
 import io.github.pini236.skiapp.dayrec.DayStore
 import io.github.pini236.skiapp.data.Terrain
 import io.github.pini236.skiapp.data.Video
@@ -176,9 +178,12 @@ class MainActivity : ComponentActivity() {
     private lateinit var siteData: SiteData
 
     private var scene by mutableStateOf<MapScene?>(null)
-    /** The ski day (round 29): the explainer before the system's location question, and what was asked of it. */
-    private var recExplain by mutableStateOf(false)
+    /** The recording card with the line on what is saved with us (dayrec/Disclosure.kt), and what the tap on "Record" asked for. */
+    private var recCard by mutableStateOf<Disclosure.Card?>(null)
     private var recSingle = false
+    private var recAnyway = false
+    /** The card of the start going on was answered: it does not come again on the way through the system's questions. */
+    private var recCarded = false
     /** What is in the way of recording, said on a screen of its own with the way to the settings: "perm", "precise" or "off". */
     private var recBlocked by mutableStateOf<String?>(null)
     /** A day the phone cut short, found when the app opened (round 29): asks whether to go on with it. */
@@ -190,7 +195,7 @@ class MainActivity : ComponentActivity() {
         if (requestCode != REC_PERMISSION) return
         fun granted(p: String) = permissions.indexOf(p).let { it >= 0 && grantResults.getOrNull(it) == android.content.pm.PackageManager.PERMISSION_GRANTED }
         when {
-            granted(android.Manifest.permission.ACCESS_FINE_LOCATION) -> record(recSingle)
+            granted(android.Manifest.permission.ACCESS_FINE_LOCATION) -> recordNow(recSingle)
             granted(android.Manifest.permission.ACCESS_COARSE_LOCATION) -> recBlocked = "precise"
             else -> recBlocked = "perm"
         }
@@ -208,6 +213,7 @@ class MainActivity : ComponentActivity() {
 
     /** "Record": the first time, the phone is asked about notifications first (the stop button outside the app needs them); then as before. */
     private fun record(single: Boolean) {
+        recCarded = false
         if (Reminders.shouldAsk(this, Reminders.Ask.RECORD)) {
             Reminders.markAsked(this, Reminders.Ask.RECORD); Qa.log("notifications asked")
             recAfterAsk = single
@@ -224,16 +230,57 @@ class MainActivity : ComponentActivity() {
     private fun recordNow(single: Boolean, anyway: Boolean = false) {
         recSingle = single
         if (!DayRec.recording) {
+            val missing = DayRec.check(this)
             // far from the mountain the tap does not start; the sheet comes before the service (nothing else changes)
-            if (!anyway && io.github.pini236.skiapp.redesign.Redesign.dayUi() && DayRec.check(this) == null)
+            if (!anyway && io.github.pini236.skiapp.redesign.Redesign.dayUi() && missing == null)
                 io.github.pini236.skiapp.redesign.FarRules.recentOutside(this)?.let { (lat, lon) -> farRec = Triple(lat, lon, single); return }
             DayRec.farOk = anyway
+            // the card with what is saved with us comes before the recording, never during one, until it is accepted
+            if (!recCarded && (missing == null || missing == DayRec.Start.NeedPermission))
+                Disclosure.beforeRecording(DisclosureStore.accepted(this), locationAllowed = missing == null)?.let { recAnyway = anyway; recCard = it; return }
         }
         when (DayRec.start(this, run = single)) {
             DayRec.Start.Started, DayRec.Start.Already -> if (nav.top !is Route.Day) nav.push(Route.Day)
-            DayRec.Start.NeedPermission -> recExplain = true
+            DayRec.Start.NeedPermission -> requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), REC_PERMISSION)
             DayRec.Start.NeedPrecise -> recBlocked = "precise"
             DayRec.Start.NoLocation -> recBlocked = "off"
+        }
+    }
+
+    /** The card's answer. Only [accept] (its accept button) is an acceptance; without it the recording starts all the same, and stays on the phone. */
+    private fun recAnswer(card: Disclosure.Card, accept: Boolean, single: Boolean = recSingle) {
+        if (recCard != card) return // answered already (a second touch while it closes)
+        recCard = null
+        if (accept) DisclosureStore.accept(this)
+        DisclosureStore.answered(this)
+        Qa.log("redesign rec card ${if (accept) "accepted" else "not accepted"}")
+        if (card == Disclosure.Card.OPEN) return
+        recCarded = true
+        recordNow(single, recAnyway)
+    }
+
+    /** Closed without a button (back, a touch outside, a pull down, "not now"): nothing starts; it comes again at the next start. */
+    private fun recClose() {
+        if (recCard == null) return
+        recCard = null
+        DisclosureStore.answered(this)
+        Qa.log("redesign rec card closed")
+    }
+
+    @Composable
+    private fun RecCard(dayUi: Boolean) {
+        // the updated app opened: once, after every other card of the opening (the emulator's runs ask for it by qa.dayrec card:open)
+        val free = dayUi && !BuildConfig.DEBUG && io.github.pini236.skiapp.redesign.Redesign.calm && cutDay == null && recBlocked == null && farRec == null && recCard == null
+        LaunchedEffect(free) {
+            if (!free || DayRec.recording || !DisclosureStore.dueAtOpen(this@MainActivity)) return@LaunchedEffect
+            delay(2500)
+            while (!io.github.pini236.skiapp.redesign.Redesign.hintsDone(this@MainActivity)) delay(1000)
+            if (!DayRec.recording) recCard = Disclosure.Card.OPEN
+        }
+        when (val card = recCard) {
+            null -> {}
+            Disclosure.Card.START -> io.github.pini236.skiapp.redesign.DayStart(recSingle, haptics, ::openPrivacy, ::recClose) { single, ok -> recAnswer(card, ok, single) }
+            else -> io.github.pini236.skiapp.redesign.SavedCard(card == Disclosure.Card.AGAIN, haptics, ::openPrivacy, ::recClose) { ok -> recAnswer(card, ok) }
         }
     }
 
@@ -714,6 +761,11 @@ class MainActivity : ComponentActivity() {
             // the two windows for their shots (X01, X02), without a real cut day or a revoked permission
             "cut" -> cutDay = java.io.File(cacheDir, "qa-cut-day.jsonl")
             "uncut" -> cutDay = null
+            // the recording card: accepted without a touch, or never answered; and a card for its shot (card:open, card:off)
+            "accept" -> { DisclosureStore.accept(this); Qa.log("dayrec card accepted") }
+            "unaccept" -> { DisclosureStore.forget(this); Qa.log("dayrec card forgotten") }
+            "card:open" -> recCard = Disclosure.Card.OPEN
+            "card:off" -> recCard = null
             // the checkpoints against the stand-in server, this many seconds apart (0: off)
             else -> if (a.startsWith("standin:")) io.github.pini236.skiapp.dayrec.upload.QaDayServer.use(this, a.removePrefix("standin:").toIntOrNull() ?: 0)
                 else if (a.startsWith("blocked:")) recBlocked = a.removePrefix("blocked:").ifEmpty { null }
@@ -963,12 +1015,7 @@ class MainActivity : ComponentActivity() {
                         onAnyway = { farRec = null; recordNow(single, anyway = true) },
                         onDismiss = { farRec = null })
                 }
-                if (recExplain) {
-                    val ask = { requestPermissions(arrayOf(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION), REC_PERMISSION) }
-                    // the test build's redesign (board L01) has its own sheet; otherwise today's
-                    if (!io.github.pini236.skiapp.redesign.Redesign.first(recSingle, haptics, onGo = { s -> recSingle = s; recExplain = false; ask() }, onDismiss = { recExplain = false }))
-                        io.github.pini236.skiapp.dayrec.ui.PermissionSheet(onGo = { recExplain = false; ask() }, onDismiss = { recExplain = false })
-                }
+                RecCard(dayUi)
                 // under the new mountain the old screens are not read aloud (the designer's condition before the store)
                 Box(Modifier.fillMaxSize().then(if (io.github.pini236.skiapp.redesign.Redesign.covering) Modifier.clearAndSetSemantics {} else Modifier)) {
                 when (top) {

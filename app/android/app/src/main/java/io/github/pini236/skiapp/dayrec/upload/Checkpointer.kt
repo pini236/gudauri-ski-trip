@@ -1,6 +1,7 @@
 package io.github.pini236.skiapp.dayrec.upload
 
 import io.github.pini236.skiapp.dayrec.DayLog
+import io.github.pini236.skiapp.dayrec.Disclosure
 import io.github.pini236.skiapp.server.ServerError
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -27,6 +28,8 @@ class Checkpointer(
     private val analyse: (DayLog.Day) -> JSONObject?,
 ) {
     interface Env {
+        /** The acceptance of the recording card, or null: then nothing is asked, made or sent ([Uploader.Env.accepted]). */
+        fun accepted(): Disclosure.Accepted?
         /** The day being recorded now, or null (the recorder's own field, only read). */
         fun current(): File?
         /**
@@ -55,6 +58,7 @@ class Checkpointer(
         if (env.offDay == today || env.rateDay == today || !env.online()) return
         val startedAt = day.name.removePrefix("day-").removeSuffix(".jsonl").toLongOrNull() ?: return
         if (startedAt < env.since()) return
+        val accepted = env.accepted()?.takeIf { Disclosure.sends(it, startedAt) } ?: return
         if (UploadMark.of(day).exists()) return // its final summary is on its way, or sent
         var page = book.read(day) ?: CheckpointBook.Page(UploadMark.fresh().recId)
         if (page.stopped) return
@@ -78,7 +82,7 @@ class Checkpointer(
             if (gone(day)) return // or while the identity was made
             book.write(day, page) // before the request: whatever happens next, the final summary and a delete have the id
             val t0 = env.now()
-            api.put(page.recId, DaySummary.dayOf(startedAt, log.tz), summary)
+            api.put(page.recId, DaySummary.dayOf(startedAt, log.tz), summary, accepted.version)
             val first = !page.told
             book.write(day, page.copy(taken = print, told = true))
             if (first) env.event(mapOf("result" to "ok", "phase" to "running", "ms" to (env.now() - t0)))

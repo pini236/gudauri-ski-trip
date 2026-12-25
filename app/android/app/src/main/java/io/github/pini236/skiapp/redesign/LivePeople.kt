@@ -1805,7 +1805,7 @@ private fun BoxScope.AboutScreen(p: People, ui: PeopleUi, k: SheetInk) {
             Small(stringResource(R.string.about_credit_mta), k, Modifier.padding(vertical = 10.dp))
         }
         PBox(k) {
-            PRow(stringResource(R.string.app_about_privacy), k) { p.onPrivacy() }
+            PRow(stringResource(R.string.app_about_privacy), k, sub = stringResource(R.string.app_rec_saved_note)) { p.onPrivacy() } // DD85
             PRow(stringResource(R.string.about_support), k) { p.onSupport() }
             PRow(stringResource(R.string.app_licenses_row), k, sub = stringResource(R.string.app_licenses_sub), last = true) { ui.go(PLayer.Licenses) }
         }

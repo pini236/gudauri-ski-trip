@@ -85,23 +85,6 @@ fun RecDot(modifier: Modifier = Modifier) {
     Box(modifier.border(BorderStroke(2.dp, Color(0x88E5322D)), CircleShape).padding(5.dp).background(Color(0xFFE5322D), CircleShape))
 }
 
-/** What the system's location question is about, before it comes (round 29, a-perm): two lines with an icon. */
-@Composable
-fun PermissionSheet(onGo: () -> Unit, onDismiss: () -> Unit) {
-    val c = Ski.colors
-    Dialog(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().background(c.paper).padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Text(stringResource(R.string.app_rec_perm_title), style = Ski.type.title.copy(fontSize = Ski.type.title.fontSize * (32f / 44f)), color = c.ink)
-            PermRow(Icons.phone, stringResource(R.string.app_rec_perm_pocket))
-            PermRow(Icons.check, stringResource(R.string.app_rec_perm_ok))
-            Spacer(Modifier.height(4.dp))
-            Row(Modifier.fillMaxWidth().background(c.blue).clickable(role = Role.Button, onClick = onGo).heightIn(min = 52.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.app_rec_perm_go), style = Ski.type.bodyBold.copy(fontSize = 16.5.sp), color = c.onBoard)
-            }
-        }
-    }
-}
-
 /**
  * What is in the way of recording (round 29, states), on a screen of its own and not a toast that is gone: no permission,
  * only the approximate location, or the phone's location switched off; with the way to the settings where it is fixed.

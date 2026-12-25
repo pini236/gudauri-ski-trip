@@ -11,6 +11,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import io.github.pini236.skiapp.dayrec.DayAnalysis
 import io.github.pini236.skiapp.dayrec.DayRec
+import io.github.pini236.skiapp.dayrec.DisclosureStore
 import io.github.pini236.skiapp.dayrec.ResultJson
 import io.github.pini236.skiapp.qa.Qa
 import io.github.pini236.skiapp.telemetry.Telemetry
@@ -79,6 +80,7 @@ object DayCheckpoint {
 
     private class PhoneEnv(private val app: Context) : Checkpointer.Env {
         private val p = prefs(app)
+        override fun accepted() = DisclosureStore.accepted(app)
         override fun current() = DayRec.current
         override fun identity() = DayUpload.anyIdentity(app)
         override fun since() = DayUpload.since(app)

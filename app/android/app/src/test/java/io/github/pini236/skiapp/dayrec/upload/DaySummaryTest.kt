@@ -1,5 +1,6 @@
 package io.github.pini236.skiapp.dayrec.upload
 
+import io.github.pini236.skiapp.dayrec.Disclosure
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -33,6 +34,18 @@ class DaySummaryTest {
             val got = DaySummary.of(c.optJSONObject("result"), if (c.isNull("end")) null else c.getString("end"),
                 c.optInt("points"), c.optString("mode").ifEmpty { null })
             assertEquals(c.getString("name"), plain(c.getJSONObject("summary")), plain(JSONObject(got.toString())))
+        }
+    }
+
+    /** When a recording may leave the phone: before, at and after the acceptance, and with none. */
+    @Test fun disclosure() {
+        val cases = fixture.getJSONArray("disclosure")
+        assertTrue(cases.length() > 0)
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val a = c.optJSONObject("accepted")?.let { Disclosure.Accepted(it.getInt("version"), it.getLong("at")) }
+            val got = if (Disclosure.sends(a, c.getLong("start"), c.getInt("version"))) a!!.version else null
+            assertEquals(c.getString("name"), if (c.isNull("disclosure")) null else c.getInt("disclosure"), got)
         }
     }
 

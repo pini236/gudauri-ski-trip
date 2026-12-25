@@ -20401,6 +20401,42 @@
     "ka"
    ]
   },
+  "app.rec_saved_note": {
+   "he": "נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות",
+   "en": "Your ski data, based on your location, is saved with us for quality control and to improve the service",
+   "ru": "Данные о катании на основе геопозиции сохраняются у нас для контроля качества и улучшения сервиса",
+   "ka": "სრიალის მონაცემები, მდებარეობის მიხედვით, ჩვენთან ინახება ხარისხის კონტროლისა და სერვისის გაუმჯობესებისთვის",
+   "where": "app/android",
+   "note": "Recording card and About (DD70 to DD89): what is saved with us. The Hebrew was approved by Pini and the architect word for word (DECISIONS 23); a change of meaning raises Disclosure.VERSION",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.rec_saved_ok": {
+   "he": "אישור",
+   "en": "I agree",
+   "ru": "Принимаю",
+   "ka": "ვეთანხმები",
+   "where": "app/android",
+   "note": "Recording card (DD80 to DD83, DD87 to DD89): the accept button",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
+  "app.rec_phone_only": {
+   "he": "להקליט רק בטלפון",
+   "en": "Record on this phone only",
+   "ru": "Записать только на телефоне",
+   "ka": "ჩაწერა მხოლოდ ტელეფონში",
+   "where": "app/android",
+   "note": "Recording card (DD71 to DD76, DD87 to DD89): the second button; the recording starts and nothing is sent",
+   "check": [
+    "ru",
+    "ka"
+   ]
+  },
   "app.rec_first_later": {
    "he": "לא עכשיו",
    "en": "Not now",
