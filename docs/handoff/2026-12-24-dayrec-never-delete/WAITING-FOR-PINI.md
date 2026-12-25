@@ -24,6 +24,8 @@ Standing rule from the same message: any question or decision that needs Pini is
 | A14 | ru and ka texts (days list, privacy, screens) are unread by a speaker. Is there a reader? | Find one | Ships unread. |
 | A16 | Label for a recording that starts after midnight (00:12 is shown under "Morning"; applies to the one-recording page on both phones; architect: a design call) | Add "Night" for hours after midnight | Stays "Morning". |
 | A17 | End screen of the example day: a small "Example" tag and the length shown 3:28:18 where the design shows 3:05 (hours and minutes). Reported by the builders, not seen by the manager on a phone | Follow the design, no tag, hours and minutes | Stays as built. |
+| A18 | iPhone "delete everything": Pini said add it if only a button and an existing API; the builder found it is slightly more (existing `deleteAll` leaves each recording's story file; it also deletes a recording being made now; not drawn on the iPhone boards, only Android DD1). Sent to him as a question 25.12 06:13Z. Recommendation: after the trip | After the trip |
+| A19 | Found by reading (not reproduced): Android `DayStore.deleteAll()` (`DayLog.kt:239`, called from `DayList.kt:316`) deletes every day file including a recording in progress. User-initiated, two taps. Cheapest guard: hide the line while recording, in `DayList.kt` (no recorder file) | Fix in a small Android commit, separate from the iPhone button | Stays. |
 | A15 | Manual cleanup: temporary Supabase function `push-diag`, merged branches on GitHub | Delete | Harmless. |
 
 ## B. Decided without asking him per detail (so he knows)
