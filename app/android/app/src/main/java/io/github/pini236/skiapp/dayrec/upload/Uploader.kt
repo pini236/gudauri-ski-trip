@@ -2,6 +2,7 @@ package io.github.pini236.skiapp.dayrec.upload
 
 import io.github.pini236.skiapp.dayrec.DayLog
 import io.github.pini236.skiapp.dayrec.DayStore
+import io.github.pini236.skiapp.dayrec.Disclosure
 import io.github.pini236.skiapp.server.ServerError
 import org.json.JSONObject
 import java.io.File
@@ -30,13 +31,15 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
          * identity. Throws when there is no readable answer: nothing is sent then.
          */
         fun enabled(): Boolean
-        /** `dayrec_day_put`: one row per [recId], replaced when sent again. */
-        fun put(recId: String, day: String, summary: JSONObject)
+        /** `dayrec_day_put`: one row per [recId], replaced when sent again. [disclosure]: the version of the card that was accepted. */
+        fun put(recId: String, day: String, summary: JSONObject, disclosure: Int)
         fun delete(recId: String)
         fun deleteAll()
     }
 
     interface Env {
+        /** The acceptance of the recording card, or null: then nothing is sent and no identity is made; the days wait, nothing fails. */
+        fun accepted(): Disclosure.Accepted?
         /** A recording is active (the recorder's own flag, only read). */
         fun recording(): Boolean
         /** There is a session now (stored; no request). Deletes go only with one. */
@@ -98,6 +101,8 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
     private fun one(day: File): Step {
         val startedAt = day.name.removePrefix("day-").removeSuffix(".jsonl").toLongOrNull() ?: return Step.NEXT
         if (startedAt < env.since()) return Step.NEXT // before this version: no mark, nothing
+        // not accepted, or recorded before the acceptance (that day stays on the phone for good): no mark, no event, no request
+        val accepted = env.accepted()?.takeIf { Disclosure.sends(it, startedAt) } ?: return Step.NEXT
         val markFile = UploadMark.of(day)
         val mark = UploadMark.read(markFile)
         val result = DayStore.resultOf(day)
@@ -129,7 +134,7 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         }
         m = m.copy(attempts = m.attempts + 1, sent = false, partial = partial)
         m.write(markFile) // before the request: whatever happens next, a delete on the phone reaches the server
-        return send(markFile, m, DaySummary.dayOf(startedAt, tz), summary)
+        return send(markFile, m, DaySummary.dayOf(startedAt, tz), summary, accepted.version)
     }
 
     /** The reason in the closing line, read from the file's tail only (the day itself can be large). */
@@ -145,14 +150,14 @@ class Uploader(private val store: DayStore, private val api: Api, private val en
         return null
     }
 
-    private fun send(markFile: File, m: UploadMark, day: String, summary: JSONObject): Step {
+    private fun send(markFile: File, m: UploadMark, day: String, summary: JSONObject, disclosure: Int): Step {
         val t0 = env.now()
         try {
             // fail closed: no identity and nothing sent unless the switch says yes; the action still has the last word
             if (!api.enabled()) throw ServerError("off", 409)
             if (!env.identity()) throw ServerError("no_session", 401)
             if (env.recording()) return Step.STOP // again, with the same id, at the next pass
-            api.put(m.recId, day, summary)
+            api.put(m.recId, day, summary, disclosure)
             m.copy(sent = true, notBefore = 0L).write(markFile)
             book?.forget(UploadMark.dayOf(markFile)) // the mark has the id now, and no checkpoint follows
             env.event(props("ok", m) + ("ms" to (env.now() - t0)))

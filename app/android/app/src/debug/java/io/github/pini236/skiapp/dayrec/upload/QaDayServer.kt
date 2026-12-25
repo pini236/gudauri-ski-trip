@@ -18,9 +18,9 @@ object QaDayServer {
 
     fun api(c: Context): Uploader.Api? = if (everyMs(c) == null) null else object : Uploader.Api {
         override fun enabled() = true
-        override fun put(recId: String, day: String, summary: JSONObject) {
+        override fun put(recId: String, day: String, summary: JSONObject, disclosure: Int) {
             val h = summary.getJSONObject("health")
-            Qa.log("dayrec stand-in put end=${h.getString("end")} analysis=${h.getString("analysis")} points=${h.optInt("points")} items=${summary.getJSONArray("seq").length()} id=${recId.take(8)}")
+            Qa.log("dayrec stand-in put end=${h.getString("end")} analysis=${h.getString("analysis")} points=${h.optInt("points")} items=${summary.getJSONArray("seq").length()} disclosure=$disclosure id=${recId.take(8)}")
         }
         override fun delete(recId: String) = Qa.log("dayrec stand-in delete id=${recId.take(8)}")
         override fun deleteAll() = Qa.log("dayrec stand-in delete all")

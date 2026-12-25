@@ -4,6 +4,7 @@ import io.github.pini236.skiapp.dayrec.DayAnalysis
 import io.github.pini236.skiapp.dayrec.DayEngine
 import io.github.pini236.skiapp.dayrec.DayLog
 import io.github.pini236.skiapp.dayrec.DayStore
+import io.github.pini236.skiapp.dayrec.Disclosure
 import io.github.pini236.skiapp.dayrec.ResultJson
 import io.github.pini236.skiapp.dayrec.analysis.Analyzer
 import io.github.pini236.skiapp.dayrec.analysis.Net
@@ -51,7 +52,7 @@ class CheckpointerTest {
         var error: Exception? = null
         var onPut: (() -> Unit)? = null
         override fun enabled(): Boolean { asked++; return on }
-        override fun put(recId: String, day: String, summary: JSONObject) {
+        override fun put(recId: String, day: String, summary: JSONObject, disclosure: Int) {
             val end = summary.getJSONObject("health").getString("end")
             calls += end; ids += recId
             onPut?.invoke()
@@ -65,6 +66,8 @@ class CheckpointerTest {
 
     private class FakePhone : Checkpointer.Env {
         var day: File? = null
+        var accepted: Disclosure.Accepted? = Disclosure.Accepted(1, 0L)
+        override fun accepted() = accepted
         var session = true
         /** Whether an anonymous identity may still be made, how often it was asked for and made, and what the sign-in answers. */
         var mayMake = false
@@ -97,6 +100,7 @@ class CheckpointerTest {
 
     /** The same phone, as the final summary's pass sees it. */
     private inner class Finals : Uploader.Env {
+        override fun accepted() = phone.accepted
         override fun recording() = phone.day != null
         override fun hasSession() = phone.session
         override fun identity() = phone.session
@@ -123,6 +127,23 @@ class CheckpointerTest {
         DayStore.resultOf(file).writeText(result(DayLog.read(file)).toString())
         file.setLastModified(phone.now)
         phone.day = null
+    }
+
+    /** The recording card not accepted, or accepted after this recording began: no checkpoint, no identity, no question and no failure. */
+    @Test fun aRecordingFromBeforeTheAcceptanceSendsNoCheckpoint() {
+        phone.session = false; phone.mayMake = true
+        val log = start(5_000L); log.ski()
+        for (a in listOf(null, Disclosure.Accepted(1, 5_001L))) { phone.accepted = a; tick() }
+        log.end(); finals()
+        assertEquals(0, server.asked)
+        assertTrue(server.calls.isEmpty())
+        assertEquals(0, phone.made)
+        assertTrue(phone.events.isEmpty())
+        assertTrue(book.isEmpty())
+        phone.accepted = Disclosure.Accepted(1, 9_000L)
+        val next = start(9_000L); next.ski(); tick()
+        assertEquals(listOf("running"), server.calls)
+        assertEquals(1, phone.made)
     }
 
     @Test fun aRunningDayIsSentAndTheFinalSummaryReplacesIt() {
