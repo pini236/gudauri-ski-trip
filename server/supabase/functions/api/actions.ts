@@ -15,7 +15,7 @@
 // answer and error code) is server/CONTRACT.md.
 
 import type postgres from "postgres";
-import { allowedSummary, MAX_BYTES } from "./dayrec_allow.mjs";
+import { allowedDisclosure, allowedSummary, MAX_BYTES } from "./dayrec_allow.mjs";
 import { buildStatus } from "./mta_status.ts";
 import type { Env, Platform, PushSender } from "./push.ts";
 import { TRAIL_KEYS } from "./trail_keys.ts";
@@ -561,6 +561,8 @@ const actions: Record<string, Action> = {
     if (!day || new Date(day).toISOString().slice(0, 10) !== day || !["android", "ios"].includes(platform) || !/^[0-9A-Za-z._+ ()-]{1,32}$/.test(version)) {
       throw new ApiError("invalid_input");
     }
+    // No accepted recording card, no summary: a build without the card sends no version and is refused. Not stored.
+    if (!allowedDisclosure(body.disclosure)) throw new ApiError("bad_shape");
     const summary = body.summary;
     if (!allowedSummary(summary)) throw new ApiError("bad_shape");
     const json = JSON.stringify(summary);

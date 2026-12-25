@@ -314,12 +314,14 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 - Once the final summary was sent, or the recording was deleted, no checkpoint of it is sent.
 - A row that stays `running` is a recording whose end never arrived (the phone died, or the app was removed). A checkpoint that arrives after the final summary is answered `{}` and changes nothing, but it is counted in the 150 a day.
 
+**The accepted card (`disclosure`, 25.12.2026, docs/ARCHITECTURE.md follow-up 27; branch only until Pini's word):** every `dayrec_day_put`, a checkpoint and a final summary alike, carries `disclosure`: the version of the recording card the person accepted, a whole number of 1 or more, at the top level beside `summary` (never inside it). Without it, or with anything else, the answer is `bad_shape` and nothing is written or counted. The server does not store it. No accepted card on the phone: the app sends nothing at all and the work waits. **Old test builds send no `disclosure` (Android preview `0.1.1553`, iPhone build 105): once this is live the server refuses them, by design; they never go to a store.** Until then the live server ignores the field, so a new build may already send it.
+
 **Who:** anyone with a session. Someone who never signed in or joined gets an anonymous identity from the worker: created only when a finished day or a due checkpoint is waiting and `dayrec_config` answers `summary: true`, once per install, reused by every later feature (architect follow-up 13: by the upload worker only, never by the recorder, and never at record start or app open; offline or `rate_limited`: skip that checkpoint and try at the next tick, no retry loop).
 
 | Action | Fields | Answer | Errors |
 |---|---|---|---|
 | `GET dayrec_config` (no session) | | `{"upload": false, "summary": true or false}` and nothing else; `Cache-Control: public, max-age=300, s-maxage=300`. **`upload` is `false` for good** (the builds of 22.12 read it and so send nothing). New builds read `summary`: `false`, a missing field, an error or an unknown answer means no identity and no send; while `false`, ask again at most once a day | none |
-| `dayrec_day_put` | `rec_id` (uuid), `day` (`YYYY-MM-DD`, the date the recording began, on the mountain), `platform` (`android` or `ios`), `app_version` (1 to 32 characters), `summary` (below) | `{}`. Insert or replace by `rec_id` | `off`, `bad_shape`, `rate_limited`, `not_yours`, `invalid_input` |
+| `dayrec_day_put` | `rec_id` (uuid), `day` (`YYYY-MM-DD`, the date the recording began, on the mountain), `platform` (`android` or `ios`), `app_version` (1 to 32 characters), `summary` (below), `disclosure` (whole number, 1 or more; see "The accepted card") | `{}`. Insert or replace by `rec_id` | `off`, `bad_shape`, `rate_limited`, `not_yours`, `invalid_input` |
 | `dayrec_day_delete` | `rec_id` | `{}`. Removes the row. Harmless when there is nothing (also for another person's `rec_id`: nothing happens) | `invalid_input` |
 | `dayrec_delete` | `rec_id` | The same as `dayrec_day_delete` (kept for old builds) | `invalid_input` |
 | `dayrec_delete_all` | | `{}`. Every row of mine ("delete all" in the app, an anonymous identity too) | |
@@ -353,7 +355,7 @@ Added 16.12.2026 (docs/ARCHITECTURE.md M-16; migration `20261216230000_push_toke
 | Code | HTTP | Meaning | The app |
 |---|---|---|---|
 | `off` | 409 | The switch is off (also after the season's deletion date) | Sends nothing; tries again at the next app open |
-| `bad_shape` | 400 | The summary is not exactly the shape above, or is over 16 KB. Nothing is kept | Marks the recording as never to be sent |
+| `bad_shape` | 400 | The summary is not exactly the shape above, or is over 16 KB; or `disclosure` is missing or not a whole number of 1 or more. Nothing is kept | Marks the recording as never to be sent |
 | `rate_limited` | 400 | More than 6 new recordings in a day (UTC) or 60 in the season (or 500 a day from everyone together); or, for any summary, new or replaced, past the day's cap on sends from one person (UTC): 150 for a checkpoint, 180 for a final summary. The event reason is `rate` | Tries again another day |
 | `not_yours` | 403 | This `rec_id` belongs to someone else | Picks a new `rec_id` |
 
