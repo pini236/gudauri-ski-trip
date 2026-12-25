@@ -57,3 +57,50 @@ Native heap (allocated, MB, `dumpsys meminfo`), one process, never restarted:
 From opening the six to the end of the second film: 50 MB, and the second film added 11 MB to the first. The sample day's film added 9 MB. So a film of six costs about what a film of one day costs; the first film's 32 MB up to its middle has no single-day twin here (the sample was played after it).
 
 **A lead for ROADMAP item 30:** the heap follows the times the mountain's surface is made again (each time the app comes back, `redesign live textures ok`), not the film: 545 MB over 44 of them and 394 MB over 33, about 12 MB each, and the same on `main` (537 over 44, run 51709085080). While a film runs with none, 3 to 7 MB per half. A correlation on an emulator, whose software GPU may count its textures in this heap; not proven, not looked for in the code.
+
+## Proposal: a shared fixture before the iPhone port
+
+Not built. `tools/fixtures/day-media.json` with the reference rules in `tools/dayrec/daymedia.py`, made the way `day-screen.json` and `dayscreen.py` are. Today the rules exist only in Kotlin (`DateStory.of`, `DayPaint.film`), so the Python has to be written from the rules here and checked against Kotlin, and an architect should look at the shape first (two platforms).
+
+**Shape.** `{schema, about, tol, cases: [{name, recordings, results, saved, want}]}`. `recordings` and `results` as in `day-screen.json`. `saved`: recording id to the content of its `.moments.json`, or null when there is none. Written by hand, not by the counters, so that a case says one thing. `want`: `{ready, film, story}`.
+
+- `film`: null, or `{length_ms, at: [[film ms, time]], of: [[time, film ms]]}`, a few points and not the whole table. Its input is only the times of the descents, the time of the top speed, and the seams.
+- `story`: null, or `{items, story, share, theme}`, as a `.moments.json` has them without the history. `seed` is made of the key and the time, so a moment whose time moves to the end of the date gets a new one.
+
+**Film rules, in order**
+
+1. The clock runs over whole seconds from the first point of the date to the last. A second of a descent weighs 1, any other 0.25, the 6 seconds on each side of the date's top speed 3.
+2. A second that touches a seam weighs 0, after all the others. A pause under a minute is not a seam and keeps its weight.
+3. The weights are scaled to 60 seconds, whatever the number of recordings.
+
+**Story rules.** The table above, then: items by time, then the engine's own choice of the story and of the shared moment, then the theme. The theme also sees the day-sum records that are not told.
+
+**Cases**
+
+| # | Case | What it holds |
+|---|---|---|
+| F1 | two recordings, a break of 35 minutes | no film moment is inside the break; the moment after the first recording's end is in the second |
+| F2 | six recordings, pairs that overlap | two seams, the same length as one recording |
+| F3 | a pause of 59 seconds, and one of 60 | no seam and time in the film; a seam and none |
+| F4 | the top speed 3 seconds before a seam | the slow part stops at the seam and does not go on in the next recording |
+| S1 | one recording not analysed; one running | `ready` false, film and story null |
+| S2 | one recording without saved moments | film there, story null |
+| S3 | a `fastest` in each, the greater in the second | one, the second's; `nth` and `of` over the date, `when` made again |
+| S4 | the same top speed in both | the earlier one |
+| S5 | `longest_descent`, `steepest`, `queue` in both | the greatest of each; the queue's total and count summed; `ever` true if an equal angle has it |
+| S6 | the first red in both | one, the earliest; `first_ever` if any has it, `n` summed, `day_n` the least |
+| S7 | `new_runs` in both, one run in both | one item, each run once, the greatest `done` |
+| S8 | a speed record in both (60 to 65, then 65 to 70) | one: 70, before 60 |
+| S9 | `record` of drop, `vs_day` and `flow` in the second | none is told; the theme is still `endurance` |
+| S10 | `drop_compare` in both, the sum in reach of another reference | one, with the date's reference and number; a second case with no reference in reach: none |
+| S11 | `time_split` in both | one, from the sums |
+| S12 | a favourite in the first that is under the share over the date | none; a second case where it holds: counted over the date |
+| S13 | `queue_pattern` and `early_lift`, queues in one recording and then in both | told; not told |
+| S14 | `tomorrow` names a run that was skied in the other recording | none |
+| S15 | `trip` in both; then the later recording is deleted | one; then the earlier one's |
+| S16 | a `fall` and two `offpiste` | all kept; the `fall` is never the shared moment |
+| S17 | nothing left to tell | items empty, no shared moment, the theme by the descents |
+
+A date with one recording is not a case: it never comes here. The deletes (S15) are run as in `day-screen.json`, by leaving a recording out.
+
+**Open before writing it:** S17 has no agreed screen: by reading, Android then opens a story page with no moments (not seen; the page of one recording would do the same). And whether the iPhone analysis gives the same saved moments for the same recordings is what `dayrec-moments.json` holds, not this file.
