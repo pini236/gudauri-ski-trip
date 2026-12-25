@@ -490,6 +490,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: checkpoint migration and `api` on `main` re-read before the live apply (`docs/ARCHITECTURE.md`, follow-up 19): GO; merged code matches follow-ups 10 and 13; the manager's order (migration, history, limits check, then `api`) is right;**
+  extra: a read-only look at `private.limits()` before, `dayrec_config` and a test-guest round after (Pini's word); `/privacy` live before apps flip. No code changed.
 - 25.12.2026: **iPhone sign-in race fix MERGED to `main` (`claude/ios-signin-race` `810c2580`; architect follow-up 17 GO: sign-out not queued is accepted; diff read: `ServerClient.swift`, its tests, one PARITY row, one ROADMAP line; no caller changed; nothing live, checkpoint switch OFF, not on a device).**
   Before `DayCheckpointRules.live` flips: a green Mac `iOS` run on `main` with app tests, and the `server/CONTRACT.md` line. Open, existing and unchanged: the upload makes a guest after an early sign-out only if its flag is unset (small hunk in `DayUploadCenter` if the architect wants it closed).
 - 25.12.2026: **Architect: merged-date media fixture (`docs/ARCHITECTURE.md`, follow-up 18): GO for `claude/days-by-date-media-fixture` `7dfcadf`; rounding the cumulative film place is accepted; the iPhone media lane may open after it merges;**
