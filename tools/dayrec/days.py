@@ -44,9 +44,11 @@ Part A2, the hide rule (its cases are in `hide`; every case of A1 has `shown` an
    fresh ("New"): the date is the newest in the list, and the only one or bigger than every other.
    Speed, the longest descent and the steepest are of a descent and are not summed.
 10. Records are only from Gudauri (Pini, 25.12.2026), all six of them. The history was kept without this rule and is never
-   written again; it is read so: a record of it that is bigger than everything the phone has from Gudauri, and that an analysed
-   recording outside Gudauri on the phone has (own(), equal as in near()), is that recording's and is no record. In its place the
-   greatest from Gudauri, or none. A record that no recording on the phone has is of a deleted day and stays (9).
+   written again; it is read so (here()): the larger of the history's record and the greatest of the recordings from Gudauri. The
+   history's is left out when an analysed recording outside Gudauri on the phone has exactly that value (own(), as stored, no
+   rounding) and none from Gudauri has it: then it was set there. The history keeps no date of a record, so only the value is
+   compared. A record that no recording on the phone has stays (9): of a deleted day, or, the accepted limit, of a deleted
+   recording outside Gudauri.
    `of_descent` in the fixture: the three of one descent, by recording: the earliest with that value, id null when it was deleted.
 
 Every recording here is synthetic.
@@ -161,12 +163,13 @@ def near(a, b):
 
 def here(recs, best):
     """The history's records as they are read: without what was set outside Gudauri."""
-    out = dict(best)
+    out = {}
     for what, old in best.items():
-        ours = [v for v in (own(r, what) for r in recs if not hidden(r)) if v is not None]
+        ours = [v for v in (own(r, what) for r in recs if not hidden(r)) if v is not None and v > 0]
         away = [v for v in (own(r, what) for r in recs if hidden(r) and not r['inside']) if v is not None]
-        if old is not None and any(near(v, old) for v in away) and not any(v > old or near(v, old) for v in ours):
-            out[what] = max((v for v in ours if v > 0), default=None)
+        if old in away and old not in ours:
+            old = None
+        out[what] = max(ours + ([] if old is None else [old]), default=None)
     return out
 
 
@@ -305,6 +308,7 @@ RECORDS = [  # (name, the recordings, the history's records of one recording)
     ('a date with a bigger recording outside: only what was here', [
         rec('a', D + '2T09:00', D + '2T10:00', **MORNING), rec('b', D + '2T11:00', D + '2T12:00', **NOON), rec('c', D + '2T14:00', D + '2T17:00', n=12, drop=4000.0, dist=30000.0, kmh=80.0, inside=False)],
      {'drop_m': 4000.0, 'descents': 12, 'ski_dist_m': 30000.0}),
+    ('the same day here and outside: the one here', [rec('a', D + '1T09:00', D + '1T12:00', **BIG), rec('b', D + '2T09:00', D + '2T12:00', **BIG, **FAR)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
     ('a deleted day was bigger than the one outside: it stays, with no date', [
         rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T12:00', **SIX, **FAR)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
     ('one descent recorded alone outside has the metres of a deleted day: it set no "in a day", so the record stays', [
@@ -326,6 +330,9 @@ OF_DESCENT = [
     ('one descent recorded alone outside sets them too, and is no record', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 92.0, 6400.0, 33, inside=False, mode='run')], {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),
     ('of a deleted day: they stay, with no recording', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 70.0, 3300.0, 25, inside=False)], {'max_kmh': 77.0, 'longest_m': 4000.0, 'steep_deg': 29}),
     ('the same here and outside: the one here', [fast('a', '1', 70.0, 2900.0, 21, inside=False), fast('b', '2', 70.0, 2900.0, 21)], {'max_kmh': 70.0, 'longest_m': 2900.0, 'steep_deg': 21}),
+    ('of a deleted recording outside Gudauri: it cannot be told from a deleted day, and stays', [fast('a', '1', 61.2, 2900.0, 21)], {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),
+    ('almost the same outside: not its value, so it stays', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 77.01, 4000.1, 28, inside=False)], {'max_kmh': 77.0, 'longest_m': 4000.0, 'steep_deg': 29}),
+    ('a recording here has more than the history: its own', [fast('a', '1', 71.5, 3300.0, 25)], {'max_kmh': 70.0, 'longest_m': None, 'steep_deg': 21}),
     ('one here is not analysed yet: the greatest of the rest', [
         fast('a', '1', 92.0, 6400.0, 33, inside=False), dict(rec('b', D + '2T09:00', D + '2T12:00', state='pending'), longest_m=None, steep_deg=None), fast('c', '3', 58.0, 3100.0, 24)],
      {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),

@@ -137,7 +137,7 @@ class Days(unittest.TestCase):
             away = [r['id'] for r in c['recordings'] if days.hidden(r)]
             for what, e in c['expect'].items():
                 if not away: # the history is read as it is
-                    self.assertEqual(days.here(c['recordings'], c['best'])[what], c['best'][what], c['name'])
+                    self.assertGreaterEqual(days.here(c['recordings'], c['best'])[what] or 0, c['best'][what] or 0, c['name'])
                 self.assertNotIn(e.get('id'), away or ['-'], c['name'])
                 self.assertEqual(e['value'] is None, e.get('date', e.get('id')) is None and not (e['value'] or 0), c['name'])
 

@@ -56,17 +56,16 @@ internal object Records {
     }
 
     /**
-     * The history's records as they are read: one that is bigger than everything of [ours], and that a recording of [outside]
-     * has, was set outside Gudauri and is no record; the greatest of ours stands in its place, or none. One that no recording
-     * has is of a deleted day and stays.
+     * The records as they are read: the larger of the history's and the greatest of [ours]. The history's is left out when a
+     * recording of [outside] has exactly that value and none of ours has: it was set there. (The history keeps no date of a
+     * record.) One that no recording has is of a deleted day and stays.
      */
     fun here(best: JSONObject, ours: List<SavedDay>, outside: List<SavedDay>): JSONObject {
-        val out = JSONObject(best.toString())
+        val out = JSONObject()
         for (what in ORDER) {
-            val old = num(best, what) ?: continue
-            val mine = ours.mapNotNull { own(what, it) }
-            if (outside.none { d -> own(what, d)?.let { near(it, old) } == true } || mine.any { it > old || near(it, old) }) continue
-            mine.filter { it > 0 }.maxOrNull()?.let { out.put(what, it) } ?: out.remove(what)
+            val mine = ours.mapNotNull { own(what, it) }.filter { it > 0 }
+            val old = num(best, what)?.takeUnless { v -> v !in mine && outside.any { own(what, it) == v } }
+            (mine + listOfNotNull(old)).maxOrNull()?.let { out.put(what, it) }
         }
         return out
     }

@@ -3978,6 +3978,65 @@
    }
   },
   {
+   "name": "the same day here and outside: the one here",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 8,
+     "drop_m": 2500.0,
+     "dist_m": 16000.0,
+     "max_kmh": 58.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    },
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 8,
+     "drop_m": 2500.0,
+     "dist_m": 16000.0,
+     "max_kmh": 58.0,
+     "cut_at": null,
+     "record": false,
+     "mode": "day"
+    }
+   ],
+   "best": {
+    "drop_m": 2500.0,
+    "descents": 8,
+    "ski_dist_m": 16000.0
+   },
+   "expect": {
+    "drop_m": {
+     "value": 2500.0,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "descents": {
+     "value": 8,
+     "date": "2027-01-11",
+     "fresh": true
+    },
+    "ski_dist_m": {
+     "value": 16000.0,
+     "date": "2027-01-11",
+     "fresh": true
+    }
+   }
+  },
+  {
    "name": "a deleted day was bigger than the one outside: it stays, with no date",
    "recordings": [
     {
@@ -4514,6 +4573,150 @@
     "steep_deg": {
      "value": 21,
      "id": "b"
+    }
+   }
+  },
+  {
+   "name": "of a deleted recording outside Gudauri: it cannot be told from a deleted day, and stays",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day",
+     "longest_m": 2900.0,
+     "steep_deg": 21
+    }
+   ],
+   "best": {
+    "max_kmh": 92.0,
+    "longest_m": 6400.0,
+    "steep_deg": 33
+   },
+   "expect": {
+    "max_kmh": {
+     "value": 92.0,
+     "id": null
+    },
+    "longest_m": {
+     "value": 6400.0,
+     "id": null
+    },
+    "steep_deg": {
+     "value": 33,
+     "id": null
+    }
+   }
+  },
+  {
+   "name": "almost the same outside: not its value, so it stays",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 61.2,
+     "cut_at": null,
+     "record": false,
+     "mode": "day",
+     "longest_m": 2900.0,
+     "steep_deg": 21
+    },
+    {
+     "id": "b",
+     "start": 1799730000000,
+     "first": 1799730000000,
+     "end": 1799740800000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": false,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 77.01,
+     "cut_at": null,
+     "record": false,
+     "mode": "day",
+     "longest_m": 4000.1,
+     "steep_deg": 28
+    }
+   ],
+   "best": {
+    "max_kmh": 77.0,
+    "longest_m": 4000.0,
+    "steep_deg": 29
+   },
+   "expect": {
+    "max_kmh": {
+     "value": 77.0,
+     "id": null
+    },
+    "longest_m": {
+     "value": 4000.0,
+     "id": null
+    },
+    "steep_deg": {
+     "value": 29,
+     "id": null
+    }
+   }
+  },
+  {
+   "name": "a recording here has more than the history: its own",
+   "recordings": [
+    {
+     "id": "a",
+     "start": 1799643600000,
+     "first": 1799643600000,
+     "end": 1799654400000,
+     "tz": "Asia/Tbilisi",
+     "state": "ok",
+     "inside": true,
+     "descents": 4,
+     "drop_m": 1210.4,
+     "dist_m": 8120.0,
+     "max_kmh": 71.5,
+     "cut_at": null,
+     "record": false,
+     "mode": "day",
+     "longest_m": 3300.0,
+     "steep_deg": 25
+    }
+   ],
+   "best": {
+    "max_kmh": 70.0,
+    "longest_m": null,
+    "steep_deg": 21
+   },
+   "expect": {
+    "max_kmh": {
+     "value": 71.5,
+     "id": "a"
+    },
+    "longest_m": {
+     "value": 3300.0,
+     "id": "a"
+    },
+    "steep_deg": {
+     "value": 25,
+     "id": "a"
     }
    }
   },
