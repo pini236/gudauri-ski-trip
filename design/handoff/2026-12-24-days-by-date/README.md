@@ -196,15 +196,15 @@ The grouping, the hiding rule, the sums, the seam and the counts need one shared
 
 ## The recording card with the data line (25.12.2026, `DD70` to `DD89`)
 
-DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped one (`redesign/DayStart.kt`, `DayRec/DayStartSheets.swift`); generator `design/redesign/tools/dd_start.py`. Waits for Pini; not built.
+DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped one (`redesign/DayStart.kt`, `DayRec/DayStartSheets.swift`); generator `design/redesign/tools/dd_start.py`. Approved by Pini, 25.12.2026 (DECISIONS 26 item 16); not built.
 
 - **The line** sits under the two tiles, straight above the start button: 14 regular, ink colour, no icon, not muted, never cut to one line. Under it the link, 14 bold violet underlined (`#7C4FE0` by day, `#B99CFF` at night on both phones), touch height 44.
 - **The link** opens `/privacy` in the browser in the app's language, the same call as in About (`openPrivacy()`, `Site.privacy(lang)`). It does not start a recording; on return the card is still open with the chosen tile.
 - **Shown once (`DD77`; Pini, DECISIONS 26; architect follow-ups 26 and 28):** the phone stores the acceptance with a disclosure version, apart from the location permission, which is never read as acceptance. Only the accept button counts; close, swipe and back do not. The card comes once more only when the version goes up (the line or what is sent changes) or after a reinstall; keep the acceptance out of the phone's backup.
-  - *Fresh install, or location never allowed:* the start card on the first tap on record (`DD71` to `DD76`). Both buttons start with the chosen tile, after the system's location question: `app.rec_first_go` is start and acceptance, `app.rec_phone_only` starts without acceptance and replaces `app.rec_first_later` here (`DD86`, the wording waits for Pini).
+  - *Fresh install, or location never allowed:* the start card on the first tap on record (`DD71` to `DD76`). Both buttons start with the chosen tile, after the system's location question: `app.rec_first_go` is start and acceptance, `app.rec_phone_only` starts without acceptance and replaces `app.rec_first_later` here (`DD86`, approved by Pini).
   - *Update, location already allowed:* the update card on the first open of the new version (`DD80` to `DD83`): title `app.rec_sign`, the line, the link, `app.rec_saved_ok`, `app.rec_first_later`. It starts nothing; it waits its turn after any other card at open.
   - *Location allowed, not accepted (Pini's A24):* at every recording start, never during one, the card of `DD87` to `DD89`: `app.rec_saved_ok` or `app.rec_phone_only`. Both start the recording.
-  - *Closing by swipe, back or a tap outside (Pini approved this wording, 25.12.2026 09:35 Israel, DECISIONS 26 item 16):* on any card before a recording the recording does NOT start: nothing starts, nothing is sent, the card is still there to choose and comes again at the next start. A person who does not accept can record by pressing `app.rec_phone_only`. On the update card at app open closing only closes it. (The manager's earlier 'swipe = second button' was replaced by this; boards `DD77` and `DD86` at head `68a02082` still show the old rule until the designer redraws them: the rule in this list wins.)
+  - *Closing by swipe, back or a tap outside (Pini approved this wording, 25.12.2026 09:35 Israel, DECISIONS 26 item 16):* on any card before a recording the recording does NOT start: nothing starts, nothing is sent, the card is still there to choose and comes again at the next start. A person who does not accept can record by pressing `app.rec_phone_only`. On the update card at app open closing only closes it.
   - *Gate on sending:* store the time of acceptance. Only recordings that STARTED at or after it are sent, summary and checkpoints alike; earlier days stay on the phone for good. Accepting during a recording is not possible.
   - *After acceptance:* no card, a tap on record records at once.
 - **In About (`DD85`, recommended, not required):** the line is the second line of the existing privacy row, on both phones. Nothing else changes.
@@ -219,4 +219,4 @@ DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped on
 | `app.rec_phone_only` (new) | להקליט רק בטלפון | Record on this phone only | Записать только на телефоне | ჩაწერა მხოლოდ ტელეფონში |
 | `app.about_privacy` (exists) | מדיניות הפרטיות | Privacy policy | Политика конфиденциальности | კონფიდენციალურობის პოლიტიკა |
 
-The Hebrew line is approved by Pini; the two button labels are our proposals. en, ru and ka are ours, unread by a speaker.
+The Hebrew line is approved by Pini; so are the two button labels (25.12.2026). en, ru and ka are ours, unread by a speaker.
