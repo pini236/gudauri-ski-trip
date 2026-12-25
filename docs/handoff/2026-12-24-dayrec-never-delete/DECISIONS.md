@@ -361,3 +361,4 @@ Pini asked (06:43:12Z, relayed, long message, his words): `תעשה מעבר מ�
 | R19 | Monday board update | manager | updated 25.12 07:0xZ | daily |
 | R20 | `docs/STATUS.md` size (about 430 KB, limit 60 KB): move the log older than a week and finished rows to `docs/STATUS-ARCHIVE.md` | manager | not done | a quiet moment between merges |
 | R21 | Deferred by the team until after the trip: "Night" label; a story page for a day with nothing to tell; day-sum records in a merged story; today's one-recording page flaws; the F1 leftovers (saved day length, clock after a kill) | `docs/ROADMAP.md` | recorded | after the trip (the F1 leftovers on his `לא עכשיו`) |
+| R22 | Small store-code fix: restored `rememberSaveable` state in `DayMountain.kt` is not checked against the file key (`claude/day-saveable-fix`) | fresh Opus 5.6 (not opened) | waits for Pini (WAITING A23) | his word |
