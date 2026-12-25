@@ -115,7 +115,7 @@ object MomentsStore {
         // the summary says the one count of the list, the menu and "Me", over the recordings on the phone now (tools/dayrec/days.py)
         if (trip?.optBoolean("last") == true) trip.put("days", DaysByDate.trip(DaysByDate.recordings(dir).map { DaysByDate.light(it, it == DayRec.current && it != day) }, ski).days)
         // the example day is read against an empty history, and leaves nothing in the real one
-        val out = Moments.moments(res, if (sample) Moments.emptyHistory() else history(dir), runs, params, trip)
+        val out = Moments.moments(res, if (sample) Moments.emptyHistory() else history(dir), runs, params, trip, inside = sample || DaysByDate.anyInside(day))
         write(DayStore.momentsOf(day), JSONObject().put("moments", out.get("moments")).put("items", out.get("items"))
             .put("story", out.get("story")).put("share", out.get("share")).put("theme", out.get("theme")).toString())
         if (sample) return

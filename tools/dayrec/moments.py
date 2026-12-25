@@ -186,9 +186,11 @@ def _trip_add(tr, history, res, runs, M, trip):
     return tr
 
 
-def update(history, res, runs, M, trip=None):
+def update(history, res, runs, M, trip=None, inside=True):
     """The history after this day: first time of each run and colour, and the personal bests. Never a position.
-    trip: {start, last, day} of "your trip" (the app knows it; tripdays.trip_key), or None; the trip totals restart when start changes."""
+    trip: {start, last, day} of "your trip" (the app knows it; tripdays.trip_key), or None; the trip totals restart when start changes.
+    inside: the recording has a reading in Gudauri (days.py, `inside`). One that has none sets no personal best (Pini, 25.12.2026:
+    records are only from Gudauri; awaymoments.py): `best` stays as it was, and all the rest is as for any day."""
     h = {'v': HISTORY_V, 'days': history.get('days', 0), 'runs': dict(history.get('runs', {})),
          'colors': dict(history.get('colors', {})), 'best': dict(history.get('best', {})),
          'first': history.get('first'), 'prev': history.get('prev'),  # a v1 history has neither: none yet
@@ -206,7 +208,7 @@ def update(history, res, runs, M, trip=None):
         if h['first'] is None:
             h['first'] = dict(h['prev'])
     st = _steepest(res, runs, M)
-    if st and st['deg'] > h['best'].get('steep_deg', -1):
+    if inside and st and st['deg'] > h['best'].get('steep_deg', -1):
         h['best']['steep_deg'] = st['deg']
     for k, t in _done(res, runs, M):
         h['runs'].setdefault(k, t)
@@ -214,20 +216,21 @@ def update(history, res, runs, M, trip=None):
         if c:
             h['colors'][c] = min(t, h['colors'].get(c, t))
     for k, v in _day_bests(res).items():
-        if v is None or (not day and k not in RUN_RECORDS):
+        if not inside or v is None or (not day and k not in RUN_RECORDS):
             continue
         if k not in h['best'] or v > h['best'][k]:
             h['best'][k] = v
     return h
 
 
-def moments(res, history, runs, M, trip=None):
+def moments(res, history, runs, M, trip=None, inside=True):
     """{moments, items, story, share, theme, history}. items: [{key, t, seed, p}], each p numbers and names only; the
     places (fastest, fall) carry 'at' {lat, lon}, shown on the phone's own map and never in the share picture.
     trip: {start, last, day} of "your trip" (start: its first ski day, a key; last: today is its last ski day; day: the date
-    this recording began; days: the trip's days by the one count, days.py, for the end-of-trip summary; tripdays.py), or None."""
+    this recording began; days: the trip's days by the one count, days.py, for the end-of-trip summary; tripdays.py), or None.
+    inside: see update; it changes the history only, never the moments of this day."""
     history = history or empty_history()
-    newh = update(history, res, runs, M, trip)
+    newh = update(history, res, runs, M, trip, inside)
     items = []
     end = res.get('end') or 0
     ds = _descents(res)

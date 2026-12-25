@@ -129,6 +129,10 @@ Screen px, origin top left; every value in the files is rounded to 0.1 (`tol` 0.
 
 Owner: the Android builder of the analysis. Written by `python3 tools/dayrec/gap.py --write`; the rule is step 11 of `tools/dayrec/README.md`, its three numbers are `hole` in `dayrec-params.json` (the architect's). All cases are synthetic. `log` is a raw day file (join the strings with a new line), `expected` the final result with the step on, compared by `tools/dayrec/compare.py` plus `gap` and `gap_parts` on each segment. The same test must also run every case of `dayrec-cases.json` with the step on and off and get the same result.
 
+## Outside Gudauri no record is set (`dayrec-moments-away.json`)
+
+The moments' history over a few recordings in a row, one of them with no reading in Gudauri (`inside`: false): its `best` stays as it was, so the next day in Gudauri still has its "new record". The rule and the reference are in the head of `tools/dayrec/awaymoments.py`, which writes it (`--write`). The other `dayrec-moments*.json` files are unchanged by it.
+
 ## Ski-day summary (`dayrec-summary.json`)
 
 The `summary` of `dayrec_day_put` from the analysis result and the stop reason: `days` (start and time zone to the `day` date) and `cases` (`result`, `end`, and `points`, `mode` when there is no result, to `summary`). `running` is a second list of the same form, for checkpoints (`end` `running`, 24.12.2026): apart from `cases` so a client without checkpoints stays green; a client that sends them runs both. The rules are in the head of `tools/dayrec/summary.py`, which writes the file (`--write`); `test_summary.py` checks it is current. Android (`DaySummaryTest`) and iPhone run every case and compare the parsed JSON.
