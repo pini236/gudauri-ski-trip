@@ -490,6 +490,8 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Architect: three days-by-date changes (`docs/ARCHITECTURE.md`, follow-up 21): GO; records Gudauri only, recomputed from files on read, nothing saved rewritten; no row for a plain gap but the chart seam stays as geometry, a failed recording gets a coded row;**
+  a midnight-crossing recording sorts by timestamp, golden `DD59` unchanged plus a crossing golden. No code changed.
 - 25.12.2026: **Pini decided the midnight rule (relayed, DECISIONS 18, closes A16): a recording that starts after 00:00 belongs to the new day; one that starts before midnight and ends after belongs to the previous day, rows after midnight shown last, also on the one-recording page (today they sit at the top under "Morning"). A "Night" label is not decided, no new text for now. Not built.**
   Architect told that this reverses the one-recording-keeps-today's-page condition for a midnight crossing; the fix joins the follow-up of DECISIONS 16 (Android first, then iPhone).
 - 25.12.2026: **Days by date boards redrawn after Pini's answer and merged to `main` (`claude/days-by-date-design` `ce6ce60e`, design files only; Pini has not seen them yet, asked at 06:25Z): no row for a plain gap (`DD53`, `DD58`, `DD65`, `DD34`), the cut tag stays (`DD54`), a reason row for a recording with nothing to show (`DD67`, existing strings `app.md_rec_none` and `app.md_loc_none`), old row kept as `DD53B` marked do-not-build.**
