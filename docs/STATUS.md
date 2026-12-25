@@ -490,6 +490,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Pini answered A18 (relayed, DECISIONS 19): the iPhone "delete everything" waits until the current round of fixes closes, then it is the first item (board first, shared per-recording delete, hidden while recording; `docs/ROADMAP.md`). A20 clarified: the Android day screen's mountain picture missing on the iPhone, before or after the flight not yet said. Nothing built.**
 - 25.12.2026: **Architect: the three days-by-date changes GO (`docs/ARCHITECTURE.md`, follow-up 21): records Gudauri only (recompute on read from the day files, rewrite nothing), no timeline `seam` row (the chart seam stays as geometry; a failed recording gets a reason row kind with an existing string key), chapters sort by timestamp with a second golden for a midnight crossing.** Brief for the Android lane written (`docs/handoff/2026-12-24-days-by-date/QUIET-GAP-ANDROID-BRIEF.md`); it opens after the media branch merges. Nothing built.
 - 25.12.2026: **Architect: three days-by-date changes (`docs/ARCHITECTURE.md`, follow-up 21): GO; records Gudauri only, recomputed from files on read, nothing saved rewritten; no row for a plain gap but the chart seam stays as geometry, a failed recording gets a coded row;**
   a midnight-crossing recording sorts by timestamp, golden `DD59` unchanged plus a crossing golden. No code changed.

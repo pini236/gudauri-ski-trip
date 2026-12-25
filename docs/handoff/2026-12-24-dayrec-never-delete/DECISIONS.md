@@ -256,3 +256,12 @@ His words as copied by the sending session: `אם הוא הקליט אחרי 00:
 - Changes the one-recording page too: today's day chapters sort by hour of day, so rows after midnight of an evening recording show at the TOP under "Morning". They must go to the end of the day. This is a fix to today's page on both phones, with a golden case for a single recording across midnight (the architect's condition 3 said such a day keeps today's page unchanged; this reverses that, so he is told).
 - **Not decided by him: a "Night" label for a recording that starts at 00:12.** What follows from the rule is the team's call (his 08:09 message): no new label and no new text for now; such a recording sits under "Morning" in its own new-day page until a "Night" label is designed (`docs/ROADMAP.md`, small items). WAITING A16 closed.
 - Owner: Android day model and page (media builder after its merge, in the same follow-up as sections 16), then the iPhone step B builder `session_017QrNw73jxwsp6ucK37P1MX`. Not built yet.
+
+## 19. iPhone "delete everything" waits until the current round of fixes closes (A18), 25.12.2026 08:32 Israel time (06:32Z; relayed by the data session, cited tag, no `prev_id` shown but the sending note says it answers A18)
+
+His words: `תדחה את מחיקת הכל לאחרי שנסיים עם סבב התיקונים הנוכחי`.
+
+- The iPhone "delete everything" button is deferred. It is NOT "after the trip": it is the next item in the queue the moment the current round of fixes closes (the sending session's reading, which I follow; if he meant later, he will say).
+- What the builder found and what the item must handle when it starts (also in `docs/ROADMAP.md`, first item after the round): the existing `deleteAll` leaves each recording's `<start>.moments.json` (use the shared per-recording delete), does not skip a recording in progress (hide the line while recording), and the iPhone boards do not draw it (only Android `DD1`), so a small board comes first (rule 7).
+- Owner when it starts: the A2 iPhone builder `session_017QrNw8p4GJL6dos4wUUwRr`, or a fresh Opus 5.6 session under D21. Nothing built. WAITING A18 closed.
+- A19 (Android: "delete everything" removes a recording in progress) is a separate small fix and is not touched by this answer. A20 clarified by the sending session: the missing picture is the Android day screen's mountain picture on the iPhone day screen; he has not said before or after the flight.
