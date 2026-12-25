@@ -39,8 +39,9 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 - Numbers: descents, metres and km are sums; the top speed is the highest; "hours on the mountain" and "where the day went" add the recordings only. Time between recordings is never counted, not as a break either (same day recorded once: 3.5 h and 55 min of breaks; in two recordings: 2.9 h and 20 min).
 - Mountain (`DD50`): all lines, one card, one top speed pin.
 - Film (`DD51`): one film; it jumps from the end of one recording to the start of the next. No line is drawn between them.
-- The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with the length above it; no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
+- The ridge (`DD52`, `DD57`): recorded time only. Between recordings a seam of fixed width (40 on the chart, 14 on the small strip and in the film panel) between two dashed lines, with no length above it (removed by Pini, 25.12.2026 07:20Z); no ground is drawn in it. Fixed, so an evening recording does not squeeze the morning.
 - Timeline (`DD53`, `DD54`, `DD58`; **changed by Pini, 25.12.2026**, DECISIONS section 16): **time with no recording gets no row.** The last row of the earlier recording has no spine line down (no line joins two recordings) and 12 of extra space follows it. If the earlier recording was cut, a row at its end time holds only the cut tag (`app.md_cut`), hollow node with the slash, no hours. The ridge seam is unchanged, its length above it included.
+- **A recording outside Gudauri between two shown ones (`DD68`):** never on the chart or the timeline, its minutes sit inside the seam, it lives under Other recordings. With descents: no row. Without: the `app.md_rec_none` row with its hours.
 - **A recording between two shown ones that has nothing to show (`DD67`)** gets a row at its start time: its reason as the title, its own hours under it, hollow node with the slash, no line, not a button. No descents: `app.md_rec_none`. No location: `app.md_loc_none`. No string exists for a failed analysis, so it stays as approved in `DD65`: its hours only, in the title's place. Still being analysed: `app.day_loading`, as in `DD65`. A recording outside Gudauri that has descents worked, so it gets no row. Such a recording before the first or after the last shown one gets no row (it is in Other recordings); a failed or unfinished one always has its row. Two of them: two rows. Never counted, the film and the ridge ignore it. No new string.
 - Story and share (`DD55`, `DD56`): one of each for the date, from all its recordings. A "best of the day" moment appears once. The words, the pictures and the video are today's.
 - After midnight (`DD62`): rows go by time, and a head with the new date comes before the first row after midnight. Today's chapters sort by hour, which would put 00:12 under "Morning" at the TOP of the day.
@@ -107,6 +108,7 @@ Rebuild: `python3 design/redesign/tools/dd_boards.py boards <live canvas.json>` 
 | DD64 | יום שכל הירידות בו בלי קליטה |
 | DD66 | ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה |
 | DD67 | בין שתי הקלטות: שורה רק כשיש סיבה |
+| DD68 | הקלטה מחוץ לגודאורי באמצע היום |
 | DD53B | ירד, לא לבנות · השורה ״35 דק׳ בלי הקלטה״ |
 | DD12 | הקלטות אחרות · אנדרואיד |
 | DD13 | הקלטות אחרות · אייפון |
@@ -191,3 +193,30 @@ The grouping, the hiding rule and the counts should be one shared rule with a fi
 17. The night shot of the days list in android-qa is blank (taken before the picture loads); fix the scene before a design review.
 
 The grouping, the hiding rule, the sums, the seam and the counts need one shared rule with a fixture for both platforms (`tools/fixtures/day-screen.json`, Android owns it; architect review first).
+
+## The recording card with the data line (25.12.2026, `DD70` to `DD89`)
+
+DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped one (`redesign/DayStart.kt`, `DayRec/DayStartSheets.swift`); generator `design/redesign/tools/dd_start.py`. Waits for Pini; not built.
+
+- **The line** sits under the two tiles, straight above the start button: 14 regular, ink colour, no icon, not muted, never cut to one line. Under it the link, 14 bold violet underlined (`#7C4FE0` by day, `#B99CFF` at night on both phones), touch height 44.
+- **The link** opens `/privacy` in the browser in the app's language, the same call as in About (`openPrivacy()`, `Site.privacy(lang)`). It does not start a recording; on return the card is still open with the chosen tile.
+- **Shown once (`DD77`; Pini, DECISIONS 26; architect follow-ups 26 and 28):** the phone stores the acceptance with a disclosure version, apart from the location permission, which is never read as acceptance. Only the accept button counts; close, swipe and back do not. The card comes once more only when the version goes up (the line or what is sent changes) or after a reinstall; keep the acceptance out of the phone's backup.
+  - *Fresh install, or location never allowed:* the start card on the first tap on record (`DD71` to `DD76`). Both buttons start with the chosen tile, after the system's location question: `app.rec_first_go` is start and acceptance, `app.rec_phone_only` starts without acceptance and replaces `app.rec_first_later` here (`DD86`, the wording waits for Pini).
+  - *Update, location already allowed:* the update card on the first open of the new version (`DD80` to `DD83`): title `app.rec_sign`, the line, the link, `app.rec_saved_ok`, `app.rec_first_later`. It starts nothing; it waits its turn after any other card at open.
+  - *Location allowed, not accepted (Pini's A24):* at every recording start, never during one, the card of `DD87` to `DD89`: `app.rec_saved_ok` or `app.rec_phone_only`. Both start the recording.
+  - *Closing by swipe, back or a tap outside (Pini, 25.12.2026):* on any card before a recording it is the same as `app.rec_phone_only`: the recording starts, nothing is sent, the card comes again at the next start. On a fresh install the system's location question follows, as for the button. On the update card at app open it only closes.
+  - *Gate on sending:* store the time of acceptance. Only recordings that STARTED at or after it are sent, summary and checkpoints alike; earlier days stay on the phone for good. Accepting during a recording is not possible.
+  - *After acceptance:* no card, a tap on record records at once.
+- **In About (`DD85`, recommended, not required):** the line is the second line of the existing privacy row, on both phones. Nothing else changes.
+- **Large text (`DD75`, `DD76`):** the line, the link and both buttons are a fixed foot; title, rows and tiles scroll above it when there is no room. Title and rows wrap (the iPhone cuts them to one line today). iPhone: a detent of the content's height up to large, not `.medium`, which is too short for the new content.
+- The older sheets (`dayrec/ui/RecordUi.kt` `PermissionSheet`, `DayRecScreens.swift` `PermissionSheet`) are fallbacks: remove or give them the line, no start without it.
+- Gate: `/privacy` with the "during and after" text is live before any build that shows the line.
+
+| Key | he | en | ru | ka |
+|---|---|---|---|---|
+| `app.rec_saved_note` (new) | נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות | Your ski data, based on your location, is saved with us for quality control and to improve the service | Данные о катании на основе геопозиции сохраняются у нас для контроля качества и улучшения сервиса | სრიალის მონაცემები, მდებარეობის მიხედვით, ჩვენთან ინახება ხარისხის კონტროლისა და სერვისის გაუმჯობესებისთვის |
+| `app.rec_saved_ok` (new, update card) | אישור | I agree | Принимаю | ვეთანხმები |
+| `app.rec_phone_only` (new) | להקליט רק בטלפון | Record on this phone only | Записать только на телефоне | ჩაწერა მხოლოდ ტელეფონში |
+| `app.about_privacy` (exists) | מדיניות הפרטיות | Privacy policy | Политика конфиденциальности | კონფიდენციალურობის პოლიტიკა |
+
+The Hebrew line is approved by Pini; the two button labels are our proposals. en, ru and ka are ours, unread by a speaker.

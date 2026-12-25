@@ -19,6 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 OUT = os.path.join(ROOT, 'design/redesign/canvas2/project'); AS = os.path.join(ROOT, 'design/redesign/assets')
 PAGE, PAGE_NAME = 'days', 'ימי הגלישה לפי תאריך (24.12)'
 BLOB = {  # canvas asset ids
+    'real-and-about': 'c4ecf253cbbabe7d314fc97fca5b8783',
+    'real-and-search': 'd202676b3ef6ae770496db272d79ab59',
+    'real-and-start': 'ff6428a1fe0dcc3e70d89894c3d65e14', 'real-ios-start': '3a58b63c7a1c116cc8ffb11457bab570', 'priv-he': 'c95283c15c6da4e0b93ba0de14c6c1f9',
     'win-a-day': 'b8ba8c7965d4661f278c701ee8cf6da9', 'win-a-night': 'a08e32eee9723e9ab1c7afffe9f53cf3',
     'win-all-day': '160fc5750f635b1605aa1048f5244a8d', 'win-all-night': '9139491c58a8c8b65d2eb3dd579f6aa3',
     'win-allL-day': 'fb643ffc08cda79bea9662aaca81e59b', 'win-allL-night': '8c1a7316266f96f240c5e0d353a5becf',
@@ -370,7 +373,6 @@ def chart(w, h, night=False, big=True, L='he', win=None):
     s0 = RECS[0][1] * k
     o += ''.join('<path d="M%.1f %dV%d" stroke="%s" stroke-dasharray="3 3"/>' % (x, 0 if not big else 26, bot, mut) for x in (s0 + 1, s0 + sw - 1))
     if big:
-        o += '<text x="%.1f" y="18" font-size="11" fill="%s" text-anchor="middle" direction="%s">%s</text>' % (s0 + sw / 2, mut, 'rtl' if L == 'he' else 'ltr', T('mins', L, n=35))
         for hh in (10, 11, 12): x = X((hh * 60 - 570) * 60); o += '<path d="M%.1f %dv3" stroke="%s"/><text x="%.1f" y="%d" font-size="11" fill="%s" text-anchor="middle">%d:00</text>' % (x, bot, ln, x, h - 3, mut, hh)
         x = X(10081); tx = min(x, w - 52)
         z = next(z for t, z, b in DAY['track'] if t >= 10081)
@@ -517,6 +519,16 @@ def dd67():
     c3 = ''.join(frame(box(l, non(l) + loc(l)), n, 383) for l, n in (('en', 'English'), ('ru', 'Русский'), ('ka', 'ქართული')))
     col = lambda x: '<div style="display: flex; flex-direction: column; gap: 22px">%s</div>' % x
     return '<div class="W" dir="rtl" style="width: 1340px; height: 800px"><h2 style="margin-bottom: 14px">בין שתי הקלטות: שורה רק כשיש סיבה</h2><div style="display: flex; gap: 40px; align-items: flex-start">%s</div></div>' % (col(c1) + col(c2) + col(c3))
+def dd68():
+    """a recording outside Gudauri between two Gudauri recordings: not on the day; with descents it leaves no trace there, without them its reason row"""
+    def box(body, w=383): return '<div class="Q ad" dir="rtl" lang="he" style="width: %dpx; background: #F2F5F9; border-radius: 16px; box-sizing: border-box; padding: 14px 12px 6px">%s</div>' % (w, body)
+    d = DAY['desc']; up, dn = ends(lrow('10:58', 'Goodaura', 6, 544, 'he')), drow('12:04', d[6], 'he'); ch = chart(359, 150)
+    def ot(x):
+        i = a.others(AW, AH, items=[x]); i = i[i.index('<button class="card ot">'):]; return box('<div style="margin-bottom: 8px">%s</div>' % i[:i.index('</button>') + 9].replace('class="ic q"', 'class="ic" style="background: var(--line); color: var(--mut)"'))
+    def case(h, body, x): return '<div style="width: 383px; flex: none; display: flex; flex-direction: column; gap: 12px"><h3 style="min-height: 52px">%s</h3>%s%s<p class="cap"><b>ובמסך ״הקלטות אחרות״</b></p>%s</div>' % (h, box(ch), box(body), ot(x))
+    D = (2027, 1, 11)
+    return '<div class="W" dir="rtl" style="width: 960px; height: 840px"><h2 style="margin-bottom: 14px">הקלטה מחוץ לגודאורי, בין שתי הקלטות בגודאורי</h2><div style="display: flex; gap: 60px">%s%s</div></div>' % (
+        case('היו בה ירידות: לא מופיעה ביום', up + dn, (D, '11:10', '11:32', 22, 'out', 2)), case('בלי ירידות: שורה עם הסיבה והשעות', up + why('11:10', '11:32', 'md_rec_none', 'he') + dn, (D, '11:10', '11:32', 22, 'out', 0)))
 def frame(inner, label, w):
     return '<div style="display: flex; flex-direction: column; gap: 8px; width: %dpx; flex: none"><p class="cap" style="min-height: 46px"><b>%s</b></p>%s</div>' % (w, label, inner)
 def cardbox(p, inner, h=0): return '<div class="Q %sd" dir="rtl" lang="he" style="width: 383px; background: none; overflow: visible; display: flex; flex-direction: column; gap: 10px">%s</div>' % (p.pf, inner)
@@ -593,6 +605,7 @@ BOARDS = {  # code: (title, w, h, fn)
     'DD64': ('יום שכל הירידות בו בלי קליטה (DD64)', AW, AH, da.onlyhole),
     'DD66': ('ירידה אחת בלי קליטה: הכרטיס בסוף וההתראה (DD66)', 1400, 900, dd66),
     'DD67': ('בין שתי הקלטות: שורה רק כשיש סיבה (DD67)', 1340, 800, dd67),
+    'DD68': ('הקלטה מחוץ לגודאורי באמצע היום (DD68)', 960, 840, dd68),
     'DD12': ('הקלטות אחרות · אנדרואיד (DD12)', AW, AH, lambda: a.others(AW, AH)),
     'DD13': ('הקלטות אחרות · אייפון (DD13)', IW, IH, lambda: i.others(IW, IH)),
     'DD14': ('הקלטות אחרות · לילה (DD14)', AW, AH, lambda: an.others(AW, AH)),
@@ -626,18 +639,20 @@ BOARDS = {  # code: (title, w, h, fn)
 ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3', 'DD4']), ('', ['DD6']),
         ('2 · מסך היום: כל ההקלטות של התאריך יחד', ['DD50', 'DD51', 'DD52', 'DD53', 'DD54', 'DD55', 'DD56', 'DD57', 'DD58']), ('', ['DD59']),
         ('3 · מחיקה', ['DD60', 'DD60B', 'DD61', 'DD23', 'DD24']),
-        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66', 'DD67']),
+        ('4 · מקרים מיוחדים: חצות, בלי קליטת GPS, ועיבוד שלא הסתיים', ['DD62', 'DD63', 'DD64', 'DD65']), ('', ['DD66', 'DD67', 'DD68']),
         ('5 · הקלטות אחרות: בלי ירידות, מחוץ לגודאורי, בלי מיקום', ['DD12', 'DD13', 'DD14', 'DD20', 'DD21', 'DD22', 'DD29', 'DD15', 'DD16']),
         ('6 · אחרי ״עצירה״, כשאין ירידות', ['DD25', 'DD26', 'DD27']),
         ('7 · שפות וטקסט גדול', ['DD30', 'DD31', 'DD32', 'DD33', 'DD34', 'DD34B', 'DD35', 'DD36', 'DD37', 'DD38']),
         ('8 · ירד, לא לבנות: גיבוי בלי מסך יום, והשורה על זמן בלי הקלטה', ['DD7', 'DD8', 'DD28', 'DD53B']), ('', ['DD9']),
         ('9 · מול האמיתי, וכל הטקסטים', ['DD40', 'DD41'])]
 
+import dd_start  # DD70 to DD89, the recording card
+_b, _r = dd_start.setup(globals()); BOARDS.update(_b); ROWS += _r
 
 def page(code):
     t, w, h, fn = BOARDS[code]
     return ('<!doctype html>\n<html lang="he">\n<head>\n<meta charset="utf-8">\n<title>%s</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n%s\n<style>\nbody{margin:0}\n%s</style>\n</helmet>\n%s\n</x-dc>\n'
-            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS, fn(), w, h)
+            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS + (dd_start.CSS if code in _b else ''), fn(), w, h)
 def boards(src):
     j = json.load(open(src, encoding='utf8'))
     for k in [k for k, b in j['boards'].items() if b.get('page') == PAGE]: j['boards'].pop(k); j['order'].remove(k)
