@@ -8,8 +8,8 @@ Standing rule from the same message: any question or decision that needs Pini is
 
 | # | Question | Recommendation | If he does not answer |
 |---|---|---|---|
-| A1 | Board DD67: in the gap between two recordings of one date, show hours only, no new text (branch `claude/days-by-date-design` `74dffcf1`, not merged) | Yes | The gap row is not built. Does not block the flip of the rest. |
-| A2 | Do descents outside Gudauri set records? | Gudauri only, same rule on both phones (needs one fixture case) | Stays as built: counts on Android today, no promise both phones match. |
+| A1 | **ANSWERED 25.12 06:18Z (DECISIONS 16):** a plain gap shows no row; a row only when a recording in the gap did not work, with its reason | done: design update, then code | n/a |
+| A2 | **ANSWERED 25.12 06:18Z (DECISIONS 16):** records only from Gudauri, same rule on both phones | done: fixture case, then code | n/a |
 | A3 | Cut-off for the days-by-date list and the merged day screen (D19: no fallback). Manager's estimate (not measured): evening 2.1.2027 | Confirm | If it is not green on both phones with the golden test by then, the store build keeps today's list. |
 | A4 | Server checkpoints every 15 minutes during a recording: code is merged and OFF (`DayCheckpoint.LIVE`, `DayCheckpointRules.live`), nothing live. Needs his word, then the architect re-reading the real migration, then the live apply (migration, history version, `private.limits()`, `api`), then a new build with the switch on, and the contract line "no app sends them before they are live" removed first | Decide after the days list is green | Nothing is saved mid-recording; a recording lost before its end stays only on the phone. |
 | A5 | Deploy `/privacy` (Hebrew text he approved 24.12, merged, NOT deployed; its effective-date line becomes the deploy date) | Deploy before any store submission of a build with the server save | The old text stays live; such a build cannot be submitted. |
