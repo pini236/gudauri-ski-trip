@@ -2757,7 +2757,9 @@ rd_nosignal() {
     rd_none "the day with no signal" "מ׳ למטה" "היום בדקה" "הסיפור" "שיתוף" "ק״מ"
     mark; tap $((W / 2)) $((H - $(dp 90)))
     if waitlog "redesign d\(ay\|ate\) ridge" 15; then sleep 2; shot redesign-nosignal-ridge; rd_none "the timeline with no signal" "דק׳ בלי קליטה" "שיתוף" "ק״מ"
-      adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-nosignal-rows
+      # to the end by a command, never by a swipe past it: this page now holds two recordings and is longer than the screen, and
+      # dragging it past its end froze the emulator 3 times of 3 (run 51781147149; the cause is not known, and only this page did it)
+      mark; qa "--es qa.redesign ridge:end"; waitlog "redesign day ridge end" 15 || fail "redesign: the timeline with no signal did not go to its end"; sleep 2; shot redesign-nosignal-rows
     else fail "redesign: the card of a day with no signal did not open the timeline"; fi
   else fail "redesign: the day with no signal did not open as one"; fi
   qa "--es qa.tab home"; waitlog "redesign day closed" 15; sleep 1
@@ -2767,7 +2769,8 @@ rd_nosignal() {
   mark; qa "--es qa.tab days/$RID"; waitlog "redesign live day drawn" 90 || fail "redesign: the day of a run that lost its end was not drawn"
   sleep 3; shot redesign-hole-day
   mark; qa "--es qa.redesign ridge"; waitlog "redesign d\(ay\|ate\) ridge" 15 || fail "redesign: the timeline of a run that lost its end did not open"
-  sleep 1; adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 400; sleep 2; shot redesign-hole-chip
+  # by a command here too. The run with the chip began last (09:37:45), so its card is the last row, over the recordings of the day
+  sleep 1; mark; qa "--es qa.redesign ridge:end"; waitlog "redesign day ridge end" 15 || fail "redesign: the timeline of a run that lost its end did not go to its end"; sleep 2; shot redesign-hole-chip
   [ -n "$(where 'דק׳ בלי קליטה')" ] || fail "redesign: no chip for the minutes with no signal"
   qa "--es qa.dayrec wipe"; qa "--es qa.mode auto --es qa.tab home"; sleep 1
 }
