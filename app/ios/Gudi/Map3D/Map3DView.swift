@@ -21,6 +21,8 @@ final class Map3DController {
     /// While flying: metres along the run, the height and the slope (°) where the skier is.
     func flyInfo() -> (d: Double, h: Double, deg: Double)? { engine?.flyInfo }
     var flying: Bool { engine?.flying ?? false }
+    /// The mountain is built; a marker given before that is not drawn.
+    var ready: Bool { engine?.ready ?? false }
 }
 
 /// Places on the snow to the screen, for what the map screen draws over the mountain (the weather points, the

@@ -156,6 +156,11 @@ struct ReplayScreen: View {
         let tr = await Task.detached { DayTrack.read(urls, max: 1500) }.value
         day = d; film = f; track = tr
         if let qaAt { at = qaAt * span }
+        // the mountain takes a moment to build and does not keep a dot from before: it is given again, so the film opens with it
+        for _ in 0..<200 where map3d?.ready != true { try? await Task.sleep(for: .milliseconds(100)) }
+        guard !Task.isCancelled else { return }
+        map?.marker = nil; lookedAt = 0
+        try? await Task.sleep(for: .milliseconds(100))
         follow()
     }
 
