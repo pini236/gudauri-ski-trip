@@ -21,6 +21,8 @@ enum DatesQA {
             .init(day: 13, h: 9, m: 30, runs: 0..<4), .init(day: 14, h: 9, m: 12, runs: 0..<3), .init(day: 14, h: 11, m: 48, runs: 3..<5, cut: true),
             .init(day: 14, h: 14, m: 2, runs: 7..<10),
         ] + others,
+        // deleted whole by its shot (DD92), and made again by the next launch
+        "gone": [.init(day: 13, h: 9, m: 30, runs: 0..<4), .init(day: 12, h: 8, m: 41, runs: nil)],
         "empty": Array(others.prefix(2)),
         "cards": [
             // no descents, and no reading: both in the entry; across midnight; six recordings; a record and a cut on one date
@@ -30,6 +32,18 @@ enum DatesQA {
             .init(day: 14, h: 9, m: 12, runs: 0..<12), .init(day: 14, h: 14, m: 2, runs: 3..<4, cut: true),
         ],
     ]
+
+    /// The sentence of "Delete everything" by date, as the commit that turns the list on writes it in the strings
+    /// (design/handoff/2026-12-24-days-by-date/README.md); nil once it is on.
+    @MainActor static var sure: String? {
+        guard !DaysByDate.enabled, UserDefaults.standard.string(forKey: "qa.bydate") != nil else { return nil }
+        switch Strings.shared.lang.rawValue {
+        case "he": return "למחוק את כל ההקלטות, גם את האחרות, ואת ההיסטוריה? לחצו שוב לאישור."
+        case "ru": return "Удалить все записи, включая другие, и историю? Нажмите ещё раз для подтверждения."
+        case "ka": return "წაიშალოს ყველა ჩანაწერი, სხვებიც, და ისტორია? დასადასტურებლად კვლავ დააჭირეთ."
+        default: return "Delete all recordings, including Other recordings, and history? Tap again to confirm."
+        }
+    }
 
     @MainActor static func folder(_ set: String) async -> URL {
         let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
