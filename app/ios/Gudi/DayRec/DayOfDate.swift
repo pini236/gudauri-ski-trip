@@ -314,13 +314,13 @@ private struct SeamRowView: View {
     let s: DayScreen.Seam
     @Environment(\.ski) private var ski
     var body: some View {
-        let c = ski.colors
+        let c = ski.colors, cut = Color(rgb: c.dark ? 0xFFB454 : 0xB45F06) // amber, as Android's
         TimelineLine(time: s.at, node: .off, nodeColor: c.muted, spine: c.muted, dotted: false, apart: true) {
             GudiText(S.appDayUnrec(t: DateWords.length(s.minutes)), 15, 700).foregroundStyle(c.ink).fixedSize(horizontal: false, vertical: true)
             GudiText(DateWords.ltr(s.at + "\u{2013}" + s.to), 13).foregroundStyle(c.muted)
             if s.cut {
-                GudiText(S.appMdCut(time: s.at), 11.5, 700).foregroundStyle(c.red).padding(.horizontal, 8).padding(.vertical, 2)
-                    .background(c.red.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.top, 4)
+                GudiText(S.appMdCut(time: s.at), 11.5, 700).foregroundStyle(cut).padding(.horizontal, 8).padding(.vertical, 2)
+                    .background(cut.opacity(0.14), in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.top, 4)
             }
         }
         .accessibilityElement(children: .combine)

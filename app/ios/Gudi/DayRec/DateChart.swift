@@ -16,8 +16,10 @@ private struct DateDraw {
     func px(_ t: Int64) -> CGFloat { CGFloat(axis.x(t)) }
     func py(_ e: Float) -> CGFloat { bottom - CGFloat((e - lo) / max(hi - lo, 1)) * (bottom - top) }
 
-    /// The ground of each recording, then its lines by `line` (from, to, in a descent, band).
-    func tracks(_ ctx: GraphicsContext, ground: Color, line: (Path, Bool, Int) -> Void) {
+    /// The ground of each recording, then its lines: a stretch out of descents is one path (its dots never start again at a point), a
+    /// descent is its whole path for the edge under it, then its colours by band. Edges are all under, so none covers a colour.
+    func tracks(_ ctx: GraphicsContext, ground: Color, up: (Path) -> Void, edge: ((Path) -> Void)? = nil, down: (Path, Int) -> Void) {
+        var edges: [Path] = [], colours: [(Path, Int)] = []
         for p in d.read {
             let tr = p.paint.track
             guard tr.t.count >= 2, p.elev.count == tr.t.count else { continue }
@@ -26,11 +28,22 @@ private struct DateDraw {
             for a in q { area.addLine(to: a) }
             area.addLine(to: CGPoint(x: q[q.count - 1].x, y: bottom)); area.closeSubpath()
             ctx.fill(area, with: .color(ground))
-            for i in 0..<(q.count - 1) {
-                var s = Path(); s.move(to: q[i]); s.addLine(to: q[i + 1])
-                line(s, tr.down[i], tr.band[i])
+            func path(_ a: Int, _ b: Int) -> Path { var s = Path(); s.move(to: q[a]); for k in (a + 1)...b { s.addLine(to: q[k]) }; return s }
+            /// The end of the lines from `i` that are alike.
+            func end(_ i: Int, _ alike: (Int) -> Bool) -> Int { var j = i + 1; while j < q.count - 1, alike(j) { j += 1 }; return j }
+            var i = 0
+            while i < q.count - 1 {
+                let j = end(i) { tr.down[$0] == tr.down[i] }
+                if tr.down[i] {
+                    edges.append(path(i, j))
+                    var k = i
+                    while k < j { let m = min(end(k) { tr.band[$0] == tr.band[k] }, j); colours.append((path(k, m), tr.band[k])); k = m }
+                } else { up(path(i, j)) }
+                i = j
             }
         }
+        if let edge { edges.forEach(edge) }
+        for (s, band) in colours { down(s, band) }
     }
 
     func seams(_ ctx: GraphicsContext, from top: CGFloat, _ c: Color) {
@@ -91,14 +104,12 @@ struct DateChart: View {
             words(ctx.resolve(label(S.appRecMinutes(min: String(b.minutes)), c.muted)), centre: (x0 + x1) / 2, y: 18)
         }
         let caseC = night ? Color(rgb: DayPaint.caseNight) : .white, liftC = Color(rgb: night ? DayPaint.liftNight : DayPaint.liftDay).opacity(0.75)
-        g.tracks(ctx, ground: Color(rgb: ramp[0]).opacity(0.30)) { p, down, band in
-            if down {
-                ctx.stroke(p, with: .color(caseC), style: StrokeStyle(lineWidth: 4.6, lineCap: .round))
-                ctx.stroke(p, with: .color(Color(rgb: ramp[min(max(band, 0), ramp.count - 1)])), style: StrokeStyle(lineWidth: 2.6, lineCap: .round))
-            } else {
-                ctx.stroke(p, with: .color(liftC), style: StrokeStyle(lineWidth: 1.2, dash: [1.5, 3.5]))
-            }
-        }
+        g.tracks(ctx, ground: Color(rgb: ramp[0]).opacity(0.30),
+                 up: { ctx.stroke($0, with: .color(liftC), style: StrokeStyle(lineWidth: 1.2, dash: [1.5, 3.5])) },
+                 edge: { ctx.stroke($0, with: .color(caseC), style: StrokeStyle(lineWidth: 4.6, lineCap: .round, lineJoin: .round)) },
+                 down: { p, band in
+                     ctx.stroke(p, with: .color(Color(rgb: ramp[min(max(band, 0), ramp.count - 1)])), style: StrokeStyle(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+                 })
         g.seams(ctx, from: 26, c.muted)
         for p in d.pieces where p.seam {
             if let m = p.minutes { words(ctx.resolve(label(DateWords.length(m), c.muted)), centre: (g.px(p.from) + g.px(p.to)) / 2, y: 8) }
@@ -148,9 +159,9 @@ struct DateStrip: View {
         let c = ski.colors
         Canvas { ctx, size in
             let g = DateDraw(d, w: size.width, seam: DayScreen.seamStrip, top: 8, bottom: size.height - 8)
-            g.tracks(ctx, ground: Color(rgb: ramp[0]).opacity(0.30)) { p, down, band in
-                ctx.stroke(p, with: .color(down ? Color(rgb: ramp[min(max(band, 0), ramp.count - 1)]) : c.muted), lineWidth: down ? 1.8 : 0.8)
-            }
+            g.tracks(ctx, ground: Color(rgb: ramp[0]).opacity(0.30),
+                     up: { ctx.stroke($0, with: .color(c.muted), lineWidth: 0.8) },
+                     down: { p, band in ctx.stroke(p, with: .color(Color(rgb: ramp[min(max(band, 0), ramp.count - 1)])), lineWidth: 1.8) })
             g.seams(ctx, from: 6, c.muted)
             if let (a, b) = window {
                 let x0 = min(max(g.px(a), 0), size.width - 2), x1 = min(max(g.px(b), x0 + 2), size.width)

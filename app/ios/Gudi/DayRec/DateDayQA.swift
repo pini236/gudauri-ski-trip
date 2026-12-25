@@ -41,6 +41,58 @@ enum DateDayQA {
         }
         return first.map { (dir, $0) }
     }
+
+    /// A set made and analysed once and kept, so a shot waits for the page alone and not for the making of its day (a shot is taken six
+    /// seconds after the launch; the warm lines of the list make the sets first). A shot that deletes gets a copy.
+    static func kept(_ set: String, copy: Bool = false) async -> (dir: URL, start: Int64)? {
+        let keep = UserDefaults.standard, key = "qa.dateday.\(set)", home = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+        var dir = home.appendingPathComponent("qa-dateday-\(set)", isDirectory: true)
+        var start = (keep.object(forKey: key) as? NSNumber)?.int64Value
+        if start == nil || !FileManager.default.fileExists(atPath: dir.path) {
+            let t0 = Date()
+            guard let made = await make(set) else { return nil }
+            let t1 = Date()
+            var each: [String] = []
+            for e in ((try? DayStore(dir: dir))?.days() ?? []).sorted(by: { $0.start < $1.start }) {
+                let t = Date(); _ = await DayEngine.shared.final(e, dir: dir); each.append(ms(t))
+            }
+            start = made.start
+            keep.set("\(set): made \(Int(t1.timeIntervalSince(t0) * 1000)) ms, analysis \(each.joined(separator: " + ")) ms", forKey: key + ".times")
+            keep.set(NSNumber(value: made.start), forKey: key)
+        }
+        guard let start else { return nil }
+        if copy {
+            let to = home.appendingPathComponent("qa-dateday-copy", isDirectory: true)
+            try? FileManager.default.removeItem(at: to)
+            guard (try? FileManager.default.copyItem(at: dir, to: to)) != nil else { return nil }
+            dir = to
+        }
+        return (dir, start)
+    }
+
+    private static func ms(_ since: Date) -> String { String(Int(Date().timeIntervalSince(since) * 1000)) }
+
+    /// One set's line for the shot of the times: its making, each recording's first analysis, and then the page's whole reading (the ground too).
+    @MainActor static func times(_ set: String, model: AppModel) async -> String {
+        guard let k = await kept(set) else { return "\(set): failed" }
+        let t = Date(), state = DayOfDateState()
+        await state.load(k.start, folder: k.dir, model: model)
+        return (UserDefaults.standard.string(forKey: "qa.dateday.\(set).times") ?? set) + ", page with results \(ms(t)) ms"
+    }
+}
+
+/// `dateday:warm`: makes every set and says how long each took (for the shots only, never text of the app).
+struct DateDayTimes: View {
+    @Environment(AppModel.self) private var model
+    @State private var lines: [String] = []
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) { ForEach(lines, id: \.self) { Text(verbatim: $0).font(.system(size: 14).monospaced()) } }
+            .padding(16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).environment(\.layoutDirection, .leftToRight)
+            .task {
+                for set in DateDayQA.sets.keys.sorted() { lines.append(await DateDayQA.times(set, model: model)) }
+                lines.append("all ready")
+            }
+    }
 }
 
 /// `dateday:two`, `dateday:two:seam`, `dateday:two:end:armed`, `dateday:two:hold`, `dateday:three:delete:end`.
@@ -54,6 +106,7 @@ struct DateDayQAScreen: View {
         NavigationStack {
             ZStack {
                 ski.colors.snow.ignoresSafeArea()
+                if set == "warm" { DateDayTimes() }
                 if let made {
                     DayOfDate(start: made.start, folder: made.dir,
                               qa: .init(at: ["seam", "midnight", "end"].first { ps.contains($0) }, armed: ps.contains("armed"), hold: ps.contains("hold"),
@@ -61,7 +114,7 @@ struct DateDayQAScreen: View {
                 }
             }
         }
-        .task { made = await DateDayQA.make(set) }
+        .task { if set != "warm" { made = await DateDayQA.kept(set, copy: ps.contains("delete")) } }
     }
 }
 #endif
