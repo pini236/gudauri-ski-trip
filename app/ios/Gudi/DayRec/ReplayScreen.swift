@@ -158,6 +158,7 @@ struct ReplayScreen: View {
 
     /// The film opens with its dot: the mountain takes a moment to build and does not keep a dot from before, so it is given again.
     private func showDot() async {
+        guard map != nil, Map3DView.available else { return } // no mountain on this phone: nothing to wait for
         for _ in 0..<200 where map3d?.ready != true && !Task.isCancelled { try? await Task.sleep(for: .milliseconds(100)) }
         guard !Task.isCancelled, !playing else { return } // while it plays, every step gives the dot
         map?.marker = nil; lookedAt = 0
