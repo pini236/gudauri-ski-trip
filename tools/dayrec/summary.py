@@ -32,6 +32,8 @@ from zoneinfo import ZoneInfo
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXTURES = os.path.join(HERE, '..', 'fixtures')
 OUT = os.path.join(FIXTURES, 'dayrec-summary.json')
+# the analysis version the synthetic finals carry is the shared one (raised in dayrec-params.json, never typed here)
+PARAMS = json.load(open(os.path.join(FIXTURES, 'dayrec-params.json'), encoding='utf-8'))
 
 ENDS = ('user', 'idle', 'outside', 'crash_recovery', 'full', 'auto', 'running')
 CLEAN_ENDS = ('user', 'auto')
@@ -153,7 +155,7 @@ def leg(a, b, runs, kind='run'):
 
 
 def result(segments, end_s, gaps=(), falls=0, coverage=1.0, mode='day', stats=None):
-    return {'analysis': 2, 'v': 1, 'resort': 'gudauri', 'mode': mode, 'points': end_s + 1, 'start': T,
+    return {'analysis': PARAMS['analysis'], 'v': 1, 'resort': 'gudauri', 'mode': mode, 'points': end_s + 1, 'start': T,
             'end': T + end_s * 1000, 'baro': False, 'coverage': coverage,
             'gaps': [{'t0': T + a * 1000, 't1': T + b * 1000} for a, b in gaps],
             'falls': [{'t': T + 1000 * i, 'lat': 42.47, 'lon': 44.48} for i in range(falls)],

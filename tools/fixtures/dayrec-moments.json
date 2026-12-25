@@ -3509,7 +3509,7 @@
    "name": "full_day, ride 1, half way",
    "until": 1799645797000,
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",
@@ -3563,7 +3563,7 @@
    "name": "full_day, ride 2, half way",
    "until": 1799646521000,
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",
@@ -3723,7 +3723,7 @@
    "name": "full_day, ride 6, half way",
    "until": 1799649745000,
    "final": {
-    "analysis": 2,
+    "analysis": 3,
     "v": 1,
     "resort": "gudauri",
     "mode": "day",

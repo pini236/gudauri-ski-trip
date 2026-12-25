@@ -1,6 +1,6 @@
 {
  "about": "Test values of the day analysis (decision 76, docs/ARCHITECTURE.md m-8, condition 4). Each case: a raw log (tools/fixtures/dayrec-logs/<case>.jsonl), an optional network_patch to merge into lifts of site/data/runs-and-lifts.json (by lift id) before the analysis, and the expected final and live results of tools/dayrec (the reference). An app passes a case when tools/dayrec/compare.py rules hold: see tools/dayrec/README.md, \"Running the test values in an app\". The truth is what the synthetic skier did; it is for people, the comparison is with expected.",
- "analysis": 2,
+ "analysis": 3,
  "params": "tools/fixtures/dayrec-params.json",
  "data": "site/data/runs-and-lifts.json, site/data/terrain.json",
  "cases": [
@@ -21,7 +21,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -114,7 +114,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -241,7 +241,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -418,7 +418,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -596,7 +596,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -780,7 +780,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -971,7 +971,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -1176,7 +1176,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -1377,7 +1377,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -1658,7 +1658,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -1877,7 +1877,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -2097,7 +2097,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -2302,7 +2302,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "run",
@@ -2478,7 +2478,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -2656,7 +2656,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -2829,7 +2829,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "run",
@@ -2987,7 +2987,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "run",
@@ -3148,7 +3148,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -3353,7 +3353,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -3553,7 +3553,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -3737,7 +3737,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -3964,7 +3964,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -4280,7 +4280,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -4491,7 +4491,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
@@ -4816,7 +4816,7 @@
    },
    "expected": {
     "final": {
-     "analysis": 2,
+     "analysis": 3,
      "v": 1,
      "resort": "gudauri",
      "mode": "day",
