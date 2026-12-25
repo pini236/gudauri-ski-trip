@@ -494,6 +494,7 @@ Yehuda Wexler, Dubi Albom, Sharulik Lapkovich, Moishi Bokchin, Yehuda Hirsch, Pi
 - `vercel.json` is in `site/` and not in the root, because the Root Directory in Vercel is `site`.
 
 ## Log
+- 25.12.2026: **Pini answered A24 (07:29Z, DECISIONS 26 items 11 and 12): closing the recording card without approving still records, it stays on the phone, nothing is sent, the card returns at the next recording; the architect (follow-up 28) agrees, rejects blocking the recording until acceptance, and adds that only recordings STARTED after the acceptance are sent. The fresh-install start card then needs a second path to record without accepting (new wording, to the designer, then Pini). No code changed.**
 - 25.12.2026: **Architect: follow-up 28 (`docs/ARCHITECTURE.md`): blocking the recording until the cloud save is accepted is a no-go (Apple 5.1.1, freely given consent); "not now" records on the phone and sends nothing;**
   only recordings started after the acceptance are sent, earlier days stay on the phone (fixture cases in `dayrec-summary.json`). No code changed.
 - 25.12.2026: **Documentation pass at Pini's request (07:26Z, DECISIONS 26 items 7 to 10): register R1 to R6, R9, R17 refreshed, R24 (recording card once) and R25 (server `disclosure` field, architect follow-up 27: nothing leaves the phone before the card is accepted, old test builds refused by the server) added; the iPhone media lane (R6) has an owner and a brief; the designer's new boards (`319f6078`, DD77, DD80 to DD83, DD52, DD57, DD68) wait for Pini.**
