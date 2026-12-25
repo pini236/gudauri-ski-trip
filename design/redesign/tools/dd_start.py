@@ -86,9 +86,9 @@ def setup(g):
              col('2. עדכון, למי שכבר אישר מיקום', 'פעם אחת, בפתיחה הראשונה של הגרסה החדשה. לא מתחילה כאן הקלטה.', ph_(up=True), w),
              col('3. מי שלא אישר', 'הכרטיס עולה בתחילת כל הקלטה, עד שמאשרים. שני הכפתורים מתחילים להקליט.', ph_(up='rec'), w),
              col('4. אחרי האישור', 'הכרטיס לא חוזר. נגיעה בכפתור ההקלטה מתחילה מיד, כמו היום.', im('real-and-search', w), w)]
-        q = '<div class="q" style="flex: 1"><h3>בלי אישור</h3><p class="cap">ההקלטה עובדת כרגיל ונשמרת רק בטלפון. שום דבר לא נשלח, והכרטיס לא עולה באמצע הקלטה.</p></div>'
+        q = '<div class="q" style="flex: 1"><h3>בלי אישור</h3><p class="cap">ההקלטה עובדת כרגיל ונשמרת רק בטלפון. שום דבר לא נשלח, והכרטיס לא עולה באמצע הקלטה.</p><p class="cap"><b>סגירת הכרטיס (החלקה או חזרה):</b> לא מתחילה הקלטה, והכרטיס יעלה בפעם הבאה. <b>החלטת המנהל, פיני רואה.</b></p></div>'
         q += '<div class="q" style="flex: 1"><h3>אחרי אישור</h3><p class="cap">נשלחות רק הקלטות שהתחילו אחרי האישור. ימים קודמים נשארים בטלפון. הכרטיס יעלה שוב רק אם השורה או הנתונים שנשלחים ישתנו, או אחרי התקנה מחדש.</p></div>'
-        return '<div class="W" dir="rtl" style="width: 1700px; height: 1220px"><h2 style="margin-bottom: 14px">מתי הכרטיס מופיע: אחרי שמאשרים הוא לא חוזר</h2><div style="display: flex; gap: 50px">%s</div><div style="display: flex; gap: 30px; margin-top: 26px">%s</div></div>' % (''.join(c), q)
+        return '<div class="W" dir="rtl" style="width: 1700px; height: 1250px"><h2 style="margin-bottom: 14px">מתי הכרטיס מופיע: אחרי שמאשרים הוא לא חוזר</h2><div style="display: flex; gap: 50px">%s</div><div style="display: flex; gap: 30px; margin-top: 26px">%s</div></div>' % (''.join(c), q)
     def dd78():
         k = .82; a = P('a'); w = int(AW * k)
         page = '<div style="width: %dpx; height: %dpx; background: #fff" dir="ltr"><div style="height: 40px"></div><div style="height: 74px; display: flex; align-items: center; padding: 0 16px"><span style="flex: 1; background: #EEF1F5; border-radius: 24px; padding: 12px 18px; font: 15px Roboto, sans-serif; color: #26313C; overflow: hidden; white-space: nowrap">gudauri-ski-trip.vercel.app/privacy</span></div><img alt="" src="%s" style="width: %dpx; display: block"></div>' % (AW, AH, B('priv-he'), AW)
@@ -116,7 +116,7 @@ def setup(g):
         return '<div class="W" dir="rtl" style="width: 1400px; height: 510px"><h2 style="margin-bottom: 14px">אותה שורה גם ב״אודות״ (מומלץ, לא חובה)</h2><div style="display: flex; gap: 30px; align-items: flex-start">%s%s%s</div></div>' % (
             col('היום', 'צילום אמיתי, אנדרואיד.', im('real-and-about', 411), 411), col('חדש · לילה', 'השורה המאושרת מתחת לשם הקישור. גם באייפון.', box('an'), 411), col('חדש · יום', 'נגיעה פותחת את עמוד הפרטיות, כמו היום.', box('ad'), 411))
     ph = lambda t, p, **k: (t, AW if p.pf == 'a' else IW, AH if p.pf == 'a' else IH, lambda: phone(p, **k))
-    boards = {'DD70': ('כרטיס ההתחלה: מה השתנה (DD70)', 1760, 1090, dd70), 'DD77': ('מתי הכרטיס מופיע: פעם אחת (DD77)', 1700, 1220, dd77),
+    boards = {'DD70': ('כרטיס ההתחלה: מה השתנה (DD70)', 1760, 1090, dd70), 'DD77': ('מתי הכרטיס מופיע: פעם אחת (DD77)', 1700, 1250, dd77),
         'DD71': ph('אנדרואיד · יום (DD71)', P('a')), 'DD72': ph('אנדרואיד · לילה (DD72)', P('a', True)), 'DD73': ph('אייפון · יום (DD73)', P('i')), 'DD74': ph('אייפון · לילה (DD74)', P('i', True)),
         'DD75': ph('אנדרואיד · טקסט גדול 2.0 (DD75)', P('a', fs=2.0), h=AH - 34 - 34), 'DD76': ph('אייפון · טקסט גדול AX2 (DD76)', P('i', fs=1.7), h=IH - 8 - 62),
         'DD71E': ph('English (DD71E)', P('a', L='en')), 'DD71R': ph('Русский (DD71R)', P('i', L='ru')), 'DD71K': ph('ქართული (DD71K)', P('a', L='ka')),
