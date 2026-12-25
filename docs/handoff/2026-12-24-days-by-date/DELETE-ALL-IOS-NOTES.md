@@ -10,3 +10,7 @@ Branch `claude/ios-delete-all`, brief `DELETE-ALL-IOS-BRIEF.md`. Behind `DaysByD
 - The flip commit must change `app.days_delete_all_sure` on `main` (both phones share it). Until then only the screenshots show the by-date sentence (`DatesQA.sure`, DEBUG).
 - Shots: `app/ios/qa/shots/delall.txt` (`shots=delall`). DD97 is a table of what goes and has no screen; `DayUploadTests` covers it.
 - Not proved: VoiceOver (what it reads after the first tap, and resting when the focus leaves), the 6 second return on screen, a real phone.
+
+## Run 51771929033, attempt 2 (`shots=delall`, head `f7233ae8d`)
+
+App build, its gates, 9 app tests and the Linux tests green. Seen and as the boards: the resting line (he, en, ru, ka), the armed line (the same four, he at night, ru at text AX2, scrolled fully into view), no line while recording, no line when only "Other recordings" is left. **Not seen: the list after the delete (DD92).** `da-gone-he-day` is a pure white screen without even the page's title. That looks like the slow launch the workflow describes, but its blank check missed it (74 KB, over its 25 KB limit), so nothing shot it again and the cause is not proved. For the next run: `DeleteAllAppTests` (the app's own delete on made-up recordings) and a second shot of it.

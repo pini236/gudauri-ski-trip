@@ -10,6 +10,8 @@ da-armed-he-day he day 0 days+bydate=list+scroll=end+all=armed
 da-armed-he-night he night 0 days+bydate=list+scroll=end+all=armed
 da-recording-he-day he day 0 days+bydate=list+scroll=end+rec=1
 da-gone-he-day he day 0 days+bydate=gone+all=gone
+da-warm-gone-2 he day 0 days+bydate=gone
+da-gone-he-night he night 0 days+bydate=gone+all=gone
 da-empty-he-day he day 0 days+bydate=empty+scroll=end
 da-rest-en-day en day 0 days+bydate=list+scroll=end
 da-armed-en-day en day 0 days+bydate=list+scroll=end+all=armed
