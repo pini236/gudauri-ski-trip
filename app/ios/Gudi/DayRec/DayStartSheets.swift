@@ -166,13 +166,13 @@ struct RecordCardSheet: View {
         let sel = one == on
         return Button { UIImpactFeedbackGenerator(style: .light).impactOccurred(); one = on } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(violet)
+                Image(systemName: icon).font(.system(size: 18, weight: .semibold)).foregroundStyle(violet).frame(height: 22)
                 GudiText(title, 16, 700).foregroundStyle(g.ink).multilineTextAlignment(.leading)
                 GudiText(sub, 12.5, 400).foregroundStyle(g.ink2).multilineTextAlignment(.leading)
             }
             .padding(12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(sel ? violet.opacity(0.08) : .clear))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(sel ? violet : g.line, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(sel ? violet : g.line, lineWidth: 1.5))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
