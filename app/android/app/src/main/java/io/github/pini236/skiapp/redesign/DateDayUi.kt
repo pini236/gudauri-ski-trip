@@ -197,11 +197,6 @@ internal fun DayOfDate(file: File, scene: MapScene, mode: DayNight.Mode, haptics
 /** Longer than this and the recordings that are ready are shown while the others are analysed. */
 private const val SLOW_MS = 1_500L
 
-/** "35 min", or "1:05 h" from an hour. */
-@Composable
-private fun length(minutes: Int) = if (minutes < 60) stringResource(R.string.app_rec_minutes, minutes)
-    else stringResource(R.string.app_md_dur_h, (minutes / 60).toString(), "%02d".format(Locale.ROOT, minutes % 60))
-
 /** Hours read left to right in every language. */
 internal fun ltr(s: String) = "\u2066$s\u2069"
 
@@ -436,12 +431,12 @@ private fun DrawScope.drawTracks(d: DateDay, axis: DayScreen.Axis, py: (Float) -
     }
 }
 
-internal fun DrawScope.drawSeams(d: DateDay, axis: DayScreen.Axis, top: Float, bottom: Float, col: Color, dens: Float, label: (Int, Float) -> Unit) {
+/** The break where nothing was recorded, without its length (Pini, 25.12.2026). */
+internal fun DrawScope.drawSeams(d: DateDay, axis: DayScreen.Axis, top: Float, bottom: Float, col: Color, dens: Float) {
     val dash = PathEffect.dashPathEffect(floatArrayOf(3f * dens, 3f * dens))
     for (p in d.pieces) if (p.seam) {
         val a = axis.x(p.from) + 1f * dens; val b = axis.x(p.to) - 1f * dens
         for (x in listOf(a, b)) drawLine(col, Offset(x, top), Offset(x, bottom), 1f * dens, pathEffect = dash)
-        p.minutes?.let { label(it, (a + b) / 2) }
     }
 }
 
@@ -458,7 +453,6 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
     val top = n?.maxId?.let { d.part(it) }
     val bubble = n?.maxAt?.let { stringResource(R.string.app_ridge_bubble, DaysByDate.hm(it, top?.rec?.tz), LiveNumbers.maxKmh(n.maxKmh)) }
     val breaks = d.read.flatMap { p -> p.day!!.chapters.flatMap { it.items }.filterIsInstance<DayModel.Rest>().filter { it.long } }.map { it to stringResource(R.string.app_rec_minutes, it.minutes) }
-    val seams = d.pieces.filter { it.seam }.mapNotNull { it.minutes }.distinct().associateWith { length(it) }
     val (lo, hi) = remember(d) { heights(d) }
     val zone = remember(d) { ZoneId.of(d.recs[0].tz ?: io.github.pini236.skiapp.dayrec.DayParams.TZ) }
     val title = stringResource(R.string.app_dt_title)
@@ -468,7 +462,7 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
         fun py(e: Float) = bottom - (e - lo) / (hi - lo).coerceAtLeast(1f) * (bottom - y0)
         val small = TextStyle(fontFamily = Gudi, fontSize = 11.sp, color = c.muted)
         val halo = small.copy(shadow = Shadow(c.bg, Offset.Zero, 6f))
-        // the top speed's bubble has its place first, and a length that would touch it or another length is left out: the timeline says them all
+        // the top speed's bubble has its place first, and a rest's length that would touch it or another is left out: the timeline says them all
         val mt = n?.maxAt
         val tl = bubble?.let { measurer.measure(it, TextStyle(fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = Color.White)) }
         val pin = top?.takeIf { mt != null && it.elev.isNotEmpty() }?.let { p ->
@@ -506,10 +500,7 @@ private fun DateChart(d: DateDay, night: Boolean, ramp: IntArray, c: TlColors) {
                 drawLine(Color(0xFF000000.toInt() or ramp[band]), a, b, 2.6f * dens)
             } else drawLine(if (night) Color(0xFFC9D5E2) else Color(0xFF22303F), a, b, 1.2f * dens, pathEffect = dots, alpha = .75f)
         }
-        drawSeams(d, axis, 26 * dens, bottom, c.muted, dens) { m, x ->
-            val w0 = measurer.measure(seams[m] ?: "", small)
-            words(w0, Offset((x - w0.size.width / 2f).coerceIn(0f, (size.width - w0.size.width).coerceAtLeast(0f)), 8 * dens))
-        }
+        drawSeams(d, axis, 26 * dens, bottom, c.muted, dens)
         // the hours, only where it was recorded, and none over another
         var free = 0f
         for (p in d.pieces) if (!p.seam) {
@@ -556,7 +547,7 @@ private fun DateStrip(d: DateDay, ramp: IntArray, c: TlColors, window: Pair<Long
             drawTracks(d, axis, { e -> bottom - (e - lo) / (hi - lo).coerceAtLeast(1f) * (bottom - top) }, bottom, ramp) { a, b, down, band ->
                 if (down) drawLine(Color(0xFF000000.toInt() or ramp[band]), a, b, 1.8f * dens) else drawLine(c.muted, a, b, 0.8f * dens)
             }
-            drawSeams(d, axis, 6 * dens, bottom, c.muted, dens) { _, _ -> }
+            drawSeams(d, axis, 6 * dens, bottom, c.muted, dens)
             window?.let { (a, b) ->
                 val x0 = axis.x(a).coerceIn(0f, size.width - 2 * dens); val x1 = axis.x(b).coerceIn(x0 + 2 * dens, size.width)
                 drawRoundRect(c.acc.copy(alpha = .14f), Offset(x0, 2 * dens), Size(x1 - x0, size.height - 4 * dens), CornerRadius(6 * dens))

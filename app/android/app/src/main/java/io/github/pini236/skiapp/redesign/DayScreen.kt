@@ -41,7 +41,7 @@ internal object DayScreen {
         val hours get() = DayTimelineRules.hours(0L, timeMs)
     }
 
-    /** A stretch of the chart: recorded time of [ids], or (no ids) a seam with its [minutes], null when no length can be said. */
+    /** A stretch of the chart: recorded time of [ids], or (no ids) a seam with its [minutes], null when no length can be said (the chart does not write them). */
     class Piece(val from: Long, val to: Long, val ids: List<String>, val minutes: Int? = null) { val seam get() = ids.isEmpty() }
 
     fun span(r: DaysByDate.Rec): LongRange { val a = r.first ?: r.start; return a..maxOf(a, r.end ?: a) }
