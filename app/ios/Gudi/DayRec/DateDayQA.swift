@@ -21,7 +21,7 @@ enum DateDayQA {
         "reasons": [.init(day: 15, h: 9, m: 30, runs: 0..<3, cut: true), .init(day: 15, h: 11, m: 20, runs: nil), .init(day: 15, h: 12, m: 10, runs: nil, mins: 12),
                     .init(day: 15, h: 13, m: 5, runs: 7..<10)],
         // one recording across midnight, on its own page
-        "late": [.init(day: 12, h: 23, m: 20, runs: 2..<5)],
+        "late": [.init(day: 12, h: 23, m: 40, runs: 2..<5)],
         "three": [.init(day: 14, h: 9, m: 12, runs: 0..<3), .init(day: 14, h: 11, m: 48, runs: 3..<5, cut: true), .init(day: 14, h: 14, m: 2, runs: 7..<10)],
         "six": (0..<6).map { .init(day: 13, h: 9 + $0, m: 5, runs: $0..<($0 + 1)) },
     ]
