@@ -50,45 +50,49 @@ struct MyDaysList: View {
     @Environment(\.accessibilityReduceMotion) private var still
 
     var body: some View {
-        ScrollViewReader { list($0) }
+        // only the list by date scrolls to its end; a card per recording keeps its plain scroll view (R32: its trip card's
+        // numbers came out at half size after the reader and the id went around it)
+        if dates == nil { ScrollView { rows(nil) } } else { ScrollViewReader { byDate($0) } }
     }
 
-    private func list(_ scroll: ScrollViewProxy) -> some View {
-        let c = ski.colors
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if dates?.cards.isEmpty ?? days.isEmpty { emptyState } else {
-                    if let t = dates?.trip, t.days > 0 {
-                        TripCard(t: TripCardValues(days: t.days, descents: t.descents, dropM: t.dropM, km: t.distM / 1000), bars: MyDaysRules.bars(t.bars), byDate: true)
-                    }
-                    if let trip { TripCard(t: trip, bars: MyDaysRules.bars(days.reversed().map(\.dropM))) }
-                    if recordsCount > 0 {
-                        Button(action: onRecords) {
-                            HStack {
-                                GudiText(S.appDayRecords, 16, 700).foregroundStyle(c.ink)
-                                Spacer(minLength: 8)
-                                Image(systemName: "chevron.forward").foregroundStyle(c.muted)
-                            }
-                            .padding(14).frame(minHeight: 52).background(c.paper.opacity(0.8), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if let dates { ForEach(dates.cards) { d in DateCardView(d: d, windows: windows) { onDate(d) } } }
-                    ForEach(days) { d in DayCard(d: d, windows: windows) { onDay(d.start) } }
-                }
-                // one entry for everything that is not a ski day (DD2, DD16); none when there is nothing in it
-                if let n = dates?.others.count, n > 0 { OthersEntry(count: n, action: onOthers) }
-                sample
-                if let onDeleteAll, let n = dates?.cards.count, MyDaysRules.deletesAll(cards: n, recording: recording()) {
-                    DeleteAllLine(recording: recording, onArmed: { toEnd(scroll) }, onDelete: onDeleteAll)
-                }
-            }
-            .padding(16).frame(maxWidth: 520).id("list")
-        }
+    private func byDate(_ scroll: ScrollViewProxy) -> some View {
+        ScrollView { rows(scroll).id("list") }
         #if DEBUG
         // the screenshots' own (`scroll=end`): the end of the list, once its cards and then their strips are there
         .onChange(of: [dates?.cards.count ?? 0, windows.strips.count]) { if UserDefaults.standard.string(forKey: "qa.scroll") == "end" { toEnd(scroll) } }
         #endif
+    }
+
+    private func rows(_ scroll: ScrollViewProxy?) -> some View {
+        let c = ski.colors
+        return VStack(alignment: .leading, spacing: 12) {
+            if dates?.cards.isEmpty ?? days.isEmpty { emptyState } else {
+                if let t = dates?.trip, t.days > 0 {
+                    TripCard(t: TripCardValues(days: t.days, descents: t.descents, dropM: t.dropM, km: t.distM / 1000), bars: MyDaysRules.bars(t.bars), byDate: true)
+                }
+                if let trip { TripCard(t: trip, bars: MyDaysRules.bars(days.reversed().map(\.dropM))) }
+                if recordsCount > 0 {
+                    Button(action: onRecords) {
+                        HStack {
+                            GudiText(S.appDayRecords, 16, 700).foregroundStyle(c.ink)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.forward").foregroundStyle(c.muted)
+                        }
+                        .padding(14).frame(minHeight: 52).background(c.paper.opacity(0.8), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let dates { ForEach(dates.cards) { d in DateCardView(d: d, windows: windows) { onDate(d) } } }
+                ForEach(days) { d in DayCard(d: d, windows: windows) { onDay(d.start) } }
+            }
+            // one entry for everything that is not a ski day (DD2, DD16); none when there is nothing in it
+            if let n = dates?.others.count, n > 0 { OthersEntry(count: n, action: onOthers) }
+            sample
+            if let scroll, let onDeleteAll, let n = dates?.cards.count, MyDaysRules.deletesAll(cards: n, recording: recording()) {
+                DeleteAllLine(recording: recording, onArmed: { toEnd(scroll) }, onDelete: onDeleteAll)
+            }
+        }
+        .padding(16).frame(maxWidth: 520)
     }
 
     /// The end of the list, after what has just grown is laid out.
