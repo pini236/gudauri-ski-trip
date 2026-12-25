@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -456,12 +457,12 @@ private fun DateCard(x: DateItem, mountain: StoryVideo.Mountain?, night: Boolean
         }
     }
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
-        if (drag > 0f) Box(Modifier.matchParentSize().background(red.copy(alpha = .14f)), contentAlignment = if (rtl) Alignment.CenterStart else Alignment.CenterEnd) {
+        if (drag > 0f) Box(Modifier.matchParentSize().background(red.copy(alpha = .14f)), contentAlignment = Alignment.CenterEnd) {
             Text(stringResource(if (asked) R.string.app_days_delete_sure else R.string.app_days_delete),
                 Modifier.width(112.dp).fillMaxHeight().clickable(role = Role.Button) { onDelete() }.padding(horizontal = 10.dp, vertical = 12.dp),
                 fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = red)
         }
-        Row(Modifier.offset { IntOffset((dir * drag).roundToInt(), 0) }.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass)
+        Row(Modifier.absoluteOffset { IntOffset((dir * drag).roundToInt(), 0) }.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(glass)
             .border(1.dp, k.line, RoundedCornerShape(20.dp))
             .draggable(rememberDraggableState { dx -> drag = (drag + dir * dx).coerceIn(0f, reveal) }, Orientation.Horizontal, enabled = swipes,
                 onDragStopped = { val o = drag > reveal / 2; drag = if (o) reveal else 0f; onSwipe(o) })

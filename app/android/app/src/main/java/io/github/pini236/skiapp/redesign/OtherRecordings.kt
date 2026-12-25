@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -164,6 +164,7 @@ internal fun OtherRecordings(list: List<DaysByDate.Other>?, k: SheetInk, glass: 
 private fun OtherRow(o: DaysByDate.Other, k: SheetInk, glass: Color, red: Color, rtl: Boolean, locale: Locale, open: Boolean, asked: Boolean,
                      onSwipe: (Boolean) -> Unit, onOpen: () -> Unit, onDelete: () -> Unit) {
     val reveal = with(LocalDensity.current) { 112.dp.toPx() }
+    // the row follows the finger toward the start of the line, and its delete shows at the end (absoluteOffset: offset mirrors in Hebrew)
     val dir = if (rtl) 1f else -1f
     var drag by remember(open) { mutableFloatStateOf(if (open) reveal else 0f) }
     val short = DateTimeFormatter.ofPattern("d.M", locale)
@@ -177,12 +178,12 @@ private fun OtherRow(o: DaysByDate.Other, k: SheetInk, glass: Color, red: Color,
     val length = o.minutes?.let { m -> if (m < 60) stringResource(R.string.app_rec_minutes, m) else stringResource(R.string.app_md_dur_h, (m / 60).toString(), "%02d".format(Locale.ROOT, m % 60)) }
     val said = listOfNotNull(day, where, hours, length).joinToString(", ")
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))) {
-        if (drag > 0f) Box(Modifier.matchParentSize().background(red.copy(alpha = .14f)), contentAlignment = if (rtl) Alignment.CenterStart else Alignment.CenterEnd) {
+        if (drag > 0f) Box(Modifier.matchParentSize().background(red.copy(alpha = .14f)), contentAlignment = Alignment.CenterEnd) {
             Text(stringResource(if (asked) R.string.app_days_delete_sure else R.string.app_days_delete),
                 Modifier.width(112.dp).fillMaxHeight().clickable(role = Role.Button) { onDelete() }.padding(horizontal = 10.dp, vertical = 12.dp),
                 fontFamily = Gudi, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = red)
         }
-        Row(Modifier.offset { IntOffset((dir * drag).roundToInt(), 0) }.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(20.dp)).background(glass)
+        Row(Modifier.absoluteOffset { IntOffset((dir * drag).roundToInt(), 0) }.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(20.dp)).background(glass)
             .border(1.dp, k.line, RoundedCornerShape(20.dp))
             .draggable(rememberDraggableState { dx -> drag = (drag + dir * dx).coerceIn(0f, reveal) }, Orientation.Horizontal,
                 onDragStopped = { val shown = drag > reveal / 2; drag = if (shown) reveal else 0f; onSwipe(shown) })
