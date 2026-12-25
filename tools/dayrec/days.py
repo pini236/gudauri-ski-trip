@@ -40,9 +40,14 @@ Part A2, the hide rule (its cases are in `hide`; every case of A1 has `shown` an
 
 9. records() (Pini, 24.12.2026: "biggest day" by date): the metres down, the descents and the km "in a day" are of a date: the
    sums of its card in the list (7). It is the biggest one, the first when equal. best: the history's record of one recording,
-   which stays after a delete: when it is bigger than every date (its day was deleted, or was not in Gudauri) it stays the
-   record, with no date here. fresh ("New"): the date is the newest in the list, and the only one or bigger than every other.
-   Speed, the longest descent and the steepest are of a descent and do not change.
+   which stays after a delete: when it is bigger than every date (its day was deleted) it stays the record, with no date here.
+   fresh ("New"): the date is the newest in the list, and the only one or bigger than every other.
+   Speed, the longest descent and the steepest are of a descent and are not summed.
+10. Records are only from Gudauri (Pini, 25.12.2026), all six of them. The history was kept without this rule and is never
+   written again; it is read so: a record of it that is bigger than everything the phone has from Gudauri, and that an analysed
+   recording outside Gudauri on the phone has (own(), equal as in near()), is that recording's and is no record. In its place the
+   greatest from Gudauri, or none. A record that no recording on the phone has is of a deleted day and stays (9).
+   `of_descent` in the fixture: the three of one descent, by recording: the earliest with that value, id null when it was deleted.
 
 Every recording here is synthetic.
 """
@@ -140,7 +145,41 @@ def other(recs):
 PER_DAY = {'drop_m': 'drop_m', 'descents': 'descents', 'ski_dist_m': 'dist_m'}  # the history's key -> the card's
 
 
+RUN = ('max_kmh', 'longest_m', 'steep_deg')  # of one descent; the others are of a day
+
+
+def own(r, what):
+    """What a recording could have written in the history under a key; a recording of one descent writes no "in a day"."""
+    if r['state'] != 'ok' or (what not in RUN and r['mode'] != 'day'):
+        return None
+    return r.get(PER_DAY.get(what, what))
+
+
+def near(a, b):
+    return abs(a - b) < 0.05 * max(1.0, abs(b) / 1000.0)
+
+
+def here(recs, best):
+    """The history's records as they are read: without what was set outside Gudauri."""
+    out = dict(best)
+    for what, old in best.items():
+        ours = [v for v in (own(r, what) for r in recs if not hidden(r)) if v is not None]
+        away = [v for v in (own(r, what) for r in recs if hidden(r) and not r['inside']) if v is not None]
+        if old is not None and any(near(v, old) for v in away) and not any(v > old or near(v, old) for v in ours):
+            out[what] = max((v for v in ours if v > 0), default=None)
+    return out
+
+
+def of_descent(recs, best):
+    out = {}
+    for what, v in here(recs, best).items():
+        rs = sorted((r for r in recs if not hidden(r)), key=lambda r: (r['start'], r['id']))
+        out[what] = {'value': v, 'id': next((r['id'] for r in rs if v is not None and own(r, what) is not None and near(own(r, what), v)), None)}
+    return out
+
+
 def records(recs, best):
+    best = here(recs, best)
     cards = [c for c in reversed(shown(recs)) if c['descents'] > 0]
     out = {}
     for what, k in PER_DAY.items():
@@ -258,10 +297,38 @@ RECORDS = [  # (name, the recordings, the history's records of one recording)
     ('the record day was deleted: it stays the record, with no date', [rec('b', D + '2T09:00', D + '2T12:00', **MORNING)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
     ('a hidden recording of the date adds nothing', [
         rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '1T14:00', D + '1T16:00', n=2, drop=600.0, dist=3000.0, kmh=40.0, inside=False)], {'drop_m': 1210.4, 'descents': 4, 'ski_dist_m': 8120.0}),
-    ('bigger outside Gudauri: the history keeps it, no date', [
+    ('bigger outside Gudauri: it is no record, the biggest date here is', [
         rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T12:00', n=9, drop=3000.0, dist=20000.0, kmh=60.0, inside=False)], {'drop_m': 3000.0, 'descents': 9, 'ski_dist_m': 20000.0}),
     ('a recording of the date is not analysed: the numbers known', [rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '1T13:00', D + '1T14:00', state='pending')], {'drop_m': 1210.4, 'descents': 4, 'ski_dist_m': 8120.0}),
     ('only a descent with no signal: metres and descents, no km', [rec('a', D + '2T09:00', D + '2T10:00', n=1, drop=410.0)], {'drop_m': 410.0, 'descents': 1, 'ski_dist_m': None}),
+    ('only outside Gudauri: no record at all', [rec('a', D + '2T09:00', D + '2T12:00', **SIX, **FAR)], {'drop_m': 1840.0, 'descents': 6, 'ski_dist_m': 12000.0}),
+    ('a date with a bigger recording outside: only what was here', [
+        rec('a', D + '2T09:00', D + '2T10:00', **MORNING), rec('b', D + '2T11:00', D + '2T12:00', **NOON), rec('c', D + '2T14:00', D + '2T17:00', n=12, drop=4000.0, dist=30000.0, kmh=80.0, inside=False)],
+     {'drop_m': 4000.0, 'descents': 12, 'ski_dist_m': 30000.0}),
+    ('a deleted day was bigger than the one outside: it stays, with no date', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T12:00', **SIX, **FAR)], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
+    ('one descent recorded alone outside has the metres of a deleted day: it set no "in a day", so the record stays', [
+        rec('a', D + '1T09:00', D + '1T12:00', **MORNING), rec('b', D + '2T09:00', D + '2T09:10', n=1, drop=2500.0, dist=9000.0, kmh=70.0, inside=False, mode='run')], {'drop_m': 2500.0, 'descents': 8, 'ski_dist_m': 16000.0}),
+]
+
+
+def fast(id, day, kmh, longest, deg, **kw):
+    """A recording with what its descents give: its top speed, its longest descent and its steepest run."""
+    return dict(rec(id, D + day + 'T09:00', D + day + 'T12:00', n=4, drop=1210.4, dist=8120.0, kmh=kmh, **kw), longest_m=longest, steep_deg=deg)
+
+
+OF_DESCENT = [
+    ('here: as in the history', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 55.0, 3100.0, 24)], {'max_kmh': 61.2, 'longest_m': 3100.0, 'steep_deg': 24}),
+    ('faster, longer and steeper outside Gudauri: the greatest here', [
+        fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 92.0, 6400.0, 33, inside=False), fast('c', '3', 58.0, 3100.0, 24)], {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),
+    ('only one of them was set outside', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 70.0, 1200.0, 12, inside=False)], {'max_kmh': 70.0, 'longest_m': 2900.0, 'steep_deg': 21}),
+    ('only outside: none', [fast('a', '1', 92.0, 6400.0, 33, inside=False)], {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),
+    ('one descent recorded alone outside sets them too, and is no record', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 92.0, 6400.0, 33, inside=False, mode='run')], {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),
+    ('of a deleted day: they stay, with no recording', [fast('a', '1', 61.2, 2900.0, 21), fast('b', '2', 70.0, 3300.0, 25, inside=False)], {'max_kmh': 77.0, 'longest_m': 4000.0, 'steep_deg': 29}),
+    ('the same here and outside: the one here', [fast('a', '1', 70.0, 2900.0, 21, inside=False), fast('b', '2', 70.0, 2900.0, 21)], {'max_kmh': 70.0, 'longest_m': 2900.0, 'steep_deg': 21}),
+    ('one here is not analysed yet: the greatest of the rest', [
+        fast('a', '1', 92.0, 6400.0, 33, inside=False), dict(rec('b', D + '2T09:00', D + '2T12:00', state='pending'), longest_m=None, steep_deg=None), fast('c', '3', 58.0, 3100.0, 24)],
+     {'max_kmh': 92.0, 'longest_m': 6400.0, 'steep_deg': 33}),
 ]
 
 SKI = {'first': '2027-01-11', 'last': '2027-01-14'}
@@ -305,12 +372,14 @@ def fixture():
                  'summary: recordings added and deleted; list_days: the count in the list after each step, summary_days: the number '
                  'in the end-of-trip summary saved so far (null: none), made when a recording of the last ski day is added. '
                  'hide (part A2): dates are the cards that stay in the list, other the rows behind its entry, count its number (0: no entry); '
-                 'shown and other in cases: the ids (shown as given). records: the numbers "in a day" by date. Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
+                 'shown and other in cases: the ids (shown as given). records: the numbers "in a day" by date. '
+                 'of_descent: the records of one descent, only from Gudauri (rule 10). Run them with the phone in more than one time zone: nothing may move. Metres to 0.05.',
         'day_of': server,
         'cases': [{'name': n, 'recordings': rs, 'dates': dates(rs), 'trip': trip(rs),
                    'shown': [r['id'] for r in rs if not hidden(r)], 'other': [r['id'] for r in other(rs)]} for n, rs in CASES],
         'hide': [{'name': n, 'recordings': rs, 'dates': shown(rs), 'count': len(other(rs)), 'other': other(rs), 'trip': trip(rs)} for n, rs in HIDE],
         'records': [{'name': n, 'recordings': rs, 'best': b, 'expect': records(rs, b)} for n, rs, b in RECORDS],
+        'of_descent': [{'name': n, 'recordings': rs, 'best': b, 'expect': of_descent(rs, b)} for n, rs, b in OF_DESCENT],
         'ski_days': SKI,
         'summary': [{'name': n, 'steps': steps(ms)} for n, ms in SUMMARY],
     }
