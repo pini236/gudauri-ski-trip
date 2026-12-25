@@ -191,3 +191,21 @@ The grouping, the hiding rule and the counts should be one shared rule with a fi
 17. The night shot of the days list in android-qa is blank (taken before the picture loads); fix the scene before a design review.
 
 The grouping, the hiding rule, the sums, the seam and the counts need one shared rule with a fixture for both platforms (`tools/fixtures/day-screen.json`, Android owns it; architect review first).
+
+## The recording card with the data line (25.12.2026, `DD70` to `DD79`)
+
+DECISIONS section 23, architect follow-ups 22 and 23. The card is the shipped one (`redesign/DayStart.kt`, `DayRec/DayStartSheets.swift`); generator `design/redesign/tools/dd_start.py`. Waits for Pini; not built.
+
+- **The line** sits under the two tiles, straight above the start button: 14 regular, ink colour, no icon, not muted, never cut to one line. Under it the link, 14 bold violet underlined (`#7C4FE0` by day, `#B99CFF` at night on both phones), touch height 44.
+- **The link** opens `/privacy` in the browser in the app's language, the same call as in About (`openPrivacy()`, `Site.privacy(lang)`). It does not start a recording; on return the card is still open with the chosen tile.
+- **Every recording (`DD77`, a change of behaviour, Pini decides):** today the card shows only until location is allowed (`DayRec.Start.NeedPermission`, `DayRecorder.state == .asking`); after that a tap records at once. For the line to show every time the card must open before every new recording, one more tap. With location already allowed the row `app.rec_perm_ok` is left out and the start button records at once. "Record anyway" on the far sheet leads to the card. Going on with a cut day is the same recording: no card.
+- **Large text (`DD75`, `DD76`):** the line, the link and both buttons are a fixed foot; title, rows and tiles scroll above it when there is no room. Title and rows wrap (the iPhone cuts them to one line today). iPhone: a detent of the content's height up to large, not `.medium`, which is too short for the new content.
+- The older sheets (`dayrec/ui/RecordUi.kt` `PermissionSheet`, `DayRecScreens.swift` `PermissionSheet`) are fallbacks: remove or give them the line, no start without it.
+- Gate: `/privacy` with the "during and after" text is live before any build that shows the line.
+
+| Key | he | en | ru | ka |
+|---|---|---|---|---|
+| `app.rec_saved_note` (new) | נתוני הגלישה לפי המיקום נשמרים אצלנו לצורך בקרה ושיפור השירות | Your ski data, based on your location, is saved with us for quality control and to improve the service | Данные о катании на основе геопозиции сохраняются у нас для контроля качества и улучшения сервиса | სრიალის მონაცემები, მდებარეობის მიხედვით, ჩვენთან ინახება ხარისხის კონტროლისა და სერვისის გაუმჯობესებისთვის |
+| `app.about_privacy` (exists) | מדיניות הפרטיות | Privacy policy | Политика конфиденциальности | კონფიდენციალურობის პოლიტიკა |
+
+The Hebrew is approved by Pini. en, ru and ka are ours, unread by a speaker.

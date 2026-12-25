@@ -19,6 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 OUT = os.path.join(ROOT, 'design/redesign/canvas2/project'); AS = os.path.join(ROOT, 'design/redesign/assets')
 PAGE, PAGE_NAME = 'days', 'ימי הגלישה לפי תאריך (24.12)'
 BLOB = {  # canvas asset ids
+    'real-and-start': 'ff6428a1fe0dcc3e70d89894c3d65e14', 'real-ios-start': '3a58b63c7a1c116cc8ffb11457bab570', 'priv-he': 'c95283c15c6da4e0b93ba0de14c6c1f9',
     'win-a-day': 'b8ba8c7965d4661f278c701ee8cf6da9', 'win-a-night': 'a08e32eee9723e9ab1c7afffe9f53cf3',
     'win-all-day': '160fc5750f635b1605aa1048f5244a8d', 'win-all-night': '9139491c58a8c8b65d2eb3dd579f6aa3',
     'win-allL-day': 'fb643ffc08cda79bea9662aaca81e59b', 'win-allL-night': '8c1a7316266f96f240c5e0d353a5becf',
@@ -633,11 +634,13 @@ ROWS = [('1 · הרשימה: כרטיס לכל תאריך', ['DD1', 'DD2', 'DD3'
         ('8 · ירד, לא לבנות: גיבוי בלי מסך יום, והשורה על זמן בלי הקלטה', ['DD7', 'DD8', 'DD28', 'DD53B']), ('', ['DD9']),
         ('9 · מול האמיתי, וכל הטקסטים', ['DD40', 'DD41'])]
 
+import dd_start  # DD70 to DD79, the recording card
+_b, _r = dd_start.setup(globals()); BOARDS.update(_b); ROWS += _r
 
 def page(code):
     t, w, h, fn = BOARDS[code]
     return ('<!doctype html>\n<html lang="he">\n<head>\n<meta charset="utf-8">\n<title>%s</title>\n<script src="./support.js"></script>\n</head>\n<body>\n<x-dc>\n<helmet>\n%s\n<style>\nbody{margin:0}\n%s</style>\n</helmet>\n%s\n</x-dc>\n'
-            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS, fn(), w, h)
+            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":%d}}\'>\nclass Component extends DCLogic {\nrenderVals() { return {}; }\n}\n</script>\n</body>\n</html>\n') % (t, FONT, CSS + (dd_start.CSS if code in _b else ''), fn(), w, h)
 def boards(src):
     j = json.load(open(src, encoding='utf8'))
     for k in [k for k, b in j['boards'].items() if b.get('page') == PAGE]: j['boards'].pop(k); j['order'].remove(k)
