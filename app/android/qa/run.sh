@@ -2500,6 +2500,7 @@ PYTHON
   adb shell cmd locale set-app-locales "$PKG" --locales en > /dev/null 2>&1; sleep 3
   mark; qa "--es qa.redesign day --es qa.tab days"; seen "redesign dates 1 " 60 || { qa "--es qa.redesign bydate"; seen "redesign dates 1 " 60 || true; }
   mark; qa "--es qa.redesign others"; waitlog "redesign others open 6" 30; sleep 2; shot redesign-others-en
+  mark; qa "--es qa.redesign others:off"; sleep 1; mark; qa "--es qa.redesign records"; waitlog "redesign records .* mountain" 90 || fail "other recordings: the records did not open in English"; sleep 2; shot redesign-others-records-en; qa "--es qa.redesign records:off"; sleep 1
   adb shell cmd locale set-app-locales "$PKG" --locales he > /dev/null 2>&1; sleep 3
   [ "$(or_count)" = 7 ] || fail "other recordings: 7 recordings were left alone, not all are there"
   qa "--es qa.redesign day --es qa.tab days"; sleep 2; qa "--es qa.redesign bydate:off"; sleep 1
