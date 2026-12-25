@@ -14,6 +14,8 @@ enum Route: Hashable {
     case skipass
     /// The ski day's screens (round 29, decision 76): recording, my days, one day.
     case record, days
+    /// My days by date (part A2): the recordings that are not a ski day.
+    case others
     case day(Int64)
     /// The example day of My days (round 29, "דוגמה"): a whole day for a new skier and for the App Store reviewer.
     case daySample
@@ -42,6 +44,8 @@ enum Route: Hashable {
         case "skipass": self = .skipass
         case "record": self = .record
         case "days": self = .days
+        case "others": self = .others
+        case "day": guard let start = arg.flatMap(Int64.init) else { return nil }; self = .day(start)
         case "daysample": self = .daySample
         case "replaysample": self = .replaySample
         case "records": self = .records

@@ -33,32 +33,35 @@ extension DaysByDate {
     @MainActor static func running(_ model: AppModel) -> Int64? { model.dayRecorder?.recording == true ? DayStore.latest()?.start : nil }
 }
 
-/// What the list by date shows: the cards, the newest first, and the trip over them.
+/// What the list by date shows: the cards, the newest first, the trip over them, and what is behind "Other recordings".
 struct DatesShown {
     var cards: [DaysByDate.DateCard] = []
     var trip = DaysByDate.Trip()
+    var others: [DaysByDate.Other] = []
     /// Each recording as drawn, by its start.
     var paint: [Int64: DayPaint.Day] = [:]
 
     /// Every recording read once: its result (worked out if it is missing, as before), its numbers and its lines.
-    static func load(_ dir: URL, running: Int64?) async -> DatesShown {
+    /// `drawing`: also the lines and the record, for the cards.
+    static func load(_ dir: URL, running: Int64?, drawing: Bool = true) async -> DatesShown {
         var recs: [DaysByDate.Rec] = [], saved: [Records.SavedDay] = [], out = DatesShown()
         for e in (try? DayStore(dir: dir))?.days() ?? [] {
             let now = e.start == running
             let r = now ? nil : await DayEngine.shared.final(e, dir: dir)
             let (rec, paint) = await Task.detached { () -> (DaysByDate.Rec, DayPaint.Day?) in
                 let day = (try? Data(contentsOf: e.url)).flatMap(DayJournal.read)
-                let p = r.flatMap { r in day.map { WinData.paint($0, segments: r.segments) } }
+                let p = !drawing ? nil : r.flatMap { r in day.map { WinData.paint($0, segments: r.segments) } }
                 return (DaysByDate.rec(e, day, r, running: now), p.map { DayPaint.Day(lines: $0.lines, lifts: []) })
             }.value
             recs.append(rec)
             out.paint[e.start] = paint
-            if let r { saved.append(RecordsData.saved(e, r, dir: dir)) }
+            if drawing, let r { saved.append(RecordsData.saved(e, r, dir: dir)) }
         }
         // the recording that holds the top speed, by the rule of the records page
         let top = Records.rows(best: MomentsStore.history(dir)?.best ?? [:], days: saved).first { $0.what == "max_kmh" }?.day?.id
         for i in recs.indices where recs[i].id == top { recs[i].record = true }
-        out.cards = DaysByDate.dates(recs)
+        out.cards = DaysByDate.dates(recs.filter { !DaysByDate.hidden($0) })
+        out.others = DaysByDate.others(recs)
         out.trip = DaysByDate.trip(recs)
         return out
     }
@@ -76,7 +79,7 @@ struct DatesView: View {
 
     var body: some View {
         MyDaysList(windows: windows, trip: nil, days: [], recordsCount: records, onDay: { _ in }, onSample: { model.go(.daySample) },
-                   onRecords: { model.go(.records) }, onRecord: { model.go(.record) }, dates: shown, onDate: open)
+                   onRecords: { model.go(.records) }, onRecord: { model.go(.record) }, dates: shown, onDate: open, onOthers: { model.go(.others) })
             .task { await load() }
     }
 
@@ -87,12 +90,14 @@ struct DatesView: View {
 
     private func load() async {
         let dir = await DaysByDate.source()
+        // one picture for every card, read beside the recordings; without it the cards keep a plain tint
+        let night = ski.colors.dark, terrain = model.terrainURL
+        async let picture = PaintedMountain.load(night: night, terrainURL: terrain)
         let s = await DatesShown.load(dir, running: DaysByDate.running(model))
         guard !Task.isCancelled else { return }
         records = DaysScreen.records(MomentsStore.history(dir)).count
         shown = s
-        // one picture for every card; without it the cards keep a plain tint
-        let m = await PaintedMountain.load(night: ski.colors.dark, terrainURL: model.terrainURL)
+        let m = await picture
         var w = MyDaysWindows(mountain: m)
         for c in s.cards {
             let all = s.lines(c), key = c.recs[0].start
@@ -157,11 +162,18 @@ struct DateCardView: View {
             GudiText(DatesText.hours(d), 12.5).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
             switch d.show {
             case .numbers:
-                HStack(alignment: .top, spacing: 8) {
+                let two = Group {
                     mini(String(d.descents), DatesText.word(S.appMdRuns(count: d.descents), d.descents))
                     mini(DayRec.LiveNumbers.metres(d.dropM), S.appRecMDown)
-                    // descents with no signal have no speed: no "0 km/h"
-                    if let v = d.maxKmh { mini(DayRec.LiveNumbers.maxKmh(v), S.appRecKmhMax) }
+                }
+                // descents with no signal have no speed: no "0 km/h"
+                let top = d.maxKmh.map { mini(DayRec.LiveNumbers.maxKmh($0), S.appRecKmhMax) }
+                // large text: the speed under the other two, so no word is broken
+                if dts >= .xxxLarge {
+                    HStack(alignment: .top, spacing: 8) { two }
+                    top
+                } else {
+                    HStack(alignment: .top, spacing: 8) { two; top }
                 }
                 if let st = windows.strips[d.recs[0].start], !st.isEmpty { SpeedStrip(bands: st, night: c.dark).frame(height: 6) }
             case .none: GudiText(S.appDayEmpty, 13).foregroundStyle(c.muted).fixedSize(horizontal: false, vertical: true)
@@ -206,10 +218,17 @@ enum DatesText {
 
     /// "09:12–15:40 · 3 recordings"; the end's date when it is another one. The hours read left to right in every language.
     static func hours(_ d: DaysByDate.DateCard) -> String {
-        var s = "\u{2066}" + d.from + (d.to.map { "\u{2013}" + $0 } ?? "") + "\u{2069}"
-        if let n = d.toDate { s += " (\u{2066}" + format(n, "d.M", Strings.shared.lang) + "\u{2069})" }
+        let s = span(d.from, d.to, d.toDate)
         return d.recs.count > 1 ? s + " \u{00B7} " + S.appMdRecs(count: d.recs.count) : s
     }
+
+    static func span(_ from: String, _ to: String?, _ toDate: String?) -> String {
+        let s = "\u{2066}" + from + (to.map { "\u{2013}" + $0 } ?? "") + "\u{2069}"
+        return toDate.map { s + " (\u{2066}" + format($0, "d.M", Strings.shared.lang) + "\u{2069})" } ?? s
+    }
+
+    /// "Tue · 12.1 · 08:41–08:53": a recording opened later says its date, not "Today" (DD22).
+    static func when(_ o: DaysByDate.Other) -> String { day(o.date, Strings.shared.lang) + " \u{00B7} " + span(o.from, o.to, o.toDate) }
 
     /// The word of a plural under its own number: "9 runs" is "runs"; a form that has no digits stays whole.
     static func word(_ plural: String, _ n: Int) -> String {

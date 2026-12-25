@@ -17,7 +17,7 @@ final class DaysByDateTests: XCTestCase {
         .init(id: o["id"] as! String, start: i64(o["start"])!, first: i64(o["first"]), end: i64(o["end"]), tz: o["tz"] as? String,
               state: DaysByDate.State(rawValue: o["state"] as! String)!, inside: o["inside"] as! Bool, descents: RulesFixture.int(o["descents"]),
               dropM: RulesFixture.num(o["drop_m"]), distM: RulesFixture.num(o["dist_m"]), maxKmh: (o["max_kmh"] as? NSNumber)?.doubleValue,
-              cutAt: i64(o["cut_at"]), record: o["record"] as! Bool)
+              cutAt: i64(o["cut_at"]), record: o["record"] as! Bool, stopAt: i64(o["stop_at"]))
     }
 
     /// The phone's own time zone never moves a recording: the same results wherever it is.
@@ -39,32 +39,59 @@ final class DaysByDateTests: XCTestCase {
         inEveryZone {
             for c in cases {
                 let n = c["name"] as! String, recs = RulesFixture.objs(c["recordings"]).map(rec)
-                let got = DaysByDate.dates(recs), want = RulesFixture.objs(c["dates"])
-                XCTAssertEqual(got.map(\.date), want.map { $0["date"] as! String }, n)
-                for (g, w) in zip(got, want) {
-                    let at = "\(n) \(g.date)"
-                    XCTAssertEqual(g.recs.map(\.id), w["ids"] as! [String], at)
-                    XCTAssertEqual(g.show.rawValue, w["show"] as! String, at)
-                    XCTAssertEqual(g.descents, RulesFixture.int(w["descents"]), at)
-                    XCTAssertEqual(g.dropM, RulesFixture.num(w["drop_m"]), accuracy: 0.051, at)
-                    XCTAssertEqual(g.distM, RulesFixture.num(w["dist_m"]), accuracy: 0.051, at)
-                    XCTAssertEqual(g.maxKmh, (w["max_kmh"] as? NSNumber)?.doubleValue, at)
-                    XCTAssertEqual([g.from, g.to, g.toDate], [w["from"] as? String, w["to"] as? String, w["to_date"] as? String], at)
-                    XCTAssertEqual(g.record, w["record"] as! Bool, at)
-                    XCTAssertEqual(g.cutAt, i64(w["cut_at"]), at)
-                    var opened: String?
-                    DaysByDate.open(g) { opened = $0.id }
-                    XCTAssertEqual(opened, g.recs[0].id, "\(at) opens its first recording until step B")
-                }
-                let t = DaysByDate.trip(recs), w = c["trip"] as! [String: Any]
-                XCTAssertEqual(t.days, RulesFixture.int(w["days"]), n); XCTAssertEqual(t.dates, w["dates"] as! [String], n)
-                XCTAssertEqual(t.descents, RulesFixture.int(w["descents"]), n)
-                XCTAssertEqual(t.dropM, RulesFixture.num(w["drop_m"]), accuracy: 0.051, n); XCTAssertEqual(t.distM, RulesFixture.num(w["dist_m"]), accuracy: 0.051, n)
-                let bars = (w["bars"] as! [Any]).map { RulesFixture.num($0) }
-                XCTAssertEqual(t.bars.count, bars.count, n)
-                for (a, b) in zip(t.bars, bars) { XCTAssertEqual(a, b, accuracy: 0.051, n) }
+                check(DaysByDate.dates(recs), trip: DaysByDate.trip(recs), c)
             }
         }
+    }
+
+    /// Part A2: what stays in the list, and what is behind "Other recordings".
+    func testEveryHideCase() throws {
+        let cases = RulesFixture.objs(try RulesFixture.load("days-by-date.json")["hide"])
+        XCTAssertGreaterThanOrEqual(cases.count, 20)
+        inEveryZone {
+            for c in cases {
+                let n = c["name"] as! String, recs = RulesFixture.objs(c["recordings"]).map(rec)
+                check(DaysByDate.dates(recs.filter { !DaysByDate.hidden($0) }), trip: DaysByDate.trip(recs), c)
+                let got = DaysByDate.others(recs), want = RulesFixture.objs(c["other"])
+                XCTAssertEqual(got.count, RulesFixture.int(c["count"]), n)
+                XCTAssertEqual(got.map(\.id), want.map { $0["id"] as! String }, n)
+                for (g, w) in zip(got, want) {
+                    XCTAssertEqual([g.date, g.place.rawValue, g.from, g.to, g.toDate],
+                                   [w["date"] as? String, w["where"] as? String, w["from"] as? String, w["to"] as? String, w["to_date"] as? String], n)
+                    XCTAssertEqual([g.descents, g.minutes], [RulesFixture.int(w["descents"]), (w["minutes"] as? NSNumber)?.intValue], n)
+                }
+                // nothing is lost, and nothing that is not analysed is hidden
+                XCTAssertEqual(got.count + DaysByDate.dates(recs.filter { !DaysByDate.hidden($0) }).reduce(0) { $0 + $1.recs.count }, recs.count, n)
+                for r in recs where r.state != .ok { XCTAssertFalse(DaysByDate.hidden(r), n) }
+            }
+        }
+    }
+
+    private func check(_ got: [DaysByDate.DateCard], trip t: DaysByDate.Trip, _ c: [String: Any]) {
+        let n = c["name"] as! String, want = RulesFixture.objs(c["dates"])
+        XCTAssertEqual(got.map(\.date), want.map { $0["date"] as! String }, n)
+        for (g, w) in zip(got, want) {
+            let at = "\(n) \(g.date)"
+            XCTAssertEqual(g.recs.map(\.id), w["ids"] as! [String], at)
+            XCTAssertEqual(g.show.rawValue, w["show"] as! String, at)
+            XCTAssertEqual(g.descents, RulesFixture.int(w["descents"]), at)
+            XCTAssertEqual(g.dropM, RulesFixture.num(w["drop_m"]), accuracy: 0.051, at)
+            XCTAssertEqual(g.distM, RulesFixture.num(w["dist_m"]), accuracy: 0.051, at)
+            XCTAssertEqual(g.maxKmh, (w["max_kmh"] as? NSNumber)?.doubleValue, at)
+            XCTAssertEqual([g.from, g.to, g.toDate], [w["from"] as? String, w["to"] as? String, w["to_date"] as? String], at)
+            XCTAssertEqual(g.record, w["record"] as! Bool, at)
+            XCTAssertEqual(g.cutAt, i64(w["cut_at"]), at)
+            var opened: String?
+            DaysByDate.open(g) { opened = $0.id }
+            XCTAssertEqual(opened, g.recs[0].id, "\(at) opens its first recording until step B")
+        }
+        let w = c["trip"] as! [String: Any]
+        XCTAssertEqual(t.days, RulesFixture.int(w["days"]), n); XCTAssertEqual(t.dates, w["dates"] as! [String], n)
+        XCTAssertEqual(t.descents, RulesFixture.int(w["descents"]), n)
+        XCTAssertEqual(t.dropM, RulesFixture.num(w["drop_m"]), accuracy: 0.051, n); XCTAssertEqual(t.distM, RulesFixture.num(w["dist_m"]), accuracy: 0.051, n)
+        let bars = (w["bars"] as! [Any]).map { RulesFixture.num($0) }
+        XCTAssertEqual(t.bars.count, bars.count, n)
+        for (a, b) in zip(t.bars, bars) { XCTAssertEqual(a, b, accuracy: 0.051, n) }
     }
 
     // MARK: the files of a phone
@@ -153,8 +180,49 @@ final class DaysByDateTests: XCTestCase {
         let store = try DayStore(dir: dir)
         let w = try store.begin(.init(tz: "Asia/Tbilisi", resort: "gudauri", device: "test", start: 1_799_645_400_000))
         try w.close(1_799_645_460_000, reason: "user")
-        let c = try XCTUnwrap(DaysByDate.dates(try read()).first)
-        XCTAssertEqual(c.show, .hours); XCTAssertNil(c.to); XCTAssertNil(c.cutAt)
+        // closed and read whole: nothing to analyse, so it is behind "Other recordings", from its start to its closing line
+        XCTAssertEqual(DaysByDate.others(try read()), [.init(id: "1799645400000", start: 1_799_645_400_000, date: "2027-01-11", place: .none, descents: 0,
+                                                             from: "09:30", to: "09:31", toDate: nil, minutes: 1)])
+        // never closed, or with a line that could not be read: it is not known what was in it, so it stays in the list
+        let file = dir.appendingPathComponent("1799645400000.jsonl"), whole = try Data(contentsOf: file)
+        let lines = String(decoding: whole, as: UTF8.self).split(separator: "\n").map(String.init)
+        let open = lines.dropLast().joined(separator: "\n") + "\n"
+        let torn = ([lines[0], "{\"t\":1799"] + lines.dropFirst()).joined(separator: "\n") + "\n"
+        for broken in [open, torn, ""] {
+            try Data(broken.utf8).write(to: file)
+            let day = DayJournal.read(Data(broken.utf8))
+            let r = DaysByDate.rec(try XCTUnwrap(DayStore(dir: dir).days().first), day, nil, running: false)
+            XCTAssertEqual(r.state, .failed); XCTAssertFalse(DaysByDate.hidden(r))
+            let c = try XCTUnwrap(DaysByDate.dates([r]).first)
+            XCTAssertEqual(c.show, .hours); XCTAssertNil(c.to); XCTAssertNil(c.cutAt)
+        }
+    }
+
+    /// From real files: a day whose result is missing stays in the list whatever its journal holds; a lift ride alone is behind the entry.
+    func testWhatThePhoneHidesFromItsFiles() throws {
+        _ = try put("run_single", 12, 9)
+        let ride = try put("lift_basic", 12, 13), bare = try put("lift_basic", 13, 9, analysed: false)
+        let now = try put("lift_basic", 14, 12, cut: true)
+        let recs = try read(running: now)
+        XCTAssertEqual(DaysByDate.others(recs).map(\.start), [ride])
+        XCTAssertEqual(DaysByDate.others(recs).map(\.place), [.in])
+        XCTAssertEqual(DaysByDate.dates(recs.filter { !DaysByDate.hidden($0) }).flatMap(\.recs).map(\.start), [now, bare, recs[0].start])
+    }
+
+    /// Opening the list, "Other recordings" or an end screen reads what is saved: it never runs the moments' counters. And the app deletes a
+    /// recording only where the user does it: the old list, and the two taps of the end screen.
+    func testTheScreensOnlyRead() throws {
+        let app = Repo.root.appendingPathComponent("app/ios/Gudi")
+        for f in ["DayRec/DatesList.swift", "DayRec/OtherRecordings.swift", "DayRec/DayEndViews.swift", "Shell/ShellDayEnd.swift"] {
+            let text = try String(contentsOf: app.appendingPathComponent(f), encoding: .utf8)
+            for w in ["DayCounter", "MomentsBook(", ".story(", ".uncounted(", "DayEngine.shared.count("] { XCTAssertFalse(text.contains(w), "\(f) \(w)") }
+        }
+        var calls: [String] = []
+        for case let u as URL in try XCTUnwrap(FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil)) where u.pathExtension == "swift" {
+            let n = try String(contentsOf: u, encoding: .utf8).components(separatedBy: "DayStore.deleteDay(").count - 1
+            if n > 0 { calls.append("\(u.lastPathComponent) \(n)") }
+        }
+        XCTAssertEqual(calls.sorted(), ["DayRecScreens.swift 1", "OtherRecordings.swift 1", "ShellView.swift 1"])
     }
 
     func testDeletingOneRecordingLeavesTheOtherOfItsDate() throws {
